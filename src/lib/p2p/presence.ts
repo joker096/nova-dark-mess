@@ -6,19 +6,20 @@
  * actually online instead of only those we happen to have a session with.
  *
  * Presence is strictly opt-in (Settings → Privacy): when `presenceSharing` is
- * off, no heartbeat and no presence fetch ever leave the device. When it is on
- * and `presenceHashing` is enabled, the fingerprint is hashed with SHA-256
- * before it leaves the device, so the relay only ever sees an opaque
- * `ph1.<hex>` identifier that it cannot link to a real fingerprint, while two
- * devices that both know a fingerprint can still compute the same hash and
- * find each other on the map. The TTL controls how long the relay keeps a
- * heartbeat alive after the last one.
+ * off, no heartbeat and no presence fetch ever leave the device. When it is on,
+ * each heartbeat includes an Ed25519 signing public key and signature so the
+ * relay can verify proof of possession. The relay can derive the account
+ * fingerprint from that public key, even when `presenceHashing` is enabled;
+ * hashing obscures the identifier in the public presence list but does not
+ * provide anonymity from the relay operator. The TTL controls how long the
+ * relay keeps a heartbeat alive after the last one.
  *
- * Nothing here transmits content — at most a hashed (or raw, if hashing is
- * explicitly disabled) identifier plus a timestamp.
+ * No message content or display name is transmitted. The relay does receive
+ * identity and online-timing metadata, plus the source IP from the connection.
  */
 
 import { getApiBase } from '../premium';
+import { signWithIdentity, type UserIdentity } from '../crypto/identity';
 import {
   loadPrivacyPrefs,
   presenceTtlMs,
@@ -57,18 +58,27 @@ function privacyDefaults(): { hash: boolean; ttl: PresenceTtl } {
 
 /** Send a heartbeat for the local device. Fire-and-forget. */
 export async function heartbeatPresence(
-  fingerprint: string,
+  identity: UserIdentity,
   fetchImpl: typeof fetch = fetch,
   opts: { hash?: boolean; ttl?: PresenceTtl } = {},
 ): Promise<boolean> {
-  if (!fingerprint) return false;
+  if (!identity?.fingerprint || !identity.signingPublicKey || !identity.privateKeyRaw) return false;
   const { hash, ttl } = { ...privacyDefaults(), ...opts };
   try {
-    const presenceId = await presenceIdFor(fingerprint, hash);
+    const presenceId = await presenceIdFor(identity.fingerprint, hash);
+    const ttlMs = presenceTtlMs(ttl);
+    const signedAt = Date.now();
+    const signature = signWithIdentity(identity, `${presenceId}:${ttlMs}:${signedAt}`);
     const res = await fetchImpl(`${getApiBase()}/api/presence`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ fingerprint: presenceId, ttlMs: presenceTtlMs(ttl) }),
+      body: JSON.stringify({
+        fingerprint: presenceId,
+        ttlMs,
+        signedAt,
+        signingPublicKey: identity.signingPublicKey,
+        signature,
+      }),
     });
     return res.ok;
   } catch {

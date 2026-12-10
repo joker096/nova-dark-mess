@@ -1,3 +1,4 @@
+import { AppIcon } from './AppIcon';
 import React, { useMemo, useState } from 'react';
 import {
   ArrowLeft,
@@ -8,22 +9,17 @@ import {
   Globe,
   KeyRound,
   ShieldCheck,
-  Sparkles,
   Upload,
   UserRound,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSecurity } from '../hooks/useSecurity';
 import { useAccount } from '../hooks/useAccount';
-import {
-  MIN_FREE_NICKNAME_LENGTH,
-  normalizeNickname,
-  isShortNicknamePaid,
-  setShortNicknamePaid,
-} from '../lib/account/account';
+import { MIN_NICKNAME_LENGTH, normalizeNickname } from '../lib/account/account';
 import {
   createAccountFromOnboarding,
   addAccount,
+  loadAllAccounts,
   switchAccount,
 } from '../lib/account/multiAccount';
 import { completeOnboarding, type OnboardingPath } from '../lib/onboarding';
@@ -39,7 +35,6 @@ type Step =
   | 'language'
   | 'choice'
   | 'nickname'
-  | 'shortNicknamePayment'
   | 'phrase'
   | 'phraseCheck'
   | 'restoreBackup'
@@ -48,6 +43,8 @@ type Step =
   | 'done';
 
 type RestoreMethod = 'phrase' | 'backup';
+
+const PENDING_ONBOARDING_ACCOUNT_KEY = 'nova_onboarding_pending_account_id';
 
 interface PhraseQuestion {
   index: number;
@@ -96,6 +93,9 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
   const dialogRef = useFocusTrap<HTMLDivElement>(true);
   const {
     identity,
+    isInitialized,
+    secureStorage,
+    dbAvailable,
     restoreIdentityFromMnemonic,
     setPin,
     setPinLength,
@@ -118,7 +118,6 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
   const [error, setError] = useState('');
   const [afterNickname, setAfterNickname] = useState<Step | null>(null);
   const [busy, setBusy] = useState(false);
-  const [shortNicknamePending, setShortNicknamePending] = useState(false);
   const [copied, setCopied] = useState(false);
   const [phraseSaveNotice, setPhraseSaveNotice] = useState<{
     outcome: TextSaveOutcome;
@@ -137,6 +136,17 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
     } catch {
       return '';
     }
+  }, [nickname]);
+  const nicknameTooShort = useMemo(() => {
+    const candidate = nickname
+      .normalize('NFKC')
+      .replace(/\p{Cc}/gu, '')
+      .trim()
+      .replace(/^@+/u, '')
+      .trim()
+      .replace(/\s+/gu, ' ');
+    const length = Array.from(candidate).length;
+    return length > 0 && length < MIN_NICKNAME_LENGTH;
   }, [nickname]);
 
   const currentLanguage = languages.find((item) => item.code === language);
@@ -172,9 +182,6 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
             : 'welcome',
         );
         break;
-      case 'shortNicknamePayment':
-        setStep('nickname');
-        break;
       case 'phrase':
         setStep(path === 'restore' ? 'choice' : 'nickname');
         break;
@@ -195,7 +202,11 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
     }
   };
 
+  const canStartOnboarding = isInitialized && secureStorage !== false && dbAvailable !== false;
+  const canCreateIdentity = canStartOnboarding && Boolean(identity);
+
   const startCreate = () => {
+    if (!canCreateIdentity) return;
     setPath('create');
     setRestoreMethod('phrase');
     setError('');
@@ -203,6 +214,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
   };
 
   const startRestore = () => {
+    if (!canStartOnboarding) return;
     setPath('restore');
     setError('');
     setStep('choice');
@@ -218,6 +230,18 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
   };
 
   const finish = async () => {
+    if (secureStorage === false) {
+      setError(t('settings.secureStorageUnavailableHint'));
+      return;
+    }
+    if (dbAvailable === false) {
+      setError(t('settings.encryptedStorageUnavailable'));
+      return;
+    }
+    if (path === 'create' && !identity) {
+      setError(t('onboarding.restoreFailed'));
+      return;
+    }
     setBusy(true);
     setError('');
     try {
@@ -229,25 +253,46 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
         return;
       }
 
-      // Check if nickname is short (< 5 chars without @) and not paid
-      const nicknameWithoutAt = normalizedNickname.slice(1);
-      if (nicknameWithoutAt.length < MIN_FREE_NICKNAME_LENGTH && !isShortNicknamePaid()) {
-        setShortNicknamePending(true);
-        setStep('shortNicknamePayment');
-        return;
+      // A previous attempt may have saved the account before the native
+      // Keystore finished writing the PIN. Reuse that exact pending account so
+      // retrying finish never creates a duplicate identity entry.
+      let pendingAccountId: string | null = null;
+      try {
+        pendingAccountId = localStorage.getItem(PENDING_ONBOARDING_ACCOUNT_KEY);
+      } catch {
+        pendingAccountId = null;
+      }
+      const pendingAccount =
+        pendingAccountId === null
+          ? undefined
+          : loadAllAccounts().find((candidate) => candidate.id === pendingAccountId);
+      const onboardingAccount =
+        pendingAccount ??
+        createAccountFromOnboarding(
+          normalizedNickname,
+          normalizedNickname.slice(1),
+          '',
+          '',
+          'Online',
+        );
+
+      if (!pendingAccount) {
+        // Persist the retry token before writing the account. If the account
+        // write succeeds but PIN storage fails, the next tap reuses its ID.
+        try {
+          localStorage.setItem(PENDING_ONBOARDING_ACCOUNT_KEY, onboardingAccount.id);
+        } catch {
+          // Account persistence below still reports its own storage failure.
+        }
       }
 
-      // Create new account in multi-account system
-      const newAccount = createAccountFromOnboarding(
-        normalizedNickname,
-        normalizedNickname.slice(1),
-        '',
-        '',
-        'Online'
-      );
-      addAccount(newAccount);
-      switchAccount(newAccount.id);
-      
+      addAccount({
+        ...onboardingAccount,
+        nickname: normalizedNickname,
+        displayName: normalizedNickname.slice(1),
+      });
+      switchAccount(onboardingAccount.id);
+
       if (pin) {
         try {
           await setPin(pin);
@@ -259,6 +304,11 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
         }
       }
       completeOnboarding(path ?? 'create');
+      try {
+        localStorage.removeItem(PENDING_ONBOARDING_ACCOUNT_KEY);
+      } catch {
+        // Completing onboarding is more important than clearing this hint.
+      }
       onDone();
     } catch (e) {
       console.error('onboarding: finish failed', e);
@@ -324,7 +374,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `nova_backup_${new Date().toISOString().slice(0, 10)}.nova-backup`;
+      link.download = `mess-and-anger_backup_${new Date().toISOString().slice(0, 10)}.nova-backup`;
       link.style.display = 'none';
       document.body.appendChild(link);
       link.click();
@@ -356,7 +406,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
   const downloadPhrase = async () => {
     if (!identity?.mnemonic) return;
     const body = [
-      'Nova Dark Messenger — recovery phrase',
+      'Mess&Anger — recovery phrase',
       '',
       identity.mnemonic,
       '',
@@ -370,7 +420,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     }
-    const outcome = await saveTextFile('nova-recovery-phrase.txt', body);
+    const outcome = await saveTextFile('mess-and-anger-recovery-phrase.txt', body);
     setPhraseSaveNotice({ outcome, copied });
     window.setTimeout(() => setPhraseSaveNotice(null), 12_000);
   };
@@ -439,11 +489,11 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
   const primaryBtn =
     // `text-[#ffffff]`, not `text-white`: the light theme remaps white text to
     // dark ink, which would disappear on this accent fill.
-    'w-full py-3 rounded-2xl bg-[var(--nova-accent-color,#ff4e18)] hover:brightness-110 text-[#ffffff] text-sm font-semibold transition active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center gap-2 cursor-pointer';
+    'w-full min-h-12 py-3 rounded-2xl bg-[var(--nova-accent-color,#ff4e18)] hover:brightness-110 text-[#ffffff] text-sm font-semibold transition active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center gap-2 cursor-pointer';
   const ghostBtn =
-    'w-full py-2.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-white/75 text-xs font-semibold transition cursor-pointer flex items-center justify-center gap-2';
+    'w-full min-h-11 py-3 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-white/75 text-sm font-semibold transition cursor-pointer flex items-center justify-center gap-2';
   const inputCls =
-    'w-full bg-[#171821] border border-white/10 focus:border-[var(--nova-accent-color,#ff4e18)] rounded-2xl px-4 py-3 text-sm text-white placeholder-white/30 outline-none transition';
+    'w-full min-h-11 bg-[#171821] border border-white/10 focus:border-[var(--nova-accent-color,#ff4e18)] rounded-2xl px-4 py-3 text-base text-white placeholder-white/30 outline-none transition';
   const optionCard =
     'w-full text-left p-4 rounded-2xl bg-white/[0.04] hover:bg-white/[0.07] border border-white/10 transition cursor-pointer flex gap-3 items-start';
 
@@ -453,7 +503,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
       role="dialog"
       aria-modal="true"
       aria-label={t('app.name')}
-      className="fixed inset-0 z-[100] bg-[#0b0c10] text-white flex flex-col overflow-y-auto no-scrollbar"
+      className="fixed inset-0 z-[100] bg-[#0b0c10] text-white flex flex-col overflow-y-auto no-scrollbar safe-area-screen"
       data-testid="onboarding-wizard"
       data-theme-preserve="dark"
     >
@@ -464,7 +514,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
             <button
               type="button"
               onClick={goBack}
-              className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/70 transition cursor-pointer"
+              className="h-11 w-11 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/70 transition cursor-pointer"
               aria-label={t('onboarding.back')}
             >
               <ArrowLeft className="w-4 h-4" />
@@ -482,18 +532,21 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                   />
                 ))}
               </div>
-              <span className="text-[10px] text-white/40 font-mono">
+              <span className="text-[11px] text-white/40 font-mono">
                 {t('onboarding.stepOf', { current: stepIndex, total: sequence.length })}
               </span>
             </>
           ) : (
-            <div className="flex-1" />
+            <div className="flex flex-1 items-center gap-2.5">
+              <span aria-hidden="true"><AppIcon size={22} variant="light" /></span>
+              <span className="max-w-[180px] truncate text-[12px] font-bold tracking-normal text-white/85">Mess&amp;Anger</span>
+            </div>
           )}
           {step === 'welcome' && (
             <button
               type="button"
               onClick={() => setStep('language')}
-              className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[11px] font-medium text-white/70 transition hover:bg-white/[0.08]"
+              className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-white/80 transition hover:bg-white/[0.08]"
             >
               <Globe className="w-3.5 h-3.5" />
               {currentLanguage?.nativeName ?? language.toUpperCase()}
@@ -504,28 +557,51 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
         <div className="flex-1 flex flex-col justify-center gap-4">
           {step === 'welcome' && (
             <div className="text-center space-y-5" data-testid="onboarding-welcome">
-              <div className="mx-auto w-20 h-20 rounded-3xl bg-[var(--nova-accent-color,#ff4e18)]/15 border border-[var(--nova-accent-color,#ff4e18)]/40 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)]">
-                <Sparkles className="w-9 h-9" />
+              <div aria-hidden="true" className="mx-auto flex h-24 w-24 items-center justify-center rounded-[28px] border border-[var(--nova-accent-color,#ff4e18)]/25 bg-[var(--nova-accent-color,#ff4e18)]/[0.08]">
+                <AppIcon size={62} variant="light" />
               </div>
               <div className="space-y-2">
                 <h1 className="text-2xl font-bold tracking-tight">{t('onboarding.welcomeTitle')}</h1>
                 <p className="text-[13px] leading-relaxed text-white/65">{t('onboarding.welcomeBody')}</p>
               </div>
               <div className="space-y-2">
-                <button type="button" className={primaryBtn} onClick={startCreate}>
+                <button type="button" data-testid="onboarding-create" disabled={!canCreateIdentity} className={`${primaryBtn} disabled:opacity-50 disabled:cursor-wait`} onClick={startCreate}>
                   <UserRound className="w-4 h-4" />
                   {t('onboarding.createOption')}
                 </button>
                 <button
                   type="button"
-                  className="w-full py-3 rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.07] text-white/80 text-sm font-semibold transition cursor-pointer flex items-center justify-center gap-2"
+                  disabled={!canStartOnboarding}
+                  className="w-full min-h-12 py-3 rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.07] text-white/80 text-sm font-semibold transition cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-wait"
                   onClick={startRestore}
                 >
                   <KeyRound className="w-4 h-4" />
                   {t('onboarding.restoreOption')}
                 </button>
               </div>
-              <p className="text-[10.5px] leading-relaxed text-white/35">
+              {!isInitialized && (
+                <p role="status" aria-live="polite" className="text-xs text-white/60">
+                  {t('common.loading')}
+                </p>
+              )}
+              {isInitialized && secureStorage === false && (
+                <div data-testid="onboarding-secure-storage-unavailable" role="alert" className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 text-left text-xs leading-relaxed text-amber-200">
+                  <div className="font-semibold">{t('settings.secureStorageUnavailable')}</div>
+                  <p className="mt-1 text-amber-100/80">{t('settings.secureStorageUnavailableHint')}</p>
+                </div>
+              )}
+              {isInitialized && secureStorage !== false && dbAvailable === false && (
+                <div data-testid="onboarding-encrypted-storage-unavailable" role="alert" className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 text-left text-[12px] leading-relaxed text-amber-200">
+                  <div className="font-semibold">{t('settings.encryptedStorageUnavailable')}</div>
+                  <p className="mt-1 text-amber-100/80">{t('settings.secureStorageUnavailableHint')}</p>
+                </div>
+              )}
+              {isInitialized && secureStorage !== false && dbAvailable !== false && !identity && (
+                <p data-testid="onboarding-identity-recovery-required" role="status" className="text-xs leading-relaxed text-amber-200/90">
+                  {t('onboarding.restoreBody')}
+                </p>
+              )}
+              <p className="text-[12px] leading-relaxed text-white/55">
                 {t('settings.lockLocalNote')}
               </p>
             </div>
@@ -565,7 +641,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
           {step === 'choice' && (
             <div className="space-y-3" data-testid="onboarding-choice">
               <h2 className="text-lg font-bold">{t('onboarding.restoreOption')}</h2>
-              <p className="text-[12px] leading-relaxed text-white/60">
+              <p className="text-sm leading-6 text-white/70">
                 {t('onboarding.restoreOptionDesc')}
               </p>
               <button
@@ -622,10 +698,32 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 className={inputCls}
                 maxLength={32}
                 aria-label={t('onboarding.nameLabel')}
+                data-testid="onboarding-name"
+                aria-invalid={nicknameTooShort}
+                aria-describedby="onboarding-nickname-hint onboarding-nickname-length-hint"
               />
-              <p className="text-[11px] text-white/50">{t('onboarding.nicknameHint')}</p>
+              <p id="onboarding-nickname-hint" className="text-xs text-white/60">
+                {t('onboarding.nicknameHint')}
+              </p>
+              {nicknameTooShort && (
+                <div
+                  id="onboarding-nickname-length-hint"
+                  className="rounded-xl border border-amber-400/20 bg-amber-400/[0.06] p-3"
+                  data-testid="onboarding-nickname-too-short"
+                  role="status"
+                  aria-live="polite"
+                >
+                  <p className="text-sm font-semibold text-amber-200">
+                    {t('onboarding.shortNicknameTitle')}
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-white/65">
+                    {t('onboarding.shortNicknameDesc')}
+                  </p>
+                </div>
+              )}
               <button
                 type="button"
+                data-testid="onboarding-nickname-continue"
                 className={primaryBtn}
                 disabled={!normalizedNickname}
                 onClick={() => {
@@ -637,65 +735,6 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
               >
                 {t('onboarding.continue')}
                 <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
-          )}
-
-          {step === 'shortNicknamePayment' && (
-            <div className="space-y-4" data-testid="onboarding-short-nickname-payment">
-              <h2 className="text-lg font-bold">{t('onboarding.shortNicknameTitle')}</h2>
-              <div className="bg-[#1e2029]/80 border border-white/10 rounded-xl p-4">
-                <p className="text-white/80 text-sm leading-relaxed">
-                  {t('onboarding.shortNicknameDesc')}
-                </p>
-                <div className="mt-3 flex items-center gap-2 text-xs text-white/60">
-                  <span className="font-mono bg-[#101118] px-2 py-1 rounded border border-white/10">
-                    @{normalizedNickname.slice(1)}
-                  </span>
-                  <span className="text-[var(--nova-accent-color)]">50 USD</span>
-                </div>
-              </div>
-              {error && (
-                <p className="text-[11px] text-red-400" role="alert" aria-live="assertive">
-                  {error}
-                </p>
-              )}
-              <button
-                type="button"
-                className={primaryBtn}
-                disabled={busy || shortNicknamePending}
-                onClick={async () => {
-                  setBusy(true);
-                  setError('');
-                  try {
-                    // TODO: Implement actual payment flow (e.g., open payment URL)
-                    // For now, simulate successful payment
-                    setShortNicknamePaid(true);
-                    setShortNicknamePending(false);
-                    const next = afterNickname ?? 'phrase';
-                    setAfterNickname(null);
-                    setError('');
-                    setStep(next);
-                  } catch (e) {
-                    console.error('short nickname payment failed', e);
-                    setError(t('premium.errorGeneric') || 'Payment failed');
-                  } finally {
-                    setBusy(false);
-                  }
-                }}
-              >
-                {shortNicknamePending ? t('onboarding.processing') : t('onboarding.payNow')}
-                <ArrowRight className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                className={ghostBtn}
-                disabled={shortNicknamePending}
-                onClick={() => {
-                  setStep('nickname');
-                }}
-              >
-                {t('onboarding.chooseDifferentName')}
               </button>
             </div>
           )}
@@ -720,7 +759,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 className={`${inputCls} font-mono text-[12.5px] resize-none`}
               />
               {error && (
-                <p className="text-[11px] text-red-400" role="alert" aria-live="assertive">
+                <p className="text-xs text-red-400" role="alert" aria-live="assertive">
                   {error}
                 </p>
               )}
@@ -753,7 +792,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
               <p className="text-[12px] leading-relaxed text-white/60">{t('onboarding.identityBody')}</p>
               <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-white/10 bg-white/[0.03] p-3">
                 {words.map((word, index) => (
-                  <span key={`${word}-${index}`} className="text-[11px] font-mono text-white/85">
+                  <span key={`${word}-${index}`} className="text-xs font-mono text-white/90">
                     <span className="text-white/30 mr-1">{index + 1}</span>
                     {word}
                   </span>
@@ -776,12 +815,13 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
               )}
               <p className="text-[10.5px] text-amber-400/90 leading-relaxed">{t('onboarding.seedWarning')}</p>
               {error && (
-                <p className="text-[11px] text-red-400" role="alert" aria-live="assertive">
+                <p className="text-[12px] text-red-400" role="alert" aria-live="assertive">
                   {error}
                 </p>
               )}
               <button
                 type="button"
+                data-testid="onboarding-saved-phrase"
                 className={primaryBtn}
                 onClick={() => {
                   setQuizRound(0);
@@ -828,7 +868,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 ))}
               </div>
               {error && (
-                <p className="text-[11px] text-red-400" role="alert" aria-live="assertive">
+                <p className="text-[12px] text-red-400" role="alert" aria-live="assertive">
                   {error}
                 </p>
               )}
@@ -839,7 +879,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
             <div className="space-y-3" data-testid="onboarding-restore-backup">
               <h2 className="text-lg font-bold">{t('settings.importBackup')}</h2>
               <p className="text-[12px] leading-relaxed text-white/60">{t('onboarding.restoreBackupBody')}</p>
-              <label className="block text-[11px] font-medium text-white/70" htmlFor="onboarding-backup-file">
+              <label className="block text-[12px] font-medium text-white/70" htmlFor="onboarding-backup-file">
                 {t('onboarding.backupFileLabel')}
               </label>
               <input
@@ -853,7 +893,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 }}
                 className="w-full text-xs text-white/70 file:mr-3 file:rounded-xl file:border file:border-white/10 file:bg-white/[0.05] file:px-3 file:py-2 file:text-xs file:text-white/80"
               />
-              <label className="block text-[11px] font-medium text-white/70" htmlFor="onboarding-restore-passphrase">
+              <label className="block text-[12px] font-medium text-white/70" htmlFor="onboarding-restore-passphrase">
                 {t('onboarding.backupPassphrase')}
               </label>
               <input
@@ -868,7 +908,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 className={inputCls}
               />
               {error && (
-                <p className="text-[11px] text-red-400" role="alert" aria-live="assertive">
+                <p className="text-[12px] text-red-400" role="alert" aria-live="assertive">
                   {error}
                 </p>
               )}
@@ -888,6 +928,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
               <h2 className="text-lg font-bold">{t('onboarding.securityTitle')}</h2>
               <p className="text-[12px] leading-relaxed text-white/60">{t('onboarding.securityBody')}</p>
               <input
+                data-testid="onboarding-pin"
                 value={pin}
                 onChange={(event) => {
                   setPinValue(event.target.value.replace(/\D/g, '').slice(0, 4));
@@ -900,6 +941,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 className={`${inputCls} font-mono tracking-[0.4em] text-center`}
               />
               <input
+                data-testid="onboarding-pin-confirm"
                 value={pinConfirm}
                 onChange={(event) => {
                   setPinConfirm(event.target.value.replace(/\D/g, '').slice(0, 4));
@@ -912,12 +954,13 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 className={`${inputCls} font-mono tracking-[0.4em] text-center`}
               />
               {error && (
-                <p className="text-[11px] text-red-400" role="alert" aria-live="assertive">
+                <p className="text-[12px] text-red-400" role="alert" aria-live="assertive">
                   {error}
                 </p>
               )}
               <button
                 type="button"
+                data-testid="onboarding-security-continue"
                 className={primaryBtn}
                 disabled={busy || (!!pin && pin !== pinConfirm)}
                 onClick={() => {
@@ -932,7 +975,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 {t('onboarding.continue')}
                 <ArrowRight className="w-4 h-4" />
               </button>
-              <button type="button" className={ghostBtn} onClick={skipSecurity}>
+              <button type="button" data-testid="onboarding-security-skip" className={ghostBtn} onClick={skipSecurity}>
                 {t('onboarding.skip')}
               </button>
             </div>
@@ -942,7 +985,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
             <div className="space-y-3" data-testid="onboarding-backup">
               <h2 className="text-lg font-bold">{t('settings.exportBackup')}</h2>
               <p className="text-[12px] leading-relaxed text-white/60">{t('onboarding.backupSetupBody')}</p>
-              <label className="block text-[11px] font-medium text-white/70" htmlFor="onboarding-backup-passphrase">
+              <label className="block text-[12px] font-medium text-white/70" htmlFor="onboarding-backup-passphrase">
                 {t('onboarding.backupPassphrase')}
               </label>
               <input
@@ -956,7 +999,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 }}
                 className={inputCls}
               />
-              <label className="block text-[11px] font-medium text-white/70" htmlFor="onboarding-backup-confirm">
+              <label className="block text-[12px] font-medium text-white/70" htmlFor="onboarding-backup-confirm">
                 {t('onboarding.backupConfirmPassphrase')}
               </label>
               <input
@@ -971,7 +1014,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 className={inputCls}
               />
               {error && (
-                <p className="text-[11px] text-red-400" role="alert" aria-live="assertive">
+                <p className="text-[12px] text-red-400" role="alert" aria-live="assertive">
                   {error}
                 </p>
               )}
@@ -986,6 +1029,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
               </button>
               <button
                 type="button"
+                data-testid="onboarding-backup-skip"
                 className={ghostBtn}
                 onClick={() => {
                   setBackupPassphrase('');
@@ -1027,11 +1071,11 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 </div>
               )}
               {error && (
-                <p className="text-[11px] text-red-400" role="alert" aria-live="assertive">
+                <p data-testid="onboarding-finish-error" className="text-[12px] text-red-400" role="alert" aria-live="assertive">
                   {error}
                 </p>
               )}
-              <button type="button" className={primaryBtn} disabled={busy} onClick={finish}>
+              <button type="button" data-testid="onboarding-start-messaging" className={primaryBtn} disabled={busy} onClick={finish}>
                 {t('onboarding.startMessaging')}
               </button>
             </div>

@@ -179,4 +179,4 @@ self.addEventListener('message', (event) => {
   }
 });
 
-console.log('[SW] Nova Messenger Service Worker loaded');
+console.log('[SW] Mess&Anger Service Worker loaded');

@@ -32,18 +32,18 @@
 
 ---
 
-## Phase 3: Native Push + Background Fetch — **COMPLETE** (9 components)
+## Phase 3: Native notifications and sync — **PARTIAL** (native FCM/APNs and OS background fetch are not integrated)
 
 | Task | Status | Files |
 |------|--------|-------|
-| Cargo.toml: tauri-plugin-push, background-fetch, notification | ✅ Done | `src-tauri/Cargo.toml` |
-| Native push handler (FCM/APNs) with Tauri commands | ✅ Done | `src-tauri/src/push.rs` |
-| Lib.rs: push/background-fetch/notification plugins + mobile init | ✅ Done | `src-tauri/src/lib.rs` |
+| Cargo.toml: notification plugin only (no native FCM/APNs crate available) | ✅ Done | `src-tauri/Cargo.toml` |
+| Native FCM/APNs push | ⚠️ Not integrated; native registration is disabled until a real provider is added | `src/lib/notifications/push.ts` |
+| Lib.rs: notification plugin + mobile init | ✅ Done | `src-tauri/src/lib.rs` |
 | Mobile capabilities (push, notification, background-fetch) | ✅ Done | `src-tauri/capabilities/mobile.json` |
 | Platform detection utility | ✅ Done | `src/lib/utils/platform.ts` |
 | Unified push service (web + native) | ✅ Done | `src/lib/notifications/push.ts` |
 | Service worker for web push (caching, push events, background sync) | ✅ Done | `public/sw.js` |
-| Background fetch service (native + web APIs) | ✅ Done | `src/lib/background/backgroundFetch.ts` |
+| Background sync service | ⚠️ Native uses foreground/resume sync; web uses Background Fetch/Periodic Sync where available | `src/lib/background/backgroundFetch.ts` |
 | Main.tsx: initialize push + background fetch on startup | ✅ Done | `src/main.tsx` |
 
 ---

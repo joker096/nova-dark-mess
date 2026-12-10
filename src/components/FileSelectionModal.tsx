@@ -307,7 +307,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
   const getDocTypeBadge = (type: string) => {
     switch (type) {
       case 'pdf':
-        return <span className="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30">PDF</span>;
+        return <span className="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-[var(--danger-soft)] text-[var(--danger)] border border-[var(--danger)]/30">PDF</span>;
       case 'doc':
         return <span className="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-blue-500/20 text-blue-400 border border-blue-500/30">DOC</span>;
       case 'sheet':

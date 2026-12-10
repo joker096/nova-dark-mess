@@ -21,8 +21,6 @@ const mocks = vi.hoisted(() => ({
   migrateInbox: vi.fn(),
   checkTorRunning: vi.fn(),
   toDataURL: vi.fn(),
-  purchasePremiumGiftCode: vi.fn(),
-  clearPendingPremiumGiftOrder: vi.fn(),
 }));
 
 vi.mock('qrcode', () => ({ toDataURL: mocks.toDataURL }));
@@ -106,13 +104,6 @@ vi.mock('../lib/anon/tor', async (importOriginal) => {
   };
 });
 
-vi.mock('../lib/premium', async (importOriginal) => ({
-  // Keep the pure helpers real so `isPremium()` and friends keep working.
-  ...(await importOriginal<typeof import('../lib/premium')>()),
-  purchasePremiumGiftCode: mocks.purchasePremiumGiftCode,
-  clearPendingPremiumGiftOrder: mocks.clearPendingPremiumGiftOrder,
-}));
-
 function stateWithContact(id: string) {
   const signingKey = generateQueueSigningKeyPair().privateKey;
   const contact = {
@@ -172,10 +163,6 @@ describe('AnonymousMessengerScreen', () => {
     mocks.migrateInbox.mockResolvedValue(null);
     mocks.checkTorRunning.mockResolvedValue({ ok: true, port: 9050 });
     mocks.toDataURL.mockResolvedValue('data:image/png;base64,qr');
-    mocks.purchasePremiumGiftCode.mockResolvedValue({
-      ok: true,
-      giftCode: `NOVA-GIFT-${'A'.repeat(32)}`,
-    });
     mocks.createInvitation.mockResolvedValue({
       // `createInvitation` resolves to an Invitation (`{ inbox, invite }`), and
       // the screen reads `invitation.inbox`; a bare inbox fails its guard.
@@ -965,53 +952,41 @@ describe('AnonymousMessengerScreen', () => {
     });
   }, 30000);
 
-  it('purchases a gift and sends its one-time code to the selected saved contact', async () => {
-    const { contact, state } = stateWithContact('peer-1');
+  it('does not offer a new Premium gift purchase while payments are paused', async () => {
+    const { state } = stateWithContact('peer-no-gift-purchase');
     mocks.db.loadSetting.mockResolvedValue(state);
 
     render(<AnonymousMessengerScreen onBack={vi.fn()} />);
     await screen.findByRole('heading', { name: 'Contacts' });
-    fireEvent.click(screen.getByRole('button', { name: 'Gift Premium · 30 days ($3.90)' }));
 
-    await screen.findByText('Gift code sent in an encrypted message.');
-    expect(mocks.purchasePremiumGiftCode).toHaveBeenCalledWith('peer-1');
-    expect(mocks.sendContactMessage).toHaveBeenCalledWith(
-      expect.anything(),
-      contact,
-      expect.stringContaining(`NOVA-GIFT-${'A'.repeat(32)}`),
-      { standbyTransport: null },
-    );
-    expect(mocks.clearPendingPremiumGiftOrder).toHaveBeenCalledTimes(1);
-    const finalState = mocks.db.saveSetting.mock.calls.at(-1)?.[1] as typeof state & {
-      pendingPremiumGift?: unknown;
-      contacts: Array<{ messages: Array<{ body: string; status: string }> }>;
-    };
-    expect(finalState.pendingPremiumGift).toBeUndefined();
-    expect(finalState.contacts[0].messages.at(-1)).toMatchObject({
-      body: expect.stringContaining(`NOVA-GIFT-${'A'.repeat(32)}`),
-      status: 'sent',
-    });
+    expect(screen.queryByRole('button', { name: 'Gift Premium · 30 days ($3.90)' })).toBeNull();
+    expect(mocks.sendContactMessage).not.toHaveBeenCalled();
   }, 30000);
 
-  it('keeps a paid gift for retry when encrypted delivery fails', async () => {
+  it('retains retry delivery for an already-paid gift without starting another payment', async () => {
     const { state } = stateWithContact('peer-2');
-    mocks.db.loadSetting.mockResolvedValue(state);
+    const paidGift = {
+      contactId: 'peer-2',
+      code: `NOVA-GIFT-${'A'.repeat(32)}`,
+      messageId: 'gift-message-existing',
+      createdAt: Date.now() - 1_000,
+    };
+    mocks.db.loadSetting.mockResolvedValue({ ...state, pendingPremiumGift: paidGift });
     mocks.sendContactMessage.mockResolvedValueOnce(null).mockResolvedValueOnce({ ok: true });
 
     render(<AnonymousMessengerScreen onBack={vi.fn()} />);
     await screen.findByRole('heading', { name: 'Contacts' });
-    fireEvent.click(screen.getByRole('button', { name: 'Gift Premium · 30 days ($3.90)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Retry gift delivery' }));
     await screen.findByText('Gift paid, but the message was not sent. Retry delivery.');
 
     const failedState = mocks.db.saveSetting.mock.calls.at(-1)?.[1] as {
       pendingPremiumGift?: { code: string };
     };
-    expect(failedState.pendingPremiumGift?.code).toBe(`NOVA-GIFT-${'A'.repeat(32)}`);
+    expect(failedState.pendingPremiumGift?.code).toBe(paidGift.code);
     expect(screen.getByRole('button', { name: 'Retry gift delivery' })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Retry gift delivery' }));
     await screen.findByText('Gift code sent in an encrypted message.');
-    expect(mocks.purchasePremiumGiftCode).toHaveBeenCalledTimes(1);
     expect(mocks.sendContactMessage).toHaveBeenCalledTimes(2);
   }, 30000);
 

@@ -196,7 +196,7 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ onBack }) => {
                 <div className={`p-3 rounded-xl bg-gradient-to-br ${card.color} text-[var(--nova-text-primary)] shadow-lg`}>
                   <Icon className="w-5 h-5" />
                 </div>
-                <div className={`flex items-center gap-0.5 text-xs font-semibold ${card.isPositive ? 'text-emerald-400' : 'text-rose-400'}`}>
+                <div className={`flex items-center gap-0.5 text-xs font-semibold ${card.isPositive ? 'text-emerald-400' : 'text-[var(--danger)]'}`}>
                   {card.isPositive ? <ArrowUpRight className="w-3.5 h-3.5" /> : <ArrowDownRight className="w-3.5 h-3.5" />}
                   {card.change}
                 </div>

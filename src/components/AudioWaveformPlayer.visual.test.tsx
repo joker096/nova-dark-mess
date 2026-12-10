@@ -74,13 +74,13 @@ describe('AudioWaveformPlayer visual snapshot', () => {
     // без проигрывания оба показателя показывают длительность
     expect(screen.getAllByText('0:10')).toHaveLength(2);
     const timeRow = document.querySelector('.font-mono')!;
-    expect(timeRow.className).toContain('text-white/50');
+    expect(timeRow.className).toContain('text-[var(--nova-text-muted)]');
   });
 
   it('renders speed multiplier pill', () => {
     render(<AudioWaveformPlayer voiceNote={voiceNote} showSpeedButton />);
     const pill = screen.getByText('1x').closest('button')!;
-    expect(pill.className).toContain('bg-white/10');
+    expect(pill.className).toContain('bg-[var(--nova-surface)]');
     expect(pill.className).toContain('rounded-full');
   });
 

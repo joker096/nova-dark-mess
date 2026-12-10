@@ -10,10 +10,8 @@ vi.mock('../../context/LanguageContext', () => ({
   useLanguage: () => ({ t: (key: string, fallback?: string) => fallback ?? key }),
 }));
 
-const checkout = vi.fn();
-
 vi.mock('../../hooks/usePremium', () => ({
-  usePremium: () => ({ premium: false, checkout }),
+  usePremium: () => ({ premium: false }),
 }));
 
 vi.mock('../LazyMedia', () => ({
@@ -40,6 +38,22 @@ vi.mock('../../lib/gif/gifSearch', () => ({
 }));
 
 const firstSticker = STICKER_PACKS[0].stickers[0];
+const paidTestPack = {
+  id: 'ci-premium-lock-test',
+  name: 'CI Premium Lock Test',
+  icon: '⭐',
+  description: 'Synthetic premium-only fixture used to test client-side access gating.',
+  category: 'test',
+  access: 'premium' as const,
+  stickers: [{
+    id: 'ci-locked-sticker',
+    packId: 'ci-premium-lock-test',
+    packName: 'CI Premium Lock Test',
+    name: 'Paid only',
+    emoji: '⭐',
+    access: 'premium' as const,
+  }],
+};
 const defaultProps = {
   isOpen: true,
   onClose: vi.fn(),
@@ -125,14 +139,31 @@ describe('StickerPickerDrawer', () => {
     expect(onPreferencesChange).toHaveBeenCalledWith({ stickerSize: 'md', insertInsteadOfSend: true });
   });
 
-  it('opens the premium sheet from the premium filter', () => {
+  it('keeps premium sticker filtering available without a purchase callout', () => {
     render(<StickerPickerDrawer {...defaultProps} />);
 
     fireEvent.click(screen.getByText('Premium'));
 
-    // Free user: the unlock CTA is shown instead of premium-only packs.
-    expect(screen.getByText('Unlock all premium stickers')).toBeTruthy();
-    expect(checkout).not.toHaveBeenCalled();
+    expect(screen.queryByText('Unlock all premium stickers')).toBeNull();
+  });
+
+  it('keeps locked premium stickers unavailable while purchases are paused', () => {
+    const onSendSticker = vi.fn();
+    STICKER_PACKS.push(paidTestPack);
+
+    try {
+      render(<StickerPickerDrawer {...defaultProps} onSendSticker={onSendSticker} />);
+      fireEvent.click(screen.getByText('Premium'));
+
+      const locked = stickerButton('Paid only');
+      expect(locked.disabled).toBe(true);
+      fireEvent.click(locked);
+
+      expect(onSendSticker).not.toHaveBeenCalled();
+    } finally {
+      const index = STICKER_PACKS.findIndex((pack) => pack.id === paidTestPack.id);
+      if (index >= 0) STICKER_PACKS.splice(index, 1);
+    }
   });
 
   it('filters GIFs by search query', async () => {

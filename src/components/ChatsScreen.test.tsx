@@ -3,7 +3,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { ChatsScreen } from './ChatsScreen';
-import { loadAccount } from '../lib/account/account';
 
 vi.mock('../context/LanguageContext', () => ({
   useLanguage: () => ({
@@ -56,12 +55,59 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     expect(screen.queryByRole('button', { name: 'meshMap.title' })).toBeNull();
   });
 
-  it('shows only the nickname beside the avatar, without greeting or unread text', () => {
+  it('renders the mobile bottom navigation as icons only while keeping accessible names', () => {
+    renderChats();
+    for (const label of ['chats.title', 'channels', 'folders', 'settings.title']) {
+      const button = screen.getByRole('button', { name: label });
+      expect(button.textContent?.trim()).toBe('');
+      expect(button.getAttribute('aria-label')).toBe(label);
+      expect(button.getAttribute('title')).toBe(label);
+      expect(button.querySelector('svg')).toHaveAttribute('fill', 'none');
+      expect(button.querySelector('svg')).toHaveAttribute('stroke-width');
+    }
+    const activeTab = screen.getByRole('button', { name: 'chats.title' });
+    expect(activeTab).toHaveAttribute('aria-current', 'page');
+    expect(activeTab.style.color).toBe('var(--nova-accent-text, var(--nova-accent-color))');
+    expect(activeTab.querySelector('span')?.getAttribute('style')).toContain('background-color: var(--nova-accent-color)');
+    expect(screen.getByTestId('chats-mobile-nav').className).toContain('backdrop-blur-2xl');
+    expect(screen.getByRole('button', { name: 'chats.title' }).className).toContain('h-12');
+  });
+
+  it('keeps the chat header compact with no account login or nickname text', () => {
     renderChats();
 
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(loadAccount().nickname);
+    expect(screen.queryByTestId('chats-account-nickname')).toBeNull();
+    expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
     expect(screen.queryByText('chats.greeting')).toBeNull();
     expect(screen.queryByText('chats.unreadCount')).toBeNull();
+    expect(screen.getByRole('button', { name: 'profile.title' })).toBeTruthy();
+  });
+
+  it('keeps the chat header focused on starting a conversation while purchases are paused', () => {
+    renderChats();
+
+    const actions = screen.getByTestId('chats-header-actions');
+    const buttons = actions.querySelectorAll('button');
+    expect(buttons).toHaveLength(1);
+    expect(screen.getByTestId('chats-new-chat-button')).toBeTruthy();
+    expect(screen.queryByTestId('open-premium')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'common.contacts' })).toBeNull();
+  });
+
+  it('keeps bulk selection available outside the header', () => {
+    renderChats();
+
+    expect(screen.queryByTestId('chats-select-mode')).toBeTruthy();
+    expect(screen.queryByTestId('chats-header-actions')?.querySelector('[data-testid="chats-select-mode"]')).toBeNull();
+    fireEvent.click(screen.getByTestId('chats-select-mode'));
+    expect(screen.getByRole('button', { name: 'common.cancel' })).toBeTruthy();
+  });
+
+  it('keeps AI actions and sparkle icons out of the chat list header', () => {
+    renderChats();
+    const actions = screen.getByTestId('chats-header-actions');
+    expect(actions.querySelector('[aria-label*="AI"], [title*="AI"]')).toBeNull();
+    expect(actions.querySelector('svg.lucide-sparkles')).toBeNull();
   });
 
   it('clears a chat unread badge when that conversation is opened', () => {
@@ -82,10 +128,13 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     expect(onOpenFolders).toHaveBeenCalledTimes(1);
   });
 
-  it('opens the isolated anonymous messenger when the header action is clicked', () => {
+  it('keeps the contacts action inside the new conversation flow, not the header', () => {
     const onOpenAnonymous = vi.fn();
     renderChats({ onOpenAnonymous });
-    fireEvent.click(screen.getByRole('button', { name: 'Contacts' }));
+
+    expect(screen.queryByRole('button', { name: 'common.contacts' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'chats.newChat' }));
+    fireEvent.click(screen.getByRole('button', { name: 'contact.shareTitle' }));
     expect(onOpenAnonymous).toHaveBeenCalledTimes(1);
   });
 
@@ -94,11 +143,18 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     renderChats({ onOpenAnonymous });
 
     fireEvent.click(screen.getByRole('button', { name: 'chats.newChat' }));
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Add a new contact with a link or QR code' }),
-    );
+    expect(screen.getByRole('dialog', { name: 'chat.newConversation' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'contact.shareTitle' }));
 
     expect(onOpenAnonymous).toHaveBeenCalledTimes(1);
+  });
+
+  it('closes the new conversation dialog on Escape', () => {
+    renderChats({ onOpenAnonymous: vi.fn() });
+    fireEvent.click(screen.getByRole('button', { name: 'chats.newChat' }));
+    expect(screen.getByRole('dialog', { name: 'chat.newConversation' })).toBeTruthy();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog', { name: 'chat.newConversation' })).toBeNull();
   });
 
 });
@@ -131,7 +187,9 @@ describe('ChatsScreen - forwardRef openFolderModal', () => {
       />,
     );
     const handle = refCallback.mock.calls[0][0];
-    handle.openFolderModal();
+    act(() => {
+      handle.openFolderModal();
+    });
     expect(screen.getByTestId('folder-modal')).toBeTruthy();
   });
 });
@@ -241,11 +299,18 @@ describe('ChatsScreen - join request indicators', () => {
 });
 
 describe('ChatsScreen - horizontal lists hide scrollbar', () => {
-  it('quick search chips list uses no-scrollbar (no visible slider)', () => {
+  it('keeps quick search presets out of the default viewport and reveals them on focus', () => {
     renderChats();
+    expect(screen.queryByTestId('quick-search-chips')).toBeNull();
+    const search = screen.getByPlaceholderText('chats.searchPlaceholder');
+    fireEvent.focus(search);
     const list = screen.getByTestId('quick-search-chips');
+    expect(list.className).toContain('overscroll-x-contain');
+    expect(list.querySelector('span')?.className).toContain('sr-only');
     expect(list.className).toContain('no-scrollbar');
     expect(list.className).not.toContain('scrollbar-x');
+    fireEvent.blur(search);
+    expect(screen.queryByTestId('quick-search-chips')).toBeNull();
   });
 
   it('stories row uses no-scrollbar (no visible slider)', () => {
@@ -255,6 +320,14 @@ describe('ChatsScreen - horizontal lists hide scrollbar', () => {
     expect(list.className).not.toContain('scrollbar-x');
   });
 
+  it('renders the add-story action as a circular avatar target', () => {
+    renderChats();
+    const addStory = screen.getByTestId('add-story-button');
+    expect(addStory.className).toContain('w-[76px] h-[96px]');
+    expect(addStory.firstElementChild?.className).toContain('w-[68px] h-[68px] rounded-full');
+    expect(addStory.className).not.toContain('rounded-[20px]');
+  });
+
   it('folder tabs use no-scrollbar (no visible slider)', () => {
     renderChats();
     const list = screen.getByTestId('folder-tabs');
@@ -262,6 +335,33 @@ describe('ChatsScreen - horizontal lists hide scrollbar', () => {
     expect(list.className).not.toContain('scrollbar-x');
   });
 });
+
+
+  it('keeps chat search readable and verifies live filtering', () => {
+    renderChats();
+    const search = screen.getByPlaceholderText('chats.searchPlaceholder') as HTMLInputElement;
+    expect(search.className).toContain('text-[15px]');
+    expect(search.className).toContain('min-h-11');
+    expect(search.getAttribute('type')).toBe('search');
+    expect(search.getAttribute('enterkeyhint')).toBe('search');
+    expect(screen.getByTestId('chats-search-bar').className).toContain('min-h-12');
+    expect(screen.getByTestId('chats-search-bar').className).toContain('focus-within:shadow-[0_0_0_1px_');
+    expect(screen.getByTestId('chats-search-bar').className).not.toContain('0_0_0_3px_');
+
+    fireEvent.change(search, { target: { value: 'Katie' } });
+    expect(screen.getByText(/Matching Chats/)).toBeTruthy();
+    const clearSearch = screen.getByTestId('chats-search-bar').querySelector('button');
+    expect(clearSearch?.className).toContain('min-h-11 min-w-11');
+    expect(screen.getByRole('button', { name: /Chats filter/ }).className).toContain('min-h-11');
+  });
+
+  it('gives focused quick-search chips a comfortable touch height', () => {
+    renderChats();
+    fireEvent.focus(screen.getByPlaceholderText('chats.searchPlaceholder'));
+    const chips = screen.getByTestId('quick-search-chips').querySelectorAll('button');
+    expect(chips.length).toBeGreaterThan(0);
+    for (const chip of chips) expect(chip.className).toContain('min-h-11');
+  });
 
 describe('ChatsScreen - one-handed FAB side', () => {
   beforeEach(() => {
@@ -309,3 +409,18 @@ describe('ChatsScreen - one-handed FAB side', () => {
     expect(fab().getAttribute('data-fab-side')).toBe('left');
   });
 });
+
+describe('ChatsScreen - accessible mobile touch targets', () => {
+  it('keeps header actions at least 44px and exposes the search keyboard shortcut', () => {
+    renderChats();
+    for (const label of ['profile.title', 'chats.newChat', 'common.select common.chats']) {
+      const button = screen.getByRole('button', { name: label });
+      expect(button.className).toContain('min-h-11');
+      expect(button.className).toContain('min-w-11');
+    }
+    const search = screen.getByPlaceholderText('chats.searchPlaceholder') as HTMLInputElement;
+    expect(search.getAttribute('aria-keyshortcuts')).toBe('Control+K Meta+K');
+    expect(search.autocomplete).toBe('off');
+  });
+});
+

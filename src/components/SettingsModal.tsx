@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { X, Check, Bell, Lock, Database, Palette, Info, Languages, Download, Upload, FileText, Moon, Monitor, Sun, Copy, AlertTriangle, Sparkles, DollarSign, Send, BarChart3, ChevronRight, ShieldAlert, Megaphone, RotateCcw, Ban, Settings, Hand, MapPin, Plus, Film, Bot, Cloud, HardDrive, Trash2, Globe, UserRound, Users, Phone, Clock, ShieldCheck, MessageSquare, VolumeX, Star } from 'lucide-react';
+import { X, Check, Bell, Lock, Database, Palette, Info, Languages, Download, Upload, FileText, Moon, Monitor, Sun, Copy, AlertTriangle, Send, BarChart3, ChevronRight, ShieldAlert, Megaphone, RotateCcw, Ban, Settings, Hand, MapPin, Plus, Film, Bot, Cloud, HardDrive, Trash2, Globe, UserRound, Users, Phone, Clock, ShieldCheck, MessageSquare, VolumeX, Star } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSecurity } from '../hooks/useSecurity';
 import { pendingConsent, sanitizeManifest, type InstalledBot } from '../lib/bots/runtime';
 import type { BotManifest, BotPermission } from '../lib/bots/types';
 import { createAnonymousIdentity } from '../lib/crypto/identity';
 import { usePremium } from '../hooks/usePremium';
+import { activatePremiumLicense } from '../lib/premium';
 import { resetOnboarding } from '../lib/onboarding';
 import { PIN_HASH_KEY, PIN_ENABLED_KEY } from '../context/SecurityContext';
 import { createKeychain } from '../lib/storage/keychain';
@@ -53,7 +54,6 @@ import {
 } from '../lib/notifications/notificationPrefs';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
-import { CryptoCheckoutModal } from './CryptoCheckoutModal';
 import { LegalModal } from './LegalModal';
 import { SanctionScreen } from './SanctionScreen';
 import { AccountSwitcher } from './AccountSwitcher';
@@ -147,7 +147,7 @@ const THEME_OPTIONS: Array<{ value: 'light' | 'dark' | 'system'; icon: React.Rea
 ];
 
 const CHAT_COLOR_OPTIONS: Array<{ value: 'default' | 'sapphire' | 'amethyst' | 'emerald'; grad: string }> = [
-  { value: 'default', grad: 'from-[var(--nova-accent-color,#ff521a)] to-[var(--nova-accent-color,#ff3b00)]' },
+  { value: 'default', grad: 'from-[#244e58] to-[#4f8580]' },
   { value: 'sapphire', grad: 'from-[var(--chat-theme-sapphire-from)] to-[var(--chat-theme-sapphire-to)]' },
   { value: 'amethyst', grad: 'from-[var(--chat-theme-amethyst-from)] to-[var(--chat-theme-amethyst-to)]' },
   { value: 'emerald', grad: 'from-[var(--chat-theme-emerald-from)] to-[var(--chat-theme-emerald-to)]' },
@@ -168,7 +168,7 @@ const SectionHeader: React.FC<{ icon: React.ReactNode; title: string }> = ({ ico
     <div className="w-6 h-6 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]">
       {icon}
     </div>
-    <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--nova-text-muted)]">{title}</span>
+    <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--nova-text-muted)]">{title}</span>
   </div>
 );
 
@@ -182,7 +182,7 @@ const ToggleRow: React.FC<{ label: string; enabled: boolean; onToggle: () => voi
     role="switch"
     aria-checked={enabled}
     onClick={onToggle}
-    className="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition group cursor-pointer"
+    className="w-full min-h-11 flex items-center justify-between gap-3 py-2 px-2 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition group cursor-pointer"
   >
     <span className="text-[13px] text-[var(--nova-text-primary)] group-hover:text-[var(--nova-text-primary)] transition">{label}</span>
     <span
@@ -216,7 +216,7 @@ const PrivacyScopeSelector: React.FC<{ value: PrivacyScope; onChange: (v: Privac
           key={s.value}
           type="button"
           onClick={() => onChange(s.value)}
-          className={`px-2 py-1 rounded-lg text-[10px] font-medium transition cursor-pointer ${
+          className={`min-h-11 px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer ${
             value === s.value
               ? 'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] shadow-sm'
               : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]'
@@ -246,7 +246,7 @@ const NotificationLevelSelector: React.FC<{ value: NotificationLevel; onChange: 
           key={l.value}
           type="button"
           onClick={() => onChange(l.value)}
-          className={`px-2 py-1 rounded-lg text-[10px] font-medium transition cursor-pointer ${
+          className={`min-h-11 px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer ${
             value === l.value
               ? 'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] shadow-sm'
               : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]'
@@ -272,7 +272,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 }) => {
   const { t } = useLanguage();
   const dialogRef = useFocusTrap<HTMLDivElement>(isOpen, onClose);
-  const { premium, loading, checkout, canUse, freeDaysRemaining, minSubscriptionCost } = usePremium();
+  const { canUse } = usePremium();
   const [prefs, setPrefs] = useState<Prefs>(loadPrefs);
   const {
     identity,
@@ -308,7 +308,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     }
   });
   const [backupModal, setBackupModal] = useState<{ open: boolean; mode: 'export' | 'import' } | null>(null);
-  const [cryptoModalOpen, setCryptoModalOpen] = useState(false);
+  const [premiumLicenseInput, setPremiumLicenseInput] = useState('');
+  const [premiumLicenseBusy, setPremiumLicenseBusy] = useState(false);
+  const [premiumLicenseError, setPremiumLicenseError] = useState('');
+  const [premiumLicenseStatus, setPremiumLicenseStatus] = useState('');
   const [exportPassphrase, setExportPassphrase] = useState('');
   const [importPassphrase, setImportPassphrase] = useState('');
   const [importFile, setImportFile] = useState<File | null>(null);
@@ -776,6 +779,35 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
   };
 
+  const handleActivatePremiumLicense = useCallback(async () => {
+    const license = premiumLicenseInput.trim();
+    if (!license || premiumLicenseBusy) return;
+
+    setPremiumLicenseBusy(true);
+    setPremiumLicenseError('');
+    setPremiumLicenseStatus('');
+    try {
+      const result = await activatePremiumLicense(license);
+      if (!result.ok) {
+        setPremiumLicenseError(t('premium.errorGeneric'));
+        return;
+      }
+      setPremiumLicenseInput('');
+      setPremiumLicenseStatus(t('premium.active'));
+      // Notify mounted Premium feature gates to re-read the newly stored entitlement.
+      window.dispatchEvent(new Event('focus'));
+    } catch {
+      setPremiumLicenseError(t('premium.errorGeneric'));
+    } finally {
+      setPremiumLicenseBusy(false);
+    }
+  }, [premiumLicenseInput, premiumLicenseBusy, t]);
+
+  // Keep every hook unconditional: SettingsModal is mounted while closed
+  // and becomes visible when the user opens Settings.
+  const [exporting, setExporting] = useState(false);
+  const [exportMsg, setExportMsg] = useState<string | null>(null);
+
   if (!isOpen) return null;
 
   const updatePrivacyPref = (metadataMinimization: boolean) => {
@@ -890,9 +922,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     // Recompute storage usage after clearing
     void computeStorageUsage();
   };
-
-  const [exporting, setExporting] = useState(false);
-  const [exportMsg, setExportMsg] = useState<string | null>(null);
 
   const handleExportMyData = async () => {
     setExporting(true);
@@ -1263,6 +1292,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="settings-title"
+        data-testid="settings-dialog"
         className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md text-[var(--nova-text-primary)] shadow-2xl max-h-[calc(100dvh-2rem-var(--nova-safe-top)-var(--nova-safe-bottom))] sm:max-h-[88vh] flex flex-col animate-in slide-in-from-bottom-4 duration-300 overflow-hidden"
       >
         <div className="flex items-center justify-between p-4 pb-3 border-b border-[var(--nova-border-subtle)] shrink-0">
@@ -1277,7 +1307,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+            className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
             aria-label={t('common.close')}
             title={t('common.close')}
           >
@@ -1386,18 +1416,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
             <div className="flex gap-1">
               {CHAT_COLOR_OPTIONS.map((opt) => {
-                const label = opt.value === 'default' ? t('settings.chatColorDefault') : opt.value === 'sapphire' ? t('settings.chatColorSapphire') : opt.value === 'amethyst' ? t('settings.chatColorAmethyst') : t('settings.chatColorEmerald');
+                const label = opt.value === 'default' ? t('settings.chatColorDefault') : opt.value === 'sapphire' ? t('settings.chatColorSapphire') : opt.value === 'amethyst' ? t('settings.chatColorCopper', { defaultValue: 'Copper' }) : t('settings.chatColorEmerald');
                 return (
                     <button
                     key={opt.value}
                     type="button"
+                    disabled={opt.value !== 'default' && !canUse('chat_themes')}
                     aria-disabled={opt.value !== 'default' && !canUse('chat_themes')}
                     aria-label={label}
                     onClick={() => {
-                      if (opt.value !== 'default' && !canUse('chat_themes')) {
-                        checkout();
-                        return;
-                      }
+                      if (opt.value !== 'default' && !canUse('chat_themes')) return;
                       setChatColorTheme(opt.value);
                       try {
                         localStorage.setItem(CHAT_THEME_KEY, opt.value);
@@ -1432,61 +1460,49 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </div>
 
           <SectionHeader
-            icon={<Sparkles className="w-3.5 h-3.5" />}
-            title={t('settings.premium')}
+            icon={<Lock className="w-3.5 h-3.5" />}
+            title={t('premium.activate')}
           />
-          <div className="py-1">
-            <div className="text-[13px] text-[var(--nova-text-primary)] mb-1.5 px-1">
-              {t('settings.premiumDesc')}
-            </div>
-
-            {freeDaysRemaining() > 0 && (
-              <div className="mb-2 px-1 py-1.5 rounded-xl border border-[var(--nova-accent-color)]/40 bg-[var(--nova-accent-color)]/10 text-xs text-[var(--nova-accent-color)]">
-                {t('settings.premiumFreeTrial', { days: freeDaysRemaining() })}
-              </div>
-            )}
-
-            <button
-              onClick={async () => {
-                const result = await checkout();
-                if (!result.ok && result.error) {
-                  // Show error via toast or inline
-                  alert(result.error);
-                }
-              }}
-              className={`w-full py-2.5 px-4 rounded-xl border transition cursor-pointer active:scale-95 flex items-center justify-center gap-2 shadow-md ${
-                premium
-                  ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] border-[var(--nova-accent-color)] shadow-lg shadow-[var(--nova-accent-color)]/25'
-                  : 'bg-[var(--nova-overlay-weak)] border-transparent text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] hover:border-[var(--nova-accent-color)]/30'
-              }`}
-              disabled={loading || premium}
+          <div className="px-1 pb-2 space-y-2" data-testid="premium-license-activation">
+            <label
+              htmlFor="premium-license-input"
+              className="block text-[11px] text-[var(--nova-text-muted)]"
             >
-              {loading ? (
-                <span className="animate-pulse">Loading...</span>
-              ) : premium ? (
-                <>
-                  <Check className="w-4 h-4" />
-                  <span>{t('settings.premiumActive')}</span>
-                </>
-              ) : (
-                <>
-                  <Sparkles className="w-4 h-4" />
-                  <span>
-                    {t('settings.premiumUpgrade')} •{' '}
-                    {minSubscriptionCost / 100} {t('settings.premiumCurrency')}
-                  </span>
-                </>
-              )}
-            </button>
+              {t('premium.licensePrompt')}
+            </label>
+            <input
+              id="premium-license-input"
+              type="text"
+              value={premiumLicenseInput}
+              onChange={(event) => {
+                setPremiumLicenseInput(event.target.value);
+                setPremiumLicenseError('');
+                setPremiumLicenseStatus('');
+              }}
+              placeholder="MA1… / NOVA-GIFT-…"
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              className="w-full rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] px-3 py-2 text-xs font-mono text-[var(--nova-text-primary)]"
+            />
             <button
               type="button"
-              onClick={() => setCryptoModalOpen(true)}
-              disabled={premium}
-              className="w-full py-2 rounded-xl border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] text-xs font-medium transition cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
+              onClick={() => void handleActivatePremiumLicense()}
+              disabled={premiumLicenseBusy || !premiumLicenseInput.trim()}
+              className="w-full rounded-xl border border-[var(--nova-border-subtle)] px-3 py-2 text-xs font-medium text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] disabled:cursor-not-allowed disabled:opacity-40"
             >
-              <DollarSign className="w-3.5 h-3.5 mr-1.5" />
-              {t('premium.cryptoTitle')}
+              {premiumLicenseBusy ? t('premium.checking') : t('premium.activate')}
             </button>
+            {premiumLicenseError && (
+              <p className="text-[11px] text-red-400" role="alert" aria-live="assertive">
+                {premiumLicenseError}
+              </p>
+            )}
+            {premiumLicenseStatus && (
+              <p data-testid="premium-license-status" className="text-[11px] text-[var(--nova-accent-color)]" role="status" aria-live="polite">
+                {premiumLicenseStatus}
+              </p>
+            )}
           </div>
 
           <SectionHeader
@@ -2749,7 +2765,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </h3>
               <button
                 onClick={() => setBackupModal(null)}
-                className="w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
                 aria-label={t('common.close')}
               >
                 <X className="w-4 h-4" />
@@ -2907,7 +2923,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('settings.showSeedPhrase')}</h3>
               <button
                 onClick={() => setShowSeedPhraseModal(false)}
-                className="w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
                 aria-label={t('common.close')}
               >
                 <X className="w-4 h-4" />
@@ -2947,17 +2963,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
       )}
 
-      {/* Crypto Premium Checkout Modal */}
-      {cryptoModalOpen && (
-        <CryptoCheckoutModal
-          isOpen={cryptoModalOpen}
-          onClose={() => setCryptoModalOpen(false)}
-          onSuccess={() => {
-            setCryptoModalOpen(false);
-          }}
-        />
-      )}
-
       {/* Moderation / appeals */}
       {moderationOpen && <SanctionScreen onClose={() => setModerationOpen(false)} />}
 
@@ -2972,7 +2977,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('settings.blockedUsers')}</h3>
               <button
                 onClick={() => setBlockedUsersOpen(false)}
-                className="w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
                 aria-label={t('common.close')}
               >
                 <X className="w-4 h-4" />
@@ -3053,7 +3058,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('bot.title')}</h3>
               <button
                 onClick={() => setBotsOpen(false)}
-                className="w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
                 aria-label={t('common.close')}
               >
                 <X className="w-4 h-4" />
@@ -3232,7 +3237,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('bot.install')}</h3>
               <button
                 onClick={() => setInstallOpen(false)}
-                className="w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
                 aria-label={t('common.close')}
               >
                 <X className="w-4 h-4" />
@@ -3320,7 +3325,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('bot.devRegistryTitle', { defaultValue: 'Developer registry' })}</h3>
               <button
                 onClick={() => setDevRegistryOpen(false)}
-                className="w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
                 aria-label={t('common.close')}
               >
                 <X className="w-4 h-4" />
@@ -3397,7 +3402,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('bot.installFileTitle', { defaultValue: 'Install from file' })}</h3>
               <button
                 onClick={() => setInstallFromFile(false)}
-                className="w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
                 aria-label={t('common.close')}
               >
                 <X className="w-4 h-4" />

@@ -19,7 +19,7 @@ export interface PrivacyPrefs {
   metadataMinimization: boolean;
   /** Share presence with the relay at all (opt-in, off by default). */
   presenceSharing: boolean;
-  /** Hash the fingerprint before sending it, so the relay never sees the raw id. */
+  /** Hash the presence-list identifier; the signing public key still lets the relay derive the identity fingerprint. */
   presenceHashing: boolean;
   /** How long the relay keeps a heartbeat alive. */
   presenceTtl: PresenceTtl;
@@ -218,6 +218,17 @@ export function savePrivacyPrefs(prefs: PrivacyPrefs): void {
     localStorage.setItem(PRIVACY_STORAGE_KEY, JSON.stringify(prefs));
   } catch {
     void 0;
+  }
+
+  // Notify the active transport manager in this WebView so stricter ICE
+  // policies take effect immediately, not only after an application restart.
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('nova:privacy-prefs-changed', {
+      detail: {
+        webrtcRelayOnly: prefs.webrtcRelayOnly,
+        turnServers: prefs.turnServers,
+      },
+    }));
   }
 }
 

@@ -122,12 +122,27 @@ describe('createMediaCache', () => {
 });
 
 describe('createMediaCache single large entry', () => {
-  it('stores a single entry larger than maxBytes', () => {
+  it('does not cache an entry larger than maxBytes', () => {
     const cache = createMediaCache({ maxEntries: 10, maxBytes: 50 });
-    const big = bytes(200);
-    cache.set('big', big, 'image/png');
-    expect(cache.has('big')).toBe(true);
-    expect(cache.size()).toBe(1);
-    expect(cache.byteSize()).toBe(200);
+    cache.set('big', bytes(200), 'image/png');
+    expect(cache.has('big')).toBe(false);
+    expect(cache.size()).toBe(0);
+    expect(cache.byteSize()).toBe(0);
+  });
+
+  it('removes stale cached content when an oversized replacement is rejected', () => {
+    const cache = createMediaCache({ maxEntries: 10, maxBytes: 50 });
+    cache.set('media', bytes(20), 'image/png');
+    cache.set('media', bytes(200), 'image/png');
+    expect(cache.has('media')).toBe(false);
+    expect(cache.byteSize()).toBe(0);
+  });
+
+  it('normalizes invalid capacity values to safe bounds', () => {
+    const cache = createMediaCache({ maxEntries: 0, maxBytes: -1 });
+    cache.set('media', bytes(1), 'image/png');
+    expect(cache.maxEntries).toBe(1);
+    expect(cache.maxBytes).toBe(0);
+    expect(cache.size()).toBe(0);
   });
 });

@@ -17,91 +17,102 @@ export interface LazyMediaProps {
 }
 
 /**
- * Lazy-loads media only when it enters the viewport.
- *
- * Loaded images are fetched once and stored in the shared bounded LRU media
- * cache so repeated visits to the same gallery or chat serve from memory
- * instead of re-fetching. On load failure the component renders `placeholder`.
- * Falls back to eager loading when `IntersectionObserver` is unavailable (jsdom).
+ * Loads media when its placeholder enters the viewport. Keeping a real
+ * placeholder element mounted gives IntersectionObserver a stable target.
+ * Failed or missing sources render the supplied fallback instead of a broken
+ * browser image icon. Source changes reset the previous failure state.
  */
-export function LazyMedia({ src, alt, className, eager, placeholder, onError, onClick, draggable, 'data-testid': dataTestid, imgRef, style }: LazyMediaProps) {
-  const ref = useRef<HTMLImageElement>(null);
-  const [visible, setVisible] = useState(!!eager);
-  const [error, setError] = useState(false);
-  const [srcUrl] = useState<string | undefined>(eager ? src : undefined);
-  const objectUrlRef = useRef<string | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (objectUrlRef.current) {
-        URL.revokeObjectURL(objectUrlRef.current);
-        objectUrlRef.current = null;
-      }
-    };
-  }, []);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || visible || error) return;
-    if (!eager && typeof IntersectionObserver !== 'undefined') {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (entry.isIntersecting) {
-              setVisible(true);
-              observer.disconnect();
-            }
-          }
-        },
-        { rootMargin: '200px' },
-      );
-      observer.observe(el);
-      return () => observer.disconnect();
-    }
-    setVisible(true);
-  }, [visible, error, eager]);
+export function LazyMedia({
+  src,
+  alt,
+  className,
+  eager,
+  placeholder,
+  onError,
+  onClick,
+  draggable,
+  'data-testid': dataTestid,
+  imgRef,
+  style,
+}: LazyMediaProps) {
+  const imageRef = useRef<HTMLImageElement>(null);
+  const placeholderRef = useRef<HTMLDivElement>(null);
+  const [visibleSrc, setVisibleSrc] = useState<string | null>(eager ? src : null);
+  const [errorSrc, setErrorSrc] = useState<string | null>(null);
 
   const hasSource = Boolean(src && src.trim());
-  if (!hasSource) return placeholder ? <>{placeholder}</> : null;
+  const hasError = errorSrc === src;
+  const isVisible = eager || visibleSrc === src;
+
+  useEffect(() => {
+    if (!hasSource || eager || isVisible || hasError) return;
+    const target = placeholderRef.current;
+    if (!target) return;
+
+    if (typeof IntersectionObserver === 'undefined') {
+      setVisibleSrc(src);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisibleSrc(src);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '200px' },
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [src, hasSource, eager, isVisible, hasError]);
+
+  const renderPlaceholder = (observe: boolean) => (
+    <div
+      ref={observe ? placeholderRef : undefined}
+      className={className}
+      style={style}
+      data-testid={dataTestid}
+      role={alt ? 'img' : undefined}
+      aria-label={alt}
+      aria-hidden={alt ? undefined : true}
+    >
+      {placeholder}
+    </div>
+  );
+
+  if (!hasSource || hasError) return renderPlaceholder(false);
+  if (!isVisible) return renderPlaceholder(true);
 
   const cached = mediaCache.get(src);
 
-  const renderSrc = eager ? src : srcUrl;
-
-  if (!eager && !renderSrc) return null;
-
   const handleLoad = async () => {
-    if (cached) return; // already cached, nothing to store
-    if (src.startsWith('data:')) return; // data: URLs don't need caching
-    const el = ref.current;
-    if (!el || !el.complete) return;
+    if (cached || src.startsWith('data:')) return;
+    const element = imageRef.current;
+    if (!element?.complete) return;
     try {
-      // Cross-origin images may taint the canvas; fetch directly instead.
       const response = await fetch(src);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const blob = await response.blob();
-      const arrayBuffer = await blob.arrayBuffer();
-      const bytes = new Uint8Array(arrayBuffer as unknown as ArrayBuffer);
+      const bytes = new Uint8Array(await blob.arrayBuffer());
       mediaCache.set(src, bytes, blob.type);
     } catch {
-      /* cache store failed, non-fatal */
+      // Cache failures are non-fatal; the browser-rendered image remains usable.
     }
   };
 
   const handleError = () => {
-    setError(true);
+    setErrorSrc(src);
     onError?.();
   };
 
   return (
     <img
-      ref={(el) => {
-        ref.current = el;
-        if (imgRef && typeof imgRef === 'object') {
-          imgRef.current = el;
-        }
+      ref={(element) => {
+        imageRef.current = element;
+        if (imgRef && typeof imgRef === 'object') imgRef.current = element;
       }}
-      src={renderSrc}
+      src={src}
       alt={alt}
       style={style}
       className={className}

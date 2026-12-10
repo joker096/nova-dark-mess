@@ -6,7 +6,7 @@
  * one, and every on-disk directory is redirected into a temp folder, so the
  * suite never touches the repository or a production port.
  */
-import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from 'vitest';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
@@ -15,6 +15,10 @@ import crypto from 'node:crypto';
 import type { AddressInfo } from 'node:net';
 import { WebSocket, type WebSocketServer } from 'ws';
 import { generateQueueSigningKeyPair, signQueueCommand } from './lib/anon/signing';
+import { createAnonymousIdentity, identityPrivateKeys, signWithIdentity } from './lib/crypto/identity';
+import { presenceIdFor } from './lib/p2p/presence';
+import { bufferToBase64 } from './lib/crypto/aes';
+import { P2PSignalingClient } from './lib/p2p/signaling';
 
 let TMP_ROOT = '';
 let RECEIPTS_DIR = '';
@@ -24,10 +28,50 @@ let GIFTS_DIR = '';
 let PAYMENTO_SECRET = '';
 let PREMIUM_LICENSE_SECRET = '';
 let DERIVED_LICENSE_SECRET = '';
+let paymentoVerifyStatusOverride: number | null = null;
+let paymentoVerifyOrderIdOverride: string | null = null;
 let server: http.Server;
 let signalingServer: WebSocketServer | null = null;
 const openSockets: WebSocket[] = [];
 let baseUrl = '';
+
+function signedSignalingMessage(
+  identity: Awaited<ReturnType<typeof createAnonymousIdentity>>,
+  message: {
+    type: string;
+    senderFingerprint: string;
+    targetFingerprint: string;
+    payload?: unknown;
+  },
+) {
+  const signed = {
+    ...message,
+    timestamp: Date.now(),
+    nonce: crypto.randomBytes(6).readUIntBE(0, 6),
+    signingPublicKey: identity.signingPublicKey,
+  };
+  const canonical = {
+    type: signed.type,
+    senderFingerprint: signed.senderFingerprint,
+    targetFingerprint: signed.targetFingerprint,
+    payload: signed.payload ?? null,
+    nonce: signed.nonce,
+    timestamp: signed.timestamp,
+    signingPublicKey: signed.signingPublicKey,
+  };
+  const privateKey = crypto.createPrivateKey({
+    key: Buffer.concat([
+      Buffer.from('302e020100300506032b657004220420', 'hex'),
+      Buffer.from(identityPrivateKeys(identity).ed25519Secret),
+    ]),
+    format: 'der',
+    type: 'pkcs8',
+  });
+  return {
+    ...signed,
+    signature: crypto.sign(null, Buffer.from(JSON.stringify(canonical)), privateKey).toString('base64'),
+  };
+}
 
 async function call(
   method: string,
@@ -48,7 +92,16 @@ async function call(
   };
 }
 
+let productionRelayReadinessIssues: (options?: {
+  stateStoreAvailable?: boolean;
+  routingKeyConfigured?: boolean;
+  routingKeyValid?: boolean;
+  relayAuthConfigured?: boolean;
+  persistentDbPath?: string;
+}) => string[];
 let closeAnonStateDb: (() => void) | null = null;
+let testStateDb: { exec: (sql: string) => void; close: () => void } | null = null;
+let backupSweepIntervalMs: (ttlMs: number) => number;
 
 beforeAll(async () => {
   TMP_ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'nova-server-test-'));
@@ -60,8 +113,8 @@ beforeAll(async () => {
   const RELAY_DIR = path.join(TMP_ROOT, 'relay');
   const ANON_REPORTS_DIR = path.join(TMP_ROOT, 'anon-reports');
   const ANON_STATE_DB_PATH = path.join(TMP_ROOT, 'anon-state.sqlite');
-  // Use the actual PaymentO HMAC secret from .env (32 hex chars = 16 bytes)
-  PAYMENTO_SECRET = '31FDA1C365877F2784882F721B8275C2';
+  // Use an intentionally fake, non-production secret for HMAC test fixtures.
+  PAYMENTO_SECRET = 'test';
   // Server derives PREMIUM_LICENSE_SECRET from PAYMENTO_SECRET: sha256("nova-premium-license:" + PAYMENTO_SECRET)
   DERIVED_LICENSE_SECRET = crypto.createHash('sha256').update(`nova-premium-license:${PAYMENTO_SECRET}`).digest('hex');
   PREMIUM_LICENSE_SECRET = DERIVED_LICENSE_SECRET;
@@ -76,12 +129,59 @@ beforeAll(async () => {
   process.env.ANON_STATE_DB_PATH = ANON_STATE_DB_PATH;
   process.env.PAYMENTO_SECRET = PAYMENTO_SECRET;
   process.env.PREMIUM_LICENSE_SECRET = PREMIUM_LICENSE_SECRET;
+  process.env.PAYMENTO_API_KEY = 'test';
+  // Test suites opt in to exercise the isolated provider fixtures.
+  process.env.PREMIUM_PURCHASES_ENABLED = 'true';
+  process.env.PAYMENTO_API_URL = 'https://paymento.test';
+  process.env.PAYMENTO_VERIFY_URL = 'https://paymento.test/v1/payment/verify';
   process.env.ADMIN_TOKEN = '';
+
+  const sqliteModule = (process as NodeJS.Process & {
+    getBuiltinModule?: (id: string) => { DatabaseSync?: new (filename: string) => { exec: (sql: string) => void; close: () => void } };
+  }).getBuiltinModule?.('node:sqlite');
+  if (sqliteModule?.DatabaseSync) testStateDb = new sqliteModule.DatabaseSync(ANON_STATE_DB_PATH);
 
   console.log('[test] Before import, process.env.RECEIPTS_DIR:', process.env.RECEIPTS_DIR);
   console.log('[test] Before import, RECEIPTS_DIR var:', RECEIPTS_DIR);
 
-  const { default: app, closeAnonStateDb: closeDb, attachSignaling } = await import('../server.js');
+  // Payment provider requests are isolated: the test server never reaches a
+  // real PaymentO endpoint or depends on production credentials.
+  const realFetch = globalThis.fetch.bind(globalThis);
+  const paymentoTokens = new Map<string, string>();
+  vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+    if (url.startsWith('https://paymento.test/')) {
+      if (url.endsWith('/v1/payment/request')) {
+        const payload = init?.body ? JSON.parse(String(init.body)) : {};
+        paymentoTokens.set('test-payment-token', String(payload.orderId || ''));
+        return new Response(JSON.stringify({ body: 'test-payment-token' }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      if (url.endsWith('/v1/payment/verify')) {
+        const payload = init?.body ? JSON.parse(String(init.body)) : {};
+        return new Response(JSON.stringify({
+          body: {
+            orderStatus: paymentoVerifyStatusOverride ?? 0,
+            orderId: paymentoVerifyOrderIdOverride ?? paymentoTokens.get(String(payload.token || '')) ?? '',
+            settlement: { requestedFiatAmount: 3.9, currency: 'USD' },
+          },
+        }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+    }
+    return realFetch(input, init);
+  });
+
+  const {
+    default: app,
+    closeAnonStateDb: closeDb,
+    attachSignaling,
+    backupSweepIntervalMs: getBackupSweepIntervalMs,
+    productionRelayReadinessIssues: getProductionRelayReadinessIssues,
+  } = await import('../server.js');
+  productionRelayReadinessIssues = getProductionRelayReadinessIssues;
+  backupSweepIntervalMs = getBackupSweepIntervalMs;
   closeAnonStateDb = closeDb;
   server = http.createServer(app);
   signalingServer = attachSignaling(server);
@@ -97,62 +197,349 @@ afterAll(async () => {
   });
   await new Promise<void>((resolve) => server.close(() => resolve()));
   closeAnonStateDb?.();
+  testStateDb?.close();
+  vi.unstubAllGlobals();
   // Don't clean up for debugging
   // fs.rmSync(TMP_ROOT, { recursive: true, force: true });
   console.log('[test] TMP_ROOT preserved at:', TMP_ROOT);
 });
 
+describe('server: backup cleanup scheduling', () => {
+  it('caps a 30-day retention cleanup interval at one hour', () => {
+    expect(backupSweepIntervalMs(30 * 24 * 60 * 60 * 1000)).toBe(60 * 60 * 1000);
+  });
+
+  it('keeps short TTLs bounded and replaces invalid TTLs with a safe interval', () => {
+    expect(backupSweepIntervalMs(5_000)).toBe(5_000);
+    expect(backupSweepIntervalMs(0)).toBe(60 * 60 * 1000);
+    expect(backupSweepIntervalMs(Number.NaN)).toBe(60 * 60 * 1000);
+  });
+});
+
+describe('server: production relay readiness', () => {
+  it('blocks production when durable storage, routing key or relay auth is unavailable', () => {
+    expect(productionRelayReadinessIssues({
+      stateStoreAvailable: false,
+      routingKeyConfigured: false,
+      routingKeyValid: false,
+      relayAuthConfigured: false,
+      persistentDbPath: './anon-state.sqlite',
+    })).toEqual([
+      'ANON_QUEUE_STORAGE_UNAVAILABLE',
+      'ANON_ROUTING_KEY_NOT_STABLE',
+      'RELAY_HMAC_SECRET_NOT_CONFIGURED',
+    ]);
+  });
+
+  it('blocks in-memory queue storage even when the database handle exists', () => {
+    expect(productionRelayReadinessIssues({
+      stateStoreAvailable: true,
+      routingKeyConfigured: true,
+      routingKeyValid: true,
+      relayAuthConfigured: true,
+      persistentDbPath: ':memory:',
+    })).toEqual(['ANON_QUEUE_STORAGE_NOT_DURABLE']);
+  });
+
+  it('blocks startup when the relay auth secret is missing', () => {
+    expect(productionRelayReadinessIssues({
+      stateStoreAvailable: true,
+      routingKeyConfigured: true,
+      routingKeyValid: true,
+      relayAuthConfigured: false,
+      persistentDbPath: './data/anon-state.sqlite',
+    })).toEqual(['RELAY_HMAC_SECRET_NOT_CONFIGURED']);
+  });
+
+  it('accepts durable storage, a valid routing key and a configured relay auth secret', () => {
+    expect(productionRelayReadinessIssues({
+      stateStoreAvailable: true,
+      routingKeyConfigured: true,
+      routingKeyValid: true,
+      relayAuthConfigured: true,
+      persistentDbPath: './data/anon-state.sqlite',
+    })).toEqual([]);
+  });
+});
+
 describe('server: WebRTC signaling', () => {
-  const connect = (fingerprint: string) =>
+  const connect = (identity: Awaited<ReturnType<typeof createAnonymousIdentity>>) =>
     new Promise<WebSocket>((resolve, reject) => {
       const socket = new WebSocket(`${baseUrl.replace('http', 'ws')}/api/signaling`);
       openSockets.push(socket);
       socket.once('open', () => {
-        socket.send(JSON.stringify({ type: 'ping', senderFingerprint: fingerprint }));
+        socket.send(JSON.stringify(signedSignalingMessage(identity, {
+          type: 'ping',
+          senderFingerprint: identity.fingerprint,
+          targetFingerprint: identity.fingerprint,
+          payload: {},
+        })));
         resolve(socket);
       });
       socket.once('error', reject);
     });
 
-  it('routes a call invite only to the target fingerprint and refuses identity switching', async () => {
-    const alice = await connect('nova_pk_alice_signaling');
-    const bob = await connect('nova_pk_bob_signaling');
+  it('routes a signed call invite only to its target and refuses identity switching', async () => {
+    const aliceIdentity = await createAnonymousIdentity();
+    const bobIdentity = await createAnonymousIdentity();
+    const malloryIdentity = await createAnonymousIdentity();
+    const alice = await connect(aliceIdentity);
+    const bob = await connect(bobIdentity);
 
     const received = new Promise<any>((resolve, reject) => {
-      bob.on('message', (raw) => resolve(JSON.parse(String(raw))));
-      setTimeout(() => reject(new Error('message not routed')), 2000);
+      const timeout = setTimeout(() => reject(new Error('message not routed')), 2000);
+      bob.once('message', (raw) => {
+        clearTimeout(timeout);
+        resolve(JSON.parse(String(raw)));
+      });
     });
 
-    alice.send(
-      JSON.stringify({
-        type: 'call_invite',
-        senderFingerprint: 'nova_pk_alice_signaling',
-        targetFingerprint: 'nova_pk_bob_signaling',
-        payload: { callId: 'call-1', mode: 'voice' },
-      }),
-    );
+    alice.send(JSON.stringify(signedSignalingMessage(aliceIdentity, {
+      type: 'call_invite',
+      senderFingerprint: aliceIdentity.fingerprint,
+      targetFingerprint: bobIdentity.fingerprint,
+      payload: { callId: 'call-1', mode: 'voice' },
+    })));
 
     const message = await received;
     expect(message.type).toBe('call_invite');
     expect(message.payload).toEqual({ callId: 'call-1', mode: 'voice' });
 
     const closed = new Promise<number>((resolve) => alice.once('close', (code) => resolve(code)));
-    alice.send(
-      JSON.stringify({
-        type: 'ping',
-        senderFingerprint: 'nova_pk_mallory_signaling',
-        targetFingerprint: 'nova_pk_bob_signaling',
-      }),
-    );
+    alice.send(JSON.stringify(signedSignalingMessage(malloryIdentity, {
+      type: 'ping',
+      senderFingerprint: malloryIdentity.fingerprint,
+      targetFingerprint: bobIdentity.fingerprint,
+      payload: {},
+    })));
+    expect(await closed).toBe(1008);
+  });
+
+  it('rejects a replayed signed signaling frame', async () => {
+    const aliceIdentity = await createAnonymousIdentity();
+    const bobIdentity = await createAnonymousIdentity();
+    const alice = await connect(aliceIdentity);
+    const bob = await connect(bobIdentity);
+
+    const delivered = new Promise<any>((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error('message not routed')), 2000);
+      bob.once('message', (raw) => {
+        clearTimeout(timeout);
+        resolve(JSON.parse(String(raw)));
+      });
+    });
+    const replayed = signedSignalingMessage(aliceIdentity, {
+      type: 'call_invite',
+      senderFingerprint: aliceIdentity.fingerprint,
+      targetFingerprint: bobIdentity.fingerprint,
+      payload: { callId: 'replay-test', mode: 'voice' },
+    });
+    alice.send(JSON.stringify(replayed));
+    expect((await delivered).payload.callId).toBe('replay-test');
+
+    const closed = new Promise<number>((resolve) => alice.once('close', (code) => resolve(code)));
+    alice.send(JSON.stringify(replayed));
+    expect(await closed).toBe(1008);
+  });
+
+  it('routes signed frames from the real P2PSignalingClient through the server', async () => {
+    // Replace only WebSocket for this spec; global unstubbing would also erase
+    // the shared fetch mock used by the PaymentO contract tests in this file.
+    const globalObject = globalThis as typeof globalThis & { WebSocket?: unknown };
+    const previousWebSocket = globalObject.WebSocket;
+    Object.defineProperty(globalObject, 'WebSocket', {
+      configurable: true,
+      writable: true,
+      value: WebSocket,
+    });
+
+    const aliceIdentity = await createAnonymousIdentity();
+    const bobIdentity = await createAnonymousIdentity();
+    const createClient = (identity: Awaited<ReturnType<typeof createAnonymousIdentity>>) => {
+      const keys = identityPrivateKeys(identity);
+      return new P2PSignalingClient({
+        url: `${baseUrl.replace(/^http/, 'ws')}/api/signaling`,
+        registerFingerprint: identity.fingerprint,
+        signingPrivateKey: bufferToBase64(keys.ed25519Secret),
+        signingPublicKey: identity.signingPublicKey,
+      });
+    };
+    const alice = createClient(aliceIdentity);
+    const bob = createClient(bobIdentity);
+
+    try {
+      expect(await Promise.all([alice.connect(), bob.connect()])).toEqual([true, true]);
+
+      // connect() resolves on WebSocket open. Wait until both signed
+      // registration pings have been processed on their separate connections.
+      const deadline = Date.now() + 2000;
+      while (Date.now() < deadline) {
+        const registered = new Set(
+          Array.from(signalingServer?.clients ?? []).map(
+            (socket) => (socket as WebSocket & { novaFingerprint?: string }).novaFingerprint,
+          ),
+        );
+        if (registered.has(aliceIdentity.fingerprint) && registered.has(bobIdentity.fingerprint)) {
+          break;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      }
+      const registered = new Set(
+        Array.from(signalingServer?.clients ?? []).map(
+          (socket) => (socket as WebSocket & { novaFingerprint?: string }).novaFingerprint,
+        ),
+      );
+      expect(registered.has(aliceIdentity.fingerprint)).toBe(true);
+      expect(registered.has(bobIdentity.fingerprint)).toBe(true);
+
+      const received = new Promise<any>((resolve, reject) => {
+        const timeout = setTimeout(() => reject(new Error('client message not routed')), 2000);
+        const unsubscribe = bob.onMessage((message) => {
+          if (message.type !== 'call_invite') return;
+          clearTimeout(timeout);
+          unsubscribe();
+          resolve(message);
+        });
+      });
+
+      await alice.sendSignal({
+        type: 'call_invite',
+        senderFingerprint: aliceIdentity.fingerprint,
+        targetFingerprint: bobIdentity.fingerprint,
+        payload: { callId: 'client-server-integration', mode: 'voice' },
+      });
+
+      const message = await received;
+      expect(message.payload).toEqual({ callId: 'client-server-integration', mode: 'voice' });
+      expect(message.signature).toBeTruthy();
+      expect(Number.isSafeInteger(message.nonce)).toBe(true);
+    } finally {
+      alice.close();
+      bob.close();
+      if (previousWebSocket === undefined) {
+        Reflect.deleteProperty(globalObject, 'WebSocket');
+      } else {
+        Object.defineProperty(globalObject, 'WebSocket', {
+          configurable: true,
+          writable: true,
+          value: previousWebSocket,
+        });
+      }
+    }
+  });
+
+  it('rejects an unauthenticated attempt to claim another user fingerprint', async () => {
+    const aliceIdentity = await createAnonymousIdentity();
+    const attackerIdentity = await createAnonymousIdentity();
+    const socket = new WebSocket(`${baseUrl.replace('http', 'ws')}/api/signaling`);
+    openSockets.push(socket);
+    const closed = new Promise<number>((resolve, reject) => {
+      socket.once('close', (code) => resolve(code));
+      socket.once('error', reject);
+    });
+    await new Promise<void>((resolve, reject) => {
+      socket.once('open', resolve);
+      socket.once('error', reject);
+    });
+    socket.send(JSON.stringify(signedSignalingMessage(attackerIdentity, {
+      type: 'ping',
+      senderFingerprint: aliceIdentity.fingerprint,
+      targetFingerprint: aliceIdentity.fingerprint,
+      payload: {},
+    })));
+    expect(await closed).toBe(1008);
+  });
+
+  it('rejects unsigned fingerprint registration', async () => {
+    const identity = await createAnonymousIdentity();
+    const socket = new WebSocket(`${baseUrl.replace('http', 'ws')}/api/signaling`);
+    openSockets.push(socket);
+    const closed = new Promise<number>((resolve, reject) => {
+      socket.once('close', (code) => resolve(code));
+      socket.once('error', reject);
+    });
+    await new Promise<void>((resolve, reject) => {
+      socket.once('open', resolve);
+      socket.once('error', reject);
+    });
+    socket.send(JSON.stringify({
+      type: 'ping',
+      senderFingerprint: identity.fingerprint,
+      targetFingerprint: identity.fingerprint,
+    }));
     expect(await closed).toBe(1008);
   });
 });
 
+describe('server: authenticated presence', () => {
+  it('accepts a fresh Ed25519 proof for a privacy-hashed identity', async () => {
+    const identity = await createAnonymousIdentity();
+    const fingerprint = await presenceIdFor(identity.fingerprint, true);
+    const ttlMs = 120_000;
+    const signedAt = Date.now();
+    const signature = signWithIdentity(identity, `${fingerprint}:${ttlMs}:${signedAt}`);
+
+    const res = await call('POST', '/api/presence', {
+      fingerprint,
+      ttlMs,
+      signedAt,
+      signingPublicKey: identity.signingPublicKey,
+      signature,
+    });
+    expect(res.status).toBe(200);
+    expect(res.json.ok).toBe(true);
+
+    const replay = await call('POST', '/api/presence', {
+      fingerprint,
+      ttlMs,
+      signedAt,
+      signingPublicKey: identity.signingPublicKey,
+      signature,
+    });
+    expect(replay.status).toBe(409);
+
+    const listed = await call('GET', '/api/presence');
+    expect(listed.status).toBe(200);
+    expect(listed.json.fingerprints).toContain(fingerprint);
+  });
+
+  it('rejects a forged or stale presence proof', async () => {
+    const identity = await createAnonymousIdentity();
+    const fingerprint = await presenceIdFor(identity.fingerprint, true);
+    const ttlMs = 120_000;
+    const signedAt = Date.now() - 10 * 60 * 1000;
+    const signature = signWithIdentity(identity, `${fingerprint}:${ttlMs}:${signedAt}`);
+
+    const stale = await call('POST', '/api/presence', {
+      fingerprint,
+      ttlMs,
+      signedAt,
+      signingPublicKey: identity.signingPublicKey,
+      signature,
+    });
+    expect(stale.status).toBe(401);
+
+    const forged = await call('POST', '/api/presence', {
+      fingerprint,
+      ttlMs,
+      signedAt: Date.now(),
+      signingPublicKey: identity.signingPublicKey,
+      signature: Buffer.alloc(64).toString('base64'),
+    });
+    expect(forged.status).toBe(401);
+  });
+});
+
 describe('server: baseline routes', () => {
-  it('answers the health probe', async () => {
+  it('answers the health probe without caching API metadata and with baseline security headers', async () => {
     const res = await call('GET', '/api/health');
     expect(res.status).toBe(200);
     expect(res.json.ok).toBe(true);
+    expect(res.headers.get('cache-control')).toContain('no-store');
+    expect(res.headers.get('x-content-type-options')).toBe('nosniff');
+    expect(res.headers.get('referrer-policy')).toBe('no-referrer');
+    expect(res.headers.get('permissions-policy')).toContain('camera=(self)');
+    expect(res.headers.get('permissions-policy')).toContain('microphone=(self)');
   });
 });
 
@@ -314,21 +701,119 @@ describe('server: invite token burns only on a valid enqueue (F3.4)', () => {
   });
 });
 
+describe('server: anonymous queue persistence failures', () => {
+  it.skipIf(!testStateDb)('does not acknowledge queue mutations that SQLite failed to persist', async () => {
+    const signing = generateQueueSigningKeyPair();
+    const packet = Buffer.alloc(4096, 9).toString('base64');
+
+    // Queue creation writes both the queue and its abuse-report owner record
+    // in one transaction. A failed insert must not leave an in-memory queue.
+    testStateDb!.exec(`
+      CREATE TRIGGER fail_anon_queue_insert
+      BEFORE INSERT ON anon_queue_state
+      BEGIN SELECT RAISE(ABORT, 'forced queue insert failure'); END;
+    `);
+    const failedCreate = await call('POST', '/api/anon/queues', {
+      signingPublicKey: signing.publicKey,
+    });
+    expect(failedCreate.status).toBe(503);
+    expect(failedCreate.json.reason).toBe('QUEUE_STORAGE_UNAVAILABLE');
+    testStateDb!.exec('DROP TRIGGER fail_anon_queue_insert');
+
+    const created = await call('POST', '/api/anon/queues', {
+      signingPublicKey: signing.publicKey,
+    });
+    expect(created.status).toBe(201);
+    const { queueId, senderToken, recipientToken, inviteToken } = created.json;
+
+    // An enqueue whose durable write fails must restore both the packet list
+    // and the one-time invite token, so the caller can safely retry.
+    testStateDb!.exec(`
+      CREATE TRIGGER fail_anon_queue_update
+      BEFORE UPDATE ON anon_queue_state
+      BEGIN SELECT RAISE(ABORT, 'forced queue update failure'); END;
+    `);
+    const failedEnqueueAuth = signQueueCommand(signing.privateKey, {
+      action: 'enqueue', queueId, token: senderToken, packet,
+    });
+    const failedEnqueue = await call('POST', '/api/anon/enqueue', {
+      queueId, senderToken, packet, inviteToken, ...failedEnqueueAuth,
+    });
+    expect(failedEnqueue.status).toBe(503);
+    expect(failedEnqueue.json.reason).toBe('QUEUE_STORAGE_UNAVAILABLE');
+    testStateDb!.exec('DROP TRIGGER fail_anon_queue_update');
+
+    const retryAuth = signQueueCommand(signing.privateKey, {
+      action: 'enqueue', queueId, token: senderToken, packet,
+    });
+    const accepted = await call('POST', '/api/anon/enqueue', {
+      queueId, senderToken, packet, inviteToken, ...retryAuth,
+    });
+    expect(accepted.status).toBe(202);
+
+    // A failed ACK must not remove the packet from memory while SQLite still
+    // contains it; after the failure is lifted, polling must return the packet.
+    testStateDb!.exec(`
+      CREATE TRIGGER fail_anon_queue_update
+      BEFORE UPDATE ON anon_queue_state
+      BEGIN SELECT RAISE(ABORT, 'forced queue update failure'); END;
+    `);
+    const ackAuth = signQueueCommand(signing.privateKey, {
+      action: 'ack', queueId, token: recipientToken, packetIds: [accepted.json.packetId],
+    });
+    const failedAck = await call('POST', '/api/anon/ack', {
+      queueId, recipientToken, packetIds: [accepted.json.packetId], ...ackAuth,
+    });
+    expect(failedAck.status).toBe(503);
+    testStateDb!.exec('DROP TRIGGER fail_anon_queue_update');
+
+    const pollAuth = signQueueCommand(signing.privateKey, {
+      action: 'poll', queueId, token: recipientToken, limit: 10,
+    });
+    const polled = await call('POST', '/api/anon/poll', {
+      queueId, recipientToken, limit: 10, ...pollAuth,
+    });
+    expect(polled.status).toBe(200);
+    expect(polled.json.packets).toHaveLength(1);
+    expect(polled.json.packets[0].packetId).toBe(accepted.json.packetId);
+
+    const successfulAckAuth = signQueueCommand(signing.privateKey, {
+      action: 'ack', queueId, token: recipientToken, packetIds: [accepted.json.packetId],
+    });
+    const successfulAck = await call('POST', '/api/anon/ack', {
+      queueId, recipientToken, packetIds: [accepted.json.packetId], ...successfulAckAuth,
+    });
+    expect(successfulAck.status).toBe(200);
+  });
+});
+
+describe('server: anonymous queue command rate limits', () => {
+  it('rate limits ACK and queue deletion requests per client', async () => {
+    const ackResponses = await Promise.all(
+      Array.from({ length: 65 }, () => call('POST', '/api/anon/ack', {})),
+    );
+    expect(ackResponses.some((response) => response.status === 429)).toBe(true);
+
+    const deleteResponses = await Promise.all(
+      Array.from({ length: 25 }, () => call('POST', '/api/anon/queues/delete', {})),
+    );
+    expect(deleteResponses.some((response) => response.status === 429)).toBe(true);
+  });
+});
+
 describe('server: PaymentO IPN (HMAC-SHA256 verification)', () => {
   const makeSignature = (body: string) =>
     crypto.createHmac('sha256', PAYMENTO_SECRET).update(body).digest('hex');
 
-  // Server writes receipts to project root ./receipts (RECEIPTS_DIR default)
-  // because vitest loads .env after server import, setting RECEIPTS_DIR=""
-  const PROJECT_RECEIPTS_DIR = path.join(process.cwd(), 'receipts');
+  // The server is configured to write only into the isolated temporary directory.
 
   beforeEach(() => {
     // Clear project receipts dir between tests (only test files)
-    if (fs.existsSync(PROJECT_RECEIPTS_DIR)) {
-      const files = fs.readdirSync(PROJECT_RECEIPTS_DIR);
+    if (fs.existsSync(RECEIPTS_DIR)) {
+      const files = fs.readdirSync(RECEIPTS_DIR);
       for (const file of files) {
         if (file.startsWith('pay_test_') || file.startsWith('local-')) {
-          fs.rmSync(path.join(PROJECT_RECEIPTS_DIR, file), { force: true });
+          fs.rmSync(path.join(RECEIPTS_DIR, file), { force: true });
         }
       }
     }
@@ -520,12 +1005,12 @@ describe('server: PaymentO IPN (HMAC-SHA256 verification)', () => {
       'X-Hmac-Sha256-Signature': sig,
     });
 
-    const receiptFiles = fs.readdirSync(PROJECT_RECEIPTS_DIR)
+    const receiptFiles = fs.readdirSync(RECEIPTS_DIR)
       .filter((f) => f.startsWith('pay_test_008'));
     expect(receiptFiles).toHaveLength(1);
     expect(receiptFiles[0]).toMatch(/^pay_test_008\.json$/);
 
-    const receiptPath = path.join(PROJECT_RECEIPTS_DIR, receiptFiles[0]);
+    const receiptPath = path.join(RECEIPTS_DIR, receiptFiles[0]);
     const receiptContent = fs.readFileSync(receiptPath, 'utf8');
     const receipt = JSON.parse(receiptContent);
     // Server uses camelCase field names
@@ -568,7 +1053,7 @@ describe('server: PaymentO IPN (HMAC-SHA256 verification)', () => {
     });
     expect(res2.status).toBe(200);
 
-    const receiptFiles = fs.readdirSync(PROJECT_RECEIPTS_DIR)
+    const receiptFiles = fs.readdirSync(RECEIPTS_DIR)
       .filter((f) => f.startsWith('pay_test_009'));
     expect(receiptFiles).toHaveLength(1);
   });
@@ -602,6 +1087,30 @@ describe('server: PaymentO IPN (HMAC-SHA256 verification)', () => {
 });
 
 describe('server: Premium checkout flow', () => {
+  it('fails closed for new purchases unless the explicit enable flag is true', async () => {
+    const previous = process.env.PREMIUM_PURCHASES_ENABLED;
+
+    try {
+      process.env.PREMIUM_PURCHASES_ENABLED = 'false';
+      fs.mkdirSync(ORDERS_DIR, { recursive: true });
+      const orderCountBefore = fs.readdirSync(ORDERS_DIR).length;
+      const device = 'dev_test_1234567890abcdef1234567890abcdef';
+      const [premium, gift] = await Promise.all([
+        call('POST', '/api/premium/checkout', { device, plan: 'premium' }),
+        call('POST', '/api/premium/gift/checkout', { device, contactId: 'peer_test_123' }),
+      ]);
+
+      expect(premium.status).toBe(503);
+      expect(premium.json).toMatchObject({ ok: false, error: 'payments disabled' });
+      expect(gift.status).toBe(503);
+      expect(gift.json).toMatchObject({ ok: false, error: 'payments disabled' });
+      expect(fs.readdirSync(ORDERS_DIR)).toHaveLength(orderCountBefore);
+    } finally {
+      if (previous === undefined) delete process.env.PREMIUM_PURCHASES_ENABLED;
+      else process.env.PREMIUM_PURCHASES_ENABLED = previous;
+    }
+  });
+
   it('creates a checkout order and returns orderId + URL', async () => {
     const res = await call('POST', '/api/premium/checkout', {
       device: 'dev_test_1234567890abcdef1234567890abcdef',
@@ -637,6 +1146,37 @@ describe('server: Premium checkout flow', () => {
     expect(res.json.ok).toBe(false);
   });
 
+  it('requires PaymentO settlement orderId to match the exact local order before issuing a license', async () => {
+    const device = 'dev_test_1234567890abcdef1234567890abcdef';
+    const checkout = await call('POST', '/api/premium/checkout', { device, plan: 'premium' });
+    expect(checkout.status).toBe(200);
+
+    try {
+      paymentoVerifyStatusOverride = 7;
+      paymentoVerifyOrderIdOverride = 'ord_different_provider_order';
+
+      const mismatch = await call(
+        'GET',
+        `/api/premium/order/${checkout.json.orderId}?device=${device}`,
+      );
+      expect(mismatch.status).toBe(200);
+      expect(mismatch.json.status).toBe('pending');
+      expect(mismatch.json.license).toBeUndefined();
+
+      paymentoVerifyOrderIdOverride = null;
+      const matched = await call(
+        'GET',
+        `/api/premium/order/${checkout.json.orderId}?device=${device}`,
+      );
+      expect(matched.status).toBe(200);
+      expect(matched.json.status).toBe('paid');
+      expect(matched.json.license).toMatch(/^MA1\./);
+    } finally {
+      paymentoVerifyStatusOverride = null;
+      paymentoVerifyOrderIdOverride = null;
+    }
+  });
+
   it('returns order status for valid orderId', async () => {
     const checkout = await call('POST', '/api/premium/checkout', {
       device: 'dev_test_1234567890abcdef1234567890abcdef',
@@ -669,6 +1209,62 @@ describe('server: Premium checkout flow', () => {
 
     expect(res.status).toBe(404);
     expect(res.json.ok).toBe(false);
+  });
+});
+
+describe('server: Premium gift redemption', () => {
+  it('issues a gift only after provider order binding and redeems it once to one device', async () => {
+    const device = 'dev_gift_test_1234567890abcdef';
+    const checkout = await call('POST', '/api/premium/gift/checkout', { device });
+    expect(checkout.status).toBe(200);
+    expect(checkout.json.orderId).toBeDefined();
+    expect(checkout.json.giftCode).toBeUndefined();
+
+    try {
+      paymentoVerifyStatusOverride = 7;
+      paymentoVerifyOrderIdOverride = 'ord_wrong_gift_order';
+      const mismatch = await call(
+        'GET',
+        `/api/premium/order/${checkout.json.orderId}?device=${device}`,
+      );
+      expect(mismatch.status).toBe(200);
+      expect(mismatch.json.status).toBe('pending');
+      expect(mismatch.json.giftCode).toBeUndefined();
+
+      paymentoVerifyOrderIdOverride = null;
+      const settled = await call(
+        'GET',
+        `/api/premium/order/${checkout.json.orderId}?device=${device}`,
+      );
+      expect(settled.status).toBe(200);
+      expect(settled.json.status).toBe('paid');
+      expect(settled.json.giftCode).toMatch(/^NOVA-GIFT-[A-Za-z0-9_-]{32}$/);
+
+      const redemption = await call('POST', '/api/premium/gift/redeem', {
+        code: settled.json.giftCode,
+        device,
+      });
+      expect(redemption.status).toBe(200);
+      expect(redemption.json.ok).toBe(true);
+      expect(redemption.json.license).toMatch(/^MA1\./);
+      expect(redemption.json.expiresAt).toBeGreaterThan(Date.now());
+
+      const repeated = await call('POST', '/api/premium/gift/redeem', {
+        code: settled.json.giftCode,
+        device,
+      });
+      expect(repeated.status).toBe(200);
+      expect(repeated.json.license).toBe(redemption.json.license);
+
+      const otherDevice = await call('POST', '/api/premium/gift/redeem', {
+        code: settled.json.giftCode,
+        device: 'dev_other_gift_test_1234567890',
+      });
+      expect(otherDevice.status).toBe(409);
+    } finally {
+      paymentoVerifyStatusOverride = null;
+      paymentoVerifyOrderIdOverride = null;
+    }
   });
 });
 

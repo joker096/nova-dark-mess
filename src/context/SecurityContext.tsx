@@ -26,7 +26,6 @@ import {
 } from '../lib/storage/backup';
 import {
   clearStoredIdentity,
-  hasStoredIdentityRecord,
   loadStoredIdentity,
   saveStoredIdentity,
 } from '../lib/storage/identityStore';
@@ -56,13 +55,7 @@ import { completeOnboarding, resetOnboarding } from '../lib/onboarding';
 
 const KEYCHAIN_SERVICE = 'nova-dark-messenger';
 const PIN_SALT_KEY = 'pin_salt';
-import {
-  clearBiometricCredential,
-  getBiometricCredentialId,
-  isBiometricSupported,
-  registerBiometricCredential,
-  verifyBiometricCredential,
-} from '../lib/security/biometric';
+import { clearBiometricCredential } from '../lib/security/biometric';
 
 export interface SecurityContextType {
   identity: UserIdentity | null;
@@ -111,8 +104,8 @@ export interface SecurityContextType {
   encryptAndSendMessage: (
     chatId: string,
     text: string,
-    options?: { messageId?: string; expiresAt?: number }
-  ) => Promise<{ encryptedPayload: RatchetMessagePayload; plaintext: string }>;
+    options?: { messageId?: string; expiresAt?: number; historyMessage?: unknown }
+  ) => Promise<{ encryptedPayload: RatchetMessagePayload; plaintext: string; queued: boolean }>;
   checkPeerKey: (chatId: string) => Promise<{
     peerFingerprint: string;
     history: PeerKeyChange[];
@@ -179,6 +172,13 @@ function base64ToBytes(value: string): Uint8Array {
     bytes[i] = binary.charCodeAt(i);
   }
   return bytes;
+}
+
+async function initializeVaultDatabase(passphrase: string, salt: Uint8Array): Promise<void> {
+  const masterKey = await deriveKeyFromRandomSecret(passphrase, salt);
+  dbInstance.close();
+  await dbInstance.initializeWithKey(masterKey);
+  await dbInstance.purgeExpiredMessages();
 }
 
 async function getOrCreateStorageCredentials(): Promise<{ passphrase: string; salt: Uint8Array }> {
@@ -279,7 +279,7 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const storageReadyRef = useRef(false);
   const queueRef = useRef<Promise<unknown>>(Promise.resolve());
   const readyPromiseRef = useRef<Promise<{
-    identity: UserIdentity;
+    identity: UserIdentity | null;
     secret: string | null;
     enabled: boolean;
   }> | null>(null);
@@ -351,13 +351,12 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   );
 
   useEffect(() => {
-    let cancelled = false;
-    void isBiometricSupported().then((available) => {
-      if (!cancelled) setBiometricSupported(available);
-    });
-    return () => {
-      cancelled = true;
-    };
+    // Legacy WebAuthn only confirmed user presence; it never released the
+    // PIN-wrapped master key. Clear that registration and fail closed until
+    // native Android Keystore / iOS Keychain key protection is implemented.
+    clearBiometricCredential();
+    setBiometricSupported(false);
+    setBiometricEnabled(false);
   }, []);
   useEffect(() => {
     let cancelled = false;
@@ -371,36 +370,54 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       const secureStorage = await isSecureStorageAvailable().catch(() => false);
       if (!secureStorage) {
         console.warn(
-          'Secure key storage is unavailable: encrypted local storage stays in memory for this session.',
+          'Native secure key storage failed its availability or round-trip probe; refusing to create or replace an identity.',
         );
         insecureStorageRef.current = true;
         setSecureStorageState(false);
+        throw new Error('Native secure key storage is unavailable.');
       }
 
       let currentIdentity: UserIdentity;
-      try {
-        currentIdentity = (await loadStoredIdentity()) ?? (await createAnonymousIdentity());
-        // Never silently mint a *new* identity when the seed cannot be read:
-        // that is the only copy of the user's key and the recovery phrase would
-        // stop matching. Keep it in memory for this session instead.
-        if (!(await hasStoredIdentityRecord())) {
-          await saveStoredIdentity(currentIdentity).catch(() => undefined);
-        }
-      } catch {
+      const storedIdentity = await loadStoredIdentity();
+      if (storedIdentity) {
+        currentIdentity = storedIdentity;
+      } else {
         currentIdentity = await createAnonymousIdentity();
-        await saveStoredIdentity(currentIdentity).catch(() => undefined);
+        // A new identity is usable only after its encrypted record is actually
+        // persisted with the native device key. Failure must stop onboarding.
+        await saveStoredIdentity(currentIdentity);
       }
 
-      try {
-        const { passphrase, salt } = await getOrCreateStorageCredentials();
-        const masterKey = await deriveKeyFromRandomSecret(passphrase, salt);
-        await dbInstance.initializeWithKey(masterKey);
-        await dbInstance.purgeExpiredMessages();
-        storageReadyRef.current = true;
-      } catch (err) {
-        console.warn('Encrypted local storage is unavailable:', err);
+      const kc = createKeychain();
+      const storedPinHash =
+        (await kc.get(KEYCHAIN_SERVICE, PIN_HASH_KEY)) ??
+        localStorage.getItem(PIN_HASH_KEY);
+      let wrappedVaultExists = await hasWrappedMasterKey();
+
+      if (wrappedVaultExists && !storedPinHash) {
+        const rawMasterKey = await kc.get(KEYCHAIN_SERVICE, STORAGE_SECRET_KEY);
+        if (!rawMasterKey) {
+          throw new Error('PIN-wrapped vault exists without a PIN verifier or recoverable raw key.');
+        }
+        await removeWrappedMasterKey();
+        wrappedVaultExists = false;
+      }
+
+      if (wrappedVaultExists) {
+        // Keep IndexedDB closed: the PIN-wrapped key is the only authoritative
+        // master secret. Do not generate a replacement key on cold start.
         dbUnavailableRef.current = true;
         setDbAvailableState(false);
+      } else {
+        const existingRawMasterKey = await kc.get(KEYCHAIN_SERVICE, STORAGE_SECRET_KEY);
+        if (storedPinHash && !existingRawMasterKey && !unwrappedMasterKey) {
+          throw new Error('PIN verifier exists but the original vault master key is missing.');
+        }
+        const { passphrase, salt } = await getOrCreateStorageCredentials();
+        await initializeVaultDatabase(passphrase, salt);
+        storageReadyRef.current = true;
+        dbUnavailableRef.current = false;
+        setDbAvailableState(true);
       }
 
       let secret: string | null;
@@ -447,14 +464,30 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           setPinLockoutUntil(getPinLockoutUntil());
           setPinLengthState(localStorage.getItem(PIN_LENGTH_KEY) === '6' ? 6 : 4);
           setLockOnHideState(localStorage.getItem(LOCK_ON_HIDE_KEY) !== 'false');
-          setBiometricEnabled(Boolean(getBiometricCredentialId()));
+          clearBiometricCredential();
+          setBiometricEnabled(false);
+          setBiometricSupported(false);
         } catch (error) {
           console.error('Unable to load PIN protection state:', error);
         }
         setIsInitialized(true);
       })
-      .catch(() => {
+      .catch(async (error: unknown) => {
         if (cancelled) return;
+        console.error(
+          'Secure identity initialization failed; an existing identity was not replaced:',
+          error,
+        );
+
+        // A failed identity decrypt is different from a failed device
+        // keychain. Re-probe the native store: if it still works, let the user
+        // explicitly restore an identity rather than silently minting one.
+        const nativeStoreReady = await isSecureStorageAvailable().catch(() => false);
+        insecureStorageRef.current = !nativeStoreReady;
+        setSecureStorageState(nativeStoreReady);
+        dbUnavailableRef.current = true;
+        setDbAvailableState(false);
+        setIdentity(null);
         setIsInitialized(true);
       });
 
@@ -488,7 +521,7 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, []);
 
   const encryptAndSendMessage = useCallback(
-    (chatId: string, text: string, options?: { messageId?: string; expiresAt?: number }) =>
+    (chatId: string, text: string, options?: { messageId?: string; expiresAt?: number; historyMessage?: unknown }) =>
       runSerialized(async () => {
         const activeIdentity =
           identity ?? (readyPromiseRef.current ? (await readyPromiseRef.current).identity : null);
@@ -500,18 +533,21 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         if (p2pManager) {
           // Map chatId to real peer fingerprint for 1:1 chats
           const peerFingerprint = peerFingerprintsByChat[chatId] ?? chatId;
-          const ok = await p2pManager.sendMessage(peerFingerprint, text);
-          if (!ok) throw new Error(`P2P transport could not dispatch to ${peerFingerprint}`);
-          if (storageReadyRef.current) {
-            await dbInstance.saveEncryptedMessageWithSession(
+          const messageId = options?.messageId ?? `msg_${Date.now()}`;
+          // Persist the readable chat record (encrypted at rest) before the
+          // transport advances its ratchet or attempts network delivery.
+          if (storageReadyRef.current && options?.historyMessage !== undefined) {
+            await dbInstance.saveEncryptedMessage(
               chatId,
-              options?.messageId ?? `msg_${Date.now()}`,
-              JSON.stringify({ type: 'p2p', text, from: activeIdentity.fingerprint, to: peerFingerprint }),
-              null,
+              messageId,
+              JSON.stringify({ kind: 'chat-message-v1', message: options.historyMessage }),
               options?.expiresAt,
             );
           }
-          return { encryptedPayload: null as unknown as RatchetMessagePayload, plaintext: text };
+          const delivered = await p2pManager.sendMessage(peerFingerprint, text);
+          // A false result means the encrypted payload was accepted into the
+          // durable P2P outbox. Keep it visible as queued, not failed.
+          return { encryptedPayload: null as unknown as RatchetMessagePayload, plaintext: text, queued: !delivered };
         }
 
         const bundle = await getOrCreateDemoPeerBundle(chatId);
@@ -546,19 +582,27 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         );
 
         if (storageReadyRef.current) {
+          const messageId = options?.messageId ?? `msg_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+          const storedPayload = options?.historyMessage === undefined
+            ? JSON.stringify(payload)
+            : JSON.stringify({
+                kind: 'chat-message-v1',
+                message: options.historyMessage,
+                encryptedPayload: payload,
+              });
           await dbInstance.saveEncryptedMessageWithSession(
             chatId,
-            options?.messageId ?? `msg_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-            JSON.stringify(payload),
+            messageId,
+            storedPayload,
             updatedState,
             options?.expiresAt,
           );
         }
 
         rememberSession(chatId, updatedState);
-        return { encryptedPayload: payload, plaintext: text };
+        return { encryptedPayload: payload, plaintext: text, queued: false };
       }),
-    [identity, rememberSession, runSerialized]
+    [identity, p2pManager, peerFingerprintsByChat, rememberSession, runSerialized]
   );
 
   const decryptIncomingMessage = useCallback(
@@ -686,24 +730,31 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   );
 
   const setPin = useCallback(async (pin: string): Promise<void> => {
+    if (!storageReadyRef.current || !dbInstance.isReady()) {
+      throw new Error('Encrypted vault is not ready. PIN setup was not saved.');
+    }
+    const kc = createKeychain();
+    const currentMasterKey =
+      (await kc.get(KEYCHAIN_SERVICE, STORAGE_SECRET_KEY)) ?? unwrappedMasterKey;
+    if (!currentMasterKey) {
+      throw new Error('Vault master key is unavailable. PIN setup was not saved.');
+    }
     const salt = await ensurePinSalt();
     const hash = await hashPin(pin, salt);
-    clearPinFailures();
-    const kc = createKeychain();
+    const wrapped = await wrapMasterKey(pin, currentMasterKey);
+
+    // Commit wrapped key and verifier before deleting the raw key.
+    await storeWrappedMasterKey(wrapped);
     await kc.set(KEYCHAIN_SERVICE, PIN_HASH_KEY, hash);
     await kc.set(KEYCHAIN_SERVICE, PIN_ENABLED_KEY, 'true');
+    unwrappedMasterKey = currentMasterKey;
+    await kc.remove(KEYCHAIN_SERVICE, STORAGE_SECRET_KEY);
+
+    clearPinFailures();
     setPinHash(hash);
     setPinEnabled(true);
+    setVaultWrappedState(true);
     setPinLockoutUntil(null);
-
-    // F2.2: wrap the raw master key with a key derived from the PIN, then drop
-    // the unwrapped copy from the keychain so it cannot be read at rest.
-    const currentMasterKey = await kc.get(KEYCHAIN_SERVICE, STORAGE_SECRET_KEY);
-    if (currentMasterKey) {
-      const wrapped = await wrapMasterKey(pin, currentMasterKey);
-      await storeWrappedMasterKey(wrapped);
-      await kc.remove(KEYCHAIN_SERVICE, STORAGE_SECRET_KEY);
-    }
   }, []);
 
   const verifyPin = useCallback(
@@ -741,31 +792,84 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           setPinHash(result.hash);
         }
 
-        clearPinFailures();
-        setPinLockoutUntil(null);
-
-        // F2.2: unwrap the PIN-wrapped master key into memory so message
-        // decryption can proceed. The plaintext passphrase lives only in RAM.
-        if (await hasWrappedMasterKey()) {
-          const unwrapped = await unwrapMasterKey(pin);
-          if (unwrapped) {
-            unwrappedMasterKey = unwrapped;
+        const wrappedVaultExists = await hasWrappedMasterKey();
+        let masterSecret: string | null = null;
+        if (wrappedVaultExists) {
+          masterSecret = await unwrapMasterKey(pin);
+          if (!masterSecret) {
+            setPinLockoutUntil(recordPinFailure());
+            return false;
+          }
+        } else {
+          masterSecret = await kc.get(KEYCHAIN_SERVICE, STORAGE_SECRET_KEY);
+          if (!masterSecret) {
+            throw new Error('The encrypted vault key is missing. Restore the account before continuing.');
           }
         }
 
+        const storedVaultSalt = await kc.get(KEYCHAIN_SERVICE, STORAGE_SALT_KEY);
+        if (!storedVaultSalt) {
+          throw new Error('The encrypted vault salt is missing. Restore the account before continuing.');
+        }
+        if (!storageReadyRef.current) {
+          await initializeVaultDatabase(masterSecret, base64ToBytes(storedVaultSalt));
+          storageReadyRef.current = true;
+        }
+
+        if (!wrappedVaultExists) {
+          const wrapped = await wrapMasterKey(pin, masterSecret);
+          await storeWrappedMasterKey(wrapped);
+          await kc.remove(KEYCHAIN_SERVICE, STORAGE_SECRET_KEY);
+          setVaultWrappedState(true);
+        } else {
+          const rawMasterKey = await kc.get(KEYCHAIN_SERVICE, STORAGE_SECRET_KEY);
+          if (rawMasterKey !== null) {
+            await kc.remove(KEYCHAIN_SERVICE, STORAGE_SECRET_KEY);
+          }
+        }
+
+        unwrappedMasterKey = masterSecret;
+        dbUnavailableRef.current = false;
+        setDbAvailableState(true);
+
+        try {
+          let totpSecret = await dbInstance.loadSetting<string>(TOTP_SECRET_SETTING);
+          const enabled = (await dbInstance.loadSetting<boolean>(TOTP_ENABLED_SETTING)) === true;
+          if (!totpSecret) {
+            totpSecret = generateTOTPSecret();
+            await dbInstance.saveSetting(TOTP_SECRET_SETTING, totpSecret);
+          }
+          setTotpSecret(totpSecret);
+          setIs2FAEnabled(enabled);
+        } catch (error) {
+          dbInstance.close();
+          storageReadyRef.current = false;
+          dbUnavailableRef.current = true;
+          setDbAvailableState(false);
+          throw new Error('The encrypted vault could not be read after PIN verification.', { cause: error });
+        }
+
+        clearPinFailures();
+        setPinLockoutUntil(null);
         return true;
       }),
     [pinHash, runSerialized]
   );
 
   const removePin = useCallback(async (): Promise<void> => {
-    clearPinFailures();
     const kc = createKeychain();
+    if (await hasWrappedMasterKey()) {
+      if (!unwrappedMasterKey) {
+        throw new Error('Unlock the vault with the current PIN before removing PIN protection.');
+      }
+      await kc.set(KEYCHAIN_SERVICE, STORAGE_SECRET_KEY, unwrappedMasterKey);
+    }
     await kc.remove(KEYCHAIN_SERVICE, PIN_HASH_KEY);
     await kc.remove(KEYCHAIN_SERVICE, PIN_ENABLED_KEY);
     await kc.remove(KEYCHAIN_SERVICE, PIN_SALT_KEY);
     await removeWrappedMasterKey();
     unwrappedMasterKey = null;
+    clearPinFailures();
     try {
       localStorage.removeItem(PIN_HASH_KEY);
       localStorage.removeItem(PIN_ENABLED_KEY);
@@ -815,10 +919,8 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, []);
 
   const enableBiometric = useCallback(async (): Promise<boolean> => {
-    const id = await registerBiometricCredential();
-    if (!id) return false;
-    setBiometricEnabled(true);
-    return true;
+    // Do not advertise a WebAuthn assertion as a vault unlock mechanism.
+    return false;
   }, []);
 
   const disableBiometric = useCallback((): void => {
@@ -827,9 +929,9 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, []);
 
   const unlockWithBiometric = useCallback(async (): Promise<boolean> => {
-    const ok = await verifyBiometricCredential();
-    if (ok) setIsLocked(false);
-    return ok;
+    // The encrypted master key is still wrapped by the PIN. Until a native
+    // biometric key wrapper can unwrap it, keep the app locked.
+    return false;
   }, []);
 
   const setLockOnHide = useCallback((enabled: boolean): void => {
@@ -865,6 +967,14 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     if (!(await hasWrappedMasterKey())) return false;
     const unwrapped = await unwrapMasterKey(pin);
     if (!unwrapped) return false;
+    const storedVaultSalt = await createKeychain().get(KEYCHAIN_SERVICE, STORAGE_SALT_KEY);
+    if (!storedVaultSalt) throw new Error('The encrypted vault salt is missing.');
+    if (!storageReadyRef.current) {
+      await initializeVaultDatabase(unwrapped, base64ToBytes(storedVaultSalt));
+      storageReadyRef.current = true;
+      dbUnavailableRef.current = false;
+      setDbAvailableState(true);
+    }
     unwrappedMasterKey = unwrapped;
     return true;
   }, []);

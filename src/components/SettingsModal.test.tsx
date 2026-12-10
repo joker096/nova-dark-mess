@@ -4,6 +4,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { SettingsModal } from './SettingsModal';
 import { usePremium } from '../hooks/usePremium';
+import { ACCENT_COLORS } from '../lib/ui/appearance';
 import { PIN_ENABLED_KEY, PIN_HASH_KEY } from '../context/SecurityContext';
 
 const languageMock = vi.hoisted(() => ({
@@ -41,6 +42,9 @@ const premiumMock = vi.hoisted(() => ({
   freeDays: 0,
   checkout: vi.fn(async () => ({ ok: true, error: undefined, orderId: 'test-order', url: 'https://example.com' })),
 }));
+const premiumActivationMock = vi.hoisted(() => ({
+  activate: vi.fn(),
+}));
 
 vi.mock('../context/LanguageContext', () => ({
   useLanguage: () => ({
@@ -59,6 +63,10 @@ vi.mock('../hooks/useSecurity', () => ({
 }));
 vi.mock('../hooks/usePremium', () => ({
   usePremium: vi.fn(),
+}));
+vi.mock('../lib/premium', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../lib/premium')>()),
+  activatePremiumLicense: premiumActivationMock.activate,
 }));
 
 const renderSettings = (onClose = vi.fn(), onOpenAnalytics?: () => void) => {
@@ -99,6 +107,7 @@ describe('SettingsModal', () => {
     premiumMock.premium = false;
     premiumMock.canUseThemes = false;
     premiumMock.freeDays = 0;
+    premiumActivationMock.activate.mockReset();
   });
 
   afterEach(() => {
@@ -109,6 +118,18 @@ describe('SettingsModal', () => {
     renderSettings();
     const dialog = screen.getByRole('dialog');
     expect(dialog.getAttribute('aria-modal')).toBe('true');
+    expect(screen.getByText('settings.title')).toBeTruthy();
+  });
+
+  it('can open after mounting closed without changing the hook order', () => {
+    const onClose = vi.fn();
+    const { rerender } = render(<SettingsModal isOpen={false} onClose={onClose} />);
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+
+    rerender(<SettingsModal isOpen onClose={onClose} />);
+
+    expect(screen.getByRole('dialog')).toBeTruthy();
     expect(screen.getByText('settings.title')).toBeTruthy();
   });
 
@@ -142,7 +163,7 @@ describe('SettingsModal', () => {
     expect(localStorage.getItem('nova_app_theme')).toBe('light');
     expect(document.documentElement.getAttribute('data-theme')).toBe('light');
     expect(document.documentElement.style.colorScheme).toBe('light');
-    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#f9551c');
+    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#28585b');
     expect(document.body.style.backgroundColor).toBe('var(--nova-canvas)');
   });
 
@@ -183,16 +204,16 @@ describe('SettingsModal', () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it('routes locked premium themes to checkout instead of doing nothing', () => {
+  it('keeps locked premium themes unavailable without opening checkout', () => {
     renderSettings();
     const sapphire = screen.getByRole('button', { name: 'settings.chatColorSapphire' });
 
-    expect(sapphire.hasAttribute('disabled')).toBe(false);
+    expect(sapphire.hasAttribute('disabled')).toBe(true);
     expect(sapphire.getAttribute('aria-disabled')).toBe('true');
 
     fireEvent.click(sapphire);
 
-    expect(premiumMock.checkout).toHaveBeenCalledTimes(1);
+    expect(premiumMock.checkout).not.toHaveBeenCalled();
     expect(localStorage.getItem('nova_chat_theme')).toBeNull();
   });
 
@@ -205,7 +226,7 @@ describe('SettingsModal', () => {
 
     expect(premiumMock.checkout).not.toHaveBeenCalled();
     expect(localStorage.getItem('nova_chat_theme')).toBe('emerald');
-    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#10B981');
+    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe(ACCENT_COLORS.emerald);
   });
 
   it('always allows selecting the default theme', () => {
@@ -214,10 +235,30 @@ describe('SettingsModal', () => {
     expect(localStorage.getItem('nova_chat_theme')).toBe('default');
   });
 
-  it('calls checkout for the premium upgrade button', () => {
+  it('keeps gift/license code activation available without exposing purchase controls', async () => {
+    const giftCode = `NOVA-GIFT-${'A'.repeat(32)}`;
+    premiumActivationMock.activate.mockResolvedValue({ ok: true, expiresAt: Date.now() + 60_000 });
     renderSettings();
-    fireEvent.click(screen.getByRole('button', { name: /settings.premiumUpgrade/ }));
-    expect(premiumMock.checkout).toHaveBeenCalledTimes(1);
+
+    expect(screen.getByTestId('premium-license-activation')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /settings.premiumUpgrade/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'premium.cryptoTitle' })).toBeNull();
+    expect(screen.queryByText('premium.amount')).toBeNull();
+
+    fireEvent.change(screen.getByLabelText('premium.licensePrompt'), { target: { value: giftCode } });
+    fireEvent.click(screen.getByRole('button', { name: 'premium.activate' }));
+
+    await waitFor(() => expect(premiumActivationMock.activate).toHaveBeenCalledWith(giftCode));
+    expect(screen.getByTestId('premium-license-status').textContent).toBe('premium.active');
+    expect(premiumMock.checkout).not.toHaveBeenCalled();
+  });
+
+  it('hides subscription and crypto checkout controls while payments are paused', () => {
+    renderSettings();
+
+    expect(screen.queryByRole('button', { name: /settings.premiumUpgrade/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'premium.cryptoTitle' })).toBeNull();
+    expect(premiumMock.checkout).not.toHaveBeenCalled();
   });
 
   it('hides the Premium ads-off notice without a subscription', () => {

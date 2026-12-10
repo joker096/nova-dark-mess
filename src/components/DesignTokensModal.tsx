@@ -34,7 +34,7 @@ export const DesignTokensModal: React.FC<{ isOpen: boolean; onClose: () => void 
 
   // Specific replacement for joker096/neumorphic-ui/src/styles/messenger.css
   const repoMessengerCssReplacement = `/* ==========================================================================
-   Nova Dark & Neon Orange Theme Override for joker096/neumorphic-ui
+   Mess&Anger Dark & Neon Orange Theme Override for joker096/neumorphic-ui
    File: src/styles/messenger.css
    ========================================================================== */
 
@@ -99,14 +99,14 @@ export const DesignTokensModal: React.FC<{ isOpen: boolean; onClose: () => void 
 
   // Specific replacement for joker096/neumorphic-ui/src/styles/tokens.css
   const repoTokensReplacement = `/* ==========================================================================
-   Nova Typography & Palette Overrides for joker096/neumorphic-ui
+   Mess&Anger Typography & Palette Overrides for joker096/neumorphic-ui
    File: src/styles/tokens.css
    ========================================================================== */
 
 :root {
   /* Замена устаревших шрифтов Libre Caslon / Karla на современный гротеск */
-  --font-family-display: "Plus Jakarta Sans", -apple-system, sans-serif;
-  --font-family-body: "Plus Jakarta Sans", -apple-system, sans-serif;
+  --font-family-display: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-family-body: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-weight-display: 700;
   --font-weight-body-regular: 400;
   --font-weight-body-medium: 500;
@@ -143,8 +143,8 @@ export const DesignTokensModal: React.FC<{ isOpen: boolean; onClose: () => void 
 -  --font-family-display: "Libre Caslon Text", serif;
 -  --font-family-body: "Karla", sans-serif;
 +:root {
-+  --font-family-display: "Plus Jakarta Sans", -apple-system, sans-serif;
-+  --font-family-body: "Plus Jakarta Sans", -apple-system, sans-serif;
++  --font-family-display: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
++  --font-family-body: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 @@ -182,10 +182,10 @@
  [data-theme="dark"] {
 -  --bg-primary: #1a1a1a;

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { LazyMedia } from './LazyMedia';
 import { ExternalLink, X } from 'lucide-react';
 import { cachedFetch } from '../lib/api';
@@ -39,12 +39,11 @@ function extractDomain(url: string): string {
 export function LinkPreview({ url, onClose }: LinkPreviewProps) {
   const [data, setData] = useState<LinkPreviewData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
-  const abortRef = useRef<AbortController | null>(null);
-
   useEffect(() => {
-    abortRef.current = new AbortController();
-    const signal = abortRef.current.signal;
+    const controller = new AbortController();
+    const { signal } = controller;
+    setLoading(true);
+    setData(null);
 
     const fetchPreview = async () => {
       try {
@@ -86,26 +85,28 @@ export function LinkPreview({ url, onClose }: LinkPreviewProps) {
           { ttl: 60_000, staleWhileRevalidate: true }
         );
 
-        setData(data);
+        if (!signal.aborted) setData(data);
       } catch {
-        // Fallback: just show URL with favicon
-        const hostname = extractDomain(url);
-        setData({
-          title: url,
-          description: '',
-          image: undefined,
-          siteName: hostname,
-          favicon: getFaviconUrl(hostname),
-        });
+        if (!signal.aborted) {
+          // Fallback: just show URL with favicon
+          const hostname = extractDomain(url);
+          setData({
+            title: url,
+            description: '',
+            image: undefined,
+            siteName: hostname,
+            favicon: getFaviconUrl(hostname),
+          });
+        }
       } finally {
-        setLoading(false);
+        if (!signal.aborted) setLoading(false);
       }
     };
 
     fetchPreview();
 
     return () => {
-      abortRef.current?.abort();
+      controller.abort();
     };
   }, [url]);
 
@@ -123,7 +124,7 @@ export function LinkPreview({ url, onClose }: LinkPreviewProps) {
     );
   }
 
-  if (error || !data) {
+  if (!data) {
     return null;
   }
 
@@ -179,8 +180,8 @@ export function LinkPreviewList({ urls, onRemove }: { urls: string[]; onRemove?:
   );
 }
 
-// Hook to extract URLs from text
-export function useLinkPreviews(text: string): string[] {
+// Pure URL extraction helper; it does not use React state or hooks.
+export function extractLinkPreviewUrls(text: string): string[] {
   const urlRegex = /https?:\/\/[^\s<>"{}|\\^`\[\]]+/g;
   const matches = text.match(urlRegex) || [];
   // Deduplicate

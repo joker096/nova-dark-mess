@@ -158,18 +158,23 @@ export class TransportManager {
     if (!this.currentBackend) {
       throw new Error('No active transport backend');
     }
+    if (this.status !== 'connected') {
+      throw new Error('Transport is not connected');
+    }
 
-    const backend = this.backends.get(this.currentBackend);
+    let backend = this.backends.get(this.currentBackend);
     if (!backend || backend.isBlocked || !backend.isAvailable) {
-      // Try to failover
+      // Fail over first, then resolve the backend again. The pre-failover
+      // reference is no longer valid once currentBackend has changed.
       await this.failover();
-      if (!this.currentBackend) {
+      backend = this.currentBackend ? this.backends.get(this.currentBackend) : undefined;
+      if (!backend || backend.isBlocked || !backend.isAvailable) {
         throw new Error('No available transport backend after failover');
       }
     }
 
     try {
-      await backend!.send(data);
+      await backend.send(data);
       this.consecutiveFailures = 0;
       this.markStatusDirty();
     } catch (err) {
@@ -203,6 +208,10 @@ export class TransportManager {
   async probeAllBackends(): Promise<void> {
     const now = Date.now();
     const promises = Array.from(this.backends.values()).map(async (backend) => {
+      // Never disconnect the active backend just to measure its latency.
+      // Active transports report liveness through their own status callbacks.
+      if (backend.id === this.currentBackend && this.status === 'connected') return;
+
       // Skip backends probed recently to avoid redundant radio wakeups.
       if (
         backend.lastProbe !== null &&

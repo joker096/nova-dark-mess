@@ -1,7 +1,7 @@
 /**
  * Message Translation Service
- * Supports LibreTranslate (free, self-hostable) and MyMemory API (free tier)
- * Can be extended with other providers
+ * Translation is opt-in. Message text must never be sent to a public provider
+ * implicitly; configure a self-hosted LibreTranslate endpoint explicitly.
  */
 
 export interface TranslationResult {
@@ -18,16 +18,29 @@ export interface TranslationProvider {
 }
 
 /**
- * LibreTranslate provider - free, open source, can be self-hosted
- * Default public instance: https://libretranslate.de
+ * LibreTranslate provider for an explicitly configured, self-hosted instance.
  */
 export class LibreTranslateProvider implements TranslationProvider {
   name = 'LibreTranslate';
   private baseUrl: string;
   private apiKey?: string;
 
-  constructor(baseUrl = 'https://libretranslate.de', apiKey?: string) {
-    this.baseUrl = baseUrl;
+  constructor(baseUrl: string, apiKey?: string) {
+    let parsed: URL;
+    try {
+      parsed = new URL(baseUrl);
+    } catch {
+      throw new Error('A valid self-hosted HTTPS translation URL is required.');
+    }
+    const localHosts = new Set(['localhost', '127.0.0.1', '[::1]']);
+    const isLocalHttp = parsed.protocol === 'http:' && localHosts.has(parsed.hostname);
+    if (parsed.protocol !== 'https:' && !isLocalHttp) {
+      throw new Error('Translation endpoints must use HTTPS (HTTP is allowed only for localhost).');
+    }
+    if (parsed.username || parsed.password || parsed.search || parsed.hash) {
+      throw new Error('Translation endpoint URLs must not contain credentials, query parameters, or fragments.');
+    }
+    this.baseUrl = parsed.toString().replace(/\/+$/, '');
     this.apiKey = apiKey;
   }
 
@@ -70,111 +83,28 @@ export class LibreTranslateProvider implements TranslationProvider {
   }
 }
 
-/**
- * MyMemory Translation API provider - free tier (1000 requests/day)
- * https://mymemory.translated.net/doc/spec.php
- */
-export class MyMemoryProvider implements TranslationProvider {
-  name = 'MyMemory';
-  private email?: string;
-
-  constructor(email?: string) {
-    this.email = email;
-  }
-
-  async translate(text: string, targetLang: string, sourceLang = 'auto'): Promise<TranslationResult> {
-    const params = new URLSearchParams({
-      q: text,
-      langpair: `${sourceLang}|${targetLang}`,
-      de: this.email || 'noreply@nova-messenger.app',
-    });
-
-    const response = await fetch(`https://api.mymemory.translated.net/get?${params}`);
-    if (!response.ok) {
-      throw new Error(`MyMemory error: ${response.status}`);
-    }
-
-    const data = await response.json();
-    return {
-      translatedText: data.responseData.translatedText,
-      detectedLanguage: data.responseData.detectedLanguage || sourceLang,
-      sourceLanguage: sourceLang,
-      targetLanguage: targetLang,
-    };
-  }
-
-  async getSupportedLanguages(): Promise<string[]> {
-    // MyMemory supports most ISO 639-1 codes
-    return [
-      'en', 'ru', 'es', 'fr', 'de', 'it', 'pt', 'zh', 'ja', 'ko',
-      'ar', 'hi', 'tr', 'pl', 'nl', 'sv', 'da', 'no', 'fi', 'cs',
-      'hu', 'ro', 'bg', 'hr', 'sk', 'sl', 'et', 'lv', 'lt', 'mt',
-      'ga', 'cy', 'eu', 'ca', 'gl', 'is', 'mk', 'sq', 'bs', 'sr',
-    ];
-  }
-}
-
-/**
- * Google Translate (unofficial, for development only)
- * NOT recommended for production - use official API
- */
-export class GoogleTranslateProvider implements TranslationProvider {
-  name = 'Google Translate (Unofficial)';
-
-  async translate(text: string, targetLang: string, sourceLang = 'auto'): Promise<TranslationResult> {
-    const params = new URLSearchParams({
-      client: 'gtx',
-      sl: sourceLang,
-      tl: targetLang,
-      dt: 't',
-      q: text,
-    });
-
-    const response = await fetch(`https://translate.googleapis.com/translate_a/single?${params}`);
-    if (!response.ok) {
-      throw new Error(`Google Translate error: ${response.status}`);
-    }
-
-    const data = await response.json();
-    const translatedText = data[0]?.map((item: any[]) => item[0]).join('') || '';
-
-    return {
-      translatedText,
-      detectedLanguage: data[2] || sourceLang,
-      sourceLanguage: sourceLang,
-      targetLanguage: targetLang,
-    };
-  }
-
-  async getSupportedLanguages(): Promise<string[]> {
-    return [
-      'en', 'ru', 'es', 'fr', 'de', 'it', 'pt', 'zh', 'ja', 'ko',
-      'ar', 'hi', 'tr', 'pl', 'nl', 'sv', 'da', 'no', 'fi', 'cs',
-      'hu', 'ro', 'bg', 'hr', 'sk', 'sl', 'et', 'lv', 'lt', 'mt',
-      'ga', 'cy', 'eu', 'ca', 'gl', 'is', 'mk', 'sq', 'bs', 'sr',
-    ];
-  }
-}
-
-/**
- * Get the default translation provider (LibreTranslate)
- */
-let defaultProvider: TranslationProvider | null = null;
+/** No provider is selected automatically: chat text stays on-device by default. */
+let configuredProvider: TranslationProvider | null = null;
 
 export function getTranslationProvider(): TranslationProvider {
-  if (!defaultProvider) {
-    defaultProvider = new LibreTranslateProvider();
+  if (!configuredProvider) {
+    throw new Error(
+      'Translation is disabled by default to keep message content on this device. Configure a trusted self-hosted provider to enable it.',
+    );
   }
-  return defaultProvider;
+  return configuredProvider;
 }
 
+/** Explicitly opt in to a provider controlled by the app operator or user. */
 export function setTranslationProvider(provider: TranslationProvider): void {
-  defaultProvider = provider;
+  configuredProvider = provider;
 }
 
-/**
- * Translate text using the default provider
- */
+/** Reset translation to its privacy-preserving, disabled-by-default state. */
+export function resetTranslationProvider(): void {
+  configuredProvider = null;
+}
+
 export async function translateText(
   text: string,
   targetLang: string,

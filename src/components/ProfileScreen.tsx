@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { SAFETY_EMOJIS } from './profile/constants';
 import { ScrollableRow, NovaSelectableButton, NovaModal, NovaMenu } from '../lib/ui';
 import {
   ArrowLeft,
@@ -29,7 +30,7 @@ import {
   Crown,
 } from 'lucide-react';
 import { CONTACT_PROFILES, CURRENT_USER, CONVERSATION_HISTORIES } from '../data/mockMessengerData';
-import type { ChatMessage, SharedMediaItem } from '../types/messenger';
+import type { ChatMessage, ContactProfile, SharedMediaItem } from '../types/messenger';
 import {
   loadContactOverrides,
   saveContactOverride,
@@ -40,8 +41,10 @@ import { useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { useSecurity } from '../hooks/useSecurity';
 import { useAccount } from '../hooks/useAccount';
+import { NICKNAME_TOO_SHORT_ERROR } from '../lib/account/account';
 import { ContactShareModal } from './ContactShareModal';
 import { toDataURL } from 'qrcode';
+import { buildDeepLink } from '../lib/network/deepLinks';
 import {
   DeviceLinkManager,
   encodeDeviceLinkOffer,
@@ -67,11 +70,31 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   onOpenChat,
   onOpenSettings,
 }) => {
-  const baseProfile = CONTACT_PROFILES[profileId] || CONTACT_PROFILES['katie'];
+  const { t } = useLanguage();
   const isOwnProfile = profileId === CURRENT_USER.id;
   const { account, updateAccount } = useAccount();
+
+  // Production bundles intentionally remove seeded contact profiles. A route
+  // to a stale/unknown contact must still render a safe placeholder rather
+  // than dereferencing CONTACT_PROFILES['katie'] (which is absent in prod).
+  const emptyProfile: ContactProfile = {
+    name: isOwnProfile ? account.displayName || t('common.you') : t('chat.newConversation'),
+    avatar: isOwnProfile ? account.avatar ?? '' : '',
+    status: isOwnProfile ? account.status ?? '' : t('common.offline'),
+    phone: isOwnProfile ? account.phone ?? '' : '',
+    nickname: isOwnProfile ? account.nickname ?? '' : '',
+    mediaCount: 0,
+    filesCount: 0,
+    linksCount: 0,
+    voiceCount: 0,
+    mediaItems: [],
+    sharedMedia: [],
+  };
+  const baseProfile =
+    CONTACT_PROFILES[profileId] ??
+    (import.meta.env.PROD ? emptyProfile : CONTACT_PROFILES['katie'] ?? emptyProfile);
   const [contactOverride, setContactOverride] = useState<ContactOverride | null>(() =>
-    profileId === CURRENT_USER.id ? null : loadContactOverrides()[profileId] ?? null,
+    isOwnProfile ? null : loadContactOverrides()[profileId] ?? null,
   );
   const profile = isOwnProfile
     ? {
@@ -86,16 +109,16 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const initials = profile.name
     .split(' ')
     .map((w) => w[0])
+    .filter(Boolean)
     .join('')
     .toUpperCase()
     .slice(0, 2);
-  const { t } = useLanguage();
   const premium = isPremium();
   const { identity, p2pManager } = useSecurity();
   const ownHandle = identity
     ? createHandle(identity.signingPublicKey, account.displayName).handle
     : null;
-  const SAFETY_EMOJIS = ['🐶', '🐱', '🦊', '🐯', '🦁', '🐻', '🐼', '🐨', '🐵', '🐸'];
+  
   const safetySource = isOwnProfile ? (identity?.fingerprint || '') : profile.nickname;
   const safetyEmoji = safetySource
     .split('')
@@ -502,9 +525,10 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const openQr = async () => {
     setShowQrModal(true);
     try {
-      const profileUrl = isOwnProfile && identity?.fingerprint
-        ? `https://nova.app/profile/${encodeURIComponent(identity.fingerprint)}`
-        : `https://nova.app/u/${encodeURIComponent(profile.nickname.replace(/^@/, ''))}`;
+      const profileUrl = buildDeepLink({
+        type: 'profile',
+        id: isOwnProfile && identity?.fingerprint ? identity.fingerprint : profileId,
+      });
       const url = await toDataURL(profileUrl, {
         width: 260,
         margin: 2,
@@ -523,14 +547,23 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 
   const saveField = () => {
     const value = fieldDraft.trim();
-    if (editingField === 'nickname') {
-      const next = value || profile.nickname;
-      if (isOwnProfile) updateAccount({ nickname: next });
-      else applyContactPatch({ nickname: next });
-    }
-    if (editingField === 'phone') {
-      if (isOwnProfile) updateAccount({ phone: value });
-      else applyContactPatch({ phone: value });
+    try {
+      if (editingField === 'nickname') {
+        const next = value || profile.nickname;
+        if (isOwnProfile) updateAccount({ nickname: next });
+        else applyContactPatch({ nickname: next });
+      }
+      if (editingField === 'phone') {
+        if (isOwnProfile) updateAccount({ phone: value });
+        else applyContactPatch({ phone: value });
+      }
+    } catch (error) {
+      triggerToast(
+        error instanceof Error && error.message === NICKNAME_TOO_SHORT_ERROR
+          ? t('onboarding.shortNicknameDesc')
+          : t('profile.saveFailed', { defaultValue: 'Could not save changes.' }),
+      );
+      return;
     }
     setEditingField(null);
     setFieldDraft('');
@@ -554,10 +587,19 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     const name = contactDraft.name.trim() || profile.name;
     const nickname = contactDraft.nickname.trim() || profile.nickname;
     const phone = contactDraft.phone.trim();
-    if (isOwnProfile) {
-      updateAccount({ displayName: name, nickname, phone });
-    } else {
-      applyContactPatch({ name, nickname, phone });
+    try {
+      if (isOwnProfile) {
+        updateAccount({ displayName: name, nickname, phone });
+      } else {
+        applyContactPatch({ name, nickname, phone });
+      }
+    } catch (error) {
+      triggerToast(
+        error instanceof Error && error.message === NICKNAME_TOO_SHORT_ERROR
+          ? t('onboarding.shortNicknameDesc')
+          : t('profile.saveFailed', { defaultValue: 'Could not save changes.' }),
+      );
+      return;
     }
     setShowContactEdit(false);
     triggerToast(t('profile.contactUpdated'));
@@ -760,7 +802,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               <button
                 type="button"
                 onClick={() => avatarInputRef.current?.click()}
-                className="absolute bottom-1 right-1 w-10 h-10 rounded-full bg-[var(--nova-accent-color)]/95 text-[var(--nova-on-accent)] flex items-center justify-center shadow-lg active:scale-95 transition cursor-pointer border-2 border-[var(--nova-canvas)]"
+                className="absolute bottom-1 right-1 w-11 h-11 min-w-11 min-h-11 rounded-full bg-[var(--nova-accent-color)]/95 text-[var(--nova-on-accent)] flex items-center justify-center shadow-lg active:scale-95 transition cursor-pointer border-2 border-[var(--nova-canvas)]"
                 title={t('profile.changeAvatar')}
                 aria-label={t('profile.changeAvatar')}
               >
@@ -770,7 +812,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 <button
                   type="button"
                   onClick={handleRemoveAvatar}
-                  className="absolute top-1 right-1 w-7 h-7 rounded-full bg-black/70 border border-[var(--nova-border-subtle)] text-[var(--nova-on-accent)] flex items-center justify-center shadow-lg active:scale-95 transition cursor-pointer"
+                  className="absolute top-1 right-1 w-11 h-11 min-w-11 min-h-11 rounded-full bg-black/70 border border-[var(--nova-border-subtle)] text-[var(--nova-on-accent)] flex items-center justify-center shadow-lg active:scale-95 transition cursor-pointer"
                   title={t('profile.removeAvatar')}
                   aria-label={t('profile.removeAvatar')}
                 >
@@ -782,7 +824,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         </div>
 
         {isOwnProfile && avatarMessage && (
-          <p role="status" className="mb-2 max-w-[240px] text-center text-[11px] text-[var(--nova-accent-color)]">
+          <p role="status" className="mb-2 max-w-[240px] text-center text-xs text-[var(--nova-accent-color)]">
             {avatarMessage}
           </p>
         )}
@@ -965,7 +1007,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 @
               </div>
               <div>
-                <p className="text-[11px] text-[var(--nova-text-muted)] font-normal leading-tight">
+                <p className="text-xs text-[var(--nova-text-muted)] font-normal leading-snug">
                   {t('profile.nickname')}
                 </p>
                 <p className="text-[14px] font-semibold text-[var(--nova-text-primary)] tracking-wide mt-0.5">
@@ -980,7 +1022,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                     value={fieldDraft}
                     onChange={(e) => setFieldDraft(e.target.value)}
                     autoFocus
-                    className="w-32 px-2 py-1.5 rounded-lg bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] text-[11px] text-[var(--nova-text-primary)] outline-none focus:border-[var(--nova-accent-color)]"
+                    className="w-32 px-2 py-1.5 rounded-lg bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] text-[12px] text-[var(--nova-text-primary)] outline-none focus:border-[var(--nova-accent-color)]"
                   />
                   <button
                     onClick={saveField}
@@ -1028,7 +1070,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 @
               </div>
               <div>
-                <p className="text-[11px] text-[var(--nova-text-muted)] font-normal leading-tight">
+                <p className="text-[12px] text-[var(--nova-text-muted)] font-normal leading-tight">
                   {t('profile.handle')}
                 </p>
                 <p className="text-[14px] font-semibold text-[var(--nova-text-primary)] tracking-wide mt-0.5">
@@ -1067,7 +1109,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   <Key className="w-4 h-4" />
                 </div>
                 <div>
-                  <p className="text-[11px] text-[var(--nova-text-muted)] font-normal leading-tight">
+                  <p className="text-[12px] text-[var(--nova-text-muted)] font-normal leading-tight">
                     {t('profile.cryptoId')}
                   </p>
                   <p className="text-[14px] font-semibold text-[var(--nova-text-primary)] tracking-wide mt-0.5 truncate max-w-[200px]">
@@ -1098,7 +1140,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   <Link2 className="w-4 h-4" />
                 </div>
                 <div>
-                  <p className="text-[11px] text-[var(--nova-text-muted)] font-normal leading-tight">
+                  <p className="text-[12px] text-[var(--nova-text-muted)] font-normal leading-tight">
                     {t('profile.linkedDevices')}
                   </p>
                   <p className="text-[14px] font-semibold text-[var(--nova-text-primary)] tracking-wide mt-0.5">
@@ -1127,10 +1169,10 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   <ShieldCheck className="w-4 h-4" />
                 </div>
                 <div>
-                  <p className="text-[11px] text-[var(--nova-text-muted)] font-normal leading-tight flex items-center gap-1">
+                  <p className="text-[12px] text-[var(--nova-text-muted)] font-normal leading-tight flex items-center gap-1">
                     {t('profile.safetyNumber')}
                     {!p2pManager && (
-                      <span className="text-[10px] font-bold text-[var(--nova-accent-color)] bg-[var(--nova-accent-color)]/10 px-2 py-0.5 rounded">
+                      <span className="text-[11px] font-bold text-[var(--nova-accent-color)] bg-[var(--nova-accent-color)]/10 px-2 py-0.5 rounded">
                         DEMO
                       </span>
                     )}
@@ -1159,7 +1201,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 <Phone className="w-4 h-4" />
               </div>
               <div>
-                <p className="text-[11px] text-[var(--nova-text-muted)] font-normal leading-tight">
+                <p className="text-[12px] text-[var(--nova-text-muted)] font-normal leading-tight">
                   {t('profile.additionalPhone')}
                 </p>
                 <p 
@@ -1185,7 +1227,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                     onChange={(e) => setFieldDraft(e.target.value)}
                     autoFocus
                     inputMode="numeric"
-                    className="w-32 px-2 py-1.5 rounded-lg bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] text-[11px] text-[var(--nova-text-primary)] outline-none focus:border-[var(--nova-accent-color)]"
+                    className="w-32 px-2 py-1.5 rounded-lg bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] text-[12px] text-[var(--nova-text-primary)] outline-none focus:border-[var(--nova-accent-color)]"
                   />
                   <button
                     onClick={saveField}
@@ -1230,7 +1272,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             onClick={() => setActiveTab('media')}
           >
             {t('common.media')}
-            <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${activeTab === 'media' ? 'bg-black/30 text-[var(--nova-text-primary)]' : 'text-[var(--nova-text-muted)]'}`}>
+            <span className={`text-xs px-2 py-0.5 rounded-full ${activeTab === 'media' ? 'bg-black/30 text-[var(--nova-text-primary)]' : 'text-[var(--nova-text-muted)]'}`}>
               {profile.mediaCount}
             </span>
           </NovaSelectableButton>
@@ -1240,7 +1282,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             onClick={() => setActiveTab('files')}
           >
             {t('common.files')}
-            <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${activeTab === 'files' ? 'bg-black/30 text-[var(--nova-text-primary)]' : 'text-[var(--nova-text-muted)]'}`}>
+            <span className={`text-[11px] px-1.5 py-0.2 rounded-full ${activeTab === 'files' ? 'bg-black/30 text-[var(--nova-text-primary)]' : 'text-[var(--nova-text-muted)]'}`}>
               {profile.filesCount}
             </span>
           </NovaSelectableButton>
@@ -1250,7 +1292,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             onClick={() => setActiveTab('links')}
           >
             {t('common.links')}
-            <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${activeTab === 'links' ? 'bg-black/30 text-[var(--nova-text-primary)]' : 'text-[var(--nova-text-muted)]'}`}>
+            <span className={`text-[11px] px-1.5 py-0.2 rounded-full ${activeTab === 'links' ? 'bg-black/30 text-[var(--nova-text-primary)]' : 'text-[var(--nova-text-muted)]'}`}>
               {profile.linksCount}
             </span>
           </NovaSelectableButton>
@@ -1260,7 +1302,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             onClick={() => setActiveTab('voice')}
           >
             {t('common.voice')}
-            <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${activeTab === 'voice' ? 'bg-black/30 text-[var(--nova-text-primary)]' : 'text-[var(--nova-text-muted)]'}`}>
+            <span className={`text-[11px] px-1.5 py-0.2 rounded-full ${activeTab === 'voice' ? 'bg-black/30 text-[var(--nova-text-primary)]' : 'text-[var(--nova-text-muted)]'}`}>
               {profile.voiceCount}
             </span>
           </NovaSelectableButton>
@@ -1277,7 +1319,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               <div className="flex items-center gap-1.5 bg-[var(--nova-surface)] p-1 rounded-xl border border-white/[0.04]">
                 <button
                   onClick={() => setMediaFilter('all')}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${
+                  className={`min-h-11 px-3 py-2 rounded-lg text-xs font-medium transition cursor-pointer ${
                     mediaFilter === 'all'
                       ? 'bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] shadow-sm'
                       : 'text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)]'
@@ -1287,7 +1329,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 </button>
                 <button
                   onClick={() => setMediaFilter('photos')}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-lg text-[12px] font-medium transition cursor-pointer ${
                     mediaFilter === 'photos'
                       ? 'bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] shadow-sm'
                       : 'text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)]'
@@ -1297,7 +1339,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 </button>
                 <button
                   onClick={() => setMediaFilter('videos')}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer flex items-center gap-1 ${
+                  className={`px-2.5 py-1 rounded-lg text-[12px] font-medium transition cursor-pointer flex items-center gap-1 ${
                     mediaFilter === 'videos'
                       ? 'bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] shadow-sm'
                       : 'text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)]'
@@ -1308,7 +1350,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 </button>
               </div>
 
-              <span className="text-[10px] text-[var(--nova-text-muted)]">{t('profile.fromChatHistory')}</span>
+              <span className="text-xs text-[var(--nova-text-muted)]">{t('profile.fromChatHistory')}</span>
             </div>
 
             {filteredMedia.length === 0 && (
@@ -1324,10 +1366,10 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             {Object.keys(groupedMedia).map((month) => (
               <div key={month} className="space-y-2">
                 <div className="flex items-center justify-between px-0.5">
-                  <h3 className="text-[11px] font-bold text-[var(--nova-text-muted)] tracking-wider uppercase">
+                  <h3 className="text-[12px] font-bold text-[var(--nova-text-muted)] tracking-wider uppercase">
                     {month}
                   </h3>
-                  <span className="text-[10px] text-[var(--nova-text-muted)]">
+                  <span className="text-[11px] text-[var(--nova-text-muted)]">
                     {t('profile.itemsCount', { count: groupedMedia[month].length })}
                   </span>
                 </div>
@@ -1366,7 +1408,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                             </div>
 
                             {/* Duration pill in bottom left */}
-                            <div className="absolute bottom-1.5 left-1.5 flex items-center gap-1 bg-black/75 backdrop-blur-md px-1.5 py-0.5 rounded-md text-[10px] font-semibold text-[var(--nova-on-accent)] border border-[var(--nova-border-subtle)]">
+                            <div className="absolute bottom-1.5 left-1.5 flex items-center gap-1 bg-black/75 backdrop-blur-md px-1.5 py-0.5 rounded-md text-[11px] font-semibold text-[var(--nova-on-accent)] border border-[var(--nova-border-subtle)]">
                               <Play className="w-2.5 h-2.5 fill-[var(--nova-text-primary)]" />
                               <span>{item.duration || '0:30'}</span>
                             </div>
@@ -1374,7 +1416,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                         ) : (
                           /* Photo Hover Highlight */
                           <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-2 pointer-events-none">
-                            <span className="text-[10px] text-[var(--nova-text-primary)] truncate font-medium">
+                            <span className="text-[11px] text-[var(--nova-text-primary)] truncate font-medium">
                               {item.date}
                             </span>
                           </div>
@@ -1405,7 +1447,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                       <p className="text-xs font-semibold text-[var(--nova-text-primary)] truncate max-w-[180px]">
                         {file.name}
                       </p>
-                      <p className="text-[10px] text-[var(--nova-text-muted)]">{file.size} · {file.date}</p>
+                      <p className="text-[11px] text-[var(--nova-text-muted)]">{file.size} · {file.date}</p>
                     </div>
                   </div>
                   <button
@@ -1443,7 +1485,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">{link.title}</p>
-                    <p className="text-[10px] text-[var(--nova-text-muted)] truncate">{link.url}</p>
+                    <p className="text-[11px] text-[var(--nova-text-muted)] truncate">{link.url}</p>
                   </div>
                 </button>
               ))
@@ -1472,7 +1514,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                       <p className="text-xs font-semibold text-[var(--nova-text-primary)]">
                         {t('profile.voiceMessage', { duration: voice.duration })}
                       </p>
-                      <p className="text-[10px] text-[var(--nova-text-muted)]">{voice.date}</p>
+                      <p className="text-[11px] text-[var(--nova-text-muted)]">{voice.date}</p>
                     </div>
                   </div>
                   <button
@@ -1508,8 +1550,9 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               {qrDataUrl ? (
                 <img src={qrDataUrl} alt="QR Code" className="w-48 h-48 rounded-lg" />
               ) : (
-                <div className="w-48 h-48 bg-black flex items-center justify-center rounded-lg p-2 text-[var(--nova-text-primary)]">
-                  <QrCode className="w-40 h-40 text-black stroke-black fill-black" />
+                <div className="w-48 h-48 bg-[var(--nova-surface-high)] flex flex-col items-center justify-center gap-2 rounded-lg p-4 text-center text-[var(--nova-text-secondary)]">
+                  <QrCode className="w-10 h-10" />
+                  <span className="text-xs">QR code unavailable. Close and try again.</span>
                 </div>
               )}
             </div>
@@ -1690,10 +1733,10 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                       )}
                     </button>
                     <div>
-                      <span className="text-[11px] font-semibold text-[var(--nova-text-primary)] block">
+                      <span className="text-[12px] font-semibold text-[var(--nova-text-primary)] block">
                         {isVideoPlaying ? t('profile.playing') : t('profile.paused')}
                       </span>
-                      <span className="text-[10px] text-[var(--nova-text-muted)]">
+                      <span className="text-[11px] text-[var(--nova-text-muted)]">
                         {activeMediaItem.duration || '0:30'}
                       </span>
                     </div>
@@ -1739,7 +1782,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 <p className="text-xs font-bold text-[var(--nova-text-primary)] tracking-wide">
                   {activeMediaItem.caption || t('profile.sharedMedia')}
                 </p>
-                <p className="text-[10px] text-[var(--nova-text-muted)]">
+                <p className="text-[11px] text-[var(--nova-text-muted)]">
                   {activeMediaItem.date} · {t('profile.sharedWith', { name: profile.name })}
                 </p>
               </div>
@@ -1750,7 +1793,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   setSelectedMediaIndex(null);
                   onOpenChat();
                 }}
-                className="px-2.5 py-1 bg-[var(--nova-surface-high)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--nova-on-accent)] text-[var(--nova-accent-color)] text-[11px] font-medium rounded-lg border border-[var(--nova-accent-color)]/20 transition cursor-pointer flex items-center gap-1 active:scale-95 shrink-0"
+                className="px-2.5 py-1 bg-[var(--nova-surface-high)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--nova-on-accent)] text-[var(--nova-accent-color)] text-[12px] font-medium rounded-lg border border-[var(--nova-accent-color)]/20 transition cursor-pointer flex items-center gap-1 active:scale-95 shrink-0"
               >
                 <MessageSquare className="w-3 h-3" />
                 <span>{t('profile.showInChat')}</span>
@@ -1760,10 +1803,10 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             {/* Chat Context Snippet */}
             {activeMediaItem.chatMessageSnippet && (
               <div className="bg-black/30 rounded-xl p-2 border border-[var(--nova-border-subtle)] flex items-center gap-2">
-                <span className="text-[10px] text-[var(--nova-accent-color)] font-semibold shrink-0">
+                <span className="text-[11px] text-[var(--nova-accent-color)] font-semibold shrink-0">
                   {t('profile.chatContext')}:
                 </span>
-                <span className="text-[11px] text-[var(--nova-text-secondary)] italic truncate">
+                <span className="text-[12px] text-[var(--nova-text-secondary)] italic truncate">
                   "{activeMediaItem.chatMessageSnippet}"
                 </span>
               </div>
@@ -1841,7 +1884,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   setDeviceLinkMode('primary');
                   setDeviceLinkError(null);
                 }}
-                className={`flex-1 py-1.5 text-[11px] font-semibold rounded-lg transition cursor-pointer ${
+                className={`flex-1 py-1.5 text-[12px] font-semibold rounded-lg transition cursor-pointer ${
                   deviceLinkMode === 'primary'
                     ? 'bg-[var(--nova-accent-color)]/20 text-[var(--nova-text-primary)]'
                     : 'text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)]'
@@ -1854,7 +1897,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   setDeviceLinkMode('join');
                   setDeviceLinkError(null);
                 }}
-                className={`flex-1 py-1.5 text-[11px] font-semibold rounded-lg transition cursor-pointer ${
+                className={`flex-1 py-1.5 text-[12px] font-semibold rounded-lg transition cursor-pointer ${
                   deviceLinkMode === 'join'
                     ? 'bg-[var(--nova-accent-color)]/20 text-[var(--nova-text-primary)]'
                     : 'text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)]'
@@ -1880,18 +1923,18 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 </p>
                 {deviceLinkUrl && (
                   <div className="space-y-1 text-left">
-                    <p className="text-[11px] text-[var(--nova-text-muted)]">
+                    <p className="text-[12px] text-[var(--nova-text-muted)]">
                       Or send this link to the new device:
                     </p>
                     <p
-                      className="text-[10px] text-[var(--nova-text-secondary)] break-all font-mono"
+                      className="text-[11px] text-[var(--nova-text-secondary)] break-all font-mono"
                       data-testid="device-link-url"
                     >
                       {deviceLinkUrl}
                     </p>
                   </div>
                 )}
-                <p className="text-[11px] text-[var(--nova-text-muted)]">
+                <p className="text-[12px] text-[var(--nova-text-muted)]">
                   Then paste the reply code shown on the new device.
                 </p>
                 <input
@@ -1899,7 +1942,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   onChange={(e) => setDeviceLinkReplyInput(e.target.value)}
                   placeholder="nova://device-link-response?…"
                   aria-label="Device link reply"
-                  className="w-full px-3 py-2 bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl text-[11px] text-[var(--nova-text-primary)] placeholder:text-[var(--nova-text-muted)] outline-none focus:border-[var(--nova-accent-color)]/60"
+                  className="w-full px-3 py-2 bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl text-[12px] text-[var(--nova-text-primary)] placeholder:text-[var(--nova-text-muted)] outline-none focus:border-[var(--nova-accent-color)]/60"
                 />
                 <button
                   onClick={handleDeviceLinkReply}
@@ -1909,17 +1952,17 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 </button>
                 {linkedDeviceCount > 0 && (
                   <div className="space-y-1">
-                    <p className="text-[11px] text-emerald-400">
+                    <p className="text-[12px] text-emerald-400">
                       Handshake complete — {linkedDeviceCount} device
                       {linkedDeviceCount === 1 ? '' : 's'} linked.
                     </p>
                     {historySyncStatus === 'syncing' && (
-                      <p className="text-[10.5px] text-[var(--nova-text-muted)] animate-pulse">
+                      <p className="text-[11px] text-[var(--nova-text-muted)] animate-pulse">
                         Transferring encrypted history...
                       </p>
                     )}
                     {historySyncStatus === 'synced' && historySyncCount && (
-                      <p className="text-[10.5px] text-emerald-400/90 font-medium">
+                      <p className="text-[11px] text-emerald-400/90 font-medium">
                         ✓ History synced ({historySyncCount.chats} chats, {historySyncCount.messages} messages)
                       </p>
                     )}
@@ -1958,7 +2001,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                           }
                           stopCameraScan();
                         }}
-                        className="absolute bottom-2 px-3 py-1 bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] text-[11px] font-semibold rounded-lg shadow-md cursor-pointer"
+                        className="absolute bottom-2 px-3 py-1 bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] text-[12px] font-semibold rounded-lg shadow-md cursor-pointer"
                         data-testid="capture-qr-button"
                       >
                         Capture QR
@@ -1976,7 +2019,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   placeholder="nova://device-link?…"
                   aria-label="Device link offer"
                   rows={3}
-                  className="w-full px-3 py-2 bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl text-[11px] text-[var(--nova-text-primary)] placeholder:text-[var(--nova-text-muted)] outline-none focus:border-[var(--nova-accent-color)]/60 resize-none"
+                  className="w-full px-3 py-2 bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl text-[12px] text-[var(--nova-text-primary)] placeholder:text-[var(--nova-text-muted)] outline-none focus:border-[var(--nova-accent-color)]/60 resize-none"
                 />
                 <button
                   onClick={handleJoinDeviceLink}
@@ -1986,10 +2029,10 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 </button>
                 {deviceLinkReply && (
                   <div className="space-y-2 text-left bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl p-3">
-                    <p className="text-[11px] text-[var(--nova-text-muted)]">
+                    <p className="text-[12px] text-[var(--nova-text-muted)]">
                       Paste this reply code on the primary device to finish linking:
                     </p>
-                    <p className="text-[10px] text-[var(--nova-text-primary)] break-all font-mono" data-testid="device-link-reply">
+                    <p className="text-[11px] text-[var(--nova-text-primary)] break-all font-mono" data-testid="device-link-reply">
                       {deviceLinkReply}
                     </p>
                     <button
@@ -2001,7 +2044,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                           triggerToast('Copy the reply code manually');
                         }
                       }}
-                      className="w-full py-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-primary)] text-[11px] font-semibold rounded-lg hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
+                      className="w-full py-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-primary)] text-[12px] font-semibold rounded-lg hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
                     >
                       Copy reply code
                     </button>
@@ -2013,13 +2056,13 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                           void handleSyncHistoryOnSecondary(offer.code, offer.publicKey);
                         }
                       }}
-                      className="w-full py-2 bg-[var(--nova-accent-color,#ff4e18)]/20 hover:bg-[var(--nova-accent-color,#ff4e18)]/30 text-[var(--nova-text-primary)] text-[11px] font-semibold rounded-lg transition cursor-pointer border border-[var(--nova-accent-color,#ff4e18)]/40"
+                      className="w-full py-2 bg-[var(--nova-accent-color,#ff4e18)]/20 hover:bg-[var(--nova-accent-color,#ff4e18)]/30 text-[var(--nova-text-primary)] text-[12px] font-semibold rounded-lg transition cursor-pointer border border-[var(--nova-accent-color,#ff4e18)]/40"
                       data-testid="sync-history-secondary"
                     >
                       Sync history stream
                     </button>
                     {historySyncStatus === 'synced' && historySyncCount && (
-                      <p className="text-[10.5px] text-emerald-400 font-medium text-center">
+                      <p className="text-[11px] text-emerald-400 font-medium text-center">
                         ✓ History synced ({historySyncCount.chats} chats, {historySyncCount.messages} messages)
                       </p>
                     )}
@@ -2029,7 +2072,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             )}
 
             {deviceLinkError && (
-              <p role="alert" className="text-[11px] text-red-400">
+              <p role="alert" className="text-[12px] text-red-400">
                 {deviceLinkError}
               </p>
             )}

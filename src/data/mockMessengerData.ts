@@ -637,6 +637,47 @@ export const CONTACT_PROFILES: Record<string, ContactProfile> = {
 };
 
 
+/**
+ * Demo-only seed data is retained for local UI development and tests, but never
+ * shipped in production builds. A new account must not see another person's
+ * sample conversations, profile, stories, or channel posts.
+ */
+if (import.meta.env.PROD) {
+  MOCK_STORIES.splice(0);
+  MOCK_CHATS.splice(0);
+  INITIAL_KATIE_MESSAGES.splice(0);
+  KATIE_TEST_MESSAGES.splice(0);
+  MOCK_CHANNEL_POSTS.splice(0);
+  KATIE_SHARED_MEDIA.splice(0);
+
+  for (const chatId of Object.keys(CONVERSATION_HISTORIES)) {
+    delete CONVERSATION_HISTORIES[chatId];
+  }
+  for (const profileId of Object.keys(CONTACT_PROFILES)) {
+    delete CONTACT_PROFILES[profileId];
+  }
+
+  Object.assign(CURRENT_USER, {
+    id: 'local-user',
+    name: 'You',
+    avatar: '',
+    unreadTotal: 0,
+  });
+  Object.assign(KATIE_PROFILE, {
+    name: '',
+    avatar: '',
+    status: '',
+    phone: '',
+    nickname: '',
+    mediaCount: 0,
+    filesCount: 0,
+    linksCount: 0,
+    voiceCount: 0,
+    mediaItems: [],
+    sharedMedia: [],
+  });
+}
+
 const CREATED_GROUPS_KEY = 'nova_created_groups';
 const CREATED_GROUP_HISTORIES_KEY = 'nova_created_group_histories';
 

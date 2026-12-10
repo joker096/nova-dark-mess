@@ -49,7 +49,7 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const { t, i18n } = useTranslation();
   
-  const language = (i18n.language || 'ru') as Language;
+  const language = (i18n.language || 'en').split('-')[0] as Language;
 
   useEffect(() => {
     const root = document.documentElement;
@@ -58,12 +58,20 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
   }, [language]);
   
   const changeLanguage = useCallback((lang: Language) => {
-    // Non-English locales are lazy chunks: fetch the bundle before switching so
-    // the UI never renders raw translation keys.
-    void loadLanguage(lang).then(() => {
-      i18n.changeLanguage(lang);
-      localStorage.setItem('appLanguage', lang);
-    });
+    // Fetch the language chunk before switching; keep the previous language if
+    // the download fails instead of rendering raw keys or rejecting unhandled.
+    void loadLanguage(lang)
+      .then(() => i18n.changeLanguage(lang))
+      .then(() => {
+        try {
+          localStorage.setItem('appLanguage', lang);
+        } catch {
+          // Language still changes for this session if storage is unavailable.
+        }
+      })
+      .catch((error) => {
+        console.warn(`[i18n] Could not load language "${lang}":`, error);
+      });
   }, [i18n]);
 
   const value = useMemo(() => ({

@@ -25,8 +25,12 @@ export const NovaTabBar = forwardRef<HTMLDivElement, NovaTabBarProps>(
         role="tab"
         aria-selected={activeTab === tab.key}
         aria-label={tab.label}
+        aria-disabled={tab.disabled || undefined}
+        disabled={tab.disabled}
+        tabIndex={activeTab === tab.key ? 0 : -1}
         onClick={() => onTabChange(tab.key)}
-        className={`flex flex-col items-center gap-1 px-3 py-2.5 min-w-[60px] transition-all duration-200 cursor-pointer ${
+        title={tab.label}
+        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full p-2 transition-all duration-200 cursor-pointer ${
           activeTab === tab.key
             ? 'text-[var(--c-primary)]'
             : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -49,11 +53,8 @@ export const NovaTabBar = forwardRef<HTMLDivElement, NovaTabBarProps>(
             </span>
           )}
         </span>
-        <span className="text-[12px] font-medium leading-tight whitespace-nowrap">
-          {tab.label}
-        </span>
       </button>
-    )), [tabs, activeTab]);
+    )), [tabs, activeTab, onTabChange]);
 
     const activeTabIndex = tabs.findIndex(t => t.key === activeTab);
     const indicatorStyle = useMemo(() => ({
@@ -70,13 +71,15 @@ export const NovaTabBar = forwardRef<HTMLDivElement, NovaTabBarProps>(
         {...props}
       >
         <div className="relative flex items-center justify-between w-full" aria-orientation="horizontal">
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <div
-              className="h-[44px] rounded-full bg-[var(--c-primary)] opacity-15 transition-transform duration-200"
-              style={indicatorStyle}
-              aria-hidden="true"
-            />
-          </div>
+          {activeTabIndex >= 0 && tabs.length > 0 && (
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+              <div
+                className="h-[44px] rounded-full bg-[var(--c-primary)] opacity-15 transition-transform duration-200"
+                style={indicatorStyle}
+                aria-hidden="true"
+              />
+            </div>
+          )}
           <div className="relative flex items-center justify-between w-full z-10" role="presentation">
             {tabElements}
           </div>

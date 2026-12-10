@@ -26,6 +26,36 @@ const DEFAULT_OPTIONS: Required<CacheOptions> = {
 
 const cache = new Map<string, CacheEntry<unknown>>();
 const inflight = new Map<string, Promise<unknown>>();
+const activeRequests = new Map<string, object>();
+let cacheGeneration = 0;
+
+// Keep memory use predictable on long-lived mobile sessions. Map insertion
+// order is used as an inexpensive LRU queue.
+const MAX_CACHE_ENTRIES = 256;
+
+function storeCacheEntry<T>(key: string, entry: CacheEntry<T>): void {
+  cache.delete(key);
+  cache.set(key, entry);
+  if (cache.size > MAX_CACHE_ENTRIES) {
+    const oldestKey = cache.keys().next().value;
+    if (oldestKey !== undefined) cache.delete(oldestKey);
+  }
+}
+
+function touchCacheEntry<T>(key: string, entry: CacheEntry<T>): void {
+  cache.delete(key);
+  cache.set(key, entry);
+}
+
+function beginRequest(key: string): object {
+  const token = {};
+  activeRequests.set(key, token);
+  return token;
+}
+
+function isCurrentRequest(key: string, generation: number, token: object): boolean {
+  return generation === cacheGeneration && activeRequests.get(key) === token;
+}
 
 /**
  * Core cached fetch function
@@ -41,6 +71,7 @@ export async function cachedFetch<T>(
 
   // Return fresh cached data
   if (entry && now - entry.timestamp < opts.ttl) {
+    touchCacheEntry(key, entry);
     return entry.data;
   }
 
@@ -48,9 +79,16 @@ export async function cachedFetch<T>(
   if (entry && opts.staleWhileRevalidate) {
     // Trigger background refetch
     if (!entry.promise) {
+      const generation = cacheGeneration;
+      const token = beginRequest(key);
       entry.promise = fetcher()
         .then((data) => {
-          cache.set(key, { data, timestamp: Date.now() });
+          // A response that completes after invalidation, account lock, or
+          // account switch must not repopulate the cleared cache.
+          if (isCurrentRequest(key, generation, token) && cache.get(key) === entry) {
+            storeCacheEntry(key, { data, timestamp: Date.now() });
+            activeRequests.delete(key);
+          }
           return data;
         })
         .catch(() => {
@@ -58,7 +96,8 @@ export async function cachedFetch<T>(
           // stale value instead, otherwise an aborted background refetch
           // (for example when a LinkPreview unmounts) becomes an unhandled
           // promise rejection.
-          entry.promise = undefined;
+          if (isCurrentRequest(key, generation, token)) activeRequests.delete(key);
+          if (cache.get(key) === entry) entry.promise = undefined;
           return entry.data;
         });
     }
@@ -72,14 +111,21 @@ export async function cachedFetch<T>(
       return existing as Promise<T>;
     }
 
+    const generation = cacheGeneration;
+    const token = beginRequest(key);
     const promise = fetcher()
       .then((data) => {
-        cache.set(key, { data, timestamp: Date.now() });
-        inflight.delete(key);
+        // An invalidated request must not remove a newer request's entry.
+        if (inflight.get(key) === promise) inflight.delete(key);
+        if (isCurrentRequest(key, generation, token)) {
+          storeCacheEntry(key, { data, timestamp: Date.now() });
+          activeRequests.delete(key);
+        }
         return data;
       })
       .catch((err) => {
-        inflight.delete(key);
+        if (inflight.get(key) === promise) inflight.delete(key);
+        if (isCurrentRequest(key, generation, token)) activeRequests.delete(key);
         throw err;
       });
 
@@ -88,15 +134,24 @@ export async function cachedFetch<T>(
   }
 
   // No dedupe - just fetch
-  const data = await fetcher();
-  cache.set(key, { data, timestamp: now });
-  return data;
+  const generation = cacheGeneration;
+  const token = beginRequest(key);
+  try {
+    const data = await fetcher();
+    if (isCurrentRequest(key, generation, token)) {
+      storeCacheEntry(key, { data, timestamp: Date.now() });
+    }
+    return data;
+  } finally {
+    if (isCurrentRequest(key, generation, token)) activeRequests.delete(key);
+  }
 }
 
 /**
  * Invalidate a specific cache key
  */
 export function invalidateCache(key: string): void {
+  activeRequests.delete(key);
   cache.delete(key);
   inflight.delete(key);
 }
@@ -105,11 +160,9 @@ export function invalidateCache(key: string): void {
  * Invalidate all keys matching a prefix
  */
 export function invalidateCachePrefix(prefix: string): void {
-  for (const key of cache.keys()) {
-    if (key.startsWith(prefix)) {
-      cache.delete(key);
-      inflight.delete(key);
-    }
+  const keys = new Set([...cache.keys(), ...inflight.keys(), ...activeRequests.keys()]);
+  for (const key of keys) {
+    if (key.startsWith(prefix)) invalidateCache(key);
   }
 }
 
@@ -117,8 +170,12 @@ export function invalidateCachePrefix(prefix: string): void {
  * Clear entire cache
  */
 export function clearCache(): void {
+  // In-flight fetches may still resolve, but their captured generation will
+  // no longer match and therefore cannot restore data after a privacy purge.
+  cacheGeneration += 1;
   cache.clear();
   inflight.clear();
+  activeRequests.clear();
 }
 
 /**
@@ -135,7 +192,9 @@ export function prefetch<T>(key: string, fetcher: Fetcher<T>, options: CacheOpti
  */
 export function getCached<T>(key: string): T | undefined {
   const entry = cache.get(key) as CacheEntry<T> | undefined;
-  return entry?.data;
+  if (!entry) return undefined;
+  touchCacheEntry(key, entry);
+  return entry.data;
 }
 
 /**
@@ -144,13 +203,18 @@ export function getCached<T>(key: string): T | undefined {
 export function hasFreshData(key: string, ttl = 30_000): boolean {
   const entry = cache.get(key);
   if (!entry) return false;
-  return Date.now() - entry.timestamp < ttl;
+  if (Date.now() - entry.timestamp >= ttl) {
+    cache.delete(key);
+    return false;
+  }
+  touchCacheEntry(key, entry);
+  return true;
 }
 
 /**
  * React hook for cached data with loading/error states
  */
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 
 export function useCachedFetch<T>(
   key: string,
@@ -161,25 +225,32 @@ export function useCachedFetch<T>(
   const [data, setData] = useState<T | undefined>(initialData);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
+  const requestIdRef = useRef(0);
 
   const fetch = useCallback(async () => {
     if (!enabled) return;
+    const requestId = ++requestIdRef.current;
+    const isLatestRequest = () => requestIdRef.current === requestId;
     setIsLoading(true);
     setError(null);
     try {
       const result = await cachedFetch(key, fetcher, fetchOptions);
-      setData(result);
+      if (isLatestRequest()) setData(result);
     } catch (err) {
-      setError(err as Error);
+      if (isLatestRequest()) setError(err as Error);
     } finally {
-      setIsLoading(false);
+      if (isLatestRequest()) setIsLoading(false);
     }
   }, [key, enabled, fetcher, fetchOptions.ttl, fetchOptions.staleWhileRevalidate, fetchOptions.dedupe]);
 
   useEffect(() => {
-    if (enabled) {
-      fetch();
-    }
+    if (!enabled) return;
+    void fetch();
+    // Invalidate the previous request when the key/options change or the
+    // component unmounts, preventing stale results from updating React state.
+    return () => {
+      requestIdRef.current += 1;
+    };
   }, [fetch, enabled]);
 
   const refetch = useCallback(async () => {

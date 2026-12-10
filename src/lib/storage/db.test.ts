@@ -170,6 +170,14 @@ describe('EncryptedDatabase', () => {
     expect(snapshot.settings[0].key).toBe('theme');
   });
 
+  it('deletes a setting from the encrypted store', async () => {
+    const db = await openDb();
+    await db.saveSetting('p2p_pending:test', [{ id: 'encrypted-payload' }]);
+    expect(await db.loadSetting('p2p_pending:test')).toEqual([{ id: 'encrypted-payload' }]);
+    await db.deleteSetting('p2p_pending:test');
+    expect(await db.loadSetting('p2p_pending:test')).toBeNull();
+  });
+
   it('loads and saves sessions and prekeys', async () => {
     const db = await openDb();
     await db.saveSession('chat-1', { sessionKey: 'abc' });
@@ -181,8 +189,55 @@ describe('EncryptedDatabase', () => {
     expect(prekeys).toEqual({ publicKey: 'pk' });
   });
 
+  it('reopens an encrypted database with the same master key', async () => {
+    const db = new EncryptedDatabase();
+    const masterKey = await deriveTestKey();
+    await db.initializeWithKey(masterKey);
+    await db.saveEncryptedMessage('chat-persisted', 'msg-persisted', JSON.stringify({ text: 'survives restart' }));
+    db.close();
+
+    expect(db.isReady()).toBe(false);
+    await db.initializeWithKey(masterKey);
+    expect(db.isReady()).toBe(true);
+    const messages = await db.getEncryptedMessages('chat-persisted');
+    expect(messages).toHaveLength(1);
+    expect(JSON.parse(messages[0])).toEqual({ text: 'survives restart' });
+    db.close();
+  });
+
+  it('does not resurrect the database when initialization is closed before open completes', async () => {
+    const db = new EncryptedDatabase();
+    const initialization = db.initializeWithKey(await deriveTestKey());
+
+    // IndexedDB open completes asynchronously. A vault lock/logout between
+    // open() and onsuccess must invalidate the pending connection.
+    db.close();
+
+    await expect(initialization).rejects.toThrow('superseded');
+    expect(db.isReady()).toBe(false);
+    db.close();
+  });
+
   it('isReady returns false before initialization', () => {
     const db = new EncryptedDatabase();
     expect(db.isReady()).toBe(false);
   });
+
+  it('atomically stores ratchet state with its encrypted pending ciphertext queue', async () => {
+    const db = await openDb();
+    const sessionKey = 'p2p:peer-atomic';
+    const pendingKey = 'p2p_pending:self:peer-atomic';
+    const session = { sendCounter: 7, rootKey: 'test-state' };
+    const payloads = [{ ciphertext: 'opaque-ciphertext', counter: 7 }];
+
+    await db.saveSessionAndPendingPayloads(sessionKey, session, pendingKey, payloads);
+    expect(await db.loadSession(sessionKey)).toEqual(session);
+    expect(await db.loadSetting(pendingKey)).toEqual(payloads);
+
+    const nextSession = { sendCounter: 8, rootKey: 'next-test-state' };
+    await db.saveSessionAndPendingPayloads(sessionKey, nextSession, pendingKey, []);
+    expect(await db.loadSession(sessionKey)).toEqual(nextSession);
+    expect(await db.loadSetting(pendingKey)).toBeNull();
+  });
+
 });

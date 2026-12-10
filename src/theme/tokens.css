@@ -1,57 +1,57 @@
 :root {
   /* Brand colors */
-  --color-primary: #0087fd;
-  --color-accent: #008bff;
-  --color-info: #339ffd;
-  --color-info-dark: #000e19;
+  --color-primary: #326c70;
+  --color-accent: #326c70;
+  --color-info: #4f8580;
+  --color-info-dark: #244e58;
 
   /* Text colors */
   --text-strong: #171717;
   --text-soft: #a3a3a3;
   --text-control-primary: #404040;
-  --text-control-secondary: #8c8c8c;
+  --text-control-secondary: #647b78;
 
   /* Surface colors */
-  --bg-white: #ffffff;
-  --bg-weak: #f7f7f7;
-  --bg-soft: #ebebeb;
-  --bg-screen: #ededf0;
-  --stroke-soft: #ebebeb;
+  --bg-white: #faf8f2;
+  --bg-weak: #f3f0e8;
+  --bg-soft: #e7e2d7;
+  --bg-screen: #f0ede5;
+  --stroke-soft: #e7e2d7;
   --static-black: #171717;
 
   /* Semantic role aliases (section 12) */
   --c-primary: var(--color-primary);
-  --c-primary-soft: #d6f0ff;
-  --c-on-primary: #ffffff;
+  --c-primary-soft: #dcebe7;
+  --c-on-primary: #faf8f2;
 
   --bg-card: var(--bg-white);
   --bg-field: var(--bg-weak);
-  --bg-quote: #f0f4f8;
+  --bg-quote: #f3f0e8;
 
   --text-primary: var(--text-strong);
   --text-secondary: var(--text-soft);
   --text-control: var(--text-control-primary);
 
   --border-divider: var(--stroke-soft);
-  --c-forward: #ff6b35;
+  --c-forward: #b77a4b;
   --c-online: #34c759;
   --c-badge: var(--c-primary);
   --c-badge-muted: #8c8c8c;
   --c-bubble-own: var(--color-info);
   --c-danger: #ff3b30;
 
-  /* Sender name palette (8 colors) */
-  --c-name-1: #9b6bd1;
-  --c-name-2: #ff6b35;
+  /* Sender name palette: distinct mineral, sea, copper and neutral hues. */
+  --c-name-1: #547d91;
+  --c-name-2: #b77a4b;
   --c-name-3: #34c759;
   --c-name-4: #00c7be;
   --c-name-5: #ff9500;
-  --c-name-6: #ff2d55;
-  --c-name-7: #5856d6;
-  --c-name-8: #af52de;
+  --c-name-6: #b77a4b;
+  --c-name-7: #416c86;
+  --c-name-8: #6b8794;
 
   /* Icon colors for settings rows */
-  --c-icon-1: #0087fd;
+  --c-icon-1: #326c70;
   --c-icon-2: #34c759;
   --c-icon-3: #ff9500;
   --c-icon-4: #00c7be;
@@ -88,108 +88,108 @@
   /* ── Semantic UI tokens (light theme) ──
      Single source of truth for component colours instead of hardcoded
      Tailwind values. Mirrors docs/messenger-ui-fix-instructions.md §2.2.  */
-  --bg-app:        #ededf0;
-  --bg-surface:    #ffffff;
-  --bg-surface-2:  #f7f7f7;
-  --bg-hover:      #ebebeb;
-  --bg-pressed:    #d9d9d9;
+  --bg-app:        #f0ede5;
+  --bg-surface:    #faf8f2;
+  --bg-surface-2:  #f3f0e8;
+  --bg-hover:      #e7e2d7;
+  --bg-pressed:    #d4cfc2;
   --bg-overlay:    rgba(23, 23, 23, 0.45);
 
   --text-primary:   var(--text-strong);
   --text-secondary: var(--text-soft);
   --text-tertiary:  #8c8c8c;
   --text-disabled:  #a3a3a3;
-  --text-on-accent: #ffffff;
+  --text-on-accent: #faf8f2;
   --text-link:      var(--color-primary);
 
   --border:         var(--stroke-soft);
-  --border-strong:  #c4c4c4;
+  --border-strong:  #c9c2b4;
   --focus-ring:     var(--color-primary);
 
   --accent:         var(--nova-accent-color);
   --accent-hover:   var(--nova-accent-color);
-  --accent-soft:    #d6f0ff;
+  --accent-soft:    #dcebe7;
   --danger:         #ff3b30;
-  --danger-soft:    #ffe6e6;
-  --success:        #34c759;
-  --success-soft:   #e6f4ea;
-  --warning:        #ff9500;
-  --warning-soft:   #ffe8cc;
+  --danger-soft:    #f7e8e1;
+  --success:        #55c69a;
+  --success-soft:   #e5eee5;
+  --warning:        #e7b56b;
+  --warning-soft:   #f3e7d5;
 
-  --bubble-in-bg:    #ffffff;
+  --bubble-in-bg:    #faf8f2;
   --bubble-in-text:  #171717;
-  --bubble-out-bg:   var(--c-primary-soft);
-  --bubble-out-text: #000e19;
+  --bubble-out-bg:   #28585b;
+  --bubble-out-text: #f0ede5;
   --bubble-meta:     var(--text-soft);
   --unread-badge-bg: var(--c-primary);
-  --unread-badge-text:#ffffff;
+  --unread-badge-text:#faf8f2;
   --online:          var(--c-online);
 
   /* Chat theme colors (light theme) */
-  --chat-theme-default-from: #ff521a;
-  --chat-theme-default-to: #ff3b00;
-  --chat-theme-sapphire-from: #1e3a8a;
-  --chat-theme-sapphire-to: #3b82f6;
-  --chat-theme-amethyst-from: #4c1d95;
-  --chat-theme-amethyst-to: #8b5cf6;
-  --chat-theme-emerald-from: #064e3b;
-  --chat-theme-emerald-to: #10b981;
+  --chat-theme-default-from: #244e58;
+  --chat-theme-default-to: #4f8580;
+  --chat-theme-sapphire-from: #345b70;
+  --chat-theme-sapphire-to: #668da0;
+  --chat-theme-amethyst-from: #7c563b;
+  --chat-theme-amethyst-to: #b77a4b;
+  --chat-theme-emerald-from: #254b40;
+  --chat-theme-emerald-to: #54836d;
 }
 
 [data-theme="dark"] {
   /* Brand colors */
-  --color-primary: #339ffd;
-  --color-accent: #008bff;
-  --color-info: #0087fd;
-  --color-info-dark: #339ffd;
+  --color-primary: #83b3ae;
+  --color-accent: #83b3ae;
+  --color-info: #326c70;
+  --color-info-dark: #83b3ae;
 
   /* Text colors */
-  --text-strong: #ffffff;
-  --text-soft: #7b7b7b;
-  --text-control-primary: #ffffff;
+  --text-strong: #faf8f2;
+  --text-soft: #b9c8c4;
+  --text-control-primary: #faf8f2;
   --text-control-secondary: #8c8c8c;
 
   /* Surface colors */
-  --bg-white: #1c1c1c;
-  --bg-weak: #1c1c1c;
-  --bg-soft: #333333;
-  --bg-screen: #171717;
-  --stroke-soft: #5c5c5c;
+  --bg-white: #111b20;
+  --bg-weak: #19282d;
+  --bg-soft: #23373c;
+  --bg-screen: #0b0a0e;
+  --stroke-soft: rgba(155, 190, 183, 0.16);
   --static-black: #171717;
 
   /* Semantic role aliases */
   --c-primary: var(--color-primary);
-  --c-primary-soft: #001f33;
+  --c-primary-soft: #28585b;
   --c-on-primary: #171717;
 
   --bg-card: var(--bg-white);
   --bg-field: var(--bg-soft);
-  --bg-quote: #262626;
+  --bg-quote: #1c2b30;
 
   --text-primary: var(--text-strong);
   --text-secondary: var(--text-soft);
   --text-control: var(--text-control-primary);
 
   --border-divider: var(--stroke-soft);
-  --c-forward: #ff6b35;
+  --c-forward: #b77a4b;
   --c-online: #34c759;
   --c-badge: var(--c-primary);
   --c-badge-muted: #5c5c5c;
   --c-bubble-own: var(--color-info);
   --c-danger: #ff453a;
 
-  /* Sender name palette (8 colors) - adjusted for dark */
-  --c-name-1: #bf8fff;
+  /* Sender name palette: tuned for dark surfaces without violet/pink casts. */
+  --c-name-1: #8fb9b2;
   --c-name-2: #ff9f6a;
   --c-name-3: #6aff9e;
   --c-name-4: #6afff5;
   --c-name-5: #ffcc6a;
-  --c-name-6: #ff6a8a;
-  --c-name-7: #a2a0ff;
-  --c-name-8: #d48aff;
+  --c-name-6: #e0a46b;
+  --c-name-7: #8aa9b7;
+  --c-name-8: #b6a080;
 
   /* Icon colors for settings rows */
-  --c-icon-1: #339ffd;
+  --c-icon-1: #4f8580;
   --c-icon-2: #34c759;
   --c-icon-3: #ff9500;
   --c-icon-4: #00c7be;
@@ -199,11 +199,11 @@
   --shadow-2: 0 8px 24px rgba(0,0,0,0.6);
 
   /* ── Semantic UI tokens (dark theme) ── */
-  --bg-app:        #171717;
-  --bg-surface:    #1c1c1c;
-  --bg-surface-2:  #333333;
-  --bg-hover:      #2a2a2a;
-  --bg-pressed:    #3a3a3a;
+  --bg-app:        #0d1519;
+  --bg-surface:    #111b20;
+  --bg-surface-2:  #19282d;
+  --bg-hover:      #23373c;
+  --bg-pressed:    #2c4448;
   --bg-overlay:    rgba(0, 0, 0, 0.6);
 
   --text-primary:   var(--text-strong);
@@ -214,35 +214,35 @@
   --text-link:      var(--color-primary);
 
   --border:         var(--stroke-soft);
-  --border-strong:  #5c5c5c;
+  --border-strong:  rgba(155, 190, 183, 0.28);
   --focus-ring:     var(--color-primary);
 
   --accent:         var(--nova-accent-color);
   --accent-hover:   var(--nova-accent-color);
-  --accent-soft:    #001f33;
+  --accent-soft:    #244e58;
   --danger:         #ff453a;
-  --danger-soft:    #3a1d20;
+  --danger-soft:    #3b1824;
   --success:        #34c759;
   --success-soft:   #16301f;
   --warning:        #ff9500;
-  --warning-soft:   #38290f;
+  --warning-soft:   #39291d;
 
-  --bubble-in-bg:    #262626;
-  --bubble-in-text:  #ffffff;
+  --bubble-in-bg:    #19282d;
+  --bubble-in-text:  #faf8f2;
   --bubble-out-bg:   var(--c-primary-soft);
-  --bubble-out-text: #171717;
+  --bubble-out-text: #f0ede5;
   --bubble-meta:     var(--text-soft);
   --unread-badge-bg: var(--c-primary);
-  --unread-badge-text:#ffffff;
+  --unread-badge-text:#faf8f2;
   --online:          var(--c-online);
 
   /* Chat theme colors (dark theme) - darker variants */
-  --chat-theme-default-from: #ff521a;
-  --chat-theme-default-to: #ff3b00;
-  --chat-theme-sapphire-from: #0f2550;
-  --chat-theme-sapphire-to: #1e4db4;
-  --chat-theme-amethyst-from: #2d0f4e;
-  --chat-theme-amethyst-to: #5b2dc7;
-  --chat-theme-emerald-from: #032d1e;
-  --chat-theme-emerald-to: #086b3a;
+  --chat-theme-default-from: #244e58;
+  --chat-theme-default-to: #4f8580;
+  --chat-theme-sapphire-from: #1d2338;
+  --chat-theme-sapphire-to: #455a82;
+  --chat-theme-amethyst-from: #5b4635;
+  --chat-theme-amethyst-to: #b77a4b;
+  --chat-theme-emerald-from: #1b3b33;
+  --chat-theme-emerald-to: #54836d;
 }

@@ -22,10 +22,10 @@ describe('UI visual snapshot - NovaButton', () => {
 
   it('matches default ghost visual snapshot', () => {
     const { container } = render(<NovaButton onClick={vi.fn()}>Click</NovaButton>);
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" class="flex items-center justify-center cursor-pointer select-none transition-[background-color,border-color,color,box-shadow,filter,transform] duration-150 ease-out active:scale-95 disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#ff4e18)]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas,#0c0d11)] w-10 h-10 min-w-[44px] min-h-[44px] px-4 py-2 rounded-full bg-white/5 hover:bg-[var(--nova-accent-color,#ff4e18)]/20 border border-white/10 hover:border-[var(--nova-accent-color,#ff4e18)]/40 text-white/70 hover:text-[var(--nova-accent-color,#ff4e18)]">Click</button>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" class="relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full cursor-pointer select-none transition-[background-color,border-color,color,box-shadow,filter,transform] duration-150 ease-out motion-reduce:transition-none active:scale-[0.98] disabled:opacity-45 disabled:pointer-events-none disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas,#0c0d11)] min-h-11 min-w-11 px-4 py-2.5 text-sm bg-[var(--bg-surface-2)] border border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]">Click</button>"`);
     const btn = screen.getByRole('button');
-    expect(btn.className).toContain('w-10 h-10');
-    expect(btn.className).toContain('bg-white/5');
+    expect(btn.className).toContain('min-h-11 min-w-11');
+    expect(btn.className).toContain('bg-[var(--bg-surface-2)]');
     expect(btn.className).toContain('rounded-full');
   });
 
@@ -35,17 +35,17 @@ describe('UI visual snapshot - NovaButton', () => {
         Accent
       </NovaButton>,
     );
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" class="flex items-center justify-center cursor-pointer select-none transition-[background-color,border-color,color,box-shadow,filter,transform] duration-150 ease-out active:scale-95 disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#ff4e18)]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas,#0c0d11)] w-12 h-12 min-w-[52px] min-h-[52px] px-5 py-2.5 rounded-full bg-[var(--nova-accent-color,#ff4e18)] text-[#ffffff] border border-[var(--nova-accent-color,#ff4e18)] shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/30 hover:brightness-110 hover:shadow-lg active:brightness-95">Accent</button>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" class="relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full cursor-pointer select-none transition-[background-color,border-color,color,box-shadow,filter,transform] duration-150 ease-out motion-reduce:transition-none active:scale-[0.98] disabled:opacity-45 disabled:pointer-events-none disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas,#0c0d11)] min-h-[52px] min-w-[52px] px-5 py-3 text-base bg-[linear-gradient(115deg,var(--nova-accent-gradient-from),var(--nova-accent-color)_58%,var(--nova-accent-gradient-to))] text-[var(--text-on-accent)] border border-[var(--nova-accent-color)]/70 shadow-[0_5px_16px_color-mix(in_srgb,var(--nova-accent-color)_22%,transparent),inset_0_1px_0_rgba(255,255,255,0.16)] hover:brightness-110 hover:shadow-lg active:brightness-95">Accent</button>"`);
     const btn = screen.getByRole('button');
-    expect(btn.className).toContain('bg-[var(--nova-accent-color,#ff4e18)]');
-    expect(btn.className).toContain('w-12 h-12');
+    expect(btn.className).toContain('bg-[linear-gradient(115deg,var(--nova-accent-gradient-from),var(--nova-accent-color)_58%,var(--nova-accent-gradient-to))]');
+    expect(btn.className).toContain('min-h-[52px] min-w-[52px]');
   });
 
   it('matches disabled visual snapshot', () => {
     const { container } = render(<NovaButton disabled onClick={vi.fn()}>Disabled</NovaButton>);
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" disabled="" aria-disabled="true" class="flex items-center justify-center cursor-pointer select-none transition-[background-color,border-color,color,box-shadow,filter,transform] duration-150 ease-out active:scale-95 disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#ff4e18)]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas,#0c0d11)] w-10 h-10 min-w-[44px] min-h-[44px] px-4 py-2 rounded-full bg-white/5 hover:bg-[var(--nova-accent-color,#ff4e18)]/20 border border-white/10 hover:border-[var(--nova-accent-color,#ff4e18)]/40 text-white/70 hover:text-[var(--nova-accent-color,#ff4e18)]">Disabled</button>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" disabled="" aria-disabled="true" class="relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full cursor-pointer select-none transition-[background-color,border-color,color,box-shadow,filter,transform] duration-150 ease-out motion-reduce:transition-none active:scale-[0.98] disabled:opacity-45 disabled:pointer-events-none disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas,#0c0d11)] min-h-11 min-w-11 px-4 py-2.5 text-sm bg-[var(--bg-surface-2)] border border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]">Disabled</button>"`);
     expect(screen.getByRole('button')).toBeDisabled();
-    expect(screen.getByRole('button').className).toContain('disabled:opacity-50');
+    expect(screen.getByRole('button').className).toContain('disabled:opacity-45');
   });
 });
 
@@ -111,7 +111,7 @@ describe('UI visual snapshot - NovaToggle', () => {
 
   it('matches off toggle visual snapshot', () => {
     const { container } = render(<NovaToggle checked={false} onChange={vi.fn()} />);
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" role="switch" aria-checked="false" class="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--bg-hover)] transition group cursor-pointer disabled:opacity-50 disabled:pointer-events-none"><span class="relative w-9 h-5 rounded-full transition-colors duration-200 flex items-center px-0.5 bg-[var(--border-strong)]"><span class="w-4 h-4 rounded-full bg-[var(--text-on-accent)] shadow-md transition-transform duration-200 translate-x-0"></span></span></button>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" role="switch" aria-checked="false" class="min-h-11 w-full flex items-center justify-between gap-3 rounded-xl px-2 py-2 transition-colors group cursor-pointer hover:bg-[var(--bg-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas,#0c0d11)] motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50 disabled:pointer-events-none"><span aria-hidden="true" class="relative w-9 h-5 shrink-0 rounded-full transition-colors duration-200 motion-reduce:transition-none flex items-center px-0.5 bg-[var(--border-strong)]"><span class="w-4 h-4 rounded-full bg-[var(--text-on-accent)] shadow-md transition-transform duration-200 motion-reduce:transition-none translate-x-0"></span></span></button>"`);
     const switchEl = screen.getByRole('switch');
     const track = switchEl.querySelector('span')!;
     expect(track.className).toContain('bg-[var(--border-strong)]');
@@ -120,7 +120,7 @@ describe('UI visual snapshot - NovaToggle', () => {
 
   it('matches on toggle visual snapshot', () => {
     const { container } = render(<NovaToggle checked={true} onChange={vi.fn()} />);
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" role="switch" aria-checked="true" class="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--bg-hover)] transition group cursor-pointer disabled:opacity-50 disabled:pointer-events-none"><span class="relative w-9 h-5 rounded-full transition-colors duration-200 flex items-center px-0.5 bg-[var(--accent)]"><span class="w-4 h-4 rounded-full bg-[var(--text-on-accent)] shadow-md transition-transform duration-200 translate-x-full"></span></span></button>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" role="switch" aria-checked="true" class="min-h-11 w-full flex items-center justify-between gap-3 rounded-xl px-2 py-2 transition-colors group cursor-pointer hover:bg-[var(--bg-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas,#0c0d11)] motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50 disabled:pointer-events-none"><span aria-hidden="true" class="relative w-9 h-5 shrink-0 rounded-full transition-colors duration-200 motion-reduce:transition-none flex items-center px-0.5 bg-[var(--accent)]"><span class="w-4 h-4 rounded-full bg-[var(--text-on-accent)] shadow-md transition-transform duration-200 motion-reduce:transition-none translate-x-full"></span></span></button>"`);
     const switchEl = screen.getByRole('switch');
     const track = switchEl.querySelector('span')!;
     expect(track.className).toContain('bg-[var(--accent)]');
@@ -135,7 +135,7 @@ describe('UI visual snapshot - NovaInput', () => {
 
   it('matches default input visual snapshot', () => {
     const { container } = render(<NovaInput id="nova-input-test" placeholder="Enter text" />);
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="flex flex-col gap-1.5"><div class="flex items-center gap-2 rounded-lg border px-3 py-2 transition-[border-color,background-color] duration-150 hover:border-[var(--focus-ring)]/35 focus-within:border-[var(--focus-ring)]/60 focus-within:bg-[var(--accent-soft)]/20 border-[var(--border)]"><input id="nova-input-test" placeholder="Enter text" data-inline-focus="true" class="w-full bg-transparent text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none py-1 min-w-0" aria-invalid="false"></div></div>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="flex flex-col gap-1.5"><div class="flex min-h-11 items-center gap-2 rounded-xl border px-3 py-2 transition-[border-color,background-color,box-shadow] duration-150 hover:border-[var(--focus-ring)]/35 focus-within:border-[var(--focus-ring)]/60 focus-within:bg-[var(--accent-soft)]/20 focus-within:ring-2 focus-within:ring-[var(--focus-ring)]/20 border-[var(--border)]"><input id="nova-input-test" placeholder="Enter text" data-inline-focus="true" class="w-full min-h-11 bg-transparent text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none py-1 min-w-0" aria-invalid="false"></div></div>"`);
     const input = screen.getByRole('textbox');
     expect(input).toHaveAttribute('placeholder', 'Enter text');
     expect(input.className).toContain('bg-transparent');
@@ -144,7 +144,7 @@ describe('UI visual snapshot - NovaInput', () => {
 
   it('matches error input visual snapshot', () => {
     const { container } = render(<NovaInput id="nova-input-test" error="Error" placeholder="Error" />);
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="flex flex-col gap-1.5"><div class="flex items-center gap-2 rounded-lg border px-3 py-2 transition-[border-color,background-color] duration-150 hover:border-[var(--focus-ring)]/35 focus-within:border-[var(--focus-ring)]/60 focus-within:bg-[var(--accent-soft)]/20 border-[var(--danger)] focus-within:border-[var(--danger)]/70"><input id="nova-input-test" placeholder="Error" data-inline-focus="true" class="w-full bg-transparent text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none py-1 min-w-0" aria-invalid="true" aria-describedby="nova-input-test-error"></div><span id="nova-input-test-error" class="text-xs text-[var(--danger)]">Error</span></div>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="flex flex-col gap-1.5"><div class="flex min-h-11 items-center gap-2 rounded-xl border px-3 py-2 transition-[border-color,background-color,box-shadow] duration-150 hover:border-[var(--focus-ring)]/35 focus-within:border-[var(--focus-ring)]/60 focus-within:bg-[var(--accent-soft)]/20 focus-within:ring-2 focus-within:ring-[var(--focus-ring)]/20 border-[var(--danger)] focus-within:border-[var(--danger)]/70 focus-within:ring-[var(--danger)]/15"><input id="nova-input-test" placeholder="Error" data-inline-focus="true" class="w-full min-h-11 bg-transparent text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none py-1 min-w-0" aria-invalid="true" aria-describedby="nova-input-test-error"></div><span id="nova-input-test-error" role="alert" class="text-xs text-[var(--danger)]">Error</span></div>"`);
     const wrapper = screen.getByRole('textbox').closest('div')!;
     expect(wrapper.className).toContain('border-[var(--danger)]');
     const input = screen.getByRole('textbox');
@@ -187,10 +187,10 @@ describe('UI visual snapshot - NovaSelectableButton', () => {
     const { container } = render(
       <NovaSelectableButton selected onSelect={vi.fn()}>Selected</NovaSelectableButton>,
     );
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" aria-pressed="true" class="flex-1 flex flex-col items-center gap-0.5 cursor-pointer active:scale-90 transition rounded-lg border px-2 py-1.5 text-xs bg-[var(--nova-accent-color,#ff4e18)]/10 border-[var(--nova-accent-color,#ff4e18)]/40 text-white shadow-sm shadow-[var(--nova-accent-color,#ff4e18)]/25">Selected</button>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" aria-pressed="true" class="relative flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl border px-2.5 py-2 text-xs font-medium transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas,#0c0d11)] motion-reduce:transition-none active:scale-[0.98] disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-45 border-[var(--nova-accent-color)]/40 bg-[var(--nova-accent-color)]/12 text-[var(--text-primary)] shadow-sm shadow-[var(--nova-accent-color)]/10">Selected</button>"`);
     const btn = screen.getByRole('button');
-    expect(btn.className).toContain('bg-[var(--nova-accent-color,#ff4e18)]/10');
-    expect(btn.className).toContain('text-white');
+    expect(btn.className).toContain('bg-[var(--nova-accent-color)]/12');
+    expect(btn.className).toContain('text-[var(--text-primary)]');
     expect(btn.getAttribute('aria-pressed')).toBe('true');
   });
 
@@ -198,10 +198,10 @@ describe('UI visual snapshot - NovaSelectableButton', () => {
     const { container } = render(
       <NovaSelectableButton selected={false} onSelect={vi.fn()}>Unselected</NovaSelectableButton>,
     );
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" aria-pressed="false" class="flex-1 flex flex-col items-center gap-0.5 cursor-pointer active:scale-90 transition rounded-lg border px-2 py-1.5 text-xs bg-white/[0.03] border-transparent text-white/60 hover:bg-white/[0.06]">Unselected</button>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" aria-pressed="false" class="relative flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl border px-2.5 py-2 text-xs font-medium transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas,#0c0d11)] motion-reduce:transition-none active:scale-[0.98] disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-45 border-[var(--border)] bg-[var(--bg-surface-2)]/45 text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-2)] hover:text-[var(--text-primary)]">Unselected</button>"`);
     const btn = screen.getByRole('button');
-    expect(btn.className).toContain('bg-white/[0.03]');
-    expect(btn.className).toContain('text-white/60');
+    expect(btn.className).toContain('bg-[var(--bg-surface-2)]/45');
+    expect(btn.className).toContain('text-[var(--text-secondary)]');
     expect(btn.getAttribute('aria-pressed')).toBe('false');
   });
 });
@@ -213,16 +213,16 @@ describe('UI visual snapshot - NovaNavButton', () => {
 
   it('matches active nav button visual snapshot', () => {
     const { container } = render(<NovaNavButton active icon="msg" label="Chats" />);
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" aria-pressed="true" class="flex flex-col items-center gap-0.5 cursor-pointer active:scale-90 transition text-[var(--nova-accent-color,#ff4e18)] font-bold"><span class="w-5 h-5 fill-current">msg</span><span class="text-[9px] font-bold">Chats</span></button>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" aria-pressed="true" aria-label="Chats" class="flex min-h-11 min-w-11 flex-col items-center justify-center gap-1 rounded-xl px-2 py-1.5 cursor-pointer active:scale-[0.97] transition-[background-color,color,transform] duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas,#0c0d11)] bg-[var(--nova-accent-color)]/10 text-[var(--nova-accent-color)] font-semibold"><span aria-hidden="true" class="flex h-5 w-5 items-center justify-center">msg</span><span class="max-w-full truncate text-[11px] font-medium leading-4">Chats</span></button>"`);
     const btn = screen.getByRole('button');
-    expect(btn.className).toContain('text-[var(--nova-accent-color,#ff4e18)]');
-    expect(btn.className).toContain('font-bold');
+    expect(btn.className).toContain('text-[var(--nova-accent-color)]');
+    expect(btn.className).toContain('font-semibold');
     expect(btn.getAttribute('aria-pressed')).toBe('true');
   });
 
   it('matches inactive nav button visual snapshot', () => {
     const { container } = render(<NovaNavButton active={false} icon="msg" label="Chats" />);
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" aria-pressed="false" class="flex flex-col items-center gap-0.5 cursor-pointer active:scale-90 transition text-[var(--text-secondary)] hover:text-[var(--text-primary)]"><span class="w-5 h-5 fill-[var(--text-secondary)]">msg</span><span class="text-[9px] font-normal">Chats</span></button>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" aria-pressed="false" aria-label="Chats" class="flex min-h-11 min-w-11 flex-col items-center justify-center gap-1 rounded-xl px-2 py-1.5 cursor-pointer active:scale-[0.97] transition-[background-color,color,transform] duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas,#0c0d11)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-2)] hover:text-[var(--text-primary)]"><span aria-hidden="true" class="flex h-5 w-5 items-center justify-center">msg</span><span class="max-w-full truncate text-[11px] font-medium leading-4">Chats</span></button>"`);
     const btn = screen.getByRole('button');
     expect(btn.className).toContain('text-[var(--text-secondary)]');
     expect(btn.className).toContain('hover:text-[var(--text-primary)]');

@@ -11,7 +11,10 @@ const mocks = vi.hoisted(() => ({
   switchAccount: vi.fn((id: string) => ({ id, displayName: 'Test', nickname: '@test', isPrimary: false, addedAt: Date.now(), lastUsedAt: Date.now() })),
 }));
 const securityMocks = vi.hoisted(() => ({
-  identity: { mnemonic: 'a b c d e f g h i j k l m n o p q r s t u v w x' },
+  isInitialized: true,
+  secureStorage: true,
+  dbAvailable: true,
+  identity: { mnemonic: 'a b c d e f g h i j k l m n o p q r s t u v w x' } as { mnemonic: string } | null,
   restoreIdentityFromMnemonic: vi.fn(async () => undefined),
   setPin: vi.fn(async () => undefined),
   setPinLength: vi.fn(),
@@ -37,7 +40,7 @@ vi.mock('../hooks/useSecurity', () => ({
 
 vi.mock('../hooks/useAccount', () => ({
   useAccount: () => ({
-    account: { displayName: 'Nova' },
+    account: { displayName: 'Mess&Anger' },
     updateAccount: mocks.updateAccount,
     addAccount: mocks.addAccount,
     switchAccount: mocks.switchAccount,
@@ -60,7 +63,7 @@ const answerPhraseCheck = () => {
 const createIdentity = () => {
   fireEvent.click(screen.getByText('onboarding.createOption'));
   fireEvent.change(screen.getByLabelText('onboarding.nameLabel'), {
-    // Regular length: under 5 characters the wizard opens the paid short-name step.
+    // The wizard requires at least five characters.
     target: { value: 'Mirai' },
   });
   fireEvent.click(screen.getByRole('button', { name: 'onboarding.continue' }));
@@ -82,6 +85,9 @@ const advanceToBackup = () => {
 describe('OnboardingWizard', () => {
   beforeEach(() => {
     localStorage.clear();
+    securityMocks.secureStorage = true;
+    securityMocks.dbAvailable = true;
+    securityMocks.identity = { mnemonic: 'a b c d e f g h i j k l m n o p q r s t u v w x' };
     mocks.updateAccount.mockReset();
     securityMocks.restoreIdentityFromMnemonic.mockReset().mockResolvedValue(undefined);
     securityMocks.setPin.mockReset().mockResolvedValue(undefined);
@@ -98,12 +104,71 @@ describe('OnboardingWizard', () => {
   it('starts with a welcome screen and opens the language picker on demand', () => {
     render(<OnboardingWizard onDone={() => {}} />);
     expect(screen.getByTestId('onboarding-welcome')).toBeTruthy();
+    const brandIcons = screen.getAllByLabelText('Mess&Anger icon');
+    expect(brandIcons).toHaveLength(2);
+    for (const icon of brandIcons) {
+      expect(icon.querySelector('path')).toHaveAttribute('fill', '#FFFFFF');
+    }
+    expect(screen.getByTestId('onboarding-create')).toBeTruthy();
     expect(screen.getByText('onboarding.createOption')).toBeTruthy();
     expect(screen.getByText('onboarding.restoreOption')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: /English/ }));
     expect(screen.getByTestId('onboarding-language')).toBeTruthy();
     expect(screen.getByText('Русский')).toBeTruthy();
+  });
+
+  it('blocks account creation and restore when the native secure store is unavailable', () => {
+    securityMocks.secureStorage = false;
+    render(<OnboardingWizard onDone={() => {}} />);
+
+    expect(screen.getByTestId('onboarding-secure-storage-unavailable')).toBeTruthy();
+    expect((screen.getByTestId('onboarding-create') as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: 'onboarding.restoreOption' }) as HTMLButtonElement).disabled).toBe(true);
+
+    fireEvent.click(screen.getByTestId('onboarding-create'));
+    fireEvent.click(screen.getByRole('button', { name: 'onboarding.restoreOption' }));
+
+    expect(screen.getByTestId('onboarding-welcome')).toBeTruthy();
+    expect(screen.queryByTestId('onboarding-nickname')).toBeNull();
+    expect(screen.queryByTestId('onboarding-choice')).toBeNull();
+  });
+
+  it('blocks creation and recovery when encrypted history storage is unavailable', () => {
+    securityMocks.dbAvailable = false;
+    render(<OnboardingWizard onDone={() => {}} />);
+
+    expect(screen.getByTestId('onboarding-encrypted-storage-unavailable')).toBeTruthy();
+    expect((screen.getByTestId('onboarding-create') as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: 'onboarding.restoreOption' }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('offers recovery but blocks creation when the stored identity cannot be loaded', () => {
+    securityMocks.identity = null;
+    render(<OnboardingWizard onDone={() => {}} />);
+
+    expect(screen.getByTestId('onboarding-identity-recovery-required')).toBeTruthy();
+    expect((screen.getByTestId('onboarding-create') as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: 'onboarding.restoreOption' }) as HTMLButtonElement).disabled).toBe(false);
+
+    fireEvent.click(screen.getByRole('button', { name: 'onboarding.restoreOption' }));
+    expect(screen.getByTestId('onboarding-choice')).toBeTruthy();
+  });
+
+  it('blocks short nicknames inline and never offers a fake payment', () => {
+    render(<OnboardingWizard onDone={() => {}} />);
+    fireEvent.click(screen.getByText('onboarding.createOption'));
+
+    const input = screen.getByLabelText('onboarding.nameLabel');
+    const continueButton = screen.getByRole('button', { name: 'onboarding.continue' });
+    fireEvent.change(input, { target: { value: 'Mira' } });
+
+    expect((continueButton as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByTestId('onboarding-nickname-too-short')).toBeTruthy();
+    expect(screen.getByText('onboarding.shortNicknameTitle')).toBeTruthy();
+    expect(screen.getByText('onboarding.shortNicknameDesc')).toBeTruthy();
+    expect(screen.queryByTestId('onboarding-short-nickname-payment')).toBeNull();
+    expect(screen.queryByText('onboarding.payNow')).toBeNull();
   });
 
   it('requires a Unicode nickname and saves it without a phone number', async () => {
@@ -226,7 +291,7 @@ describe('OnboardingWizard', () => {
       expect(screen.getByTestId('onboarding-nickname')).toBeTruthy();
     });
 
-    // Short nicknames (< 5 chars) open the paid short-name step instead, so the
+    // Short nicknames are blocked inline, so the
     // restore flow uses a regular one.
     fireEvent.change(screen.getByLabelText('onboarding.nameLabel'), {
       target: { value: 'Mirai' },

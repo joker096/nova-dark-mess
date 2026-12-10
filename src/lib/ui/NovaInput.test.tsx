@@ -57,6 +57,27 @@ describe('NovaInput', () => {
     expect(screen.getByRole('textbox')).toBeDisabled();
   });
 
+  it('connects helper text and validation errors to the input for assistive technology', () => {
+    const { rerender } = render(<NovaInput id="profile-name" helperText="Use your real name" />);
+    const input = screen.getByRole('textbox');
+    expect(input).toHaveAttribute('aria-describedby', 'profile-name-helper');
+    rerender(<NovaInput id="profile-name" error="Name is required" helperText="Ignored" />);
+    expect(input).toHaveAttribute('aria-describedby', 'profile-name-error');
+    expect(screen.getByRole('alert')).toHaveTextContent('Name is required');
+  });
+
+  it('generates stable, unique ids for multiple unlabeled inputs', () => {
+    render(<><NovaInput label="First" /><NovaInput label="Second" /></>);
+    const first = screen.getByLabelText('First');
+    const second = screen.getByLabelText('Second');
+    expect(first.id).not.toBe(second.id);
+  });
+
+  it('preserves a caller-provided aria-describedby alongside helper text', () => {
+    render(<><span id="external-help">External help</span><NovaInput helperText="Local help" aria-describedby="external-help" /></>);
+    expect(screen.getByRole('textbox')).toHaveAttribute('aria-describedby', expect.stringContaining('external-help'));
+  });
+
   it('forwards ref to input element', () => {
     const ref = vi.fn();
     render(<NovaInput ref={ref} />);

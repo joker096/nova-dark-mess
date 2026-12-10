@@ -19,6 +19,7 @@ import { ChatMessage, SharedMediaItem } from '../types/messenger';
 import { KATIE_SHARED_MEDIA, CONTACT_PROFILES } from '../data/mockMessengerData';
 import { LazyMedia } from './LazyMedia';
 import { createThumbnail } from '../lib/media/imageThumbnail';
+import { useLanguage } from '../context/LanguageContext';
 
 interface SharedMediaSectionProps {
   messages: ChatMessage[];
@@ -37,8 +38,15 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
   onClose,
   onJumpToMessage,
 }) => {
-  const profile = contactId ? (CONTACT_PROFILES[contactId] || CONTACT_PROFILES['katie']) : CONTACT_PROFILES['katie'];
-  const displayName = contactName || profile.name;
+  const { t } = useLanguage();
+  // A missing profile is normal for a new account and in production, where
+  // demo contacts are removed. Never assume Katie's fixture is present.
+  const profile = contactId
+    ? CONTACT_PROFILES[contactId] ?? (import.meta.env.PROD ? undefined : CONTACT_PROFILES['katie'])
+    : import.meta.env.PROD
+      ? undefined
+      : CONTACT_PROFILES['katie'];
+  const displayName = contactName || profile?.name || t('chat.newConversation');
   const [filter, setFilter] = useState<MediaFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
@@ -80,7 +88,8 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
     });
 
     // B. Merge with predefined shared media for Katie
-    const baseSharedMedia = profile.sharedMedia || KATIE_SHARED_MEDIA;
+    const baseSharedMedia =
+      profile?.sharedMedia ?? (import.meta.env.PROD ? [] : KATIE_SHARED_MEDIA);
     baseSharedMedia.forEach((item) => {
       if (!seenUrls.has(item.url)) {
         seenUrls.add(item.url);
@@ -100,7 +109,7 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
     });
 
     return list;
-  }, [messages]);
+  }, [messages, profile]);
 
   // Generate thumbnails on demand for images missing one, so the gallery
   // renders small previews instead of full-resolution photos.

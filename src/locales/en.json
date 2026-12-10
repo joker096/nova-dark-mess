@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Nova Messenger",
+    "name": "Mess&Anger",
     "tagline": "Secure & Beautiful Messaging"
   },
   "meshMap": {
@@ -11,8 +11,8 @@
     "showSample": "Show sample",
     "hideSample": "Hide sample",
     "noPeers": "No live peers yet. Open a chat with an online peer, or share live location.",
-    "locationPermissionDenied": "Nova can't access your location. Allow location access in Android settings, then try again.",
-    "locationError": "Couldn't determine your location. Check that location is enabled and Nova has permission, then try again."
+    "locationPermissionDenied": "Mess&Anger can't access your location. Allow location access in Android settings, then try again.",
+    "locationError": "Couldn't determine your location. Check that location is enabled and Mess&Anger has permission, then try again."
   },
   "common": {
     "unlockWithBiometric": "Unlock with fingerprint",
@@ -140,7 +140,8 @@
     "pinResetCalculating": "Calculating...",
     "pinResetNotAllowed": "PIN reset not yet allowed. Wait 7 days.",
     "pinResetFailed": "PIN reset failed. Try again.",
-    "copyFailed": "Could not copy"
+    "copyFailed": "Could not copy",
+    "dismiss": "Dismiss"
   },
   "channels": "Channels",
   "chats": {
@@ -181,7 +182,10 @@
     "swipeHintDismiss": "Got it",
     "fabOtherSide": "Move button to the other side",
     "fabMoveLeft": "Move button left (left hand)",
-    "fabMoveRight": "Move button right (right hand)"
+    "fabMoveRight": "Move button right (right hand)",
+    "folderEmpty": "No conversations in this folder",
+    "folderEmptySubtitle": "Move a chat here or start a new conversation.",
+    "manageFolderChats": "Manage folder chats"
   },
   "schedule": {
     "title": "Publish time",
@@ -205,7 +209,7 @@
     "privateChannels": "Private channels",
     "inviteCode": "Invite code: {{code}}",
     "channelName": "Channel name",
-    "channelNamePlaceholder": "e.g. Nova Updates",
+    "channelNamePlaceholder": "e.g. Mess&Anger Updates",
     "channelDescription": "Description",
     "channelDescriptionPlaceholder": "What is this channel about?",
     "channelAvatar": "Channel avatar",
@@ -316,15 +320,25 @@
     "statsMore": "more",
     "statsExported": "Statistics exported",
     "statsExport": "Export",
-    "statsAdRevenue": "Ad Revenue",
+    "statsAdRevenue": "Revenue",
     "statsAdImpressions": "Impressions",
     "statsAdClicks": "Clicks",
     "statsAdCTR": "CTR",
-    "statsAdRevenue": "Revenue",
     "statsEstimatedPayout": "Estimated Payout (50%)",
     "statsPayoutNote": "50% revenue share. Actual payout may vary.",
     "statsNoAdData": "No ad data available for this period",
-    "statsAdDataNote": "Ad revenue appears when advertisers run campaigns in your channel."
+    "statsAdDataNote": "Ad revenue appears when advertisers run campaigns in your channel.",
+    "openDiscussionGroup": "Open discussion group",
+    "manageAdmins": "Manage admins",
+    "editDiscussionGroup": "Edit discussion group",
+    "addDiscussionGroup": "Add discussion group",
+    "pinPost": "Pin post",
+    "unpinPost": "Unpin post",
+    "adminsDesc": "Add or remove channel administrators.",
+    "adminRole": "Administrator",
+    "demote": "Demote",
+    "addAdmin": "Add",
+    "addAdminPlaceholder": "User ID or @username"
   },
   "location": {
     "shareTitle": "Share Location",
@@ -423,7 +437,8 @@
     "contactId": "Contact ID",
     "appLink": "App Link",
     "consent": "I agree to share only this contact ID",
-    "share": "Share"
+    "share": "Share",
+    "name": "Contact"
   },
   "analytics": {
     "title": "Analytics Dashboard",
@@ -451,13 +466,13 @@
     "local": "Local",
     "network": "Network",
     "offline": "Offline",
-    "protocol": "Nova Protocol v2 (local-only)",
+    "protocol": "Mess&Anger Protocol v2 (local-only)",
     "zeroDataSent": "Zero data sent",
     "week": "Week",
     "month": "Month",
     "year": "Year",
     "consent": "Share local usage analytics",
-    "consentHint": "Helps us improve Nova. Stored locally on your device only — nothing is sent to any server. Off by default.",
+    "consentHint": "Helps us improve Mess&Anger. Stored locally on your device only — nothing is sent to any server. Off by default.",
     "crashReports": "Store local crash reports",
     "crashReportsHint": "Crash reports stay on this device and contain no message content or personal data. Review or export them below. Off by default.",
     "crashReportsCount": "Local crash reports: {{count}}",
@@ -591,7 +606,7 @@
     "e2eeCard": "Chat protection",
     "e2eeCardTitle": "Protection of this chat",
     "e2eeEncrypted": "End-to-end encrypted",
-    "e2eeEncryptedDesc": "Only you and {{name}} can read these messages. Nova can't see them.",
+    "e2eeEncryptedDesc": "Only you and {{name}} can read these messages. Mess&Anger can't see them.",
     "e2eeVerification": "Contact verification",
     "e2eeDemo": "Demo",
     "e2eeVerified": "Verified",
@@ -638,7 +653,8 @@
     "block": "Block",
     "botBlocked": "Bot blocked",
     "demoPeer": "Demo",
-    "demoPeerTitle": "Demo contact: the safety number below belongs to a key this device generated, it is not a real peer key."
+    "demoPeerTitle": "Demo contact: the safety number below belongs to a key this device generated, it is not a real peer key.",
+    "newConversation": "New conversation"
   },
   "stories": {
     "title": "Stories",
@@ -731,7 +747,7 @@
   },
   "settings": {
     "biometricUnlock": "Fingerprint unlock",
-    "biometricHint": "Unlock Nova with the fingerprint or face sensor on this device.",
+    "biometricHint": "Unlock Mess&Anger with the fingerprint or face sensor on this device.",
     "biometricUnlockWithPin": "Fingerprint/Face unlock (with PIN fallback)",
     "biometricHintWithPin": "Use fingerprint or face to unlock. PIN is always required as fallback.",
     "biometricEnabled": "Fingerprint unlock enabled",
@@ -739,7 +755,7 @@
     "biometricUnavailable": "No fingerprint or face sensor is available on this device.",
     "lockOnHide": "Lock when you leave the app",
     "pinLength": "Passcode length",
-    "lockLocalNote": "The passcode and fingerprint check stay on this device. Nothing is sent to a server.",
+    "lockLocalNote": "Your passcode and biometric credentials stay on this device.",
     "joinOutbox": "Join request delivery",
     "joinOutboxPending": "{{count}} waiting for a peer",
     "joinOutboxEmpty": "Nothing queued",
@@ -780,7 +796,7 @@
     "metadataMinimizationHint": "Pad message sizes, randomize send timing and add cover traffic when the battery allows it.",
     "presenceSharing": "Share presence with relay",
     "presenceSharingHint": "Announce your online status so peers appear on the mesh map. Off by default — nothing is sent until you enable it.",
-    "presenceHashing": "Hash fingerprint before sending",
+    "presenceHashing": "Hash presence ID (relay can still derive identity)",
     "presenceTtl_short": "45 s",
     "presenceTtl_normal": "2 min",
     "presenceTtl_long": "5 min",
@@ -844,7 +860,7 @@
     "showSeedPhrase": "Show Recovery Phrase",
     "recoveryPhrase": "Recovery",
     "seedPhraseDesc": "Your 24-word recovery phrase. Write it down and keep it offline. Anyone with this phrase can restore your identity and access your messages.",
-    "seedPhraseWarning": "Never share this phrase with anyone. Nova will never ask for it.",
+    "seedPhraseWarning": "Never share this phrase with anyone. Mess&Anger will never ask for it.",
     "dangerZone": "Danger Zone",
     "clearAllData": "Clear All Data",
     "clearAllDataDesc": "Delete identity, chats, and backups. Irreversible.",
@@ -893,7 +909,7 @@
     "premiumCurrency": "USD",
     "fontSize": "Font Size",
     "language": "Language",
-    "aboutApp": "About Nova Messenger",
+    "aboutApp": "About Mess&Anger",
     "version": "Version",
     "help": "Help & Support",
     "feedback": "Send Feedback",
@@ -921,7 +937,8 @@
     "pasteNetworkProfile": "Paste JSON",
     "networkProfileCopied": "Network profile link copied",
     "networkProfileImported": "Network profile imported",
-    "networkProfileInvalid": "Invalid profile format"
+    "networkProfileInvalid": "Invalid profile format",
+    "removeTurnServer": "Remove TURN server"
   },
   "wallpaper": {
     "title": "Chat Wallpaper",
@@ -1139,18 +1156,18 @@
   },
   "onboarding": {
     "stepOf": "Step {{current}} of {{total}}",
-    "welcomeTitle": "Welcome to Nova",
-    "welcomeBody": "End-to-end encrypted messaging with no account, no phone number and no email. Your keys never leave this device.",
+    "welcomeTitle": "Welcome to Mess&Anger",
+    "welcomeBody": "End-to-end encrypted messaging. No phone number or email required. Your keys remain under your control.",
     "getStarted": "Get started",
     "createOption": "Create my identity",
     "createOptionDesc": "Generate a new keypair and recovery phrase on this device.",
-    "restoreOption": "Restore from before",
+    "restoreOption": "Restore existing identity",
     "restoreOptionDesc": "Use your recovery phrase from an earlier install.",
     "nameLabel": "Choose a nickname",
     "namePlaceholder": "e.g. Mira",
     "nicknameHint": "Nicknames are not unique. Verify a contact's identity using their cryptographic ID.",
-    "shortNicknameTitle": "Short nickname",
-    "shortNicknameDesc": "Nicknames shorter than 5 characters are a premium feature. You can purchase this short name for a one-time fee.",
+    "shortNicknameTitle": "Choose a longer nickname",
+    "shortNicknameDesc": "Short nicknames aren't available yet. Use at least 5 characters.",
     "payNow": "Pay $50",
     "processing": "Processing...",
     "chooseDifferentName": "Choose a different name",
@@ -1176,7 +1193,7 @@
     "phraseInvalid": "That phrase is not valid. Check the words and their order.",
     "restoreFailed": "Could not restore this identity on this device.",
     "securityTitle": "Protect the app",
-    "securityBody": "Optional: set a 4-digit PIN that is required to open Nova.",
+    "securityBody": "Optional: set a 4-digit PIN that is required to open Mess&Anger.",
     "pinLabel": "PIN",
     "pinConfirmLabel": "Repeat PIN",
     "pinMismatch": "PINs do not match.",
@@ -1203,7 +1220,7 @@
     "whyPoint1": "No message, contact or profile data is used.",
     "whyPoint2": "No cross-site pixels or advertising IDs.",
     "whyPoint3": "Channel owners and advertisers see aggregates only.",
-    "whyContext": "This placement was bought by {{advertiser}} through Nova Ads. It is not personalised from your private data.",
+    "whyContext": "This placement was bought by {{advertiser}} through Mess&Anger Ads. It is not personalised from your private data.",
     "hideAd": "Hide ad",
     "reportAd": "Report ad",
     "blockAdvertiser": "Block this advertiser"
@@ -1286,7 +1303,7 @@
     "howStep1": "A report is queued with the target, reason and optional note.",
     "howStep2": "A moderator reviews it; urgent cases are prioritised.",
     "howStep3": "You can appeal a sanction once, in the app, without email.",
-    "noIdentityNote": "Nova never asks for a phone, email or ID for moderation. Sanctions apply to a pseudonymous key, not a legal identity.",
+    "noIdentityNote": "Mess&Anger never asks for a phone, email or ID for moderation. Sanctions apply to a pseudonymous key, not a legal identity.",
     "footer": "End-to-end encrypted chats are never scanned."
   },
   "bot": {

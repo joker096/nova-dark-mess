@@ -3,8 +3,8 @@ import { localAnalytics } from './localAnalytics';
 
 describe('localAnalytics', () => {
   beforeEach(() => {
-    localAnalytics.clear();
-    // Events are deliberately dropped until the user opts in.
+    localAnalytics.setAnalyticsConsent(false);
+    localAnalytics.setCrashReportsConsent(false);
     localAnalytics.setAnalyticsConsent(true);
     localAnalytics.clear();
   });
@@ -42,5 +42,29 @@ describe('localAnalytics', () => {
     localAnalytics.track({ type: 'message_send', chatId: 'katie', timestamp: 1000 });
     localAnalytics.clear();
     expect(localAnalytics.getEvents().length).toBe(0);
+  });
+
+  it('purges stored analytics events when consent is revoked', () => {
+    localAnalytics.track({ type: 'message_send', chatId: 'private-chat', timestamp: 3000 });
+    localAnalytics.save();
+    expect(localStorage.getItem('nova_local_analytics')).not.toBeNull();
+
+    localAnalytics.setAnalyticsConsent(false);
+
+    expect(localAnalytics.hasAnalyticsConsent()).toBe(false);
+    expect(localAnalytics.getEvents()).toEqual([]);
+    expect(localStorage.getItem('nova_local_analytics')).toBeNull();
+  });
+
+  it('purges stored crash reports when crash-report consent is revoked', () => {
+    localAnalytics.setCrashReportsConsent(true);
+    window.onerror?.('test crash', 'test.js', 1, 1, new Error('test crash'));
+    expect(localAnalytics.getCrashes().length).toBeGreaterThan(0);
+
+    localAnalytics.setCrashReportsConsent(false);
+
+    expect(localAnalytics.hasCrashReportsConsent()).toBe(false);
+    expect(localAnalytics.getCrashes()).toEqual([]);
+    expect(localStorage.getItem('nova_local_crashes')).toBeNull();
   });
 });

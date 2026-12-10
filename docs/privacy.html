@@ -4,10 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <title>Mess&amp;Anger — Privacy Policy</title>
+    <title>Nova Dark Messenger — Privacy Policy</title>
     <meta
       name="description"
-      content="Privacy policy for Mess&Anger, an end-to-end encrypted peer-to-peer messenger. What data we collect, how we use it, and how to request deletion."
+      content="Privacy policy for Nova Dark Messenger, an end-to-end encrypted peer-to-peer messenger. What data we collect, how we use it, and how to request deletion."
     />
     <style>
       :root {
@@ -60,14 +60,14 @@
         <button class="toggle" id="theme">Dark / Light</button>
       </div>
       <header>
-        <h1>Mess&amp;Anger — Privacy Policy</h1>
-        <div class="sub">Last updated: November 18, 2026</div>
+        <h1>Nova Dark Messenger — Privacy Policy</h1>
+        <div class="sub">Last updated: December 7, 2026</div>
       </header>
 
       <div class="sec">
         <h2>The short version</h2>
         <p>
-          Mess&amp;Anger is an end-to-end encrypted peer-to-peer (P2P) messenger. You do not create an account:
+          Nova Dark Messenger is an end-to-end encrypted peer-to-peer (P2P) messenger. You do not create an account:
           your identity is a cryptographic keypair generated on your device. We never see your message content.
           Moderation uses pseudonymous reports; ads in public channels use contextual placement and aggregate
           statistics, never an advertising profile.
@@ -94,9 +94,19 @@
         <h2>What we collect</h2>
         <ul>
           <li>
-            <b>Connection record.</b> Each time your device connects to the relay: your device public key,
-            IP address, user agent string, country, and connect/disconnect timestamps. Used to operate and
-            secure the connection service.
+            <b>Network and connection metadata.</b> When your device contacts an API or relay, the service
+            receives source IP and request timing and may use the IP for rate limiting and abuse prevention.
+            WebRTC signaling uses a pseudonymous public-key fingerprint; active peer mappings exist only
+            while a socket is connected. Hosting or reverse-proxy logs may have separate retention rules,
+            depending on the deployment.
+          </li>
+          <li>
+            <b>Optional Presence metadata.</b> Presence is off by default. If enabled, the app sends a
+            signed presence identifier (or its hash), signing public key, signature, timestamp and TTL.
+            The relay can derive the account fingerprint from the signing public key; hashing does not make
+            the identifier anonymous to the relay operator. The relay keeps the presence identifier,
+            last-seen time and TTL in memory for 45 seconds to 5 minutes; presence records are not stored
+            in the application database.
           </li>
           <li>
             <b>Moderation reports.</b> A report contains the target identifier (a post, comment, channel or
@@ -111,7 +121,7 @@
             distributed to relays and clients so they can enforce the decision.
           </li>
           <li>
-            <b>In-app ad events.</b> Mess&amp;Anger shows first-party ads only in public channels, with no
+            <b>In-app ad events.</b> Nova Dark Messenger shows first-party ads only in public channels, with no
             third-party advertising SDK. Impressions and clicks are counted with short-lived blinded tokens
             and local aggregation. We do not store an advertising ID, device ID, IP address or user key with
             an ad event. Channel owners and advertisers receive aggregate counts, revenue and fill rate only,
@@ -120,7 +130,7 @@
           <li>
             <b>Payment records (premium and ad credits).</b> Premium purchases are processed by a third-party
             payment gateway (<b>paymento.io</b>). We store order metadata: order ID, amount, currency, status,
-            timestamp and the device public key needed to grant and verify entitlements. Ad credits and
+            timestamp and a random install/device ID needed to grant and verify entitlements. Ad credits and
             channel payouts use prepaid codes, crypto invoices or a payment link; we store campaign id,
             amount, currency, status and a pseudonymous wallet reference. Card details are handled exclusively
             by the payment gateway; we never see your full payment details.
@@ -146,23 +156,39 @@
         <h2>What stays on your device</h2>
         <p>
           Your identity (recovery phrase / master seed), contacts, chat history, and media cache are stored
-          locally in your browser / app storage. This data never leaves your device except when you send it
-          (encrypted) to another participant, or when you use a payment feature.
+          locally in your browser / app storage. A Mesh Map location fix stays in device memory and is not
+          automatically transmitted. Data leaves your device when you send it (encrypted) to another
+          participant, enable optional Presence, use a relay, or start a payment feature.
+        </p>
+      </div>
+
+      <div class="sec">
+        <h2>Location</h2>
+        <p>
+          Coarse and precise location permissions are used only after you tap the in-app locate control
+          on Mesh Map. The map's GPS fix is kept in memory and is not sent to the relay automatically.
+          If you explicitly share a location in a chat, it is end-to-end encrypted and delivered to the
+          selected recipient(s).
         </p>
       </div>
 
       <div class="sec">
         <h2>Data retention and deletion</h2>
         <p>
-          Connection logs are kept while we operate the service. Ad events are aggregated and stripped of
-          identifiers before storage; raw events are discarded. Reports and appeal records are kept for up to
-          12 months after the case closes, then deleted or aggregated. Payment order records are kept as
-          required to support subscriptions and for legitimate accounting.
+          Presence records expire from memory after their configured TTL (45 seconds to 5 minutes), and
+          active signaling mappings are removed when the connection closes. IP addresses may be held briefly
+          in in-memory rate-limit buckets; hosting and reverse-proxy access logs may have separate retention
+          controlled by the infrastructure operator. Ad events are aggregated and stripped of identifiers
+          before storage; raw events are discarded. Reports and appeal records are kept for up to 12 months
+          after the case closes, then deleted or aggregated. Payment order, receipt and signed-license records
+          are retained as required for subscription delivery, fraud prevention and legitimate accounting.
         </p>
         <p>
-          You may request access to, or deletion of, any data stored against your device public key. Because
-          your identity is a public key you hold locally, you can also permanently leave the service by
-          generating a fresh identity on your device — your old key simply stops connecting.
+          You may request access to, or deletion of, eligible server-side data associated with your device
+          identifier or public-key fingerprint. Presence expires automatically. Payment, receipt and signed
+          license records may be retained where required for accounting, fraud prevention or legal
+          obligations. You can remove your local identity and encrypted data from the app; generating a
+          fresh identity does not erase records already subject to a retention obligation.
         </p>
       </div>
 
@@ -171,8 +197,9 @@
         <ul>
           <li><b>Access:</b> request the data we hold for your device key.</li>
           <li><b>Correction:</b> no personal attributes to correct beyond connection metadata.</li>
-          <li><b>Deletion:</b> request removal of connection logs, ad events, or payment records, and delete
-            the local moderation outbox from the app.</li>
+          <li><b>Deletion:</b> request deletion of eligible server-side records; payment and receipt records may
+            be retained where legally required. You can clear local encrypted data in the app.</li>
+          <li><b>Account deletion:</b> follow the <a href="./delete-account.html">account and data deletion instructions</a>.</li>
           <li><b>Opt-out of ads:</b> hide individual ads, block advertisers on your device, or subscribe to
             Premium to remove ads.</li>
           <li><b>Appeal:</b> appeal a sanction once in the app without providing an email address.</li>
@@ -220,7 +247,7 @@
       <div class="sec">
         <h2>Website chat widget</h2>
         <p>
-          Website owners can install the free Mess&Anger chat widget (see
+          Website owners can install the free Nova Dark Messenger chat widget (see
           <a href="./docs/widget.html">Widget documentation</a>). This section describes what the widget
           means for you as a visitor of such a site:
         </p>
@@ -233,7 +260,7 @@
           <li><b>The relay sees ciphertext only.</b> Messages are end-to-end encrypted before they leave the
             visitor's device; the relay cannot read them, and undelivered messages are deleted with the queue.</li>
           <li><b>Handoff to the app.</b> If the site owner uses handoff, you can continue the conversation in
-            the Mess&Anger app via a one-time link; the conversation is shown only in your app, and the site
+            the Nova Dark Messenger app via a one-time link; the conversation is shown only in your app, and the site
             does not gain access to it. You may cancel at any time.</li>
           <li><b>Aggregate site statistics.</b> The site owner sees only anonymous, aggregate counters
             (widget shown, opened, first message sent, owner answered) — never your identity, IP address or
@@ -259,7 +286,7 @@
         </p>
       </div>
 
-      <footer>Mess&amp;Anger — end-to-end encrypted P2P messenger</footer>
+      <footer>Nova Dark Messenger — end-to-end encrypted P2P messenger</footer>
     </div>
 
     <script>
