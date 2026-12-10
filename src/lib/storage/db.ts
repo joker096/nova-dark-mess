@@ -411,6 +411,62 @@ export class EncryptedDatabase {
     });
   }
 
+  /**
+   * Atomically stores a new ratchet state and the exact ciphertexts that must
+   * be delivered with that state. Encryption happens before opening the IDB
+   * transaction so no asynchronous crypto work can auto-close the transaction.
+   */
+  public async saveSessionAndPendingPayloads(
+    sessionKey: string,
+    session: unknown,
+    pendingKey: string,
+    payloads: unknown[],
+  ): Promise<void> {
+    const db = this.db;
+    const masterKey = this.masterKey;
+    if (!db || !masterKey) throw new Error('DB not initialized');
+
+    const [encryptedSession, encryptedPending] = await Promise.all([
+      encryptAESGCM(JSON.stringify(session), masterKey),
+      payloads.length > 0
+        ? encryptAESGCM(JSON.stringify(payloads), masterKey)
+        : Promise.resolve(null),
+    ]);
+    if (this.db !== db || this.masterKey !== masterKey) {
+      throw new Error('Database connection changed during encryption.');
+    }
+
+    return new Promise((resolve, reject) => {
+      let tx: IDBTransaction;
+      try {
+        tx = db.transaction([STORE_SESSIONS, STORE_SETTINGS], 'readwrite');
+        const updatedAt = Date.now();
+        tx.objectStore(STORE_SESSIONS).put({
+          key: sessionKey,
+          encryptedData: encryptedSession,
+          updatedAt,
+        } satisfies StoredEncryptedRecord);
+
+        const pendingStore = tx.objectStore(STORE_SETTINGS);
+        if (encryptedPending) {
+          pendingStore.put({
+            key: pendingKey,
+            encryptedData: encryptedPending,
+            updatedAt,
+          } satisfies StoredEncryptedRecord);
+        } else {
+          pendingStore.delete(pendingKey);
+        }
+      } catch (error) {
+        reject(error);
+        return;
+      }
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error ?? new Error('Ratchet/outbox transaction failed.'));
+      tx.onabort = () => reject(tx.error ?? new Error('Ratchet/outbox transaction aborted.'));
+    });
+  }
+
   public saveSession(chatId: string, session: unknown): Promise<void> {
     return this.putEncryptedRecord(STORE_SESSIONS, chatId, JSON.stringify(session));
   }
