@@ -3,7 +3,7 @@
 Nova Dark Messenger · обновлено 2026-12-07
 
 Как собрать и получить обновлённый `.aab` (Google Play) в любой момент.
-В Play Console опубликована версия `1.0.81` (versionCode `1000081`). Следующая целевая версия — `1.0.82` (versionCode `1000082`); release script обновит версии в исходниках перед сборкой. Скрипт блокирует release version, не превышающую package.json.
+В Play Console опубликована версия `1.0.81` (versionCode `1000081`). Следующая целевая версия — `1.0.82` (versionCode `1000082`); release script обновит версии в исходниках перед сборкой. Скрипт блокирует версии не выше package.json и последней опубликованной версии Play (`1.0.81`); после публикации обновите константу `LAST_PUBLISHED_PLAY_VERSION` в `scripts/deploy-android.ps1`.
 
 Перед загрузкой отдельно сравните `versionCode` внутри AAB с максимальным уже загруженным кодом в Play Console. Release script проверяет рост версии относительно package.json, но не может прочитать историю загрузок Play Console.
 
