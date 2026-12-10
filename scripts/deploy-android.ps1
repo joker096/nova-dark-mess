@@ -34,8 +34,8 @@ $CARGO_TOML = Join-Path $ROOT 'src-tauri\Cargo.toml'
 $RELEASE_NOTES = Join-Path $ROOT 'RELEASE_NOTES.md'
 $ANDROID_DIR = Join-Path $ROOT 'src-tauri\gen\android'
 
-# Google Play release builds must never use the temporary E2E package ID.
-# Keep debug/emulator builds available while the permanent Play ID is pending.
+# Keep the already-published Google Play package ID stable for app updates.
+# Debug/emulator builds use the separate .debug application ID suffix.
 if ($Channel -eq 'release') {
   $releaseIdGuard = Join-Path $PSScriptRoot 'check-android-release-id.mjs'
   if (-not (Test-Path -LiteralPath $releaseIdGuard)) {
