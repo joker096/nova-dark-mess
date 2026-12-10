@@ -498,4 +498,72 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     expect(peer.pendingX3dhHeader).toBeDefined();
   });
 
+
+  it('restores the pending X3DH header when a new outbound session is interrupted by restart', async () => {
+    const alice = await createAnonymousIdentity();
+    const bob = await createAnonymousIdentity();
+    const sessions = new Map<string, unknown>();
+    const pending = new Map<string, RatchetMessagePayload[]>();
+    const storage: P2PStorage = {
+      async loadPreKeyStore<T>() { return null; },
+      async savePreKeyStore() { /* no-op test key store */ },
+      async loadSession<T>(key: string) { return (sessions.get(key) as T | undefined) ?? null; },
+      async saveSession(key: string, value: unknown) { sessions.set(key, structuredClone(value)); },
+      async loadPendingPayloads(key: string) { return pending.get(key) ?? null; },
+      async savePendingPayloads(key: string, values: RatchetMessagePayload[]) {
+        if (values.length === 0) pending.delete(key);
+        else pending.set(key, structuredClone(values));
+      },
+      async saveSessionAndPendingPayloads(sessionKey, session, pendingKey, values) {
+        sessions.set(sessionKey, structuredClone(session));
+        if (values.length === 0) pending.delete(pendingKey);
+        else pending.set(pendingKey, structuredClone(values));
+      },
+    };
+    const peerBundleManager = new P2PManager({
+      identity: bob,
+      signaling: createSignalingBus().clientFor(bob.fingerprint),
+    });
+    managers.push(peerBundleManager);
+
+    let manager = new P2PManager({
+      identity: alice,
+      signaling: createSignalingBus().clientFor(alice.fingerprint),
+      storage,
+    });
+    managers.push(manager);
+    await manager.initialize();
+    manager.registerPeerBundle(bob.fingerprint, await peerBundleManager.getPreKeyBundle());
+
+    const peer = (manager as any).getPeer(bob.fingerprint);
+    await (manager as any).ensureOutboundSession(peer);
+    expect(peer.pendingX3dhHeader).toBeDefined();
+    expect((sessions.get(`p2p:${bob.fingerprint}`) as any)._p2pPendingX3dhHeader).toBeDefined();
+
+    manager.close();
+    let sentPayload: RatchetMessagePayload | null = null;
+    const send = vi.fn(async (data: Uint8Array) => {
+      sentPayload = JSON.parse(new TextDecoder().decode(data)) as RatchetMessagePayload;
+    });
+    const relay = {
+      onDeliver: () => undefined,
+      send: () => false,
+      close: () => undefined,
+    };
+    manager = new P2PManager({
+      identity: alice,
+      signaling: createSignalingBus().clientFor(alice.fingerprint),
+      storage,
+      relay: relay as any,
+      transportManager: { send } as any,
+    });
+    managers.push(manager);
+    await manager.initialize();
+    manager.registerPeerBundle(bob.fingerprint, await peerBundleManager.getPreKeyBundle());
+
+    expect(await manager.sendMessage(bob.fingerprint, 'first message after restart')).toBe(true);
+    expect(send).toHaveBeenCalledOnce();
+    expect(sentPayload?.x3dh).toBeDefined();
+  });
+
 });
