@@ -2,10 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { validateAndroidReleaseIdentifier } from '../../scripts/check-android-release-id.mjs';
 
 describe('Google Play Android Application ID guard', () => {
-  it('rejects the current temporary E2E identifier', () => {
-    expect(() =>
+  it('accepts the existing Google Play package ID without renaming the installed app', () => {
+    expect(
       validateAndroidReleaseIdentifier('com.messanger.e2e', 'com.messanger.e2e'),
-    ).toThrow(/temporary E2E Application ID/);
+    ).toBe('com.messanger.e2e');
+  });
+
+  it('still rejects other E2E package IDs', () => {
+    expect(() =>
+      validateAndroidReleaseIdentifier('com.example.e2e', 'com.example.e2e'),
+    ).toThrow(/placeholder segment/);
   });
 
   it.each(['com.example.nova', 'com.test.nova', 'com.nova.debug', 'com.nova.placeholder'])(
