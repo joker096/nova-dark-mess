@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const DEFAULT_E2E_APPLICATION_ID = 'com.messanger.e2e';
+// This is the already-published Google Play package. Keep it stable for updates.
+const PUBLISHED_PLAY_APPLICATION_IDS = new Set(['com.messanger.e2e']);
 const PLACEHOLDER_SEGMENTS = new Set([
   'debug',
   'e2e',
@@ -26,14 +27,11 @@ export function validateAndroidReleaseIdentifier(tauriIdentifier, gradleApplicat
   if (!/^[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)+$/.test(tauriIdentifier)) {
     throw new Error(`Invalid Android Application ID "${tauriIdentifier}". Use at least two dot-separated package segments.`);
   }
-  if (tauriIdentifier === DEFAULT_E2E_APPLICATION_ID) {
-    throw new Error(
-      `The temporary E2E Application ID "${DEFAULT_E2E_APPLICATION_ID}" cannot be published to Google Play. Set the permanent ID first.`,
-    );
-  }
-
+  const isPublishedPlayApplication = PUBLISHED_PLAY_APPLICATION_IDS.has(tauriIdentifier);
   const segments = tauriIdentifier.toLowerCase().split('.');
-  const placeholder = segments.find((segment) => PLACEHOLDER_SEGMENTS.has(segment));
+  const placeholder = isPublishedPlayApplication
+    ? undefined
+    : segments.find((segment) => PLACEHOLDER_SEGMENTS.has(segment));
   if (placeholder) {
     throw new Error(
       `The Application ID contains the placeholder segment "${placeholder}". Choose the permanent Google Play ID before release.`,
