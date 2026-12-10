@@ -806,6 +806,17 @@ export class P2PManager {
         while (peer.pendingPayloads.length > 0) {
           const payload = peer.pendingPayloads[0];
           if (!(await this.dispatchPayload(peer, payload, false))) return;
+
+          // A message can be ratchet-encrypted and durably appended while this
+          // transport send is in flight. Wait for that commit before applying
+          // the ACK, otherwise this flush can shift an old queue snapshot and
+          // let the concurrent send restore an already-delivered ciphertext.
+          while (peer.sendLock) {
+            const activeSend = peer.sendLock;
+            await activeSend;
+            if (peer.sendLock === activeSend) break;
+          }
+
           if (peer.pendingPayloads[0] === payload) {
             peer.pendingPayloads.shift();
             try {
