@@ -88,6 +88,7 @@ interface PeerRecord {
   pendingPayloadsLoad: Promise<void> | null;
   pendingPayloadsPersist: Promise<void> | null;
   pendingFlush: Promise<void> | null;
+  sendLock: Promise<void> | null;
   pendingX3dhHeader: RatchetMessagePayload['x3dh'] | null;
   preKeyRequestSent: boolean;
   preKeyRequestSentAt: number;
@@ -253,6 +254,7 @@ export class P2PManager {
         pendingPayloadsLoad: null,
         pendingPayloadsPersist: null,
         pendingFlush: null,
+        sendLock: null,
         pendingX3dhHeader: null,
         preKeyRequestSent: false,
         preKeyRequestSentAt: 0,
@@ -614,39 +616,50 @@ export class P2PManager {
   public async sendMessage(peerFingerprint: string, plaintext: string): Promise<boolean> {
     await this.initialize();
     const peer = this.getPeer(peerFingerprint);
-    await this.ensurePendingPayloadsLoaded(peer);
+    const previousSend = peer.sendLock ?? Promise.resolve();
+    let releaseSend!: () => void;
+    const sendLock = new Promise<void>((resolve) => { releaseSend = resolve; });
+    peer.sendLock = sendLock;
+    await previousSend;
 
-    // A flush already in progress must finish before taking a queue snapshot.
-    // Otherwise an older flush could persist a stale queue over this message.
-    if (peer.pendingFlush) await peer.pendingFlush;
-    if (peer.pendingPayloads.length > 0) await this.flushPending(peer);
+    try {
+      await this.ensurePendingPayloadsLoaded(peer);
 
-    if (!(await this.loadSession(peer)) && !peer.bundle) {
-      await this.requestPreKeyBundle(peerFingerprint);
-      throw new Error(`Waiting for prekey bundle from ${peerFingerprint}`);
+      // A flush already in progress must finish before taking a queue snapshot.
+      // Otherwise an older flush could persist a stale queue over this message.
+      if (peer.pendingFlush) await peer.pendingFlush;
+      if (peer.pendingPayloads.length > 0) await this.flushPending(peer);
+
+      if (!(await this.loadSession(peer)) && !peer.bundle) {
+        await this.requestPreKeyBundle(peerFingerprint);
+        throw new Error(`Waiting for prekey bundle from ${peerFingerprint}`);
+      }
+
+      const session = await this.ensureOutboundSession(peer);
+      const pendingHeader = peer.pendingX3dhHeader;
+      const { payload, updatedState } = await ratchetEncryptMessage(
+        session,
+        plaintext,
+        this.identity.fingerprint,
+        peerFingerprint,
+        pendingHeader ?? undefined
+      );
+
+      // Commit the ratchet counter and ciphertext before touching the network.
+      // If this write fails, the in-memory ratchet and queue remain unchanged and
+      // no transport is allowed to observe a message that cannot be recovered.
+      const nextQueue = [...peer.pendingPayloads, payload];
+      await this.persistSessionAndPendingPayloads(peer, updatedState, nextQueue);
+      peer.session = updatedState;
+      peer.pendingX3dhHeader = null;
+      peer.pendingPayloads = nextQueue;
+
+      await this.flushPending(peer);
+      return peer.pendingPayloads.length === 0;
+    } finally {
+      releaseSend();
+      if (peer.sendLock === sendLock) peer.sendLock = null;
     }
-
-    const session = await this.ensureOutboundSession(peer);
-    const pendingHeader = peer.pendingX3dhHeader;
-    const { payload, updatedState } = await ratchetEncryptMessage(
-      session,
-      plaintext,
-      this.identity.fingerprint,
-      peerFingerprint,
-      pendingHeader ?? undefined
-    );
-
-    // Commit the ratchet counter and ciphertext before touching the network.
-    // If this write fails, the in-memory ratchet and queue remain unchanged and
-    // no transport is allowed to observe a message that cannot be recovered.
-    const nextQueue = [...peer.pendingPayloads, payload];
-    await this.persistSessionAndPendingPayloads(peer, updatedState, nextQueue);
-    peer.session = updatedState;
-    peer.pendingX3dhHeader = null;
-    peer.pendingPayloads = nextQueue;
-
-    await this.flushPending(peer);
-    return peer.pendingPayloads.length === 0;
   }
 
   private pendingPayloadStorageKey(peer: PeerRecord): string {
