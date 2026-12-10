@@ -787,6 +787,20 @@ describe('server: anonymous queue persistence failures', () => {
   });
 });
 
+describe('server: anonymous queue command rate limits', () => {
+  it('rate limits ACK and queue deletion requests per client', async () => {
+    const ackResponses = await Promise.all(
+      Array.from({ length: 65 }, () => call('POST', '/api/anon/ack', {})),
+    );
+    expect(ackResponses.some((response) => response.status === 429)).toBe(true);
+
+    const deleteResponses = await Promise.all(
+      Array.from({ length: 25 }, () => call('POST', '/api/anon/queues/delete', {})),
+    );
+    expect(deleteResponses.some((response) => response.status === 429)).toBe(true);
+  });
+});
+
 describe('server: PaymentO IPN (HMAC-SHA256 verification)', () => {
   const makeSignature = (body: string) =>
     crypto.createHmac('sha256', PAYMENTO_SECRET).update(body).digest('hex');
