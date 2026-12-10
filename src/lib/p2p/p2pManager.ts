@@ -790,7 +790,14 @@ export class P2PManager {
           if (!(await this.dispatchPayload(peer, payload, false))) return;
           if (peer.pendingPayloads[0] === payload) {
             peer.pendingPayloads.shift();
-            await this.persistPendingPayloads(peer);
+            try {
+              await this.persistPendingPayloads(peer);
+            } catch (error) {
+              // Keep the ciphertext retryable in memory if the durable ACK
+              // (queue removal) fails. On restart the stored copy is retried.
+              peer.pendingPayloads.unshift(payload);
+              throw error;
+            }
           }
         }
       } finally {
