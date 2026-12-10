@@ -1,8 +1,8 @@
 # Google Play Console — данные для публикации (copy-paste готово)
 
 Приложение: **Nova Dark Messenger**
-Package ID: `com.messanger.e2e` (debug-сборки: `com.messanger.e2e.debug`)
-Версия в репозитории: 1.0.58 · release workflow требует следующую версию выше текущей; versionCode формируется Tauri/Gradle и проверяется в артефакте.
+Package ID: `com.messanger.e2e` (уже опубликован в Google Play; debug-сборки: `com.messanger.e2e.debug`)
+Последняя версия в Play Console по данным владельца: 1.0.81 (versionCode 1000081). Следующая версия для обновления: 1.0.82 (versionCode 1000082).
 AAB собирается через `scripts/deploy-android.ps1 -Version <x.y.z> -Channel release`
 (нужны `KEYSTORE_PASSWORD` / `KEY_PASSWORD` из `.env`, см. android.yml).
 
