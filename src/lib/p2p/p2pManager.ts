@@ -79,6 +79,7 @@ interface PeerRecord {
   flushingPendingPayloads: boolean;
   pendingPayloadsLoaded: boolean;
   pendingPayloadsLoad: Promise<void> | null;
+  pendingPayloadsPersist: Promise<void> | null;
   pendingX3dhHeader: RatchetMessagePayload['x3dh'] | null;
   preKeyRequestSent: boolean;
   preKeyRequestSentAt: number;
@@ -242,6 +243,7 @@ export class P2PManager {
         flushingPendingPayloads: false,
         pendingPayloadsLoaded: false,
         pendingPayloadsLoad: null,
+        pendingPayloadsPersist: null,
         pendingX3dhHeader: null,
         preKeyRequestSent: false,
         preKeyRequestSentAt: 0,
@@ -648,10 +650,27 @@ export class P2PManager {
 
   private async persistPendingPayloads(peer: PeerRecord): Promise<void> {
     if (!this.storage?.savePendingPayloads) return;
-    await this.storage.savePendingPayloads(
-      this.pendingPayloadStorageKey(peer),
-      peer.pendingPayloads,
-    );
+
+    // Capture the state at this mutation. Serialize writes per peer so a slow
+    // older IndexedDB/native-storage write cannot finish after and overwrite a
+    // newer queue snapshot (for example, resurrecting an already-sent payload).
+    const snapshot = peer.pendingPayloads.slice();
+    const previousWrite = peer.pendingPayloadsPersist ?? Promise.resolve();
+    const write = previousWrite
+      .catch(() => undefined)
+      .then(() => this.storage!.savePendingPayloads!(
+        this.pendingPayloadStorageKey(peer),
+        snapshot,
+      ));
+    peer.pendingPayloadsPersist = write;
+
+    try {
+      await write;
+    } finally {
+      if (peer.pendingPayloadsPersist === write) {
+        peer.pendingPayloadsPersist = null;
+      }
+    }
   }
 
   private async dispatchPayload(
