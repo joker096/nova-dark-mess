@@ -3,7 +3,7 @@
 Nova Dark Messenger · обновлено 2026-12-07
 
 Как собрать и получить обновлённый `.aab` (Google Play) в любой момент.
-Текущая версия в репозитории — `1.0.58`; для следующей release-сборки используйте `1.0.59` или выше. Скрипт блокирует release version, не превышающую package.json.
+В Play Console опубликована версия `1.0.81` (versionCode `1000081`). Следующая целевая версия — `1.0.82` (versionCode `1000082`); release script обновит версии в исходниках перед сборкой. Скрипт блокирует release version, не превышающую package.json.
 
 Перед загрузкой отдельно сравните `versionCode` внутри AAB с максимальным уже загруженным кодом в Play Console. Release script проверяет рост версии относительно package.json, но не может прочитать историю загрузок Play Console.
 
@@ -171,7 +171,7 @@ Settings → Secrets and variables → Actions:
 Вставьте результат в `ANDROID_KEYSTORE_BASE64`. Не коммитьте `.jks`,
 `keystore.properties` и пароли.
 
-Для текущей разработки и Debug E2E эти Secrets и Variables не нужны. Настройку `ANDROID_APPLICATION_ID` и `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` отложите до отдельного этапа публикации. Сейчас в Tauri/Gradle используется тестовый package ID `com.messanger.e2e`, поэтому публиковать такой пакет в Google Play нельзя. Не создавайте Play service account и не загружайте его JSON до утверждения постоянного package ID и отдельного решения о запуске публикации.
+Для текущей разработки и Debug E2E эти Secrets и Variables не нужны. Настройку `ANDROID_APPLICATION_ID` и `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` отложите до отдельного этапа публикации. Текущий package ID `com.messanger.e2e` — уже опубликованный пакет Mess&Anger в Google Play. Не меняйте его: смена package ID создаст отдельное приложение и не обновит существующие установки. Debug-сборка использует суффикс `.debug`. Публикация и подключение Google Play Developer API остаются отдельным этапом с явным одобрением.
 
 Проверить, что AAB подписан ожидаемым ключом:
 
