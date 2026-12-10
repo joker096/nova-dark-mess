@@ -157,4 +157,32 @@ describe('P2PSignalingClient signatures', () => {
     client.close();
     vi.unstubAllGlobals();
   });
+
+  it('queues a direct signaling send when the open socket closes before send', async () => {
+    vi.stubGlobal('WebSocket', { OPEN: 1, CONNECTING: 0 });
+    const client = new P2PSignalingClient({});
+    const queued = {
+      type: 'call_invite' as const,
+      senderFingerprint: 'sender-fingerprint',
+      targetFingerprint: 'target-fingerprint',
+      payload: { callId: 'call-1' },
+    };
+    const send = vi.fn(() => { throw new Error('socket closed during send'); });
+    const close = vi.fn();
+    const socket = {
+      readyState: 1,
+      send,
+      close,
+      addEventListener: vi.fn(),
+    };
+    (client as any).socket = socket;
+
+    await expect(client.sendSignal(queued)).resolves.toBeUndefined();
+
+    expect(send).toHaveBeenCalledOnce();
+    expect((client as any).outbox).toEqual([queued]);
+    expect(close).toHaveBeenCalledOnce();
+    client.close();
+    vi.unstubAllGlobals();
+  });
 });
