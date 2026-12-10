@@ -96,6 +96,7 @@ let productionRelayReadinessIssues: (options?: {
   stateStoreAvailable?: boolean;
   routingKeyConfigured?: boolean;
   routingKeyValid?: boolean;
+  relayAuthConfigured?: boolean;
   persistentDbPath?: string;
 }) => string[];
 let closeAnonStateDb: (() => void) | null = null;
@@ -126,6 +127,7 @@ beforeAll(async () => {
   process.env.GIFTS_DIR = GIFTS_DIR;
   process.env.ANON_REPORTS_DIR = ANON_REPORTS_DIR;
   process.env.ANON_STATE_DB_PATH = ANON_STATE_DB_PATH;
+  process.env.RELAY_HMAC_SECRET = 'test-relay-auth-secret';
   process.env.PAYMENTO_SECRET = PAYMENTO_SECRET;
   process.env.PREMIUM_LICENSE_SECRET = PREMIUM_LICENSE_SECRET;
   process.env.PAYMENTO_API_KEY = 'test';
@@ -216,15 +218,17 @@ describe('server: backup cleanup scheduling', () => {
 });
 
 describe('server: production relay readiness', () => {
-  it('blocks production when durable queue storage is unavailable or routing key is ephemeral', () => {
+  it('blocks production when durable storage, routing key or relay auth is unavailable', () => {
     expect(productionRelayReadinessIssues({
       stateStoreAvailable: false,
       routingKeyConfigured: false,
       routingKeyValid: false,
+      relayAuthConfigured: false,
       persistentDbPath: './anon-state.sqlite',
     })).toEqual([
       'ANON_QUEUE_STORAGE_UNAVAILABLE',
       'ANON_ROUTING_KEY_NOT_STABLE',
+      'RELAY_HMAC_SECRET_NOT_CONFIGURED',
     ]);
   });
 
@@ -233,15 +237,27 @@ describe('server: production relay readiness', () => {
       stateStoreAvailable: true,
       routingKeyConfigured: true,
       routingKeyValid: true,
+      relayAuthConfigured: true,
       persistentDbPath: ':memory:',
     })).toEqual(['ANON_QUEUE_STORAGE_NOT_DURABLE']);
   });
 
-  it('accepts a durable database and a configured valid routing key', () => {
+  it('blocks startup when the relay auth secret is missing', () => {
     expect(productionRelayReadinessIssues({
       stateStoreAvailable: true,
       routingKeyConfigured: true,
       routingKeyValid: true,
+      relayAuthConfigured: false,
+      persistentDbPath: './data/anon-state.sqlite',
+    })).toEqual(['RELAY_HMAC_SECRET_NOT_CONFIGURED']);
+  });
+
+  it('accepts durable storage, a valid routing key and a configured relay auth secret', () => {
+    expect(productionRelayReadinessIssues({
+      stateStoreAvailable: true,
+      routingKeyConfigured: true,
+      routingKeyValid: true,
+      relayAuthConfigured: true,
       persistentDbPath: './data/anon-state.sqlite',
     })).toEqual([]);
   });
