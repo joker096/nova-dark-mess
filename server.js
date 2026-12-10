@@ -1633,10 +1633,19 @@ if (ANON_ROUTING_PRIVATE_KEY) {
 }
 
 const anonRateBuckets = new Map();
+const ANON_RATE_BUCKET_MAX = 50_000;
 function anonRateLimit(key, max, windowMs) {
   const now = Date.now();
   const bucket = anonRateBuckets.get(key);
   if (!bucket || now > bucket.resetAt) {
+    if (!bucket && anonRateBuckets.size >= ANON_RATE_BUCKET_MAX) {
+      for (const [storedKey, storedBucket] of anonRateBuckets) {
+        if (now > storedBucket.resetAt) anonRateBuckets.delete(storedKey);
+      }
+      // Fail closed rather than allowing unique client keys to grow memory
+      // without bound under a distributed request flood.
+      if (anonRateBuckets.size >= ANON_RATE_BUCKET_MAX) return false;
+    }
     anonRateBuckets.set(key, { count: 1, resetAt: now + windowMs });
     return true;
   }
@@ -2216,6 +2225,9 @@ app.post('/api/anon/poll', (req, res) => {
 });
 
 app.post('/api/anon/ack', (req, res) => {
+  if (!anonRateLimit(`ack:${anonClientKey(req)}`, 60, 60 * 1000)) {
+    return res.status(429).json({ ok: false, reason: 'RATE_LIMITED' });
+  }
   anonCleanup();
   const { queueId, recipientToken, packetIds, signature, signedAt, commandNonce } = req.body || {};
   const result = anonAck(queueId, recipientToken, packetIds, {
@@ -2227,6 +2239,9 @@ app.post('/api/anon/ack', (req, res) => {
 });
 
 app.post('/api/anon/queues/delete', (req, res) => {
+  if (!anonRateLimit(`delete:${anonClientKey(req)}`, 20, 60 * 1000)) {
+    return res.status(429).json({ ok: false, reason: 'RATE_LIMITED' });
+  }
   anonCleanup();
   const { queueId, recipientToken, signature, signedAt, commandNonce } = req.body || {};
   const result = anonDeleteQueue(queueId, recipientToken, {
