@@ -1330,19 +1330,34 @@ async function main() {
     }
 
     const nativeTapX = Math.round(searchTarget.x * inputScale);
-    const nativeTapY = Math.round(searchTarget.y * inputScale) + topInsetPx;
     log(`Android display mapping: ${JSON.stringify({ display: originalDisplay, densityScale: inputScale, statusBarFrame: statusBarLine.trim(), topInsetPx })}`);
-    adb(['shell', 'input', 'tap', String(nativeTapX), String(nativeTapY)]);
-    log(`dispatched native Android touch tap for PIN-restored search at ${nativeTapX},${nativeTapY} (density scale ${inputScale}, status-bar inset ${topInsetPx}px)`);
-    const searchFocused = await waitFor(
-      () => cdpEvaluate(
-        targets.webSocketDebuggerUrl,
-        `document.activeElement === (${visibleSearchInputExpression})`,
-      ),
-      'search field to receive touch focus after PIN unlock',
-      5000,
-      250,
-    ).then(() => true).catch(() => false);
+    // Edge-to-edge Android windows differ by API/target-SDK: in some builds
+    // WebView CSS y=0 already maps to physical display y=0 (system bars overlay
+    // content); in others the content origin starts below the status bar.
+    // Try the viewport-origin mapping first, then the inset-adjusted mapping.
+    // A DOM hit-test alone cannot distinguish these native coordinate spaces.
+    const tapCandidates = [
+      { y: Math.round(searchTarget.y * inputScale), label: 'WebView viewport origin' },
+      { y: Math.round(searchTarget.y * inputScale) + topInsetPx, label: 'status-bar inset adjusted' },
+    ];
+    let searchFocused = false;
+    for (const candidate of tapCandidates) {
+      adb(['shell', 'input', 'tap', String(nativeTapX), String(candidate.y)]);
+      log(`dispatched native Android touch tap for PIN-restored search at ${nativeTapX},${candidate.y} (${candidate.label})`);
+      searchFocused = await waitFor(
+        () => cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          `document.activeElement === (${visibleSearchInputExpression})`,
+        ),
+        'search field to receive touch focus after PIN unlock',
+        1800,
+        200,
+      ).then(() => true).catch(() => false);
+      if (searchFocused) {
+        log(`native search focus succeeded using ${candidate.label}`);
+        break;
+      }
+    }
     if (!searchFocused) {
       const focusDiagnostic = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
