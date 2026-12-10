@@ -1546,6 +1546,19 @@ function anonLoadState() {
   return { queues, owners };
 }
 
+export function productionRelayReadinessIssues({
+  stateStoreAvailable = Boolean(anonStateStore),
+  routingKeyConfigured = Boolean((process.env.ANON_ROUTING_PRIVATE_KEY || '').trim()),
+  routingKeyValid = ANON_ROUTING_ENABLED,
+  persistentDbPath = ANON_STATE_DB_PATH,
+} = {}) {
+  const issues = [];
+  if (!stateStoreAvailable) issues.push('ANON_QUEUE_STORAGE_UNAVAILABLE');
+  if (persistentDbPath === ':memory:') issues.push('ANON_QUEUE_STORAGE_NOT_DURABLE');
+  if (!routingKeyConfigured || !routingKeyValid) issues.push('ANON_ROUTING_KEY_NOT_STABLE');
+  return issues;
+}
+
 export function closeAnonStateDb() {
   if (!anonStateStore) return;
   try {
@@ -2657,6 +2670,12 @@ const isMainModule =
   typeof process.argv[1] === 'string' && path.resolve(process.argv[1]) === __filename;
 
 if (isMainModule) {
+  if (IS_PRODUCTION) {
+    const readinessIssues = productionRelayReadinessIssues();
+    if (readinessIssues.length > 0) {
+      throw new Error(`Production relay startup blocked: ${readinessIssues.join(', ')}`);
+    }
+  }
   const httpServer = app.listen(PORT, () => {
     console.log(`Mess&Anger server on :${PORT}`);
     console.log(`  signaling → ws://localhost:${PORT}/api/signaling`);
