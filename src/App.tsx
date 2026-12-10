@@ -260,6 +260,8 @@ export default function App() {
         savePreKeyStore: (owner, store) => dbInstance.savePreKeyStore(owner, store),
         loadSession: <T,>(chatId: string) => dbInstance.loadSession<T>(chatId),
         saveSession: (chatId, session) => dbInstance.saveSession(chatId, session),
+        saveSessionAndPendingPayloads: (sessionKey, session, pendingKey, payloads) =>
+          dbInstance.saveSessionAndPendingPayloads(sessionKey, session, pendingKey, payloads),
         loadPendingPayloads: (key) => dbInstance.loadSetting<RatchetMessagePayload[]>(key),
         savePendingPayloads: async (key, payloads) => {
           if (payloads.length === 0) await dbInstance.deleteSetting(key);
