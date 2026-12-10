@@ -437,7 +437,7 @@ export class EncryptedDatabase {
     }
 
     return new Promise((resolve, reject) => {
-      let tx: IDBTransaction;
+      let tx: IDBTransaction | null = null;
       try {
         tx = db.transaction([STORE_SESSIONS, STORE_SETTINGS], 'readwrite');
         const updatedAt = Date.now();
@@ -458,12 +458,13 @@ export class EncryptedDatabase {
           pendingStore.delete(pendingKey);
         }
       } catch (error) {
+        try { tx?.abort(); } catch { /* transaction may already be inactive */ }
         reject(error);
         return;
       }
       tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error ?? new Error('Ratchet/outbox transaction failed.'));
-      tx.onabort = () => reject(tx.error ?? new Error('Ratchet/outbox transaction aborted.'));
+      tx.onerror = () => reject(tx?.error ?? new Error('Ratchet/outbox transaction failed.'));
+      tx.onabort = () => reject(tx?.error ?? new Error('Ratchet/outbox transaction aborted.'));
     });
   }
 
