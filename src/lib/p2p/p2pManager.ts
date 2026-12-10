@@ -633,12 +633,8 @@ export class P2PManager {
 
     try {
       await this.ensurePendingPayloadsLoaded(peer);
-
-      // A flush already in progress must finish before taking a queue snapshot.
-      // Otherwise an older flush could persist a stale queue over this message.
-      if (peer.pendingFlush) await peer.pendingFlush;
-      if (peer.pendingPayloads.length > 0) await this.flushPending(peer);
-
+      // Do not wait for a network flush here. A new message must be durably
+      // appended behind the in-flight head so the flush can drain it in FIFO order.
       if (!(await this.loadSession(peer)) && !peer.bundle) {
         await this.requestPreKeyBundle(peerFingerprint);
         throw new Error(`Waiting for prekey bundle from ${peerFingerprint}`);
@@ -654,21 +650,24 @@ export class P2PManager {
         pendingHeader ?? undefined
       );
 
-      // Commit the ratchet counter and ciphertext before touching the network.
-      // If this write fails, the in-memory ratchet and queue remain unchanged and
-      // no transport is allowed to observe a message that cannot be recovered.
+      // Serialize the durable ratchet/outbox commit with ACK writes from an
+      // active flush. No network send occurs before this commit completes.
       const nextQueue = [...peer.pendingPayloads, payload];
       await this.persistSessionAndPendingPayloads(peer, updatedState, nextQueue);
       peer.session = updatedState;
       peer.pendingX3dhHeader = null;
       peer.pendingPayloads = nextQueue;
-
-      await this.flushPending(peer);
-      return peer.pendingPayloads.length === 0;
     } finally {
       releaseSend();
       if (peer.sendLock === sendLock) peer.sendLock = null;
     }
+
+    // An active flush will observe the appended item after its current send.
+    // Do not join it here: that would deadlock callers that append during a
+    // transport operation. Otherwise start and await a new flush.
+    if (peer.pendingFlush) return false;
+    await this.flushPending(peer);
+    return peer.pendingPayloads.length === 0;
   }
 
   private pendingPayloadStorageKey(peer: PeerRecord): string {
@@ -700,47 +699,50 @@ export class P2PManager {
 
     if (this.storage.saveSessionAndPendingPayloads) {
       // The X3DH header for this message is now inside the durable ciphertext.
-      // Clear the separate pending header in the same commit as the advanced state.
-      await this.storage.saveSessionAndPendingPayloads(
-        sessionKey,
-        { ...session, _p2pPendingX3dhHeader: null },
-        pendingKey,
-        payloads,
-      );
+      // Serialize the transaction with queue ACK writes so neither can overwrite
+      // the other's newer snapshot.
+      await this.serializePendingPersistence(peer, () =>
+        this.storage!.saveSessionAndPendingPayloads!(
+          sessionKey,
+          { ...session, _p2pPendingX3dhHeader: null },
+          pendingKey,
+          payloads,
+        ));
       return;
     }
 
-    // Compatibility path for non-production adapters. The app's encrypted
-    // IndexedDB adapter implements the atomic method above.
-    await this.storage.saveSession(sessionKey, session);
-    if (this.storage.savePendingPayloads) {
-      await this.storage.savePendingPayloads(pendingKey, payloads);
+    // Compatibility path for non-production adapters. Keep its writes ordered
+    // with queue ACKs; production IndexedDB uses the atomic transaction above.
+    await this.serializePendingPersistence(peer, async () => {
+      await this.storage!.saveSession(sessionKey, session);
+      if (this.storage!.savePendingPayloads) {
+        await this.storage!.savePendingPayloads(pendingKey, payloads);
+      }
+    });
+  }
+
+  private async serializePendingPersistence(
+    peer: PeerRecord,
+    operation: () => Promise<void>,
+  ): Promise<void> {
+    const previousWrite = peer.pendingPayloadsPersist ?? Promise.resolve();
+    const write = previousWrite.catch(() => undefined).then(operation);
+    peer.pendingPayloadsPersist = write;
+    try {
+      await write;
+    } finally {
+      if (peer.pendingPayloadsPersist === write) peer.pendingPayloadsPersist = null;
     }
   }
 
   private async persistPendingPayloads(peer: PeerRecord): Promise<void> {
     if (!this.storage?.savePendingPayloads) return;
-
-    // Capture the state at this mutation. Serialize writes per peer so a slow
-    // older IndexedDB/native-storage write cannot finish after and overwrite a
-    // newer queue snapshot (for example, resurrecting an already-sent payload).
     const snapshot = peer.pendingPayloads.slice();
-    const previousWrite = peer.pendingPayloadsPersist ?? Promise.resolve();
-    const write = previousWrite
-      .catch(() => undefined)
-      .then(() => this.storage!.savePendingPayloads!(
+    await this.serializePendingPersistence(peer, () =>
+      this.storage!.savePendingPayloads!(
         this.pendingPayloadStorageKey(peer),
         snapshot,
       ));
-    peer.pendingPayloadsPersist = write;
-
-    try {
-      await write;
-    } finally {
-      if (peer.pendingPayloadsPersist === write) {
-        peer.pendingPayloadsPersist = null;
-      }
-    }
   }
 
   private async dispatchPayload(
