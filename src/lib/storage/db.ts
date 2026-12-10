@@ -439,15 +439,16 @@ export class EncryptedDatabase {
     return new Promise((resolve, reject) => {
       let tx: IDBTransaction | null = null;
       try {
-        tx = db.transaction([STORE_SESSIONS, STORE_SETTINGS], 'readwrite');
+        const transaction = db.transaction([STORE_SESSIONS, STORE_SETTINGS], 'readwrite');
+        tx = transaction;
         const updatedAt = Date.now();
-        tx.objectStore(STORE_SESSIONS).put({
+        transaction.objectStore(STORE_SESSIONS).put({
           key: sessionKey,
           encryptedData: encryptedSession,
           updatedAt,
         } satisfies StoredEncryptedRecord);
 
-        const pendingStore = tx.objectStore(STORE_SETTINGS);
+        const pendingStore = transaction.objectStore(STORE_SETTINGS);
         if (encryptedPending) {
           pendingStore.put({
             key: pendingKey,
@@ -462,9 +463,11 @@ export class EncryptedDatabase {
         reject(error);
         return;
       }
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx?.error ?? new Error('Ratchet/outbox transaction failed.'));
-      tx.onabort = () => reject(tx?.error ?? new Error('Ratchet/outbox transaction aborted.'));
+      const transaction = tx;
+      if (!transaction) return;
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error ?? new Error('Ratchet/outbox transaction failed.'));
+      transaction.onabort = () => reject(transaction.error ?? new Error('Ratchet/outbox transaction aborted.'));
     });
   }
 
