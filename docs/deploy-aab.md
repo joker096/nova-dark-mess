@@ -38,7 +38,7 @@ git push
 Затем в любой момент — новая версия и сборка:
 
 ```powershell
-$VERSION = "1.0.59"          # ← поменяйте на нужную
+$VERSION = "1.0.82"          # следующая версия после опубликованной 1.0.81
 git commit --allow-empty -m "release: v$VERSION"
 git push
 gh workflow run android.yml --ref fix/security-ci-presence-android -f version=$VERSION -f channel=release
@@ -58,7 +58,7 @@ gh run download --name android-artifacts --dir dist\android
 Пуш тега `v*` тоже триггерит сборку:
 
 ```powershell
-$VERSION = "1.0.59"
+$VERSION = "1.0.82"
 git commit --allow-empty -m "release: v$VERSION"
 git push
 git tag v$VERSION
@@ -197,7 +197,7 @@ reset, обновите ожидаемые SHA-1/SHA-256 в обоих release s
 4. **RELEASE_NOTES.md** — скрипт `release-notes.ps1` обновляет его сам
    на шаге 2 локальной сборки; при CI-сборке заполните вручную.
 5. Следующую загрузку в Play делайте с **увеличенной версией**
-   (`1.0.58` → `1.0.59` …), иначе Play отклонит AAB как дубль `versionCode`.
+   (`1.0.81` → `1.0.82` …), иначе Play отклонит AAB как дубль `versionCode`.
 
 ## Что попало в этот релиз (справка)
 
