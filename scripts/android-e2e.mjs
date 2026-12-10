@@ -122,15 +122,34 @@ function assertNoCrashes(stage) {
   log(`no FATAL EXCEPTION, native crash or ANR for ${PACKAGE} during ${stage}`);
 }
 
+function processDiagnostics() {
+  const ps = adbQuiet(['shell', 'ps', '-A']);
+  const matchingProcesses = ps.split(/\r?\n/).filter((line) => line.includes(PACKAGE));
+  const activities = adbQuiet(['shell', 'dumpsys', 'activity', 'activities'])
+    .split(/\r?\n/)
+    .filter((line) => /topResumedActivity|mResumedActivity|mFocusedActivity|Hist #0|ResumedActivity/i.test(line))
+    .slice(0, 20);
+  const exits = adbQuiet(['shell', 'dumpsys', 'activity', 'exit-info', PACKAGE]);
+  const recentLog = adbQuiet(['logcat', '-d', '-t', '500'])
+    .split(/\r?\n/)
+    .filter((line) => /ActivityManager|ActivityTaskManager|AndroidRuntime|FATAL EXCEPTION|ANR in|Process .* (died|has died)|Killing .*com\\.messanger/i.test(line))
+    .slice(-80);
+  return [
+    'process table:\n' + (matchingProcesses.join('\n') || '(no matching process)'),
+    'activity state:\n' + (activities.join('\n') || '(no resumed activity details)'),
+    'application exit info:\n' + (exits || '(unavailable)'),
+    'recent lifecycle log:\n' + (recentLog.join('\n') || '(no matching lifecycle lines)'),
+  ].join('\n\n');
+}
+
 function assertProcessAlive(expectedPid, stage) {
   const pid = adbQuiet(['shell', 'pidof', PACKAGE]).trim().split(/\s+/)[0];
-  if (!pid) fail(`${PACKAGE} is not running after ${stage}`);
+  if (!pid) fail(PACKAGE + ' is not running after ' + stage + '\n' + processDiagnostics());
   if (expectedPid && pid !== expectedPid) {
-    fail(`${PACKAGE} restarted during ${stage} (pid ${expectedPid} -> ${pid})`);
+    fail(PACKAGE + ' restarted during ' + stage + ' (pid ' + expectedPid + ' -> ' + pid + ')\n' + processDiagnostics());
   }
   return pid;
 }
-
 async function waitFor(check, description, timeoutMs, intervalMs = 2000) {
   const deadline = Date.now() + timeoutMs;
   let last;
@@ -1478,8 +1497,9 @@ main().catch((error) => {
     const crash = adbQuiet(['logcat', '-d', '-t', '200']);
     const lines = crash
       .split(/\r?\n/)
-      .filter((line) => /FATAL EXCEPTION|AndroidRuntime|chromium|PermissionRequest/i.test(line));
-    if (lines.length) console.error(lines.slice(-40).join('\n'));
+      .filter((line) => /FATAL EXCEPTION|AndroidRuntime|chromium|PermissionRequest|ActivityManager|ActivityTaskManager|Process .*died|Killing /i.test(line));
+    if (lines.length) console.error(lines.slice(-100).join('\n'));
+    console.error(processDiagnostics());
   } catch {}
   process.exitCode = 1;
 });
