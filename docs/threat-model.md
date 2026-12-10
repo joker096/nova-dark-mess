@@ -97,10 +97,12 @@ third-party bot as untrusted code and review its manifest before granting
 | Anon proxy hop | sender IP, destination relay id, sealed envelope | queue id, tokens, packet content |
 | Tor entry/exit | the relay's `.onion` address, circuit timing | plaintext (onion + sealed payload are layered) |
 | Push bridge (if configured) | provider token and an empty wake-up | queue id, sender, content |
-| Relay storage | queue records and fixed packets in RAM only (reports are hash-only files) | accounts, contact graph, plaintext |
+| Relay storage | queue records, owners and fixed packets in the configured SQLite database; reports are hash-only files | accounts, contact graph, plaintext |
 
 Not protected: timing correlation by a relay/proxy, IP exposure in direct
-(non-proxy, non-Tor) mode, relay restarts losing queued data, an invite holder
-signing commands for its queue (sealed sender gives confidentiality, not sender
-authentication), and clients/devices compromised by malware. See
+(non-proxy, non-Tor) mode, loss or corruption of the SQLite volume without an
+independent backup, an invite holder signing commands for its queue (sealed
+sender gives confidentiality, not sender authentication), and clients/devices
+compromised by malware. Production startup requires durable SQLite storage, a
+stable routing key and a configured relay HMAC secret. See
 `docs/anonymity-audit.md` for severity-tagged findings and the test matrix.
