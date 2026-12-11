@@ -68,8 +68,8 @@ $ARTIFACTS = Join-Path $ROOT 'dist\android'
 
 # Google Play upload key (alias `messandanger`). This is the ONLY keystore in
 # the project: Play ties every future upload to this SHA-1.
-$EXPECTED_UPLOAD_SHA1 = '5E:1B:A8:21:E0:80:EE:36:C8:27:FE:CE:9E:83:59:F4:AC:46:90:E4'
-$EXPECTED_UPLOAD_SHA256 = '13:36:84:83:A8:79:06:AD:1A:61:97:86:91:03:9A:BA:DE:F0:70:E7:1C:9B:52:8E:E4:73:A2:73:A3:9F:86:3D'
+$EXPECTED_UPLOAD_SHA1 = 'FB:7A:94:21:B4:CE:82:1D:7B:43:94:2B:4F:BF:08:BB:C5:68:3D:44'
+$EXPECTED_UPLOAD_SHA256 = 'EB:4E:9B:87:7D:A0:3E:CF:F2:A6:0D:D4:91:C0:A2:39:61:60:08:58:8A:A4:BA:47:D7:E5:F9:90:EE:B5:F8:AC'
 $EXPECTED_UPLOAD_ALIAS = 'messandanger'
 # Last version already published to Google Play; update this constant only after a store release.
 $LAST_PUBLISHED_PLAY_VERSION = '1.0.81'
