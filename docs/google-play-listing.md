@@ -270,7 +270,7 @@ Contact: (replace with a monitored support email before publication)
 
 ### Чек-лист перед заливкой AAB
 - [ ] `com.messanger.e2e` без `.debug` суффикса в release-сборке (проверить `applicationId` в `build.gradle` после сборки).
-- [ ] Подписано единственным upload-ключом `play-upload-key.jks` (SHA1 `5E:1B:…`, alias `messandanger`) — других ключей в проекте нет.
+- [ ] Подписано новым Upload Key `messandanger-upload-2026.jks` (SHA-1 `FB:7A:94:…:3D:44`, alias `messandanger`); в Play Console подтверждена активация после 13 декабря 2026, 14:14 (Asia/Tbilisi).
 - [ ] `versionCode` увеличен относительно прошлой загрузки (Tauri ставит из `version`).
 - [ ] Внутри AAB не попали secrets: `npm run check:secrets` + gitleaks в CI уже проверяют.
 - [ ] Скриншоты сняты с реального билда, feature graphic без изношенного текста.
