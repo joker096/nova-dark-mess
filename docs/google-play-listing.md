@@ -6,9 +6,10 @@ Package ID: `com.messanger.e2e` (уже опубликован в Google Play; d
 AAB собирается через `scripts/deploy-android.ps1 -Version <x.y.z> -Channel release`
 (нужны `KEYSTORE_PASSWORD` / `KEY_PASSWORD` из `.env`, см. android.yml).
 
-**Подпись (важно).** Старый Upload Key сброшен через Google Play Console.
+**Подпись (важно).** Google Play Console приняла запрос на сброс Upload Key.
 Новый Upload Key с alias `messandanger` должен начать действовать
-13 декабря 2026 года в 14:14 (Asia/Tbilisi). Новый сертификат:
+13 декабря 2026 года в 14:14 (Asia/Tbilisi). До активации не загружайте AAB.
+Новый сертификат:
 
 - SHA-1: `FB:7A:94:21:B4:CE:82:1D:7B:43:94:2B:4F:BF:08:BB:C5:68:3D:44`
 - SHA-256: `EB:4E:9B:87:7D:A0:3E:CF:F2:A6:0D:D4:91:C0:A2:39:61:60:08:58:8A:A4:BA:47:D7:E5:F9:90:EE:B5:F8:AC`
