@@ -90,28 +90,34 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\deploy-android.ps1 -
 `keystore.properties`/`ANDROID_KEYSTORE_PATH`, и отказывается молча
 переподписывать релиз другим ключом.
 
-### Ключ, который принимает Play (важно)
+### Новый ключ загрузки Google Play
 
-Play привязывает загрузки к SHA-1 `5E:1B:A8:21:E0:80:EE:36:C8:27:FE:CE:9E:83:59:F4:AC:46:90:E4`
-(alias `messandanger`, файл `play-upload-key.jks` в корне репозитория).
-Это ЕДИНСТВЕННЫЙ keystore в проекте — других ключей нет, и создать «запасной»
-нельзя: Play отклонит любой AAB с другим ключом до тех пор, пока не будет
-выполнен upload key reset в Play Console.
+Старый Upload Key недоступен из-за утраты пароля. В Google Play Console отправлен
+запрос на сброс Upload Key с новым PEM-сертификатом. Google указал дату активации:
+**13 декабря 2026 года, 14:14 (Asia/Tbilisi)**. До этого времени не загружайте
+новый AAB в Play. Сам AAB можно собрать заранее, но отправлять его следует
+только после указанного времени и проверки, что Console показывает новый
+сертификат как действующий.
 
-- `keystore.properties` указывает именно на него (`storeFile=../../../play-upload-key.jks`).
-- Скрипт падает с понятной ошибкой, если выбран не Play-ключ; обойти можно только
-  осознанно — обход проверки ключа запрещён (и только после upload key reset в Play Console).
-- Если `play-upload-key.jks` потерян — восстановите его из резервной копии.
-  НЕ запускайте `keytool -genkeypair`: новый ключ Play не примет.
+Новый Upload Key:
+- JKS хранится вне репозитория: `messandanger-upload-2026.jks`.
+- Alias: `messandanger`.
+- SHA-1: `FB:7A:94:21:B4:CE:82:1D:7B:43:94:2B:4F:BF:08:BB:C5:68:3D:44`.
+- SHA-256: `EB:4E:9B:87:7D:A0:3E:CF:F2:A6:0D:D4:91:C0:A2:39:61:60:08:58:8A:A4:BA:47:D7:E5:F9:90:EE:B5:F8:AC`.
 
-Переподписать уже собранный AAB правильным ключом:
+Сертификат App Signing, которым Google подписывает APK для пользователей,
+не менялся. Меняется только Upload Key, которым разработчик подписывает
+загружаемый AAB.
 
-```powershell
-jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore play-upload-key.jks `
-  -storepass $env:KEYSTORE_PASSWORD -keypass $env:KEY_PASSWORD `
-  dist\android\NovaDarkMessenger-<ver>.aab messandanger
-keytool -printcert -jarfile dist\android\NovaDarkMessenger-<ver>.aab   # SHA1 = 5E:1B:…:90:E4
-```
+Для GitHub Actions нужны четыре Repository Secrets:
+`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
+`ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. В качестве JKS используйте
+только новый файл из защищённого локального хранилища. Не коммитьте JKS,
+PEM с приватными данными или пароли.
+
+Локальный `src-tauri/gen/android/keystore.properties` должен указывать на
+новый JKS и содержать его новые store/key пароли. Эти значения остаются
+локальными и не добавляются в Git.
 
 ---
 
