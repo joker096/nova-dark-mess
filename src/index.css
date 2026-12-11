@@ -750,7 +750,7 @@ html[data-theme='dark'] body {
 }
 
 html[data-theme='dark'] :where(.nova-chat-surface, [data-theme-wallpaper]) {
-  --nova-accent-color: #326c70;
+  --nova-accent-color: #7f263f;
   --nova-accent-text: #d2a6a0;
 }
 
