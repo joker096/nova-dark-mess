@@ -6,25 +6,16 @@ Package ID: `com.messanger.e2e` (уже опубликован в Google Play; d
 AAB собирается через `scripts/deploy-android.ps1 -Version <x.y.z> -Channel release`
 (нужны `KEYSTORE_PASSWORD` / `KEY_PASSWORD` из `.env`, см. android.yml).
 
-**Подпись (важно).** Play принимает только upload-ключ с отпечатком
-SHA1 `5E:1B:A8:21:E0:80:EE:36:C8:27:FE:CE:9E:83:59:F4:AC:46:90:E4`
-(SHA256 `13:36:84:83:…:9F:86:3D`, alias `messandanger`, JKS). Это единственный
-keystore в проекте: `play-upload-key.jks` в корне. Пароль —
-`KEYSTORE_PASSWORD` / `KEY_PASSWORD` из `.env` (исторически
-`BUBBLEWRAP_KEYSTORE_PASSWORD` / `BUBBLEWRAP_KEY_PASSWORD` в старом проекте
-`F:\AISTUDIO\neumorphic-ui`).
+**Подпись (важно).** Старый Upload Key сброшен через Google Play Console.
+Новый Upload Key с alias `messandanger` должен начать действовать
+13 декабря 2026 года в 14:14 (Asia/Tbilisi). Новый сертификат:
 
-Других ключей в проекте больше нет — `messandanger-keystore.jks`
-(SHA1 `9F:95:4B:75:…:BF:F1`) и `src-tauri/gen/android/keystore/upload.jks`
-(SHA1 `37:A1:1C:8B:…:59:32`) удалены. Создавать новый ключ нельзя: Play
-отклонит загрузку с ошибкой «неправильный ключ» до upload key reset.
-Переподпись готового бандла:
+- SHA-1: `FB:7A:94:21:B4:CE:82:1D:7B:43:94:2B:4F:BF:08:BB:C5:68:3D:44`
+- SHA-256: `EB:4E:9B:87:7D:A0:3E:CF:F2:A6:0D:D4:91:C0:A2:39:61:60:08:58:8A:A4:BA:47:D7:E5:F9:90:EE:B5:F8:AC`
 
-```bash
-jarsigner -keystore play-upload-key.jks -sigalg SHA256withRSA -digestalg SHA-256 \
-  dist/android/NovaDarkMessenger-<ver>.aab messandanger
-keytool -printcert -jarfile dist/android/NovaDarkMessenger-<ver>.aab | grep SHA1   # должно быть 5E:1B:…
-```
+Приватный файл `messandanger-upload-2026.jks` хранится вне репозитория.
+Сертификат App Signing Google не менялся; для релизной загрузки используется
+только новый одобренный Upload Key. Не загружайте AAB до активации нового ключа.
 
 ---
 
