@@ -12,7 +12,7 @@ param(
   [string]$Channel = 'release',
 
   # Keystore selection order: explicit args > keystore.properties >
-  # ANDROID_KEYSTORE_PATH/KEYSTORE_PATH > play-upload-key.jks (the only key).
+  # ANDROID_KEYSTORE_PATH/KEYSTORE_PATH > legacy root fallback. Prefer the approved key via properties or CI secrets.
   # Passwords are never logged.
   [string]$KeystorePath = '',
   [string]$KeystorePassword = '',
@@ -97,7 +97,7 @@ if ($propsStoreFile) {
 }
 
 if ((Test-Path -LiteralPath $KEYSTORE_PROPS) -and -not $propsStoreFile -and -not $KeystorePath) {
-  Write-Error "keystore.properties не содержит storeFile. Восстановите файл: storeFile=../../../play-upload-key.jks, alias messandanger."
+  Write-Error "keystore.properties не содержит storeFile. Укажите путь к новому одобренному Upload Key JKS и alias messandanger."
   exit 1
 }
 
@@ -234,7 +234,7 @@ Write-Host "   NDK: $env:ANDROID_NDK_HOME" -ForegroundColor Green
 if ($Channel -eq 'release') {
   Write-Host "   Upload key: $resolvedKeystorePath (alias: $resolvedKeyAlias)" -ForegroundColor Green
   if (-not (Test-Path -LiteralPath $resolvedKeystorePath)) {
-    Write-Error "Keystore не найден: $resolvedKeystorePath. Единственный ключ — play-upload-key.jks в корне проекта; восстановите его из резервной копии или задайте ANDROID_KEYSTORE_PATH. Создавать новый ключ нельзя: Play его не примет."
+    Write-Error "Upload Key JKS не найден: $resolvedKeystorePath. Укажите путь к одобренному ключу через keystore.properties или ANDROID_KEYSTORE_PATH."
     exit 1
   }
   if (-not $resolvedKeystorePassword) {
