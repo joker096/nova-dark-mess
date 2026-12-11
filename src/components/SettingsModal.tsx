@@ -147,7 +147,7 @@ const THEME_OPTIONS: Array<{ value: 'light' | 'dark' | 'system'; icon: React.Rea
 ];
 
 const CHAT_COLOR_OPTIONS: Array<{ value: 'default' | 'sapphire' | 'amethyst' | 'emerald'; grad: string }> = [
-  { value: 'default', grad: 'from-[#244e58] to-[#4f8580]' },
+  { value: 'default', grad: 'from-[var(--chat-theme-default-from)] to-[var(--chat-theme-default-to)]' },
   { value: 'sapphire', grad: 'from-[var(--chat-theme-sapphire-from)] to-[var(--chat-theme-sapphire-to)]' },
   { value: 'amethyst', grad: 'from-[var(--chat-theme-amethyst-from)] to-[var(--chat-theme-amethyst-to)]' },
   { value: 'emerald', grad: 'from-[var(--chat-theme-emerald-from)] to-[var(--chat-theme-emerald-to)]' },
