@@ -74,7 +74,7 @@ if (certificate.error || certificate.status !== 0) {
 }
 const certificateOutput = `${certificate.stdout || ""}\n${certificate.stderr || ""}`;
 const sha1 = certificateOutput.match(/SHA1:\s*([0-9A-F:]+)/i)?.[1]?.toUpperCase();
-const expectedSha1 = "5E:1B:A8:21:E0:80:EE:36:C8:27:FE:CE:9E:83:59:F4:AC:46:90:E4";
+const expectedSha1 = "FB:7A:94:21:B4:CE:82:1D:7B:43:94:2B:4F:BF:08:BB:C5:68:3D:44";
 if (sha1 !== expectedSha1) {
   console.error("AAB is not signed with the Google Play upload key.");
   console.error(`Expected SHA-1: ${expectedSha1}`);
