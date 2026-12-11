@@ -22,7 +22,7 @@ export function ChatsMobileNavigation({ items }: ChatsMobileNavigationProps) {
       <nav
         data-testid="chats-mobile-nav"
         aria-label="Primary navigation"
-        className="pointer-events-auto grid w-full max-w-md grid-cols-4 gap-1 rounded-[22px] border border-[var(--nova-border-subtle)] bg-[linear-gradient(145deg,rgba(28,54,60,0.97),rgba(13,21,25,0.98))] p-1.5 shadow-[0_14px_42px_rgba(0,0,0,0.48),inset_0_1px_0_rgba(205,225,218,0.08)] backdrop-blur-2xl"
+        className="pointer-events-auto grid w-full max-w-md grid-cols-4 gap-1 rounded-[22px] border border-[var(--nova-border-subtle)] bg-[linear-gradient(145deg,rgba(48,25,35,0.97),rgba(14,11,16,0.985))] p-1.5 shadow-[0_14px_42px_rgba(0,0,0,0.48),inset_0_1px_0_rgba(231,205,200,0.08)] backdrop-blur-2xl"
       >
         {items.map(({ key, label, icon: Icon, active, onClick }) => (
           <button
@@ -43,7 +43,7 @@ export function ChatsMobileNavigation({ items }: ChatsMobileNavigationProps) {
               borderColor: 'color-mix(in srgb, var(--nova-accent-color) 35%, transparent)',
               background: 'radial-gradient(ellipse at 50% 115%, color-mix(in srgb, var(--nova-accent-color) 30%, transparent), transparent 72%), linear-gradient(145deg, color-mix(in srgb, var(--nova-accent-color) 48%, transparent), color-mix(in srgb, var(--nova-accent-color) 25%, transparent))',
               color: 'var(--nova-accent-text, var(--nova-accent-color))',
-              boxShadow: '0 5px 18px color-mix(in srgb, var(--nova-accent-color) 20%, transparent), inset 0 1px 0 rgba(205,225,218,0.12)',
+              boxShadow: '0 5px 18px color-mix(in srgb, var(--nova-accent-color) 20%, transparent), inset 0 1px 0 rgba(231,205,200,0.12)',
             } : undefined}
           >
             <Icon
