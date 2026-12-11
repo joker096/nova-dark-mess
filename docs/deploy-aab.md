@@ -76,7 +76,7 @@ git push origin v$VERSION
 `ld.exe: unrecognized option '--eh-frame-hdr'`.
 
 ```powershell
-# 1. Новый одобренный Upload Key хранится вне репозитория: F:\\AISTUDIO\\AndroidSigning\\messandanger-upload-2026.jks (alias messandanger).
+# 1. Новый одобренный Upload Key хранится вне репозитория: F:\AISTUDIO\AndroidSigning\messandanger-upload-2026.jks (alias messandanger).
 #    Создавать новый НЕЛЬЗЯ — Play его не примет.
 
 # 2. Собрать (lint + тесты + подпись включены)
@@ -170,7 +170,7 @@ Settings → Secrets and variables → Actions:
 
 ```powershell
 [Convert]::ToBase64String(
-  [IO.File]::ReadAllBytes("F:\\AISTUDIO\\AndroidSigning\\messandanger-upload-2026.jks")
+  [IO.File]::ReadAllBytes("F:\AISTUDIO\AndroidSigning\messandanger-upload-2026.jks")
 ) | Set-Clipboard
 ```
 
@@ -183,7 +183,7 @@ Settings → Secrets and variables → Actions:
 
 ```powershell
 keytool -printcert -jarfile dist\android\NovaDarkMessenger-<версия>.aab
-keytool -list -v -keystore "F:\\AISTUDIO\\AndroidSigning\\messandanger-upload-2026.jks" -alias messandanger
+keytool -list -v -keystore "F:\AISTUDIO\AndroidSigning\messandanger-upload-2026.jks" -alias messandanger
 ```
 
 SHA-256 fingerprints должны совпадать. Скрипт также проверяет фиксированный SHA-1
