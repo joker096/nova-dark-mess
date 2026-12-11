@@ -74,7 +74,7 @@ html[data-theme='light'] {
 
 html[data-theme='dark'] {
   color-scheme: dark;
-  --nova-canvas: #10191c;
+  --nova-canvas: #0e0b10;
   --nova-surface: #111b20;
   --nova-surface-raised: #19282d;
   --nova-surface-high: #23373c;
