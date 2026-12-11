@@ -101,7 +101,7 @@ adb install dist\android\NovaDarkMessenger-1.0.0-debug.apk
 Google Play Console принимает **только подписанный AAB**.
 
 ```powershell
-# Ключ один: play-upload-key.jks в корне (alias messandanger, SHA1 5E:1B:…:90:E4).
+# Новый Upload Key: внешний JKS messandanger-upload-2026.jks (alias messandanger, SHA-1 FB:7A:94:…:3D:44); хранить вне репозитория и добавить в GitHub Actions Secrets.
 # Создавать новый НЕЛЬЗЯ — Play его не примет. Пароли в .env / keystore.properties.
 .
 \scripts\deploy-android.ps1 -Version 1.0.0 -Channel release
