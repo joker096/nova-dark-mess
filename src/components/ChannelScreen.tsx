@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { POST_REACTIONS, MONTHS, HEADER_AUTO_COLLAPSE_OFFSET, HEADER_SCROLL_DELTA, HEADER_MANUAL_GRACE_MS } from './channel/constants';
 import { StatCard } from './channel/StatCard';
+import { ChannelDateScrubber } from './channel/ChannelDateScrubber';
 import {
   ArrowLeft,
   Search,
@@ -1358,97 +1359,18 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                 </div>
               )}
 
-              <div
+              <ChannelDateScrubber
                 ref={dateScrubberRef}
-                role="grid"
-                aria-label={monthLabel}
-                className="w-full flex items-center gap-x-1 px-1 overflow-x-scroll no-scrollbar flex-nowrap pb-2"
-                onWheel={(e) => {
-                  if (e.deltaX === 0 && e.deltaY !== 0) {
-                    e.preventDefault();
-                    dateScrubberRef.current?.scrollBy({ left: e.deltaY, behavior: 'smooth' });
-                  }
+                days={weekDays}
+                selectedDay={selectedDay}
+                today={dayKey(now)}
+                language={language}
+                postCounts={dayPostCounts}
+                onSelectDay={(key) => {
+                  setSelectedDay(key);
+                  dayHeaderRefs.current.get(key)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }}
-              >
-                {weekDays.map((date) => {
-                  const key = dayKey(date);
-                const isSelected = selectedDay === key;
-                const isToday = dayKey(now) === key;
-                const count = dayPostCounts.get(key) ?? 0;
-                const isFuture = key > dayKey(now);
-                const weekday = new Intl.DateTimeFormat(language, {
-                  weekday: 'short',
-                }).format(date);
-                const dots = count >= 5 ? 3 : count >= 2 ? 2 : count >= 1 ? 1 : 0;
-
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    role="gridcell"
-                    aria-label={new Intl.DateTimeFormat(language, {
-                      dateStyle: 'full',
-                    }).format(date)}
-                    aria-current={isToday ? 'date' : undefined}
-                    aria-selected={isSelected}
-                    aria-disabled={isFuture}
-                    disabled={isFuture}
-                    onClick={() => {
-                      if (isFuture) return;
-                      setSelectedDay(key);
-                      const node = dayHeaderRefs.current.get(key);
-                      node?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    }}
-                    onKeyDown={(event) => {
-                      if (event.key === 'ArrowLeft') {
-                        event.preventDefault();
-                        const prev = new Date(date);
-                        prev.setDate(prev.getDate() - 1);
-                        setSelectedDay(dayKey(prev));
-                      } else if (event.key === 'ArrowRight') {
-                        event.preventDefault();
-                        const next = new Date(date);
-                        next.setDate(next.getDate() + 1);
-                        setSelectedDay(dayKey(next));
-                      } else if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault();
-                        if (!isFuture) setSelectedDay(key);
-                      }
-                    }}
-                    className={`shrink-0 min-w-[52px] group relative z-10 flex flex-col items-center rounded-lg px-2 py-1.5 transition active:scale-95 ${
-                      isFuture ? 'cursor-not-allowed opacity-35' : 'hover:bg-[var(--nova-overlay-weak)]'
-                    } ${isSelected ? 'bg-[var(--nova-accent-color)]/20 ring-1 ring-[var(--nova-accent-color)]' : ''} ${isToday && !isSelected ? 'ring-1 ring-inset ring-[var(--nova-accent-color)]/50' : ''}`}
-                  >
-                    <span
-                      className={`text-[10px] font-semibold uppercase tracking-wide ${
-                        isSelected ? 'text-[var(--nova-text-secondary)]' : 'text-[var(--nova-text-muted)]'
-                      }`}
-                    >
-                      {weekday}
-                    </span>
-                    <div
-                      className={`mt-0.5 rounded-lg border px-2 py-0.5 text-[12px] font-semibold transition ${
-                        isSelected
-                          ? 'border-[var(--nova-border-color)] bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] shadow-sm'
-                          : 'border-transparent text-[var(--nova-text-muted)] group-hover:text-[var(--nova-text-secondary)]'
-                      }`}
-                    >
-                      {date.getDate()}
-                    </div>
-                    <div className="mt-1 flex items-center gap-0.5">
-                      {Array.from({ length: dots }).map((_, index) => (
-                        <span
-                          key={index}
-                          className={`h-1 w-1 rounded-full ${
-                            isToday ? 'bg-[var(--nova-accent-color)]' : 'bg-[var(--nova-overlay-strong)]'
-                          }`}
-                        />
-                      ))}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
+              />
             </div>
           )}
         </div>
