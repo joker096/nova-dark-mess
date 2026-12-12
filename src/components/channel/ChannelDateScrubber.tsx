@@ -58,7 +58,8 @@ export const ChannelDateScrubber = forwardRef<HTMLDivElement, ChannelDateScrubbe
                   event.preventDefault();
                   const adjacent = new Date(date);
                   adjacent.setDate(adjacent.getDate() + (event.key === 'ArrowLeft' ? -1 : 1));
-                  onSelectDay(dayKey(adjacent));
+                  const adjacentKey = dayKey(adjacent);
+                  if (adjacentKey <= today) onSelectDay(adjacentKey);
                 } else if (event.key === 'Enter' || event.key === ' ') {
                   event.preventDefault();
                   if (!isFuture) onSelectDay(key);
