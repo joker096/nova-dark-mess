@@ -91,6 +91,8 @@ import { MessageInlineKeyboard } from './MessageInlineKeyboard';
 import { MiniAppIframe } from './MiniAppIframe';
 import { CommandMenu } from './chat/CommandMenu';
 import { ChatHeader } from './chat/ChatHeader';
+import { parsePersistedChatMessage } from './chat/messagePersistence';
+import { ChatTimelineDivider } from './chat/ChatTimelineDivider';
 import { MessageStatus } from './chat/MessageStatus';
 import { TextSelectionMenu } from './chat/TextSelectionMenu';
 import { MessageMedia } from './chat/MessageMedia';
@@ -126,25 +128,6 @@ import { secureWipeMessage } from '../lib/security/secureWipe';
 import { getDraft, setDraft, clearDraft } from '../lib/messaging/drafts';
 import { dbInstance } from '../lib/storage/db';
 
-function parsePersistedChatMessage(raw: string): ChatMessage | null {
-  try {
-    const parsed = JSON.parse(raw) as { kind?: unknown; message?: unknown };
-    if (parsed?.kind !== 'chat-message-v1' || !parsed.message || typeof parsed.message !== 'object') {
-      return null;
-    }
-    const message = parsed.message as Partial<ChatMessage>;
-    if (
-      typeof message.id !== 'string' ||
-      (message.senderId !== 'me' && message.senderId !== 'other') ||
-      typeof message.time !== 'string'
-    ) {
-      return null;
-    }
-    return message as ChatMessage;
-  } catch {
-    return null;
-  }
-}
 import {
   WALLPAPER_OPTIONS,
   WALLPAPER_STORAGE_KEY,
@@ -4031,27 +4014,9 @@ const longPressTimerRef = useRef<number | null>(null);
                 : `msg-${it.msg.id}`
           }
           renderItem={(item, _idx) => {
-          if (item.type === 'date') {
-            return (
-              <div className="flex justify-center my-3">
-                <span className="px-2.5 py-0.5 rounded-full bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[11px] font-semibold text-[var(--nova-text-muted)]">
-                  {item.label}
-                </span>
-              </div>
-            );
-          }
+          if (item.type === 'date') return <ChatTimelineDivider kind="date" label={item.label} />;
 
-          if (item.type === 'unread') {
-            return (
-              <div data-testid="unread-divider" className="flex items-center gap-3 my-2">
-                <div className="flex-1 h-px bg-[var(--nova-accent-color,#ff4e18)]/50" />
-                <span className="text-[11px] font-semibold text-[var(--nova-accent-color,#ff4e18)] tracking-wide uppercase">
-                  {item.label}
-                </span>
-                <div className="flex-1 h-px bg-[var(--nova-accent-color,#ff4e18)]/50" />
-              </div>
-            );
-          }
+          if (item.type === 'unread') return <ChatTimelineDivider kind="unread" label={item.label} />;
 
           const msg = item.msg;
           const isMine = msg.senderId === 'me';
