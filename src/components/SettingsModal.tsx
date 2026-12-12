@@ -57,6 +57,7 @@ import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { LegalModal } from './LegalModal';
 import { SanctionScreen } from './SanctionScreen';
 import { AccountSwitcher } from './AccountSwitcher';
+import { SettingsSectionHeader, SettingsToggleRow, PrivacyScopeSelector, NotificationLevelSelector } from './settings/SettingsControls';
 import {
   ACCENT_COLORS,
   APP_THEME_KEY,
@@ -161,102 +162,6 @@ const loadPrefs = (): Prefs => {
     }
   } catch { void 0; }
   return DEFAULT_PREFS;
-};
-
-const SectionHeader: React.FC<{ icon: React.ReactNode; title: string }> = ({ icon, title }) => (
-  <div className="flex items-center gap-2 px-1 pt-3 pb-1 first:pt-0">
-    <div className="w-6 h-6 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]">
-      {icon}
-    </div>
-    <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--nova-text-muted)]">{title}</span>
-  </div>
-);
-
-const ToggleRow: React.FC<{ label: string; enabled: boolean; onToggle: () => void }> = ({
-  label,
-  enabled,
-  onToggle,
-}) => (
-  <button
-    type="button"
-    role="switch"
-    aria-checked={enabled}
-    onClick={onToggle}
-    className="w-full min-h-11 flex items-center justify-between gap-3 py-2 px-2 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition group cursor-pointer"
-  >
-    <span className="text-[13px] text-[var(--nova-text-primary)] group-hover:text-[var(--nova-text-primary)] transition">{label}</span>
-    <span
-      className={`relative w-9 h-5 rounded-full transition-colors duration-200 flex items-center px-0.5 ${
-        enabled ? 'bg-[var(--nova-accent-color)]' : 'bg-[var(--nova-overlay-medium)]'
-      }`}
-    >
-      <span
-        className={`w-4 h-4 rounded-full bg-[var(--nova-on-accent)] shadow-md transition-transform duration-200 ${
-          enabled ? 'translate-x-4' : 'translate-x-0'
-        }`}
-      />
-    </span>
-  </button>
-);
-
-const PrivacyScopeSelector: React.FC<{ value: PrivacyScope; onChange: (v: PrivacyScope) => void }> = ({
-  value,
-  onChange,
-}) => {
-  const scopes: { value: PrivacyScope; label: string }[] = [
-    { value: 'everyone', label: 'Everyone' },
-    { value: 'contacts', label: 'My Contacts' },
-    { value: 'nobody', label: 'Nobody' },
-  ];
-
-  return (
-    <div className="flex items-center gap-1">
-      {scopes.map((s) => (
-        <button
-          key={s.value}
-          type="button"
-          onClick={() => onChange(s.value)}
-          className={`min-h-11 px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer ${
-            value === s.value
-              ? 'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] shadow-sm'
-              : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]'
-          }`}
-        >
-          {s.label}
-        </button>
-      ))}
-    </div>
-  );
-};
-
-const NotificationLevelSelector: React.FC<{ value: NotificationLevel; onChange: (v: NotificationLevel) => void }> = ({
-  value,
-  onChange,
-}) => {
-  const levels: { value: NotificationLevel; label: string }[] = [
-    { value: 'all', label: 'All Messages' },
-    { value: 'mentions', label: 'Mentions Only' },
-    { value: 'none', label: 'None' },
-  ];
-
-  return (
-    <div className="flex items-center gap-1">
-      {levels.map((l) => (
-        <button
-          key={l.value}
-          type="button"
-          onClick={() => onChange(l.value)}
-          className={`min-h-11 px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer ${
-            value === l.value
-              ? 'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] shadow-sm'
-              : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]'
-          }`}
-        >
-          {l.label}
-        </button>
-      ))}
-    </div>
-  );
 };
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
