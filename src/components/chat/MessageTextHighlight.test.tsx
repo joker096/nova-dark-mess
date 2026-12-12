@@ -14,10 +14,8 @@ describe('MessageTextHighlight', () => {
 
   it('highlights a case-insensitive match and preserves the surrounding text', () => {
     render(<MessageTextHighlight text="Hello NOVA messenger" query="nova" />);
-    expect(screen.getByText('NOVA')).toBeInTheDocument();
     expect(screen.getByText('NOVA').tagName).toBe('MARK');
-    expect(screen.getByText('Hello')).toBeInTheDocument();
-    expect(screen.getByText(' messenger')).toBeInTheDocument();
+    expect(document.body.textContent).toContain('Hello NOVA messenger');
   });
 
   it('uses active emphasis when the message is the selected search result', () => {
