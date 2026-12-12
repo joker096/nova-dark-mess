@@ -41,7 +41,7 @@ describe('ChatMessageStateRow', () => {
 
     expect(screen.getByText('Message deleted')).toBeInTheDocument();
     expect(screen.getByText('10:30')).toBeInTheDocument();
-    expect(screen.getByText('Message deleted').parentElement?.parentElement).toHaveClass('items-end', 'msg-deleting');
+    expect(screen.getByText('Message deleted').parentElement).toHaveClass('items-end', 'msg-deleting');
 
     rerender(
       <ChatMessageStateRow
@@ -50,6 +50,6 @@ describe('ChatMessageStateRow', () => {
         deletedLabel="Message deleted"
       />,
     );
-    expect(screen.getByText('Message deleted').parentElement?.parentElement).toHaveClass('items-start');
+    expect(screen.getByText('Message deleted').parentElement).toHaveClass('items-start');
   });
 });
