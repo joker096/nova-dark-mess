@@ -1101,7 +1101,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                             role="button"
                             aria-label={`Chat with ${chat.name}`}
                             tabIndex={0}
-                            className={`group relative border rounded-[22px] p-3.5 transition-all duration-150 cursor-pointer flex items-center gap-3.5 shadow-sm ${
+                            className={`group relative overflow-hidden border rounded-[20px] p-3.5 transition-all duration-200 cursor-pointer flex items-center gap-3.5 shadow-[0_8px_24px_rgba(0,0,0,0.12)] hover:-translate-y-px ${
                               isSelected
                                 ? 'bg-[var(--bg-surface-2)] border-[var(--nova-accent-color)]/60 shadow-lg shadow-[var(--nova-accent-color)]/15 ring-1 ring-[var(--nova-accent-color)]/30'
                                 : 'bg-[var(--bg-app)] hover:bg-[var(--bg-surface-2)] active:bg-[var(--bg-hover)] border border-[var(--border)]'
@@ -1523,10 +1523,10 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                     role="button"
                     aria-label={`Chat with ${chat.name}, ${chat.time}`}
                     tabIndex={0}
-                    className={`group relative border rounded-[22px] p-3.5 transition-all duration-150 cursor-pointer flex items-center gap-3.5 shadow-sm ${
+                    className={`group relative overflow-hidden border rounded-[20px] p-3.5 transition-all duration-200 cursor-pointer flex items-center gap-3.5 shadow-[0_8px_24px_rgba(0,0,0,0.12)] hover:-translate-y-px ${
                       isSelected
-                        ? 'bg-[var(--nova-surface-high)] border-[var(--nova-accent-color)]/60 shadow-lg shadow-[var(--nova-accent-color)]/15 ring-1 ring-[var(--nova-accent-color)]/30'
-                        : 'bg-[var(--nova-surface-raised)]/90 hover:bg-[var(--nova-surface-high)] active:bg-[var(--nova-surface-high)] border-[var(--nova-border-color)]'
+                        ? 'bg-[linear-gradient(115deg,rgba(127,38,63,0.20),var(--nova-surface-high)_62%)] border-[var(--nova-accent-color)]/55 shadow-[0_10px_28px_rgba(91,27,49,0.20)] ring-1 ring-[var(--nova-accent-color)]/20'
+                        : 'bg-[linear-gradient(120deg,rgba(255,255,255,0.025),transparent_52%),var(--nova-surface-raised)] hover:bg-[var(--nova-surface-high)] active:bg-[var(--nova-surface-high)] border-[var(--nova-border-color)] hover:border-[var(--nova-accent-color)]/35'
                     }`}
                   >
                   {/* Avatar Slot */}
@@ -1550,7 +1550,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                         </div>
                       </div>
                     ) : (
-                      <div className="w-12 h-12 rounded-full overflow-hidden border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)] relative">
+                      <div className="w-12 h-12 rounded-full overflow-hidden border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)] relative shadow-[0_3px_14px_rgba(0,0,0,0.28)] ring-2 ring-white/[0.025]">
                         <LazyMedia
                           src={chat.avatar}
                           alt={chat.name}
