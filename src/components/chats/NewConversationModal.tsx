@@ -3,6 +3,7 @@ import { Cloud, UserRound, Users } from 'lucide-react';
 
 interface NewConversationModalProps {
   isOpen: boolean;
+  dialogRef: React.Ref<HTMLDivElement>;
   title: string;
   anonymousLabel: string;
   newGroupLabel: string;
@@ -17,6 +18,7 @@ interface NewConversationModalProps {
 /** Focused presentation component for starting a new conversation or group. */
 export const NewConversationModal: React.FC<NewConversationModalProps> = ({
   isOpen,
+  dialogRef,
   title,
   anonymousLabel,
   newGroupLabel,
@@ -35,6 +37,7 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md animate-in fade-in"
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="new-conversation-title"
