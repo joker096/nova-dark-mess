@@ -1221,13 +1221,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         <div className="overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] px-4 py-3 space-y-1 flex-1">
-          <SectionHeader
+          <SettingsSectionHeader
             icon={<Languages className="w-3.5 h-3.5" />}
             title={t('settings.language')}
           />
           <LanguageSwitcher />
 
-          <SectionHeader
+          <SettingsSectionHeader
             icon={<Palette className="w-3.5 h-3.5" />}
             title={t('settings.appearance')}
           />
@@ -1364,7 +1364,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
           </div>
 
-          <SectionHeader
+          <SettingsSectionHeader
             icon={<Lock className="w-3.5 h-3.5" />}
             title={t('premium.activate')}
           />
@@ -1410,11 +1410,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             )}
           </div>
 
-          <SectionHeader
+          <SettingsSectionHeader
             icon={<Bell className="w-3.5 h-3.5" />}
             title={t('settings.notifications')}
           />
-          <ToggleRow
+          <SettingsToggleRow
             label={t('settings.notificationSound')}
             enabled={prefs.notificationSound}
             onToggle={() => updatePref('notificationSound', !prefs.notificationSound)}
@@ -1442,17 +1442,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               ))}
             </div>
           )}
-          <ToggleRow
+          <SettingsToggleRow
             label={t('settings.vibration')}
             enabled={prefs.vibration}
             onToggle={() => updatePref('vibration', !prefs.vibration)}
           />
-          <ToggleRow
+          <SettingsToggleRow
             label={t('settings.previewMessages')}
             enabled={prefs.previewMessages}
             onToggle={() => updatePref('previewMessages', !prefs.previewMessages)}
           />
-          <ToggleRow
+          <SettingsToggleRow
             label={t('settings.pushNotifications')}
             enabled={prefs.pushEnabled}
             onToggle={() => updatePref('pushEnabled', !prefs.pushEnabled)}
@@ -1491,7 +1491,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           )}
 
           {/* Granular Notification Settings (Telegram-style) */}
-          <SectionHeader icon={<Bell className="w-3.5 h-3.5" />} title={t('settings.notificationSettings')} />
+          <SettingsSectionHeader icon={<Bell className="w-3.5 h-3.5" />} title={t('settings.notificationSettings')} />
           <div className="px-1 pb-2 space-y-2">
             <p className="text-[11px] leading-relaxed text-[var(--nova-text-muted)]">
               {t('settings.notificationSettingsDesc')}
@@ -1551,13 +1551,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
           </div>
 
-          <SectionHeader icon={<Lock className="w-3.5 h-3.5" />} title={t('settings.privacy')} />
-          <ToggleRow
+          <SettingsSectionHeader icon={<Lock className="w-3.5 h-3.5" />} title={t('settings.privacy')} />
+          <SettingsToggleRow
             label={t('settings.metadataMinimization')}
             enabled={privacyPrefs.metadataMinimization}
             onToggle={() => updatePrivacyPref(!privacyPrefs.metadataMinimization)}
           />
-          <ToggleRow
+          <SettingsToggleRow
             label={t('settings.webrtcRelayOnly')}
             enabled={privacyPrefs.webrtcRelayOnly}
             onToggle={() => updatePresencePref({ webrtcRelayOnly: !privacyPrefs.webrtcRelayOnly })}
@@ -1569,7 +1569,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           )}
 
           {/* Social Privacy (Telegram-style) */}
-          <SectionHeader icon={<ShieldCheck className="w-3.5 h-3.5" />} title={t('settings.socialPrivacy')} />
+          <SettingsSectionHeader icon={<ShieldCheck className="w-3.5 h-3.5" />} title={t('settings.socialPrivacy')} />
           <div className="px-1 pb-2 space-y-2">
             <p className="text-[11px] leading-relaxed text-[var(--nova-text-muted)]">
               {t('settings.socialPrivacyDesc')}
@@ -1614,7 +1614,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
           </div>
 
-          <SectionHeader
+          <SettingsSectionHeader
             icon={<ShieldAlert className="w-3.5 h-3.5" />}
             title={t('settings.anonymity')}
           />
@@ -1640,7 +1640,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           )}
 
           {/* Multi-relay (Этап 6.3) */}
-          <ToggleRow
+          <SettingsToggleRow
             label={t('settings.multiRelay')}
             enabled={privacyPrefs.relayEndpoints.length > 0}
             onToggle={() => {
@@ -1730,7 +1730,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           )}
 
           {/* TURN Servers for IP-Privacy Calls */}
-          <ToggleRow
+          <SettingsToggleRow
             label={t('settings.webrtcRelayOnly')}
             enabled={privacyPrefs.webrtcRelayOnly}
             onToggle={() => updatePresencePref({ webrtcRelayOnly: !privacyPrefs.webrtcRelayOnly })}
@@ -1815,7 +1815,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           )}
 
           {/* Tor (Этап 6.4) */}
-          <ToggleRow
+          <SettingsToggleRow
             label={t('settings.torMode')}
             enabled={privacyPrefs.torEnabled}
             onToggle={toggleTor}
@@ -1878,7 +1878,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           )}
 
           {/* Analytics consent (Этап 8.4) */}
-          <ToggleRow
+          <SettingsToggleRow
             label={t('analytics.consent')}
             enabled={privacyPrefs.analyticsConsent}
             onToggle={() => {
@@ -1896,7 +1896,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               {t('analytics.consentHint')}
             </p>
           )}
-          <ToggleRow
+          <SettingsToggleRow
             label={t('analytics.crashReports')}
             enabled={privacyPrefs.crashReports}
             onToggle={() => {
@@ -1955,7 +1955,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     : `Cover traffic paused to save battery (${Math.round(battery.level * 100)}%).`)}
             </p>
           )}
-          <ToggleRow
+          <SettingsToggleRow
             label={t('settings.presenceSharing')}
             enabled={privacyPrefs.presenceSharing}
             onToggle={() => updatePresencePref({ presenceSharing: !privacyPrefs.presenceSharing })}
@@ -1963,7 +1963,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           {privacyPrefs.presenceSharing && (
             <div className="px-1 pb-2 space-y-2">
               <p className="text-[11px] text-[var(--nova-text-muted)]">{t('settings.presenceSharingHint')}</p>
-              <ToggleRow
+              <SettingsToggleRow
                 label={t('settings.presenceHashing')}
                 enabled={privacyPrefs.presenceHashing}
                 onToggle={() => updatePresencePref({ presenceHashing: !privacyPrefs.presenceHashing })}
@@ -1987,7 +1987,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
           )}
 
-          <SectionHeader icon={<Megaphone className="w-3.5 h-3.5" />} title={t('settings.advertising')} />
+          <SettingsSectionHeader icon={<Megaphone className="w-3.5 h-3.5" />} title={t('settings.advertising')} />
           <div className="px-1 pb-2 space-y-2" data-testid="ad-preferences">
             <p className="text-[11px] leading-relaxed text-[var(--nova-text-muted)]">
               {t('settings.adsPrivacyHint')}
@@ -2084,7 +2084,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             )}
           </div>
 
-          <SectionHeader icon={<Send className="w-3.5 h-3.5" />} title={t('settings.joinOutbox')} />
+          <SettingsSectionHeader icon={<Send className="w-3.5 h-3.5" />} title={t('settings.joinOutbox')} />
           <div className="px-1 pb-2 space-y-2" data-testid="join-outbox">
             <p className="text-[11px] text-[var(--nova-text-muted)]">
               {joinOutboxCount > 0
@@ -2102,7 +2102,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             )}
           </div>
 
-          <SectionHeader icon={<Lock className="w-3.5 h-3.5" />} title={t('settings.security')} />
+          <SettingsSectionHeader icon={<Lock className="w-3.5 h-3.5" />} title={t('settings.security')} />
           {!secureStorage && (
             <div
               role="alert"
@@ -2120,7 +2120,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               {t('settings.encryptedStorageUnavailable')}
             </div>
           )}
-          <ToggleRow
+          <SettingsToggleRow
             label={t('settings.passcodeLock')}
             enabled={pinEnabled}
             onToggle={handleTogglePin}
@@ -2172,7 +2172,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <div className="space-y-1.5 px-1 pb-1">
             {biometricSupported && (
               <>
-                <ToggleRow
+                <SettingsToggleRow
                   label={t('settings.biometricUnlock') ?? t('settings.biometricUnlockWithPin') ?? 'Fingerprint/Face unlock'}
                   enabled={biometricEnabled}
                   onToggle={() => void handleToggleBiometric()}
@@ -2184,7 +2184,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             )}
             {pinEnabled && (
               <>
-                <ToggleRow
+                <SettingsToggleRow
                   label={t('settings.lockOnHide')}
                   enabled={lockOnHide}
                   onToggle={() => setLockOnHide(!lockOnHide)}
@@ -2237,7 +2237,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </span>
           </button>
 
-          <ToggleRow
+          <SettingsToggleRow
             label={t('settings.twoFactorAuth')}
             enabled={is2FAEnabled}
             onToggle={handle2FAToggle}
@@ -2274,7 +2274,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           )}
 
           {/* Accounts */}
-          <SectionHeader
+          <SettingsSectionHeader
             icon={<UserRound className="w-3.5 h-3.5" />}
             title={t('settings.accounts.title')}
           />
@@ -2294,11 +2294,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" />
           </button>
 
-          <SectionHeader
+          <SettingsSectionHeader
             icon={<Database className="w-3.5 h-3.5" />}
             title={t('settings.dataStorage')}
           />
-          <ToggleRow
+          <SettingsToggleRow
             label={t('settings.autoDownload')}
             enabled={prefs.autoDownload}
             onToggle={() => updatePref('autoDownload', !prefs.autoDownload)}
@@ -2352,7 +2352,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <span>{exporting ? t('settings.exporting') : t('settings.exportMyData')}</span>
           </button>
 
-          <SectionHeader icon={<Database className="w-3.5 h-3.5" />} title={t('settings.dataBackup')} />
+          <SettingsSectionHeader icon={<Database className="w-3.5 h-3.5" />} title={t('settings.dataBackup')} />
           <button
             onClick={() => {
               setCloudUrl(loadSavedCloudUrl());
@@ -2376,7 +2376,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
           {/* Google Drive Backup */}
           <div className="pt-2 border-t border-[var(--nova-border-subtle)]">
-            <SectionHeader icon={<Cloud className="w-3.5 h-3.5" />} title="Google Drive" />
+            <SettingsSectionHeader icon={<Cloud className="w-3.5 h-3.5" />} title="Google Drive" />
             {!gdriveConnected ? (
               <button
                 onClick={handleGDriveConnect}
@@ -2485,7 +2485,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
           </div>
 
-          <SectionHeader icon={<AlertTriangle className="w-3.5 h-3.5" />} title={t('settings.dangerZone')} />
+          <SettingsSectionHeader icon={<AlertTriangle className="w-3.5 h-3.5" />} title={t('settings.dangerZone')} />
           <div className="space-y-2 px-1 py-2">
             <button
               onClick={handleClearAllData}
@@ -2542,7 +2542,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           {/* Bots (Phase B3) */}
           {getBotSession && (
             <>
-              <SectionHeader icon={<ShieldAlert className="w-3.5 h-3.5" />} title={t('bot.title')} />
+              <SettingsSectionHeader icon={<ShieldAlert className="w-3.5 h-3.5" />} title={t('bot.title')} />
               <button
                 type="button"
                 onClick={() => setBotsOpen(true)}
@@ -2559,7 +2559,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </button>
             </>
           )}
-          <SectionHeader icon={<BarChart3 className="w-3.5 h-3.5" />} title={t('analytics.title')} />
+          <SettingsSectionHeader icon={<BarChart3 className="w-3.5 h-3.5" />} title={t('analytics.title')} />
           <button
             type="button"
             data-testid="open-analytics"
@@ -2587,7 +2587,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" />
           </button>
 
-          <SectionHeader icon={<Globe className="w-3.5 h-3.5" />} title={t('sites.title')} />
+          <SettingsSectionHeader icon={<Globe className="w-3.5 h-3.5" />} title={t('sites.title')} />
           <button
             type="button"
             onClick={() => {
@@ -2606,7 +2606,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" />
           </button>
 
-          <SectionHeader icon={<Info className="w-3.5 h-3.5" />} title={t('settings.about')} />
+          <SettingsSectionHeader icon={<Info className="w-3.5 h-3.5" />} title={t('settings.about')} />
           <div className="py-2 px-1 flex items-center justify-between">
             <span className="text-[13px] text-[var(--nova-text-primary)]">{t('app.name')}</span>
             <span className="text-[11px] font-mono text-[var(--nova-text-muted)]">v1.0.0</span>
