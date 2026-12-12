@@ -787,7 +787,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
       )}
 
       {/* Top Header: Account nickname */}
-      <div className="pt-3 px-3 sm:px-5 pb-2 flex items-center justify-between gap-1.5 sm:gap-2 shrink-0">
+      <div className="nova-glass-surface mx-2 mt-2 mb-1 px-2.5 py-1.5 rounded-[20px] flex items-center justify-between gap-1.5 sm:gap-2 shrink-0">
         <button
           onClick={onOpenProfile}
           className="h-11 w-11 min-h-11 min-w-11 rounded-full overflow-hidden border border-[var(--border-strong)] bg-[var(--bg-surface-2)] relative cursor-pointer active:scale-95 transition shrink-0"
