@@ -2,9 +2,12 @@
 /// <reference types="@testing-library/jest-dom" />
 
 import { createRef } from 'react';
+import type { TFunction } from 'i18next';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { ChatAttachmentMenu, type ChatAttachmentKind } from './ChatAttachmentMenu';
+
+const translate = ((key: string, fallback?: string) => fallback ?? key) as TFunction<'translation', undefined>;
 
 describe('ChatAttachmentMenu', () => {
   it('does not render while closed', () => {
@@ -14,7 +17,7 @@ describe('ChatAttachmentMenu', () => {
         menuRef={createRef<HTMLDivElement>()}
         onAttach={vi.fn()}
         onClose={vi.fn()}
-        t={(key, fallback) => fallback ?? key}
+        t={translate}
       />,
     );
     expect(screen.queryByTestId('chat-attachment-menu')).not.toBeInTheDocument();
