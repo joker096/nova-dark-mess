@@ -50,8 +50,9 @@ export const BackupTransferModal: React.FC<BackupTransferModalProps> = ({
   if (!mode) return null;
   const isImport = mode === 'import';
   const isExport = mode === 'export';
-  const canSubmit = !backupBusy &&
-    (!isImport || ((!importFile && !importCloudBlob) || importPassphrase.length < 8) === false) &&
+  const canSubmit =
+    !backupBusy &&
+    (!isImport || (Boolean(importFile || importCloudBlob) && importPassphrase.length >= 8)) &&
     (!isExport || exportPassphrase.trim().length >= 8);
 
   return (
