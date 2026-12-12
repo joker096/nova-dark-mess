@@ -92,6 +92,7 @@ import { ChatMiniAppOverlay } from './chat/ChatMiniAppOverlay';
 import { MessageTextHighlight } from './chat/MessageTextHighlight';
 import { CommandMenu } from './chat/CommandMenu';
 import { ChatHeader } from './chat/ChatHeader';
+import { ChatAttachmentMenu } from './chat/ChatAttachmentMenu';
 import { parsePersistedChatMessage } from './chat/messagePersistence';
 import { ChatTimelineDivider } from './chat/ChatTimelineDivider';
 import { ChatMessageStateRow } from './chat/ChatMessageStateRow';
@@ -4897,67 +4898,13 @@ const longPressTimerRef = useRef<number | null>(null);
       {/* BOTTOM INPUT AREA — pinned to the bottom of the column, carries the
           bottom safe area so it never sits under the gesture bar. */}
       <div className="chat-composer nova-chat-composer p-3 pt-1 space-y-2">
-        {/* ATTACHMENT MENU DRAWER */}
-        {isAttachmentMenuOpen && (
-          <div ref={attachmentMenuRef} className="flex items-center gap-2 p-2 bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-accent-color,#ff4e18)]/30 rounded-2xl shadow-2xl animate-in slide-in-from-bottom-2 duration-150 overflow-x-auto scrollbar-x">
-            <button
-              type="button"
-              onClick={() => handleAttachItem('photo')}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer text-xs font-semibold shrink-0 active:scale-95 border border-[var(--nova-border-subtle)]"
-            >
-              <Camera className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)]" />
-              <span>Photo</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleAttachItem('location')}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer text-xs font-semibold shrink-0 active:scale-95 border border-[var(--nova-border-subtle)]"
-            >
-              <MapPin className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Location</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleAttachItem('document')}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer text-xs font-semibold shrink-0 active:scale-95 border border-[var(--nova-border-subtle)]"
-            >
-              <FileText className="w-3.5 h-3.5 text-blue-400" />
-              <span>Document</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleAttachItem('poll')}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer text-xs font-semibold shrink-0 active:scale-95 border border-[var(--nova-border-subtle)]"
-            >
-              <BarChart2 className="w-3.5 h-3.5 text-amber-400" />
-              <span>{t('common.poll')}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleAttachItem('stickers')}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer text-xs font-semibold shrink-0 active:scale-95 border border-[var(--nova-border-subtle)]"
-            >
-              <Smile className="w-3.5 h-3.5 text-purple-400" />
-              <span>{t('stickers.title', 'Stickers')}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleAttachItem('voice')}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer text-xs font-semibold shrink-0 active:scale-95 border border-[var(--nova-border-subtle)]"
-            >
-              <Mic className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)]" />
-              <span>Voice Memo</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setIsAttachmentMenuOpen(false)}
-              className="p-1.5 rounded-xl text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition ml-auto shrink-0"
-              title={t('common.close')}
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        )}
+        <ChatAttachmentMenu
+          isOpen={isAttachmentMenuOpen}
+          menuRef={attachmentMenuRef}
+          onAttach={handleAttachItem}
+          onClose={() => setIsAttachmentMenuOpen(false)}
+          t={t}
+        />
 
         {/* EMOJI QUICK BAR */}
         {isEmojiPickerOpen && (
