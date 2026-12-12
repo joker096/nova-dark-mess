@@ -58,6 +58,7 @@ import { LegalModal } from './LegalModal';
 import { SanctionScreen } from './SanctionScreen';
 import { AccountSwitcher } from './AccountSwitcher';
 import { SettingsSectionHeader, SettingsToggleRow, PrivacyScopeSelector, NotificationLevelSelector } from './settings/SettingsControls';
+import { CHAT_COLOR_OPTIONS, CHAT_THEME_KEY, DEFAULT_PREFS, loadPrefs, loadSavedCloudUrl, saveCloudUrl, SETTINGS_STORAGE_KEY, THEME_OPTIONS, type Prefs } from './settings/preferences';
 import {
   ACCENT_COLORS,
   APP_THEME_KEY,
@@ -99,70 +100,6 @@ interface SettingsModalProps {
   /** Opens the Mesh Map screen. */
   onOpenMeshMap?: () => void;
 }
-
-const SETTINGS_STORAGE_KEY = 'nova_messenger_settings';
-
-const CLOUD_URL_STORAGE_KEY = 'nova_backup_cloud_url';
-
-function loadSavedCloudUrl(): string {
-  try {
-    return localStorage.getItem(CLOUD_URL_STORAGE_KEY) ?? '';
-  } catch {
-    return '';
-  }
-}
-
-function saveCloudUrl(url: string): void {
-  try {
-    if (url) localStorage.setItem(CLOUD_URL_STORAGE_KEY, url);
-    else localStorage.removeItem(CLOUD_URL_STORAGE_KEY);
-  } catch {
-    /* storage unavailable */
-  }
-}
-
-interface Prefs {
-  notificationSound: boolean;
-  vibration: boolean;
-  previewMessages: boolean;
-  pushEnabled: boolean;
-  autoDownload: boolean;
-  fontSize: FontSize;
-}
-
-const DEFAULT_PREFS: Prefs = {
-  notificationSound: true,
-  vibration: false,
-  previewMessages: true,
-  pushEnabled: true,
-  autoDownload: true,
-  fontSize: 'medium',
-};
-
-const CHAT_THEME_KEY = 'nova_chat_theme';
-
-const THEME_OPTIONS: Array<{ value: 'light' | 'dark' | 'system'; icon: React.ReactNode }> = [
-  { value: 'light', icon: <Sun className="w-3 h-3" /> },
-  { value: 'dark', icon: <Moon className="w-3 h-3" /> },
-  { value: 'system', icon: <Monitor className="w-3 h-3" /> },
-];
-
-const CHAT_COLOR_OPTIONS: Array<{ value: 'default' | 'sapphire' | 'amethyst' | 'emerald'; grad: string }> = [
-  { value: 'default', grad: 'from-[var(--chat-theme-default-from)] to-[var(--chat-theme-default-to)]' },
-  { value: 'sapphire', grad: 'from-[var(--chat-theme-sapphire-from)] to-[var(--chat-theme-sapphire-to)]' },
-  { value: 'amethyst', grad: 'from-[var(--chat-theme-amethyst-from)] to-[var(--chat-theme-amethyst-to)]' },
-  { value: 'emerald', grad: 'from-[var(--chat-theme-emerald-from)] to-[var(--chat-theme-emerald-to)]' },
-];
-
-const loadPrefs = (): Prefs => {
-  try {
-    const saved = localStorage.getItem(SETTINGS_STORAGE_KEY);
-    if (saved) {
-      return { ...DEFAULT_PREFS, ...JSON.parse(saved) };
-    }
-  } catch { void 0; }
-  return DEFAULT_PREFS;
-};
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
   isOpen,
