@@ -18,9 +18,7 @@ import {
   Clock,
   MapPin,
   Megaphone,
-  UserRound,
   Archive,
-  Cloud,
   UserPlus,
   Upload,
   Hand,
@@ -65,6 +63,7 @@ import { muteContact, getNotificationPrefs } from '../lib/notifications/notifica
 import { CHAT_READ_EVENT, loadReadChats, markChatRead } from '../lib/messaging/unread';
 import { NovaChannelGlyph, NovaChatGlyph, NovaFoldersGlyph, NovaSettingsGlyph } from '../lib/ui/NovaTabIcons';
 import { ChatsMobileNavigation, type ChatsMobileNavigationItem } from './ChatsMobileNavigation';
+import { NewConversationModal } from './chats/NewConversationModal';
 
 interface ChatsScreenProps {
   onSelectChat: (chatId: string) => void;
@@ -1841,104 +1840,21 @@ onClick={() => {
         }}
       />
 
-      {/* New Conversation Modal */}
-      {newChatModalOpen && (
-        <div
-          onClick={closeNewChatModal}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md animate-in fade-in"
-        >
-          <div
-            ref={newChatDialogRef}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="new-conversation-title"
-            data-testid="new-conversation-dialog"
-            tabIndex={-1}
-            onClick={(event) => event.stopPropagation()}
-            className="w-full max-w-xs space-y-4 rounded-3xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] p-5 shadow-2xl outline-none"
-          >
-            <h3
-              id="new-conversation-title"
-              className="text-base font-bold text-[var(--nova-text-primary)]"
-            >
-              {t('chat.newConversation')}
-            </h3>
-
-            {onOpenAnonymous && (
-              <button
-                type="button"
-                onClick={() => {
-                  closeNewChatModal();
-                  onOpenAnonymous();
-                }}
-                className="flex min-h-11 w-full items-center gap-3 rounded-xl border border-[var(--nova-accent-color)]/40 bg-[var(--nova-accent-color)]/10 p-3 text-left transition hover:bg-[var(--nova-accent-color)]/20"
-                aria-label={t('contact.shareTitle')}
-              >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)]">
-                  <UserRound className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <span className="text-sm font-semibold text-[var(--nova-text-primary)]">
-                  {t('contact.shareTitle')}
-                </span>
-              </button>
-            )}
-
-            <div className="space-y-2">
-              <button
-                type="button"
-                onClick={() => {
-                  closeNewChatModal();
-                  setGroupModalExisting(null);
-                  setGroupModalOpen(true);
-                }}
-                className="flex min-h-11 w-full items-center gap-3 rounded-xl bg-[var(--nova-surface-high)] p-3 text-left text-sm font-semibold text-[var(--nova-text-primary)] transition hover:bg-[var(--nova-overlay-medium)]"
-                aria-label={t('chats.newGroup')}
-              >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)]">
-                  <Users className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <span>{t('chats.newGroup')}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  closeNewChatModal();
-                  document.getElementById('vcf-file-input')?.click();
-                }}
-                className="flex min-h-11 w-full items-center gap-3 rounded-xl bg-[var(--nova-surface-high)] p-3 text-left text-sm font-semibold text-[var(--nova-text-primary)] transition hover:bg-[var(--nova-overlay-medium)]"
-                aria-label={`${t('common.contacts')} (VCF)`}
-              >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)]">
-                  <Cloud className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <span>{t('common.contacts')} (VCF)</span>
-              </button>
-            </div>
-
-            <input
-              id="vcf-file-input"
-              type="file"
-              accept=".vcf"
-              className="hidden"
-              onChange={(event) => {
-                const file = event.target.files?.[0];
-                if (file) handleImportVCF(file);
-                event.target.value = '';
-              }}
-            />
-
-            <button
-              type="button"
-              onClick={closeNewChatModal}
-              className="min-h-11 w-full rounded-xl bg-[var(--nova-overlay-weak)] py-2 text-sm font-semibold text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)]"
-              aria-label={t('common.cancel')}
-            >
-              {t('common.cancel')}
-            </button>
-          </div>
-        </div>
-      )}
+      <NewConversationModal
+        isOpen={newChatModalOpen}
+        title={t('chat.newConversation')}
+        anonymousLabel={t('contact.shareTitle')}
+        newGroupLabel={t('chats.newGroup')}
+        contactsLabel={t('common.contacts')}
+        cancelLabel={t('common.cancel')}
+        onClose={closeNewChatModal}
+        onOpenAnonymous={onOpenAnonymous}
+        onCreateGroup={() => {
+          setGroupModalExisting(null);
+          setGroupModalOpen(true);
+        }}
+        onImportVCF={handleImportVCF}
+      />
 
       {/* Group Modal (Create/Manage) */}
       <GroupModal
