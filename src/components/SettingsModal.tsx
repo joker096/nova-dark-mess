@@ -2594,165 +2594,30 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
       </div>
 
-      {/* Backup Export/Import Modal */}
-      {backupModal && (
-        <div
-          onClick={(e) => e.stopPropagation()}
-          className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
-        >
-          <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
-            <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
-              <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">
-                {backupModal.mode === 'export' ? t('settings.exportBackup') : t('settings.importBackup')}
-              </h3>
-              <button
-                onClick={() => setBackupModal(null)}
-                className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
-                aria-label={t('common.close')}
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="p-4 space-y-3">
-              <p className="text-[11px] text-[var(--nova-text-muted)]">
-                {backupModal.mode === 'export'
-                  ? 'Enter a passphrase to encrypt the backup file.'
-                  : 'Select a .nova-backup file and enter the restore passphrase.'}
-              </p>
-              <div className="space-y-2">
-                <label className="block text-[11px] font-medium text-[var(--nova-text-secondary)]">
-                  Passphrase
-                </label>
-                <input
-                  type="password"
-                  value={backupModal.mode === 'export' ? exportPassphrase : importPassphrase}
-                  onChange={(e) =>
-                    backupModal.mode === 'export'
-                      ? setExportPassphrase(e.target.value)
-                      : setImportPassphrase(e.target.value)
-                  }
-                  className="w-full bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] rounded-xl px-3 py-2 text-[12px] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition"
-                  placeholder="••••••••"
-                />
-              </div>
-              {backupModal.mode === 'import' && (
-                <div className="space-y-2">
-                  <label className="block text-[11px] font-medium text-[var(--nova-text-secondary)]">Backup file</label>
-                  <button
-                    onClick={() => {
-                      const input = document.getElementById('backup-file-input') as HTMLInputElement | null;
-                      input?.click();
-                    }}
-                    className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color)]/20 border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
-                  >
-                    <FileText className="w-4 h-4" />
-                    <span>{importFile ? importFile.name : t('settings.importBackup')}</span>
-                  </button>
-                  <input
-                    id="backup-file-input"
-                    type="file"
-                    accept=".nova-backup"
-                    className="hidden"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0] ?? null;
-                      setImportFile(file);
-                      setImportCloudBlob(null);
-                    }}
-                  />
-                  {!importFile && importCloudBlob && (
-                    <p className="text-[11px] text-[var(--nova-text-muted)]">
-                      Cloud blob ready ({Math.max(1, Math.round(importCloudBlob.size / 1024))} KB)
-                    </p>
-                  )}
-                </div>
-              )}
-              <div className="space-y-2 rounded-xl border border-[var(--nova-border-subtle)] bg-white/[0.02] p-3">
-                <label className="block text-[11px] font-medium text-[var(--nova-text-secondary)]">
-                  Cloud endpoint (optional)
-                </label>
-                <input
-                  type="url"
-                  value={cloudUrl}
-                  onChange={(e) => setCloudUrl(e.target.value)}
-                  className="w-full bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] rounded-xl px-3 py-2 text-[12px] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition"
-                  placeholder="https://your-webdav.example/nova-latest.nova-backup"
-                />
-                <input
-                  type="password"
-                  value={cloudToken}
-                  onChange={(e) => setCloudToken(e.target.value)}
-                  className="w-full bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] rounded-xl px-3 py-2 text-[12px] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition"
-                  placeholder="Bearer token (optional, kept in memory)"
-                />
-                <p className="text-[10px] text-[var(--nova-text-muted)]">
-                  Only the encrypted .nova-backup blob is uploaded. Keys stay on this device.
-                </p>
-                {backupModal.mode === 'import' && (
-                  <button
-                    onClick={handleDownloadFromCloud}
-                    disabled={backupBusy || !cloudUrl.trim()}
-                    className={`w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl border text-[12px] font-medium transition cursor-pointer ${
-                      backupBusy || !cloudUrl.trim()
-                        ? 'bg-[var(--nova-overlay-weak)] border-[var(--nova-border-subtle)] text-[var(--nova-text-muted)] cursor-not-allowed'
-                        : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color)]/20 border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
-                    }`}
-                  >
-                    <Download className="w-4 h-4" />
-                    <span>{backupBusy ? 'Downloading...' : 'Download from cloud'}</span>
-                  </button>
-                )}
-              </div>
-              {backupModal.mode === 'export' && cloudUrl.trim() && (
-                <p className="text-[11px] text-[var(--nova-accent-color)]">
-                  The backup will be uploaded instead of saved locally.
-                </p>
-              )}
-              {backupMsg && (
-                <div className={`rounded-xl px-3 py-2 text-[11px] text-[var(--nova-text-primary)] ${
-                  backupMsg.includes('failed') || backupMsg.includes('not ready')
-                    ? 'bg-red-500/10 border border-red-500/20 text-red-400'
-                    : 'bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)]'
-                }`}>
-                  {backupMsg}
-                </div>
-              )}
-            </div>
-            <div className="p-4 border-t border-[var(--nova-border-subtle)] flex gap-2">
-              <button
-                onClick={() => setBackupModal(null)}
-                className="flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:bg-white/[0.1] transition cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={backupModal.mode === 'export' ? handleExportBackup : handleImportBackup}
-                disabled={
-                  backupBusy ||
-                  (backupModal.mode === 'import' &&
-                    (!importFile && !importCloudBlob || importPassphrase.length < 8)) ||
-                  (backupModal.mode === 'export' && exportPassphrase.trim().length < 8)
-                }
-                className={`flex-1 py-2 rounded-xl text-[12px] font-medium text-[var(--nova-text-primary)] transition cursor-pointer ${
-                  backupBusy ||
-                  (backupModal.mode === 'import' &&
-                    (!importFile && !importCloudBlob || importPassphrase.length < 8)) ||
-                  (backupModal.mode === 'export' && exportPassphrase.trim().length < 8)
-                    ? 'bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-muted)] cursor-not-allowed'
-                    : 'bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color, ff5f2e)] border border-[var(--nova-accent-color)]/30 shadow-md shadow-[var(--nova-accent-color)]/25'
-                }`}
-              >
-                {backupBusy
-                  ? 'Processing...'
-                  : backupModal.mode === 'export'
-                    ? cloudUrl.trim()
-                      ? 'Upload'
-                      : 'Export'
-                    : 'Import'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <BackupTransferModal
+        mode={backupModal?.mode ?? null}
+        t={t}
+        exportPassphrase={exportPassphrase}
+        importPassphrase={importPassphrase}
+        importFile={importFile}
+        importCloudBlob={importCloudBlob}
+        cloudUrl={cloudUrl}
+        cloudToken={cloudToken}
+        backupBusy={backupBusy}
+        backupMsg={backupMsg}
+        onClose={() => setBackupModal(null)}
+        onExportPassphraseChange={setExportPassphrase}
+        onImportPassphraseChange={setImportPassphrase}
+        onImportFileChange={(file) => {
+          setImportFile(file);
+          setImportCloudBlob(null);
+        }}
+        onCloudUrlChange={setCloudUrl}
+        onCloudTokenChange={setCloudToken}
+        onDownloadFromCloud={handleDownloadFromCloud}
+        onExport={handleExportBackup}
+        onImport={handleImportBackup}
+      />
 
       {/* Seed Phrase Modal */}
       {showSeedPhraseModal && identity && (
