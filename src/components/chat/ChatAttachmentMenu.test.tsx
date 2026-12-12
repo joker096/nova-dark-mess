@@ -1,6 +1,7 @@
 /// <reference types="vitest/globals" />
 /// <reference types="@testing-library/jest-dom" />
 
+import { createRef } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { ChatAttachmentMenu, type ChatAttachmentKind } from './ChatAttachmentMenu';
@@ -10,7 +11,7 @@ describe('ChatAttachmentMenu', () => {
     render(
       <ChatAttachmentMenu
         isOpen={false}
-        menuRef={{ current: null }}
+        menuRef={createRef<HTMLDivElement>()}
         onAttach={vi.fn()}
         onClose={vi.fn()}
         t={(key, fallback) => fallback ?? key}
