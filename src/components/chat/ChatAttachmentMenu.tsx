@@ -1,4 +1,6 @@
-import React, { RefObject } from 'react';
+import React from 'react';
+import type { RefObject } from 'react';
+import type { TFunction } from 'i18next';
 import { BarChart2, Camera, FileText, MapPin, Mic, Smile, X } from 'lucide-react';
 
 export type ChatAttachmentKind = 'photo' | 'location' | 'document' | 'poll' | 'stickers' | 'voice';
@@ -8,7 +10,7 @@ interface ChatAttachmentMenuProps {
   menuRef: RefObject<HTMLDivElement>;
   onAttach: (kind: ChatAttachmentKind) => void;
   onClose: () => void;
-  t: (key: string, fallback?: string) => string;
+  t: TFunction<'translation', undefined>;
 }
 
 const actionClassName = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer text-xs font-semibold shrink-0 active:scale-95 border border-[var(--nova-border-subtle)]';
