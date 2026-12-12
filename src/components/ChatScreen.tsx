@@ -86,6 +86,7 @@ import { MessageTextHighlight } from './chat/MessageTextHighlight';
 import { CommandMenu } from './chat/CommandMenu';
 import { ChatHeader } from './chat/ChatHeader';
 import { ChatAttachmentMenu } from './chat/ChatAttachmentMenu';
+import { ChatEmojiQuickBar } from './chat/ChatEmojiQuickBar';
 import { parsePersistedChatMessage } from './chat/messagePersistence';
 import { ChatTimelineDivider } from './chat/ChatTimelineDivider';
 import { ChatMessageStateRow } from './chat/ChatMessageStateRow';
@@ -4899,34 +4900,15 @@ const longPressTimerRef = useRef<number | null>(null);
           t={t}
         />
 
-        {/* EMOJI QUICK BAR */}
-        {isEmojiPickerOpen && (
-          <div ref={emojiBarRef} className="flex items-center gap-1.5 p-2 bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-border-subtle)] rounded-2xl shadow-2xl animate-in slide-in-from-bottom-2 duration-150 overflow-x-auto no-scrollbar" data-testid="emoji-bar">
-            <span className="text-[11px] text-[var(--nova-text-muted)] font-semibold px-1 shrink-0">Insert:</span>
-            {['😊', '❤️', '🔥', '👍', '😂', '🎉', '🏖️', '✨', '🙌', '🍹', '😍', '👏'].map((emoji) => (
-              <button
-                key={emoji}
-                type="button"
-                onClick={() => {
-                  setInputText((prev) => prev + emoji);
-                  mainInputRef.current?.focus();
-                }}
-                className="text-lg p-1 rounded-xl hover:bg-[var(--nova-overlay-medium)] hover:scale-125 transition active:scale-90 cursor-pointer shrink-0"
-                title={`Insert ${emoji}`}
-              >
-                {emoji}
-              </button>
-            ))}
-            <button
-              type="button"
-              onClick={() => setIsEmojiPickerOpen(false)}
-              className="p-1 rounded-full text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition ml-auto shrink-0"
-              aria-label="Close emoji picker"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        )}
+        <ChatEmojiQuickBar
+          isOpen={isEmojiPickerOpen}
+          emojiBarRef={emojiBarRef}
+          onSelect={(emoji) => {
+            setInputText((prev) => prev + emoji);
+            mainInputRef.current?.focus();
+          }}
+          onClose={() => setIsEmojiPickerOpen(false)}
+        />
 
         {/* STICKERS / EMOJI / GIF DRAWER */}
         <StickerPickerDrawer
