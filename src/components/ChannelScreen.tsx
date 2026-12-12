@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { POST_REACTIONS, MONTHS, HEADER_AUTO_COLLAPSE_OFFSET, HEADER_SCROLL_DELTA, HEADER_MANUAL_GRACE_MS } from './channel/constants';
 import { StatCard } from './channel/StatCard';
 import { ChannelDateScrubber } from './channel/ChannelDateScrubber';
+import { ChannelToast } from './channel/ChannelToast';
 import {
   ArrowLeft,
   Search,
@@ -2137,11 +2138,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
         </div>
       )}
 
-      {toastMessage && (
-        <div className="fixed left-1/2 top-14 z-50 -translate-x-1/2 rounded-full border border-[var(--nova-accent-color)]/50 bg-[var(--nova-surface-high)]/95 px-3.5 py-1.5 text-xs text-[var(--nova-text-primary)] shadow-2xl backdrop-blur-md animate-in fade-in slide-in-from-top-2">
-          {toastMessage}
-        </div>
-      )}
+      <ChannelToast message={toastMessage} />
 
       
 
