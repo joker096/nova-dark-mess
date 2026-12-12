@@ -89,6 +89,7 @@ import { FileSelectionModal } from './FileSelectionModal';
 import { PollCreateModal } from './PollCreateModal';
 import { MessageInlineKeyboard } from './MessageInlineKeyboard';
 import { ChatMiniAppOverlay } from './chat/ChatMiniAppOverlay';
+import { MessageTextHighlight } from './chat/MessageTextHighlight';
 import { CommandMenu } from './chat/CommandMenu';
 import { ChatHeader } from './chat/ChatHeader';
 import { parsePersistedChatMessage } from './chat/messagePersistence';
@@ -1805,40 +1806,6 @@ const longPressTimerRef = useRef<number | null>(null);
       scrollToMessage(matchingMessages[0].id);
     }
   }, [searchQuery, isSearchOpen]);
-
-  // Highlight matched search terms inside message text and captions
-  const highlightMatchedText = (
-    text?: string,
-    query?: string,
-    isActiveMessageMatch?: boolean
-  ): React.ReactNode => {
-    if (!text) return null;
-    if (!query || !query.trim()) return text;
-
-    const q = query.trim().toLowerCase();
-    const index = text.toLowerCase().indexOf(q);
-    if (index === -1) return text;
-
-    const before = text.substring(0, index);
-    const match = text.substring(index, index + q.length);
-    const after = text.substring(index + q.length);
-
-    return (
-      <>
-        {before}
-        <mark
-          className={
-            isActiveMessageMatch
-              ? 'bg-gradient-to-r from-[var(--nova-accent-gradient-from)] to-[var(--nova-accent-gradient-to)] text-[var(--nova-on-accent)] font-bold rounded px-1.5 py-0.5 shadow-[0_0_14px_rgba(255,78,24,0.9)] ring-1 ring-[var(--nova-text-primary)] scale-105 inline-block transition-transform duration-200'
-              : 'bg-[var(--nova-accent-color,#ff4e18)]/35 text-[var(--nova-text-primary)] font-semibold rounded px-1 py-0.5 border border-[var(--nova-accent-color,#ff4e18)]/40'
-          }
-        >
-          {match}
-        </mark>
-        {highlightMatchedText(after, query, isActiveMessageMatch)}
-      </>
-    );
-  };
 
   // Wallpaper Handlers
   const handleSelectWallpaper = (id: WallpaperId) => {
@@ -4326,7 +4293,7 @@ const longPressTimerRef = useRef<number | null>(null);
                       <span>Pinned</span>
                       {msg.pinnedNote && (
                         <span className="opacity-90 font-normal">
-                          • {highlightMatchedText(msg.pinnedNote, searchQuery, isCurrentSearchMatch)}
+                          • <MessageTextHighlight text={msg.pinnedNote} query={searchQuery} isActiveMessageMatch={isCurrentSearchMatch} />
                         </span>
                       )}
                     </div>
@@ -4465,7 +4432,7 @@ const longPressTimerRef = useRef<number | null>(null);
                             }}
                           >
                             {isSearchOpen && searchQuery.trim().length > 0
-                              ? highlightMatchedText(msg.text, searchQuery, isCurrentSearchMatch)
+                              ? <MessageTextHighlight text={msg.text} query={searchQuery} isActiveMessageMatch={isCurrentSearchMatch} />
                               : renderMarkdown({ text: msg.text })}
                             {msg.editedAt && (
                               <span className="ml-1.5 text-[10px] italic text-[var(--nova-text-secondary)]">
@@ -4628,7 +4595,7 @@ const longPressTimerRef = useRef<number | null>(null);
                       {msg.text && (
                         <div className="min-w-0 max-w-full break-words [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
                           {isSearchOpen && searchQuery.trim().length > 0
-                            ? highlightMatchedText(msg.text, searchQuery, isCurrentSearchMatch)
+                            ? <MessageTextHighlight text={msg.text} query={searchQuery} isActiveMessageMatch={isCurrentSearchMatch} />
                             : renderMarkdown({ text: msg.text })}
                           {msg.editedAt && (
                             <span className="ml-1.5 text-[10px] italic text-[var(--nova-text-muted)]">{t('chat.edited')}</span>
