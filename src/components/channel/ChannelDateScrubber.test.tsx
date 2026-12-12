@@ -51,6 +51,24 @@ describe('ChannelDateScrubber', () => {
     expect(onSelectDay).toHaveBeenLastCalledWith(dayKey(yesterday));
   });
 
+
+  it('does not navigate forward into a future day with the keyboard', () => {
+    const onSelectDay = vi.fn();
+    render(
+      <ChannelDateScrubber
+        days={[today, tomorrow]}
+        selectedDay={dayKey(today)}
+        today={dayKey(today)}
+        language="en-US"
+        postCounts={new Map()}
+        onSelectDay={onSelectDay}
+      />,
+    );
+
+    fireEvent.keyDown(screen.getByRole('gridcell', { name: 'Friday, December 11, 2026' }), { key: 'ArrowRight' });
+    expect(onSelectDay).not.toHaveBeenCalled();
+  });
+
   it('forwards its scroll container ref', () => {
     const ref = createRef<HTMLDivElement>();
     render(
