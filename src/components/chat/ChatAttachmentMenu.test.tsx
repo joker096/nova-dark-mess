@@ -1,0 +1,50 @@
+/// <reference types="vitest/globals" />
+/// <reference types="@testing-library/jest-dom" />
+
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { ChatAttachmentMenu, type ChatAttachmentKind } from './ChatAttachmentMenu';
+
+describe('ChatAttachmentMenu', () => {
+  it('does not render while closed', () => {
+    render(
+      <ChatAttachmentMenu
+        isOpen={false}
+        menuRef={{ current: null }}
+        onAttach={vi.fn()}
+        onClose={vi.fn()}
+        t={(key, fallback) => fallback ?? key}
+      />,
+    );
+    expect(screen.queryByTestId('chat-attachment-menu')).not.toBeInTheDocument();
+  });
+
+  it('dispatches each attachment action and closes on request', () => {
+    const onAttach = vi.fn<(kind: ChatAttachmentKind) => void>();
+    const onClose = vi.fn();
+    render(
+      <ChatAttachmentMenu
+        isOpen
+        menuRef={{ current: null }}
+        onAttach={onAttach}
+        onClose={onClose}
+        t={(key, fallback) => fallback ?? key}
+      />,
+    );
+
+    for (const [label, kind] of [
+      ['Photo', 'photo'],
+      ['Location', 'location'],
+      ['Document', 'document'],
+      ['Poll', 'poll'],
+      ['Stickers', 'stickers'],
+      ['Voice Memo', 'voice'],
+    ] as const) {
+      fireEvent.click(screen.getByRole('button', { name: label }));
+      expect(onAttach).toHaveBeenLastCalledWith(kind);
+    }
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
