@@ -774,3 +774,32 @@ html[data-theme='light'] {
   --nova-accent-gradient-from: #244e58;
   --nova-accent-gradient-to: #4f8580;
 }
+
+/* Premium graphite / burgundy conversation finish */
+.nova-message-bubble-in {
+  background: linear-gradient(145deg, rgba(37, 29, 37, 0.98), rgba(25, 21, 28, 0.98));
+  border-color: rgba(151, 78, 99, 0.24);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.035);
+}
+.nova-message-bubble-out {
+  box-shadow: 0 9px 26px rgba(74, 25, 43, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.nova-chat-composer {
+  background: linear-gradient(180deg, rgba(19, 15, 21, 0.72), rgba(13, 10, 15, 0.96));
+  border-top: 1px solid rgba(151, 78, 99, 0.16);
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+.nova-chat-input {
+  background: linear-gradient(145deg, rgba(39, 31, 40, 0.96), rgba(25, 21, 29, 0.98));
+  border-color: rgba(151, 78, 99, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 5px 18px rgba(0, 0, 0, 0.18);
+}
+.nova-chat-input:focus-within {
+  border-color: rgba(178, 91, 117, 0.72);
+  box-shadow: 0 0 0 3px rgba(127, 38, 63, 0.12), 0 7px 22px rgba(0, 0, 0, 0.22);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nova-message-bubble-in, .nova-message-bubble-out, .nova-chat-input {
+    transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+  }
+}
