@@ -88,7 +88,7 @@ import { SharedMediaSection } from './SharedMediaSection';
 import { FileSelectionModal } from './FileSelectionModal';
 import { PollCreateModal } from './PollCreateModal';
 import { MessageInlineKeyboard } from './MessageInlineKeyboard';
-import { MiniAppIframe } from './MiniAppIframe';
+import { ChatMiniAppOverlay } from './chat/ChatMiniAppOverlay';
 import { CommandMenu } from './chat/CommandMenu';
 import { ChatHeader } from './chat/ChatHeader';
 import { parsePersistedChatMessage } from './chat/messagePersistence';
@@ -6177,39 +6177,29 @@ const longPressTimerRef = useRef<number | null>(null);
           />
         )}
 
-      {/* Mini App overlay (Phase B7) — opens on top of the chat when a `web_app` button is pressed. */}
-      {openMiniApp && (
-          <div className="fixed inset-0 z-50 flex flex-col bg-[var(--nova-canvas)]/95 backdrop-blur-sm">
-            <MiniAppIframe
-              botId={openMiniApp.botId}
-              webAppUrl={openMiniApp.webAppUrl}
-              userId="me"
-              secret={openMiniApp.secret}
-              onClose={() => setOpenMiniApp(null)}
-              onInlineQuery={(query) => {
-                setOpenMiniApp(null);
-                // Route inline_query to the bot runtime if a session is wired.
-                if (getBotSession) {
-                  const session = getBotSession();
-                  void session.deliverUpdate(openMiniApp.botId, {
-                    type: 'inline_query',
-                    payload: {
-                      id: `iq_${Date.now()}`,
-                      chat: { id: chatId, kind: 'direct' },
-                      query,
-                      offset: '',
-                      from: 'me',
-                      timestamp: Date.now(),
-                    },
-                  });
-                }
-              }}
-              onMainButtonClick={() => {
-                appendSystemMessage(`Mini App: ${openMiniApp.botId} main button pressed`);
-              }}
-            />
-          </div>
-        )}
+      <ChatMiniAppOverlay
+        app={openMiniApp}
+        onClose={() => setOpenMiniApp(null)}
+        onInlineQuery={(query) => {
+          if (!openMiniApp || !getBotSession) return;
+          const session = getBotSession();
+          void session.deliverUpdate(openMiniApp.botId, {
+            type: 'inline_query',
+            payload: {
+              id: `iq_${Date.now()}`,
+              chat: { id: chatId, kind: 'direct' },
+              query,
+              offset: '',
+              from: 'me',
+              timestamp: Date.now(),
+            },
+          });
+          setOpenMiniApp(null);
+        }}
+        onMainButtonClick={() => {
+          if (openMiniApp) appendSystemMessage(`Mini App: ${openMiniApp.botId} main button pressed`);
+        }}
+      />
     </div>
   );
 };
