@@ -1842,6 +1842,7 @@ onClick={() => {
 
       <NewConversationModal
         isOpen={newChatModalOpen}
+        dialogRef={newChatDialogRef}
         title={t('chat.newConversation')}
         anonymousLabel={t('contact.shareTitle')}
         newGroupLabel={t('chats.newGroup')}
