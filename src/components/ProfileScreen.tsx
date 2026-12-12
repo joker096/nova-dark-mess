@@ -55,6 +55,7 @@ import {
 import { createHandle } from '../lib/crypto/handles';
 import { isPremium } from '../lib/premium';
 import { LazyMedia } from './LazyMedia';
+import { ProfileAudioCallOverlay } from './profile/ProfileAudioCallOverlay';
 import { createThumbnail } from '../lib/media/imageThumbnail';
 
 interface ProfileScreenProps {
@@ -1569,36 +1570,13 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         </div>
       )}
 
-      {/* Audio Calling Simulation Modal */}
-      {showCallModal && (
-        <div className="fixed inset-0 z-50 bg-[var(--nova-canvas)]/95 backdrop-blur-xl flex flex-col items-center justify-between py-16 px-6 animate-in fade-in">
-          <div className="flex flex-col items-center space-y-3 mt-8">
-            <div className="w-28 h-28 rounded-full overflow-hidden border-2 border-[var(--nova-accent-color)] shadow-2xl p-1 animate-pulse">
-              <LazyMedia
-                src={avatar}
-                alt=""
-                className="w-full h-full rounded-full object-cover"
-                eager
-              />
-            </div>
-            <h2 className="text-2xl font-bold text-[var(--nova-text-primary)] tracking-tight">
-              {profile.name}
-            </h2>
-            <p className="text-sm text-[var(--nova-accent-color)] font-medium">Calling...</p>
-          </div>
-
-          <div className="flex items-center gap-6 mb-8">
-            <button
-              onClick={() => setShowCallModal(null)}
-              className="w-16 h-16 rounded-full bg-red-600 hover:bg-red-700 text-[var(--nova-text-primary)] flex items-center justify-center shadow-xl shadow-red-900/40 active:scale-95 transition cursor-pointer"
-              title={t('common.close')}
-              aria-label={t('common.close')}
-            >
-              <Phone className="w-6 h-6 rotate-[135deg]" />
-            </button>
-          </div>
-        </div>
-      )}
+      <ProfileAudioCallOverlay
+        isOpen={showCallModal === 'audio'}
+        contactName={profile.name}
+        avatar={avatar}
+        closeLabel={t('common.close')}
+        onEndCall={() => setShowCallModal(null)}
+      />
 
       {/* Video Call Overlay (shared component) */}
       <VideoCallOverlay
