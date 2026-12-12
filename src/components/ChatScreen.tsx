@@ -6181,9 +6181,11 @@ const longPressTimerRef = useRef<number | null>(null);
         app={openMiniApp}
         onClose={() => setOpenMiniApp(null)}
         onInlineQuery={(query) => {
-          if (!openMiniApp || !getBotSession) return;
+          const app = openMiniApp;
+          setOpenMiniApp(null);
+          if (!app || !getBotSession) return;
           const session = getBotSession();
-          void session.deliverUpdate(openMiniApp.botId, {
+          void session.deliverUpdate(app.botId, {
             type: 'inline_query',
             payload: {
               id: `iq_${Date.now()}`,
@@ -6194,7 +6196,6 @@ const longPressTimerRef = useRef<number | null>(null);
               timestamp: Date.now(),
             },
           });
-          setOpenMiniApp(null);
         }}
         onMainButtonClick={() => {
           if (openMiniApp) appendSystemMessage(`Mini App: ${openMiniApp.botId} main button pressed`);
