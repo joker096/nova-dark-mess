@@ -4471,7 +4471,7 @@ const longPressTimerRef = useRef<number | null>(null);
                         </div>
                       </div>
                     ) : (
-                      <div className={`bg-gradient-to-r ${theme.grad} text-[var(--nova-on-accent)] rounded-[22px] rounded-br-[4px] px-4 py-2.5 max-w-[82%] shadow-lg ${theme.shadow} text-[14px] leading-relaxed`}>
+                      <div className={`nova-message-bubble-out bg-gradient-to-r ${theme.grad} text-[var(--nova-on-accent)] rounded-[22px] rounded-br-[4px] px-4 py-2.5 max-w-[82%] shadow-lg ${theme.shadow} text-[14px] leading-relaxed`}>
                         {msg.forwardedFrom && (
                           <div className="mb-2 flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/25 border-l-2 border-[var(--border-strong)] text-[11px] text-[var(--nova-text-secondary)]">
                             <Forward className="w-2.5 h-2.5 text-[var(--nova-text-secondary)]" />
@@ -4639,7 +4639,7 @@ const longPressTimerRef = useRef<number | null>(null);
                         </div>
                       </div>
                     ) : (
-                      <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[22px] rounded-tl-[4px] p-3.5 max-w-[88%] shadow-md shadow-black/40 text-[14px] leading-relaxed">
+                      <div className="nova-message-bubble-in bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[22px] rounded-tl-[4px] p-3.5 max-w-[88%] shadow-md shadow-black/40 text-[14px] leading-relaxed">
                       {msg.forwardedFrom && (
                         <div className="mb-2 flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] border-l-2 border-[var(--nova-accent-color,#ff4e18)]/70 text-[11px] text-[var(--nova-text-muted)]">
                           <Forward className="w-2.5 h-2.5 text-[var(--nova-accent-color,#ff4e18)]/70" />
@@ -4983,7 +4983,7 @@ const longPressTimerRef = useRef<number | null>(null);
 
       {/* BOTTOM INPUT AREA — pinned to the bottom of the column, carries the
           bottom safe area so it never sits under the gesture bar. */}
-      <div className="chat-composer p-3 pt-1 space-y-2">
+      <div className="chat-composer nova-chat-composer p-3 pt-1 space-y-2">
         {/* ATTACHMENT MENU DRAWER */}
         {isAttachmentMenuOpen && (
           <div ref={attachmentMenuRef} className="flex items-center gap-2 p-2 bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-accent-color,#ff4e18)]/30 rounded-2xl shadow-2xl animate-in slide-in-from-bottom-2 duration-150 overflow-x-auto scrollbar-x">
@@ -5245,7 +5245,7 @@ const longPressTimerRef = useRef<number | null>(null);
             <span className="text-xs line-through">S</span>
           </button>
 
-          <div className="flex-1 bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] focus-within:border-[var(--nova-accent-color,#ff4e18)]/60 rounded-full pl-4 pr-1.5 py-1.5 flex items-center transition shadow-md min-w-0">
+          <div className="nova-chat-input flex-1 bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] focus-within:border-[var(--nova-accent-color,#ff4e18)]/60 rounded-full pl-4 pr-1.5 py-1.5 flex items-center transition shadow-md min-w-0">
             <input
               ref={mainInputRef}
               type="text"
