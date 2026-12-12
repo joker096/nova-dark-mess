@@ -724,7 +724,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       {/* Top Header Bar */}
       <div
         data-testid="profile-header"
-        className="sticky top-0 z-30 bg-[var(--nova-canvas)]/92 backdrop-blur-md px-4 pt-3 pb-2 flex items-center justify-between shrink-0"
+        className="nova-glass-surface sticky top-0 z-30 bg-[var(--nova-canvas)]/92 backdrop-blur-md px-4 pt-3 pb-2 flex items-center justify-between shrink-0"
       >
         <button
           onClick={onBack}
