@@ -58,6 +58,7 @@ import { LegalModal } from './LegalModal';
 import { SanctionScreen } from './SanctionScreen';
 import { AccountSwitcher } from './AccountSwitcher';
 import { SettingsSectionHeader, SettingsToggleRow, PrivacyScopeSelector, NotificationLevelSelector } from './settings/SettingsControls';
+import { BackupTransferModal } from './settings/BackupTransferModal';
 import { CHAT_COLOR_OPTIONS, CHAT_THEME_KEY, DEFAULT_PREFS, loadPrefs, loadSavedCloudUrl, saveCloudUrl, SETTINGS_STORAGE_KEY, THEME_OPTIONS, type Prefs } from './settings/preferences';
 import {
   ACCENT_COLORS,
