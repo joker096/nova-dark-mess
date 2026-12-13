@@ -3190,6 +3190,12 @@ const longPressTimerRef = useRef<number | null>(null);
 
   const startLocalFileTransfer = async (file: File) => {
     try {
+      if (isGroupChat) {
+        throw new Error('File transfer is currently available in direct chats only');
+      }
+      if (!peerFingerprint || isDemo) {
+        throw new Error('Secure peer identity is not established; file was not sent');
+      }
       const buffer = typeof file.arrayBuffer === 'function'
         ? await file.arrayBuffer()
         : await new Promise<ArrayBuffer>((resolve, reject) => {
@@ -3201,7 +3207,7 @@ const longPressTimerRef = useRef<number | null>(null);
             reader.onerror = () => reject(reader.error ?? new Error('Unable to read selected file'));
             reader.readAsArrayBuffer(file);
           });
-      await fileTransferManager.startTransfer(chatId, file.name, new Uint8Array(buffer));
+      await fileTransferManager.startTransfer(peerFingerprint, file.name, new Uint8Array(buffer));
     } catch (error) {
       triggerPinnedToast(
         `${t('chat.fileTransferFailed')}: ${error instanceof Error ? error.message : file.name}`,
