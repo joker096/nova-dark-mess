@@ -25,13 +25,27 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
   const {
     zoom, dragging, imgRef, containerRef, setZoomScale, handleZoomWheel,
     handleZoomDoubleClick, handleZoomPointerDown, handleZoomPointerMove, handleZoomPointerUp,
-  } = useMediaZoom({ enabled: activeLightboxItem.type === 'image' });
+  } = useMediaZoom({ enabled: activeLightboxItem.type === 'image', resetKey: activeLightboxItem.id });
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
-      if (event.key === 'ArrowLeft') handlePrev();
-      if (event.key === 'ArrowRight') handleNext();
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const target = event.target;
+      if (target instanceof HTMLElement && (
+        target.isContentEditable ||
+        target.matches('input, textarea, select, button, video, audio')
+      )) return;
+
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onClose();
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        handlePrev();
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        handleNext();
+      }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
@@ -85,8 +99,12 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
               <button
                 onClick={(e) => {
                   e.stopPropagation();
-                  navigator.clipboard.writeText(activeLightboxItem.url);
-                  showToast('Media link copied to clipboard');
+                  try {
+                    await navigator.clipboard.writeText(activeLightboxItem.url);
+                    showToast('Media link copied to clipboard');
+                  } catch {
+                    showToast('Unable to copy media link');
+                  }
                 }}
                 className="w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer"
                 title="Copy media URL"
