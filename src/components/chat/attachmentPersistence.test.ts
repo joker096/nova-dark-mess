@@ -335,6 +335,25 @@ describe('encrypted received attachment persistence', () => {
     });
   });
 
+  it('continues to read attachments written with the previous UUID staging prefix', async () => {
+    const store = createStore();
+    const key = await persistReceivedAttachment(
+      'legacy-staging-id', 'legacy.bin', 'application/octet-stream', new Uint8Array([3, 4, 5]), store,
+    );
+    const manifest = store.values.get(key) as { chunkPrefix: string };
+    const oldPrefix = key + ':staging:123e4567-e89b-12d3-a456-426614174000';
+    const chunk = store.values.get(manifest.chunkPrefix + ':chunk:0');
+    store.values.delete(manifest.chunkPrefix + ':chunk:0');
+    store.values.set(oldPrefix + ':chunk:0', chunk);
+    store.values.set(key, { ...manifest, chunkPrefix: oldPrefix });
+
+    expect(await loadReceivedAttachment(key, store)).toEqual({
+      name: 'legacy.bin',
+      mimeType: 'application/octet-stream',
+      data: new Uint8Array([3, 4, 5]),
+    });
+  });
+
   it('rejects a staging prefix with a malformed random suffix', async () => {
     const store = createStore();
     const key = await persistReceivedAttachment(
