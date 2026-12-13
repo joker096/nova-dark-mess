@@ -86,8 +86,9 @@ const MAX_CHUNK_SIZE = 1024 * 1024;
 interface OutgoingTransfer {
   meta: FileTransferMeta;
   recipient: string;
-  data: Uint8Array;
-  chunks: string[]; // base64
+  // Base64 chunks are the canonical retained payload for retries and recovery.
+  // Do not also retain the original whole-file Uint8Array.
+  chunks: string[];
   acked: Set<number>;
   sent: Set<number>;
 }
@@ -235,7 +236,6 @@ export class FileTransferManager {
       this.outgoing.set(serialized.meta.transferId, {
         meta: serialized.meta,
         recipient: serialized.recipient,
-        data: new Uint8Array(0), // placeholder; chunks hold the real data
         chunks,
         acked: new Set(serialized.acked),
         sent: new Set(serialized.sent),
@@ -368,7 +368,6 @@ export class FileTransferManager {
     this.outgoing.set(transferId, {
       meta,
       recipient,
-      data,
       chunks,
       acked: new Set(),
       sent: new Set(),
