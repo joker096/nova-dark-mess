@@ -133,7 +133,6 @@ function hasValidCompletedIncoming(value: unknown): value is SerializedCompleted
  */
 export class EncryptedFileTransferPersistence {
   private readonly root: Promise<string>;
-  private readonly chunkCache = new Map<string, string>();
 
   constructor(chatId: string) {
     if (!chatId || chatId.length > 512) throw new Error('Invalid chat ID for transfer persistence');
@@ -297,7 +296,6 @@ export class EncryptedFileTransferPersistence {
         if (value.length !== Math.ceil(expectedBytes / 3) * 4) {
           throw new Error('Persisted transfer chunk has an invalid encoded length');
         }
-        this.chunkCache.set(key, value);
         if (item.direction === 'incoming') (chunks as Record<string, string>)[String(i)] = value;
         else (chunks as string[])[i] = value;
       }
