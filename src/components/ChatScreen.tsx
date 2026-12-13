@@ -2885,17 +2885,10 @@ const longPressTimerRef = useRef<number | null>(null);
     // Keep a copy so the Undo toast can put the message back where it was.
     // The clone is taken before the secure wipe, which mutates the object.
     const index = messages.findIndex((m) => m.id === msgId);
-    const removed = index >= 0 ? { ...messages[index] } : undefined;
-    if (forEveryone && dbInstance.isReady()) {
-      void dbInstance.deleteEncryptedMessage(msgId).catch((error: unknown) => {
-        console.error('Failed to remove deleted encrypted message:', error);
-        triggerPinnedToast(
-          `Deleted message storage cleanup failed: ${
-            error instanceof Error ? error.message : String(error)
-          }`,
-        );
-      });
-    }
+    // Deep-clone the undo snapshot: secureWipeMessage recursively mutates
+    // nested attachment/media objects, so a shallow clone would lose its
+    // storageKey and blob URL before the undo window closes.
+    const removed = index >= 0 ? structuredClone(messages[index]) : undefined;
 
     // Start the collapse animation on the original bubble (it keeps its
     // content while it fades). The message is wiped and physically removed
@@ -2920,6 +2913,16 @@ const longPressTimerRef = useRef<number | null>(null);
         if (undoDeleteTimer.current) cancelScheduledTimeout(undoDeleteTimer.current);
         undoDeleteTimer.current = scheduleTimeout(() => {
           setDeletedUndo(null);
+          if (dbInstance.isReady()) {
+            void dbInstance.deleteEncryptedMessage(msgId).catch((error: unknown) => {
+              console.error('Failed to remove deleted encrypted message:', error);
+              triggerPinnedToast(
+                `Deleted message storage cleanup failed: ${
+                  error instanceof Error ? error.message : String(error)
+                }`,
+              );
+            });
+          }
           if (removed?.document?.url?.startsWith('blob:')) {
             receivedFileUrlsRef.current.delete(removed.document.url);
             URL.revokeObjectURL(removed.document.url);
