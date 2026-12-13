@@ -111,24 +111,19 @@ export class EncryptedDatabase {
         };
         this.db = openedDb;
 
-        // Expiry cleanup is part of initialization: do not report the secure
-        // store ready until expired ciphertext has been purged successfully.
-        void this.purgeExpiredMessages().then(() => {
-          // The vault may have been closed while the cleanup transaction was
-          // running. Do not let that late completion report a ready database.
-          if (
-            generation !== this.openGeneration ||
-            this.db !== openedDb ||
-            this.masterKey !== masterKey
-          ) {
-            reject(new Error('Database initialization was superseded.'));
-            return;
-          }
-          resolve();
-        }, (error: unknown) => {
-          if (this.db === openedDb) this.close();
-          reject(error);
-        });
+        // Expired messages are retained until the chat layer can durably
+        // tombstone them and clean any linked encrypted attachment. Deleting
+        // ciphertext here would orphan attachments before their storage keys
+        // can be recovered from the message payload.
+        if (
+          generation !== this.openGeneration ||
+          this.db !== openedDb ||
+          this.masterKey !== masterKey
+        ) {
+          reject(new Error('Database initialization was superseded.'));
+          return;
+        }
+        resolve();
       };
 
       request.onerror = (event) => {
@@ -362,8 +357,8 @@ export class EncryptedDatabase {
 
   public async getEncryptedMessages(chatId: string, now = Date.now()): Promise<string[]> {
     if (!this.db || !this.masterKey) throw new Error('DB not initialized');
-    await this.purgeExpiredMessages(now);
-
+    // Do not purge expired rows here: the chat lifecycle must first read the
+    // attachment storage key and commit a durable cleanup tombstone.
     return new Promise((resolve, reject) => {
       const tx = this.db!.transaction(STORE_MESSAGES, 'readonly');
       const index = tx.objectStore(STORE_MESSAGES).index('chatId');
@@ -389,27 +384,6 @@ export class EncryptedDatabase {
     return this.deleteRecord(STORE_MESSAGES, messageId);
   }
 
-  public async purgeExpiredMessages(now = Date.now()): Promise<void> {
-    if (!this.db) throw new Error('DB not initialized');
-
-    return new Promise((resolve, reject) => {
-      const tx = this.db!.transaction(STORE_MESSAGES, 'readwrite');
-      const request = tx.objectStore(STORE_MESSAGES).openCursor();
-      request.onsuccess = () => {
-        const cursor = request.result;
-        if (!cursor) return;
-        const record = cursor.value as StoredEncryptedMessage;
-        if (record.expiresAt !== undefined && record.expiresAt <= now) {
-          cursor.delete();
-        }
-        cursor.continue();
-      };
-      request.onerror = () => reject(request.error);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-      tx.onabort = () => reject(tx.error ?? new Error('Expired-message purge transaction aborted'));
-    });
-  }
 
   /**
    * Atomically stores a new ratchet state and the exact ciphertexts that must
