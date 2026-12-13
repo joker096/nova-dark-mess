@@ -606,7 +606,7 @@ export class FileTransferManager {
           chunk = base64ToBuffer(message.data);
         } catch {
           incoming.chunks.clear();
-      incoming.encodedChunks.clear();
+          incoming.encodedChunks.clear();
           incoming.received.clear();
           this.incoming.delete(message.transferId);
           this.onError?.(new Error('Invalid chunk encoding'), message.transferId);
@@ -623,7 +623,7 @@ export class FileTransferManager {
           : incoming.meta.chunkSize;
         if (chunk.length !== expectedChunkSize) {
           incoming.chunks.clear();
-      incoming.encodedChunks.clear();
+          incoming.encodedChunks.clear();
           incoming.received.clear();
           this.incoming.delete(message.transferId);
           this.onError?.(new Error('Chunk size does not match declared metadata'), message.transferId);
@@ -659,6 +659,9 @@ export class FileTransferManager {
             }
           }
         } catch (error) {
+          incoming.chunks.clear();
+          incoming.encodedChunks.clear();
+          incoming.received.clear();
           this.incoming.delete(message.transferId);
           const reason = error instanceof Error ? error.message : 'incoming transfer persistence failed';
           this.onError?.(error instanceof Error ? error : new Error(reason), message.transferId);
@@ -726,7 +729,7 @@ export class FileTransferManager {
         if ((outgoing && outgoing.recipient !== from) || (incoming && incoming.peer !== from)) return;
         if (!outgoing && !incoming) return;
         incoming?.chunks.clear();
-    incoming?.encodedChunks.clear();
+        incoming?.encodedChunks.clear();
         incoming?.received.clear();
         this.incoming.delete(message.transferId);
         this.outgoing.delete(message.transferId);
@@ -773,7 +776,7 @@ export class FileTransferManager {
     const actualSize = offset;
     if (actualSize !== meta.fileSize) {
       incoming.chunks.clear();
-      incoming.encodedChunks.clear();
+    incoming.encodedChunks.clear();
       incoming.received.clear();
       this.incoming.delete(meta.transferId);
       this.onError?.(new Error('Reassembled file size does not match metadata'), meta.transferId);
@@ -797,12 +800,12 @@ export class FileTransferManager {
     // Release those chunks before hashing so the 100 MiB digest operation does
     // not overlap with another 100 MiB of retained chunk payloads.
     incoming.chunks.clear();
-      incoming.encodedChunks.clear();
+    incoming.encodedChunks.clear();
     incoming.received.clear();
     const hash = await sha256Hex(trimmed);
     if (hash !== meta.sha256) {
       incoming.chunks.clear();
-      incoming.encodedChunks.clear();
+    incoming.encodedChunks.clear();
       incoming.received.clear();
       this.incoming.delete(meta.transferId);
       this.onError?.(new Error('SHA-256 mismatch'), meta.transferId);
@@ -819,7 +822,7 @@ export class FileTransferManager {
     // onComplete. Drop per-chunk buffers before attachment persistence and
     // object-URL creation, which may allocate additional large backing stores.
     incoming.chunks.clear();
-      incoming.encodedChunks.clear();
+    incoming.encodedChunks.clear();
 
     try {
       await this.onComplete?.({
@@ -832,7 +835,7 @@ export class FileTransferManager {
     } catch (error) {
       const reason = error instanceof Error ? error.message : 'attachment persistence failed';
       incoming.chunks.clear();
-      incoming.encodedChunks.clear();
+    incoming.encodedChunks.clear();
       incoming.received.clear();
       this.incoming.delete(meta.transferId);
       this.onError?.(error instanceof Error ? error : new Error(reason), meta.transferId);
@@ -847,7 +850,7 @@ export class FileTransferManager {
 
     await this.sendToPeer?.(incoming.peer, { type: 'file_complete', transferId: meta.transferId });
     incoming.chunks.clear();
-      incoming.encodedChunks.clear();
+    incoming.encodedChunks.clear();
     incoming.received.clear();
     this.incoming.delete(meta.transferId);
     await this.markDirty();
