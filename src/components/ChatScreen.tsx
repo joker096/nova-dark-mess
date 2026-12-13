@@ -952,10 +952,33 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             console.warn('Deleted message cleanup retry failed:', error);
           }
         }));
-        if (!active) return;
-        const parsed = records
+        const parsedRecords = records
           .map(parsePersistedChatMessage)
           .filter((message): message is ChatMessage => message !== null);
+        const expiredMessages = parsedRecords.filter(
+          (message) => message.expiresAt !== undefined && message.expiresAt <= Date.now(),
+        );
+        await Promise.all(expiredMessages.map(async (message) => {
+          try {
+            // Commit the same durable marker used by explicit deletion before
+            // removing attachment bytes. If either cleanup step fails, the
+            // marker remains for the next chat restore.
+            await dbInstance.saveEncryptedMessage(
+              chatId,
+              message.id,
+              serializeDeletedChatMessageTombstone(message.id, message.document?.storageKey),
+            );
+            if (message.document?.storageKey) {
+              await deleteReceivedAttachment(message.document.storageKey);
+            }
+            await dbInstance.deleteEncryptedMessage(message.id);
+          } catch (error) {
+            console.warn('Expired message cleanup retry failed:', error);
+          }
+        }));
+        if (!active) return;
+        const expiredIds = new Set(expiredMessages.map((message) => message.id));
+        const parsed = parsedRecords.filter((message) => !expiredIds.has(message.id));
         if (parsed.length === 0) return;
         const restored = await Promise.all(parsed.map(async (message) => {
           const storageKey = message.document?.storageKey;
@@ -1223,21 +1246,27 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           receivedFileUrlsRef.current.delete(attachmentObjectUrl);
           URL.revokeObjectURL(attachmentObjectUrl);
         }
-        if (dbInstance.isReady()) {
-          if (attachmentStorageKey) {
-            void deleteReceivedAttachment(attachmentStorageKey).catch((error: unknown) => console.error('Expired attachment cleanup failed:', error));
-          }
-          void dbInstance.deleteEncryptedMessage(message.id).catch((error: unknown) => {
-            console.error('Failed to remove expired encrypted message:', error);
+        void (async () => {
+          try {
+            if (!dbInstance.isReady()) throw new Error('Secure storage is locked; expiry cleanup is deferred');
+            await dbInstance.saveEncryptedMessage(
+              chatId,
+              message.id,
+              serializeDeletedChatMessageTombstone(message.id, attachmentStorageKey),
+            );
+            if (attachmentStorageKey) await deleteReceivedAttachment(attachmentStorageKey);
+            await dbInstance.deleteEncryptedMessage(message.id);
+          } catch (error) {
+            console.error('Expired message storage cleanup failed:', error);
             if (active) {
               triggerPinnedToast(
-                `Expired message storage cleanup failed: ${
+                `Expired message cleanup is deferred: ${
                   error instanceof Error ? error.message : String(error)
                 }`,
               );
             }
-          });
-        }
+          }
+        })();
       });
       CONVERSATION_HISTORIES[chatId] = (CONVERSATION_HISTORIES[chatId] ?? []).filter(
         (message) => !expiredIds.has(message.id),
