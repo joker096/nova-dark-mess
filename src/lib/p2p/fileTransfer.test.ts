@@ -438,6 +438,32 @@ describe('FileTransferManager persistence (cross-restart resumption)', () => {
     expect(outgoing!.meta.fileName).toBe('hello.txt');
   });
 
+  it('refuses to restore an outgoing transfer with a missing persisted chunk', async () => {
+    const p = makePersistence();
+    const sender = new FileTransferManager({ chunkSize: 4, persistence: p });
+    await sender.startTransfer('peer', 'restore.bin', encoder.encode('abcdefgh'));
+    const saved = p.getState()!;
+    saved.outgoing[0].chunks.pop();
+
+    const restored = new FileTransferManager({ persistence: p });
+    await expect(restored.startTransfer('peer', 'new.bin', encoder.encode('new')))
+      .rejects.toThrow(/chunk count|persisted/i);
+    expect(restored.getAllTransferIds()).toHaveLength(0);
+  });
+
+  it('refuses to restore outgoing chunks whose content no longer matches SHA-256', async () => {
+    const p = makePersistence();
+    const sender = new FileTransferManager({ chunkSize: 4, persistence: p });
+    await sender.startTransfer('peer', 'restore.bin', encoder.encode('abcdefgh'));
+    const saved = p.getState()!;
+    saved.outgoing[0].chunks[0] = btoa('xxxx');
+
+    const restored = new FileTransferManager({ persistence: p });
+    await expect(restored.startTransfer('peer', 'new.bin', encoder.encode('new')))
+      .rejects.toThrow(/SHA-256/i);
+    expect(restored.getAllTransferIds()).toHaveLength(0);
+  });
+
   it('resumes outgoing transfer by re-sending un-acked chunks', async () => {
     const p = makePersistence();
     const send = vi.fn();
