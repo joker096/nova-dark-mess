@@ -217,13 +217,13 @@ export class FileTransferManager {
 
   private async loadState(): Promise<void> {
     if (!this.persistence) return;
-    let state: SerializedTransferState | null;
-    try {
-      state = await this.persistence.loadState();
-    } catch {
-      state = null;
+    // Do not treat a locked or corrupt secure store as an empty transfer
+    // list: that could overwrite recoverable work when another transfer starts.
+    const state = await this.persistence.loadState();
+    if (!state) return;
+    if (state.version !== 1 || !Array.isArray(state.incoming) || !Array.isArray(state.outgoing)) {
+      throw new Error('Invalid persisted transfer state');
     }
-    if (!state || state.version !== 1) return;
 
     for (const serialized of state.outgoing) {
       const chunks: string[] = [];
