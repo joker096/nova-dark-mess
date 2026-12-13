@@ -372,7 +372,10 @@ export class FileTransferManager {
       case 'file_meta': {
         const meta = message.meta;
         const invalid =
-          !Number.isFinite(meta.fileSize) ||
+          typeof meta.transferId !== 'string' || meta.transferId.length < 1 || meta.transferId.length > 128 ||
+          typeof meta.fileName !== 'string' || meta.fileName.trim().length === 0 || meta.fileName.length > 255 ||
+          typeof meta.sha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(meta.sha256) ||
+          !Number.isSafeInteger(meta.fileSize) ||
           meta.fileSize < 0 ||
           meta.fileSize > this.maxFileSize ||
           meta.chunkSize <= 0 ||
@@ -421,17 +424,36 @@ export class FileTransferManager {
         const incoming = this.incoming.get(message.transferId);
         if (!incoming) return;
         if (incoming.peer !== from) return;
-        if (incoming.received.has(message.index)) return; // duplicate
-        if (message.index < 0 || message.index >= incoming.meta.totalChunks) return;
-        const chunk = base64ToBuffer(message.data);
-        if (chunk.length > incoming.meta.chunkSize) {
+        if (!Number.isInteger(message.index) || message.index < 0 || message.index >= incoming.meta.totalChunks) return;
+        if (incoming.received.has(message.index)) {
+          // ACK retransmitted chunks too: the original ACK may have been lost.
+          await this.sendToPeer?.(from, { type: 'file_ack', transferId: message.transferId, index: message.index });
+          return;
+        }
+        let chunk: Uint8Array;
+        try {
+          if (typeof message.data !== 'string' || message.data.length > Math.ceil(incoming.meta.chunkSize / 3) * 4 + 4) {
+            throw new Error('Invalid encoded chunk');
+          }
+          chunk = base64ToBuffer(message.data);
+        } catch {
+          await this.sendToPeer?.(from, { type: 'file_abort', transferId: message.transferId, reason: 'invalid chunk encoding' });
+          this.incoming.delete(message.transferId);
+          this.onError?.(new Error('Invalid chunk encoding'), message.transferId);
+          await this.markDirty();
+          return;
+        }
+        const expectedChunkSize = message.index === incoming.meta.totalChunks - 1
+          ? incoming.meta.fileSize - incoming.meta.chunkSize * (incoming.meta.totalChunks - 1)
+          : incoming.meta.chunkSize;
+        if (chunk.length !== expectedChunkSize) {
           await this.sendToPeer?.(from, {
             type: 'file_abort',
             transferId: message.transferId,
-            reason: 'chunk exceeds declared size',
+            reason: 'chunk size does not match declared metadata',
           });
           this.incoming.delete(message.transferId);
-          this.onError?.(new Error('Chunk exceeds declared size'), message.transferId);
+          this.onError?.(new Error('Chunk size does not match declared metadata'), message.transferId);
           return;
         }
         incoming.chunks.set(message.index, chunk);
@@ -451,14 +473,15 @@ export class FileTransferManager {
       }
       case 'file_ack': {
         const outgoing = this.outgoing.get(message.transferId);
-        if (!outgoing) return;
+        if (!outgoing || outgoing.recipient !== from) return;
+        if (!Number.isInteger(message.index) || message.index < 0 || message.index >= outgoing.meta.totalChunks) return;
         outgoing.acked.add(message.index);
         await this.markDirty();
         break;
       }
       case 'file_resume': {
         const outgoing = this.outgoing.get(message.transferId);
-        if (!outgoing) return;
+        if (!outgoing || outgoing.recipient !== from || !Array.isArray(message.missing)) return;
         for (const index of message.missing) {
           if (!Number.isInteger(index) || index < 0 || index >= outgoing.meta.totalChunks) {
             continue;
@@ -482,10 +505,17 @@ export class FileTransferManager {
         break;
       }
       case 'file_complete': {
-        // no-op; already handled
+        const outgoing = this.outgoing.get(message.transferId);
+        if (!outgoing || outgoing.recipient !== from) return;
+        this.outgoing.delete(message.transferId);
+        await this.markDirty();
         break;
       }
       case 'file_abort': {
+        const outgoing = this.outgoing.get(message.transferId);
+        const incoming = this.incoming.get(message.transferId);
+        if ((outgoing && outgoing.recipient !== from) || (incoming && incoming.peer !== from)) return;
+        if (!outgoing && !incoming) return;
         this.incoming.delete(message.transferId);
         this.outgoing.delete(message.transferId);
         this.onError?.(new Error(message.reason || 'Transfer aborted'), message.transferId);
