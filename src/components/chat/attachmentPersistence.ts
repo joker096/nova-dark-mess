@@ -256,6 +256,58 @@ export async function loadReceivedAttachment(
   return { name: manifest.name, mimeType: manifest.mimeType, data };
 }
 
+
+/**
+ * Rehydrates an attachment into a Blob URL one stored chunk at a time.
+ * Unlike loadReceivedAttachment, this does not allocate a contiguous
+ * file-sized Uint8Array while reopening a chat.
+ */
+export async function createReceivedAttachmentObjectUrl(
+  key: string,
+  store: EncryptedAttachmentStore = dbInstance,
+): Promise<{ name: string; mimeType: string; url: string } | null> {
+  if (key.startsWith(LEGACY_ATTACHMENT_KEY_PREFIX)) {
+    const legacy = await loadReceivedAttachment(key, store);
+    if (!legacy) return null;
+    return {
+      name: legacy.name,
+      mimeType: legacy.mimeType,
+      url: URL.createObjectURL(new Blob([legacy.data as unknown as BlobPart], { type: legacy.mimeType })),
+    };
+  }
+  if (!key.startsWith(ATTACHMENT_KEY_PREFIX) || key.length > ATTACHMENT_KEY_PREFIX.length + 128) {
+    return null;
+  }
+
+  const manifest = await store.loadSetting<StoredAttachmentManifestV2>(key);
+  if (!isManifest(manifest)) return null;
+  const parts: BlobPart[] = [];
+  let actualSize = 0;
+  for (let index = 0; index < manifest.chunkCount; index += 1) {
+    const chunkRecord = await store.loadSetting<{
+      version: number;
+      index: number;
+      byteLength: number;
+      base64: string;
+    }>(chunkStorageKey(key, index));
+    const expectedLength = Math.min(CHUNK_BYTES, manifest.size - index * CHUNK_BYTES);
+    if (!chunkRecord || chunkRecord.version !== 1 || chunkRecord.index !== index ||
+        chunkRecord.byteLength !== expectedLength || typeof chunkRecord.base64 !== 'string' ||
+        chunkRecord.base64.length > Math.ceil(expectedLength / 3) * 4) {
+      throw new Error('Stored attachment chunk is missing or invalid');
+    }
+    const chunk = fromBase64(chunkRecord.base64);
+    if (chunk.byteLength !== expectedLength) throw new Error('Stored attachment chunk size mismatch');
+    parts.push(chunk as unknown as BlobPart);
+    actualSize += chunk.byteLength;
+  }
+  if (actualSize !== manifest.size) throw new Error('Stored attachment size mismatch');
+
+  const url = URL.createObjectURL(new Blob(parts, { type: manifest.mimeType }));
+  parts.length = 0;
+  return { name: manifest.name, mimeType: manifest.mimeType, url };
+}
+
 export async function deleteReceivedAttachment(
   key: string,
   store: EncryptedAttachmentStore = dbInstance,
