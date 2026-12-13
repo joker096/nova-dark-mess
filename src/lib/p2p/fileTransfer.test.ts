@@ -651,6 +651,20 @@ describe('FileTransferManager persistence (cross-restart resumption)', () => {
     expect(send).toHaveBeenCalledWith('peer', expect.objectContaining({ type: 'file_meta' }));
   });
 
+  it('keeps local cancellation durable when the peer is offline', async () => {
+    const p = makePersistence();
+    const send = vi.fn();
+    const onError = vi.fn();
+    const manager = new FileTransferManager({ chunkSize: 4, sendToPeer: send, persistence: p, onError });
+    const id = await manager.startTransfer('peer', 'cancel.bin', encoder.encode('cancel me'));
+    send.mockRejectedValueOnce(new Error('peer offline'));
+
+    await expect(manager.cancelTransfer(id)).resolves.toBeUndefined();
+    expect(manager.getAllTransferIds()).not.toContain(id);
+    expect(p.getState()?.outgoing).toHaveLength(0);
+    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ message: 'peer offline' }), id);
+  });
+
   it('persists before network send and replays metadata after a failed first attempt', async () => {
     const p = makePersistence();
     const send = vi.fn()
