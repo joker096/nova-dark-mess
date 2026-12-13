@@ -366,7 +366,7 @@ export class EncryptedFileTransferPersistence {
           incomingIndexes.some((n) => !Number.isSafeInteger(n) || n < 0 || n >= meta.totalChunks) ||
           new Set(incomingIndexes).size !== incomingIndexes.length ||
           incomingIndexes.length !== entries.length ||
-          entries.some(([key]) => !incomingIndexes.includes(Number(key)))) {
+          entries.some(([key]) => !incomingIndexes.includes(Number(key))))) {
         throw new Error('Invalid incoming transfer chunk index');
       }
       if (direction === 'incoming') {

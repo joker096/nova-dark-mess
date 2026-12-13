@@ -51,6 +51,7 @@ import {
   Play,
   DollarSign,
   MousePointerClick,
+  TrendingUp,
 } from 'lucide-react';
 import { MOCK_CHANNEL_POSTS } from '../data/mockMessengerData';
 import { NovaIconButton, NovaMenu, NovaReactionPill, NovaReactionPicker, Avatar } from '../lib/ui';
@@ -962,17 +963,6 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
           <ArrowLeft className="h-5 w-5" />
         </button>
         <DoodleBackground />
-        <header className="relative z-20 flex shrink-0 items-center p-3">
-          <button
-            type="button"
-            onClick={onBack}
-            aria-label={t('common.back')}
-            data-testid="channel-empty-back"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)]/80 text-[var(--nova-text-primary)] transition hover:bg-[var(--nova-surface-high)] active:scale-95"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </header>
         <div data-testid="channel-no-channels" className="relative z-10 flex flex-1 flex-col items-center justify-center p-6 text-center">
           <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] text-[var(--nova-accent-color)]">
             <Radio className="h-6 w-6" />

@@ -178,7 +178,7 @@ describe('EncryptedFileTransferPersistence', () => {
     const entry = index.transfers[0];
     const base = [...records.keys()].find((key) => key.includes(`:g2:${entry.generation}:`) && key.endsWith(':meta'));
     const metadata = records.get(base!) as {chunkRefs:Record<string,string>};
-    const missingChunkKey = [...metadata.chunkRefs.values()].map((digest) => `${[...records.keys()].find((key) => key.endsWith(':index'))!.split(':index')[0]}:chunk:${digest}`)[1];
+    const missingChunkKey = Object.values(metadata.chunkRefs).map((digest) => `${[...records.keys()].find((key) => key.endsWith(':index'))!.split(':index')[0]}:chunk:${digest}`)[1];
     expect(missingChunkKey).toBeDefined();
     records.delete(missingChunkKey!);
 

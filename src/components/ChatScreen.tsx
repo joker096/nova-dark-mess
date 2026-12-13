@@ -44,6 +44,10 @@ import {
   ZoomOut,
   Languages,
   Loader2,
+  X,
+  FileText,
+  Mic,
+  Smile,
 } from 'lucide-react';
 import {
   CONVERSATION_HISTORIES,
