@@ -47,6 +47,32 @@ describe('EncryptedFileTransferPersistence', () => {
     ready.mockReturnValue(true);
   });
 
+
+  it('round-trips durable receipts for completed incoming transfers', async () => {
+    const receipt = {
+      meta: {
+        transferId: 'completed-transfer',
+        fileName: 'complete.bin',
+        fileSize: 4,
+        chunkSize: 4,
+        totalChunks: 1,
+        sha256: 'b'.repeat(64),
+      },
+      peer: 'peer-fingerprint',
+    };
+    const persistence = new EncryptedFileTransferPersistence('chat-A');
+
+    await persistence.saveState({
+      version: 1,
+      incoming: [],
+      outgoing: [],
+      completedIncoming: [receipt],
+    });
+
+    const restored = await new EncryptedFileTransferPersistence('chat-A').loadState();
+    expect(restored?.completedIncoming).toEqual([receipt]);
+  });
+
   it('writes chunk records independently and does not rewrite unchanged chunks', async () => {
     const persistence = new EncryptedFileTransferPersistence('chat-A');
     await persistence.saveState(state({ '0': 'YWJjZA==' }));
