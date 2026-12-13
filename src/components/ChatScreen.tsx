@@ -125,7 +125,7 @@ import { secureWipeMessage } from '../lib/security/secureWipe';
 import { getDraft, setDraft, clearDraft } from '../lib/messaging/drafts';
 import { dbInstance } from '../lib/storage/db';
 import { EncryptedFileTransferPersistence } from '../lib/storage/encryptedFileTransferPersistence';
-import { createAttachmentObjectUrlFromChunks, deleteReceivedAttachment, loadReceivedAttachment, persistReceivedAttachmentChunks } from './chat/attachmentPersistence';
+import { createAttachmentObjectUrlFromChunks, createReceivedAttachmentObjectUrl, deleteReceivedAttachment, persistReceivedAttachmentChunks } from './chat/attachmentPersistence';
 
 import {
   WALLPAPER_OPTIONS,
@@ -265,7 +265,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   useEffect(() => () => {
     receivedFileUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
     receivedFileUrlsRef.current.clear();
-  }, []);
+  }, [chatId]);
 
   const [messages, setMessages] = useState<ChatMessage[]>(() => {
     return (CONVERSATION_HISTORIES[chatId] ?? []).map((msg, idx) => {
@@ -914,17 +914,16 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             return { ...message, document: { ...message.document, url: undefined } };
           }
           try {
-            const attachment = await loadReceivedAttachment(storageKey);
+            const attachment = await createReceivedAttachmentObjectUrl(storageKey);
             if (!attachment) {
               return { ...message, document: { ...message.document!, url: undefined } };
             }
-            const url = createAttachmentObjectUrl(attachment.data, attachment.mimeType);
             if (!active) {
-              URL.revokeObjectURL(url);
+              URL.revokeObjectURL(attachment.url);
               return message;
             }
-            receivedFileUrlsRef.current.add(url);
-            return { ...message, document: { ...message.document!, name: attachment.name, url } };
+            receivedFileUrlsRef.current.add(attachment.url);
+            return { ...message, document: { ...message.document!, name: attachment.name, url: attachment.url } };
           } catch (error) {
             console.warn('Encrypted attachment restore failed:', error);
             return message;
