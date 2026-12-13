@@ -783,9 +783,8 @@ export class FileTransferManager {
 
   private async finalizeIncoming(incoming: IncomingTransfer): Promise<void> {
     const { meta } = incoming;
-    // Hash chunks incrementally before allocating the contiguous callback payload.
-    // This avoids a second file-sized digest buffer and rejects corrupt transfers
-    // without ever assembling their full payload.
+    // Hash chunks incrementally before handing them to the completion callback.
+    // The chunk-aware path avoids a contiguous file-sized payload allocation.
     const orderedChunks: Uint8Array[] = [];
     let actualSize = 0;
     for (let i = 0; i < meta.totalChunks; i++) {
@@ -846,14 +845,14 @@ export class FileTransferManager {
           sha256: hash,
           mimeType: meta.mimeType,
         });
-      } else {
+      } else if (this.onComplete) {
         const trimmed = new Uint8Array(meta.fileSize);
         let offset = 0;
         for (const chunk of orderedChunks) {
           trimmed.set(chunk, offset);
           offset += chunk.byteLength;
         }
-        await this.onComplete?.({
+        await this.onComplete({
           transferId: meta.transferId,
           fileName: meta.fileName,
           data: trimmed,
