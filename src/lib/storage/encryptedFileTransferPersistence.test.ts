@@ -295,4 +295,29 @@ describe('EncryptedFileTransferPersistence', () => {
       saveSetting.mockImplementation(originalSave);
     }
   });
+
+  it('keeps a committed save successful when orphan cleanup fails', async () => {
+    vi.stubGlobal('navigator', {
+      locks: {
+        request: async <T>(_name: string, callback: () => Promise<T>): Promise<T> => callback(),
+      },
+    });
+    const persistence = new EncryptedFileTransferPersistence('chat-A');
+    await persistence.saveState(state({ '0': 'YWJjZA==', '1': 'ZWZnaA==' }));
+    const oldMetaKeys = [...records.keys()].filter((key) => key.includes(':g2:') && key.endsWith(':meta'));
+    expect(oldMetaKeys.length).toBeGreaterThan(0);
+
+    deleteSetting.mockImplementation(async () => {
+      throw new Error('simulated cleanup interruption');
+    });
+    try {
+      await expect(persistence.saveState({ version: 1, incoming: [], outgoing: [] })).resolves.toBeUndefined();
+      expect(await new EncryptedFileTransferPersistence('chat-A').loadState())
+        .toEqual({ version: 1, incoming: [], outgoing: [] });
+      expect(oldMetaKeys.every((key) => records.has(key))).toBe(true);
+    } finally {
+      deleteSetting.mockImplementation(async (key: string) => { records.delete(key); });
+      vi.unstubAllGlobals();
+    }
+  });
 });
