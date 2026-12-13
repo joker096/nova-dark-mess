@@ -731,9 +731,9 @@ describe('FileTransferManager concurrent recovery', () => {
     const meta = {
       transferId: 'concurrent-duplicate',
       fileName: 'a.bin',
-      fileSize: 4,
+      fileSize: 8,
       chunkSize: 4,
-      totalChunks: 1,
+      totalChunks: 2,
       sha256: '0'.repeat(64),
     };
     await manager.handleIncoming('peer', { type: 'file_meta', meta });
@@ -752,7 +752,7 @@ describe('FileTransferManager concurrent recovery', () => {
 
     releaseChunkSave();
     await Promise.all([first, duplicate]);
-    expect(stored?.incoming).toHaveLength(0); // finalized only after the durable chunk save
+    expect(stored?.incoming).toHaveLength(1); // first chunk remains durable while waiting for the second
     expect(send.mock.calls.filter(([, message]) => message.type === 'file_ack')).toHaveLength(2);
   });
 
