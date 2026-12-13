@@ -38,6 +38,7 @@ export function LazyMedia({
   const [visibleSrc, setVisibleSrc] = useState<string | null>(eager ? src : null);
   const [errorSrc, setErrorSrc] = useState<string | null>(null);
   const [loadedMedia, setLoadedMedia] = useState<{ source: string; url: string } | null>(null);
+  const [retryVersion, setRetryVersion] = useState(0);
 
   const hasSource = Boolean(src && src.trim());
   const hasError = errorSrc === src;
@@ -65,6 +66,16 @@ export function LazyMedia({
     observer.observe(target);
     return () => observer.disconnect();
   }, [src, hasSource, eager, isVisible, hasError]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const retryWhenOnline = () => {
+      setErrorSrc(null);
+      setRetryVersion((version) => version + 1);
+    };
+    window.addEventListener('online', retryWhenOnline);
+    return () => window.removeEventListener('online', retryWhenOnline);
+  }, []);
 
   // Fetch remote media once, then render its Blob URL. Loading the original
   // URL in <img> and fetching it again in onLoad doubled network traffic.
@@ -127,7 +138,7 @@ export function LazyMedia({
       controller.abort();
       if (ownedObjectUrl) URL.revokeObjectURL(ownedObjectUrl);
     };
-  }, [src, hasSource, isVisible]);
+  }, [src, hasSource, isVisible, retryVersion]);
 
 
   const renderPlaceholder = (observe: boolean) => (
@@ -150,6 +161,13 @@ export function LazyMedia({
 
 
   const handleError = () => {
+    // If the fetched Blob cannot be decoded (e.g. a proxy returned an HTML
+    // error page with a 200 response), give the browser's native loader one
+    // chance before showing the permanent fallback.
+    if (loadedMedia.url !== src) {
+      setLoadedMedia({ source: src, url: src });
+      return;
+    }
     setErrorSrc(src);
     onError?.();
   };
