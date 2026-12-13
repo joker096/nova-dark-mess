@@ -335,6 +335,18 @@ describe('encrypted received attachment persistence', () => {
     });
   });
 
+  it('rejects a staging prefix with a malformed random suffix', async () => {
+    const store = createStore();
+    const key = await persistReceivedAttachment(
+      'bad-staging-suffix', 'a.bin', 'application/octet-stream', new Uint8Array([1]), store,
+    );
+    const manifest = store.values.get(key) as { chunkPrefix: string };
+    store.values.set(key, { ...manifest, chunkPrefix: key + ':staging:not-random' });
+
+    expect(await loadReceivedAttachment(key, store)).toBeNull();
+    await expect(deleteReceivedAttachment(key, store)).rejects.toThrow('manifest is invalid');
+  });
+
   it('continues to read attachments written by the previous single-record format', async () => {
     const store = createStore();
     const key = 'received_attachment_v1:legacy-transfer';
