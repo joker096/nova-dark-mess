@@ -82,6 +82,8 @@ describe('ChatScreen file transfer wiring', () => {
     const chunk = sentMessages.find((message) => message.type === 'file_chunk');
     expect(metadata.meta.fileName).toBe('plan.pdf');
     expect(metadata.meta.fileSize).toBe(new TextEncoder().encode('actual file bytes').length);
+    expect(metadata.meta.mimeType).toBe('application/pdf');
+    expect(sendP2pMessage.mock.calls.every(([fingerprint]) => fingerprint === 'nova_pk_peer12345678')).toBe(true);
     expect(atob(chunk.data)).toBe('actual file bytes');
     expect(sentMessages.some((message) => JSON.stringify(message).includes('P2P File Transfer Payload'))).toBe(false);
     expect(screen.queryByText(/chat\.fileVerified/)).toBeNull();
