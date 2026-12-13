@@ -131,8 +131,8 @@ export async function loadReceivedAttachment(
   if (key.startsWith(LEGACY_ATTACHMENT_KEY_PREFIX)) {
     if (key.length > LEGACY_ATTACHMENT_KEY_PREFIX.length + 128) return null;
     const record = await store.loadSetting<StoredAttachmentV1>(key);
-    if (!record || record.version !== 1 || typeof record.name !== 'string' ||
-        typeof record.mimeType !== 'string' || !Number.isSafeInteger(record.size) ||
+    if (!record || record.version !== 1 || typeof record.name !== 'string' || record.name.length > 255 ||
+        typeof record.mimeType !== 'string' || record.mimeType.length > 127 || !Number.isSafeInteger(record.size) ||
         record.size < 0 || record.size > MAX_ATTACHMENT_BYTES || typeof record.base64 !== 'string' ||
         record.base64.length > Math.ceil(record.size / 3) * 4) {
       return null;
