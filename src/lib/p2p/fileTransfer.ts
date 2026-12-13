@@ -307,7 +307,8 @@ export class FileTransferManager {
     const state = await this.persistence.loadState();
     if (!state) return;
     if (state.version !== 1 || !Array.isArray(state.incoming) || !Array.isArray(state.outgoing) ||
-        (state.completedIncoming !== undefined && !Array.isArray(state.completedIncoming))) {
+        (state.completedIncoming !== undefined &&
+          (!Array.isArray(state.completedIncoming) || state.completedIncoming.length > 256))) {
       throw new Error('Invalid persisted transfer state');
     }
 
@@ -416,6 +417,15 @@ export class FileTransferManager {
       }
       validateMeta(serialized.meta);
       const { meta } = serialized;
+      const completed = restoredCompletedIncoming.get(meta.transferId);
+      if (completed) {
+        if (completed.peer !== serialized.peer || !sameTransferMeta(completed.meta, meta)) {
+          throw new Error('Persisted completion receipt does not match incoming transfer');
+        }
+        // The receipt proves the attachment was durably stored. Do not decode
+        // an obsolete full chunk snapshot merely to discard it after restart.
+        continue;
+      }
       if (restoredIncoming.has(meta.transferId)) {
         throw new Error('Duplicate persisted incoming transfer ID');
       }
@@ -445,18 +455,7 @@ export class FileTransferManager {
     }
 
     for (const [id, transfer] of restoredOutgoing) this.outgoing.set(id, transfer);
-    for (const [id, transfer] of restoredIncoming) {
-      const completed = restoredCompletedIncoming.get(id);
-      if (completed) {
-        if (completed.peer !== transfer.peer || !sameTransferMeta(completed.meta, transfer.meta)) {
-          throw new Error('Persisted completion receipt does not match incoming transfer');
-        }
-        // The receipt is the durable source of truth. The incoming snapshot may
-        // be from the crash window between receipt persistence and chunk cleanup.
-        continue;
-      }
-      this.incoming.set(id, transfer);
-    }
+    for (const [id, transfer] of restoredIncoming) this.incoming.set(id, transfer);
     for (const [id, receipt] of restoredCompletedIncoming) this.completedIncoming.set(id, receipt);
   }
 
