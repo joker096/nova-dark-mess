@@ -27,9 +27,28 @@ export function parsePersistedChatMessage(raw: string): ChatMessage | null {
  * original message. Readers intentionally ignore this envelope, so a failed
  * attachment cleanup cannot make the deleted message reappear after restart.
  */
-export function serializeDeletedChatMessageTombstone(messageId: string): string {
-  if (typeof messageId !== 'string' || messageId.length === 0 || messageId.length > 512) {
-    throw new Error('Invalid deleted message ID');
+export interface DeletedChatMessageTombstone {
+  id: string;
+  storageKey?: string;
+}
+
+export function serializeDeletedChatMessageTombstone(messageId: string, storageKey?: string): string {
+  if (typeof messageId !== 'string' || messageId.length === 0 || messageId.length > 512 ||
+      (storageKey !== undefined && (typeof storageKey !== 'string' || storageKey.length > 256))) {
+    throw new Error('Invalid deleted message tombstone');
   }
-  return JSON.stringify({ kind: 'chat-message-deleted-v1', id: messageId });
+  return JSON.stringify({ kind: 'chat-message-deleted-v1', id: messageId, storageKey });
+}
+
+export function parseDeletedChatMessageTombstone(raw: string): DeletedChatMessageTombstone | null {
+  try {
+    const parsed = JSON.parse(raw) as { kind?: unknown; id?: unknown; storageKey?: unknown };
+    if (parsed?.kind !== 'chat-message-deleted-v1' || typeof parsed.id !== 'string' ||
+        parsed.id.length === 0 || parsed.id.length > 512 ||
+        (parsed.storageKey !== undefined &&
+          (typeof parsed.storageKey !== 'string' || parsed.storageKey.length > 256))) return null;
+    return { id: parsed.id, ...(typeof parsed.storageKey === 'string' ? { storageKey: parsed.storageKey } : {}) };
+  } catch {
+    return null;
+  }
 }
