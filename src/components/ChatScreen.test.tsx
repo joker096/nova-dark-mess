@@ -459,6 +459,39 @@ describe('ChatScreen - send button interactions', () => {
     expect((input as HTMLInputElement).value).toBe('Keep this as a draft');
   });
 
+  it('does not send after the pointer gesture is cancelled', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
+    renderChat();
+    const input = screen.getByPlaceholderText('chat.typeMessage');
+    fireEvent.change(input, { target: { value: 'Cancelled pointer gesture' } });
+    const sendButton = screen.getByTitle('common.send');
+
+    fireEvent.pointerDown(sendButton, {
+      button: 0,
+      buttons: 1,
+      pointerId: 7,
+      pointerType: 'touch',
+      isPrimary: true,
+    });
+    fireEvent.pointerCancel(sendButton, {
+      button: 0,
+      buttons: 0,
+      pointerId: 7,
+      pointerType: 'touch',
+      isPrimary: true,
+    });
+    fireEvent.pointerUp(sendButton, {
+      button: 0,
+      buttons: 0,
+      pointerId: 7,
+      pointerType: 'touch',
+      isPrimary: true,
+    });
+
+    expect(screen.queryByText('Cancelled pointer gesture')).toBeNull();
+    expect((input as HTMLInputElement).value).toBe('Cancelled pointer gesture');
+  });
+
   it('does not send on right click', () => {
     renderChat();
     const input = screen.getByPlaceholderText('chat.typeMessage');
