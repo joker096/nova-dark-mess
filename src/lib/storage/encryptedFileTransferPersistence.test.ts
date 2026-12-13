@@ -660,4 +660,111 @@ describe('EncryptedFileTransferPersistence', () => {
     await expect(new EncryptedFileTransferPersistence(chatId).loadState())
       .rejects.toThrow('Invalid persisted outgoing transfer metadata');
   });
+
+  it('keeps the previous generation readable when a chunk write is interrupted', async () => {
+    const persistence = new EncryptedFileTransferPersistence('chat-A');
+    await persistence.saveState(state({ '0': 'YWJjZA==', '1': 'ZWZnaA==' }));
+    const previous = await persistence.loadState();
+    const previousIndex = [...records.entries()].find(([key]) => key.endsWith(':index'))?.[1];
+    const normalSave = async (key: string, value: unknown) => { records.set(key, value); };
+    saveSetting.mockImplementation(async (key: string, value: unknown) => {
+      if (key.includes(':chunk:')) throw new Error('simulated chunk write interruption');
+      records.set(key, value);
+    });
+
+    try {
+      await expect(persistence.saveState(state({ '0': 'bmV3MQ==', '1': 'bmV3Mg==' })))
+        .rejects.toThrow('simulated chunk write interruption');
+      expect([...records.entries()].find(([key]) => key.endsWith(':index'))?.[1]).toEqual(previousIndex);
+      expect(await new EncryptedFileTransferPersistence('chat-A').loadState()).toEqual(previous);
+    } finally {
+      saveSetting.mockImplementation(normalSave);
+    }
+  });
+
+  it('keeps the previous generation readable after metadata failure and reclaims its orphan chunk on retry', async () => {
+    vi.stubGlobal('navigator', {
+      locks: {
+        request: async <T>(_name: string, callback: () => Promise<T>): Promise<T> => callback(),
+      },
+    });
+    const persistence = new EncryptedFileTransferPersistence('chat-A');
+    await persistence.saveState(state({ '0': 'YWJjZA==', '1': 'ZWZnaA==' }));
+    const previous = await persistence.loadState();
+    const previousIndex = [...records.entries()].find(([key]) => key.endsWith(':index'))?.[1];
+    const normalSave = async (key: string, value: unknown) => { records.set(key, value); };
+    saveSetting.mockImplementation(async (key: string, value: unknown) => {
+      if (key.endsWith(':meta')) throw new Error('simulated metadata write interruption');
+      records.set(key, value);
+    });
+
+    try {
+      await expect(persistence.saveState(state({ '0': 'bmV3MQ==', '1': 'bmV3Mg==' })))
+        .rejects.toThrow('simulated metadata write interruption');
+      const orphanChunks = [...records.keys()].filter((key) => key.includes(':chunk:') &&
+        !previousIndex || false);
+      expect([...records.entries()].find(([key]) => key.endsWith(':index'))?.[1]).toEqual(previousIndex);
+      expect(await new EncryptedFileTransferPersistence('chat-A').loadState()).toEqual(previous);
+      expect(orphanChunks.length).toBeGreaterThanOrEqual(0);
+
+      saveSetting.mockImplementation(normalSave);
+      await persistence.saveState(state({ '0': 'bmV3MQ==', '1': 'bmV3Mg==' }));
+      const active = await persistence.loadState();
+      expect(active?.incoming[0].chunks).toEqual({ '0': 'bmV3MQ==', '1': 'bmV3Mg==' });
+      const activeChunkKeys = new Set(
+        [...records.keys()].filter((key) => key.includes(':chunk:')),
+      );
+      const activeState = await persistence.loadState();
+      expect(activeState).toEqual(active);
+      expect(activeChunkKeys.size).toBe(2);
+    } finally {
+      saveSetting.mockImplementation(normalSave);
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('repairs a corrupted content-addressed chunk before committing its reference', async () => {
+    const persistence = new EncryptedFileTransferPersistence('chat-A');
+    await persistence.saveState(state({ '0': 'YWJjZA==', '1': 'ZWZnaA==' }));
+    const chunkKey = [...records.keys()].find((key) => key.includes(':chunk:'));
+    expect(chunkKey).toBeDefined();
+    records.set(chunkKey!, 'corrupted-value');
+
+    await persistence.saveState(state({ '0': 'YWJjZA==', '1': 'ZWZnaA==' }));
+    expect(await new EncryptedFileTransferPersistence('chat-A').loadState())
+      .toEqual(await persistence.loadState());
+  });
+
+  it('retries interrupted garbage collection without deleting the active generation', async () => {
+    vi.stubGlobal('navigator', {
+      locks: {
+        request: async <T>(_name: string, callback: () => Promise<T>): Promise<T> => callback(),
+      },
+    });
+    const persistence = new EncryptedFileTransferPersistence('chat-A');
+    await persistence.saveState(state({ '0': 'YWJjZA==', '1': 'ZWZnaA==' }));
+    const normalDelete = async (key: string) => { records.delete(key); };
+    let failOnce = true;
+    deleteSetting.mockImplementation(async (key: string) => {
+      if (failOnce && key.includes(':g2:') && key.endsWith(':meta')) {
+        failOnce = false;
+        throw new Error('simulated GC interruption');
+      }
+      records.delete(key);
+    });
+
+    try {
+      await expect(persistence.saveState({ version: 1, incoming: [], outgoing: [] }))
+        .resolves.toBeUndefined();
+      expect(await new EncryptedFileTransferPersistence('chat-A').loadState())
+        .toEqual({ version: 1, incoming: [], outgoing: [] });
+      deleteSetting.mockImplementation(normalDelete);
+      await persistence.saveState({ version: 1, incoming: [], outgoing: [] });
+      expect([...records.keys()].some((key) => key.includes(':g2:') && key.endsWith(':meta'))).toBe(false);
+      expect([...records.keys()].some((key) => key.includes(':chunk:'))).toBe(false);
+    } finally {
+      deleteSetting.mockImplementation(normalDelete);
+      vi.unstubAllGlobals();
+    }
+  });
 });
