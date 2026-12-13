@@ -763,14 +763,15 @@ describe('FileTransferManager concurrent recovery', () => {
       clearState: vi.fn(async () => {}),
       saveState: vi.fn(async (state: SerializedTransferState) => { persisted.push(state); }),
     };
-    const manager = new FileTransferManager({ persistence });
-    const makeMeta = (transferId: string, fileName: string) => ({
-      transferId, fileName, fileSize: 4, chunkSize: 4, totalChunks: 1, sha256: '0'.repeat(64),
+    const onComplete = vi.fn();
+    const manager = new FileTransferManager({ persistence, onComplete });
+    const makeMeta = (transferId: string, fileName: string, sha256: string) => ({
+      transferId, fileName, fileSize: 4, chunkSize: 4, totalChunks: 1, sha256,
     });
 
     await Promise.all([
-      manager.handleIncoming('peer-a', { type: 'file_meta', meta: makeMeta('incoming-a', 'a.bin') }),
-      manager.handleIncoming('peer-b', { type: 'file_meta', meta: makeMeta('incoming-b', 'b.bin') }),
+      manager.handleIncoming('peer-a', { type: 'file_meta', meta: makeMeta('incoming-a', 'a.bin', '61be55a8e2f6b4e172338bddf184d6dbee29c98853e0a0485ecee7f27b9af0b4') }),
+      manager.handleIncoming('peer-b', { type: 'file_meta', meta: makeMeta('incoming-b', 'b.bin', '81cc5b17018674b401b42f35ba07bb79e211239c23bffe658da1577e3e646877') }),
     ]);
     await Promise.all([
       manager.handleIncoming('peer-a', { type: 'file_chunk', transferId: 'incoming-a', index: 0, data: btoa('aaaa') }),
@@ -778,6 +779,7 @@ describe('FileTransferManager concurrent recovery', () => {
     ]);
 
     expect(manager.getAllTransferIds()).toHaveLength(0); // both complete independently
+    expect(onComplete).toHaveBeenCalledTimes(2);
     expect(persisted.some((state) => state.incoming.length === 2)).toBe(true);
   });
 
