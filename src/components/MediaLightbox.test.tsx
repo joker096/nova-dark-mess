@@ -18,10 +18,16 @@ describe('MediaLightbox', () => {
   fireEvent.click(screen.getByTitle('Close lightbox'));
   expect(onClose).toHaveBeenCalledOnce();
  });
- it('supports keyboard navigation while open', () => {
-  const onPrevious=vi.fn(), onNext=vi.fn();
-  const {unmount}=render(<MediaLightbox item={item} index={1} count={3} onClose={vi.fn()} onPrevious={onPrevious} onNext={onNext} onCloseGallery={vi.fn()} showToast={vi.fn()} />);
-  fireEvent.keyDown(window,{key:'ArrowLeft'}); fireEvent.keyDown(window,{key:'ArrowRight'});
-  expect(onPrevious).toHaveBeenCalledOnce(); expect(onNext).toHaveBeenCalledOnce(); unmount();
+ it('supports keyboard navigation without hijacking text-field arrows and always closes on Escape', () => {
+  const onClose=vi.fn(), onPrevious=vi.fn(), onNext=vi.fn();
+  render(<><input aria-label="Search" /><MediaLightbox item={item} index={1} count={3} onClose={onClose} onPrevious={onPrevious} onNext={onNext} onCloseGallery={vi.fn()} showToast={vi.fn()} /></>);
+  const search=screen.getByRole('textbox', { name: 'Search' });
+  fireEvent.keyDown(search,{key:'ArrowLeft'});
+  expect(onPrevious).not.toHaveBeenCalled();
+  fireEvent.keyDown(window,{key:'ArrowLeft'});
+  fireEvent.keyDown(window,{key:'ArrowRight'});
+  expect(onPrevious).toHaveBeenCalledOnce(); expect(onNext).toHaveBeenCalledOnce();
+  fireEvent.keyDown(search,{key:'Escape'});
+  expect(onClose).toHaveBeenCalledOnce();
  });
 });
