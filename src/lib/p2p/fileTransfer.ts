@@ -778,6 +778,11 @@ export class FileTransferManager {
       return;
     }
 
+    // The verified contiguous buffer is now the sole payload needed by
+    // onComplete. Drop per-chunk buffers before attachment persistence and
+    // object-URL creation, which may allocate additional large backing stores.
+    incoming.chunks.clear();
+
     try {
       await this.onComplete?.({
         transferId: meta.transferId,
@@ -788,6 +793,8 @@ export class FileTransferManager {
       });
     } catch (error) {
       const reason = error instanceof Error ? error.message : 'attachment persistence failed';
+      incoming.chunks.clear();
+      incoming.received.clear();
       this.incoming.delete(meta.transferId);
       this.onError?.(error instanceof Error ? error : new Error(reason), meta.transferId);
       await this.markDirty().catch(() => undefined);
@@ -800,6 +807,8 @@ export class FileTransferManager {
     }
 
     await this.sendToPeer?.(incoming.peer, { type: 'file_complete', transferId: meta.transferId });
+    incoming.chunks.clear();
+    incoming.received.clear();
     this.incoming.delete(meta.transferId);
     await this.markDirty();
   }
@@ -810,6 +819,8 @@ export class FileTransferManager {
     const outgoing = this.outgoing.get(transferId);
     const incoming = this.incoming.get(transferId);
     const peer = outgoing?.recipient ?? incoming?.peer;
+    incoming?.chunks.clear();
+    incoming?.received.clear();
     this.outgoing.delete(transferId);
     this.incoming.delete(transferId);
     // Persist local cancellation before network I/O. A disconnected peer
