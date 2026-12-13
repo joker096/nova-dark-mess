@@ -732,8 +732,9 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         restoredTotpEnabled =
           (await dbInstance.loadSetting<boolean>(TOTP_ENABLED_SETTING)) === true;
       } else if (storageReadyRef.current) {
-        await dbInstance.clearSessions();
-        await dbInstance.clearPreKeys();
+        // A metadata-only backup intentionally restores an empty local vault.
+        // Clear it only after the backup has been authenticated and validated.
+        await dbInstance.clearAll();
       }
 
       await saveStoredIdentity(restored.identity);
@@ -1058,13 +1059,15 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const recoverAccessWithBackup = useCallback(
     async (backupContent: string, passphrase: string): Promise<BackupPayload> => {
-      await wipeLocalState();
+      // Authenticate and apply the backup before clearing identity/PIN state.
+      // A wrong passphrase, corrupt file, or failed DB transaction must leave
+      // the currently recoverable account intact.
       const restored = await importEncryptedBackup(backupContent, passphrase);
       completeOnboarding('restore');
       await removePin();
       return restored;
     },
-    [wipeLocalState, importEncryptedBackup, removePin],
+    [importEncryptedBackup, removePin],
   );
 
   const resetLocalAccount = useCallback(async () => {
