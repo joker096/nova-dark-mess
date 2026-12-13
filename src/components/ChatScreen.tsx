@@ -963,8 +963,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           try {
             await cleanupExpiredChatMessage(chatId, message, {
               isReady: () => dbInstance.isReady(),
-              saveEncryptedMessage: (targetChatId, messageId, payload) =>
-                dbInstance.saveEncryptedMessage(targetChatId, messageId, payload),
+              saveEncryptedMessage: (targetChatId, messageId, payload, cleanupPending) =>
+                dbInstance.saveEncryptedMessage(targetChatId, messageId, payload, undefined, cleanupPending),
               deleteAttachment: (storageKey) => deleteReceivedAttachment(storageKey),
               deleteEncryptedMessage: (messageId) => dbInstance.deleteEncryptedMessage(messageId),
             });
@@ -3085,6 +3085,8 @@ const longPressTimerRef = useRef<number | null>(null);
                   chatId,
                   previous.id,
                   serializeDeletedChatMessageTombstone(previous.id, previous.document?.storageKey),
+                  undefined,
+                  true,
                 );
                 tombstoneCommitted = true;
                 if (previous.document?.storageKey) {
@@ -3127,6 +3129,8 @@ const longPressTimerRef = useRef<number | null>(null);
                 chatId,
                 msgId,
                 serializeDeletedChatMessageTombstone(msgId, removed?.document?.storageKey),
+                undefined,
+                true,
               );
               tombstoneCommitted = true;
               if (removed?.document?.storageKey) {
