@@ -726,17 +726,19 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           throw new Error('Encrypted local storage is unavailable for restore');
         }
         await dbInstance.importSnapshot(restored.data);
-        const restoredSecret = await dbInstance.loadSetting<string>(TOTP_SECRET_SETTING);
-        const restoredEnabled =
+        var restoredTotpSecret = await dbInstance.loadSetting<string>(TOTP_SECRET_SETTING);
+        var restoredTotpEnabled =
           (await dbInstance.loadSetting<boolean>(TOTP_ENABLED_SETTING)) === true;
-        setTotpSecret(restoredSecret ?? generateTOTPSecret());
-        setIs2FAEnabled(restoredEnabled);
       } else if (storageReadyRef.current) {
         await dbInstance.clearSessions();
         await dbInstance.clearPreKeys();
       }
 
       await saveStoredIdentity(restored.identity);
+      if (restored.data) {
+        setTotpSecret(restoredTotpSecret ?? generateTOTPSecret());
+        setIs2FAEnabled(restoredTotpEnabled);
+      }
       sessionsRef.current = {};
       setRatchetSessions({});
       setIdentity(restored.identity);
