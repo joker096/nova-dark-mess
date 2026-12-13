@@ -15,7 +15,8 @@ function triggerDownload(href: string, filename: string): void {
 
 /**
  * Prefer a Blob download so cross-origin media is saved with a stable filename.
- * If CORS prevents fetching, fall back to opening the original media URL.
+ * If the request itself fails (for example, because of CORS), fall back to
+ * opening the original URL. HTTP errors and body-read errors remain failures.
  * An aborted request never falls back to starting a new navigation/download.
  */
 export async function downloadMedia(
@@ -35,4 +36,27 @@ export async function downloadMedia(
       credentials: url.origin === window.location.origin ? 'same-origin' : 'omit',
     };
     if (signal) init.signal = signal;
-    response = await fetch(url.href, init);}
+    response = await fetch(url.href, init);
+  } catch (error) {
+    if (signal?.aborted || (error instanceof DOMException && error.name === 'AbortError')) {
+      throw new DOMException('Media download aborted', 'AbortError');
+    }
+    triggerDownload(url.href, filename);
+    return 'opened-link';
+  }
+
+  if (!response.ok) {
+    throw new Error(`Media download failed: ${response.status}`);
+  }
+
+  const blob = await response.blob();
+  if (signal?.aborted) throw new DOMException('Media download aborted', 'AbortError');
+
+  const objectUrl = URL.createObjectURL(blob);
+  try {
+    triggerDownload(objectUrl, filename);
+  } finally {
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+  }
+  return 'downloaded';
+}
