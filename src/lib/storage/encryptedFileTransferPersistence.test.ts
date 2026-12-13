@@ -474,6 +474,7 @@ describe('EncryptedFileTransferPersistence', () => {
         .rejects.toThrow('lock acquisition denied');
       expect(saveSetting).not.toHaveBeenCalled();
       expect(records.get(indexKey!)).toEqual(previousIndex);
+      vi.unstubAllGlobals();
       expect(await new EncryptedFileTransferPersistence('chat-A').loadState()).toEqual(previousState);
     } finally {
       vi.unstubAllGlobals();
@@ -496,6 +497,7 @@ describe('EncryptedFileTransferPersistence', () => {
       await expect(persistence.clearState()).rejects.toThrow('lock acquisition denied');
       expect(deleteSetting).not.toHaveBeenCalled();
       expect(records.get(indexKey!)).toEqual(previousIndex);
+      vi.unstubAllGlobals();
       expect(await new EncryptedFileTransferPersistence('chat-A').loadState()).not.toBeNull();
     } finally {
       vi.unstubAllGlobals();
