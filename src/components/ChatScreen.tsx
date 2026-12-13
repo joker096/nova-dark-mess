@@ -500,15 +500,15 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           direction: manager.getOutgoing(progress.transferId) ? 'send' : 'receive',
         });
       },
-      onComplete: (result) => {
+      onComplete: async (result) => {
         if (completedTransfersRef.current.has(result.transferId)) return;
         completedTransfersRef.current.add(result.transferId);
         setFileTransfer((current) =>
           current?.id === result.transferId ? null : current,
         );
         const mimeType = result.mimeType || 'application/octet-stream';
-        void persistReceivedAttachment(result.transferId, result.fileName, mimeType, result.data)
-          .then((storageKey) => {
+        const storageKey = await persistReceivedAttachment(result.transferId, result.fileName, mimeType, result.data);
+        {
             const objectUrl = createAttachmentObjectUrl(result.data, mimeType);
             receivedFileUrlsRef.current.add(objectUrl);
             const extension = result.fileName.split('.').pop()?.toLowerCase();
@@ -543,11 +543,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
               ).catch((error: unknown) => console.error('Received attachment message persistence failed:', error));
             }
             triggerPinnedToast(`${t('chat.fileVerified')} · ${result.fileName}`);
-          })
-          .catch((error: unknown) => {
-            const message = error instanceof Error ? error.message : 'Encrypted attachment storage failed';
-            triggerPinnedToast(`${t('chat.fileTransferFailed')}: ${message}`);
-          });
+        }
       },
       onError: (error, transferId) => {
         setFileTransfer((current) =>
