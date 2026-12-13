@@ -358,8 +358,6 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
               {/* 3-Column Media Grid */}
               <div className="grid grid-cols-3 gap-1.5">
                 {items.map((item) => {
-                  const globalIndex = filteredMedia.findIndex((m) => m.id === item.id);
-
                   return (
                     <button
                       key={item.id}
