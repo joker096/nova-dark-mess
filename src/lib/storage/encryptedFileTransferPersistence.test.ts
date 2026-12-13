@@ -661,24 +661,41 @@ describe('EncryptedFileTransferPersistence', () => {
       .rejects.toThrow('Invalid persisted outgoing transfer metadata');
   });
 
-  it('keeps the previous generation readable when a chunk write is interrupted', async () => {
+  it('keeps the previous generation readable and reclaims an orphan chunk after a partial chunk write', async () => {
+    vi.stubGlobal('navigator', {
+      locks: {
+        request: async <T>(_name: string, callback: () => Promise<T>): Promise<T> => callback(),
+      },
+    });
     const persistence = new EncryptedFileTransferPersistence('chat-A');
     await persistence.saveState(state({ '0': 'YWJjZA==', '1': 'ZWZnaA==' }));
     const previous = await persistence.loadState();
     const previousIndex = [...records.entries()].find(([key]) => key.endsWith(':index'))?.[1];
     const normalSave = async (key: string, value: unknown) => { records.set(key, value); };
+    let chunkWrites = 0;
     saveSetting.mockImplementation(async (key: string, value: unknown) => {
-      if (key.includes(':chunk:')) throw new Error('simulated chunk write interruption');
+      if (key.includes(':chunk:') && ++chunkWrites === 2) {
+        throw new Error('simulated second chunk write interruption');
+      }
       records.set(key, value);
     });
 
     try {
       await expect(persistence.saveState(state({ '0': 'bmV3MQ==', '1': 'bmV3Mg==' })))
-        .rejects.toThrow('simulated chunk write interruption');
+        .rejects.toThrow('simulated second chunk write interruption');
       expect([...records.entries()].find(([key]) => key.endsWith(':index'))?.[1]).toEqual(previousIndex);
       expect(await new EncryptedFileTransferPersistence('chat-A').loadState()).toEqual(previous);
+      expect([...records.keys()].filter((key) => key.includes(':chunk:'))).toHaveLength(3);
+
+      saveSetting.mockImplementation(normalSave);
+      await persistence.saveState(state({ '0': 'bmV3MQ==', '1': 'bmV3Mg==' }));
+      expect(await persistence.loadState()).toMatchObject({
+        incoming: [{ chunks: { '0': 'bmV3MQ==', '1': 'bmV3Mg==' } }],
+      });
+      expect([...records.keys()].filter((key) => key.includes(':chunk:'))).toHaveLength(2);
     } finally {
       saveSetting.mockImplementation(normalSave);
+      vi.unstubAllGlobals();
     }
   });
 
