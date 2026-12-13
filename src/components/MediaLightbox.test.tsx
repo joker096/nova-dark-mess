@@ -32,6 +32,7 @@ describe('MediaLightbox', () => {
  });
 
  it('copies the active media URL and reports clipboard failures', async () => {
+  const originalClipboard = navigator.clipboard;
   const writeText = vi.fn().mockResolvedValue(undefined);
   Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
   const showToast = vi.fn();
@@ -45,5 +46,6 @@ describe('MediaLightbox', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Copy media URL' }));
   await Promise.resolve();
   expect(showToast).toHaveBeenCalledWith('Unable to copy media link');
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: originalClipboard });
  });
 });
