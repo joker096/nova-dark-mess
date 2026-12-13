@@ -24,7 +24,7 @@ describe('parsePersistedChatMessage', () => {
   });
 
   it('rejects invalid tombstone identifiers', () => {
-    expect(() => serializeDeletedChatMessageTombstone('')).toThrow('Invalid deleted message ID');
+    expect(() => serializeDeletedChatMessageTombstone('')).toThrow('Invalid deleted message tombstone');
     expect(() => serializeDeletedChatMessageTombstone('x'.repeat(513))).toThrow('Invalid deleted message tombstone');
     expect(() => serializeDeletedChatMessageTombstone('message-1', 'x'.repeat(257))).toThrow('Invalid deleted message tombstone');
   });
