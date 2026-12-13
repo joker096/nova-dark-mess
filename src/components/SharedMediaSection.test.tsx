@@ -1,7 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { SharedMediaSection } from './SharedMediaSection';
 import { CONTACT_PROFILES, KATIE_SHARED_MEDIA } from '../data/mockMessengerData';
+
+vi.mock('../lib/media/imageThumbnail', () => ({
+  createThumbnail: vi.fn().mockResolvedValue('data:image/jpeg;base64,thumbnail'),
+}));
+
+vi.mock('./LazyMedia', () => ({
+  LazyMedia: ({ src, alt }: { src: string; alt: string }) => <img src={src} alt={alt} />,
+}));
 
 vi.mock('../context/LanguageContext', () => ({
   useLanguage: () => ({ t: (key: string) => key }),
@@ -35,6 +43,24 @@ describe('SharedMediaSection without seeded demo contacts', () => {
 
     expect(screen.getByText(/photos & videos with chat\.newConversation/)).toBeTruthy();
     expect(screen.getByText('No media found')).toBeTruthy();
+  });
+
+  it('refreshes the gallery after generating a missing image thumbnail', async () => {
+    vi.stubEnv('PROD', true);
+    render(
+      <SharedMediaSection
+        messages={[{ id: 'message-1', images: ['https://cdn.example/photo.jpg'], time: '10:00' } as any]}
+        contactId="unknown-contact"
+        onClose={vi.fn()}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByAltText('Shared photo in chat')).toHaveAttribute(
+        'src',
+        'data:image/jpeg;base64,thumbnail',
+      );
+    });
   });
 
   it('does not leak Katie demo media when the profile has no media in production mode', () => {
