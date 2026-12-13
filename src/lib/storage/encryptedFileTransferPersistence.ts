@@ -211,7 +211,8 @@ export class EncryptedFileTransferPersistence {
           new Set(values).size === values.length;
         if (typeof recipient !== 'string' || recipient.length < 1 ||
             !Array.isArray(acked) || !validIndexes(acked) ||
-            !Array.isArray(sent) || !validIndexes(sent)) {
+            !Array.isArray(sent) || !validIndexes(sent) ||
+            acked.some((index) => !sent.includes(index))) {
           throw new Error('Invalid persisted outgoing transfer metadata');
         }
         state.outgoing.push({meta, recipient, chunks: chunks as string[], acked, sent});
@@ -231,14 +232,7 @@ export class EncryptedFileTransferPersistence {
     if (!index) return null;
     if (index.version === 2) return this.loadV2State(root, index);
     if (index.version !== 1 || !Array.isArray(index.transfers) || index.transfers.length > 64 ||
-        (index.completedIncoming !== undefined &&
-          (!Array.isArray(index.completedIncoming) || index.completedIncoming.length > 256 ||
-           index.completedIncoming.some((item) =>
-             !item || typeof item !== 'object' || !item.meta ||
-             typeof item.meta.transferId !== 'string' || item.meta.transferId.length < 1 ||
-             item.meta.transferId.length > 128 ||
-             typeof item.peer !== 'string' || item.peer.length < 1 || item.peer.length > 256
-           )))) {
+        !hasValidCompletedIncoming(index.completedIncoming)) {
       throw new Error('Invalid persisted transfer index');
     }
 
@@ -372,7 +366,8 @@ export class EncryptedFileTransferPersistence {
           new Set(values).size === values.length;
         if (typeof outgoing.recipient !== 'string' || outgoing.recipient.length < 1 ||
             outgoing.recipient.length > 256 || !validIndexes(outgoing.acked) ||
-            !validIndexes(outgoing.sent)) {
+            !validIndexes(outgoing.sent) ||
+            outgoing.acked.some((index) => !outgoing.sent.includes(index))) {
           throw new Error('Invalid outgoing transfer metadata');
         }
       }
