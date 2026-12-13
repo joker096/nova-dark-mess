@@ -436,22 +436,22 @@ export async function cleanupOrphanedAttachmentChunks(
       throw new Error('Invalid orphan attachment cleanup age');
     }
     const records = await store.listSettingRecords(ATTACHMENT_KEY_PREFIX);
-    const namespaces = new Map<string, { ownerKey: string; keys: string[]; oldestUpdatedAt: number }>();
+    const namespaces = new Map<string, { ownerKey: string; keys: string[]; newestUpdatedAt: number }>();
 
     for (const record of records) {
-      const match = /^(received_attachment_v2:.+):staging:([a-f0-9]{32}|[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}):chunk:(\\d+)$/.exec(record.key);
+      const match = /^(received_attachment_v2:.+):staging:([a-f0-9]{32}|[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}):chunk:(\d+)$/.exec(record.key);
       if (!match || !Number.isFinite(record.updatedAt) || record.updatedAt <= 0) continue;
       const ownerKey = match[1];
       const stagingPrefix = `${ownerKey}:staging:${match[2]}`;
       const current = namespaces.get(stagingPrefix);
       if (current) {
         current.keys.push(record.key);
-        current.oldestUpdatedAt = Math.min(current.oldestUpdatedAt, record.updatedAt);
+        current.newestUpdatedAt = Math.max(current.newestUpdatedAt, record.updatedAt);
       } else {
         namespaces.set(stagingPrefix, {
           ownerKey,
           keys: [record.key],
-          oldestUpdatedAt: record.updatedAt,
+          newestUpdatedAt: record.updatedAt,
         });
       }
     }
@@ -459,10 +459,7 @@ export async function cleanupOrphanedAttachmentChunks(
     let deletedCount = 0;
     for (const [stagingPrefix, namespace] of namespaces) {
       // If any chunk is recent, treat the whole namespace as active.
-      const newestUpdatedAt = Math.max(...namespace.keys.map((key) =>
-        records.find((record) => record.key === key)?.updatedAt ?? now,
-      ));
-      if (newestUpdatedAt > now - retentionMs) continue;
+      if (namespace.newestUpdatedAt > now - retentionMs) continue;
 
       let manifest: StoredAttachmentManifestV2 | null;
       try {
