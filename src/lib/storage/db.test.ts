@@ -253,6 +253,28 @@ describe('EncryptedDatabase', () => {
     });
   });
 
+  it('preserves cleanup-pending tombstones through encrypted backup and restore', async () => {
+    const db = await openDb();
+    const payload = JSON.stringify({
+      kind: 'chat-message-deleted-v1',
+      id: 'msg-backup-tombstone',
+      storageKey: 'received_attachment_v2:transfer-backup',
+    });
+    await db.saveEncryptedMessage('chat-backup', 'msg-backup-tombstone', payload, undefined, true);
+
+    const snapshot = await db.exportSnapshot();
+    expect(snapshot.messages[0].cleanupPending).toBe(true);
+
+    await db.importSnapshot(snapshot);
+    const pending = await db.getExpiredEncryptedMessages();
+    expect(pending).toHaveLength(1);
+    expect(pending[0]).toMatchObject({
+      id: 'msg-backup-tombstone',
+      cleanupPending: true,
+      payload,
+    });
+  });
+
   it('retains expired ciphertext across database restart for attachment-aware cleanup', async () => {
     const db = new EncryptedDatabase();
     const masterKey = await deriveTestKey();
