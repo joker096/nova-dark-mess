@@ -302,9 +302,24 @@ export class EncryptedFileTransferPersistence {
         else (chunks as string[])[i] = value;
       }
       if (item.direction === 'incoming') {
-        state.incoming.push({ ...(record as Omit<SerializedIncomingTransfer, 'chunks'>), chunks: chunks as Record<string, string> });
+        const incoming = record as Omit<SerializedIncomingTransfer, 'chunks'>;
+        if (typeof incoming.peer !== 'string' || incoming.peer.length < 1 || incoming.peer.length > 256) {
+          throw new Error('Invalid persisted incoming peer');
+        }
+        state.incoming.push({ ...incoming, chunks: chunks as Record<string, string> });
       } else {
-        state.outgoing.push({ ...(record as Omit<SerializedOutgoingTransfer, 'chunks'>), chunks: chunks as string[] });
+        const outgoing = record as Omit<SerializedOutgoingTransfer, 'chunks'>;
+        const validIndexes = (values: unknown): values is number[] =>
+          Array.isArray(values) &&
+          values.every((value) => Number.isSafeInteger(value) && value >= 0 && value < meta.totalChunks) &&
+          new Set(values).size === values.length;
+        if (typeof outgoing.recipient !== 'string' || outgoing.recipient.length < 1 ||
+            outgoing.recipient.length > 256 || !validIndexes(outgoing.acked) ||
+            !validIndexes(outgoing.sent) ||
+            outgoing.acked.some((index) => !outgoing.sent.includes(index))) {
+          throw new Error('Invalid persisted outgoing transfer metadata');
+        }
+        state.outgoing.push({ ...outgoing, chunks: chunks as string[] });
       }
     }
     return state;
