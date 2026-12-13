@@ -60,6 +60,12 @@ function chunkStorageKey(key: string, index: number): string {
   return `${key}:chunk:${index}`;
 }
 
+function createStagingPrefix(key: string): string {
+  const random = crypto.getRandomValues(new Uint8Array(16));
+  const suffix = Array.from(random, (byte) => byte.toString(16).padStart(2, '0')).join('');
+  return `${key}:staging:${suffix}`;
+}
+
 function isManifest(value: unknown, expectedKey?: string): value is StoredAttachmentManifestV2 {
   if (!value || typeof value !== 'object') return false;
   const manifest = value as Partial<StoredAttachmentManifestV2>;
@@ -78,7 +84,7 @@ function isManifest(value: unknown, expectedKey?: string): value is StoredAttach
     (manifest.chunkPrefix === undefined ||
       (typeof manifest.chunkPrefix === 'string' &&
         manifest.chunkPrefix.startsWith(expectedKey ? `${expectedKey}:staging:` : ATTACHMENT_KEY_PREFIX) &&
-        manifest.chunkPrefix.length <= (expectedKey ? expectedKey.length + 45 : ATTACHMENT_KEY_PREFIX.length + 173)));
+        manifest.chunkPrefix.length <= (expectedKey ? expectedKey.length + 41 : ATTACHMENT_KEY_PREFIX.length + 169)));
 }
 
 export async function persistReceivedAttachment(
@@ -95,7 +101,7 @@ export async function persistReceivedAttachment(
   const key = attachmentStorageKey(transferId);
   const chunkCount = Math.ceil(data.byteLength / CHUNK_BYTES);
   const previousManifest = await store.loadSetting<StoredAttachmentManifestV2>(key);
-  const stagingPrefix = `${key}:staging:${crypto.randomUUID()}`;
+  const stagingPrefix = createStagingPrefix(key);
   const manifest: StoredAttachmentManifestV2 = {
     version: 2,
     name: name.slice(0, 255),
