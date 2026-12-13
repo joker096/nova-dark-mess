@@ -2961,6 +2961,33 @@ const longPressTimerRef = useRef<number | null>(null);
   const DELETE_ANIMATION_MS = 300;
   const DELETE_UNDO_MS = 5000;
 
+  const restoreMessageAfterFailedDelete = async (message: ChatMessage, index: number) => {
+    deletedMessageIdsRef.current.delete(message.id);
+    let restored = message;
+    const storageKey = message.document?.storageKey;
+    if (storageKey) {
+      try {
+        const attachment = await createReceivedAttachmentObjectUrl(storageKey);
+        if (attachment) {
+          restored = {
+            ...message,
+            document: { ...message.document!, name: attachment.name, url: attachment.url },
+          };
+          receivedFileUrlsRef.current.add(attachment.url);
+        }
+      } catch (error) {
+        console.warn('Failed deletion rollback could not restore attachment preview:', error);
+      }
+    }
+    if (activeChatIdRef.current !== chatId) return;
+    setMessages((current) => {
+      if (current.some((item) => item.id === restored.id)) return current;
+      const next = [...current];
+      next.splice(Math.min(index, next.length), 0, restored);
+      return next;
+    });
+  };
+
   const handleDeleteMessage = (msgId: string, forEveryone: boolean = true) => {
     if (editingMsgId === msgId) handleCancelEdit();
 
@@ -3000,6 +3027,7 @@ const longPressTimerRef = useRef<number | null>(null);
           const previous = deletedUndo?.message;
           if (previous) {
             const finalizePreviousDeletion = async () => {
+              let tombstoneCommitted = false;
               try {
                 if (!dbInstance.isReady()) throw new Error('Secure storage is locked; previous deletion cleanup is deferred');
                 await dbInstance.saveEncryptedMessage(
@@ -3007,6 +3035,7 @@ const longPressTimerRef = useRef<number | null>(null);
                   previous.id,
                   serializeDeletedChatMessageTombstone(previous.id, previous.document?.storageKey),
                 );
+                tombstoneCommitted = true;
                 if (previous.document?.storageKey) {
                   await deleteReceivedAttachment(previous.document.storageKey);
                 }
@@ -3014,6 +3043,12 @@ const longPressTimerRef = useRef<number | null>(null);
                 deletedMessageIdsRef.current.delete(previous.id);
               } catch (error) {
                 console.error('Previous deleted message cleanup failed:', error);
+                if (!tombstoneCommitted) {
+                  await restoreMessageAfterFailedDelete(previous, deletedUndo?.index ?? 0);
+                  triggerPinnedToast('Previous deletion was rolled back because secure storage is unavailable.');
+                } else {
+                  triggerPinnedToast('Previous deletion is recorded; attachment cleanup will retry when the chat opens.');
+                }
               }
             };
             if (previous.document?.url?.startsWith('blob:')) {
@@ -3031,6 +3066,7 @@ const longPressTimerRef = useRef<number | null>(null);
             URL.revokeObjectURL(removed.document.url);
           }
           const cleanup = async () => {
+            let tombstoneCommitted = false;
             try {
               if (!dbInstance.isReady()) throw new Error('Secure storage is locked; deletion cleanup is deferred');
               // Commit the encrypted tombstone first. If attachment cleanup or
@@ -3041,16 +3077,20 @@ const longPressTimerRef = useRef<number | null>(null);
                 msgId,
                 serializeDeletedChatMessageTombstone(msgId, removed?.document?.storageKey),
               );
+              tombstoneCommitted = true;
               if (removed?.document?.storageKey) {
                 await deleteReceivedAttachment(removed.document.storageKey);
               }
               await dbInstance.deleteEncryptedMessage(msgId);
               deletedMessageIdsRef.current.delete(msgId);
             } catch (error) {
-              // Keep the tombstone while durable cleanup is incomplete: a
-              // later history restore must not resurrect this deleted row.
               console.error('Deleted message cleanup failed:', error);
-              triggerPinnedToast('Deleted message cleanup failed: ' + (error instanceof Error ? error.message : String(error)));
+              if (!tombstoneCommitted) {
+                await restoreMessageAfterFailedDelete(removed!, index);
+                triggerPinnedToast('Deletion was rolled back because secure storage is unavailable.');
+              } else {
+                triggerPinnedToast('Deletion is recorded; attachment cleanup will retry when the chat opens.');
+              }
             }
           };
           void cleanup();
