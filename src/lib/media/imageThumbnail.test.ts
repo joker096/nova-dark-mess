@@ -138,6 +138,13 @@ describe('createThumbnail', () => {
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:mock-url');
   });
 
+
+  it('rejects an image element that has already failed to load', async () => {
+    (mockImage as { complete: boolean }).complete = true;
+    Object.defineProperty(mockImage, 'naturalWidth', { configurable: true, value: 0 });
+    await expect(createThumbnail(mockImage)).rejects.toThrow('Failed to load image element');
+  });
+
   it('rejects when image fails to load', async () => {
     const promise = createThumbnail('data:image/png;base64=xxx');
     triggerError();
