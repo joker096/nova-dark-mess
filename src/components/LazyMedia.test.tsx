@@ -83,6 +83,7 @@ describe('LazyMedia', () => {
     const { container, rerender } = render(
       <LazyMedia src="https://example.invalid/old.png" alt="Profile avatar" eager />,
     );
+    await waitFor(() => expect(container.querySelector('img')?.getAttribute('src')).toBe('https://example.invalid/old.png'));
     fireEvent.error(container.querySelector('img')!);
     expect(container.querySelector('img')).toBeNull();
 
