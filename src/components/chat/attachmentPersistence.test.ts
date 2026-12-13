@@ -91,6 +91,36 @@ describe('encrypted received attachment persistence', () => {
     expect(store.values.has(`${key}:chunk:0`)).toBe(false);
   });
 
+  it('continues to read attachments written by the previous single-record format', async () => {
+    const store = createStore();
+    const key = 'received_attachment_v1:legacy-transfer';
+    store.values.set(key, {
+      version: 1,
+      name: 'legacy.txt',
+      mimeType: 'text/plain',
+      size: 3,
+      base64: btoa('old'),
+    });
+    const restored = await loadReceivedAttachment(key, store);
+    expect(restored).toEqual({
+      name: 'legacy.txt',
+      mimeType: 'text/plain',
+      data: new Uint8Array([111, 108, 100]),
+    });
+  });
+
+  it('rejects oversized encoded chunks before base64 decoding', async () => {
+    const store = createStore();
+    const key = await persistReceivedAttachment('oversized-record', 'a.bin', 'application/octet-stream', new Uint8Array([1, 2]), store);
+    store.values.set(`${key}:chunk:0`, {
+      version: 1,
+      index: 0,
+      byteLength: 2,
+      base64: 'A'.repeat(100_000),
+    });
+    await expect(loadReceivedAttachment(key, store)).rejects.toThrow('missing or invalid');
+  });
+
   it('creates a downloadable object URL with the requested MIME type', () => {
     const create = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:test-attachment');
     const url = createAttachmentObjectUrl(new Uint8Array([1, 2]), 'image/png');
