@@ -111,6 +111,8 @@ export interface DocumentAttachment {
   size: string;
   type: 'pdf' | 'doc' | 'sheet' | 'zip' | 'other';
   url?: string;
+  /** Encrypted local-store key; survives app restarts while the vault is unlocked. */
+  storageKey?: string;
 }
 
 export interface PollOption {
