@@ -5,6 +5,7 @@ import {
   attachmentStorageKey,
   createAttachmentObjectUrl,
   createAttachmentObjectUrlFromChunks,
+  cleanupOrphanedAttachmentChunks,
   createReceivedAttachmentObjectUrl,
   deleteReceivedAttachment,
   loadReceivedAttachment,
@@ -14,11 +15,24 @@ import {
 
 function createStore() {
   const values = new Map<string, unknown>();
+  const timestamps = new Map<string, number>();
   return {
     values,
-    saveSetting: vi.fn(async (key: string, value: unknown) => { values.set(key, value); }),
+    timestamps,
+    saveSetting: vi.fn(async (key: string, value: unknown) => {
+      values.set(key, value);
+      timestamps.set(key, Date.now());
+    }),
     loadSetting: vi.fn(async <T>(key: string) => (values.get(key) as T | undefined) ?? null),
-    deleteSetting: vi.fn(async (key: string) => { values.delete(key); }),
+    deleteSetting: vi.fn(async (key: string) => {
+      values.delete(key);
+      timestamps.delete(key);
+    }),
+    listSettingRecords: vi.fn(async (prefix: string) =>
+      [...values.keys()]
+        .filter((key) => key.startsWith(prefix))
+        .map((key) => ({ key, updatedAt: timestamps.get(key) ?? Date.now() })),
+    ),
   };
 }
 
@@ -430,4 +444,55 @@ describe('encrypted received attachment persistence', () => {
     expect(create).toHaveBeenCalledOnce();
     create.mockRestore();
   });
+  it('removes stale staging chunks only when their namespace is not committed', async () => {
+    const store = createStore();
+    const owner = attachmentStorageKey('orphan-staging');
+    const stalePrefix = `${owner}:staging:${'a'.repeat(32)}`;
+    const activePrefix = `${owner}:staging:${'b'.repeat(32)}`;
+    const staleChunk = `${stalePrefix}:chunk:0`;
+    const activeChunk = `${activePrefix}:chunk:0`;
+    store.values.set(staleChunk, { version: 1, index: 0, byteLength: 1, base64: 'AQ==' });
+    store.values.set(activeChunk, { version: 1, index: 0, byteLength: 1, base64: 'AQ==' });
+    store.values.set(owner, {
+      version: 2,
+      name: 'live.bin',
+      mimeType: 'application/octet-stream',
+      size: 1,
+      chunkBytes: 1024 * 1024,
+      chunkCount: 1,
+      chunkPrefix: activePrefix,
+    });
+    const old = 1_000;
+    store.timestamps.set(staleChunk, old);
+    store.timestamps.set(activeChunk, old);
+    store.timestamps.set(owner, old);
+
+    const deleted = await cleanupOrphanedAttachmentChunks(store, 10_000_000, 5_000);
+
+    expect(deleted).toBe(1);
+    expect(store.values.has(staleChunk)).toBe(false);
+    expect(store.values.has(activeChunk)).toBe(true);
+    expect(store.values.has(owner)).toBe(true);
+  });
+
+  it('keeps recent staging chunks and refuses cleanup when a manifest is corrupt', async () => {
+    const store = createStore();
+    const recentOwner = attachmentStorageKey('recent-staging');
+    const corruptOwner = attachmentStorageKey('corrupt-staging');
+    const recentChunk = `${recentOwner}:staging:${'c'.repeat(32)}:chunk:0`;
+    const corruptChunk = `${corruptOwner}:staging:${'d'.repeat(32)}:chunk:0`;
+    store.values.set(recentChunk, { version: 1 });
+    store.values.set(corruptChunk, { version: 1 });
+    store.values.set(corruptOwner, { version: 999 });
+    store.timestamps.set(recentChunk, 9_500);
+    store.timestamps.set(corruptChunk, 1_000);
+    store.timestamps.set(corruptOwner, 1_000);
+
+    const deleted = await cleanupOrphanedAttachmentChunks(store, 10_000, 5_000);
+
+    expect(deleted).toBe(0);
+    expect(store.values.has(recentChunk)).toBe(true);
+    expect(store.values.has(corruptChunk)).toBe(true);
+  });
+
 });
