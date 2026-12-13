@@ -1113,6 +1113,9 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         expiredCleanupRef.current.add(message);
         secureWipeMessage(message);
         if (dbInstance.isReady()) {
+          if (message.document?.storageKey) {
+            void deleteReceivedAttachment(message.document.storageKey).catch((error: unknown) => console.error('Expired attachment cleanup failed:', error));
+          }
           void dbInstance.deleteEncryptedMessage(message.id).catch((error: unknown) => {
             console.error('Failed to remove expired encrypted message:', error);
             if (active) {
@@ -2886,7 +2889,14 @@ const longPressTimerRef = useRef<number | null>(null);
       if (removed) {
         setDeletedUndo({ message: removed, index });
         if (undoDeleteTimer.current) cancelScheduledTimeout(undoDeleteTimer.current);
-        undoDeleteTimer.current = scheduleTimeout(() => setDeletedUndo(null), DELETE_UNDO_MS);
+        undoDeleteTimer.current = scheduleTimeout(() => {
+          setDeletedUndo(null);
+          if (forEveryone && removed?.document?.storageKey) {
+            void deleteReceivedAttachment(removed.document.storageKey).catch((error: unknown) => {
+              console.error('Deleted attachment cleanup failed:', error);
+            });
+          }
+        }, DELETE_UNDO_MS);
       }
     }, DELETE_ANIMATION_MS);
   };
