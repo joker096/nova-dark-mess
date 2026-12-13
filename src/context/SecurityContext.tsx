@@ -718,11 +718,9 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         throw new Error('Backup contains an invalid identity');
       }
 
-      await saveStoredIdentity(restored.identity);
-      sessionsRef.current = {};
-      setRatchetSessions({});
-      setIdentity(restored.identity);
-
+      // Restore encrypted records first. importSnapshot validates and swaps
+      // all IndexedDB stores in one transaction, so a failed restore leaves the
+      // current identity and its usable vault untouched.
       if (restored.data) {
         if (!storageReadyRef.current) {
           throw new Error('Encrypted local storage is unavailable for restore');
@@ -734,9 +732,14 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         setTotpSecret(restoredSecret ?? generateTOTPSecret());
         setIs2FAEnabled(restoredEnabled);
       } else if (storageReadyRef.current) {
-        await dbInstance.clearSessions().catch(() => undefined);
-        await dbInstance.clearPreKeys().catch(() => undefined);
+        await dbInstance.clearSessions();
+        await dbInstance.clearPreKeys();
       }
+
+      await saveStoredIdentity(restored.identity);
+      sessionsRef.current = {};
+      setRatchetSessions({});
+      setIdentity(restored.identity);
 
       return restored;
     },
