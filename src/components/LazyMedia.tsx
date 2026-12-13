@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useLayoutEffect } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { mediaCache } from '../lib/media/mediaCache';
 
 export interface LazyMediaProps {
@@ -35,10 +35,9 @@ export function LazyMedia({
 }: LazyMediaProps) {
   const imageRef = useRef<HTMLImageElement>(null);
   const placeholderRef = useRef<HTMLDivElement>(null);
-  const cacheAbortRef = useRef<AbortController | null>(null);
   const [visibleSrc, setVisibleSrc] = useState<string | null>(eager ? src : null);
   const [errorSrc, setErrorSrc] = useState<string | null>(null);
-  const [cachedPreview, setCachedPreview] = useState<{ source: string; url: string } | null>(null);
+  const [loadedMedia, setLoadedMedia] = useState<{ source: string; url: string } | null>(null);
 
   const hasSource = Boolean(src && src.trim());
   const hasError = errorSrc === src;
@@ -67,29 +66,69 @@ export function LazyMedia({
     return () => observer.disconnect();
   }, [src, hasSource, eager, isVisible, hasError]);
 
+  // Fetch remote media once, then render its Blob URL. Loading the original
+  // URL in <img> and fetching it again in onLoad doubled network traffic.
+  // A source-scoped controller prevents stale responses from winning after a
+  // rapid source switch or unmount.
   useEffect(() => {
-    const controller = new AbortController();
-    cacheAbortRef.current = controller;
-    return () => {
-      controller.abort();
-      if (cacheAbortRef.current === controller) cacheAbortRef.current = null;
-    };
-  }, [src]);
+    if (!hasSource || !isVisible) return;
+    if (src.startsWith('blob:') || src.startsWith('data:')) {
+      setLoadedMedia({ source: src, url: src });
+      return;
+    }
 
-  // Reuse cached bytes before asking the browser to fetch the original URL.
-  // The object URL is scoped to this component/source and always revoked.
-  useLayoutEffect(() => {
-    if (!hasSource || !isVisible || src.startsWith('blob:') || src.startsWith('data:')) return;
-    const cached = mediaCache.get(src);
-    if (!cached) return;
-    const buffer = cached.data.buffer.slice(
-      cached.data.byteOffset,
-      cached.data.byteOffset + cached.data.byteLength,
-    ) as ArrayBuffer;
-    const objectUrl = URL.createObjectURL(new Blob([buffer], { type: cached.mime }));
-    setCachedPreview({ source: src, url: objectUrl });
-    return () => URL.revokeObjectURL(objectUrl);
+    const controller = new AbortController();
+    let ownedObjectUrl: string | null = null;
+    let active = true;
+
+    const load = async () => {
+      try {
+        const cached = mediaCache.get(src);
+        let blob: Blob;
+        if (cached) {
+          const buffer = cached.data.buffer.slice(
+            cached.data.byteOffset,
+            cached.data.byteOffset + cached.data.byteLength,
+          ) as ArrayBuffer;
+          blob = new Blob([buffer], { type: cached.mime });
+        } else {
+          const response = await fetch(src, {
+            signal: controller.signal,
+            credentials: 'omit',
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          blob = await response.blob();
+          if (controller.signal.aborted || !active) return;
+          const bytes = new Uint8Array(await blob.arrayBuffer());
+          if (controller.signal.aborted || !active) return;
+          mediaCache.set(
+            src,
+            bytes,
+            blob.type || response.headers.get('content-type') || 'application/octet-stream',
+          );
+        }
+
+        if (controller.signal.aborted || !active) return;
+        ownedObjectUrl = URL.createObjectURL(blob);
+        setLoadedMedia({ source: src, url: ownedObjectUrl });
+      } catch {
+        if (!controller.signal.aborted && active) {
+          // Preserve the browser's normal image loading path when fetch is
+          // blocked by CORS or a transient network error.
+          setLoadedMedia({ source: src, url: src });
+        }
+      }
+    };
+
+    setLoadedMedia((current) => current?.source === src ? current : null);
+    void load();
+    return () => {
+      active = false;
+      controller.abort();
+      if (ownedObjectUrl) URL.revokeObjectURL(ownedObjectUrl);
+    };
   }, [src, hasSource, isVisible]);
+
 
   const renderPlaceholder = (observe: boolean) => (
     <div
@@ -107,27 +146,8 @@ export function LazyMedia({
 
   if (!hasSource || hasError) return renderPlaceholder(false);
   if (!isVisible) return renderPlaceholder(true);
+  if (loadedMedia?.source !== src) return renderPlaceholder(false);
 
-  const handleLoad = async () => {
-    if (!/^https?:\\/\\//i.test(src) || mediaCache.has(src)) return;
-    const controller = cacheAbortRef.current;
-    const element = imageRef.current;
-    if (!controller || controller.signal.aborted || !element?.complete || element.naturalWidth === 0) return;
-
-    try {
-      const response = await fetch(src, { signal: controller.signal, credentials: 'omit' });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const blob = await response.blob();
-      const bytes = new Uint8Array(await blob.arrayBuffer());
-      if (!controller.signal.aborted && imageRef.current === element) {
-        mediaCache.set(src, bytes, blob.type || response.headers.get('content-type') || 'application/octet-stream');
-      }
-    } catch (error) {
-      if (!(error instanceof DOMException && error.name === 'AbortError')) {
-        // Cache failures are non-fatal; the browser-rendered image remains usable.
-      }
-    }
-  };
 
   const handleError = () => {
     setErrorSrc(src);
@@ -140,13 +160,12 @@ export function LazyMedia({
         imageRef.current = element;
         if (imgRef && typeof imgRef === 'object') imgRef.current = element;
       }}
-      src={cachedPreview?.source === src ? cachedPreview.url : src}
+      src={loadedMedia.url}
       alt={alt}
       style={style}
       className={className}
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"
-      onLoad={handleLoad}
       onError={handleError}
       onClick={onClick}
       draggable={draggable}
