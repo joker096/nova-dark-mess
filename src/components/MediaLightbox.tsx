@@ -22,6 +22,7 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
   onPrevious: handlePrev, onNext: handleNext, onCloseGallery, onJumpToMessage, showToast,
 }) => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const downloadAbortRef = useRef<AbortController | null>(null);
   const {
     zoom, dragging, imgRef, containerRef, setZoomScale, handleZoomWheel,
     handleZoomDoubleClick, handleZoomPointerDown, handleZoomPointerMove, handleZoomPointerUp,
@@ -55,8 +56,12 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
   }, [handleNext, handlePrev, onClose]);
 
   useEffect(() => {
+    const controller = new AbortController();
+    downloadAbortRef.current = controller;
     const video = videoRef.current;
     return () => {
+      controller.abort();
+      if (downloadAbortRef.current === controller) downloadAbortRef.current = null;
       if (video) {
         video.pause();
         video.removeAttribute('src');
@@ -103,10 +108,12 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
               onClick={async (event) => {
                 event.stopPropagation();
                 try {
-                  const result = await downloadMedia(activeLightboxItem.url);
+                  const result = await downloadMedia(activeLightboxItem.url, undefined, downloadAbortRef.current?.signal);
                   showToast(result === 'downloaded' ? 'Download started' : 'Opening media link');
-                } catch {
-                  showToast('Unable to download this media');
+                } catch (error) {
+                  if (!(error instanceof DOMException && error.name === 'AbortError')) {
+                    showToast('Unable to download this media');
+                  }
                 }
               }}
               className="w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer"
