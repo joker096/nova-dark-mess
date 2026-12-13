@@ -21,13 +21,16 @@ export interface StoredEncryptedMessage {
   encryptedData: EncryptedData;
   timestamp: number;
   expiresAt?: number;
+  /** Durable cleanup work marker for tombstones whose attachment cleanup is pending. */
+  cleanupPending?: boolean;
 }
 
 export interface ExpiredEncryptedMessage {
   id: string;
   chatId: string;
   payload: string;
-  expiresAt: number;
+  expiresAt?: number;
+  cleanupPending?: boolean;
 }
 
 interface StoredEncryptedRecord {
@@ -290,6 +293,7 @@ export class EncryptedDatabase {
     messageId: string,
     payloadJson: string,
     expiresAt?: number,
+    cleanupPending = false,
   ): Promise<void> {
     const db = this.db;
     const masterKey = this.masterKey;
@@ -310,6 +314,7 @@ export class EncryptedDatabase {
         encryptedData,
         timestamp: Date.now(),
         expiresAt,
+        cleanupPending: cleanupPending || undefined,
       };
       const req = tx.objectStore(STORE_MESSAGES).put(record);
       req.onerror = () => reject(req.error);
@@ -402,7 +407,7 @@ export class EncryptedDatabase {
       const request = tx.objectStore(STORE_MESSAGES).getAll();
       request.onsuccess = () => {
         const expired = (request.result as StoredEncryptedMessage[]).filter(
-          (record) => record.expiresAt !== undefined && record.expiresAt <= now,
+          (record) => record.cleanupPending === true || (record.expiresAt !== undefined && record.expiresAt <= now),
         );
         resolve(expired);
       };
@@ -419,7 +424,8 @@ export class EncryptedDatabase {
       expired.push({
         id: record.id,
         chatId: record.chatId,
-        expiresAt: record.expiresAt!,
+        expiresAt: record.expiresAt,
+        cleanupPending: record.cleanupPending,
         payload: await decryptAESGCM(record.encryptedData, masterKey),
       });
     }
