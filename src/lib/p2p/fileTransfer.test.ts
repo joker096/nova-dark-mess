@@ -326,6 +326,67 @@ describe('FileTransferManager', () => {
     expect(send.mock.calls.some(([, message]) => message.type === 'file_complete' && message.transferId === id)).toBe(true);
   });
 
+  it('coalesces finalization when resume and the last chunk arrive concurrently', async () => {
+    const send = vi.fn();
+    let releaseSave!: () => void;
+    let saveStarted!: () => void;
+    const saveGate = new Promise<void>((resolve) => { releaseSave = resolve; });
+    const started = new Promise<void>((resolve) => { saveStarted = resolve; });
+    const sender = new FileTransferManager({ chunkSize: 4, sendToPeer: send });
+    const onCompleteChunks = vi.fn(async () => {
+      saveStarted();
+      await saveGate;
+    });
+    const receiver = new FileTransferManager({ chunkSize: 4, sendToPeer: send, onCompleteChunks });
+    const id = await sender.startTransfer('peer', 'coalesce.bin', encoder.encode('done'));
+    const messages = send.mock.calls.map(([, message]) => message);
+    const meta = messages.find((message) => message.type === 'file_meta')!;
+    const chunk = messages.find((message) => message.type === 'file_chunk')!;
+
+    await receiver.handleIncoming('peer', { type: 'file_meta', meta: meta.meta });
+    const receiving = receiver.handleIncoming('peer', chunk);
+    await started;
+    const resuming = receiver.resumeAllTransfers();
+    await Promise.resolve();
+    expect(onCompleteChunks).toHaveBeenCalledOnce();
+
+    releaseSave();
+    await Promise.all([receiving, resuming]);
+
+    expect(onCompleteChunks).toHaveBeenCalledOnce();
+    expect(receiver.getIncoming(id)).toBeUndefined();
+    expect(send.mock.calls.filter(([, message]) => message.type === 'file_complete' && message.transferId === id)).toHaveLength(1);
+  });
+
+  it('retains verified chunks when the completion acknowledgement cannot be sent', async () => {
+    let failCompletion = true;
+    const send = vi.fn(async (_peer: string, message: FileTransferMessage) => {
+      if (message.type === 'file_complete' && failCompletion) {
+        failCompletion = false;
+        throw new Error('peer offline');
+      }
+    });
+    const onError = vi.fn();
+    const sender = new FileTransferManager({ chunkSize: 4, sendToPeer: send });
+    const receiver = new FileTransferManager({ chunkSize: 4, sendToPeer: send, onError });
+    const id = await sender.startTransfer('peer', 'ack-retry.bin', encoder.encode('done'));
+    const messages = send.mock.calls.map(([, message]) => message);
+    const meta = messages.find(([, message]) => message.type === 'file_meta')![1];
+    const chunk = messages.find(([, message]) => message.type === 'file_chunk')![1];
+
+    await receiver.handleIncoming('peer', { type: 'file_meta', meta: meta.meta });
+    await receiver.handleIncoming('peer', chunk);
+
+    expect(receiver.getIncoming(id)?.received.size).toBe(1);
+    expect(receiver.getIncoming(id)?.encodedChunks.get(0)).toBe(chunk.data);
+    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ message: 'peer offline' }), id);
+
+    await receiver.resumeAllTransfers();
+
+    expect(receiver.getIncoming(id)).toBeUndefined();
+    expect(send.mock.calls.filter(([, message]) => message.type === 'file_complete' && message.transferId === id)).toHaveLength(2);
+  });
+
   it('does not re-encode previously received chunks for later persistence snapshots', async () => {
     const send = vi.fn();
     const sender = new FileTransferManager({ chunkSize: 4, sendToPeer: send });
