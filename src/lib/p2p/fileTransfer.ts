@@ -140,6 +140,8 @@ export class FileTransferManager {
 
   private savePending: Promise<void> | null = null;
   private saveAgain = false;
+  // A retransmitted chunk must not be ACKed until the first copy is durable.
+  private readonly pendingChunkSaves = new Map<string, Promise<void>>();
   private readonly stateReady: Promise<void>;
 
   constructor(options: FileTransferOptions = {}) {
@@ -466,6 +468,21 @@ export class FileTransferManager {
         if (incoming.peer !== from) return;
         if (!Number.isInteger(message.index) || message.index < 0 || message.index >= incoming.meta.totalChunks) return;
         if (incoming.received.has(message.index)) {
+          // A concurrent duplicate can arrive while the first copy is still being
+          // persisted. Never ACK it until that durable write has completed.
+          const pendingKey = JSON.stringify([message.transferId, message.index]);
+          const pendingSave = this.pendingChunkSaves.get(pendingKey);
+          if (pendingSave) {
+            try {
+              await pendingSave;
+            } catch {
+              // The first handler rejects and removes the transfer on save failure.
+              return;
+            }
+          }
+          if (this.incoming.get(message.transferId) !== incoming || !incoming.received.has(message.index)) {
+            return;
+          }
           // ACK retransmitted chunks too: the original ACK may have been lost.
           await this.sendToPeer?.(from, { type: 'file_ack', transferId: message.transferId, index: message.index });
           return;
@@ -513,7 +530,16 @@ export class FileTransferManager {
         // durably stored. Otherwise a sender can discard the only retry copy
         // while a receiver crash loses the final unpersisted chunk.
         try {
-          await this.markDirty();
+          const pendingKey = JSON.stringify([message.transferId, message.index]);
+          const pendingSave = this.markDirty();
+          this.pendingChunkSaves.set(pendingKey, pendingSave);
+          try {
+            await pendingSave;
+          } finally {
+            if (this.pendingChunkSaves.get(pendingKey) === pendingSave) {
+              this.pendingChunkSaves.delete(pendingKey);
+            }
+          }
         } catch (error) {
           this.incoming.delete(message.transferId);
           const reason = error instanceof Error ? error.message : 'incoming transfer persistence failed';
