@@ -455,4 +455,50 @@ describe('EncryptedFileTransferPersistence', () => {
     expect(await new EncryptedFileTransferPersistence('chat-A').loadState())
       .toEqual(await persistence.loadState());
   });
+
+  it('fails closed when cross-context lock acquisition is denied', async () => {
+    const persistence = new EncryptedFileTransferPersistence('chat-A');
+    await persistence.saveState(state({ '0': 'YWJjZA==', '1': 'ZWZnaA==' }));
+    const indexKey = [...records.keys()].find((key) => key.endsWith(':index'));
+    const previousIndex = records.get(indexKey!);
+    const previousState = await new EncryptedFileTransferPersistence('chat-A').loadState();
+    saveSetting.mockClear();
+    vi.stubGlobal('navigator', {
+      locks: {
+        request: async () => { throw new Error('lock acquisition denied'); },
+      },
+    });
+
+    try {
+      await expect(persistence.saveState(state({ '0': 'bmV3MQ==', '1': 'bmV3Mg==' })))
+        .rejects.toThrow('lock acquisition denied');
+      expect(saveSetting).not.toHaveBeenCalled();
+      expect(records.get(indexKey!)).toEqual(previousIndex);
+      expect(await new EncryptedFileTransferPersistence('chat-A').loadState()).toEqual(previousState);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('does not clear the active pointer when cross-context lock acquisition fails', async () => {
+    const persistence = new EncryptedFileTransferPersistence('chat-A');
+    await persistence.saveState(state({ '0': 'YWJjZA==', '1': 'ZWZnaA==' }));
+    const indexKey = [...records.keys()].find((key) => key.endsWith(':index'));
+    const previousIndex = records.get(indexKey!);
+    deleteSetting.mockClear();
+    vi.stubGlobal('navigator', {
+      locks: {
+        request: async () => { throw new Error('lock acquisition denied'); },
+      },
+    });
+
+    try {
+      await expect(persistence.clearState()).rejects.toThrow('lock acquisition denied');
+      expect(deleteSetting).not.toHaveBeenCalled();
+      expect(records.get(indexKey!)).toEqual(previousIndex);
+      expect(await new EncryptedFileTransferPersistence('chat-A').loadState()).not.toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });
