@@ -1267,8 +1267,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           try {
             await cleanupExpiredChatMessage(chatId, cleanupMessage, {
               isReady: () => dbInstance.isReady(),
-              saveEncryptedMessage: (targetChatId, messageId, payload) =>
-                dbInstance.saveEncryptedMessage(targetChatId, messageId, payload),
+              saveEncryptedMessage: (targetChatId, messageId, payload, cleanupPending) =>
+                dbInstance.saveEncryptedMessage(targetChatId, messageId, payload, undefined, cleanupPending),
               deleteAttachment: (storageKey) => deleteReceivedAttachment(storageKey),
               deleteEncryptedMessage: (messageId) => dbInstance.deleteEncryptedMessage(messageId),
             });
@@ -3100,7 +3100,7 @@ const longPressTimerRef = useRef<number | null>(null);
                   await restoreMessageAfterFailedDelete(previous, deletedUndo?.index ?? 0);
                   triggerPinnedToast('Previous deletion was rolled back because secure storage is unavailable.');
                 } else {
-                  triggerPinnedToast('Previous deletion is recorded; attachment cleanup will retry when the chat opens.');
+                  triggerPinnedToast('Previous deletion is recorded; attachment cleanup will retry after the next vault unlock.');
                 }
               }
             };
