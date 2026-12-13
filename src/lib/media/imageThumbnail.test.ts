@@ -126,6 +126,18 @@ describe('createThumbnail', () => {
     await expect(promise).rejects.toThrow('Canvas 2D context is unavailable');
   });
 
+
+  it('revokes a temporary Blob URL when thumbnail decoding is aborted', async () => {
+    const controller = new AbortController();
+    const promise = createThumbnail(new Blob(['image-bytes'], { type: 'image/jpeg' }), {
+      signal: controller.signal,
+    });
+    controller.abort();
+
+    await expect(promise).rejects.toMatchObject({ name: 'AbortError' });
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:mock-url');
+  });
+
   it('rejects when image fails to load', async () => {
     const promise = createThumbnail('data:image/png;base64=xxx');
     triggerError();
