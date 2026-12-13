@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { FileTransferManager, type SerializedTransferState } from './fileTransfer';
+import { FileTransferManager, type FileTransferMessage, type SerializedTransferState } from './fileTransfer';
 
 const encoder = new TextEncoder();
 
