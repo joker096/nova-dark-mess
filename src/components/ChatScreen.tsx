@@ -126,7 +126,7 @@ import { secureWipeMessage } from '../lib/security/secureWipe';
 import { getDraft, setDraft, clearDraft } from '../lib/messaging/drafts';
 import { dbInstance } from '../lib/storage/db';
 import { EncryptedFileTransferPersistence } from '../lib/storage/encryptedFileTransferPersistence';
-import { createAttachmentObjectUrlFromChunks, createReceivedAttachmentObjectUrl, deleteReceivedAttachment, persistReceivedAttachmentChunks } from './chat/attachmentPersistence';
+import { cleanupOrphanedAttachmentChunks, createAttachmentObjectUrlFromChunks, createReceivedAttachmentObjectUrl, deleteReceivedAttachment, persistReceivedAttachmentChunks } from './chat/attachmentPersistence';
 
 import {
   WALLPAPER_OPTIONS,
@@ -947,7 +947,12 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         deleteEncryptedMessage: (messageId) => dbInstance.deleteEncryptedMessage(messageId),
       }).catch((error: unknown) => {
         console.warn('Global expired-message recovery failed:', error);
-      }).then(() => dbInstance.getEncryptedMessages(chatId)).then(async (records) => {
+      }).then(async () => {
+        // Sweep abandoned staging namespaces only after expired-message
+        // recovery has committed its tombstones and removed attachment refs.
+        await cleanupOrphanedAttachmentChunks();
+        return dbInstance.getEncryptedMessages(chatId);
+      }).then(async (records) => {
         // Deletion tombstones survive process death. Retry attachment cleanup
         // before removing each marker; a failed cleanup leaves the marker in
         // place so the deleted message can never reappear on a later launch.
