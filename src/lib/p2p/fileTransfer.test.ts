@@ -200,6 +200,88 @@ describe('FileTransferManager', () => {
     expect(send.mock.calls.some(([, message]) => message.type === 'file_complete' && message.transferId === id)).toBe(true);
   });
 
+  it('does not send file_complete when cancellation races durable attachment finalization', async () => {
+    const send = vi.fn();
+    let releaseSave!: () => void;
+    let saveStarted!: () => void;
+    const saveGate = new Promise<void>((resolve) => { releaseSave = resolve; });
+    const started = new Promise<void>((resolve) => { saveStarted = resolve; });
+    const sender = new FileTransferManager({ chunkSize: 4, sendToPeer: send });
+    const receiver = new FileTransferManager({
+      chunkSize: 4,
+      sendToPeer: send,
+      onCompleteChunks: async ({ signal }) => {
+        saveStarted();
+        await saveGate;
+        if (signal.aborted) throw new Error('completion cancelled');
+      },
+    });
+    const id = await sender.startTransfer('peer', 'cancel-race.bin', encoder.encode('safe'));
+    const messages = send.mock.calls.map(([, message]) => message);
+    const meta = messages.find((message) => message.type === 'file_meta')!;
+    const chunk = messages.find((message) => message.type === 'file_chunk')!;
+
+    await receiver.handleIncoming('peer', { type: 'file_meta', meta: meta.meta });
+    const receiving = receiver.handleIncoming('peer', chunk);
+    await started;
+    await receiver.cancelTransfer(id);
+    releaseSave();
+    await receiving;
+
+    expect(receiver.getIncoming(id)).toBeUndefined();
+    expect(send.mock.calls.some(([, message]) => message.type === 'file_complete' && message.transferId === id)).toBe(false);
+    expect(send.mock.calls.some(([, message]) => message.type === 'file_abort' && message.transferId === id)).toBe(true);
+  });
+
+  it('preserves a fully received transfer when its chat manager is disposed during finalization', async () => {
+    let state: SerializedTransferState | null = null;
+    const persistence = {
+      loadState: vi.fn(async () => state),
+      saveState: vi.fn(async (next: SerializedTransferState) => { state = next; }),
+      clearState: vi.fn(async () => { state = null; }),
+    };
+    const send = vi.fn();
+    let releaseSave!: () => void;
+    let saveStarted!: () => void;
+    const saveGate = new Promise<void>((resolve) => { releaseSave = resolve; });
+    const started = new Promise<void>((resolve) => { saveStarted = resolve; });
+    const sender = new FileTransferManager({ chunkSize: 4, sendToPeer: send });
+    const firstManager = new FileTransferManager({
+      chunkSize: 4,
+      sendToPeer: send,
+      persistence,
+      onCompleteChunks: async ({ signal }) => {
+        saveStarted();
+        await saveGate;
+        if (signal.aborted) throw new Error('chat disposed');
+      },
+    });
+    const id = await sender.startTransfer('peer', 'resume-after-close.bin', encoder.encode('done'));
+    const messages = send.mock.calls.map(([, message]) => message);
+    const meta = messages.find((message) => message.type === 'file_meta')!;
+    const chunk = messages.find((message) => message.type === 'file_chunk')!;
+
+    await firstManager.handleIncoming('peer', { type: 'file_meta', meta: meta.meta });
+    const receiving = firstManager.handleIncoming('peer', chunk);
+    await started;
+    firstManager.dispose();
+    releaseSave();
+    await receiving;
+
+    expect(firstManager.getIncoming(id)).toBeDefined();
+    expect(state?.incoming).toHaveLength(1);
+    expect(send.mock.calls.some(([, message]) => message.type === 'file_complete' && message.transferId === id)).toBe(false);
+
+    const recovered = new FileTransferManager({
+      sendToPeer: send,
+      persistence,
+      onComplete: vi.fn(),
+    });
+    await recovered.resumeTransfer(id);
+    expect(recovered.getIncoming(id)).toBeUndefined();
+    expect(send.mock.calls.some(([, message]) => message.type === 'file_complete' && message.transferId === id)).toBe(true);
+  });
+
   it('does not re-encode previously received chunks for later persistence snapshots', async () => {
     const send = vi.fn();
     const sender = new FileTransferManager({ chunkSize: 4, sendToPeer: send });
