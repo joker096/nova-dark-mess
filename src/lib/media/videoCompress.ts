@@ -1,24 +1,18 @@
 /**
  * Client-side video compression before sending.
  *
- * Re-encodes a video file by playing it into an offscreen `<video>` element,
- * capturing frames via `canvas.captureStream()`, and recording them with
- * `MediaRecorder` into WebM at a bounded bitrate. Large 4K/1080p camera
- * recordings (tens of megabytes) shrink to a few megabytes, so they actually
- * complete over slow P2P links instead of timing out.
+ * Re-encodes a video file by playing it into an offscreen <video> element,
+ * capturing frames via canvas.captureStream(), and recording them with
+ * MediaRecorder into WebM at a bounded bitrate.
  *
- * Falls back to the original file when the browser lacks the required APIs
- * (no MediaRecorder / no canvas / non-video mime) so sending never breaks.
+ * All temporary media resources are released in a finally block, including
+ * when decoding, recording, seeking, or canvas capture fails.
  */
 
 export interface VideoCompressOptions {
-  /** Max width/height of the output in pixels (longest side). Defaults to 720. */
   maxDimension?: number;
-  /** Target average bitrate in bits per second. Defaults to 1_500_000 (1.5 Mbps). */
   bitrate?: number;
-  /** Output framerate. Defaults to 30. */
   fps?: number;
-  /** Output MIME type. Defaults to 'video/webm'. */
   mimeType?: string;
 }
 
@@ -26,18 +20,55 @@ const DEFAULT_BITRATE = 1_500_000;
 const DEFAULT_FPS = 30;
 const DEFAULT_MAX_DIMENSION = 720;
 
+function releaseVideo(video: HTMLVideoElement, objectUrl: string): void {
+  video.pause();
+  video.onloadedmetadata = null;
+  video.onerror = null;
+  video.onseeked = null;
+  video.onended = null;
+  video.removeAttribute('src');
+  video.load();
+  URL.revokeObjectURL(objectUrl);
+}
+
 function loadVideo(file: File): Promise<HTMLVideoElement> {
   return new Promise((resolve, reject) => {
     const video = document.createElement('video');
-    video.src = URL.createObjectURL(file);
-    video.muted = true;
-    video.playsInline = true;
-    video.onloadedmetadata = () => resolve(video);
-    video.onerror = () => {
-      URL.revokeObjectURL(video.src);
+    const objectUrl = URL.createObjectURL(file);
+    let settled = false;
+
+    const cleanupHandlers = () => {
+      video.onloadedmetadata = null;
+      video.onerror = null;
+    };
+    const fail = () => {
+      if (settled) return;
+      settled = true;
+      cleanupHandlers();
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+      URL.revokeObjectURL(objectUrl);
       reject(new Error('Failed to load video file'));
     };
+
+    video.muted = true;
+    video.playsInline = true;
     video.preload = 'metadata';
+    video.onloadedmetadata = () => {
+      if (settled) return;
+      settled = true;
+      cleanupHandlers();
+      resolve(video);
+    };
+    video.onerror = fail;
+
+    try {
+      video.src = objectUrl;
+    } catch {
+      fail();
+      return;
+    }
   });
 }
 
@@ -46,6 +77,13 @@ function computeOutputSize(
   sourceHeight: number,
   maxDimension: number,
 ): { width: number; height: number } {
+  if (
+    !Number.isFinite(sourceWidth) || !Number.isFinite(sourceHeight) ||
+    sourceWidth <= 0 || sourceHeight <= 0 ||
+    !Number.isFinite(maxDimension) || maxDimension <= 0
+  ) {
+    throw new Error('Invalid video dimensions or compression limit');
+  }
   const scale = Math.min(maxDimension / sourceWidth, maxDimension / sourceHeight, 1);
   return {
     width: Math.max(1, Math.floor(sourceWidth * scale)),
@@ -67,90 +105,111 @@ export async function compressVideo(
   const mimeType = options.mimeType ?? 'video/webm';
 
   const video = await loadVideo(file);
-  const { width, height } = computeOutputSize(
-    video.videoWidth,
-    video.videoHeight,
-    maxDimension,
-  );
+  const objectUrl = video.src;
+  let stream: MediaStream | null = null;
+  let recorder: MediaRecorder | null = null;
 
-  // No downscaling needed and no codec info available: return as-is to avoid
-  // an expensive transcode that may produce a bigger file.
-  if (width === video.videoWidth && height === video.videoHeight) {
-    URL.revokeObjectURL(video.src);
-    return file;
-  }
-
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) {
-    URL.revokeObjectURL(video.src);
-    return file;
-  }
-
-  const stream = canvas.captureStream(fps);
-  let recorder: MediaRecorder;
   try {
-    recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: bitrate });
-  } catch {
-    // Some browsers reject unsupported mimeTypes; try the default WebM.
+    const { width, height } = computeOutputSize(
+      video.videoWidth,
+      video.videoHeight,
+      maxDimension,
+    );
+
+    if (width === video.videoWidth && height === video.videoHeight) return file;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx || typeof canvas.captureStream !== 'function') return file;
+
+    stream = canvas.captureStream(fps);
     try {
-      recorder = new MediaRecorder(stream, { videoBitsPerSecond: bitrate });
+      recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: bitrate });
     } catch {
-      URL.revokeObjectURL(video.src);
-      return file;
+      try {
+        recorder = new MediaRecorder(stream, { videoBitsPerSecond: bitrate });
+      } catch {
+        return file;
+      }
     }
-  }
 
-  const chunks: BlobPart[] = [];
-  recorder.ondataavailable = (e) => {
-    if (e.data.size > 0) chunks.push(e.data);
-  };
-
-  const finished = new Promise<Blob>((resolve, reject) => {
-    recorder.onstop = () => resolve(new Blob(chunks, { type: mimeType }));
-    recorder.onerror = () => reject(new Error('Video compression failed'));
-  });
-
-  recorder.start();
-
-  // Play the source frame-by-frame onto the canvas so MediaRecorder encodes it.
-  await new Promise<void>((resolveFrame, rejectFrame) => {
-    let cancelled = false;
-    video.onerror = () => {
-      cancelled = true;
-      rejectFrame(new Error('Video playback failed'));
+    const chunks: BlobPart[] = [];
+    recorder.ondataavailable = (event) => {
+      if (event.data.size > 0) chunks.push(event.data);
     };
-    video.onseeked = drawFrame;
-    video.onended = () => {
-      if (!cancelled) {
-        cancelled = true;
+
+    let cancelFrame: ((error: Error) => void) | null = null;
+    const finished = new Promise<Blob>((resolve, reject) => {
+      recorder!.onstop = () => resolve(new Blob(chunks, { type: recorder!.mimeType || mimeType }));
+      recorder!.onerror = () => {
+        cancelFrame?.(new Error('Video compression failed'));
+        reject(new Error('Video compression failed'));
+      };
+    });
+
+    recorder.start();
+
+    await new Promise<void>((resolve, reject) => {
+      let settled = false;
+      const finish = (error?: Error) => {
+        if (settled) return;
+        settled = true;
+        cancelFrame = null;
+        video.onerror = null;
+        video.onseeked = null;
+        video.onended = null;
+        if (error) reject(error);
+        else resolve();
+      };
+
+      cancelFrame = (error) => finish(error);
+      video.onerror = () => finish(new Error('Video playback failed'));
+      video.onseeked = () => {
+        if (settled) return;
+        try {
+          ctx.drawImage(video, 0, 0, width, height);
+          if (video.currentTime < video.duration - 0.05) {
+            video.currentTime = Math.min(video.duration, video.currentTime + 1 / fps);
+          } else {
+            if (recorder!.state !== 'inactive') recorder!.stop();
+            finish();
+          }
+        } catch {
+          finish(new Error('Video frame capture failed'));
+        }
+      };
+      video.onended = () => {
+        if (recorder!.state !== 'inactive') recorder!.stop();
+        finish();
+      };
+
+      try {
+        video.currentTime = 0;
+      } catch {
+        finish(new Error('Video seek failed'));
+      }
+    });
+
+    const blob = await finished;
+    if (blob.size === 0 || blob.size >= file.size) return file;
+    return new File([blob], file.name, { type: blob.type || mimeType });
+  } finally {
+    if (recorder && recorder.state !== 'inactive') {
+      try {
         recorder.stop();
-        resolveFrame();
-      }
-    };
-
-    function drawFrame() {
-      if (cancelled) return;
-      ctx.drawImage(video, 0, 0, width, height);
-      if (video.currentTime < video.duration - 0.05) {
-        video.currentTime += 1 / fps;
-      } else {
-        video.onended?.(new Event('ended'));
+      } catch {
+        // The recorder may already have stopped because of an asynchronous error.
       }
     }
-
-    video.currentTime = 0;
-  });
-
-  await finished;
-
-  URL.revokeObjectURL(video.src);
-
-  const blob = new Blob(chunks, { type: mimeType });
-  // Never replace the original with a larger output.
-  if (blob.size >= file.size) return file;
-
-  return new File([blob], file.name, { type: mimeType });
+    stream?.getTracks().forEach((track) => {
+      try {
+        track.stop();
+      } catch {
+        // Continue releasing the remaining tracks.
+      }
+    });
+    releaseVideo(video, objectUrl);
+  }
 }
