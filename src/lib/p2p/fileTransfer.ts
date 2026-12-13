@@ -832,6 +832,11 @@ export class FileTransferManager {
       return;
     }
 
+    // Every chunk is already durable. Drop the duplicate Base64 cache before
+    // attachment persistence so finalization does not retain both encoded and
+    // decoded copies of the entire file at once.
+    incoming.encodedChunks.clear();
+
     // Prefer the chunk callback when available: it can persist bounded chunks
     // and build a Blob without allocating a second contiguous file-sized buffer.
     // Keep the legacy callback for existing consumers that require Uint8Array.
