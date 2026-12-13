@@ -974,6 +974,24 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         }));
         if (!active) return;
         const expiredIds = new Set(expiredMessages.map((message) => message.id));
+        const cleanupIds = new Set([
+          ...tombstones.map((tombstone) => tombstone.id),
+          ...expiredIds,
+        ]);
+        if (cleanupIds.size > 0) {
+          CONVERSATION_HISTORIES[chatId] = (CONVERSATION_HISTORIES[chatId] ?? []).filter(
+            (message) => !cleanupIds.has(message.id),
+          );
+          setMessages((current) => current.filter((message) => {
+            if (!cleanupIds.has(message.id)) return true;
+            const url = message.document?.url;
+            if (url?.startsWith('blob:')) {
+              receivedFileUrlsRef.current.delete(url);
+              URL.revokeObjectURL(url);
+            }
+            return false;
+          }));
+        }
         const parsed = parsedRecords.filter((message) => !expiredIds.has(message.id));
         if (parsed.length === 0) return;
         const restored = await Promise.all(parsed.map(async (message) => {
