@@ -2909,7 +2909,6 @@ const longPressTimerRef = useRef<number | null>(null);
   const DELETE_UNDO_MS = 5000;
 
   const handleDeleteMessage = (msgId: string, forEveryone: boolean = true) => {
-    deletedMessageIdsRef.current.add(msgId);
     if (editingMsgId === msgId) handleCancelEdit();
 
     // Keep a copy so the Undo toast can put the message back where it was.
@@ -2919,6 +2918,7 @@ const longPressTimerRef = useRef<number | null>(null);
     // nested attachment/media objects, so a shallow clone would lose its
     // storageKey and blob URL before the undo window closes.
     const removed = index >= 0 ? structuredClone(messages[index]) : undefined;
+    if (removed) deletedMessageIdsRef.current.add(msgId);
 
     // Start the collapse animation on the original bubble (it keeps its
     // content while it fades). The message is wiped and physically removed
