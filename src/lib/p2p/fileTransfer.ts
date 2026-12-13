@@ -167,6 +167,9 @@ export class FileTransferManager {
     await this.stateReady;
     const outgoing = this.outgoing.get(transferId);
     if (outgoing) {
+      // Re-send metadata first: the previous attempt may have failed before
+      // the receiver created its incoming transfer record.
+      await this.sendToPeer?.(outgoing.recipient, { type: 'file_meta', meta: outgoing.meta });
       // Re-send any chunks that haven't been acked yet.
       for (let i = 0; i < outgoing.meta.totalChunks; i++) {
         if (!outgoing.acked.has(i)) {
@@ -361,6 +364,9 @@ export class FileTransferManager {
       sent: new Set(),
     });
 
+    // Persist the transfer before network I/O so a disconnect at metadata or
+    // first-chunk delivery can be resumed after restart.
+    await this.markDirty();
     await this.sendToPeer?.(recipient, { type: 'file_meta', meta });
     await this.sendAllChunks(transferId);
     await this.markDirty();
