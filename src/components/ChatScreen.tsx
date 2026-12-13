@@ -2946,35 +2946,27 @@ const longPressTimerRef = useRef<number | null>(null);
           // before replacing it, otherwise its encrypted file/message leaks.
           const previous = deletedUndo?.message;
           if (previous) {
-            if (dbInstance.isReady()) {
-              void dbInstance.deleteEncryptedMessage(previous.id).catch((error: unknown) => {
+            const finalizePreviousDeletion = async () => {
+              try {
+                if (dbInstance.isReady()) await dbInstance.deleteEncryptedMessage(previous.id);
+                if (previous.document?.storageKey) {
+                  await deleteReceivedAttachment(previous.document.storageKey);
+                }
+                deletedMessageIdsRef.current.delete(previous.id);
+              } catch (error) {
                 console.error('Previous deleted message cleanup failed:', error);
-              });
-            }
+              }
+            };
             if (previous.document?.url?.startsWith('blob:')) {
               receivedFileUrlsRef.current.delete(previous.document.url);
               URL.revokeObjectURL(previous.document.url);
             }
-            if (previous.document?.storageKey) {
-              void deleteReceivedAttachment(previous.document.storageKey).catch((error: unknown) => {
-                console.error('Previous deleted attachment cleanup failed:', error);
-              });
-            }
+            void finalizePreviousDeletion();
           }
         }
         setDeletedUndo({ message: removed, index });
         undoDeleteTimer.current = scheduleTimeout(() => {
           setDeletedUndo(null);
-          if (dbInstance.isReady()) {
-            void dbInstance.deleteEncryptedMessage(msgId).catch((error: unknown) => {
-              console.error('Failed to remove deleted encrypted message:', error);
-              triggerPinnedToast(
-                `Deleted message storage cleanup failed: ${
-                  error instanceof Error ? error.message : String(error)
-                }`,
-              );
-            });
-          }
           if (removed?.document?.url?.startsWith('blob:')) {
             receivedFileUrlsRef.current.delete(removed.document.url);
             URL.revokeObjectURL(removed.document.url);
@@ -3015,6 +3007,11 @@ const longPressTimerRef = useRef<number | null>(null);
         try {
           const attachment = await createReceivedAttachmentObjectUrl(storageKey);
           if (attachment) {
+            const previousUrl = pending.message.document?.url;
+            if (previousUrl?.startsWith('blob:')) {
+              receivedFileUrlsRef.current.delete(previousUrl);
+              URL.revokeObjectURL(previousUrl);
+            }
             receivedFileUrlsRef.current.add(attachment.url);
             restoredMessage = {
               ...pending.message,
