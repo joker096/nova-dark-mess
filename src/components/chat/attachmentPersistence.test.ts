@@ -145,6 +145,44 @@ describe('encrypted received attachment persistence', () => {
     });
   });
 
+  it('keeps the newly committed streamed attachment when obsolete chunk cleanup fails', async () => {
+    const store = createStore();
+    const key = await persistReceivedAttachmentChunks(
+      'cleanup-failure', 'old.bin', 'application/octet-stream', [new Uint8Array([1, 2])], 2, store,
+    );
+    const oldPrefix = (store.values.get(key) as { chunkPrefix: string }).chunkPrefix;
+    store.deleteSetting.mockRejectedValueOnce(new Error('temporary cleanup failure'));
+
+    await expect(persistReceivedAttachmentChunks(
+      'cleanup-failure', 'new.bin', 'application/octet-stream', [new Uint8Array([7, 8, 9])], 3, store,
+    )).resolves.toBe(key);
+
+    expect(await loadReceivedAttachment(key, store)).toEqual({
+      name: 'new.bin',
+      mimeType: 'application/octet-stream',
+      data: new Uint8Array([7, 8, 9]),
+    });
+    expect(store.values.has(oldPrefix + ':chunk:0')).toBe(true);
+  });
+
+  it('keeps the newly committed regular attachment when obsolete chunk cleanup fails', async () => {
+    const store = createStore();
+    const key = await persistReceivedAttachment(
+      'cleanup-failure-regular', 'old.bin', 'application/octet-stream', new Uint8Array([1, 2]), store,
+    );
+    store.deleteSetting.mockRejectedValueOnce(new Error('temporary cleanup failure'));
+
+    await expect(persistReceivedAttachment(
+      'cleanup-failure-regular', 'new.bin', 'application/octet-stream', new Uint8Array([7, 8, 9]), store,
+    )).resolves.toBe(key);
+
+    expect(await loadReceivedAttachment(key, store)).toEqual({
+      name: 'new.bin',
+      mimeType: 'application/octet-stream',
+      data: new Uint8Array([7, 8, 9]),
+    });
+  });
+
   it('creates a Blob URL directly from chunk views without requiring a contiguous buffer', () => {
     const create = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:chunked-attachment');
     const chunks = [new Uint8Array([1, 2]), new Uint8Array([3, 4, 5])];
