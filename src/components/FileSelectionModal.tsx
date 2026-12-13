@@ -139,8 +139,10 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
   const [selectedDocId, setSelectedDocId] = useState<string | null>(null);
   const [caption, setCaption] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
-  // Generated thumbnails keyed by image URL, cached in mediaCache for reuse.
+  // Generated preview URLs belong to this modal instance and are revoked on unmount.
   const thumbnailsRef = useRef<Map<string, string>>(new Map());
+  const previewObjectUrlsRef = useRef<Set<string>>(new Set());
+  const [, setThumbnailVersion] = useState(0);
 
   const toggleImageSelect = (id: string) => {
     setSelectedDocId(null);
@@ -213,10 +215,11 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
       if (cancelled) break;
       const cached = mediaCache.get(img.url);
       if (cached) {
-        thumbnailsRef.current.set(
-          img.url,
-          URL.createObjectURL(new Blob([cached.data as unknown as ArrayBuffer], { type: cached.mime }))
+        const previewUrl = URL.createObjectURL(
+          new Blob([cached.data], { type: cached.mime })
         );
+        previewObjectUrlsRef.current.add(previewUrl);
+        thumbnailsRef.current.set(img.url, previewUrl);
         continue;
       }
       if (thumbnailsRef.current.has(img.url)) continue;
@@ -228,16 +231,25 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
               maxHeight: 120,
               quality: 0.5,
             });
-            if (!cancelled) thumbnailsRef.current.set(img.url, dataUrl);
+            if (!cancelled) {
+              thumbnailsRef.current.set(img.url, dataUrl);
+              setThumbnailVersion((version) => version + 1);
+            }
           } catch {
             /* decode/fetch failed: fall back to full url */
           }
         })()
       );
     }
-    void Promise.all(pending);
+    void Promise.all(pending).then(() => {
+      if (!cancelled) setThumbnailVersion((version) => version + 1);
+    });
     return () => {
       cancelled = true;
+      for (const objectUrl of previewObjectUrlsRef.current) {
+        URL.revokeObjectURL(objectUrl);
+      }
+      previewObjectUrlsRef.current.clear();
     };
   }, []);
 
