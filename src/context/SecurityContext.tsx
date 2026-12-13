@@ -721,13 +721,15 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       // Restore encrypted records first. importSnapshot validates and swaps
       // all IndexedDB stores in one transaction, so a failed restore leaves the
       // current identity and its usable vault untouched.
+      let restoredTotpSecret: string | null = null;
+      let restoredTotpEnabled = false;
       if (restored.data) {
         if (!storageReadyRef.current) {
           throw new Error('Encrypted local storage is unavailable for restore');
         }
         await dbInstance.importSnapshot(restored.data);
-        var restoredTotpSecret = await dbInstance.loadSetting<string>(TOTP_SECRET_SETTING);
-        var restoredTotpEnabled =
+        restoredTotpSecret = await dbInstance.loadSetting<string>(TOTP_SECRET_SETTING);
+        restoredTotpEnabled =
           (await dbInstance.loadSetting<boolean>(TOTP_ENABLED_SETTING)) === true;
       } else if (storageReadyRef.current) {
         await dbInstance.clearSessions();
