@@ -86,6 +86,12 @@ function newGeneration(): string {
   return Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
+/** True only when operations are fenced across tabs/workers, not merely in this realm. */
+function hasCrossContextLock(): boolean {
+  return typeof navigator !== 'undefined' &&
+    Boolean((navigator as Navigator & { locks?: unknown }).locks);
+}
+
 /**
  * Encrypted, per-chunk transfer persistence. Metadata and each chunk are
  * separate AES-GCM records, so acknowledging one new chunk never rewrites
@@ -363,9 +369,43 @@ export class EncryptedFileTransferPersistence {
       version:2, transfers,
       ...(state.completedIncoming?.length ? {completedIncoming:state.completedIncoming} : {}),
     } satisfies TransferIndex);
-    // Old generations and unreferenced chunks are intentionally retained here.
-    // Garbage collection needs a separate reachability pass; eager deletion can
-    // otherwise race another adapter or an interrupted save.
+
+    // Only sweep while holding the origin-wide Web Lock. Without it, another
+    // tab could be preparing a generation whose chunks are not yet reachable
+    // from the current index.
+    if (hasCrossContextLock()) await this.collectGarbage(root);
+  }
+
+  private async collectGarbage(root: string): Promise<void> {
+    const index = await dbInstance.loadSetting<TransferIndex | TransferIndexV1>(`${root}:index`);
+    if (!index || index.version !== 2 || !Array.isArray(index.transfers)) return;
+
+    const liveMetadata = new Set<string>();
+    const liveChunks = new Set<string>();
+    for (const item of index.transfers) {
+      if (!item || (item.direction !== 'incoming' && item.direction !== 'outgoing') ||
+          typeof item.transferId !== 'string' || typeof item.generation !== 'string' ||
+          !/^[a-f0-9]{32}$/.test(item.generation)) return;
+      const base = generationBase(root, item.generation, item.direction, item.transferId);
+      const metadataKey = `${base}:meta`;
+      const record = await dbInstance.loadSetting<TransferRecordV2>(metadataKey);
+      if (!record || !record.chunkRefs || typeof record.chunkRefs !== 'object') return;
+      liveMetadata.add(metadataKey);
+      for (const digest of Object.values(record.chunkRefs)) {
+        if (typeof digest !== 'string' || !/^[a-f0-9]{64}$/.test(digest)) return;
+        liveChunks.add(`${root}:chunk:${digest}`);
+      }
+    }
+
+    const records = await dbInstance.listSettingRecords(root);
+    for (const record of records) {
+      if (record.key.startsWith(`${root}:g2:`) && record.key.endsWith(':meta') &&
+          !liveMetadata.has(record.key)) {
+        await dbInstance.deleteSetting(record.key);
+      } else if (record.key.startsWith(`${root}:chunk:`) && !liveChunks.has(record.key)) {
+        await dbInstance.deleteSetting(record.key);
+      }
+    }
   }
 
   async clearState(): Promise<void> {
