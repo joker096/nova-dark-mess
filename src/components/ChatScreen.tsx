@@ -2948,7 +2948,8 @@ const longPressTimerRef = useRef<number | null>(null);
           if (previous) {
             const finalizePreviousDeletion = async () => {
               try {
-                if (dbInstance.isReady()) await dbInstance.deleteEncryptedMessage(previous.id);
+                if (!dbInstance.isReady()) throw new Error('Secure storage is locked; previous deletion cleanup is deferred');
+                await dbInstance.deleteEncryptedMessage(previous.id);
                 if (previous.document?.storageKey) {
                   await deleteReceivedAttachment(previous.document.storageKey);
                 }
@@ -2973,7 +2974,8 @@ const longPressTimerRef = useRef<number | null>(null);
           }
           const cleanup = async () => {
             try {
-              if (dbInstance.isReady()) await dbInstance.deleteEncryptedMessage(msgId);
+              if (!dbInstance.isReady()) throw new Error('Secure storage is locked; deletion cleanup is deferred');
+              await dbInstance.deleteEncryptedMessage(msgId);
               if (removed?.document?.storageKey) {
                 await deleteReceivedAttachment(removed.document.storageKey);
               }
