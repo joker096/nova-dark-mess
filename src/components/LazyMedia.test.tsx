@@ -154,4 +154,54 @@ describe('LazyMedia cache reuse', () => {
     second.unmount();
   });
 
+  it('retries a failed remote fetch when the browser comes back online', async () => {
+    const fetchMock = vi.fn()
+      .mockRejectedValueOnce(new TypeError('offline'))
+      .mockResolvedValueOnce({
+        ok: true,
+        blob: async () => new Blob(['recovered'], { type: 'image/jpeg' }),
+        headers: { get: () => 'image/jpeg' },
+      });
+    vi.stubGlobal('fetch', fetchMock);
+    vi.stubGlobal('URL', {
+      ...URL,
+      createObjectURL: vi.fn(() => 'blob:recovered-image'),
+      revokeObjectURL: vi.fn(),
+    });
+
+    const { container } = render(
+      <LazyMedia src="https://cdn.example/reconnect.jpg" alt="Reconnect" eager />,
+    );
+    await waitFor(() => expect(container.querySelector('img')?.getAttribute('src')).toBe('https://cdn.example/reconnect.jpg'));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      window.dispatchEvent(new Event('online'));
+    });
+    await waitFor(() => expect(container.querySelector('img')?.getAttribute('src')).toBe('blob:recovered-image'));
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('aborts the previous source request when the media URL changes', async () => {
+    const signals: AbortSignal[] = [];
+    vi.stubGlobal('fetch', vi.fn((_url: string, init?: RequestInit) => {
+      const signal = init?.signal as AbortSignal;
+      signals.push(signal);
+      return new Promise((_resolve, reject) => {
+        signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')));
+      });
+    }));
+
+    const { rerender, unmount } = render(
+      <LazyMedia src="https://cdn.example/first.jpg" alt="Changing media" eager />,
+    );
+    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
+    rerender(<LazyMedia src="https://cdn.example/second.jpg" alt="Changing media" eager />);
+    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
+    expect(signals[0].aborted).toBe(true);
+    expect(signals[1].aborted).toBe(false);
+    unmount();
+    expect(signals[1].aborted).toBe(true);
+  });
+
 });
