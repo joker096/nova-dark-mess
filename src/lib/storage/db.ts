@@ -47,6 +47,7 @@ export interface DatabaseSnapshot {
     timestamp: number;
     payload: string;
     expiresAt?: number;
+    cleanupPending?: boolean;
   }>;
   sessions: Array<{ key: string; value: unknown }>;
   prekeys: Array<{ key: string; value: unknown }>;
@@ -562,6 +563,7 @@ export class EncryptedDatabase {
               timestamp: record.timestamp,
               payload: await decryptAESGCM(record.encryptedData, this.masterKey!),
               expiresAt: record.expiresAt,
+              cleanupPending: record.cleanupPending,
             });
           }
           resolve(output);
@@ -603,6 +605,7 @@ export class EncryptedDatabase {
         message.id,
         message.payload,
         message.expiresAt,
+        message.cleanupPending,
       );
     }
     for (const session of snapshot.sessions) {
