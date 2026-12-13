@@ -138,8 +138,11 @@ export async function persistReceivedAttachment(
   if (isManifest(previousManifest, key)) {
     const previousPrefix = previousManifest.chunkPrefix ?? key;
     if (previousPrefix !== stagingPrefix) {
-      await Promise.all(Array.from({ length: previousManifest.chunkCount }, (_, index) =>
-        store.deleteSetting(chunkStorageKey(previousPrefix, index)).catch(() => undefined),
+      // The new manifest is already committed. Cleanup is best-effort: a
+      // failed removal of obsolete chunks must never turn a successful write
+      // into a reported failure that makes the caller roll back the new file.
+      await Promise.allSettled(Array.from({ length: previousManifest.chunkCount }, (_, index) =>
+        store.deleteSetting(chunkStorageKey(previousPrefix, index)),
       ));
     }
   }
