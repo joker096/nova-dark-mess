@@ -63,7 +63,9 @@ function isManifest(value: unknown): value is StoredAttachmentManifestV2 {
   const manifest = value as Partial<StoredAttachmentManifestV2>;
   return manifest.version === 2 &&
     typeof manifest.name === 'string' &&
+    manifest.name.length <= 255 &&
     typeof manifest.mimeType === 'string' &&
+    manifest.mimeType.length <= 127 &&
     Number.isSafeInteger(manifest.size) &&
     (manifest.size as number) >= 0 &&
     (manifest.size as number) <= MAX_ATTACHMENT_BYTES &&
@@ -131,7 +133,8 @@ export async function loadReceivedAttachment(
     const record = await store.loadSetting<StoredAttachmentV1>(key);
     if (!record || record.version !== 1 || typeof record.name !== 'string' ||
         typeof record.mimeType !== 'string' || !Number.isSafeInteger(record.size) ||
-        record.size < 0 || record.size > MAX_ATTACHMENT_BYTES || typeof record.base64 !== 'string') {
+        record.size < 0 || record.size > MAX_ATTACHMENT_BYTES || typeof record.base64 !== 'string' ||
+        record.base64.length > Math.ceil(record.size / 3) * 4) {
       return null;
     }
     const data = fromBase64(record.base64);
@@ -156,7 +159,8 @@ export async function loadReceivedAttachment(
     }>(chunkStorageKey(key, index));
     const expectedLength = Math.min(CHUNK_BYTES, manifest.size - index * CHUNK_BYTES);
     if (!chunkRecord || chunkRecord.version !== 1 || chunkRecord.index !== index ||
-        chunkRecord.byteLength !== expectedLength || typeof chunkRecord.base64 !== 'string') {
+        chunkRecord.byteLength !== expectedLength || typeof chunkRecord.base64 !== 'string' ||
+        chunkRecord.base64.length > Math.ceil(expectedLength / 3) * 4) {
       throw new Error('Stored attachment chunk is missing or invalid');
     }
     const chunk = fromBase64(chunkRecord.base64);
