@@ -40,7 +40,7 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
       const target = event.target;
       if (target instanceof HTMLElement && (
         target.isContentEditable ||
-        target.matches('input, textarea, select, video, audio, button')
+        target.matches('input, textarea, select, video, audio')
       )) return;
 
       if (event.key === 'ArrowLeft') {
