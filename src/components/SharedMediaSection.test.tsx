@@ -90,11 +90,13 @@ describe('SharedMediaSection without seeded demo contacts', () => {
 
     screen.getByRole('button', { name: 'Next media' }).click();
     expect(screen.getByText('2 / 2')).toBeTruthy();
-    expect(screen.getAllByAltText('Shared photo in chat').at(-1)).toHaveAttribute('src', 'https://cdn.example/two.jpg');
+    const activeImageAfterNext = screen.getAllByAltText('Shared photo in chat');
+    expect(activeImageAfterNext[activeImageAfterNext.length - 1]).toHaveAttribute('src', 'https://cdn.example/two.jpg');
 
     screen.getByRole('button', { name: 'Next media' }).click();
     expect(screen.getByText('1 / 2')).toBeTruthy();
-    expect(screen.getAllByAltText('Shared photo in chat').at(-1)).toHaveAttribute('src', 'https://cdn.example/one.jpg');
+    const activeImageAfterWrap = screen.getAllByAltText('Shared photo in chat');
+    expect(activeImageAfterWrap[activeImageAfterWrap.length - 1]).toHaveAttribute('src', 'https://cdn.example/one.jpg');
 
     screen.getByRole('button', { name: 'Previous media' }).click();
     expect(screen.getByText('2 / 2')).toBeTruthy();
