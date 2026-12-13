@@ -943,7 +943,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         // place so the deleted message can never reappear on a later launch.
         const tombstones = records
           .map(parseDeletedChatMessageTombstone)
-          .filter((tombstone): tombstone is NonNullable<typeof tombstone> => tombstone !== null);
+          .filter((tombstone): tombstone is { id: string; storageKey?: string } => tombstone !== null);
         await Promise.all(tombstones.map(async (tombstone) => {
           try {
             if (tombstone.storageKey) await deleteReceivedAttachment(tombstone.storageKey);
