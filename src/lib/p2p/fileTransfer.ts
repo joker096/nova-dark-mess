@@ -212,6 +212,10 @@ export class FileTransferManager {
   public async clearAllTransfers(): Promise<void> {
     await this.stateReady;
     this.outgoing.clear();
+    for (const transfer of this.incoming.values()) {
+      transfer.chunks.clear();
+      transfer.received.clear();
+    }
     this.incoming.clear();
     if (this.persistence) {
       await this.persistence.clearState();
@@ -590,6 +594,8 @@ export class FileTransferManager {
           }
           chunk = base64ToBuffer(message.data);
         } catch {
+          incoming.chunks.clear();
+          incoming.received.clear();
           this.incoming.delete(message.transferId);
           this.onError?.(new Error('Invalid chunk encoding'), message.transferId);
           await this.markDirty().catch(() => undefined);
@@ -604,6 +610,8 @@ export class FileTransferManager {
           ? incoming.meta.fileSize - incoming.meta.chunkSize * (incoming.meta.totalChunks - 1)
           : incoming.meta.chunkSize;
         if (chunk.length !== expectedChunkSize) {
+          incoming.chunks.clear();
+          incoming.received.clear();
           this.incoming.delete(message.transferId);
           this.onError?.(new Error('Chunk size does not match declared metadata'), message.transferId);
           await this.markDirty().catch(() => undefined);
@@ -703,6 +711,8 @@ export class FileTransferManager {
         const incoming = this.incoming.get(message.transferId);
         if ((outgoing && outgoing.recipient !== from) || (incoming && incoming.peer !== from)) return;
         if (!outgoing && !incoming) return;
+        incoming?.chunks.clear();
+        incoming?.received.clear();
         this.incoming.delete(message.transferId);
         this.outgoing.delete(message.transferId);
         this.onError?.(new Error(message.reason || 'Transfer aborted'), message.transferId);
@@ -747,6 +757,8 @@ export class FileTransferManager {
     }
     const actualSize = offset;
     if (actualSize !== meta.fileSize) {
+      incoming.chunks.clear();
+      incoming.received.clear();
       this.incoming.delete(meta.transferId);
       this.onError?.(new Error('Reassembled file size does not match metadata'), meta.transferId);
       await this.markDirty().catch(() => undefined);
@@ -767,6 +779,8 @@ export class FileTransferManager {
     const trimmed = data;
     const hash = await sha256Hex(trimmed);
     if (hash !== meta.sha256) {
+      incoming.chunks.clear();
+      incoming.received.clear();
       this.incoming.delete(meta.transferId);
       this.onError?.(new Error('SHA-256 mismatch'), meta.transferId);
       await this.markDirty().catch(() => undefined);
