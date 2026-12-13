@@ -212,6 +212,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
       setSelectedImageIds([]);
       setSelectedDocId(customId);
     }
+    e.target.value = '';
   };
 
   // Generate and cache thumbnails for images so the picker renders small
@@ -396,7 +397,6 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
           <input
             ref={fileInputRef}
             type="file"
-            multiple
             accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.zip"
             onChange={handleDeviceFileUpload}
             className="hidden"
