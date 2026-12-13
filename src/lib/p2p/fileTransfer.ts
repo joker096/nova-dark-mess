@@ -785,6 +785,7 @@ export class FileTransferManager {
       actualSize += chunk.length;
     }
     if (actualSize !== meta.fileSize) {
+      orderedChunks.length = 0;
       incoming.chunks.clear();
       incoming.encodedChunks.clear();
       incoming.received.clear();
@@ -804,6 +805,7 @@ export class FileTransferManager {
     }
     const hash = sha256HexChunks(orderedChunks);
     if (hash !== meta.sha256.toLowerCase()) {
+      orderedChunks.length = 0;
       incoming.chunks.clear();
       incoming.encodedChunks.clear();
       incoming.received.clear();
