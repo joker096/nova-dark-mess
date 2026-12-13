@@ -503,4 +503,47 @@ describe('EncryptedFileTransferPersistence', () => {
       vi.unstubAllGlobals();
     }
   });
+
+  it('rejects malformed completed receipts before replacing the active generation', async () => {
+    const persistence = new EncryptedFileTransferPersistence('chat-A');
+    await persistence.saveState(state({ '0': 'YWJjZA==', '1': 'ZWZnaA==' }));
+    const indexKey = [...records.keys()].find((key) => key.endsWith(':index'));
+    const previousIndex = records.get(indexKey!);
+
+    await expect(persistence.saveState({
+      version: 1,
+      incoming: [],
+      outgoing: [],
+      completedIncoming: [{
+        meta: {
+          transferId: 'receipt-1',
+          fileName: '',
+          fileSize: 4,
+          chunkSize: 4,
+          totalChunks: 1,
+          sha256: 'c'.repeat(64),
+        },
+        peer: 'peer-fingerprint',
+      }],
+    })).rejects.toThrow('Invalid transfer state');
+
+    expect(records.get(indexKey!)).toEqual(previousIndex);
+    expect(await new EncryptedFileTransferPersistence('chat-A').loadState())
+      .toEqual(await persistence.loadState());
+  });
+
+  it('fails closed when a persisted completed receipt has invalid file metadata', async () => {
+    const persistence = new EncryptedFileTransferPersistence('chat-A');
+    await persistence.saveState({ version: 1, incoming: [], outgoing: [] });
+    const indexKey = [...records.keys()].find((key) => key.endsWith(':index'));
+    const index = records.get(indexKey!) as { version: number; transfers: unknown[]; completedIncoming?: unknown[] };
+    index.completedIncoming = [{
+      meta: { transferId: 'receipt-1', fileName: '', fileSize: -1 },
+      peer: 'peer-fingerprint',
+    }];
+    records.set(indexKey!, index);
+
+    await expect(new EncryptedFileTransferPersistence('chat-A').loadState())
+      .rejects.toThrow('Invalid persisted transfer index');
+  });
 });
