@@ -362,4 +362,26 @@ describe('EncryptedFileTransferPersistence', () => {
       vi.unstubAllGlobals();
     }
   });
+
+  it('keeps the previous index authoritative when the generation pointer write fails', async () => {
+    const persistence = new EncryptedFileTransferPersistence('chat-A');
+    await persistence.saveState(state({ '0': 'YWJjZA==', '1': 'ZWZnaA==' }));
+    const previous = await new EncryptedFileTransferPersistence('chat-A').loadState();
+    const previousIndex = [...records.entries()].find(([key]) => key.endsWith(':index'))?.[1];
+    const committedWrites = async (key: string, value: unknown) => { records.set(key, value); };
+    saveSetting.mockImplementation(async (key: string, value: unknown) => {
+      if (key.endsWith(':index')) throw new Error('simulated index commit failure');
+      records.set(key, value);
+    });
+
+    try {
+      await expect(persistence.saveState(state({ '0': 'bmV3MQ==', '1': 'bmV3Mg==' })))
+        .rejects.toThrow('simulated index commit failure');
+      const currentIndex = [...records.entries()].find(([key]) => key.endsWith(':index'))?.[1];
+      expect(currentIndex).toEqual(previousIndex);
+      expect(await new EncryptedFileTransferPersistence('chat-A').loadState()).toEqual(previous);
+    } finally {
+      saveSetting.mockImplementation(committedWrites);
+    }
+  });
 });
