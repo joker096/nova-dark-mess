@@ -60,6 +60,33 @@ describe('FileTransferManager', () => {
     expect(send.mock.calls.some(([, message]) => message.type === 'file_complete' && message.transferId === id)).toBe(true);
   });
 
+  it('persists an incoming chunk before acknowledging it to the sender', async () => {
+    let blockSave = false;
+    let releaseSave!: () => void;
+    const saveGate = new Promise<void>((resolve) => { releaseSave = resolve; });
+    const persistence = {
+      loadState: vi.fn(async () => null),
+      clearState: vi.fn(async () => {}),
+      saveState: vi.fn(async () => { if (blockSave) await saveGate; }),
+    };
+    const send = vi.fn();
+    const sender = new FileTransferManager({ chunkSize: 4, sendToPeer: send });
+    const receiver = new FileTransferManager({ chunkSize: 4, sendToPeer: send, persistence });
+    await sender.startTransfer('peer', 'durable.bin', encoder.encode('data'));
+    const messages = send.mock.calls.map(([, message]) => message);
+    const meta = messages.find((message) => message.type === 'file_meta')!;
+    const chunk = messages.find((message) => message.type === 'file_chunk')!;
+    await receiver.handleIncoming('peer', { type: 'file_meta', meta: meta.meta });
+    blockSave = true;
+
+    const receiving = receiver.handleIncoming('peer', chunk);
+    await Promise.resolve();
+    expect(send.mock.calls.some(([, message]) => message.type === 'file_ack' && message.transferId === meta.meta.transferId)).toBe(false);
+    releaseSave();
+    await receiving;
+    expect(send.mock.calls.some(([, message]) => message.type === 'file_ack' && message.transferId === meta.meta.transferId)).toBe(true);
+  });
+
   it('requests missing chunks on resume', async () => {
     const send = vi.fn();
     const manager = new FileTransferManager({ sendToPeer: send });
@@ -420,6 +447,35 @@ describe('FileTransferManager persistence (cross-restart resumption)', () => {
     expect(incoming!.received.size).toBe(1);
     expect(incoming!.received.has(0)).toBe(true);
     expect(incoming!.received.has(1)).toBe(false);
+  });
+
+  it('finalizes a fully persisted incoming transfer after restart', async () => {
+    const p = makePersistence();
+    const send = vi.fn();
+    const sender = new FileTransferManager({ chunkSize: 4, sendToPeer: send });
+    const id = await sender.startTransfer('peer', 'restart.bin', encoder.encode('done'));
+    const messages = send.mock.calls.map(([, message]) => message);
+    const meta = messages.find((message) => message.type === 'file_meta')!.meta;
+    const chunk = messages.find((message) => message.type === 'file_chunk')!;
+    await p.saveState({
+      version: 1,
+      outgoing: [],
+      incoming: [{
+        meta,
+        peer: 'peer',
+        chunks: { '0': chunk.data },
+        received: [0],
+      }],
+    });
+
+    const onComplete = vi.fn();
+    const receiver = new FileTransferManager({ chunkSize: 4, sendToPeer: send, persistence: p, onComplete });
+    await receiver.resumeTransfer(id);
+
+    expect(onComplete).toHaveBeenCalledOnce();
+    expect(new TextDecoder().decode(onComplete.mock.calls[0][0].data)).toBe('done');
+    expect(send.mock.calls.some(([, message]) => message.type === 'file_complete' && message.transferId === id)).toBe(true);
+    expect(p.getState()?.incoming).toHaveLength(0);
   });
 
   it('resumes incoming transfer by sending file_resume for missing chunks', async () => {
