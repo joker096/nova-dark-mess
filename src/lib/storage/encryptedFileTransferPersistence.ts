@@ -389,6 +389,11 @@ export class EncryptedFileTransferPersistence {
     const index = await dbInstance.loadSetting<TransferIndex | TransferIndexV1>(`${root}:index`);
     if (!index || index.version !== 2 || !Array.isArray(index.transfers)) return;
 
+    // Validate the entire active generation graph (metadata, required refs,
+    // chunk digests and lengths) before deleting anything. A damaged index must
+    // never turn GC into an additional source of data loss.
+    await this.loadV2State(root, index);
+
     const liveMetadata = new Set<string>();
     const liveChunks = new Set<string>();
     for (const item of index.transfers) {
@@ -408,8 +413,11 @@ export class EncryptedFileTransferPersistence {
 
     const records = await dbInstance.listSettingRecords(root);
     for (const record of records) {
-      if (record.key.startsWith(`${root}:g2:`) && record.key.endsWith(':meta') &&
-          !liveMetadata.has(record.key)) {
+      if ((record.key.startsWith(`${root}:incoming:`) ||
+           record.key.startsWith(`${root}:outgoing:`)) ||
+          (record.key.startsWith(`${root}:g2:`) && record.key.endsWith(':meta') &&
+           !liveMetadata.has(record.key))) {
+        // A committed V2 index supersedes all V1 records for this chat.
         await dbInstance.deleteSetting(record.key);
       } else if (record.key.startsWith(`${root}:chunk:`) && !liveChunks.has(record.key)) {
         await dbInstance.deleteSetting(record.key);
