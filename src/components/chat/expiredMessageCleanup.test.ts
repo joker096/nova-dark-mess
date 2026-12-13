@@ -38,6 +38,7 @@ describe('cleanupExpiredChatMessage', () => {
       'chat-1',
       'expired-message-1',
       expect.stringContaining('chat-message-deleted-v1'),
+      true,
     );
   });
 
