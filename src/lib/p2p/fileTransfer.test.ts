@@ -704,3 +704,111 @@ describe('FileTransferManager persistence (cross-restart resumption)', () => {
   });
 
 });
+
+
+// Regression tests for overlapping incoming transfers and transport interruptions.
+describe('FileTransferManager concurrent recovery', () => {
+  it('does not ACK a concurrent duplicate until the original chunk is durable', async () => {
+    let releaseChunkSave!: () => void;
+    let chunkSaveStarted!: () => void;
+    const chunkSaveGate = new Promise<void>((resolve) => { releaseChunkSave = resolve; });
+    const chunkSaveStartedPromise = new Promise<void>((resolve) => { chunkSaveStarted = resolve; });
+    let stored: SerializedTransferState | null = null;
+    const persistence = {
+      loadState: vi.fn(async () => null),
+      clearState: vi.fn(async () => { stored = null; }),
+      saveState: vi.fn(async (state: SerializedTransferState) => {
+        const hasChunk = state.incoming.some((transfer) => transfer.received.includes(0));
+        if (hasChunk) {
+          chunkSaveStarted();
+          await chunkSaveGate;
+        }
+        stored = state;
+      }),
+    };
+    const send = vi.fn();
+    const manager = new FileTransferManager({ sendToPeer: send, persistence });
+    const meta = {
+      transferId: 'concurrent-duplicate',
+      fileName: 'a.bin',
+      fileSize: 4,
+      chunkSize: 4,
+      totalChunks: 1,
+      sha256: '0'.repeat(64),
+    };
+    await manager.handleIncoming('peer', { type: 'file_meta', meta });
+    const chunk = {
+      type: 'file_chunk' as const,
+      transferId: meta.transferId,
+      index: 0,
+      data: btoa('data'),
+    };
+
+    const first = manager.handleIncoming('peer', chunk);
+    await chunkSaveStartedPromise;
+    const duplicate = manager.handleIncoming('peer', chunk);
+    await Promise.resolve();
+    expect(send.mock.calls.filter(([, message]) => message.type === 'file_ack')).toHaveLength(0);
+
+    releaseChunkSave();
+    await Promise.all([first, duplicate]);
+    expect(stored?.incoming).toHaveLength(0); // finalized only after the durable chunk save
+    expect(send.mock.calls.filter(([, message]) => message.type === 'file_ack')).toHaveLength(2);
+  });
+
+  it('keeps two simultaneous incoming transfers isolated and persisted', async () => {
+    const persisted: SerializedTransferState[] = [];
+    const persistence = {
+      loadState: vi.fn(async () => null),
+      clearState: vi.fn(async () => {}),
+      saveState: vi.fn(async (state: SerializedTransferState) => { persisted.push(state); }),
+    };
+    const manager = new FileTransferManager({ persistence });
+    const makeMeta = (transferId: string, fileName: string) => ({
+      transferId, fileName, fileSize: 4, chunkSize: 4, totalChunks: 1, sha256: '0'.repeat(64),
+    });
+
+    await Promise.all([
+      manager.handleIncoming('peer-a', { type: 'file_meta', meta: makeMeta('incoming-a', 'a.bin') }),
+      manager.handleIncoming('peer-b', { type: 'file_meta', meta: makeMeta('incoming-b', 'b.bin') }),
+    ]);
+    await Promise.all([
+      manager.handleIncoming('peer-a', { type: 'file_chunk', transferId: 'incoming-a', index: 0, data: btoa('aaaa') }),
+      manager.handleIncoming('peer-b', { type: 'file_chunk', transferId: 'incoming-b', index: 0, data: btoa('bbbb') }),
+    ]);
+
+    expect(manager.getAllTransferIds()).toHaveLength(0); // both complete independently
+    expect(persisted.some((state) => state.incoming.length === 2)).toBe(true);
+  });
+
+  it('resumes from the failed chunk after network loss in the middle of an outgoing transfer', async () => {
+    let failOnce = true;
+    const send = vi.fn(async (_peer: string, message: FileTransferMessage) => {
+      if (message.type === 'file_chunk' && message.index === 1 && failOnce) {
+        failOnce = false;
+        throw new Error('network lost');
+      }
+    });
+    const persistence = {
+      state: null as SerializedTransferState | null,
+      saveState: vi.fn(async (state: SerializedTransferState) => { persistence.state = state; }),
+      loadState: vi.fn(async () => persistence.state),
+      clearState: vi.fn(async () => { persistence.state = null; }),
+    };
+    const manager = new FileTransferManager({ chunkSize: 4, sendToPeer: send, persistence });
+
+    await expect(manager.startTransfer('peer', 'offline.bin', new TextEncoder().encode('abcdefghij')))
+      .rejects.toThrow('network lost');
+    const id = manager.getAllTransferIds()[0];
+    expect(id).toBeDefined();
+    expect(persistence.state?.outgoing).toHaveLength(1);
+
+    send.mockClear();
+    await manager.resumeTransfer(id);
+    const sentChunks = send.mock.calls
+      .map(([, message]) => message)
+      .filter((message): message is Extract<FileTransferMessage, { type: 'file_chunk' }> => message.type === 'file_chunk')
+      .map((message) => message.index);
+    expect(sentChunks).toEqual([0, 1, 2]);
+  });
+});
