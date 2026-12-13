@@ -124,6 +124,91 @@ export async function persistReceivedAttachment(
   return key;
 }
 
+
+/**
+ * Persists verified P2P chunks using a bounded 1 MiB staging buffer.
+ * The caller's chunk views are never concatenated into a file-sized Uint8Array.
+ */
+export async function persistReceivedAttachmentChunks(
+  transferId: string,
+  name: string,
+  mimeType: string,
+  chunks: readonly Uint8Array[],
+  size: number,
+  store: EncryptedAttachmentStore = dbInstance,
+): Promise<string> {
+  if (!Number.isSafeInteger(size) || size < 0 || size > MAX_ATTACHMENT_BYTES ||
+      !Array.isArray(chunks) || chunks.some((chunk) => !(chunk instanceof Uint8Array))) {
+    throw new Error('Attachment exceeds the supported storage limit');
+  }
+  const actualSize = chunks.reduce((total, chunk) => total + chunk.byteLength, 0);
+  if (actualSize !== size) throw new Error('Attachment chunk size mismatch');
+
+  const key = attachmentStorageKey(transferId);
+  const chunkCount = Math.ceil(size / CHUNK_BYTES);
+  const manifest: StoredAttachmentManifestV2 = {
+    version: 2,
+    name: name.slice(0, 255),
+    mimeType: mimeType.slice(0, 127) || 'application/octet-stream',
+    size,
+    chunkBytes: CHUNK_BYTES,
+    chunkCount,
+  };
+  const staging = new Uint8Array(CHUNK_BYTES);
+  let stagingLength = 0;
+  let chunkIndex = 0;
+
+  const writeChunk = async (bytes: Uint8Array): Promise<void> => {
+    await store.saveSetting(chunkStorageKey(key, chunkIndex), {
+      version: 1,
+      index: chunkIndex,
+      byteLength: bytes.byteLength,
+      base64: toBase64(bytes),
+    });
+    chunkIndex += 1;
+  };
+
+  try {
+    for (const source of chunks) {
+      let offset = 0;
+      while (offset < source.byteLength) {
+        const take = Math.min(CHUNK_BYTES - stagingLength, source.byteLength - offset);
+        staging.set(source.subarray(offset, offset + take), stagingLength);
+        stagingLength += take;
+        offset += take;
+        if (stagingLength === CHUNK_BYTES) {
+          await writeChunk(staging);
+          stagingLength = 0;
+        }
+      }
+    }
+    if (stagingLength > 0) await writeChunk(staging.subarray(0, stagingLength));
+    if (chunkIndex !== chunkCount) throw new Error('Attachment chunk count mismatch');
+    await store.saveSetting(key, manifest);
+  } catch (error) {
+    await Promise.all(
+      Array.from({ length: chunkIndex }, (_, index) =>
+        store.deleteSetting(chunkStorageKey(key, index)).catch(() => undefined),
+      ),
+    );
+    await store.deleteSetting(key).catch(() => undefined);
+    throw error;
+  } finally {
+    staging.fill(0);
+  }
+
+  return key;
+}
+
+/** Creates a Blob directly from verified chunk views, without a whole-file typed-array copy. */
+export function createAttachmentObjectUrlFromChunks(
+  chunks: readonly Uint8Array[],
+  mimeType: string,
+): string {
+  const parts = chunks.map((chunk) => chunk as unknown as BlobPart);
+  return URL.createObjectURL(new Blob(parts, { type: mimeType }));
+}
+
 export async function loadReceivedAttachment(
   key: string,
   store: EncryptedAttachmentStore = dbInstance,
