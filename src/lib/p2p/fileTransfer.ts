@@ -649,7 +649,17 @@ export class FileTransferManager {
             return;
           }
           // ACK retransmitted chunks too: the original ACK may have been lost.
-          await this.sendToPeer?.(from, { type: 'file_ack', transferId: message.transferId, index: message.index });
+          try {
+            await this.sendToPeer?.(from, { type: 'file_ack', transferId: message.transferId, index: message.index });
+          } catch {
+            // Keep the durable chunk. The sender will retry after reconnecting.
+            return;
+          }
+          // The retry may be the first successful delivery of the final ACK.
+          // Re-enter finalization if this duplicate completes the transfer.
+          if (incoming.received.size === incoming.meta.totalChunks) {
+            await this.finalizeIncoming(incoming);
+          }
           return;
         }
         let chunk: Uint8Array;
@@ -727,11 +737,18 @@ export class FileTransferManager {
           }
           return;
         }
-        await this.sendToPeer?.(from, {
-          type: 'file_ack',
-          transferId: message.transferId,
-          index: message.index,
-        });
+        try {
+          await this.sendToPeer?.(from, {
+            type: 'file_ack',
+            transferId: message.transferId,
+            index: message.index,
+          });
+        } catch {
+          // Do not discard a durably received final chunk when the ACK cannot
+          // be sent. Finalization still persists the attachment and retries the
+          // completion signal; duplicate delivery can retry this ACK later.
+          if (incoming.received.size !== incoming.meta.totalChunks) return;
+        }
         if (incoming.received.size === incoming.meta.totalChunks) {
           await this.finalizeIncoming(incoming);
         }
