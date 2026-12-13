@@ -23,9 +23,10 @@ describe('NovaComposer', () => {
     );
 
     const preview = screen.getByText('Original message');
-    const composer = preview.parentElement?.parentElement?.parentElement;
+    const previewRow = preview.parentElement?.parentElement?.parentElement;
+    const composer = previewRow?.parentElement;
     expect(composer).toHaveClass('flex', 'flex-col', 'items-stretch', 'relative');
-    expect(composer?.nextElementSibling).toContainElement(screen.getByRole('button', { name: 'Attach' }));
+    expect(previewRow?.nextElementSibling).toContainElement(screen.getByRole('button', { name: 'Attach' }));
   });
 
   it('uses accessible touch-sized attachment and emoji controls', () => {
