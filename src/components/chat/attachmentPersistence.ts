@@ -81,7 +81,11 @@ function isValidChunkPrefix(value: unknown, expectedKey?: string): value is stri
   ) {
     return false;
   }
-  return /^[a-f0-9]{32}$/.test(value.slice(markerIndex + marker.length));
+  const suffix = value.slice(markerIndex + marker.length);
+  // Accept the UUID form emitted by the short-lived previous implementation
+  // as well as the current compact 128-bit hexadecimal identifier.
+  return /^[a-f0-9]{32}$/.test(suffix) ||
+    /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(suffix);
 }
 
 function isManifest(value: unknown, expectedKey?: string): value is StoredAttachmentManifestV2 {
