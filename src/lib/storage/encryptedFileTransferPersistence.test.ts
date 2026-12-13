@@ -90,6 +90,17 @@ describe('EncryptedFileTransferPersistence', () => {
     expect([...records.keys()].some((key) => key.includes('private-chat-id'))).toBe(false);
   });
 
+  it('rejects an indexed transfer with a missing chunk instead of restoring it as complete', async () => {
+    const persistence = new EncryptedFileTransferPersistence('chat-A');
+    await persistence.saveState(state({ '0': 'YWJjZA==', '1': 'ZWZnaA==' }));
+    const missingChunkKey = [...records.keys()].find((key) => key.includes(':chunk:1'));
+    expect(missingChunkKey).toBeDefined();
+    records.delete(missingChunkKey!);
+
+    await expect(new EncryptedFileTransferPersistence('chat-A').loadState())
+      .rejects.toThrow('missing a required chunk');
+  });
+
   it('fails closed while secure storage is locked', async () => {
     ready.mockReturnValue(false);
     const persistence = new EncryptedFileTransferPersistence('chat-A');
