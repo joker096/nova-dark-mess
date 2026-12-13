@@ -44,13 +44,14 @@ vi.mock('./FileSelectionModal', () => ({
   }: {
     onSendAttachment: (payload: {
       document?: { name: string; size: string; type: 'pdf' };
+      file?: File;
     }) => void;
   }) => (
     <button
       type="button"
       data-testid="send-document"
       onClick={() =>
-        onSendAttachment({ document: { name: 'plan.pdf', size: '1 MB', type: 'pdf' } })
+        onSendAttachment({ document: { name: 'plan.pdf', size: '1 MB', type: 'pdf' }, file: new File(['actual file bytes'], 'plan.pdf', { type: 'application/pdf' }) })
       }
     >
       send-document
