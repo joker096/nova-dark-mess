@@ -398,6 +398,56 @@ describe('encrypted received attachment persistence', () => {
     });
   });
 
+  it('deletes exact direct chunks from the legacy v2 layout when its manifest is missing', async () => {
+    const store = createStore();
+    const key = attachmentStorageKey('legacy-direct-chunks');
+    const directChunk = `${key}:chunk:0`;
+    const malformedChild = `${key}:chunk:0:extra`;
+    const otherTransferChunk = `${attachmentStorageKey('another-transfer')}:chunk:0`;
+    store.values.set(directChunk, { version: 1 });
+    store.values.set(malformedChild, { version: 1 });
+    store.values.set(otherTransferChunk, { version: 1 });
+
+    await deleteReceivedAttachment(key, store);
+
+    expect(store.values.has(directChunk)).toBe(false);
+    expect(store.values.has(key)).toBe(false);
+    expect(store.values.has(malformedChild)).toBe(true);
+    expect(store.values.has(otherTransferChunk)).toBe(true);
+  });
+
+  it('does not sweep legacy v1 records or committed v2 manifests', async () => {
+    const store = createStore();
+    const legacyKey = 'received_attachment_v1:old-transfer';
+    const committedKey = attachmentStorageKey('committed-transfer');
+    const committedChunk = `${committedKey}:chunk:0`;
+    store.values.set(legacyKey, {
+      version: 1,
+      name: 'old.txt',
+      mimeType: 'text/plain',
+      size: 1,
+      base64: 'YQ==',
+    });
+    store.values.set(committedKey, {
+      version: 2,
+      name: 'new.bin',
+      mimeType: 'application/octet-stream',
+      size: 1,
+      chunkBytes: 1024 * 1024,
+      chunkCount: 1,
+    });
+    store.values.set(committedChunk, { version: 1, index: 0, byteLength: 1, base64: 'YQ==' });
+    store.timestamps.set(legacyKey, 1_000);
+    store.timestamps.set(committedKey, 1_000);
+    store.timestamps.set(committedChunk, 1_000);
+
+    await cleanupOrphanedAttachmentChunks(store, 10_000_000, 5_000);
+
+    expect(store.values.has(legacyKey)).toBe(true);
+    expect(store.values.has(committedKey)).toBe(true);
+    expect(store.values.has(committedChunk)).toBe(true);
+  });
+
   it('rejects oversized encoded chunks before base64 decoding', async () => {
     const store = createStore();
     const key = await persistReceivedAttachment('oversized-record', 'a.bin', 'application/octet-stream', new Uint8Array([1, 2]), store);
