@@ -776,7 +776,7 @@ export class FileTransferManager {
     const actualSize = offset;
     if (actualSize !== meta.fileSize) {
       incoming.chunks.clear();
-    incoming.encodedChunks.clear();
+      incoming.encodedChunks.clear();
       incoming.received.clear();
       this.incoming.delete(meta.transferId);
       this.onError?.(new Error('Reassembled file size does not match metadata'), meta.transferId);
@@ -805,7 +805,7 @@ export class FileTransferManager {
     const hash = await sha256Hex(trimmed);
     if (hash !== meta.sha256) {
       incoming.chunks.clear();
-    incoming.encodedChunks.clear();
+      incoming.encodedChunks.clear();
       incoming.received.clear();
       this.incoming.delete(meta.transferId);
       this.onError?.(new Error('SHA-256 mismatch'), meta.transferId);
@@ -835,7 +835,7 @@ export class FileTransferManager {
     } catch (error) {
       const reason = error instanceof Error ? error.message : 'attachment persistence failed';
       incoming.chunks.clear();
-    incoming.encodedChunks.clear();
+      incoming.encodedChunks.clear();
       incoming.received.clear();
       this.incoming.delete(meta.transferId);
       this.onError?.(error instanceof Error ? error : new Error(reason), meta.transferId);
