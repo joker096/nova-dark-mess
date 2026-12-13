@@ -38,6 +38,18 @@ describe('useMediaZoom', () => {
     expect(result.current.zoom).toEqual({ scale: 1, x: 0, y: 0 });
   });
 
+  it('resets zoom and pan when the active photo changes', () => {
+    const { result, rerender } = renderHook(({ resetKey }) => useMediaZoom({ enabled: true, resetKey }), {
+      initialProps: { resetKey: 'photo-1' },
+    });
+
+    act(() => result.current.setZoomScale(3));
+    expect(result.current.zoom.scale).toBe(3);
+
+    rerender({ resetKey: 'photo-2' });
+    expect(result.current.zoom).toEqual({ scale: 1, x: 0, y: 0 });
+  });
+
   it('does not zoom when the active media is a video', () => {
     const { result } = renderHook(() => useMediaZoom({ enabled: false }));
 
