@@ -118,11 +118,12 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
   // Generate thumbnails on demand for images missing one, so the gallery
   // renders small previews instead of full-resolution photos.
   useEffect(() => {
-    let cancelled = false;
+    const controller = new AbortController();
+    let generatedAny = false;
+
     (async () => {
-      let generatedAny = false;
       for (const item of allMediaItems) {
-        if (cancelled) return;
+        if (controller.signal.aborted) return;
         if (item.type !== 'image' || item.thumbnail) continue;
         if (generatedThumbnailsRef.current.has(item.url)) continue;
         try {
@@ -130,20 +131,23 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
             maxWidth: 200,
             maxHeight: 200,
             quality: 0.6,
+            signal: controller.signal,
           });
-          if (!cancelled) {
+          if (!controller.signal.aborted) {
             generatedThumbnailsRef.current.set(item.url, thumb);
             generatedAny = true;
           }
-        } catch {
+        } catch (error) {
+          if (error instanceof DOMException && error.name === 'AbortError') return;
           /* cross-origin or decode failure: fall back to full url */
         }
       }
-      if (!cancelled && generatedAny) setThumbnailRevision((revision) => revision + 1);
+      if (!controller.signal.aborted && generatedAny) {
+        setThumbnailRevision((revision) => revision + 1);
+      }
     })();
-    return () => {
-      cancelled = true;
-    };
+
+    return () => controller.abort();
   }, [allMediaItems]);
 
   const getThumbnailUrl = useCallback(
