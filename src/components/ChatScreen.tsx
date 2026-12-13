@@ -961,7 +961,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         );
         await Promise.all(expiredMessages.map(async (message) => {
           try {
-            await cleanupExpiredChatMessage(chatId, message, {
+            await cleanupExpiredChatMessage(chatId, cleanupMessage, {
               isReady: () => dbInstance.isReady(),
               saveEncryptedMessage: (targetChatId, messageId, payload) =>
                 dbInstance.saveEncryptedMessage(targetChatId, messageId, payload),
@@ -1237,6 +1237,14 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         // and encrypted attachment record.
         const attachmentStorageKey = message.document?.storageKey;
         const attachmentObjectUrl = message.document?.url;
+        // secureWipeMessage clears the nested document, so retain only the
+        // cleanup metadata needed by the durable tombstone operation.
+        const cleanupMessage = {
+          ...message,
+          document: message.document
+            ? { ...message.document, storageKey: attachmentStorageKey }
+            : undefined,
+        };
         secureWipeMessage(message);
         if (attachmentObjectUrl?.startsWith('blob:')) {
           receivedFileUrlsRef.current.delete(attachmentObjectUrl);
