@@ -21,7 +21,7 @@ describe('FileTransferManager', () => {
     const onComplete = vi.fn();
     const receiver = new FileTransferManager({ chunkSize: 4, sendToPeer: send, onComplete });
 
-    const id = await manager.startTransfer('peer', 'hello.txt', encoder.encode('hello world'));
+    const id = await manager.startTransfer('peer', 'hello.txt', encoder.encode('hello world'), 'text/plain');
     const calls = send.mock.calls.map(([, msg]) => msg);
     const meta = calls.find((msg) => msg.type === 'file_meta').meta;
     const chunks = calls.filter((msg) => msg.type === 'file_chunk');
