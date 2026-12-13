@@ -881,10 +881,17 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         if (parsed.length === 0) return;
         const restored = await Promise.all(parsed.map(async (message) => {
           const storageKey = message.document?.storageKey;
-          if (!storageKey) return message;
+          if (!storageKey) {
+            if (!message.document?.url) return message;
+            const { url: _staleUrl, ...document } = message.document;
+            return { ...message, document };
+          }
           try {
             const attachment = await loadReceivedAttachment(storageKey);
-            if (!attachment) return message;
+            if (!attachment) {
+              const { url: _staleUrl, ...document } = message.document!;
+              return { ...message, document };
+            }
             const url = createAttachmentObjectUrl(attachment.data, attachment.mimeType);
             if (!active) {
               URL.revokeObjectURL(url);
