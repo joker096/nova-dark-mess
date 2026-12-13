@@ -11,6 +11,23 @@ describe('NovaComposer', () => {
     expect(screen.queryByRole('button', { name: 'Attach' })).toBeNull();
   });
 
+  it('places the reply preview above the composer controls', () => {
+    render(
+      <NovaComposer
+        value=""
+        onChange={vi.fn()}
+        onSend={vi.fn()}
+        onAttach={vi.fn()}
+        replyTo={{ id: 'message-1', name: 'Alex', text: 'Original message' }}
+      />,
+    );
+
+    const preview = screen.getByText('Original message');
+    const composer = preview.parentElement?.parentElement?.parentElement;
+    expect(composer).toHaveClass('flex', 'flex-col', 'items-stretch', 'relative');
+    expect(composer?.nextElementSibling).toContainElement(screen.getByRole('button', { name: 'Attach' }));
+  });
+
   it('uses accessible touch-sized attachment and emoji controls', () => {
     render(<NovaComposer value="" onChange={vi.fn()} onSend={vi.fn()} onAttach={vi.fn()} onVoiceStart={vi.fn()} />);
     for (const label of ['Attach', 'Emoji', 'Voice message']) {
