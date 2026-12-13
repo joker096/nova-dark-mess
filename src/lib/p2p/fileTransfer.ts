@@ -600,13 +600,22 @@ export class FileTransferManager {
       return;
     }
 
-    await this.onComplete?.({
-      transferId: meta.transferId,
-      fileName: meta.fileName,
-      data: trimmed,
-      sha256: hash,
-      mimeType: meta.mimeType,
-    });
+    try {
+      await this.onComplete?.({
+        transferId: meta.transferId,
+        fileName: meta.fileName,
+        data: trimmed,
+        sha256: hash,
+        mimeType: meta.mimeType,
+      });
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : 'attachment persistence failed';
+      this.incoming.delete(meta.transferId);
+      await this.sendToPeer?.(incoming.peer, { type: 'file_abort', transferId: meta.transferId, reason });
+      this.onError?.(error instanceof Error ? error : new Error(reason), meta.transferId);
+      await this.markDirty();
+      return;
+    }
 
     await this.sendToPeer?.(incoming.peer, { type: 'file_complete', transferId: meta.transferId });
     this.incoming.delete(meta.transferId);
