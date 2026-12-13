@@ -5,6 +5,7 @@ import {
   attachmentStorageKey,
   createAttachmentObjectUrl,
   createAttachmentObjectUrlFromChunks,
+  createReceivedAttachmentObjectUrl,
   deleteReceivedAttachment,
   loadReceivedAttachment,
   persistReceivedAttachment,
@@ -186,6 +187,32 @@ describe('encrypted received attachment persistence', () => {
       base64: 'A'.repeat(100_000),
     });
     await expect(loadReceivedAttachment(key, store)).rejects.toThrow('missing or invalid');
+  });
+
+  it('restores a Blob URL from persisted chunks without calling the contiguous loader', async () => {
+    const store = createStore();
+    const bytes = new Uint8Array(1024 * 1024 + 29);
+    for (let index = 0; index < bytes.length; index += 1) bytes[index] = index % 239;
+    const key = await persistReceivedAttachment(
+      'restore-blob',
+      'restored.bin',
+      'application/octet-stream',
+      bytes,
+      store,
+    );
+    const create = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:restored-chunks');
+    const restored = await createReceivedAttachmentObjectUrl(key, store);
+
+    expect(restored).toEqual({
+      name: 'restored.bin',
+      mimeType: 'application/octet-stream',
+      url: 'blob:restored-chunks',
+    });
+    const blob = create.mock.calls[0][0] as Blob;
+    expect(blob.size).toBe(bytes.byteLength);
+    expect(blob.type).toBe('application/octet-stream');
+    expect(store.loadSetting).toHaveBeenCalledTimes(3);
+    create.mockRestore();
   });
 
   it('creates a downloadable object URL with the requested MIME type', () => {
