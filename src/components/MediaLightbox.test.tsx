@@ -48,4 +48,10 @@ describe('MediaLightbox', () => {
   expect(showToast).toHaveBeenCalledWith('Unable to copy media link');
   Object.defineProperty(navigator, 'clipboard', { configurable: true, value: originalClipboard });
  });
+
+ it('disables previous and next controls when only one media item exists', () => {
+  render(<MediaLightbox item={item} index={0} count={1} onClose={vi.fn()} onPrevious={vi.fn()} onNext={vi.fn()} onCloseGallery={vi.fn()} showToast={vi.fn()} />);
+  expect(screen.getByRole('button', { name: 'Previous media' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Next media' })).toBeDisabled();
+ });
 });
