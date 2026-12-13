@@ -830,11 +830,10 @@ export class FileTransferManager {
     incoming.chunks.clear();
     incoming.encodedChunks.clear();
     incoming.received.clear();
+    orderedChunks.length = 0;
 
     // The verified contiguous buffer is now the sole payload needed by
     // onComplete.
-    incoming.chunks.clear();
-    incoming.encodedChunks.clear();
 
     try {
       await this.onComplete?.({
