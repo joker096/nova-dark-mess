@@ -1020,6 +1020,7 @@ export class FileTransferManager {
     // Persist a terminal receipt before acknowledging completion. If the
     // file_complete message is lost, a restarted receiver can replay it when
     // the sender retries file_meta, even though all chunks were already ACKed.
+    const previousReceipts = new Map(this.completedIncoming);
     const receipt: SerializedCompletedIncomingTransfer = { meta, peer: incoming.peer };
     this.completedIncoming.set(meta.transferId, receipt);
     while (this.completedIncoming.size > 256) {
@@ -1029,7 +1030,10 @@ export class FileTransferManager {
     try {
       await this.markDirty();
     } catch (error) {
-      this.completedIncoming.delete(meta.transferId);
+      this.completedIncoming.clear();
+      for (const [id, previousReceipt] of previousReceipts) {
+        this.completedIncoming.set(id, previousReceipt);
+      }
       incoming.encodedChunks = new Map(
         Array.from(incoming.chunks, ([index, chunk]) => [index, bufferToBase64(chunk)]),
       );
