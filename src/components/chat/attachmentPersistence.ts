@@ -78,7 +78,7 @@ function isManifest(value: unknown): value is StoredAttachmentManifestV2 {
     (manifest.chunkPrefix === undefined ||
       (typeof manifest.chunkPrefix === 'string' &&
         manifest.chunkPrefix.startsWith(ATTACHMENT_KEY_PREFIX) &&
-        manifest.chunkPrefix.length <= ATTACHMENT_KEY_PREFIX.length + 160));
+        manifest.chunkPrefix.length <= ATTACHMENT_KEY_PREFIX.length + 173));
 }
 
 export async function persistReceivedAttachment(
@@ -360,7 +360,7 @@ export async function deleteReceivedAttachment(
     // if any storage operation fails.
     const deletions = await Promise.allSettled(
       Array.from({ length: manifest.chunkCount }, (_, index) =>
-        store.deleteSetting(chunkStorageKey(key, index)),
+        store.deleteSetting(chunkStorageKey(manifest.chunkPrefix ?? key, index)),
       ),
     );
     const failed = deletions.find((result) => result.status === 'rejected');
