@@ -502,14 +502,17 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       },
       onComplete: async (result) => {
         if (completedTransfersRef.current.has(result.transferId)) return;
+        // Reserve the ID while this callback is running. If any durable write
+        // fails, release it so a retry with the same transfer ID is not falsely
+        // acknowledged as already completed.
         completedTransfersRef.current.add(result.transferId);
-        setFileTransfer((current) =>
-          current?.id === result.transferId ? null : current,
-        );
-        if (!dbInstance.isReady()) throw new Error('Secure storage is locked; received file was not acknowledged');
-        const mimeType = result.mimeType || 'application/octet-stream';
-        const storageKey = await persistReceivedAttachment(result.transferId, result.fileName, mimeType, result.data);
+        let storageKey: string | null = null;
+        let messageSaved = false;
+        let objectUrl: string | null = null;
         try {
+          if (!dbInstance.isReady()) throw new Error('Secure storage is locked; received file was not acknowledged');
+          const mimeType = result.mimeType || 'application/octet-stream';
+          storageKey = await persistReceivedAttachment(result.transferId, result.fileName, mimeType, result.data);
           const extension = result.fileName.split('.').pop()?.toLowerCase();
           const documentType: DocumentAttachment['type'] =
             extension === 'pdf' ? 'pdf'
@@ -535,16 +538,35 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             receivedMessage.id,
             JSON.stringify({ kind: 'chat-message-v1', message: receivedMessage }),
           );
-          const objectUrl = createAttachmentObjectUrl(result.data, mimeType);
+          messageSaved = true;
+          objectUrl = createAttachmentObjectUrl(result.data, mimeType);
           receivedFileUrlsRef.current.add(objectUrl);
           receivedMessage.document!.url = objectUrl;
           setMessages((current) => current.some((message) => message.id === receivedMessage.id)
             ? current
             : [...current, receivedMessage]);
+          setFileTransfer((current) =>
+            current?.id === result.transferId ? null : current,
+          );
           triggerPinnedToast(`${t('chat.fileVerified')} · ${result.fileName}`);
         } catch (error) {
-          await deleteReceivedAttachment(storageKey).catch(() => undefined);
+          completedTransfersRef.current.delete(result.transferId);
+          if (objectUrl) {
+            receivedFileUrlsRef.current.delete(objectUrl);
+            URL.revokeObjectURL(objectUrl);
+          }
+          if (messageSaved) {
+            await dbInstance.deleteEncryptedMessage(`received-file-${result.transferId}`).catch(() => undefined);
+          }
+          if (storageKey) await deleteReceivedAttachment(storageKey).catch(() => undefined);
           throw error;
+        }
+
+        // Keep a bounded deduplication window instead of retaining every
+        // completed transfer ID for the lifetime of the chat screen.
+        if (completedTransfersRef.current.size > 256) {
+          const oldest = completedTransfersRef.current.values().next().value;
+          if (oldest) completedTransfersRef.current.delete(oldest);
         }
       },
       onError: (error, transferId) => {
