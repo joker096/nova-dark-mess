@@ -84,7 +84,7 @@ describe('EncryptedFileTransferPersistence', () => {
       .map(([key]) => key)
       .filter((key) => key.includes(':chunk:'));
     expect(chunkWrites).toHaveLength(1);
-    expect(chunkWrites[0]).toContain(':chunk:1');
+    expect(chunkWrites[0]).toMatch(/:chunk:[a-f0-9]{64}$/);
   });
 
   it('restores only the indexed chunks after constructing a new adapter', async () => {
@@ -113,57 +113,43 @@ describe('EncryptedFileTransferPersistence', () => {
     expect(otherChat).toBeNull();
   });
 
-  it('commits the replacement index before deleting records from the previous state', async () => {
+  it('keeps the previous generation readable when preparing a replacement fails', async () => {
     const persistence = new EncryptedFileTransferPersistence('chat-A');
     await persistence.saveState(state({ '0': 'YWJjZA==', '1': 'ZWZnaA==' }));
-    const indexKey = [...records.keys()].find((key) => key.endsWith(':index'));
-    expect(indexKey).toBeDefined();
-
-    const deleteOrder: string[] = [];
-    deleteSetting.mockImplementation(async (key: string) => {
-      deleteOrder.push(key);
-      if (key.endsWith(':meta') || key.includes(':chunk:')) {
-        const index = records.get(indexKey!) as { transfers: unknown[] };
-        expect(index.transfers).toEqual([]);
-      }
-      records.delete(key);
+    const before = await new EncryptedFileTransferPersistence('chat-A').loadState();
+    saveSetting.mockImplementation(async (key: string, value: unknown) => {
+      if (key.endsWith(':meta')) throw new Error('simulated metadata write failure');
+      records.set(key, value);
     });
 
-    await persistence.saveState({ version: 1, incoming: [], outgoing: [] });
+    await expect(persistence.saveState(state({ '0': 'bmV3MQ==', '1': 'bmV3Mg==' })))
+      .rejects.toThrow('simulated metadata write failure');
+    saveSetting.mockImplementation(async (key: string, value: unknown) => { records.set(key, value); });
 
-    expect(deleteOrder.some((key) => key.endsWith(':meta'))).toBe(true);
-    expect(records.get(indexKey!) as { transfers: unknown[] }).toMatchObject({ transfers: [] });
-  });
-
-  it('keeps the new index usable when stale-record cleanup fails', async () => {
-    const persistence = new EncryptedFileTransferPersistence('chat-A');
-    await persistence.saveState(state({ '0': 'YWJjZA==', '1': 'ZWZnaA==' }));
-    const indexKey = [...records.keys()].find((key) => key.endsWith(':index'));
-    expect(indexKey).toBeDefined();
-    deleteSetting.mockRejectedValueOnce(new Error('temporary cleanup failure'));
-
-    await expect(persistence.saveState({ version: 1, incoming: [], outgoing: [] })).resolves.toBeUndefined();
-    expect(records.get(indexKey!) as { transfers: unknown[] }).toMatchObject({ transfers: [] });
     const restored = await new EncryptedFileTransferPersistence('chat-A').loadState();
-    expect(restored).toEqual({ version: 1, incoming: [], outgoing: [] });
+    expect(restored).toEqual(before);
   });
 
-  it('clears metadata and chunk records for a chat after removing the index pointer', async () => {
+  it('retains old immutable generations after the new index is committed', async () => {
     const persistence = new EncryptedFileTransferPersistence('chat-A');
     await persistence.saveState(state({ '0': 'YWJjZA==', '1': 'ZWZnaA==' }));
+    const oldMetaKeys = [...records.keys()].filter((key) => key.includes(':g2:') && key.endsWith(':meta'));
+    await persistence.saveState({ version: 1, incoming: [], outgoing: [] });
     const indexKey = [...records.keys()].find((key) => key.endsWith(':index'));
-    expect(indexKey).toBeDefined();
+    expect(records.get(indexKey!) as {version:number;transfers:unknown[]}).toMatchObject({version:2,transfers:[]});
+    expect(oldMetaKeys.every((key) => records.has(key))).toBe(true);
+    expect(await new EncryptedFileTransferPersistence('chat-A').loadState()).toEqual({version:1,incoming:[],outgoing:[]});
+  });
 
-    deleteSetting.mockImplementation(async (key: string) => {
-      if (key.endsWith(':meta') || key.includes(':chunk:')) {
-        expect(records.has(indexKey!)).toBe(false);
-      }
-      records.delete(key);
-    });
-
+  it('removes the active index before clearing current generation metadata', async () => {
+    const persistence = new EncryptedFileTransferPersistence('chat-A');
+    await persistence.saveState(state({ '0': 'YWJjZA==', '1': 'ZWZnaA==' }));
     await persistence.clearState();
     expect(await persistence.loadState()).toBeNull();
-    expect(records.size).toBe(0);
+    expect([...records.keys()].some((key) => key.endsWith(':index'))).toBe(false);
+    expect([...records.keys()].some((key) => key.includes(':g2:') && key.endsWith(':meta'))).toBe(false);
+    // Content-addressed chunks are retained for deferred, reachability-based GC.
+    expect([...records.keys()].some((key) => key.includes(':chunk:'))).toBe(true);
   });
 
   it('does not expose the raw chat identifier in IndexedDB record keys', async () => {
@@ -174,7 +160,12 @@ describe('EncryptedFileTransferPersistence', () => {
   it('rejects an indexed transfer with a missing chunk instead of restoring it as complete', async () => {
     const persistence = new EncryptedFileTransferPersistence('chat-A');
     await persistence.saveState(state({ '0': 'YWJjZA==', '1': 'ZWZnaA==' }));
-    const missingChunkKey = [...records.keys()].find((key) => key.includes(':chunk:1'));
+    const indexKey = [...records.keys()].find((key) => key.endsWith(':index'));
+    const index = records.get(indexKey!) as {transfers:Array<{direction:string;transferId:string;generation:string}>};
+    const entry = index.transfers[0];
+    const base = [...records.keys()].find((key) => key.includes(`:g2:${entry.generation}:`) && key.endsWith(':meta'));
+    const metadata = records.get(base!) as {chunkRefs:Record<string,string>};
+    const missingChunkKey = [...metadata.chunkRefs.values()].map((digest) => `${[...records.keys()].find((key) => key.endsWith(':index'))!.split(':index')[0]}:chunk:${digest}`)[1];
     expect(missingChunkKey).toBeDefined();
     records.delete(missingChunkKey!);
 
