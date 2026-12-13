@@ -434,6 +434,8 @@ describe('FileTransferManager', () => {
   it('replays a durable completion receipt after restart when file_complete was lost', async () => {
     let receiverState: SerializedTransferState | null = null;
     let senderState: SerializedTransferState | null = null;
+    let failFirstCompletion = true;
+    let failCleanupSnapshot = true;
     const receiverPersistence = {
       loadState: vi.fn(async () => receiverState),
       saveState: vi.fn(async (next: SerializedTransferState) => {
@@ -452,8 +454,6 @@ describe('FileTransferManager', () => {
     };
     let receiver!: FileTransferManager;
     let sender!: FileTransferManager;
-    let failFirstCompletion = true;
-    let failCleanupSnapshot = true;
     const onCompleteChunks = vi.fn();
     const receiverSend = vi.fn(async (_peer: string, message: FileTransferMessage) => {
       if (message.type === 'file_complete' && failFirstCompletion) {
