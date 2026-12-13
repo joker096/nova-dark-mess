@@ -87,7 +87,7 @@ import { CommandMenu } from './chat/CommandMenu';
 import { ChatHeader } from './chat/ChatHeader';
 import { ChatAttachmentMenu } from './chat/ChatAttachmentMenu';
 import { ChatEmojiQuickBar } from './chat/ChatEmojiQuickBar';
-import { parsePersistedChatMessage, serializeDeletedChatMessageTombstone } from './chat/messagePersistence';
+import { parseDeletedChatMessageTombstone, parsePersistedChatMessage, serializeDeletedChatMessageTombstone } from './chat/messagePersistence';
 import { ChatTimelineDivider } from './chat/ChatTimelineDivider';
 import { ChatMessageStateRow } from './chat/ChatMessageStateRow';
 import { MessageStatus } from './chat/MessageStatus';
@@ -938,6 +938,20 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     // payloads remain untouched and are not mistaken for UI messages.
     if (isInitialized && dbAvailable && dbInstance.isReady()) {
       void dbInstance.getEncryptedMessages(chatId).then(async (records) => {
+        // Deletion tombstones survive process death. Retry attachment cleanup
+        // before removing each marker; a failed cleanup leaves the marker in
+        // place so the deleted message can never reappear on a later launch.
+        const tombstones = records
+          .map(parseDeletedChatMessageTombstone)
+          .filter((tombstone): tombstone is NonNullable<typeof tombstone> => tombstone !== null);
+        await Promise.all(tombstones.map(async (tombstone) => {
+          try {
+            if (tombstone.storageKey) await deleteReceivedAttachment(tombstone.storageKey);
+            await dbInstance.deleteEncryptedMessage(tombstone.id);
+          } catch (error) {
+            console.warn('Deleted message cleanup retry failed:', error);
+          }
+        }));
         if (!active) return;
         const parsed = records
           .map(parsePersistedChatMessage)
@@ -2991,7 +3005,7 @@ const longPressTimerRef = useRef<number | null>(null);
                 await dbInstance.saveEncryptedMessage(
                   chatId,
                   previous.id,
-                  serializeDeletedChatMessageTombstone(previous.id),
+                  serializeDeletedChatMessageTombstone(previous.id, previous.document?.storageKey),
                 );
                 if (previous.document?.storageKey) {
                   await deleteReceivedAttachment(previous.document.storageKey);
@@ -3025,7 +3039,7 @@ const longPressTimerRef = useRef<number | null>(null);
               await dbInstance.saveEncryptedMessage(
                 chatId,
                 msgId,
-                serializeDeletedChatMessageTombstone(msgId),
+                serializeDeletedChatMessageTombstone(msgId, removed?.document?.storageKey),
               );
               if (removed?.document?.storageKey) {
                 await deleteReceivedAttachment(removed.document.storageKey);
