@@ -14,6 +14,7 @@ import { LazyMedia } from './LazyMedia';
 import { mediaCache } from '../lib/media/mediaCache';
 import { createThumbnail } from '../lib/media/imageThumbnail';
 import { compressVideo } from '../lib/media/videoCompress';
+import { readImageFile } from '../lib/ui/image';
 
 interface FileSelectionModalProps {
   isOpen: boolean;
@@ -186,7 +187,14 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
     }
 
     if (fileToUpload.type.startsWith('image/')) {
-      const blobUrl = await readFileAsDataUrl(fileToUpload);
+      let blobUrl: string;
+      try {
+        blobUrl = await readImageFile(fileToUpload);
+      } catch {
+        setUploadError('Не удалось прочитать изображение. Попробуйте другой файл.');
+        e.target.value = '';
+        return;
+      }
       const customId = 'custom-' + Date.now();
       SIMULATED_IMAGES.unshift({
         id: customId,
