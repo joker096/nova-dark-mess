@@ -1,18 +1,21 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { records, saveSetting, loadSetting, deleteSetting, ready } = vi.hoisted(() => {
+const { records, saveSetting, loadSetting, deleteSetting, listSettingRecords, ready } = vi.hoisted(() => {
   const records = new Map<string, unknown>();
   return {
     records,
     saveSetting: vi.fn(async (key: string, value: unknown) => { records.set(key, value); }),
     loadSetting: vi.fn(async <T>(key: string) => (records.get(key) as T | undefined) ?? null),
     deleteSetting: vi.fn(async (key: string) => { records.delete(key); }),
+    listSettingRecords: vi.fn(async (prefix: string) =>
+      [...records.keys()].filter((key) => key.startsWith(prefix)).map((key) => ({ key, updatedAt: 1 })),
+    ),
     ready: vi.fn(() => true),
   };
 });
 
 vi.mock('./db', () => ({
-  dbInstance: { isReady: ready, saveSetting, loadSetting, deleteSetting },
+  dbInstance: { isReady: ready, saveSetting, loadSetting, deleteSetting, listSettingRecords },
 }));
 
 import { EncryptedFileTransferPersistence } from './encryptedFileTransferPersistence';
@@ -44,6 +47,7 @@ describe('EncryptedFileTransferPersistence', () => {
     saveSetting.mockClear();
     loadSetting.mockClear();
     deleteSetting.mockClear();
+    listSettingRecords.mockClear();
     ready.mockReturnValue(true);
   });
 
@@ -137,7 +141,11 @@ describe('EncryptedFileTransferPersistence', () => {
     await persistence.saveState({ version: 1, incoming: [], outgoing: [] });
     const indexKey = [...records.keys()].find((key) => key.endsWith(':index'));
     expect(records.get(indexKey!) as {version:number;transfers:unknown[]}).toMatchObject({version:2,transfers:[]});
-    expect(oldMetaKeys.every((key) => records.has(key))).toBe(true);
+    if (typeof navigator !== 'undefined' && 'locks' in navigator && navigator.locks) {
+      expect(oldMetaKeys.every((key) => records.has(key))).toBe(false);
+    } else {
+      expect(oldMetaKeys.every((key) => records.has(key))).toBe(true);
+    }
     expect(await new EncryptedFileTransferPersistence('chat-A').loadState()).toEqual({version:1,incoming:[],outgoing:[]});
   });
 
