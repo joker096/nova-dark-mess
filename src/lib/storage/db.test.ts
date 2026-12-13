@@ -208,6 +208,43 @@ describe('EncryptedDatabase', () => {
     expect(snapshot.settings[0].key).toBe('theme');
   });
 
+  it('validates a backup snapshot before replacing existing records', async () => {
+    const db = await openDb();
+    await db.saveEncryptedMessage('chat-live', 'msg-live', JSON.stringify({ text: 'keep me' }));
+    await db.saveSetting('keep-setting', { value: 'original' });
+
+    await expect(db.importSnapshot({
+      messages: [{ id: 'duplicate', chatId: 'chat', timestamp: 1, payload: '{}' },
+        { id: 'duplicate', chatId: 'chat', timestamp: 2, payload: '{}' }],
+      sessions: [],
+      prekeys: [],
+      settings: [],
+    })).rejects.toThrow('Backup contains invalid or duplicate message records');
+
+    expect(await db.getEncryptedMessages('chat-live')).toHaveLength(1);
+    expect(await db.loadSetting('keep-setting')).toEqual({ value: 'original' });
+  });
+
+  it('atomically replaces messages, sessions, prekeys, and settings from a snapshot', async () => {
+    const db = await openDb();
+    await db.saveEncryptedMessage('chat-old', 'msg-old', JSON.stringify({ text: 'old' }));
+    await db.saveSetting('old-setting', true);
+
+    await db.importSnapshot({
+      messages: [{ id: 'msg-new', chatId: 'chat-new', timestamp: 123, payload: JSON.stringify({ text: 'new' }) }],
+      sessions: [{ key: 'session-new', value: { ratchet: 1 } }],
+      prekeys: [{ key: 'prekey-new', value: { keyId: 2 } }],
+      settings: [{ key: 'setting-new', value: { restored: true } }],
+    });
+
+    expect(await db.getEncryptedMessages('chat-old')).toHaveLength(0);
+    expect(JSON.parse((await db.getEncryptedMessages('chat-new'))[0])).toEqual({ text: 'new' });
+    expect(await db.loadSession('session-new')).toEqual({ ratchet: 1 });
+    expect(await db.loadPreKeyStore('prekey-new')).toEqual({ keyId: 2 });
+    expect(await db.loadSetting('setting-new')).toEqual({ restored: true });
+    expect(await db.loadSetting('old-setting')).toBeNull();
+  });
+
   it('deletes a setting from the encrypted store', async () => {
     const db = await openDb();
     await db.saveSetting('p2p_pending:test', [{ id: 'encrypted-payload' }]);
