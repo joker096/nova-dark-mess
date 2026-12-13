@@ -550,16 +550,21 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             JSON.stringify({ kind: 'chat-message-v1', message: receivedMessage }),
           );
           messageSaved = true;
-          objectUrl = createAttachmentObjectUrlFromChunks(result.chunks, mimeType);
-          receivedFileUrlsRef.current.add(objectUrl);
-          receivedMessage.document!.url = objectUrl;
-          setMessages((current) => current.some((message) => message.id === receivedMessage.id)
-            ? current
-            : [...current, receivedMessage]);
-          setFileTransfer((current) =>
-            current?.id === result.transferId ? null : current,
-          );
-          triggerPinnedToast(`${t('chat.fileVerified')} · ${result.fileName}`);
+          // A manager from the previous chat can finish after navigation.
+          // Persist into its captured chat, but never attach its Blob URL to the
+          // newly active chat's UI or toast stream.
+          if (activeChatIdRef.current === chatId) {
+            objectUrl = createAttachmentObjectUrlFromChunks(result.chunks, mimeType);
+            receivedFileUrlsRef.current.add(objectUrl);
+            receivedMessage.document!.url = objectUrl;
+            setMessages((current) => current.some((message) => message.id === receivedMessage.id)
+              ? current
+              : [...current, receivedMessage]);
+            setFileTransfer((current) =>
+              current?.id === result.transferId ? null : current,
+            );
+            triggerPinnedToast(`${t('chat.fileVerified')} · ${result.fileName}`);
+          }
         } catch (error) {
           completedTransfersRef.current.delete(result.transferId);
           if (objectUrl) {
@@ -2974,11 +2979,21 @@ const longPressTimerRef = useRef<number | null>(null);
             receivedFileUrlsRef.current.delete(removed.document.url);
             URL.revokeObjectURL(removed.document.url);
           }
-          if (removed?.document?.storageKey) {
-            void deleteReceivedAttachment(removed.document.storageKey).catch((error: unknown) => {
-              console.error('Deleted attachment cleanup failed:', error);
-            });
-          }
+          const cleanup = async () => {
+            try {
+              if (dbInstance.isReady()) await dbInstance.deleteEncryptedMessage(msgId);
+              if (removed?.document?.storageKey) {
+                await deleteReceivedAttachment(removed.document.storageKey);
+              }
+              deletedMessageIdsRef.current.delete(msgId);
+            } catch (error) {
+              // Keep the tombstone while durable cleanup is incomplete: a
+              // later history restore must not resurrect this deleted row.
+              console.error('Deleted message cleanup failed:', error);
+              triggerPinnedToast('Deleted message cleanup failed: ' + (error instanceof Error ? error.message : String(error)));
+            }
+          };
+          void cleanup();
         }, DELETE_UNDO_MS);
       }
     }, DELETE_ANIMATION_MS);
