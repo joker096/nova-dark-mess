@@ -320,4 +320,46 @@ describe('EncryptedFileTransferPersistence', () => {
       vi.unstubAllGlobals();
     }
   });
+
+  it('does not sweep the previous generation when the newly committed index graph is corrupt', async () => {
+    vi.stubGlobal('navigator', {
+      locks: {
+        request: async <T>(_name: string, callback: () => Promise<T>): Promise<T> => callback(),
+      },
+    });
+    const persistence = new EncryptedFileTransferPersistence('chat-A');
+    await persistence.saveState(state({ '0': 'YWJjZA==', '1': 'ZWZnaA==' }));
+    const previousMetaKeys = [...records.keys()].filter((key) => key.includes(':g2:') && key.endsWith(':meta'));
+    const previousChunkKeys = [...records.keys()].filter((key) => key.includes(':chunk:'));
+    const normalSave = async (key: string, value: unknown) => { records.set(key, value); };
+
+    saveSetting.mockImplementation(async (key: string, value: unknown) => {
+      records.set(key, value);
+      if (key.endsWith(':index')) {
+        const index = value as { transfers: Array<{ generation: string; direction: string; transferId: string }> };
+        const active = index.transfers[0];
+        if (active) {
+          const metaKey = [...records.keys()].find((candidate) =>
+            candidate.includes(`:g2:${active.generation}:`) && candidate.endsWith(':meta'),
+          );
+          if (metaKey) {
+            const metadata = records.get(metaKey) as { chunkRefs: Record<string, string> };
+            metadata.chunkRefs = {};
+            records.set(metaKey, metadata);
+          }
+        }
+      }
+    });
+
+    try {
+      await expect(persistence.saveState(state({ '0': 'bmV3MQ==', '1': 'bmV3Mg==' }))).resolves.toBeUndefined();
+      expect(previousMetaKeys.every((key) => records.has(key))).toBe(true);
+      expect(previousChunkKeys.every((key) => records.has(key))).toBe(true);
+      await expect(new EncryptedFileTransferPersistence('chat-A').loadState())
+        .rejects.toThrow('missing a required chunk reference');
+    } finally {
+      saveSetting.mockImplementation(normalSave);
+      vi.unstubAllGlobals();
+    }
+  });
 });
