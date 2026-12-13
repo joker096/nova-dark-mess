@@ -232,7 +232,6 @@ export class FileTransferManager {
     const ids = new Set<string>();
     for (const id of this.outgoing.keys()) ids.add(id);
     for (const id of this.incoming.keys()) ids.add(id);
-    for (const id of this.completedIncoming.keys()) ids.add(id);
     return Array.from(ids);
   }
 
