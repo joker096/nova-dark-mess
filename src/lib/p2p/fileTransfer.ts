@@ -608,7 +608,21 @@ export class FileTransferManager {
       offset += chunk.length;
     }
     const actualSize = offset;
-    const trimmed = data.slice(0, actualSize);
+    if (actualSize !== meta.fileSize) {
+      this.incoming.delete(meta.transferId);
+      this.onError?.(new Error('Reassembled file size does not match metadata'), meta.transferId);
+      await this.markDirty();
+      await this.sendToPeer?.(incoming.peer, {
+        type: 'file_abort',
+        transferId: meta.transferId,
+        reason: 'reassembled file size mismatch',
+      });
+      return;
+    }
+    // The destination buffer was allocated at the declared size and every
+    // chunk length was checked before insertion; reuse it instead of making
+    // another full-size copy of a potentially 100 MiB file.
+    const trimmed = data;
     const hash = await sha256Hex(trimmed);
     if (hash !== meta.sha256) {
       this.incoming.delete(meta.transferId);
