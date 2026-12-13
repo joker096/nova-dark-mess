@@ -1,3 +1,5 @@
+import { sha256 } from '@noble/hashes/sha2.js';
+
 /**
  * Chunked file transfer over a P2P data channel.
  *
@@ -123,9 +125,16 @@ function base64ToBuffer(value: string): Uint8Array {
   return bytes;
 }
 
-async function sha256Hex(data: Uint8Array): Promise<string> {
-  const hash = await crypto.subtle.digest('SHA-256', data as BufferSource);
-  return Array.from(new Uint8Array(hash))
+function sha256Hex(data: Uint8Array): string {
+  return Array.from(sha256(data))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+function sha256HexChunks(chunks: Iterable<Uint8Array>): string {
+  const hash = sha256.create();
+  for (const chunk of chunks) hash.update(chunk);
+  return Array.from(hash.digest())
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('');
 }
@@ -282,15 +291,15 @@ export class FileTransferManager {
     };
     const verifyFullPayload = async (meta: FileTransferMeta, chunks: Map<number, Uint8Array>): Promise<void> => {
       if (chunks.size !== meta.totalChunks) return;
-      const data = new Uint8Array(meta.fileSize);
-      let offset = 0;
+      let totalBytes = 0;
+      const orderedChunks: Uint8Array[] = [];
       for (let i = 0; i < meta.totalChunks; i++) {
         const chunk = chunks.get(i);
         if (!chunk) throw new Error('Missing persisted chunk');
-        data.set(chunk, offset);
-        offset += chunk.length;
+        orderedChunks.push(chunk);
+        totalBytes += chunk.length;
       }
-      if (offset !== meta.fileSize || (await sha256Hex(data)) !== meta.sha256.toLowerCase()) {
+      if (totalBytes !== meta.fileSize || sha256HexChunks(orderedChunks) !== meta.sha256.toLowerCase()) {
         throw new Error('Persisted transfer SHA-256 mismatch');
       }
     };
@@ -761,19 +770,20 @@ export class FileTransferManager {
 
   private async finalizeIncoming(incoming: IncomingTransfer): Promise<void> {
     const { meta } = incoming;
-    // Reassemble.
-    const data = new Uint8Array(meta.fileSize);
-    let offset = 0;
+    // Hash chunks incrementally before allocating the contiguous callback payload.
+    // This avoids a second file-sized digest buffer and rejects corrupt transfers
+    // without ever assembling their full payload.
+    const orderedChunks: Uint8Array[] = [];
+    let actualSize = 0;
     for (let i = 0; i < meta.totalChunks; i++) {
       const chunk = incoming.chunks.get(i);
       if (!chunk) {
         this.onError?.(new Error('Missing chunk during finalization'), meta.transferId);
         return;
       }
-      data.set(chunk, offset);
-      offset += chunk.length;
+      orderedChunks.push(chunk);
+      actualSize += chunk.length;
     }
-    const actualSize = offset;
     if (actualSize !== meta.fileSize) {
       incoming.chunks.clear();
       incoming.encodedChunks.clear();
@@ -792,18 +802,8 @@ export class FileTransferManager {
       }
       return;
     }
-    // The destination buffer was allocated at the declared size and every
-    // chunk length was checked before insertion; reuse it instead of making
-    // another full-size copy of a potentially 100 MiB file.
-    const trimmed = data;
-    // Once assembled, the contiguous buffer replaces the per-chunk buffers.
-    // Release those chunks before hashing so the 100 MiB digest operation does
-    // not overlap with another 100 MiB of retained chunk payloads.
-    incoming.chunks.clear();
-    incoming.encodedChunks.clear();
-    incoming.received.clear();
-    const hash = await sha256Hex(trimmed);
-    if (hash !== meta.sha256) {
+    const hash = sha256HexChunks(orderedChunks);
+    if (hash !== meta.sha256.toLowerCase()) {
       incoming.chunks.clear();
       incoming.encodedChunks.clear();
       incoming.received.clear();
@@ -818,9 +818,21 @@ export class FileTransferManager {
       return;
     }
 
+    // Allocate the callback payload only after every chunk passed the
+    // incremental SHA-256 check. The per-chunk buffers are released as soon
+    // as the verified bytes have been copied into this single destination.
+    const trimmed = new Uint8Array(meta.fileSize);
+    let offset = 0;
+    for (const chunk of orderedChunks) {
+      trimmed.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    incoming.chunks.clear();
+    incoming.encodedChunks.clear();
+    incoming.received.clear();
+
     // The verified contiguous buffer is now the sole payload needed by
-    // onComplete. Drop per-chunk buffers before attachment persistence and
-    // object-URL creation, which may allocate additional large backing stores.
+    // onComplete.
     incoming.chunks.clear();
     incoming.encodedChunks.clear();
 
