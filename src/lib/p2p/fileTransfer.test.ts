@@ -88,7 +88,12 @@ describe('FileTransferManager', () => {
   });
 
   it('aborts without ACK when durable incoming-chunk persistence fails', async () => {
-    const p = makePersistence();
+    let savedState: SerializedTransferState | null = null;
+    const p = {
+      loadState: vi.fn(async () => savedState),
+      clearState: vi.fn(async () => { savedState = null; }),
+      saveState: vi.fn(async (state: SerializedTransferState) => { savedState = state; }),
+    };
     const send = vi.fn();
     const onError = vi.fn();
     const manager = new FileTransferManager({ chunkSize: 4, sendToPeer: send, persistence: p, onError });
