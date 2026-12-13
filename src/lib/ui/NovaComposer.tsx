@@ -107,12 +107,12 @@ export const NovaComposer = forwardRef<NovaComposerHandle, NovaComposerProps>(
 
     return (
       <div
-        className={`flex items-end gap-2 px-[var(--space-screen)] py-3 bg-[var(--bg-screen)] border-t border-[var(--border-divider)] ${className ?? ''}`}
+        className={`relative flex flex-col items-stretch gap-2 px-[var(--space-screen)] py-3 bg-[var(--bg-screen)] border-t border-[var(--border-divider)] ${className ?? ''}`}
         style={style}
         {...props}
       >
         {(isReplying || isEditing) && (
-          <div className="flex-1 w-full mb-2">
+          <div className="w-full min-w-0">
             <div
               className="flex items-center justify-between p-2.5 rounded-[var(--radius-field)] bg-[var(--bg-field)] border border-[var(--border-divider)]"
               style={{ borderLeft: '3px solid var(--c-primary)' } as React.CSSProperties}
