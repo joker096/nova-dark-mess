@@ -29,28 +29,10 @@ export async function downloadMedia(
   }
   if (signal?.aborted) throw new DOMException('Media download aborted', 'AbortError');
 
+  let response: Response;
   try {
     const init: RequestInit = {
       credentials: url.origin === window.location.origin ? 'same-origin' : 'omit',
     };
     if (signal) init.signal = signal;
-    const response = await fetch(url.href, init);
-    if (!response.ok) throw new Error(`Media download failed: ${response.status}`);
-    const blob = await response.blob();
-    if (signal?.aborted) throw new DOMException('Media download aborted', 'AbortError');
-
-    const objectUrl = URL.createObjectURL(blob);
-    try {
-      triggerDownload(objectUrl, filename);
-    } finally {
-      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
-    }
-    return 'downloaded';
-  } catch (error) {
-    if (signal?.aborted || (error instanceof DOMException && error.name === 'AbortError')) {
-      throw new DOMException('Media download aborted', 'AbortError');
-    }
-    triggerDownload(url.href, filename);
-    return 'opened-link';
-  }
-}
+    response = await fetch(url.href, init);}
