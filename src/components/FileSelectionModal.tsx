@@ -138,6 +138,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
   const [selectedImageIds, setSelectedImageIds] = useState<string[]>(['img1']);
   const [selectedDocId, setSelectedDocId] = useState<string | null>(null);
   const [caption, setCaption] = useState('');
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   // Generated preview URLs belong to this modal instance and are revoked on unmount.
   const thumbnailsRef = useRef<Map<string, string>>(new Map());
@@ -165,10 +166,18 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Compress video before it enters the chat so large camera recordings
-    // actually finish uploading over slow P2P links. Other file types pass
-    // through unchanged.
-    const fileToUpload = file.type.startsWith('video/') ? await compressVideo(file) : file;
+    setUploadError(null);
+    let fileToUpload: File;
+    try {
+      // Compress video before it enters the chat so large camera recordings
+      // actually finish uploading over slow P2P links. Other file types pass
+      // through unchanged.
+      fileToUpload = file.type.startsWith('video/') ? await compressVideo(file) : file;
+    } catch {
+      setUploadError('Не удалось подготовить видео. Попробуйте другой файл.');
+      e.target.value = '';
+      return;
+    }
 
     if (fileToUpload.type.startsWith('image/')) {
       const blobUrl = await readFileAsDataUrl(fileToUpload);
@@ -388,7 +397,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
             ref={fileInputRef}
             type="file"
             multiple
-            accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.zip"
+            accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.zip"
             onChange={handleDeviceFileUpload}
             className="hidden"
           />
@@ -406,6 +415,11 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
 
         {/* Content Body */}
         <div className="flex-1 overflow-y-auto p-4 space-y-3">
+          {uploadError && (
+            <p role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">
+              {uploadError}
+            </p>
+          )}
           {activeTab === 'images' ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
               {SIMULATED_IMAGES.map((img) => {
