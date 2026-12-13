@@ -29,6 +29,16 @@ describe('FileTransferManager', () => {
     expect(send.mock.calls.filter(([, msg]) => msg.type === 'file_chunk')).toHaveLength(3);
   });
 
+  it('does not retain a duplicate whole-file buffer after chunking an outgoing file', async () => {
+    const manager = new FileTransferManager({ chunkSize: 4, sendToPeer: vi.fn() });
+    const id = await manager.startTransfer('peer', 'memory.bin', encoder.encode('abcdefgh'));
+
+    const outgoing = manager.getOutgoing(id);
+    expect(outgoing).toBeDefined();
+    expect(outgoing?.chunks).toHaveLength(2);
+    expect(outgoing).not.toHaveProperty('data');
+  });
+
   it('reassembles chunks and verifies sha256', async () => {
     const send = vi.fn();
     const manager = new FileTransferManager({ chunkSize: 4, sendToPeer: send });
