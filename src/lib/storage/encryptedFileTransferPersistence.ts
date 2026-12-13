@@ -247,16 +247,41 @@ export class EncryptedFileTransferPersistence {
       const identity = `${direction}:${id}`;
       if (seen.has(identity)) throw new Error('Duplicate transfer in state');
       seen.add(identity);
+      const meta = transfer.meta;
+      if (!meta || meta.transferId !== id || typeof meta.fileName !== 'string' ||
+          meta.fileName.length < 1 || meta.fileName.length > 255 ||
+          !Number.isSafeInteger(meta.fileSize) || meta.fileSize < 0 || meta.fileSize > 100 * 1024 * 1024 ||
+          !Number.isSafeInteger(meta.chunkSize) || meta.chunkSize < 1 || meta.chunkSize > 1024 * 1024 ||
+          !Number.isSafeInteger(meta.totalChunks) || meta.totalChunks < 1 || meta.totalChunks > 16_384 ||
+          meta.totalChunks !== Math.max(1,Math.ceil(meta.fileSize/meta.chunkSize)) ||
+          typeof meta.sha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(meta.sha256)) {
+        throw new Error('Invalid transfer metadata');
+      }
       const base = generationBase(root, generation, direction, id);
       const {chunks, ...metadata} = transfer;
       const chunkRefs: Record<string,string> = {};
       const entries = direction === 'incoming'
         ? Object.entries(chunks as Record<string,string>)
         : (chunks as string[]).map((value,index) => [String(index),value] as const);
+      const incomingIndexes = direction === 'incoming' ? (transfer as SerializedIncomingTransfer).received : undefined;
+      if (direction === 'incoming' && (!Array.isArray(incomingIndexes) ||
+          incomingIndexes.some((n) => !Number.isSafeInteger(n) || n < 0 || n >= meta.totalChunks) ||
+          new Set(incomingIndexes).size !== incomingIndexes.length ||
+          incomingIndexes.length !== entries.length ||
+          entries.some(([key]) => !incomingIndexes.includes(Number(key)))) {
+        throw new Error('Invalid incoming transfer chunk index');
+      }
+      if (direction === 'incoming' && (typeof (transfer as SerializedIncomingTransfer).peer !== 'string' ||
+          !(transfer as SerializedIncomingTransfer).peer)) throw new Error('Invalid incoming transfer peer');
       for (const [indexText,value] of entries) {
         const n = Number(indexText);
-        if (!Number.isSafeInteger(n) || n < 0 || n >= transfer.meta.totalChunks || typeof value !== 'string') {
+        if (!Number.isSafeInteger(n) || n < 0 || n >= meta.totalChunks || typeof value !== 'string') {
           throw new Error('Invalid transfer chunk entry');
+        }
+        const expectedBytes = n === meta.totalChunks - 1
+          ? meta.fileSize - meta.chunkSize * (meta.totalChunks - 1) : meta.chunkSize;
+        if (value.length !== Math.ceil(expectedBytes / 3) * 4) {
+          throw new Error('Transfer chunk has an invalid encoded length');
         }
         const digest = await chunkDigest(value);
         const key = `${root}:chunk:${digest}`;
@@ -315,4 +340,5 @@ export class EncryptedFileTransferPersistence {
         for (let i=0;i<count!;i++) await dbInstance.deleteSetting(chunkKey(root,item.direction,item.transferId,i));
       }
     }
-  }}
+  }
+}
