@@ -97,6 +97,9 @@ interface IncomingTransfer {
   meta: FileTransferMeta;
   peer: string;
   chunks: Map<number, Uint8Array>;
+  // Canonical base64 is captured once per newly received chunk. Reusing these
+  // immutable strings avoids re-encoding the entire partial file on each ACK.
+  encodedChunks: Map<number, string>;
   received: Set<number>;
 }
 
@@ -339,7 +342,13 @@ export class FileTransferManager {
         throw new Error('Persisted incoming chunk index mismatch');
       }
       await verifyFullPayload(meta, chunks);
-      restoredIncoming.set(meta.transferId, { meta, peer: serialized.peer, chunks, received });
+      restoredIncoming.set(meta.transferId, {
+        meta,
+        peer: serialized.peer,
+        chunks,
+        encodedChunks: new Map(Object.entries(serialized.chunks).map(([index, value]) => [Number(index), value])),
+        received,
+      });
     }
 
     for (const [id, transfer] of restoredOutgoing) this.outgoing.set(id, transfer);
@@ -390,7 +399,7 @@ export class FileTransferManager {
     for (const [_transferId, transfer] of this.incoming) {
       const chunks: Record<string, string> = {};
       for (const [index, chunk] of transfer.chunks) {
-        chunks[String(index)] = bufferToBase64(chunk);
+        chunks[String(index)] = transfer.encodedChunks.get(index) ?? bufferToBase64(chunk);
       }
       state.incoming.push({
         meta: transfer.meta,
@@ -556,6 +565,7 @@ export class FileTransferManager {
           meta,
           peer: from,
           chunks: new Map(),
+          encodedChunks: new Map(),
           received: new Set(),
         });
         this.emitProgress(meta.transferId, 0, meta);
@@ -627,6 +637,7 @@ export class FileTransferManager {
           return;
         }
         incoming.chunks.set(message.index, chunk);
+        incoming.encodedChunks.set(message.index, bufferToBase64(chunk));
         incoming.received.add(message.index);
         const bytes = this.receivedBytes(incoming);
         this.emitProgress(message.transferId, bytes, incoming.meta);
