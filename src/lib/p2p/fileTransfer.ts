@@ -119,6 +119,8 @@ interface IncomingTransfer {
   received: Set<number>;
   /** Runtime-only cancellation state; never serialized. */
   abortController: AbortController;
+  /** Coalesces concurrent chunk-completion and restart-resume finalizers. */
+  finalization: Promise<void> | null;
 }
 
 function randomId(): string {
@@ -398,6 +400,7 @@ export class FileTransferManager {
         encodedChunks: new Map(Object.entries(serialized.chunks).map(([index, value]) => [Number(index), value])),
         received,
         abortController: new AbortController(),
+        finalization: null,
       });
     }
 
@@ -618,6 +621,7 @@ export class FileTransferManager {
           encodedChunks: new Map(),
           received: new Set(),
           abortController: new AbortController(),
+          finalization: null,
         });
         this.emitProgress(meta.transferId, 0, meta);
         await this.markDirty();
@@ -811,6 +815,18 @@ export class FileTransferManager {
   }
 
   private async finalizeIncoming(incoming: IncomingTransfer): Promise<void> {
+    if (this.incoming.get(incoming.meta.transferId) !== incoming || incoming.abortController.signal.aborted) return;
+    if (incoming.finalization) return incoming.finalization;
+    const finalization = this.finalizeIncomingWork(incoming);
+    incoming.finalization = finalization;
+    try {
+      await finalization;
+    } finally {
+      if (incoming.finalization === finalization) incoming.finalization = null;
+    }
+  }
+
+  private async finalizeIncomingWork(incoming: IncomingTransfer): Promise<void> {
     const { meta } = incoming;
     if (this.incoming.get(meta.transferId) !== incoming || incoming.abortController.signal.aborted) return;
     // Hash chunks incrementally before handing them to the completion callback.
@@ -920,12 +936,23 @@ export class FileTransferManager {
       orderedChunks.length = 0;
       return;
     }
+    // Do not discard the verified payload until the completion ACK is actually
+    // queued. If the transport is offline, retain a durable retry snapshot.
+    try {
+      await this.sendToPeer?.(incoming.peer, { type: 'file_complete', transferId: meta.transferId });
+    } catch (error) {
+      incoming.encodedChunks = new Map(
+        Array.from(incoming.chunks, ([index, chunk]) => [index, bufferToBase64(chunk)]),
+      );
+      this.onError?.(
+        error instanceof Error ? error : new Error('Unable to acknowledge completed file'),
+        meta.transferId,
+      );
+      await this.markDirty().catch(() => undefined);
+      orderedChunks.length = 0;
+      return;
+    }
     orderedChunks.length = 0;
-    incoming.chunks.clear();
-    incoming.encodedChunks.clear();
-    incoming.received.clear();
-
-    await this.sendToPeer?.(incoming.peer, { type: 'file_complete', transferId: meta.transferId });
     incoming.chunks.clear();
     incoming.encodedChunks.clear();
     incoming.received.clear();
