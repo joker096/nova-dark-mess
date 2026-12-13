@@ -87,9 +87,54 @@ describe('EncryptedFileTransferPersistence', () => {
     expect(otherChat).toBeNull();
   });
 
-  it('clears metadata and chunk records for a chat', async () => {
+  it('commits the replacement index before deleting records from the previous state', async () => {
     const persistence = new EncryptedFileTransferPersistence('chat-A');
     await persistence.saveState(state({ '0': 'YWJjZA==', '1': 'ZWZnaA==' }));
+    const indexKey = [...records.keys()].find((key) => key.endsWith(':index'));
+    expect(indexKey).toBeDefined();
+
+    const deleteOrder: string[] = [];
+    deleteSetting.mockImplementation(async (key: string) => {
+      deleteOrder.push(key);
+      if (key.endsWith(':meta') || key.includes(':chunk:')) {
+        const index = records.get(indexKey!) as { transfers: unknown[] };
+        expect(index.transfers).toEqual([]);
+      }
+      records.delete(key);
+    });
+
+    await persistence.saveState({ version: 1, incoming: [], outgoing: [] });
+
+    expect(deleteOrder.some((key) => key.endsWith(':meta'))).toBe(true);
+    expect(records.get(indexKey!) as { transfers: unknown[] }).toMatchObject({ transfers: [] });
+  });
+
+  it('keeps the new index usable when stale-record cleanup fails', async () => {
+    const persistence = new EncryptedFileTransferPersistence('chat-A');
+    await persistence.saveState(state({ '0': 'YWJjZA==', '1': 'ZWZnaA==' }));
+    const indexKey = [...records.keys()].find((key) => key.endsWith(':index'));
+    expect(indexKey).toBeDefined();
+    deleteSetting.mockRejectedValueOnce(new Error('temporary cleanup failure'));
+
+    await expect(persistence.saveState({ version: 1, incoming: [], outgoing: [] })).resolves.toBeUndefined();
+    expect(records.get(indexKey!) as { transfers: unknown[] }).toMatchObject({ transfers: [] });
+    const restored = await new EncryptedFileTransferPersistence('chat-A').loadState();
+    expect(restored).toEqual({ version: 1, incoming: [], outgoing: [] });
+  });
+
+  it('clears metadata and chunk records for a chat after removing the index pointer', async () => {
+    const persistence = new EncryptedFileTransferPersistence('chat-A');
+    await persistence.saveState(state({ '0': 'YWJjZA==', '1': 'ZWZnaA==' }));
+    const indexKey = [...records.keys()].find((key) => key.endsWith(':index'));
+    expect(indexKey).toBeDefined();
+
+    deleteSetting.mockImplementation(async (key: string) => {
+      if (key.endsWith(':meta') || key.includes(':chunk:')) {
+        expect(records.has(indexKey!)).toBe(false);
+      }
+      records.delete(key);
+    });
+
     await persistence.clearState();
     expect(await persistence.loadState()).toBeNull();
     expect(records.size).toBe(0);
