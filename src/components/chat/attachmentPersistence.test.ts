@@ -110,6 +110,30 @@ describe('encrypted received attachment persistence', () => {
     expect(store.deleteSetting).toHaveBeenCalledWith(`${attachmentStorageKey('partial')}:chunk:0`);
   });
 
+  it('removes every attempted chunk when streamed attachment persistence fails', async () => {
+    const store = createStore();
+    store.saveSetting
+      .mockImplementationOnce(async (key, value) => { store.values.set(key, value); })
+      .mockImplementationOnce(async () => { throw new Error('quota exceeded'); });
+    const first = new Uint8Array(1024 * 1024);
+    const second = new Uint8Array(12);
+    await expect(
+      persistReceivedAttachmentChunks(
+        'stream-failure',
+        'failed.bin',
+        'application/octet-stream',
+        [first, second],
+        first.length + second.length,
+        store,
+      ),
+    ).rejects.toThrow('quota exceeded');
+
+    const key = attachmentStorageKey('stream-failure');
+    expect(store.values.has(key)).toBe(false);
+    expect(store.values.has(`${key}:chunk:0`)).toBe(false);
+    expect(store.values.has(`${key}:chunk:1`)).toBe(false);
+  });
+
   it('returns null for unrelated keys and malformed stored records', async () => {
     const store = createStore();
     expect(await loadReceivedAttachment('other:key', store)).toBeNull();
