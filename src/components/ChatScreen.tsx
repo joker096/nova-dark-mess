@@ -124,7 +124,7 @@ import {
 import { secureWipeMessage } from '../lib/security/secureWipe';
 import { getDraft, setDraft, clearDraft } from '../lib/messaging/drafts';
 import { dbInstance } from '../lib/storage/db';
-import { createAttachmentObjectUrl, loadReceivedAttachment, persistReceivedAttachment } from './chat/attachmentPersistence';
+import { createAttachmentObjectUrl, deleteReceivedAttachment, loadReceivedAttachment, persistReceivedAttachment } from './chat/attachmentPersistence';
 
 import {
   WALLPAPER_OPTIONS,
@@ -506,43 +506,45 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         setFileTransfer((current) =>
           current?.id === result.transferId ? null : current,
         );
+        if (!dbInstance.isReady()) throw new Error('Secure storage is locked; received file was not acknowledged');
         const mimeType = result.mimeType || 'application/octet-stream';
         const storageKey = await persistReceivedAttachment(result.transferId, result.fileName, mimeType, result.data);
-        {
-            const objectUrl = createAttachmentObjectUrl(result.data, mimeType);
-            receivedFileUrlsRef.current.add(objectUrl);
-            const extension = result.fileName.split('.').pop()?.toLowerCase();
-            const documentType: DocumentAttachment['type'] =
-              extension === 'pdf' ? 'pdf'
-              : extension === 'doc' || extension === 'docx' ? 'doc'
-              : extension === 'xls' || extension === 'xlsx' ? 'sheet'
-              : extension === 'zip' || extension === 'rar' ? 'zip'
-              : 'other';
-            const receivedMessage: ChatMessage = {
-              id: `received-file-${result.transferId}`,
-              senderId: 'other',
-              document: {
-                name: result.fileName,
-                size: `${(result.data.byteLength / (1024 * 1024)).toFixed(1)} MB`,
-                type: documentType,
-                url: objectUrl,
-                storageKey,
-              },
-              time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-              isRead: false,
-              createdAt: Date.now(),
-            };
-            setMessages((current) => current.some((message) => message.id === receivedMessage.id)
-              ? current
-              : [...current, receivedMessage]);
-            if (dbInstance.isReady()) {
-              void dbInstance.saveEncryptedMessage(
-                chatId,
-                receivedMessage.id,
-                JSON.stringify({ kind: 'chat-message-v1', message: receivedMessage }),
-              ).catch((error: unknown) => console.error('Received attachment message persistence failed:', error));
-            }
-            triggerPinnedToast(`${t('chat.fileVerified')} · ${result.fileName}`);
+        try {
+          const extension = result.fileName.split('.').pop()?.toLowerCase();
+          const documentType: DocumentAttachment['type'] =
+            extension === 'pdf' ? 'pdf'
+            : extension === 'doc' || extension === 'docx' ? 'doc'
+            : extension === 'xls' || extension === 'xlsx' ? 'sheet'
+            : extension === 'zip' || extension === 'rar' ? 'zip'
+            : 'other';
+          const receivedMessage: ChatMessage = {
+            id: `received-file-${result.transferId}`,
+            senderId: 'other',
+            document: {
+              name: result.fileName,
+              size: `${(result.data.byteLength / (1024 * 1024)).toFixed(1)} MB`,
+              type: documentType,
+              storageKey,
+            },
+            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            isRead: false,
+            createdAt: Date.now(),
+          };
+          await dbInstance.saveEncryptedMessage(
+            chatId,
+            receivedMessage.id,
+            JSON.stringify({ kind: 'chat-message-v1', message: receivedMessage }),
+          );
+          const objectUrl = createAttachmentObjectUrl(result.data, mimeType);
+          receivedFileUrlsRef.current.add(objectUrl);
+          receivedMessage.document!.url = objectUrl;
+          setMessages((current) => current.some((message) => message.id === receivedMessage.id)
+            ? current
+            : [...current, receivedMessage]);
+          triggerPinnedToast(`${t('chat.fileVerified')} · ${result.fileName}`);
+        } catch (error) {
+          await deleteReceivedAttachment(storageKey).catch(() => undefined);
+          throw error;
         }
       },
       onError: (error, transferId) => {
