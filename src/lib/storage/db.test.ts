@@ -86,6 +86,21 @@ describe('EncryptedDatabase', () => {
     expect(JSON.parse(messages[0])).toEqual({ text: 'hello' });
   });
 
+  it('lists matching encrypted setting metadata without exposing setting values', async () => {
+    const db = await openDb();
+    await db.saveSetting('received_attachment_v2:transfer-a:staging:abc:chunk:0', {
+      secret: 'must-not-be-returned',
+    });
+    await db.saveSetting('unrelated-setting', { value: 'hidden' });
+
+    const records = await db.listSettingRecords('received_attachment_v2:');
+
+    expect(records).toHaveLength(1);
+    expect(records[0].key).toBe('received_attachment_v2:transfer-a:staging:abc:chunk:0');
+    expect(records[0].updatedAt).toEqual(expect.any(Number));
+    expect(JSON.stringify(records)).not.toContain('must-not-be-returned');
+  });
+
   it('upserts a retried received-file message by its stable transfer ID', async () => {
     const db = await openDb();
     const messageId = 'received-file-transfer-retry';
