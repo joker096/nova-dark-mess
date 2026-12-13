@@ -962,17 +962,30 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             return { ...message, document: { ...message.document!, name: attachment.name, url: attachment.url } };
           } catch (error) {
             console.warn('Encrypted attachment restore failed:', error);
-            return message;
+            return { ...message, document: { ...message.document!, url: undefined } };
           }
         }));
         if (!active) {
           restored.forEach((message) => {
             const url = message.document?.url;
-            if (url?.startsWith('blob:')) URL.revokeObjectURL(url);
+            if (url?.startsWith('blob:')) {
+              receivedFileUrlsRef.current.delete(url);
+              URL.revokeObjectURL(url);
+            }
           });
           return;
         }
         setMessages((current) => {
+          if (!active || activeChatIdRef.current !== chatId) {
+            restored.forEach((message) => {
+              const url = message.document?.url;
+              if (url?.startsWith('blob:')) {
+                receivedFileUrlsRef.current.delete(url);
+                URL.revokeObjectURL(url);
+              }
+            });
+            return current;
+          }
           const merged = new Map<string, ChatMessage>();
           for (const message of current) merged.set(message.id, message);
           for (const message of restored) {
