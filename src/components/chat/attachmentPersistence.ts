@@ -317,7 +317,7 @@ export async function createReceivedAttachmentObjectUrl(
       index: number;
       byteLength: number;
       base64: string;
-    }>(chunkStorageKey(key, index));
+    }>(chunkStorageKey(manifest.chunkPrefix ?? key, index));
     const expectedLength = Math.min(CHUNK_BYTES, manifest.size - index * CHUNK_BYTES);
     if (!chunkRecord || chunkRecord.version !== 1 || chunkRecord.index !== index ||
         chunkRecord.byteLength !== expectedLength || typeof chunkRecord.base64 !== 'string' ||
