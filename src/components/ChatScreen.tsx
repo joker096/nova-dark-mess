@@ -1020,7 +1020,20 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             return current;
           }
           const merged = new Map<string, ChatMessage>();
-          for (const message of current) merged.set(message.id, message);
+          for (const message of current) {
+            if (expiredIds.has(message.id)) {
+              const url = message.document?.url;
+              if (url?.startsWith('blob:')) {
+                receivedFileUrlsRef.current.delete(url);
+                URL.revokeObjectURL(url);
+              }
+              continue;
+            }
+            merged.set(message.id, message);
+          }
+          CONVERSATION_HISTORIES[chatId] = (CONVERSATION_HISTORIES[chatId] ?? []).filter(
+            (message) => !expiredIds.has(message.id),
+          );
           for (const message of restored) {
             if (deletedMessageIdsRef.current.has(message.id)) {
               const url = message.document?.url;
