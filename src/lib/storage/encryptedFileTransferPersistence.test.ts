@@ -82,7 +82,12 @@ describe('EncryptedFileTransferPersistence', () => {
     await persistence.saveState(state({ '0': 'YWJjZA==', '1': 'ZWZnaA==' }));
     await persistence.clearState();
     expect(await persistence.loadState()).toBeNull();
-    expect([...records.keys()].some((key) => key.includes('chat-A'))).toBe(false);
+    expect(records.size).toBe(0);
+  });
+
+  it('does not expose the raw chat identifier in IndexedDB record keys', async () => {
+    await new EncryptedFileTransferPersistence('private-chat-id').saveState(state({ '0': 'YWJjZA==' }));
+    expect([...records.keys()].some((key) => key.includes('private-chat-id'))).toBe(false);
   });
 
   it('fails closed while secure storage is locked', async () => {
