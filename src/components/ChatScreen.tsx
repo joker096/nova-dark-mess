@@ -124,6 +124,7 @@ import {
 import { secureWipeMessage } from '../lib/security/secureWipe';
 import { getDraft, setDraft, clearDraft } from '../lib/messaging/drafts';
 import { dbInstance } from '../lib/storage/db';
+import { createAttachmentObjectUrl, loadReceivedAttachment, persistReceivedAttachment } from './chat/attachmentPersistence';
 
 import {
   WALLPAPER_OPTIONS,
@@ -506,33 +507,47 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           current?.id === result.transferId ? null : current,
         );
         const mimeType = result.mimeType || 'application/octet-stream';
-        const fileBuffer = result.data.slice().buffer as ArrayBuffer;
-        const objectUrl = URL.createObjectURL(new Blob([fileBuffer], { type: mimeType }));
-        receivedFileUrlsRef.current.add(objectUrl);
-        const extension = result.fileName.split('.').pop()?.toLowerCase();
-        const documentType: DocumentAttachment['type'] =
-          extension === 'pdf' ? 'pdf'
-          : extension === 'doc' || extension === 'docx' ? 'doc'
-          : extension === 'xls' || extension === 'xlsx' ? 'sheet'
-          : extension === 'zip' || extension === 'rar' ? 'zip'
-          : 'other';
-        const receivedMessage: ChatMessage = {
-          id: \`received-file-\${result.transferId}\`,
-          senderId: 'other',
-          document: {
-            name: result.fileName,
-            size: \`\${(result.data.byteLength / (1024 * 1024)).toFixed(1)} MB\`,
-            type: documentType,
-            url: objectUrl,
-          },
-          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          isRead: false,
-          createdAt: Date.now(),
-        };
-        setMessages((current) => current.some((message) => message.id === receivedMessage.id)
-          ? current
-          : [...current, receivedMessage]);
-        triggerPinnedToast(\`\${t('chat.fileVerified')} · \${result.fileName}\`);
+        void persistReceivedAttachment(result.transferId, result.fileName, mimeType, result.data)
+          .then((storageKey) => {
+            const objectUrl = createAttachmentObjectUrl(result.data, mimeType);
+            receivedFileUrlsRef.current.add(objectUrl);
+            const extension = result.fileName.split('.').pop()?.toLowerCase();
+            const documentType: DocumentAttachment['type'] =
+              extension === 'pdf' ? 'pdf'
+              : extension === 'doc' || extension === 'docx' ? 'doc'
+              : extension === 'xls' || extension === 'xlsx' ? 'sheet'
+              : extension === 'zip' || extension === 'rar' ? 'zip'
+              : 'other';
+            const receivedMessage: ChatMessage = {
+              id: `received-file-${result.transferId}`,
+              senderId: 'other',
+              document: {
+                name: result.fileName,
+                size: `${(result.data.byteLength / (1024 * 1024)).toFixed(1)} MB`,
+                type: documentType,
+                url: objectUrl,
+                storageKey,
+              },
+              time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              isRead: false,
+              createdAt: Date.now(),
+            };
+            setMessages((current) => current.some((message) => message.id === receivedMessage.id)
+              ? current
+              : [...current, receivedMessage]);
+            if (dbInstance.isReady()) {
+              void dbInstance.saveEncryptedMessage(
+                chatId,
+                receivedMessage.id,
+                JSON.stringify({ kind: 'chat-message-v1', message: receivedMessage }),
+              ).catch((error: unknown) => console.error('Received attachment message persistence failed:', error));
+            }
+            triggerPinnedToast(`${t('chat.fileVerified')} · ${result.fileName}`);
+          })
+          .catch((error: unknown) => {
+            const message = error instanceof Error ? error.message : 'Encrypted attachment storage failed';
+            triggerPinnedToast(`${t('chat.fileTransferFailed')}: ${message}`);
+          });
       },
       onError: (error, transferId) => {
         setFileTransfer((current) =>
@@ -862,10 +877,29 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     if (isInitialized && dbAvailable && dbInstance.isReady()) {
       void dbInstance.getEncryptedMessages(chatId).then((records) => {
         if (!active) return;
-        const restored = records
+        const parsed = records
           .map(parsePersistedChatMessage)
           .filter((message): message is ChatMessage => message !== null);
-        if (restored.length === 0) return;
+        if (parsed.length === 0) return;
+        const restored = await Promise.all(parsed.map(async (message) => {
+          const storageKey = message.document?.storageKey;
+          if (!storageKey) return message;
+          try {
+            const attachment = await loadReceivedAttachment(storageKey);
+            if (!attachment) return message;
+            const url = createAttachmentObjectUrl(attachment.data, attachment.mimeType);
+            if (!active) {
+              URL.revokeObjectURL(url);
+              return message;
+            }
+            receivedFileUrlsRef.current.add(url);
+            return { ...message, document: { ...message.document!, name: attachment.name, url } };
+          } catch (error) {
+            console.warn('Encrypted attachment restore failed:', error);
+            return message;
+          }
+        }));
+        if (!active) return;
         setMessages((current) => {
           const merged = new Map<string, ChatMessage>();
           for (const message of current) merged.set(message.id, message);
