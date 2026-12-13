@@ -34,7 +34,6 @@ export const useMediaZoom = ({ enabled }: UseMediaZoomOptions) => {
     const container = containerRef.current;
     const image = imgRef.current;
     if (!container || !image) return { x: 0, y: 0 };
-    const containerRect = container.getBoundingClientRect();
     // offsetWidth/Height are untransformed dimensions; getBoundingClientRect()
     // already includes the CSS scale and would apply the zoom factor twice.
     const maxX = Math.max(0, (image.offsetWidth * scale - container.clientWidth) / 2);

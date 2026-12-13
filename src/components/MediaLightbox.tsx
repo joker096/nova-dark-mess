@@ -148,7 +148,7 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
                 <div
                   ref={imgRef}
                   style={{
-                    transform: `scale(${zoom.scale}) translate(${zoom.x}px, ${zoom.y}px)`,
+                    transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.scale})`,
                     transformOrigin: 'center center',
                     transition: dragging ? 'none' : 'transform 0.2s ease',
                     cursor: zoom.scale > 1 ? 'grab' : 'pointer',
