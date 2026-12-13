@@ -475,6 +475,23 @@ describe('encrypted received attachment persistence', () => {
     expect(store.values.has(owner)).toBe(true);
   });
 
+  it('retries a staging chunk when an individual deletion fails', async () => {
+    const store = createStore();
+    const owner = attachmentStorageKey('retry-orphan');
+    const chunk = `${owner}:staging:${'e'.repeat(32)}:chunk:0`;
+    store.values.set(chunk, { version: 1 });
+    store.timestamps.set(chunk, 1_000);
+    store.deleteSetting.mockRejectedValueOnce(new Error('temporary storage failure'));
+
+    const firstPass = await cleanupOrphanedAttachmentChunks(store, 10_000, 5_000);
+    expect(firstPass).toBe(0);
+    expect(store.values.has(chunk)).toBe(true);
+
+    const secondPass = await cleanupOrphanedAttachmentChunks(store, 10_000, 5_000);
+    expect(secondPass).toBe(1);
+    expect(store.values.has(chunk)).toBe(false);
+  });
+
   it('keeps recent staging chunks and refuses cleanup when a manifest is corrupt', async () => {
     const store = createStore();
     const recentOwner = attachmentStorageKey('recent-staging');
