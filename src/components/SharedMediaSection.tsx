@@ -22,6 +22,7 @@ import { LazyMedia } from './LazyMedia';
 import { createThumbnail } from '../lib/media/imageThumbnail';
 import { useLanguage } from '../context/LanguageContext';
 import { downloadMedia } from '../lib/media/downloadMedia';
+import { useMediaZoom } from '../lib/media/useMediaZoom';
 
 interface SharedMediaSectionProps {
   messages: ChatMessage[];
@@ -199,63 +200,19 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
     setLightboxIndex((prev) => (prev! < filteredMedia.length - 1 ? prev! + 1 : 0));
   };
 
-  // Lightbox zoom / pan for photos
-  const [zoom, setZoom] = useState({ scale: 1, x: 0, y: 0 });
-  const [dragging, setDragging] = useState(false);
-  const dragStart = useRef({ x: 0, y: 0 });
-  const dragPos = useRef({ x: 0, y: 0 });
-  const imgRef = useRef<HTMLImageElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  const clampScale = (value: number) => Math.min(4, Math.max(1, Math.round(value * 4) / 4));
-
-  const setZoomScale = (value: number) => {
-    const scale = clampScale(value);
-    setZoom({ scale, x: 0, y: 0 });
-  };
-
-  const clampPosition = (scale: number, x: number, y: number) => {
-    if (scale <= 1) return { x: 0, y: 0 };
-    const container = containerRef.current;
-    const img = imgRef.current;
-    if (!container || !img) return { x: 0, y: 0 };
-    const cr = container.getBoundingClientRect();
-    const ir = img.getBoundingClientRect();
-    const maxX = Math.max(0, (ir.width * scale - cr.width) / 2);
-    const maxY = Math.max(0, (ir.height * scale - cr.height) / 2);
-    return { x: Math.max(-maxX, Math.min(maxX, x)), y: Math.max(-maxY, Math.min(maxY, y)) };
-  };
-
-  const handleZoomWheel = (e: React.WheelEvent) => {
-    e.preventDefault();
-    if (activeLightboxItem?.type !== 'image') return;
-    setZoom((prev) => {
-      const scale = clampScale(prev.scale - e.deltaY * 0.002);
-      return { scale, x: 0, y: 0 };
-    });
-  };
-
-  const handleZoomDblClick = () => {
-    if (activeLightboxItem?.type !== 'image') return;
-    setZoom((prev) => (prev.scale > 1 ? { scale: 1, x: 0, y: 0 } : { scale: 2, x: 0, y: 0 }));
-  };
-
-  const handleZoomPointerDown = (e: React.PointerEvent) => {
-    if (activeLightboxItem?.type !== 'image' || zoom.scale <= 1) return;
-    setDragging(true);
-    dragStart.current = { x: e.clientX, y: e.clientY };
-    dragPos.current = { x: zoom.x, y: zoom.y };
-    e.target instanceof Element && e.target.setPointerCapture(e.pointerId);
-  };
-
-  const handleZoomPointerMove = (e: React.PointerEvent) => {
-    if (!dragging) return;
-    const next = clampPosition(zoom.scale, dragPos.current.x + e.clientX - dragStart.current.x, dragPos.current.y + e.clientY - dragStart.current.y);
-    dragPos.current = next;
-    setZoom((prev) => ({ ...prev, x: next.x, y: next.y }));
-  };
-
-  const handleZoomPointerUp = () => setDragging(false);
+  // Photo zoom and pan are isolated from gallery filtering/rendering.
+  const {
+    zoom,
+    dragging,
+    imgRef,
+    containerRef,
+    setZoomScale,
+    handleZoomWheel,
+    handleZoomDoubleClick,
+    handleZoomPointerDown,
+    handleZoomPointerMove,
+    handleZoomPointerUp,
+  } = useMediaZoom({ enabled: activeLightboxItem?.type === 'image' });
 
   // Keyboard navigation for lightbox
   useEffect(() => {
@@ -550,7 +507,7 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
             <div
               ref={containerRef}
               onWheel={handleZoomWheel}
-              onDoubleClick={handleZoomDblClick}
+              onDoubleClick={handleZoomDoubleClick}
               onPointerDown={handleZoomPointerDown}
               onPointerMove={handleZoomPointerMove}
               onPointerUp={handleZoomPointerUp}
