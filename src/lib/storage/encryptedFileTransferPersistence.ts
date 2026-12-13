@@ -333,8 +333,23 @@ export class EncryptedFileTransferPersistence {
           entries.some(([key]) => !incomingIndexes.includes(Number(key)))) {
         throw new Error('Invalid incoming transfer chunk index');
       }
-      if (direction === 'incoming' && (typeof (transfer as SerializedIncomingTransfer).peer !== 'string' ||
-          !(transfer as SerializedIncomingTransfer).peer)) throw new Error('Invalid incoming transfer peer');
+      if (direction === 'incoming') {
+        const peer = (transfer as SerializedIncomingTransfer).peer;
+        if (typeof peer !== 'string' || peer.length < 1 || peer.length > 256) {
+          throw new Error('Invalid incoming transfer peer');
+        }
+      } else {
+        const outgoing = transfer as SerializedOutgoingTransfer;
+        const validIndexes = (values: unknown): values is number[] =>
+          Array.isArray(values) &&
+          values.every((n) => Number.isSafeInteger(n) && n >= 0 && n < meta.totalChunks) &&
+          new Set(values).size === values.length;
+        if (typeof outgoing.recipient !== 'string' || outgoing.recipient.length < 1 ||
+            outgoing.recipient.length > 256 || !validIndexes(outgoing.acked) ||
+            !validIndexes(outgoing.sent)) {
+          throw new Error('Invalid outgoing transfer metadata');
+        }
+      }
       for (const [indexText,value] of entries) {
         const n = Number(indexText);
         if (!Number.isSafeInteger(n) || n < 0 || n >= meta.totalChunks || typeof value !== 'string') {
