@@ -195,6 +195,10 @@ export class FileTransferManager {
           transferId,
           missing,
         });
+      } else {
+        // The app may have restarted after persisting and acknowledging the
+        // final chunk but before finalization. Complete the durable transfer now.
+        await this.finalizeIncoming(incoming);
       }
       await this.saveState();
       return;
@@ -490,17 +494,29 @@ export class FileTransferManager {
         }
         incoming.chunks.set(message.index, chunk);
         incoming.received.add(message.index);
+        const bytes = this.receivedBytes(incoming);
+        this.emitProgress(message.transferId, bytes, incoming.meta);
+        // Never acknowledge a chunk until its bytes and received-index are
+        // durably stored. Otherwise a sender can discard the only retry copy
+        // while a receiver crash loses the final unpersisted chunk.
+        try {
+          await this.markDirty();
+        } catch (error) {
+          this.incoming.delete(message.transferId);
+          const reason = error instanceof Error ? error.message : 'incoming transfer persistence failed';
+          await this.sendToPeer?.(from, { type: 'file_abort', transferId: message.transferId, reason });
+          this.onError?.(error instanceof Error ? error : new Error(reason), message.transferId);
+          await this.markDirty().catch(() => undefined);
+          return;
+        }
         await this.sendToPeer?.(from, {
           type: 'file_ack',
           transferId: message.transferId,
           index: message.index,
         });
-        const bytes = this.receivedBytes(incoming);
-        this.emitProgress(message.transferId, bytes, incoming.meta);
         if (incoming.received.size === incoming.meta.totalChunks) {
           await this.finalizeIncoming(incoming);
         }
-        await this.markDirty();
         break;
       }
       case 'file_ack': {
