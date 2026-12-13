@@ -32,6 +32,21 @@ describe('downloadMedia', () => {
     expect(click).toHaveBeenCalledOnce();
   });
 
+
+  it('does not fall back to a download when the request is aborted', async () => {
+    const fetchMock = vi.fn((_url: string, init?: RequestInit) => new Promise((_resolve, reject) => {
+      init?.signal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')));
+    }));
+    vi.stubGlobal('fetch', fetchMock);
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    const controller = new AbortController();
+    const pending = downloadMedia('https://cdn.example/photo.jpg', 'photo.jpg', controller.signal);
+    controller.abort();
+
+    await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+    expect(click).not.toHaveBeenCalled();
+  });
+
   it('rejects unsafe URL protocols without creating a link', async () => {
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
     await expect(downloadMedia('javascript:alert(1)')).rejects.toThrow('Unsupported media URL protocol');
