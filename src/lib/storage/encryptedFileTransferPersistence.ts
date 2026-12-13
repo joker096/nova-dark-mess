@@ -92,6 +92,37 @@ function hasCrossContextLock(): boolean {
     Boolean((navigator as Navigator & { locks?: unknown }).locks);
 }
 
+function isValidTransferMeta(meta: unknown): meta is FileTransferMeta {
+  if (!meta || typeof meta !== 'object') return false;
+  const value = meta as FileTransferMeta;
+  return typeof value.transferId === 'string' && value.transferId.length >= 1 &&
+    value.transferId.length <= 128 &&
+    typeof value.fileName === 'string' && value.fileName.length >= 1 &&
+    value.fileName.length <= 255 &&
+    Number.isSafeInteger(value.fileSize) && value.fileSize >= 0 &&
+    value.fileSize <= 100 * 1024 * 1024 &&
+    Number.isSafeInteger(value.chunkSize) && value.chunkSize >= 1 &&
+    value.chunkSize <= 1024 * 1024 &&
+    Number.isSafeInteger(value.totalChunks) && value.totalChunks >= 1 &&
+    value.totalChunks <= 16_384 &&
+    value.totalChunks === Math.max(1, Math.ceil(value.fileSize / value.chunkSize)) &&
+    typeof value.sha256 === 'string' && /^[a-f0-9]{64}$/i.test(value.sha256);
+}
+
+function isValidCompletedIncoming(value: unknown): value is SerializedCompletedIncomingTransfer {
+  if (!value || typeof value !== 'object') return false;
+  const receipt = value as SerializedCompletedIncomingTransfer;
+  return isValidTransferMeta(receipt.meta) &&
+    typeof receipt.peer === 'string' && receipt.peer.length >= 1 && receipt.peer.length <= 256;
+}
+
+function hasValidCompletedIncoming(value: unknown): value is SerializedCompletedIncomingTransfer[] {
+  if (value === undefined) return true;
+  if (!Array.isArray(value) || value.length > 256 || !value.every(isValidCompletedIncoming)) return false;
+  const ids = value.map((receipt) => receipt.meta.transferId);
+  return new Set(ids).size === ids.length;
+}
+
 /**
  * Encrypted, per-chunk transfer persistence. Metadata and each chunk are
  * separate AES-GCM records, so acknowledging one new chunk never rewrites
@@ -108,14 +139,7 @@ export class EncryptedFileTransferPersistence {
 
   private async loadV2State(root: string, index: TransferIndex): Promise<SerializedTransferState> {
     if (!Array.isArray(index.transfers) || index.transfers.length > 64 ||
-        (index.completedIncoming !== undefined &&
-          (!Array.isArray(index.completedIncoming) || index.completedIncoming.length > 256 ||
-           index.completedIncoming.some((item) =>
-             !item || typeof item !== 'object' || !item.meta ||
-             typeof item.meta.transferId !== 'string' || item.meta.transferId.length < 1 ||
-             item.meta.transferId.length > 128 ||
-             typeof item.peer !== 'string' || item.peer.length < 1 || item.peer.length > 256
-           )))) {
+        !hasValidCompletedIncoming(index.completedIncoming)) {
       throw new Error('Invalid persisted transfer index');
     }
     const state: SerializedTransferState = {
@@ -173,7 +197,10 @@ export class EncryptedFileTransferPersistence {
       }
       if (incoming) {
         state.incoming.push({meta, peer: (record as any).peer, chunks: chunks as Record<string,string>, received: received!});
-        if (typeof (record as any).peer !== 'string') throw new Error('Invalid persisted incoming peer');
+        if (typeof (record as any).peer !== 'string' ||
+            (record as any).peer.length < 1 || (record as any).peer.length > 256) {
+          throw new Error('Invalid persisted incoming peer');
+        }
       } else {
         const outgoing = record as TransferRecordV2 & {recipient?: string; acked?: number[]; sent?: number[]};
         const recipient = outgoing.recipient;
@@ -295,8 +322,7 @@ export class EncryptedFileTransferPersistence {
   private async saveStateUnlocked(root: string, state: SerializedTransferState): Promise<void> {
     if (!Array.isArray(state.incoming) || !Array.isArray(state.outgoing) ||
         state.incoming.length + state.outgoing.length > 64 ||
-        (state.completedIncoming !== undefined &&
-          (!Array.isArray(state.completedIncoming) || state.completedIncoming.length > 256))) {
+        !hasValidCompletedIncoming(state.completedIncoming)) {
       throw new Error('Invalid transfer state');
     }
     const generation = newGeneration();
