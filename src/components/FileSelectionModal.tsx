@@ -216,7 +216,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
       const cached = mediaCache.get(img.url);
       if (cached) {
         const previewUrl = URL.createObjectURL(
-          new Blob([cached.data], { type: cached.mime })
+          new Blob([cached.data.buffer.slice(cached.data.byteOffset, cached.data.byteOffset + cached.data.byteLength) as ArrayBuffer], { type: cached.mime })
         );
         previewObjectUrlsRef.current.add(previewUrl);
         thumbnailsRef.current.set(img.url, previewUrl);
