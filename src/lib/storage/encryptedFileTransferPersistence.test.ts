@@ -384,4 +384,47 @@ describe('EncryptedFileTransferPersistence', () => {
       saveSetting.mockImplementation(committedWrites);
     }
   });
+
+  it('migrates a restored V1 transfer to V2 before retiring legacy records', async () => {
+    vi.stubGlobal('navigator', {
+      locks: {
+        request: async <T>(_name: string, callback: () => Promise<T>): Promise<T> => callback(),
+      },
+    });
+    const chatId = 'legacy-chat';
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(chatId));
+    const fingerprint = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+    const root = `p2p_file_transfer_v1:${fingerprint}`;
+    const base = `${root}:incoming:transfer-1`;
+    const meta = {
+      transferId: 'transfer-1',
+      fileName: 'sample.bin',
+      fileSize: 8,
+      chunkSize: 4,
+      totalChunks: 2,
+      sha256: 'a'.repeat(64),
+    };
+    records.set(`${root}:index`, { version: 1, transfers: [{ direction: 'incoming', transferId: 'transfer-1' }] });
+    records.set(`${base}:meta`, { meta, peer: 'peer-fingerprint', received: [0, 1] });
+    records.set(`${base}:chunk:0`, 'YWJjZA==');
+    records.set(`${base}:chunk:1`, 'ZWZnaA==');
+
+    const persistence = new EncryptedFileTransferPersistence(chatId);
+    const restoredV1 = await persistence.loadState();
+    expect(restoredV1?.incoming[0].chunks).toEqual({ '0': 'YWJjZA==', '1': 'ZWZnaA==' });
+
+    try {
+      await persistence.saveState(restoredV1!);
+      const index = records.get(`${root}:index`) as { version: number; transfers: unknown[] };
+      expect(index.version).toBe(2);
+      expect(index.transfers).toHaveLength(1);
+      expect(records.has(`${base}:meta`)).toBe(false);
+      expect(records.has(`${base}:chunk:0`)).toBe(false);
+      expect(records.has(`${base}:chunk:1`)).toBe(false);
+      const restoredV2 = await new EncryptedFileTransferPersistence(chatId).loadState();
+      expect(restoredV2?.incoming[0].chunks).toEqual({ '0': 'YWJjZA==', '1': 'ZWZnaA==' });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });
