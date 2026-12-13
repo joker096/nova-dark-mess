@@ -2,6 +2,7 @@
 
 import { afterEach, describe, expect, it } from 'vitest';
 import {
+  CHAT_COLOR_OPTIONS,
   CHAT_THEME_KEY,
   DEFAULT_PREFS,
   loadPrefs,
@@ -34,6 +35,31 @@ describe('settings preferences', () => {
     expect(loadSavedCloudUrl()).toBe('https://backup.example.test');
     saveCloudUrl('');
     expect(loadSavedCloudUrl()).toBe('');
+  });
+
+  it('uses the actual chat theme gradient and accent tokens for each color swatch', () => {
+    expect(CHAT_COLOR_OPTIONS).toEqual([
+      {
+        value: 'default',
+        color: 'var(--chat-theme-default-to)',
+        grad: 'from-[var(--chat-theme-default-from)] to-[var(--chat-theme-default-to)]',
+      },
+      {
+        value: 'sapphire',
+        color: 'var(--chat-theme-sapphire-to)',
+        grad: 'from-[var(--chat-theme-sapphire-from)] to-[var(--chat-theme-sapphire-to)]',
+      },
+      {
+        value: 'amethyst',
+        color: 'var(--chat-theme-amethyst-to)',
+        grad: 'from-[var(--chat-theme-amethyst-from)] to-[var(--chat-theme-amethyst-to)]',
+      },
+      {
+        value: 'emerald',
+        color: 'var(--chat-theme-emerald-to)',
+        grad: 'from-[var(--chat-theme-emerald-from)] to-[var(--chat-theme-emerald-to)]',
+      },
+    ]);
   });
 
   it('keeps the chat theme storage key stable', () => {
