@@ -207,8 +207,7 @@ describe('encrypted received attachment persistence', () => {
     const store = createStore();
     const key = attachmentStorageKey('malformed-delete');
     store.values.set(key, { version: 99 });
-    const prefix = (store.values.get(key) as { chunkPrefix: string }).chunkPrefix;
-    store.values.set(`${prefix}:chunk:0`, { version: 1, index: 0 });
+    store.values.set(`${key}:chunk:0`, { version: 1, index: 0 });
 
     await expect(deleteReceivedAttachment(key, store)).rejects.toThrow('manifest is invalid');
     expect(store.values.has(key)).toBe(true);
@@ -237,7 +236,8 @@ describe('encrypted received attachment persistence', () => {
   it('rejects oversized encoded chunks before base64 decoding', async () => {
     const store = createStore();
     const key = await persistReceivedAttachment('oversized-record', 'a.bin', 'application/octet-stream', new Uint8Array([1, 2]), store);
-    store.values.set(`${key}:chunk:0`, {
+    const prefix = (store.values.get(key) as { chunkPrefix: string }).chunkPrefix;
+    store.values.set(`${prefix}:chunk:0`, {
       version: 1,
       index: 0,
       byteLength: 2,
