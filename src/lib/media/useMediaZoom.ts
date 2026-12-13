@@ -70,7 +70,13 @@ export const useMediaZoom = ({ enabled, resetKey }: UseMediaZoomOptions) => {
     setDragging(true);
     dragStart.current = { x: event.clientX, y: event.clientY };
     dragPos.current = { x: zoom.x, y: zoom.y };
-    event.currentTarget.setPointerCapture(event.pointerId);
+    if (typeof event.currentTarget.setPointerCapture === 'function') {
+      try {
+        event.currentTarget.setPointerCapture(event.pointerId);
+      } catch {
+        // Pointer capture is unavailable in some embedded WebViews.
+      }
+    }
   }, [enabled, zoom.scale, zoom.x, zoom.y]);
 
   const handleZoomPointerMove = useCallback((event: PointerEvent<HTMLDivElement>) => {
