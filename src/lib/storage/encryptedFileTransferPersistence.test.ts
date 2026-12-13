@@ -152,12 +152,17 @@ describe('EncryptedFileTransferPersistence', () => {
   it('removes the active index before clearing current generation metadata', async () => {
     const persistence = new EncryptedFileTransferPersistence('chat-A');
     await persistence.saveState(state({ '0': 'YWJjZA==', '1': 'ZWZnaA==' }));
-    await persistence.clearState();
-    expect(await persistence.loadState()).toBeNull();
-    expect([...records.keys()].some((key) => key.endsWith(':index'))).toBe(false);
-    expect([...records.keys()].some((key) => key.includes(':g2:') && key.endsWith(':meta'))).toBe(false);
-    // Content-addressed chunks are retained for deferred, reachability-based GC.
-    expect([...records.keys()].some((key) => key.includes(':chunk:'))).toBe(true);
+    vi.stubGlobal('navigator', { locks: { request: async (_name: string, callback: () => Promise<unknown>) => callback() } });
+    try {
+      await persistence.clearState();
+      expect(await persistence.loadState()).toBeNull();
+      expect([...records.keys()].some((key) => key.endsWith(':index'))).toBe(false);
+      expect([...records.keys()].some((key) => key.includes(':g2:') && key.endsWith(':meta'))).toBe(false);
+      // Content-addressed chunks are retained for deferred, reachability-based GC.
+      expect([...records.keys()].some((key) => key.includes(':chunk:'))).toBe(true);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('does not expose the raw chat identifier in IndexedDB record keys', async () => {
@@ -236,6 +241,7 @@ describe('EncryptedFileTransferPersistence', () => {
     const enteredWrite = new Promise<void>((resolve) => { entered = resolve; });
     const blockedWrite = new Promise<void>((resolve) => { release = resolve; });
     const originalSave = async (key: string, value: unknown) => { records.set(key, value); };
+    vi.stubGlobal('navigator', { locks: { request: async (_name: string, callback: () => Promise<unknown>) => callback() } });
     saveSetting.mockImplementation(async (key: string, value: unknown) => {
       if (key.endsWith(':meta')) {
         entered();
@@ -257,6 +263,7 @@ describe('EncryptedFileTransferPersistence', () => {
     } finally {
       release();
       saveSetting.mockImplementation(originalSave);
+      vi.unstubAllGlobals();
     }
   });
 
@@ -589,5 +596,22 @@ describe('EncryptedFileTransferPersistence', () => {
 
     await expect(new EncryptedFileTransferPersistence(chatId).loadState())
       .rejects.toThrow('Invalid persisted transfer index');
+  });
+
+  it('refuses to clear active transfer state when Web Locks are unavailable', async () => {
+    const persistence = new EncryptedFileTransferPersistence('chat-A');
+    await persistence.saveState(state({ '0': 'YWJjZA==', '1': 'ZWZnaA==' }));
+    const indexKey = [...records.keys()].find((key) => key.endsWith(':index'));
+    const previousIndex = records.get(indexKey!);
+    deleteSetting.mockClear();
+    vi.stubGlobal('navigator', {});
+    try {
+      await expect(persistence.clearState())
+        .rejects.toThrow('Cross-context locking is unavailable');
+      expect(deleteSetting).not.toHaveBeenCalled();
+      expect(records.get(indexKey!)).toEqual(previousIndex);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
