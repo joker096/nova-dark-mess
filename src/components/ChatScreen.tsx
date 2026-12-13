@@ -1384,6 +1384,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const [stagedAttachment, setStagedAttachment] = useState<{
     images?: string[];
     document?: DocumentAttachment;
+    file?: File;
   } | null>(null);
   const [isEmojiPickerOpen, setIsEmojiPickerOpen] = useState(false);
 
@@ -3192,32 +3193,28 @@ const longPressTimerRef = useRef<number | null>(null);
     }, 600);
   };
 
-  const startLocalFileTransfer = (fileName: string, data: Uint8Array) => {
-    void fileTransferManager.startTransfer(chatId, fileName, data).catch((error: unknown) => {
+  const startLocalFileTransfer = async (file: File) => {
+    try {
+      const data = new Uint8Array(await file.arrayBuffer());
+      await fileTransferManager.startTransfer(chatId, file.name, data);
+    } catch (error) {
       triggerPinnedToast(
-        `${t('chat.fileTransferFailed')}: ${error instanceof Error ? error.message : fileName}`,
+        `${t('chat.fileTransferFailed')}: ${error instanceof Error ? error.message : file.name}`,
       );
-    });
+    }
   };
 
   const handleDownloadDocument = (docName: string) => {
-    startLocalFileTransfer(
-      docName,
-      new TextEncoder().encode(`P2P File Transfer Payload for ${docName}`),
-    );
+    triggerPinnedToast(`Select the original file to transfer: ${docName}`);
   };
 
   const handleSendAttachmentFromModal = (payload: {
     text?: string;
     images?: string[];
     document?: DocumentAttachment;
+    file?: File;
   }) => {
-    if (payload.document) {
-      startLocalFileTransfer(
-        payload.document.name,
-        new TextEncoder().encode(`P2P File Transfer Payload for ${payload.document.name}`),
-      );
-    }
+    if (payload.file) void startLocalFileTransfer(payload.file);
     const messageId = 'm-' + Date.now();
     const newMessage: ChatMessage = {
       id: messageId,
@@ -3389,12 +3386,7 @@ const longPressTimerRef = useRef<number | null>(null);
         }
       });
     }
-    if (currentAttachment?.document) {
-      startLocalFileTransfer(
-        currentAttachment.document.name,
-        new TextEncoder().encode(`P2P File Transfer Payload for ${currentAttachment.document.name}`),
-      );
-    }
+    if (currentAttachment?.file) void startLocalFileTransfer(currentAttachment.file);
     // Bot typing indicator: when chatting with a bot, show "typing" briefly
     // to simulate the bot composing a reply (receipts path reused per B2).
     if (botId) {
