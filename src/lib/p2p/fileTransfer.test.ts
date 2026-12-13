@@ -87,6 +87,36 @@ describe('FileTransferManager', () => {
     expect(send.mock.calls.some(([, message]) => message.type === 'file_ack' && message.transferId === meta.meta.transferId)).toBe(true);
   });
 
+  it('aborts without ACK when durable incoming-chunk persistence fails', async () => {
+    const p = makePersistence();
+    const send = vi.fn();
+    const onError = vi.fn();
+    const manager = new FileTransferManager({ chunkSize: 4, sendToPeer: send, persistence: p, onError });
+    const meta = {
+      transferId: 'storage-failure',
+      fileName: 'a.bin',
+      fileSize: 4,
+      chunkSize: 4,
+      totalChunks: 1,
+      sha256: '0'.repeat(64),
+    };
+    await manager.handleIncoming('peer', { type: 'file_meta', meta });
+    p.saveState.mockRejectedValueOnce(new Error('disk full'));
+    send.mockClear();
+
+    await manager.handleIncoming('peer', {
+      type: 'file_chunk',
+      transferId: meta.transferId,
+      index: 0,
+      data: btoa('data'),
+    });
+
+    expect(manager.getIncoming(meta.transferId)).toBeUndefined();
+    expect(send.mock.calls.some(([, message]) => message.type === 'file_ack')).toBe(false);
+    expect(send.mock.calls.some(([, message]) => message.type === 'file_abort')).toBe(true);
+    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ message: 'disk full' }), meta.transferId);
+  });
+
   it('requests missing chunks on resume', async () => {
     const send = vi.fn();
     const manager = new FileTransferManager({ sendToPeer: send });
