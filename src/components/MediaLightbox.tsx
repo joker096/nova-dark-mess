@@ -158,6 +158,7 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
                   <LazyMedia
                     src={activeLightboxItem.url}
                     alt={activeLightboxItem.caption || 'Shared photo'}
+                    imgRef={imgRef}
                     className="max-h-[75vh] max-w-full object-contain rounded-2xl shadow-2xl animate-in zoom-in-95 duration-200"
                   />
                 </div>

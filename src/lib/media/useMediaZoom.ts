@@ -16,7 +16,7 @@ export const useMediaZoom = ({ enabled }: UseMediaZoomOptions) => {
   const [dragging, setDragging] = useState(false);
   const dragStart = useRef({ x: 0, y: 0 });
   const dragPos = useRef({ x: 0, y: 0 });
-  const imgRef = useRef<HTMLDivElement>(null);
+  const imgRef = useRef<HTMLImageElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const clampScale = useCallback(
@@ -46,8 +46,8 @@ export const useMediaZoom = ({ enabled }: UseMediaZoomOptions) => {
   }, []);
 
   const handleZoomWheel = useCallback((event: WheelEvent<HTMLDivElement>) => {
-    event.preventDefault();
     if (!enabled) return;
+    event.preventDefault();
     setZoom((previous) => ({
       scale: clampScale(previous.scale - event.deltaY * 0.002),
       x: 0,
