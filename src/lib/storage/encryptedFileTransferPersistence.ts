@@ -67,7 +67,22 @@ export class EncryptedFileTransferPersistence {
         throw new Error('Invalid persisted transfer metadata');
       }
       const chunks: Record<string, string> | string[] = item.direction === 'incoming' ? {} : [];
-      for (let i = 0; i < meta.totalChunks; i += 1) {
+      const incomingReceived = item.direction === 'incoming'
+        ? (record as Omit<SerializedIncomingTransfer, 'chunks'>).received
+        : undefined;
+      if (item.direction === 'incoming' &&
+          (!Array.isArray(incomingReceived) ||
+           incomingReceived.some((value) => !Number.isSafeInteger(value) || value < 0 || value >= meta.totalChunks) ||
+           new Set(incomingReceived).size !== incomingReceived.length)) {
+        throw new Error('Invalid persisted incoming chunk index');
+      }
+      // Incoming transfers are intentionally sparse until every chunk arrives.
+      // Only load indexes that were durably recorded as received; outgoing
+      // transfers must retain every source chunk for retry after restart.
+      const indexes = item.direction === 'incoming'
+        ? incomingReceived as number[]
+        : Array.from({ length: meta.totalChunks }, (_, index) => index);
+      for (const i of indexes) {
         const key = chunkKey(root, item.direction, item.transferId, i);
         const value = await dbInstance.loadSetting<string>(key);
         if (typeof value !== 'string') {
