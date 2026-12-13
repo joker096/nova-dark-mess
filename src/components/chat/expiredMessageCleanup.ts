@@ -16,6 +16,7 @@ export interface ExpiredMessageRecoveryDependencies extends ExpiredMessageCleanu
 // Coalesce overlapping startup scans from chat screens. A failed scan clears
 // the promise so the next mount can retry instead of permanently caching failure.
 let expiredRecoveryInFlight: Promise<void> | null = null;
+const messageCleanupInFlight = new Map<string, Promise<void>>();
 
 /**
  * Deletes an expired message in crash-safe order. The encrypted tombstone is
@@ -27,23 +28,38 @@ export async function cleanupExpiredChatMessage(
   message: ChatMessage,
   dependencies: ExpiredMessageCleanupDependencies,
 ): Promise<void> {
-  if (message.expiresAt === undefined || message.expiresAt > Date.now()) {
-    throw new Error('Message has not expired');
-  }
-  if (!dependencies.isReady()) {
-    throw new Error('Secure storage is unavailable; expiry cleanup is deferred');
-  }
+  const cleanupKey = `${chatId.length}:${chatId}${message.id}`;
+  const inFlight = messageCleanupInFlight.get(cleanupKey);
+  if (inFlight) return inFlight;
 
-  await dependencies.saveEncryptedMessage(
-    chatId,
-    message.id,
-    serializeDeletedChatMessageTombstone(message.id, message.document?.storageKey),
-    true,
-  );
-  if (message.document?.storageKey) {
-    await dependencies.deleteAttachment(message.document.storageKey);
+  const cleanup = (async () => {
+    if (message.expiresAt === undefined || message.expiresAt > Date.now()) {
+      throw new Error('Message has not expired');
+    }
+    if (!dependencies.isReady()) {
+      throw new Error('Secure storage is unavailable; expiry cleanup is deferred');
+    }
+
+    await dependencies.saveEncryptedMessage(
+      chatId,
+      message.id,
+      serializeDeletedChatMessageTombstone(message.id, message.document?.storageKey),
+      true,
+    );
+    if (message.document?.storageKey) {
+      await dependencies.deleteAttachment(message.document.storageKey);
+    }
+    await dependencies.deleteEncryptedMessage(message.id);
+  })();
+
+  messageCleanupInFlight.set(cleanupKey, cleanup);
+  try {
+    await cleanup;
+  } finally {
+    if (messageCleanupInFlight.get(cleanupKey) === cleanup) {
+      messageCleanupInFlight.delete(cleanupKey);
+    }
   }
-  await dependencies.deleteEncryptedMessage(message.id);
 }
 
 /**
