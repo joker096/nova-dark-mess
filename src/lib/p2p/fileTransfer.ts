@@ -522,6 +522,24 @@ export class FileTransferManager {
             });
             return;
           }
+          const existingMeta = incoming.meta;
+          const metadataMatches =
+            existingMeta.transferId === meta.transferId &&
+            existingMeta.fileName === meta.fileName &&
+            existingMeta.fileSize === meta.fileSize &&
+            existingMeta.chunkSize === meta.chunkSize &&
+            existingMeta.totalChunks === meta.totalChunks &&
+            existingMeta.sha256.toLowerCase() === meta.sha256.toLowerCase() &&
+            existingMeta.mimeType === meta.mimeType;
+          if (!metadataMatches) {
+            this.onError?.(new Error('Transfer metadata changed during resume'), meta.transferId);
+            await this.sendToPeer?.(from, {
+              type: 'file_abort',
+              transferId: meta.transferId,
+              reason: 'transfer metadata mismatch',
+            });
+            return;
+          }
           // Resume: re-request missing chunks.
           const missing: number[] = [];
           for (let i = 0; i < meta.totalChunks; i++) {
