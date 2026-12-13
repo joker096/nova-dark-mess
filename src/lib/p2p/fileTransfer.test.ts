@@ -108,6 +108,7 @@ describe('FileTransferManager', () => {
     await manager.handleIncoming('peer', { type: 'file_meta', meta });
     p.saveState.mockRejectedValueOnce(new Error('disk full'));
     send.mockClear();
+    send.mockRejectedValue(new Error('transport offline'));
 
     await manager.handleIncoming('peer', {
       type: 'file_chunk',
