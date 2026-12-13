@@ -187,6 +187,26 @@ export class FileTransferManager {
     this.stateReady = this.loadState();
   }
 
+  /**
+   * Resumes every persisted transfer after the owning chat is opened. A fully
+   * received incoming transfer is finalized here; partial transfers request
+   * only missing chunks and outgoing transfers replay their unacknowledged data.
+   */
+  public async resumeAllTransfers(): Promise<void> {
+    await this.stateReady;
+    const transferIds = this.getAllTransferIds();
+    await Promise.all(transferIds.map(async (transferId) => {
+      try {
+        await this.resumeTransfer(transferId);
+      } catch (error) {
+        this.onError?.(
+          error instanceof Error ? error : new Error('Unable to resume file transfer'),
+          transferId,
+        );
+      }
+    }));
+  }
+
   /** Returns all transfer IDs (outgoing and incoming) that have persisted state. */
   public getAllTransferIds(): string[] {
     const ids = new Set<string>();
