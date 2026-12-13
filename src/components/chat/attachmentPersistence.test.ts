@@ -159,6 +159,54 @@ describe('encrypted received attachment persistence', () => {
     expect(store.values.has(`${key}:chunk:0`)).toBe(false);
   });
 
+  it('preserves the manifest and chunks when the manifest read fails during deletion', async () => {
+    const store = createStore();
+    const key = await persistReceivedAttachment(
+      'delete-read-failure',
+      'a.bin',
+      'application/octet-stream',
+      new Uint8Array([1, 2, 3]),
+      store,
+    );
+    store.loadSetting.mockRejectedValueOnce(new Error('storage temporarily unavailable'));
+
+    await expect(deleteReceivedAttachment(key, store)).rejects.toThrow('storage temporarily unavailable');
+    expect(store.values.has(key)).toBe(true);
+    expect(store.values.has(`${key}:chunk:0`)).toBe(true);
+    expect(store.deleteSetting).not.toHaveBeenCalled();
+  });
+
+  it('keeps the manifest for retry when any chunk deletion fails', async () => {
+    const store = createStore();
+    const key = await persistReceivedAttachment(
+      'delete-retry',
+      'a.bin',
+      'application/octet-stream',
+      new Uint8Array([4, 5, 6]),
+      store,
+    );
+    store.deleteSetting.mockRejectedValueOnce(new Error('temporary delete failure'));
+
+    await expect(deleteReceivedAttachment(key, store)).rejects.toThrow('could not be deleted');
+    expect(store.values.has(key)).toBe(true);
+
+    await expect(deleteReceivedAttachment(key, store)).resolves.toBeUndefined();
+    expect(store.values.has(key)).toBe(false);
+    expect(store.values.has(`${key}:chunk:0`)).toBe(false);
+  });
+
+  it('refuses to delete a malformed manifest whose chunk ownership cannot be trusted', async () => {
+    const store = createStore();
+    const key = attachmentStorageKey('malformed-delete');
+    store.values.set(key, { version: 99 });
+    store.values.set(`${key}:chunk:0`, { version: 1, index: 0 });
+
+    await expect(deleteReceivedAttachment(key, store)).rejects.toThrow('manifest is invalid');
+    expect(store.values.has(key)).toBe(true);
+    expect(store.values.has(`${key}:chunk:0`)).toBe(true);
+    expect(store.deleteSetting).not.toHaveBeenCalled();
+  });
+
   it('continues to read attachments written by the previous single-record format', async () => {
     const store = createStore();
     const key = 'received_attachment_v1:legacy-transfer';
