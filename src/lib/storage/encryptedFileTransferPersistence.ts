@@ -10,11 +10,23 @@ import type {
 const PREFIX = 'p2p_file_transfer_v1:';
 
 type Direction = 'incoming' | 'outgoing';
-interface TransferIndex {
+interface TransferIndexV1 {
   version: 1;
   transfers: Array<{ direction: Direction; transferId: string }>;
-  /** Durable receipts for completed incoming transfers awaiting peer acknowledgement. */
   completedIncoming?: SerializedCompletedIncomingTransfer[];
+}
+interface TransferIndex {
+  version: 2;
+  transfers: Array<{ direction: Direction; transferId: string; generation: string }>;
+  completedIncoming?: SerializedCompletedIncomingTransfer[];
+}
+interface TransferRecordV2 {
+  meta: FileTransferMeta;
+  chunkRefs: Record<string, string>;
+  received?: number[];
+  recipient?: string;
+  acked?: number[];
+  sent?: number[];
 }
 type TransferRecord = Omit<SerializedIncomingTransfer, 'chunks'> | Omit<SerializedOutgoingTransfer, 'chunks'>;
 
@@ -28,6 +40,16 @@ function transferKey(root: string, direction: Direction, id: string): string {
 }
 function chunkKey(root: string, direction: Direction, id: string, index: number): string {
   return `${transferKey(root, direction, id)}:chunk:${index}`;
+}
+function generationBase(root: string, generation: string, direction: Direction, id: string): string {
+  return `${root}:g2:${generation}:${direction}:${encodeURIComponent(id)}`;
+}
+async function chunkDigest(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+function newGeneration(): string {
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
 /**
@@ -44,11 +66,85 @@ export class EncryptedFileTransferPersistence {
     this.root = rootKey(chatId);
   }
 
+  private async loadV2State(root: string, index: TransferIndex): Promise<SerializedTransferState> {
+    if (!Array.isArray(index.transfers) || index.transfers.length > 64 ||
+        (index.completedIncoming !== undefined &&
+          (!Array.isArray(index.completedIncoming) || index.completedIncoming.length > 256))) {
+      throw new Error('Invalid persisted transfer index');
+    }
+    const state: SerializedTransferState = {
+      version: 1, incoming: [], outgoing: [],
+      ...(index.completedIncoming?.length ? { completedIncoming: index.completedIncoming } : {}),
+    };
+    const seen = new Set<string>();
+    for (const item of index.transfers) {
+      if (!item || (item.direction !== 'incoming' && item.direction !== 'outgoing') ||
+          typeof item.transferId !== 'string' || item.transferId.length < 1 || item.transferId.length > 128 ||
+          typeof item.generation !== 'string' || !/^[a-f0-9]{32}$/.test(item.generation)) {
+        throw new Error('Invalid persisted transfer generation entry');
+      }
+      const identity = `${item.direction}:${item.transferId}`;
+      if (seen.has(identity)) throw new Error('Duplicate persisted transfer index entry');
+      seen.add(identity);
+      const base = generationBase(root, item.generation, item.direction, item.transferId);
+      const record = await dbInstance.loadSetting<TransferRecordV2>(`${base}:meta`);
+      const meta = record?.meta;
+      if (!record || !meta || meta.transferId !== item.transferId ||
+          typeof meta.fileName !== 'string' || !meta.fileName || meta.fileName.length > 255 ||
+          !Number.isSafeInteger(meta.fileSize) || meta.fileSize < 0 || meta.fileSize > 100 * 1024 * 1024 ||
+          !Number.isSafeInteger(meta.chunkSize) || meta.chunkSize < 1 || meta.chunkSize > 1024 * 1024 ||
+          !Number.isSafeInteger(meta.totalChunks) || meta.totalChunks < 1 || meta.totalChunks > 16_384 ||
+          meta.totalChunks !== Math.max(1, Math.ceil(meta.fileSize / meta.chunkSize)) ||
+          typeof meta.sha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(meta.sha256) ||
+          !record.chunkRefs || typeof record.chunkRefs !== 'object' || Array.isArray(record.chunkRefs)) {
+        throw new Error('Invalid persisted transfer metadata');
+      }
+      const incoming = item.direction === 'incoming';
+      const received = incoming ? record.received : undefined;
+      if (incoming && (!Array.isArray(received) ||
+          received.some((n) => !Number.isSafeInteger(n) || n < 0 || n >= meta.totalChunks) ||
+          new Set(received).size !== received.length)) {
+        throw new Error('Invalid persisted incoming chunk index');
+      }
+      const indexes = incoming ? received! : Array.from({length: meta.totalChunks}, (_, n) => n);
+      const chunks: Record<string, string> | string[] = incoming ? {} : [];
+      for (const n of indexes) {
+        const digest = record.chunkRefs[String(n)];
+        if (typeof digest !== 'string' || !/^[a-f0-9]{64}$/.test(digest)) {
+          throw new Error('Persisted transfer is missing a required chunk reference');
+        }
+        const value = await dbInstance.loadSetting<string>(`${root}:chunk:${digest}`);
+        if (typeof value !== 'string' || await chunkDigest(value) !== digest) {
+          throw new Error('Persisted transfer chunk is missing or corrupted');
+        }
+        const expectedBytes = n === meta.totalChunks - 1
+          ? meta.fileSize - meta.chunkSize * (meta.totalChunks - 1) : meta.chunkSize;
+        if (value.length !== Math.ceil(expectedBytes / 3) * 4) {
+          throw new Error('Persisted transfer chunk has an invalid encoded length');
+        }
+        if (incoming) (chunks as Record<string,string>)[String(n)] = value;
+        else (chunks as string[])[n] = value;
+      }
+      if (incoming) {
+        state.incoming.push({meta, peer: (record as any).peer, chunks: chunks as Record<string,string>, received: received!});
+        if (typeof (record as any).peer !== 'string') throw new Error('Invalid persisted incoming peer');
+      } else {
+        const outgoing = record as TransferRecordV2 & {recipient?: string; acked?: number[]; sent?: number[]};
+        if (typeof outgoing.recipient !== 'string' || !Array.isArray(outgoing.acked) || !Array.isArray(outgoing.sent)) {
+          throw new Error('Invalid persisted outgoing transfer metadata');
+        }
+        state.outgoing.push({meta, recipient: outgoing.recipient, chunks: chunks as string[], acked: outgoing.acked, sent: outgoing.sent});
+      }
+    }
+    return state;
+  }
+
   async loadState(): Promise<SerializedTransferState | null> {
     if (!dbInstance.isReady()) throw new Error('Secure storage is locked');
     const root = await this.root;
     const index = await dbInstance.loadSetting<TransferIndex>(`${root}:index`);
     if (!index) return null;
+    if ((index as TransferIndex).version === 2) return this.loadV2State(root, index as TransferIndex);
     if (index.version !== 1 || !Array.isArray(index.transfers) || index.transfers.length > 64 ||
         (index.completedIncoming !== undefined &&
           (!Array.isArray(index.completedIncoming) || index.completedIncoming.length > 256 ||
@@ -134,83 +230,61 @@ export class EncryptedFileTransferPersistence {
 
   async saveState(state: SerializedTransferState): Promise<void> {
     if (!dbInstance.isReady()) throw new Error('Secure storage is locked');
-    if (state.completedIncoming !== undefined &&
-        (!Array.isArray(state.completedIncoming) || state.completedIncoming.length > 256)) {
-      throw new Error('Invalid completed transfer receipts');
+    if (!Array.isArray(state.incoming) || !Array.isArray(state.outgoing) ||
+        state.incoming.length + state.outgoing.length > 64 ||
+        (state.completedIncoming !== undefined &&
+          (!Array.isArray(state.completedIncoming) || state.completedIncoming.length > 256))) {
+      throw new Error('Invalid transfer state');
     }
     const root = await this.root;
+    const generation = newGeneration();
     const transfers: TransferIndex['transfers'] = [];
-    const liveChunkKeys = new Set<string>();
-    const liveMetaKeys = new Set<string>();
+    const seen = new Set<string>();
 
     const save = async (direction: Direction, transfer: SerializedIncomingTransfer | SerializedOutgoingTransfer) => {
-      const base = transferKey(root, direction, transfer.meta.transferId);
-      const { chunks, ...metadata } = transfer;
-      transfers.push({ direction, transferId: transfer.meta.transferId });
-      liveMetaKeys.add(`${base}:meta`);
-      await dbInstance.saveSetting(`${base}:meta`, metadata);
+      const id = transfer.meta?.transferId;
+      if (typeof id !== 'string' || id.length < 1 || id.length > 128) throw new Error('Invalid transfer ID');
+      const identity = `${direction}:${id}`;
+      if (seen.has(identity)) throw new Error('Duplicate transfer in state');
+      seen.add(identity);
+      const base = generationBase(root, generation, direction, id);
+      const {chunks, ...metadata} = transfer;
+      const chunkRefs: Record<string,string> = {};
       const entries = direction === 'incoming'
-        ? Object.entries(chunks as Record<string, string>)
-        : (chunks as string[]).map((value, index) => [String(index), value] as const);
-      for (const [indexText, value] of entries) {
-        const index = Number(indexText);
-        if (!Number.isSafeInteger(index) || index < 0 || typeof value !== 'string') continue;
-        const key = chunkKey(root, direction, transfer.meta.transferId, index);
-        liveChunkKeys.add(key);
-        if (this.chunkCache.get(key) !== value) {
-          await dbInstance.saveSetting(key, value);
-          this.chunkCache.set(key, value);
+        ? Object.entries(chunks as Record<string,string>)
+        : (chunks as string[]).map((value,index) => [String(index),value] as const);
+      for (const [indexText,value] of entries) {
+        const n = Number(indexText);
+        if (!Number.isSafeInteger(n) || n < 0 || n >= transfer.meta.totalChunks || typeof value !== 'string') {
+          throw new Error('Invalid transfer chunk entry');
         }
+        const digest = await chunkDigest(value);
+        const key = `${root}:chunk:${digest}`;
+        const existing = await dbInstance.loadSetting<string>(key);
+        if (existing === null) await dbInstance.saveSetting(key,value);
+        else if (existing !== value) throw new Error('Content-addressed chunk collision');
+        chunkRefs[String(n)] = digest;
       }
+      if (direction === 'outgoing' && Object.keys(chunkRefs).length !== transfer.meta.totalChunks) {
+        throw new Error('Outgoing transfer is missing source chunks');
+      }
+      const record: TransferRecordV2 = {...metadata, chunkRefs} as TransferRecordV2;
+      await dbInstance.saveSetting(`${base}:meta`,record);
+      transfers.push({direction,transferId:id,generation});
     };
 
-    for (const transfer of state.incoming) await save('incoming', transfer);
-    for (const transfer of state.outgoing) await save('outgoing', transfer);
+    for (const transfer of state.incoming) await save('incoming',transfer);
+    for (const transfer of state.outgoing) await save('outgoing',transfer);
 
-    const indexKey = `${root}:index`;
-    const previous = await dbInstance.loadSetting<TransferIndex>(indexKey);
-
-    // Commit the new index before deleting records it no longer references.
-    // If the process stops during cleanup, only unreachable old records remain;
-    // the durable index can never point at chunks already deleted by this pass.
-    await dbInstance.saveSetting(indexKey, {
-      version: 1,
-      transfers,
-      ...(state.completedIncoming?.length ? { completedIncoming: state.completedIncoming } : {}),
+    // This single encrypted setting is the commit pointer. Until it succeeds,
+    // the previous generation remains authoritative and untouched.
+    await dbInstance.saveSetting(`${root}:index`,{
+      version:2, transfers,
+      ...(state.completedIncoming?.length ? {completedIncoming:state.completedIncoming} : {}),
     } satisfies TransferIndex);
-
-    if (previous?.version === 1 && Array.isArray(previous.transfers)) {
-      for (const item of previous.transfers) {
-        if ((item.direction !== 'incoming' && item.direction !== 'outgoing') ||
-            typeof item.transferId !== 'string' || item.transferId.length < 1 || item.transferId.length > 128) {
-          continue;
-        }
-        const base = transferKey(root, item.direction, item.transferId);
-        const metaKey = `${base}:meta`;
-        if (liveMetaKeys.has(metaKey)) continue;
-
-        try {
-          const meta = await dbInstance.loadSetting<{ meta?: FileTransferMeta }>(metaKey);
-          const count = meta?.meta?.totalChunks;
-          if (!Number.isSafeInteger(count) || count! < 0 || count! > 16_384) {
-            // Unknown chunk counts are not safe to sweep.
-            continue;
-          }
-          await dbInstance.deleteSetting(metaKey);
-          for (let i = 0; i < count!; i += 1) {
-            const key = chunkKey(root, item.direction, item.transferId, i);
-            if (!liveChunkKeys.has(key)) {
-              await dbInstance.deleteSetting(key);
-              this.chunkCache.delete(key);
-            }
-          }
-        } catch (error) {
-          // Cleanup is secondary to the committed index. Leave any remaining
-          // records for a later recovery pass rather than failing the save.
-          console.warn('Deferred stale transfer record cleanup:', item.transferId, error);
-        }
-      }
-    }
+    // Old generations and unreferenced chunks are intentionally retained here.
+    // Garbage collection needs a separate reachability pass; eager deletion can
+    // otherwise race another adapter or an interrupted save.
   }
 
   async clearState(): Promise<void> {
