@@ -690,10 +690,16 @@ export class FileTransferManager {
     const peer = outgoing?.recipient ?? incoming?.peer;
     this.outgoing.delete(transferId);
     this.incoming.delete(transferId);
-    if (peer) {
-      await this.sendToPeer?.(peer, { type: 'file_abort', transferId, reason });
-    }
+    // Persist local cancellation before network I/O. A disconnected peer
+    // must not cause a cancelled transfer to reappear after app restart.
     await this.markDirty();
+    if (peer) {
+      try {
+        await this.sendToPeer?.(peer, { type: 'file_abort', transferId, reason });
+      } catch (error) {
+        this.onError?.(error instanceof Error ? error : new Error('Unable to notify peer about cancellation'), transferId);
+      }
+    }
   }
 
   public getIncoming(transferId: string): IncomingTransfer | undefined {
