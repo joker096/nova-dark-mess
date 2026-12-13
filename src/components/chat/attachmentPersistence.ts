@@ -411,7 +411,7 @@ export async function deleteReceivedAttachment(
       .map((record) => record.key)
       .filter((chunkKey) => {
         if (!chunkKey.startsWith(prefix)) return false;
-        return /^\\d+$/.test(chunkKey.slice(prefix.length));
+        return /^\d+$/.test(chunkKey.slice(prefix.length));
       });
     const deletions = await Promise.allSettled(ownedChunks.map((chunkKey) => store.deleteSetting(chunkKey)));
     const failed = deletions.find((result) => result.status === 'rejected');
