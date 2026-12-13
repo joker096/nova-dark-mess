@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect } from 'react';
 import { mediaCache } from '../lib/media/mediaCache';
 
 export interface LazyMediaProps {
@@ -78,7 +78,7 @@ export function LazyMedia({
 
   // Reuse cached bytes before asking the browser to fetch the original URL.
   // The object URL is scoped to this component/source and always revoked.
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!hasSource || !isVisible || src.startsWith('blob:') || src.startsWith('data:')) return;
     const cached = mediaCache.get(src);
     if (!cached) return;
