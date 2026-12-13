@@ -19,6 +19,21 @@ describe('createMediaCache', () => {
     expect(entry!.size).toBe(16);
   });
 
+  it('owns stored bytes and returns isolated copies to callers', () => {
+    const cache = createMediaCache();
+    const source = new Uint8Array([1, 2, 3]);
+    cache.set('owned', source, 'image/png');
+    source[0] = 9;
+
+    const firstRead = cache.get('owned')!;
+    expect(Array.from(firstRead.data)).toEqual([1, 2, 3]);
+    firstRead.data[1] = 8;
+
+    const secondRead = cache.get('owned')!;
+    expect(Array.from(secondRead.data)).toEqual([1, 2, 3]);
+    expect(cache.byteSize()).toBe(3);
+  });
+
   it('returns null for missing keys', () => {
     const cache = createMediaCache();
     expect(cache.get('missing')).toBeNull();
