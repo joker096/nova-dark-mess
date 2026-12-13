@@ -701,11 +701,8 @@ describe('EncryptedFileTransferPersistence', () => {
     try {
       await expect(persistence.saveState(state({ '0': 'bmV3MQ==', '1': 'bmV3Mg==' })))
         .rejects.toThrow('simulated metadata write interruption');
-      const orphanChunks = [...records.keys()].filter((key) => key.includes(':chunk:') &&
-        !previousIndex || false);
       expect([...records.entries()].find(([key]) => key.endsWith(':index'))?.[1]).toEqual(previousIndex);
       expect(await new EncryptedFileTransferPersistence('chat-A').loadState()).toEqual(previous);
-      expect(orphanChunks.length).toBeGreaterThanOrEqual(0);
 
       saveSetting.mockImplementation(normalSave);
       await persistence.saveState(state({ '0': 'bmV3MQ==', '1': 'bmV3Mg==' }));
