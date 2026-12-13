@@ -192,6 +192,7 @@ export function createAttachmentObjectUrl(
   data: Uint8Array,
   mimeType: string,
 ): string {
-  const buffer = data.slice().buffer as ArrayBuffer;
-  return URL.createObjectURL(new Blob([buffer], { type: mimeType }));
+  // Blob copies the view's bytes internally; avoid an additional full-size
+  // Uint8Array.slice() allocation for large attachments.
+  return URL.createObjectURL(new Blob([data as unknown as BlobPart], { type: mimeType }));
 }
