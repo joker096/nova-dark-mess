@@ -252,6 +252,66 @@ describe('encrypted received attachment persistence', () => {
     expect([...store.values.keys()].some((storedKey) => storedKey.startsWith(`${key}:staging:`))).toBe(false);
   });
 
+  it('treats a manifest write that rejects after commit as committed', async () => {
+    const store = createStore();
+    const key = attachmentStorageKey('ambiguous-commit');
+    store.saveSetting.mockImplementation(async (savedKey, value) => {
+      store.values.set(savedKey, value);
+      store.timestamps.set(savedKey, Date.now());
+      if (savedKey === key) throw new Error('connection dropped after commit');
+    });
+
+    await expect(persistReceivedAttachmentChunks(
+      'ambiguous-commit',
+      'committed.bin',
+      'application/octet-stream',
+      [new Uint8Array([4, 5, 6])],
+      3,
+      store,
+    )).resolves.toBe(key);
+
+    expect(await loadReceivedAttachment(key, store)).toEqual({
+      name: 'committed.bin',
+      mimeType: 'application/octet-stream',
+      data: new Uint8Array([4, 5, 6]),
+    });
+  });
+
+  it('retains staged chunks when manifest commit status cannot be read back', async () => {
+    const store = createStore();
+    const key = attachmentStorageKey('uncertain-commit');
+    const originalLoad = store.loadSetting.getMockImplementation()!;
+    let manifestReads = 0;
+    store.loadSetting.mockImplementation(async <T>(readKey: string) => {
+      if (readKey === key && ++manifestReads === 2) {
+        throw new Error('storage unavailable during commit verification');
+      }
+      return originalLoad(readKey) as Promise<T | null>;
+    });
+    store.saveSetting.mockImplementation(async (savedKey, value) => {
+      store.values.set(savedKey, value);
+      store.timestamps.set(savedKey, Date.now());
+      if (savedKey === key) throw new Error('connection dropped after commit');
+    });
+
+    await expect(persistReceivedAttachmentChunks(
+      'uncertain-commit',
+      'recoverable.bin',
+      'application/octet-stream',
+      [new Uint8Array([7, 8, 9])],
+      3,
+      store,
+    )).rejects.toThrow(/commit state is unknown/i);
+
+    const manifest = store.values.get(key) as { chunkPrefix: string; chunkCount: number };
+    expect(store.values.has(`${manifest.chunkPrefix}:chunk:0`)).toBe(true);
+    expect(await loadReceivedAttachment(key, store)).toEqual({
+      name: 'recoverable.bin',
+      mimeType: 'application/octet-stream',
+      data: new Uint8Array([7, 8, 9]),
+    });
+  });
+
   it('returns null for unrelated keys and malformed stored records', async () => {
     const store = createStore();
     expect(await loadReceivedAttachment('other:key', store)).toBeNull();
