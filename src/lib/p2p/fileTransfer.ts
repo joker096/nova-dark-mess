@@ -137,6 +137,8 @@ export class FileTransferManager {
   private readonly incoming = new Map<string, IncomingTransfer>();
 
   private savePending: Promise<void> | null = null;
+  private saveAgain = false;
+  private readonly stateReady: Promise<void>;
 
   constructor(options: FileTransferOptions = {}) {
     this.chunkSize = Math.min(Math.max(1, options.chunkSize ?? 64 * 1024), MAX_CHUNK_SIZE);
@@ -147,7 +149,7 @@ export class FileTransferManager {
     this.onError = options.onError;
     this.persistence = options.persistence;
 
-    void this.loadState();
+    this.stateReady = this.loadState();
   }
 
   /** Returns all transfer IDs (outgoing and incoming) that have persisted state. */
@@ -162,6 +164,7 @@ export class FileTransferManager {
    * un-acked chunks are re-sent. For incoming transfers, a `file_resume` message
    * is sent to the peer requesting missing chunks. */
   public async resumeTransfer(transferId: string): Promise<void> {
+    await this.stateReady;
     const outgoing = this.outgoing.get(transferId);
     if (outgoing) {
       // Re-send any chunks that haven't been acked yet.
@@ -195,6 +198,7 @@ export class FileTransferManager {
 
   /** Cancels all persisted transfers and clears the persistence layer. */
   public async clearAllTransfers(): Promise<void> {
+    await this.stateReady;
     this.outgoing.clear();
     this.incoming.clear();
     if (this.persistence) {
@@ -249,8 +253,21 @@ export class FileTransferManager {
   }
 
   private async saveState(): Promise<void> {
-    if (!this.persistence || this.savePending) return;
-    this.savePending = this.doSaveState();
+    if (!this.persistence) return;
+    if (this.savePending) {
+      // A mutation occurred while an earlier snapshot was being written.
+      // Force another snapshot after the in-flight write instead of dropping it.
+      this.saveAgain = true;
+      await this.savePending;
+      return;
+    }
+
+    this.savePending = (async () => {
+      do {
+        this.saveAgain = false;
+        await this.doSaveState();
+      } while (this.saveAgain);
+    })();
     try {
       await this.savePending;
     } finally {
@@ -302,6 +319,7 @@ export class FileTransferManager {
     fileName: string,
     data: Uint8Array,
   ): Promise<string> {
+    await this.stateReady;
     if (data.length > this.maxFileSize) {
       const error = new Error(`File exceeds the ${this.maxFileSize} byte transfer limit`);
       this.onError?.(error);
@@ -368,6 +386,7 @@ export class FileTransferManager {
     from: string,
     message: FileTransferMessage,
   ): Promise<void> {
+    await this.stateReady;
     switch (message.type) {
       case 'file_meta': {
         const meta = message.meta;
@@ -582,6 +601,7 @@ export class FileTransferManager {
 
   /** Cancels an outgoing or incoming transfer and tells the peer to stop. */
   public async cancelTransfer(transferId: string, reason = 'cancelled'): Promise<void> {
+    await this.stateReady;
     const outgoing = this.outgoing.get(transferId);
     const incoming = this.incoming.get(transferId);
     const peer = outgoing?.recipient ?? incoming?.peer;
