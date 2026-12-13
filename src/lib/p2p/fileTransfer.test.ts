@@ -7,7 +7,7 @@ describe('FileTransferManager', () => {
   it('sends metadata and chunks', async () => {
     const send = vi.fn();
     const manager = new FileTransferManager({ chunkSize: 4, sendToPeer: send });
-    const id = await manager.startTransfer('peer', 'hello.txt', encoder.encode('hello world'));
+    const id = await manager.startTransfer('peer', 'hello.txt', encoder.encode('hello world'), 'text/plain');
 
     expect(id).toHaveLength(24);
     const metaCall = send.mock.calls.find(([, msg]) => msg.type === 'file_meta');
@@ -35,6 +35,7 @@ describe('FileTransferManager', () => {
     const result = onComplete.mock.calls[0][0];
     expect(new TextDecoder().decode(result.data)).toBe('hello world');
     expect(result.transferId).toBe(id);
+    expect(result.mimeType).toBe('text/plain');
     expect(send).toHaveBeenCalledWith('peer', expect.objectContaining({ type: 'file_complete', transferId: id }));
   });
 
