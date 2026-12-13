@@ -23,6 +23,13 @@ export interface StoredEncryptedMessage {
   expiresAt?: number;
 }
 
+export interface ExpiredEncryptedMessage {
+  id: string;
+  chatId: string;
+  payload: string;
+  expiresAt: number;
+}
+
 interface StoredEncryptedRecord {
   key: string;
   id?: string; // Set when the store uses a different keyPath (e.g. STORE_MESSAGES uses 'id')
@@ -378,6 +385,48 @@ export class EncryptedDatabase {
       };
       req.onerror = () => reject(req.error);
     });
+  }
+
+
+  /**
+   * Returns expired message payloads without deleting them. The caller must
+   * commit a durable tombstone and clean linked attachment storage first.
+   */
+  public async getExpiredEncryptedMessages(now = Date.now()): Promise<ExpiredEncryptedMessage[]> {
+    const db = this.db;
+    const masterKey = this.masterKey;
+    if (!db || !masterKey) throw new Error('DB not initialized');
+
+    const records = await new Promise<StoredEncryptedMessage[]>((resolve, reject) => {
+      const tx = db.transaction(STORE_MESSAGES, 'readonly');
+      const request = tx.objectStore(STORE_MESSAGES).getAll();
+      request.onsuccess = () => {
+        const expired = (request.result as StoredEncryptedMessage[]).filter(
+          (record) => record.expiresAt !== undefined && record.expiresAt <= now,
+        );
+        resolve(expired);
+      };
+      request.onerror = () => reject(request.error);
+      tx.onerror = () => reject(tx.error);
+    });
+
+    if (this.db !== db || this.masterKey !== masterKey) {
+      throw new Error('Database connection changed during expired-message scan.');
+    }
+
+    const expired: ExpiredEncryptedMessage[] = [];
+    for (const record of records) {
+      expired.push({
+        id: record.id,
+        chatId: record.chatId,
+        expiresAt: record.expiresAt!,
+        payload: await decryptAESGCM(record.encryptedData, masterKey),
+      });
+    }
+    if (this.db !== db || this.masterKey !== masterKey) {
+      throw new Error('Database connection changed during expired-message decryption.');
+    }
+    return expired;
   }
 
   public deleteEncryptedMessage(messageId: string): Promise<void> {
