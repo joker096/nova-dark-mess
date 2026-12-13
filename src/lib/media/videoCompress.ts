@@ -21,14 +21,17 @@ const DEFAULT_FPS = 30;
 const DEFAULT_MAX_DIMENSION = 720;
 
 function releaseVideo(video: HTMLVideoElement, objectUrl: string): void {
-  video.pause();
-  video.onloadedmetadata = null;
-  video.onerror = null;
-  video.onseeked = null;
-  video.onended = null;
-  video.removeAttribute('src');
-  video.load();
-  URL.revokeObjectURL(objectUrl);
+  try {
+    video.pause();
+    video.onloadedmetadata = null;
+    video.onerror = null;
+    video.onseeked = null;
+    video.onended = null;
+    video.removeAttribute('src');
+    video.load();
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
 }
 
 function loadVideo(file: File): Promise<HTMLVideoElement> {
@@ -148,6 +151,9 @@ export async function compressVideo(
         reject(new Error('Video compression failed'));
       };
     });
+    // Attach a rejection handler immediately: a recorder error can reject this
+    // promise while frame capture is still unwinding.
+    void finished.catch(() => undefined);
 
     recorder.start();
 
