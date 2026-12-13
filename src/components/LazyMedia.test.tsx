@@ -2,8 +2,10 @@ import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { LazyMedia } from './LazyMedia';
+import { mediaCache } from '../lib/media/mediaCache';
 
 afterEach(() => {
+  mediaCache.clear();
   vi.unstubAllGlobals();
 });
 
@@ -108,5 +110,24 @@ describe('LazyMedia', () => {
     expect(requestSignal?.aborted).toBe(false);
     unmount();
     expect(requestSignal?.aborted).toBe(true);
+  });
+});
+
+
+describe('LazyMedia cache reuse', () => {
+  it('renders cached bytes without requesting the original network URL and revokes its preview URL', async () => {
+    const source = 'https://cdn.example/cached-photo.jpg';
+    mediaCache.set(source, new Uint8Array([1, 2, 3, 4]), 'image/jpeg');
+    const createObjectURL = vi.fn(() => 'blob:cached-preview');
+    const revokeObjectURL = vi.fn();
+    vi.stubGlobal('URL', { ...URL, createObjectURL, revokeObjectURL });
+    vi.stubGlobal('fetch', vi.fn());
+
+    const { container, unmount } = render(<LazyMedia src={source} alt="Cached photo" eager />);
+    await waitFor(() => expect(container.querySelector('img')?.getAttribute('src')).toBe('blob:cached-preview'));
+    expect(createObjectURL).toHaveBeenCalledOnce();
+    expect(fetch).not.toHaveBeenCalled();
+    unmount();
+    expect(revokeObjectURL).toHaveBeenCalledWith('blob:cached-preview');
   });
 });

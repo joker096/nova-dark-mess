@@ -38,6 +38,7 @@ export function LazyMedia({
   const cacheAbortRef = useRef<AbortController | null>(null);
   const [visibleSrc, setVisibleSrc] = useState<string | null>(eager ? src : null);
   const [errorSrc, setErrorSrc] = useState<string | null>(null);
+  const [cachedPreview, setCachedPreview] = useState<{ source: string; url: string } | null>(null);
 
   const hasSource = Boolean(src && src.trim());
   const hasError = errorSrc === src;
@@ -75,6 +76,21 @@ export function LazyMedia({
     };
   }, [src]);
 
+  // Reuse cached bytes before asking the browser to fetch the original URL.
+  // The object URL is scoped to this component/source and always revoked.
+  useEffect(() => {
+    if (!hasSource || !isVisible || src.startsWith('blob:') || src.startsWith('data:')) return;
+    const cached = mediaCache.get(src);
+    if (!cached) return;
+    const buffer = cached.data.buffer.slice(
+      cached.data.byteOffset,
+      cached.data.byteOffset + cached.data.byteLength,
+    ) as ArrayBuffer;
+    const objectUrl = URL.createObjectURL(new Blob([buffer], { type: cached.mime }));
+    setCachedPreview({ source: src, url: objectUrl });
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [src, hasSource, isVisible]);
+
   const renderPlaceholder = (observe: boolean) => (
     <div
       ref={observe ? placeholderRef : undefined}
@@ -93,7 +109,7 @@ export function LazyMedia({
   if (!isVisible) return renderPlaceholder(true);
 
   const handleLoad = async () => {
-    if (src.startsWith('data:') || mediaCache.has(src)) return;
+    if (!/^https?:\\/\\//i.test(src) || mediaCache.has(src)) return;
     const controller = cacheAbortRef.current;
     const element = imageRef.current;
     if (!controller || controller.signal.aborted || !element?.complete || element.naturalWidth === 0) return;
@@ -124,7 +140,7 @@ export function LazyMedia({
         imageRef.current = element;
         if (imgRef && typeof imgRef === 'object') imgRef.current = element;
       }}
-      src={src}
+      src={cachedPreview?.source === src ? cachedPreview.url : src}
       alt={alt}
       style={style}
       className={className}

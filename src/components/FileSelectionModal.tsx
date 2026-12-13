@@ -171,7 +171,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
     const fileToUpload = file.type.startsWith('video/') ? await compressVideo(file) : file;
 
     if (fileToUpload.type.startsWith('image/')) {
-      const blobUrl = URL.createObjectURL(fileToUpload);
+      const blobUrl = await readFileAsDataUrl(fileToUpload);
       const customId = 'custom-' + Date.now();
       SIMULATED_IMAGES.unshift({
         id: customId,
@@ -218,6 +218,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
         const previewUrl = URL.createObjectURL(
           new Blob([cached.data.buffer.slice(cached.data.byteOffset, cached.data.byteOffset + cached.data.byteLength) as ArrayBuffer], { type: cached.mime })
         );
+        // Preview object URLs are revoked by the effect cleanup below.
         previewObjectUrlsRef.current.add(previewUrl);
         thumbnailsRef.current.set(img.url, previewUrl);
         continue;
