@@ -781,4 +781,47 @@ describe('EncryptedFileTransferPersistence', () => {
       vi.unstubAllGlobals();
     }
   });
+
+  it('propagates encrypted chunk read failures instead of treating storage as empty', async () => {
+    const persistence = new EncryptedFileTransferPersistence('chat-A');
+    await persistence.saveState(state({ '0': 'YWJjZA==', '1': 'ZWZnaA==' }));
+    const indexKey = [...records.keys()].find((key) => key.endsWith(':index'))!;
+    const chunkKey = [...records.keys()].find((key) => key.includes(':chunk:'))!;
+    const originalLoad = async <T>(key: string) => (records.get(key) as T | undefined) ?? null;
+    loadSetting.mockImplementation(async <T>(key: string) => {
+      if (key === chunkKey) throw new Error('simulated encrypted chunk decryption failure');
+      return (records.get(key) as T | undefined) ?? null;
+    });
+
+    try {
+      await expect(new EncryptedFileTransferPersistence('chat-A').loadState())
+        .rejects.toThrow('simulated encrypted chunk decryption failure');
+      expect(records.has(indexKey)).toBe(true);
+      expect(records.has(chunkKey)).toBe(true);
+    } finally {
+      loadSetting.mockImplementation(originalLoad);
+    }
+  });
+
+  it('propagates encrypted metadata read failures and preserves the committed index', async () => {
+    const persistence = new EncryptedFileTransferPersistence('chat-A');
+    await persistence.saveState(state({ '0': 'YWJjZA==', '1': 'ZWZnaA==' }));
+    const indexKey = [...records.keys()].find((key) => key.endsWith(':index'))!;
+    const metadataKey = [...records.keys()].find((key) => key.includes(':g2:') && key.endsWith(':meta'))!;
+    const originalLoad = async <T>(key: string) => (records.get(key) as T | undefined) ?? null;
+    loadSetting.mockImplementation(async <T>(key: string) => {
+      if (key === metadataKey) throw new Error('simulated encrypted metadata decryption failure');
+      return (records.get(key) as T | undefined) ?? null;
+    });
+
+    try {
+      await expect(new EncryptedFileTransferPersistence('chat-A').loadState())
+        .rejects.toThrow('simulated encrypted metadata decryption failure');
+      expect(records.has(indexKey)).toBe(true);
+      expect(records.has(metadataKey)).toBe(true);
+    } finally {
+      loadSetting.mockImplementation(originalLoad);
+    }
+  });
+
 });
