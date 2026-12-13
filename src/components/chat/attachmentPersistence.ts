@@ -416,7 +416,7 @@ export function createAttachmentObjectUrl(
 
 
 const ORPHAN_STAGING_RETENTION_MS = 7 * 24 * 60 * 60 * 1000;
-let orphanChunkCleanupInFlight: Promise<number> | null = null;
+const orphanChunkCleanupInFlight = new WeakMap<EncryptedAttachmentStore, Promise<number>>();
 
 /**
  * Removes only old, unreferenced staging chunks. It deliberately does not
@@ -429,7 +429,8 @@ export async function cleanupOrphanedAttachmentChunks(
   retentionMs = ORPHAN_STAGING_RETENTION_MS,
 ): Promise<number> {
   if (!store.listSettingRecords) return 0;
-  if (orphanChunkCleanupInFlight) return orphanChunkCleanupInFlight;
+  const inFlight = orphanChunkCleanupInFlight.get(store);
+  if (inFlight) return inFlight;
 
   const cleanup = (async () => {
     if (!Number.isFinite(now) || !Number.isFinite(retentionMs) || retentionMs < 0) {
@@ -481,10 +482,12 @@ export async function cleanupOrphanedAttachmentChunks(
     return deletedCount;
   })();
 
-  orphanChunkCleanupInFlight = cleanup;
+  orphanChunkCleanupInFlight.set(store, cleanup);
   try {
     return await cleanup;
   } finally {
-    if (orphanChunkCleanupInFlight === cleanup) orphanChunkCleanupInFlight = null;
+    if (orphanChunkCleanupInFlight.get(store) === cleanup) {
+      orphanChunkCleanupInFlight.delete(store);
+    }
   }
 }
