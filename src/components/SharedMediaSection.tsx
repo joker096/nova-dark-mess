@@ -1,6 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import {
-  X,
   Play,
   Image as ImageIcon,
   Film,
