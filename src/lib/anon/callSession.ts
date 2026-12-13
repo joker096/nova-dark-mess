@@ -30,6 +30,8 @@ export interface AnonCallSessionOptions {
   contactName: string;
   send: (body: string) => Promise<boolean>;
   iceServers?: RTCIceServer[];
+  /** Keep anonymous calls under the same IP-privacy policy as normal calls. */
+  icePolicy?: 'direct' | 'relay-only';
   onState: (state: AnonCallSnapshot) => void;
   onNotice?: (message: string) => void;
 }
@@ -252,7 +254,7 @@ export class AnonCallSession {
       mode,
       signaling: signaling as unknown as P2PSignalingClient,
       iceServers: this.options.iceServers,
-      icePolicy: this.options.iceServers?.length ? 'relay-only' : 'direct',
+      icePolicy: this.options.icePolicy ?? (this.options.iceServers?.length ? 'relay-only' : 'direct'),
     });
     this.call = call;
 

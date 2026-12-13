@@ -46,6 +46,27 @@ describe('NovaToggle', () => {
     expect(toggle.className).toContain('disabled:opacity-50');
   });
 
+  it('forwards click handlers without bypassing the controlled change callback', () => {
+    const onClick = vi.fn();
+    const onChange = vi.fn();
+    render(<NovaToggle label="Combined" onClick={onClick} onChange={onChange} />);
+    fireEvent.click(screen.getByRole('switch'));
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith(true);
+  });
+
+  it('respects preventDefault from a caller click handler', () => {
+    const onChange = vi.fn();
+    render(<NovaToggle label="Prevented" onClick={(event) => event.preventDefault()} onChange={onChange} />);
+    fireEvent.click(screen.getByRole('switch'));
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('supports an accessible name when the visible label is omitted', () => {
+    render(<NovaToggle aria-label="Quiet mode" />);
+    expect(screen.getByRole('switch', { name: 'Quiet mode' })).toBeInTheDocument();
+  });
+
   it('applies custom className', () => {
     render(<NovaToggle label="Test" className="my-toggle" />);
     expect(screen.getByRole('switch')).toHaveClass('my-toggle');

@@ -41,7 +41,7 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<WallpaperCategory>('all');
   const [localIntensity, setLocalIntensity] = useState<number>(intensity);
-  const { canUse, checkout } = usePremium();
+  const { canUse } = usePremium();
   const premiumWallpapers = canUse('wallpaper');
   const dialogRef = useFocusTrap<HTMLDivElement>(isOpen, onClose);
 
@@ -198,24 +198,17 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
                 data-testid={`wallpaper-${item.id}`}
                 data-premium-locked={isLocked ? 'true' : undefined}
                 role="button"
-                tabIndex={0}
-                aria-label={`${item.name}${isLocked ? ' (Premium)' : ''}`}
+                tabIndex={isLocked ? -1 : 0}
+                aria-label={`${item.name}${isLocked ? ' (locked)' : ''}`}
                 aria-disabled={isLocked || undefined}
                 onClick={() => {
-                  // Premium wallpapers open the local checkout instead of applying.
-                  if (isLocked) {
-                    void checkout();
-                    return;
-                  }
+                  if (isLocked) return;
                   onSelect(item.id);
                 }}
                 onKeyDown={(event) => {
                   if (event.key !== 'Enter' && event.key !== ' ') return;
                   event.preventDefault();
-                  if (isLocked) {
-                    void checkout();
-                    return;
-                  }
+                  if (isLocked) return;
                   onSelect(item.id);
                 }}
                 className={`relative rounded-2xl overflow-hidden border p-3 cursor-pointer transition-all duration-200 flex flex-col justify-between min-h-[104px] group active:scale-[0.98] ${
@@ -245,7 +238,6 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
                   {isLocked ? (
                     <span className="flex items-center gap-1 text-[9px] px-1.5 py-0.5 rounded-full bg-black/45 backdrop-blur-md text-amber-300 border border-amber-400/40 font-semibold">
                       <Lock className="w-2.5 h-2.5" />
-                      Premium
                     </span>
                   ) : (
                     isSelected && (

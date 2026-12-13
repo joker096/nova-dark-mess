@@ -125,15 +125,31 @@ export class LocalAnalytics {
   /** Call from the settings UI when the user toggles analytics consent. */
   setAnalyticsConsent(consent: boolean): void {
     this.analyticsConsent = consent;
-    if (consent) {
-      this.track({ type: 'app_open', timestamp: Date.now() });
+    if (!consent) {
+      this.events = [];
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch {
+        // Consent revocation must also work when storage is unavailable.
+      }
+      return;
     }
+    this.track({ type: 'app_open', timestamp: Date.now() });
     this.save();
   }
 
   /** Call from the settings UI when the user toggles crash report consent. */
   setCrashReportsConsent(consent: boolean): void {
     this.crashReportsConsent = consent;
+    if (!consent) {
+      this.crashes = [];
+      try {
+        localStorage.removeItem(CRASH_STORAGE_KEY);
+      } catch {
+        // Consent revocation must also work when storage is unavailable.
+      }
+      return;
+    }
     this.saveCrashes();
   }
 
@@ -203,6 +219,11 @@ export class LocalAnalytics {
 
   getCrashes(): CrashReport[] {
     return [...this.crashes];
+  }
+
+  clearCrashes(): void {
+    this.crashes = [];
+    this.saveCrashes();
   }
 
   clear(): void {

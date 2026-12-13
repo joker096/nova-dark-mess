@@ -16,6 +16,12 @@ DEPLOYMENT.local.md
 .andromity/
 .kilo/
 
+# Payment and entitlement runtime state may contain provider tokens or signed licenses.
+# Preserve existing local records, but never add new runtime records to source control.
+orders/*.json
+licenses/*.json
+gifts/*.json
+
 # Build artifacts
 *.aab
 *.jks
@@ -24,3 +30,10 @@ dist/
 packages/widget/dist/
 src-tauri/gen/
 node_modules
+
+# Ephemeral Android emulator screenshot evidence
+android-e2e-*.png
+
+# Local Android signing configuration (never commit credentials)
+/keystore.properties
+*.keystore

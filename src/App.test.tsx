@@ -13,16 +13,39 @@ vi.mock('./context/LanguageContext', () => ({
     languages: [],
   }),
 }));
-vi.mock('./hooks/useSecurity', () => ({
-  useSecurity: () => ({
-    isLocked: false,
-    pinHash: null,
-    unlock: vi.fn(),
-    isDemoPeer: () => false,
-    encryptAndSendMessage: vi.fn(),
-    checkPeerKey: vi.fn(),
-    identity: { fingerprint: 'test-fingerprint' },
+const joinRelayMock = vi.hoisted(() => ({
+  start: vi.fn(),
+  flush: vi.fn(),
+  stop: vi.fn(),
+}));
+const joinRelayConstructor = vi.hoisted(() =>
+  vi.fn(function JoinRequestRelayMock() {
+    // A normal function is constructable; App instantiates this with new.
+    return joinRelayMock;
   }),
+);
+
+vi.mock('./lib/social/joinRequestRelay', () => ({
+  JOIN_RETRY_MAX_MS: 300_000,
+  JoinRequestRelay: joinRelayConstructor,
+  nextJoinOutboxDelay: vi.fn(() => null),
+}));
+
+const securityMockState = vi.hoisted(() => ({
+  isLocked: false,
+  isInitialized: true,
+  secureStorage: true,
+  dbAvailable: true,
+  pinHash: null as string | null,
+  unlock: vi.fn(),
+  isDemoPeer: () => false,
+  encryptAndSendMessage: vi.fn(),
+  checkPeerKey: vi.fn(),
+  identity: { fingerprint: 'test-fingerprint' } as { fingerprint: string } | null,
+}));
+
+vi.mock('./hooks/useSecurity', () => ({
+  useSecurity: () => securityMockState,
 }));
 
 const capturedRef: { current: { openFolderModal: () => void } | null } = { current: null };
@@ -112,6 +135,12 @@ describe('App - desktop navigation rail', () => {
   beforeEach(() => {
     capturedRef.current = null;
     vi.clearAllMocks();
+    securityMockState.isLocked = false;
+    securityMockState.isInitialized = true;
+    securityMockState.secureStorage = true;
+    securityMockState.dbAvailable = true;
+    securityMockState.pinHash = null;
+    securityMockState.identity = { fingerprint: 'test-fingerprint' };
     // Except for the explicit first-launch test, these specs run on an app that
     // has already been through the onboarding wizard.
     localStorage.setItem(
@@ -126,6 +155,55 @@ describe('App - desktop navigation rail', () => {
     expect(await screen.findByTestId('onboarding-wizard')).toBeTruthy();
     expect(await screen.findByText('onboarding.createOption')).toBeTruthy();
     expect(screen.queryByTestId('chats-screen')).toBeNull();
+  });
+
+  it('does not start background join relays while the PIN lock screen is active', () => {
+    securityMockState.isLocked = true;
+    securityMockState.pinHash = 'test-pin-hash';
+
+    render(<App />);
+
+    expect(screen.getByTestId('pin-lock')).toBeTruthy();
+    expect(joinRelayConstructor).not.toHaveBeenCalled();
+    expect(joinRelayMock.start).not.toHaveBeenCalled();
+  });
+
+  it('blocks an existing account when the native secure store is unavailable', () => {
+    securityMockState.secureStorage = false;
+    render(<App />);
+
+    expect(screen.getByTestId('secure-storage-unavailable')).toBeTruthy();
+    expect(screen.queryByTestId('chats-screen')).toBeNull();
+    expect(screen.queryByTestId('chat-screen')).toBeNull();
+  });
+
+  it('prioritizes native secure storage failure when both stores are unavailable', () => {
+    securityMockState.secureStorage = false;
+    securityMockState.dbAvailable = false;
+    render(<App />);
+
+    expect(screen.getByTestId('secure-storage-unavailable')).toBeTruthy();
+    expect(screen.queryByTestId('encrypted-storage-unavailable')).toBeNull();
+    expect(screen.queryByTestId('chats-screen')).toBeNull();
+  });
+
+  it('blocks an existing account when encrypted history storage is unavailable', () => {
+    securityMockState.dbAvailable = false;
+    render(<App />);
+
+    expect(screen.getByTestId('encrypted-storage-unavailable')).toBeTruthy();
+    expect(screen.queryByTestId('chats-screen')).toBeNull();
+    expect(screen.queryByTestId('chat-screen')).toBeNull();
+  });
+
+  it('requires recovery instead of showing chats when the stored identity cannot be loaded', async () => {
+    securityMockState.identity = null;
+    render(<App />);
+
+    expect(await screen.findByTestId('onboarding-wizard')).toBeTruthy();
+    expect(screen.queryByTestId('chats-screen')).toBeNull();
+    expect((screen.getByTestId('onboarding-create') as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: 'onboarding.restoreOption' }) as HTMLButtonElement).disabled).toBe(false);
   });
 
   it('renders a Folders button in the desktop rail', async () => {

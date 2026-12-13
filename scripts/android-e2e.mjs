@@ -9,8 +9,9 @@
  *   3. The running WebView can actually acquire camera and microphone streams
  *      (this exercises Tauri's on_permission_request handler, not just the
  *      manifest).
- *   4. The app process survives the deep link and the media probe without a
- *      FATAL EXCEPTION, native crash or ANR in logcat.
+ *   4. A fresh identity can complete onboarding and open a conversation.
+ *   5. The user can return to the main chats list.
+ *   6. The app process survives onboarding, navigation and media probes.
  *
  * Usage:
  *   ANDROID_APK=path/to/app-debug.apk node scripts/android-e2e.mjs
@@ -24,12 +25,24 @@
  */
 
 import { execFileSync } from 'node:child_process';
+import { randomInt } from 'node:crypto';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const SCREENSHOT_DIR = 'artifacts/android-ui-review';
+mkdirSync(SCREENSHOT_DIR, { recursive: true });
+const screenshotPath = (filename) => join(SCREENSHOT_DIR, filename);
 
 const ADB = process.env.ADB || 'adb';
 const PACKAGE = process.env.ANDROID_PACKAGE || 'com.messanger.e2e.debug';
-const DEEP_LINK = process.env.ANDROID_DEEP_LINK || 'nova://chat/ci-smoke-test';
+// Exercise the nova scheme without routing a fresh install into a chat
+// before an identity/contact exists. The post-onboarding assertion below
+// deliberately expects the default chats list.
+const DEEP_LINK = process.env.ANDROID_DEEP_LINK || 'nova://welcome';
 const APK = process.env.ANDROID_APK;
 const SKIP_INSTALL = process.env.SKIP_INSTALL === '1';
+// Ephemeral test-only PIN: never logged or written to workflow artifacts.
+const E2E_PIN = process.env.ANDROID_E2E_PIN || String(randomInt(1000, 10000));
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -56,6 +69,24 @@ function log(message) {
 
 function fail(message) {
   throw new Error(message);
+}
+
+// Capture the rendered WebView surface, not a potentially stale Android
+// framebuffer. DOM assertions and the screenshot must describe the same frame.
+async function captureScreen(wsUrl, filename, description, settleMs = 1_000) {
+  await sleep(settleMs);
+  const captured = await cdpCommand(wsUrl, 'Page.captureScreenshot', {
+    format: 'png',
+    fromSurface: true,
+    captureBeyondViewport: false,
+  });
+  const screenshot = Buffer.from(captured.data, 'base64');
+  const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+  if (screenshot.length < 8 || !screenshot.subarray(0, 8).equals(pngSignature)) {
+    fail(`WebView screenshot for ${description} is not a valid PNG`);
+  }
+  writeFileSync(screenshotPath(filename), screenshot);
+  log(`captured ${description} WebView screenshot (${screenshot.length} bytes)`);
 }
 
 const PACKAGE_PATTERN = PACKAGE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -91,15 +122,34 @@ function assertNoCrashes(stage) {
   log(`no FATAL EXCEPTION, native crash or ANR for ${PACKAGE} during ${stage}`);
 }
 
+function processDiagnostics() {
+  const ps = adbQuiet(['shell', 'ps', '-A']);
+  const matchingProcesses = ps.split(/\r?\n/).filter((line) => line.includes(PACKAGE));
+  const activities = adbQuiet(['shell', 'dumpsys', 'activity', 'activities'])
+    .split(/\r?\n/)
+    .filter((line) => /topResumedActivity|mResumedActivity|mFocusedActivity|Hist #0|ResumedActivity/i.test(line))
+    .slice(0, 20);
+  const exits = adbQuiet(['shell', 'dumpsys', 'activity', 'exit-info', PACKAGE]);
+  const recentLog = adbQuiet(['logcat', '-d', '-t', '500'])
+    .split(/\r?\n/)
+    .filter((line) => /ActivityManager|ActivityTaskManager|AndroidRuntime|FATAL EXCEPTION|ANR in|Process .* (died|has died)|Killing .*com\\.messanger/i.test(line))
+    .slice(-80);
+  return [
+    'process table:\n' + (matchingProcesses.join('\n') || '(no matching process)'),
+    'activity state:\n' + (activities.join('\n') || '(no resumed activity details)'),
+    'application exit info:\n' + (exits || '(unavailable)'),
+    'recent lifecycle log:\n' + (recentLog.join('\n') || '(no matching lifecycle lines)'),
+  ].join('\n\n');
+}
+
 function assertProcessAlive(expectedPid, stage) {
   const pid = adbQuiet(['shell', 'pidof', PACKAGE]).trim().split(/\s+/)[0];
-  if (!pid) fail(`${PACKAGE} is not running after ${stage}`);
+  if (!pid) fail(PACKAGE + ' is not running after ' + stage + '\n' + processDiagnostics());
   if (expectedPid && pid !== expectedPid) {
-    fail(`${PACKAGE} restarted during ${stage} (pid ${expectedPid} -> ${pid})`);
+    fail(PACKAGE + ' restarted during ' + stage + ' (pid ' + expectedPid + ' -> ' + pid + ')\n' + processDiagnostics());
   }
   return pid;
 }
-
 async function waitFor(check, description, timeoutMs, intervalMs = 2000) {
   const deadline = Date.now() + timeoutMs;
   let last;
@@ -168,7 +218,135 @@ function cdpEvaluate(wsUrl, expression, timeoutMs = 45000) {
   });
 }
 
+function cdpCommand(wsUrl, method, params = {}, timeoutMs = 15000) {
+  return new Promise((resolve, reject) => {
+    const socket = new WebSocket(wsUrl);
+    const timer = setTimeout(() => {
+      try { socket.close(); } catch {}
+      reject(new Error(`CDP command timed out: ${method}`));
+    }, timeoutMs);
+    socket.onopen = () => socket.send(JSON.stringify({ id: 2, method, params }));
+    socket.onmessage = (event) => {
+      const message = JSON.parse(String(event.data));
+      if (message.id !== 2) return;
+      clearTimeout(timer);
+      try { socket.close(); } catch {}
+      if (message.error) reject(new Error(`CDP ${method} failed: ${JSON.stringify(message.error)}`));
+      else resolve(message.result ?? {});
+    };
+    socket.onerror = () => {
+      clearTimeout(timer);
+      reject(new Error(`CDP websocket error during ${method}`));
+    };
+  });
+}
+
+async function cdpTouchTap(wsUrl, x, y) {
+  return new Promise((resolve, reject) => {
+    const socket = new WebSocket(wsUrl);
+    let commandId = 1;
+    let timer;
+    const finish = (error) => {
+      clearTimeout(timer);
+      try { socket.close(); } catch {}
+      if (error) reject(error);
+      else resolve();
+    };
+    const send = (method, params) => {
+      timer = setTimeout(() => finish(new Error(`CDP command timed out: ${method}`)), 15000);
+      socket.send(JSON.stringify({ id: commandId++, method, params }));
+    };
+    socket.onopen = () => send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x, y, id: 1, radiusX: 1, radiusY: 1, force: 1 }],
+    });
+    socket.onmessage = (event) => {
+      const message = JSON.parse(String(event.data));
+      if (!message.id) return;
+      clearTimeout(timer);
+      if (message.error) {
+        finish(new Error(`CDP touch sequence failed: ${JSON.stringify(message.error)}`));
+        return;
+      }
+      if (message.id === 1) {
+        send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      } else {
+        finish();
+      }
+    };
+    socket.onerror = () => finish(new Error('CDP websocket error during touch sequence'));
+  });
+}
+
+function readDisplayConfiguration() {
+  const sizeOutput = adb(['shell', 'wm', 'size']);
+  const densityOutput = adb(['shell', 'wm', 'density']);
+  const physicalSize = sizeOutput.match(/Physical size:\s*(\d+x\d+)/);
+  const overrideSize = sizeOutput.match(/Override size:\s*(\d+x\d+)/);
+  const physicalDensity = densityOutput.match(/Physical density:\s*(\d+)/);
+  const overrideDensity = densityOutput.match(/Override density:\s*(\d+)/);
+  if (!physicalSize || !physicalDensity) {
+    fail(
+      'could not read the emulator physical display configuration ' +
+      `(wm size: ${JSON.stringify(sizeOutput.trim())}; wm density: ${JSON.stringify(densityOutput.trim())})`,
+    );
+  }
+  return {
+    size: physicalSize[1],
+    overrideSize: overrideSize?.[1] ?? null,
+    density: Number(overrideDensity?.[1] ?? physicalDensity[1]),
+    overrideDensity: overrideDensity?.[1] ?? null,
+  };
+}
+
+function setDisplayViewport(widthDp, heightDp, density) {
+  const scale = density / 160;
+  const widthPx = Math.round(widthDp * scale);
+  const heightPx = Math.round(heightDp * scale);
+  // Android rounds the physical pixel width first, then exposes the WebView
+  // CSS viewport as the ceiling of px / densityScale. For fractional dp
+  // widths (390dp at 420dpi => 1024px => 391 CSS px), exact dp equality is
+  // impossible; assert the deterministic physical-to-CSS conversion instead.
+  const expectedCssWidth = Math.ceil(widthPx / scale - Number.EPSILON);
+  adb(['shell', 'wm', 'size', `${widthPx}x${heightPx}`]);
+  log(`set Android display to ${widthDp}x${heightDp}dp (${widthPx}x${heightPx}px at density ${density}; expected WebView CSS width ${expectedCssWidth}px)`);
+  return { widthPx, heightPx, expectedCssWidth };
+}
+
+function restoreDisplayConfiguration(config) {
+  if (config.overrideSize) adb(['shell', 'wm', 'size', config.overrideSize]);
+  else adb(['shell', 'wm', 'size', 'reset']);
+  if (config.overrideDensity) adb(['shell', 'wm', 'density', config.overrideDensity]);
+  else adb(['shell', 'wm', 'density', 'reset']);
+}
+
+async function captureViewportScreen(wsUrl, filename, description, width, height) {
+  await cdpCommand(wsUrl, 'Emulation.setDeviceMetricsOverride', {
+    width, height, deviceScaleFactor: 1, mobile: true, screenWidth: width, screenHeight: height,
+  });
+  await cdpCommand(wsUrl, 'Emulation.setTouchEmulationEnabled', { enabled: true });
+  await sleep(350);
+  const viewport = await cdpEvaluate(wsUrl,
+    '({ width: document.documentElement.clientWidth, height: document.documentElement.clientHeight, innerWidth, innerHeight })');
+  if (viewport.width !== width || viewport.innerWidth !== width) {
+    fail(`CDP viewport mismatch for ${width}dp: ${JSON.stringify(viewport)}`);
+  }
+  const screenshot = await cdpCommand(wsUrl, 'Page.captureScreenshot', {
+    format: 'png', fromSurface: true, captureBeyondViewport: false,
+  });
+  const png = Buffer.from(screenshot.data, 'base64');
+  const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+  if (png.length < 8 || !png.subarray(0, 8).equals(signature)) {
+    fail(`WebView screenshot for ${description} is not a valid PNG`);
+  }
+  writeFileSync(screenshotPath(filename), png);
+  log(`captured ${description} at ${viewport.width}x${viewport.height} CSS px (${png.length} bytes)`);
+}
+
 async function main() {
+  if (!/^\d{4}$/.test(E2E_PIN) || E2E_PIN === '0000') {
+    fail('ANDROID_E2E_PIN must be a non-zero four-digit test PIN');
+  }
   log(`waiting for adb device (${ADB})`);
   adb(['wait-for-device']);
   await waitFor(
@@ -271,7 +449,7 @@ async function main() {
   );
   log(`deep link opened ${PACKAGE} and the activity kept ${DEEP_LINK}`);
 
-  const pid = await waitFor(
+  let pid = await waitFor(
     () => adbQuiet(['shell', 'pidof', PACKAGE]).trim().split(/\s+/)[0],
     `${PACKAGE} process`,
     30000,
@@ -293,25 +471,983 @@ async function main() {
       const response = await fetch(`http://127.0.0.1:${devtoolsPort}/json`);
       if (!response.ok) return null;
       const pages = await response.json();
-      return (
-        pages.find(
-          (page) =>
-            page.type === 'page' &&
-            page.webSocketDebuggerUrl &&
-            typeof page.url === 'string' &&
-            page.url !== '' &&
-            !page.url.startsWith('about:'),
-        ) ?? null
+      const candidates = pages.filter(
+        (page) =>
+          page.type === 'page' &&
+          page.webSocketDebuggerUrl &&
+          typeof page.url === 'string' &&
+          page.url !== '' &&
+          !page.url.startsWith('about:'),
       );
+      const appPages = candidates.filter((page) => page.url.includes('tauri.localhost'));
+      const ordered = appPages.length > 0 ? appPages : candidates;
+      const inspected = await Promise.all(
+        ordered.map(async (page) => {
+          try {
+            const state = await cdpEvaluate(
+              page.webSocketDebuggerUrl,
+              `({
+                url: location.href,
+                visibility: document.visibilityState,
+                focused: document.hasFocus(),
+                width: window.innerWidth,
+                height: window.innerHeight,
+                readyState: document.readyState,
+              })`,
+              5000,
+            );
+            return { page, state };
+          } catch {
+            return { page, state: null };
+          }
+        }),
+      );
+      const visible = inspected
+        .filter(
+          ({ state }) =>
+            state?.visibility === 'visible' &&
+            state.width > 0 &&
+            state.height > 0 &&
+            state.readyState === 'complete',
+        )
+        .sort((a, b) => Number(b.state.focused) - Number(a.state.focused));
+      if (visible.length === 0) return null;
+      log(
+        'foreground WebView candidates: ' +
+          JSON.stringify(
+            inspected.map(({ page, state }) => ({
+              url: page.url,
+              visibility: state?.visibility ?? 'unavailable',
+              focused: state?.focused ?? false,
+              viewport: state ? state.width + 'x' + state.height : 'unavailable',
+            })),
+          ),
+      );
+      return visible[0].page;
     };
 
-    const targets = await waitFor(
+    let targets = await waitFor(
       async () => (await findTarget()) ?? '',
       'WebView devtools target',
       45000,
     );
 
     log(`attached to ${targets.url}`);
+
+    // A fresh install must render the actual first-launch screen, not merely
+    // keep MainActivity alive behind a blank WebView or an endless spinner.
+    const welcomeState = await waitFor(
+      async () => {
+        const state = await cdpEvaluate(targets.webSocketDebuggerUrl, `(() => {
+          const isVisible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const welcome = Array.from(document.querySelectorAll('[data-testid="onboarding-welcome"]')).find(isVisible);
+          if (!welcome) return null;
+          const buttons = Array.from(welcome.querySelectorAll('button'));
+          return {
+            buttonCount: buttons.length,
+            enabledButtonCount: buttons.filter((button) => !button.disabled).length,
+            text: welcome.innerText,
+          };
+        })()`);
+        return state && state.buttonCount === 2 && state.enabledButtonCount === 2 ? state : null;
+      },
+      'interactive first-launch Welcome screen',
+      45000,
+    );
+    log(`Welcome screen rendered with ${welcomeState.enabledButtonCount} enabled primary actions`);
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-welcome.png', 'first-launch Welcome');
+
+    const visibleTestIdExpression = (testId) => `(() => {
+      const isVisible = (element) => {
+        if (!(element instanceof HTMLElement)) return false;
+        for (let node = element; node; node = node.parentElement) {
+          const style = getComputedStyle(node);
+          if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+        }
+        const rect = element.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0;
+      };
+      return Array.from(document.querySelectorAll('[data-testid="${testId}"]')).some(isVisible);
+    })()`;
+
+    const waitForTestId = (testId, label, timeoutMs = 30000) =>
+      waitFor(
+        () => cdpEvaluate(targets.webSocketDebuggerUrl, visibleTestIdExpression(testId)),
+        label,
+        timeoutMs,
+      );
+
+    const waitForVisibleTestId = (testId, label, timeoutMs = 30000) =>
+      waitFor(
+        () => cdpEvaluate(targets.webSocketDebuggerUrl, visibleTestIdExpression(testId)),
+        label,
+        timeoutMs,
+      );
+
+    const clickTestId = async (testId) => {
+      const target = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const isVisible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const control = Array.from(document.querySelectorAll('[data-testid="${testId}"]')).find(isVisible);
+          if (!control || control.disabled) return null;
+          const rect = control.getBoundingClientRect();
+          const x = rect.left + rect.width / 2;
+          const y = rect.top + rect.height / 2;
+          const hit = document.elementFromPoint(x, y);
+          if (!hit || !(hit === control || control.contains(hit))) return null;
+          return { x, y };
+        })()`,
+      );
+      if (!target) fail(`could not locate an unobstructed touch target for ${testId}`);
+      await cdpTouchTap(targets.webSocketDebuggerUrl, target.x, target.y);
+      log(`dispatched Android WebView touch tap for ${testId} at ${Math.round(target.x)},${Math.round(target.y)}`);
+    };
+
+    const setInputTestId = async (testId, value) => {
+      const filled = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const isVisible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const input = Array.from(document.querySelectorAll('[data-testid="${testId}"]')).find(isVisible);
+          if (!(input instanceof HTMLInputElement)) return false;
+          const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+          if (!setter) return false;
+          setter.call(input, ${JSON.stringify(value)});
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          input.dispatchEvent(new Event('change', { bubbles: true }));
+          return input.value === ${JSON.stringify(value)};
+        })()`,
+      );
+      if (!filled) fail(`could not fill visible input ${testId}`);
+    };
+
+    // Exercise the real fresh-install path instead of stopping at the
+    // Welcome screen: nickname, recovery phrase confirmation, security,
+    // backup choice, account persistence, chat and chat-list navigation.
+    await clickTestId('onboarding-create');
+    await waitForTestId('onboarding-nickname', 'nickname step');
+    await setInputTestId('onboarding-name', 'Android CI');
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-nickname.png', 'nickname setup');
+    await clickTestId('onboarding-nickname-continue');
+    await waitForTestId('onboarding-seed', 'recovery phrase step');
+    await clickTestId('onboarding-saved-phrase');
+
+    for (let round = 0; round < 3; round += 1) {
+      await waitFor(
+        async () => {
+          const currentRound = await cdpEvaluate(
+            targets.webSocketDebuggerUrl,
+            `document.querySelector('[data-testid="onboarding-phrase-check"]')?.getAttribute('data-round') ?? null`,
+          );
+          return currentRound === String(round) ? currentRound : '';
+        },
+        `recovery phrase confirmation round ${round + 1}`,
+        30000,
+      );
+      for (let attempt = 0; attempt < 6; attempt += 1) {
+        const clicked = await cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          `(() => {
+            const panel = document.querySelector('[data-testid="onboarding-phrase-check"]');
+            if (!panel || panel.getAttribute('data-round') !== '${round}') return 'advanced';
+            const options = Array.from(panel.querySelectorAll('[data-testid="phrase-check-option"]'));
+            const option = options[${attempt}];
+            if (!option) return 'missing';
+            option.click();
+            return 'clicked';
+          })()`,
+        );
+        if (clicked === 'advanced' || clicked === 'missing') break;
+        await sleep(120);
+        const currentRound = await cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          `document.querySelector('[data-testid="onboarding-phrase-check"]')?.getAttribute('data-round') ?? null`,
+        );
+        if (currentRound !== String(round)) break;
+      }
+      const afterRound = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `document.querySelector('[data-testid="onboarding-phrase-check"]')?.getAttribute('data-round') ?? null`,
+      );
+      if (afterRound === String(round)) {
+        fail(`recovery phrase confirmation did not advance from round ${round + 1}`);
+      }
+    }
+
+    await waitForTestId('onboarding-security', 'security setup step');
+    await setInputTestId('onboarding-pin', E2E_PIN);
+    await setInputTestId('onboarding-pin-confirm', E2E_PIN);
+    await clickTestId('onboarding-security-continue');
+    await waitForTestId('onboarding-backup', 'encrypted backup setup step');
+    await clickTestId('onboarding-backup-skip');
+    await waitForTestId('onboarding-done', 'onboarding completion step');
+    await clickTestId('onboarding-start-messaging');
+    const inspectOnboardingFinish = () => cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const visible = (element) => {
+          if (!(element instanceof HTMLElement)) return false;
+          for (let node = element; node; node = node.parentElement) {
+            const style = getComputedStyle(node);
+            if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+          }
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        };
+        const byId = (id) => Array.from(document.querySelectorAll('[data-testid="' + id + '"]')).find(visible);
+        const done = byId('onboarding-done');
+        const wizard = byId('onboarding-wizard');
+        const error = byId('onboarding-finish-error');
+        const finishButton = byId('onboarding-start-messaging');
+        const chats = byId('chats-screen');
+        return {
+          chatsVisible: Boolean(chats),
+          chatScreenVisible: Boolean(byId('chat-screen')),
+          pinLockVisible: Boolean(byId('pin-lock-screen')),
+          emptyChatsVisible: Boolean(byId('chats-empty-state')),
+          wizardVisible: Boolean(wizard),
+          doneVisible: Boolean(done),
+          finishButtonDisabled: finishButton instanceof HTMLButtonElement ? finishButton.disabled : null,
+          finishError: error?.textContent?.trim().slice(0, 240) ?? null,
+          visibleSteps: ['onboarding-nickname','onboarding-seed','onboarding-security','onboarding-backup','onboarding-done']
+            .filter((id) => Boolean(byId(id))),
+          alerts: Array.from(document.querySelectorAll('[role="alert"]'))
+            .filter(visible)
+            .map((item) => item.textContent?.trim().slice(0, 180) ?? '')
+            .filter(Boolean)
+            .slice(0, 3)
+        };
+      })()`,
+    );
+    let finishResult;
+    try {
+      finishResult = await waitFor(async () => {
+        const state = await inspectOnboardingFinish();
+        // The main screen is mounted underneath the onboarding modal. Do not
+        // accept it until the wizard itself is gone; otherwise the test records
+        // a green result and a screenshot of the still-open "You're all set" UI.
+        if (state.chatsVisible && !state.wizardVisible && !state.doneVisible && !state.pinLockVisible) {
+          return { ok: true };
+        }
+        if (state.finishError) return { ok: false, details: state };
+        return null;
+      }, 'onboarding completion or a visible native-storage error', 45000);
+    } catch (error) {
+      const state = await inspectOnboardingFinish().catch((inspectionError) => ({
+        inspectionError: inspectionError.message,
+      }));
+      const failureScreenshot = execFileSync(ADB, ['exec-out', 'screencap', '-p'], {
+        maxBuffer: 16 * 1024 * 1024,
+      });
+      writeFileSync(screenshotPath('android-e2e-onboarding-completion-failure.png'), failureScreenshot);
+      fail(`onboarding did not leave the completion screen: ${JSON.stringify(state)}; ${error.message}`);
+    }
+    if (!finishResult.ok) {
+      fail(`onboarding completion failed: ${JSON.stringify(finishResult.details)}`);
+    }
+    await waitForVisibleTestId('chats-screen', 'visible main chats list after onboarding', 15000);
+    await waitForVisibleTestId('chats-empty-state', 'new account has no seeded demo conversations', 15000);
+    const onboardingStillVisible = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      visibleTestIdExpression('onboarding-wizard'),
+    );
+    if (onboardingStillVisible) {
+      fail('onboarding wizard is still visible above the chats list after completion');
+    }
+    const visibleChatScreen = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).some((element) => {
+        if (!(element instanceof HTMLElement)) return false;
+        for (let node = element; node; node = node.parentElement) {
+          const style = getComputedStyle(node);
+          if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+        }
+        const rect = element.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0;
+      }))()`,
+    );
+    if (visibleChatScreen) fail('fresh onboarding unexpectedly opened a chat instead of the main chats list');
+
+    const viewportResults = [];
+    // Android WebView ignores desktop-style CDP device metric overrides on
+    // some emulator builds. Resize the actual virtual display through wm size,
+    // retain its density, and restore the original configuration in finally.
+    const originalDisplay = readDisplayConfiguration();
+    try {
+      for (const width of [320, 360, 390, 412]) {
+        const displayViewport = setDisplayViewport(width, 842, originalDisplay.density);
+        await sleep(1200);
+        const layout = await cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          `(() => {
+            const isVisible = (node) => {
+              if (!(node instanceof HTMLElement)) return false;
+              for (let parent = node; parent; parent = parent.parentElement) {
+                const style = getComputedStyle(parent);
+                if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+              }
+              const box = node.getBoundingClientRect();
+              return box.width > 0 && box.height > 0;
+            };
+            const rect = (selector) => {
+              const node = Array.from(document.querySelectorAll(selector)).find(isVisible);
+              if (!(node instanceof HTMLElement)) return null;
+              const box = node.getBoundingClientRect();
+              return { left: box.left, right: box.right, top: box.top, bottom: box.bottom, width: box.width, height: box.height };
+            };
+            const actions = rect('[data-testid="chats-header-actions"]');
+            const profileAvatar = rect('[data-testid="chats-account-avatar"]');
+            const searchBar = rect('[data-testid="chats-search-bar"]');
+            const searchInput = (() => {
+              const field = Array.from(document.querySelectorAll('[data-testid="chats-search-bar"]')).find(isVisible);
+              const input = field?.querySelector('input[type="search"]');
+              if (!(input instanceof HTMLInputElement) || !isVisible(input)) return null;
+              const box = input.getBoundingClientRect();
+              return { left: box.left, right: box.right, top: box.top, bottom: box.bottom, width: box.width, height: box.height };
+            })();
+            const fab = rect('[data-testid="chats-mobile-fab"]');
+            const nav = rect('[data-testid="chats-mobile-nav"]');
+            const emptyState = Boolean(Array.from(document.querySelectorAll('[data-testid="chats-empty-state"]')).some(isVisible));
+            const viewportWidth = document.documentElement.clientWidth;
+            const overlap = Boolean(fab && nav && fab.bottom > nav.top - 6);
+            const headerOverflow = Boolean(actions && (actions.left < 0 || actions.right > viewportWidth));
+            const headerCollision = Boolean(profileAvatar && actions && profileAvatar.right > actions.left + 2);
+            const visibleNav = Array.from(document.querySelectorAll('[data-testid="chats-mobile-nav"]')).find(isVisible);
+            const smallNavTargets = visibleNav
+              ? Array.from(visibleNav.querySelectorAll('button')).filter(isVisible).map((button) => {
+                  const box = button.getBoundingClientRect();
+                  return { width: box.width, height: box.height };
+                }).filter((box) => box.width < 44 || box.height < 44)
+              : [];
+            const pageOverflow = document.documentElement.scrollWidth > viewportWidth + 2;
+            const searchOverflow = Boolean(searchBar && (searchBar.left < 0 || searchBar.right > viewportWidth));
+            return { viewportWidth, actions, profileAvatar, searchBar, searchInput, fab, nav, emptyState, overlap, headerOverflow, headerCollision, searchOverflow, smallNavTargets, pageOverflow };
+          })()`,
+        );
+        viewportResults.push(layout);
+        log(`responsive WebView viewport ${width}dp: ${JSON.stringify(layout)}`);
+        if (layout.viewportWidth !== displayViewport.expectedCssWidth) {
+          fail(
+            `WebView physical-display viewport mismatch for requested ${width}dp: expected ${displayViewport.expectedCssWidth} CSS px from ${displayViewport.widthPx}px at density ${originalDisplay.density}, got ${JSON.stringify(layout)}`,
+          );
+        }
+        if (!layout.actions || !layout.profileAvatar || !layout.searchBar || !layout.searchInput || !layout.nav || !layout.emptyState) fail(`mobile UI geometry targets missing at ${width}dp: ${JSON.stringify(layout)}`);
+        if (layout.searchInput.width < 120 || layout.searchInput.height < 44 || layout.searchOverflow) fail(`search field is clipped or below its touch/typing dimensions at ${width}dp: ${JSON.stringify(layout)}`);
+        if (layout.emptyState && layout.fab) fail(`empty chats state still shows a duplicate floating action at ${width}dp`);
+        if (layout.headerOverflow || layout.headerCollision || layout.overlap || layout.smallNavTargets.length) fail(`mobile UI collision/overflow at ${width}dp: ${JSON.stringify(layout)}`);
+        if (layout.pageOverflow) fail(`mobile page has horizontal overflow at ${width}dp: ${JSON.stringify(layout)}`);
+        await captureViewportScreen(targets.webSocketDebuggerUrl, `android-e2e-viewport-${width}.png`, `responsive chats viewport ${width}dp`, displayViewport.expectedCssWidth, 842);
+      }
+    } finally {
+      restoreDisplayConfiguration(originalDisplay);
+      await sleep(1000);
+    }
+    log('responsive WebView geometry verified at 320/360/390/412dp; original Android display configuration restored');
+
+    // Exercise the actual mobile navigation controls, not just their geometry.
+    // Repeated selection of Chats must be idempotent; Channels must navigate to
+    // its screen and return cleanly through the screen's own Back control.
+    await clickTestId('chats-mobile-nav-chats');
+    await clickTestId('chats-mobile-nav-chats');
+    const chatsTabActive = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `document.querySelector('[data-testid="chats-mobile-nav-chats"]')?.getAttribute('aria-current') === 'page'`,
+    );
+    if (!chatsTabActive) fail('repeated Chats tab activation did not preserve the active state');
+    await clickTestId('chats-mobile-nav-channel');
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `Boolean(document.querySelector('[data-testid="channel-posts-scroll"], [data-testid="channel-no-channels"]'))`,
+      ),
+      'Channels screen after mobile navigation tap',
+      20000,
+    );
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-channel-tab.png', 'Channels screen from mobile navigation');
+    const channelBackClicked = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const button = document.querySelector('[data-testid="channel-back-button"]');
+        if (!button) return false;
+        button.click();
+        return true;
+      })()`,
+    );
+    if (!channelBackClicked) fail('Channels screen did not expose an accessible Back button');
+    await waitForVisibleTestId('chats-screen', 'Chats screen after returning from Channels', 20000);
+    // Exercise Folders and Settings as modal destinations too. Each tap must
+    // open a real accessible dialog, and Escape must close it without trapping
+    // the app behind an overlay.
+    await clickTestId('chats-mobile-nav-folders');
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const dialog = document.querySelector('[role="dialog"][aria-modal="true"]');
+          if (!(dialog instanceof HTMLElement)) return false;
+          const style = getComputedStyle(dialog);
+          const rect = dialog.getBoundingClientRect();
+          return style.display !== 'none' && style.visibility !== 'hidden' &&
+            Number(style.opacity) > 0 && rect.width > 0 && rect.height > 0;
+        })()`,
+      ),
+      'Folders dialog after mobile navigation tap',
+      10000,
+    );
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-folders-tab.png', 'Folders dialog from mobile navigation');
+    await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`,
+    );
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `!((() => {
+          const dialog = document.querySelector('[role="dialog"][aria-modal="true"]');
+          if (!(dialog instanceof HTMLElement)) return false;
+          const style = getComputedStyle(dialog);
+          const rect = dialog.getBoundingClientRect();
+          return style.display !== 'none' && style.visibility !== 'hidden' &&
+            Number(style.opacity) > 0 && rect.width > 0 && rect.height > 0;
+        })())`,
+      ),
+      'Folders dialog dismissal with Escape',
+      10000,
+    );
+
+    // Capture WebView-side failures around the lazy SettingsModal mount. A React render
+    // exception can blank the root without producing a native Android crash.
+    await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        window.__androidE2ESettingsErrors = [];
+        window.addEventListener('error', (event) => {
+          window.__androidE2ESettingsErrors.push({
+            type: 'error',
+            message: event.message || 'unknown window error',
+            source: event.filename || '',
+            line: event.lineno || 0,
+          });
+        });
+        window.addEventListener('unhandledrejection', (event) => {
+          const reason = event.reason;
+          window.__androidE2ESettingsErrors.push({
+            type: 'unhandledrejection',
+            message: reason && (reason.stack || reason.message) || String(reason),
+          });
+        });
+        return true;
+      })()`,
+    );
+    await clickTestId('chats-mobile-nav-settings');
+    let settingsDialog;
+    try {
+      settingsDialog = await waitFor(
+        () => cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          `(() => {
+            const dialog = document.querySelector('[data-testid="settings-dialog"]');
+            if (!(dialog instanceof HTMLElement)) return null;
+            const style = getComputedStyle(dialog);
+            const rect = dialog.getBoundingClientRect();
+            if (
+              style.display === 'none' ||
+              style.visibility === 'hidden' ||
+              Number(style.opacity) === 0 ||
+              rect.width <= 0 ||
+              rect.height <= 0
+            ) return null;
+            return {
+              role: dialog.getAttribute('role'),
+              ariaModal: dialog.getAttribute('aria-modal'),
+              labelledBy: dialog.getAttribute('aria-labelledby'),
+              titlePresent: Boolean(dialog.querySelector('#settings-title')),
+              text: (dialog.textContent || '').trim().slice(0, 160),
+            };
+          })()`,
+        ),
+        'Settings dialog after mobile navigation tap',
+        30000,
+      );
+    } catch (error) {
+      const diagnostic = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const button = document.querySelector('[data-testid="chats-mobile-nav-settings"]');
+          const visible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
+          };
+          return {
+            settingsButton: button ? {
+              disabled: button.disabled,
+              ariaCurrent: button.getAttribute('aria-current'),
+              visible: visible(button),
+              label: button.getAttribute('aria-label'),
+            } : null,
+            dialogs: Array.from(document.querySelectorAll('[role="dialog"]')).map((dialog) => ({
+              testId: dialog.getAttribute('data-testid'),
+              modal: dialog.getAttribute('aria-modal'),
+              text: (dialog.textContent || '').trim().slice(0, 120),
+            })),
+            alerts: Array.from(document.querySelectorAll('[role="alert"]'))
+              .filter(visible).map((item) => (item.textContent || '').trim().slice(0, 160)).slice(0, 4),
+            chatsVisible: visible(document.querySelector('[data-testid="chats-screen"]')),
+            bodyText: (document.body.innerText || '').slice(-500),
+            title: document.title,
+            readyState: document.readyState,
+            rootText: (document.querySelector('#root')?.textContent || '').slice(0, 500),
+            rootHtml: (document.querySelector('#root')?.innerHTML || '').slice(0, 1200),
+            settingsErrors: window.__androidE2ESettingsErrors || [],
+          };
+        })()`,
+      ).catch((diagnosticError) => ({ diagnosticError: diagnosticError.message }));
+      fail(`Settings navigation did not render its dialog: ${JSON.stringify(diagnostic)}; ${error.message}`);
+    }
+    if (
+      settingsDialog.role !== 'dialog' ||
+      settingsDialog.ariaModal !== 'true' ||
+      settingsDialog.labelledBy !== 'settings-title' ||
+      !settingsDialog.titlePresent
+    ) {
+      fail(`Settings dialog accessibility contract failed: ${JSON.stringify(settingsDialog)}`);
+    }
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-settings-tab.png', 'Settings dialog from mobile navigation');
+    await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`,
+    );
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `!document.querySelector('[role="dialog"][aria-modal="true"]')`,
+      ),
+      'Settings dialog dismissal with Escape',
+      10000,
+    );
+    await waitForVisibleTestId('chats-screen', 'Chats screen after closing mobile navigation dialogs', 10000);
+    log('all four mobile navigation destinations open correctly; repeated Chats activation is idempotent; Channels returns; Folders and Settings dialogs close cleanly with Escape');
+    log('onboarding completed and rendered the expected main chats list');
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-chats.png', 'main chats list after onboarding', 2_500);
+
+    // A brand-new account must be guided to start a conversation, not manage an empty folder.
+    await clickTestId('chats-empty-new-chat');
+    // Exercise the primary New Chat entry point and capture its real Android UI.
+    await waitForTestId('new-conversation-dialog', 'accessible New Conversation dialog');
+    const dialogLayout = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const dialog = document.querySelector('[data-testid="new-conversation-dialog"]');
+        if (!(dialog instanceof HTMLElement)) return null;
+        const box = dialog.getBoundingClientRect();
+        const buttons = Array.from(dialog.querySelectorAll('button')).map((button) => {
+          const rect = button.getBoundingClientRect();
+          return { width: rect.width, height: rect.height };
+        });
+        return {
+          width: box.width,
+          height: box.height,
+          modal: dialog.getAttribute('aria-modal'),
+          labelledBy: dialog.getAttribute('aria-labelledby'),
+          smallTargets: buttons.filter((target) => target.width < 44 || target.height < 44)
+        };
+      })()`,
+    );
+    if (!dialogLayout || dialogLayout.modal !== 'true' || dialogLayout.labelledBy !== 'new-conversation-title') {
+      fail(`New Conversation dialog is missing accessible semantics: ${JSON.stringify(dialogLayout)}`);
+    }
+    if (dialogLayout.smallTargets.length) {
+      fail(`New Conversation dialog has undersized touch targets: ${JSON.stringify(dialogLayout.smallTargets)}`);
+    }
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-new-conversation.png', 'New Conversation dialog');
+    await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`,
+    );
+    await waitFor(
+      () => cdpEvaluate(targets.webSocketDebuggerUrl, `!document.querySelector('[data-testid="new-conversation-dialog"]')`),
+      'New Conversation dialog to close on Escape',
+      10000,
+    );
+    log('New Conversation dialog closes on Escape');
+    assertNoCrashes('onboarding and main chat UI');
+    assertProcessAlive(pid, 'onboarding and main chat UI');
+
+    // Verify that the PIN survives a real Android process death and is checked
+    // by the secure-storage-backed lock screen on the next cold launch.
+    log('restarting the application to verify persisted PIN protection');
+    adb(['shell', 'am', 'force-stop', PACKAGE]);
+    await sleep(1500);
+    adb(['shell', 'monkey', '-p', PACKAGE, '-c', 'android.intent.category.LAUNCHER', '1']);
+    pid = await waitFor(
+      () => adbQuiet(['shell', 'pidof', PACKAGE]).trim().split(/\s+/)[0],
+      `restarted ${PACKAGE} process`,
+      45000,
+    );
+    adbQuiet(['forward', '--remove', `tcp:${devtoolsPort}`]);
+    adb(['forward', `tcp:${devtoolsPort}`, `localabstract:webview_devtools_remote_${pid}`]);
+    targets = await waitFor(
+      async () => (await findTarget()) ?? '',
+      'WebView target after PIN-protected restart',
+      45000,
+    );
+    await waitForVisibleTestId('pin-lock-screen', 'PIN lock screen after process restart', 45000);
+    await waitForVisibleTestId('pin-digit-1', 'visible PIN keypad after process restart', 15000);
+    // The DOM can expose the keypad before Android's WebView compositor has
+    // painted the restarted surface. Wait for two animation frames and verify
+    // the actual lock-screen backdrop before capturing the visual artifact.
+    const pinScreenPaint = await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const screen = Array.from(document.querySelectorAll('[data-testid="pin-lock-screen"]')).find((element) => {
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && getComputedStyle(element).visibility !== 'hidden';
+          });
+          if (!screen) return null;
+          const style = getComputedStyle(screen);
+          return style.backgroundColor === 'rgb(11, 12, 16)' ? {
+            background: style.backgroundColor,
+            width: Math.round(screen.getBoundingClientRect().width),
+            height: Math.round(screen.getBoundingClientRect().height),
+            keypad: screen.querySelectorAll('[data-testid^="pin-digit-"]').length,
+          } : null;
+        })()`,
+      ),
+      'PIN lock screen to be visually ready after cold restart',
+      15000,
+      250,
+    );
+    log(`PIN lock screen paint readiness: ${JSON.stringify(pinScreenPaint)}`);
+    await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))`,
+    );
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-pin-lock.png', 'PIN lock screen', 3000);
+    log('persisted PIN correctly re-locked the app after process restart');
+
+    // One invalid PIN must be rejected; the correct PIN must then unlock.
+    for (const digit of '0000') {
+      await clickTestId(`pin-digit-${digit}`);
+      await sleep(120);
+    }
+    await waitForVisibleTestId('pin-lock-error', 'visible invalid-PIN error', 15000);
+    for (const digit of E2E_PIN) {
+      await clickTestId(`pin-digit-${digit}`);
+      await sleep(120);
+    }
+    await waitForVisibleTestId('chats-screen', 'main chats list after successful PIN unlock', 45000);
+    await waitForVisibleTestId('chats-empty-state', 'empty chats list remains after PIN unlock', 15000);
+    // The ChatsScreen test IDs can exist in a stale/hidden subtree while the
+    // visible mobile Suspense boundary is still showing ScreenFallback. Require
+    // the actual interactive search/header surface and reject a visible loader
+    // before claiming that PIN unlock restored the app.
+    const restoredSurface = await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const isVisible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const screen = Array.from(document.querySelectorAll('[data-testid="chats-screen"]')).find(isVisible);
+          const search = Array.from(document.querySelectorAll('[data-testid="chats-search-bar"]')).find(isVisible);
+          const header = Array.from(document.querySelectorAll('[data-testid="chats-header-actions"]')).find(isVisible);
+          const avatar = Array.from(document.querySelectorAll('[data-testid="chats-account-avatar"]')).find(isVisible);
+          const visibleLoader = Array.from(document.querySelectorAll('.animate-spin')).some(isVisible);
+          if (!screen || !search || !header || !avatar || visibleLoader) return null;
+          const input = search.querySelector('input[type="search"]');
+          if (!(input instanceof HTMLInputElement) || !isVisible(input)) return null;
+          return {
+            screen: true,
+            search: true,
+            header: true,
+            avatar: true,
+            searchWidth: Math.round(input.getBoundingClientRect().width),
+            bodyText: (document.body.innerText || '').slice(-240),
+          };
+        })()`,
+      ),
+      'fully rendered interactive chats surface after PIN unlock (search, header and account controls)',
+      30000,
+    );
+    if (restoredSurface.searchWidth < 120) {
+      fail(`chats search field is too narrow after PIN unlock: ${JSON.stringify(restoredSurface)}`);
+    }
+    log(`PIN unlock restored the interactive chats surface: ${JSON.stringify(restoredSurface)}`);
+    // Exercise the search field itself after the cold-start restore: typing
+    // must update the controlled input and its clear action must reset it.
+    const searchTarget = await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const isVisible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          // Scope to the visible ChatsScreen first. A stale/hidden Suspense
+          // subtree can retain a measurable wrapper while its input is zero-sized.
+          const screen = Array.from(document.querySelectorAll('[data-testid="chats-screen"]')).find(isVisible);
+          const field = screen && Array.from(screen.querySelectorAll('[data-testid="chats-search-bar"]')).find(isVisible);
+          const input = field?.querySelector('input[type="search"]');
+          if (!(input instanceof HTMLInputElement) || !isVisible(input) || input.disabled || input.readOnly) return null;
+          const rect = input.getBoundingClientRect();
+          if (rect.width < 120 || rect.height < 24) return null;
+          const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+          if (!hit || (hit !== input && !input.contains(hit))) return null;
+          return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, width: rect.width, height: rect.height };
+        })()`,
+      ),
+      'visible, hit-testable search input after PIN unlock',
+      10000,
+      500,
+    );
+    log(`PIN-restored search target: ${JSON.stringify(searchTarget)}`);
+    // Always resolve the input from the currently visible ChatsScreen.
+    // The app can retain an inactive Suspense subtree with a zero-sized search
+    // input earlier in document order after PIN restore; global querySelector
+    // would compare focus/value against that stale node.
+    const visibleSearchInputExpression = `(() => {
+      const visible = (element) => {
+        if (!(element instanceof HTMLElement)) return false;
+        for (let node = element; node; node = node.parentElement) {
+          const style = getComputedStyle(node);
+          if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+        }
+        const rect = element.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0;
+      };
+      const screen = Array.from(document.querySelectorAll('[data-testid="chats-screen"]')).find(visible);
+      const field = screen && Array.from(screen.querySelectorAll('[data-testid="chats-search-bar"]')).find(visible);
+      const input = field?.querySelector('input[type="search"]');
+      return input instanceof HTMLInputElement && visible(input) ? input : null;
+    })()`;
+    // Use Android's input subsystem for the post-PIN tap. CDP touch events
+    // do not reliably open the Android IME after an Activity process restart.
+    // WebView coordinates are relative to its content; adb coordinates are
+    // relative to the physical display. The difference between display height
+    // and WebView height includes BOTH system bars, so it is not a valid top
+    // inset. Read the status-bar frame directly from WindowManager instead.
+    const inputScale = originalDisplay.density / 160;
+    const windowDump = adb(['shell', 'dumpsys', 'window', 'displays']);
+    const windowLines = windowDump.split(/\r?\n/);
+    // Android 16 reports status-bar bounds as an InsetsSource frame, not
+    // WindowState mFrame. Match the actual type and parse its bottom edge.
+    const statusBarLine = windowLines.find((line) =>
+      line.includes('type=statusBars') && line.includes('frame='),
+    );
+    const statusBarFrame = statusBarLine?.match(/frame=\[\d+,\d+\]\[\d+,(\d+)\]/);
+    if (!statusBarFrame) {
+      const statusBarDiagnostics = windowLines.filter((line) => line.includes('statusBars')).slice(0, 6);
+      fail('could not determine Android status-bar inset from WindowManager: ' + JSON.stringify(statusBarDiagnostics));
+    }
+    const topInsetPx = Number(statusBarFrame[1]);
+
+    // A cold Activity restart can leave the foreground WebView visible but
+    // without native window focus. CDP can still inspect/tap the DOM in that
+    // state, which makes PIN unlock appear successful while a subsequent real
+    // Android touch is swallowed by the first focus transition. Re-focus the
+    // WebView through a non-interactive gap in the Chats header before testing
+    // the search input itself.
+    const pageHasNativeFocus = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      'document.hasFocus()',
+    );
+    if (!pageHasNativeFocus) {
+      const focusPrimeTarget = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const visible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && getComputedStyle(element).visibility !== 'hidden';
+          };
+          const screen = Array.from(document.querySelectorAll('[data-testid="chats-screen"]')).find(visible);
+          const avatar = screen && Array.from(screen.querySelectorAll('[data-testid="chats-account-avatar"]')).find(visible);
+          const actions = screen && Array.from(screen.querySelectorAll('[data-testid="chats-header-actions"]')).find(visible);
+          if (!avatar || !actions) return null;
+          const avatarRect = avatar.getBoundingClientRect();
+          const actionsRect = actions.getBoundingClientRect();
+          const left = avatarRect.right + 8;
+          const right = actionsRect.left - 8;
+          if (right - left < 48) return null;
+          const x = (left + right) / 2;
+          const y = (avatarRect.top + avatarRect.bottom) / 2;
+          const hit = document.elementFromPoint(x, y);
+          if (!hit || hit.closest('button,a,input,textarea,select,[role="button"]')) return null;
+          return { x, y, hitTag: hit.tagName };
+        })()`,
+      );
+      if (!focusPrimeTarget) {
+        fail('could not find a non-interactive Chats header area to restore native WebView focus');
+      }
+      const primeX = Math.round(focusPrimeTarget.x * inputScale);
+      const primeY = Math.round(focusPrimeTarget.y * inputScale) + topInsetPx;
+      adb(['shell', 'input', 'tap', String(primeX), String(primeY)]);
+      log(`primed native WebView focus through the non-interactive Chats header at ${primeX},${primeY}`);
+      await waitFor(
+        () => cdpEvaluate(targets.webSocketDebuggerUrl, 'document.hasFocus()'),
+        'foreground WebView to regain native focus after PIN unlock',
+        5000,
+        250,
+      );
+    }
+
+    const nativeTapX = Math.round(searchTarget.x * inputScale);
+    log(`Android display mapping: ${JSON.stringify({ display: originalDisplay, densityScale: inputScale, statusBarFrame: statusBarLine.trim(), topInsetPx })}`);
+    // Edge-to-edge Android windows differ by API/target-SDK: in some builds
+    // WebView CSS y=0 already maps to physical display y=0 (system bars overlay
+    // content); in others the content origin starts below the status bar.
+    // Try the viewport-origin mapping first, then the inset-adjusted mapping.
+    // A DOM hit-test alone cannot distinguish these native coordinate spaces.
+    const tapCandidates = [
+      { y: Math.round(searchTarget.y * inputScale), label: 'WebView viewport origin' },
+      { y: Math.round(searchTarget.y * inputScale) + topInsetPx, label: 'status-bar inset adjusted' },
+    ];
+    let searchFocused = false;
+    for (const candidate of tapCandidates) {
+      adb(['shell', 'input', 'tap', String(nativeTapX), String(candidate.y)]);
+      log(`dispatched native Android touch tap for PIN-restored search at ${nativeTapX},${candidate.y} (${candidate.label})`);
+      searchFocused = await waitFor(
+        () => cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          `document.activeElement === (${visibleSearchInputExpression})`,
+        ),
+        'search field to receive touch focus after PIN unlock',
+        1800,
+        200,
+      ).then(() => true).catch(() => false);
+      if (searchFocused) {
+        log(`native search focus succeeded using ${candidate.label}`);
+        break;
+      }
+    }
+    if (!searchFocused) {
+      const focusDiagnostic = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const input = ${visibleSearchInputExpression};
+          if (!(input instanceof HTMLInputElement)) return { input: false };
+          const rect = input.getBoundingClientRect();
+          const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+          return {
+            input: true,
+            pageHasFocus: document.hasFocus(),
+            activeElement: document.activeElement?.tagName,
+            activeTestId: document.activeElement?.getAttribute?.('data-testid'),
+            hitTag: hit?.tagName,
+            hitTestId: hit?.getAttribute?.('data-testid'),
+            hitClass: typeof hit?.className === 'string' ? hit.className.slice(0, 120) : '',
+            rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
+            pointerEvents: getComputedStyle(input).pointerEvents,
+            disabled: input.disabled,
+            readOnly: input.readOnly,
+          };
+        })()`,
+      );
+      fail(`search field did not receive touch focus after PIN unlock: ${JSON.stringify(focusDiagnostic)}`);
+    }
+    log('native Android touch focused the search field after PIN unlock');
+    adb(['shell', 'input', 'text', 'android']);
+    try {
+      await waitFor(
+        () => cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          `(${visibleSearchInputExpression})?.value === 'android'`,
+        ),
+        'controlled search input to reflect Android-entered text',
+        10000,
+        250,
+      );
+    } catch (error) {
+      const diagnostic = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const input = ${visibleSearchInputExpression};
+          return {
+            value: input?.value ?? null,
+            activeElementIsSearch: document.activeElement === input,
+            inputFocused: input?.matches(':focus') ?? false,
+            keyboardVisible: /mInputShown=true|mIsInputViewShown=true/.test(
+              ${JSON.stringify(adbQuiet(['shell', 'dumpsys', 'input_method']).slice(-12000))}
+            ),
+          };
+        })()`,
+      ).catch(() => ({ unavailable: true }));
+      fail(`Android keyboard text did not update controlled search input: ${JSON.stringify(diagnostic)}; ${error.message}`);
+    }
+    const searchCleared = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const input = ${visibleSearchInputExpression};
+        const field = input?.closest('[data-testid="chats-search-bar"]');
+        if (!(field instanceof HTMLElement)) return false;
+        const button = Array.from(field.querySelectorAll('button')).find((item) => {
+          const rect = item.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0 && getComputedStyle(item).display !== 'none';
+        });
+        if (!button) return false;
+        button.click();
+        return true;
+      })()`,
+    );
+    if (!searchCleared) fail('search clear action is missing after entering a query');
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(${visibleSearchInputExpression})?.value === ''`,
+      ),
+      'search clear action to reset the query',
+      10000,
+    );
+    log('search input typing and clear action work after PIN unlock');
+    const lockStillVisible = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      visibleTestIdExpression('pin-lock-screen'),
+    );
+    if (lockStillVisible) fail('correct PIN did not dismiss the lock screen');
+    log('incorrect PIN was rejected and the persisted correct PIN unlocked the app');
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-chats-after-pin.png', 'chats list after successful PIN unlock', 3_000);
+    assertNoCrashes('PIN restore and unlock');
+    assertProcessAlive(pid, 'PIN restore and unlock');
+
+    assertProcessAlive(pid, 'onboarding and main chat UI');
 
     const probe = `(async () => {
         const results = {};
@@ -376,8 +1512,9 @@ main().catch((error) => {
     const crash = adbQuiet(['logcat', '-d', '-t', '200']);
     const lines = crash
       .split(/\r?\n/)
-      .filter((line) => /FATAL EXCEPTION|AndroidRuntime|chromium|PermissionRequest/i.test(line));
-    if (lines.length) console.error(lines.slice(-40).join('\n'));
+      .filter((line) => /FATAL EXCEPTION|AndroidRuntime|chromium|PermissionRequest|ActivityManager|ActivityTaskManager|Process .*died|Killing /i.test(line));
+    if (lines.length) console.error(lines.slice(-100).join('\n'));
+    console.error(processDiagnostics());
   } catch {}
   process.exitCode = 1;
 });

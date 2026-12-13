@@ -4,7 +4,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, within, act, waitFor } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { ChatScreen } from './ChatScreen';
-import { CONVERSATION_HISTORIES } from '../data/mockMessengerData';
+import { CONTACT_PROFILES, CONVERSATION_HISTORIES } from '../data/mockMessengerData';
 
 const peerKeyMock = vi.hoisted(() => ({
   result: null as null | {
@@ -34,10 +34,15 @@ vi.mock('../context/LanguageContext', () => ({
 vi.mock('../hooks/useSecurity', () => ({
   useSecurity: () => ({
     encryptAndSendMessage: vi.fn(async () => ({ encryptedPayload: {}, plaintext: '' })),
-    checkPeerKey: vi.fn(async () => peerKeyMock.result ?? {
-      peerFingerprint: 'nova_pk_peer12345678',
-      history: [],
-    }),
+    checkPeerKey: vi.fn(() =>
+      peerKeyMock.result
+        ? Promise.resolve(peerKeyMock.result)
+        : new Promise<never>(() => {
+            // Most ChatScreen specs do not exercise the async peer-key lookup.
+            // Keep it pending unless a test explicitly supplies a result, so
+            // background state updates cannot race test teardown.
+          }),
+    ),
     identity: { fingerprint: 'nova_pk_test1234567890' },
     isDemoPeer: vi.fn(() => true),
   }),
@@ -140,6 +145,46 @@ describe('ChatScreen - message rendering', () => {
     CONVERSATION_HISTORIES.katie = (CONVERSATION_HISTORIES.katie ?? []).filter(
       (message) => !message.id.startsWith('peer-key-change-test-'),
     );
+    delete CONVERSATION_HISTORIES['empty-chat-test'];
+  });
+
+  it('shows a clean empty state for a new conversation instead of reusing demo history', () => {
+    CONVERSATION_HISTORIES['empty-chat-test'] = [];
+    renderChat({ ...baseProps, chatId: 'empty-chat-test' });
+
+    expect(screen.getByTestId('chat-empty-state')).toBeTruthy();
+    expect(screen.getByTestId('chat-header-name').textContent).toBe('chat.newConversation');
+    expect(document.getElementById('msg-m1')).toBeNull();
+  });
+
+  it('does not show an online avatar badge when the contact is offline', async () => {
+    const originalStatus = CONTACT_PROFILES.katie.status;
+    CONTACT_PROFILES.katie.status = 'Offline';
+
+    try {
+      await act(async () => {
+        renderChat();
+        // Let the chat's initial asynchronous effects settle before the test
+        // restores the shared profile fixture.
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+      expect(screen.queryByTestId('chat-avatar-online-indicator')).toBeNull();
+      expect(screen.getByText('Offline')).toBeTruthy();
+    } finally {
+      CONTACT_PROFILES.katie.status = originalStatus;
+    }
+  });
+
+  it('shows an online avatar badge only for an online contact', () => {
+    const originalStatus = CONTACT_PROFILES.katie.status;
+    CONTACT_PROFILES.katie.status = 'Online';
+
+    try {
+      renderChat();
+      expect(screen.getByTestId('chat-avatar-online-indicator')).toBeTruthy();
+    } finally {
+      CONTACT_PROFILES.katie.status = originalStatus;
+    }
   });
 
   it('renders message bubbles with ids for gesture targeting', () => {
@@ -252,7 +297,7 @@ describe('ChatScreen - message rendering', () => {
     expect(menu.parentElement).toBe(document.body);
     expect(menu.className).toContain('fixed');
     expect(menu.className).toContain('z-50');
-    fireEvent.click(within(menu).getByRole('button', { name: 'Close' }));
+    fireEvent.click(within(menu).getByRole('button', { name: 'common.close' }));
     expect(screen.queryByRole('menu', { name: 'chat.chatActions' })).toBeNull();
   });
 
@@ -359,17 +404,92 @@ describe('ChatScreen - send button interactions', () => {
     vi.useRealTimers();
   });
 
-  it('sends the typed message on keyboard activation (click with detail 0)', () => {
+  it('sends the typed message on keyboard activation (click with detail 0)', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
     renderChat();
     const input = screen.getByPlaceholderText('chat.typeMessage');
 
     fireEvent.change(input, { target: { value: 'Keyboard sent message' } });
     const sendButton = screen.getByTitle('common.send');
-    fireEvent.click(sendButton, { detail: 0 });
+    await act(async () => {
+      fireEvent.click(sendButton, { detail: 0 });
+      // Flush the encrypted-send promise continuation before the test exits.
+      await Promise.resolve();
+      await Promise.resolve();
+    });
 
     expect(screen.getByText('Keyboard sent message')).toBeTruthy();
     expect((input as HTMLInputElement).value).toBe('');
+  });
+
+  it('sends once for a normal pointer press without opening send options', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
+    renderChat();
+    const input = screen.getByPlaceholderText('chat.typeMessage');
+    fireEvent.change(input, { target: { value: 'Pointer sent message' } });
+    const sendButton = screen.getByTitle('common.send');
+
+    await act(async () => {
+      fireEvent.pointerDown(sendButton, { button: 0, buttons: 1, pointerId: 1, pointerType: 'touch' });
+      fireEvent.pointerUp(sendButton, { button: 0, buttons: 0, pointerId: 1, pointerType: 'touch' });
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(screen.getAllByText('Pointer sent message')).toHaveLength(1);
+    expect(screen.queryByRole('menu', { name: 'chat.sendOptions.title' })).toBeNull();
+    expect((input as HTMLInputElement).value).toBe('');
+  });
+
+  it('opens send options on long press without sending the draft', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
+    renderChat();
+    const input = screen.getByPlaceholderText('chat.typeMessage');
+    fireEvent.change(input, { target: { value: 'Keep this as a draft' } });
+    const sendButton = screen.getByTitle('common.send');
+
+    await act(async () => {
+      fireEvent.pointerDown(sendButton, { button: 0, buttons: 1, pointerId: 1, pointerType: 'touch' });
+      vi.advanceTimersByTime(500);
+    });
+    expect(screen.getByRole('menu', { name: 'chat.sendOptions.title' })).toBeTruthy();
+
+    fireEvent.pointerUp(sendButton, { button: 0, buttons: 0, pointerId: 1, pointerType: 'touch' });
+    expect(screen.queryByText('Keep this as a draft')).toBeNull();
+    expect((input as HTMLInputElement).value).toBe('Keep this as a draft');
+  });
+
+  it('does not send after the pointer gesture is cancelled', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
+    renderChat();
+    const input = screen.getByPlaceholderText('chat.typeMessage');
+    fireEvent.change(input, { target: { value: 'Cancelled pointer gesture' } });
+    const sendButton = screen.getByTitle('common.send');
+
+    fireEvent.pointerDown(sendButton, {
+      button: 0,
+      buttons: 1,
+      pointerId: 7,
+      pointerType: 'touch',
+      isPrimary: true,
+    });
+    fireEvent.pointerCancel(sendButton, {
+      button: 0,
+      buttons: 0,
+      pointerId: 7,
+      pointerType: 'touch',
+      isPrimary: true,
+    });
+    fireEvent.pointerUp(sendButton, {
+      button: 0,
+      buttons: 0,
+      pointerId: 7,
+      pointerType: 'touch',
+      isPrimary: true,
+    });
+
+    expect(screen.queryByText('Cancelled pointer gesture')).toBeNull();
+    expect((input as HTMLInputElement).value).toBe('Cancelled pointer gesture');
   });
 
   it('does not send on right click', () => {
@@ -540,25 +660,12 @@ describe('ChatScreen - horizontal lists hide scrollbar', () => {
     expect(list.className).not.toContain('scrollbar-x');
   });
 
-  it('smart replies list uses no-scrollbar by default', () => {
-    // Smart replies only appear after an incoming message; kurt ends on one.
-    renderChat({ chatId: 'kurt', onBack: vi.fn(), onOpenProfile: vi.fn() });
-    const list = screen.getByTestId('smart-replies');
-    expect(list.className).toContain('no-scrollbar');
-    expect(list.className).not.toContain('scrollbar-x');
-  });
 });
 
-describe('ChatScreen - smart replies', () => {
-  it('hides suggestions when the last message is outgoing', () => {
-    // The katie conversation ends with our own location message.
-    renderChat();
-    expect(screen.queryByTestId('smart-replies')).toBeNull();
-  });
-
-  it('shows suggestions after an incoming message', () => {
+describe('ChatScreen - no automated reply suggestions', () => {
+  it('does not render suggested replies, including after incoming messages', () => {
     renderChat({ chatId: 'kurt', onBack: vi.fn(), onOpenProfile: vi.fn() });
-    expect(screen.getByTestId('smart-replies')).toBeTruthy();
+    expect(screen.queryByTestId('smart-replies')).toBeNull();
   });
 });
 
@@ -903,5 +1010,24 @@ describe('ChatScreen - group chat and P2P wiring', () => {
     fireEvent.click(screen.getAllByText('chat.sendOptions.seconds')[0]);
     expect(screen.queryByText('chat.sendOptions.disappearing')).toBeNull();
     expect(screen.getByTitle('chat.sendOptions.title').querySelector('span')).toBeTruthy();
+  });
+});
+
+
+describe('ChatScreen lifecycle cleanup', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('clears pending UI timers and intervals when the chat unmounts', () => {
+    const { unmount } = renderChat();
+
+    expect(vi.getTimerCount()).toBeGreaterThan(0);
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
   });
 });

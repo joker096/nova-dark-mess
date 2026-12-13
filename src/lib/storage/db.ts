@@ -21,6 +21,16 @@ export interface StoredEncryptedMessage {
   encryptedData: EncryptedData;
   timestamp: number;
   expiresAt?: number;
+  /** Durable cleanup work marker for tombstones whose attachment cleanup is pending. */
+  cleanupPending?: boolean;
+}
+
+export interface ExpiredEncryptedMessage {
+  id: string;
+  chatId: string;
+  payload: string;
+  expiresAt?: number;
+  cleanupPending?: boolean;
 }
 
 interface StoredEncryptedRecord {
@@ -37,6 +47,7 @@ export interface DatabaseSnapshot {
     timestamp: number;
     payload: string;
     expiresAt?: number;
+    cleanupPending?: boolean;
   }>;
   sessions: Array<{ key: string; value: unknown }>;
   prekeys: Array<{ key: string; value: unknown }>;
@@ -46,12 +57,16 @@ export interface DatabaseSnapshot {
 export class EncryptedDatabase {
   private db: IDBDatabase | null = null;
   private masterKey: CryptoKey | null = null;
+  private openGeneration = 0;
 
   public isReady(): boolean {
     return this.db !== null && this.masterKey !== null;
   }
 
   public close(): void {
+    // Invalidate any open() request that has not completed yet. Otherwise an
+    // older asynchronous open can resurrect a connection after logout/lock.
+    this.openGeneration += 1;
     this.db?.close();
     this.db = null;
     this.masterKey = null;
@@ -64,6 +79,8 @@ export class EncryptedDatabase {
   }
 
   public async initializeWithKey(masterKey: CryptoKey): Promise<void> {
+    this.close();
+    const generation = this.openGeneration;
     this.masterKey = masterKey;
 
     return new Promise((resolve, reject) => {
@@ -87,30 +104,77 @@ export class EncryptedDatabase {
       };
 
       request.onsuccess = (event) => {
-        this.db = (event.target as IDBOpenDBRequest).result;
-        // Phase 9 1.5: purge expired encrypted records on startup so they can
-        // never be read even if no chat screen is ever opened.
-        void this.purgeExpiredMessages();
+        const openedDb = (event.target as IDBOpenDBRequest).result;
+        // A lock, logout, or newer initialization may have happened while
+        // IndexedDB was opening. Never allow this stale request to revive it.
+        if (generation !== this.openGeneration) {
+          openedDb.close();
+          reject(new Error('Database initialization was superseded.'));
+          return;
+        }
+
+        openedDb.onversionchange = () => {
+          if (this.db !== openedDb) return;
+          openedDb.close();
+          this.db = null;
+          this.masterKey = null;
+          this.openGeneration += 1;
+        };
+        this.db = openedDb;
+
+        // Expired messages are retained until the chat layer can durably
+        // tombstone them and clean any linked encrypted attachment. Deleting
+        // ciphertext here would orphan attachments before their storage keys
+        // can be recovered from the message payload.
+        if (
+          generation !== this.openGeneration ||
+          this.db !== openedDb ||
+          this.masterKey !== masterKey
+        ) {
+          reject(new Error('Database initialization was superseded.'));
+          return;
+        }
         resolve();
       };
 
       request.onerror = (event) => {
-        reject((event.target as IDBOpenDBRequest).error);
+        if (generation === this.openGeneration) {
+          this.db = null;
+          this.masterKey = null;
+        }
+        reject((event.target as IDBOpenDBRequest).error ?? new Error('Database open failed.'));
       };
     });
   }
 
   private putEncryptedRecord(storeName: string, key: string, plaintext: string): Promise<void> {
-    if (!this.db || !this.masterKey) return Promise.reject(new Error('DB not initialized'));
+    const db = this.db;
+    const masterKey = this.masterKey;
+    if (!db || !masterKey) return Promise.reject(new Error('DB not initialized'));
 
-    return encryptAESGCM(plaintext, this.masterKey).then(
+    return encryptAESGCM(plaintext, masterKey).then(
       (encryptedData) =>
         new Promise<void>((resolve, reject) => {
-          const tx = this.db!.transaction(storeName, 'readwrite');
-          const record: StoredEncryptedRecord = { key, encryptedData, updatedAt: Date.now() };
-          const req = tx.objectStore(storeName).put(record);
-          req.onsuccess = () => resolve();
-          req.onerror = () => reject(req.error);
+          // Encryption is asynchronous; the user may lock/close the vault
+          // before it finishes. Do not write using a retired connection.
+          if (this.db !== db || this.masterKey !== masterKey) {
+            reject(new Error('Database connection changed during encryption.'));
+            return;
+          }
+          let tx: IDBTransaction;
+          try {
+            tx = db.transaction(storeName, 'readwrite');
+            const record: StoredEncryptedRecord = { key, encryptedData, updatedAt: Date.now() };
+            tx.objectStore(storeName).put(record);
+          } catch (error) {
+            reject(error);
+            return;
+          }
+          // Request success only means the request was queued/applied. The
+          // transaction's complete event is the durable commit boundary.
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error ?? new Error('Encrypted record write failed.'));
+          tx.onabort = () => reject(tx.error ?? new Error('Encrypted record write aborted.'));
         })
     );
   }
@@ -124,13 +188,19 @@ export class EncryptedDatabase {
     storeName: string,
     entries: Array<{ key: string; plaintext: string }>,
   ): Promise<void> {
-    if (!this.db || !this.masterKey) return Promise.reject(new Error('DB not initialized'));
+    const db = this.db;
+    const masterKey = this.masterKey;
+    if (!db || !masterKey) return Promise.reject(new Error('DB not initialized'));
     if (entries.length === 0) return Promise.resolve();
 
-    return Promise.all(entries.map((e) => encryptAESGCM(e.plaintext, this.masterKey))).then(
+    return Promise.all(entries.map((e) => encryptAESGCM(e.plaintext, masterKey))).then(
       (encryptedDataList) =>
         new Promise<void>((resolve, reject) => {
-          const tx = this.db!.transaction(storeName, 'readwrite');
+          if (this.db !== db || this.masterKey !== masterKey) {
+            reject(new Error('Database connection changed during encryption.'));
+            return;
+          }
+          const tx = db.transaction(storeName, 'readwrite');
           const store = tx.objectStore(storeName);
           for (const [entry, encryptedData] of zip(entries, encryptedDataList)) {
             const record: StoredEncryptedRecord = {
@@ -224,21 +294,28 @@ export class EncryptedDatabase {
     messageId: string,
     payloadJson: string,
     expiresAt?: number,
+    cleanupPending = false,
   ): Promise<void> {
-    if (!this.db || !this.masterKey) throw new Error('DB not initialized');
+    const db = this.db;
+    const masterKey = this.masterKey;
+    if (!db || !masterKey) throw new Error('DB not initialized');
     if (expiresAt !== undefined && !Number.isFinite(expiresAt)) {
       throw new Error('Message expiration must be a finite timestamp.');
     }
-    const encryptedData = await encryptAESGCM(payloadJson, this.masterKey);
+    const encryptedData = await encryptAESGCM(payloadJson, masterKey);
+    if (this.db !== db || this.masterKey !== masterKey) {
+      throw new Error('Database connection changed during encryption.');
+    }
 
     return new Promise((resolve, reject) => {
-      const tx = this.db!.transaction(STORE_MESSAGES, 'readwrite');
+      const tx = db.transaction(STORE_MESSAGES, 'readwrite');
       const record: StoredEncryptedMessage = {
         id: messageId,
         chatId,
         encryptedData,
         timestamp: Date.now(),
         expiresAt,
+        cleanupPending: cleanupPending || undefined,
       };
       const req = tx.objectStore(STORE_MESSAGES).put(record);
       req.onerror = () => reject(req.error);
@@ -255,19 +332,24 @@ export class EncryptedDatabase {
     session: unknown,
     expiresAt?: number,
   ): Promise<void> {
-    if (!this.db || !this.masterKey) throw new Error('DB not initialized');
+    const db = this.db;
+    const masterKey = this.masterKey;
+    if (!db || !masterKey) throw new Error('DB not initialized');
     if (expiresAt !== undefined && !Number.isFinite(expiresAt)) {
       throw new Error('Message expiration must be a finite timestamp.');
     }
 
     const updatedAt = Date.now();
     const [encryptedData, encryptedSessionData] = await Promise.all([
-      encryptAESGCM(payloadJson, this.masterKey),
-      encryptAESGCM(JSON.stringify(session), this.masterKey),
+      encryptAESGCM(payloadJson, masterKey),
+      encryptAESGCM(JSON.stringify(session), masterKey),
     ]);
+    if (this.db !== db || this.masterKey !== masterKey) {
+      throw new Error('Database connection changed during encryption.');
+    }
 
     return new Promise((resolve, reject) => {
-      const tx = this.db!.transaction([STORE_MESSAGES, STORE_SESSIONS], 'readwrite');
+      const tx = db.transaction([STORE_MESSAGES, STORE_SESSIONS], 'readwrite');
       tx.objectStore(STORE_MESSAGES).put({
         id: messageId,
         chatId,
@@ -286,10 +368,10 @@ export class EncryptedDatabase {
     });
   }
 
-  public async getEncryptedMessages(chatId: string, now = Date.now()): Promise<string[]> {
+  public async getEncryptedMessages(chatId: string): Promise<string[]> {
     if (!this.db || !this.masterKey) throw new Error('DB not initialized');
-    await this.purgeExpiredMessages(now);
-
+    // Do not purge expired rows here: the chat lifecycle must first read the
+    // attachment storage key and commit a durable cleanup tombstone.
     return new Promise((resolve, reject) => {
       const tx = this.db!.transaction(STORE_MESSAGES, 'readonly');
       const index = tx.objectStore(STORE_MESSAGES).index('chatId');
@@ -311,29 +393,117 @@ export class EncryptedDatabase {
     });
   }
 
+
+  /**
+   * Returns expired message payloads without deleting them. The caller must
+   * commit a durable tombstone and clean linked attachment storage first.
+   */
+  public async getExpiredEncryptedMessages(now = Date.now()): Promise<ExpiredEncryptedMessage[]> {
+    const db = this.db;
+    const masterKey = this.masterKey;
+    if (!db || !masterKey) throw new Error('DB not initialized');
+
+    const records = await new Promise<StoredEncryptedMessage[]>((resolve, reject) => {
+      const tx = db.transaction(STORE_MESSAGES, 'readonly');
+      const request = tx.objectStore(STORE_MESSAGES).getAll();
+      request.onsuccess = () => {
+        const expired = (request.result as StoredEncryptedMessage[]).filter(
+          (record) => record.cleanupPending === true || (record.expiresAt !== undefined && record.expiresAt <= now),
+        );
+        resolve(expired);
+      };
+      request.onerror = () => reject(request.error);
+      tx.onerror = () => reject(tx.error);
+    });
+
+    if (this.db !== db || this.masterKey !== masterKey) {
+      throw new Error('Database connection changed during expired-message scan.');
+    }
+
+    const expired: ExpiredEncryptedMessage[] = [];
+    for (const record of records) {
+      try {
+        expired.push({
+          id: record.id,
+          chatId: record.chatId,
+          expiresAt: record.expiresAt,
+          cleanupPending: record.cleanupPending,
+          payload: await decryptAESGCM(record.encryptedData, masterKey),
+        });
+      } catch (error) {
+        // One damaged ciphertext must not prevent cleanup of unrelated expired
+        // messages. Leave this record untouched for recovery/diagnostics.
+        console.warn('Skipping undecryptable expired message record:', record.id, error);
+      }
+    }
+    if (this.db !== db || this.masterKey !== masterKey) {
+      throw new Error('Database connection changed during expired-message decryption.');
+    }
+    return expired;
+  }
+
   public deleteEncryptedMessage(messageId: string): Promise<void> {
     return this.deleteRecord(STORE_MESSAGES, messageId);
   }
 
-  public async purgeExpiredMessages(now = Date.now()): Promise<void> {
-    if (!this.db) throw new Error('DB not initialized');
+
+  /**
+   * Atomically stores a new ratchet state and the exact ciphertexts that must
+   * be delivered with that state. Encryption happens before opening the IDB
+   * transaction so no asynchronous crypto work can auto-close the transaction.
+   */
+  public async saveSessionAndPendingPayloads(
+    sessionKey: string,
+    session: unknown,
+    pendingKey: string,
+    payloads: unknown[],
+  ): Promise<void> {
+    const db = this.db;
+    const masterKey = this.masterKey;
+    if (!db || !masterKey) throw new Error('DB not initialized');
+
+    const [encryptedSession, encryptedPending] = await Promise.all([
+      encryptAESGCM(JSON.stringify(session), masterKey),
+      payloads.length > 0
+        ? encryptAESGCM(JSON.stringify(payloads), masterKey)
+        : Promise.resolve(null),
+    ]);
+    if (this.db !== db || this.masterKey !== masterKey) {
+      throw new Error('Database connection changed during encryption.');
+    }
 
     return new Promise((resolve, reject) => {
-      const tx = this.db!.transaction(STORE_MESSAGES, 'readwrite');
-      const request = tx.objectStore(STORE_MESSAGES).openCursor();
-      request.onsuccess = () => {
-        const cursor = request.result;
-        if (!cursor) return;
-        const record = cursor.value as StoredEncryptedMessage;
-        if (record.expiresAt !== undefined && record.expiresAt <= now) {
-          cursor.delete();
+      let tx: IDBTransaction | null = null;
+      try {
+        const transaction = db.transaction([STORE_SESSIONS, STORE_SETTINGS], 'readwrite');
+        tx = transaction;
+        const updatedAt = Date.now();
+        transaction.objectStore(STORE_SESSIONS).put({
+          key: sessionKey,
+          encryptedData: encryptedSession,
+          updatedAt,
+        } satisfies StoredEncryptedRecord);
+
+        const pendingStore = transaction.objectStore(STORE_SETTINGS);
+        if (encryptedPending) {
+          pendingStore.put({
+            key: pendingKey,
+            encryptedData: encryptedPending,
+            updatedAt,
+          } satisfies StoredEncryptedRecord);
+        } else {
+          pendingStore.delete(pendingKey);
         }
-        cursor.continue();
-      };
-      request.onerror = () => reject(request.error);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-      tx.onabort = () => reject(tx.error ?? new Error('Expired-message purge transaction aborted'));
+      } catch (error) {
+        try { tx?.abort(); } catch { /* transaction may already be inactive */ }
+        reject(error);
+        return;
+      }
+      const transaction = tx;
+      if (!transaction) return;
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error ?? new Error('Ratchet/outbox transaction failed.'));
+      transaction.onabort = () => reject(transaction.error ?? new Error('Ratchet/outbox transaction aborted.'));
     });
   }
 
@@ -368,6 +538,39 @@ export class EncryptedDatabase {
     return value ? (JSON.parse(value) as T) : null;
   }
 
+  public deleteSetting(key: string): Promise<void> {
+    return this.deleteRecord(STORE_SETTINGS, key);
+  }
+
+  /** Lists encrypted setting keys and write timestamps without decrypting values. */
+  public async listSettingRecords(prefix: string): Promise<Array<{ key: string; updatedAt: number }>> {
+    const db = this.db;
+    const masterKey = this.masterKey;
+    if (!db || !masterKey) throw new Error('DB not initialized');
+    const records = await new Promise<Array<{ key: string; updatedAt: number }>>((resolve, reject) => {
+      const tx = db.transaction(STORE_SETTINGS, 'readonly');
+      const request = tx.objectStore(STORE_SETTINGS).openCursor();
+      const matches: Array<{ key: string; updatedAt: number }> = [];
+      request.onsuccess = () => {
+        const cursor = request.result;
+        if (!cursor) return;
+        const record = cursor.value as StoredEncryptedRecord;
+        if (typeof record.key === 'string' && record.key.startsWith(prefix)) {
+          matches.push({ key: record.key, updatedAt: record.updatedAt });
+        }
+        cursor.continue();
+      };
+      request.onerror = () => reject(request.error);
+      tx.oncomplete = () => resolve(matches);
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error ?? new Error('Settings scan aborted'));
+    });
+    if (this.db !== db || this.masterKey !== masterKey) {
+      throw new Error('Database connection changed during settings scan.');
+    }
+    return records;
+  }
+
   private getAllRecords(storeName: string): Promise<StoredEncryptedRecord[]> {
     if (!this.db) return Promise.reject(new Error('DB not initialized'));
     return new Promise((resolve, reject) => {
@@ -380,8 +583,7 @@ export class EncryptedDatabase {
 
   public async exportSnapshot(): Promise<DatabaseSnapshot> {
     if (!this.db || !this.masterKey) throw new Error('DB not initialized');
-    await this.purgeExpiredMessages();
-
+    // Export preserves expired rows so attachment-aware cleanup can run after restore.
     const messages = await new Promise<DatabaseSnapshot['messages']>((resolve, reject) => {
       const tx = this.db!.transaction(STORE_MESSAGES, 'readonly');
       const req = tx.objectStore(STORE_MESSAGES).getAll();
@@ -396,6 +598,7 @@ export class EncryptedDatabase {
               timestamp: record.timestamp,
               payload: await decryptAESGCM(record.encryptedData, this.masterKey!),
               expiresAt: record.expiresAt,
+              cleanupPending: record.cleanupPending,
             });
           }
           resolve(output);
@@ -427,28 +630,108 @@ export class EncryptedDatabase {
   }
 
   public async importSnapshot(snapshot: DatabaseSnapshot): Promise<void> {
-    if (!this.db || !this.masterKey) throw new Error('DB not initialized');
+    const db = this.db;
+    const masterKey = this.masterKey;
+    if (!db || !masterKey) throw new Error('DB not initialized');
 
-    await this.clearAll();
+    // Validate the entire snapshot before touching the live database. A
+    // truncated or malformed backup must never clear otherwise recoverable data.
+    const isRecord = (value: unknown): value is Record<string, unknown> =>
+      value !== null && typeof value === 'object' && !Array.isArray(value);
+    const validateEntries = (entries: unknown, label: string): Array<{ key: string; value: unknown }> => {
+      if (!Array.isArray(entries) || entries.length > 100_000) {
+        throw new Error(`Backup contains invalid ${label} records`);
+      }
+      const seen = new Set<string>();
+      return entries.map((entry) => {
+        if (!isRecord(entry) || typeof entry.key !== 'string' ||
+            entry.key.length < 1 || entry.key.length > 2048 || seen.has(entry.key)) {
+          throw new Error(`Backup contains invalid or duplicate ${label} keys`);
+        }
+        seen.add(entry.key);
+        return { key: entry.key, value: entry.value };
+      });
+    };
 
-    for (const message of snapshot.messages) {
-      await this.saveEncryptedMessage(
-        message.chatId,
-        message.id,
-        message.payload,
-        message.expiresAt,
-      );
+    if (!isRecord(snapshot) || !Array.isArray(snapshot.messages) || snapshot.messages.length > 100_000) {
+      throw new Error('Backup contains invalid messages');
     }
-    for (const session of snapshot.sessions) {
-      await this.saveSession(session.key, session.value);
+    const messageIds = new Set<string>();
+    const messages = snapshot.messages.map((message) => {
+      if (!isRecord(message) || typeof message.id !== 'string' || !message.id ||
+          message.id.length > 512 || messageIds.has(message.id) ||
+          typeof message.chatId !== 'string' || !message.chatId || message.chatId.length > 512 ||
+          typeof message.payload !== 'string' || !Number.isFinite(message.timestamp) ||
+          (message.expiresAt !== undefined && !Number.isFinite(message.expiresAt)) ||
+          (message.cleanupPending !== undefined && typeof message.cleanupPending !== 'boolean')) {
+        throw new Error('Backup contains invalid or duplicate message records');
+      }
+      messageIds.add(message.id);
+      return message;
+    });
+    const sessions = validateEntries(snapshot.sessions, 'session');
+    const prekeys = validateEntries(snapshot.prekeys, 'prekey');
+    const settings = validateEntries(snapshot.settings, 'setting');
+
+    // Prepare ciphertext before opening the transaction. IndexedDB transactions
+    // can auto-close while WebCrypto awaits, so encryption must happen first.
+    const messageRecords = await Promise.all(messages.map(async (message): Promise<StoredEncryptedMessage> => ({
+      id: message.id,
+      chatId: message.chatId,
+      timestamp: message.timestamp,
+      expiresAt: message.expiresAt,
+      cleanupPending: message.cleanupPending,
+      encryptedData: await encryptAESGCM(message.payload, masterKey),
+    })));
+    const encryptEntries = async (entries: Array<{ key: string; value: unknown }>) =>
+      Promise.all(entries.map(async (entry): Promise<StoredEncryptedRecord> => {
+        let plaintext: string;
+        try {
+          plaintext = JSON.stringify(entry.value);
+        } catch {
+          throw new Error('Backup contains a non-serializable encrypted record');
+        }
+        if (plaintext === undefined) throw new Error('Backup contains an invalid encrypted record');
+        return {
+          key: entry.key,
+          encryptedData: await encryptAESGCM(plaintext, masterKey),
+          updatedAt: Date.now(),
+        };
+      }));
+    const [sessionRecords, prekeyRecords, settingRecords] = await Promise.all([
+      encryptEntries(sessions),
+      encryptEntries(prekeys),
+      encryptEntries(settings),
+    ]);
+
+    if (this.db !== db || this.masterKey !== masterKey) {
+      throw new Error('Database connection changed during backup restore.');
     }
-    for (const prekey of snapshot.prekeys) {
-      await this.savePreKeyStore(prekey.key, prekey.value);
-    }
-    for (const setting of snapshot.settings) {
-      await this.saveSetting(setting.key, setting.value);
-    }
-    await this.purgeExpiredMessages();
+
+    // One transaction swaps all stores. Any quota, constraint, or I/O failure
+    // aborts the transaction and preserves the previous database contents.
+    await new Promise<void>((resolve, reject) => {
+      const stores = [STORE_MESSAGES, STORE_SESSIONS, STORE_PREKEYS, STORE_SETTINGS];
+      const tx = db.transaction(stores, 'readwrite');
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error ?? new Error('Backup restore transaction failed'));
+      tx.onabort = () => reject(tx.error ?? new Error('Backup restore transaction aborted'));
+      try {
+        for (const storeName of stores) tx.objectStore(storeName).clear();
+        const messageStore = tx.objectStore(STORE_MESSAGES);
+        const sessionStore = tx.objectStore(STORE_SESSIONS);
+        const prekeyStore = tx.objectStore(STORE_PREKEYS);
+        const settingStore = tx.objectStore(STORE_SETTINGS);
+        messageRecords.forEach((record) => messageStore.put(record));
+        sessionRecords.forEach((record) => sessionStore.put(record));
+        prekeyRecords.forEach((record) => prekeyStore.put(record));
+        settingRecords.forEach((record) => settingStore.put(record));
+      } catch (error) {
+        tx.abort();
+        reject(error);
+      }
+    });
+    // Keep imported expired rows until the chat lifecycle can clean linked attachments.
   }
 
   private async clearStores(storeNames: string[]): Promise<void> {

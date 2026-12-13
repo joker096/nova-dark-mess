@@ -123,6 +123,7 @@ export async function unwrapMasterKey(pin: string): Promise<string | null> {
 export async function storeWrappedMasterKey(wrapped: string): Promise<void> {
   const kc = createKeychain();
   await kc.set(KEYCHAIN_SERVICE, WRAPPED_MASTER_KEY_KEY, wrapped);
+  unwrappedCache.clear();
 }
 
 /**

@@ -1,0 +1,133 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
+import { SharedMediaSection } from './SharedMediaSection';
+import { CONTACT_PROFILES, KATIE_SHARED_MEDIA } from '../data/mockMessengerData';
+
+vi.mock('../lib/media/imageThumbnail', () => ({
+  createThumbnail: vi.fn().mockResolvedValue('data:image/jpeg;base64,thumbnail'),
+}));
+
+vi.mock('./LazyMedia', () => ({
+  LazyMedia: ({ src, alt }: { src: string; alt: string }) => <img src={src} alt={alt} />,
+}));
+
+vi.mock('../context/LanguageContext', () => ({
+  useLanguage: () => ({ t: (key: string) => key }),
+}));
+
+const originalKatie = CONTACT_PROFILES.katie;
+const originalKatieMedia = [...KATIE_SHARED_MEDIA];
+
+describe('SharedMediaSection without seeded demo contacts', () => {
+  beforeEach(() => {
+    delete CONTACT_PROFILES.katie;
+    KATIE_SHARED_MEDIA.splice(0);
+  });
+
+  afterEach(() => {
+    CONTACT_PROFILES.katie = originalKatie;
+    KATIE_SHARED_MEDIA.splice(0, KATIE_SHARED_MEDIA.length, ...originalKatieMedia);
+    vi.unstubAllEnvs();
+  });
+
+  it('renders an empty gallery for a contact with no stored profile', () => {
+    expect(() =>
+      render(
+        <SharedMediaSection
+          messages={[]}
+          contactId="unknown-contact"
+          onClose={vi.fn()}
+        />,
+      ),
+    ).not.toThrow();
+
+    expect(screen.getByText(/photos & videos with chat\.newConversation/)).toBeTruthy();
+    expect(screen.getByText('No media found')).toBeTruthy();
+  });
+
+  it('exposes gallery tiles as keyboard-accessible buttons that open the lightbox', async () => {
+    vi.stubEnv('PROD', true);
+    render(
+      <SharedMediaSection
+        messages={[{ id: 'message-1', images: ['https://cdn.example/photo.jpg'], time: '10:00' } as any]}
+        contactId="unknown-contact"
+        onClose={vi.fn()}
+      />,
+    );
+
+    const tile = screen.getByRole('button', { name: 'Open image 1: Shared photo in chat' });
+    tile.focus();
+    tile.click();
+    expect(screen.getByText('Photo')).toBeTruthy();
+    expect(screen.getByText('1 / 1')).toBeTruthy();
+  });
+
+  it('refreshes the gallery after generating a missing image thumbnail', async () => {
+    vi.stubEnv('PROD', true);
+    render(
+      <SharedMediaSection
+        messages={[{ id: 'message-1', images: ['https://cdn.example/photo.jpg'], time: '10:00' } as any]}
+        contactId="unknown-contact"
+        onClose={vi.fn()}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByAltText('Shared photo in chat')).toHaveAttribute(
+        'src',
+        'data:image/jpeg;base64,thumbnail',
+      );
+    });
+  });
+
+  it('navigates by stable media identity and wraps at both ends', async () => {
+    vi.stubEnv('PROD', true);
+    const messages = [{ id: 'message-1', images: ['https://cdn.example/one.jpg', 'https://cdn.example/two.jpg'], time: '10:00' } as any];
+    render(<SharedMediaSection messages={messages} contactId="unknown-contact" onClose={vi.fn()} />);
+
+    screen.getByRole('button', { name: 'Open image 1: Shared photo in chat' }).click();
+    expect(screen.getByText('1 / 2')).toBeTruthy();
+
+    screen.getByRole('button', { name: 'Next media' }).click();
+    expect(screen.getByText('2 / 2')).toBeTruthy();
+    const activeImageAfterNext = screen.getAllByAltText('Shared photo in chat');
+    expect(activeImageAfterNext[activeImageAfterNext.length - 1]).toHaveAttribute('src', 'https://cdn.example/two.jpg');
+
+    screen.getByRole('button', { name: 'Next media' }).click();
+    expect(screen.getByText('1 / 2')).toBeTruthy();
+    const activeImageAfterWrap = screen.getAllByAltText('Shared photo in chat');
+    expect(activeImageAfterWrap[activeImageAfterWrap.length - 1]).toHaveAttribute('src', 'https://cdn.example/one.jpg');
+
+    screen.getByRole('button', { name: 'Previous media' }).click();
+    expect(screen.getByText('2 / 2')).toBeTruthy();
+    const activeImage = screen.getAllByAltText('Shared photo in chat');
+    expect(activeImage[activeImage.length - 1]).toHaveAttribute('src', 'https://cdn.example/two.jpg');
+  });
+
+  it('closes the lightbox when its selected media is removed from the chat', async () => {
+    vi.stubEnv('PROD', true);
+    const onClose = vi.fn();
+    const { rerender } = render(
+      <SharedMediaSection messages={[{ id: 'message-1', images: ['https://cdn.example/one.jpg'], time: '10:00' } as any]} contactId="unknown-contact" onClose={onClose} />,
+    );
+    screen.getByRole('button', { name: 'Open image 1: Shared photo in chat' }).click();
+    expect(screen.getByText('1 / 1')).toBeTruthy();
+
+    rerender(<SharedMediaSection messages={[]} contactId="unknown-contact" onClose={onClose} />);
+    await waitFor(() => expect(screen.queryByText('1 / 1')).toBeNull());
+  });
+
+  it('does not leak Katie demo media when the profile has no media in production mode', () => {
+    vi.stubEnv('PROD', true);
+    render(
+      <SharedMediaSection
+        messages={[]}
+        contactId="unknown-contact"
+        onClose={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText('0 photos & videos with chat.newConversation')).toBeTruthy();
+    expect(screen.getByText('No media found')).toBeTruthy();
+  });
+});

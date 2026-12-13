@@ -17,7 +17,7 @@ export interface NovaReactionPickerProps {
   /** Accessible name of the popup. */
   label: string;
   /** Emojis shown in the grid, in display order. */
-  emojis: string[];
+  emojis: readonly string[];
   /** Emojis the current user already reacted with. */
   selectedEmojis?: string[];
   onSelect: (emoji: string) => void;

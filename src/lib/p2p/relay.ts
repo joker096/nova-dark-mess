@@ -104,7 +104,11 @@ export class MeshRelay {
       if (sender(envelope)) return true;
     }
 
-    if (this.channel) {
+    // BroadcastChannel reaches only other tabs/WebViews on this device.
+    // It is not a remote or durable relay, so never treat a unicast message as
+    // accepted just because the local bus exists. Keep such ciphertext queued
+    // until a real direct peer route or a proper network relay is available.
+    if (this.channel && envelope.destination === RELAY_BROADCAST) {
       this.channel.postMessage(envelope);
       return true;
     }

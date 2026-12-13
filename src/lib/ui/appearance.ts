@@ -38,29 +38,33 @@ export function saveFabSide(side: FabSide): void {
 }
 
 export const ACCENT_COLORS: Record<'default' | 'sapphire' | 'amethyst' | 'emerald', string> = {
-  default: '#ff4e18',
-  sapphire: '#22d3ee',
-  amethyst: '#f472b6',
-  emerald: '#10B981',
+  default: '#326c70',
+  sapphire: '#668da0',
+  amethyst: '#b77a4b',
+  emerald: '#54836d',
 };
 
 const LIGHT_ACCENT_COLORS: Record<string, string> = {
-  '#ff4e18': '#f9551c',
-  '#22d3ee': '#0891b2',
-  '#f472b6': '#db2777',
-  '#10b981': '#059669',
+  '#326c70': '#28585b',
+  '#668da0': '#416e82',
+  '#b77a4b': '#98653f',
+  '#54836d': '#3d6c55',
 };
 
-/**
- * Accent used for text and icons (not for filled buttons). A saturated fill
- * that carries white text is too dark to read as an icon on the near-black
- * canvas, so the dark theme lifts it; the light theme reuses the deep tint.
- */
 const DARK_ACCENT_TEXT_COLORS: Record<string, string> = {
-  '#ff4e18': '#ff8a5c',
-  '#22d3ee': '#67e8f9',
-  '#f472b6': '#f9a8d4',
-  '#10b981': '#4ade9f',
+  '#326c70': '#83b3ae',
+  '#668da0': '#a0c5d0',
+  '#b77a4b': '#e0a46b',
+  '#54836d': '#8fbd9e',
+};
+
+// Normalize previously saved rose presets so an app update cannot restore
+// the retired pink accent behind the user's back.
+const LEGACY_ACCENT_COLORS: Record<string, string> = {
+  '#c13d62': ACCENT_COLORS.default,
+  '#f472b6': ACCENT_COLORS.amethyst,
+  '#a52e50': '#28585b',
+  '#db2777': '#98653f',
 };
 
 let selectedTheme: AppTheme = 'dark';
@@ -83,9 +87,9 @@ export function isFontSize(value: unknown): value is FontSize {
 export function readAppTheme(): AppTheme {
   try {
     const saved = localStorage.getItem(APP_THEME_KEY);
-    return saved === 'light' || saved === 'dark' ? saved : 'system';
+    return isAppTheme(saved) ? saved : 'dark';
   } catch {
-    return 'system';
+    return 'dark';
   }
 }
 
@@ -109,10 +113,12 @@ export function resolveTheme(theme: AppTheme): 'light' | 'dark' {
 function setAccentColorVariable(color: string): void {
   const isLight = document.documentElement.getAttribute('data-theme') === 'light';
   const key = color.toLowerCase();
-  const resolvedColor = isLight ? LIGHT_ACCENT_COLORS[key] ?? color : color;
+  const normalizedColor = LEGACY_ACCENT_COLORS[key] ?? color;
+  const normalizedKey = normalizedColor.toLowerCase();
+  const resolvedColor = isLight ? LIGHT_ACCENT_COLORS[normalizedKey] ?? normalizedColor : normalizedColor;
   const textColor = isLight
-    ? LIGHT_ACCENT_COLORS[key] ?? color
-    : DARK_ACCENT_TEXT_COLORS[key] ?? color;
+    ? LIGHT_ACCENT_COLORS[normalizedKey] ?? normalizedColor
+    : DARK_ACCENT_TEXT_COLORS[normalizedKey] ?? normalizedColor;
   document.documentElement.style.setProperty('--nova-accent-color', resolvedColor);
   document.documentElement.style.setProperty('--nova-accent-text', textColor);
 }

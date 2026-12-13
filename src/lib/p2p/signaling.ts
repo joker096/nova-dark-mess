@@ -119,9 +119,10 @@ export class P2PSignalingClient {
   }
 
   private verifyIncoming(message: SignalingMessage): boolean {
-    // Backward compatible: unsigned messages are accepted so older clients and
-    // test harnesses keep working. Signed messages are strictly verified.
-    if (!message.signature || !message.signingPublicKey) return true;
+    // Legacy unsigned traffic is accepted only by explicitly unkeyed clients.
+    // Once this client has an identity key, accepting unsigned signaling would
+    // allow spoofed call invites and ICE control messages.
+    if (!message.signature || !message.signingPublicKey) return !this.signingPublicKey;
     if (fingerprintFromSigningKey(message.signingPublicKey) !== message.senderFingerprint) {
       return false;
     }
@@ -183,14 +184,23 @@ export class P2PSignalingClient {
           }
           this.reconnectAttempts = 0;
           this.setStatus('connected');
-          this.flushOutbox();
           if (this.registerFingerprint) {
-            this.sendRaw({
+            if (!this.signingPrivateKey || !this.signingPublicKey) {
+              this.closedByUser = true;
+              this.setStatus('error');
+              socket.close(1008, 'SIGNING_REQUIRED');
+              return;
+            }
+            // Register before releasing queued signaling frames; the server
+            // will not route any frame until this signed proof succeeds.
+            void this.sendSignal({
               type: 'ping',
               senderFingerprint: this.registerFingerprint,
               targetFingerprint: this.registerFingerprint,
+              payload: {},
             });
           }
+          this.flushOutbox();
           if (!settled) {
             settled = true;
             resolve(true);
@@ -270,18 +280,16 @@ export class P2PSignalingClient {
     }
   }
 
-  private flushOutbox(): void {
-    if (!this.socket || this.socket.readyState !== WebSocket.OPEN) return;
-    while (this.outbox.length > 0) {
-      const message = this.outbox.shift()!;
-      this.socket.send(JSON.stringify(message));
-    }
-  }
-
-  public async sendSignal(message: SignalingMessage): Promise<void> {
+  private createSignedMessage(message: SignalingMessage): SignalingMessage {
+    // 53 bits from the platform CSPRNG: enough uniqueness for a bounded
+    // replay window without relying on wall-clock time as the nonce.
+    const random = new Uint32Array(2);
+    crypto.getRandomValues(random);
+    const nonce = (random[0] & 0x1fffff) * 0x100000000 + random[1];
     const outgoing: SignalingMessage = {
       ...message,
-      timestamp: message.timestamp ?? Date.now(),
+      timestamp: Date.now(),
+      nonce,
       signingPublicKey: this.signingPublicKey,
     };
 
@@ -290,19 +298,69 @@ export class P2PSignalingClient {
         ed25519.sign(this.canonicalMessage(outgoing), base64ToBuffer(this.signingPrivateKey)),
       );
     }
+    return outgoing;
+  }
+
+  private flushOutbox(): void {
+    const socket = this.socket;
+    if (!socket || socket.readyState !== WebSocket.OPEN) return;
+    while (this.outbox.length > 0) {
+      // Outbox entries may have waited offline. Re-sign at actual send time so
+      // the server's freshness window does not reject a legitimate retry.
+      // Keep the original queued entry until send() accepts the frame: a
+      // reconnect race can close the socket between the readyState check and
+      // send(), and shifting first would silently lose that signaling message.
+      const queued = this.outbox[0];
+      const message = this.createSignedMessage(queued);
+      try {
+        socket.send(JSON.stringify(message));
+      } catch {
+        if (this.socket === socket) {
+          this.setStatus('error');
+          try {
+            socket.close();
+          } catch {
+            this.socket = null;
+            this.scheduleReconnect();
+          }
+        }
+        return;
+      }
+      if (this.outbox[0] === queued) this.outbox.shift();
+    }
+  }
+
+  public async sendSignal(message: SignalingMessage): Promise<void> {
+    const outgoing = this.createSignedMessage(message);
 
     if (this.localChannel) {
       this.localChannel.postMessage(outgoing);
       return;
     }
 
-    if (this.socket && this.socket.readyState === WebSocket.OPEN) {
-      this.socket.send(JSON.stringify(outgoing));
-      return;
+    const socket = this.socket;
+    if (socket && socket.readyState === WebSocket.OPEN) {
+      try {
+        socket.send(JSON.stringify(outgoing));
+        return;
+      } catch {
+        // Treat a readyState/send race like an offline send. Preserve the
+        // original message so flushOutbox can re-sign it with a fresh nonce
+        // and timestamp after the socket reconnects.
+        this.outbox.push(message);
+        this.setStatus('error');
+        try {
+          socket.close();
+        } catch {
+          if (this.socket === socket) this.socket = null;
+          this.scheduleReconnect();
+        }
+        return;
+      }
     }
 
-    this.outbox.push(outgoing);
-    if (!this.socket && this.status !== 'connecting') {
+    this.outbox.push(message);
+    if (!socket && this.status !== 'connecting') {
       this.setStatus('disconnected');
     }
   }

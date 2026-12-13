@@ -126,9 +126,39 @@ describe('createThumbnail', () => {
     await expect(promise).rejects.toThrow('Canvas 2D context is unavailable');
   });
 
+
+  it('revokes a temporary Blob URL when thumbnail decoding is aborted', async () => {
+    const controller = new AbortController();
+    const promise = createThumbnail(new Blob(['image-bytes'], { type: 'image/jpeg' }), {
+      signal: controller.signal,
+    });
+    controller.abort();
+
+    await expect(promise).rejects.toMatchObject({ name: 'AbortError' });
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:mock-url');
+  });
+
+
+
+  it('revokes a temporary Blob URL if image construction throws', async () => {
+    vi.stubGlobal('Image', class {
+      constructor() { throw new Error('image allocation failed'); }
+    });
+    const blob = new Blob(['image-bytes'], { type: 'image/jpeg' });
+    await expect(createThumbnail(blob)).rejects.toThrow('image allocation failed');
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:mock-url');
+  });
+
+
+  it('rejects an image element that has already failed to load', async () => {
+    (mockImage as { complete: boolean }).complete = true;
+    Object.defineProperty(mockImage, 'naturalWidth', { configurable: true, value: 0 });
+    await expect(createThumbnail(mockImage)).rejects.toThrow('Failed to load image element');
+  });
+
   it('rejects when image fails to load', async () => {
     const promise = createThumbnail('data:image/png;base64=xxx');
     triggerError();
-    await expect(promise).rejects.toThrow('Failed to load image from');
+    await expect(promise).rejects.toThrow('Failed to load thumbnail image');
   });
 });

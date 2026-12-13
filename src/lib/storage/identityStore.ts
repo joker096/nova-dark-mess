@@ -40,8 +40,15 @@ async function getOrCreateDeviceMaterial(): Promise<{ secret: string; salt: Uint
 
 async function getDeviceKey(): Promise<CryptoKey> {
   if (!cachedDeviceKey) {
-    const { secret, salt } = await getOrCreateDeviceMaterial();
-    cachedDeviceKey = deriveKeyFromRandomSecret(secret, salt);
+    cachedDeviceKey = (async () => {
+      const { secret, salt } = await getOrCreateDeviceMaterial();
+      return deriveKeyFromRandomSecret(secret, salt);
+    })().catch((error: unknown) => {
+      // A failed native-keychain lookup is retryable. Do not permanently cache
+      // a rejected promise and make all subsequent recovery attempts fail.
+      cachedDeviceKey = null;
+      throw error;
+    });
   }
   return cachedDeviceKey;
 }
@@ -61,34 +68,55 @@ export function isStoredIdentity(value: unknown): value is UserIdentity {
 }
 
 export async function loadStoredIdentity(): Promise<UserIdentity | null> {
-  try {
-    const raw = localStorage.getItem(IDENTITY_KEY);
-    if (raw) {
-      const encrypted = JSON.parse(raw) as EncryptedData;
-      const plaintext = await decryptAESGCM(encrypted, await getDeviceKey());
-      const identity = JSON.parse(plaintext);
-      if (isStoredIdentity(identity)) return identity;
+  // Read errors must propagate. Treating an inaccessible keychain as an empty
+  // store would let startup generate a replacement identity and strand the
+  // user's existing encrypted conversations.
+  const raw = localStorage.getItem(IDENTITY_KEY);
+  if (raw !== null) {
+    let encrypted: EncryptedData;
+    try {
+      encrypted = JSON.parse(raw) as EncryptedData;
+    } catch (error) {
+      throw new Error('Stored identity record is malformed; refusing to replace it.', { cause: error });
     }
-  } catch {
-    return null;
+
+    let plaintext: string;
+    try {
+      plaintext = await decryptAESGCM(encrypted, await getDeviceKey());
+    } catch (error) {
+      throw new Error('Stored identity could not be decrypted; refusing to replace it.', { cause: error });
+    }
+
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(plaintext);
+    } catch (error) {
+      throw new Error('Stored identity payload is malformed; refusing to replace it.', { cause: error });
+    }
+    if (!isStoredIdentity(parsed)) {
+      throw new Error('Stored identity payload is invalid; refusing to replace it.');
+    }
+    return parsed;
   }
 
+  const legacy = localStorage.getItem(LEGACY_IDENTITY_KEY);
+  if (legacy === null) return null;
+
+  let parsed: unknown;
   try {
-    const legacy = localStorage.getItem(LEGACY_IDENTITY_KEY);
-    if (legacy) {
-      const parsed = JSON.parse(legacy);
-      if (isStoredIdentity(parsed)) {
-        await saveStoredIdentity(parsed);
-        localStorage.removeItem(LEGACY_IDENTITY_KEY);
-        return parsed;
-      }
-      localStorage.removeItem(LEGACY_IDENTITY_KEY);
-    }
-  } catch {
-    localStorage.removeItem(LEGACY_IDENTITY_KEY);
+    parsed = JSON.parse(legacy);
+  } catch (error) {
+    throw new Error('Legacy identity record is malformed; it was preserved for recovery.', { cause: error });
+  }
+  if (!isStoredIdentity(parsed)) {
+    throw new Error('Legacy identity record is invalid; it was preserved for recovery.');
   }
 
-  return null;
+  // Migration is committed only after the native key store accepted the new
+  // encrypted record. saveStoredIdentity removes the legacy copy on success;
+  // any failure leaves the only recoverable identity untouched.
+  await saveStoredIdentity(parsed);
+  return parsed;
 }
 
 export async function saveStoredIdentity(identity: UserIdentity): Promise<void> {
@@ -109,9 +137,6 @@ export function clearStoredIdentity(): void {
  * decrypted" (creating a new one would destroy the user's key).
  */
 export async function hasStoredIdentityRecord(): Promise<boolean> {
-  try {
-    return localStorage.getItem(IDENTITY_KEY) !== null;
-  } catch {
-    return false;
-  }
+  // Storage exceptions are not equivalent to an empty identity store.
+  return localStorage.getItem(IDENTITY_KEY) !== null;
 }

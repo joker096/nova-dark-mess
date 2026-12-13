@@ -16,31 +16,37 @@ How "who is online" works and what the relay can and cannot learn.
 
 With sharing enabled, each heartbeat (once per minute) sends:
 
-```json
-POST /api/presence
-{ "fingerprint": "ph1.<32 hex chars>", "ttlMs": 120000 }
-```
+- the presence identifier (raw fingerprint or the `ph1.` hash);
+- the Ed25519 signing public key and signature proving control of that key;
+- the requested TTL and a signed timestamp.
 
-Nothing else — no name, no IP-derived identifier beyond the connection itself,
-no message content. The server keeps an in-memory `id → { lastSeen, ttlMs }`
-map and deletes entries after the TTL; it stores no history.
+The server verifies that the public key derives the supplied raw fingerprint or
+hashed presence identifier, verifies the signature and rejects stale or
+replayed heartbeats. It rate-limits writes and reads, caps the in-memory map at
+5,000 entries and removes expired entries. It stores no presence history.
 
-## Hashing
+No name or message content is sent. The network connection itself necessarily
+exposes the source IP address to the relay operator.
 
-`presenceIdFor` computes `SHA-256("nova-presence:" + fingerprint)` and sends
-the first 32 hex characters prefixed with `ph1.`. Consequences:
+## Hashing and its limit
 
-- The relay cannot map a presence id back to a fingerprint, invite link,
-  relay destination address or safety number.
-- Two devices that both know a fingerprint compute the same hash, so contact
-  discovery on the mesh map keeps working: `resolvePresenceIds` hashes every
-  locally known fingerprint and matches it against the relay's list.
-- Ids of peers you do **not** know stay opaque and are dropped — the relay
-  list can never introduce a new, un-hashable identity to the client.
-- The hash is not a strong pseudonym: an attacker who already knows a small
-  set of candidate fingerprints can test them (dictionary attack). That is why
-  hashing is paired with opt-in sharing — the list only exists if you send a
-  heartbeat at all.
+`presenceIdFor` computes
+`SHA-256("nova-presence:" + fingerprint)` and sends the first 32 hex
+characters prefixed with `ph1.`. The public key is also sent so the server
+can verify proof of possession. Because the account fingerprint is derived
+from that public key, the relay operator can derive the underlying fingerprint
+from the request.
+
+Therefore hashing obscures the identifier in the presence list and from
+casual inspection, but **does not provide anonymity or unlinkability from the
+relay operator**. A relay operator can correlate the heartbeat with the
+identity fingerprint. Treat presence sharing as disclosure of online timing
+and identity metadata to the relay. Sharing remains opt-in and off by default.
+If that disclosure is unacceptable, leave sharing off.
+
+Peers that know a contact fingerprint can still calculate the hashed presence
+identifier locally and match it against the relay list. Unknown hashed IDs are
+not resolved into new identities by the client.
 
 ## TTL trade-off
 

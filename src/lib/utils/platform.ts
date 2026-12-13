@@ -59,8 +59,8 @@ export function getPlatform(): 'ios' | 'android' | 'windows' | 'macos' | 'linux'
  * Check if background fetch is supported
  */
 export function isBackgroundFetchSupported(): boolean {
-  if (isTauri()) return true; // Native background fetch
-  return 'BackgroundFetchManager' in window;
+  // Native Tauri currently supports resume sync only, not OS-scheduled fetch.
+  return !isTauri() && 'BackgroundFetchManager' in window;
 }
 
 /**

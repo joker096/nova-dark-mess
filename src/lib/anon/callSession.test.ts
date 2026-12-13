@@ -3,7 +3,7 @@ import type { AnonCallSnapshot } from './callSession';
 
 const media = vi.hoisted(() => ({
   last: null as null | {
-    options: { mode: string; localFingerprint: string; peerFingerprint: string };
+    options: { mode: string; localFingerprint: string; peerFingerprint: string; icePolicy?: string; iceServers?: RTCIceServer[] };
     started: boolean;
     ended: boolean;
   },
@@ -13,9 +13,9 @@ vi.mock('../p2p/mediaCall', () => {
   class FakeP2PMediaCall {
     public started = false;
     public ended = false;
-    public readonly options: { mode: string; localFingerprint: string; peerFingerprint: string };
+    public readonly options: { mode: string; localFingerprint: string; peerFingerprint: string; icePolicy?: string; iceServers?: RTCIceServer[] };
 
-    constructor(options: { mode: string; localFingerprint: string; peerFingerprint: string }) {
+    constructor(options: { mode: string; localFingerprint: string; peerFingerprint: string; icePolicy?: string; iceServers?: RTCIceServer[] }) {
       this.options = options;
       media.last = this;
     }
@@ -105,6 +105,22 @@ describe('AnonCallSession', () => {
     expect(media.last?.options.localFingerprint).toBe('b');
     expect(media.last?.options.peerFingerprint).toBe('a');
     expect(parseAnonCallMessage(sent[0])?.kind).toBe('accept');
+  });
+
+  it('keeps anonymous calls relay-only even when no TURN server is configured', async () => {
+    const { session } = setup();
+    (session as any).options.icePolicy = 'relay-only';
+    session.handle({
+      __novaCall: 1,
+      kind: 'invite',
+      callId: 'call_privacy_1',
+      mode: 'voice',
+    });
+
+    await session.accept();
+    await vi.waitFor(() => expect(media.last?.started).toBe(true));
+    expect(media.last?.options.icePolicy).toBe('relay-only');
+    expect(media.last?.options.iceServers).toBeUndefined();
   });
 
   it('declines an incoming call', async () => {

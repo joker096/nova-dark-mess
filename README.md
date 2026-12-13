@@ -36,7 +36,7 @@ npm run android:release
 ### Сборка Android
 
 ```powershell
-# Релизный AAB (для Google Play). Ключ один — play-upload-key.jks,
+# Релизный AAB (для Google Play). Используйте одобренный Upload Key из keystore.properties или GitHub Actions Secrets,
 # параметры читаются из keystore.properties/.env, явные аргументы не нужны.
 .\scripts\deploy-android.ps1 -Version 1.0.1 -Channel release
 

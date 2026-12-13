@@ -12,7 +12,7 @@ param(
   [string]$Channel = 'release',
 
   # Keystore selection order: explicit args > keystore.properties >
-  # ANDROID_KEYSTORE_PATH/KEYSTORE_PATH > play-upload-key.jks (the only key).
+  # ANDROID_KEYSTORE_PATH/KEYSTORE_PATH > legacy root fallback. Prefer the approved key via properties or CI secrets.
   # Passwords are never logged.
   [string]$KeystorePath = '',
   [string]$KeystorePassword = '',
@@ -20,29 +20,59 @@ param(
   [string]$KeyPassword = '',
 
   [switch]$SkipTests,
-  [switch]$SkipLint,
-
-  # Play rejects any AAB signed with another key, so the build refuses to run on
-  # a foreign key unless you pass -AllowKeyChange (only after requesting an
-  # upload key reset in Play).
-  [switch]$AllowKeyChange
+  [switch]$SkipLint
 )
 
 $ErrorActionPreference = 'Stop'
+if ($Version -notmatch '^\d+\.\d+\.\d+$') {
+  throw "Version must use semantic x.y.z format; received '$Version'."
+}
 $ROOT = Resolve-Path (Join-Path $PSScriptRoot '..')
+$PACKAGE_JSON = Join-Path $ROOT 'package.json'
 $TAURI_CONF = Join-Path $ROOT 'src-tauri\tauri.conf.json'
 $CARGO_TOML = Join-Path $ROOT 'src-tauri\Cargo.toml'
 $RELEASE_NOTES = Join-Path $ROOT 'RELEASE_NOTES.md'
 $ANDROID_DIR = Join-Path $ROOT 'src-tauri\gen\android'
+
+# Keep the already-published Google Play package ID stable for app updates.
+# Debug/emulator builds use the separate .debug application ID suffix.
+if ($Channel -eq 'release') {
+  $releaseIdGuard = Join-Path $PSScriptRoot 'check-android-release-id.mjs'
+  if (-not (Test-Path -LiteralPath $releaseIdGuard)) {
+    throw "Android release guard is missing: $releaseIdGuard"
+  }
+  & node $releaseIdGuard
+  if ($LASTEXITCODE -ne 0) {
+    throw "Google Play release blocked: choose and synchronize the permanent Android Application ID before building an AAB."
+  }
+
+  $currentPackageVersion = (Get-Content -LiteralPath $PACKAGE_JSON -Raw | ConvertFrom-Json).version
+  try {
+    $requestedVersion = [version]$Version
+    $currentVersion = [version]$currentPackageVersion
+  } catch {
+    throw "Cannot compare release version '$Version' with package.json version '$currentPackageVersion'."
+  }
+  if ($requestedVersion -le $currentVersion) {
+    throw "Release version $Version must be greater than package.json version $currentPackageVersion to avoid a duplicate or downgraded Google Play versionCode."
+  }
+  $lastPublishedVersion = [version]$LAST_PUBLISHED_PLAY_VERSION
+  if ($requestedVersion -le $lastPublishedVersion) {
+    throw "Release version $Version must be greater than the last published Google Play version $LAST_PUBLISHED_PLAY_VERSION. Update the version only after confirming the highest uploaded versionCode in Play Console."
+  }
+}
+
 $KEYSTORE_PROPS = Join-Path $ANDROID_DIR 'keystore.properties'
 $DEFAULT_KEYSTORE = Join-Path $ROOT 'play-upload-key.jks'
 $ARTIFACTS = Join-Path $ROOT 'dist\android'
 
 # Google Play upload key (alias `messandanger`). This is the ONLY keystore in
 # the project: Play ties every future upload to this SHA-1.
-$EXPECTED_UPLOAD_SHA1 = '5E:1B:A8:21:E0:80:EE:36:C8:27:FE:CE:9E:83:59:F4:AC:46:90:E4'
-$EXPECTED_UPLOAD_SHA256 = '13:36:84:83:A8:79:06:AD:1A:61:97:86:91:03:9A:BA:DE:F0:70:E7:1C:9B:52:8E:E4:73:A2:73:A3:9F:86:3D'
+$EXPECTED_UPLOAD_SHA1 = 'FB:7A:94:21:B4:CE:82:1D:7B:43:94:2B:4F:BF:08:BB:C5:68:3D:44'
+$EXPECTED_UPLOAD_SHA256 = 'EB:4E:9B:87:7D:A0:3E:CF:F2:A6:0D:D4:91:C0:A2:39:61:60:08:58:8A:A4:BA:47:D7:E5:F9:90:EE:B5:F8:AC'
 $EXPECTED_UPLOAD_ALIAS = 'messandanger'
+# Last version already published to Google Play; update this constant only after a store release.
+$LAST_PUBLISHED_PLAY_VERSION = '1.0.81'
 
 $keystoreProps = @{}
 if (Test-Path -LiteralPath $KEYSTORE_PROPS) {
@@ -67,7 +97,7 @@ if ($propsStoreFile) {
 }
 
 if ((Test-Path -LiteralPath $KEYSTORE_PROPS) -and -not $propsStoreFile -and -not $KeystorePath) {
-  Write-Error "keystore.properties не содержит storeFile. Восстановите файл: storeFile=../../../play-upload-key.jks, alias messandanger."
+  Write-Error "keystore.properties не содержит storeFile. Укажите путь к новому одобренному Upload Key JKS и alias messandanger."
   exit 1
 }
 
@@ -204,7 +234,7 @@ Write-Host "   NDK: $env:ANDROID_NDK_HOME" -ForegroundColor Green
 if ($Channel -eq 'release') {
   Write-Host "   Upload key: $resolvedKeystorePath (alias: $resolvedKeyAlias)" -ForegroundColor Green
   if (-not (Test-Path -LiteralPath $resolvedKeystorePath)) {
-    Write-Error "Keystore не найден: $resolvedKeystorePath. Единственный ключ — play-upload-key.jks в корне проекта; восстановите его из резервной копии или задайте ANDROID_KEYSTORE_PATH. Создавать новый ключ нельзя: Play его не примет."
+    Write-Error "Upload Key JKS не найден: $resolvedKeystorePath. Укажите путь к одобренному ключу через keystore.properties или ANDROID_KEYSTORE_PATH."
     exit 1
   }
   if (-not $resolvedKeystorePassword) {
@@ -226,11 +256,8 @@ if ($Channel -eq 'release') {
   $selectedSha1 = (($keytoolCheck | Select-String -Pattern 'SHA1:' | Select-Object -First 1).Line -replace '^.*SHA1:\s*', '').Trim().ToUpperInvariant()
   Write-Host "   SHA-1 ключа: $selectedSha1" -ForegroundColor Green
   if ($selectedSha1 -ne $EXPECTED_UPLOAD_SHA1) {
-    if (-not $AllowKeyChange) {
-      Write-Error "Выбран НЕ Play upload-ключ ($resolvedKeystorePath, alias '$resolvedKeyAlias'). Play примет только SHA-1 $EXPECTED_UPLOAD_SHA1 (alias '$EXPECTED_UPLOAD_ALIAS'), а у этого ключа $selectedSha1. Укажите -KeystorePath play-upload-key.jks -KeyAlias messandanger (пароль: BUBBLEWRAP_KEYSTORE_PASSWORD) или, если ключ действительно меняется, запросите upload key reset в Play Console и повторите с -AllowKeyChange."
-      exit 1
-    }
-    Write-Warning "Ключ не совпадает с Play upload-ключом ($selectedSha1). Сборка продолжена из-за -AllowKeyChange; Play отклонит AAB, пока ключ не сброшен."
+    Write-Error "Выбран не зарегистрированный Google Play upload key ($resolvedKeystorePath, alias '$resolvedKeyAlias'). Ожидается SHA-1 $EXPECTED_UPLOAD_SHA1 (alias '$EXPECTED_UPLOAD_ALIAS'); получен $selectedSha1. После официального upload key reset обновите ожидаемые SHA-1/SHA-256 в обоих AAB validation scripts."
+    exit 1
   }
   # Export the canonical names consumed by app/build.gradle.kts, so Gradle
   # signs the release bundle with the same key this script verifies.
@@ -249,6 +276,16 @@ Write-Host "`n[3/7] Обновление версий (tauri.conf.json, Cargo.to
 $conf = Get-Content $TAURI_CONF -Raw | ConvertFrom-Json
 $conf.version = $Version
 $conf | ConvertTo-Json -Depth 10 | Set-Content $TAURI_CONF
+
+# Keep npm, Tauri and Rust package versions in lockstep for repeatable releases.
+$packageContent = Get-Content -LiteralPath $PACKAGE_JSON -Raw
+$packageVersionPattern = [regex]::new('("version"\s*:\s*")[^"]+(")')
+$updatedPackageContent = $packageVersionPattern.Replace($packageContent, ('$1' + $Version + '$2'), 1)
+if ($updatedPackageContent -eq $packageContent) {
+  Write-Error "Не удалось обновить корневую version в package.json."
+  exit 1
+}
+Set-Content -LiteralPath $PACKAGE_JSON -Value $updatedPackageContent -NoNewline
 
 $cargo = Get-Content $CARGO_TOML -Raw
 $cargo -replace '^version = ".*"$', "version = `"$Version`"" | Set-Content $CARGO_TOML
@@ -437,7 +474,7 @@ if ($Channel -eq 'release') {
     exit 1
   }
 
-  if (-not $AllowKeyChange -and $artifactFingerprint -ne $EXPECTED_UPLOAD_SHA256) {
+  if ($artifactFingerprint -ne $EXPECTED_UPLOAD_SHA256) {
     Write-Error "AAB подписан не Play upload-ключом (artifact=$artifactFingerprint, ожидался $EXPECTED_UPLOAD_SHA256). Play ответит 'Набор App Bundle подписан с помощью неправильного ключа'. Артефакт не скопирован в $ARTIFACTS."
     exit 1
   }

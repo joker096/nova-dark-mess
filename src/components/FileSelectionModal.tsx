@@ -14,6 +14,7 @@ import { LazyMedia } from './LazyMedia';
 import { mediaCache } from '../lib/media/mediaCache';
 import { createThumbnail } from '../lib/media/imageThumbnail';
 import { compressVideo } from '../lib/media/videoCompress';
+import { readImageFile } from '../lib/ui/image';
 
 interface FileSelectionModalProps {
   isOpen: boolean;
@@ -22,10 +23,14 @@ interface FileSelectionModalProps {
     text?: string;
     images?: string[];
     document?: DocumentAttachment;
+    files?: File[];
+    file?: File;
   }) => void;
   onStageAttachment: (payload: {
     images?: string[];
     document?: DocumentAttachment;
+    files?: File[];
+    file?: File;
   }) => void;
 }
 
@@ -35,6 +40,7 @@ interface SimulatedImage {
   url: string;
   size: string;
   dimensions: string;
+  file?: File;
 }
 
 interface SimulatedDoc {
@@ -43,6 +49,7 @@ interface SimulatedDoc {
   size: string;
   type: 'pdf' | 'doc' | 'sheet' | 'zip' | 'other';
   date: string;
+  file?: File;
 }
 
 const SIMULATED_IMAGES: SimulatedImage[] = [
@@ -138,9 +145,12 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
   const [selectedImageIds, setSelectedImageIds] = useState<string[]>(['img1']);
   const [selectedDocId, setSelectedDocId] = useState<string | null>(null);
   const [caption, setCaption] = useState('');
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  // Generated thumbnails keyed by image URL, cached in mediaCache for reuse.
+  // Generated preview URLs belong to this modal instance and are revoked on unmount.
   const thumbnailsRef = useRef<Map<string, string>>(new Map());
+  const previewObjectUrlsRef = useRef<Set<string>>(new Set());
+  const [, setThumbnailVersion] = useState(0);
 
   const toggleImageSelect = (id: string) => {
     setSelectedDocId(null);
@@ -163,13 +173,28 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Compress video before it enters the chat so large camera recordings
-    // actually finish uploading over slow P2P links. Other file types pass
-    // through unchanged.
-    const fileToUpload = file.type.startsWith('video/') ? await compressVideo(file) : file;
+    setUploadError(null);
+    let fileToUpload: File;
+    try {
+      // Compress video before it enters the chat so large camera recordings
+      // actually finish uploading over slow P2P links. Other file types pass
+      // through unchanged.
+      fileToUpload = file.type.startsWith('video/') ? await compressVideo(file) : file;
+    } catch {
+      setUploadError('Не удалось подготовить видео. Попробуйте другой файл.');
+      e.target.value = '';
+      return;
+    }
 
     if (fileToUpload.type.startsWith('image/')) {
-      const blobUrl = URL.createObjectURL(fileToUpload);
+      let blobUrl: string;
+      try {
+        blobUrl = await readImageFile(fileToUpload);
+      } catch {
+        setUploadError('Не удалось прочитать изображение. Попробуйте другой файл.');
+        e.target.value = '';
+        return;
+      }
       const customId = 'custom-' + Date.now();
       SIMULATED_IMAGES.unshift({
         id: customId,
@@ -177,6 +202,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
         url: blobUrl,
         size: `${(fileToUpload.size / (1024 * 1024)).toFixed(1)} MB`,
         dimensions: 'Uploaded Image',
+        file: fileToUpload,
       });
       setActiveTab('images');
       setSelectedDocId(null);
@@ -196,11 +222,13 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
         size: `${(file.size / (1024 * 1024)).toFixed(1)} MB`,
         type: docType,
         date: 'Just now',
+        file: fileToUpload,
       });
       setActiveTab('documents');
       setSelectedImageIds([]);
       setSelectedDocId(customId);
     }
+    e.target.value = '';
   };
 
   // Generate and cache thumbnails for images so the picker renders small
@@ -213,10 +241,12 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
       if (cancelled) break;
       const cached = mediaCache.get(img.url);
       if (cached) {
-        thumbnailsRef.current.set(
-          img.url,
-          URL.createObjectURL(new Blob([cached.data as unknown as ArrayBuffer], { type: cached.mime }))
+        const previewUrl = URL.createObjectURL(
+          new Blob([cached.data.buffer.slice(cached.data.byteOffset, cached.data.byteOffset + cached.data.byteLength) as ArrayBuffer], { type: cached.mime })
         );
+        // Preview object URLs are revoked by the effect cleanup below.
+        previewObjectUrlsRef.current.add(previewUrl);
+        thumbnailsRef.current.set(img.url, previewUrl);
         continue;
       }
       if (thumbnailsRef.current.has(img.url)) continue;
@@ -228,16 +258,25 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
               maxHeight: 120,
               quality: 0.5,
             });
-            if (!cancelled) thumbnailsRef.current.set(img.url, dataUrl);
+            if (!cancelled) {
+              thumbnailsRef.current.set(img.url, dataUrl);
+              setThumbnailVersion((version) => version + 1);
+            }
           } catch {
             /* decode/fetch failed: fall back to full url */
           }
         })()
       );
     }
-    void Promise.all(pending);
+    void Promise.all(pending).then(() => {
+      if (!cancelled) setThumbnailVersion((version) => version + 1);
+    });
     return () => {
       cancelled = true;
+      for (const objectUrl of previewObjectUrlsRef.current) {
+        URL.revokeObjectURL(objectUrl);
+      }
+      previewObjectUrlsRef.current.clear();
     };
   }, []);
 
@@ -249,6 +288,19 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
 
   const hasSelected = selectedImageIds.length > 0 || selectedDocId !== null;
 
+  const releasePickerFileReferences = () => {
+    // The module-level demo collections outlive this modal. Do not let them
+    // retain user-selected File objects after the callback has taken ownership.
+    SIMULATED_IMAGES.forEach((image) => { image.file = undefined; });
+    SIMULATED_DOCS.forEach((doc) => { doc.file = undefined; });
+  };
+
+  const handleClose = () => {
+    releasePickerFileReferences();
+    onClose();
+  };
+
+
   const handleStage = () => {
     if (!hasSelected) return;
 
@@ -259,6 +311,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
 
       onStageAttachment({
         images: chosenImages,
+        files: SIMULATED_IMAGES.filter((img) => selectedImageIds.includes(img.id) && img.file).map((img) => img.file!),
       });
     } else if (selectedDocId) {
       const chosenDoc = SIMULATED_DOCS.find((d) => d.id === selectedDocId);
@@ -269,9 +322,11 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
             size: chosenDoc.size,
             type: chosenDoc.type,
           },
+          file: chosenDoc.file,
         });
       }
     }
+    releasePickerFileReferences();
     onClose();
   };
 
@@ -286,6 +341,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
       onSendAttachment({
         text: caption.trim() || undefined,
         images: chosenImages,
+        files: SIMULATED_IMAGES.filter((img) => selectedImageIds.includes(img.id) && img.file).map((img) => img.file!),
       });
     } else if (selectedDocId) {
       const chosenDoc = SIMULATED_DOCS.find((d) => d.id === selectedDocId);
@@ -297,9 +353,11 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
             size: chosenDoc.size,
             type: chosenDoc.type,
           },
+          file: chosenDoc.file,
         });
       }
     }
+    releasePickerFileReferences();
     setCaption('');
     onClose();
   };
@@ -307,7 +365,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
   const getDocTypeBadge = (type: string) => {
     switch (type) {
       case 'pdf':
-        return <span className="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30">PDF</span>;
+        return <span className="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-[var(--danger-soft)] text-[var(--danger)] border border-[var(--danger)]/30">PDF</span>;
       case 'doc':
         return <span className="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-blue-500/20 text-blue-400 border border-blue-500/30">DOC</span>;
       case 'sheet':
@@ -320,7 +378,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
   };
 
   return (
-    <ModalOverlay isOpen={isOpen} onClose={onClose} showCloseButton={false}>
+    <ModalOverlay isOpen={isOpen} onClose={handleClose} showCloseButton={false}>
       <div className="bg-[#141520] border border-white/10 rounded-[28px] max-w-lg w-full overflow-hidden shadow-2xl flex flex-col max-h-[85vh] animate-in zoom-in-95 duration-200">
         {/* Header */}
         <div className="p-4 border-b border-white/10 flex items-center justify-between shrink-0 bg-[#171824]/90">
@@ -335,7 +393,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
           </div>
 
           <button
-            onClick={onClose}
+            onClick={handleClose}
             className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 text-white/60 hover:text-white flex items-center justify-center transition cursor-pointer"
             title="Close"
           >
@@ -374,8 +432,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
           <input
             ref={fileInputRef}
             type="file"
-            multiple
-            accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.zip"
+            accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.zip"
             onChange={handleDeviceFileUpload}
             className="hidden"
           />
@@ -393,6 +450,11 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
 
         {/* Content Body */}
         <div className="flex-1 overflow-y-auto p-4 space-y-3">
+          {uploadError && (
+            <p role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">
+              {uploadError}
+            </p>
+          )}
           {activeTab === 'images' ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
               {SIMULATED_IMAGES.map((img) => {

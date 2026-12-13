@@ -21,7 +21,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
 
       - name: Install dependencies
@@ -39,6 +39,7 @@ jobs:
           pod setup --silent || true
 
       - name: Check Xcode version (16+ required for 16 KB memory pages)
+        shell: pwsh
         run: |
           $xcodeVersion = xcodebuild -version | Select-Object -First 1
           Write-Host $xcodeVersion

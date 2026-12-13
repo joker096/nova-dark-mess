@@ -1,19 +1,18 @@
 /**
  * Background Fetch Service
  *
- * Handles background data synchronization for:
- * - New messages (when app is backgrounded)
+ * Handles best-effort data synchronization for:
+ * - New messages when the app resumes
  * - Contact updates
  * - Channel posts
  * - Mesh network presence
  *
  * Uses:
- * - Tauri background-fetch plugin on native
+ * - Foreground/resume sync on native (Tauri 2 has no supported background-fetch plugin)
  * - Web Background Fetch API on browsers (limited support)
  * - Periodic sync as fallback
  */
 
-import { invoke } from '@tauri-apps/api/core';
 import { isTauri } from '../utils/platform';
 
 // Type extensions for experimental web APIs
@@ -70,24 +69,25 @@ export async function registerBackgroundFetch(): Promise<boolean> {
 }
 
 /**
- * Native background fetch (Tauri plugin)
+ * Native resume sync.
+ *
+ * There is no supported Tauri 2 background-fetch plugin in crates.io. Do not
+ * register a phantom plugin or claim OS-scheduled work: run pending sync
+ * callbacks when the WebView becomes active again instead.
  */
 async function registerNativeBackgroundFetch(): Promise<boolean> {
   try {
-    // The Tauri plugin handles the native registration
-    // We just need to set up the callback handler
-    const { listen } = await import('@tauri-apps/api/event');
-
-    // Listen for background fetch trigger
-    await listen('background-fetch', async () => {
-      console.log('[BackgroundFetch] Triggered');
-      await runSyncCallbacks();
-    });
-
+    const syncOnResume = () => {
+      if (document.visibilityState === 'visible') {
+        void runSyncCallbacks();
+      }
+    };
+    window.addEventListener('focus', syncOnResume);
+    document.addEventListener('visibilitychange', syncOnResume);
     backgroundFetchRegistered = true;
     return true;
   } catch (error) {
-    console.error('[BackgroundFetch] Native registration failed:', error);
+    console.error('[BackgroundFetch] Native resume sync registration failed:', error);
     return false;
   }
 }
@@ -121,7 +121,7 @@ async function registerWebBackgroundFetch(): Promise<boolean> {
       'nova-sync',
       [new Request(new URL('/favicon.ico', window.location.href), { cache: 'no-store' })],
       {
-        title: 'Nova Messenger Sync',
+        title: 'Mess&Anger Sync',
         icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }],
         downloadTotal: 0,
       },
@@ -204,17 +204,8 @@ async function runSyncCallbacks(): Promise<void> {
  * Trigger immediate background sync (for testing or manual refresh)
  */
 export async function triggerBackgroundSync(): Promise<void> {
-  if (isTauri()) {
-    try {
-      await invoke('plugin:background-fetch|trigger');
-    } catch (error) {
-      console.error('[BackgroundFetch] Native trigger failed:', error);
-      // Fallback to running callbacks directly
-      await runSyncCallbacks();
-    }
-  } else {
-    await runSyncCallbacks();
-  }
+  // Trigger the same safe foreground sync path on both native and web.
+  await runSyncCallbacks();
 }
 
 /**
@@ -225,20 +216,18 @@ export function isBackgroundFetchActive(): boolean {
 }
 
 /**
- * Configure background fetch options
+ * Configure optional background sync.
+ *
+ * Native Tauri currently has no OS-scheduled background-fetch provider, so
+ * options are intentionally not forwarded to a nonexistent native command.
  */
 export async function configureBackgroundFetch(options: {
-  minimumInterval?: number; // milliseconds
+  minimumInterval?: number;
   enableOnMobile?: boolean;
   enableOnDesktop?: boolean;
 }): Promise<void> {
   if (isTauri()) {
-    try {
-      await invoke('plugin:background-fetch|configure', {
-        minimumInterval: options.minimumInterval || 15 * 60 * 1000, // 15 minutes default
-      });
-    } catch (error) {
-      console.error('[BackgroundFetch] Configure failed:', error);
-    }
+    void options;
+    console.info('[BackgroundFetch] Native sync runs when the app resumes; OS scheduling is unavailable.');
   }
 }

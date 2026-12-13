@@ -27,7 +27,23 @@ const localeLoaders: Record<string, () => Promise<{ default: Record<string, unkn
   hi: () => import('./locales/hi.json'),
 };
 
-const savedLanguage = localStorage.getItem('appLanguage') || 'en';
+const supportedLanguages = new Set(['en', ...Object.keys(localeLoaders)]);
+
+function getInitialLanguage(): string {
+  try {
+    const saved = localStorage.getItem('appLanguage')?.split('-')[0].toLowerCase();
+    if (saved && supportedLanguages.has(saved)) return saved;
+  } catch {
+    // Storage can be unavailable in private or restricted WebView contexts.
+  }
+
+  const deviceLanguage = typeof navigator !== 'undefined'
+    ? navigator.language.split('-')[0].toLowerCase()
+    : 'en';
+  return supportedLanguages.has(deviceLanguage) ? deviceLanguage : 'en';
+}
+
+const savedLanguage = getInitialLanguage();
 
 i18n
   .use(initReactI18next)
@@ -47,10 +63,11 @@ i18n
   });
 
 export async function loadLanguage(code: string): Promise<void> {
-  const loader = localeLoaders[code];
-  if (!loader || i18n.hasResourceBundle(code, 'translation')) return;
+  const language = code.split('-')[0].toLowerCase();
+  const loader = localeLoaders[language];
+  if (!loader || i18n.hasResourceBundle(language, 'translation')) return;
   const module = await loader();
-  i18n.addResourceBundle(code, 'translation', module.default, true, true);
+  i18n.addResourceBundle(language, 'translation', module.default, true, true);
 }
 
 export default i18n;

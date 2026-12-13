@@ -152,8 +152,8 @@ describe('VideoCallOverlay visual snapshot', () => {
     expect(screen.getByTitle('Mute microphone')).toBeTruthy();
     expect(screen.getByTitle('Switch front / rear camera')).toBeTruthy();
     expect(screen.getByTitle('Mute speaker')).toBeTruthy();
-    expect(endBtn.className).toContain('from-red-600');
-    expect(endBtn.className).toContain('to-rose-500');
+    expect(endBtn.className).toContain('from-[var(--danger)]');
+    expect(endBtn.className).toContain('to-[#98653f]');
   });
 
   it('toggles mic to off state with red bg', () => {

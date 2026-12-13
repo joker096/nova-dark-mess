@@ -36,8 +36,8 @@ function miniAppFrameOrigins(raw: string | undefined): string[] {
 function buildCsp(miniAppOrigins: string): string {
   return [
     "default-src 'self'",
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src 'self' https://fonts.gstatic.com",
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self' data:",
     "img-src 'self' data: blob: https: asset: http://asset.localhost",
     "media-src 'self' blob: https: asset: http://asset.localhost",
     "frame-src 'self' blob:" + miniAppOrigins,
@@ -84,14 +84,17 @@ export default defineConfig(({ mode, command }) => {
       cspPlugin(prodCsp, devCsp),
       // Service Worker for offline caching and faster loads (production only)
       isBuild && VitePWA({
+        // Registration is performed explicitly in src/main.tsx for web only;
+        // prevent plugin HTML injection from registering a worker in Tauri.
+        injectRegister: null,
         registerType: 'autoUpdate',
         includeAssets: ['favicon.ico', 'robots.txt'],
         manifest: {
-          name: 'Nova Dark Messenger',
-          short_name: 'Nova',
-          description: 'Secure decentralized messenger',
-          theme_color: '#090a0e',
-          background_color: '#090a0e',
+          name: 'Mess&Anger',
+          short_name: 'Mess&Anger',
+          description: 'Private end-to-end encrypted messaging for conversations, groups and channels.',
+          theme_color: '#0B0C10',
+          background_color: '#0B0C10',
           display: 'standalone',
           scope: '/',
           start_url: '/',
@@ -102,43 +105,7 @@ export default defineConfig(({ mode, command }) => {
         },
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
-          runtimeCaching: [
-            {
-              urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
-              handler: 'CacheFirst',
-              options: {
-                cacheName: 'google-fonts-cache',
-                expiration: {
-                  maxEntries: 10,
-                  maxAgeSeconds: 60 * 60 * 24 * 365, // 1 year
-                },
-                cacheableResponse: { statuses: [0, 200] },
-              },
-            },
-            {
-              urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
-              handler: 'CacheFirst',
-              options: {
-                cacheName: 'gstatic-fonts-cache',
-                expiration: {
-                  maxEntries: 10,
-                  maxAgeSeconds: 60 * 60 * 24 * 365,
-                },
-                cacheableResponse: { statuses: [0, 200] },
-              },
-            },
-            {
-              urlPattern: /\.(?:png|jpg|jpeg|svg|gif|webp)$/,
-              handler: 'CacheFirst',
-              options: {
-                cacheName: 'images-cache',
-                expiration: {
-                  maxEntries: 100,
-                  maxAgeSeconds: 60 * 60 * 24 * 30,
-                },
-              },
-            },
-          ],
+
         },
       }),
       // Gzip + Brotli compression for production
@@ -192,8 +159,11 @@ export default defineConfig(({ mode, command }) => {
             if (/\/lib\/bots\/runtime\.ts/.test(id)) return 'bots-runtime';
             if (/\/examples\/bots\/movie-catalog\//.test(id)) return 'movie-catalog';
             if (/\/examples\/bots\/novafather\//.test(id)) return 'novafather';
-            // Locales (loaded on demand)
-            if (/\/locales\//.test(id)) return 'locales';
+            // Keep each lazy locale in its own chunk. A single shared "locales"
+            // chunk forced users selecting one language to download all 20.
+            const localeId = id.split('?')[0].replace(/\\/g, '/');
+            const localeMatch = localeId.match(/\/locales\/([a-z]{2})\.json$/i);
+            if (localeMatch) return `locale-${localeMatch[1].toLowerCase()}`;
             return undefined;
           },
         },

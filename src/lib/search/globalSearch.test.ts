@@ -26,6 +26,12 @@ describe('globalSearch', () => {
     expect(searchGlobal(items, 'meet harrys')).toHaveLength(1);
   });
 
+  it('supports case-sensitive queries without lowercasing the query', () => {
+    expect(searchGlobal(items, 'Harrys', { caseSensitive: true })).toHaveLength(1);
+    expect(searchGlobal(items, 'harrys', { caseSensitive: true })).toHaveLength(0);
+    expect(searchGlobal(items, 'harrys', { caseSensitive: false })).toHaveLength(1);
+  });
+
   it('respects limit', () => {
     expect(searchGlobal(items, 'a', { limit: 1 })).toHaveLength(1);
   });
@@ -50,6 +56,22 @@ describe('globalSearch', () => {
     const other = searchGlobal(items, 'world');
     expect(other).toHaveLength(1);
     expect(other).not.toBe(first);
+  });
+
+
+  it('bounds the per-index query cache and evicts the least recently used query', () => {
+    const indexedItems = [
+      { id: '1', chatId: 'c1', chatName: 'Alice', kind: 'message' as const, text: 'needle token', timestamp: 10 },
+    ];
+    const first = searchGlobal(indexedItems, 'needle');
+    for (let index = 0; index < 64; index += 1) {
+      searchGlobal(indexedItems, `needle-${index}`);
+    }
+
+    // The original query was least recently used and must have been evicted.
+    const recomputed = searchGlobal(indexedItems, 'needle');
+    expect(recomputed).toEqual(first);
+    expect(recomputed).not.toBe(first);
   });
 
   it('does not cache results for a different items array (WeakMap isolation)', () => {

@@ -57,7 +57,7 @@ describe('P2PMessengerChannel — ICE privacy policy', () => {
     }
   });
 
-  it('falls back to direct ICE when relay-only is requested but no TURN servers provided', () => {
+  it('fails closed without TURN when relay-only is requested', () => {
     vi.stubGlobal('RTCPeerConnection', FakePC);
     try {
       const channel = new P2PMessengerChannel(
@@ -67,13 +67,9 @@ describe('P2PMessengerChannel — ICE privacy policy', () => {
         { icePolicy: 'relay-only' },
       );
       (channel as unknown as { ensurePeerConnection(): void }).ensurePeerConnection();
-      // No iceServers provided: falls back to direct ICE with STUN servers
-      // (no relay policy, no relay config that would silently break every connection).
-      expect(FakePC.lastConfig?.iceTransportPolicy).toBeUndefined();
-      expect(FakePC.lastConfig?.iceServers).toEqual([
-        { urls: 'stun:stun.l.google.com:19302' },
-        { urls: 'stun:stun1.l.google.com:19302' },
-      ]);
+      // A missing TURN config must never revert to direct/STUN ICE.
+      expect(FakePC.lastConfig?.iceTransportPolicy).toBe('relay');
+      expect(FakePC.lastConfig?.iceServers).toEqual([]);
     } finally {
       vi.unstubAllGlobals();
     }

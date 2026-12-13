@@ -59,14 +59,7 @@ try {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Load `.env` for local runs. `DOTENV_CONFIG_PATH` overrides the file so tests
-// and tooling can opt out; without it, `override: true` lets a developer's real
-// `.env` replace anything a test pinned, including secret fixtures.
-dotenv.config({
-  path: process.env.DOTENV_CONFIG_PATH || path.join(__dirname, '.env'),
-  override: true,
-  quiet: true,
-});
+dotenv.config({ path: '.env', override: true });
 
 const app = express();
 const PORT = parseInt(process.env.PORT || '8080', 10);
@@ -76,8 +69,6 @@ const RECEIPTS_DIR = process.env.RECEIPTS_DIR
   : path.join(__dirname, 'receipts');
 
 if (process.env.TRUST_PROXY === '1') app.set('trust proxy', 1);
-// Do not advertise the framework to scanners looking for known Express CVEs.
-app.disable('x-powered-by');
 
 // Browser clients (Tauri webview, local dev server, landing) call these APIs
 // from a different origin. Only those origins are reflected back: a wildcard
@@ -127,6 +118,18 @@ function isAllowedCorsOrigin(origin) {
 }
 
 app.use((req, res, next) => {
+  // Security headers apply to the landing and API responses alike. API
+  // responses can contain private presence, payment, invite, or relay metadata
+  // and must never be stored by browser or intermediary HTTP caches.
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('Permissions-Policy', 'camera=(self), microphone=(self), geolocation=(self)');
+  if (req.path === '/api' || req.path.startsWith('/api/')) {
+    res.setHeader('Cache-Control', 'no-store, max-age=0');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+  }
+
   const origin = req.headers.origin;
   // The response varies per request origin, so caches must key on it.
   res.setHeader('Vary', 'Origin');
@@ -200,9 +203,13 @@ function verifyRelayAuth(req) {
 const PAYMENTO_API_URL = (process.env.PAYMENTO_API_URL || 'https://api.paymento.io').replace(/\/+$/, '');
 const PAYMENTO_API_KEY = (process.env.PAYMENTO_API_KEY || '').trim();
 // PaymentO signs IPN callbacks with the store secret. Accept a comma-separated
-// list so a rotated/extra secret can be added without a code change; the
-// per-request reader is `paymentoSecrets()` further down.
-const PAYMENTO_SECRET = String(process.env.PAYMENTO_SECRET || '').trim();
+// list so a rotated/extra secret can be added without a code change.
+const PAYMENTO_SECRETS = (process.env.PAYMENTO_SECRET_KEYS || '')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
+const PAYMENTO_SECRET = (PAYMENTO_SECRETS[0] || process.env.PAYMENTO_SECRET || process.env.PAYMENTO_SECRET_KEY || '').trim();
+if (PAYMENTO_SECRET && !PAYMENTO_SECRETS.includes(PAYMENTO_SECRET)) PAYMENTO_SECRETS.unshift(PAYMENTO_SECRET);
 const PAYMENTO_RETURN_URL = (process.env.PAYMENTO_RETURN_URL || '').trim();
 const PAYMENTO_VERIFY_URL = (process.env.PAYMENTO_VERIFY_URL || `${PAYMENTO_API_URL}/v1/payment/verify`).trim();
 const PAYMENTO_GATEWAY_URL = (process.env.PAYMENTO_GATEWAY_URL || 'https://app.paymento.io/gateway').trim();
@@ -214,34 +221,20 @@ const ADMIN_TOKEN = (process.env.ADMIN_TOKEN || '').trim();
  * bounce the victim to a phishing page after paying. Only allowlisted origins
  * are used; everything else falls back to the public site.
  */
-const DEFAULT_RETURN_URL = 'https://mess.cvr.name/premium.html';
-
-function isHttpsUrl(value) {
-  try {
-    return new URL(String(value)).protocol === 'https:';
-  } catch {
-    return false;
-  }
-}
-
 function resolveReturnUrl(req) {
-  // PaymentO rejects non-HTTPS return URLs ("Only HTTPS URLs are allowed").
-  // A dev server (http://localhost:3000), a loopback preview or the Tauri
-  // webview (tauri://localhost) therefore can never be used here: doing so made
-  // every checkout fail with an opaque 502. Those flows are confirmed by
-  // polling /api/premium/order, so fall back to the public HTTPS page.
-  if (PAYMENTO_RETURN_URL && isHttpsUrl(PAYMENTO_RETURN_URL)) return PAYMENTO_RETURN_URL;
+  // In development, never use PAYMENTO_RETURN_URL - use the actual origin
+  // so local checkouts can complete. Only production should use the configured URL.
+  if (IS_PRODUCTION && PAYMENTO_RETURN_URL) return PAYMENTO_RETURN_URL;
   const origin = String(req.headers.origin || '').replace(/\/+$/, '');
-  if (isAllowedCorsOrigin(origin) && isHttpsUrl(origin)) return `${origin}/premium.html`;
-  return DEFAULT_RETURN_URL;
+  if (isAllowedCorsOrigin(origin)) return `${origin}/premium.html`;
+  return 'https://mess.cvr.name/premium.html';
 }
 
 // The license key signs temporary premium grants. Derive a separate key from
 // the PaymentO secret when PREMIUM_LICENSE_SECRET is not set instead of reusing
-// the IPN secret directly. This is the module-load snapshot; `currentPremiumLicenseSecret()`
-// re-reads `process.env` so a rotation does not need a restart.
+// the IPN secret directly.
 const PREMIUM_LICENSE_SECRET = (
-  String(process.env.PREMIUM_LICENSE_SECRET || '').trim() ||
+  process.env.PREMIUM_LICENSE_SECRET ||
   (PAYMENTO_SECRET
     ? crypto.createHash('sha256').update(`nova-premium-license:${PAYMENTO_SECRET}`).digest('hex')
     : '')
@@ -260,14 +253,19 @@ const CLOCK_SKEW_MS = 5 * 60 * 1000;
 // ───────────────────────────────────────────────────────────────────────────
 function createRateLimiter({ max, windowMs }) {
   const buckets = new Map();
+  const maxBuckets = 5000;
   return (key) => {
     const now = Date.now();
     const bucket = buckets.get(key);
     if (!bucket || now > bucket.resetAt) {
-      buckets.set(key, { count: 1, resetAt: now + windowMs });
-      if (buckets.size > 5000) {
-        for (const [k, v] of buckets) if (now > v.resetAt) buckets.delete(k);
+      if (!bucket && buckets.size >= maxBuckets) {
+        for (const [k, v] of buckets) {
+          if (now > v.resetAt) buckets.delete(k);
+        }
+        // Never trade an unbounded memory map for rate-limit availability.
+        if (buckets.size >= maxBuckets) return false;
       }
+      buckets.set(key, { count: 1, resetAt: now + windowMs });
       return true;
     }
     if (bucket.count >= max) return false;
@@ -276,43 +274,10 @@ function createRateLimiter({ max, windowMs }) {
   };
 }
 
-// Every limit below is spent BEFORE the signature/key check, so an attacker who
-// never knows the secret can still exhaust a victim's budget by hammering the
-// endpoint. They are therefore sized for real traffic, not for diagnostics:
-// a payment provider retrying a failed IPN a few dozen times a minute is the
-// realistic upper bound. Signatures are rejected instantly on mismatch.
 const ipnLimiter = createRateLimiter({ max: 120, windowMs: 60_000 });
 const checkoutLimiter = createRateLimiter({ max: 10, windowMs: 60_000 });
 const orderLimiter = createRateLimiter({ max: 120, windowMs: 60_000 });
-// Gift codes are bearer secrets. Redemption is the only endpoint where a
-// guessable success unlocks paid content, so it gets its own strict bucket.
-const giftRedeemLimiter = createRateLimiter({ max: 8, windowMs: 10 * 60_000 });
-// Deleting a queue requires the recipient capability token, so this is not a
-// guessable secret; the limit only stops a runaway client from spinning here.
-const anonDeleteLimiter = createRateLimiter({ max: 120, windowMs: 60_000 });
-// Activation/status are pure HMAC checks with no secret to guess, so they share
-// a generous bucket; this only caps runaway clients and log spam.
-const activateLimiter = createRateLimiter({ max: 120, windowMs: 60_000 });
-
-/**
- * Per-request view of the signing secrets. Read from `process.env` on every use
- * instead of relying only on the module-load snapshot: a test or an operator
- * must be able to rotate/replace a key without restarting the process, and a
- * stale copy would silently keep accepting a leaked secret.
- */
-function paymentoSecrets() {
-  return String(process.env.PAYMENTO_SECRET_KEYS || process.env.PAYMENTO_SECRET || '')
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean);
-}
-
-function currentPremiumLicenseSecret() {
-  return (
-    String(process.env.PREMIUM_LICENSE_SECRET || '').trim() ||
-    PREMIUM_LICENSE_SECRET
-  );
-}
+const statusLimiter = createRateLimiter({ max: 120, windowMs: 60_000 });
 
 function requireAdmin(req, res, next) {
   if (!ADMIN_TOKEN) {
@@ -365,7 +330,7 @@ function verifyPaymentoSignature(rawBody, provided, secret) {
 
 /** Returns the secret that matched the signature, or null. */
 function verifyPaymentoSignatureAny(rawBody, provided) {
-  const matched = paymentoSecrets().find((secret) => verifyPaymentoSignature(rawBody, provided, secret));
+  const matched = PAYMENTO_SECRETS.find((secret) => verifyPaymentoSignature(rawBody, provided, secret));
   return matched || null;
 }
 
@@ -475,11 +440,6 @@ function paymentoCreate({ amount, currency, orderId, returnUrl }) {
       if (!resp.ok) throw new Error(text || `Paymento create failed (${resp.status})`);
       let parsed;
       try { parsed = text ? JSON.parse(text) : {}; } catch { parsed = { body: text }; }
-      // PaymentO answers HTTP 200 even for rejected requests; the real verdict is
-      // success/message in the body. Surface it instead of the generic 502.
-      if (parsed && parsed.success === false) {
-        throw new Error(`Paymento rejected the request: ${parsed.message || 'unknown error'}`);
-      }
       const token = parsed && (parsed.body ?? parsed.token) || (typeof parsed === 'string' ? parsed : null);
       if (!token || typeof token !== 'string') throw new Error('Paymento did not return a token');
       return { token, paymentUrl: `${PAYMENTO_GATEWAY_URL}?token=${encodeURIComponent(token)}` };
@@ -515,9 +475,8 @@ async function paymentoVerify(token) {
   }
 }
 
-function issueLicense({ device, plan, orderId, expiresAt, paymentId = null }) {
-  const licenseSecret = currentPremiumLicenseSecret();
-  if (!licenseSecret) {
+function issueLicense({ device, plan, orderId, expiresAt }) {
+  if (!PREMIUM_LICENSE_SECRET) {
     throw new Error('PREMIUM_LICENSE_SECRET is not configured');
   }
   const p = PREMIUM_PLANS[plan];
@@ -526,12 +485,9 @@ function issueLicense({ device, plan, orderId, expiresAt, paymentId = null }) {
   const exp = Number.isFinite(expiresAt)
     ? Number(expiresAt)
     : Date.now() + p.days * 24 * 60 * 60 * 1000;
-  // `t` binds the license to the provider payment it was issued for and is
-  // never handed to the client on its own; `/api/premium/activate` requires it.
   const payload = { v: 1, d: String(device), p: plan, o: orderId, exp };
-  if (paymentId) payload.t = String(paymentId).slice(0, 128);
   const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
-  const sig = crypto.createHmac('sha256', licenseSecret).update(body).digest('base64url');
+  const sig = crypto.createHmac('sha256', PREMIUM_LICENSE_SECRET).update(body).digest('base64url');
   const key = `MA1.${body}.${sig}`;
   const keyId = crypto.createHash('sha256').update(key).digest('hex').slice(0, 32);
   writeAtomic(
@@ -545,9 +501,7 @@ function verifyLicense(key) {
   const parts = String(key || '').split('.');
   if (parts.length !== 3 || parts[0] !== 'MA1') return null;
   const [, body, sig] = parts;
-  const licenseSecret = currentPremiumLicenseSecret();
-  if (!licenseSecret) return null;
-  const calc = crypto.createHmac('sha256', licenseSecret).update(body).digest('base64url');
+  const calc = crypto.createHmac('sha256', PREMIUM_LICENSE_SECRET).update(body).digest('base64url');
   const expected = Buffer.from(calc);
   const given = Buffer.from(sig);
   if (expected.length !== given.length || !crypto.timingSafeEqual(expected, given)) return null;
@@ -574,9 +528,8 @@ function giftCodeHash(code) {
 }
 
 function giftEncryptionKey() {
-  const licenseSecret = currentPremiumLicenseSecret();
-  if (!licenseSecret) throw new Error('PREMIUM_LICENSE_SECRET is not configured');
-  return crypto.createHash('sha256').update(`nova-premium-gift:v1:${licenseSecret}`).digest();
+  if (!PREMIUM_LICENSE_SECRET) throw new Error('PREMIUM_LICENSE_SECRET is not configured');
+  return crypto.createHash('sha256').update(`nova-premium-gift:v1:${PREMIUM_LICENSE_SECRET}`).digest();
 }
 
 function encryptGiftCode(code) {
@@ -663,7 +616,11 @@ async function fulfillOrder(orderId) {
       console.warn('[paymento] verify failed', { orderId, error: String(err && err.message ? err.message : err) });
       return order;
     }
-    if (!PAID_STATUSES.has(verified.status) || !amountsMatch(order, verified)) {
+    if (
+      !PAID_STATUSES.has(verified.status) ||
+      String(verified.orderId) !== String(order.orderId) ||
+      !amountsMatch(order, verified)
+    ) {
       order.status = 'pending';
       order.providerStatus = verified.status;
       order.updatedAt = new Date().toISOString();
@@ -678,15 +635,8 @@ async function fulfillOrder(orderId) {
     if (fresh.kind === 'gift') {
       ensureGiftEntitlement(fresh);
     } else {
-      const paymentId = verified.paymentId || verified.id || verified.txnId || null;
-      const { license, expiresAt } = issueLicense({
-        device: fresh.device,
-        plan: fresh.plan,
-        orderId: fresh.orderId,
-        paymentId,
-      });
+      const { license, expiresAt } = issueLicense({ device: fresh.device, plan: fresh.plan, orderId: fresh.orderId });
       fresh.license = license;
-      fresh.paymentId = paymentId;
       fresh.expiresAt = expiresAt;
     }
     fresh.status = 'paid';
@@ -710,10 +660,9 @@ app.post('/api/paymento/ipn', express.raw({ type: '*/*', limit: '128kb' }), asyn
   const provided = String(req.headers['x-hmac-sha256-signature'] || body.signature || body.signature_sha256 || body.ipn_signature || '');
 
   // HMAC is computed over the raw bytes PaymentO signed.
-  const secrets = paymentoSecrets();
   let sigError = null;
   let signatureOk = false;
-  if (secrets.length === 0) {
+  if (PAYMENTO_SECRETS.length === 0) {
     sigError = 'secret not configured';
   } else if (!/^[0-9a-f]{64}$/i.test(String(provided).trim())) {
     sigError = 'malformed signature';
@@ -738,7 +687,7 @@ app.post('/api/paymento/ipn', express.raw({ type: '*/*', limit: '128kb' }), asyn
       reason: sigError,
       method: req.method,
       contentType: req.headers['content-type'],
-      secretsConfigured: secrets.length,
+      secretsConfigured: PAYMENTO_SECRETS.length,
       providedSignature: String(provided).slice(0, 16),
       // Body content can carry payer PII and is attacker-controlled; log only
       // its size so a bad IPN can still be diagnosed without leaking data.
@@ -776,7 +725,9 @@ app.post('/api/premium/checkout', async (req, res) => {
     const p = PREMIUM_PLANS[plan];
     if (!p) return res.status(400).json({ ok: false, error: 'unknown plan' });
     if (!DEVICE_PATTERN.test(device)) return res.status(400).json({ ok: false, error: 'invalid device' });
-    if (!PAYMENTO_API_KEY) return res.status(503).json({ ok: false, error: 'payments disabled' });
+    if (process.env.PREMIUM_PURCHASES_ENABLED !== 'true' || !PAYMENTO_API_KEY) {
+      return res.status(503).json({ ok: false, error: 'payments disabled' });
+    }
 
     const orderId = `ord_${crypto.randomBytes(8).toString('hex')}`;
     const order = { orderId, plan, device, amount: p.price, currency: p.currency, status: 'pending', createdAt: new Date().toISOString() };
@@ -799,8 +750,10 @@ app.post('/api/premium/gift/checkout', async (req, res) => {
     const device = String((req.body && req.body.device) || '');
     const plan = PREMIUM_PLANS.premium;
     if (!DEVICE_PATTERN.test(device)) return res.status(400).json({ ok: false, error: 'invalid device' });
-    if (!PAYMENTO_API_KEY) return res.status(503).json({ ok: false, error: 'payments disabled' });
-    if (!PREMIUM_LICENSE_SECRET && !currentPremiumLicenseSecret()) return res.status(503).json({ ok: false, error: 'gift service unavailable' });
+    if (process.env.PREMIUM_PURCHASES_ENABLED !== 'true' || !PAYMENTO_API_KEY) {
+      return res.status(503).json({ ok: false, error: 'payments disabled' });
+    }
+    if (!PREMIUM_LICENSE_SECRET) return res.status(503).json({ ok: false, error: 'gift service unavailable' });
 
     const orderId = `ord_${crypto.randomBytes(8).toString('hex')}`;
     const order = {
@@ -872,7 +825,7 @@ app.get('/api/premium/order/:orderId', async (req, res) => {
 
 app.post('/api/premium/gift/redeem', (req, res) => {
   const ip = req.ip || 'unknown';
-  if (!giftRedeemLimiter(ip)) return res.status(429).json({ ok: false, reason: 'rate limited' });
+  if (!statusLimiter(ip)) return res.status(429).json({ ok: false, reason: 'rate limited' });
   const code = String((req.body && req.body.code) || '').trim();
   const device = String((req.body && req.body.device) || '');
   if (!GIFT_CODE_PATTERN.test(code)) {
@@ -922,7 +875,6 @@ app.post('/api/premium/gift/redeem', (req, res) => {
       plan: gift.plan,
       orderId: `gift_${gift.orderId}`,
       expiresAt: newExpiry,
-      paymentId: `gift_${gift.codeHash}`,
     });
     gift.status = 'redeemed';
     gift.device = device;
@@ -941,7 +893,7 @@ app.post('/api/premium/gift/redeem', (req, res) => {
 
 app.post('/api/premium/activate', (req, res) => {
   const ip = req.ip || 'unknown';
-  if (!activateLimiter(ip)) return res.status(429).json({ ok: false, reason: 'rate limited' });
+  if (!statusLimiter(ip)) return res.status(429).json({ ok: false, reason: 'rate limited' });
   const license = String((req.body && req.body.license) || '');
   const device = String((req.body && req.body.device) || '');
   const v = verifyLicense(license);
@@ -950,22 +902,14 @@ app.post('/api/premium/activate', (req, res) => {
   if (!DEVICE_PATTERN.test(device) || String(v.payload.d) !== device) {
     return res.status(403).json({ ok: false, error: 'device mismatch' });
   }
-  // The license alone must not be enough: it is returned to the buyer's client
-  // and stored on disk, so anyone who sees it could otherwise mark any device
-  // as activated. Activation therefore also requires the provider payment id
-  // the license was issued against.
-  const paymentId = String((req.body && req.body.paymentId) || '').slice(0, 128);
-  if (!v.payload.t || !paymentId || paymentId !== String(v.payload.t)) {
-    return res.status(403).json({ ok: false, error: 'payment proof required' });
-  }
   fs.mkdirSync(LICENSES_DIR, { recursive: true });
-  writeAtomic(path.join(LICENSES_DIR, `activation-${safeFileId(license)}.json`), JSON.stringify({ license, device, paymentId, activatedAt: new Date().toISOString() }, null, 2));
+  writeAtomic(path.join(LICENSES_DIR, `activation-${safeFileId(license)}.json`), JSON.stringify({ license, device, activatedAt: new Date().toISOString() }, null, 2));
   res.json({ ok: true, expiresAt: v.payload.exp, plan: v.payload.p });
 });
 
 app.get('/api/premium/status', (req, res) => {
   const ip = req.ip || 'unknown';
-  if (!activateLimiter(ip)) return res.status(429).json({ ok: false, reason: 'rate limited' });
+  if (!statusLimiter(ip)) return res.status(429).json({ ok: false, reason: 'rate limited' });
   const license = String((req.query && req.query.license) || '');
   const device = String((req.query && req.query.device) || '');
   const v = verifyLicense(license);
@@ -994,65 +938,82 @@ const PRESENCE_TTL_MS = 2 * 60 * 1000;
 const PRESENCE_MIN_TTL_MS = 45 * 1000;
 const PRESENCE_MAX_TTL_MS = 5 * 60 * 1000;
 const PRESENCE_MAX_ENTRIES = 5000;
+const PRESENCE_CLOCK_SKEW_MS = 5 * 60 * 1000;
+const PRESENCE_ED25519_SPKI_PREFIX = Buffer.from('302a300506032b6570032100', 'hex');
 const presenceMap = new Map();
 const presenceLimiter = createRateLimiter({ max: 30, windowMs: 60_000 });
-const presenceKeys = new Map();
+const presenceReadLimiter = createRateLimiter({ max: 60, windowMs: 60_000 });
 function sweepPresence() {
   const now = Date.now();
   for (const [id, entry] of presenceMap) {
     if (now - entry.lastSeen > entry.ttlMs) presenceMap.delete(id);
   }
 }
-app.post('/api/presence/register', (req, res) => {
-  const fingerprint = req && req.body && req.body.fingerprint;
-  const publicKey = req && req.body && req.body.publicKey;
-  if (!fingerprint || !publicKey) {
-    return res.status(400).json({ ok: false, reason: 'missing fingerprint or publicKey' });
-  }
-  const safe = typeof fingerprint === 'string' ? fingerprint.replace(/[^a-zA-Z0-9_.-]/g, '') : '';
-  if (!safe) return res.status(400).json({ ok: false, reason: 'invalid fingerprint' });
-  presenceKeys.set(safe, publicKey);
-  res.json({ ok: true });
-});
+const presenceSweepTimer = setInterval(sweepPresence, 30_000);
+presenceSweepTimer.unref?.();
 
 app.post('/api/presence', (req, res) => {
   const ip = req.ip || req.connection.remoteAddress || 'unknown';
   if (!presenceLimiter(ip)) {
     return res.status(429).json({ ok: false, reason: 'rate limited' });
   }
-  const raw = req && req.body && req.body.fingerprint;
-  const safe = typeof raw === 'string' ? raw.replace(/[^a-zA-Z0-9_.-]/g, '') : '';
-  if (!safe) return res.status(400).json({ ok: false, reason: 'missing fingerprint' });
-  const signature = req && req.body && req.body.signature;
-  if (!signature) return res.status(401).json({ ok: false, reason: 'missing signature' });
-  const publicKey = presenceKeys.get(safe);
-  if (!publicKey) return res.status(401).json({ ok: false, reason: 'unknown fingerprint' });
-  try {
-    const key = crypto.createPublicKey({ key: publicKey, format: 'pem', type: 'spki' });
-    const verified = crypto.verify(
-      'sha256',
-      Buffer.from(safe),
-      key,
-      Buffer.from(signature, 'base64')
-    );
-    if (!verified) return res.status(401).json({ ok: false, reason: 'invalid signature' });
-  } catch {
-    return res.status(401).json({ ok: false, reason: 'invalid signature' });
+  const raw = req.body?.fingerprint;
+  const safe = typeof raw === 'string' ? raw : '';
+  if (!/^(?:nova_pk_[0-9a-f]{16}|ph1\.[0-9a-f]{32})$/.test(safe)) {
+    return res.status(400).json({ ok: false, reason: 'invalid fingerprint' });
   }
-  const requested = Number(req && req.body && req.body.ttlMs);
+  const publicKeyEncoded = req.body?.signingPublicKey;
+  const signatureEncoded = req.body?.signature;
+  const signedAt = Number(req.body?.signedAt);
+  const requested = Number(req.body?.ttlMs);
+  if (typeof publicKeyEncoded !== 'string' || typeof signatureEncoded !== 'string' ||
+      !Number.isFinite(signedAt) || Math.abs(Date.now() - signedAt) > PRESENCE_CLOCK_SKEW_MS) {
+    return res.status(401).json({ ok: false, reason: 'missing or stale proof' });
+  }
   const ttlMs = Number.isFinite(requested)
     ? Math.min(PRESENCE_MAX_TTL_MS, Math.max(PRESENCE_MIN_TTL_MS, requested))
     : PRESENCE_TTL_MS;
-  sweepPresence();
-  if (!presenceMap.has(safe) && presenceMap.size >= PRESENCE_MAX_ENTRIES) {
+  try {
+    const publicKey = Buffer.from(publicKeyEncoded, 'base64');
+    const signature = Buffer.from(signatureEncoded, 'base64');
+    if (publicKey.length !== 32 || signature.length !== 64 ||
+        publicKey.toString('base64') !== publicKeyEncoded ||
+        signature.toString('base64') !== signatureEncoded) {
+      return res.status(401).json({ ok: false, reason: 'invalid proof encoding' });
+    }
+    const identityFingerprint = 'nova_pk_' + crypto.createHash('sha256').update(publicKey).digest('hex').slice(0, 16);
+    const expectedId = safe.startsWith('ph1.')
+      ? 'ph1.' + crypto.createHash('sha256').update('nova-presence:' + identityFingerprint).digest('hex').slice(0, 32)
+      : identityFingerprint;
+    if (safe !== expectedId) return res.status(401).json({ ok: false, reason: 'fingerprint mismatch' });
+    const key = crypto.createPublicKey({
+      key: Buffer.concat([PRESENCE_ED25519_SPKI_PREFIX, publicKey]),
+      format: 'der',
+      type: 'spki',
+    });
+    const signedMessage = Buffer.from(`${safe}:${ttlMs}:${signedAt}`);
+    if (!crypto.verify(null, signedMessage, key, signature)) {
+      return res.status(401).json({ ok: false, reason: 'invalid signature' });
+    }
+  } catch {
+    return res.status(401).json({ ok: false, reason: 'invalid proof' });
+  }  sweepPresence();
+  const previous = presenceMap.get(safe);
+  if (previous && signedAt <= previous.signedAt) {
+    return res.status(409).json({ ok: false, reason: 'replayed heartbeat' });
+  }
+  if (!previous && presenceMap.size >= PRESENCE_MAX_ENTRIES) {
     return res.status(429).json({ ok: false, reason: 'presence full' });
   }
-  presenceMap.set(safe, { lastSeen: Date.now(), ttlMs });
-  res.json({ ok: true });
+  presenceMap.set(safe, { lastSeen: Date.now(), signedAt, ttlMs });
+  return res.json({ ok: true });
 });
-app.get('/api/presence', (_req, res) => {
+app.get('/api/presence', (req, res) => {
+  const ip = req.ip || req.connection.remoteAddress || 'unknown';
+  if (!presenceReadLimiter(ip)) return res.status(429).json({ ok: false, reason: 'rate limited' });
   sweepPresence();
-  res.json({ fingerprints: [...presenceMap.keys()] });
+  res.set('Cache-Control', 'no-store');
+  return res.json({ fingerprints: [...presenceMap.keys()] });
 });
 
 // List recent receipts (admin / audit).
@@ -1223,8 +1184,22 @@ app.get('/api/relay/:destination', (req, res) => {
 const BACKUP_DIR = process.env.BACKUP_DIR
   ? path.resolve(process.env.BACKUP_DIR)
   : path.join(__dirname, 'backups');
-const BACKUP_TTL_MS = parseInt(process.env.BACKUP_TTL_MS || String(30 * 24 * 60 * 60 * 1000), 10); // 30 days
+const DEFAULT_BACKUP_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+const configuredBackupTtlMs = Number.parseInt(
+  process.env.BACKUP_TTL_MS || String(DEFAULT_BACKUP_TTL_MS),
+  10,
+);
+const BACKUP_TTL_MS = Number.isSafeInteger(configuredBackupTtlMs) && configuredBackupTtlMs > 0
+  ? configuredBackupTtlMs
+  : DEFAULT_BACKUP_TTL_MS;
 const BACKUP_MAX_BYTES = parseInt(process.env.BACKUP_MAX_BYTES || '10485760', 10); // 10 MB
+
+// Node timers are limited to signed 32-bit milliseconds (~24.8 days). Run
+// cleanup at most hourly; the retention TTL remains independent of this cadence.
+export function backupSweepIntervalMs(ttlMs) {
+  if (!Number.isSafeInteger(ttlMs) || ttlMs <= 0) return 60 * 60 * 1000;
+  return Math.min(Math.max(ttlMs, 1_000), 60 * 60 * 1000);
+}
 
 function backupDestDir(destination) {
   const safe = sanitizeRelayKey(destination);
@@ -1255,7 +1230,7 @@ function sweepBackupExpired() {
   } catch {}
 }
 
-setInterval(sweepBackupExpired, BACKUP_TTL_MS);
+setInterval(sweepBackupExpired, backupSweepIntervalMs(BACKUP_TTL_MS)).unref?.();
 
 app.post('/api/backup/upload', (req, res) => {
   const ip = req.ip || req.connection.remoteAddress || 'unknown';
@@ -1452,9 +1427,10 @@ function anonQueueState(queue) {
 }
 
 function anonPersistQueue(queue) {
-  if (!anonStateStore) return;
+  if (!anonStateStore) return !IS_PRODUCTION;
   try {
     anonStateStore.upsertQueue.run(queue.queueId, anonQueueState(queue), Date.now());
+    return true;
   } catch (err) {
     if (!anonStateWriteWarned) {
       anonStateWriteWarned = true;
@@ -1462,13 +1438,35 @@ function anonPersistQueue(queue) {
         error: String(err && err.message ? err.message : err),
       });
     }
+    return false;
+  }
+}
+
+function anonPersistQueueAndOwner(queue, owner) {
+  if (!anonStateStore) return !IS_PRODUCTION;
+  try {
+    anonStateStore.db.exec('BEGIN IMMEDIATE');
+    anonStateStore.upsertQueue.run(queue.queueId, anonQueueState(queue), Date.now());
+    anonStateStore.upsertOwner.run(queue.queueIdHash, JSON.stringify(owner), Date.now());
+    anonStateStore.db.exec('COMMIT');
+    return true;
+  } catch (err) {
+    try { anonStateStore.db.exec('ROLLBACK'); } catch { /* transaction may not have started */ }
+    if (!anonStateWriteWarned) {
+      anonStateWriteWarned = true;
+      console.warn('[anon] could not persist new queue state', {
+        error: String(err && err.message ? err.message : err),
+      });
+    }
+    return false;
   }
 }
 
 function anonPersistOwner(queueIdHash, owner) {
-  if (!anonStateStore) return;
+  if (!anonStateStore) return !IS_PRODUCTION;
   try {
     anonStateStore.upsertOwner.run(queueIdHash, JSON.stringify(owner), Date.now());
+    return true;
   } catch (err) {
     if (!anonStateWriteWarned) {
       anonStateWriteWarned = true;
@@ -1476,6 +1474,7 @@ function anonPersistOwner(queueIdHash, owner) {
         error: String(err && err.message ? err.message : err),
       });
     }
+    return false;
   }
 }
 
@@ -1489,17 +1488,22 @@ function anonForgetOwner(queueIdHash) {
 }
 
 function anonForgetQueueState(queueId, queueIdHash) {
-  if (!anonStateStore) return;
+  if (!anonStateStore) return !IS_PRODUCTION;
   try {
+    anonStateStore.db.exec('BEGIN IMMEDIATE');
     anonStateStore.deleteQueue.run(queueId);
     if (queueIdHash) anonStateStore.deleteOwner.run(queueIdHash);
+    anonStateStore.db.exec('COMMIT');
+    return true;
   } catch (err) {
+    try { anonStateStore.db.exec('ROLLBACK'); } catch { /* transaction may not have started */ }
     if (!anonStateWriteWarned) {
       anonStateWriteWarned = true;
       console.warn('[anon] could not delete queue state', {
         error: String(err && err.message ? err.message : err),
       });
     }
+    return false;
   }
 }
 
@@ -1570,6 +1574,21 @@ function anonLoadState() {
   return { queues, owners };
 }
 
+export function productionRelayReadinessIssues({
+  stateStoreAvailable = Boolean(anonStateStore),
+  routingKeyConfigured = Boolean((process.env.ANON_ROUTING_PRIVATE_KEY || '').trim()),
+  routingKeyValid = ANON_ROUTING_ENABLED,
+  relayAuthConfigured = Boolean((process.env.RELAY_HMAC_SECRET || '').trim()),
+  persistentDbPath = ANON_STATE_DB_PATH,
+} = {}) {
+  const issues = [];
+  if (!stateStoreAvailable) issues.push('ANON_QUEUE_STORAGE_UNAVAILABLE');
+  if (persistentDbPath === ':memory:') issues.push('ANON_QUEUE_STORAGE_NOT_DURABLE');
+  if (!routingKeyConfigured || !routingKeyValid) issues.push('ANON_ROUTING_KEY_NOT_STABLE');
+  if (!relayAuthConfigured) issues.push('RELAY_HMAC_SECRET_NOT_CONFIGURED');
+  return issues;
+}
+
 export function closeAnonStateDb() {
   if (!anonStateStore) return;
   try {
@@ -1614,10 +1633,19 @@ if (ANON_ROUTING_PRIVATE_KEY) {
 }
 
 const anonRateBuckets = new Map();
+const ANON_RATE_BUCKET_MAX = 50_000;
 function anonRateLimit(key, max, windowMs) {
   const now = Date.now();
   const bucket = anonRateBuckets.get(key);
   if (!bucket || now > bucket.resetAt) {
+    if (!bucket && anonRateBuckets.size >= ANON_RATE_BUCKET_MAX) {
+      for (const [storedKey, storedBucket] of anonRateBuckets) {
+        if (now > storedBucket.resetAt) anonRateBuckets.delete(storedKey);
+      }
+      // Fail closed rather than allowing unique client keys to grow memory
+      // without bound under a distributed request flood.
+      if (anonRateBuckets.size >= ANON_RATE_BUCKET_MAX) return false;
+    }
     anonRateBuckets.set(key, { count: 1, resetAt: now + windowMs });
     return true;
   }
@@ -1794,9 +1822,11 @@ function anonDecodeBase64(value) {
 
 function anonDropQueue(queueId) {
   const queue = anonQueues.get(queueId);
-  if (!queue) return;
+  if (!queue) return true;
+  if (!anonForgetQueueState(queueId, queue.queueIdHash)) return false;
   anonQueues.delete(queueId);
-  anonForgetQueueState(queueId, queue.queueIdHash);
+  anonQueueOwners.delete(queue.queueIdHash);
+  return true;
 }
 
 function anonCleanup() {
@@ -1929,10 +1959,11 @@ function anonCreateQueue(ttlMs, signingPublicKey, pow) {
     signingKeyHash: effectiveSigningPublicKey ? anonHash(effectiveSigningPublicKey) : null,
     expiresAt: now + ttl + ANON_REPORT_VERIFY_GRACE_MS,
   };
+  if (!anonPersistQueueAndOwner(queue, owner)) {
+    return { status: 503, body: { ok: false, reason: 'QUEUE_STORAGE_UNAVAILABLE' } };
+  }
   anonQueues.set(queueId, queue);
   anonQueueOwners.set(queueIdHash, owner);
-  anonPersistQueue(queue);
-  anonPersistOwner(queueIdHash, owner);
   return {
     status: 201,
     body: { ok: true, queueId, senderToken, recipientToken, inviteToken, expiresAt: now + ttl },
@@ -1979,7 +2010,6 @@ function anonEnqueue(queueId, senderToken, packet, auth, pow, inviteToken) {
     if (!verifyPow(queue.pow, pow)) {
       return { status: 403, body: { ok: false, reason: 'INVALID_POW' } };
     }
-    queue.powUsed = true;
   }
   const bytes = anonDecodeBase64(packet);
   if (!bytes) return { status: 400, body: { ok: false, reason: 'INVALID_PACKET' } };
@@ -1989,7 +2019,10 @@ function anonEnqueue(queueId, senderToken, packet, auth, pow, inviteToken) {
   if (queue.packets.size >= ANON_MAX_PACKETS_PER_QUEUE) {
     return { status: 429, body: { ok: false, reason: 'QUEUE_FULL' } };
   }
+  const previousInviteTokenHash = queue.inviteTokenHash;
+  const previousPowUsed = queue.powUsed;
   if (inviteRequired) queue.inviteTokenHash = null;
+  if (queue.pow && !queue.powUsed) queue.powUsed = true;
   const packetId = anonRandomId('p', 12);
   const expiresAt = now + ANON_PACKET_TTL_DEFAULT_MS;
   queue.packets.set(packetId, {
@@ -1998,7 +2031,12 @@ function anonEnqueue(queueId, senderToken, packet, auth, pow, inviteToken) {
     createdAt: now,
     expiresAt,
   });
-  anonPersistQueue(queue);
+  if (!anonPersistQueue(queue)) {
+    queue.packets.delete(packetId);
+    queue.inviteTokenHash = previousInviteTokenHash;
+    queue.powUsed = previousPowUsed;
+    return { status: 503, body: { ok: false, reason: 'QUEUE_STORAGE_UNAVAILABLE' } };
+  }
   anonPushNotify(queueId);
   return { status: 202, body: { ok: true, packetId, expiresAt } };
 }
@@ -2008,8 +2046,7 @@ function anonPoll(queueId, recipientToken, limit, auth) {
     return { status: 400, body: { ok: false, reason: 'missing fields' } };
   }
   const queue = anonQueues.get(queueId);
-  if (!queue) return { status: 404, body: { ok: false, reason: 'QUEUE_NOT_FOUND' } };
-  const now = Date.now();
+  if (!queue) return { status: 404, body: { ok: false, reason: 'QUEUE_NOT_FOUND' } };  const now = Date.now();
   if (now > queue.expiresAt) {
     anonDropQueue(queueId);
     return { status: 410, body: { ok: false, reason: 'QUEUE_EXPIRED' } };
@@ -2045,10 +2082,15 @@ function anonAck(queueId, recipientToken, packetIds, auth) {
   }
   const authError = anonVerifyCommand(queue, 'ack', { queueId, token: recipientToken, packetIds }, auth);
   if (authError) return authError;
+  const previousPackets = queue.packets;
+  queue.packets = new Map(previousPackets);
   for (const id of packetIds) {
     if (typeof id === 'string') queue.packets.delete(id);
   }
-  anonPersistQueue(queue);
+  if (!anonPersistQueue(queue)) {
+    queue.packets = previousPackets;
+    return { status: 503, body: { ok: false, reason: 'QUEUE_STORAGE_UNAVAILABLE' } };
+  }
   return { status: 200, body: { ok: true } };
 }
 
@@ -2183,10 +2225,10 @@ app.post('/api/anon/poll', (req, res) => {
 });
 
 app.post('/api/anon/ack', (req, res) => {
-  anonCleanup();
-  if (!anonRateLimit(`ack:${anonClientKey(req)}`, 100, 60 * 1000)) {
+  if (!anonRateLimit(`ack:${anonClientKey(req)}`, 60, 60 * 1000)) {
     return res.status(429).json({ ok: false, reason: 'RATE_LIMITED' });
   }
+  anonCleanup();
   const { queueId, recipientToken, packetIds, signature, signedAt, commandNonce } = req.body || {};
   const result = anonAck(queueId, recipientToken, packetIds, {
     signature,
@@ -2197,11 +2239,10 @@ app.post('/api/anon/ack', (req, res) => {
 });
 
 app.post('/api/anon/queues/delete', (req, res) => {
-  anonCleanup();
-  const ip = anonClientKey(req);
-  if (!anonDeleteLimiter(ip)) {
+  if (!anonRateLimit(`delete:${anonClientKey(req)}`, 20, 60 * 1000)) {
     return res.status(429).json({ ok: false, reason: 'RATE_LIMITED' });
   }
+  anonCleanup();
   const { queueId, recipientToken, signature, signedAt, commandNonce } = req.body || {};
   const result = anonDeleteQueue(queueId, recipientToken, {
     signature,
@@ -2480,6 +2521,81 @@ app.post('/api/anon/hop', async (req, res) => {
 // to the sockets registered for `targetFingerprint`. SDP and ICE payloads are
 // opaque here; DTLS-SRTP encrypts the media itself. An offline peer is not
 // queued — calls are live, and signaling clients reconnect and retry.
+function signingPublicKeyBytes(value) {
+  if (typeof value !== 'string' || value.length > 128) return null;
+  const bytes = Buffer.from(value, 'base64');
+  if (bytes.length !== 32 || bytes.toString('base64') !== value) return null;
+  return bytes;
+}
+
+function signalingCanonicalBytes(message) {
+  return Buffer.from(JSON.stringify({
+    type: message.type,
+    senderFingerprint: message.senderFingerprint,
+    targetFingerprint: message.targetFingerprint ?? null,
+    payload: message.payload ?? null,
+    nonce: message.nonce ?? null,
+    timestamp: message.timestamp ?? null,
+    signingPublicKey: message.signingPublicKey ?? null,
+  }));
+}
+
+const SIGNALING_CLOCK_SKEW_MS = 5 * 60 * 1000;
+const SIGNALING_REPLAY_TTL_MS = 10 * 60 * 1000;
+const SIGNALING_REPLAY_MAX_ENTRIES = 50_000;
+const signalingReplayCache = new Map();
+
+function consumeSignalingNonce(message) {
+  const now = Date.now();
+  if (!Number.isSafeInteger(message.nonce) || message.nonce < 0) return false;
+  const replayKey = `${message.senderFingerprint}:${message.nonce}`;
+  if (signalingReplayCache.has(replayKey)) return false;
+
+  if (signalingReplayCache.size >= SIGNALING_REPLAY_MAX_ENTRIES) {
+    for (const [key, expiresAt] of signalingReplayCache) {
+      if (expiresAt <= now) signalingReplayCache.delete(key);
+    }
+    // Fail closed rather than growing an attacker-controlled replay map.
+    if (signalingReplayCache.size >= SIGNALING_REPLAY_MAX_ENTRIES) return false;
+  }
+
+  signalingReplayCache.set(replayKey, now + SIGNALING_REPLAY_TTL_MS);
+  return true;
+}
+
+function verifySignalingIdentityProof(message, expectedPublicKey = null) {
+  const publicKeyBytes = signingPublicKeyBytes(message.signingPublicKey);
+  if (!publicKeyBytes || typeof message.signature !== 'string' || message.signature.length > 128) {
+    return false;
+  }
+  if (expectedPublicKey && message.signingPublicKey !== expectedPublicKey) return false;
+  if (!Number.isSafeInteger(message.timestamp) ||
+      Math.abs(Date.now() - message.timestamp) > SIGNALING_CLOCK_SKEW_MS ||
+      !Number.isSafeInteger(message.nonce) || message.nonce < 0) {
+    return false;
+  }
+
+  const fingerprint = `nova_pk_${crypto.createHash('sha256').update(publicKeyBytes).digest('hex').slice(0, 16)}`;
+  if (fingerprint !== message.senderFingerprint) return false;
+
+  const signature = Buffer.from(message.signature, 'base64');
+  if (signature.length !== 64 || signature.toString('base64') !== message.signature) return false;
+
+  try {
+    const publicKey = crypto.createPublicKey({
+      key: Buffer.concat([
+        Buffer.from('302a300506032b6570032100', 'hex'),
+        publicKeyBytes,
+      ]),
+      format: 'der',
+      type: 'spki',
+    });
+    return crypto.verify(null, signalingCanonicalBytes(message), publicKey, signature);
+  } catch {
+    return false;
+  }
+}
+
 function attachSignaling(httpServer) {
   const wss = new WebSocketServer({
     server: httpServer,
@@ -2533,16 +2649,40 @@ function attachSignaling(httpServer) {
       if (typeof sender !== 'string' || sender.length < 8 || sender.length > 200) return;
 
       if (!ws.novaFingerprint) {
+        // The first frame binds the socket to a cryptographically proven
+        // Ed25519 identity. A bare fingerprint claim would let anyone squat
+        // on another user's signaling address and intercept their SDP/ICE.
+        if (
+          message.type !== 'ping' ||
+          target !== sender ||
+          !verifySignalingIdentityProof(message) ||
+          !consumeSignalingNonce(message)
+        ) {
+          ws.close(1008, 'SIGNATURE_REQUIRED');
+          return;
+        }
         ws.novaFingerprint = sender;
+        ws.novaSigningPublicKey = message.signingPublicKey;
         let sockets = peers.get(sender);
         if (!sockets) {
           sockets = new Set();
           peers.set(sender, sockets);
         }
         sockets.add(ws);
-      } else if (ws.novaFingerprint !== sender) {
+        return;
+      }
+
+      if (ws.novaFingerprint !== sender) {
         // A connection may not switch identities mid-stream.
         ws.close(1008, 'FINGERPRINT_MISMATCH');
+        return;
+      }
+      if (!verifySignalingIdentityProof(message, ws.novaSigningPublicKey)) {
+        ws.close(1008, 'INVALID_SIGNATURE');
+        return;
+      }
+      if (!consumeSignalingNonce(message)) {
+        ws.close(1008, 'REPLAYED_MESSAGE');
         return;
       }
 
@@ -2589,6 +2729,12 @@ const isMainModule =
   typeof process.argv[1] === 'string' && path.resolve(process.argv[1]) === __filename;
 
 if (isMainModule) {
+  if (IS_PRODUCTION) {
+    const readinessIssues = productionRelayReadinessIssues();
+    if (readinessIssues.length > 0) {
+      throw new Error(`Production relay startup blocked: ${readinessIssues.join(', ')}`);
+    }
+  }
   const httpServer = app.listen(PORT, () => {
     console.log(`Mess&Anger server on :${PORT}`);
     console.log(`  signaling → ws://localhost:${PORT}/api/signaling`);

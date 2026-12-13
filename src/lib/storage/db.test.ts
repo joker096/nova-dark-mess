@@ -86,6 +86,41 @@ describe('EncryptedDatabase', () => {
     expect(JSON.parse(messages[0])).toEqual({ text: 'hello' });
   });
 
+  it('lists matching encrypted setting metadata without exposing setting values', async () => {
+    const db = await openDb();
+    await db.saveSetting('received_attachment_v2:transfer-a:staging:abc:chunk:0', {
+      secret: 'must-not-be-returned',
+    });
+    await db.saveSetting('unrelated-setting', { value: 'hidden' });
+
+    const records = await db.listSettingRecords('received_attachment_v2:');
+
+    expect(records).toHaveLength(1);
+    expect(records[0].key).toBe('received_attachment_v2:transfer-a:staging:abc:chunk:0');
+    expect(records[0].updatedAt).toEqual(expect.any(Number));
+    expect(JSON.stringify(records)).not.toContain('must-not-be-returned');
+  });
+
+  it('upserts a retried received-file message by its stable transfer ID', async () => {
+    const db = await openDb();
+    const messageId = 'received-file-transfer-retry';
+    await db.saveEncryptedMessage('chat-1', messageId, JSON.stringify({
+      kind: 'chat-message-v1',
+      message: { id: messageId, document: { name: 'first.bin', storageKey: 'received_attachment_v2:transfer-retry' } },
+    }));
+    await db.saveEncryptedMessage('chat-1', messageId, JSON.stringify({
+      kind: 'chat-message-v1',
+      message: { id: messageId, document: { name: 'first.bin', storageKey: 'received_attachment_v2:transfer-retry' } },
+    }));
+
+    const messages = await db.getEncryptedMessages('chat-1');
+    expect(messages).toHaveLength(1);
+    expect(JSON.parse(messages[0])).toMatchObject({
+      kind: 'chat-message-v1',
+      message: { id: messageId },
+    });
+  });
+
   it('batch writes and reads multiple records in one transaction', async () => {
     const db = await openDb();
     await db.batchPutEncryptedRecords('encrypted_messages', [
@@ -136,7 +171,7 @@ describe('EncryptedDatabase', () => {
     expect((await db.getEncryptedMessages('chat-1'))).toHaveLength(0);
   });
 
-  it('purges expired messages on read', async () => {
+  it('retains expired messages on read so linked attachments can be cleaned safely', async () => {
     const db = await openDb();
     const now = Date.now();
     await db.saveEncryptedMessage(
@@ -152,9 +187,12 @@ describe('EncryptedDatabase', () => {
       now + 10000,
     );
 
-    const messages = await db.getEncryptedMessages('chat-1', now);
-    expect(messages).toHaveLength(1);
-    expect(JSON.parse(messages[0])).toEqual({ text: 'new' });
+    const messages = await db.getEncryptedMessages('chat-1');
+    expect(messages).toHaveLength(2);
+    expect(messages.map((message) => JSON.parse(message))).toEqual([
+      { text: 'old' },
+      { text: 'new' },
+    ]);
   });
 
   it('exports a snapshot with all records', async () => {
@@ -170,6 +208,51 @@ describe('EncryptedDatabase', () => {
     expect(snapshot.settings[0].key).toBe('theme');
   });
 
+  it('validates a backup snapshot before replacing existing records', async () => {
+    const db = await openDb();
+    await db.saveEncryptedMessage('chat-live', 'msg-live', JSON.stringify({ text: 'keep me' }));
+    await db.saveSetting('keep-setting', { value: 'original' });
+
+    await expect(db.importSnapshot({
+      messages: [{ id: 'duplicate', chatId: 'chat', timestamp: 1, payload: '{}' },
+        { id: 'duplicate', chatId: 'chat', timestamp: 2, payload: '{}' }],
+      sessions: [],
+      prekeys: [],
+      settings: [],
+    })).rejects.toThrow('Backup contains invalid or duplicate message records');
+
+    expect(await db.getEncryptedMessages('chat-live')).toHaveLength(1);
+    expect(await db.loadSetting('keep-setting')).toEqual({ value: 'original' });
+  });
+
+  it('atomically replaces messages, sessions, prekeys, and settings from a snapshot', async () => {
+    const db = await openDb();
+    await db.saveEncryptedMessage('chat-old', 'msg-old', JSON.stringify({ text: 'old' }));
+    await db.saveSetting('old-setting', true);
+
+    await db.importSnapshot({
+      messages: [{ id: 'msg-new', chatId: 'chat-new', timestamp: 123, payload: JSON.stringify({ text: 'new' }) }],
+      sessions: [{ key: 'session-new', value: { ratchet: 1 } }],
+      prekeys: [{ key: 'prekey-new', value: { keyId: 2 } }],
+      settings: [{ key: 'setting-new', value: { restored: true } }],
+    });
+
+    expect(await db.getEncryptedMessages('chat-old')).toHaveLength(0);
+    expect(JSON.parse((await db.getEncryptedMessages('chat-new'))[0])).toEqual({ text: 'new' });
+    expect(await db.loadSession('session-new')).toEqual({ ratchet: 1 });
+    expect(await db.loadPreKeyStore('prekey-new')).toEqual({ keyId: 2 });
+    expect(await db.loadSetting('setting-new')).toEqual({ restored: true });
+    expect(await db.loadSetting('old-setting')).toBeNull();
+  });
+
+  it('deletes a setting from the encrypted store', async () => {
+    const db = await openDb();
+    await db.saveSetting('p2p_pending:test', [{ id: 'encrypted-payload' }]);
+    expect(await db.loadSetting('p2p_pending:test')).toEqual([{ id: 'encrypted-payload' }]);
+    await db.deleteSetting('p2p_pending:test');
+    expect(await db.loadSetting('p2p_pending:test')).toBeNull();
+  });
+
   it('loads and saves sessions and prekeys', async () => {
     const db = await openDb();
     await db.saveSession('chat-1', { sessionKey: 'abc' });
@@ -181,8 +264,134 @@ describe('EncryptedDatabase', () => {
     expect(prekeys).toEqual({ publicKey: 'pk' });
   });
 
+  it('reopens an encrypted database with the same master key', async () => {
+    const db = new EncryptedDatabase();
+    const masterKey = await deriveTestKey();
+    await db.initializeWithKey(masterKey);
+    await db.saveEncryptedMessage('chat-persisted', 'msg-persisted', JSON.stringify({ text: 'survives restart' }));
+    db.close();
+
+    expect(db.isReady()).toBe(false);
+    await db.initializeWithKey(masterKey);
+    expect(db.isReady()).toBe(true);
+    const messages = await db.getEncryptedMessages('chat-persisted');
+    expect(messages).toHaveLength(1);
+    expect(JSON.parse(messages[0])).toEqual({ text: 'survives restart' });
+    db.close();
+  });
+
+  it('finds cleanup-pending tombstones without an expiry timestamp', async () => {
+    const db = await openDb();
+    const tombstone = JSON.stringify({
+      kind: 'chat-message-deleted-v1',
+      id: 'msg-cleanup-pending',
+      storageKey: 'received_attachment_v2:transfer-pending',
+    });
+    await db.saveEncryptedMessage(
+      'chat-cleanup',
+      'msg-cleanup-pending',
+      tombstone,
+      undefined,
+      true,
+    );
+
+    const pending = await db.getExpiredEncryptedMessages();
+    expect(pending).toHaveLength(1);
+    expect(pending[0]).toMatchObject({
+      id: 'msg-cleanup-pending',
+      chatId: 'chat-cleanup',
+      cleanupPending: true,
+      payload: tombstone,
+    });
+  });
+
+  it('preserves cleanup-pending tombstones through encrypted backup and restore', async () => {
+    const db = await openDb();
+    const payload = JSON.stringify({
+      kind: 'chat-message-deleted-v1',
+      id: 'msg-backup-tombstone',
+      storageKey: 'received_attachment_v2:transfer-backup',
+    });
+    await db.saveEncryptedMessage('chat-backup', 'msg-backup-tombstone', payload, undefined, true);
+
+    const snapshot = await db.exportSnapshot();
+    expect(snapshot.messages[0].cleanupPending).toBe(true);
+
+    await db.importSnapshot(snapshot);
+    const pending = await db.getExpiredEncryptedMessages();
+    expect(pending).toHaveLength(1);
+    expect(pending[0]).toMatchObject({
+      id: 'msg-backup-tombstone',
+      cleanupPending: true,
+      payload,
+    });
+  });
+
+  it('retains expired ciphertext across database restart for attachment-aware cleanup', async () => {
+    const db = new EncryptedDatabase();
+    const masterKey = await deriveTestKey();
+    await db.initializeWithKey(masterKey);
+    await db.saveEncryptedMessage(
+      'chat-expiry-restart',
+      'msg-expired-restart',
+      JSON.stringify({
+        kind: 'chat-message-v1',
+        message: {
+          id: 'msg-expired-restart',
+          expiresAt: Date.now() - 1000,
+          document: { storageKey: 'received_attachment_v2:transfer-expired' },
+        },
+      }),
+      Date.now() - 1000,
+    );
+    db.close();
+
+    await db.initializeWithKey(masterKey);
+    const messages = await db.getEncryptedMessages('chat-expiry-restart');
+    expect(messages).toHaveLength(1);
+    expect(JSON.parse(messages[0])).toMatchObject({
+      kind: 'chat-message-v1',
+      message: {
+        id: 'msg-expired-restart',
+        document: { storageKey: 'received_attachment_v2:transfer-expired' },
+      },
+    });
+    db.close();
+  });
+
+  it('does not resurrect the database when initialization is closed before open completes', async () => {
+    const db = new EncryptedDatabase();
+    const initialization = db.initializeWithKey(await deriveTestKey());
+
+    // IndexedDB open completes asynchronously. A vault lock/logout between
+    // open() and onsuccess must invalidate the pending connection.
+    db.close();
+
+    await expect(initialization).rejects.toThrow('superseded');
+    expect(db.isReady()).toBe(false);
+    db.close();
+  });
+
   it('isReady returns false before initialization', () => {
     const db = new EncryptedDatabase();
     expect(db.isReady()).toBe(false);
   });
+
+  it('atomically stores ratchet state with its encrypted pending ciphertext queue', async () => {
+    const db = await openDb();
+    const sessionKey = 'p2p:peer-atomic';
+    const pendingKey = 'p2p_pending:self:peer-atomic';
+    const session = { sendCounter: 7, rootKey: 'test-state' };
+    const payloads = [{ ciphertext: 'opaque-ciphertext', counter: 7 }];
+
+    await db.saveSessionAndPendingPayloads(sessionKey, session, pendingKey, payloads);
+    expect(await db.loadSession(sessionKey)).toEqual(session);
+    expect(await db.loadSetting(pendingKey)).toEqual(payloads);
+
+    const nextSession = { sendCounter: 8, rootKey: 'next-test-state' };
+    await db.saveSessionAndPendingPayloads(sessionKey, nextSession, pendingKey, []);
+    expect(await db.loadSession(sessionKey)).toEqual(nextSession);
+    expect(await db.loadSetting(pendingKey)).toBeNull();
+  });
+
 });

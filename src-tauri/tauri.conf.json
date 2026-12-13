@@ -1,18 +1,18 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "Nova Dark Messenger",
+  "productName": "Mess&Anger",
   "version": "1.0.58",
   "identifier": "com.messanger.e2e",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:3000",
     "beforeDevCommand": "npm run dev",
-    "beforeBuildCommand": "npm run build"
+    "beforeBuildCommand": "npm run build && node scripts/sync-android-assets.mjs"
   },
   "app": {
     "windows": [
       {
-        "title": "Nova Dark Messenger",
+        "title": "Mess&Anger",
         "width": 800,
         "height": 600,
         "resizable": true,
@@ -21,8 +21,8 @@
     ],
     "security": {
 
-      "csp": "default-src 'self'; script-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https: asset: http://asset.localhost; media-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' ipc: http://ipc.localhost https://ipc.localhost https: wss: data:; frame-src 'self' blob: https://mess.cvr.name {{MINI_APP_ORIGINS}}; object-src 'none'; base-uri 'none'; form-action 'none'",
-      "devCsp": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' ipc: http://ipc.localhost https: wss: ws: http: data:; frame-src 'self' blob: https://mess.cvr.name {{MINI_APP_ORIGINS}}; object-src 'none'; base-uri 'none'"
+      "csp": "default-src 'self'; script-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: asset: http://asset.localhost; media-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost https://ipc.localhost https: wss: data:; frame-src 'self' blob: https://mess.cvr.name {{MINI_APP_ORIGINS}}; object-src 'none'; base-uri 'none'; form-action 'none'",
+      "devCsp": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost https: wss: ws: http: data:; frame-src 'self' blob: https://mess.cvr.name {{MINI_APP_ORIGINS}}; object-src 'none'; base-uri 'none'"
     }
   },
   "plugins": {

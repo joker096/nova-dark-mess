@@ -1,42 +1,38 @@
-# Release Checklist — Nova Dark Messenger
+# Release Checklist — Mess&Anger
 
-Use this checklist for every `v*` release.
+Use this checklist for a mobile release. A green PR build is not a signed release and does not publish to Google Play.
 
-## 1. Pre-flight (local)
-- [ ] `git status` clean; on `agent-sharing-to-chats-5a5a` or release branch.
-- [ ] `npm ci`
-- [ ] `npx tsc --noEmit`
-- [ ] `npm run lint`
-- [ ] `npm run audit:i18n`
-- [ ] `npx vitest run`
-- [ ] `npm run build`
-- [ ] Secret scan clean (`scripts/check-secrets`).
+## 1. Source and validation
 
-## 2. Version & changelog
-- [ ] Bump version in `package.json`, `src-tauri/tauri.conf.json`, `Cargo.toml`.
-- [ ] Update `RELEASE_NOTES.md` with user-facing changes.
-- [ ] Update `ROADMAP.md` "Last updated" date.
+- [ ] Work from the intended release commit; record its full SHA.
+- [ ] Keep the PR open and Draft until review is complete; do not release from an unmerged feature branch.
+- [ ] CI passes on the exact commit: TypeScript, lint, tests, dependency/security audits and secret scan.
+- [ ] Android Emulator E2E passes on the same exact commit; retain the APK and UI review pack.
+- [ ] iOS Simulator build, install and launch pass on the same exact commit; retain the simulator review pack.
+- [ ] Review the current screenshots and confirm onboarding, PIN, navigation, chat and settings are usable.
+- [ ] Confirm payment UI and payment actions remain disabled for this launch.
 
-## 3. Backend / landing (requires SSH access)
-- [ ] `npm run deploy:landing` (stages bundle) — review `landing-deploy/`.
-- [ ] `LANDING_HOST=... LANDING_SSH_KEY=... node scripts/publish-landing.js --deploy`
-- [ ] Register PaymentO IPN URL in store settings.
-- [ ] Verify `https://mess.cvr.name/health`, terms, privacy URLs.
-- [ ] PM2 `mess-api` (user0) restarted and healthy.
+## 2. Android identity, version and signing
 
-## 4. Mobile CI
-- [ ] Run `Android E2E (emulator)` workflow on the commit (`workflow_dispatch`).
-- [ ] iOS build (`ios.yml`) green.
-- [ ] Deep link `nova://chat/...` verified on a real device.
+- [ ] Keep the published package ID `com.messanger.e2e`; changing it creates a different Play app.
+- [ ] Google Play currently has version `1.0.81` / versionCode `1000081`; planned next release is `1.0.82` / versionCode `1000082`.
+- [ ] Confirm the final versionCode is greater than the highest code already uploaded in Play Console.
+- [ ] Restore and use only the existing Play upload key (alias `messandanger`; expected SHA-1 is enforced by the release script). Never generate a replacement key without an official Play upload-key reset.
+- [ ] Configure the required GitHub Actions secrets before attempting a signed release: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
+- [ ] Run the Android Build & Deploy workflow with `channel=release` only after the exact source commit is approved.
+- [ ] Inspect the resulting AAB: package ID, versionCode, upload certificate fingerprint, signature verification and 16-KB native-library alignment.
 
-## 5. Tag & publish
-- [ ] `git tag v<version>` and push tag.
-- [ ] Confirm CI artifacts (AAB/APK/IPA) uploaded.
-- [ ] Smoke test: install, onboarding, send message, premium checkout.
+## 3. iOS release readiness
 
-> Step-by-step AAB build instructions (manual dispatch, tag, gh CLI, local):
-> see `docs/deploy-aab.md`.
+- [ ] Treat Simulator success as build/runtime validation only; it does not create a signed App Store IPA.
+- [ ] Configure Apple signing and distribution credentials separately before attempting an App Store release.
+- [ ] Validate the signed archive and install/test the resulting build before submission.
 
-## 6. Post-release
-- [ ] Monitor server logs / PM2 for errors.
-- [ ] Check crash reports / user feedback.
+## 4. Publishing
+
+- [ ] Do not publish to Google Play Production or App Store without explicit release approval.
+- [ ] Keep Google Play Developer API credentials separate from upload-key credentials; the service-account JSON is needed only for automated Play publishing.
+- [ ] Publish only the reviewed AAB from the approved source SHA.
+- [ ] Record the store submission result and monitor crashes and backend health after release.
+
+> Detailed Android AAB build instructions: `docs/deploy-aab.md`.

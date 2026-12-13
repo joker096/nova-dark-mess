@@ -464,7 +464,7 @@ servers, no paid services.
   (operator-side edit).
 
 - **Presence privacy (Phase 8, first item).** Presence sharing is now strictly
-  opt-in and can be anonymized: `PrivacyPrefs` gained `presenceSharing`,
+  opt-in and uses a hashed presence-list identifier, but is not anonymous from the relay operator because signed heartbeats carry the signing public key: `PrivacyPrefs` gained `presenceSharing`,
   `presenceHashing` and `presenceTtl` (`src/lib/network/privacyMode.ts`);
   `src/lib/p2p/presence.ts` hashes the fingerprint into a truncated SHA-256
   `ph1.<hex>` id and sends a per-heartbeat TTL; `server.js` accepts hashed ids

@@ -3,13 +3,12 @@
  *
  * Supports both:
  * - Web Push (Service Worker + VAPID) for browsers
- * - Native Push (FCM/APNs via Tauri plugin) for mobile/desktop apps
+ * - Native FCM/APNs is not configured in this repository; native registration returns null.
  *
- * The frontend calls registerForPush() which detects the platform and uses
- * the appropriate implementation.
+ * The frontend calls registerForPush() which uses Web Push in browsers. Native
+ * push remains unavailable until a real FCM/APNs provider is integrated.
  */
 
-import { invoke } from '@tauri-apps/api/core';
 import { isTauri } from '../utils/platform';
 
 export interface PushSubscription {
@@ -34,7 +33,6 @@ export interface PushMessage {
 type PushCallback = (message: PushMessage) => void;
 
 let pushListener: ((message: PushMessage) => void) | null = null;
-let tauriPushListener: (() => void) | null = null;
 
 /**
  * Check if we're running in Tauri (native app)
@@ -56,38 +54,11 @@ export async function registerForPush(): Promise<string | null> {
 }
 
 /**
- * Native push registration (Tauri + FCM/APNs)
+ * Native push registration is intentionally disabled until FCM/APNs is integrated.
  */
 async function registerNativePush(): Promise<string | null> {
-  try {
-    // Invoke Tauri command to register for push
-    const token = await invoke<string>('register_push_token');
-    console.log('[Push] Native push token:', token);
-
-    // Set up listener for incoming push notifications
-    if (!tauriPushListener) {
-      const { listen } = await import('@tauri-apps/api/event');
-      tauriPushListener = await listen('push-notification', (event) => {
-        const payload = event.payload as PushMessage;
-        if (pushListener) {
-          pushListener(payload);
-        }
-      });
-    }
-
-    // Also listen for token updates
-    const { listen } = await import('@tauri-apps/api/event');
-    await listen('push-token', (event) => {
-      const token = event.payload as string;
-      console.log('[Push] Token updated:', token);
-    });
-
-    return token;
-  } catch (error) {
-    console.error('[Push] Native registration failed:', error);
-    // Fallback to web push if available
-    return registerWebPush();
-  }
+  console.warn('[Push] Native FCM/APNs is not configured; no native push token is available.');
+  return null;
 }
 
 /**
@@ -118,8 +89,8 @@ async function registerWebPush(): Promise<string | null> {
       applicationServerKey: applicationServerKey as unknown as BufferSource,
     });
 
+    // A PushSubscription contains endpoint and auth material. Never write it to logs.
     const token = JSON.stringify(subscription.toJSON());
-    console.log('[Push] Web Push subscription:', token);
 
     // Set up message listener
     navigator.serviceWorker.addEventListener('message', (event) => {
@@ -140,15 +111,8 @@ async function registerWebPush(): Promise<string | null> {
  */
 export async function unregisterFromPush(): Promise<void> {
   if (isNativeApp()) {
-    try {
-      await invoke('unregister_push_token');
-      if (tauriPushListener) {
-        tauriPushListener();
-        tauriPushListener = null;
-      }
-    } catch (error) {
-      console.error('[Push] Native unregister failed:', error);
-    }
+    // No native push provider is configured; local notification permission is separate.
+    return;
   } else {
     try {
       const registration = await navigator.serviceWorker.ready;
@@ -167,11 +131,7 @@ export async function unregisterFromPush(): Promise<void> {
  */
 export async function getPushToken(): Promise<string | null> {
   if (isNativeApp()) {
-    try {
-      return await invoke<Option<string>>('get_push_token');
-    } catch {
-      return null;
-    }
+    return null;
   } else {
     try {
       const registration = await navigator.serviceWorker.ready;
@@ -197,60 +157,39 @@ export function setPushListener(callback: PushCallback): void {
  * Show local notification (works both native and web)
  */
 export async function showLocalNotification(message: PushMessage): Promise<void> {
-  if (isNativeApp()) {
-    try {
-      await invoke('plugin:notification|show', {
-        title: message.title,
-        body: message.body,
-        identifier: message.tag || 'nova-notification',
-        ...(message.icon && { icon: message.icon }),
-        ...(message.data && { extra: message.data }),
-      });
-    } catch (error) {
-      console.error('[Push] Native notification failed:', error);
-    }
-  } else {
-    // Web notification (requires permission)
-    if (Notification.permission === 'granted') {
-      // `actions` is part of the Notifications spec but not of the TS lib yet.
-      const options: NotificationOptions & {
-        actions?: Array<{ action: string; title: string; icon?: string }>;
-      } = {
-        body: message.body,
-        icon: message.icon,
-        badge: message.badge,
-        tag: message.tag,
-        data: message.data,
-        requireInteraction: message.requireInteraction,
-        actions: message.actions,
-      };
-      new Notification(message.title, options);
-    } else if (Notification.permission !== 'denied') {
-      const permission = await Notification.requestPermission();
-      if (permission === 'granted') {
-        showLocalNotification(message);
-      }
-    }
-  }
+  if (typeof Notification === 'undefined' || Notification.permission === 'denied') return;
+  let permission: NotificationPermission = Notification.permission;
+  if (permission !== 'granted') permission = await Notification.requestPermission();
+  if (permission !== 'granted') return;
+
+  // `actions` is part of the Notifications spec but not of the TS lib yet.
+  const options: NotificationOptions & {
+    actions?: Array<{ action: string; title: string; icon?: string }>;
+  } = {
+    body: message.body,
+    icon: message.icon,
+    badge: message.badge,
+    tag: message.tag,
+    data: message.data,
+    requireInteraction: message.requireInteraction,
+    actions: message.actions,
+  };
+  new Notification(message.title, options);
 }
 
 /**
  * Request notification permission
  */
 export async function requestNotificationPermission(): Promise<NotificationPermission> {
-  if (isNativeApp()) {
-    // Native apps handle permissions via OS settings
-    return 'granted';
-  } else {
-    return Notification.requestPermission();
-  }
+  if (typeof Notification === 'undefined') return 'denied';
+  return Notification.requestPermission();
 }
 
 /**
  * Check if notifications are supported
  */
 export function isPushSupported(): boolean {
-  if (isNativeApp()) return true;
+  if (isNativeApp()) return false;
   return 'serviceWorker' in navigator && 'PushManager' in window;
 }
 

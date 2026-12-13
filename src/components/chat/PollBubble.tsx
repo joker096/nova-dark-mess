@@ -77,8 +77,8 @@ export const PollBubble: React.FC<PollBubbleProps> = ({
                 optionStyle = 'border-emerald-500/60 bg-emerald-950/30 text-emerald-200';
                 fillStyle = 'bg-emerald-500/25';
               } else if (isWrong) {
-                optionStyle = 'border-rose-500/60 bg-rose-950/30 text-rose-200';
-                fillStyle = 'bg-rose-500/25';
+                optionStyle = 'border-[var(--danger)]/55 bg-[var(--danger-soft)] text-[var(--danger)]';
+                fillStyle = 'bg-[var(--danger)]/20';
               } else {
                 optionStyle = 'border-white/5 bg-white/[0.02] text-white/70';
                 fillStyle = 'bg-white/10';

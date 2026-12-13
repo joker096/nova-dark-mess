@@ -59,10 +59,6 @@ const AnonymousMessengerScreen = lazy(() =>
 const SitesScreen = lazy(() =>
   import('./features/sites/SitesScreen').then((m) => ({ default: m.default })),
 );
-const CryptoCheckoutModal = lazy(() =>
-  import('./components/CryptoCheckoutModal').then((m) => ({ default: m.CryptoCheckoutModal })),
-);
-
 const ScreenFallback: React.FC = () => (
       <div className="flex h-full w-full items-center justify-center bg-[var(--bg-app)]">
         <span className="h-6 w-6 animate-spin rounded-full border-2 border-[var(--border-strong)] border-t-[var(--nova-accent-color)]" />
@@ -71,14 +67,15 @@ const ScreenFallback: React.FC = () => (
 import { useLanguage } from './context/LanguageContext';
 import { useAccount } from './hooks/useAccount';
 import { useSecurity } from './hooks/useSecurity';
-import { P2PManager } from './lib/p2p/p2pManager';
-import { P2PSignalingClient } from './lib/p2p/signaling';
-import { resolveSignalingUrl } from './lib/p2p/signalingConfig';
-import { identityPrivateKeys } from './lib/crypto/identity';
-import { bufferToBase64 } from './lib/crypto/aes';
+import { mediaCache } from './lib/media/mediaCache';
+import { clearCache } from './lib/api';
+import type { P2PManager, P2PStorage } from './lib/p2p/p2pManager';
+import type { RatchetMessagePayload } from './lib/crypto/ratchet';
+import { resolveTurnServers } from './lib/p2p/signalingConfig';
+import type { P2PSignalingClient } from './lib/p2p/signaling';
+import type { MeshRelay } from './lib/p2p/relay';
+import type { TransportManager } from './lib/network/TransportManager';
 import { observePeerKey } from './lib/security/peerKeyJournal';
-import { MeshRelay } from './lib/p2p/relay';
-import { TransportManager } from './lib/network/TransportManager';
 import type { TransportBackend } from './lib/network/TransportManager';
 import { isPremium } from './lib/premium';
 import { useSocialData } from './hooks/useSocialData';
@@ -120,8 +117,27 @@ export default function App() {
   const { t, language } = useLanguage();
   const { account } = useAccount();
   const [avatarLoadFailed, setAvatarLoadFailed] = useState(false);
-  const { isLocked, pinHash, unlock, identity, isInitialized, setP2PManager, peerFingerprintsByChat } = useSecurity();
+  const {
+    isLocked,
+    pinHash,
+    unlock,
+    identity,
+    isInitialized,
+    secureStorage,
+    dbAvailable,
+    setP2PManager,
+    peerFingerprintsByChat,
+  } = useSecurity();
+
+  // Media is memory-only and account-scoped: drop cached private bytes when
+  // the vault locks, storage becomes unavailable, or the active identity changes.
+  useEffect(() => {
+    mediaCache.clear();
+    clearCache();
+  }, [identity?.fingerprint, isLocked, secureStorage, dbAvailable]);
+
   const premium = isPremium();
+  const [onboardingDone, setOnboardingDone] = useState(() => isOnboardingComplete());
 
   // Bots track (docs/bots-roadmap.md §B2): one session per app lifetime.
   // With VITE_NOVA_BOTS=false the UI never receives a session, so the feature
@@ -145,13 +161,36 @@ export default function App() {
   // without one it falls back to the in-page BroadcastChannel bus (same
   // browser/tabs only), which is not a remote transport.
   useEffect(() => {
-    if (!identity || !setP2PManager) return;
+    if (!identity || !secureStorage || !dbAvailable || isLocked || !setP2PManager || !onboardingDone) return;
+    let cancelled = false;
     let manager: P2PManager | null = null;
     let signaling: P2PSignalingClient | null = null;
     let relay: MeshRelay | null = null;
     let transportManager: TransportManager | null = null;
     let unsubscribeCallInvite: (() => void) | null = null;
+    let unsubscribePrivacyPrefs: (() => void) | null = null;
     const start = async () => {
+      const [signalingModule, signalingConfig, identityCrypto, aesCrypto, relayModule, transportModule, managerModule] = await Promise.all([
+        import('./lib/p2p/signaling'),
+        import('./lib/p2p/signalingConfig'),
+        import('./lib/crypto/identity'),
+        import('./lib/crypto/aes'),
+        import('./lib/p2p/relay'),
+        import('./lib/network/TransportManager'),
+        import('./lib/p2p/p2pManager'),
+      ]);
+      if (cancelled) return;
+      const { P2PSignalingClient } = signalingModule;
+      const { resolveSignalingUrl } = signalingConfig;
+      const { identityPrivateKeys } = identityCrypto;
+      const { bufferToBase64 } = aesCrypto;
+      const { MeshRelay } = relayModule;
+      const { TransportManager } = transportModule;
+      const { P2PManager } = managerModule;
+      const privacyPrefs = loadPrivacyPrefs();
+      const turnServers = privacyPrefs.turnServers.length > 0
+        ? privacyPrefs.turnServers
+        : resolveTurnServers();
       signaling = new P2PSignalingClient({
         url: resolveSignalingUrl(),
         registerFingerprint: identity.fingerprint,
@@ -199,19 +238,45 @@ export default function App() {
         },
       };
 
-      const transportManager = new TransportManager({
+      transportManager = new TransportManager({
         backends: [meshBackend],
         autoProbeInterval: 30_000,
         probeTimeout: 5_000,
         failoverThreshold: 3,
       });
       await transportManager.connect();
+      if (cancelled) {
+        await transportManager.disconnect();
+        signaling.close();
+        relay.close();
+        return;
+      }
+
+      // Keep prekeys and ratchet state inside the already-open encrypted
+      // IndexedDB vault. Without this adapter, a process restart would create
+      // fresh prekeys and lose every active conversation session.
+      const p2pStorage: P2PStorage = {
+        loadPreKeyStore: <T,>(owner: string) => dbInstance.loadPreKeyStore<T>(owner),
+        savePreKeyStore: (owner, store) => dbInstance.savePreKeyStore(owner, store),
+        loadSession: <T,>(chatId: string) => dbInstance.loadSession<T>(chatId),
+        saveSession: (chatId, session) => dbInstance.saveSession(chatId, session),
+        saveSessionAndPendingPayloads: (sessionKey, session, pendingKey, payloads) =>
+          dbInstance.saveSessionAndPendingPayloads(sessionKey, session, pendingKey, payloads),
+        loadPendingPayloads: (key) => dbInstance.loadSetting<RatchetMessagePayload[]>(key),
+        savePendingPayloads: async (key, payloads) => {
+          if (payloads.length === 0) await dbInstance.deleteSetting(key);
+          else await dbInstance.saveSetting(key, payloads);
+        },
+      };
 
       manager = new P2PManager({ 
         identity, 
         signaling, 
         relay,
         transportManager,
+        storage: p2pStorage,
+        iceServers: turnServers,
+        icePolicy: privacyPrefs.webrtcRelayOnly ? 'relay-only' : 'direct',
         // B4: every bundle the transport accepts (including a bot's) goes
         // through the key-change journal, so a rotated bot key is recorded the
         // same way a contact's is.
@@ -257,51 +322,84 @@ export default function App() {
             return;
           }
 
-          if (!botsEnabled) return;
-          const session = getBotSession();
-          if (session.isBot(chatId)) {
-            void session.deliverMessage(chatId, {
-              type: 'message',
-              payload: {
-                messageId: 'p2p_' + Date.now(),
-                chat: { id: chatId, kind: 'direct' },
-                text,
-                isCommand: text.startsWith('/'),
-                command: text.startsWith('/') ? text.slice(1).split(' ')[0] : undefined,
-                mentionsBot: false,
-                from: 'other',
-                timestamp: Date.now(),
-                language,
-              },
-            });
-            return;
+          if (botsEnabled) {
+            const session = getBotSession();
+            if (session.isBot(chatId)) {
+              void session.deliverMessage(chatId, {
+                type: 'message',
+                payload: {
+                  messageId: 'p2p_' + Date.now(),
+                  chat: { id: chatId, kind: 'direct' },
+                  text,
+                  isCommand: text.startsWith('/'),
+                  command: text.startsWith('/') ? text.slice(1).split(' ')[0] : undefined,
+                  mentionsBot: false,
+                  from: 'other',
+                  timestamp: Date.now(),
+                  language,
+                },
+              });
+              return;
+            }
           }
 
-          // Regular chat message for a human contact: broadcast to chat UI.
+          // Regular chat messages must reach the chat UI regardless of whether
+          // the optional bot runtime is enabled.
           window.dispatchEvent(new CustomEvent('nova:p2p:message', {
             detail: { chatId, fromFingerprint, text },
           }));
         },
       });
       await manager.initialize();
+      if (cancelled) {
+        manager.close();
+        return;
+      }
+      const handlePrivacyPrefsChanged = (event: Event) => {
+        const detail = (event as CustomEvent<{
+          webrtcRelayOnly: boolean;
+          turnServers: RTCIceServer[];
+        }>).detail;
+        if (!detail || !manager) return;
+        const currentTurnServers = detail.turnServers.length > 0
+          ? detail.turnServers
+          : resolveTurnServers();
+        void manager.updateNetworkOptions({
+          iceServers: currentTurnServers,
+          icePolicy: detail.webrtcRelayOnly ? 'relay-only' : 'direct',
+        });
+      };
+      window.addEventListener('nova:privacy-prefs-changed', handlePrivacyPrefsChanged);
+      unsubscribePrivacyPrefs = () => {
+        window.removeEventListener('nova:privacy-prefs-changed', handlePrivacyPrefsChanged);
+      };
       setP2PManager(manager);
     };
-    void start();
-    return () => {
+    void start().catch((error) => {
+      if (!cancelled) console.warn('[P2P] Startup failed:', error);
       manager?.close();
-      transportManager?.disconnect();
+      void transportManager?.disconnect();
+      signaling?.close();
+      relay?.close();
+    });
+    return () => {
+      cancelled = true;
+      manager?.close();
+      void transportManager?.disconnect();
       unsubscribeCallInvite();
+      unsubscribePrivacyPrefs?.();
       signaling?.close();
       setCallSignaling(null);
       relay?.close();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [identity, setP2PManager]);
+  }, [identity, secureStorage, dbAvailable, isLocked, setP2PManager, onboardingDone]);
 
   // Auto-flush the offline message queue when connectivity returns or on a
   // periodic tick, so messages sent while offline are delivered without the
   // user having to open Settings → Join Outbox → Retry.
   useEffect(() => {
+    if (!onboardingDone || !dbAvailable || !secureStorage || isLocked) return;
     const flush = async () => {
       const relay = relayRef.current;
       if (!relay) return;
@@ -320,7 +418,7 @@ export default function App() {
       window.removeEventListener('online', onOnline);
       window.clearInterval(interval);
     };
-  }, []);
+  }, [onboardingDone, dbAvailable, secureStorage, isLocked]);
   const {
     stories,
     channels,
@@ -369,8 +467,6 @@ export default function App() {
   const [pendingCommentsPostId, setPendingCommentsPostId] = useState<string | null>(null);
 
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [isPremiumOpen, setIsPremiumOpen] = useState(false);
-  const [onboardingDone, setOnboardingDone] = useState(() => isOnboardingComplete());
   const [pendingInvite, setPendingInvite] = useState<{ chatId: string; groupName: string } | null>(
     null,
   );
@@ -381,16 +477,16 @@ export default function App() {
   const [activeThreadRootId, setActiveThreadRootId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!botsEnabled) return;
+    if (!botsEnabled || !onboardingDone || !dbAvailable || !secureStorage || isLocked) return;
     void getBotSession().ensureReady();
-  }, [botsEnabled, getBotSession]);
+  }, [botsEnabled, getBotSession, onboardingDone, dbAvailable, secureStorage, isLocked]);
 
   // Switch bot registry to the encrypted vault once it is ready (SecurityContext
   // initializes dbInstance with the user's master key). Until then the registry
   // lives in memory and is lost on reload — acceptable for dev fixtures; real
   // bots installed via Phase B3 UI will persist once the vault is up.
   useEffect(() => {
-    if (!botsEnabled) return;
+    if (!botsEnabled || !onboardingDone || !dbAvailable || !secureStorage || isLocked) return;
     let cancelled = false;
     const waitForVault = async () => {
       while (!dbInstance.isReady() && !cancelled) {
@@ -402,7 +498,7 @@ export default function App() {
     };
     void waitForVault();
     return () => { cancelled = true; };
-  }, [botsEnabled, getBotSession]);
+  }, [botsEnabled, getBotSession, onboardingDone, dbAvailable, secureStorage, isLocked]);
   const handleBotCallback = useCallback(
     (botId: string, chatId: string, messageId: string, callbackData: string) => {
       if (!botsEnabled) return false;
@@ -458,17 +554,17 @@ export default function App() {
   }, []);
   useEffect(() => {
     const fingerprint = identity?.fingerprint;
-    if (!fingerprint || !presencePrefs.presenceSharing) return;
-    const beat = () => heartbeatPresence(fingerprint).catch(() => void 0);
+    if (!onboardingDone || !dbAvailable || !secureStorage || isLocked || !fingerprint || !presencePrefs.presenceSharing) return;
+    const beat = () => identity && heartbeatPresence(identity).catch(() => void 0);
     beat();
     const interval = window.setInterval(beat, 60_000);
     return () => {
       window.clearInterval(interval);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [identity?.fingerprint, presencePrefs.presenceSharing, presencePrefs.presenceHashing, presencePrefs.presenceTtl]);
+  }, [identity?.fingerprint, presencePrefs.presenceSharing, presencePrefs.presenceHashing, presencePrefs.presenceTtl, onboardingDone, dbAvailable, secureStorage, isLocked]);
   useEffect(() => {
-    if (currentScreen !== 'mesh-map' || !presencePrefs.presenceSharing) {
+    if (isLocked || !secureStorage || !dbAvailable || currentScreen !== 'mesh-map' || !presencePrefs.presenceSharing) {
       setPresencePeers([]);
       return;
     }
@@ -485,7 +581,7 @@ export default function App() {
       window.clearInterval(interval);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentScreen, presencePrefs.presenceSharing, presencePrefs.presenceHashing, knownFingerprints]);
+  }, [currentScreen, presencePrefs.presenceSharing, presencePrefs.presenceHashing, knownFingerprints, isLocked, secureStorage, dbAvailable]);
 
   // Real mesh map points: computed whenever the mesh-map screen mounts.
   // useMemo keyed on the screen keeps the GPS fix read out of other renders.
@@ -505,7 +601,7 @@ export default function App() {
   // so a request survives closing the group (or the app) before an admin sees it.
   useEffect(() => {
     const fingerprint = identity?.fingerprint;
-    if (!fingerprint) return;
+    if (!onboardingDone || !secureStorage || !dbAvailable || isLocked || !fingerprint) return;
     const relay = new JoinRequestRelay({
       localFingerprint: fingerprint,
       // Only admins of a group record incoming requests for it.
@@ -551,7 +647,7 @@ export default function App() {
       window.removeEventListener('focus', flush);
       relay.stop();
     };
-  }, [identity?.fingerprint]);
+  }, [identity?.fingerprint, onboardingDone, secureStorage, dbAvailable, isLocked]);
 
   useEffect(() => {
     applyAppTheme(readAppTheme());
@@ -886,7 +982,6 @@ export default function App() {
             onOpenProfile={() => openProfile(account.id)}
             onOpenAnonymous={() => navigate('anonymous')}
             onOpenSettings={() => setIsSettingsOpen(true)}
-            onOpenPremium={() => setIsPremiumOpen(true)}
             activeChatId={activeChatId}
             activeNavTab={currentScreen === 'chats' ? 'chats' : undefined}
             stories={stories}
@@ -980,7 +1075,63 @@ export default function App() {
   // A fresh install has no setup record yet, so it goes through the wizard
   // instead of landing on a pre-filled "Hello, Joseph" profile.
   if (!onboardingDone) {
-    if (isInitialized === false) return <ScreenFallback />;
+    return (
+      <Suspense fallback={<ScreenFallback />}>
+        <OnboardingWizard onDone={() => setOnboardingDone(true)} />
+      </Suspense>
+    );
+  }
+
+  // Existing accounts must not render chat content until encrypted storage,
+  // identity and lock state have finished initializing.
+  if (!isInitialized) return <ScreenFallback />;
+
+  if (secureStorage === false) {
+    return (
+      <main
+        data-testid="secure-storage-unavailable"
+        className="flex min-h-screen min-h-[100dvh] items-center justify-center bg-[#0b0c10] px-6 py-10 text-white"
+      >
+        <section role="alert" className="w-full max-w-md space-y-4 rounded-3xl border border-amber-400/25 bg-white/[0.03] p-6">
+          <h1 className="text-xl font-bold">{t('settings.secureStorageUnavailable')}</h1>
+          <p className="text-sm leading-relaxed text-white/65">{t('settings.secureStorageUnavailableHint')}</p>
+          <button
+            type="button"
+            className="w-full rounded-2xl border border-white/15 bg-white/[0.06] px-4 py-3 text-sm font-semibold hover:bg-white/[0.1]"
+            onClick={() => window.location.reload()}
+          >
+            {t('common.retry')}
+          </button>
+        </section>
+      </main>
+    );
+  }
+
+  if (dbAvailable === false && !(isLocked && pinHash)) {
+    return (
+      <main
+        data-testid="encrypted-storage-unavailable"
+        className="flex min-h-screen min-h-[100dvh] items-center justify-center bg-[#0b0c10] px-6 py-10 text-white"
+      >
+        <section role="alert" className="w-full max-w-md space-y-4 rounded-3xl border border-amber-400/25 bg-white/[0.03] p-6">
+          <h1 className="text-xl font-bold">{t('settings.encryptedStorageUnavailable')}</h1>
+          <p className="text-sm leading-relaxed text-white/65">{t('settings.secureStorageUnavailableHint')}</p>
+          <button
+            type="button"
+            className="w-full rounded-2xl border border-white/15 bg-white/[0.06] px-4 py-3 text-sm font-semibold hover:bg-white/[0.1]"
+            onClick={() => window.location.reload()}
+          >
+            {t('common.retry')}
+          </button>
+        </section>
+      </main>
+    );
+  }
+
+  // If an encrypted identity exists but cannot be opened, do not create a
+  // replacement profile or render chats under a new anonymous identity.
+  // Route the user to explicit recovery; the wizard disables "Create".
+  if (!identity) {
     return (
       <Suspense fallback={<ScreenFallback />}>
         <OnboardingWizard onDone={() => setOnboardingDone(true)} />
@@ -1120,7 +1271,6 @@ export default function App() {
           onOpenProfile={() => openProfile(account.id)}
           onOpenAnonymous={() => navigate('anonymous')}
           onOpenSettings={() => setIsSettingsOpen(true)}
-          onOpenPremium={() => setIsPremiumOpen(true)}
           activeChatId={activeChatId}
           activeNavTab={currentScreen === 'chats' ? 'chats' : undefined}
           stories={stories}
@@ -1240,7 +1390,7 @@ export default function App() {
       )}
 
       {/* App Settings Modal (language switch lives here) */}
-      <Suspense fallback={null}>
+      <Suspense fallback={<ScreenFallback />}>
         <SettingsModal
           isOpen={isSettingsOpen}
           onClose={() => setIsSettingsOpen(false)}
@@ -1257,16 +1407,6 @@ export default function App() {
         />
       </Suspense>
 
-      {/* Premium checkout, reachable from the chats header and from Settings */}
-      {isPremiumOpen && (
-        <Suspense fallback={null}>
-          <CryptoCheckoutModal
-            isOpen={isPremiumOpen}
-            onClose={() => setIsPremiumOpen(false)}
-            onSuccess={() => setIsPremiumOpen(false)}
-          />
-        </Suspense>
-      )}
         </div>
         </SanctionGate>
       )}

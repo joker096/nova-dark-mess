@@ -105,7 +105,7 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({ onUnlock, onSetPin
             {t('common.passcodeError')} · {remainingSeconds}s
           </p>
         ) : error ? (
-          <p role="alert" className="flex items-center justify-center gap-1.5 text-[11.5px] text-red-400">
+          <p data-testid="pin-lock-error" role="alert" className="flex items-center justify-center gap-1.5 text-[11.5px] text-red-400">
             <AlertCircle className="w-3 h-3" />
             {error}
           </p>
@@ -116,6 +116,7 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({ onUnlock, onSetPin
         {digits.map((d) => (
           <button
             key={d}
+            data-testid={`pin-digit-${d}`}
             disabled={isLockedOut || isVerifying}
             onClick={() => handleDigit(d)}
             className={numpadButton}
@@ -137,6 +138,7 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({ onUnlock, onSetPin
           <div className="h-14 w-full" aria-hidden="true" />
         )}
         <button
+          data-testid="pin-digit-0"
           disabled={isLockedOut || isVerifying}
           onClick={() => handleDigit('0')}
           className={numpadButton}
@@ -542,7 +544,7 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({ onUnlock, onSetPin
     'w-full bg-[#171821] border border-white/10 focus:border-[var(--nova-accent-color)] rounded-2xl px-4 py-2.5 text-sm text-white placeholder-white/30 outline-none transition';
 
 return (
-    <div className="fixed inset-0 z-50 bg-[#0b0c10] flex flex-col items-center justify-center overflow-y-auto no-scrollbar p-6 text-white backdrop-blur-sm">
+    <div data-testid="pin-lock-screen" className="fixed inset-0 z-50 bg-[#0b0c10] flex flex-col items-center justify-center overflow-y-auto no-scrollbar p-6 text-white backdrop-blur-sm">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-24 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-[var(--nova-accent-color)]/20 blur-3xl"

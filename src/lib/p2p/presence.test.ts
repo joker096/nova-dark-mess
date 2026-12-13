@@ -1,6 +1,7 @@
 /// <reference types="vitest/globals" />
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { createAnonymousIdentity } from '../crypto/identity';
 import {
   heartbeatPresence,
   presenceIdFor,
@@ -35,18 +36,24 @@ describe('presence privacy', () => {
 
   it('sends a hashed id and TTL on the heartbeat', async () => {
     const { impl, calls } = fetchRecorder();
-    await heartbeatPresence('ABCD-1234', impl, { hash: true, ttl: 'long' });
+    const identity = await createAnonymousIdentity();
+    await heartbeatPresence(identity, impl, { hash: true, ttl: 'long' });
     expect(calls).toHaveLength(1);
     const body = JSON.parse(String(calls[0].init?.body));
     expect(body.fingerprint).toMatch(/^ph1\.[0-9a-f]{32}$/);
     expect(body.ttlMs).toBe(300_000);
+    expect(body.signingPublicKey).toBe(identity.signingPublicKey);
+    expect(typeof body.signature).toBe('string');
+    expect(body.signedAt).toEqual(expect.any(Number));
   });
 
   it('sends the raw fingerprint when hashing is disabled', async () => {
     const { impl, calls } = fetchRecorder();
-    await heartbeatPresence('ABCD-1234', impl, { hash: false });
+    const identity = await createAnonymousIdentity();
+    await heartbeatPresence(identity, impl, { hash: false });
     const body = JSON.parse(String(calls[0].init?.body));
-    expect(body.fingerprint).toBe('ABCD-1234');
+    expect(body.fingerprint).toBe(identity.fingerprint);
+    expect(body.signingPublicKey).toBe(identity.signingPublicKey);
   });
 
   it('resolves hashed ids back to locally known fingerprints', async () => {

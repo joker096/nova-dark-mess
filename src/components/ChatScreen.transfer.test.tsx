@@ -1,8 +1,12 @@
 /// <reference types="vitest/globals" />
 
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, act, waitFor } from '@testing-library/react';
 import { ChatScreen } from './ChatScreen';
+
+const { sendP2pMessage } = vi.hoisted(() => ({
+  sendP2pMessage: vi.fn(async (_peerFingerprint: string, _payload: string) => true),
+}));
 
 vi.mock('../context/LanguageContext', () => ({
   useLanguage: () => ({
@@ -21,6 +25,7 @@ vi.mock('../hooks/useSecurity', () => ({
     })),
     identity: { fingerprint: 'nova_pk_test1234567890' },
     isDemoPeer: () => false,
+    p2pManager: { sendMessage: sendP2pMessage },
   }),
 }));
 vi.mock('../hooks/usePremium', () => ({
@@ -44,13 +49,14 @@ vi.mock('./FileSelectionModal', () => ({
   }: {
     onSendAttachment: (payload: {
       document?: { name: string; size: string; type: 'pdf' };
+      file?: File;
     }) => void;
   }) => (
     <button
       type="button"
       data-testid="send-document"
       onClick={() =>
-        onSendAttachment({ document: { name: 'plan.pdf', size: '1 MB', type: 'pdf' } })
+        onSendAttachment({ document: { name: 'plan.pdf', size: '1 MB', type: 'pdf' }, file: new File(['actual file bytes'], 'plan.pdf', { type: 'application/pdf' }) })
       }
     >
       send-document
@@ -59,15 +65,27 @@ vi.mock('./FileSelectionModal', () => ({
 }));
 
 describe('ChatScreen file transfer wiring', () => {
-  it('runs attachments through the transfer pipeline and reports SHA-256 verification', async () => {
+  it('sends the actual selected file through the encrypted P2P transport', async () => {
+    sendP2pMessage.mockClear();
     render(<ChatScreen chatId="katie" onBack={vi.fn()} onOpenProfile={vi.fn()} />);
 
+    // Wait for the asynchronous peer-key lookup before attempting a transfer.
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
     fireEvent.click(screen.getByTestId('send-document'));
 
-    // The transfer pipeline is asynchronous and competes for CPU with the rest
-    // of the suite under `vitest run`; 5 s flaked on a loaded machine.
-    expect(await screen.findByText(/chat\.fileVerified/, {}, { timeout: 30000 })).toBeTruthy();
-    expect(screen.queryByTestId('file-transfer-progress')).toBeNull();
-    expect(screen.getByText('plan.pdf')).toBeTruthy();
+    await waitFor(() => expect(sendP2pMessage).toHaveBeenCalled());
+    const sentMessages = sendP2pMessage.mock.calls.map(([, payload]) => JSON.parse(payload as string));
+    const metadata = sentMessages.find((message) => message.type === 'file_meta');
+    const chunk = sentMessages.find((message) => message.type === 'file_chunk');
+    expect(metadata.meta.fileName).toBe('plan.pdf');
+    expect(metadata.meta.fileSize).toBe(new TextEncoder().encode('actual file bytes').length);
+    expect(metadata.meta.mimeType).toBe('application/pdf');
+    expect(sendP2pMessage.mock.calls.every(([fingerprint]) => fingerprint === 'nova_pk_peer12345678')).toBe(true);
+    expect(atob(chunk.data)).toBe('actual file bytes');
+    expect(sentMessages.some((message) => JSON.stringify(message).includes('P2P File Transfer Payload'))).toBe(false);
+    expect(screen.queryByText(/chat\.fileVerified/)).toBeNull();
   }, 30000);
 });

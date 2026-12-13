@@ -19,6 +19,21 @@ describe('createMediaCache', () => {
     expect(entry!.size).toBe(16);
   });
 
+  it('owns stored bytes and returns isolated copies to callers', () => {
+    const cache = createMediaCache();
+    const source = new Uint8Array([1, 2, 3]);
+    cache.set('owned', source, 'image/png');
+    source[0] = 9;
+
+    const firstRead = cache.get('owned')!;
+    expect(Array.from(firstRead.data)).toEqual([1, 2, 3]);
+    firstRead.data[1] = 8;
+
+    const secondRead = cache.get('owned')!;
+    expect(Array.from(secondRead.data)).toEqual([1, 2, 3]);
+    expect(cache.byteSize()).toBe(3);
+  });
+
   it('returns null for missing keys', () => {
     const cache = createMediaCache();
     expect(cache.get('missing')).toBeNull();
@@ -122,12 +137,27 @@ describe('createMediaCache', () => {
 });
 
 describe('createMediaCache single large entry', () => {
-  it('stores a single entry larger than maxBytes', () => {
+  it('does not cache an entry larger than maxBytes', () => {
     const cache = createMediaCache({ maxEntries: 10, maxBytes: 50 });
-    const big = bytes(200);
-    cache.set('big', big, 'image/png');
-    expect(cache.has('big')).toBe(true);
-    expect(cache.size()).toBe(1);
-    expect(cache.byteSize()).toBe(200);
+    cache.set('big', bytes(200), 'image/png');
+    expect(cache.has('big')).toBe(false);
+    expect(cache.size()).toBe(0);
+    expect(cache.byteSize()).toBe(0);
+  });
+
+  it('removes stale cached content when an oversized replacement is rejected', () => {
+    const cache = createMediaCache({ maxEntries: 10, maxBytes: 50 });
+    cache.set('media', bytes(20), 'image/png');
+    cache.set('media', bytes(200), 'image/png');
+    expect(cache.has('media')).toBe(false);
+    expect(cache.byteSize()).toBe(0);
+  });
+
+  it('normalizes invalid capacity values to safe bounds', () => {
+    const cache = createMediaCache({ maxEntries: 0, maxBytes: -1 });
+    cache.set('media', bytes(1), 'image/png');
+    expect(cache.maxEntries).toBe(1);
+    expect(cache.maxBytes).toBe(0);
+    expect(cache.size()).toBe(0);
   });
 });

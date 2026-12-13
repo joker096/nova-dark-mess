@@ -12,6 +12,18 @@ vi.mock('../context/LanguageContext', () => ({
   }),
 }));
 
+// FolderModal behavior tests do not need the premium lifecycle. Keeping this
+// hook deterministic prevents its background checkout-resume effect from
+// updating an unmounted test component.
+vi.mock('../hooks/usePremium', () => ({
+  usePremium: () => ({
+    premium: false,
+    loading: false,
+    checkout: vi.fn(),
+    canUse: () => false,
+  }),
+}));
+
 const CHATS: ChatItem[] = [
   { id: 'katie', type: 'direct', name: 'Katie', avatar: '', snippet: '', time: '', isChannel: false },
   { id: 'kyiv-channel', type: 'channel', name: 'Kyiv', avatar: '', snippet: '', time: '', isChannel: true },

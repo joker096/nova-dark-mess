@@ -84,7 +84,6 @@ export class P2PMessengerChannel {
   private lastReceiveBytes = 0;
   private lastStatsTime = 0;
   private onQualityStats: ((stats: CallQualityStats) => void) | null = null;
-  private readonly _iceServersExplicitlyProvided: boolean;
 
   public readonly peerFingerprint: string;
   public readonly localFingerprint: string;
@@ -99,10 +98,13 @@ export class P2PMessengerChannel {
     this.localFingerprint = localFingerprint;
     this.peerFingerprint = peerFingerprint;
     this.signaling = signaling;
-    this.iceServers = options.iceServers ?? DEFAULT_ICE_SERVERS;
-    // Track whether iceServers were explicitly provided (not default STUN)
-    this._iceServersExplicitlyProvided = Array.isArray(options.iceServers) && options.iceServers.length > 0;
     this.icePolicy = options.icePolicy ?? 'direct';
+    // In relay-only mode never fall back to public STUN/direct ICE. An empty
+    // TURN list intentionally produces no usable candidates, rather than
+    // silently exposing the device's local/public IP address.
+    this.iceServers = options.iceServers ?? (
+      this.icePolicy === 'relay-only' ? TURN_SERVERS : DEFAULT_ICE_SERVERS
+    );
     this.connectTimeoutMs = options.connectTimeoutMs ?? 30000;
     this.currentState = {
       peerFingerprint,
@@ -176,12 +178,11 @@ export class P2PMessengerChannel {
 
     // In relay-only mode the peer connection refuses host/srflx candidates:
     // media can only flow through a TURN relay, so the peer never learns the
-    // local IP addresses and the STUN servers are never contacted.
-    // Only enable relay mode when iceServers were explicitly provided (not default STUN).
-    const relayOnly = this.icePolicy === 'relay-only' && this._iceServersExplicitlyProvided;
+    // local IP addresses and the STUN servers are never contacted. This policy
+    // remains enforced even when TURN is missing; connection then fails closed.
     const pc = new RTCPeerConnection({
       iceServers: this.iceServers,
-      ...(relayOnly ? { iceTransportPolicy: 'relay' as const } : {}),
+      ...(this.icePolicy === 'relay-only' ? { iceTransportPolicy: 'relay' as const } : {}),
     });
     this.pc = pc;
 

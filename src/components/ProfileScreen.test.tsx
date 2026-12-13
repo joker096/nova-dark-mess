@@ -131,7 +131,7 @@ beforeEach(() => {
   securityState.identity = null;
   premiumState.active = false;
   for (const [id, profile] of Object.entries(initialProfiles)) {
-    Object.assign(CONTACT_PROFILES[id], profile);
+    CONTACT_PROFILES[id] = { ...profile };
   }
   Object.defineProperty(navigator, 'clipboard', {
     value: { writeText: vi.fn(async () => undefined) },
@@ -195,6 +195,17 @@ describe('ProfileScreen - ID-based anonymous profile', () => {
   });
 });
 
+describe('ProfileScreen - production-safe missing contact', () => {
+  it('renders a neutral profile placeholder when seeded contacts are absent', () => {
+    delete CONTACT_PROFILES.katie;
+
+    expect(() => renderProfile('unseeded-contact')).not.toThrow();
+    expect(screen.getByText('chat.newConversation')).toBeTruthy();
+    expect(screen.getByText('profile.nickname')).toBeTruthy();
+    expect(screen.queryByText('@Katie_Rogers')).toBeNull();
+  });
+});
+
 describe('ProfileScreen - header and avatar', () => {
   it('exposes 44px header actions and calls onBack', () => {
     const onBack = vi.fn();
@@ -221,8 +232,9 @@ describe('ProfileScreen - header and avatar', () => {
     renderProfile();
     const edit = screen.getByRole('button', { name: 'profile.changeAvatar' });
     const remove = screen.getByRole('button', { name: 'profile.removeAvatar' });
-    expect(edit.className).toContain('w-10');
-    expect(edit.className).toContain('h-10');
+    expect(edit.className).toContain('w-11');
+    expect(edit.className).toContain('h-11');
+    expect(edit.className).toContain('min-w-11 min-h-11');
     expect(edit.parentElement?.className).toContain('relative');
     expect(edit.parentElement?.className).not.toContain('overflow-hidden');
     expect(remove.parentElement?.className).not.toContain('overflow-hidden');
@@ -506,7 +518,7 @@ describe('ProfileScreen - QR and security modals', () => {
     });
 
     expect(toDataURL).toHaveBeenCalledWith(
-      'https://nova.app/profile/nova_pk_0123456789abcdef',
+      'nova://profile/nova_pk_0123456789abcdef',
       expect.objectContaining({ width: 260 }),
     );
   });
