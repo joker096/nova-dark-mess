@@ -56,8 +56,9 @@ describe('LazyMedia', () => {
     });
   });
 
-  it('renders the fallback instead of a broken image and calls onError', () => {
+  it('falls back to the browser URL when fetch is unavailable, then reports an image error', async () => {
     const onError = vi.fn();
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('CORS/network failure')));
     const { container } = render(
       <LazyMedia
         src="https://example.invalid/broken.png"
@@ -68,9 +69,9 @@ describe('LazyMedia', () => {
       />,
     );
 
-    const image = container.querySelector('img');
-    expect(image).not.toBeNull();
-    fireEvent.error(image!);
+    await waitFor(() => expect(container.querySelector('img')?.getAttribute('src')).toBe('https://example.invalid/broken.png'));
+    const image = container.querySelector('img')!;
+    fireEvent.error(image);
 
     expect(screen.getByTestId('avatar-fallback').textContent).toBe('PR');
     expect(container.querySelector('img')).toBeNull();
@@ -78,6 +79,7 @@ describe('LazyMedia', () => {
   });
 
   it('retries when the source changes after an image error', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')));
     const { container, rerender } = render(
       <LazyMedia src="https://example.invalid/old.png" alt="Profile avatar" eager />,
     );
@@ -101,11 +103,6 @@ describe('LazyMedia', () => {
     const { container, unmount } = render(
       <LazyMedia src="https://cdn.example/photo.jpg" alt="Photo" eager />,
     );
-    const image = container.querySelector('img')!;
-    Object.defineProperty(image, 'complete', { configurable: true, value: true });
-    Object.defineProperty(image, 'naturalWidth', { configurable: true, value: 640 });
-    fireEvent.load(image);
-
     await waitFor(() => expect(fetch).toHaveBeenCalledOnce());
     expect(requestSignal?.aborted).toBe(false);
     unmount();
@@ -130,4 +127,30 @@ describe('LazyMedia cache reuse', () => {
     unmount();
     expect(revokeObjectURL).toHaveBeenCalledWith('blob:cached-preview');
   });
+  it('downloads a remote image only once and reuses the cached bytes on the next mount', async () => {
+    const source = 'https://cdn.example/one-fetch.jpg';
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      blob: async () => new Blob(['image-data'], { type: 'image/jpeg' }),
+      headers: { get: () => 'image/jpeg' },
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    let nextUrl = 0;
+    vi.stubGlobal('URL', {
+      ...URL,
+      createObjectURL: vi.fn(() => `blob:one-fetch-${++nextUrl}`),
+      revokeObjectURL: vi.fn(),
+    });
+
+    const first = render(<LazyMedia src={source} alt="One fetch" eager />);
+    await waitFor(() => expect(first.container.querySelector('img')?.getAttribute('src')).toBe('blob:one-fetch-1'));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    first.unmount();
+
+    const second = render(<LazyMedia src={source} alt="Cached fetch" eager />);
+    await waitFor(() => expect(second.container.querySelector('img')?.getAttribute('src')).toBe('blob:one-fetch-2'));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    second.unmount();
+  });
+
 });
