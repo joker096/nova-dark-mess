@@ -31,23 +31,37 @@ interface TransferRecordV2 {
 type TransferRecord = Omit<SerializedIncomingTransfer, 'chunks'> | Omit<SerializedOutgoingTransfer, 'chunks'>;
 
 /**
- * Serializes operations for a chat root across adapters in this JavaScript realm.
- * This is not a cross-tab lock; reachability-based garbage collection stays disabled
- * until the storage layer provides an atomic cross-context lease.
+ * Serializes operations for a chat root across tabs where Web Locks are available,
+ * and across adapter instances in this realm as a fallback. No destructive GC is
+ * performed when Web Locks are unavailable.
  */
 const rootOperationTails = new Map<string, Promise<void>>();
 async function withRootOperation<T>(root: string, operation: () => Promise<T>): Promise<T> {
-  const previous = rootOperationTails.get(root) ?? Promise.resolve();
-  let release!: () => void;
-  const current = new Promise<void>((resolve) => { release = resolve; });
-  rootOperationTails.set(root, current);
-  await previous;
-  try {
-    return await operation();
-  } finally {
-    release();
-    if (rootOperationTails.get(root) === current) rootOperationTails.delete(root);
+  const runInRealm = async (): Promise<T> => {
+    const previous = rootOperationTails.get(root) ?? Promise.resolve();
+    let release!: () => void;
+    const current = new Promise<void>((resolve) => { release = resolve; });
+    rootOperationTails.set(root, current);
+    await previous;
+    try {
+      return await operation();
+    } finally {
+      release();
+      if (rootOperationTails.get(root) === current) rootOperationTails.delete(root);
+    }
+  };
+
+  // Web Locks provides an origin-wide exclusive lock shared by tabs/workers.
+  // Keep the local queue too: it also covers browsers without LockManager.
+  const lockManager = typeof navigator !== 'undefined'
+    ? (navigator as Navigator & {
+        locks?: { request<R>(name: string, callback: () => Promise<R>): Promise<R> };
+      }).locks
+    : undefined;
+  if (lockManager) {
+    return lockManager.request(`nova-p2p-transfer:${root}`, runInRealm);
   }
+  return runInRealm();
 }
 
 async function rootKey(chatId: string): Promise<string> {
