@@ -373,7 +373,16 @@ export class EncryptedFileTransferPersistence {
     // Only sweep while holding the origin-wide Web Lock. Without it, another
     // tab could be preparing a generation whose chunks are not yet reachable
     // from the current index.
-    if (hasCrossContextLock()) await this.collectGarbage(root);
+    if (hasCrossContextLock()) {
+      try {
+        await this.collectGarbage(root);
+      } catch (error) {
+        // The index commit already succeeded. GC is best-effort maintenance:
+        // reporting save failure here would invite a retry of an already-committed
+        // state transition. Retain unreachable data and retry on a later save.
+        console.warn('Transfer persistence garbage collection deferred:', error);
+      }
+    }
   }
 
   private async collectGarbage(root: string): Promise<void> {
