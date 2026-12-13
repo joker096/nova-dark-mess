@@ -420,12 +420,16 @@ export class FileTransferManager {
           meta.totalChunks > MAX_CHUNKS ||
           meta.totalChunks !== Math.max(1, Math.ceil(meta.fileSize / meta.chunkSize));
         if (invalid) {
-          await this.sendToPeer?.(from, {
-            type: 'file_abort',
-            transferId: meta.transferId,
-            reason: 'invalid file metadata',
-          });
           this.onError?.(new Error('Invalid file metadata'), meta.transferId);
+          try {
+            await this.sendToPeer?.(from, {
+              type: 'file_abort',
+              transferId: meta.transferId,
+              reason: 'invalid file metadata',
+            });
+          } catch {
+            // Report the validation failure even if the transport is offline.
+          }
           return;
         }
         if (this.incoming.has(meta.transferId)) {
@@ -473,24 +477,32 @@ export class FileTransferManager {
           }
           chunk = base64ToBuffer(message.data);
         } catch {
-          await this.sendToPeer?.(from, { type: 'file_abort', transferId: message.transferId, reason: 'invalid chunk encoding' });
           this.incoming.delete(message.transferId);
           this.onError?.(new Error('Invalid chunk encoding'), message.transferId);
-          await this.markDirty();
+          await this.markDirty().catch(() => undefined);
+          try {
+            await this.sendToPeer?.(from, { type: 'file_abort', transferId: message.transferId, reason: 'invalid chunk encoding' });
+          } catch {
+            // The transfer is already rejected locally; transport may be offline.
+          }
           return;
         }
         const expectedChunkSize = message.index === incoming.meta.totalChunks - 1
           ? incoming.meta.fileSize - incoming.meta.chunkSize * (incoming.meta.totalChunks - 1)
           : incoming.meta.chunkSize;
         if (chunk.length !== expectedChunkSize) {
-          await this.sendToPeer?.(from, {
-            type: 'file_abort',
-            transferId: message.transferId,
-            reason: 'chunk size does not match declared metadata',
-          });
           this.incoming.delete(message.transferId);
           this.onError?.(new Error('Chunk size does not match declared metadata'), message.transferId);
-          await this.markDirty();
+          await this.markDirty().catch(() => undefined);
+          try {
+            await this.sendToPeer?.(from, {
+              type: 'file_abort',
+              transferId: message.transferId,
+              reason: 'chunk size does not match declared metadata',
+            });
+          } catch {
+            // The transfer is already rejected locally; transport may be offline.
+          }
           return;
         }
         incoming.chunks.set(message.index, chunk);
@@ -505,9 +517,13 @@ export class FileTransferManager {
         } catch (error) {
           this.incoming.delete(message.transferId);
           const reason = error instanceof Error ? error.message : 'incoming transfer persistence failed';
-          await this.sendToPeer?.(from, { type: 'file_abort', transferId: message.transferId, reason });
           this.onError?.(error instanceof Error ? error : new Error(reason), message.transferId);
           await this.markDirty().catch(() => undefined);
+          try {
+            await this.sendToPeer?.(from, { type: 'file_abort', transferId: message.transferId, reason });
+          } catch {
+            // The sender can retry when the transport reconnects.
+          }
           return;
         }
         await this.sendToPeer?.(from, {
@@ -611,12 +627,16 @@ export class FileTransferManager {
     if (actualSize !== meta.fileSize) {
       this.incoming.delete(meta.transferId);
       this.onError?.(new Error('Reassembled file size does not match metadata'), meta.transferId);
-      await this.markDirty();
-      await this.sendToPeer?.(incoming.peer, {
-        type: 'file_abort',
-        transferId: meta.transferId,
-        reason: 'reassembled file size mismatch',
-      });
+      await this.markDirty().catch(() => undefined);
+      try {
+        await this.sendToPeer?.(incoming.peer, {
+          type: 'file_abort',
+          transferId: meta.transferId,
+          reason: 'reassembled file size mismatch',
+        });
+      } catch {
+        // Local rejection must not depend on network availability.
+      }
       return;
     }
     // The destination buffer was allocated at the declared size and every
@@ -627,8 +647,12 @@ export class FileTransferManager {
     if (hash !== meta.sha256) {
       this.incoming.delete(meta.transferId);
       this.onError?.(new Error('SHA-256 mismatch'), meta.transferId);
-      await this.markDirty();
-      await this.sendToPeer?.(incoming.peer, { type: 'file_abort', transferId: meta.transferId, reason: 'hash mismatch' });
+      await this.markDirty().catch(() => undefined);
+      try {
+        await this.sendToPeer?.(incoming.peer, { type: 'file_abort', transferId: meta.transferId, reason: 'hash mismatch' });
+      } catch {
+        // Local rejection must not depend on network availability.
+      }
       return;
     }
 
@@ -643,9 +667,13 @@ export class FileTransferManager {
     } catch (error) {
       const reason = error instanceof Error ? error.message : 'attachment persistence failed';
       this.incoming.delete(meta.transferId);
-      await this.sendToPeer?.(incoming.peer, { type: 'file_abort', transferId: meta.transferId, reason });
       this.onError?.(error instanceof Error ? error : new Error(reason), meta.transferId);
-      await this.markDirty();
+      await this.markDirty().catch(() => undefined);
+      try {
+        await this.sendToPeer?.(incoming.peer, { type: 'file_abort', transferId: meta.transferId, reason });
+      } catch {
+        // The durable save failed; a disconnected peer can retry later.
+      }
       return;
     }
 
