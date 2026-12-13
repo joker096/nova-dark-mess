@@ -41,6 +41,7 @@ export interface FileTransferResult {
   data: Uint8Array;
   sha256: string;
   mimeType?: string;
+  signal: AbortSignal;
 }
 
 export interface FileTransferChunkResult {
@@ -50,6 +51,8 @@ export interface FileTransferChunkResult {
   size: number;
   sha256: string;
   mimeType?: string;
+  /** Aborted when the transfer is cancelled or its owning chat is disposed. */
+  signal: AbortSignal;
 }
 
 export interface FileTransferOptions {
@@ -114,6 +117,8 @@ interface IncomingTransfer {
   // immutable strings avoids re-encoding the entire partial file on each ACK.
   encodedChunks: Map<number, string>;
   received: Set<number>;
+  /** Runtime-only cancellation state; never serialized. */
+  abortController: AbortController;
 }
 
 function randomId(): string {
@@ -238,6 +243,7 @@ export class FileTransferManager {
     await this.stateReady;
     this.outgoing.clear();
     for (const transfer of this.incoming.values()) {
+      transfer.abortController.abort();
       transfer.chunks.clear();
       transfer.encodedChunks.clear();
       transfer.received.clear();
@@ -371,6 +377,7 @@ export class FileTransferManager {
         chunks,
         encodedChunks: new Map(Object.entries(serialized.chunks).map(([index, value]) => [Number(index), value])),
         received,
+        abortController: new AbortController(),
       });
     }
 
@@ -590,6 +597,7 @@ export class FileTransferManager {
           chunks: new Map(),
           encodedChunks: new Map(),
           received: new Set(),
+          abortController: new AbortController(),
         });
         this.emitProgress(meta.transferId, 0, meta);
         await this.markDirty();
@@ -750,6 +758,7 @@ export class FileTransferManager {
         const incoming = this.incoming.get(message.transferId);
         if ((outgoing && outgoing.recipient !== from) || (incoming && incoming.peer !== from)) return;
         if (!outgoing && !incoming) return;
+        incoming?.abortController.abort();
         incoming?.chunks.clear();
         incoming?.encodedChunks.clear();
         incoming?.received.clear();
@@ -783,6 +792,7 @@ export class FileTransferManager {
 
   private async finalizeIncoming(incoming: IncomingTransfer): Promise<void> {
     const { meta } = incoming;
+    if (this.incoming.get(meta.transferId) !== incoming || incoming.abortController.signal.aborted) return;
     // Hash chunks incrementally before handing them to the completion callback.
     // The chunk-aware path avoids a contiguous file-sized payload allocation.
     const orderedChunks: Uint8Array[] = [];
@@ -849,6 +859,7 @@ export class FileTransferManager {
           size: actualSize,
           sha256: hash,
           mimeType: meta.mimeType,
+          signal: incoming.abortController.signal,
         });
       } else if (this.onComplete) {
         const trimmed = new Uint8Array(meta.fileSize);
@@ -863,10 +874,14 @@ export class FileTransferManager {
           data: trimmed,
           sha256: hash,
           mimeType: meta.mimeType,
+          signal: incoming.abortController.signal,
         });
       }
     } catch (error) {
       orderedChunks.length = 0;
+      // Cancellation/disposal owns cleanup. Do not turn an expected abort into
+      // a transfer failure or send a second abort from this stale finalizer.
+      if (incoming.abortController.signal.aborted || this.incoming.get(meta.transferId) !== incoming) return;
       incoming.chunks.clear();
       incoming.encodedChunks.clear();
       incoming.received.clear();
@@ -879,6 +894,12 @@ export class FileTransferManager {
       } catch {
         // The durable save failed; a disconnected peer can retry later.
       }
+      return;
+    }
+    // The completion callback may have been suspended while the user cancelled
+    // the transfer or closed its chat. Never acknowledge a stale finalization.
+    if (this.incoming.get(meta.transferId) !== incoming || incoming.abortController.signal.aborted) {
+      orderedChunks.length = 0;
       return;
     }
     orderedChunks.length = 0;
@@ -894,12 +915,22 @@ export class FileTransferManager {
     await this.markDirty();
   }
 
+  /**
+   * Stops callbacks owned by a closing chat without deleting durable transfer
+   * state. A fully received transfer can then be finalized by a new manager
+   * after the chat is reopened or the app restarts.
+   */
+  public dispose(): void {
+    for (const transfer of this.incoming.values()) transfer.abortController.abort();
+  }
+
   /** Cancels an outgoing or incoming transfer and tells the peer to stop. */
   public async cancelTransfer(transferId: string, reason = 'cancelled'): Promise<void> {
     await this.stateReady;
     const outgoing = this.outgoing.get(transferId);
     const incoming = this.incoming.get(transferId);
     const peer = outgoing?.recipient ?? incoming?.peer;
+    incoming?.abortController.abort();
     incoming?.chunks.clear();
     incoming?.encodedChunks.clear();
     incoming?.received.clear();
