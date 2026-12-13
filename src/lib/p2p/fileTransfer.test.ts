@@ -377,6 +377,37 @@ describe('FileTransferManager', () => {
     expect(onError).toHaveBeenCalledWith(expect.any(Error), meta.transferId);
   });
 
+  it('rejects changed metadata when a peer retries an existing transfer ID', async () => {
+    const send = vi.fn();
+    const onError = vi.fn();
+    const manager = new FileTransferManager({ sendToPeer: send, onError });
+    const meta = {
+      transferId: 'metadata-replay',
+      fileName: 'original.bin',
+      fileSize: 8,
+      chunkSize: 4,
+      totalChunks: 2,
+      sha256: '0'.repeat(64),
+    };
+    await manager.handleIncoming('peer', { type: 'file_meta', meta });
+    const existing = manager.getIncoming(meta.transferId);
+    send.mockClear();
+
+    await manager.handleIncoming('peer', {
+      type: 'file_meta',
+      meta: { ...meta, fileSize: 12, totalChunks: 3, fileName: 'replacement.bin' },
+    });
+
+    expect(manager.getIncoming(meta.transferId)).toBe(existing);
+    expect(existing?.meta.fileSize).toBe(8);
+    expect(send).toHaveBeenCalledWith('peer', {
+      type: 'file_abort',
+      transferId: meta.transferId,
+      reason: 'transfer metadata mismatch',
+    });
+    expect(onError).toHaveBeenCalledWith(expect.any(Error), meta.transferId);
+  });
+
 });
 
 describe('FileTransferManager persistence (cross-restart resumption)', () => {
