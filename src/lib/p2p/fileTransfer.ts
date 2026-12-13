@@ -777,6 +777,11 @@ export class FileTransferManager {
     // chunk length was checked before insertion; reuse it instead of making
     // another full-size copy of a potentially 100 MiB file.
     const trimmed = data;
+    // Once assembled, the contiguous buffer replaces the per-chunk buffers.
+    // Release those chunks before hashing so the 100 MiB digest operation does
+    // not overlap with another 100 MiB of retained chunk payloads.
+    incoming.chunks.clear();
+    incoming.received.clear();
     const hash = await sha256Hex(trimmed);
     if (hash !== meta.sha256) {
       incoming.chunks.clear();
