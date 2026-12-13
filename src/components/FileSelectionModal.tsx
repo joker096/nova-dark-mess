@@ -22,6 +22,7 @@ interface FileSelectionModalProps {
     text?: string;
     images?: string[];
     document?: DocumentAttachment;
+    files?: File[];
     file?: File;
   }) => void;
   onStageAttachment: (payload: {
@@ -192,6 +193,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
         url: blobUrl,
         size: `${(fileToUpload.size / (1024 * 1024)).toFixed(1)} MB`,
         dimensions: 'Uploaded Image',
+        file: fileToUpload,
       });
       setActiveTab('images');
       setSelectedDocId(null);
@@ -287,6 +289,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
 
       onStageAttachment({
         images: chosenImages,
+        files: SIMULATED_IMAGES.filter((img) => selectedImageIds.includes(img.id) && img.file).map((img) => img.file!),
       });
     } else if (selectedDocId) {
       const chosenDoc = SIMULATED_DOCS.find((d) => d.id === selectedDocId);
@@ -315,6 +318,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
       onSendAttachment({
         text: caption.trim() || undefined,
         images: chosenImages,
+        files: SIMULATED_IMAGES.filter((img) => selectedImageIds.includes(img.id) && img.file).map((img) => img.file!),
       });
     } else if (selectedDocId) {
       const chosenDoc = SIMULATED_DOCS.find((d) => d.id === selectedDocId);
