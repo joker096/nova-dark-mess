@@ -29,17 +29,20 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-      const target = event.target;
-      if (target instanceof HTMLElement && (
-        target.isContentEditable ||
-        target.matches('input, textarea, select, button, video, audio')
-      )) return;
-
       if (event.key === 'Escape') {
         event.preventDefault();
         onClose();
-      } else if (event.key === 'ArrowLeft') {
+        return;
+      }
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+
+      const target = event.target;
+      if (target instanceof HTMLElement && (
+        target.isContentEditable ||
+        target.matches('input, textarea, select, video, audio')
+      )) return;
+
+      if (event.key === 'ArrowLeft') {
         event.preventDefault();
         handlePrev();
       } else if (event.key === 'ArrowRight') {
