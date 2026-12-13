@@ -2346,9 +2346,11 @@ const longPressTimerRef = useRef<number | null>(null);
   // Send Button Long Press for Send Options
   const handleSendPointerDown = (e: React.PointerEvent) => {
     if (e.button !== 0) return;
+    const anchor = e.currentTarget;
     isSendLongPressTriggeredRef.current = false;
     sendLongPressTimerRef.current = scheduleTimeout(() => {
       isSendLongPressTriggeredRef.current = true;
+      sendOptionsAnchorRef.current = anchor;
       if (typeof navigator !== 'undefined' && navigator.vibrate) {
         navigator.vibrate(50);
       }
