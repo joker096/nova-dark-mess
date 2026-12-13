@@ -402,8 +402,16 @@ export class EncryptedFileTransferPersistence {
         const digest = await chunkDigest(value);
         const key = `${root}:chunk:${digest}`;
         const existing = await dbInstance.loadSetting<string>(key);
-        if (existing === null) await dbInstance.saveSetting(key,value);
-        else if (existing !== value) throw new Error('Content-addressed chunk collision');
+        if (existing === null) {
+          await dbInstance.saveSetting(key,value);
+        } else if (existing !== value) {
+          // The digest is derived from the intended plaintext. A mismatching
+          // value under that key is damaged storage, not a legitimate collision.
+          // Repair it before publishing metadata that points at this chunk.
+          const existingDigest = typeof existing === 'string' ? await chunkDigest(existing) : null;
+          if (existingDigest !== digest) await dbInstance.saveSetting(key,value);
+          else throw new Error('Content-addressed chunk collision');
+        }
         chunkRefs[String(n)] = digest;
       }
       if (direction === 'outgoing' && Object.keys(chunkRefs).length !== transfer.meta.totalChunks) {
