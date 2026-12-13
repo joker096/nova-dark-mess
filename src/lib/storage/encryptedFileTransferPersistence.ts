@@ -110,9 +110,9 @@ export class EncryptedFileTransferPersistence {
         if (item.direction !== 'incoming' && item.direction !== 'outgoing') continue;
         const base = transferKey(this.root, item.direction, item.transferId);
         const metaKey = `${base}:meta`;
-        if (!liveMetaKeys.has(metaKey)) await dbInstance.deleteSetting(metaKey);
         const meta = await dbInstance.loadSetting<{ meta?: FileTransferMeta }>(metaKey);
         const count = meta?.meta?.totalChunks ?? 0;
+        if (!liveMetaKeys.has(metaKey)) await dbInstance.deleteSetting(metaKey);
         for (let i = 0; i < count; i += 1) {
           const key = chunkKey(this.root, item.direction, item.transferId, i);
           if (!liveChunkKeys.has(key)) {
