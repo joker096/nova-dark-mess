@@ -216,7 +216,7 @@ export async function persistReceivedAttachmentChunks(
     staging.fill(0);
   }
 
-  if (isManifest(previousManifest)) {
+  if (isManifest(previousManifest, key)) {
     const previousPrefix = previousManifest.chunkPrefix ?? key;
     if (previousPrefix !== stagingPrefix) {
       await Promise.all(Array.from({ length: previousManifest.chunkCount }, (_, index) =>
@@ -308,7 +308,7 @@ export async function createReceivedAttachmentObjectUrl(
   }
 
   const manifest = await store.loadSetting<StoredAttachmentManifestV2>(key);
-  if (!isManifest(manifest)) return null;
+  if (!isManifest(manifest, key)) return null;
   const parts: BlobPart[] = [];
   let actualSize = 0;
   for (let index = 0; index < manifest.chunkCount; index += 1) {
