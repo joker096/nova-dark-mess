@@ -267,6 +267,11 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const deletedMessageIdsRef = useRef<Set<string>>(new Set());
   const activeChatIdRef = useRef(chatId);
   activeChatIdRef.current = chatId;
+  const isChatMountedRef = useRef(true);
+  useEffect(() => {
+    isChatMountedRef.current = true;
+    return () => { isChatMountedRef.current = false; };
+  }, []);
   useEffect(() => () => {
     receivedFileUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
     receivedFileUrlsRef.current.clear();
@@ -499,6 +504,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         await p2pManager.sendMessage(peerFingerprint, JSON.stringify(message));
       },
       onProgress: (progress) => {
+        if (!isChatMountedRef.current || activeChatIdRef.current !== chatId) return;
         setFileTransfer({
           id: progress.transferId,
           fileName: progress.fileName,
@@ -514,7 +520,11 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         let storageKey: string | null = null;
         let messageSaved = false;
         let objectUrl: string | null = null;
+        const ensureNotAborted = () => {
+          if (result.signal.aborted) throw new Error('Received file finalization was cancelled');
+        };
         try {
+          ensureNotAborted();
           if (!dbInstance.isReady()) throw new Error('Secure storage is locked; received file was not acknowledged');
           const mimeType = result.mimeType || 'application/octet-stream';
           storageKey = await persistReceivedAttachmentChunks(
@@ -524,6 +534,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             result.chunks,
             result.size,
           );
+          ensureNotAborted();
           const extension = result.fileName.split('.').pop()?.toLowerCase();
           const documentType: DocumentAttachment['type'] =
             extension === 'pdf' ? 'pdf'
@@ -550,10 +561,11 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             JSON.stringify({ kind: 'chat-message-v1', message: receivedMessage }),
           );
           messageSaved = true;
+          ensureNotAborted();
           // A manager from the previous chat can finish after navigation.
           // Persist into its captured chat, but never attach its Blob URL to the
           // newly active chat's UI or toast stream.
-          if (activeChatIdRef.current === chatId) {
+          if (isChatMountedRef.current && activeChatIdRef.current === chatId) {
             objectUrl = createAttachmentObjectUrlFromChunks(result.chunks, mimeType);
             receivedFileUrlsRef.current.add(objectUrl);
             receivedMessage.document!.url = objectUrl;
@@ -586,6 +598,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         }
       },
       onError: (error, transferId) => {
+        if (!isChatMountedRef.current || activeChatIdRef.current !== chatId) return;
         setFileTransfer((current) =>
           !transferId || current?.id === transferId ? null : current,
         );
@@ -595,6 +608,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     return manager;
   }, [chatId, p2pManager, t]);
   fileManagerRef.current = fileTransferManager;
+  useEffect(() => () => fileTransferManager.dispose(), [fileTransferManager]);
 
   useEffect(() => {
     if (!isRoomChannelSupported()) return;
