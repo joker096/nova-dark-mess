@@ -2356,7 +2356,7 @@ const longPressTimerRef = useRef<number | null>(null);
   };
 
   const handleSendPointerDown = (e: React.PointerEvent) => {
-    if (e.button !== 0 || !e.isPrimary) return;
+    if (e.button !== 0 || e.isPrimary === false) return;
     clearSendPointerGesture();
     const anchor = e.currentTarget;
     sendPointerIdRef.current = e.pointerId;
