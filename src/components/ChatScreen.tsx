@@ -2911,7 +2911,11 @@ const longPressTimerRef = useRef<number | null>(null);
         if (undoDeleteTimer.current) cancelScheduledTimeout(undoDeleteTimer.current);
         undoDeleteTimer.current = scheduleTimeout(() => {
           setDeletedUndo(null);
-          if (forEveryone && removed?.document?.storageKey) {
+          if (removed?.document?.url?.startsWith('blob:')) {
+            receivedFileUrlsRef.current.delete(removed.document.url);
+            URL.revokeObjectURL(removed.document.url);
+          }
+          if (removed?.document?.storageKey) {
             void deleteReceivedAttachment(removed.document.storageKey).catch((error: unknown) => {
               console.error('Deleted attachment cleanup failed:', error);
             });
