@@ -22,10 +22,12 @@ interface FileSelectionModalProps {
     text?: string;
     images?: string[];
     document?: DocumentAttachment;
+    file?: File;
   }) => void;
   onStageAttachment: (payload: {
     images?: string[];
     document?: DocumentAttachment;
+    file?: File;
   }) => void;
 }
 
@@ -35,6 +37,7 @@ interface SimulatedImage {
   url: string;
   size: string;
   dimensions: string;
+  file?: File;
 }
 
 interface SimulatedDoc {
@@ -43,6 +46,7 @@ interface SimulatedDoc {
   size: string;
   type: 'pdf' | 'doc' | 'sheet' | 'zip' | 'other';
   date: string;
+  file?: File;
 }
 
 const SIMULATED_IMAGES: SimulatedImage[] = [
@@ -207,6 +211,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
         size: `${(file.size / (1024 * 1024)).toFixed(1)} MB`,
         type: docType,
         date: 'Just now',
+        file: fileToUpload,
       });
       setActiveTab('documents');
       setSelectedImageIds([]);
@@ -292,6 +297,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
             size: chosenDoc.size,
             type: chosenDoc.type,
           },
+          file: chosenDoc.file,
         });
       }
     }
@@ -320,6 +326,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
             size: chosenDoc.size,
             type: chosenDoc.type,
           },
+          file: chosenDoc.file,
         });
       }
     }
