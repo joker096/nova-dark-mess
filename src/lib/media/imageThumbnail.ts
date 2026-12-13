@@ -95,7 +95,16 @@ function loadImage(
   const url = isBlobSource ? URL.createObjectURL(source) : source;
 
   return new Promise((resolve, reject) => {
-    const img = new Image();
+    let img: HTMLImageElement;
+    try {
+      img = new Image();
+    } catch (error) {
+      // The Blob URL is already allocated; release it even if image
+      // construction fails before event handlers can be installed.
+      if (isBlobSource) URL.revokeObjectURL(url);
+      reject(error);
+      return;
+    }
     let settled = false;
     const cleanup = () => {
       img.onload = null;
@@ -116,7 +125,7 @@ function loadImage(
 
     img.onload = () => finish(() => resolve(img));
     img.onerror = () => finish(() => reject(
-      new Error(`Failed to load image from ${typeof source === 'string' ? source : 'blob'}`),
+      new Error('Failed to load thumbnail image'),
     ));
 
     if (signal?.aborted) {
