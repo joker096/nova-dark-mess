@@ -387,6 +387,50 @@ describe('FileTransferManager', () => {
     expect(send.mock.calls.filter(([, message]) => message.type === 'file_complete' && message.transferId === id)).toHaveLength(2);
   });
 
+  it('retries finalization when the final chunk ACK is lost and the sender retransmits', async () => {
+    let failAck = true;
+    let failComplete = true;
+    const send = vi.fn(async (_peer: string, message: FileTransferMessage) => {
+      if (message.type === 'file_ack' && failAck) {
+        failAck = false;
+        throw new Error('ack lost');
+      }
+      if (message.type === 'file_complete' && failComplete) {
+        failComplete = false;
+        throw new Error('completion lost');
+      }
+    });
+    const onCompleteChunks = vi.fn();
+    const onError = vi.fn();
+    const sender = new FileTransferManager({ chunkSize: 4, sendToPeer: send });
+    const receiver = new FileTransferManager({
+      chunkSize: 4,
+      sendToPeer: send,
+      onCompleteChunks,
+      onError,
+    });
+    const id = await sender.startTransfer('peer', 'last-ack-retry.bin', encoder.encode('done'));
+    const messages = send.mock.calls.map(([, message]) => message);
+    const meta = messages.find(([, message]) => message.type === 'file_meta')![1];
+    const chunk = messages.find(([, message]) => message.type === 'file_chunk')![1];
+
+    await receiver.handleIncoming('peer', { type: 'file_meta', meta: meta.meta });
+    await receiver.handleIncoming('peer', chunk);
+
+    expect(onCompleteChunks).toHaveBeenCalledOnce();
+    expect(receiver.getIncoming(id)?.received.size).toBe(1);
+    expect(send.mock.calls.some(([, message]) => message.type === 'file_complete' && message.transferId === id)).toBe(true);
+
+    // The sender retries because it never received the chunk ACK. This
+    // duplicate must ACK and re-run the still-pending finalization.
+    await receiver.handleIncoming('peer', chunk);
+
+    expect(onCompleteChunks).toHaveBeenCalledTimes(2);
+    expect(receiver.getIncoming(id)).toBeUndefined();
+    expect(send.mock.calls.filter(([, message]) => message.type === 'file_ack' && message.transferId === id)).toHaveLength(1);
+    expect(send.mock.calls.filter(([, message]) => message.type === 'file_complete' && message.transferId === id)).toHaveLength(2);
+  });
+
   it('does not re-encode previously received chunks for later persistence snapshots', async () => {
     const send = vi.fn();
     const sender = new FileTransferManager({ chunkSize: 4, sendToPeer: send });
