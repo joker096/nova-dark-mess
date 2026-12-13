@@ -961,7 +961,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         );
         await Promise.all(expiredMessages.map(async (message) => {
           try {
-            await cleanupExpiredChatMessage(chatId, cleanupMessage, {
+            await cleanupExpiredChatMessage(chatId, message, {
               isReady: () => dbInstance.isReady(),
               saveEncryptedMessage: (targetChatId, messageId, payload) =>
                 dbInstance.saveEncryptedMessage(targetChatId, messageId, payload),
@@ -1252,7 +1252,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         }
         void (async () => {
           try {
-            await cleanupExpiredChatMessage(chatId, message, {
+            await cleanupExpiredChatMessage(chatId, cleanupMessage, {
               isReady: () => dbInstance.isReady(),
               saveEncryptedMessage: (targetChatId, messageId, payload) =>
                 dbInstance.saveEncryptedMessage(targetChatId, messageId, payload),
