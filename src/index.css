@@ -28,6 +28,21 @@
   --nova-accent-gradient-to: #4b1b2b;
   --nova-danger-gradient-from: #8b5140;
   --nova-danger-gradient-to: #b77a4b;
+
+  /* Shared design scale: wine = brand/active, mineral = surfaces. Components
+     pick from these instead of ad-hoc radii, shadows and glass colours. */
+  --nova-radius-sm: 12px;
+  --nova-radius-md: 16px;
+  --nova-radius-lg: 22px;
+  --nova-radius-xl: 28px;
+  --nova-ease-out: cubic-bezier(0.22, 0.8, 0.3, 1);
+  --nova-elev-1: 0 2px 8px rgba(0, 0, 0, 0.18);
+  --nova-elev-2: 0 10px 28px rgba(0, 0, 0, 0.26);
+  --nova-elev-3: 0 14px 42px rgba(0, 0, 0, 0.48);
+  --nova-glass-nav-bg:
+    linear-gradient(145deg, rgba(48, 25, 35, 0.9), rgba(14, 11, 16, 0.94));
+  --nova-glass-nav-border: rgba(164, 105, 124, 0.2);
+  --nova-glass-nav-highlight: rgba(231, 205, 200, 0.09);
 }
 
 /* The Android shell pads the native content view with WindowInsets, so the
@@ -70,6 +85,13 @@ html[data-theme='light'] {
   --nova-overlay-medium: rgba(15, 23, 42, 0.06);
   --nova-overlay-strong: rgba(15, 23, 42, 0.08);
   --nova-border-subtle: rgba(15, 23, 42, 0.08);
+  --nova-elev-1: 0 1px 4px rgba(36, 28, 32, 0.06);
+  --nova-elev-2: 0 8px 22px rgba(36, 28, 32, 0.1);
+  --nova-elev-3: 0 12px 34px rgba(36, 28, 32, 0.16);
+  --nova-glass-nav-bg:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(244, 240, 231, 0.9));
+  --nova-glass-nav-border: rgba(115, 73, 86, 0.16);
+  --nova-glass-nav-highlight: rgba(255, 255, 255, 0.85);
 }
 
 html[data-theme='dark'] {
@@ -80,7 +102,7 @@ html[data-theme='dark'] {
   --nova-surface-high: #23373c;
   --nova-text-primary: #f8fafc;
   --nova-text-secondary: #b9c8c4;
-  --nova-text-muted: #64748b;
+  --nova-text-muted: #8796a3;
   --nova-border-color: rgba(155, 190, 183, 0.18);
 }
 
@@ -801,6 +823,24 @@ html[data-theme='light'] {
 @media (prefers-reduced-motion: no-preference) {
   .nova-message-bubble-in, .nova-message-bubble-out, .nova-chat-input {
     transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+  }
+}
+
+/* Floating bottom navigation: same glass language as the header, themed
+   through tokens so light mode and focus rings no longer need literals. */
+.nova-glass-nav {
+  background: var(--nova-glass-nav-bg);
+  border: 1px solid var(--nova-glass-nav-border);
+  border-radius: var(--nova-radius-lg);
+  box-shadow: var(--nova-elev-3), inset 0 1px 0 var(--nova-glass-nav-highlight);
+  -webkit-backdrop-filter: blur(22px) saturate(125%);
+  backdrop-filter: blur(22px) saturate(125%);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .nova-glass-nav,
+  .nova-glass-surface {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 
