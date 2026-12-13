@@ -63,6 +63,56 @@ describe('FileTransferManager', () => {
     expect(send).toHaveBeenCalledWith('peer', expect.objectContaining({ type: 'file_complete', transferId: id }));
   });
 
+  it('releases incoming chunk buffers before durable attachment persistence', async () => {
+    const send = vi.fn();
+    let transferId = '';
+    let receiver!: FileTransferManager;
+    const onComplete = vi.fn(async () => {
+      expect(receiver.getIncoming(transferId)?.chunks.size).toBe(0);
+    });
+    const sender = new FileTransferManager({ chunkSize: 4, sendToPeer: send });
+    receiver = new FileTransferManager({ chunkSize: 4, sendToPeer: send, onComplete });
+
+    transferId = await sender.startTransfer('peer', 'memory.bin', encoder.encode('memory-safe'));
+    const messages = send.mock.calls.map(([, message]) => message);
+    const meta = messages.find((message) => message.type === 'file_meta')!;
+    const chunks = messages.filter((message) => message.type === 'file_chunk');
+
+    await receiver.handleIncoming('peer', { type: 'file_meta', meta: meta.meta });
+    for (const chunk of chunks) await receiver.handleIncoming('peer', chunk);
+
+    expect(onComplete).toHaveBeenCalledOnce();
+    expect(receiver.getIncoming(transferId)).toBeUndefined();
+  });
+
+  it('clears retained incoming chunk buffers when a transfer is cancelled', async () => {
+    const send = vi.fn();
+    const manager = new FileTransferManager({ sendToPeer: send });
+    const meta = {
+      transferId: 'cancel-incoming-buffer',
+      fileName: 'partial.bin',
+      fileSize: 8,
+      chunkSize: 4,
+      totalChunks: 2,
+      sha256: '0'.repeat(64),
+    };
+    await manager.handleIncoming('peer', { type: 'file_meta', meta });
+    await manager.handleIncoming('peer', {
+      type: 'file_chunk',
+      transferId: meta.transferId,
+      index: 0,
+      data: btoa('part'),
+    });
+    const incoming = manager.getIncoming(meta.transferId);
+    expect(incoming?.chunks.size).toBe(1);
+
+    await manager.cancelTransfer(meta.transferId);
+
+    expect(incoming?.chunks.size).toBe(0);
+    expect(incoming?.received.size).toBe(0);
+    expect(manager.getIncoming(meta.transferId)).toBeUndefined();
+  });
+
   it('waits for asynchronous durable attachment persistence before sending file_complete', async () => {
     const send = vi.fn();
     let releasePersistence!: () => void;
