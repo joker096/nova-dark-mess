@@ -17,15 +17,14 @@ export interface LazyMediaProps {
 }
 
 /**
- * Loads media when its placeholder enters the viewport. Keeping a real
- * placeholder element mounted gives IntersectionObserver a stable target.
- * Failed or missing sources render the supplied fallback instead of a broken
- * browser image icon. Source changes reset the previous failure state.
+ * Loads media when its placeholder enters the viewport. Cache fills are
+ * cancellable and never outlive the source that initiated them.
  */
 export function LazyMedia({
   src,
   alt,
   className,
+  style,
   eager,
   placeholder,
   onError,
@@ -33,10 +32,10 @@ export function LazyMedia({
   draggable,
   'data-testid': dataTestid,
   imgRef,
-  style,
 }: LazyMediaProps) {
   const imageRef = useRef<HTMLImageElement>(null);
   const placeholderRef = useRef<HTMLDivElement>(null);
+  const cacheAbortRef = useRef<AbortController | null>(null);
   const [visibleSrc, setVisibleSrc] = useState<string | null>(eager ? src : null);
   const [errorSrc, setErrorSrc] = useState<string | null>(null);
 
@@ -67,6 +66,15 @@ export function LazyMedia({
     return () => observer.disconnect();
   }, [src, hasSource, eager, isVisible, hasError]);
 
+  useEffect(() => {
+    const controller = new AbortController();
+    cacheAbortRef.current = controller;
+    return () => {
+      controller.abort();
+      if (cacheAbortRef.current === controller) cacheAbortRef.current = null;
+    };
+  }, [src]);
+
   const renderPlaceholder = (observe: boolean) => (
     <div
       ref={observe ? placeholderRef : undefined}
@@ -84,20 +92,24 @@ export function LazyMedia({
   if (!hasSource || hasError) return renderPlaceholder(false);
   if (!isVisible) return renderPlaceholder(true);
 
-  const cached = mediaCache.get(src);
-
   const handleLoad = async () => {
-    if (cached || src.startsWith('data:')) return;
+    if (src.startsWith('data:') || mediaCache.has(src)) return;
+    const controller = cacheAbortRef.current;
     const element = imageRef.current;
-    if (!element?.complete) return;
+    if (!controller || controller.signal.aborted || !element?.complete || element.naturalWidth === 0) return;
+
     try {
-      const response = await fetch(src);
+      const response = await fetch(src, { signal: controller.signal, credentials: 'omit' });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const blob = await response.blob();
       const bytes = new Uint8Array(await blob.arrayBuffer());
-      mediaCache.set(src, bytes, blob.type);
-    } catch {
-      // Cache failures are non-fatal; the browser-rendered image remains usable.
+      if (!controller.signal.aborted && imageRef.current === element) {
+        mediaCache.set(src, bytes, blob.type || response.headers.get('content-type') || 'application/octet-stream');
+      }
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === 'AbortError')) {
+        // Cache failures are non-fatal; the browser-rendered image remains usable.
+      }
     }
   };
 
@@ -116,7 +128,7 @@ export function LazyMedia({
       alt={alt}
       style={style}
       className={className}
-      loading="lazy"
+      loading={eager ? 'eager' : 'lazy'}
       decoding="async"
       onLoad={handleLoad}
       onError={handleError}
