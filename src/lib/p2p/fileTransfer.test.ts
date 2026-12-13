@@ -1047,6 +1047,60 @@ describe('FileTransferManager persistence (cross-restart resumption)', () => {
     expect(restored.getAllTransferIds()).toHaveLength(0);
   });
 
+  it('rejects a restored incoming transfer when the persisted final chunk fails SHA-256', async () => {
+    const p = makePersistence();
+    const send = vi.fn();
+    const sender = new FileTransferManager({ chunkSize: 4, sendToPeer: send });
+    await sender.startTransfer('peer', 'restore.bin', encoder.encode('abcdefg'));
+    const messages = send.mock.calls.map(([, message]) => message);
+    const meta = messages.find((message) => message.type === 'file_meta')!.meta;
+    const chunks = messages.filter((message) => message.type === 'file_chunk');
+    await p.saveState({
+      version: 1,
+      outgoing: [],
+      incoming: [{
+        meta,
+        peer: 'peer',
+        chunks: Object.fromEntries(chunks.map((chunk) => [String(chunk.index), chunk.data])),
+        received: [0, 1],
+      }],
+    });
+    const saved = p.getState()!;
+    saved.incoming[0].chunks['1'] = btoa('xyz');
+
+    const restored = new FileTransferManager({ persistence: p });
+    await expect(restored.startTransfer('peer', 'new.bin', encoder.encode('new')))
+      .rejects.toThrow(/SHA-256/i);
+    expect(restored.getAllTransferIds()).toHaveLength(0);
+  });
+
+  it('rejects a restored incoming transfer when the persisted final chunk has the wrong length', async () => {
+    const p = makePersistence();
+    const send = vi.fn();
+    const sender = new FileTransferManager({ chunkSize: 4, sendToPeer: send });
+    await sender.startTransfer('peer', 'restore.bin', encoder.encode('abcdefg'));
+    const messages = send.mock.calls.map(([, message]) => message);
+    const meta = messages.find((message) => message.type === 'file_meta')!.meta;
+    const chunks = messages.filter((message) => message.type === 'file_chunk');
+    await p.saveState({
+      version: 1,
+      outgoing: [],
+      incoming: [{
+        meta,
+        peer: 'peer',
+        chunks: Object.fromEntries(chunks.map((chunk) => [String(chunk.index), chunk.data])),
+        received: [0, 1],
+      }],
+    });
+    const saved = p.getState()!;
+    saved.incoming[0].chunks['1'] = btoa('xy');
+
+    const restored = new FileTransferManager({ persistence: p });
+    await expect(restored.startTransfer('peer', 'new.bin', encoder.encode('new')))
+      .rejects.toThrow(/chunk size|encoding mismatch/i);
+    expect(restored.getAllTransferIds()).toHaveLength(0);
+  });
+
   it('resumes outgoing transfer by re-sending un-acked chunks', async () => {
     const p = makePersistence();
     const send = vi.fn();
