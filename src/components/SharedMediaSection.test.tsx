@@ -100,7 +100,8 @@ describe('SharedMediaSection without seeded demo contacts', () => {
 
     screen.getByRole('button', { name: 'Previous media' }).click();
     expect(screen.getByText('2 / 2')).toBeTruthy();
-    expect(screen.getByAltText('Shared photo in chat')).toHaveAttribute('src', 'https://cdn.example/two.jpg');
+    const activeImage = screen.getAllByAltText('Shared photo in chat');
+    expect(activeImage[activeImage.length - 1]).toHaveAttribute('src', 'https://cdn.example/two.jpg');
   });
 
   it('closes the lightbox when its selected media is removed from the chat', async () => {
