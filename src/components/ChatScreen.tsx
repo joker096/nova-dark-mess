@@ -506,7 +506,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           current?.id === result.transferId ? null : current,
         );
         const mimeType = result.mimeType || 'application/octet-stream';
-        const objectUrl = URL.createObjectURL(new Blob([result.data], { type: mimeType }));
+        const fileBuffer = result.data.slice().buffer as ArrayBuffer;
+        const objectUrl = URL.createObjectURL(new Blob([fileBuffer], { type: mimeType }));
         receivedFileUrlsRef.current.add(objectUrl);
         const extension = result.fileName.split('.').pop()?.toLowerCase();
         const documentType: DocumentAttachment['type'] =
