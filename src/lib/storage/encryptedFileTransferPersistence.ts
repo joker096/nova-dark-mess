@@ -36,7 +36,7 @@ type TransferRecord = Omit<SerializedIncomingTransfer, 'chunks'> | Omit<Serializ
  * performed when Web Locks are unavailable.
  */
 const rootOperationTails = new Map<string, Promise<void>>();
-async function withRootOperation<T>(root: string, operation: () => Promise<T>): Promise<T> {
+async function withRootOperation<T>(root: string, operation: () => Promise<T>, requireCrossContextLock = false): Promise<T> {
   const runInRealm = async (): Promise<T> => {
     const previous = rootOperationTails.get(root) ?? Promise.resolve();
     let release!: () => void;
@@ -58,6 +58,9 @@ async function withRootOperation<T>(root: string, operation: () => Promise<T>): 
         locks?: { request<R>(name: string, callback: () => Promise<R>): Promise<R> };
       }).locks
     : undefined;
+  if (requireCrossContextLock && !lockManager) {
+    return Promise.reject(new Error('Cross-context locking is unavailable; refusing destructive transfer operation'));
+  }
   if (lockManager) {
     return lockManager.request(`nova-p2p-transfer:${root}`, runInRealm);
   }
@@ -464,7 +467,9 @@ export class EncryptedFileTransferPersistence {
   async clearState(): Promise<void> {
     if (!dbInstance.isReady()) throw new Error('Secure storage is locked');
     const root = await this.root;
-    return withRootOperation(root, () => this.clearStateUnlocked(root));
+    // Clearing is destructive. A realm-local queue cannot fence another tab,
+    // so refuse to clear if the origin-wide lock facility is unavailable.
+    return withRootOperation(root, () => this.clearStateUnlocked(root), true);
   }
 
   private async clearStateUnlocked(root: string): Promise<void> {
