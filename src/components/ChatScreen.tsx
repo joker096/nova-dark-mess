@@ -124,6 +124,7 @@ import {
 import { secureWipeMessage } from '../lib/security/secureWipe';
 import { getDraft, setDraft, clearDraft } from '../lib/messaging/drafts';
 import { dbInstance } from '../lib/storage/db';
+import { EncryptedFileTransferPersistence } from '../lib/storage/encryptedFileTransferPersistence';
 import { createAttachmentObjectUrl, deleteReceivedAttachment, loadReceivedAttachment, persistReceivedAttachment } from './chat/attachmentPersistence';
 
 import {
@@ -483,6 +484,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   // successful delivery even though the recipient never received the file.
   const fileTransferManager = useMemo(() => {
     const manager: FileTransferManager = new FileTransferManager({
+      persistence: new EncryptedFileTransferPersistence(chatId),
       sendToPeer: async (peerFingerprint, message) => {
         if (!p2pManager) {
           throw new Error('P2P transport is unavailable; file was not sent');
