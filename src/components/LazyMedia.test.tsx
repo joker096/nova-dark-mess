@@ -87,4 +87,26 @@ describe('LazyMedia', () => {
       expect(container.querySelector('img')?.getAttribute('src')).toBe('https://example.invalid/new.png');
     });
   });
+
+  it('aborts its cache request when the media component unmounts', async () => {
+    let requestSignal: AbortSignal | undefined;
+    vi.stubGlobal('fetch', vi.fn((_url: string, init?: RequestInit) => {
+      requestSignal = init?.signal ?? undefined;
+      return new Promise((_resolve, reject) => {
+        requestSignal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')));
+      });
+    }));
+    const { container, unmount } = render(
+      <LazyMedia src="https://cdn.example/photo.jpg" alt="Photo" eager />,
+    );
+    const image = container.querySelector('img')!;
+    Object.defineProperty(image, 'complete', { configurable: true, value: true });
+    Object.defineProperty(image, 'naturalWidth', { configurable: true, value: 640 });
+    fireEvent.load(image);
+
+    await waitFor(() => expect(fetch).toHaveBeenCalledOnce());
+    expect(requestSignal?.aborted).toBe(false);
+    unmount();
+    expect(requestSignal?.aborted).toBe(true);
+  });
 });
