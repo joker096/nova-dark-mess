@@ -422,13 +422,19 @@ export class EncryptedDatabase {
 
     const expired: ExpiredEncryptedMessage[] = [];
     for (const record of records) {
-      expired.push({
-        id: record.id,
-        chatId: record.chatId,
-        expiresAt: record.expiresAt,
-        cleanupPending: record.cleanupPending,
-        payload: await decryptAESGCM(record.encryptedData, masterKey),
-      });
+      try {
+        expired.push({
+          id: record.id,
+          chatId: record.chatId,
+          expiresAt: record.expiresAt,
+          cleanupPending: record.cleanupPending,
+          payload: await decryptAESGCM(record.encryptedData, masterKey),
+        });
+      } catch (error) {
+        // One damaged ciphertext must not prevent cleanup of unrelated expired
+        // messages. Leave this record untouched for recovery/diagnostics.
+        console.warn('Skipping undecryptable expired message record:', record.id, error);
+      }
     }
     if (this.db !== db || this.masterKey !== masterKey) {
       throw new Error('Database connection changed during expired-message decryption.');
