@@ -172,7 +172,7 @@ describe('EncryptedDatabase', () => {
       now + 10000,
     );
 
-    const messages = await db.getEncryptedMessages('chat-1', now);
+    const messages = await db.getEncryptedMessages('chat-1');
     expect(messages).toHaveLength(2);
     expect(messages.map((message) => JSON.parse(message))).toEqual([
       { text: 'old' },
