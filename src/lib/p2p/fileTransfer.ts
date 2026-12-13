@@ -397,8 +397,10 @@ export class FileTransferManager {
           !Number.isSafeInteger(meta.fileSize) ||
           meta.fileSize < 0 ||
           meta.fileSize > this.maxFileSize ||
+          !Number.isSafeInteger(meta.chunkSize) ||
           meta.chunkSize <= 0 ||
           meta.chunkSize > MAX_CHUNK_SIZE ||
+          !Number.isSafeInteger(meta.totalChunks) ||
           meta.totalChunks <= 0 ||
           meta.totalChunks > MAX_CHUNKS ||
           meta.totalChunks !== Math.max(1, Math.ceil(meta.fileSize / meta.chunkSize));
