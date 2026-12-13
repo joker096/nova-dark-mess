@@ -530,6 +530,57 @@ describe('FileTransferManager', () => {
     expect(send.mock.calls.filter(([, message]) => message.type === 'file_abort')).toHaveLength(2);
   });
 
+  it('does not acknowledge completion until its durable receipt is saved', async () => {
+    let state: SerializedTransferState | null = null;
+    let failReceiptSave = true;
+    const persistence = {
+      loadState: vi.fn(async () => state),
+      saveState: vi.fn(async (next: SerializedTransferState) => {
+        if (next.completedIncoming?.length && failReceiptSave) {
+          failReceiptSave = false;
+          throw new Error('receipt storage temporarily unavailable');
+        }
+        state = next;
+      }),
+      clearState: vi.fn(async () => { state = null; }),
+    };
+    const send = vi.fn();
+    const onError = vi.fn();
+    const sender = new FileTransferManager({ chunkSize: 4, sendToPeer: send });
+    const onCompleteChunks = vi.fn();
+    const receiver = new FileTransferManager({
+      chunkSize: 4,
+      sendToPeer: send,
+      persistence,
+      onCompleteChunks,
+      onError,
+    });
+    const id = await sender.startTransfer('peer', 'receipt-retry.bin', encoder.encode('done'));
+    const messages = send.mock.calls.map(([, message]) => message);
+    const meta = messages.find(([, message]) => message.type === 'file_meta')![1];
+    const chunk = messages.find(([, message]) => message.type === 'file_chunk')![1];
+
+    await receiver.handleIncoming('peer', { type: 'file_meta', meta: meta.meta });
+    await receiver.handleIncoming('peer', chunk);
+
+    expect(receiver.getIncoming(id)?.received.size).toBe(1);
+    expect(state?.incoming).toHaveLength(1);
+    expect(state?.completedIncoming).toHaveLength(0);
+    expect(send.mock.calls.some(([, message]) => message.type === 'file_complete' && message.transferId === id)).toBe(false);
+    expect(onError).toHaveBeenCalledWith(
+      expect.objectContaining({ message: 'receipt storage temporarily unavailable' }),
+      id,
+    );
+
+    await receiver.resumeAllTransfers();
+
+    expect(receiver.getIncoming(id)).toBeUndefined();
+    expect(state?.incoming).toHaveLength(0);
+    expect(state?.completedIncoming).toHaveLength(1);
+    expect(send.mock.calls.some(([, message]) => message.type === 'file_complete' && message.transferId === id)).toBe(true);
+    expect(onCompleteChunks).toHaveBeenCalledTimes(2);
+  });
+
   it('does not re-encode previously received chunks for later persistence snapshots', async () => {
     const send = vi.fn();
     const sender = new FileTransferManager({ chunkSize: 4, sendToPeer: send });
