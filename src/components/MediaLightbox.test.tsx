@@ -30,4 +30,20 @@ describe('MediaLightbox', () => {
   fireEvent.keyDown(search,{key:'Escape'});
   expect(onClose).toHaveBeenCalledOnce();
  });
+
+ it('copies the active media URL and reports clipboard failures', async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+  const showToast = vi.fn();
+  render(<MediaLightbox item={item} index={0} count={1} onClose={vi.fn()} onPrevious={vi.fn()} onNext={vi.fn()} onCloseGallery={vi.fn()} showToast={showToast} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Copy media URL' }));
+  await Promise.resolve();
+  expect(writeText).toHaveBeenCalledWith(item.url);
+  expect(showToast).toHaveBeenCalledWith('Media link copied to clipboard');
+
+  writeText.mockRejectedValueOnce(new Error('clipboard denied'));
+  fireEvent.click(screen.getByRole('button', { name: 'Copy media URL' }));
+  await Promise.resolve();
+  expect(showToast).toHaveBeenCalledWith('Unable to copy media link');
+ });
 });
