@@ -125,7 +125,7 @@ import { secureWipeMessage } from '../lib/security/secureWipe';
 import { getDraft, setDraft, clearDraft } from '../lib/messaging/drafts';
 import { dbInstance } from '../lib/storage/db';
 import { EncryptedFileTransferPersistence } from '../lib/storage/encryptedFileTransferPersistence';
-import { createAttachmentObjectUrl, deleteReceivedAttachment, loadReceivedAttachment, persistReceivedAttachment } from './chat/attachmentPersistence';
+import { createAttachmentObjectUrlFromChunks, deleteReceivedAttachment, loadReceivedAttachment, persistReceivedAttachmentChunks } from './chat/attachmentPersistence';
 
 import {
   WALLPAPER_OPTIONS,
@@ -502,11 +502,9 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           direction: manager.getOutgoing(progress.transferId) ? 'send' : 'receive',
         });
       },
-      onComplete: async (result) => {
+      onCompleteChunks: async (result) => {
         if (completedTransfersRef.current.has(result.transferId)) return;
-        // Reserve the ID while this callback is running. If any durable write
-        // fails, release it so a retry with the same transfer ID is not falsely
-        // acknowledged as already completed.
+        // Reserve the ID while durable writes and URL creation are in progress.
         completedTransfersRef.current.add(result.transferId);
         let storageKey: string | null = null;
         let messageSaved = false;
@@ -514,7 +512,13 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         try {
           if (!dbInstance.isReady()) throw new Error('Secure storage is locked; received file was not acknowledged');
           const mimeType = result.mimeType || 'application/octet-stream';
-          storageKey = await persistReceivedAttachment(result.transferId, result.fileName, mimeType, result.data);
+          storageKey = await persistReceivedAttachmentChunks(
+            result.transferId,
+            result.fileName,
+            mimeType,
+            result.chunks,
+            result.size,
+          );
           const extension = result.fileName.split('.').pop()?.toLowerCase();
           const documentType: DocumentAttachment['type'] =
             extension === 'pdf' ? 'pdf'
@@ -527,7 +531,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             senderId: 'other',
             document: {
               name: result.fileName,
-              size: `${(result.data.byteLength / (1024 * 1024)).toFixed(1)} MB`,
+              size: `${(result.size / (1024 * 1024)).toFixed(1)} MB`,
               type: documentType,
               storageKey,
             },
@@ -541,7 +545,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             JSON.stringify({ kind: 'chat-message-v1', message: receivedMessage }),
           );
           messageSaved = true;
-          objectUrl = createAttachmentObjectUrl(result.data, mimeType);
+          objectUrl = createAttachmentObjectUrlFromChunks(result.chunks, mimeType);
           receivedFileUrlsRef.current.add(objectUrl);
           receivedMessage.document!.url = objectUrl;
           setMessages((current) => current.some((message) => message.id === receivedMessage.id)
