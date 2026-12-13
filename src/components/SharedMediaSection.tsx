@@ -49,11 +49,20 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
   const [thumbnailRevision, setThumbnailRevision] = useState(0);
   // Thumbnails generated on demand for chat-shared images that lack one.
   const generatedThumbnailsRef = useRef<Map<string, string>>(new Map());
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const showToast = (text: string) => {
     setToastMessage(text);
-    setTimeout(() => setToastMessage(null), 2000);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => {
+      toastTimerRef.current = null;
+      setToastMessage(null);
+    }, 2000);
   };
+
+  useEffect(() => () => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+  }, []);
 
   // 1. Automatically populate and merge media from current chat messages + mock media
   const allMediaItems = useMemo<SharedMediaItem[]>(() => {
@@ -337,10 +346,12 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
                   const globalIndex = filteredMedia.findIndex((m) => m.id === item.id);
 
                   return (
-                    <div
+                    <button
                       key={item.id}
+                      type="button"
+                      aria-label={`Open ${item.type} ${globalIndex + 1}: ${item.caption || item.date}`}
                       onClick={() => setLightboxIndex(globalIndex)}
-                      className="group relative aspect-square rounded-xl overflow-hidden bg-[#181922] border border-white/5 hover:border-[var(--nova-accent-color)]/60 cursor-pointer shadow-md transition-all duration-200 active:scale-[0.97]"
+                      className="group relative block w-full aspect-square rounded-xl overflow-hidden bg-[#181922] border border-white/5 hover:border-[var(--nova-accent-color)]/60 cursor-pointer shadow-md transition-all duration-200 active:scale-[0.97] p-0 text-left"
                     >
                       {/* Media Image / Thumbnail */}
                       <LazyMedia
@@ -381,7 +392,7 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
                           </div>
                         </div>
                       )}
-                    </div>
+                    </button>
                   );
                 })}
               </div>
