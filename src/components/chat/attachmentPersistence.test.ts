@@ -33,7 +33,9 @@ describe('encrypted received attachment persistence', () => {
   it('rejects invalid identifiers and files over the configured storage limit', async () => {
     const store = createStore();
     await expect(persistReceivedAttachment('', 'x', 'text/plain', new Uint8Array(), store)).rejects.toThrow();
-    await expect(persistReceivedAttachment('x', 'large.bin', 'application/octet-stream', new Uint8Array(100 * 1024 * 1024 + 1), store)).rejects.toThrow();
+    const oversized = Object.create(Uint8Array.prototype) as Uint8Array;
+    Object.defineProperty(oversized, 'byteLength', { value: 100 * 1024 * 1024 + 1 });
+    await expect(persistReceivedAttachment('x', 'large.bin', 'application/octet-stream', oversized, store)).rejects.toThrow();
     expect(store.saveSetting).not.toHaveBeenCalled();
   });
 
