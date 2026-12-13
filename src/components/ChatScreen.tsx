@@ -1399,6 +1399,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const [scheduledMessages, setScheduledMessages] = useState<ScheduledMessageItem[]>([]);
   const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
   const sendLongPressTimerRef = useRef<number | null>(null);
+  const sendPointerIdRef = useRef<number | null>(null);
+  const isSendPointerPressedRef = useRef(false);
   const isSendLongPressTriggeredRef = useRef(false);
   const [isSendOptionsOpen, setIsSendOptionsOpen] = useState(false);
   const sendOptionsAnchorRef = useRef<HTMLElement | null>(null);
@@ -2344,11 +2346,24 @@ const longPressTimerRef = useRef<number | null>(null);
   };
 
   // Send Button Long Press for Send Options
+  const clearSendPointerGesture = () => {
+    if (sendLongPressTimerRef.current) {
+      cancelScheduledTimeout(sendLongPressTimerRef.current);
+      sendLongPressTimerRef.current = null;
+    }
+    isSendPointerPressedRef.current = false;
+    sendPointerIdRef.current = null;
+  };
+
   const handleSendPointerDown = (e: React.PointerEvent) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || !e.isPrimary) return;
+    clearSendPointerGesture();
     const anchor = e.currentTarget;
+    sendPointerIdRef.current = e.pointerId;
+    isSendPointerPressedRef.current = true;
     isSendLongPressTriggeredRef.current = false;
     sendLongPressTimerRef.current = scheduleTimeout(() => {
+      if (!isSendPointerPressedRef.current) return;
       isSendLongPressTriggeredRef.current = true;
       sendOptionsAnchorRef.current = anchor;
       if (typeof navigator !== 'undefined' && navigator.vibrate) {
@@ -2359,21 +2374,19 @@ const longPressTimerRef = useRef<number | null>(null);
   };
 
   const handleSendPointerUp = (e: React.PointerEvent) => {
-    if (e.button !== 0) return;
-    if (sendLongPressTimerRef.current) {
-      cancelScheduledTimeout(sendLongPressTimerRef.current);
-      sendLongPressTimerRef.current = null;
-    }
-    if (!isSendLongPressTriggeredRef.current) {
-      handleSendMessage();
-    }
+    if (
+      e.button !== 0 ||
+      !isSendPointerPressedRef.current ||
+      sendPointerIdRef.current !== e.pointerId
+    ) return;
+    const wasLongPress = isSendLongPressTriggeredRef.current;
+    clearSendPointerGesture();
+    if (!wasLongPress) handleSendMessage();
   };
 
   const handleSendPointerCancel = () => {
-    if (sendLongPressTimerRef.current) {
-      cancelScheduledTimeout(sendLongPressTimerRef.current);
-      sendLongPressTimerRef.current = null;
-    }
+    clearSendPointerGesture();
+    isSendLongPressTriggeredRef.current = false;
   };
 
   const handleScheduleMessage = (targetDate: Date, formattedTime: string) => {
