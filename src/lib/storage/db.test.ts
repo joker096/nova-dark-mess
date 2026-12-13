@@ -228,6 +228,38 @@ describe('EncryptedDatabase', () => {
     db.close();
   });
 
+  it('retains expired ciphertext across database restart for attachment-aware cleanup', async () => {
+    const db = new EncryptedDatabase();
+    const masterKey = await deriveTestKey();
+    await db.initializeWithKey(masterKey);
+    await db.saveEncryptedMessage(
+      'chat-expiry-restart',
+      'msg-expired-restart',
+      JSON.stringify({
+        kind: 'chat-message-v1',
+        message: {
+          id: 'msg-expired-restart',
+          expiresAt: Date.now() - 1000,
+          document: { storageKey: 'received_attachment_v2:transfer-expired' },
+        },
+      }),
+      Date.now() - 1000,
+    );
+    db.close();
+
+    await db.initializeWithKey(masterKey);
+    const messages = await db.getEncryptedMessages('chat-expiry-restart');
+    expect(messages).toHaveLength(1);
+    expect(JSON.parse(messages[0])).toMatchObject({
+      kind: 'chat-message-v1',
+      message: {
+        id: 'msg-expired-restart',
+        document: { storageKey: 'received_attachment_v2:transfer-expired' },
+      },
+    });
+    db.close();
+  });
+
   it('does not resurrect the database when initialization is closed before open completes', async () => {
     const db = new EncryptedDatabase();
     const initialization = db.initializeWithKey(await deriveTestKey());
