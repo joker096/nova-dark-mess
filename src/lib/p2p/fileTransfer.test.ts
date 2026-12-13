@@ -63,6 +63,31 @@ describe('FileTransferManager', () => {
     expect(send).toHaveBeenCalledWith('peer', expect.objectContaining({ type: 'file_complete', transferId: id }));
   });
 
+  it('verifies incoming files incrementally without WebCrypto full-buffer digest', async () => {
+    const send = vi.fn();
+    const sender = new FileTransferManager({ chunkSize: 4, sendToPeer: send });
+    const payload = encoder.encode('incremental-hash-check');
+    const id = await sender.startTransfer('peer', 'incremental.bin', payload);
+    const messages = send.mock.calls.map(([, message]) => message);
+    const meta = messages.find((message) => message.type === 'file_meta')!;
+    const chunks = messages.filter((message) => message.type === 'file_chunk');
+    const onComplete = vi.fn();
+    const digestSpy = vi.spyOn(globalThis.crypto.subtle, 'digest');
+    const receiver = new FileTransferManager({ chunkSize: 4, sendToPeer: vi.fn(), onComplete });
+
+    try {
+      await receiver.handleIncoming('peer', { type: 'file_meta', meta: meta.meta });
+      for (const chunk of chunks) await receiver.handleIncoming('peer', chunk);
+
+      expect(onComplete).toHaveBeenCalledOnce();
+      expect(onComplete.mock.calls[0][0].data).toEqual(payload);
+      expect(onComplete.mock.calls[0][0].transferId).toBe(id);
+      expect(digestSpy).not.toHaveBeenCalled();
+    } finally {
+      digestSpy.mockRestore();
+    }
+  });
+
   it('releases incoming chunk buffers before durable attachment persistence', async () => {
     const send = vi.fn();
     let transferId = '';
