@@ -88,6 +88,41 @@ describe('FileTransferManager', () => {
     }
   });
 
+  it('delivers verified chunk views without allocating a contiguous result buffer', async () => {
+    const send = vi.fn();
+    const sender = new FileTransferManager({ chunkSize: 4, sendToPeer: send });
+    const payload = encoder.encode('chunked-callback-data');
+    const id = await sender.startTransfer('peer', 'chunked.bin', payload, 'application/octet-stream');
+    const messages = send.mock.calls.map(([, message]) => message);
+    const meta = messages.find((message) => message.type === 'file_meta')!;
+    const chunks = messages.filter((message) => message.type === 'file_chunk');
+    const onCompleteChunks = vi.fn();
+    const onComplete = vi.fn();
+    const receiver = new FileTransferManager({
+      chunkSize: 4,
+      sendToPeer: vi.fn(),
+      onComplete,
+      onCompleteChunks,
+    });
+
+    await receiver.handleIncoming('peer', { type: 'file_meta', meta: meta.meta });
+    for (const chunk of chunks) await receiver.handleIncoming('peer', chunk);
+
+    expect(onCompleteChunks).toHaveBeenCalledOnce();
+    expect(onComplete).not.toHaveBeenCalled();
+    const result = onCompleteChunks.mock.calls[0][0];
+    const reconstructed = new Uint8Array(result.size);
+    let offset = 0;
+    for (const chunk of result.chunks) {
+      reconstructed.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    expect(reconstructed).toEqual(payload);
+    expect(result.size).toBe(payload.byteLength);
+    expect(result.transferId).toBe(id);
+    expect(result.sha256).toBe(meta.meta.sha256);
+  });
+
   it('releases incoming chunk buffers before durable attachment persistence', async () => {
     const send = vi.fn();
     let transferId = '';
