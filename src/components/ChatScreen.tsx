@@ -2965,6 +2965,9 @@ const longPressTimerRef = useRef<number | null>(null);
     deletedMessageIdsRef.current.delete(message.id);
     let restored = message;
     const storageKey = message.document?.storageKey;
+    if (!storageKey && message.document?.url?.startsWith('blob:')) {
+      restored = { ...message, document: { ...message.document, url: undefined } };
+    }
     if (storageKey) {
       try {
         const attachment = await createReceivedAttachmentObjectUrl(storageKey);
@@ -2974,9 +2977,12 @@ const longPressTimerRef = useRef<number | null>(null);
             document: { ...message.document!, name: attachment.name, url: attachment.url },
           };
           receivedFileUrlsRef.current.add(attachment.url);
+        } else {
+          restored = { ...message, document: { ...message.document!, url: undefined } };
         }
       } catch (error) {
         console.warn('Failed deletion rollback could not restore attachment preview:', error);
+        restored = { ...message, document: { ...message.document!, url: undefined } };
       }
     }
     if (activeChatIdRef.current !== chatId) return;
