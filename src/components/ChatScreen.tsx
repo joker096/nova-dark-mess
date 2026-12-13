@@ -88,7 +88,7 @@ import { ChatHeader } from './chat/ChatHeader';
 import { ChatAttachmentMenu } from './chat/ChatAttachmentMenu';
 import { ChatEmojiQuickBar } from './chat/ChatEmojiQuickBar';
 import { parseDeletedChatMessageTombstone, parsePersistedChatMessage, serializeDeletedChatMessageTombstone } from './chat/messagePersistence';
-import { cleanupExpiredChatMessage } from './chat/expiredMessageCleanup';
+import { cleanupExpiredChatMessage, recoverExpiredChatMessages } from './chat/expiredMessageCleanup';
 import { ChatTimelineDivider } from './chat/ChatTimelineDivider';
 import { ChatMessageStateRow } from './chat/ChatMessageStateRow';
 import { MessageStatus } from './chat/MessageStatus';
@@ -938,7 +938,16 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     // Restore only versioned chat-view records. Older encrypted ratchet
     // payloads remain untouched and are not mistaken for UI messages.
     if (isInitialized && dbAvailable && dbInstance.isReady()) {
-      void dbInstance.getEncryptedMessages(chatId).then(async (records) => {
+      void recoverExpiredChatMessages({
+        isReady: () => dbInstance.isReady(),
+        getExpiredEncryptedMessages: () => dbInstance.getExpiredEncryptedMessages(),
+        saveEncryptedMessage: (targetChatId, messageId, payload, cleanupPending) =>
+          dbInstance.saveEncryptedMessage(targetChatId, messageId, payload, undefined, cleanupPending),
+        deleteAttachment: (storageKey) => deleteReceivedAttachment(storageKey),
+        deleteEncryptedMessage: (messageId) => dbInstance.deleteEncryptedMessage(messageId),
+      }).catch((error: unknown) => {
+        console.warn('Global expired-message recovery failed:', error);
+      }).then(() => dbInstance.getEncryptedMessages(chatId)).then(async (records) => {
         // Deletion tombstones survive process death. Retry attachment cleanup
         // before removing each marker; a failed cleanup leaves the marker in
         // place so the deleted message can never reappear on a later launch.
