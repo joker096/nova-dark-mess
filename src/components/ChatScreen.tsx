@@ -471,24 +471,18 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
 
 
 
-  // The demo shell has no remote transport, so files travel through a local
-  // loopback that still runs the real chunking, acknowledgement and SHA-256
-  // verification pipeline. Progress and completion feed the chat UI.
+  // File payloads must use the authenticated, encrypted P2P transport.
+  // Never loop a failed send back into this device: that can look like a
+  // successful delivery even though the recipient never received the file.
   const fileTransferManager = useMemo(() => {
     const manager: FileTransferManager = new FileTransferManager({
       sendToPeer: async (peerFingerprint, message) => {
         if (!p2pManager) {
-          // Нет P2P-менеджера: локальный loopback (тестовое окружение / офлайн).
-          await manager.handleIncoming('nova_local_delivery', message);
-          return;
+          throw new Error('P2P transport is unavailable; file was not sent');
         }
-        try {
-          // Реальная P2P-доставка чанков файла (шифруется как ratchet-сообщение).
-          await p2pManager.sendMessage(peerFingerprint, JSON.stringify(message));
-        } catch {
-          // P2P недоступен: локальный loopback как fallback.
-          await manager.handleIncoming('nova_local_delivery', message);
-        }
+        // sendMessage durably queues payloads when another flush is in flight;
+        // the receiver's file_ack/file_complete messages confirm actual receipt.
+        await p2pManager.sendMessage(peerFingerprint, JSON.stringify(message));
       },
       onProgress: (progress) => {
         setFileTransfer({
@@ -515,7 +509,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       },
     });
     return manager;
-  }, [sendEnvelope, p2pManager, t]);
+  }, [p2pManager, t]);
   fileManagerRef.current = fileTransferManager;
 
   useEffect(() => {
