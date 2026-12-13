@@ -73,7 +73,8 @@ export function createMediaCache(options: MediaCacheOptions = {}) {
       entries.delete(first);
     }
 
-    entries.set(key, { data, mime, size, lastAccessed: Date.now() });
+    // Own the bytes: callers may reuse or mutate their input buffer after set().
+    entries.set(key, { data: data.slice(), mime, size, lastAccessed: Date.now() });
     totalBytes += size;
   }
 
@@ -88,7 +89,9 @@ export function createMediaCache(options: MediaCacheOptions = {}) {
     // Move to end of insertion order (most recently used).
     entries.delete(key);
     entries.set(key, entry);
-    return entry;
+    // Never expose the cache's backing buffer to callers. Mutating a returned
+    // entry must not silently corrupt future reads or invalidate byte accounting.
+    return { ...entry, data: entry.data.slice() };
   }
 
   /** Returns true when an entry exists for the key. */
