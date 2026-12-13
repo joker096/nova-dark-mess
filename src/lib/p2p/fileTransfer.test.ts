@@ -47,7 +47,7 @@ describe('FileTransferManager', () => {
       fileSize: 8,
       chunkSize: 4,
       totalChunks: 2,
-      sha256: 'x',
+      sha256: '0'.repeat(64),
     };
 
     await manager.handleIncoming('peer', { type: 'file_meta', meta });
@@ -80,7 +80,7 @@ describe('FileTransferManager', () => {
         fileSize: 11,
         chunkSize: 4,
         totalChunks: 3,
-        sha256: 'x',
+        sha256: '0'.repeat(64),
       },
     });
 
@@ -105,7 +105,7 @@ describe('FileTransferManager', () => {
         fileSize: 4,
         chunkSize: 4,
         totalChunks: 1,
-        sha256: 'x',
+        sha256: '0'.repeat(64),
       },
     });
     await manager.handleIncoming('peer', {
@@ -160,7 +160,7 @@ describe('FileTransferManager', () => {
       fileSize: 4,
       chunkSize: 4,
       totalChunks: 1,
-      sha256: 'bad',
+      sha256: '0'.repeat(64),
     };
 
     await manager.handleIncoming('peer-x', { type: 'file_meta', meta });
@@ -174,6 +174,100 @@ describe('FileTransferManager', () => {
     expect(onError).toHaveBeenCalledWith(expect.any(Error), 't1');
     expect(send).toHaveBeenCalledWith('peer-x', expect.objectContaining({ type: 'file_abort', transferId: 't1' }));
   });
+  it('does not accept ACK, abort or resume control messages from another peer', async () => {
+    const send = vi.fn();
+    const onError = vi.fn();
+    const manager = new FileTransferManager({ chunkSize: 4, sendToPeer: send, onError });
+    const id = await manager.startTransfer('trusted-peer', 'secret.bin', encoder.encode('abcdefgh'));
+    const outgoing = manager.getOutgoing(id)!;
+    send.mockClear();
+
+    await manager.handleIncoming('attacker', { type: 'file_ack', transferId: id, index: 0 });
+    await manager.handleIncoming('attacker', { type: 'file_resume', transferId: id, missing: [1] });
+    await manager.handleIncoming('attacker', { type: 'file_abort', transferId: id, reason: 'spoofed' });
+
+    expect(outgoing.acked.size).toBe(0);
+    expect(manager.getOutgoing(id)).toBe(outgoing);
+    expect(send).not.toHaveBeenCalled();
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  it('acknowledges duplicate chunks so a lost ACK does not stall the sender', async () => {
+    const send = vi.fn();
+    const manager = new FileTransferManager({ sendToPeer: send });
+    const meta = {
+      transferId: 'duplicate-chunk',
+      fileName: 'a.bin',
+      fileSize: 4,
+      chunkSize: 4,
+      totalChunks: 1,
+      sha256: '0'.repeat(64),
+    };
+    await manager.handleIncoming('peer', { type: 'file_meta', meta });
+    send.mockClear();
+    const chunk = { type: 'file_chunk' as const, transferId: meta.transferId, index: 0, data: btoa('abcd') };
+    await manager.handleIncoming('peer', chunk);
+    send.mockClear();
+    await manager.handleIncoming('peer', chunk);
+    expect(send).toHaveBeenCalledWith('peer', {
+      type: 'file_ack',
+      transferId: meta.transferId,
+      index: 0,
+    });
+  });
+
+  it('removes outgoing state only after completion from the intended peer', async () => {
+    const send = vi.fn();
+    const manager = new FileTransferManager({ sendToPeer: send });
+    const id = await manager.startTransfer('trusted-peer', 'done.bin', encoder.encode('done'));
+    await manager.handleIncoming('attacker', { type: 'file_complete', transferId: id });
+    expect(manager.getOutgoing(id)).toBeDefined();
+    await manager.handleIncoming('trusted-peer', { type: 'file_complete', transferId: id });
+    expect(manager.getOutgoing(id)).toBeUndefined();
+  });
+
+  it('rejects malformed SHA-256 metadata before allocating incoming state', async () => {
+    const send = vi.fn();
+    const onError = vi.fn();
+    const manager = new FileTransferManager({ sendToPeer: send, onError });
+    await manager.handleIncoming('peer', {
+      type: 'file_meta',
+      meta: {
+        transferId: 'bad-hash',
+        fileName: 'bad.bin',
+        fileSize: 1,
+        chunkSize: 4,
+        totalChunks: 1,
+        sha256: 'not-a-hash',
+      },
+    });
+    expect(manager.getIncoming('bad-hash')).toBeUndefined();
+    expect(onError).toHaveBeenCalledWith(expect.any(Error), 'bad-hash');
+  });
+
+  it('rejects chunks whose decoded size differs from declared position', async () => {
+    const send = vi.fn();
+    const onError = vi.fn();
+    const manager = new FileTransferManager({ sendToPeer: send, onError });
+    const meta = {
+      transferId: 'wrong-size',
+      fileName: 'a.bin',
+      fileSize: 5,
+      chunkSize: 4,
+      totalChunks: 2,
+      sha256: '0'.repeat(64),
+    };
+    await manager.handleIncoming('peer', { type: 'file_meta', meta });
+    await manager.handleIncoming('peer', {
+      type: 'file_chunk',
+      transferId: meta.transferId,
+      index: 0,
+      data: btoa('abc'),
+    });
+    expect(manager.getIncoming(meta.transferId)).toBeUndefined();
+    expect(onError).toHaveBeenCalledWith(expect.any(Error), meta.transferId);
+  });
+
 });
 
 describe('FileTransferManager persistence (cross-restart resumption)', () => {
@@ -321,7 +415,7 @@ describe('FileTransferManager persistence (cross-restart resumption)', () => {
       fileSize: 8,
       chunkSize: 4,
       totalChunks: 2,
-      sha256: 'x',
+      sha256: '0'.repeat(64),
     };
     await manager.handleIncoming('peer', { type: 'file_meta', meta });
     await manager.handleIncoming('peer', { type: 'file_chunk', transferId: 't1', index: 0, data: btoa('abcd') });
@@ -360,7 +454,7 @@ describe('FileTransferManager persistence (cross-restart resumption)', () => {
       fileSize: 4,
       chunkSize: 4,
       totalChunks: 1,
-      sha256: 'x',
+      sha256: '0'.repeat(64),
     };
     await manager.handleIncoming('peer', { type: 'file_meta', meta });
     await new Promise((r) => setTimeout(r, 0));
