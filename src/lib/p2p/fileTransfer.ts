@@ -490,6 +490,7 @@ export class FileTransferManager {
           });
           this.incoming.delete(message.transferId);
           this.onError?.(new Error('Chunk size does not match declared metadata'), message.transferId);
+          await this.markDirty();
           return;
         }
         incoming.chunks.set(message.index, chunk);
@@ -612,6 +613,7 @@ export class FileTransferManager {
     if (hash !== meta.sha256) {
       this.incoming.delete(meta.transferId);
       this.onError?.(new Error('SHA-256 mismatch'), meta.transferId);
+      await this.markDirty();
       await this.sendToPeer?.(incoming.peer, { type: 'file_abort', transferId: meta.transferId, reason: 'hash mismatch' });
       return;
     }
