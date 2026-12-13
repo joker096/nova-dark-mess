@@ -156,7 +156,7 @@ describe('EncryptedDatabase', () => {
     expect((await db.getEncryptedMessages('chat-1'))).toHaveLength(0);
   });
 
-  it('purges expired messages on read', async () => {
+  it('retains expired messages on read so linked attachments can be cleaned safely', async () => {
     const db = await openDb();
     const now = Date.now();
     await db.saveEncryptedMessage(
@@ -173,8 +173,11 @@ describe('EncryptedDatabase', () => {
     );
 
     const messages = await db.getEncryptedMessages('chat-1', now);
-    expect(messages).toHaveLength(1);
-    expect(JSON.parse(messages[0])).toEqual({ text: 'new' });
+    expect(messages).toHaveLength(2);
+    expect(messages.map((message) => JSON.parse(message))).toEqual([
+      { text: 'old' },
+      { text: 'new' },
+    ]);
   });
 
   it('exports a snapshot with all records', async () => {
