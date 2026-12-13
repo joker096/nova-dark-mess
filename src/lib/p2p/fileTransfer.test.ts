@@ -4,6 +4,20 @@ import { FileTransferManager, type SerializedTransferState } from './fileTransfe
 const encoder = new TextEncoder();
 
 describe('FileTransferManager', () => {
+  it('does not start a new transfer when secure recovery storage is unavailable', async () => {
+    const send = vi.fn();
+    const persistence = {
+      loadState: vi.fn(async () => { throw new Error('secure storage locked'); }),
+      saveState: vi.fn(async () => {}),
+      clearState: vi.fn(async () => {}),
+    };
+    const manager = new FileTransferManager({ sendToPeer: send, persistence });
+
+    await expect(manager.startTransfer('peer', 'new.bin', encoder.encode('data')))
+      .rejects.toThrow('secure storage locked');
+    expect(send).not.toHaveBeenCalled();
+  });
+
   it('sends metadata and chunks', async () => {
     const send = vi.fn();
     const manager = new FileTransferManager({ chunkSize: 4, sendToPeer: send });
