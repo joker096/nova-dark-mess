@@ -228,6 +228,31 @@ describe('EncryptedDatabase', () => {
     db.close();
   });
 
+  it('finds cleanup-pending tombstones without an expiry timestamp', async () => {
+    const db = await openDb();
+    const tombstone = JSON.stringify({
+      kind: 'chat-message-deleted-v1',
+      id: 'msg-cleanup-pending',
+      storageKey: 'received_attachment_v2:transfer-pending',
+    });
+    await db.saveEncryptedMessage(
+      'chat-cleanup',
+      'msg-cleanup-pending',
+      tombstone,
+      undefined,
+      true,
+    );
+
+    const pending = await db.getExpiredEncryptedMessages();
+    expect(pending).toHaveLength(1);
+    expect(pending[0]).toMatchObject({
+      id: 'msg-cleanup-pending',
+      chatId: 'chat-cleanup',
+      cleanupPending: true,
+      payload: tombstone,
+    });
+  });
+
   it('retains expired ciphertext across database restart for attachment-aware cleanup', async () => {
     const db = new EncryptedDatabase();
     const masterKey = await deriveTestKey();
