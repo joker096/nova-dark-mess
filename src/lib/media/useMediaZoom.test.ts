@@ -26,6 +26,18 @@ describe('useMediaZoom', () => {
     expect(result.current.zoom.scale).toBe(2.25);
   });
 
+  it('resets zoom when switching from a photo to a video', () => {
+    const { result, rerender } = renderHook(({ enabled }) => useMediaZoom({ enabled }), {
+      initialProps: { enabled: true },
+    });
+
+    act(() => result.current.setZoomScale(3));
+    expect(result.current.zoom.scale).toBe(3);
+
+    rerender({ enabled: false });
+    expect(result.current.zoom).toEqual({ scale: 1, x: 0, y: 0 });
+  });
+
   it('does not zoom when the active media is a video', () => {
     const { result } = renderHook(() => useMediaZoom({ enabled: false }));
 

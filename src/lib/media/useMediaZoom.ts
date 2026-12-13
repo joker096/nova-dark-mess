@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PointerEvent, WheelEvent } from 'react';
 
 export interface MediaZoomState {
@@ -16,7 +16,7 @@ export const useMediaZoom = ({ enabled }: UseMediaZoomOptions) => {
   const [dragging, setDragging] = useState(false);
   const dragStart = useRef({ x: 0, y: 0 });
   const dragPos = useRef({ x: 0, y: 0 });
-  const imgRef = useRef<HTMLDivElement>(null);
+  const imgRef = useRef<HTMLImageElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const clampScale = useCallback(
@@ -83,6 +83,13 @@ export const useMediaZoom = ({ enabled }: UseMediaZoomOptions) => {
   }, [clampPosition, dragging, zoom.scale]);
 
   const handleZoomPointerUp = useCallback(() => setDragging(false), []);
+
+  useEffect(() => {
+    if (!enabled) {
+      setZoom({ scale: 1, x: 0, y: 0 });
+      setDragging(false);
+    }
+  }, [enabled]);
 
   return {
     zoom,
