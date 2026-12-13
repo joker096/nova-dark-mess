@@ -3196,8 +3196,18 @@ const longPressTimerRef = useRef<number | null>(null);
 
   const startLocalFileTransfer = async (file: File) => {
     try {
-      const data = new Uint8Array(await file.arrayBuffer());
-      await fileTransferManager.startTransfer(chatId, file.name, data);
+      const buffer = typeof file.arrayBuffer === 'function'
+        ? await file.arrayBuffer()
+        : await new Promise<ArrayBuffer>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => {
+              if (reader.result instanceof ArrayBuffer) resolve(reader.result);
+              else reject(new Error('Unable to read selected file'));
+            };
+            reader.onerror = () => reject(reader.error ?? new Error('Unable to read selected file'));
+            reader.readAsArrayBuffer(file);
+          });
+      await fileTransferManager.startTransfer(chatId, file.name, new Uint8Array(buffer));
     } catch (error) {
       triggerPinnedToast(
         `${t('chat.fileTransferFailed')}: ${error instanceof Error ? error.message : file.name}`,
