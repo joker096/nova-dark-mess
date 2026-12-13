@@ -136,7 +136,7 @@ export class EncryptedFileTransferPersistence {
         if (typeof (record as any).peer !== 'string') throw new Error('Invalid persisted incoming peer');
       } else {
         const outgoing = record as TransferRecordV2 & {recipient?: string; acked?: number[]; sent?: number[]};
-        const validIndexes = (values: unknown[]) =>
+        const validIndexes = (values: number[]) =>
           values.every((n) => Number.isSafeInteger(n) && n >= 0 && n < meta.totalChunks) &&
           new Set(values).size === values.length;
         if (typeof outgoing.recipient !== 'string' || outgoing.recipient.length < 1 ||
