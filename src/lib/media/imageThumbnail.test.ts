@@ -139,6 +139,17 @@ describe('createThumbnail', () => {
   });
 
 
+
+  it('revokes a temporary Blob URL if image construction throws', async () => {
+    vi.stubGlobal('Image', class {
+      constructor() { throw new Error('image allocation failed'); }
+    });
+    const blob = new Blob(['image-bytes'], { type: 'image/jpeg' });
+    await expect(createThumbnail(blob)).rejects.toThrow('image allocation failed');
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:mock-url');
+  });
+
+
   it('rejects an image element that has already failed to load', async () => {
     (mockImage as { complete: boolean }).complete = true;
     Object.defineProperty(mockImage, 'naturalWidth', { configurable: true, value: 0 });
@@ -148,6 +159,6 @@ describe('createThumbnail', () => {
   it('rejects when image fails to load', async () => {
     const promise = createThumbnail('data:image/png;base64=xxx');
     triggerError();
-    await expect(promise).rejects.toThrow('Failed to load image from');
+    await expect(promise).rejects.toThrow('Failed to load thumbnail image');
   });
 });
