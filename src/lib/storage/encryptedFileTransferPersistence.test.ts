@@ -1,10 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const records = new Map<string, unknown>();
-const saveSetting = vi.fn(async (key: string, value: unknown) => { records.set(key, value); });
-const loadSetting = vi.fn(async <T>(key: string) => (records.get(key) as T | undefined) ?? null);
-const deleteSetting = vi.fn(async (key: string) => { records.delete(key); });
-const ready = vi.fn(() => true);
+const { records, saveSetting, loadSetting, deleteSetting, ready } = vi.hoisted(() => {
+  const records = new Map<string, unknown>();
+  return {
+    records,
+    saveSetting: vi.fn(async (key: string, value: unknown) => { records.set(key, value); }),
+    loadSetting: vi.fn(async <T>(key: string) => (records.get(key) as T | undefined) ?? null),
+    deleteSetting: vi.fn(async (key: string) => { records.delete(key); }),
+    ready: vi.fn(() => true),
+  };
+});
 
 vi.mock('./db', () => ({
   dbInstance: { isReady: ready, saveSetting, loadSetting, deleteSetting },
