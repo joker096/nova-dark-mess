@@ -585,10 +585,19 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             receivedFileUrlsRef.current.delete(objectUrl);
             URL.revokeObjectURL(objectUrl);
           }
+          let messageRemoved = !messageSaved;
           if (messageSaved) {
-            await dbInstance.deleteEncryptedMessage(`received-file-${result.transferId}`).catch(() => undefined);
+            try {
+              await dbInstance.deleteEncryptedMessage(`received-file-${result.transferId}`);
+              messageRemoved = true;
+            } catch {
+              // Keep the attachment if its durable message could not be removed.
+              // A dangling message is safer with readable bytes than a missing file.
+            }
           }
-          if (storageKey) await deleteReceivedAttachment(storageKey).catch(() => undefined);
+          if (storageKey && messageRemoved) {
+            await deleteReceivedAttachment(storageKey).catch(() => undefined);
+          }
           throw error;
         }
 
