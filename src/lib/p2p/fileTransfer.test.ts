@@ -537,4 +537,28 @@ describe('FileTransferManager persistence (cross-restart resumption)', () => {
     expect(send).toHaveBeenCalledWith('peer', expect.objectContaining({ type: 'file_meta' }));
   });
 
+  it('persists before network send and replays metadata after a failed first attempt', async () => {
+    const p = makePersistence();
+    const send = vi.fn()
+      .mockRejectedValueOnce(new Error('network unavailable'))
+      .mockResolvedValue(undefined);
+    const manager = new FileTransferManager({
+      chunkSize: 4,
+      sendToPeer: send,
+      persistence: p,
+    });
+
+    await expect(
+      manager.startTransfer('peer', 'resume.bin', encoder.encode('resume me')),
+    ).rejects.toThrow('network unavailable');
+    const id = manager.getAllTransferIds()[0];
+    expect(id).toBeDefined();
+    expect(p.getState()?.outgoing).toHaveLength(1);
+
+    send.mockClear();
+    await manager.resumeTransfer(id);
+    expect(send.mock.calls[0][1]).toMatchObject({ type: 'file_meta', meta: { fileName: 'resume.bin' } });
+    expect(send.mock.calls.filter(([, message]) => message.type === 'file_chunk')).toHaveLength(3);
+  });
+
 });
