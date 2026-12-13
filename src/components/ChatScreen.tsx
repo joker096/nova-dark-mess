@@ -2909,8 +2909,30 @@ const longPressTimerRef = useRef<number | null>(null);
       );
       setDeletingMsgId((cur) => (cur === msgId ? null : cur));
       if (removed) {
+        if (undoDeleteTimer.current) {
+          cancelScheduledTimeout(undoDeleteTimer.current);
+          undoDeleteTimer.current = null;
+          // There is only one Undo slot. Finalize the older pending deletion
+          // before replacing it, otherwise its encrypted file/message leaks.
+          const previous = deletedUndo?.message;
+          if (previous) {
+            if (dbInstance.isReady()) {
+              void dbInstance.deleteEncryptedMessage(previous.id).catch((error: unknown) => {
+                console.error('Previous deleted message cleanup failed:', error);
+              });
+            }
+            if (previous.document?.url?.startsWith('blob:')) {
+              receivedFileUrlsRef.current.delete(previous.document.url);
+              URL.revokeObjectURL(previous.document.url);
+            }
+            if (previous.document?.storageKey) {
+              void deleteReceivedAttachment(previous.document.storageKey).catch((error: unknown) => {
+                console.error('Previous deleted attachment cleanup failed:', error);
+              });
+            }
+          }
+        }
         setDeletedUndo({ message: removed, index });
-        if (undoDeleteTimer.current) cancelScheduledTimeout(undoDeleteTimer.current);
         undoDeleteTimer.current = scheduleTimeout(() => {
           setDeletedUndo(null);
           if (dbInstance.isReady()) {
