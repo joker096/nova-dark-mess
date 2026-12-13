@@ -427,4 +427,32 @@ describe('EncryptedFileTransferPersistence', () => {
       vi.unstubAllGlobals();
     }
   });
+
+  it('rejects invalid outgoing progress metadata before replacing the active index', async () => {
+    const persistence = new EncryptedFileTransferPersistence('chat-A');
+    await persistence.saveState(state({ '0': 'YWJjZA==' }));
+    const indexKey = [...records.keys()].find((key) => key.endsWith(':index'));
+    const previousIndex = records.get(indexKey!);
+    await expect(persistence.saveState({
+      version: 1,
+      incoming: [],
+      outgoing: [{
+        meta: {
+          transferId: 'outgoing-1',
+          fileName: 'sample.bin',
+          fileSize: 4,
+          chunkSize: 4,
+          totalChunks: 1,
+          sha256: 'b'.repeat(64),
+        },
+        recipient: 'peer-fingerprint',
+        chunks: ['YWJjZA=='],
+        acked: [0, 0],
+        sent: [0],
+      }],
+    })).rejects.toThrow('Invalid outgoing transfer metadata');
+    expect(records.get(indexKey!)).toEqual(previousIndex);
+    expect(await new EncryptedFileTransferPersistence('chat-A').loadState())
+      .toEqual(await persistence.loadState());
+  });
 });
