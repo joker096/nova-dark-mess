@@ -66,6 +66,24 @@ function createStagingPrefix(key: string): string {
   return `${key}:staging:${suffix}`;
 }
 
+function isValidChunkPrefix(value: unknown, expectedKey?: string): value is string {
+  if (typeof value !== 'string') return false;
+  const marker = ':staging:';
+  const markerIndex = value.lastIndexOf(marker);
+  if (markerIndex < 0) return false;
+  const ownerKey = value.slice(0, markerIndex);
+  if (expectedKey !== undefined) {
+    if (ownerKey !== expectedKey) return false;
+  } else if (
+    !ownerKey.startsWith(ATTACHMENT_KEY_PREFIX) ||
+    ownerKey.length <= ATTACHMENT_KEY_PREFIX.length ||
+    ownerKey.length > ATTACHMENT_KEY_PREFIX.length + 128
+  ) {
+    return false;
+  }
+  return /^[a-f0-9]{32}$/.test(value.slice(markerIndex + marker.length));
+}
+
 function isManifest(value: unknown, expectedKey?: string): value is StoredAttachmentManifestV2 {
   if (!value || typeof value !== 'object') return false;
   const manifest = value as Partial<StoredAttachmentManifestV2>;
@@ -81,10 +99,7 @@ function isManifest(value: unknown, expectedKey?: string): value is StoredAttach
     Number.isSafeInteger(manifest.chunkCount) &&
     (manifest.chunkCount as number) === Math.ceil((manifest.size as number) / CHUNK_BYTES) &&
     (manifest.chunkCount as number) <= Math.ceil(MAX_ATTACHMENT_BYTES / CHUNK_BYTES) &&
-    (manifest.chunkPrefix === undefined ||
-      (typeof manifest.chunkPrefix === 'string' &&
-        manifest.chunkPrefix.startsWith(expectedKey ? `${expectedKey}:staging:` : ATTACHMENT_KEY_PREFIX) &&
-        manifest.chunkPrefix.length <= (expectedKey ? expectedKey.length + 41 : ATTACHMENT_KEY_PREFIX.length + 169)));
+    (manifest.chunkPrefix === undefined || isValidChunkPrefix(manifest.chunkPrefix, expectedKey));
 }
 
 export async function persistReceivedAttachment(
