@@ -47,7 +47,7 @@ export interface FileTransferOptions {
   maxFileSize?: number;
   sendToPeer?: (peerFingerprint: string, message: FileTransferMessage) => void | Promise<void>;
   onProgress?: (progress: FileTransferProgress) => void;
-  onComplete?: (result: FileTransferResult) => void;
+  onComplete?: (result: FileTransferResult) => void | Promise<void>;
   onError?: (error: Error, transferId?: string) => void;
   /** Persistence layer for surviving app restarts. When provided, transfer state
    * is saved after every mutation and restored on construction. */
@@ -600,7 +600,7 @@ export class FileTransferManager {
       return;
     }
 
-    this.onComplete?.({
+    await this.onComplete?.({
       transferId: meta.transferId,
       fileName: meta.fileName,
       data: trimmed,
