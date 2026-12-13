@@ -20,3 +20,16 @@ export function parsePersistedChatMessage(raw: string): ChatMessage | null {
     return null;
   }
 }
+
+
+/**
+ * A durable deletion marker occupies the same encrypted-message key as the
+ * original message. Readers intentionally ignore this envelope, so a failed
+ * attachment cleanup cannot make the deleted message reappear after restart.
+ */
+export function serializeDeletedChatMessageTombstone(messageId: string): string {
+  if (typeof messageId !== 'string' || messageId.length === 0 || messageId.length > 512) {
+    throw new Error('Invalid deleted message ID');
+  }
+  return JSON.stringify({ kind: 'chat-message-deleted-v1', id: messageId });
+}
