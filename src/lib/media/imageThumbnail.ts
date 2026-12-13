@@ -58,30 +58,35 @@ function loadImage(
   signal?: AbortSignal,
 ): Promise<HTMLImageElement> {
   if (source instanceof HTMLImageElement) {
-    if (source.complete && source.naturalWidth > 0) return Promise.resolve(source);
+    if (source.complete) {
+      if (source.naturalWidth > 0) return Promise.resolve(source);
+      return Promise.reject(new Error('Failed to load image element'));
+    }
     return new Promise((resolve, reject) => {
-      const previousLoad = source.onload;
-      const previousError = source.onerror;
       const cleanup = () => {
-        source.onload = previousLoad;
-        source.onerror = previousError;
+        source.removeEventListener('load', onLoad);
+        source.removeEventListener('error', onError);
         signal?.removeEventListener('abort', onAbort);
+      };
+      const onLoad = () => {
+        cleanup();
+        resolve(source);
+      };
+      const onError = () => {
+        cleanup();
+        reject(new Error('Failed to load image element'));
       };
       const onAbort = () => {
         cleanup();
         reject(new DOMException('Thumbnail generation aborted', 'AbortError'));
       };
-      source.onload = (event) => {
-        previousLoad?.call(source, event);
-        cleanup();
-        resolve(source);
-      };
-      source.onerror = (event) => {
-        previousError?.call(source, event);
-        cleanup();
-        reject(new Error('Failed to load image element'));
-      };
-      if (signal?.aborted) return onAbort();
+
+      if (signal?.aborted) {
+        onAbort();
+        return;
+      }
+      source.addEventListener('load', onLoad, { once: true });
+      source.addEventListener('error', onError, { once: true });
       signal?.addEventListener('abort', onAbort, { once: true });
     });
   }
