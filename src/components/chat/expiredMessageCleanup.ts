@@ -3,7 +3,7 @@ import { serializeDeletedChatMessageTombstone } from './messagePersistence';
 
 export interface ExpiredMessageCleanupDependencies {
   isReady(): boolean;
-  saveEncryptedMessage(chatId: string, messageId: string, payload: string): Promise<void>;
+  saveEncryptedMessage(chatId: string, messageId: string, payload: string, cleanupPending?: boolean): Promise<void>;
   deleteAttachment(storageKey: string): Promise<void>;
   deleteEncryptedMessage(messageId: string): Promise<void>;
 }
@@ -29,6 +29,7 @@ export async function cleanupExpiredChatMessage(
     chatId,
     message.id,
     serializeDeletedChatMessageTombstone(message.id, message.document?.storageKey),
+    true,
   );
   if (message.document?.storageKey) {
     await dependencies.deleteAttachment(message.document.storageKey);
