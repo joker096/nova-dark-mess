@@ -13,6 +13,7 @@ export interface FileTransferMeta {
   chunkSize: number;
   totalChunks: number;
   sha256: string;
+  mimeType?: string;
 }
 
 export type FileTransferMessage =
@@ -37,6 +38,7 @@ export interface FileTransferResult {
   fileName: string;
   data: Uint8Array;
   sha256: string;
+  mimeType?: string;
 }
 
 export interface FileTransferOptions {
@@ -321,6 +323,7 @@ export class FileTransferManager {
     recipient: string,
     fileName: string,
     data: Uint8Array,
+    mimeType?: string,
   ): Promise<string> {
     await this.stateReady;
     if (data.length > this.maxFileSize) {
@@ -345,6 +348,7 @@ export class FileTransferManager {
       chunkSize: this.chunkSize,
       totalChunks,
       sha256: hash,
+      mimeType: typeof mimeType === 'string' ? mimeType.slice(0, 127) : undefined,
     };
 
     // Pre-slice chunks as base64.
@@ -400,6 +404,7 @@ export class FileTransferManager {
           typeof meta.transferId !== 'string' || meta.transferId.length < 1 || meta.transferId.length > 128 ||
           typeof meta.fileName !== 'string' || meta.fileName.trim().length === 0 || meta.fileName.length > 255 ||
           typeof meta.sha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(meta.sha256) ||
+          (meta.mimeType !== undefined && (typeof meta.mimeType !== 'string' || meta.mimeType.length > 127)) ||
           !Number.isSafeInteger(meta.fileSize) ||
           meta.fileSize < 0 ||
           meta.fileSize > this.maxFileSize ||
@@ -600,6 +605,7 @@ export class FileTransferManager {
       fileName: meta.fileName,
       data: trimmed,
       sha256: hash,
+      mimeType: meta.mimeType,
     });
 
     await this.sendToPeer?.(incoming.peer, { type: 'file_complete', transferId: meta.transferId });
