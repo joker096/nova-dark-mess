@@ -313,19 +313,38 @@ export async function deleteReceivedAttachment(
   store: EncryptedAttachmentStore = dbInstance,
 ): Promise<void> {
   if (key.startsWith(LEGACY_ATTACHMENT_KEY_PREFIX)) {
+    if (key.length > LEGACY_ATTACHMENT_KEY_PREFIX.length + 128) return;
     await store.deleteSetting(key);
     return;
   }
   if (!key.startsWith(ATTACHMENT_KEY_PREFIX) || key.length > ATTACHMENT_KEY_PREFIX.length + 128) return;
 
-  const manifest = await store.loadSetting<StoredAttachmentManifestV2>(key).catch(() => null);
-  if (isManifest(manifest)) {
-    await Promise.all(
+  // Never turn a failed read into "no manifest": doing so would erase the
+  // only record of how many chunks belong to this attachment and strand them.
+  const manifest = await store.loadSetting<StoredAttachmentManifestV2>(key);
+  if (manifest !== null) {
+    if (!isManifest(manifest)) {
+      throw new Error('Stored attachment manifest is invalid; refusing unsafe cleanup');
+    }
+
+    // Keep the manifest as a retry marker until every chunk has been removed.
+    // allSettled lets independent deletes finish, while preserving the record
+    // if any storage operation fails.
+    const deletions = await Promise.allSettled(
       Array.from({ length: manifest.chunkCount }, (_, index) =>
         store.deleteSetting(chunkStorageKey(key, index)),
       ),
     );
+    const failed = deletions.find((result) => result.status === 'rejected');
+    if (failed?.status === 'rejected') {
+      throw new Error('One or more attachment chunks could not be deleted', {
+        cause: failed.reason,
+      });
+    }
   }
+
+  // Missing manifest is an already-deleted attachment (or an incomplete
+  // write whose rollback removed the marker); deleting it remains idempotent.
   await store.deleteSetting(key);
 }
 
