@@ -367,7 +367,7 @@ export class EncryptedDatabase {
     });
   }
 
-  public async getEncryptedMessages(chatId: string, _now = Date.now()): Promise<string[]> {
+  public async getEncryptedMessages(chatId: string): Promise<string[]> {
     if (!this.db || !this.masterKey) throw new Error('DB not initialized');
     // Do not purge expired rows here: the chat lifecycle must first read the
     // attachment storage key and commit a durable cleanup tombstone.
