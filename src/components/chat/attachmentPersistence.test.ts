@@ -20,14 +20,32 @@ function createStore() {
 }
 
 describe('encrypted received attachment persistence', () => {
-  it('round-trips binary data and metadata through the encrypted settings adapter', async () => {
+  it('round-trips binary data and metadata through encrypted chunks', async () => {
     const store = createStore();
     const bytes = new Uint8Array([0, 1, 2, 127, 128, 255]);
     const key = await persistReceivedAttachment('transfer-1', 'report.pdf', 'application/pdf', bytes, store);
     expect(key).toBe(attachmentStorageKey('transfer-1'));
-    expect(store.saveSetting).toHaveBeenCalledOnce();
+    expect(store.saveSetting).toHaveBeenCalledTimes(2);
+    expect(store.saveSetting.mock.calls[0][0]).toBe(`${key}:chunk:0`);
+    expect(store.saveSetting.mock.calls[1][0]).toBe(key);
     const restored = await loadReceivedAttachment(key, store);
     expect(restored).toEqual({ name: 'report.pdf', mimeType: 'application/pdf', data: bytes });
+  });
+
+  it('splits large files into bounded chunks and restores their exact byte order', async () => {
+    const store = createStore();
+    const bytes = new Uint8Array(1024 * 1024 + 37);
+    for (let i = 0; i < bytes.length; i += 1) bytes[i] = i % 251;
+    const key = await persistReceivedAttachment('large-transfer', 'large.bin', 'application/octet-stream', bytes, store);
+
+    expect(store.saveSetting).toHaveBeenCalledTimes(3);
+    expect(store.saveSetting.mock.calls.map(([savedKey]) => savedKey)).toEqual([
+      `${key}:chunk:0`,
+      `${key}:chunk:1`,
+      key,
+    ]);
+    const restored = await loadReceivedAttachment(key, store);
+    expect(restored?.data).toEqual(bytes);
   });
 
   it('rejects invalid identifiers and files over the configured storage limit', async () => {
@@ -39,6 +57,16 @@ describe('encrypted received attachment persistence', () => {
     expect(store.saveSetting).not.toHaveBeenCalled();
   });
 
+  it('does not expose a partial attachment when a chunk write fails', async () => {
+    const store = createStore();
+    store.saveSetting.mockImplementationOnce(async () => { throw new Error('quota exceeded'); });
+    await expect(
+      persistReceivedAttachment('partial', 'partial.bin', 'application/octet-stream', new Uint8Array([1, 2]), store),
+    ).rejects.toThrow('quota exceeded');
+    expect(store.values.has(attachmentStorageKey('partial'))).toBe(false);
+    expect(store.deleteSetting).toHaveBeenCalledWith(`${attachmentStorageKey('partial')}:chunk:0`);
+  });
+
   it('returns null for unrelated keys and malformed stored records', async () => {
     const store = createStore();
     expect(await loadReceivedAttachment('other:key', store)).toBeNull();
@@ -46,13 +74,21 @@ describe('encrypted received attachment persistence', () => {
     expect(await loadReceivedAttachment(attachmentStorageKey('broken'), store)).toBeNull();
   });
 
-  it('deletes only keys in the received-attachment namespace', async () => {
+  it('rejects a missing or truncated chunk instead of returning corrupt bytes', async () => {
+    const store = createStore();
+    const key = await persistReceivedAttachment('missing-chunk', 'a.bin', 'application/octet-stream', new Uint8Array([7, 8]), store);
+    store.values.delete(`${key}:chunk:0`);
+    await expect(loadReceivedAttachment(key, store)).rejects.toThrow('missing or invalid');
+  });
+
+  it('deletes only keys in the received-attachment namespace and all owned chunks', async () => {
     const store = createStore();
     const key = await persistReceivedAttachment('delete-me', 'a.bin', 'application/octet-stream', new Uint8Array([7]), store);
     await deleteReceivedAttachment('security:master-key', store);
     expect(store.deleteSetting).not.toHaveBeenCalled();
     await deleteReceivedAttachment(key, store);
     expect(store.values.has(key)).toBe(false);
+    expect(store.values.has(`${key}:chunk:0`)).toBe(false);
   });
 
   it('creates a downloadable object URL with the requested MIME type', () => {
