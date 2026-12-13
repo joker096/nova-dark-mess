@@ -480,4 +480,61 @@ describe('FileTransferManager persistence (cross-restart resumption)', () => {
     expect(manager.getAllTransferIds()).toHaveLength(0);
     expect(p.clearState).toHaveBeenCalled();
   });
+  it('persists mutations that happen while a previous snapshot is still saving', async () => {
+    let stored: SerializedTransferState | null = null;
+    let releaseFirstSave!: () => void;
+    let saveCalls = 0;
+    const firstSaveGate = new Promise<void>((resolve) => { releaseFirstSave = resolve; });
+    const persistence = {
+      loadState: vi.fn(async () => null),
+      clearState: vi.fn(async () => { stored = null; }),
+      saveState: vi.fn(async (state: SerializedTransferState) => {
+        saveCalls += 1;
+        if (saveCalls === 1) await firstSaveGate;
+        stored = state;
+      }),
+    };
+    const manager = new FileTransferManager({ persistence });
+    const meta = {
+      transferId: 'save-race',
+      fileName: 'race.bin',
+      fileSize: 4,
+      chunkSize: 4,
+      totalChunks: 1,
+      sha256: '0'.repeat(64),
+    };
+
+    const metaHandling = manager.handleIncoming('peer', { type: 'file_meta', meta });
+    await Promise.resolve();
+    const chunkHandling = manager.handleIncoming('peer', {
+      type: 'file_chunk',
+      transferId: meta.transferId,
+      index: 0,
+      data: btoa('data'),
+    });
+    await Promise.resolve();
+    releaseFirstSave();
+    await Promise.all([metaHandling, chunkHandling]);
+
+    expect(saveCalls).toBeGreaterThanOrEqual(2);
+    expect(stored?.incoming).toHaveLength(0); // completed file is removed in the final snapshot
+  });
+
+  it('waits for persisted state restoration before starting a new transfer', async () => {
+    let releaseLoad!: (state: SerializedTransferState | null) => void;
+    const loadGate = new Promise<SerializedTransferState | null>((resolve) => { releaseLoad = resolve; });
+    const send = vi.fn();
+    const persistence = {
+      loadState: vi.fn(() => loadGate),
+      saveState: vi.fn(async () => {}),
+      clearState: vi.fn(async () => {}),
+    };
+    const manager = new FileTransferManager({ sendToPeer: send, persistence });
+    const start = manager.startTransfer('peer', 'new.bin', encoder.encode('new'));
+    expect(send).not.toHaveBeenCalled();
+    releaseLoad(null);
+    await start;
+    expect(send).toHaveBeenCalledWith('peer', expect.objectContaining({ type: 'file_meta' }));
+  });
+
 });
