@@ -431,6 +431,105 @@ describe('FileTransferManager', () => {
     expect(send.mock.calls.filter(([, message]) => message.type === 'file_complete' && message.transferId === id)).toHaveLength(2);
   });
 
+  it('replays a durable completion receipt after restart when file_complete was lost', async () => {
+    let receiverState: SerializedTransferState | null = null;
+    let senderState: SerializedTransferState | null = null;
+    const receiverPersistence = {
+      loadState: vi.fn(async () => receiverState),
+      saveState: vi.fn(async (next: SerializedTransferState) => { receiverState = next; }),
+      clearState: vi.fn(async () => { receiverState = null; }),
+    };
+    const senderPersistence = {
+      loadState: vi.fn(async () => senderState),
+      saveState: vi.fn(async (next: SerializedTransferState) => { senderState = next; }),
+      clearState: vi.fn(async () => { senderState = null; }),
+    };
+    let receiver!: FileTransferManager;
+    let sender!: FileTransferManager;
+    let failFirstCompletion = true;
+    const onCompleteChunks = vi.fn();
+    const receiverSend = vi.fn(async (_peer: string, message: FileTransferMessage) => {
+      if (message.type === 'file_complete' && failFirstCompletion) {
+        failFirstCompletion = false;
+        throw new Error('completion packet lost');
+      }
+      await sender.handleIncoming('peer', message);
+    });
+    const senderSend = vi.fn(async (_peer: string, message: FileTransferMessage) => {
+      await receiver.handleIncoming('peer', message);
+    });
+    sender = new FileTransferManager({
+      chunkSize: 4,
+      sendToPeer: senderSend,
+      persistence: senderPersistence,
+    });
+    receiver = new FileTransferManager({
+      chunkSize: 4,
+      sendToPeer: receiverSend,
+      persistence: receiverPersistence,
+      onCompleteChunks,
+    });
+
+    const id = await sender.startTransfer('peer', 'durable-receipt.bin', encoder.encode('done'));
+    expect(sender.getOutgoing(id)?.acked.size).toBe(1);
+    expect(receiver.getIncoming(id)).toBeUndefined();
+    expect(receiverState?.completedIncoming).toHaveLength(1);
+    expect(receiverSend.mock.calls.filter(([, message]) => message.type === 'file_complete')).toHaveLength(1);
+    expect(onCompleteChunks).toHaveBeenCalledOnce();
+
+    // Both apps restart. The sender has no unacknowledged chunks left, so its
+    // only recovery signal is file_meta. The receiver must replay file_complete.
+    receiver = new FileTransferManager({
+      chunkSize: 4,
+      sendToPeer: receiverSend,
+      persistence: receiverPersistence,
+      onCompleteChunks,
+    });
+    await sender.resumeTransfer(id);
+
+    expect(sender.getOutgoing(id)).toBeUndefined();
+    expect(receiver.getIncoming(id)).toBeUndefined();
+    expect(receiverState?.completedIncoming).toHaveLength(1);
+    expect(receiverSend.mock.calls.filter(([, message]) => message.type === 'file_complete')).toHaveLength(2);
+    expect(onCompleteChunks).toHaveBeenCalledOnce();
+  });
+
+  it('does not replay a completion receipt to a different peer or changed metadata', async () => {
+    let state: SerializedTransferState | null = null;
+    const persistence = {
+      loadState: vi.fn(async () => state),
+      saveState: vi.fn(async (next: SerializedTransferState) => { state = next; }),
+      clearState: vi.fn(async () => { state = null; }),
+    };
+    const send = vi.fn();
+    const manager = new FileTransferManager({ chunkSize: 4, sendToPeer: send, persistence });
+    const meta = {
+      transferId: 'completed-receipt-1',
+      fileName: 'receipt.bin',
+      fileSize: 4,
+      chunkSize: 4,
+      totalChunks: 1,
+      sha256: '0'.repeat(64),
+      mimeType: 'application/octet-stream',
+    };
+    state = {
+      version: 1,
+      outgoing: [],
+      incoming: [],
+      completedIncoming: [{ meta, peer: 'trusted-peer' }],
+    };
+    const recovered = new FileTransferManager({ chunkSize: 4, sendToPeer: send, persistence });
+
+    await recovered.handleIncoming('untrusted-peer', { type: 'file_meta', meta });
+    await recovered.handleIncoming('trusted-peer', {
+      type: 'file_meta',
+      meta: { ...meta, fileName: 'changed.bin' },
+    });
+
+    expect(send.mock.calls.filter(([, message]) => message.type === 'file_complete')).toHaveLength(0);
+    expect(send.mock.calls.filter(([, message]) => message.type === 'file_abort')).toHaveLength(2);
+  });
+
   it('does not re-encode previously received chunks for later persistence snapshots', async () => {
     const send = vi.fn();
     const sender = new FileTransferManager({ chunkSize: 4, sendToPeer: send });
