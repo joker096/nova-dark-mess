@@ -44,7 +44,7 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
   const displayName = contactName || profile?.name || t('chat.newConversation');
   const [filter, setFilter] = useState<MediaFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [lightboxItemId, setLightboxItemId] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [thumbnailRevision, setThumbnailRevision] = useState(0);
   // Thumbnails generated on demand for chat-shared images that lack one.
@@ -192,22 +192,33 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
     return groups;
   }, [filteredMedia]);
 
-  // 4. Lightbox navigation
-  const activeLightboxItem =
-    lightboxIndex !== null && filteredMedia[lightboxIndex]
-      ? filteredMedia[lightboxIndex]
-      : null;
+  // 4. Lightbox navigation. Track the selected item by stable ID rather than
+  // array position so inserts/reordering cannot silently switch the open file.
+  const lightboxIndex = lightboxItemId === null
+    ? -1
+    : filteredMedia.findIndex((item) => item.id === lightboxItemId);
+  const activeLightboxItem = lightboxIndex >= 0 ? filteredMedia[lightboxIndex] : null;
+
+  // If the selected media disappears from the current conversation, close the
+  // viewer instead of retaining a stale selection that could reopen later.
+  useEffect(() => {
+    if (lightboxItemId !== null && lightboxIndex < 0) {
+      setLightboxItemId(null);
+    }
+  }, [lightboxItemId, lightboxIndex]);
 
   const handlePrev = (e?: React.MouseEvent) => {
     e?.stopPropagation();
-    if (lightboxIndex === null) return;
-    setLightboxIndex((prev) => (prev! > 0 ? prev! - 1 : filteredMedia.length - 1));
+    if (lightboxIndex < 0 || filteredMedia.length < 2) return;
+    const previousIndex = lightboxIndex === 0 ? filteredMedia.length - 1 : lightboxIndex - 1;
+    setLightboxItemId(filteredMedia[previousIndex].id);
   };
 
   const handleNext = (e?: React.MouseEvent) => {
     e?.stopPropagation();
-    if (lightboxIndex === null) return;
-    setLightboxIndex((prev) => (prev! < filteredMedia.length - 1 ? prev! + 1 : 0));
+    if (lightboxIndex < 0 || filteredMedia.length < 2) return;
+    const nextIndex = lightboxIndex === filteredMedia.length - 1 ? 0 : lightboxIndex + 1;
+    setLightboxItemId(filteredMedia[nextIndex].id);
   };
 
   return (
@@ -354,7 +365,7 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
                       key={item.id}
                       type="button"
                       aria-label={`Open ${item.type} ${globalIndex + 1}: ${item.caption || item.date}`}
-                      onClick={() => setLightboxIndex(globalIndex)}
+                      onClick={() => setLightboxItemId(item.id)}
                       className="group relative block w-full aspect-square rounded-xl overflow-hidden bg-[#181922] border border-white/5 hover:border-[var(--nova-accent-color)]/60 cursor-pointer shadow-md transition-all duration-200 active:scale-[0.97] p-0 text-left"
                     >
                       {/* Media Image / Thumbnail */}
@@ -411,7 +422,7 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
           item={activeLightboxItem}
           index={lightboxIndex}
           count={filteredMedia.length}
-          onClose={() => setLightboxIndex(null)}
+          onClose={() => setLightboxItemId(null)}
           onPrevious={handlePrev}
           onNext={handleNext}
           onCloseGallery={onClose}
