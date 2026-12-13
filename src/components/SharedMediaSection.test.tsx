@@ -80,6 +80,40 @@ describe('SharedMediaSection without seeded demo contacts', () => {
     });
   });
 
+  it('navigates by stable media identity and wraps at both ends', async () => {
+    vi.stubEnv('PROD', true);
+    const messages = [{ id: 'message-1', images: ['https://cdn.example/one.jpg', 'https://cdn.example/two.jpg'], time: '10:00' } as any];
+    render(<SharedMediaSection messages={messages} contactId="unknown-contact" onClose={vi.fn()} />);
+
+    screen.getByRole('button', { name: 'Open image 1: Shared photo in chat' }).click();
+    expect(screen.getByText('1 / 2')).toBeTruthy();
+
+    screen.getByRole('button', { name: 'Next media' }).click();
+    expect(screen.getByText('2 / 2')).toBeTruthy();
+    expect(screen.getByAltText('Shared photo in chat')).toHaveAttribute('src', 'https://cdn.example/two.jpg');
+
+    screen.getByRole('button', { name: 'Next media' }).click();
+    expect(screen.getByText('1 / 2')).toBeTruthy();
+    expect(screen.getByAltText('Shared photo in chat')).toHaveAttribute('src', 'https://cdn.example/one.jpg');
+
+    screen.getByRole('button', { name: 'Previous media' }).click();
+    expect(screen.getByText('2 / 2')).toBeTruthy();
+    expect(screen.getByAltText('Shared photo in chat')).toHaveAttribute('src', 'https://cdn.example/two.jpg');
+  });
+
+  it('closes the lightbox when its selected media is removed from the chat', async () => {
+    vi.stubEnv('PROD', true);
+    const onClose = vi.fn();
+    const { rerender } = render(
+      <SharedMediaSection messages={[{ id: 'message-1', images: ['https://cdn.example/one.jpg'], time: '10:00' } as any]} contactId="unknown-contact" onClose={onClose} />,
+    );
+    screen.getByRole('button', { name: 'Open image 1: Shared photo in chat' }).click();
+    expect(screen.getByText('1 / 1')).toBeTruthy();
+
+    rerender(<SharedMediaSection messages={[]} contactId="unknown-contact" onClose={onClose} />);
+    await waitFor(() => expect(screen.queryByText('1 / 1')).toBeNull());
+  });
+
   it('does not leak Katie demo media when the profile has no media in production mode', () => {
     vi.stubEnv('PROD', true);
     render(
