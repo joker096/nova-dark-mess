@@ -170,7 +170,7 @@ export async function persistReceivedAttachmentChunks(
   const key = attachmentStorageKey(transferId);
   const chunkCount = Math.ceil(size / CHUNK_BYTES);
   const previousManifest = await store.loadSetting<StoredAttachmentManifestV2>(key);
-  const stagingPrefix = `${key}:staging:${crypto.randomUUID()}`;
+  const stagingPrefix = createStagingPrefix(key);
   const manifest: StoredAttachmentManifestV2 = {
     version: 2,
     name: name.slice(0, 255),
