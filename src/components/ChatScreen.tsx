@@ -87,7 +87,7 @@ import { CommandMenu } from './chat/CommandMenu';
 import { ChatHeader } from './chat/ChatHeader';
 import { ChatAttachmentMenu } from './chat/ChatAttachmentMenu';
 import { ChatEmojiQuickBar } from './chat/ChatEmojiQuickBar';
-import { parsePersistedChatMessage } from './chat/messagePersistence';
+import { parsePersistedChatMessage, serializeDeletedChatMessageTombstone } from './chat/messagePersistence';
 import { ChatTimelineDivider } from './chat/ChatTimelineDivider';
 import { ChatMessageStateRow } from './chat/ChatMessageStateRow';
 import { MessageStatus } from './chat/MessageStatus';
@@ -2988,10 +2988,15 @@ const longPressTimerRef = useRef<number | null>(null);
             const finalizePreviousDeletion = async () => {
               try {
                 if (!dbInstance.isReady()) throw new Error('Secure storage is locked; previous deletion cleanup is deferred');
-                await dbInstance.deleteEncryptedMessage(previous.id);
+                await dbInstance.saveEncryptedMessage(
+                  chatId,
+                  previous.id,
+                  serializeDeletedChatMessageTombstone(previous.id),
+                );
                 if (previous.document?.storageKey) {
                   await deleteReceivedAttachment(previous.document.storageKey);
                 }
+                await dbInstance.deleteEncryptedMessage(previous.id);
                 deletedMessageIdsRef.current.delete(previous.id);
               } catch (error) {
                 console.error('Previous deleted message cleanup failed:', error);
@@ -3014,10 +3019,18 @@ const longPressTimerRef = useRef<number | null>(null);
           const cleanup = async () => {
             try {
               if (!dbInstance.isReady()) throw new Error('Secure storage is locked; deletion cleanup is deferred');
-              await dbInstance.deleteEncryptedMessage(msgId);
+              // Commit the encrypted tombstone first. If attachment cleanup or
+              // final record deletion fails, history restore still cannot
+              // resurrect the original message after an app restart.
+              await dbInstance.saveEncryptedMessage(
+                chatId,
+                msgId,
+                serializeDeletedChatMessageTombstone(msgId),
+              );
               if (removed?.document?.storageKey) {
                 await deleteReceivedAttachment(removed.document.storageKey);
               }
+              await dbInstance.deleteEncryptedMessage(msgId);
               deletedMessageIdsRef.current.delete(msgId);
             } catch (error) {
               // Keep the tombstone while durable cleanup is incomplete: a
