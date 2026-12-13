@@ -45,6 +45,23 @@ describe('SharedMediaSection without seeded demo contacts', () => {
     expect(screen.getByText('No media found')).toBeTruthy();
   });
 
+  it('exposes gallery tiles as keyboard-accessible buttons that open the lightbox', async () => {
+    vi.stubEnv('PROD', true);
+    render(
+      <SharedMediaSection
+        messages={[{ id: 'message-1', images: ['https://cdn.example/photo.jpg'], time: '10:00' } as any]}
+        contactId="unknown-contact"
+        onClose={vi.fn()}
+      />,
+    );
+
+    const tile = screen.getByRole('button', { name: 'Open image 1: Shared photo in chat' });
+    tile.focus();
+    tile.click();
+    expect(screen.getByText('Photo')).toBeTruthy();
+    expect(screen.getByText('1 / 1')).toBeTruthy();
+  });
+
   it('refreshes the gallery after generating a missing image thumbnail', async () => {
     vi.stubEnv('PROD', true);
     render(
