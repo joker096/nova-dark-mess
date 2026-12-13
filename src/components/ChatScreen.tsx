@@ -262,6 +262,11 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const localFingerprint = identity?.fingerprint ?? 'nova_pk_local_group';
 
   const receivedFileUrlsRef = useRef<Set<string>>(new Set());
+  // IDs stay tombstoned while a deletion is pending so an in-flight history
+  // restore cannot reinsert a message the user has just removed.
+  const deletedMessageIdsRef = useRef<Set<string>>(new Set());
+  const activeChatIdRef = useRef(chatId);
+  activeChatIdRef.current = chatId;
   useEffect(() => () => {
     receivedFileUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
     receivedFileUrlsRef.current.clear();
@@ -929,11 +934,25 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             return message;
           }
         }));
-        if (!active) return;
+        if (!active) {
+          restored.forEach((message) => {
+            const url = message.document?.url;
+            if (url?.startsWith('blob:')) URL.revokeObjectURL(url);
+          });
+          return;
+        }
         setMessages((current) => {
           const merged = new Map<string, ChatMessage>();
           for (const message of current) merged.set(message.id, message);
           for (const message of restored) {
+            if (deletedMessageIdsRef.current.has(message.id)) {
+              const url = message.document?.url;
+              if (url?.startsWith('blob:')) {
+                receivedFileUrlsRef.current.delete(url);
+                URL.revokeObjectURL(url);
+              }
+              continue;
+            }
             merged.set(message.id, { ...merged.get(message.id), ...message });
           }
           return Array.from(merged.values()).sort(
@@ -2885,6 +2904,7 @@ const longPressTimerRef = useRef<number | null>(null);
   const DELETE_UNDO_MS = 5000;
 
   const handleDeleteMessage = (msgId: string, forEveryone: boolean = true) => {
+    deletedMessageIdsRef.current.add(msgId);
     if (editingMsgId === msgId) handleCancelEdit();
 
     // Keep a copy so the Undo toast can put the message back where it was.
@@ -2972,11 +2992,44 @@ const longPressTimerRef = useRef<number | null>(null);
     }
     setDeletedUndo(null);
     if (!pending) return;
-    setMessages((prev) => {
-      const next = [...prev];
-      next.splice(Math.min(pending.index, next.length), 0, pending.message);
-      return next;
-    });
+    deletedMessageIdsRef.current.delete(pending.message.id);
+    const restoreMessage = async () => {
+      let restoredMessage = pending.message;
+      const storageKey = pending.message.document?.storageKey;
+      if (storageKey) {
+        try {
+          const attachment = await createReceivedAttachmentObjectUrl(storageKey);
+          if (attachment) {
+            receivedFileUrlsRef.current.add(attachment.url);
+            restoredMessage = {
+              ...pending.message,
+              document: {
+                ...pending.message.document!,
+                name: attachment.name,
+                url: attachment.url,
+              },
+            };
+          }
+        } catch (error) {
+          console.warn('Undo attachment restore failed:', error);
+        }
+      }
+      if (activeChatIdRef.current !== chatId) {
+        const url = restoredMessage.document?.url;
+        if (url?.startsWith('blob:')) {
+          receivedFileUrlsRef.current.delete(url);
+          URL.revokeObjectURL(url);
+        }
+        return;
+      }
+      setMessages((prev) => {
+        if (prev.some((message) => message.id === restoredMessage.id)) return prev;
+        const next = [...prev];
+        next.splice(Math.min(pending.index, next.length), 0, restoredMessage);
+        return next;
+      });
+    };
+    void restoreMessage();
   };
 
   const handleToggleForwardSelect = (msgId: string) => {
