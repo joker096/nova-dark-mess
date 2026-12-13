@@ -1131,10 +1131,19 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       expired.forEach((message) => {
         if (expiredCleanupRef.current.has(message)) return;
         expiredCleanupRef.current.add(message);
+        // Capture attachment handles before secureWipeMessage clears the
+        // nested document object; otherwise expiry silently leaks the blob URL
+        // and encrypted attachment record.
+        const attachmentStorageKey = message.document?.storageKey;
+        const attachmentObjectUrl = message.document?.url;
         secureWipeMessage(message);
+        if (attachmentObjectUrl?.startsWith('blob:')) {
+          receivedFileUrlsRef.current.delete(attachmentObjectUrl);
+          URL.revokeObjectURL(attachmentObjectUrl);
+        }
         if (dbInstance.isReady()) {
-          if (message.document?.storageKey) {
-            void deleteReceivedAttachment(message.document.storageKey).catch((error: unknown) => console.error('Expired attachment cleanup failed:', error));
+          if (attachmentStorageKey) {
+            void deleteReceivedAttachment(attachmentStorageKey).catch((error: unknown) => console.error('Expired attachment cleanup failed:', error));
           }
           void dbInstance.deleteEncryptedMessage(message.id).catch((error: unknown) => {
             console.error('Failed to remove expired encrypted message:', error);
