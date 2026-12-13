@@ -7,6 +7,7 @@ import {
   Search,
   Maximize2,
   Sparkles,
+  X,
 } from 'lucide-react';
 import { ChatMessage, SharedMediaItem } from '../types/messenger';
 import { KATIE_SHARED_MEDIA, CONTACT_PROFILES } from '../data/mockMessengerData';
@@ -45,6 +46,7 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [thumbnailRevision, setThumbnailRevision] = useState(0);
   // Thumbnails generated on demand for chat-shared images that lack one.
   const generatedThumbnailsRef = useRef<Map<string, string>>(new Map());
 
@@ -109,6 +111,7 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
   useEffect(() => {
     let cancelled = false;
     (async () => {
+      let generatedAny = false;
       for (const item of allMediaItems) {
         if (cancelled) return;
         if (item.type !== 'image' || item.thumbnail) continue;
@@ -119,11 +122,15 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
             maxHeight: 200,
             quality: 0.6,
           });
-          if (!cancelled) generatedThumbnailsRef.current.set(item.url, thumb);
+          if (!cancelled) {
+            generatedThumbnailsRef.current.set(item.url, thumb);
+            generatedAny = true;
+          }
         } catch {
           /* cross-origin or decode failure: fall back to full url */
         }
       }
+      if (!cancelled && generatedAny) setThumbnailRevision((revision) => revision + 1);
     })();
     return () => {
       cancelled = true;
@@ -133,7 +140,7 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
   const getThumbnailUrl = useCallback(
     (item: SharedMediaItem) =>
       generatedThumbnailsRef.current.get(item.url) ?? item.thumbnail ?? item.url,
-    [],
+    [thumbnailRevision],
   );
 
   // 2. Filter by type (all / photos / videos) and search query
@@ -385,6 +392,7 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
 
       {activeLightboxItem && lightboxIndex !== null && (
         <MediaLightbox
+          key={activeLightboxItem.id}
           item={activeLightboxItem}
           index={lightboxIndex}
           count={filteredMedia.length}
