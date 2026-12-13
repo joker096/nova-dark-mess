@@ -61,6 +61,48 @@ function chunkStorageKey(key: string, index: number): string {
   return `${key}:chunk:${index}`;
 }
 
+class AttachmentManifestCommitUncertainError extends Error {
+  constructor() {
+    super('Attachment manifest commit state is unknown; staged chunks were retained for recovery');
+    this.name = 'AttachmentManifestCommitUncertainError';
+  }
+}
+
+/** Read back an ambiguously committed manifest before cleaning its staged chunks. */
+async function commitAttachmentManifest(
+  store: EncryptedAttachmentStore,
+  key: string,
+  manifest: StoredAttachmentManifestV2,
+): Promise<void> {
+  try {
+    await store.saveSetting(key, manifest);
+  } catch (writeError) {
+    let current: unknown;
+    try {
+      current = await store.loadSetting<unknown>(key);
+    } catch {
+      throw new AttachmentManifestCommitUncertainError();
+    }
+
+    if (isManifest(current, key) && current.chunkPrefix === manifest.chunkPrefix) {
+      if (
+        current.version === manifest.version &&
+        current.name === manifest.name &&
+        current.mimeType === manifest.mimeType &&
+        current.size === manifest.size &&
+        current.chunkBytes === manifest.chunkBytes &&
+        current.chunkCount === manifest.chunkCount
+      ) return;
+      throw new AttachmentManifestCommitUncertainError();
+    }
+
+    if (current !== null && !isManifest(current, key)) {
+      throw new AttachmentManifestCommitUncertainError();
+    }
+    throw writeError;
+  }
+}
+
 function createStagingPrefix(key: string): string {
   const random = crypto.getRandomValues(new Uint8Array(16));
   const suffix = Array.from(random, (byte) => byte.toString(16).padStart(2, '0')).join('');
@@ -145,13 +187,15 @@ export async function persistReceivedAttachment(
         base64: toBase64(chunk),
       });
     }
-    await store.saveSetting(key, manifest);
+    await commitAttachmentManifest(store, key, manifest);
   } catch (error) {
-    await Promise.all(
-      Array.from({ length: chunkCount }, (_, index) =>
-        store.deleteSetting(chunkStorageKey(stagingPrefix, index)).catch(() => undefined),
-      ),
-    );
+    if (!(error instanceof AttachmentManifestCommitUncertainError)) {
+      await Promise.all(
+        Array.from({ length: chunkCount }, (_, index) =>
+          store.deleteSetting(chunkStorageKey(stagingPrefix, index)).catch(() => undefined),
+        ),
+      );
+    }
     throw error;
   }
 
@@ -233,13 +277,15 @@ export async function persistReceivedAttachmentChunks(
     }
     if (stagingLength > 0) await writeChunk(staging.subarray(0, stagingLength));
     if (chunkIndex !== chunkCount) throw new Error('Attachment chunk count mismatch');
-    await store.saveSetting(key, manifest);
+    await commitAttachmentManifest(store, key, manifest);
   } catch (error) {
-    await Promise.all(
-      Array.from({ length: chunkCount }, (_, index) =>
-        store.deleteSetting(chunkStorageKey(stagingPrefix, index)).catch(() => undefined),
-      ),
-    );
+    if (!(error instanceof AttachmentManifestCommitUncertainError)) {
+      await Promise.all(
+        Array.from({ length: chunkCount }, (_, index) =>
+          store.deleteSetting(chunkStorageKey(stagingPrefix, index)).catch(() => undefined),
+        ),
+      );
+    }
     throw error;
   } finally {
     staging.fill(0);
