@@ -1,12 +1,23 @@
 import { dbInstance } from '../../lib/storage/db';
 
-const ATTACHMENT_KEY_PREFIX = 'received_attachment_v1:';
+const ATTACHMENT_KEY_PREFIX = 'received_attachment_v2:';
+const LEGACY_ATTACHMENT_KEY_PREFIX = 'received_attachment_v1:';
 const MAX_ATTACHMENT_BYTES = 100 * 1024 * 1024;
+const CHUNK_BYTES = 1024 * 1024;
 
 export interface EncryptedAttachmentStore {
   saveSetting(key: string, value: unknown): Promise<void>;
   loadSetting<T>(key: string): Promise<T | null>;
   deleteSetting(key: string): Promise<void>;
+}
+
+interface StoredAttachmentManifestV2 {
+  version: 2;
+  name: string;
+  mimeType: string;
+  size: number;
+  chunkBytes: number;
+  chunkCount: number;
 }
 
 interface StoredAttachmentV1 {
@@ -18,13 +29,13 @@ interface StoredAttachmentV1 {
 }
 
 function toBase64(bytes: Uint8Array): string {
-  let binary = '';
+  const parts: string[] = [];
   const blockSize = 0x8000;
   for (let offset = 0; offset < bytes.length; offset += blockSize) {
     const block = bytes.subarray(offset, Math.min(offset + blockSize, bytes.length));
-    for (let i = 0; i < block.length; i += 1) binary += String.fromCharCode(block[i]);
+    parts.push(String.fromCharCode(...block));
   }
-  return btoa(binary);
+  return btoa(parts.join(''));
 }
 
 function fromBase64(value: string): Uint8Array {
@@ -34,9 +45,32 @@ function fromBase64(value: string): Uint8Array {
   return bytes;
 }
 
+function isValidTransferId(transferId: string): boolean {
+  return typeof transferId === 'string' && transferId.length > 0 && transferId.length <= 128;
+}
+
 export function attachmentStorageKey(transferId: string): string {
-  if (!transferId || transferId.length > 128) throw new Error('Invalid attachment transfer ID');
+  if (!isValidTransferId(transferId)) throw new Error('Invalid attachment transfer ID');
   return ATTACHMENT_KEY_PREFIX + transferId;
+}
+
+function chunkStorageKey(key: string, index: number): string {
+  return `${key}:chunk:${index}`;
+}
+
+function isManifest(value: unknown): value is StoredAttachmentManifestV2 {
+  if (!value || typeof value !== 'object') return false;
+  const manifest = value as Partial<StoredAttachmentManifestV2>;
+  return manifest.version === 2 &&
+    typeof manifest.name === 'string' &&
+    typeof manifest.mimeType === 'string' &&
+    Number.isSafeInteger(manifest.size) &&
+    (manifest.size as number) >= 0 &&
+    (manifest.size as number) <= MAX_ATTACHMENT_BYTES &&
+    manifest.chunkBytes === CHUNK_BYTES &&
+    Number.isSafeInteger(manifest.chunkCount) &&
+    (manifest.chunkCount as number) === Math.ceil((manifest.size as number) / CHUNK_BYTES) &&
+    (manifest.chunkCount as number) <= Math.ceil(MAX_ATTACHMENT_BYTES / CHUNK_BYTES);
 }
 
 export async function persistReceivedAttachment(
@@ -49,15 +83,42 @@ export async function persistReceivedAttachment(
   if (!(data instanceof Uint8Array) || data.byteLength > MAX_ATTACHMENT_BYTES) {
     throw new Error('Attachment exceeds the supported storage limit');
   }
+
   const key = attachmentStorageKey(transferId);
-  const record: StoredAttachmentV1 = {
-    version: 1,
+  const chunkCount = Math.ceil(data.byteLength / CHUNK_BYTES);
+  const manifest: StoredAttachmentManifestV2 = {
+    version: 2,
     name: name.slice(0, 255),
     mimeType: mimeType.slice(0, 127) || 'application/octet-stream',
     size: data.byteLength,
-    base64: toBase64(data),
+    chunkBytes: CHUNK_BYTES,
+    chunkCount,
   };
-  await store.saveSetting(key, record);
+
+  // Write bounded chunks first and the manifest last. The manifest is the
+  // commit marker, so a partially written attachment is never loadable.
+  try {
+    for (let index = 0; index < chunkCount; index += 1) {
+      const start = index * CHUNK_BYTES;
+      const chunk = data.subarray(start, Math.min(start + CHUNK_BYTES, data.byteLength));
+      await store.saveSetting(chunkStorageKey(key, index), {
+        version: 1,
+        index,
+        byteLength: chunk.byteLength,
+        base64: toBase64(chunk),
+      });
+    }
+    await store.saveSetting(key, manifest);
+  } catch (error) {
+    await Promise.all(
+      Array.from({ length: chunkCount }, (_, index) =>
+        store.deleteSetting(chunkStorageKey(key, index)).catch(() => undefined),
+      ),
+    );
+    await store.deleteSetting(key).catch(() => undefined);
+    throw error;
+  }
+
   return key;
 }
 
@@ -65,25 +126,65 @@ export async function loadReceivedAttachment(
   key: string,
   store: EncryptedAttachmentStore = dbInstance,
 ): Promise<{ name: string; mimeType: string; data: Uint8Array } | null> {
+  if (key.startsWith(LEGACY_ATTACHMENT_KEY_PREFIX)) {
+    if (key.length > LEGACY_ATTACHMENT_KEY_PREFIX.length + 128) return null;
+    const record = await store.loadSetting<StoredAttachmentV1>(key);
+    if (!record || record.version !== 1 || typeof record.name !== 'string' ||
+        typeof record.mimeType !== 'string' || !Number.isSafeInteger(record.size) ||
+        record.size < 0 || record.size > MAX_ATTACHMENT_BYTES || typeof record.base64 !== 'string') {
+      return null;
+    }
+    const data = fromBase64(record.base64);
+    if (data.byteLength !== record.size) throw new Error('Stored attachment size mismatch');
+    return { name: record.name, mimeType: record.mimeType, data };
+  }
+
   if (!key.startsWith(ATTACHMENT_KEY_PREFIX) || key.length > ATTACHMENT_KEY_PREFIX.length + 128) {
     return null;
   }
-  const record = await store.loadSetting<StoredAttachmentV1>(key);
-  if (!record || record.version !== 1 || typeof record.name !== 'string' ||
-      typeof record.mimeType !== 'string' || !Number.isSafeInteger(record.size) ||
-      record.size < 0 || record.size > MAX_ATTACHMENT_BYTES || typeof record.base64 !== 'string') {
-    return null;
+
+  const manifest = await store.loadSetting<StoredAttachmentManifestV2>(key);
+  if (!isManifest(manifest)) return null;
+
+  const data = new Uint8Array(manifest.size);
+  for (let index = 0; index < manifest.chunkCount; index += 1) {
+    const chunkRecord = await store.loadSetting<{
+      version: number;
+      index: number;
+      byteLength: number;
+      base64: string;
+    }>(chunkStorageKey(key, index));
+    const expectedLength = Math.min(CHUNK_BYTES, manifest.size - index * CHUNK_BYTES);
+    if (!chunkRecord || chunkRecord.version !== 1 || chunkRecord.index !== index ||
+        chunkRecord.byteLength !== expectedLength || typeof chunkRecord.base64 !== 'string') {
+      throw new Error('Stored attachment chunk is missing or invalid');
+    }
+    const chunk = fromBase64(chunkRecord.base64);
+    if (chunk.byteLength !== expectedLength) throw new Error('Stored attachment chunk size mismatch');
+    data.set(chunk, index * CHUNK_BYTES);
   }
-  const data = fromBase64(record.base64);
-  if (data.byteLength !== record.size) throw new Error('Stored attachment size mismatch');
-  return { name: record.name, mimeType: record.mimeType, data };
+
+  return { name: manifest.name, mimeType: manifest.mimeType, data };
 }
 
 export async function deleteReceivedAttachment(
   key: string,
   store: EncryptedAttachmentStore = dbInstance,
 ): Promise<void> {
-  if (!key.startsWith(ATTACHMENT_KEY_PREFIX)) return;
+  if (key.startsWith(LEGACY_ATTACHMENT_KEY_PREFIX)) {
+    await store.deleteSetting(key);
+    return;
+  }
+  if (!key.startsWith(ATTACHMENT_KEY_PREFIX) || key.length > ATTACHMENT_KEY_PREFIX.length + 128) return;
+
+  const manifest = await store.loadSetting<StoredAttachmentManifestV2>(key).catch(() => null);
+  if (isManifest(manifest)) {
+    await Promise.all(
+      Array.from({ length: manifest.chunkCount }, (_, index) =>
+        store.deleteSetting(chunkStorageKey(key, index)),
+      ),
+    );
+  }
   await store.deleteSetting(key);
 }
 
