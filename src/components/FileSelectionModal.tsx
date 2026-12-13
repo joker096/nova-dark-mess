@@ -288,6 +288,19 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
 
   const hasSelected = selectedImageIds.length > 0 || selectedDocId !== null;
 
+  const releasePickerFileReferences = () => {
+    // The module-level demo collections outlive this modal. Do not let them
+    // retain user-selected File objects after the callback has taken ownership.
+    SIMULATED_IMAGES.forEach((image) => { image.file = undefined; });
+    SIMULATED_DOCS.forEach((doc) => { doc.file = undefined; });
+  };
+
+  const handleClose = () => {
+    releasePickerFileReferences();
+    onClose();
+  };
+
+
   const handleStage = () => {
     if (!hasSelected) return;
 
@@ -313,6 +326,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
         });
       }
     }
+    releasePickerFileReferences();
     onClose();
   };
 
@@ -343,6 +357,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
         });
       }
     }
+    releasePickerFileReferences();
     setCaption('');
     onClose();
   };
@@ -363,7 +378,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
   };
 
   return (
-    <ModalOverlay isOpen={isOpen} onClose={onClose} showCloseButton={false}>
+    <ModalOverlay isOpen={isOpen} onClose={handleClose} showCloseButton={false}>
       <div className="bg-[#141520] border border-white/10 rounded-[28px] max-w-lg w-full overflow-hidden shadow-2xl flex flex-col max-h-[85vh] animate-in zoom-in-95 duration-200">
         {/* Header */}
         <div className="p-4 border-b border-white/10 flex items-center justify-between shrink-0 bg-[#171824]/90">
@@ -378,7 +393,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
           </div>
 
           <button
-            onClick={onClose}
+            onClick={handleClose}
             className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 text-white/60 hover:text-white flex items-center justify-center transition cursor-pointer"
             title="Close"
           >
