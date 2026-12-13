@@ -43,6 +43,24 @@ describe('cleanupExpiredChatMessage', () => {
     );
   });
 
+  it('coalesces concurrent cleanup attempts for the same message', async () => {
+    const { dependencies } = makeDependencies();
+    let releaseSave!: () => void;
+    dependencies.saveEncryptedMessage.mockImplementationOnce(() => new Promise<void>((resolve) => {
+      releaseSave = resolve;
+    }));
+
+    const first = cleanupExpiredChatMessage('chat-1', makeMessage(), dependencies);
+    const second = cleanupExpiredChatMessage('chat-1', makeMessage(), dependencies);
+    await Promise.resolve();
+    expect(dependencies.saveEncryptedMessage).toHaveBeenCalledTimes(1);
+
+    releaseSave();
+    await Promise.all([first, second]);
+    expect(dependencies.deleteAttachment).toHaveBeenCalledTimes(1);
+    expect(dependencies.deleteEncryptedMessage).toHaveBeenCalledTimes(1);
+  });
+
   it('does not delete attachment or message when the tombstone cannot be committed', async () => {
     const { order, dependencies } = makeDependencies();
     dependencies.saveEncryptedMessage.mockRejectedValueOnce(new Error('secure storage locked'));
