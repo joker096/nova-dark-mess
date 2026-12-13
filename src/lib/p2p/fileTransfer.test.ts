@@ -134,6 +134,27 @@ describe('FileTransferManager', () => {
     expect(send.mock.calls.some(([, message]) => message.type === 'file_complete' && message.transferId === id)).toBe(true);
   });
 
+  it('does not re-encode previously received chunks for later persistence snapshots', async () => {
+    const send = vi.fn();
+    const sender = new FileTransferManager({ chunkSize: 4, sendToPeer: send });
+    const id = await sender.startTransfer('peer', 'cache.bin', encoder.encode('abcdefgh'));
+    const messages = send.mock.calls.map(([, message]) => message);
+    const meta = messages.find((message) => message.type === 'file_meta')!;
+    const chunk = messages.find((message) => message.type === 'file_chunk')!;
+    const encodeSpy = vi.spyOn(globalThis, 'btoa');
+    const receiver = new FileTransferManager({ persistence: makePersistence(), sendToPeer: vi.fn() });
+
+    await receiver.handleIncoming('peer', { type: 'file_meta', meta: meta.meta });
+    await receiver.handleIncoming('peer', chunk);
+    expect(encodeSpy).toHaveBeenCalledTimes(1);
+
+    await receiver.markDirty();
+    await receiver.markDirty();
+    expect(encodeSpy).toHaveBeenCalledTimes(1);
+    expect(receiver.getIncoming(id)?.encodedChunks.get(0)).toBe(chunk.data);
+    encodeSpy.mockRestore();
+  });
+
   it('persists an incoming chunk before acknowledging it to the sender', async () => {
     let blockSave = false;
     let releaseSave!: () => void;
