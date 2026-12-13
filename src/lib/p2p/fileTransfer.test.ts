@@ -809,7 +809,7 @@ describe('FileTransferManager persistence (cross-restart resumption)', () => {
     expect(incoming!.received.has(1)).toBe(false);
   });
 
-  it('finalizes a fully persisted incoming transfer after restart', async () => {
+  it('automatically finalizes a fully persisted incoming transfer when the chat manager restarts', async () => {
     const p = makePersistence();
     const send = vi.fn();
     const sender = new FileTransferManager({ chunkSize: 4, sendToPeer: send });
@@ -830,7 +830,7 @@ describe('FileTransferManager persistence (cross-restart resumption)', () => {
 
     const onComplete = vi.fn();
     const receiver = new FileTransferManager({ chunkSize: 4, sendToPeer: send, persistence: p, onComplete });
-    await receiver.resumeTransfer(id);
+    await receiver.resumeAllTransfers();
 
     expect(onComplete).toHaveBeenCalledOnce();
     expect(new TextDecoder().decode(onComplete.mock.calls[0][0].data)).toBe('done');
