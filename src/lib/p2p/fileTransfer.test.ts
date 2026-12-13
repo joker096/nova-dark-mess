@@ -96,9 +96,13 @@ describe('FileTransferManager', () => {
     const messages = send.mock.calls.map(([, message]) => message);
     const meta = messages.find((message) => message.type === 'file_meta')!;
     const chunks = messages.filter((message) => message.type === 'file_chunk');
-    const onCompleteChunks = vi.fn();
+    let encodedCacheAtCallback = -1;
+    let receiver!: FileTransferManager;
+    const onCompleteChunks = vi.fn(async () => {
+      encodedCacheAtCallback = receiver.getIncoming(id)?.encodedChunks.size ?? -1;
+    });
     const onComplete = vi.fn();
-    const receiver = new FileTransferManager({
+    receiver = new FileTransferManager({
       chunkSize: 4,
       sendToPeer: vi.fn(),
       onComplete,
@@ -110,6 +114,8 @@ describe('FileTransferManager', () => {
 
     expect(onCompleteChunks).toHaveBeenCalledOnce();
     expect(onComplete).not.toHaveBeenCalled();
+    expect(encodedCacheAtCallback).toBe(0);
+    expect(receiver.getAllTransferIds()).not.toContain(id);
     const result = onCompleteChunks.mock.calls[0][0];
     const reconstructed = new Uint8Array(result.size);
     let offset = 0;
