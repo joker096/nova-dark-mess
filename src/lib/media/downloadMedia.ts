@@ -16,23 +16,29 @@ function triggerDownload(href: string, filename: string): void {
 /**
  * Prefer a Blob download so cross-origin media is saved with a stable filename.
  * If CORS prevents fetching, fall back to opening the original media URL.
+ * An aborted request never falls back to starting a new navigation/download.
  */
 export async function downloadMedia(
   source: string,
   filename = 'messanger-media',
+  signal?: AbortSignal,
 ): Promise<MediaDownloadResult> {
   const url = new URL(source, window.location.href);
   if (!ALLOWED_MEDIA_PROTOCOLS.has(url.protocol)) {
     throw new Error('Unsupported media URL protocol');
   }
+  if (signal?.aborted) throw new DOMException('Media download aborted', 'AbortError');
 
   try {
-    const response = await fetch(url.href, {
+    const init: RequestInit = {
       credentials: url.origin === window.location.origin ? 'same-origin' : 'omit',
-    });
+    };
+    if (signal) init.signal = signal;
+    const response = await fetch(url.href, init);
     if (!response.ok) throw new Error(`Media download failed: ${response.status}`);
-
     const blob = await response.blob();
+    if (signal?.aborted) throw new DOMException('Media download aborted', 'AbortError');
+
     const objectUrl = URL.createObjectURL(blob);
     try {
       triggerDownload(objectUrl, filename);
@@ -40,8 +46,10 @@ export async function downloadMedia(
       window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
     }
     return 'downloaded';
-  } catch {
-    if (url.protocol === 'javascript:') throw new Error('Unsupported media URL protocol');
+  } catch (error) {
+    if (signal?.aborted || (error instanceof DOMException && error.name === 'AbortError')) {
+      throw new DOMException('Media download aborted', 'AbortError');
+    }
     triggerDownload(url.href, filename);
     return 'opened-link';
   }
