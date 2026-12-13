@@ -937,7 +937,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     // Restore only versioned chat-view records. Older encrypted ratchet
     // payloads remain untouched and are not mistaken for UI messages.
     if (isInitialized && dbAvailable && dbInstance.isReady()) {
-      void dbInstance.getEncryptedMessages(chatId).then((records) => {
+      void dbInstance.getEncryptedMessages(chatId).then(async (records) => {
         if (!active) return;
         const parsed = records
           .map(parsePersistedChatMessage)
