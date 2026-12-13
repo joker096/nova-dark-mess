@@ -157,11 +157,11 @@ describe('encrypted received attachment persistence', () => {
   it('deletes only keys in the received-attachment namespace and all owned chunks', async () => {
     const store = createStore();
     const key = await persistReceivedAttachment('delete-me', 'a.bin', 'application/octet-stream', new Uint8Array([7]), store);
+    const prefix = (store.values.get(key) as { chunkPrefix: string }).chunkPrefix;
     await deleteReceivedAttachment('security:master-key', store);
     expect(store.deleteSetting).not.toHaveBeenCalled();
     await deleteReceivedAttachment(key, store);
     expect(store.values.has(key)).toBe(false);
-    const prefix = (store.values.get(key) as { chunkPrefix?: string } | undefined)?.chunkPrefix ?? key;
     expect(store.values.has(`${prefix}:chunk:0`)).toBe(false);
   });
 
@@ -192,6 +192,7 @@ describe('encrypted received attachment persistence', () => {
       new Uint8Array([4, 5, 6]),
       store,
     );
+    const prefix = (store.values.get(key) as { chunkPrefix: string }).chunkPrefix;
     store.deleteSetting.mockRejectedValueOnce(new Error('temporary delete failure'));
 
     await expect(deleteReceivedAttachment(key, store)).rejects.toThrow('could not be deleted');
@@ -199,7 +200,6 @@ describe('encrypted received attachment persistence', () => {
 
     await expect(deleteReceivedAttachment(key, store)).resolves.toBeUndefined();
     expect(store.values.has(key)).toBe(false);
-    const prefix = (store.values.get(key) as { chunkPrefix?: string } | undefined)?.chunkPrefix ?? key;
     expect(store.values.has(`${prefix}:chunk:0`)).toBe(false);
   });
 
