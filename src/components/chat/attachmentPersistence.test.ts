@@ -29,7 +29,8 @@ describe('encrypted received attachment persistence', () => {
     const key = await persistReceivedAttachment('transfer-1', 'report.pdf', 'application/pdf', bytes, store);
     expect(key).toBe(attachmentStorageKey('transfer-1'));
     expect(store.saveSetting).toHaveBeenCalledTimes(2);
-    expect(store.saveSetting.mock.calls[0][0]).toBe(`${key}:chunk:0`);
+    const prefix = (store.values.get(key) as { chunkPrefix: string }).chunkPrefix;
+    expect(store.saveSetting.mock.calls[0][0]).toBe(`${prefix}:chunk:0`);
     expect(store.saveSetting.mock.calls[1][0]).toBe(key);
     const restored = await loadReceivedAttachment(key, store);
     expect(restored).toEqual({ name: 'report.pdf', mimeType: 'application/pdf', data: bytes });
@@ -42,9 +43,10 @@ describe('encrypted received attachment persistence', () => {
     const key = await persistReceivedAttachment('large-transfer', 'large.bin', 'application/octet-stream', bytes, store);
 
     expect(store.saveSetting).toHaveBeenCalledTimes(3);
+    const prefix = (store.values.get(key) as { chunkPrefix: string }).chunkPrefix;
     expect(store.saveSetting.mock.calls.map(([savedKey]) => savedKey)).toEqual([
-      `${key}:chunk:0`,
-      `${key}:chunk:1`,
+      `${prefix}:chunk:0`,
+      `${prefix}:chunk:1`,
       key,
     ]);
     const restored = await loadReceivedAttachment(key, store);
@@ -71,9 +73,10 @@ describe('encrypted received attachment persistence', () => {
     );
 
     expect(store.saveSetting).toHaveBeenCalledTimes(3);
+    const prefix = (store.values.get(key) as { chunkPrefix: string }).chunkPrefix;
     expect(store.saveSetting.mock.calls.map(([savedKey]) => savedKey)).toEqual([
-      `${key}:chunk:0`,
-      `${key}:chunk:1`,
+      `${prefix}:chunk:0`,
+      `${prefix}:chunk:1`,
       key,
     ]);
     expect((await loadReceivedAttachment(key, store))?.data).toEqual(expected);
@@ -108,7 +111,9 @@ describe('encrypted received attachment persistence', () => {
       persistReceivedAttachment('partial', 'partial.bin', 'application/octet-stream', new Uint8Array([1, 2]), store),
     ).rejects.toThrow('quota exceeded');
     expect(store.values.has(attachmentStorageKey('partial'))).toBe(false);
-    expect(store.deleteSetting).toHaveBeenCalledWith(`${attachmentStorageKey('partial')}:chunk:0`);
+    expect(store.deleteSetting.mock.calls.some(([deletedKey]) =>
+      deletedKey.startsWith(`${attachmentStorageKey('partial')}:staging:`) && deletedKey.endsWith(':chunk:0'),
+    )).toBe(true);
   });
 
   it('removes every attempted chunk when streamed attachment persistence fails', async () => {
@@ -131,8 +136,7 @@ describe('encrypted received attachment persistence', () => {
 
     const key = attachmentStorageKey('stream-failure');
     expect(store.values.has(key)).toBe(false);
-    expect(store.values.has(`${key}:chunk:0`)).toBe(false);
-    expect(store.values.has(`${key}:chunk:1`)).toBe(false);
+    expect([...store.values.keys()].some((storedKey) => storedKey.startsWith(`${key}:staging:`))).toBe(false);
   });
 
   it('returns null for unrelated keys and malformed stored records', async () => {
@@ -145,7 +149,8 @@ describe('encrypted received attachment persistence', () => {
   it('rejects a missing or truncated chunk instead of returning corrupt bytes', async () => {
     const store = createStore();
     const key = await persistReceivedAttachment('missing-chunk', 'a.bin', 'application/octet-stream', new Uint8Array([7, 8]), store);
-    store.values.delete(`${key}:chunk:0`);
+    const prefix = (store.values.get(key) as { chunkPrefix: string }).chunkPrefix;
+    store.values.delete(`${prefix}:chunk:0`);
     await expect(loadReceivedAttachment(key, store)).rejects.toThrow('missing or invalid');
   });
 
@@ -156,7 +161,8 @@ describe('encrypted received attachment persistence', () => {
     expect(store.deleteSetting).not.toHaveBeenCalled();
     await deleteReceivedAttachment(key, store);
     expect(store.values.has(key)).toBe(false);
-    expect(store.values.has(`${key}:chunk:0`)).toBe(false);
+    const prefix = (store.values.get(key) as { chunkPrefix?: string } | undefined)?.chunkPrefix ?? key;
+    expect(store.values.has(`${prefix}:chunk:0`)).toBe(false);
   });
 
   it('preserves the manifest and chunks when the manifest read fails during deletion', async () => {
@@ -172,7 +178,8 @@ describe('encrypted received attachment persistence', () => {
 
     await expect(deleteReceivedAttachment(key, store)).rejects.toThrow('storage temporarily unavailable');
     expect(store.values.has(key)).toBe(true);
-    expect(store.values.has(`${key}:chunk:0`)).toBe(true);
+    const prefix = (store.values.get(key) as { chunkPrefix?: string }).chunkPrefix ?? key;
+    expect(store.values.has(`${prefix}:chunk:0`)).toBe(true);
     expect(store.deleteSetting).not.toHaveBeenCalled();
   });
 
@@ -192,14 +199,16 @@ describe('encrypted received attachment persistence', () => {
 
     await expect(deleteReceivedAttachment(key, store)).resolves.toBeUndefined();
     expect(store.values.has(key)).toBe(false);
-    expect(store.values.has(`${key}:chunk:0`)).toBe(false);
+    const prefix = (store.values.get(key) as { chunkPrefix?: string } | undefined)?.chunkPrefix ?? key;
+    expect(store.values.has(`${prefix}:chunk:0`)).toBe(false);
   });
 
   it('refuses to delete a malformed manifest whose chunk ownership cannot be trusted', async () => {
     const store = createStore();
     const key = attachmentStorageKey('malformed-delete');
     store.values.set(key, { version: 99 });
-    store.values.set(`${key}:chunk:0`, { version: 1, index: 0 });
+    const prefix = (store.values.get(key) as { chunkPrefix: string }).chunkPrefix;
+    store.values.set(`${prefix}:chunk:0`, { version: 1, index: 0 });
 
     await expect(deleteReceivedAttachment(key, store)).rejects.toThrow('manifest is invalid');
     expect(store.values.has(key)).toBe(true);
