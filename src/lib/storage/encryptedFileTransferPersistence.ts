@@ -69,7 +69,13 @@ export class EncryptedFileTransferPersistence {
   private async loadV2State(root: string, index: TransferIndex): Promise<SerializedTransferState> {
     if (!Array.isArray(index.transfers) || index.transfers.length > 64 ||
         (index.completedIncoming !== undefined &&
-          (!Array.isArray(index.completedIncoming) || index.completedIncoming.length > 256))) {
+          (!Array.isArray(index.completedIncoming) || index.completedIncoming.length > 256 ||
+           index.completedIncoming.some((item) =>
+             !item || typeof item !== 'object' || !item.meta ||
+             typeof item.meta.transferId !== 'string' || item.meta.transferId.length < 1 ||
+             item.meta.transferId.length > 128 ||
+             typeof item.peer !== 'string' || item.peer.length < 1 || item.peer.length > 256
+           )))) {
       throw new Error('Invalid persisted transfer index');
     }
     const state: SerializedTransferState = {
@@ -130,7 +136,12 @@ export class EncryptedFileTransferPersistence {
         if (typeof (record as any).peer !== 'string') throw new Error('Invalid persisted incoming peer');
       } else {
         const outgoing = record as TransferRecordV2 & {recipient?: string; acked?: number[]; sent?: number[]};
-        if (typeof outgoing.recipient !== 'string' || !Array.isArray(outgoing.acked) || !Array.isArray(outgoing.sent)) {
+        const validIndexes = (values: unknown[]) =>
+          values.every((n) => Number.isSafeInteger(n) && n >= 0 && n < meta.totalChunks) &&
+          new Set(values).size === values.length;
+        if (typeof outgoing.recipient !== 'string' || outgoing.recipient.length < 1 ||
+            !Array.isArray(outgoing.acked) || !validIndexes(outgoing.acked) ||
+            !Array.isArray(outgoing.sent) || !validIndexes(outgoing.sent)) {
           throw new Error('Invalid persisted outgoing transfer metadata');
         }
         state.outgoing.push({meta, recipient: outgoing.recipient, chunks: chunks as string[], acked: outgoing.acked, sent: outgoing.sent});
