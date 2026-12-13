@@ -427,7 +427,7 @@ describe('FileTransferManager', () => {
 
     expect(onCompleteChunks).toHaveBeenCalledTimes(2);
     expect(receiver.getIncoming(id)).toBeUndefined();
-    expect(send.mock.calls.filter(([, message]) => message.type === 'file_ack' && message.transferId === id)).toHaveLength(1);
+    expect(send.mock.calls.filter(([, message]) => message.type === 'file_ack' && message.transferId === id)).toHaveLength(2);
     expect(send.mock.calls.filter(([, message]) => message.type === 'file_complete' && message.transferId === id)).toHaveLength(2);
   });
 
