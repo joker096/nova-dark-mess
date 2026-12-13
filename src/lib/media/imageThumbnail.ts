@@ -1,32 +1,16 @@
 /**
- * Image thumbnail generation for Phase 8 performance.
- *
- * Downscales image sources (File, Blob, data URL, or HTMLImageElement) to a
- * bounded canvas and serializes the result as a data URL. Thumbnails reduce
- * memory bandwidth and cold-start cost when rendering media grids and message
- * bubbles, since the full-resolution payload never needs to be decoded for
- * preview display.
- *
- * All operations are pure functions over canvas; no network or disk access is
- * performed. Errors are surfaced as thrown exceptions so callers can fall back
- * to the original source.
+ * Image thumbnail generation for media previews.
  */
 
 export interface ThumbnailOptions {
-  /** Maximum width of the output thumbnail in pixels. Defaults to 400. */
   maxWidth?: number;
-  /** Maximum height of the output thumbnail in pixels. Defaults to 400. */
   maxHeight?: number;
-  /** JPEG/WebP quality from 0 to 1. Defaults to 0.8. */
   quality?: number;
-  /** Output MIME type: 'image/jpeg' or 'image/webp'. Defaults to 'image/jpeg'. */
   type?: 'image/jpeg' | 'image/webp';
+  /** Cancels pending image decoding and releases temporary object URLs. */
+  signal?: AbortSignal;
 }
 
-/**
- * Computes the thumbnail canvas dimensions preserving the source aspect ratio.
- * Neither dimension exceeds the corresponding cap.
- */
 export function computeThumbnailSize(
   sourceWidth: number,
   sourceHeight: number,
@@ -34,10 +18,7 @@ export function computeThumbnailSize(
 ): { width: number; height: number } {
   const maxWidth = options.maxWidth ?? 400;
   const maxHeight = options.maxHeight ?? 400;
-
-  if (!sourceWidth || !sourceHeight) {
-    return { width: maxWidth, height: maxHeight };
-  }
+  if (!sourceWidth || !sourceHeight) return { width: maxWidth, height: maxHeight };
 
   const scale = Math.min(maxWidth / sourceWidth, maxHeight / sourceHeight, 1);
   return {
@@ -46,82 +27,102 @@ export function computeThumbnailSize(
   };
 }
 
-/**
- * Creates an offscreen canvas and draws `source` onto it at thumbnail size,
- * then serializes to a data URL. `source` may be a File, Blob, data URL
- * string, or HTMLImageElement.
- *
- * Returns a Promise that resolves to a data URL string.
- */
 export async function createThumbnail(
   source: File | Blob | string | HTMLImageElement,
   options: ThumbnailOptions = {},
 ): Promise<string> {
+  if (options.signal?.aborted) throw new DOMException('Thumbnail generation aborted', 'AbortError');
+
   const maxWidth = options.maxWidth ?? 400;
   const maxHeight = options.maxHeight ?? 400;
   const quality = options.quality ?? 0.8;
   const type = options.type ?? 'image/jpeg';
+  const img = await loadImage(source, options.signal);
+  if (options.signal?.aborted) throw new DOMException('Thumbnail generation aborted', 'AbortError');
 
-  const img = await loadImage(source);
   const { width, height } = computeThumbnailSize(img.naturalWidth, img.naturalHeight, {
     maxWidth,
     maxHeight,
-    quality,
-    type,
   });
-
   const canvas = createCanvas(width, height);
   const ctx = canvas.getContext('2d');
-  if (!ctx) {
-    throw new Error('Canvas 2D context is unavailable');
-  }
+  if (!ctx) throw new Error('Canvas 2D context is unavailable');
 
   ctx.drawImage(img, 0, 0, width, height);
+  if (options.signal?.aborted) throw new DOMException('Thumbnail generation aborted', 'AbortError');
   return canvas.toDataURL(type, quality);
 }
 
-/**
- * Loads an image source into an HTMLImageElement. Accepts File, Blob, data
- * URL, or HTMLImageElement. Resolves when the image has decoded.
- */
-function loadImage(source: File | Blob | string | HTMLImageElement): Promise<HTMLImageElement> {
+function loadImage(
+  source: File | Blob | string | HTMLImageElement,
+  signal?: AbortSignal,
+): Promise<HTMLImageElement> {
   if (source instanceof HTMLImageElement) {
-    if (source.complete && source.naturalWidth > 0) {
-      return Promise.resolve(source);
-    }
+    if (source.complete && source.naturalWidth > 0) return Promise.resolve(source);
     return new Promise((resolve, reject) => {
-      source.onload = () => resolve(source);
-      source.onerror = () => reject(new Error('Failed to load image element'));
+      const previousLoad = source.onload;
+      const previousError = source.onerror;
+      const cleanup = () => {
+        source.onload = previousLoad;
+        source.onerror = previousError;
+        signal?.removeEventListener('abort', onAbort);
+      };
+      const onAbort = () => {
+        cleanup();
+        reject(new DOMException('Thumbnail generation aborted', 'AbortError'));
+      };
+      source.onload = (event) => {
+        previousLoad?.call(source, event);
+        cleanup();
+        resolve(source);
+      };
+      source.onerror = (event) => {
+        previousError?.call(source, event);
+        cleanup();
+        reject(new Error('Failed to load image element'));
+      };
+      if (signal?.aborted) return onAbort();
+      signal?.addEventListener('abort', onAbort, { once: true });
     });
   }
 
-  const url =
-    source instanceof File || source instanceof Blob
-      ? URL.createObjectURL(source)
-      : source;
+  const isBlobSource = source instanceof Blob;
+  const url = isBlobSource ? URL.createObjectURL(source) : source;
 
   return new Promise((resolve, reject) => {
     const img = new Image();
-    img.onload = () => {
-      if (source instanceof File || source instanceof Blob) {
-        URL.revokeObjectURL(url);
-      }
-      resolve(img);
+    let settled = false;
+    const cleanup = () => {
+      img.onload = null;
+      img.onerror = null;
+      signal?.removeEventListener('abort', onAbort);
+      if (isBlobSource) URL.revokeObjectURL(url);
     };
-    img.onerror = () => {
-      if (source instanceof File || source instanceof Blob) {
-        URL.revokeObjectURL(url);
-      }
-      reject(new Error(`Failed to load image from ${typeof source === 'string' ? source : 'blob'}`));
+    const finish = (callback: () => void) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      callback();
     };
+    const onAbort = () => finish(() => {
+      img.src = '';
+      reject(new DOMException('Thumbnail generation aborted', 'AbortError'));
+    });
+
+    img.onload = () => finish(() => resolve(img));
+    img.onerror = () => finish(() => reject(
+      new Error(`Failed to load image from ${typeof source === 'string' ? source : 'blob'}`),
+    ));
+
+    if (signal?.aborted) {
+      onAbort();
+      return;
+    }
+    signal?.addEventListener('abort', onAbort, { once: true });
     img.src = url;
   });
 }
 
-/**
- * Creates an HTMLCanvasElement. In environments without a real DOM canvas,
- * this throws so callers can degrade gracefully.
- */
 function createCanvas(width: number, height: number): HTMLCanvasElement {
   if (typeof document === 'undefined') {
     throw new Error('createThumbnail requires a DOM environment');
