@@ -52,6 +52,9 @@ import {
 } from '../lib/security/vaultKey';
 import { P2PManager } from '../lib/p2p/p2pManager';
 import { completeOnboarding, resetOnboarding } from '../lib/onboarding';
+import { deleteReceivedAttachment } from '../components/chat/attachmentPersistence';
+import { cleanupExpiredChatMessage } from '../components/chat/expiredMessageCleanup';
+import { parseDeletedChatMessageTombstone, parsePersistedChatMessage } from '../components/chat/messagePersistence';
 
 const KEYCHAIN_SERVICE = 'nova-dark-messenger';
 const PIN_SALT_KEY = 'pin_salt';
@@ -178,6 +181,41 @@ async function initializeVaultDatabase(passphrase: string, salt: Uint8Array): Pr
   const masterKey = await deriveKeyFromRandomSecret(passphrase, salt);
   dbInstance.close();
   await dbInstance.initializeWithKey(masterKey);
+
+  // Retry all expired messages and previously committed cleanup tombstones,
+  // including chats that have not been opened in this app session.
+  try {
+    const pendingCleanup = await dbInstance.getExpiredEncryptedMessages();
+    for (const record of pendingCleanup) {
+      try {
+        const tombstone = parseDeletedChatMessageTombstone(record.payload);
+        if (tombstone) {
+          if (tombstone.storageKey) await deleteReceivedAttachment(tombstone.storageKey);
+          await dbInstance.deleteEncryptedMessage(tombstone.id);
+          continue;
+        }
+
+        const message = parsePersistedChatMessage(record.payload);
+        if (!message) continue;
+        await cleanupExpiredChatMessage(
+          record.chatId,
+          { ...message, expiresAt: record.expiresAt ?? message.expiresAt },
+          {
+            isReady: () => dbInstance.isReady(),
+            saveEncryptedMessage: (chatId, messageId, payload, cleanupPending) =>
+              dbInstance.saveEncryptedMessage(chatId, messageId, payload, undefined, cleanupPending),
+            deleteAttachment: (storageKey) => deleteReceivedAttachment(storageKey),
+            deleteEncryptedMessage: (messageId) => dbInstance.deleteEncryptedMessage(messageId),
+          },
+        );
+      } catch (error) {
+        console.warn('Startup expired-message cleanup deferred:', error);
+      }
+    }
+  } catch (error) {
+    // A cleanup scan must never prevent the user from unlocking the vault.
+    console.warn('Startup expired-message cleanup scan failed:', error);
+  }
 }
 
 async function getOrCreateStorageCredentials(): Promise<{ passphrase: string; salt: Uint8Array }> {
