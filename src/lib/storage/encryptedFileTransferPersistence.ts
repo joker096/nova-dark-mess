@@ -138,44 +138,72 @@ export class EncryptedFileTransferPersistence {
     for (const transfer of state.incoming) await save('incoming', transfer);
     for (const transfer of state.outgoing) await save('outgoing', transfer);
 
-    const previous = await dbInstance.loadSetting<TransferIndex>(`${root}:index`);
+    const indexKey = `${root}:index`;
+    const previous = await dbInstance.loadSetting<TransferIndex>(indexKey);
+
+    // Commit the new index before deleting records it no longer references.
+    // If the process stops during cleanup, only unreachable old records remain;
+    // the durable index can never point at chunks already deleted by this pass.
+    await dbInstance.saveSetting(indexKey, { version: 1, transfers } satisfies TransferIndex);
+
     if (previous?.version === 1 && Array.isArray(previous.transfers)) {
       for (const item of previous.transfers) {
-        if (item.direction !== 'incoming' && item.direction !== 'outgoing') continue;
+        if ((item.direction !== 'incoming' && item.direction !== 'outgoing') ||
+            typeof item.transferId !== 'string' || item.transferId.length < 1 || item.transferId.length > 128) {
+          continue;
+        }
         const base = transferKey(root, item.direction, item.transferId);
         const metaKey = `${base}:meta`;
-        const meta = await dbInstance.loadSetting<{ meta?: FileTransferMeta }>(metaKey);
-        const count = meta?.meta?.totalChunks ?? 0;
-        if (!liveMetaKeys.has(metaKey)) await dbInstance.deleteSetting(metaKey);
-        for (let i = 0; i < count; i += 1) {
-          const key = chunkKey(root, item.direction, item.transferId, i);
-          if (!liveChunkKeys.has(key)) {
-            await dbInstance.deleteSetting(key);
-            this.chunkCache.delete(key);
+        if (liveMetaKeys.has(metaKey)) continue;
+
+        try {
+          const meta = await dbInstance.loadSetting<{ meta?: FileTransferMeta }>(metaKey);
+          const count = meta?.meta?.totalChunks;
+          if (!Number.isSafeInteger(count) || count! < 0 || count! > 16_384) {
+            // Unknown chunk counts are not safe to sweep.
+            continue;
           }
+          await dbInstance.deleteSetting(metaKey);
+          for (let i = 0; i < count!; i += 1) {
+            const key = chunkKey(root, item.direction, item.transferId, i);
+            if (!liveChunkKeys.has(key)) {
+              await dbInstance.deleteSetting(key);
+              this.chunkCache.delete(key);
+            }
+          }
+        } catch (error) {
+          // Cleanup is secondary to the committed index. Leave any remaining
+          // records for a later recovery pass rather than failing the save.
+          console.warn('Deferred stale transfer record cleanup:', item.transferId, error);
         }
       }
     }
-    await dbInstance.saveSetting(`${root}:index`, { version: 1, transfers } satisfies TransferIndex);
   }
 
   async clearState(): Promise<void> {
     if (!dbInstance.isReady()) throw new Error('Secure storage is locked');
     const root = await this.root;
-    const index = await dbInstance.loadSetting<TransferIndex>(`${root}:index`);
+    const indexKey = `${root}:index`;
+    const index = await dbInstance.loadSetting<TransferIndex>(indexKey);
+    // Remove the root pointer first. A crash during subsequent cleanup may
+    // leave unreachable records, but cannot leave a broken index to restore.
+    await dbInstance.deleteSetting(indexKey);
     if (index?.version === 1 && Array.isArray(index.transfers)) {
       for (const item of index.transfers) {
-        if (item.direction !== 'incoming' && item.direction !== 'outgoing') continue;
+        if ((item.direction !== 'incoming' && item.direction !== 'outgoing') ||
+            typeof item.transferId !== 'string' || item.transferId.length < 1 || item.transferId.length > 128) continue;
         const base = transferKey(root, item.direction, item.transferId);
-        const meta = await dbInstance.loadSetting<{ meta?: FileTransferMeta }>(`${base}:meta`);
-        await dbInstance.deleteSetting(`${base}:meta`);
-        for (let i = 0; i < (meta?.meta?.totalChunks ?? 0); i += 1) {
+        const metaKey = `${base}:meta`;
+        const meta = await dbInstance.loadSetting<{ meta?: FileTransferMeta }>(metaKey);
+        const count = meta?.meta?.totalChunks;
+        if (!Number.isSafeInteger(count) || count! < 0 || count! > 16_384) continue;
+        await dbInstance.deleteSetting(metaKey);
+        for (let i = 0; i < count!; i += 1) {
           const key = chunkKey(root, item.direction, item.transferId, i);
           await dbInstance.deleteSetting(key);
           this.chunkCache.delete(key);
         }
       }
     }
-    await dbInstance.deleteSetting(`${root}:index`);
   }
 }
