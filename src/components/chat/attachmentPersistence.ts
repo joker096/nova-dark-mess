@@ -60,7 +60,7 @@ function chunkStorageKey(key: string, index: number): string {
   return `${key}:chunk:${index}`;
 }
 
-function isManifest(value: unknown): value is StoredAttachmentManifestV2 {
+function isManifest(value: unknown, expectedKey?: string): value is StoredAttachmentManifestV2 {
   if (!value || typeof value !== 'object') return false;
   const manifest = value as Partial<StoredAttachmentManifestV2>;
   return manifest.version === 2 &&
@@ -77,8 +77,8 @@ function isManifest(value: unknown): value is StoredAttachmentManifestV2 {
     (manifest.chunkCount as number) <= Math.ceil(MAX_ATTACHMENT_BYTES / CHUNK_BYTES) &&
     (manifest.chunkPrefix === undefined ||
       (typeof manifest.chunkPrefix === 'string' &&
-        manifest.chunkPrefix.startsWith(ATTACHMENT_KEY_PREFIX) &&
-        manifest.chunkPrefix.length <= ATTACHMENT_KEY_PREFIX.length + 173));
+        manifest.chunkPrefix.startsWith(expectedKey ? `${expectedKey}:staging:` : ATTACHMENT_KEY_PREFIX) &&
+        manifest.chunkPrefix.length <= (expectedKey ? expectedKey.length + 45 : ATTACHMENT_KEY_PREFIX.length + 173)));
 }
 
 export async function persistReceivedAttachment(
@@ -129,7 +129,7 @@ export async function persistReceivedAttachment(
     throw error;
   }
 
-  if (isManifest(previousManifest)) {
+  if (isManifest(previousManifest, key)) {
     const previousPrefix = previousManifest.chunkPrefix ?? key;
     if (previousPrefix !== stagingPrefix) {
       await Promise.all(Array.from({ length: previousManifest.chunkCount }, (_, index) =>
@@ -260,7 +260,7 @@ export async function loadReceivedAttachment(
   }
 
   const manifest = await store.loadSetting<StoredAttachmentManifestV2>(key);
-  if (!isManifest(manifest)) return null;
+  if (!isManifest(manifest, key)) return null;
 
   const data = new Uint8Array(manifest.size);
   for (let index = 0; index < manifest.chunkCount; index += 1) {
@@ -351,7 +351,7 @@ export async function deleteReceivedAttachment(
   // only record of how many chunks belong to this attachment and strand them.
   const manifest = await store.loadSetting<StoredAttachmentManifestV2>(key);
   if (manifest !== null) {
-    if (!isManifest(manifest)) {
+    if (!isManifest(manifest, key)) {
       throw new Error('Stored attachment manifest is invalid; refusing unsafe cleanup');
     }
 
