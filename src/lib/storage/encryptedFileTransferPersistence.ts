@@ -142,9 +142,9 @@ export class EncryptedFileTransferPersistence {
   async loadState(): Promise<SerializedTransferState | null> {
     if (!dbInstance.isReady()) throw new Error('Secure storage is locked');
     const root = await this.root;
-    const index = await dbInstance.loadSetting<TransferIndex>(`${root}:index`);
+    const index = await dbInstance.loadSetting<TransferIndex | TransferIndexV1>(`${root}:index`);
     if (!index) return null;
-    if ((index as TransferIndex).version === 2) return this.loadV2State(root, index as TransferIndex);
+    if (index.version === 2) return this.loadV2State(root, index);
     if (index.version !== 1 || !Array.isArray(index.transfers) || index.transfers.length > 64 ||
         (index.completedIncoming !== undefined &&
           (!Array.isArray(index.completedIncoming) || index.completedIncoming.length > 256 ||
@@ -291,26 +291,28 @@ export class EncryptedFileTransferPersistence {
     if (!dbInstance.isReady()) throw new Error('Secure storage is locked');
     const root = await this.root;
     const indexKey = `${root}:index`;
-    const index = await dbInstance.loadSetting<TransferIndex>(indexKey);
-    // Remove the root pointer first. A crash during subsequent cleanup may
-    // leave unreachable records, but cannot leave a broken index to restore.
+    const index = await dbInstance.loadSetting<TransferIndex | TransferIndexV1>(indexKey);
+    // Remove the active pointer first. Content-addressed chunks are retained:
+    // they may be shared by older orphaned generations and are safe to GC later.
     await dbInstance.deleteSetting(indexKey);
-    if (index?.version === 1 && Array.isArray(index.transfers)) {
+    if (index?.version === 2 && Array.isArray(index.transfers)) {
+      for (const item of index.transfers) {
+        if ((item.direction !== 'incoming' && item.direction !== 'outgoing') ||
+            typeof item.transferId !== 'string' || typeof item.generation !== 'string') continue;
+        const base = generationBase(root,item.generation,item.direction,item.transferId);
+        await dbInstance.deleteSetting(`${base}:meta`);
+      }
+    } else if (index?.version === 1 && Array.isArray(index.transfers)) {
       for (const item of index.transfers) {
         if ((item.direction !== 'incoming' && item.direction !== 'outgoing') ||
             typeof item.transferId !== 'string' || item.transferId.length < 1 || item.transferId.length > 128) continue;
-        const base = transferKey(root, item.direction, item.transferId);
+        const base = transferKey(root,item.direction,item.transferId);
         const metaKey = `${base}:meta`;
-        const meta = await dbInstance.loadSetting<{ meta?: FileTransferMeta }>(metaKey);
+        const meta = await dbInstance.loadSetting<{meta?:FileTransferMeta}>(metaKey);
         const count = meta?.meta?.totalChunks;
         if (!Number.isSafeInteger(count) || count! < 0 || count! > 16_384) continue;
         await dbInstance.deleteSetting(metaKey);
-        for (let i = 0; i < count!; i += 1) {
-          const key = chunkKey(root, item.direction, item.transferId, i);
-          await dbInstance.deleteSetting(key);
-          this.chunkCache.delete(key);
-        }
+        for (let i=0;i<count!;i++) await dbInstance.deleteSetting(chunkKey(root,item.direction,item.transferId,i));
       }
     }
-  }
-}
+  }}
