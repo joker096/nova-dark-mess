@@ -630,28 +630,107 @@ export class EncryptedDatabase {
   }
 
   public async importSnapshot(snapshot: DatabaseSnapshot): Promise<void> {
-    if (!this.db || !this.masterKey) throw new Error('DB not initialized');
+    const db = this.db;
+    const masterKey = this.masterKey;
+    if (!db || !masterKey) throw new Error('DB not initialized');
 
-    await this.clearAll();
+    // Validate the entire snapshot before touching the live database. A
+    // truncated or malformed backup must never clear otherwise recoverable data.
+    const isRecord = (value: unknown): value is Record<string, unknown> =>
+      value !== null && typeof value === 'object' && !Array.isArray(value);
+    const validateEntries = (entries: unknown, label: string): Array<{ key: string; value: unknown }> => {
+      if (!Array.isArray(entries) || entries.length > 100_000) {
+        throw new Error(`Backup contains invalid ${label} records`);
+      }
+      const seen = new Set<string>();
+      return entries.map((entry) => {
+        if (!isRecord(entry) || typeof entry.key !== 'string' ||
+            entry.key.length < 1 || entry.key.length > 2048 || seen.has(entry.key)) {
+          throw new Error(`Backup contains invalid or duplicate ${label} keys`);
+        }
+        seen.add(entry.key);
+        return { key: entry.key, value: entry.value };
+      });
+    };
 
-    for (const message of snapshot.messages) {
-      await this.saveEncryptedMessage(
-        message.chatId,
-        message.id,
-        message.payload,
-        message.expiresAt,
-        message.cleanupPending,
-      );
+    if (!isRecord(snapshot) || !Array.isArray(snapshot.messages) || snapshot.messages.length > 100_000) {
+      throw new Error('Backup contains invalid messages');
     }
-    for (const session of snapshot.sessions) {
-      await this.saveSession(session.key, session.value);
+    const messageIds = new Set<string>();
+    const messages = snapshot.messages.map((message) => {
+      if (!isRecord(message) || typeof message.id !== 'string' || !message.id ||
+          message.id.length > 512 || messageIds.has(message.id) ||
+          typeof message.chatId !== 'string' || !message.chatId || message.chatId.length > 512 ||
+          typeof message.payload !== 'string' || !Number.isFinite(message.timestamp) ||
+          (message.expiresAt !== undefined && !Number.isFinite(message.expiresAt)) ||
+          (message.cleanupPending !== undefined && typeof message.cleanupPending !== 'boolean')) {
+        throw new Error('Backup contains invalid or duplicate message records');
+      }
+      messageIds.add(message.id);
+      return message;
+    });
+    const sessions = validateEntries(snapshot.sessions, 'session');
+    const prekeys = validateEntries(snapshot.prekeys, 'prekey');
+    const settings = validateEntries(snapshot.settings, 'setting');
+
+    // Prepare ciphertext before opening the transaction. IndexedDB transactions
+    // can auto-close while WebCrypto awaits, so encryption must happen first.
+    const messageRecords = await Promise.all(messages.map(async (message): Promise<StoredEncryptedMessage> => ({
+      id: message.id,
+      chatId: message.chatId,
+      timestamp: message.timestamp,
+      expiresAt: message.expiresAt,
+      cleanupPending: message.cleanupPending,
+      encryptedData: await encryptAESGCM(message.payload, masterKey),
+    })));
+    const encryptEntries = async (entries: Array<{ key: string; value: unknown }>) =>
+      Promise.all(entries.map(async (entry): Promise<StoredEncryptedRecord> => {
+        let plaintext: string;
+        try {
+          plaintext = JSON.stringify(entry.value);
+        } catch {
+          throw new Error('Backup contains a non-serializable encrypted record');
+        }
+        if (plaintext === undefined) throw new Error('Backup contains an invalid encrypted record');
+        return {
+          key: entry.key,
+          encryptedData: await encryptAESGCM(plaintext, masterKey),
+          updatedAt: Date.now(),
+        };
+      }));
+    const [sessionRecords, prekeyRecords, settingRecords] = await Promise.all([
+      encryptEntries(sessions),
+      encryptEntries(prekeys),
+      encryptEntries(settings),
+    ]);
+
+    if (this.db !== db || this.masterKey !== masterKey) {
+      throw new Error('Database connection changed during backup restore.');
     }
-    for (const prekey of snapshot.prekeys) {
-      await this.savePreKeyStore(prekey.key, prekey.value);
-    }
-    for (const setting of snapshot.settings) {
-      await this.saveSetting(setting.key, setting.value);
-    }
+
+    // One transaction swaps all stores. Any quota, constraint, or I/O failure
+    // aborts the transaction and preserves the previous database contents.
+    await new Promise<void>((resolve, reject) => {
+      const stores = [STORE_MESSAGES, STORE_SESSIONS, STORE_PREKEYS, STORE_SETTINGS];
+      const tx = db.transaction(stores, 'readwrite');
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error ?? new Error('Backup restore transaction failed'));
+      tx.onabort = () => reject(tx.error ?? new Error('Backup restore transaction aborted'));
+      try {
+        for (const storeName of stores) tx.objectStore(storeName).clear();
+        const messageStore = tx.objectStore(STORE_MESSAGES);
+        const sessionStore = tx.objectStore(STORE_SESSIONS);
+        const prekeyStore = tx.objectStore(STORE_PREKEYS);
+        const settingStore = tx.objectStore(STORE_SETTINGS);
+        messageRecords.forEach((record) => messageStore.put(record));
+        sessionRecords.forEach((record) => sessionStore.put(record));
+        prekeyRecords.forEach((record) => prekeyStore.put(record));
+        settingRecords.forEach((record) => settingStore.put(record));
+      } catch (error) {
+        tx.abort();
+        reject(error);
+      }
+    });
     // Keep imported expired rows until the chat lifecycle can clean linked attachments.
   }
 
