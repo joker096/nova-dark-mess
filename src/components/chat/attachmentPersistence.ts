@@ -337,9 +337,9 @@ export async function deleteReceivedAttachment(
     );
     const failed = deletions.find((result) => result.status === 'rejected');
     if (failed?.status === 'rejected') {
-      throw new Error('One or more attachment chunks could not be deleted', {
-        cause: failed.reason,
-      });
+      throw new Error(
+        `One or more attachment chunks could not be deleted: ${String(failed.reason)}`,
+      );
     }
   }
 
