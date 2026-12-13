@@ -71,6 +71,16 @@ describe('EncryptedFileTransferPersistence', () => {
     expect(restored?.incoming[0].received).toEqual([0, 1]);
   });
 
+  it('restores a partially received incoming transfer without requiring future chunks', async () => {
+    const original = new EncryptedFileTransferPersistence('chat-A');
+    await original.saveState(state({ '0': 'YWJjZA==' }));
+
+    const restored = await new EncryptedFileTransferPersistence('chat-A').loadState();
+    expect(restored?.incoming).toHaveLength(1);
+    expect(restored?.incoming[0].received).toEqual([0]);
+    expect(restored?.incoming[0].chunks).toEqual({ '0': 'YWJjZA==' });
+  });
+
   it('isolates transfer records between chats', async () => {
     await new EncryptedFileTransferPersistence('chat-A').saveState(state({ '0': 'YWJjZA==' }));
     const otherChat = await new EncryptedFileTransferPersistence('chat-B').loadState();
