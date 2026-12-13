@@ -577,7 +577,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       },
     });
     return manager;
-  }, [p2pManager, t]);
+  }, [chatId, p2pManager, t]);
   fileManagerRef.current = fileTransferManager;
 
   useEffect(() => {
