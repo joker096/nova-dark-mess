@@ -9,9 +9,11 @@ export interface MediaZoomState {
 
 interface UseMediaZoomOptions {
   enabled: boolean;
+  /** Reset pan/zoom when the active media item changes. */
+  resetKey?: string;
 }
 
-export const useMediaZoom = ({ enabled }: UseMediaZoomOptions) => {
+export const useMediaZoom = ({ enabled, resetKey }: UseMediaZoomOptions) => {
   const [zoom, setZoom] = useState<MediaZoomState>({ scale: 1, x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
   const dragStart = useRef({ x: 0, y: 0 });
@@ -85,11 +87,10 @@ export const useMediaZoom = ({ enabled }: UseMediaZoomOptions) => {
   const handleZoomPointerUp = useCallback(() => setDragging(false), []);
 
   useEffect(() => {
-    if (!enabled) {
-      setZoom({ scale: 1, x: 0, y: 0 });
-      setDragging(false);
-    }
-  }, [enabled]);
+    // A new item must never inherit the previous photo's zoom or pan offset.
+    setZoom({ scale: 1, x: 0, y: 0 });
+    setDragging(false);
+  }, [enabled, resetKey]);
 
   return {
     zoom,
