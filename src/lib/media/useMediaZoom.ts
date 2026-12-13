@@ -16,7 +16,7 @@ export const useMediaZoom = ({ enabled }: UseMediaZoomOptions) => {
   const [dragging, setDragging] = useState(false);
   const dragStart = useRef({ x: 0, y: 0 });
   const dragPos = useRef({ x: 0, y: 0 });
-  const imgRef = useRef<HTMLImageElement>(null);
+  const imgRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const clampScale = useCallback(
@@ -35,9 +35,10 @@ export const useMediaZoom = ({ enabled }: UseMediaZoomOptions) => {
     const image = imgRef.current;
     if (!container || !image) return { x: 0, y: 0 };
     const containerRect = container.getBoundingClientRect();
-    const imageRect = image.getBoundingClientRect();
-    const maxX = Math.max(0, (imageRect.width * scale - containerRect.width) / 2);
-    const maxY = Math.max(0, (imageRect.height * scale - containerRect.height) / 2);
+    // offsetWidth/Height are untransformed dimensions; getBoundingClientRect()
+    // already includes the CSS scale and would apply the zoom factor twice.
+    const maxX = Math.max(0, (image.offsetWidth * scale - container.clientWidth) / 2);
+    const maxY = Math.max(0, (image.offsetHeight * scale - container.clientHeight) / 2);
     return {
       x: Math.max(-maxX, Math.min(maxX, x)),
       y: Math.max(-maxY, Math.min(maxY, y)),
