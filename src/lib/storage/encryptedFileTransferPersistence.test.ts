@@ -219,4 +219,72 @@ describe('EncryptedFileTransferPersistence', () => {
     const persistence = new EncryptedFileTransferPersistence('chat-A');
     await expect(persistence.loadState()).rejects.toThrow('Secure storage is locked');
   });
+
+  it('serializes concurrent saves and clear across adapters for the same chat', async () => {
+    const first = new EncryptedFileTransferPersistence('chat-A');
+    const second = new EncryptedFileTransferPersistence('chat-A');
+    let entered!: () => void;
+    let release!: () => void;
+    const enteredWrite = new Promise<void>((resolve) => { entered = resolve; });
+    const blockedWrite = new Promise<void>((resolve) => { release = resolve; });
+    const originalSave = async (key: string, value: unknown) => { records.set(key, value); };
+    saveSetting.mockImplementation(async (key: string, value: unknown) => {
+      if (key.endsWith(':meta')) {
+        entered();
+        await blockedWrite;
+      }
+      records.set(key, value);
+    });
+
+    try {
+      const firstSave = first.saveState(state({ '0': 'YWJjZA==' }));
+      await enteredWrite;
+      let clearFinished = false;
+      const clear = second.clearState().then(() => { clearFinished = true; });
+      await Promise.resolve();
+      expect(clearFinished).toBe(false);
+      release();
+      await Promise.all([firstSave, clear]);
+      expect(await new EncryptedFileTransferPersistence('chat-A').loadState()).toBeNull();
+    } finally {
+      release();
+      saveSetting.mockImplementation(originalSave);
+    }
+  });
+
+  it('makes readers wait for an in-progress generation commit', async () => {
+    const writer = new EncryptedFileTransferPersistence('chat-A');
+    const reader = new EncryptedFileTransferPersistence('chat-A');
+    let entered!: () => void;
+    let release!: () => void;
+    const enteredWrite = new Promise<void>((resolve) => { entered = resolve; });
+    const blockedWrite = new Promise<void>((resolve) => { release = resolve; });
+    const originalSave = async (key: string, value: unknown) => { records.set(key, value); };
+    saveSetting.mockImplementation(async (key: string, value: unknown) => {
+      if (key.endsWith(':meta')) {
+        entered();
+        await blockedWrite;
+      }
+      records.set(key, value);
+    });
+
+    try {
+      const saving = writer.saveState(state({ '0': 'YWJjZA==' }));
+      await enteredWrite;
+      let readFinished = false;
+      const reading = reader.loadState().then((value) => {
+        readFinished = true;
+        return value;
+      });
+      await Promise.resolve();
+      expect(readFinished).toBe(false);
+      release();
+      await saving;
+      const restored = await reading;
+      expect(restored?.incoming[0].chunks).toEqual({ '0': 'YWJjZA==' });
+    } finally {
+      release();
+      saveSetting.mockImplementation(originalSave);
+    }
+  });
 });
