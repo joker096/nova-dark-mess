@@ -153,7 +153,8 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
           <button
             type="button"
             onClick={handlePrev}
-            className="absolute left-4 z-20 w-11 h-11 rounded-full bg-black/60 hover:bg-[var(--nova-accent-color)] text-white flex items-center justify-center backdrop-blur-md border border-white/10 transition active:scale-95 cursor-pointer shadow-xl"
+            disabled={count <= 1}
+            className="absolute left-4 z-20 w-11 h-11 rounded-full bg-black/60 hover:bg-[var(--nova-accent-color)] text-white flex items-center justify-center backdrop-blur-md border border-white/10 transition active:scale-95 cursor-pointer shadow-xl disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-black/60"
             title="Previous media (Left Arrow)"
             aria-label="Previous media"
           >
@@ -205,7 +206,8 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
           <button
             type="button"
             onClick={handleNext}
-            className="absolute right-4 z-20 w-11 h-11 rounded-full bg-black/60 hover:bg-[var(--nova-accent-color)] text-white flex items-center justify-center backdrop-blur-md border border-white/10 transition active:scale-95 cursor-pointer shadow-xl"
+            disabled={count <= 1}
+            className="absolute right-4 z-20 w-11 h-11 rounded-full bg-black/60 hover:bg-[var(--nova-accent-color)] text-white flex items-center justify-center backdrop-blur-md border border-white/10 transition active:scale-95 cursor-pointer shadow-xl disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-black/60"
             title="Next media (Right Arrow)"
             aria-label="Next media"
           >
