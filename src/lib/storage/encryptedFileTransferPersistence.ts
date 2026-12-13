@@ -112,13 +112,13 @@ export class EncryptedFileTransferPersistence {
     if (previous?.version === 1 && Array.isArray(previous.transfers)) {
       for (const item of previous.transfers) {
         if (item.direction !== 'incoming' && item.direction !== 'outgoing') continue;
-        const base = transferKey(this.root, item.direction, item.transferId);
+        const base = transferKey(root, item.direction, item.transferId);
         const metaKey = `${base}:meta`;
         const meta = await dbInstance.loadSetting<{ meta?: FileTransferMeta }>(metaKey);
         const count = meta?.meta?.totalChunks ?? 0;
         if (!liveMetaKeys.has(metaKey)) await dbInstance.deleteSetting(metaKey);
         for (let i = 0; i < count; i += 1) {
-          const key = chunkKey(this.root, item.direction, item.transferId, i);
+          const key = chunkKey(root, item.direction, item.transferId, i);
           if (!liveChunkKeys.has(key)) {
             await dbInstance.deleteSetting(key);
             this.chunkCache.delete(key);
@@ -136,11 +136,11 @@ export class EncryptedFileTransferPersistence {
     if (index?.version === 1 && Array.isArray(index.transfers)) {
       for (const item of index.transfers) {
         if (item.direction !== 'incoming' && item.direction !== 'outgoing') continue;
-        const base = transferKey(this.root, item.direction, item.transferId);
+        const base = transferKey(root, item.direction, item.transferId);
         const meta = await dbInstance.loadSetting<{ meta?: FileTransferMeta }>(`${base}:meta`);
         await dbInstance.deleteSetting(`${base}:meta`);
         for (let i = 0; i < (meta?.meta?.totalChunks ?? 0); i += 1) {
-          const key = chunkKey(this.root, item.direction, item.transferId, i);
+          const key = chunkKey(root, item.direction, item.transferId, i);
           await dbInstance.deleteSetting(key);
           this.chunkCache.delete(key);
         }
