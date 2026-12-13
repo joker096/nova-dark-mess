@@ -902,18 +902,16 @@ export class FileTransferManager {
       // Cancellation/disposal owns cleanup. Do not turn an expected abort into
       // a transfer failure or send a second abort from this stale finalizer.
       if (incoming.abortController.signal.aborted || this.incoming.get(meta.transferId) !== incoming) return;
-      incoming.chunks.clear();
-      incoming.encodedChunks.clear();
-      incoming.received.clear();
-      this.incoming.delete(meta.transferId);
+      // The payload has already passed its size and SHA-256 checks. A failure
+      // in the attachment store (for example, a temporarily locked database)
+      // is retryable: keep the verified chunks and restore their serialized
+      // representation before persisting the recovery snapshot.
+      incoming.encodedChunks = new Map(
+        Array.from(incoming.chunks, ([index, chunk]) => [index, bufferToBase64(chunk)]),
+      );
       const reason = error instanceof Error ? error.message : 'attachment persistence failed';
       this.onError?.(error instanceof Error ? error : new Error(reason), meta.transferId);
       await this.markDirty().catch(() => undefined);
-      try {
-        await this.sendToPeer?.(incoming.peer, { type: 'file_abort', transferId: meta.transferId, reason });
-      } catch {
-        // The durable save failed; a disconnected peer can retry later.
-      }
       return;
     }
     // The completion callback may have been suspended while the user cancelled
