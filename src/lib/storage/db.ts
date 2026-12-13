@@ -355,7 +355,7 @@ export class EncryptedDatabase {
     });
   }
 
-  public async getEncryptedMessages(chatId: string, now = Date.now()): Promise<string[]> {
+  public async getEncryptedMessages(chatId: string, _now = Date.now()): Promise<string[]> {
     if (!this.db || !this.masterKey) throw new Error('DB not initialized');
     // Do not purge expired rows here: the chat lifecycle must first read the
     // attachment storage key and commit a durable cleanup tombstone.
@@ -492,8 +492,7 @@ export class EncryptedDatabase {
 
   public async exportSnapshot(): Promise<DatabaseSnapshot> {
     if (!this.db || !this.masterKey) throw new Error('DB not initialized');
-    await this.purgeExpiredMessages();
-
+    // Export preserves expired rows so attachment-aware cleanup can run after restore.
     const messages = await new Promise<DatabaseSnapshot['messages']>((resolve, reject) => {
       const tx = this.db!.transaction(STORE_MESSAGES, 'readonly');
       const req = tx.objectStore(STORE_MESSAGES).getAll();
@@ -560,7 +559,7 @@ export class EncryptedDatabase {
     for (const setting of snapshot.settings) {
       await this.saveSetting(setting.key, setting.value);
     }
-    await this.purgeExpiredMessages();
+    // Keep imported expired rows until the chat lifecycle can clean linked attachments.
   }
 
   private async clearStores(storeNames: string[]): Promise<void> {
