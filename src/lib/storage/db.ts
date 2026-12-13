@@ -544,9 +544,17 @@ export class EncryptedDatabase {
 
   /** Lists encrypted setting keys and write timestamps without decrypting values. */
   public async listSettingRecords(prefix: string): Promise<Array<{ key: string; updatedAt: number }>> {
-    if (!this.db || !this.masterKey) throw new Error('DB not initialized');
-    const records = await this.getAllRecords(STORE_SETTINGS);
-    if (this.db === null || this.masterKey === null) {
+    const db = this.db;
+    const masterKey = this.masterKey;
+    if (!db || !masterKey) throw new Error('DB not initialized');
+    const records = await new Promise<StoredEncryptedRecord[]>((resolve, reject) => {
+      const tx = db.transaction(STORE_SETTINGS, 'readonly');
+      const request = tx.objectStore(STORE_SETTINGS).getAll();
+      request.onsuccess = () => resolve(request.result as StoredEncryptedRecord[]);
+      request.onerror = () => reject(request.error);
+      tx.onerror = () => reject(tx.error);
+    });
+    if (this.db !== db || this.masterKey !== masterKey) {
       throw new Error('Database connection changed during settings scan.');
     }
     return records
