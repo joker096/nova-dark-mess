@@ -30,6 +30,26 @@ interface TransferRecordV2 {
 }
 type TransferRecord = Omit<SerializedIncomingTransfer, 'chunks'> | Omit<SerializedOutgoingTransfer, 'chunks'>;
 
+/**
+ * Serializes operations for a chat root across adapters in this JavaScript realm.
+ * This is not a cross-tab lock; reachability-based garbage collection stays disabled
+ * until the storage layer provides an atomic cross-context lease.
+ */
+const rootOperationTails = new Map<string, Promise<void>>();
+async function withRootOperation<T>(root: string, operation: () => Promise<T>): Promise<T> {
+  const previous = rootOperationTails.get(root) ?? Promise.resolve();
+  let release!: () => void;
+  const current = new Promise<void>((resolve) => { release = resolve; });
+  rootOperationTails.set(root, current);
+  await previous;
+  try {
+    return await operation();
+  } finally {
+    release();
+    if (rootOperationTails.get(root) === current) rootOperationTails.delete(root);
+  }
+}
+
 async function rootKey(chatId: string): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(chatId));
   const fingerprint = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
@@ -156,6 +176,10 @@ export class EncryptedFileTransferPersistence {
   async loadState(): Promise<SerializedTransferState | null> {
     if (!dbInstance.isReady()) throw new Error('Secure storage is locked');
     const root = await this.root;
+    return withRootOperation(root, () => this.loadStateUnlocked(root));
+  }
+
+  private async loadStateUnlocked(root: string): Promise<SerializedTransferState | null> {
     const index = await dbInstance.loadSetting<TransferIndex | TransferIndexV1>(`${root}:index`);
     if (!index) return null;
     if (index.version === 2) return this.loadV2State(root, index);
@@ -244,13 +268,17 @@ export class EncryptedFileTransferPersistence {
 
   async saveState(state: SerializedTransferState): Promise<void> {
     if (!dbInstance.isReady()) throw new Error('Secure storage is locked');
+    const root = await this.root;
+    return withRootOperation(root, () => this.saveStateUnlocked(root, state));
+  }
+
+  private async saveStateUnlocked(root: string, state: SerializedTransferState): Promise<void> {
     if (!Array.isArray(state.incoming) || !Array.isArray(state.outgoing) ||
         state.incoming.length + state.outgoing.length > 64 ||
         (state.completedIncoming !== undefined &&
           (!Array.isArray(state.completedIncoming) || state.completedIncoming.length > 256))) {
       throw new Error('Invalid transfer state');
     }
-    const root = await this.root;
     const generation = newGeneration();
     const transfers: TransferIndex['transfers'] = [];
     const seen = new Set<string>();
@@ -329,6 +357,10 @@ export class EncryptedFileTransferPersistence {
   async clearState(): Promise<void> {
     if (!dbInstance.isReady()) throw new Error('Secure storage is locked');
     const root = await this.root;
+    return withRootOperation(root, () => this.clearStateUnlocked(root));
+  }
+
+  private async clearStateUnlocked(root: string): Promise<void> {
     const indexKey = `${root}:index`;
     const index = await dbInstance.loadSetting<TransferIndex | TransferIndexV1>(indexKey);
     // Remove the active pointer first. Content-addressed chunks are retained:
