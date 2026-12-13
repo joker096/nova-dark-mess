@@ -33,6 +33,26 @@ describe('downloadMedia', () => {
   });
 
 
+  it('does not fall back to the original URL for HTTP error responses', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 404 }));
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+
+    await expect(downloadMedia('https://cdn.example/missing.jpg')).rejects.toThrow('Media download failed: 404');
+    expect(click).not.toHaveBeenCalled();
+  });
+
+  it('does not fall back when reading a successful response body fails', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      blob: async () => { throw new Error('body stream failed'); },
+    }));
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+
+    await expect(downloadMedia('https://cdn.example/photo.jpg')).rejects.toThrow('body stream failed');
+    expect(click).not.toHaveBeenCalled();
+  });
+
+
   it('does not fall back to a download when the request is aborted', async () => {
     const fetchMock = vi.fn((_url: string, init?: RequestInit) => new Promise((_resolve, reject) => {
       init?.signal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')));
