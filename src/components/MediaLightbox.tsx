@@ -247,6 +247,5 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
           </div>
         </div>
       </>
-    </div>
   );
 };
