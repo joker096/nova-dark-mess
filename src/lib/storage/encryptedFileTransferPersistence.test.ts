@@ -546,4 +546,48 @@ describe('EncryptedFileTransferPersistence', () => {
     await expect(new EncryptedFileTransferPersistence('chat-A').loadState())
       .rejects.toThrow('Invalid persisted transfer index');
   });
+
+  it('rejects acknowledgements for chunks that were never sent', async () => {
+    const persistence = new EncryptedFileTransferPersistence('chat-A');
+    await persistence.saveState(state({ '0': 'YWJjZA==' }));
+    const indexKey = [...records.keys()].find((key) => key.endsWith(':index'));
+    const previousIndex = records.get(indexKey!);
+    await expect(persistence.saveState({
+      version: 1,
+      incoming: [],
+      outgoing: [{
+        meta: {
+          transferId: 'outgoing-unsent-ack',
+          fileName: 'sample.bin',
+          fileSize: 8,
+          chunkSize: 4,
+          totalChunks: 2,
+          sha256: 'd'.repeat(64),
+        },
+        recipient: 'peer-fingerprint',
+        chunks: ['YWJjZA==', 'ZWZnaA=='],
+        sent: [0],
+        acked: [1],
+      }],
+    })).rejects.toThrow('Invalid outgoing transfer metadata');
+    expect(records.get(indexKey!)).toEqual(previousIndex);
+  });
+
+  it('rejects malformed completed receipts while reading legacy V1 state', async () => {
+    const chatId = 'legacy-invalid-receipt';
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(chatId));
+    const fingerprint = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+    const root = `p2p_file_transfer_v1:${fingerprint}`;
+    records.set(`${root}:index`, {
+      version: 1,
+      transfers: [],
+      completedIncoming: [{
+        meta: { transferId: 'receipt-1', fileName: '', fileSize: -1 },
+        peer: 'peer-fingerprint',
+      }],
+    });
+
+    await expect(new EncryptedFileTransferPersistence(chatId).loadState())
+      .rejects.toThrow('Invalid persisted transfer index');
+  });
 });
