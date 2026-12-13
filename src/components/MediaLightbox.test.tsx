@@ -1,0 +1,27 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { MediaLightbox } from './MediaLightbox';
+vi.mock('./LazyMedia', () => ({ LazyMedia: ({ src, alt }: { src: string; alt: string }) => <img src={src} alt={alt} /> }));
+vi.mock('../lib/media/downloadMedia', () => ({ downloadMedia: vi.fn().mockResolvedValue('downloaded') }));
+vi.mock('../lib/media/useMediaZoom', () => ({ useMediaZoom: () => ({
+ zoom:{scale:1,x:0,y:0}, dragging:false, imgRef:{current:null}, containerRef:{current:null},
+ setZoomScale:vi.fn(), handleZoomWheel:vi.fn(), handleZoomDoubleClick:vi.fn(),
+ handleZoomPointerDown:vi.fn(), handleZoomPointerMove:vi.fn(), handleZoomPointerUp:vi.fn(),
+}) }));
+const item = { id:'media-1', type:'image', url:'https://example.com/photo.jpg', date:'Today', caption:'Test photo' } as any;
+describe('MediaLightbox', () => {
+ it('renders media and closes from the close control', () => {
+  const onClose=vi.fn();
+  render(<MediaLightbox item={item} index={0} count={3} onClose={onClose} onPrevious={vi.fn()} onNext={vi.fn()} onCloseGallery={vi.fn()} showToast={vi.fn()} />);
+  expect(screen.getByText('1 / 3')).toBeTruthy();
+  expect(screen.getByAltText('Test photo')).toBeTruthy();
+  fireEvent.click(screen.getByTitle('Close lightbox'));
+  expect(onClose).toHaveBeenCalledOnce();
+ });
+ it('supports keyboard navigation while open', () => {
+  const onPrevious=vi.fn(), onNext=vi.fn();
+  const {unmount}=render(<MediaLightbox item={item} index={1} count={3} onClose={vi.fn()} onPrevious={onPrevious} onNext={onNext} onCloseGallery={vi.fn()} showToast={vi.fn()} />);
+  fireEvent.keyDown(window,{key:'ArrowLeft'}); fireEvent.keyDown(window,{key:'ArrowRight'});
+  expect(onPrevious).toHaveBeenCalledOnce(); expect(onNext).toHaveBeenCalledOnce(); unmount();
+ });
+});
