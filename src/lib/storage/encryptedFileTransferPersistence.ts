@@ -56,14 +56,29 @@ export class EncryptedFileTransferPersistence {
           typeof item.transferId !== 'string' || item.transferId.length > 128) continue;
       const base = transferKey(root, item.direction, item.transferId);
       const record = await dbInstance.loadSetting<TransferRecord>(`${base}:meta`);
-      if (!record || record.meta?.transferId !== item.transferId ||
-          !Number.isSafeInteger(record.meta.totalChunks) || record.meta.totalChunks < 1 ||
-          record.meta.totalChunks > 16_384) continue;
+      const meta = record?.meta;
+      if (!record || !meta || meta.transferId !== item.transferId ||
+          typeof meta.fileName !== 'string' || meta.fileName.length === 0 || meta.fileName.length > 255 ||
+          !Number.isSafeInteger(meta.fileSize) || meta.fileSize < 0 || meta.fileSize > 100 * 1024 * 1024 ||
+          !Number.isSafeInteger(meta.chunkSize) || meta.chunkSize < 1 || meta.chunkSize > 1024 * 1024 ||
+          !Number.isSafeInteger(meta.totalChunks) || meta.totalChunks < 1 || meta.totalChunks > 16_384 ||
+          meta.totalChunks !== Math.max(1, Math.ceil(meta.fileSize / meta.chunkSize)) ||
+          typeof meta.sha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(meta.sha256)) {
+        throw new Error('Invalid persisted transfer metadata');
+      }
       const chunks: Record<string, string> | string[] = item.direction === 'incoming' ? {} : [];
-      for (let i = 0; i < record.meta.totalChunks; i += 1) {
+      for (let i = 0; i < meta.totalChunks; i += 1) {
         const key = chunkKey(root, item.direction, item.transferId, i);
         const value = await dbInstance.loadSetting<string>(key);
-        if (typeof value !== 'string') continue;
+        if (typeof value !== 'string') {
+          throw new Error('Persisted transfer is missing a required chunk');
+        }
+        const expectedBytes = i === meta.totalChunks - 1
+          ? meta.fileSize - meta.chunkSize * (meta.totalChunks - 1)
+          : meta.chunkSize;
+        if (value.length !== Math.ceil(expectedBytes / 3) * 4) {
+          throw new Error('Persisted transfer chunk has an invalid encoded length');
+        }
         this.chunkCache.set(key, value);
         if (item.direction === 'incoming') (chunks as Record<string, string>)[String(i)] = value;
         else (chunks as string[])[i] = value;
