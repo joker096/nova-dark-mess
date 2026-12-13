@@ -4,9 +4,11 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   attachmentStorageKey,
   createAttachmentObjectUrl,
+  createAttachmentObjectUrlFromChunks,
   deleteReceivedAttachment,
   loadReceivedAttachment,
   persistReceivedAttachment,
+  persistReceivedAttachmentChunks,
 } from './attachmentPersistence';
 
 function createStore() {
@@ -46,6 +48,47 @@ describe('encrypted received attachment persistence', () => {
     ]);
     const restored = await loadReceivedAttachment(key, store);
     expect(restored?.data).toEqual(bytes);
+  });
+
+  it('persists arbitrary verified transfer chunks through a bounded staging buffer', async () => {
+    const store = createStore();
+    const first = new Uint8Array(600 * 1024);
+    const second = new Uint8Array(424 * 1024 + 37);
+    for (let i = 0; i < first.length; i += 1) first[i] = i % 251;
+    for (let i = 0; i < second.length; i += 1) second[i] = (i + 17) % 251;
+    const expected = new Uint8Array(first.length + second.length);
+    expected.set(first);
+    expected.set(second, first.length);
+
+    const key = await persistReceivedAttachmentChunks(
+      'chunk-stream',
+      'stream.bin',
+      'application/octet-stream',
+      [first, second],
+      expected.length,
+      store,
+    );
+
+    expect(store.saveSetting).toHaveBeenCalledTimes(3);
+    expect(store.saveSetting.mock.calls.map(([savedKey]) => savedKey)).toEqual([
+      `${key}:chunk:0`,
+      `${key}:chunk:1`,
+      key,
+    ]);
+    expect((await loadReceivedAttachment(key, store))?.data).toEqual(expected);
+    expect(first[0]).toBe(0);
+    expect(second[0]).toBe(17);
+  });
+
+  it('creates a Blob URL directly from chunk views without requiring a contiguous buffer', () => {
+    const create = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:chunked-attachment');
+    const chunks = [new Uint8Array([1, 2]), new Uint8Array([3, 4, 5])];
+    const url = createAttachmentObjectUrlFromChunks(chunks, 'image/png');
+    expect(url).toBe('blob:chunked-attachment');
+    const blob = create.mock.calls[0][0] as Blob;
+    expect(blob.size).toBe(5);
+    expect(blob.type).toBe('image/png');
+    create.mockRestore();
   });
 
   it('rejects invalid identifiers and files over the configured storage limit', async () => {
