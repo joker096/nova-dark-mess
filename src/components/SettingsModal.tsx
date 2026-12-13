@@ -1276,13 +1276,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     }}
                     className={`flex-1 flex flex-col items-center gap-1 py-2 px-2 rounded-xl border transition cursor-pointer relative overflow-hidden ${
                       chatColorTheme === opt.value
-                        ? 'bg-[var(--nova-accent-color)]/10 border-[var(--nova-accent-color)]/40 shadow-sm shadow-[var(--nova-accent-color)]/25'
+                        ? 'bg-[var(--nova-overlay-weak)] border shadow-sm'
                         : 'bg-[var(--nova-overlay-weak)] border-transparent hover:bg-[var(--nova-overlay-weak)]'
                     }${opt.value !== 'default' && !canUse('chat_themes') ? ' opacity-60' : ''}`}
+                    style={chatColorTheme === opt.value ? {
+                      borderColor: opt.color,
+                      boxShadow: '0 0 0 1px ' + opt.color + ', 0 0 12px color-mix(in srgb, ' + opt.color + ' 28%, transparent)',
+                    } : undefined}
                   >
-                    <div className="relative w-6 h-6 rounded-full border border-[var(--nova-border-color)] shadow-sm overflow-hidden">
-                      <div className={`absolute inset-0 bg-gradient-to-tr ${opt.grad}`} />
-                      <div className="absolute inset-1 rounded-full bg-[var(--nova-overlay-strong)]" />
+                    <div className={`relative w-6 h-6 rounded-full border border-[var(--nova-border-color)] shadow-sm overflow-hidden bg-gradient-to-tr ${opt.grad}`}>
                       {opt.value !== 'default' && !canUse('chat_themes') && (
                         <div className="absolute inset-0 flex items-center justify-center bg-black/40 backdrop-blur-sm">
                           <Lock className="w-3 h-3 text-[var(--nova-text-primary)]" />
