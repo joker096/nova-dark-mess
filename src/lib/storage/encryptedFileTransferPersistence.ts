@@ -1,0 +1,146 @@
+import { dbInstance } from './db';
+import type {
+  FileTransferMeta,
+  SerializedIncomingTransfer,
+  SerializedOutgoingTransfer,
+  SerializedTransferState,
+} from '../p2p/fileTransfer';
+
+const PREFIX = 'p2p_file_transfer_v1:';
+
+type Direction = 'incoming' | 'outgoing';
+interface TransferIndex {
+  version: 1;
+  transfers: Array<{ direction: Direction; transferId: string }>;
+}
+type TransferRecord = Omit<SerializedIncomingTransfer, 'chunks'> | Omit<SerializedOutgoingTransfer, 'chunks'>;
+
+function rootKey(chatId: string): string {
+  return PREFIX + encodeURIComponent(chatId);
+}
+function transferKey(root: string, direction: Direction, id: string): string {
+  return `${root}:${direction}:${encodeURIComponent(id)}`;
+}
+function chunkKey(root: string, direction: Direction, id: string, index: number): string {
+  return `${transferKey(root, direction, id)}:chunk:${index}`;
+}
+
+/**
+ * Encrypted, per-chunk transfer persistence. Metadata and each chunk are
+ * separate AES-GCM records, so acknowledging one new chunk never rewrites
+ * the already received file payload.
+ */
+export class EncryptedFileTransferPersistence {
+  private readonly root: string;
+  private readonly chunkCache = new Map<string, string>();
+
+  constructor(chatId: string) {
+    if (!chatId || chatId.length > 512) throw new Error('Invalid chat ID for transfer persistence');
+    this.root = rootKey(chatId);
+  }
+
+  async loadState(): Promise<SerializedTransferState | null> {
+    if (!dbInstance.isReady()) throw new Error('Secure storage is locked');
+    const index = await dbInstance.loadSetting<TransferIndex>(`${this.root}:index`);
+    if (!index) return null;
+    if (index.version !== 1 || !Array.isArray(index.transfers) || index.transfers.length > 64) {
+      throw new Error('Invalid persisted transfer index');
+    }
+
+    const state: SerializedTransferState = { version: 1, outgoing: [], incoming: [] };
+    for (const item of index.transfers) {
+      if ((item.direction !== 'incoming' && item.direction !== 'outgoing') ||
+          typeof item.transferId !== 'string' || item.transferId.length > 128) continue;
+      const base = transferKey(this.root, item.direction, item.transferId);
+      const record = await dbInstance.loadSetting<TransferRecord>(`${base}:meta`);
+      if (!record || record.meta?.transferId !== item.transferId ||
+          !Number.isSafeInteger(record.meta.totalChunks) || record.meta.totalChunks < 1 ||
+          record.meta.totalChunks > 16_384) continue;
+      const chunks: Record<string, string> | string[] = item.direction === 'incoming' ? {} : [];
+      for (let i = 0; i < record.meta.totalChunks; i += 1) {
+        const key = chunkKey(this.root, item.direction, item.transferId, i);
+        const value = await dbInstance.loadSetting<string>(key);
+        if (typeof value !== 'string') continue;
+        this.chunkCache.set(key, value);
+        if (item.direction === 'incoming') (chunks as Record<string, string>)[String(i)] = value;
+        else (chunks as string[])[i] = value;
+      }
+      if (item.direction === 'incoming') {
+        state.incoming.push({ ...(record as Omit<SerializedIncomingTransfer, 'chunks'>), chunks: chunks as Record<string, string> });
+      } else {
+        state.outgoing.push({ ...(record as Omit<SerializedOutgoingTransfer, 'chunks'>), chunks: chunks as string[] });
+      }
+    }
+    return state;
+  }
+
+  async saveState(state: SerializedTransferState): Promise<void> {
+    if (!dbInstance.isReady()) throw new Error('Secure storage is locked');
+    const transfers: TransferIndex['transfers'] = [];
+    const liveChunkKeys = new Set<string>();
+    const liveMetaKeys = new Set<string>();
+
+    const save = async (direction: Direction, transfer: SerializedIncomingTransfer | SerializedOutgoingTransfer) => {
+      const base = transferKey(this.root, direction, transfer.meta.transferId);
+      const { chunks, ...metadata } = transfer;
+      transfers.push({ direction, transferId: transfer.meta.transferId });
+      liveMetaKeys.add(`${base}:meta`);
+      await dbInstance.saveSetting(`${base}:meta`, metadata);
+      const entries = direction === 'incoming'
+        ? Object.entries(chunks as Record<string, string>)
+        : (chunks as string[]).map((value, index) => [String(index), value] as const);
+      for (const [indexText, value] of entries) {
+        const index = Number(indexText);
+        if (!Number.isSafeInteger(index) || index < 0 || typeof value !== 'string') continue;
+        const key = chunkKey(this.root, direction, transfer.meta.transferId, index);
+        liveChunkKeys.add(key);
+        if (this.chunkCache.get(key) !== value) {
+          await dbInstance.saveSetting(key, value);
+          this.chunkCache.set(key, value);
+        }
+      }
+    };
+
+    for (const transfer of state.incoming) await save('incoming', transfer);
+    for (const transfer of state.outgoing) await save('outgoing', transfer);
+
+    const previous = await dbInstance.loadSetting<TransferIndex>(`${this.root}:index`);
+    if (previous?.version === 1 && Array.isArray(previous.transfers)) {
+      for (const item of previous.transfers) {
+        if (item.direction !== 'incoming' && item.direction !== 'outgoing') continue;
+        const base = transferKey(this.root, item.direction, item.transferId);
+        const metaKey = `${base}:meta`;
+        if (!liveMetaKeys.has(metaKey)) await dbInstance.deleteSetting(metaKey);
+        const meta = await dbInstance.loadSetting<{ meta?: FileTransferMeta }>(metaKey);
+        const count = meta?.meta?.totalChunks ?? 0;
+        for (let i = 0; i < count; i += 1) {
+          const key = chunkKey(this.root, item.direction, item.transferId, i);
+          if (!liveChunkKeys.has(key)) {
+            await dbInstance.deleteSetting(key);
+            this.chunkCache.delete(key);
+          }
+        }
+      }
+    }
+    await dbInstance.saveSetting(`${this.root}:index`, { version: 1, transfers } satisfies TransferIndex);
+  }
+
+  async clearState(): Promise<void> {
+    if (!dbInstance.isReady()) throw new Error('Secure storage is locked');
+    const index = await dbInstance.loadSetting<TransferIndex>(`${this.root}:index`);
+    if (index?.version === 1 && Array.isArray(index.transfers)) {
+      for (const item of index.transfers) {
+        if (item.direction !== 'incoming' && item.direction !== 'outgoing') continue;
+        const base = transferKey(this.root, item.direction, item.transferId);
+        const meta = await dbInstance.loadSetting<{ meta?: FileTransferMeta }>(`${base}:meta`);
+        await dbInstance.deleteSetting(`${base}:meta`);
+        for (let i = 0; i < (meta?.meta?.totalChunks ?? 0); i += 1) {
+          const key = chunkKey(this.root, item.direction, item.transferId, i);
+          await dbInstance.deleteSetting(key);
+          this.chunkCache.delete(key);
+        }
+      }
+    }
+    await dbInstance.deleteSetting(`${this.root}:index`);
+  }
+}
