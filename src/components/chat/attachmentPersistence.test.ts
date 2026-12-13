@@ -84,6 +84,67 @@ describe('encrypted received attachment persistence', () => {
     expect(second[0]).toBe(17);
   });
 
+  it('preserves a previously committed attachment when a retry fails mid-write', async () => {
+    const store = createStore();
+    const key = await persistReceivedAttachmentChunks(
+      'retry-safe',
+      'original.bin',
+      'application/octet-stream',
+      [new Uint8Array([1, 2, 3, 4])],
+      4,
+      store,
+    );
+    const original = await loadReceivedAttachment(key, store);
+    const originalManifest = store.values.get(key);
+
+    store.saveSetting
+      .mockImplementationOnce(async (chunkKey, value) => { store.values.set(chunkKey, value); })
+      .mockImplementationOnce(async () => { throw new Error('secure storage locked'); });
+
+    await expect(
+      persistReceivedAttachmentChunks(
+        'retry-safe',
+        'replacement.bin',
+        'application/octet-stream',
+        [new Uint8Array(1024 * 1024), new Uint8Array([9])],
+        1024 * 1024 + 1,
+        store,
+      ),
+    ).rejects.toThrow('secure storage locked');
+
+    expect(store.values.get(key)).toEqual(originalManifest);
+    expect(await loadReceivedAttachment(key, store)).toEqual(original);
+  });
+
+  it('replaces the committed manifest only after all new chunks are written', async () => {
+    const store = createStore();
+    const key = await persistReceivedAttachmentChunks(
+      'atomic-replace',
+      'before.bin',
+      'application/octet-stream',
+      [new Uint8Array([1, 2])],
+      2,
+      store,
+    );
+    const oldManifest = store.values.get(key);
+
+    await persistReceivedAttachmentChunks(
+      'atomic-replace',
+      'after.bin',
+      'application/octet-stream',
+      [new Uint8Array([7, 8, 9])],
+      3,
+      store,
+    );
+
+    expect(store.values.get(key)).not.toEqual(oldManifest);
+    expect(await loadReceivedAttachment(key, store)).toEqual({
+      name: 'after.bin',
+      mimeType: 'application/octet-stream',
+      data: new Uint8Array([7, 8, 9]),
+    });
+  });
+
   it('creates a Blob URL directly from chunk views without requiring a contiguous buffer', () => {
     const create = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:chunked-attachment');
     const chunks = [new Uint8Array([1, 2]), new Uint8Array([3, 4, 5])];
@@ -213,6 +274,27 @@ describe('encrypted received attachment persistence', () => {
     expect(store.values.has(key)).toBe(true);
     expect(store.values.has(`${key}:chunk:0`)).toBe(true);
     expect(store.deleteSetting).not.toHaveBeenCalled();
+  });
+
+  it('rejects a manifest that points into another attachment namespace', async () => {
+    const store = createStore();
+    const firstKey = await persistReceivedAttachment(
+      'owner-a', 'a.bin', 'application/octet-stream', new Uint8Array([1]), store,
+    );
+    const secondKey = await persistReceivedAttachment(
+      'owner-b', 'b.bin', 'application/octet-stream', new Uint8Array([2]), store,
+    );
+    const secondPrefix = (store.values.get(secondKey) as { chunkPrefix: string }).chunkPrefix;
+    const firstManifest = store.values.get(firstKey) as { chunkPrefix: string };
+    store.values.set(firstKey, { ...firstManifest, chunkPrefix: secondPrefix });
+
+    expect(await loadReceivedAttachment(firstKey, store)).toBeNull();
+    await expect(deleteReceivedAttachment(firstKey, store)).rejects.toThrow('manifest is invalid');
+    expect(await loadReceivedAttachment(secondKey, store)).toEqual({
+      name: 'b.bin',
+      mimeType: 'application/octet-stream',
+      data: new Uint8Array([2]),
+    });
   });
 
   it('continues to read attachments written by the previous single-record format', async () => {
