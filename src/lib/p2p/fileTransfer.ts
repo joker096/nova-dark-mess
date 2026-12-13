@@ -228,39 +228,118 @@ export class FileTransferManager {
       throw new Error('Invalid persisted transfer state');
     }
 
-    for (const serialized of state.outgoing) {
-      const chunks: string[] = [];
-      for (let i = 0; i < serialized.meta.totalChunks; i++) {
-        chunks.push(serialized.chunks[i] ?? '');
+    // Validate into temporary maps first. A corrupt later record must never
+    // leave a partially restored manager that can overwrite the stored state.
+    const restoredOutgoing = new Map<string, OutgoingTransfer>();
+    const restoredIncoming = new Map<string, IncomingTransfer>();
+    const validateMeta = (meta: FileTransferMeta): void => {
+      if (
+        !meta ||
+        typeof meta.transferId !== 'string' || meta.transferId.length < 1 || meta.transferId.length > 128 ||
+        typeof meta.fileName !== 'string' || meta.fileName.trim().length === 0 || meta.fileName.length > 255 ||
+        typeof meta.sha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(meta.sha256) ||
+        (meta.mimeType !== undefined && (typeof meta.mimeType !== 'string' || meta.mimeType.length > 127)) ||
+        !Number.isSafeInteger(meta.fileSize) || meta.fileSize < 0 || meta.fileSize > this.maxFileSize ||
+        !Number.isSafeInteger(meta.chunkSize) || meta.chunkSize <= 0 || meta.chunkSize > MAX_CHUNK_SIZE ||
+        !Number.isSafeInteger(meta.totalChunks) || meta.totalChunks <= 0 || meta.totalChunks > MAX_CHUNKS ||
+        meta.totalChunks !== Math.max(1, Math.ceil(meta.fileSize / meta.chunkSize))
+      ) {
+        throw new Error('Invalid persisted transfer metadata');
       }
-      this.outgoing.set(serialized.meta.transferId, {
-        meta: serialized.meta,
-        recipient: serialized.recipient,
-        chunks,
-        acked: new Set(serialized.acked),
-        sent: new Set(serialized.sent),
-      });
+    };
+    const expectedChunkLength = (meta: FileTransferMeta, index: number): number =>
+      index === meta.totalChunks - 1
+        ? meta.fileSize - meta.chunkSize * (meta.totalChunks - 1)
+        : meta.chunkSize;
+    const decodeChunk = (encoded: unknown, expectedLength: number): Uint8Array => {
+      if (typeof encoded !== 'string' || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(encoded)) {
+        throw new Error('Invalid persisted chunk encoding');
+      }
+      const decoded = base64ToBuffer(encoded);
+      if (decoded.length !== expectedLength || bufferToBase64(decoded) !== encoded) {
+        throw new Error('Persisted chunk size or encoding mismatch');
+      }
+      return decoded;
+    };
+    const validateIndexes = (indexes: unknown, totalChunks: number): Set<number> => {
+      if (!Array.isArray(indexes)) throw new Error('Invalid persisted chunk index list');
+      const result = new Set<number>();
+      for (const index of indexes) {
+        if (!Number.isSafeInteger(index) || index < 0 || index >= totalChunks || result.has(index)) {
+          throw new Error('Invalid persisted chunk index');
+        }
+        result.add(index);
+      }
+      return result;
+    };
+    const verifyFullPayload = async (meta: FileTransferMeta, chunks: Map<number, Uint8Array>): Promise<void> => {
+      if (chunks.size !== meta.totalChunks) return;
+      const data = new Uint8Array(meta.fileSize);
+      let offset = 0;
+      for (let i = 0; i < meta.totalChunks; i++) {
+        const chunk = chunks.get(i);
+        if (!chunk) throw new Error('Missing persisted chunk');
+        data.set(chunk, offset);
+        offset += chunk.length;
+      }
+      if (offset !== meta.fileSize || (await sha256Hex(data)) !== meta.sha256.toLowerCase()) {
+        throw new Error('Persisted transfer SHA-256 mismatch');
+      }
+    };
+
+    for (const serialized of state.outgoing) {
+      if (!serialized || typeof serialized.recipient !== 'string' || serialized.recipient.length === 0 ||
+          !Array.isArray(serialized.chunks)) {
+        throw new Error('Invalid persisted outgoing transfer');
+      }
+      validateMeta(serialized.meta);
+      const { meta } = serialized;
+      if (serialized.chunks.length !== meta.totalChunks || restoredOutgoing.has(meta.transferId)) {
+        throw new Error('Persisted outgoing chunk count or transfer ID mismatch');
+      }
+      const acked = validateIndexes(serialized.acked, meta.totalChunks);
+      const sent = validateIndexes(serialized.sent, meta.totalChunks);
+      const chunks: string[] = [];
+      const decoded = new Map<number, Uint8Array>();
+      for (let i = 0; i < meta.totalChunks; i++) {
+        const encoded = serialized.chunks[i];
+        const chunk = decodeChunk(encoded, expectedChunkLength(meta, i));
+        chunks.push(encoded);
+        decoded.set(i, chunk);
+      }
+      await verifyFullPayload(meta, decoded);
+      restoredOutgoing.set(meta.transferId, { meta, recipient: serialized.recipient, chunks, acked, sent });
     }
 
     for (const serialized of state.incoming) {
-      const chunks = new Map<number, Uint8Array>();
-      const received = new Set<number>();
-      for (const [indexStr, base64] of Object.entries(serialized.chunks)) {
-        const index = Number(indexStr);
-        if (!Number.isInteger(index)) continue;
-        const chunk = base64ToBuffer(base64);
-        if (chunk) {
-          chunks.set(index, chunk);
-          received.add(index);
-        }
+      if (!serialized || typeof serialized.peer !== 'string' || serialized.peer.length === 0 ||
+          !serialized.chunks || typeof serialized.chunks !== 'object' || Array.isArray(serialized.chunks)) {
+        throw new Error('Invalid persisted incoming transfer');
       }
-      this.incoming.set(serialized.meta.transferId, {
-        meta: serialized.meta,
-        peer: serialized.peer,
-        chunks,
-        received,
-      });
+      validateMeta(serialized.meta);
+      const { meta } = serialized;
+      if (restoredIncoming.has(meta.transferId)) {
+        throw new Error('Duplicate persisted incoming transfer ID');
+      }
+      const received = validateIndexes(serialized.received, meta.totalChunks);
+      const chunks = new Map<number, Uint8Array>();
+      for (const [indexStr, encoded] of Object.entries(serialized.chunks)) {
+        const index = Number(indexStr);
+        if (!Number.isSafeInteger(index) || String(index) !== indexStr || index < 0 ||
+            index >= meta.totalChunks || chunks.has(index) || !received.has(index)) {
+          throw new Error('Invalid persisted incoming chunk index');
+        }
+        chunks.set(index, decodeChunk(encoded, expectedChunkLength(meta, index)));
+      }
+      if (chunks.size !== received.size) {
+        throw new Error('Persisted incoming chunk index mismatch');
+      }
+      await verifyFullPayload(meta, chunks);
+      restoredIncoming.set(meta.transferId, { meta, peer: serialized.peer, chunks, received });
     }
+
+    for (const [id, transfer] of restoredOutgoing) this.outgoing.set(id, transfer);
+    for (const [id, transfer] of restoredIncoming) this.incoming.set(id, transfer);
   }
 
   private async saveState(): Promise<void> {
