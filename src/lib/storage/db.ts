@@ -542,6 +542,18 @@ export class EncryptedDatabase {
     return this.deleteRecord(STORE_SETTINGS, key);
   }
 
+  /** Lists encrypted setting keys and write timestamps without decrypting values. */
+  public async listSettingRecords(prefix: string): Promise<Array<{ key: string; updatedAt: number }>> {
+    if (!this.db || !this.masterKey) throw new Error('DB not initialized');
+    const records = await this.getAllRecords(STORE_SETTINGS);
+    if (this.db === null || this.masterKey === null) {
+      throw new Error('Database connection changed during settings scan.');
+    }
+    return records
+      .filter((record) => typeof record.key === 'string' && record.key.startsWith(prefix))
+      .map((record) => ({ key: record.key, updatedAt: record.updatedAt }));
+  }
+
   private getAllRecords(storeName: string): Promise<StoredEncryptedRecord[]> {
     if (!this.db) return Promise.reject(new Error('DB not initialized'));
     return new Promise((resolve, reject) => {
