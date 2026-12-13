@@ -436,7 +436,13 @@ describe('FileTransferManager', () => {
     let senderState: SerializedTransferState | null = null;
     const receiverPersistence = {
       loadState: vi.fn(async () => receiverState),
-      saveState: vi.fn(async (next: SerializedTransferState) => { receiverState = next; }),
+      saveState: vi.fn(async (next: SerializedTransferState) => {
+        if (next.completedIncoming?.length && next.incoming.length === 0 && failCleanupSnapshot) {
+          failCleanupSnapshot = false;
+          throw new Error('cleanup snapshot lost');
+        }
+        receiverState = next;
+      }),
       clearState: vi.fn(async () => { receiverState = null; }),
     };
     const senderPersistence = {
@@ -447,6 +453,7 @@ describe('FileTransferManager', () => {
     let receiver!: FileTransferManager;
     let sender!: FileTransferManager;
     let failFirstCompletion = true;
+    let failCleanupSnapshot = true;
     const onCompleteChunks = vi.fn();
     const receiverSend = vi.fn(async (_peer: string, message: FileTransferMessage) => {
       if (message.type === 'file_complete' && failFirstCompletion) {
@@ -474,6 +481,9 @@ describe('FileTransferManager', () => {
     expect(sender.getOutgoing(id)?.acked.size).toBe(1);
     expect(receiver.getIncoming(id)).toBeUndefined();
     expect(receiverState?.completedIncoming).toHaveLength(1);
+    // Simulate a crash after the receipt was saved but before the redundant
+    // incoming chunk snapshot could be removed from persistent state.
+    expect(receiverState?.incoming).toHaveLength(1);
     expect(receiverSend.mock.calls.filter(([, message]) => message.type === 'file_complete')).toHaveLength(1);
     expect(onCompleteChunks).toHaveBeenCalledOnce();
 
