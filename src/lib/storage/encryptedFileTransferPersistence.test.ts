@@ -411,7 +411,22 @@ describe('EncryptedFileTransferPersistence', () => {
       totalChunks: 2,
       sha256: 'a'.repeat(64),
     };
-    records.set(`${root}:index`, { version: 1, transfers: [{ direction: 'incoming', transferId: 'transfer-1' }] });
+    const completedReceipt = {
+      meta: {
+        transferId: 'already-completed',
+        fileName: 'done.bin',
+        fileSize: 4,
+        chunkSize: 4,
+        totalChunks: 1,
+        sha256: 'e'.repeat(64),
+      },
+      peer: 'peer-fingerprint',
+    };
+    records.set(`${root}:index`, {
+      version: 1,
+      transfers: [{ direction: 'incoming', transferId: 'transfer-1' }],
+      completedIncoming: [completedReceipt],
+    });
     records.set(`${base}:meta`, { meta, peer: 'peer-fingerprint', received: [0, 1] });
     records.set(`${base}:chunk:0`, 'YWJjZA==');
     records.set(`${base}:chunk:1`, 'ZWZnaA==');
@@ -430,6 +445,7 @@ describe('EncryptedFileTransferPersistence', () => {
       expect(records.has(`${base}:chunk:1`)).toBe(false);
       const restoredV2 = await new EncryptedFileTransferPersistence(chatId).loadState();
       expect(restoredV2?.incoming[0].chunks).toEqual({ '0': 'YWJjZA==', '1': 'ZWZnaA==' });
+      expect(restoredV2?.completedIncoming).toEqual([completedReceipt]);
     } finally {
       vi.unstubAllGlobals();
     }
@@ -613,5 +629,35 @@ describe('EncryptedFileTransferPersistence', () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+
+  it('rejects legacy outgoing acknowledgements for chunks never sent', async () => {
+    const chatId = 'legacy-unsent-ack';
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(chatId));
+    const fingerprint = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+    const root = `p2p_file_transfer_v1:${fingerprint}`;
+    const base = `${root}:outgoing:legacy-outgoing`;
+    const meta = {
+      transferId: 'legacy-outgoing',
+      fileName: 'sample.bin',
+      fileSize: 4,
+      chunkSize: 4,
+      totalChunks: 1,
+      sha256: 'f'.repeat(64),
+    };
+    records.set(`${root}:index`, {
+      version: 1,
+      transfers: [{ direction: 'outgoing', transferId: 'legacy-outgoing' }],
+    });
+    records.set(`${base}:meta`, {
+      meta,
+      recipient: 'peer-fingerprint',
+      acked: [0],
+      sent: [],
+    });
+    records.set(`${base}:chunk:0`, 'YWJjZA==');
+
+    await expect(new EncryptedFileTransferPersistence(chatId).loadState())
+      .rejects.toThrow('Invalid persisted outgoing transfer metadata');
   });
 });
