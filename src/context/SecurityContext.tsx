@@ -178,7 +178,6 @@ async function initializeVaultDatabase(passphrase: string, salt: Uint8Array): Pr
   const masterKey = await deriveKeyFromRandomSecret(passphrase, salt);
   dbInstance.close();
   await dbInstance.initializeWithKey(masterKey);
-  await dbInstance.purgeExpiredMessages();
 }
 
 async function getOrCreateStorageCredentials(): Promise<{ passphrase: string; salt: Uint8Array }> {
