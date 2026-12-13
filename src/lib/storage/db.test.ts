@@ -86,6 +86,26 @@ describe('EncryptedDatabase', () => {
     expect(JSON.parse(messages[0])).toEqual({ text: 'hello' });
   });
 
+  it('upserts a retried received-file message by its stable transfer ID', async () => {
+    const db = await openDb();
+    const messageId = 'received-file-transfer-retry';
+    await db.saveEncryptedMessage('chat-1', messageId, JSON.stringify({
+      kind: 'chat-message-v1',
+      message: { id: messageId, document: { name: 'first.bin', storageKey: 'received_attachment_v2:transfer-retry' } },
+    }));
+    await db.saveEncryptedMessage('chat-1', messageId, JSON.stringify({
+      kind: 'chat-message-v1',
+      message: { id: messageId, document: { name: 'first.bin', storageKey: 'received_attachment_v2:transfer-retry' } },
+    }));
+
+    const messages = await db.getEncryptedMessages('chat-1');
+    expect(messages).toHaveLength(1);
+    expect(JSON.parse(messages[0])).toMatchObject({
+      kind: 'chat-message-v1',
+      message: { id: messageId },
+    });
+  });
+
   it('batch writes and reads multiple records in one transaction', async () => {
     const db = await openDb();
     await db.batchPutEncryptedRecords('encrypted_messages', [
