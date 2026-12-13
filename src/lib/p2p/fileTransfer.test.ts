@@ -464,6 +464,30 @@ describe('FileTransferManager persistence (cross-restart resumption)', () => {
     expect(restored.getAllTransferIds()).toHaveLength(0);
   });
 
+  it('refuses to restore an incoming transfer whose received index has no stored chunk', async () => {
+    const p = makePersistence();
+    const receiver = new FileTransferManager({ chunkSize: 4, persistence: p });
+    const meta = {
+      transferId: 'incoming-corrupt',
+      fileName: 'restore.bin',
+      fileSize: 8,
+      chunkSize: 4,
+      totalChunks: 2,
+      sha256: '9c56cc51b374c3ba189210d5b6d4bf57790d351c96c47c02190ecf1e430635ab',
+    };
+    await receiver.handleIncoming('peer', { type: 'file_meta', meta });
+    await receiver.handleIncoming('peer', {
+      type: 'file_chunk', transferId: meta.transferId, index: 0, data: btoa('abcd'),
+    });
+    const saved = p.getState()!;
+    delete saved.incoming[0].chunks['0'];
+
+    const restored = new FileTransferManager({ persistence: p });
+    await expect(restored.startTransfer('peer', 'new.bin', encoder.encode('new')))
+      .rejects.toThrow(/index mismatch/i);
+    expect(restored.getAllTransferIds()).toHaveLength(0);
+  });
+
   it('resumes outgoing transfer by re-sending un-acked chunks', async () => {
     const p = makePersistence();
     const send = vi.fn();
