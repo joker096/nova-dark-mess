@@ -187,8 +187,12 @@ export async function compressVideo(
         }
       };
       video.onended = () => {
-        if (recorder!.state !== 'inactive') recorder!.stop();
-        finish();
+        try {
+          if (recorder!.state !== 'inactive') recorder!.stop();
+          finish();
+        } catch {
+          finish(new Error('Video recorder could not stop cleanly'));
+        }
       };
 
       try {
