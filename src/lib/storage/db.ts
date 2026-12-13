@@ -547,19 +547,28 @@ export class EncryptedDatabase {
     const db = this.db;
     const masterKey = this.masterKey;
     if (!db || !masterKey) throw new Error('DB not initialized');
-    const records = await new Promise<StoredEncryptedRecord[]>((resolve, reject) => {
+    const records = await new Promise<Array<{ key: string; updatedAt: number }>>((resolve, reject) => {
       const tx = db.transaction(STORE_SETTINGS, 'readonly');
-      const request = tx.objectStore(STORE_SETTINGS).getAll();
-      request.onsuccess = () => resolve(request.result as StoredEncryptedRecord[]);
+      const request = tx.objectStore(STORE_SETTINGS).openCursor();
+      const matches: Array<{ key: string; updatedAt: number }> = [];
+      request.onsuccess = () => {
+        const cursor = request.result;
+        if (!cursor) return;
+        const record = cursor.value as StoredEncryptedRecord;
+        if (typeof record.key === 'string' && record.key.startsWith(prefix)) {
+          matches.push({ key: record.key, updatedAt: record.updatedAt });
+        }
+        cursor.continue();
+      };
       request.onerror = () => reject(request.error);
+      tx.oncomplete = () => resolve(matches);
       tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error ?? new Error('Settings scan aborted'));
     });
     if (this.db !== db || this.masterKey !== masterKey) {
       throw new Error('Database connection changed during settings scan.');
     }
-    return records
-      .filter((record) => typeof record.key === 'string' && record.key.startsWith(prefix))
-      .map((record) => ({ key: record.key, updatedAt: record.updatedAt }));
+    return records;
   }
 
   private getAllRecords(storeName: string): Promise<StoredEncryptedRecord[]> {
