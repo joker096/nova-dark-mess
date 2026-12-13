@@ -33,11 +33,12 @@ export const THEME_OPTIONS: Array<{ value: 'light' | 'dark' | 'system'; icon: Re
 export const CHAT_COLOR_OPTIONS: Array<{
   value: 'default' | 'sapphire' | 'amethyst' | 'emerald';
   grad: string;
+  color: string;
 }> = [
-  { value: 'default', grad: 'from-[var(--chat-theme-default-from)] to-[var(--chat-theme-default-to)]' },
-  { value: 'sapphire', grad: 'from-[var(--chat-theme-sapphire-from)] to-[var(--chat-theme-sapphire-to)]' },
-  { value: 'amethyst', grad: 'from-[var(--chat-theme-amethyst-from)] to-[var(--chat-theme-amethyst-to)]' },
-  { value: 'emerald', grad: 'from-[var(--chat-theme-emerald-from)] to-[var(--chat-theme-emerald-to)]' },
+  { value: 'default', color: 'var(--chat-theme-default-to)', grad: 'from-[var(--chat-theme-default-from)] to-[var(--chat-theme-default-to)]' },
+  { value: 'sapphire', color: 'var(--chat-theme-sapphire-to)', grad: 'from-[var(--chat-theme-sapphire-from)] to-[var(--chat-theme-sapphire-to)]' },
+  { value: 'amethyst', color: 'var(--chat-theme-amethyst-to)', grad: 'from-[var(--chat-theme-amethyst-from)] to-[var(--chat-theme-amethyst-to)]' },
+  { value: 'emerald', color: 'var(--chat-theme-emerald-to)', grad: 'from-[var(--chat-theme-emerald-from)] to-[var(--chat-theme-emerald-to)]' },
 ];
 
 export function loadSavedCloudUrl(): string {
