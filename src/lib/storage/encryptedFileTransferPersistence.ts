@@ -67,9 +67,18 @@ export class EncryptedFileTransferPersistence {
       incoming: [],
       ...(index.completedIncoming ? { completedIncoming: index.completedIncoming } : {}),
     };
+    const indexedTransferIds = new Set<string>();
     for (const item of index.transfers) {
-      if ((item.direction !== 'incoming' && item.direction !== 'outgoing') ||
-          typeof item.transferId !== 'string' || item.transferId.length > 128) continue;
+      if (!item || typeof item !== 'object' ||
+          (item.direction !== 'incoming' && item.direction !== 'outgoing') ||
+          typeof item.transferId !== 'string' || item.transferId.length < 1 || item.transferId.length > 128) {
+        throw new Error('Invalid persisted transfer index entry');
+      }
+      const transferIdentity = `${item.direction}:${item.transferId}`;
+      if (indexedTransferIds.has(transferIdentity)) {
+        throw new Error('Duplicate persisted transfer index entry');
+      }
+      indexedTransferIds.add(transferIdentity);
       const base = transferKey(root, item.direction, item.transferId);
       const record = await dbInstance.loadSetting<TransferRecord>(`${base}:meta`);
       const meta = record?.meta;
