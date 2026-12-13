@@ -13,6 +13,7 @@ import {
   Plus,
   Minus,
   Share2,
+  Download,
   Sparkles,
 } from 'lucide-react';
 import { ChatMessage, SharedMediaItem } from '../types/messenger';
@@ -20,6 +21,7 @@ import { KATIE_SHARED_MEDIA, CONTACT_PROFILES } from '../data/mockMessengerData'
 import { LazyMedia } from './LazyMedia';
 import { createThumbnail } from '../lib/media/imageThumbnail';
 import { useLanguage } from '../context/LanguageContext';
+import { downloadMedia } from '../lib/media/downloadMedia';
 
 interface SharedMediaSectionProps {
   messages: ChatMessage[];
@@ -488,6 +490,23 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
             </div>
 
             <div className="flex items-center gap-2">
+              <button
+                onClick={async (e) => {
+                  e.stopPropagation();
+                  try {
+                    const result = await downloadMedia(activeLightboxItem.url);
+                    showToast(result === 'downloaded' ? 'Download started' : 'Opening media link');
+                  } catch {
+                    showToast('Unable to download this media');
+                  }
+                }}
+                className="w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer"
+                title="Download media"
+                aria-label="Download media"
+              >
+                <Download className="w-3.5 h-3.5" />
+              </button>
+
               <button
                 onClick={(e) => {
                   e.stopPropagation();
