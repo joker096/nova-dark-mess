@@ -170,7 +170,7 @@ describe('EncryptedFileTransferPersistence', () => {
     records.delete(missingChunkKey!);
 
     await expect(new EncryptedFileTransferPersistence('chat-A').loadState())
-      .rejects.toThrow('missing a required chunk');
+      .rejects.toThrow('missing or corrupted');
   });
 
   it('fails closed on a malformed index entry instead of silently dropping the transfer', async () => {
@@ -183,7 +183,7 @@ describe('EncryptedFileTransferPersistence', () => {
     records.set(indexKey!, index);
 
     await expect(new EncryptedFileTransferPersistence('chat-A').loadState())
-      .rejects.toThrow('Invalid persisted transfer index entry');
+      .rejects.toThrow('Invalid persisted transfer generation entry');
   });
 
   it('rejects duplicate index entries instead of restoring duplicate transfer records', async () => {
