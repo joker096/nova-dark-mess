@@ -173,6 +173,21 @@ describe('EncryptedFileTransferPersistence', () => {
       .rejects.toThrow('missing or corrupted');
   });
 
+  it('rejects a chunk whose content no longer matches its immutable digest', async () => {
+    await new EncryptedFileTransferPersistence('chat-A').saveState(state({ '0': 'YWJjZA==' }));
+    const indexKey = [...records.keys()].find((key) => key.endsWith(':index'));
+    const index = records.get(indexKey!) as {transfers:Array<{direction:string;transferId:string;generation:string}>};
+    const entry = index.transfers[0];
+    const metaKey = [...records.keys()].find((key) => key.includes(`:g2:${entry.generation}:`) && key.endsWith(':meta'));
+    const metadata = records.get(metaKey!) as {chunkRefs:Record<string,string>};
+    const digest = metadata.chunkRefs['0'];
+    const root = indexKey!.slice(0, -':index'.length);
+    records.set(`${root}:chunk:${digest}`, 'YWJjZQ==');
+
+    await expect(new EncryptedFileTransferPersistence('chat-A').loadState())
+      .rejects.toThrow('missing or corrupted');
+  });
+
   it('fails closed on a malformed index entry instead of silently dropping the transfer', async () => {
     const persistence = new EncryptedFileTransferPersistence('chat-A');
     await persistence.saveState(state({ '0': 'YWJjZA==' }));
