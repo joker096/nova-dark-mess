@@ -18,6 +18,8 @@ interface StoredAttachmentManifestV2 {
   size: number;
   chunkBytes: number;
   chunkCount: number;
+  /** Chunk namespace committed by this manifest; absent on legacy v2 records. */
+  chunkPrefix?: string;
 }
 
 interface StoredAttachmentV1 {
@@ -72,7 +74,11 @@ function isManifest(value: unknown): value is StoredAttachmentManifestV2 {
     manifest.chunkBytes === CHUNK_BYTES &&
     Number.isSafeInteger(manifest.chunkCount) &&
     (manifest.chunkCount as number) === Math.ceil((manifest.size as number) / CHUNK_BYTES) &&
-    (manifest.chunkCount as number) <= Math.ceil(MAX_ATTACHMENT_BYTES / CHUNK_BYTES);
+    (manifest.chunkCount as number) <= Math.ceil(MAX_ATTACHMENT_BYTES / CHUNK_BYTES) &&
+    (manifest.chunkPrefix === undefined ||
+      (typeof manifest.chunkPrefix === 'string' &&
+        manifest.chunkPrefix.startsWith(ATTACHMENT_KEY_PREFIX) &&
+        manifest.chunkPrefix.length <= ATTACHMENT_KEY_PREFIX.length + 160));
 }
 
 export async function persistReceivedAttachment(
@@ -88,6 +94,8 @@ export async function persistReceivedAttachment(
 
   const key = attachmentStorageKey(transferId);
   const chunkCount = Math.ceil(data.byteLength / CHUNK_BYTES);
+  const previousManifest = await store.loadSetting<StoredAttachmentManifestV2>(key);
+  const stagingPrefix = `${key}:staging:${crypto.randomUUID()}`;
   const manifest: StoredAttachmentManifestV2 = {
     version: 2,
     name: name.slice(0, 255),
@@ -95,6 +103,7 @@ export async function persistReceivedAttachment(
     size: data.byteLength,
     chunkBytes: CHUNK_BYTES,
     chunkCount,
+    chunkPrefix: stagingPrefix,
   };
 
   // Write bounded chunks first and the manifest last. The manifest is the
@@ -103,7 +112,7 @@ export async function persistReceivedAttachment(
     for (let index = 0; index < chunkCount; index += 1) {
       const start = index * CHUNK_BYTES;
       const chunk = data.subarray(start, Math.min(start + CHUNK_BYTES, data.byteLength));
-      await store.saveSetting(chunkStorageKey(key, index), {
+      await store.saveSetting(chunkStorageKey(stagingPrefix, index), {
         version: 1,
         index,
         byteLength: chunk.byteLength,
@@ -114,11 +123,19 @@ export async function persistReceivedAttachment(
   } catch (error) {
     await Promise.all(
       Array.from({ length: chunkCount }, (_, index) =>
-        store.deleteSetting(chunkStorageKey(key, index)).catch(() => undefined),
+        store.deleteSetting(chunkStorageKey(stagingPrefix, index)).catch(() => undefined),
       ),
     );
-    await store.deleteSetting(key).catch(() => undefined);
     throw error;
+  }
+
+  if (isManifest(previousManifest)) {
+    const previousPrefix = previousManifest.chunkPrefix ?? key;
+    if (previousPrefix !== stagingPrefix) {
+      await Promise.all(Array.from({ length: previousManifest.chunkCount }, (_, index) =>
+        store.deleteSetting(chunkStorageKey(previousPrefix, index)).catch(() => undefined),
+      ));
+    }
   }
 
   return key;
@@ -146,6 +163,8 @@ export async function persistReceivedAttachmentChunks(
 
   const key = attachmentStorageKey(transferId);
   const chunkCount = Math.ceil(size / CHUNK_BYTES);
+  const previousManifest = await store.loadSetting<StoredAttachmentManifestV2>(key);
+  const stagingPrefix = `${key}:staging:${crypto.randomUUID()}`;
   const manifest: StoredAttachmentManifestV2 = {
     version: 2,
     name: name.slice(0, 255),
@@ -153,13 +172,14 @@ export async function persistReceivedAttachmentChunks(
     size,
     chunkBytes: CHUNK_BYTES,
     chunkCount,
+    chunkPrefix: stagingPrefix,
   };
   const staging = new Uint8Array(CHUNK_BYTES);
   let stagingLength = 0;
   let chunkIndex = 0;
 
   const writeChunk = async (bytes: Uint8Array): Promise<void> => {
-    await store.saveSetting(chunkStorageKey(key, chunkIndex), {
+    await store.saveSetting(chunkStorageKey(stagingPrefix, chunkIndex), {
       version: 1,
       index: chunkIndex,
       byteLength: bytes.byteLength,
@@ -188,13 +208,21 @@ export async function persistReceivedAttachmentChunks(
   } catch (error) {
     await Promise.all(
       Array.from({ length: chunkCount }, (_, index) =>
-        store.deleteSetting(chunkStorageKey(key, index)).catch(() => undefined),
+        store.deleteSetting(chunkStorageKey(stagingPrefix, index)).catch(() => undefined),
       ),
     );
-    await store.deleteSetting(key).catch(() => undefined);
     throw error;
   } finally {
     staging.fill(0);
+  }
+
+  if (isManifest(previousManifest)) {
+    const previousPrefix = previousManifest.chunkPrefix ?? key;
+    if (previousPrefix !== stagingPrefix) {
+      await Promise.all(Array.from({ length: previousManifest.chunkCount }, (_, index) =>
+        store.deleteSetting(chunkStorageKey(previousPrefix, index)).catch(() => undefined),
+      ));
+    }
   }
 
   return key;
@@ -241,7 +269,7 @@ export async function loadReceivedAttachment(
       index: number;
       byteLength: number;
       base64: string;
-    }>(chunkStorageKey(key, index));
+    }>(chunkStorageKey(manifest.chunkPrefix ?? key, index));
     const expectedLength = Math.min(CHUNK_BYTES, manifest.size - index * CHUNK_BYTES);
     if (!chunkRecord || chunkRecord.version !== 1 || chunkRecord.index !== index ||
         chunkRecord.byteLength !== expectedLength || typeof chunkRecord.base64 !== 'string' ||
