@@ -252,6 +252,39 @@ describe('encrypted received attachment persistence', () => {
     expect([...store.values.keys()].some((storedKey) => storedKey.startsWith(`${key}:staging:`))).toBe(false);
   });
 
+  it('keeps the previous attachment when a manifest write is rejected before commit', async () => {
+    const store = createStore();
+    const key = await persistReceivedAttachmentChunks(
+      'manifest-not-committed',
+      'original.bin',
+      'application/octet-stream',
+      [new Uint8Array([1, 2, 3])],
+      3,
+      store,
+    );
+    const original = await loadReceivedAttachment(key, store);
+    const originalSave = store.saveSetting.getMockImplementation()!;
+    store.saveSetting.mockImplementation(async (savedKey, value) => {
+      if (savedKey === key) throw new Error('manifest write rejected before commit');
+      return originalSave(savedKey, value);
+    });
+
+    await expect(persistReceivedAttachmentChunks(
+      'manifest-not-committed',
+      'replacement.bin',
+      'application/octet-stream',
+      [new Uint8Array([8, 9])],
+      2,
+      store,
+    )).rejects.toThrow('manifest write rejected before commit');
+
+    expect(await loadReceivedAttachment(key, store)).toEqual(original);
+    const committed = store.values.get(key) as { chunkPrefix: string };
+    expect([...store.values.keys()].filter((storedKey) =>
+      storedKey.startsWith(`${key}:staging:`) && storedKey.endsWith(':chunk:0'),
+    )).toEqual([`${committed.chunkPrefix}:chunk:0`]);
+  });
+
   it('treats a manifest write that rejects after commit as committed', async () => {
     const store = createStore();
     const key = attachmentStorageKey('ambiguous-commit');
