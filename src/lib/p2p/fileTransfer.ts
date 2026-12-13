@@ -78,6 +78,13 @@ export interface SerializedTransferState {
   version: 1;
   outgoing: SerializedOutgoingTransfer[];
   incoming: SerializedIncomingTransfer[];
+  /** Durable completion receipts let peers retry file_complete after a restart. */
+  completedIncoming?: SerializedCompletedIncomingTransfer[];
+}
+
+export interface SerializedCompletedIncomingTransfer {
+  meta: FileTransferMeta;
+  peer: string;
 }
 
 export interface SerializedOutgoingTransfer {
@@ -149,6 +156,16 @@ function sha256Hex(data: Uint8Array): string {
     .join('');
 }
 
+function sameTransferMeta(left: FileTransferMeta, right: FileTransferMeta): boolean {
+  return left.transferId === right.transferId &&
+    left.fileName === right.fileName &&
+    left.fileSize === right.fileSize &&
+    left.chunkSize === right.chunkSize &&
+    left.totalChunks === right.totalChunks &&
+    left.sha256.toLowerCase() === right.sha256.toLowerCase() &&
+    left.mimeType === right.mimeType;
+}
+
 function sha256HexChunks(chunks: Iterable<Uint8Array>): string {
   const hash = sha256.create();
   for (const chunk of chunks) hash.update(chunk);
@@ -169,6 +186,7 @@ export class FileTransferManager {
 
   private readonly outgoing = new Map<string, OutgoingTransfer>();
   private readonly incoming = new Map<string, IncomingTransfer>();
+  private readonly completedIncoming = new Map<string, SerializedCompletedIncomingTransfer>();
 
   private savePending: Promise<void> | null = null;
   private saveAgain = false;
@@ -214,6 +232,7 @@ export class FileTransferManager {
     const ids = new Set<string>();
     for (const id of this.outgoing.keys()) ids.add(id);
     for (const id of this.incoming.keys()) ids.add(id);
+    for (const id of this.completedIncoming.keys()) ids.add(id);
     return Array.from(ids);
   }
 
@@ -222,6 +241,11 @@ export class FileTransferManager {
    * is sent to the peer requesting missing chunks. */
   public async resumeTransfer(transferId: string): Promise<void> {
     await this.stateReady;
+    const completed = this.completedIncoming.get(transferId);
+    if (completed) {
+      await this.sendToPeer?.(completed.peer, { type: 'file_complete', transferId });
+      return;
+    }
     const outgoing = this.outgoing.get(transferId);
     if (outgoing) {
       // Re-send metadata first: the previous attempt may have failed before
@@ -264,6 +288,7 @@ export class FileTransferManager {
   public async clearAllTransfers(): Promise<void> {
     await this.stateReady;
     this.outgoing.clear();
+    this.completedIncoming.clear();
     for (const transfer of this.incoming.values()) {
       transfer.abortController.abort();
       transfer.chunks.clear();
@@ -282,7 +307,8 @@ export class FileTransferManager {
     // list: that could overwrite recoverable work when another transfer starts.
     const state = await this.persistence.loadState();
     if (!state) return;
-    if (state.version !== 1 || !Array.isArray(state.incoming) || !Array.isArray(state.outgoing)) {
+    if (state.version !== 1 || !Array.isArray(state.incoming) || !Array.isArray(state.outgoing) ||
+        (state.completedIncoming !== undefined && !Array.isArray(state.completedIncoming))) {
       throw new Error('Invalid persisted transfer state');
     }
 
@@ -290,6 +316,7 @@ export class FileTransferManager {
     // leave a partially restored manager that can overwrite the stored state.
     const restoredOutgoing = new Map<string, OutgoingTransfer>();
     const restoredIncoming = new Map<string, IncomingTransfer>();
+    const restoredCompletedIncoming = new Map<string, SerializedCompletedIncomingTransfer>();
     const validateMeta = (meta: FileTransferMeta): void => {
       if (
         !meta ||
@@ -369,6 +396,20 @@ export class FileTransferManager {
       restoredOutgoing.set(meta.transferId, { meta, recipient: serialized.recipient, chunks, acked, sent });
     }
 
+    for (const serialized of state.completedIncoming ?? []) {
+      if (!serialized || typeof serialized.peer !== 'string' || serialized.peer.length === 0) {
+        throw new Error('Invalid persisted completed transfer receipt');
+      }
+      validateMeta(serialized.meta);
+      if (restoredCompletedIncoming.has(serialized.meta.transferId)) {
+        throw new Error('Duplicate persisted completed transfer receipt');
+      }
+      restoredCompletedIncoming.set(serialized.meta.transferId, {
+        meta: serialized.meta,
+        peer: serialized.peer,
+      });
+    }
+
     for (const serialized of state.incoming) {
       if (!serialized || typeof serialized.peer !== 'string' || serialized.peer.length === 0 ||
           !serialized.chunks || typeof serialized.chunks !== 'object' || Array.isArray(serialized.chunks)) {
@@ -405,7 +446,19 @@ export class FileTransferManager {
     }
 
     for (const [id, transfer] of restoredOutgoing) this.outgoing.set(id, transfer);
-    for (const [id, transfer] of restoredIncoming) this.incoming.set(id, transfer);
+    for (const [id, transfer] of restoredIncoming) {
+      const completed = restoredCompletedIncoming.get(id);
+      if (completed) {
+        if (completed.peer !== transfer.peer || !sameTransferMeta(completed.meta, transfer.meta)) {
+          throw new Error('Persisted completion receipt does not match incoming transfer');
+        }
+        // The receipt is the durable source of truth. The incoming snapshot may
+        // be from the crash window between receipt persistence and chunk cleanup.
+        continue;
+      }
+      this.incoming.set(id, transfer);
+    }
+    for (const [id, receipt] of restoredCompletedIncoming) this.completedIncoming.set(id, receipt);
   }
 
   private async saveState(): Promise<void> {
@@ -437,6 +490,7 @@ export class FileTransferManager {
       version: 1,
       outgoing: [],
       incoming: [],
+      completedIncoming: Array.from(this.completedIncoming.values()),
     };
 
     for (const [_transferId, transfer] of this.outgoing) {
@@ -578,6 +632,22 @@ export class FileTransferManager {
           }
           return;
         }
+        const completed = this.completedIncoming.get(meta.transferId);
+        if (completed) {
+          if (completed.peer !== from || !sameTransferMeta(completed.meta, meta)) {
+            this.onError?.(new Error('Completed transfer metadata or peer mismatch'), meta.transferId);
+            await this.sendToPeer?.(from, {
+              type: 'file_abort',
+              transferId: meta.transferId,
+              reason: 'completed transfer metadata mismatch',
+            });
+            return;
+          }
+          // The receiver already durably stored this file. Replay the terminal
+          // receipt instead of creating an empty transfer after a lost ACK.
+          await this.sendToPeer?.(from, { type: 'file_complete', transferId: meta.transferId });
+          return;
+        }
         if (this.incoming.has(meta.transferId)) {
           const incoming = this.incoming.get(meta.transferId)!;
           if (incoming.peer !== from) {
@@ -588,15 +658,7 @@ export class FileTransferManager {
             });
             return;
           }
-          const existingMeta = incoming.meta;
-          const metadataMatches =
-            existingMeta.transferId === meta.transferId &&
-            existingMeta.fileName === meta.fileName &&
-            existingMeta.fileSize === meta.fileSize &&
-            existingMeta.chunkSize === meta.chunkSize &&
-            existingMeta.totalChunks === meta.totalChunks &&
-            existingMeta.sha256.toLowerCase() === meta.sha256.toLowerCase() &&
-            existingMeta.mimeType === meta.mimeType;
+          const metadataMatches = sameTransferMeta(incoming.meta, meta);
           if (!metadataMatches) {
             this.onError?.(new Error('Transfer metadata changed during resume'), meta.transferId);
             await this.sendToPeer?.(from, {
@@ -795,6 +857,10 @@ export class FileTransferManager {
         break;
       }
       case 'file_abort': {
+        // A completed attachment is durable and must not be removed by a late
+        // cancellation or delayed abort from the sender.
+        const completed = this.completedIncoming.get(message.transferId);
+        if (completed) return;
         const outgoing = this.outgoing.get(message.transferId);
         const incoming = this.incoming.get(message.transferId);
         if ((outgoing && outgoing.recipient !== from) || (incoming && incoming.peer !== from)) return;
@@ -953,28 +1019,49 @@ export class FileTransferManager {
       orderedChunks.length = 0;
       return;
     }
-    // Do not discard the verified payload until the completion ACK is actually
-    // queued. If the transport is offline, retain a durable retry snapshot.
+    // Persist a terminal receipt before acknowledging completion. If the
+    // file_complete message is lost, a restarted receiver can replay it when
+    // the sender retries file_meta, even though all chunks were already ACKed.
+    const receipt: SerializedCompletedIncomingTransfer = { meta, peer: incoming.peer };
+    this.completedIncoming.set(meta.transferId, receipt);
+    while (this.completedIncoming.size > 256) {
+      const oldest = this.completedIncoming.keys().next().value;
+      if (oldest) this.completedIncoming.delete(oldest);
+    }
     try {
-      await this.sendToPeer?.(incoming.peer, { type: 'file_complete', transferId: meta.transferId });
+      await this.markDirty();
     } catch (error) {
+      this.completedIncoming.delete(meta.transferId);
       incoming.encodedChunks = new Map(
         Array.from(incoming.chunks, ([index, chunk]) => [index, bufferToBase64(chunk)]),
       );
       this.onError?.(
-        error instanceof Error ? error : new Error('Unable to acknowledge completed file'),
+        error instanceof Error ? error : new Error('Unable to persist completed transfer receipt'),
         meta.transferId,
       );
       await this.markDirty().catch(() => undefined);
       orderedChunks.length = 0;
       return;
     }
+
+    // The receipt is now durable; chunks can be released before network I/O.
     orderedChunks.length = 0;
     incoming.chunks.clear();
     incoming.encodedChunks.clear();
     incoming.received.clear();
     this.incoming.delete(meta.transferId);
-    await this.markDirty();
+    await this.markDirty().catch((error) => {
+      this.onError?.(error instanceof Error ? error : new Error('Unable to persist transfer cleanup'), meta.transferId);
+    });
+
+    try {
+      await this.sendToPeer?.(incoming.peer, { type: 'file_complete', transferId: meta.transferId });
+    } catch (error) {
+      this.onError?.(
+        error instanceof Error ? error : new Error('Unable to acknowledge completed file'),
+        meta.transferId,
+      );
+    }
   }
 
   /**
