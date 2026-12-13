@@ -9,6 +9,7 @@ export interface EncryptedAttachmentStore {
   saveSetting(key: string, value: unknown): Promise<void>;
   loadSetting<T>(key: string): Promise<T | null>;
   deleteSetting(key: string): Promise<void>;
+  listSettingRecords?(prefix: string): Promise<Array<{ key: string; updatedAt: number }>>;
 }
 
 interface StoredAttachmentManifestV2 {
@@ -411,4 +412,82 @@ export function createAttachmentObjectUrl(
   // Blob copies the view's bytes internally; avoid an additional full-size
   // Uint8Array.slice() allocation for large attachments.
   return URL.createObjectURL(new Blob([data as unknown as BlobPart], { type: mimeType }));
+}
+
+
+const ORPHAN_STAGING_RETENTION_MS = 7 * 24 * 60 * 60 * 1000;
+let orphanChunkCleanupInFlight: Promise<number> | null = null;
+
+/**
+ * Removes only old, unreferenced staging chunks. It deliberately does not
+ * delete manifests: a manifest may still be referenced by an older transfer
+ * record or backup that is not visible to this component.
+ */
+export async function cleanupOrphanedAttachmentChunks(
+  store: EncryptedAttachmentStore = dbInstance,
+  now = Date.now(),
+  retentionMs = ORPHAN_STAGING_RETENTION_MS,
+): Promise<number> {
+  if (!store.listSettingRecords) return 0;
+  if (orphanChunkCleanupInFlight) return orphanChunkCleanupInFlight;
+
+  const cleanup = (async () => {
+    if (!Number.isFinite(now) || !Number.isFinite(retentionMs) || retentionMs < 0) {
+      throw new Error('Invalid orphan attachment cleanup age');
+    }
+    const records = await store.listSettingRecords(ATTACHMENT_KEY_PREFIX);
+    const namespaces = new Map<string, { ownerKey: string; keys: string[]; oldestUpdatedAt: number }>();
+
+    for (const record of records) {
+      const match = /^(received_attachment_v2:.+):staging:([a-f0-9]{32}|[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}):chunk:(\\d+)$/.exec(record.key);
+      if (!match || !Number.isFinite(record.updatedAt) || record.updatedAt <= 0) continue;
+      const ownerKey = match[1];
+      const stagingPrefix = `${ownerKey}:staging:${match[2]}`;
+      const current = namespaces.get(stagingPrefix);
+      if (current) {
+        current.keys.push(record.key);
+        current.oldestUpdatedAt = Math.min(current.oldestUpdatedAt, record.updatedAt);
+      } else {
+        namespaces.set(stagingPrefix, {
+          ownerKey,
+          keys: [record.key],
+          oldestUpdatedAt: record.updatedAt,
+        });
+      }
+    }
+
+    let deletedCount = 0;
+    for (const [stagingPrefix, namespace] of namespaces) {
+      // If any chunk is recent, treat the whole namespace as active.
+      const newestUpdatedAt = Math.max(...namespace.keys.map((key) =>
+        records.find((record) => record.key === key)?.updatedAt ?? now,
+      ));
+      if (newestUpdatedAt > now - retentionMs) continue;
+
+      let manifest: StoredAttachmentManifestV2 | null;
+      try {
+        manifest = await store.loadSetting<StoredAttachmentManifestV2>(namespace.ownerKey);
+      } catch (error) {
+        console.warn('Skipping orphan attachment namespace after manifest read failure:', stagingPrefix, error);
+        continue;
+      }
+      if (manifest !== null) {
+        // A corrupt or unsupported manifest is not evidence that the chunks
+        // are orphaned. Fail closed and leave the namespace for diagnostics.
+        if (!isManifest(manifest, namespace.ownerKey)) continue;
+        if ((manifest.chunkPrefix ?? namespace.ownerKey) === stagingPrefix) continue;
+      }
+
+      const results = await Promise.allSettled(namespace.keys.map((key) => store.deleteSetting(key)));
+      deletedCount += results.filter((result) => result.status === 'fulfilled').length;
+    }
+    return deletedCount;
+  })();
+
+  orphanChunkCleanupInFlight = cleanup;
+  try {
+    return await cleanup;
+  } finally {
+    if (orphanChunkCleanupInFlight === cleanup) orphanChunkCleanupInFlight = null;
+  }
 }
