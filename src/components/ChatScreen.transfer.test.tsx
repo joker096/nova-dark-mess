@@ -5,7 +5,7 @@ import { render, screen, fireEvent, act, waitFor } from '@testing-library/react'
 import { ChatScreen } from './ChatScreen';
 
 const { sendP2pMessage } = vi.hoisted(() => ({
-  sendP2pMessage: vi.fn(async () => true),
+  sendP2pMessage: vi.fn(async (_peerFingerprint: string, _payload: string) => true),
 }));
 
 vi.mock('../context/LanguageContext', () => ({
