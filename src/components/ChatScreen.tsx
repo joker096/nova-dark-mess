@@ -268,6 +268,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const activeChatIdRef = useRef(chatId);
   activeChatIdRef.current = chatId;
   const isChatMountedRef = useRef(true);
+  const resumedFileManagersRef = useRef<WeakSet<FileTransferManager>>(new WeakSet());
   useEffect(() => {
     isChatMountedRef.current = true;
     return () => { isChatMountedRef.current = false; };
@@ -609,12 +610,16 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   }, [chatId, p2pManager, t]);
   fileManagerRef.current = fileTransferManager;
   useEffect(() => {
+    // React StrictMode may replay effects for the same mounted manager.
+    // Resume once per instance; closing the view must not interrupt durable
+    // attachment persistence, only its UI callbacks are detached above.
+    if (resumedFileManagersRef.current.has(fileTransferManager)) return;
+    resumedFileManagersRef.current.add(fileTransferManager);
     void fileTransferManager.resumeAllTransfers().catch((error) => {
       if (isChatMountedRef.current && activeChatIdRef.current === chatId) {
         triggerPinnedToast(t('chat.fileTransferFailed') + ': ' + (error instanceof Error ? error.message : String(error)));
       }
     });
-    return () => fileTransferManager.dispose();
   }, [fileTransferManager, chatId, t]);
 
   useEffect(() => {
