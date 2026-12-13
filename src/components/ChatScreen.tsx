@@ -950,7 +950,9 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       }).then(async () => {
         // Sweep abandoned staging namespaces only after expired-message
         // recovery has committed its tombstones and removed attachment refs.
-        await cleanupOrphanedAttachmentChunks();
+        await cleanupOrphanedAttachmentChunks().catch((error: unknown) => {
+          console.warn('Orphan attachment cleanup deferred:', error);
+        });
         return dbInstance.getEncryptedMessages(chatId);
       }).then(async (records) => {
         // Deletion tombstones survive process death. Retry attachment cleanup
