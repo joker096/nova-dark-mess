@@ -3,6 +3,7 @@ import type {
   FileTransferMeta,
   SerializedIncomingTransfer,
   SerializedOutgoingTransfer,
+  SerializedCompletedIncomingTransfer,
   SerializedTransferState,
 } from '../p2p/fileTransfer';
 
@@ -12,6 +13,8 @@ type Direction = 'incoming' | 'outgoing';
 interface TransferIndex {
   version: 1;
   transfers: Array<{ direction: Direction; transferId: string }>;
+  /** Durable receipts for completed incoming transfers awaiting peer acknowledgement. */
+  completedIncoming?: SerializedCompletedIncomingTransfer[];
 }
 type TransferRecord = Omit<SerializedIncomingTransfer, 'chunks'> | Omit<SerializedOutgoingTransfer, 'chunks'>;
 
@@ -46,11 +49,24 @@ export class EncryptedFileTransferPersistence {
     const root = await this.root;
     const index = await dbInstance.loadSetting<TransferIndex>(`${root}:index`);
     if (!index) return null;
-    if (index.version !== 1 || !Array.isArray(index.transfers) || index.transfers.length > 64) {
+    if (index.version !== 1 || !Array.isArray(index.transfers) || index.transfers.length > 64 ||
+        (index.completedIncoming !== undefined &&
+          (!Array.isArray(index.completedIncoming) || index.completedIncoming.length > 256 ||
+           index.completedIncoming.some((item) =>
+             !item || typeof item !== 'object' || !item.meta ||
+             typeof item.meta.transferId !== 'string' || item.meta.transferId.length < 1 ||
+             item.meta.transferId.length > 128 ||
+             typeof item.peer !== 'string' || item.peer.length < 1 || item.peer.length > 256
+           )))) {
       throw new Error('Invalid persisted transfer index');
     }
 
-    const state: SerializedTransferState = { version: 1, outgoing: [], incoming: [] };
+    const state: SerializedTransferState = {
+      version: 1,
+      outgoing: [],
+      incoming: [],
+      ...(index.completedIncoming ? { completedIncoming: index.completedIncoming } : {}),
+    };
     for (const item of index.transfers) {
       if ((item.direction !== 'incoming' && item.direction !== 'outgoing') ||
           typeof item.transferId !== 'string' || item.transferId.length > 128) continue;
@@ -109,6 +125,10 @@ export class EncryptedFileTransferPersistence {
 
   async saveState(state: SerializedTransferState): Promise<void> {
     if (!dbInstance.isReady()) throw new Error('Secure storage is locked');
+    if (state.completedIncoming !== undefined &&
+        (!Array.isArray(state.completedIncoming) || state.completedIncoming.length > 256)) {
+      throw new Error('Invalid completed transfer receipts');
+    }
     const root = await this.root;
     const transfers: TransferIndex['transfers'] = [];
     const liveChunkKeys = new Set<string>();
@@ -144,7 +164,11 @@ export class EncryptedFileTransferPersistence {
     // Commit the new index before deleting records it no longer references.
     // If the process stops during cleanup, only unreachable old records remain;
     // the durable index can never point at chunks already deleted by this pass.
-    await dbInstance.saveSetting(indexKey, { version: 1, transfers } satisfies TransferIndex);
+    await dbInstance.saveSetting(indexKey, {
+      version: 1,
+      transfers,
+      ...(state.completedIncoming?.length ? { completedIncoming: state.completedIncoming } : {}),
+    } satisfies TransferIndex);
 
     if (previous?.version === 1 && Array.isArray(previous.transfers)) {
       for (const item of previous.transfers) {
