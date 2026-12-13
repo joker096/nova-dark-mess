@@ -259,6 +259,12 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const groupMembersKey = (isGroupChat ? chatItem?.members ?? [] : []).join('|');
   const localFingerprint = identity?.fingerprint ?? 'nova_pk_local_group';
 
+  const receivedFileUrlsRef = useRef<Set<string>>(new Set());
+  useEffect(() => () => {
+    receivedFileUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+    receivedFileUrlsRef.current.clear();
+  }, []);
+
   const [messages, setMessages] = useState<ChatMessage[]>(() => {
     return (CONVERSATION_HISTORIES[chatId] ?? []).map((msg, idx) => {
       if (idx === 1) {
@@ -499,7 +505,33 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         setFileTransfer((current) =>
           current?.id === result.transferId ? null : current,
         );
-        triggerPinnedToast(`${t('chat.fileVerified')} · ${result.fileName}`);
+        const mimeType = result.mimeType || 'application/octet-stream';
+        const objectUrl = URL.createObjectURL(new Blob([result.data], { type: mimeType }));
+        receivedFileUrlsRef.current.add(objectUrl);
+        const extension = result.fileName.split('.').pop()?.toLowerCase();
+        const documentType: DocumentAttachment['type'] =
+          extension === 'pdf' ? 'pdf'
+          : extension === 'doc' || extension === 'docx' ? 'doc'
+          : extension === 'xls' || extension === 'xlsx' ? 'sheet'
+          : extension === 'zip' || extension === 'rar' ? 'zip'
+          : 'other';
+        const receivedMessage: ChatMessage = {
+          id: \`received-file-\${result.transferId}\`,
+          senderId: 'other',
+          document: {
+            name: result.fileName,
+            size: \`\${(result.data.byteLength / (1024 * 1024)).toFixed(1)} MB\`,
+            type: documentType,
+            url: objectUrl,
+          },
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          isRead: false,
+          createdAt: Date.now(),
+        };
+        setMessages((current) => current.some((message) => message.id === receivedMessage.id)
+          ? current
+          : [...current, receivedMessage]);
+        triggerPinnedToast(\`\${t('chat.fileVerified')} · \${result.fileName}\`);
       },
       onError: (error, transferId) => {
         setFileTransfer((current) =>
@@ -3207,7 +3239,7 @@ const longPressTimerRef = useRef<number | null>(null);
             reader.onerror = () => reject(reader.error ?? new Error('Unable to read selected file'));
             reader.readAsArrayBuffer(file);
           });
-      await fileTransferManager.startTransfer(peerFingerprint, file.name, new Uint8Array(buffer));
+      await fileTransferManager.startTransfer(peerFingerprint, file.name, new Uint8Array(buffer), file.type);
     } catch (error) {
       triggerPinnedToast(
         `${t('chat.fileTransferFailed')}: ${error instanceof Error ? error.message : file.name}`,
@@ -3215,8 +3247,18 @@ const longPressTimerRef = useRef<number | null>(null);
     }
   };
 
-  const handleDownloadDocument = (docName: string) => {
-    triggerPinnedToast(`Select the original file to transfer: ${docName}`);
+  const handleDownloadDocument = (attachment: DocumentAttachment) => {
+    if (!attachment.url) {
+      triggerPinnedToast(t('chat.fileUnavailableOnDevice', { defaultValue: 'File is not available on this device' }));
+      return;
+    }
+    const link = document.createElement('a');
+    link.href = attachment.url;
+    link.download = attachment.name;
+    link.rel = 'noopener';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
   };
 
   const handleSendAttachmentFromModal = (payload: {
@@ -4420,7 +4462,7 @@ const longPressTimerRef = useRef<number | null>(null);
                             </div>
                             <button
                               type="button"
-                              onClick={() => handleDownloadDocument(msg.document!.name)}
+                              onClick={() => handleDownloadDocument(msg.document!)}
                               className="p-1.5 rounded-lg bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] transition cursor-pointer active:scale-95"
                               title="Download document"
                             >
