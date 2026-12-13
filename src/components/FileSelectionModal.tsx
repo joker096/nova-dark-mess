@@ -28,6 +28,7 @@ interface FileSelectionModalProps {
   onStageAttachment: (payload: {
     images?: string[];
     document?: DocumentAttachment;
+    files?: File[];
     file?: File;
   }) => void;
 }
