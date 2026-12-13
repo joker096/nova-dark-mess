@@ -883,14 +883,12 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           const storageKey = message.document?.storageKey;
           if (!storageKey) {
             if (!message.document?.url) return message;
-            const { url: _staleUrl, ...document } = message.document;
-            return { ...message, document };
+            return { ...message, document: { ...message.document, url: undefined } };
           }
           try {
             const attachment = await loadReceivedAttachment(storageKey);
             if (!attachment) {
-              const { url: _staleUrl, ...document } = message.document!;
-              return { ...message, document };
+              return { ...message, document: { ...message.document!, url: undefined } };
             }
             const url = createAttachmentObjectUrl(attachment.data, attachment.mimeType);
             if (!active) {
