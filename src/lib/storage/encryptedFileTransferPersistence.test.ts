@@ -182,6 +182,32 @@ describe('EncryptedFileTransferPersistence', () => {
       .rejects.toThrow('missing a required chunk');
   });
 
+  it('fails closed on a malformed index entry instead of silently dropping the transfer', async () => {
+    const persistence = new EncryptedFileTransferPersistence('chat-A');
+    await persistence.saveState(state({ '0': 'YWJjZA==' }));
+    const indexKey = [...records.keys()].find((key) => key.endsWith(':index'));
+    expect(indexKey).toBeDefined();
+    const index = records.get(indexKey!) as { version: number; transfers: unknown[] };
+    index.transfers[0] = { direction: 'unknown', transferId: 'transfer-1' };
+    records.set(indexKey!, index);
+
+    await expect(new EncryptedFileTransferPersistence('chat-A').loadState())
+      .rejects.toThrow('Invalid persisted transfer index entry');
+  });
+
+  it('rejects duplicate index entries instead of restoring duplicate transfer records', async () => {
+    const persistence = new EncryptedFileTransferPersistence('chat-A');
+    await persistence.saveState(state({ '0': 'YWJjZA==' }));
+    const indexKey = [...records.keys()].find((key) => key.endsWith(':index'));
+    expect(indexKey).toBeDefined();
+    const index = records.get(indexKey!) as { version: number; transfers: unknown[] };
+    index.transfers.push(index.transfers[0]);
+    records.set(indexKey!, index);
+
+    await expect(new EncryptedFileTransferPersistence('chat-A').loadState())
+      .rejects.toThrow('Duplicate persisted transfer index entry');
+  });
+
   it('fails closed while secure storage is locked', async () => {
     ready.mockReturnValue(false);
     const persistence = new EncryptedFileTransferPersistence('chat-A');
