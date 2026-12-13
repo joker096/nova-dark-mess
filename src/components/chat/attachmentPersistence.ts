@@ -187,7 +187,7 @@ export async function persistReceivedAttachmentChunks(
     await store.saveSetting(key, manifest);
   } catch (error) {
     await Promise.all(
-      Array.from({ length: chunkIndex }, (_, index) =>
+      Array.from({ length: chunkCount }, (_, index) =>
         store.deleteSetting(chunkStorageKey(key, index)).catch(() => undefined),
       ),
     );
