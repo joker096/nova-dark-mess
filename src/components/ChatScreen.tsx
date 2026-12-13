@@ -88,6 +88,7 @@ import { ChatHeader } from './chat/ChatHeader';
 import { ChatAttachmentMenu } from './chat/ChatAttachmentMenu';
 import { ChatEmojiQuickBar } from './chat/ChatEmojiQuickBar';
 import { parseDeletedChatMessageTombstone, parsePersistedChatMessage, serializeDeletedChatMessageTombstone } from './chat/messagePersistence';
+import { cleanupExpiredChatMessage } from './chat/expiredMessageCleanup';
 import { ChatTimelineDivider } from './chat/ChatTimelineDivider';
 import { ChatMessageStateRow } from './chat/ChatMessageStateRow';
 import { MessageStatus } from './chat/MessageStatus';
@@ -960,18 +961,13 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         );
         await Promise.all(expiredMessages.map(async (message) => {
           try {
-            // Commit the same durable marker used by explicit deletion before
-            // removing attachment bytes. If either cleanup step fails, the
-            // marker remains for the next chat restore.
-            await dbInstance.saveEncryptedMessage(
-              chatId,
-              message.id,
-              serializeDeletedChatMessageTombstone(message.id, message.document?.storageKey),
-            );
-            if (message.document?.storageKey) {
-              await deleteReceivedAttachment(message.document.storageKey);
-            }
-            await dbInstance.deleteEncryptedMessage(message.id);
+            await cleanupExpiredChatMessage(chatId, message, {
+              isReady: () => dbInstance.isReady(),
+              saveEncryptedMessage: (targetChatId, messageId, payload) =>
+                dbInstance.saveEncryptedMessage(targetChatId, messageId, payload),
+              deleteAttachment: (storageKey) => deleteReceivedAttachment(storageKey),
+              deleteEncryptedMessage: (messageId) => dbInstance.deleteEncryptedMessage(messageId),
+            });
           } catch (error) {
             console.warn('Expired message cleanup retry failed:', error);
           }
@@ -1248,14 +1244,13 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         }
         void (async () => {
           try {
-            if (!dbInstance.isReady()) throw new Error('Secure storage is locked; expiry cleanup is deferred');
-            await dbInstance.saveEncryptedMessage(
-              chatId,
-              message.id,
-              serializeDeletedChatMessageTombstone(message.id, attachmentStorageKey),
-            );
-            if (attachmentStorageKey) await deleteReceivedAttachment(attachmentStorageKey);
-            await dbInstance.deleteEncryptedMessage(message.id);
+            await cleanupExpiredChatMessage(chatId, message, {
+              isReady: () => dbInstance.isReady(),
+              saveEncryptedMessage: (targetChatId, messageId, payload) =>
+                dbInstance.saveEncryptedMessage(targetChatId, messageId, payload),
+              deleteAttachment: (storageKey) => deleteReceivedAttachment(storageKey),
+              deleteEncryptedMessage: (messageId) => dbInstance.deleteEncryptedMessage(messageId),
+            });
           } catch (error) {
             console.error('Expired message storage cleanup failed:', error);
             if (active) {
