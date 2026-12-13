@@ -1384,6 +1384,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const [stagedAttachment, setStagedAttachment] = useState<{
     images?: string[];
     document?: DocumentAttachment;
+    files?: File[];
     file?: File;
   } | null>(null);
   const [isEmojiPickerOpen, setIsEmojiPickerOpen] = useState(false);
@@ -3212,9 +3213,11 @@ const longPressTimerRef = useRef<number | null>(null);
     text?: string;
     images?: string[];
     document?: DocumentAttachment;
+    files?: File[];
     file?: File;
   }) => {
     if (payload.file) void startLocalFileTransfer(payload.file);
+    payload.files?.forEach((file) => void startLocalFileTransfer(file));
     const messageId = 'm-' + Date.now();
     const newMessage: ChatMessage = {
       id: messageId,
@@ -3387,6 +3390,7 @@ const longPressTimerRef = useRef<number | null>(null);
       });
     }
     if (currentAttachment?.file) void startLocalFileTransfer(currentAttachment.file);
+    currentAttachment?.files?.forEach((file) => void startLocalFileTransfer(file));
     // Bot typing indicator: when chatting with a bot, show "typing" briefly
     // to simulate the bot composing a reply (receipts path reused per B2).
     if (botId) {
