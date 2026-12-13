@@ -43,6 +43,15 @@ export interface FileTransferResult {
   mimeType?: string;
 }
 
+export interface FileTransferChunkResult {
+  transferId: string;
+  fileName: string;
+  chunks: readonly Uint8Array[];
+  size: number;
+  sha256: string;
+  mimeType?: string;
+}
+
 export interface FileTransferOptions {
   chunkSize?: number;
   /** Hard cap for both outgoing and incoming files. Defaults to 100 MB. */
@@ -50,6 +59,8 @@ export interface FileTransferOptions {
   sendToPeer?: (peerFingerprint: string, message: FileTransferMessage) => void | Promise<void>;
   onProgress?: (progress: FileTransferProgress) => void;
   onComplete?: (result: FileTransferResult) => void | Promise<void>;
+  /** Receives verified chunk views without allocating a contiguous whole-file buffer. */
+  onCompleteChunks?: (result: FileTransferChunkResult) => void | Promise<void>;
   onError?: (error: Error, transferId?: string) => void;
   /** Persistence layer for surviving app restarts. When provided, transfer state
    * is saved after every mutation and restored on construction. */
@@ -145,6 +156,7 @@ export class FileTransferManager {
   private readonly sendToPeer?: FileTransferOptions['sendToPeer'];
   private readonly onProgress?: FileTransferOptions['onProgress'];
   private readonly onComplete?: FileTransferOptions['onComplete'];
+  private readonly onCompleteChunks?: FileTransferOptions['onCompleteChunks'];
   private readonly onError?: FileTransferOptions['onError'];
   private readonly persistence?: FileTransferOptions['persistence'];
 
@@ -163,6 +175,7 @@ export class FileTransferManager {
     this.sendToPeer = options.sendToPeer;
     this.onProgress = options.onProgress;
     this.onComplete = options.onComplete;
+    this.onCompleteChunks = options.onCompleteChunks;
     this.onError = options.onError;
     this.persistence = options.persistence;
 
@@ -820,37 +833,41 @@ export class FileTransferManager {
       return;
     }
 
-    // Allocate the callback payload only after every chunk passed the
-    // incremental SHA-256 check. The per-chunk buffers are released as soon
-    // as the verified bytes have been copied into this single destination.
-    const trimmed = new Uint8Array(meta.fileSize);
-    let offset = 0;
-    for (const chunk of orderedChunks) {
-      trimmed.set(chunk, offset);
-      offset += chunk.byteLength;
-    }
-    incoming.chunks.clear();
-    incoming.encodedChunks.clear();
-    incoming.received.clear();
-    orderedChunks.length = 0;
-
-    // The verified contiguous buffer is now the sole payload needed by
-    // onComplete.
-
+    // Prefer the chunk callback when available: it can persist bounded chunks
+    // and build a Blob without allocating a second contiguous file-sized buffer.
+    // Keep the legacy callback for existing consumers that require Uint8Array.
     try {
-      await this.onComplete?.({
-        transferId: meta.transferId,
-        fileName: meta.fileName,
-        data: trimmed,
-        sha256: hash,
-        mimeType: meta.mimeType,
-      });
+      if (this.onCompleteChunks) {
+        await this.onCompleteChunks({
+          transferId: meta.transferId,
+          fileName: meta.fileName,
+          chunks: orderedChunks,
+          size: actualSize,
+          sha256: hash,
+          mimeType: meta.mimeType,
+        });
+      } else {
+        const trimmed = new Uint8Array(meta.fileSize);
+        let offset = 0;
+        for (const chunk of orderedChunks) {
+          trimmed.set(chunk, offset);
+          offset += chunk.byteLength;
+        }
+        await this.onComplete?.({
+          transferId: meta.transferId,
+          fileName: meta.fileName,
+          data: trimmed,
+          sha256: hash,
+          mimeType: meta.mimeType,
+        });
+      }
     } catch (error) {
-      const reason = error instanceof Error ? error.message : 'attachment persistence failed';
+      orderedChunks.length = 0;
       incoming.chunks.clear();
       incoming.encodedChunks.clear();
       incoming.received.clear();
       this.incoming.delete(meta.transferId);
+      const reason = error instanceof Error ? error.message : 'attachment persistence failed';
       this.onError?.(error instanceof Error ? error : new Error(reason), meta.transferId);
       await this.markDirty().catch(() => undefined);
       try {
@@ -860,6 +877,10 @@ export class FileTransferManager {
       }
       return;
     }
+    orderedChunks.length = 0;
+    incoming.chunks.clear();
+    incoming.encodedChunks.clear();
+    incoming.received.clear();
 
     await this.sendToPeer?.(incoming.peer, { type: 'file_complete', transferId: meta.transferId });
     incoming.chunks.clear();
