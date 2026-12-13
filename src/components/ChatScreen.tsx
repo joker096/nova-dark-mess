@@ -608,7 +608,14 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     return manager;
   }, [chatId, p2pManager, t]);
   fileManagerRef.current = fileTransferManager;
-  useEffect(() => () => fileTransferManager.dispose(), [fileTransferManager]);
+  useEffect(() => {
+    void fileTransferManager.resumeAllTransfers().catch((error) => {
+      if (isChatMountedRef.current && activeChatIdRef.current === chatId) {
+        triggerPinnedToast(t('chat.fileTransferFailed') + ': ' + (error instanceof Error ? error.message : String(error)));
+      }
+    });
+    return () => fileTransferManager.dispose();
+  }, [fileTransferManager, chatId, t]);
 
   useEffect(() => {
     if (!isRoomChannelSupported()) return;
