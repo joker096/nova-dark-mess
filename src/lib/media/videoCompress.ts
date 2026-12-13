@@ -120,6 +120,9 @@ export async function compressVideo(
     );
 
     if (width === video.videoWidth && height === video.videoHeight) return file;
+    if (!Number.isFinite(video.duration) || video.duration <= 0) {
+      throw new Error('Invalid video duration');
+    }
 
     const canvas = document.createElement('canvas');
     canvas.width = width;
@@ -196,7 +199,10 @@ export async function compressVideo(
       };
 
       try {
-        video.currentTime = 0;
+        // Assign a non-zero timestamp: seeking to the already-current 0s can
+        // be a no-op in WebViews and never emit `seeked`, leaving compression
+        // pending forever. Start at the first frame interval instead.
+        video.currentTime = Math.min(1 / fps, video.duration);
       } catch {
         finish(new Error('Video seek failed'));
       }
