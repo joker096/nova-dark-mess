@@ -422,6 +422,43 @@ describe('ChatScreen - send button interactions', () => {
     expect((input as HTMLInputElement).value).toBe('');
   });
 
+  it('sends once for a normal pointer press without opening send options', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
+    renderChat();
+    const input = screen.getByPlaceholderText('chat.typeMessage');
+    fireEvent.change(input, { target: { value: 'Pointer sent message' } });
+    const sendButton = screen.getByTitle('common.send');
+
+    await act(async () => {
+      fireEvent.pointerDown(sendButton, { button: 0, buttons: 1, pointerId: 1, pointerType: 'touch' });
+      fireEvent.pointerUp(sendButton, { button: 0, buttons: 0, pointerId: 1, pointerType: 'touch' });
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(screen.getAllByText('Pointer sent message')).toHaveLength(1);
+    expect(screen.queryByRole('menu', { name: 'chat.sendOptions.title' })).toBeNull();
+    expect((input as HTMLInputElement).value).toBe('');
+  });
+
+  it('opens send options on long press without sending the draft', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
+    renderChat();
+    const input = screen.getByPlaceholderText('chat.typeMessage');
+    fireEvent.change(input, { target: { value: 'Keep this as a draft' } });
+    const sendButton = screen.getByTitle('common.send');
+
+    await act(async () => {
+      fireEvent.pointerDown(sendButton, { button: 0, buttons: 1, pointerId: 1, pointerType: 'touch' });
+      vi.advanceTimersByTime(500);
+    });
+    expect(screen.getByRole('menu', { name: 'chat.sendOptions.title' })).toBeTruthy();
+
+    fireEvent.pointerUp(sendButton, { button: 0, buttons: 0, pointerId: 1, pointerType: 'touch' });
+    expect(screen.queryByText('Keep this as a draft')).toBeNull();
+    expect((input as HTMLInputElement).value).toBe('Keep this as a draft');
+  });
+
   it('does not send on right click', () => {
     renderChat();
     const input = screen.getByPlaceholderText('chat.typeMessage');
