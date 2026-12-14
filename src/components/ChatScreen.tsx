@@ -2632,7 +2632,7 @@ const longPressTimerRef = useRef<number | null>(null);
   const handleSendPointerDown = (e: React.PointerEvent) => {
     if (e.button !== 0 || e.isPrimary === false) return;
     clearSendPointerGesture();
-    const anchor = e.currentTarget;
+    const anchor = e.currentTarget as HTMLElement;
     sendPointerIdRef.current = e.pointerId;
     isSendPointerPressedRef.current = true;
     isSendLongPressTriggeredRef.current = false;
@@ -5029,7 +5029,7 @@ const longPressTimerRef = useRef<number | null>(null);
                           </div>
                           <button
                             type="button"
-                            onClick={() => handleDownloadDocument(msg.document!.name)}
+                            onClick={() => handleDownloadDocument(msg.document!)}
                             className="p-1.5 rounded-lg bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:scale-95"
                             title="Download document"
                           >
