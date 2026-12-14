@@ -57,25 +57,23 @@ describe('createThumbnail', () => {
       toDataURL: vi.fn(() => 'data:image/jpeg;base64,abc123'),
     } as unknown as HTMLCanvasElement;
 
-    mockImage = {
+    class StubImage {
+      constructor() {
+        return mockImage;
+      }
+    }
+    // Instance of the stubbed HTMLImageElement so `instanceof` checks pass.
+    mockImage = Object.assign(Object.create(StubImage.prototype), {
       complete: false,
       naturalWidth: 800,
       naturalHeight: 600,
       onload: null as any,
       onerror: null as any,
       src: '',
-    } as unknown as HTMLImageElement & { complete: boolean };
+    }) as HTMLImageElement & { complete: boolean };
 
-    vi.stubGlobal('HTMLImageElement', class {
-      constructor() {
-        return mockImage;
-      }
-    });
-    vi.stubGlobal('Image', class {
-      constructor() {
-        return mockImage;
-      }
-    });
+    vi.stubGlobal('HTMLImageElement', StubImage);
+    vi.stubGlobal('Image', StubImage);
     vi.stubGlobal('URL', {
       createObjectURL: vi.fn(() => 'blob:mock-url'),
       revokeObjectURL: vi.fn(),

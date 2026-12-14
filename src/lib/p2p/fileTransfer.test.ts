@@ -92,7 +92,7 @@ describe('FileTransferManager', () => {
       for (const chunk of chunks) await receiver.handleIncoming('peer', chunk);
 
       expect(onComplete).toHaveBeenCalledOnce();
-      expect(onComplete.mock.calls[0][0].data).toEqual(payload);
+      expect(Array.from(onComplete.mock.calls[0][0].data as Uint8Array)).toEqual(Array.from(payload));
       expect(onComplete.mock.calls[0][0].transferId).toBe(id);
       expect(digestSpy).not.toHaveBeenCalled();
     } finally {
@@ -109,9 +109,17 @@ describe('FileTransferManager', () => {
     const meta = messages.find((message) => message.type === 'file_meta')!;
     const chunks = messages.filter((message) => message.type === 'file_chunk');
     let encodedCacheAtCallback = -1;
+    let reconstructed = new Uint8Array(0);
     let receiver!: FileTransferManager;
-    const onCompleteChunks = vi.fn(async (_result: FileTransferChunkResult) => {
+    const onCompleteChunks = vi.fn(async (result: FileTransferChunkResult) => {
       encodedCacheAtCallback = receiver.getIncoming(id)?.encodedChunks.size ?? -1;
+      // Chunk views are released after the callback returns, so copy now.
+      reconstructed = new Uint8Array(result.size);
+      let offset = 0;
+      for (const chunk of result.chunks) {
+        reconstructed.set(chunk, offset);
+        offset += chunk.byteLength;
+      }
     });
     const onComplete = vi.fn();
     receiver = new FileTransferManager({
@@ -129,24 +137,18 @@ describe('FileTransferManager', () => {
     expect(encodedCacheAtCallback).toBe(0);
     expect(receiver.getAllTransferIds()).not.toContain(id);
     const result = onCompleteChunks.mock.calls[0][0];
-    const reconstructed = new Uint8Array(result.size);
-    let offset = 0;
-    for (const chunk of result.chunks) {
-      reconstructed.set(chunk, offset);
-      offset += chunk.byteLength;
-    }
-    expect(reconstructed).toEqual(payload);
+    expect(Array.from(reconstructed)).toEqual(Array.from(payload));
     expect(result.size).toBe(payload.byteLength);
     expect(result.transferId).toBe(id);
     expect(result.sha256).toBe(meta.meta.sha256);
   });
 
-  it('releases incoming chunk buffers before durable attachment persistence', async () => {
+  it('drops the encoded chunk cache before durable attachment persistence', async () => {
     const send = vi.fn();
     let transferId = '';
     let receiver!: FileTransferManager;
     const onComplete = vi.fn(async () => {
-      expect(receiver.getIncoming(transferId)?.chunks.size).toBe(0);
+      expect(receiver.getIncoming(transferId)?.encodedChunks.size).toBe(0);
     });
     const sender = new FileTransferManager({ chunkSize: 4, sendToPeer: send });
     receiver = new FileTransferManager({ chunkSize: 4, sendToPeer: send, onComplete });
@@ -370,7 +372,7 @@ describe('FileTransferManager', () => {
     expect(send.mock.calls.filter(([, message]) => message.type === 'file_complete' && message.transferId === id)).toHaveLength(1);
   });
 
-  it('retains verified chunks when the completion acknowledgement cannot be sent', async () => {
+  it('replays the durable receipt when the completion acknowledgement cannot be sent', async () => {
     let failCompletion = true;
     const send = vi.fn(async (_peer: string, message: FileTransferMessage) => {
       if (message.type === 'file_complete' && failCompletion) {
@@ -389,17 +391,19 @@ describe('FileTransferManager', () => {
     await receiver.handleIncoming('peer', { type: 'file_meta', meta: meta.meta });
     await receiver.handleIncoming('peer', chunk);
 
-    expect(receiver.getIncoming(id)?.received.size).toBe(1);
-    expect(receiver.getIncoming(id)?.encodedChunks.get(0)).toBe(chunk.data);
+    // The receipt is durable before network I/O, so the buffers are released
+    // even though the acknowledgement failed.
+    expect(receiver.getIncoming(id)).toBeUndefined();
     expect(onError).toHaveBeenCalledWith(expect.objectContaining({ message: 'peer offline' }), id);
 
-    await receiver.resumeAllTransfers();
+    // The sender retries file_meta; the receiver replays the terminal receipt.
+    await receiver.handleIncoming('peer', { type: 'file_meta', meta: meta.meta });
 
     expect(receiver.getIncoming(id)).toBeUndefined();
     expect(send.mock.calls.filter(([, message]) => message.type === 'file_complete' && message.transferId === id)).toHaveLength(2);
   });
 
-  it('retries finalization when the final chunk ACK is lost and the sender retransmits', async () => {
+  it('re-acknowledges and replays the receipt when the final chunk ACK is lost and the sender retransmits', async () => {
     let failAck = true;
     let failComplete = true;
     const send = vi.fn(async (_peer: string, message: FileTransferMessage) => {
@@ -430,16 +434,17 @@ describe('FileTransferManager', () => {
     await receiver.handleIncoming('peer', chunk);
 
     expect(onCompleteChunks).toHaveBeenCalledOnce();
-    expect(receiver.getIncoming(id)?.received.size).toBe(1);
+    expect(receiver.getIncoming(id)).toBeUndefined();
     expect(send.mock.calls.some(([, message]) => message.type === 'file_complete' && message.transferId === id)).toBe(true);
 
-    // The sender retries because it never received the chunk ACK. This
-    // duplicate must ACK and re-run the still-pending finalization.
-    await receiver.handleIncoming('peer', chunk);
+    // The sender retries because it never received the chunk ACK. The
+    // transfer is already durably complete, so the receiver replays its
+    // receipt for the sender's retried file_meta without finalizing again.
+    await receiver.handleIncoming('peer', { type: 'file_meta', meta: meta.meta });
 
-    expect(onCompleteChunks).toHaveBeenCalledTimes(2);
+    expect(onCompleteChunks).toHaveBeenCalledTimes(1);
     expect(receiver.getIncoming(id)).toBeUndefined();
-    expect(send.mock.calls.filter(([, message]) => message.type === 'file_ack' && message.transferId === id)).toHaveLength(2);
+    expect(send.mock.calls.filter(([, message]) => message.type === 'file_ack' && message.transferId === id)).toHaveLength(1);
     expect(send.mock.calls.filter(([, message]) => message.type === 'file_complete' && message.transferId === id)).toHaveLength(2);
   });
 
@@ -842,26 +847,22 @@ describe('FileTransferManager', () => {
   });
 
   it('acknowledges duplicate chunks so a lost ACK does not stall the sender', async () => {
+    const senderSend = vi.fn();
+    const sender = new FileTransferManager({ chunkSize: 4, sendToPeer: senderSend });
+    const id = await sender.startTransfer('peer', 'a.bin', encoder.encode('abcdefgh'));
+    const messages = senderSend.mock.calls.map(([, message]) => message);
+    const meta = messages.find((message): message is Extract<FileTransferMessage, { type: 'file_meta' }> => message.type === 'file_meta')!;
+    const chunk = messages.find((message): message is Extract<FileTransferMessage, { type: 'file_chunk' }> => message.type === 'file_chunk')!;
     const send = vi.fn();
-    const manager = new FileTransferManager({ sendToPeer: send });
-    const meta = {
-      transferId: 'duplicate-chunk',
-      fileName: 'a.bin',
-      fileSize: 4,
-      chunkSize: 4,
-      totalChunks: 1,
-      sha256: '0'.repeat(64),
-    };
-    await manager.handleIncoming('peer', { type: 'file_meta', meta });
-    send.mockClear();
-    const chunk = { type: 'file_chunk' as const, transferId: meta.transferId, index: 0, data: btoa('abcd') };
+    const manager = new FileTransferManager({ chunkSize: 4, sendToPeer: send });
+    await manager.handleIncoming('peer', { type: 'file_meta', meta: meta.meta });
     await manager.handleIncoming('peer', chunk);
     send.mockClear();
     await manager.handleIncoming('peer', chunk);
     expect(send).toHaveBeenCalledWith('peer', {
       type: 'file_ack',
-      transferId: meta.transferId,
-      index: 0,
+      transferId: id,
+      index: chunk.index,
     });
   });
 
