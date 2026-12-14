@@ -430,7 +430,7 @@ describe('ChatScreen - send button interactions', () => {
     const sendButton = screen.getByTitle('common.send');
 
     await act(async () => {
-      fireEvent.pointerDown(sendButton, { button: 0, buttons: 1, pointerId: 1, pointerType: 'touch' });
+      fireEvent.pointerDown(sendButton, { button: 0, buttons: 1, pointerId: 1, pointerType: 'touch', isPrimary: true });
       fireEvent.pointerUp(sendButton, { button: 0, buttons: 0, pointerId: 1, pointerType: 'touch' });
       await Promise.resolve();
       await Promise.resolve();
@@ -449,7 +449,7 @@ describe('ChatScreen - send button interactions', () => {
     const sendButton = screen.getByTitle('common.send');
 
     await act(async () => {
-      fireEvent.pointerDown(sendButton, { button: 0, buttons: 1, pointerId: 1, pointerType: 'touch' });
+      fireEvent.pointerDown(sendButton, { button: 0, buttons: 1, pointerId: 1, pointerType: 'touch', isPrimary: true });
       vi.advanceTimersByTime(500);
     });
     expect(screen.getByRole('menu', { name: 'chat.sendOptions.title' })).toBeTruthy();
