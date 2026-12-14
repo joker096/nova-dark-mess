@@ -3,6 +3,18 @@ import { FileTransferManager, type FileTransferMessage, type SerializedTransferS
 
 const encoder = new TextEncoder();
 
+// Shared by the manager and persistence suites below.
+function makePersistence() {
+  let state: SerializedTransferState | null = null;
+  return {
+    state,
+    saveState: vi.fn(async (s: SerializedTransferState) => { state = s; }),
+    loadState: vi.fn(async () => state),
+    clearState: vi.fn(async () => { state = null; }),
+    getState: () => state,
+  };
+}
+
 describe('FileTransferManager', () => {
   it('does not start a new transfer when secure recovery storage is unavailable', async () => {
     const send = vi.fn();
@@ -940,17 +952,6 @@ describe('FileTransferManager', () => {
 
 describe('FileTransferManager persistence (cross-restart resumption)', () => {
   const encoder = new TextEncoder();
-
-  function makePersistence() {
-    let state: SerializedTransferState | null = null;
-    return {
-      state,
-      saveState: vi.fn(async (s: SerializedTransferState) => { state = s; }),
-      loadState: vi.fn(async () => state),
-      clearState: vi.fn(async () => { state = null; }),
-      getState: () => state,
-    };
-  }
 
   it('saves state after starting an outgoing transfer', async () => {
     const p = makePersistence();

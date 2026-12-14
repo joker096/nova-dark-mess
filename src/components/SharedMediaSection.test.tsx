@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { SharedMediaSection } from './SharedMediaSection';
 import { CONTACT_PROFILES, KATIE_SHARED_MEDIA } from '../data/mockMessengerData';
 
@@ -57,7 +57,7 @@ describe('SharedMediaSection without seeded demo contacts', () => {
 
     const tile = screen.getByRole('button', { name: 'Open image 1: Shared photo in chat' });
     tile.focus();
-    tile.click();
+    fireEvent.click(tile);
     expect(screen.getByText('Photo')).toBeTruthy();
     expect(screen.getByText('1 / 1')).toBeTruthy();
   });
@@ -85,20 +85,20 @@ describe('SharedMediaSection without seeded demo contacts', () => {
     const messages = [{ id: 'message-1', images: ['https://cdn.example/one.jpg', 'https://cdn.example/two.jpg'], time: '10:00' } as any];
     render(<SharedMediaSection messages={messages} contactId="unknown-contact" onClose={vi.fn()} />);
 
-    screen.getByRole('button', { name: 'Open image 1: Shared photo in chat' }).click();
+    fireEvent.click(screen.getByRole('button', { name: 'Open image 1: Shared photo in chat' }));
     expect(screen.getByText('1 / 2')).toBeTruthy();
 
-    screen.getByRole('button', { name: 'Next media' }).click();
+    fireEvent.click(screen.getByRole('button', { name: 'Next media' }));
     expect(screen.getByText('2 / 2')).toBeTruthy();
     const activeImageAfterNext = screen.getAllByAltText('Shared photo in chat');
     expect(activeImageAfterNext[activeImageAfterNext.length - 1]).toHaveAttribute('src', 'https://cdn.example/two.jpg');
 
-    screen.getByRole('button', { name: 'Next media' }).click();
+    fireEvent.click(screen.getByRole('button', { name: 'Next media' }));
     expect(screen.getByText('1 / 2')).toBeTruthy();
     const activeImageAfterWrap = screen.getAllByAltText('Shared photo in chat');
     expect(activeImageAfterWrap[activeImageAfterWrap.length - 1]).toHaveAttribute('src', 'https://cdn.example/one.jpg');
 
-    screen.getByRole('button', { name: 'Previous media' }).click();
+    fireEvent.click(screen.getByRole('button', { name: 'Previous media' }));
     expect(screen.getByText('2 / 2')).toBeTruthy();
     const activeImage = screen.getAllByAltText('Shared photo in chat');
     expect(activeImage[activeImage.length - 1]).toHaveAttribute('src', 'https://cdn.example/two.jpg');
@@ -110,7 +110,7 @@ describe('SharedMediaSection without seeded demo contacts', () => {
     const { rerender } = render(
       <SharedMediaSection messages={[{ id: 'message-1', images: ['https://cdn.example/one.jpg'], time: '10:00' } as any]} contactId="unknown-contact" onClose={onClose} />,
     );
-    screen.getByRole('button', { name: 'Open image 1: Shared photo in chat' }).click();
+    fireEvent.click(screen.getByRole('button', { name: 'Open image 1: Shared photo in chat' }));
     expect(screen.getByText('1 / 1')).toBeTruthy();
 
     rerender(<SharedMediaSection messages={[]} contactId="unknown-contact" onClose={onClose} />);

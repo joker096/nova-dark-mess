@@ -14,6 +14,7 @@ import { NovaSelectableButton } from '../NovaSelectableButton';
 import { NovaNavButton } from '../NovaNavButton';
 import { NovaModal } from '../NovaModal';
 import { ScrollableRow } from '../ScrollableRow';
+import { useOfflineFetch } from '../../../test/offlineFetch';
 
 describe('UI visual snapshot - NovaButton', () => {
   beforeEach(() => {
@@ -81,6 +82,8 @@ describe('UI visual snapshot - NovaCard', () => {
   });
 });
 
+useOfflineFetch();
+
 describe('UI visual snapshot - NovaAvatar', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -94,12 +97,13 @@ describe('UI visual snapshot - NovaAvatar', () => {
     expect(avatar).toHaveStyle({ width: '120px', height: '120px' });
   });
 
-  it('matches image avatar visual snapshot', () => {
+  it('matches image avatar visual snapshot', async () => {
     const { container } = render(
       <NovaAvatar src="https://example.com/a.jpg" name="Katie" size="sm" status="online" showStatus />,
     );
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<div data-testid="avatar-wrapper" class="relative inline-flex shrink-0 " style="width: 36px; height: 36px;"><img alt="Katie" class="w-full h-full rounded-full object-cover" loading="lazy" decoding="async" src="https://example.com/a.jpg"><span class="absolute bottom-0 right-0 rounded-full border-2 border-[var(--bg-surface)] flex items-center justify-center" style="width: 10px; height: 10px; background-color: var(--online);" aria-label="Status: online"></span></div>"`);
-    expect(screen.getByAltText('Katie')).toHaveAttribute('src', 'https://example.com/a.jpg');
+    await screen.findByAltText('Katie');
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<div data-testid="avatar-wrapper" class="relative inline-flex shrink-0 " style="width: 36px; height: 36px;"><img alt="Katie" class="w-full h-full rounded-full object-cover" loading="eager" decoding="async" src="https://example.com/a.jpg"><span class="absolute bottom-0 right-0 rounded-full border-2 border-[var(--bg-surface)] flex items-center justify-center" style="width: 10px; height: 10px; background-color: var(--online);" aria-label="Status: online"></span></div>"`);
+    expect(await screen.findByAltText('Katie')).toHaveAttribute('src', 'https://example.com/a.jpg');
     expect(screen.getByLabelText('Status: online').className).toContain('border-[var(--bg-surface)]');
   });
 });

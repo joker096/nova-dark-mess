@@ -31,7 +31,7 @@ describe('ChatEmojiQuickBar', () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Insert ❤️' }));
+    fireEvent.click(screen.getByTitle('Insert ❤️'));
     expect(onSelect).toHaveBeenCalledWith('❤️');
 
     fireEvent.click(screen.getByRole('button', { name: 'Close emoji picker' }));

@@ -8,6 +8,18 @@ const { sendP2pMessage } = vi.hoisted(() => ({
   sendP2pMessage: vi.fn(async (_peerFingerprint: string, _payload: string) => true),
 }));
 
+// The real persistence encrypts into the secure DB, which is locked in this
+// test. The wiring under test is "selected file bytes reach the P2P transport",
+// so persistence is an in-memory stand-in with the same three-method surface.
+vi.mock('../lib/storage/encryptedFileTransferPersistence', () => ({
+  EncryptedFileTransferPersistence: class {
+    private state: unknown = null;
+    async loadState() { return this.state; }
+    async saveState(state: unknown) { this.state = state; }
+    async clearState() { this.state = null; }
+  },
+}));
+
 vi.mock('../context/LanguageContext', () => ({
   useLanguage: () => ({
     t: (key: string) => key,

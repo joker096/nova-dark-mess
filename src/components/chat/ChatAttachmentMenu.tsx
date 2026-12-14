@@ -40,7 +40,7 @@ export const ChatAttachmentMenu: React.FC<ChatAttachmentMenuProps> = ({
       </button>
       <button type="button" onClick={() => onAttach('poll')} className={actionClassName}>
         <BarChart2 className="w-3.5 h-3.5 text-amber-400" />
-        <span>{t('common.poll')}</span>
+        <span>{t('common.poll', 'Poll')}</span>
       </button>
       <button type="button" onClick={() => onAttach('stickers')} className={actionClassName}>
         <Smile className="w-3.5 h-3.5 text-purple-400" />
@@ -50,7 +50,7 @@ export const ChatAttachmentMenu: React.FC<ChatAttachmentMenuProps> = ({
         <Mic className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)]" />
         <span>Voice Memo</span>
       </button>
-      <button type="button" onClick={onClose} className="p-1.5 rounded-xl text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition ml-auto shrink-0" title={t('common.close')} aria-label={t('common.close')}>
+      <button type="button" onClick={onClose} className="p-1.5 rounded-xl text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition ml-auto shrink-0" title={t('common.close', 'Close')} aria-label={t('common.close', 'Close')}>
         <X className="w-3.5 h-3.5" />
       </button>
     </div>

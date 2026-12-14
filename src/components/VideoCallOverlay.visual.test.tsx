@@ -5,6 +5,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { VideoCallOverlay } from './VideoCallOverlay';
 import { LanguageProvider } from '../context/LanguageContext';
+import { useOfflineFetch } from '../test/offlineFetch';
 
 function renderWithLanguage(ui: React.ReactElement) {
   return render(<LanguageProvider>{ui}</LanguageProvider>);
@@ -29,6 +30,20 @@ function dotWithColor(row: Element, color: string): HTMLElement | null {
   );
 }
 
+
+/**
+ * LazyMedia renders its <img> only after its (here failing) fetch settles.
+ * These tests run on fake timers, so findBy* cannot poll: flush manually.
+ */
+async function findAvatar(alt: string): Promise<HTMLElement> {
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(0);
+  });
+  return screen.getByAltText(alt);
+}
+
+useOfflineFetch();
+
 describe('VideoCallOverlay visual snapshot', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -45,7 +60,7 @@ describe('VideoCallOverlay visual snapshot', () => {
     expect(container.innerHTML).toBe('');
   });
 
-  it('renders minimized PiP tile with accent border and shadow', () => {
+  it('renders minimized PiP tile with accent border and shadow', async () => {
     renderWithLanguage(
       <VideoCallOverlay
         isOpen
@@ -56,7 +71,7 @@ describe('VideoCallOverlay visual snapshot', () => {
         contactAvatar="https://example.com/a.jpg"
       />,
     );
-    const img = screen.getByAltText('Katie Rogers');
+    const img = await findAvatar('Katie Rogers');
     const pip = findAncestor(img, ['w-36', 'h-52']);
     expect(pip).toBeTruthy();
     expect(pip!.className).toContain('bg-[#12131c]');
@@ -68,7 +83,7 @@ describe('VideoCallOverlay visual snapshot', () => {
     expect(screen.getByTitle('Expand to full screen')).toBeInTheDocument();
   });
 
-  it('renders full-screen overlay with dark bg and animate-in', () => {
+  it('renders full-screen overlay with dark bg and animate-in', async () => {
     renderWithLanguage(
       <VideoCallOverlay
         isOpen
@@ -77,7 +92,7 @@ describe('VideoCallOverlay visual snapshot', () => {
         contactAvatar="https://example.com/a.jpg"
       />,
     );
-    const img = screen.getByAltText('Katie Rogers');
+    const img = await findAvatar('Katie Rogers');
     const overlay = findAncestor(img, ['bg-[var(--nova-canvas)]']);
     expect(overlay).toBeTruthy();
     expect(overlay!.className).toContain('animate-in');

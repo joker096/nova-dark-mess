@@ -566,6 +566,9 @@ describe('encrypted received attachment persistence', () => {
       store,
     );
     const create = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:restored-chunks');
+    // Count only the reads made by the restore itself: persisting verifies its
+    // manifest commit, which is not what this test pins down.
+    vi.mocked(store.loadSetting).mockClear();
     const restored = await createReceivedAttachmentObjectUrl(key, store);
 
     expect(restored).toEqual({

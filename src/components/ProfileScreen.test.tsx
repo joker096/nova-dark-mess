@@ -12,6 +12,7 @@ import {
 import { CONTACT_OVERRIDES_KEY } from '../lib/contacts/contactOverrides';
 import { loadAccount, saveAccount } from '../lib/account/account';
 import { loadAllAccounts, MULTI_ACCOUNT_STORAGE_KEY } from '../lib/account/multiAccount';
+import { useOfflineFetch } from '../test/offlineFetch';
 
 vi.mock('../context/LanguageContext', () => ({
   useLanguage: () => ({
@@ -206,6 +207,8 @@ describe('ProfileScreen - production-safe missing contact', () => {
   });
 });
 
+useOfflineFetch();
+
 describe('ProfileScreen - header and avatar', () => {
   it('exposes 44px header actions and calls onBack', () => {
     const onBack = vi.fn();
@@ -221,9 +224,9 @@ describe('ProfileScreen - header and avatar', () => {
     expect(screen.getByTitle('profile.editContact')).toBeTruthy();
   });
 
-  it('renders the avatar image instead of hiding it behind initials', () => {
+  it('renders the avatar image instead of hiding it behind initials', async () => {
     renderProfile('katie');
-    expect(screen.getByAltText('Katie Rogers')).toBeTruthy();
+    expect(await screen.findByAltText('Katie Rogers')).toBeTruthy();
     expect(screen.queryByText('KR')).toBeNull();
   });
 
@@ -240,9 +243,9 @@ describe('ProfileScreen - header and avatar', () => {
     expect(remove.parentElement?.className).not.toContain('overflow-hidden');
   });
 
-  it('falls back to initials when the avatar fails to load', () => {
+  it('falls back to initials when the avatar fails to load', async () => {
     renderProfile('katie');
-    fireEvent.error(screen.getByAltText('Katie Rogers'));
+    fireEvent.error(await screen.findByAltText('Katie Rogers'));
     expect(screen.getByText('KR')).toBeTruthy();
     expect(screen.queryByAltText('Katie Rogers')).toBeNull();
   });

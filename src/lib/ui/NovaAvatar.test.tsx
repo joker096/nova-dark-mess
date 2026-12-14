@@ -4,15 +4,18 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { NovaAvatar } from './NovaAvatar';
+import { useOfflineFetch } from '../../test/offlineFetch';
+
+useOfflineFetch();
 
 describe('NovaAvatar', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it('renders image avatar when src provided', () => {
+  it('renders image avatar when src provided', async () => {
     render(<NovaAvatar src="https://example.com/avatar.jpg" name="Katie" />);
-    const img = screen.getByAltText('Katie');
+    const img = await screen.findByAltText('Katie');
     expect(img).toBeInTheDocument();
     expect(img).toHaveAttribute('src', 'https://example.com/avatar.jpg');
   });

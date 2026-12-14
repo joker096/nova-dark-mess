@@ -1,23 +1,16 @@
 /// <reference types="vitest/globals" />
 
 import { describe, it, expect } from 'vitest';
-import { indexedDB as fakeIndexedDB } from 'fake-indexeddb';
+import { indexedDB as fakeIndexedDB, IDBKeyRange as fakeIDBKeyRange } from 'fake-indexeddb';
 
 // Install fake IndexedDB before importing the module that uses it.
 (globalThis as unknown as { indexedDB?: IDBFactory }).indexedDB =
   fakeIndexedDB as unknown as IDBFactory;
 
-// fake-indexeddb does not ship IDBKeyRange; install a minimal shim so
-// EncryptedDatabase.getEncryptedMessages can use index.getAll(IDBKeyRange.only(...)).
-(globalThis as unknown as { IDBKeyRange?: unknown }).IDBKeyRange = {
-  only: (value: unknown) => ({ type: 'exact', value }),
-  lowerBound: (_lower: unknown, _open?: boolean) =>
-    ({ type: 'bound' }),
-  upperBound: (_upper: unknown, _open?: boolean) =>
-    ({ type: 'bound' }),
-  bound: (_lower: unknown, _upper: unknown, _lo?: boolean, _uo?: boolean) =>
-    ({ type: 'bound' }),
-};
+// EncryptedDatabase.getEncryptedMessages queries index.getAll(IDBKeyRange.only(...)).
+// Use fake-indexeddb's real IDBKeyRange: a hand-rolled shim matched every row,
+// so lookups by chat id returned messages from other chats.
+(globalThis as unknown as { IDBKeyRange?: unknown }).IDBKeyRange = fakeIDBKeyRange;
 
 import { EncryptedDatabase } from './db';
 
