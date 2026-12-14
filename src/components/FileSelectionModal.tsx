@@ -379,22 +379,22 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
 
   return (
     <ModalOverlay isOpen={isOpen} onClose={handleClose} showCloseButton={false}>
-      <div className="bg-[#141520] border border-white/10 rounded-[28px] max-w-lg w-full overflow-hidden shadow-2xl flex flex-col max-h-[85vh] animate-in zoom-in-95 duration-200">
+      <div className="bg-[#141520] border border-[var(--fixed-white-10)] rounded-[28px] max-w-lg w-full overflow-hidden shadow-2xl flex flex-col max-h-[85vh] animate-in zoom-in-95 duration-200">
         {/* Header */}
-        <div className="p-4 border-b border-white/10 flex items-center justify-between shrink-0 bg-[#171824]/90">
+        <div className="p-4 border-b border-[var(--fixed-white-10)] flex items-center justify-between shrink-0 bg-[#171824]/90">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-full bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/40 flex items-center justify-center text-[var(--nova-accent-color)]">
               <Paperclip className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-bold text-white text-base leading-tight">Attach Media or Document</h3>
+              <h3 className="font-bold text-[var(--fixed-white-100)] text-base leading-tight">Attach Media or Document</h3>
               <p className="text-[11px] text-[#8e93a0]">Select files to share in chat</p>
             </div>
           </div>
 
           <button
             onClick={handleClose}
-            className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 text-white/60 hover:text-white flex items-center justify-center transition cursor-pointer"
+            className="w-8 h-8 rounded-full bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-15)] text-[var(--fixed-white-60)] hover:text-[var(--fixed-white-100)] flex items-center justify-center transition cursor-pointer"
             title="Close"
           >
             <X className="w-4 h-4" />
@@ -402,14 +402,14 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
         </div>
 
         {/* Category Tabs & Device Upload */}
-        <div className="p-3 bg-[#11121a] border-b border-white/5 flex items-center justify-between gap-2 shrink-0">
-          <div className="flex items-center gap-1.5 bg-[#181926] p-1 rounded-xl border border-white/5">
+        <div className="p-3 bg-[#11121a] border-b border-[var(--fixed-white-5)] flex items-center justify-between gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 bg-[#181926] p-1 rounded-xl border border-[var(--fixed-white-5)]">
             <button
               onClick={() => setActiveTab('images')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
                 activeTab === 'images'
-                  ? 'bg-[var(--nova-accent-color)] text-white shadow-md shadow-[var(--nova-accent-color)]/25'
-                  : 'text-white/60 hover:text-white'
+                  ? 'bg-[var(--nova-accent-color)] text-[var(--fixed-white-100)] shadow-md shadow-[var(--nova-accent-color)]/25'
+                  : 'text-[var(--fixed-white-60)] hover:text-[var(--fixed-white-100)]'
               }`}
             >
               <ImageIcon className="w-3.5 h-3.5" />
@@ -419,8 +419,8 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
               onClick={() => setActiveTab('documents')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
                 activeTab === 'documents'
-                  ? 'bg-[var(--nova-accent-color)] text-white shadow-md shadow-[var(--nova-accent-color)]/25'
-                  : 'text-white/60 hover:text-white'
+                  ? 'bg-[var(--nova-accent-color)] text-[var(--fixed-white-100)] shadow-md shadow-[var(--nova-accent-color)]/25'
+                  : 'text-[var(--fixed-white-60)] hover:text-[var(--fixed-white-100)]'
               }`}
             >
               <FileText className="w-3.5 h-3.5" />
@@ -440,7 +440,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-[var(--nova-accent-color)]/20 border border-white/10 hover:border-[var(--nova-accent-color)]/40 text-xs font-medium text-white/80 hover:text-white transition cursor-pointer active:scale-95 shrink-0"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--fixed-white-5)] hover:bg-[var(--nova-accent-color)]/20 border border-[var(--fixed-white-10)] hover:border-[var(--nova-accent-color)]/40 text-xs font-medium text-[var(--fixed-white-80)] hover:text-[var(--fixed-white-100)] transition cursor-pointer active:scale-95 shrink-0"
             title="Browse genuine file from device"
           >
             <Upload className="w-3.5 h-3.5 text-[var(--nova-accent-color)]" />
@@ -466,7 +466,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
                     className={`group relative rounded-2xl overflow-hidden aspect-[4/3] border cursor-pointer transition duration-150 select-none ${
                       isSelected
                         ? 'border-[var(--nova-accent-color)] ring-2 ring-[var(--nova-accent-color)] shadow-lg shadow-[var(--nova-accent-color)]/30 scale-[0.98]'
-                        : 'border-white/10 hover:border-white/30'
+                        : 'border-[var(--fixed-white-10)] hover:border-[var(--fixed-white-30)]'
                     }`}
                   >
                     <LazyMedia
@@ -479,8 +479,8 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
                         <div
                           className={`w-5 h-5 rounded-full border flex items-center justify-center transition-all ${
                             isSelected
-                              ? 'bg-[var(--nova-accent-color)] border-[var(--nova-accent-color)] text-white scale-110 shadow-sm'
-                              : 'bg-black/40 border-white/40 text-transparent'
+                              ? 'bg-[var(--nova-accent-color)] border-[var(--nova-accent-color)] text-[var(--fixed-white-100)] scale-110 shadow-sm'
+                              : 'bg-black/40 border-[var(--fixed-white-40)] text-transparent'
                           }`}
                         >
                           <Check className="w-3 h-3 stroke-[3]" />
@@ -488,10 +488,10 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
                       </div>
 
                       <div>
-                        <p className="text-[11px] font-semibold text-white truncate leading-tight">
+                        <p className="text-[11px] font-semibold text-[var(--fixed-white-100)] truncate leading-tight">
                           {img.title}
                         </p>
-                        <p className="text-[9.5px] text-white/70 font-mono mt-0.5">
+                        <p className="text-[9.5px] text-[var(--fixed-white-70)] font-mono mt-0.5">
                           {img.size} • {img.dimensions}
                         </p>
                       </div>
@@ -511,16 +511,16 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
                     className={`flex items-center justify-between p-3 rounded-2xl border transition cursor-pointer select-none ${
                       isSelected
                         ? 'bg-[#221820] border-[var(--nova-accent-color)] ring-1 ring-[var(--nova-accent-color)]/60 shadow-md shadow-[var(--nova-accent-color)]/15'
-                        : 'bg-[#181926]/90 hover:bg-[#1f2132] border-white/5'
+                        : 'bg-[#181926]/90 hover:bg-[#1f2132] border-[var(--fixed-white-5)]'
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0 pr-2">
-                      <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
+                      <div className="w-10 h-10 rounded-xl bg-[var(--fixed-white-5)] border border-[var(--fixed-white-10)] flex items-center justify-center shrink-0">
                         <FileText className="w-5 h-5 text-[var(--nova-accent-color)]" />
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <p className="text-xs font-semibold text-white truncate">
+                          <p className="text-xs font-semibold text-[var(--fixed-white-100)] truncate">
                             {doc.name}
                           </p>
                           {getDocTypeBadge(doc.type)}
@@ -534,8 +534,8 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
                     <div
                       className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 transition-all ${
                         isSelected
-                          ? 'bg-[var(--nova-accent-color)] border-[var(--nova-accent-color)] text-white scale-105'
-                          : 'border-white/30 text-transparent'
+                          ? 'bg-[var(--nova-accent-color)] border-[var(--nova-accent-color)] text-[var(--fixed-white-100)] scale-105'
+                          : 'border-[var(--fixed-white-30)] text-transparent'
                       }`}
                     >
                       <Check className="w-3 h-3 stroke-[3]" />
@@ -548,7 +548,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
         </div>
 
         {/* Footer with Caption & Action Buttons */}
-        <div className="p-3.5 bg-[#171824] border-t border-white/10 flex flex-col gap-2.5 shrink-0">
+        <div className="p-3.5 bg-[#171824] border-t border-[var(--fixed-white-10)] flex flex-col gap-2.5 shrink-0">
           <input
             type="text"
             value={caption}
@@ -557,7 +557,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
               if (e.key === 'Enter') handleSend();
             }}
             placeholder="Add an optional message or caption..."
-            className="w-full bg-[#11121a] border border-white/10 focus:border-[var(--nova-accent-color)] rounded-xl px-3.5 py-2 text-xs text-white placeholder-white/35 focus:outline-none transition shadow-inner"
+            className="w-full bg-[#11121a] border border-[var(--fixed-white-10)] focus:border-[var(--nova-accent-color)] rounded-xl px-3.5 py-2 text-xs text-[var(--fixed-white-100)] placeholder-[var(--fixed-white-35)] focus:outline-none transition shadow-inner"
           />
 
           <div className="flex items-center justify-between gap-2">
@@ -578,7 +578,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
                 type="button"
                 onClick={handleStage}
                 disabled={!hasSelected}
-                className="px-3.5 py-1.5 rounded-xl border border-white/10 hover:border-white/20 bg-white/5 hover:bg-white/10 text-white text-xs font-semibold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-95"
+                className="px-3.5 py-1.5 rounded-xl border border-[var(--fixed-white-10)] hover:border-[var(--fixed-white-20)] bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-10)] text-[var(--fixed-white-100)] text-xs font-semibold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-95"
               >
                 Attach
               </button>
@@ -586,7 +586,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
                 type="button"
                 onClick={handleSend}
                 disabled={!hasSelected}
-                className="px-4 py-1.5 rounded-xl bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color, ff5d2b)] text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-md shadow-[var(--nova-accent-color)]/30 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-95"
+                className="px-4 py-1.5 rounded-xl bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color, ff5d2b)] text-[var(--fixed-white-100)] text-xs font-semibold transition flex items-center gap-1.5 shadow-md shadow-[var(--nova-accent-color)]/30 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-95"
               >
                 <span>Send</span>
                 <Send className="w-3 h-3" />

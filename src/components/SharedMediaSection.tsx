@@ -286,7 +286,7 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
               onClick={() => setFilter('all')}
               className={`flex-1 py-1 text-xs font-semibold rounded-lg transition cursor-pointer flex items-center justify-center gap-1.5 ${
                 filter === 'all'
-                  ? 'bg-[var(--nova-accent-color)] text-white shadow-sm shadow-[var(--nova-accent-color)]/30'
+                  ? 'bg-[var(--nova-accent-color)] text-[var(--fixed-white-100)] shadow-sm shadow-[var(--nova-accent-color)]/30'
                   : 'text-[var(--nova-text-primary)]/60 hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)]'
               }`}
             >
@@ -297,7 +297,7 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
               onClick={() => setFilter('photos')}
               className={`flex-1 py-1 text-xs font-semibold rounded-lg transition cursor-pointer flex items-center justify-center gap-1.5 ${
                 filter === 'photos'
-                  ? 'bg-[var(--nova-accent-color)] text-white shadow-sm shadow-[var(--nova-accent-color)]/30'
+                  ? 'bg-[var(--nova-accent-color)] text-[var(--fixed-white-100)] shadow-sm shadow-[var(--nova-accent-color)]/30'
                   : 'text-[var(--nova-text-primary)]/60 hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)]'
               }`}
             >
@@ -309,7 +309,7 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
               onClick={() => setFilter('videos')}
               className={`flex-1 py-1 text-xs font-semibold rounded-lg transition cursor-pointer flex items-center justify-center gap-1.5 ${
                 filter === 'videos'
-                  ? 'bg-[var(--nova-accent-color)] text-white shadow-sm shadow-[var(--nova-accent-color)]/30'
+                  ? 'bg-[var(--nova-accent-color)] text-[var(--fixed-white-100)] shadow-sm shadow-[var(--nova-accent-color)]/30'
                   : 'text-[var(--nova-text-primary)]/60 hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)]'
               }`}
             >
@@ -365,7 +365,7 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
                       type="button"
                       aria-label={`Open ${item.type} ${globalIndex + 1}: ${item.caption || item.date}`}
                       onClick={() => setLightboxItemId(item.id)}
-                      className="group relative block w-full aspect-square rounded-xl overflow-hidden bg-[#181922] border border-white/5 hover:border-[var(--nova-accent-color)]/60 cursor-pointer shadow-md transition-all duration-200 active:scale-[0.97] p-0 text-left"
+                      className="group relative block w-full aspect-square rounded-xl overflow-hidden bg-[#181922] border border-[var(--fixed-white-5)] hover:border-[var(--nova-accent-color)]/60 cursor-pointer shadow-md transition-all duration-200 active:scale-[0.97] p-0 text-left"
                     >
                       {/* Media Image / Thumbnail */}
                       <LazyMedia

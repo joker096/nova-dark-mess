@@ -138,7 +138,7 @@ export const PollCreateModal: React.FC<PollCreateModalProps> = ({
             <button
               type="button"
               onClick={() => setError(null)}
-              className="text-rose-400 hover:text-white"
+              className="text-rose-400 hover:text-[var(--fixed-white-100)]"
               aria-label="Dismiss error"
             >
               ✕
@@ -148,7 +148,7 @@ export const PollCreateModal: React.FC<PollCreateModalProps> = ({
 
         {/* Question Input */}
         <div>
-          <label className="block text-xs font-semibold text-white/80 mb-1.5 uppercase tracking-wider">
+          <label className="block text-xs font-semibold text-[var(--fixed-white-80)] mb-1.5 uppercase tracking-wider">
             {t('poll.questionLabel', 'Question')}
           </label>
           <input
@@ -159,7 +159,7 @@ export const PollCreateModal: React.FC<PollCreateModalProps> = ({
               if (error) setError(null);
             }}
             placeholder={t('poll.questionPlaceholder', 'Ask a question...')}
-            className="w-full bg-[#11121a] border border-white/10 focus:border-[var(--nova-accent-color,#ff4e18)] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none transition shadow-inner"
+            className="w-full bg-[#11121a] border border-[var(--fixed-white-10)] focus:border-[var(--nova-accent-color,#ff4e18)] rounded-xl px-3.5 py-2.5 text-sm text-[var(--fixed-white-100)] placeholder-[var(--fixed-white-30)] focus:outline-none transition shadow-inner"
             maxLength={250}
             autoFocus
           />
@@ -168,10 +168,10 @@ export const PollCreateModal: React.FC<PollCreateModalProps> = ({
         {/* Poll Options */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <label className="text-xs font-semibold text-white/80 uppercase tracking-wider">
+            <label className="text-xs font-semibold text-[var(--fixed-white-80)] uppercase tracking-wider">
               {t('poll.optionsLabel', 'Poll options')}
             </label>
-            <span className="text-[11px] text-white/40">{options.length}/10</span>
+            <span className="text-[11px] text-[var(--fixed-white-40)]">{options.length}/10</span>
           </div>
 
           <div className="space-y-2">
@@ -183,8 +183,8 @@ export const PollCreateModal: React.FC<PollCreateModalProps> = ({
                     onClick={() => setCorrectOptionIdx(idx)}
                     className={`w-6 h-6 rounded-full border flex items-center justify-center shrink-0 transition cursor-pointer ${
                       correctOptionIdx === idx
-                        ? 'border-emerald-400 bg-emerald-500 text-white shadow-md shadow-emerald-500/30'
-                        : 'border-white/20 hover:border-emerald-400/60 bg-white/5'
+                        ? 'border-emerald-400 bg-emerald-500 text-[var(--fixed-white-100)] shadow-md shadow-emerald-500/30'
+                        : 'border-[var(--fixed-white-20)] hover:border-emerald-400/60 bg-[var(--fixed-white-5)]'
                     }`}
                     title={t('poll.markCorrect', 'Mark as correct answer')}
                   >
@@ -203,7 +203,7 @@ export const PollCreateModal: React.FC<PollCreateModalProps> = ({
                     count: idx + 1,
                     defaultValue: `Option ${idx + 1}`,
                   })}
-                  className="flex-1 bg-[#11121a] border border-white/10 focus:border-[var(--nova-accent-color,#ff4e18)] rounded-xl px-3.5 py-2 text-sm text-white placeholder-white/30 focus:outline-none transition"
+                  className="flex-1 bg-[#11121a] border border-[var(--fixed-white-10)] focus:border-[var(--nova-accent-color,#ff4e18)] rounded-xl px-3.5 py-2 text-sm text-[var(--fixed-white-100)] placeholder-[var(--fixed-white-30)] focus:outline-none transition"
                   maxLength={100}
                 />
 
@@ -211,7 +211,7 @@ export const PollCreateModal: React.FC<PollCreateModalProps> = ({
                   <button
                     type="button"
                     onClick={() => handleRemoveOption(idx)}
-                    className="p-2 rounded-xl text-white/40 hover:text-rose-400 hover:bg-rose-500/10 transition cursor-pointer shrink-0"
+                    className="p-2 rounded-xl text-[var(--fixed-white-40)] hover:text-rose-400 hover:bg-rose-500/10 transition cursor-pointer shrink-0"
                     title={t('common.remove', 'Remove option')}
                   >
                     <Trash2 className="w-4 h-4" />
@@ -234,51 +234,51 @@ export const PollCreateModal: React.FC<PollCreateModalProps> = ({
         </div>
 
         {/* Poll Settings / Toggles */}
-        <div className="pt-2 border-t border-white/10 space-y-3">
-          <label className="text-xs font-semibold text-white/70 uppercase tracking-wider block">
+        <div className="pt-2 border-t border-[var(--fixed-white-10)] space-y-3">
+          <label className="text-xs font-semibold text-[var(--fixed-white-70)] uppercase tracking-wider block">
             {t('poll.settings', 'Poll Settings')}
           </label>
 
-          <div className="flex items-center justify-between p-2.5 rounded-xl bg-white/5 border border-white/5">
+          <div className="flex items-center justify-between p-2.5 rounded-xl bg-[var(--fixed-white-5)] border border-[var(--fixed-white-5)]">
             <div>
-              <p className="text-xs font-semibold text-white">{t('poll.anonymousVoting', 'Anonymous Voting')}</p>
-              <p className="text-[11px] text-white/50">{t('poll.anonymousDesc', 'Nobody sees who voted for what')}</p>
+              <p className="text-xs font-semibold text-[var(--fixed-white-100)]">{t('poll.anonymousVoting', 'Anonymous Voting')}</p>
+              <p className="text-[11px] text-[var(--fixed-white-50)]">{t('poll.anonymousDesc', 'Nobody sees who voted for what')}</p>
             </div>
             <input
               type="checkbox"
               checked={isAnonymous}
               onChange={(e) => setIsAnonymous(e.target.checked)}
-              className="w-4 h-4 rounded border-white/20 accent-[var(--nova-accent-color,#ff4e18)] cursor-pointer"
+              className="w-4 h-4 rounded border-[var(--fixed-white-20)] accent-[var(--nova-accent-color,#ff4e18)] cursor-pointer"
             />
           </div>
 
-          <div className="flex items-center justify-between p-2.5 rounded-xl bg-white/5 border border-white/5">
+          <div className="flex items-center justify-between p-2.5 rounded-xl bg-[var(--fixed-white-5)] border border-[var(--fixed-white-5)]">
             <div>
-              <p className="text-xs font-semibold text-white">{t('poll.multipleAnswers', 'Multiple Answers')}</p>
-              <p className="text-[11px] text-white/50">{t('poll.multipleDesc', 'Users can select more than one choice')}</p>
+              <p className="text-xs font-semibold text-[var(--fixed-white-100)]">{t('poll.multipleAnswers', 'Multiple Answers')}</p>
+              <p className="text-[11px] text-[var(--fixed-white-50)]">{t('poll.multipleDesc', 'Users can select more than one choice')}</p>
             </div>
             <input
               type="checkbox"
               checked={allowsMultiple}
               disabled={isQuiz}
               onChange={(e) => handleToggleMultiple(e.target.checked)}
-              className="w-4 h-4 rounded border-white/20 accent-[var(--nova-accent-color,#ff4e18)] cursor-pointer disabled:opacity-30"
+              className="w-4 h-4 rounded border-[var(--fixed-white-20)] accent-[var(--nova-accent-color,#ff4e18)] cursor-pointer disabled:opacity-30"
             />
           </div>
 
-          <div className="flex items-center justify-between p-2.5 rounded-xl bg-white/5 border border-white/5">
+          <div className="flex items-center justify-between p-2.5 rounded-xl bg-[var(--fixed-white-5)] border border-[var(--fixed-white-5)]">
             <div className="flex items-center gap-2">
               <HelpCircle className="w-4 h-4 text-amber-400 shrink-0" />
               <div>
-                <p className="text-xs font-semibold text-white">{t('poll.quizMode', 'Quiz Mode')}</p>
-                <p className="text-[11px] text-white/50">{t('poll.quizDesc', 'Poll has one correct answer and explanation')}</p>
+                <p className="text-xs font-semibold text-[var(--fixed-white-100)]">{t('poll.quizMode', 'Quiz Mode')}</p>
+                <p className="text-[11px] text-[var(--fixed-white-50)]">{t('poll.quizDesc', 'Poll has one correct answer and explanation')}</p>
               </div>
             </div>
             <input
               type="checkbox"
               checked={isQuiz}
               onChange={(e) => handleToggleQuiz(e.target.checked)}
-              className="w-4 h-4 rounded border-white/20 accent-amber-500 cursor-pointer"
+              className="w-4 h-4 rounded border-[var(--fixed-white-20)] accent-amber-500 cursor-pointer"
             />
           </div>
 
@@ -292,24 +292,24 @@ export const PollCreateModal: React.FC<PollCreateModalProps> = ({
                 onChange={(e) => setExplanation(e.target.value)}
                 placeholder={t('poll.explanationPlaceholder', 'Users will see this explanation after choosing an answer...')}
                 rows={2}
-                className="w-full bg-[#11121a] border border-amber-500/30 focus:border-amber-400 rounded-xl p-2.5 text-xs text-white placeholder-white/30 focus:outline-none"
+                className="w-full bg-[#11121a] border border-amber-500/30 focus:border-amber-400 rounded-xl p-2.5 text-xs text-[var(--fixed-white-100)] placeholder-[var(--fixed-white-30)] focus:outline-none"
               />
             </div>
           )}
         </div>
 
         {/* Modal Actions */}
-        <div className="flex items-center justify-end gap-2 pt-3 border-t border-white/10">
+        <div className="flex items-center justify-end gap-2 pt-3 border-t border-[var(--fixed-white-10)]">
           <button
             type="button"
             onClick={handleClose}
-            className="px-4 py-2 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 hover:text-white transition cursor-pointer active:scale-95"
+            className="px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-10)] border border-[var(--fixed-white-10)] text-[var(--fixed-white-70)] hover:text-[var(--fixed-white-100)] transition cursor-pointer active:scale-95"
           >
             {t('common.cancel', 'Cancel')}
           </button>
           <button
             type="submit"
-            className="flex items-center px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--nova-accent-color,#ff4e18)] hover:brightness-110 text-white shadow-md transition cursor-pointer active:scale-95"
+            className="flex items-center px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--nova-accent-color,#ff4e18)] hover:brightness-110 text-[var(--fixed-white-100)] shadow-md transition cursor-pointer active:scale-95"
           >
             <BarChart2 className="w-4 h-4 mr-1.5" />
             {t('poll.createButton', 'Create Poll')}

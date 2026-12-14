@@ -96,7 +96,7 @@ export const AccountSwitcher: React.FC<AccountSwitcherProps> = ({
             {/* Current Account Indicator */}
             <div className="p-3 rounded-xl bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/20">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-[var(--nova-accent-color)] flex items-center justify-center text-white font-bold">
+                <div className="w-10 h-10 rounded-full bg-[var(--nova-accent-color)] flex items-center justify-center text-[var(--fixed-white-100)] font-bold">
                   {activeAccount?.displayName?.slice(0, 2).toUpperCase() ?? '?'}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -174,7 +174,7 @@ export const AccountSwitcher: React.FC<AccountSwitcherProps> = ({
             {/* Add Account Button */}
             <button
               onClick={handleAddAccount}
-              className="w-full py-3 rounded-2xl bg-[var(--nova-accent-color)] hover:brightness-110 text-white text-sm font-semibold transition cursor-pointer flex items-center justify-center gap-2"
+              className="w-full py-3 rounded-2xl bg-[var(--nova-accent-color)] hover:brightness-110 text-[var(--fixed-white-100)] text-sm font-semibold transition cursor-pointer flex items-center justify-center gap-2"
             >
               <Plus className="w-4 h-4" />
               {t('settings.accounts.addAccount')}
@@ -207,7 +207,7 @@ export const AccountSwitcher: React.FC<AccountSwitcherProps> = ({
             </button>
             <button
               onClick={() => handleRemoveAccount(deletingAccountId)}
-              className="px-4 py-2 rounded-xl bg-red-500 hover:bg-red-600 text-white transition"
+              className="px-4 py-2 rounded-xl bg-red-500 hover:bg-red-600 text-[var(--fixed-white-100)] transition"
             >
               {t('common.delete')}
             </button>

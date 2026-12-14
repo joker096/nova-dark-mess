@@ -1090,14 +1090,14 @@ export default function App() {
     return (
       <main
         data-testid="secure-storage-unavailable"
-        className="flex min-h-screen min-h-[100dvh] items-center justify-center bg-[#0b0c10] px-6 py-10 text-white"
+        className="flex min-h-screen min-h-[100dvh] items-center justify-center bg-[#0b0c10] px-6 py-10 text-[var(--fixed-white-100)]"
       >
-        <section role="alert" className="w-full max-w-md space-y-4 rounded-3xl border border-amber-400/25 bg-white/[0.03] p-6">
+        <section role="alert" className="w-full max-w-md space-y-4 rounded-3xl border border-amber-400/25 bg-[var(--fixed-white-3)] p-6">
           <h1 className="text-xl font-bold">{t('settings.secureStorageUnavailable')}</h1>
-          <p className="text-sm leading-relaxed text-white/65">{t('settings.secureStorageUnavailableHint')}</p>
+          <p className="text-sm leading-relaxed text-[var(--fixed-white-65)]">{t('settings.secureStorageUnavailableHint')}</p>
           <button
             type="button"
-            className="w-full rounded-2xl border border-white/15 bg-white/[0.06] px-4 py-3 text-sm font-semibold hover:bg-white/[0.1]"
+            className="w-full rounded-2xl border border-[var(--fixed-white-15)] bg-[var(--fixed-white-6)] px-4 py-3 text-sm font-semibold hover:bg-[var(--fixed-white-10)]"
             onClick={() => window.location.reload()}
           >
             {t('common.retry')}
@@ -1111,14 +1111,14 @@ export default function App() {
     return (
       <main
         data-testid="encrypted-storage-unavailable"
-        className="flex min-h-screen min-h-[100dvh] items-center justify-center bg-[#0b0c10] px-6 py-10 text-white"
+        className="flex min-h-screen min-h-[100dvh] items-center justify-center bg-[#0b0c10] px-6 py-10 text-[var(--fixed-white-100)]"
       >
-        <section role="alert" className="w-full max-w-md space-y-4 rounded-3xl border border-amber-400/25 bg-white/[0.03] p-6">
+        <section role="alert" className="w-full max-w-md space-y-4 rounded-3xl border border-amber-400/25 bg-[var(--fixed-white-3)] p-6">
           <h1 className="text-xl font-bold">{t('settings.encryptedStorageUnavailable')}</h1>
-          <p className="text-sm leading-relaxed text-white/65">{t('settings.secureStorageUnavailableHint')}</p>
+          <p className="text-sm leading-relaxed text-[var(--fixed-white-65)]">{t('settings.secureStorageUnavailableHint')}</p>
           <button
             type="button"
-            className="w-full rounded-2xl border border-white/15 bg-white/[0.06] px-4 py-3 text-sm font-semibold hover:bg-white/[0.1]"
+            className="w-full rounded-2xl border border-[var(--fixed-white-15)] bg-[var(--fixed-white-6)] px-4 py-3 text-sm font-semibold hover:bg-[var(--fixed-white-10)]"
             onClick={() => window.location.reload()}
           >
             {t('common.retry')}
@@ -1380,7 +1380,7 @@ export default function App() {
                   navigate('chat-katie', { chatId: pendingInvite.chatId });
                   setPendingInvite(null);
                 }}
-                className="px-3 py-2 rounded-xl bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] text-xs font-semibold text-white transition cursor-pointer"
+                className="px-3 py-2 rounded-xl bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] text-xs font-semibold text-[var(--fixed-white-100)] transition cursor-pointer"
               >
                 {t('chat.joinAccept')}
               </button>

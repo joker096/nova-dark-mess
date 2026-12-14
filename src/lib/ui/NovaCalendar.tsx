@@ -174,7 +174,7 @@ export function NovaCalendar({
               {isMarked && (
                 <span
                   className={`absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full ${
-                    isSelected ? 'bg-white' : 'bg-[var(--nova-accent-color)]'
+                    isSelected ? 'bg-[var(--fixed-white-100)]' : 'bg-[var(--nova-accent-color)]'
                   }`}
                 />
               )}

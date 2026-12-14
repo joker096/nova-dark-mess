@@ -104,7 +104,7 @@ export const DoodleBackground: React.FC<DoodleBackgroundProps> = ({
       {/* A. DOODLES */}
       {wallpaperId === 'doodles' && (
         <svg
-          className="w-full h-full text-white transition-opacity duration-500"
+          className="w-full h-full text-[var(--fixed-white-100)] transition-opacity duration-500"
           style={{ opacity: svgPatternOpacity }}
           xmlns="http://www.w3.org/2000/svg"
         >
@@ -209,7 +209,7 @@ export const DoodleBackground: React.FC<DoodleBackgroundProps> = ({
       {/* B. CONSTELLATION */}
       {wallpaperId === 'constellation' && (
         <svg
-          className="w-full h-full text-white transition-opacity duration-500"
+          className="w-full h-full text-[var(--fixed-white-100)] transition-opacity duration-500"
           style={{ opacity: svgPatternOpacity }}
           xmlns="http://www.w3.org/2000/svg"
         >
@@ -263,7 +263,7 @@ export const DoodleBackground: React.FC<DoodleBackgroundProps> = ({
       {/* C. TOPOGRAPHY */}
       {wallpaperId === 'topography' && (
         <svg
-          className="w-full h-full text-white transition-opacity duration-500"
+          className="w-full h-full text-[var(--fixed-white-100)] transition-opacity duration-500"
           style={{ opacity: svgPatternOpacity }}
           xmlns="http://www.w3.org/2000/svg"
         >
@@ -335,7 +335,7 @@ export const DoodleBackground: React.FC<DoodleBackgroundProps> = ({
       {/* D. CIRCUIT */}
       {wallpaperId === 'circuit' && (
         <svg
-          className="w-full h-full text-white transition-opacity duration-500"
+          className="w-full h-full text-[var(--fixed-white-100)] transition-opacity duration-500"
           style={{ opacity: svgPatternOpacity }}
           xmlns="http://www.w3.org/2000/svg"
         >
@@ -398,7 +398,7 @@ export const DoodleBackground: React.FC<DoodleBackgroundProps> = ({
       {/* E. HONEYCOMB */}
       {wallpaperId === 'honeycomb' && (
         <svg
-          className="w-full h-full text-white transition-opacity duration-500"
+          className="w-full h-full text-[var(--fixed-white-100)] transition-opacity duration-500"
           style={{ opacity: svgPatternOpacity }}
           xmlns="http://www.w3.org/2000/svg"
         >
@@ -444,7 +444,7 @@ export const DoodleBackground: React.FC<DoodleBackgroundProps> = ({
       {/* F. BAUHAUS MATRIX */}
       {wallpaperId === 'bauhaus-grid' && (
         <svg
-          className="w-full h-full text-white transition-opacity duration-500"
+          className="w-full h-full text-[var(--fixed-white-100)] transition-opacity duration-500"
           style={{ opacity: svgPatternOpacity }}
           xmlns="http://www.w3.org/2000/svg"
         >
@@ -478,7 +478,7 @@ export const DoodleBackground: React.FC<DoodleBackgroundProps> = ({
       {/* G. CARBON WEAVE */}
       {wallpaperId === 'carbon-weave' && (
         <svg
-          className="w-full h-full text-white transition-opacity duration-500"
+          className="w-full h-full text-[var(--fixed-white-100)] transition-opacity duration-500"
           style={{ opacity: svgPatternOpacity }}
           xmlns="http://www.w3.org/2000/svg"
         >
@@ -503,7 +503,7 @@ export const DoodleBackground: React.FC<DoodleBackgroundProps> = ({
       {/* H. NOTEBOOK PAPER */}
       {wallpaperId === 'notebook' && (
         <svg
-          className="w-full h-full text-white transition-opacity duration-500"
+          className="w-full h-full text-[var(--fixed-white-100)] transition-opacity duration-500"
           style={{ opacity: svgPatternOpacity }}
           xmlns="http://www.w3.org/2000/svg"
         >
@@ -528,7 +528,7 @@ export const DoodleBackground: React.FC<DoodleBackgroundProps> = ({
       {/* I. GRID PAPER */}
       {wallpaperId === 'grid-paper' && (
         <svg
-          className="w-full h-full text-white transition-opacity duration-500"
+          className="w-full h-full text-[var(--fixed-white-100)] transition-opacity duration-500"
           style={{ opacity: svgPatternOpacity }}
           xmlns="http://www.w3.org/2000/svg"
         >

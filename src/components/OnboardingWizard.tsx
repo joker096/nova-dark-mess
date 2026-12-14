@@ -488,15 +488,15 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
   };
 
   const primaryBtn =
-    // `text-[#ffffff]`, not `text-white`: the light theme remaps white text to
+    // `text-[#ffffff]`, not `text-[var(--fixed-white-100)]`: the light theme remaps white text to
     // dark ink, which would disappear on this accent fill.
     'w-full min-h-12 py-3 rounded-2xl bg-[var(--nova-accent-color,#ff4e18)] hover:brightness-110 text-[#ffffff] text-sm font-semibold transition active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center gap-2 cursor-pointer';
   const ghostBtn =
-    'w-full min-h-11 py-3 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-white/75 text-sm font-semibold transition cursor-pointer flex items-center justify-center gap-2';
+    'w-full min-h-11 py-3 rounded-2xl bg-[var(--fixed-white-4)] hover:bg-[var(--fixed-white-8)] border border-[var(--fixed-white-10)] text-[var(--fixed-white-75)] text-sm font-semibold transition cursor-pointer flex items-center justify-center gap-2';
   const inputCls =
-    'w-full min-h-11 bg-[#171821] border border-white/10 focus:border-[var(--nova-accent-color,#ff4e18)] rounded-2xl px-4 py-3 text-base text-white placeholder-white/30 outline-none transition';
+    'w-full min-h-11 bg-[#171821] border border-[var(--fixed-white-10)] focus:border-[var(--nova-accent-color,#ff4e18)] rounded-2xl px-4 py-3 text-base text-[var(--fixed-white-100)] placeholder-[var(--fixed-white-30)] outline-none transition';
   const optionCard =
-    'w-full text-left p-4 rounded-2xl bg-white/[0.04] hover:bg-white/[0.07] border border-white/10 transition cursor-pointer flex gap-3 items-start';
+    'w-full text-left p-4 rounded-2xl bg-[var(--fixed-white-4)] hover:bg-[var(--fixed-white-7)] border border-[var(--fixed-white-10)] transition cursor-pointer flex gap-3 items-start';
 
   return (
     <div
@@ -504,7 +504,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
       role="dialog"
       aria-modal="true"
       aria-label={t('app.name')}
-      className="fixed inset-0 z-[100] bg-[#0b0c10] text-white flex flex-col overflow-y-auto no-scrollbar safe-area-screen"
+      className="fixed inset-0 z-[100] bg-[#0b0c10] text-[var(--fixed-white-100)] flex flex-col overflow-y-auto no-scrollbar safe-area-screen"
       data-testid="onboarding-wizard"
       data-theme-preserve="dark"
     >
@@ -515,7 +515,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
             <button
               type="button"
               onClick={goBack}
-              className="h-11 w-11 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/70 transition cursor-pointer"
+              className="h-11 w-11 rounded-full bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-10)] flex items-center justify-center text-[var(--fixed-white-70)] transition cursor-pointer"
               aria-label={t('onboarding.back')}
             >
               <ArrowLeft className="w-4 h-4" />
@@ -532,14 +532,14 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
           ) : (
             <div className="flex flex-1 items-center gap-2.5">
               <span aria-hidden="true"><AppIcon size={22} variant="light" /></span>
-              <span className="max-w-[180px] truncate text-[12px] font-bold tracking-normal text-white/85">Mess&amp;Anger</span>
+              <span className="max-w-[180px] truncate text-[12px] font-bold tracking-normal text-[var(--fixed-white-85)]">Mess&amp;Anger</span>
             </div>
           )}
           {step === 'welcome' && (
             <button
               type="button"
               onClick={() => setStep('language')}
-              className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-white/80 transition hover:bg-white/[0.08]"
+              className="flex items-center gap-1.5 rounded-full border border-[var(--fixed-white-10)] bg-[var(--fixed-white-4)] px-3 py-1.5 text-xs font-medium text-[var(--fixed-white-80)] transition hover:bg-[var(--fixed-white-8)]"
             >
               <Globe className="w-3.5 h-3.5" />
               {currentLanguage?.nativeName ?? language.toUpperCase()}
@@ -555,7 +555,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
               </div>
               <div className="space-y-2">
                 <h1 className="text-2xl font-bold tracking-tight">{t('onboarding.welcomeTitle')}</h1>
-                <p className="text-[13px] leading-relaxed text-white/65">{t('onboarding.welcomeBody')}</p>
+                <p className="text-[13px] leading-relaxed text-[var(--fixed-white-65)]">{t('onboarding.welcomeBody')}</p>
               </div>
               <div className="space-y-2">
                 <button type="button" data-testid="onboarding-create" disabled={!canCreateIdentity} className={`${primaryBtn} disabled:opacity-50 disabled:cursor-wait`} onClick={startCreate}>
@@ -565,7 +565,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 <button
                   type="button"
                   disabled={!canStartOnboarding}
-                  className="w-full min-h-12 py-3 rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.07] text-white/80 text-sm font-semibold transition cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-wait"
+                  className="w-full min-h-12 py-3 rounded-2xl border border-[var(--fixed-white-10)] bg-[var(--fixed-white-3)] hover:bg-[var(--fixed-white-7)] text-[var(--fixed-white-80)] text-sm font-semibold transition cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-wait"
                   onClick={startRestore}
                 >
                   <KeyRound className="w-4 h-4" />
@@ -573,7 +573,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 </button>
               </div>
               {!isInitialized && (
-                <p role="status" aria-live="polite" className="text-xs text-white/60">
+                <p role="status" aria-live="polite" className="text-xs text-[var(--fixed-white-60)]">
                   {t('common.loading')}
                 </p>
               )}
@@ -594,7 +594,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                   {t('onboarding.restoreBody')}
                 </p>
               )}
-              <p className="text-[12px] leading-relaxed text-white/55">
+              <p className="text-[12px] leading-relaxed text-[var(--fixed-white-55)]">
                 {t('settings.lockLocalNote')}
               </p>
             </div>
@@ -604,7 +604,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
             <div className="space-y-4" data-testid="onboarding-language">
               <div className="text-center space-y-2">
                 <h1 className="text-2xl font-bold tracking-tight">{t('onboarding.languageTitle')}</h1>
-                <p className="text-[13px] leading-relaxed text-white/65">{t('onboarding.languageBody')}</p>
+                <p className="text-[13px] leading-relaxed text-[var(--fixed-white-65)]">{t('onboarding.languageBody')}</p>
               </div>
               <div className="grid grid-cols-2 gap-2 max-h-[55vh] overflow-y-auto no-scrollbar pr-1">
                 {languages.map((item) => (
@@ -614,8 +614,8 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                     onClick={() => changeLanguage(item.code)}
                     className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border text-left transition active:scale-95 ${
                       language === item.code
-                        ? 'bg-[var(--nova-accent-color,#ff4e18)]/15 border-[var(--nova-accent-color,#ff4e18)]/60 text-white'
-                        : 'bg-white/[0.04] border-white/10 text-white/80 hover:bg-white/[0.08]'
+                        ? 'bg-[var(--nova-accent-color,#ff4e18)]/15 border-[var(--nova-accent-color,#ff4e18)]/60 text-[var(--fixed-white-100)]'
+                        : 'bg-[var(--fixed-white-4)] border-[var(--fixed-white-10)] text-[var(--fixed-white-80)] hover:bg-[var(--fixed-white-8)]'
                     }`}
                     aria-pressed={language === item.code}
                   >
@@ -634,7 +634,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
           {step === 'choice' && (
             <div className="space-y-3" data-testid="onboarding-choice">
               <h2 className="text-lg font-bold">{t('onboarding.restoreOption')}</h2>
-              <p className="text-sm leading-6 text-white/70">
+              <p className="text-sm leading-6 text-[var(--fixed-white-70)]">
                 {t('onboarding.restoreOptionDesc')}
               </p>
               <button
@@ -648,10 +648,10 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
               >
                 <KeyRound className="w-5 h-5 mt-0.5 text-[var(--nova-accent-color,#ff4e18)] shrink-0" />
                 <span>
-                  <span className="block text-sm font-semibold text-white">
+                  <span className="block text-sm font-semibold text-[var(--fixed-white-100)]">
                     {t('onboarding.restoreTitle')}
                   </span>
-                  <span className="block text-[11.5px] text-white/55 mt-0.5">
+                  <span className="block text-[11.5px] text-[var(--fixed-white-55)] mt-0.5">
                     {t('onboarding.restoreBody')}
                   </span>
                 </span>
@@ -669,10 +669,10 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
               >
                 <Upload className="w-5 h-5 mt-0.5 text-[var(--nova-accent-color,#ff4e18)] shrink-0" />
                 <span>
-                  <span className="block text-sm font-semibold text-white">
+                  <span className="block text-sm font-semibold text-[var(--fixed-white-100)]">
                     {t('settings.importBackup')}
                   </span>
-                  <span className="block text-[11.5px] text-white/55 mt-0.5">
+                  <span className="block text-[11.5px] text-[var(--fixed-white-55)] mt-0.5">
                     {t('onboarding.restoreBackupBody')}
                   </span>
                 </span>
@@ -695,7 +695,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 aria-invalid={nicknameTooShort}
                 aria-describedby="onboarding-nickname-hint onboarding-nickname-length-hint"
               />
-              <p id="onboarding-nickname-hint" className="text-xs text-white/60">
+              <p id="onboarding-nickname-hint" className="text-xs text-[var(--fixed-white-60)]">
                 {t('onboarding.nicknameHint')}
               </p>
               {nicknameTooShort && (
@@ -709,7 +709,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                   <p className="text-sm font-semibold text-amber-200">
                     {t('onboarding.shortNicknameTitle')}
                   </p>
-                  <p className="mt-1 text-xs leading-relaxed text-white/65">
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--fixed-white-65)]">
                     {t('onboarding.shortNicknameDesc')}
                   </p>
                 </div>
@@ -735,7 +735,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
           {step === 'phrase' && path === 'restore' && (
             <div className="space-y-3" data-testid="onboarding-restore">
               <h2 className="text-lg font-bold">{t('onboarding.restoreTitle')}</h2>
-              <p className="text-[12px] leading-relaxed text-white/60">{t('onboarding.restoreBody')}</p>
+              <p className="text-[12px] leading-relaxed text-[var(--fixed-white-60)]">{t('onboarding.restoreBody')}</p>
               <textarea
                 value={phraseInput}
                 onChange={(event) => {
@@ -782,11 +782,11 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
           {step === 'phrase' && path !== 'restore' && (
             <div className="space-y-3" data-testid="onboarding-seed">
               <h2 className="text-lg font-bold">{t('onboarding.identityTitle')}</h2>
-              <p className="text-[12px] leading-relaxed text-white/60">{t('onboarding.identityBody')}</p>
-              <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+              <p className="text-[12px] leading-relaxed text-[var(--fixed-white-60)]">{t('onboarding.identityBody')}</p>
+              <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-[var(--fixed-white-10)] bg-[var(--fixed-white-3)] p-3">
                 {words.map((word, index) => (
-                  <span key={`${word}-${index}`} className="text-xs font-mono text-white/90">
-                    <span className="text-white/30 mr-1">{index + 1}</span>
+                  <span key={`${word}-${index}`} className="text-xs font-mono text-[var(--fixed-white-90)]">
+                    <span className="text-[var(--fixed-white-30)] mr-1">{index + 1}</span>
                     {word}
                   </span>
                 ))}
@@ -831,7 +831,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
             <div className="space-y-4" data-testid="onboarding-phrase-check" data-round={String(quizRound)}>
               <div className="space-y-1.5">
                 <h2 className="text-lg font-bold">{t('onboarding.phraseCheckTitle')}</h2>
-                <p className="text-[12px] leading-relaxed text-white/60">
+                <p className="text-[12px] leading-relaxed text-[var(--fixed-white-60)]">
                   {t('onboarding.phraseCheckPrompt', {
                     position: (quiz[quizRound]?.index ?? 0) + 1,
                   })}
@@ -842,7 +842,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                   <span
                     key={question.index}
                     className={`h-1 flex-1 rounded-full transition ${
-                      index < quizRound ? 'bg-[var(--nova-accent-color,#ff4e18)]' : 'bg-white/10'
+                      index < quizRound ? 'bg-[var(--nova-accent-color,#ff4e18)]' : 'bg-[var(--fixed-white-10)]'
                     }`}
                   />
                 ))}
@@ -854,7 +854,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                     type="button"
                     data-testid="phrase-check-option"
                     onClick={() => answerPhraseQuestion(option)}
-                    className="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 text-[12.5px] font-mono text-white/85 transition hover:bg-white/[0.08] active:scale-95"
+                    className="rounded-xl border border-[var(--fixed-white-10)] bg-[var(--fixed-white-4)] px-3 py-2.5 text-[12.5px] font-mono text-[var(--fixed-white-85)] transition hover:bg-[var(--fixed-white-8)] active:scale-95"
                   >
                     {option}
                   </button>
@@ -871,8 +871,8 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
           {step === 'restoreBackup' && (
             <div className="space-y-3" data-testid="onboarding-restore-backup">
               <h2 className="text-lg font-bold">{t('settings.importBackup')}</h2>
-              <p className="text-[12px] leading-relaxed text-white/60">{t('onboarding.restoreBackupBody')}</p>
-              <label className="block text-[12px] font-medium text-white/70" htmlFor="onboarding-backup-file">
+              <p className="text-[12px] leading-relaxed text-[var(--fixed-white-60)]">{t('onboarding.restoreBackupBody')}</p>
+              <label className="block text-[12px] font-medium text-[var(--fixed-white-70)]" htmlFor="onboarding-backup-file">
                 {t('onboarding.backupFileLabel')}
               </label>
               <input
@@ -884,9 +884,9 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                   setBackupFile(event.target.files?.[0] ?? null);
                   setError('');
                 }}
-                className="w-full text-xs text-white/70 file:mr-3 file:rounded-xl file:border file:border-white/10 file:bg-white/[0.05] file:px-3 file:py-2 file:text-xs file:text-white/80"
+                className="w-full text-xs text-[var(--fixed-white-70)] file:mr-3 file:rounded-xl file:border file:border-[var(--fixed-white-10)] file:bg-[var(--fixed-white-5)] file:px-3 file:py-2 file:text-xs file:text-[var(--fixed-white-80)]"
               />
-              <label className="block text-[12px] font-medium text-white/70" htmlFor="onboarding-restore-passphrase">
+              <label className="block text-[12px] font-medium text-[var(--fixed-white-70)]" htmlFor="onboarding-restore-passphrase">
                 {t('onboarding.backupPassphrase')}
               </label>
               <input
@@ -919,7 +919,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
           {step === 'security' && (
             <div className="space-y-3" data-testid="onboarding-security">
               <h2 className="text-lg font-bold">{t('onboarding.securityTitle')}</h2>
-              <p className="text-[12px] leading-relaxed text-white/60">{t('onboarding.securityBody')}</p>
+              <p className="text-[12px] leading-relaxed text-[var(--fixed-white-60)]">{t('onboarding.securityBody')}</p>
               <input
                 data-testid="onboarding-pin"
                 value={pin}
@@ -977,8 +977,8 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
           {step === 'backup' && (
             <div className="space-y-3" data-testid="onboarding-backup">
               <h2 className="text-lg font-bold">{t('settings.exportBackup')}</h2>
-              <p className="text-[12px] leading-relaxed text-white/60">{t('onboarding.backupSetupBody')}</p>
-              <label className="block text-[12px] font-medium text-white/70" htmlFor="onboarding-backup-passphrase">
+              <p className="text-[12px] leading-relaxed text-[var(--fixed-white-60)]">{t('onboarding.backupSetupBody')}</p>
+              <label className="block text-[12px] font-medium text-[var(--fixed-white-70)]" htmlFor="onboarding-backup-passphrase">
                 {t('onboarding.backupPassphrase')}
               </label>
               <input
@@ -992,7 +992,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 }}
                 className={inputCls}
               />
-              <label className="block text-[12px] font-medium text-white/70" htmlFor="onboarding-backup-confirm">
+              <label className="block text-[12px] font-medium text-[var(--fixed-white-70)]" htmlFor="onboarding-backup-confirm">
                 {t('onboarding.backupConfirmPassphrase')}
               </label>
               <input
@@ -1042,9 +1042,9 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 <ShieldCheck className="w-7 h-7" />
               </div>
               <h2 className="text-xl font-bold">{t('onboarding.doneTitle')}</h2>
-              <p className="text-[12.5px] leading-relaxed text-white/60">{t('onboarding.doneBody')}</p>
+              <p className="text-[12.5px] leading-relaxed text-[var(--fixed-white-60)]">{t('onboarding.doneBody')}</p>
               {identity?.fingerprint && (
-                <p className="text-[10.5px] font-mono text-white/40 break-all">{identity.fingerprint}</p>
+                <p className="text-[10.5px] font-mono text-[var(--fixed-white-40)] break-all">{identity.fingerprint}</p>
               )}
               {!backupCreated && (
                 <div className="rounded-2xl border border-amber-500/25 bg-amber-500/[0.07] p-3 text-left space-y-2">

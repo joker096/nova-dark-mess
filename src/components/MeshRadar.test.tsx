@@ -68,7 +68,7 @@ describe('MeshRadar visual snapshot', () => {
     const { container } = render(<MeshRadar />);
     const section = container.querySelector('section')!;
     expect(section.className).toContain('bg-[#0b0c10]');
-    expect(section.className).toContain('border-white/10');
+    expect(section.className).toContain('border-[var(--fixed-white-10)]');
     expect(section.className).toContain('rounded-2xl');
     expect(section.className).toContain('h-[600px]');
     expect(section.className).toContain('shadow-2xl');

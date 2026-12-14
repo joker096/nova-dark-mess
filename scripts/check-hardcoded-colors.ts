@@ -33,7 +33,23 @@ const ALLOWED_HEX = new Set(
 );
 
 const EXCLUDED_DIRS = new Set(['node_modules', 'dist', '.git']);
-const EXCLUDED_FILES = new Set(['tokens.css', 'index.css', 'miniApp.ts']);
+const EXCLUDED_FILES = new Set([
+  'tokens.css',
+  'index.css',
+  'miniApp.ts',
+  // Данные, а не стили: палитра акцентов обоев, которую пользователь выбирает.
+  'wallpapers.ts',
+  // Витрина токенов показывает сырые значения по замыслу.
+  'DesignTokensModal.tsx',
+  // Переопределение стилей сторонней карты Leaflet и её маркеров.
+  'mesh-map.css',
+  'MeshMap.tsx',
+  // Режим высокой контрастности задаёт собственные фиксированные цвета.
+  'a11y.css',
+]);
+// Строка с этим маркером (в комментарии) пропускается: цвет обязан быть фиксированным
+// (например, чёрно-белый QR-код, который должен сканироваться на любой теме).
+const LINE_ALLOW_MARKER = 'nova-color-ok';
 
 let failed = false;
 
@@ -62,6 +78,8 @@ function checkFile(filePath: string, relPath: string): void {
     // Пропускаем комментарии (// и /* ... */).
     const trimmed = line.trimStart();
     if (trimmed.startsWith('//') || trimmed.startsWith('/*') || trimmed.startsWith('*')) continue;
+
+    if (line.includes(LINE_ALLOW_MARKER)) continue;
 
     // Пропускаем строки с currentColor / transparent / переменные.
     if (

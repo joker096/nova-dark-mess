@@ -122,7 +122,7 @@ export const SchedulePicker: React.FC<SchedulePickerProps> = ({
                     onClick={() => setQuickTime(hours)}
                     className={`flex-1 rounded-lg border px-1 py-1.5 text-[10px] font-semibold transition ${
                       value.date.getHours() === hours && value.date.getMinutes() === 0
-                        ? 'border-[var(--nova-accent-color)]/60 bg-[var(--nova-accent-color)]/20 text-white'
+                        ? 'border-[var(--nova-accent-color)]/60 bg-[var(--nova-accent-color)]/20 text-[var(--fixed-white-100)]'
                         : 'border-[var(--nova-border-color)] bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)]/50 hover:text-[var(--nova-text-primary)]'
                     }`}
                   >

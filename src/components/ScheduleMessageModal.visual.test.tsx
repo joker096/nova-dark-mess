@@ -117,7 +117,7 @@ describe('ScheduleMessageModal visual snapshot', () => {
     );
     const demo = screen.getByText('Demo').closest('span')!;
     expect(demo.className).toContain('bg-[var(--nova-accent-color)]');
-    expect(demo.className).toContain('text-white');
+    expect(demo.className).toContain('text-[var(--fixed-white-100)]');
     expect(demo.className).toContain('rounded-full');
   });
 

@@ -83,7 +83,7 @@ const wizardModal = (
             </div>
             <div className="flex justify-between">
               <button type="button" onClick={onClose} className="px-4 py-2 rounded-lg text-[var(--text-tertiary)] hover:text-[var(--text-primary)] text-sm">{t('common.cancel')}</button>
-              <button type="submit" disabled={!wizardForm.name.trim()} className="px-4 py-2 rounded-lg bg-[var(--nova-accent-color,#ff4e18)] text-white text-xs font-semibold disabled:opacity-50">{t('sites.wizard.create')}</button>
+              <button type="submit" disabled={!wizardForm.name.trim()} className="px-4 py-2 rounded-lg bg-[var(--nova-accent-color,#ff4e18)] text-[var(--fixed-white-100)] text-xs font-semibold disabled:opacity-50">{t('sites.wizard.create')}</button>
             </div>
           </form>
         </>
@@ -141,7 +141,7 @@ export default function SitesScreen({
   const [wizardOpen, setWizardOpen] = useState(false);
   const [wizardStep, setWizardStep] = useState<1 | 2>(1);
   const [wizardForm, setWizardForm] = useState({
-    name: '', domains: '', greeting: 'Hello! How can I help?', color: '#007aff', language: 'en', position: 'bottom-right',
+    name: '', domains: '', greeting: 'Hello! How can I help?', color: '#007aff', language: 'en', position: 'bottom-right',  // nova-color-ok: default widget color is user data
     dnd: false, dndStart: '22:00', dndEnd: '08:00',
   });
   const [wizardSite, setWizardSite] = useState<{ site_id: string; site_pubkey: string; snippet: string } | null>(null);

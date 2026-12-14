@@ -883,7 +883,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
               </button>
               <button
                 onClick={toggleSelectMode}
-                className="w-9 h-9 min-w-[44px] min-h-[44px] rounded-full bg-[var(--nova-accent-color)] hover:opacity-90 text-white flex items-center justify-center transition cursor-pointer active:scale-90 shadow-md"
+                className="w-9 h-9 min-w-[44px] min-h-[44px] rounded-full bg-[var(--nova-accent-color)] hover:opacity-90 text-[var(--fixed-white-100)] flex items-center justify-center transition cursor-pointer active:scale-90 shadow-md"
                 aria-label="Exit select mode"
                 title="Exit select mode"
               >
@@ -1522,7 +1522,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                         checked={selectedChatIds.has(chat.id)}
                         onChange={(e) => { e.stopPropagation(); toggleChatSelection(chat.id); }}
                         onClick={(e) => e.stopPropagation()}
-                        className="w-5 h-5 rounded border-2 border-[var(--nova-accent-color)] bg-transparent appearance-none cursor-pointer checked:bg-[var(--nova-accent-color)] checked:border-[var(--nova-accent-color)] checked:after:content-['✓'] checked:after:text-white checked:after:flex checked:after:items-center checked:after:justify-center transition-all duration-150"
+                        className="w-5 h-5 rounded border-2 border-[var(--nova-accent-color)] bg-transparent appearance-none cursor-pointer checked:bg-[var(--nova-accent-color)] checked:border-[var(--nova-accent-color)] checked:after:content-['✓'] checked:after:text-[var(--fixed-white-100)] checked:after:flex checked:after:items-center checked:after:justify-center transition-all duration-150"
                         aria-label="Select chat"
                       />
                     </div>
@@ -1561,7 +1561,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                         </div>
                       </div>
                     ) : (
-                      <div className="w-12 h-12 rounded-full overflow-hidden border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)] relative shadow-[0_3px_14px_rgba(0,0,0,0.28)] ring-2 ring-white/[0.025]">
+                      <div className="w-12 h-12 rounded-full overflow-hidden border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)] relative shadow-[0_3px_14px_rgba(0,0,0,0.28)] ring-2 ring-[var(--fixed-white-2_5)]">
                         <LazyMedia
                           src={chat.avatar}
                           alt={chat.name}

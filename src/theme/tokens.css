@@ -1,4 +1,34 @@
 :root {
+  /* Theme-independent white scale for always-dark surfaces (onboarding, call overlays, media). */
+  --fixed-white-2: rgb(255 255 255 / 2%);
+  --fixed-white-2_5: rgb(255 255 255 / 2.5%);
+  --fixed-white-3: rgb(255 255 255 / 3%);
+  --fixed-white-3_5: rgb(255 255 255 / 3.5%);
+  --fixed-white-4: rgb(255 255 255 / 4%);
+  --fixed-white-5: rgb(255 255 255 / 5%);
+  --fixed-white-6: rgb(255 255 255 / 6%);
+  --fixed-white-7: rgb(255 255 255 / 7%);
+  --fixed-white-8: rgb(255 255 255 / 8%);
+  --fixed-white-9: rgb(255 255 255 / 9%);
+  --fixed-white-10: rgb(255 255 255 / 10%);
+  --fixed-white-15: rgb(255 255 255 / 15%);
+  --fixed-white-20: rgb(255 255 255 / 20%);
+  --fixed-white-25: rgb(255 255 255 / 25%);
+  --fixed-white-30: rgb(255 255 255 / 30%);
+  --fixed-white-35: rgb(255 255 255 / 35%);
+  --fixed-white-40: rgb(255 255 255 / 40%);
+  --fixed-white-45: rgb(255 255 255 / 45%);
+  --fixed-white-50: rgb(255 255 255 / 50%);
+  --fixed-white-55: rgb(255 255 255 / 55%);
+  --fixed-white-60: rgb(255 255 255 / 60%);
+  --fixed-white-65: rgb(255 255 255 / 65%);
+  --fixed-white-70: rgb(255 255 255 / 70%);
+  --fixed-white-75: rgb(255 255 255 / 75%);
+  --fixed-white-80: rgb(255 255 255 / 80%);
+  --fixed-white-85: rgb(255 255 255 / 85%);
+  --fixed-white-90: rgb(255 255 255 / 90%);
+  --fixed-white-95: rgb(255 255 255 / 95%);
+  --fixed-white-100: #ffffff;
   /* Brand colors */
   --color-primary: #326c70;
   --color-accent: #326c70;

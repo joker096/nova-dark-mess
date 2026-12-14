@@ -138,7 +138,7 @@ export const MiniAppIframe: React.FC<MiniAppIframeProps> = ({
   return (
     <div className="relative flex flex-col h-full w-full bg-[#0b0c10]">
       {/* Mini App header bar — the only chrome the app cannot remove. */}
-      <div className="flex items-center justify-between px-4 py-2.5 border-b border-white/10 bg-[#0f1117]/80 backdrop-blur z-10 shrink-0">
+      <div className="flex items-center justify-between px-4 py-2.5 border-b border-[var(--fixed-white-10)] bg-[#0f1117]/80 backdrop-blur z-10 shrink-0">
         <div className="flex items-center gap-2">
           <div className="w-2 h-2 rounded-full bg-[#22c55e]" />
           <span className="text-xs font-medium text-[#f1f2f6]">
@@ -149,12 +149,12 @@ export const MiniAppIframe: React.FC<MiniAppIframeProps> = ({
           <button
             type="button"
             onClick={() => post({ type: 'mini_app.main_button', action: 'hide' })}
-            className="p-1.5 rounded hover:bg-white/10 text-white/60 disabled:opacity-40"
+            className="p-1.5 rounded hover:bg-[var(--fixed-white-10)] text-[var(--fixed-white-60)] disabled:opacity-40"
             title="Hide main button"
           >
             <Maximize size={16} strokeWidth={2} />
           </button>
-          <button type="button" onClick={onClose} className="p-1.5 rounded hover:bg-white/10 text-white/60" title="Close">
+          <button type="button" onClick={onClose} className="p-1.5 rounded hover:bg-[var(--fixed-white-10)] text-[var(--fixed-white-60)]" title="Close">
             <X size={16} strokeWidth={2} />
           </button>
         </div>
@@ -174,26 +174,26 @@ export const MiniAppIframe: React.FC<MiniAppIframeProps> = ({
           />
         ) : null}
         {!state.loaded && !state.error && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center text-white/60">
+          <div className="absolute inset-0 flex flex-col items-center justify-center text-[var(--fixed-white-60)]">
             <span className="animate-pulse">Loading Mini App…</span>
           </div>
         )}
         {state.error && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center p-4 text-center text-white/60">
+          <div className="absolute inset-0 flex flex-col items-center justify-center p-4 text-center text-[var(--fixed-white-60)]">
             <span className="text-sm font-medium">{state.error}</span>
           </div>
         )}
       </div>
 
       {/* Main button bar — host-controlled, shown only when the app requests it. */}
-      <div className="h-12 border-t border-white/10 bg-[#0f1117]/80 backdrop-blur shrink-0">
+      <div className="h-12 border-t border-[var(--fixed-white-10)] bg-[#0f1117]/80 backdrop-blur shrink-0">
         <button
           type="button"
           onClick={() => {
             onMainButtonClick?.();
             post({ type: 'mini_app.main_button', action: 'hide' });
           }}
-          className="w-full flex items-center justify-center gap-2 bg-[#ff4e18] text-white font-semibold px-4 py-2.5 rounded-none hover:bg-[#e64a16] active:scale-[0.98] transition"
+          className="w-full flex items-center justify-center gap-2 bg-[#ff4e18] text-[var(--fixed-white-100)] font-semibold px-4 py-2.5 rounded-none hover:bg-[#e64a16] active:scale-[0.98] transition"
           disabled={!readyRef.current}
         >
           <Send size={16} strokeWidth={2} />

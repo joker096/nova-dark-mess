@@ -128,18 +128,18 @@ export function CommunitiesPanel({
     <section
       aria-label={t('communities.title')}
       data-testid="communities-panel"
-      className="rounded-2xl border border-white/[0.06] bg-[#12131a] px-3 py-2.5 space-y-2"
+      className="rounded-2xl border border-[var(--fixed-white-6)] bg-[#12131a] px-3 py-2.5 space-y-2"
     >
       <header className="flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <h3 className="text-xs font-semibold text-white/90 truncate">{t('communities.title')}</h3>
+          <h3 className="text-xs font-semibold text-[var(--fixed-white-90)] truncate">{t('communities.title')}</h3>
           <p className="text-[10px] text-[#7d8290] truncate">{t('communities.subtitle')}</p>
         </div>
         <button
           type="button"
           onClick={openCreate}
           aria-label={t('communities.create')}
-          className="h-7 w-7 shrink-0 rounded-full bg-[#20222b] hover:bg-[var(--nova-accent-color)] text-white/70 hover:text-white flex items-center justify-center transition cursor-pointer"
+          className="h-7 w-7 shrink-0 rounded-full bg-[#20222b] hover:bg-[var(--nova-accent-color)] text-[var(--fixed-white-70)] hover:text-[var(--fixed-white-100)] flex items-center justify-center transition cursor-pointer"
         >
           <Plus className="w-3.5 h-3.5" />
         </button>
@@ -154,11 +154,11 @@ export function CommunitiesPanel({
             return (
               <li
                 key={community.id}
-                className="rounded-xl bg-[#191b23] border border-white/[0.04] px-2.5 py-2 space-y-1"
+                className="rounded-xl bg-[#191b23] border border-[var(--fixed-white-4)] px-2.5 py-2 space-y-1"
                 data-testid={`community-${community.id}`}
               >
                 <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-semibold text-white truncate">{community.name}</span>
+                  <span className="text-xs font-semibold text-[var(--fixed-white-100)] truncate">{community.name}</span>
                   {admin && (
                     <span className="flex items-center gap-0.5 text-[9px] font-bold uppercase tracking-wide text-[var(--nova-accent-color)]">
                       <ShieldCheck className="w-3 h-3" />
@@ -170,7 +170,7 @@ export function CommunitiesPanel({
                     type="button"
                     onClick={() => openEdit(community)}
                     aria-label={`${t('communities.edit')}: ${community.name}`}
-                    className="h-6 w-6 shrink-0 rounded-full text-white/40 hover:text-white hover:bg-white/10 flex items-center justify-center transition cursor-pointer"
+                    className="h-6 w-6 shrink-0 rounded-full text-[var(--fixed-white-40)] hover:text-[var(--fixed-white-100)] hover:bg-[var(--fixed-white-10)] flex items-center justify-center transition cursor-pointer"
                   >
                     <Pencil className="w-3 h-3" />
                   </button>
@@ -182,7 +182,7 @@ export function CommunitiesPanel({
                       )
                     }
                     aria-label={`${t('communities.delete')}: ${community.name}`}
-                    className="h-6 w-6 shrink-0 rounded-full text-white/40 hover:text-red-400 hover:bg-white/10 flex items-center justify-center transition cursor-pointer"
+                    className="h-6 w-6 shrink-0 rounded-full text-[var(--fixed-white-40)] hover:text-red-400 hover:bg-[var(--fixed-white-10)] flex items-center justify-center transition cursor-pointer"
                   >
                     <Trash2 className="w-3 h-3" />
                   </button>
@@ -201,7 +201,7 @@ export function CommunitiesPanel({
                     <button
                       type="button"
                       onClick={() => setConfirmingDeleteId(null)}
-                      className="text-[10px] text-white/50 hover:text-white cursor-pointer"
+                      className="text-[10px] text-[var(--fixed-white-50)] hover:text-[var(--fixed-white-100)] cursor-pointer"
                     >
                       {t('common.cancel')}
                     </button>
@@ -211,7 +211,7 @@ export function CommunitiesPanel({
                   <button
                     type="button"
                     onClick={() => onOpenChannel?.(community.channelId)}
-                    className="flex items-center gap-1 text-[10px] text-white/70 hover:text-white bg-white/5 hover:bg-white/10 rounded-full px-2 py-0.5 transition cursor-pointer"
+                    className="flex items-center gap-1 text-[10px] text-[var(--fixed-white-70)] hover:text-[var(--fixed-white-100)] bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-10)] rounded-full px-2 py-0.5 transition cursor-pointer"
                     aria-label={`${t('communities.openChannel')}: ${
                       channelNames.get(community.channelId) ?? community.channelId
                     }`}
@@ -222,7 +222,7 @@ export function CommunitiesPanel({
                   <button
                     type="button"
                     onClick={() => onOpenChat?.(community.discussionGroupId)}
-                    className="flex items-center gap-1 text-[10px] text-white/70 hover:text-white bg-white/5 hover:bg-white/10 rounded-full px-2 py-0.5 transition cursor-pointer"
+                    className="flex items-center gap-1 text-[10px] text-[var(--fixed-white-70)] hover:text-[var(--fixed-white-100)] bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-10)] rounded-full px-2 py-0.5 transition cursor-pointer"
                     aria-label={`${t('communities.openDiscussion')}: ${
                       discussionNames.get(community.discussionGroupId) ?? community.discussionGroupId
                     }`}
@@ -245,16 +245,16 @@ export function CommunitiesPanel({
           aria-modal="true"
           aria-label={t('communities.create')}
         >
-          <div ref={createDialogRef} className="bg-[#181922] border border-white/10 rounded-3xl p-5 max-w-sm w-full shadow-2xl space-y-3">
+          <div ref={createDialogRef} className="bg-[#181922] border border-[var(--fixed-white-10)] rounded-3xl p-5 max-w-sm w-full shadow-2xl space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-base text-white">
+              <h3 className="font-bold text-base text-[var(--fixed-white-100)]">
                 {editingId ? t('communities.editTitle') : t('communities.create')}
               </h3>
               <button
                 type="button"
                 onClick={() => setIsCreating(false)}
                 aria-label={t('common.cancel')}
-                className="text-white/50 hover:text-white transition cursor-pointer"
+                className="text-[var(--fixed-white-50)] hover:text-[var(--fixed-white-100)] transition cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -267,7 +267,7 @@ export function CommunitiesPanel({
                 onChange={(event) => setName(event.target.value)}
                 placeholder={t('communities.namePlaceholder')}
                 aria-label={t('communities.nameLabel')}
-                className="mt-1 w-full bg-[#20222b] text-white text-xs rounded-xl px-3 py-2.5 border border-white/10 focus:border-[var(--nova-accent-color)] outline-none"
+                className="mt-1 w-full bg-[#20222b] text-[var(--fixed-white-100)] text-xs rounded-xl px-3 py-2.5 border border-[var(--fixed-white-10)] focus:border-[var(--nova-accent-color)] outline-none"
               />
             </label>
 
@@ -277,7 +277,7 @@ export function CommunitiesPanel({
                 value={channelId}
                 onChange={(event) => setChannelId(event.target.value)}
                 aria-label={t('communities.channelLabel')}
-                className="mt-1 w-full bg-[#20222b] text-white text-xs rounded-xl px-3 py-2.5 border border-white/10 focus:border-[var(--nova-accent-color)] outline-none"
+                className="mt-1 w-full bg-[#20222b] text-[var(--fixed-white-100)] text-xs rounded-xl px-3 py-2.5 border border-[var(--fixed-white-10)] focus:border-[var(--nova-accent-color)] outline-none"
               >
                 {availableChannels.map((channel) => (
                   <option key={channel.id} value={channel.id}>
@@ -293,7 +293,7 @@ export function CommunitiesPanel({
                 value={discussionGroupId}
                 onChange={(event) => setDiscussionGroupId(event.target.value)}
                 aria-label={t('communities.discussionLabel')}
-                className="mt-1 w-full bg-[#20222b] text-white text-xs rounded-xl px-3 py-2.5 border border-white/10 focus:border-[var(--nova-accent-color)] outline-none"
+                className="mt-1 w-full bg-[#20222b] text-[var(--fixed-white-100)] text-xs rounded-xl px-3 py-2.5 border border-[var(--fixed-white-10)] focus:border-[var(--nova-accent-color)] outline-none"
               >
                 {discussions.map((option) => (
                   <option key={option.id} value={option.id}>
@@ -312,7 +312,7 @@ export function CommunitiesPanel({
             <button
               type="button"
               onClick={handleCreate}
-              className="w-full py-2.5 rounded-xl bg-[var(--nova-accent-color)] text-white text-xs font-semibold hover:opacity-90 transition cursor-pointer"
+              className="w-full py-2.5 rounded-xl bg-[var(--nova-accent-color)] text-[var(--fixed-white-100)] text-xs font-semibold hover:opacity-90 transition cursor-pointer"
             >
               {editingId ? t('communities.save') : t('communities.createAction')}
             </button>

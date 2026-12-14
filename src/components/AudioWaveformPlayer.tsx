@@ -236,15 +236,15 @@ export const AudioWaveformPlayer: React.FC<AudioWaveformPlayerProps> = ({
         onClick={togglePlay}
         className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition active:scale-90 cursor-pointer shadow-md ${
           isMe
-            ? 'bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color, ff5f2b)] text-white shadow-[var(--nova-accent-color)]/25'
-            : 'bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color, ff5f2b)] text-white shadow-black/40'
+            ? 'bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color, ff5f2b)] text-[var(--fixed-white-100)] shadow-[var(--nova-accent-color)]/25'
+            : 'bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color, ff5f2b)] text-[var(--fixed-white-100)] shadow-black/40'
         }`}
         aria-label={isPlaying ? 'Pause voice message' : 'Play voice message'}
       >
         {isPlaying ? (
-          <Pause className="w-4 h-4 fill-white" />
+          <Pause className="w-4 h-4 fill-[var(--fixed-white-100)]" />
         ) : (
-          <Play className="w-4 h-4 fill-white ml-0.5" />
+          <Play className="w-4 h-4 fill-[var(--fixed-white-100)] ml-0.5" />
         )}
       </button>
 
@@ -277,7 +277,7 @@ export const AudioWaveformPlayer: React.FC<AudioWaveformPlayerProps> = ({
                 <div
                   style={{
                     height: `${normalizedHeight}%`,
-                    backgroundColor: isPlayed ? accentColor : isMe ? 'rgba(255,255,255,0.22)' : '#2b2d38',
+                    backgroundColor: isPlayed ? accentColor : isMe ? 'rgba(255,255,255,0.22)' : '#2b2d38',  // nova-color-ok: canvas-like waveform bar colors
                   }}
                   className={`w-full rounded-full transition-colors duration-100 ${
                     isPlayed ? 'shadow-[0_0_6px_rgba(255,78,24,0.4)]' : ''

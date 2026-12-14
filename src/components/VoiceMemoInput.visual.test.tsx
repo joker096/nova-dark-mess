@@ -81,7 +81,7 @@ describe('VoiceMemoInput visual snapshot', () => {
     const btn = screen.getByLabelText('voiceMemo.tapToRecord');
     expect(btn.className).toContain('w-11 h-11 rounded-full');
     expect(btn.className).toContain('bg-[#181920]/95');
-    expect(btn.className).toContain('border-white/10');
+    expect(btn.className).toContain('border-[var(--fixed-white-10)]');
     expect(btn.className).toContain('hover:bg-[var(--nova-accent-color)]');
     const mic = btn.querySelector('svg')!;
     const micClass = mic.getAttribute('class') ?? '';

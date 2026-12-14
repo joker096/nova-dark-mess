@@ -110,23 +110,23 @@ export const SanctionScreen: React.FC<SanctionScreenProps> = ({ onClose, mode = 
         aria-modal="true"
         aria-label={t('moderation.title')}
         onClick={(event) => event.stopPropagation()}
-        className="flex max-h-[94vh] w-full max-w-2xl flex-col overflow-hidden rounded-[28px] border border-white/10 bg-[#11121a] text-white shadow-2xl"
+        className="flex max-h-[94vh] w-full max-w-2xl flex-col overflow-hidden rounded-[28px] border border-[var(--fixed-white-10)] bg-[#11121a] text-[var(--fixed-white-100)] shadow-2xl"
       >
-        <div className="flex shrink-0 items-center justify-between border-b border-white/5 px-4 py-3">
+        <div className="flex shrink-0 items-center justify-between border-b border-[var(--fixed-white-5)] px-4 py-3">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)]">
               <ShieldAlert className="h-4 w-4" />
             </div>
             <div>
               <h3 className="text-sm font-bold leading-tight">{t('moderation.title')}</h3>
-              <p className="text-[10px] text-white/40">{t('moderation.subtitle')}</p>
+              <p className="text-[10px] text-[var(--fixed-white-40)]">{t('moderation.subtitle')}</p>
             </div>
           </div>
           {!blocked && (
             <button
               type="button"
               onClick={onClose}
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-white/5 text-white/60 transition hover:bg-white/10 hover:text-white"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--fixed-white-5)] text-[var(--fixed-white-60)] transition hover:bg-[var(--fixed-white-10)] hover:text-[var(--fixed-white-100)]"
               aria-label={t('common.close')}
             >
               <X className="h-4 w-4" />
@@ -144,7 +144,7 @@ export const SanctionScreen: React.FC<SanctionScreenProps> = ({ onClose, mode = 
                     <span className="rounded-full border border-red-400/25 bg-red-400/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-red-300">
                       {t('moderation.level')} {sanction.level}
                     </span>
-                    <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-semibold text-white/60">
+                    <span className="rounded-full border border-[var(--fixed-white-10)] bg-[var(--fixed-white-5)] px-2 py-0.5 text-[10px] font-semibold text-[var(--fixed-white-60)]">
                       {sanction.ruleId}
                     </span>
                   </div>
@@ -153,18 +153,18 @@ export const SanctionScreen: React.FC<SanctionScreenProps> = ({ onClose, mode = 
                       ? t('moderation.underAppeal')
                       : t('moderation.restrictedTitle')}
                   </h2>
-                  <p className="mt-1.5 text-[12px] leading-relaxed text-white/60">{sanction.reason}</p>
+                  <p className="mt-1.5 text-[12px] leading-relaxed text-[var(--fixed-white-60)]">{sanction.reason}</p>
                   <div className="mt-3 grid grid-cols-2 gap-2 text-[10.5px]">
-                    <div className="rounded-xl border border-white/10 bg-black/20 p-2.5">
-                      <span className="flex items-center gap-1 text-white/35">
+                    <div className="rounded-xl border border-[var(--fixed-white-10)] bg-black/20 p-2.5">
+                      <span className="flex items-center gap-1 text-[var(--fixed-white-35)]">
                         <CalendarClock className="h-3 w-3" /> {t('moderation.issued')}
                       </span>
-                      <span className="mt-0.5 block font-semibold text-white/80">
+                      <span className="mt-0.5 block font-semibold text-[var(--fixed-white-80)]">
                         {format(sanction.issuedAt)}
                       </span>
                     </div>
-                    <div className="rounded-xl border border-white/10 bg-black/20 p-2.5">
-                      <span className="flex items-center gap-1 text-white/35">
+                    <div className="rounded-xl border border-[var(--fixed-white-10)] bg-black/20 p-2.5">
+                      <span className="flex items-center gap-1 text-[var(--fixed-white-35)]">
                         <Clock3 className="h-3 w-3" /> {t('moderation.expires')}
                       </span>
 <span className="mt-0.5 block font-semibold text-[var(--nova-text-primary)]/80">
@@ -255,7 +255,7 @@ export const SanctionScreen: React.FC<SanctionScreenProps> = ({ onClose, mode = 
                     <button
                       type="button"
                       onClick={handleAppeal}
-                      className="flex w-full items-center justify-center gap-1.5 rounded-2xl bg-[var(--nova-accent-color)] px-4 py-2.5 text-xs font-semibold text-white transition hover:brightness-110 active:scale-[0.99]"
+                      className="flex w-full items-center justify-center gap-1.5 rounded-2xl bg-[var(--nova-accent-color)] px-4 py-2.5 text-xs font-semibold text-[var(--fixed-white-100)] transition hover:brightness-110 active:scale-[0.99]"
                     >
                       {t('moderation.appealSubmit')}
                       <ArrowRight className="h-3.5 w-3.5" />

@@ -121,7 +121,7 @@ export const StoryComposerModal: React.FC<StoryComposerModalProps> = ({
             type="button"
             onClick={handleSubmit}
             disabled={!canSubmit}
-            className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[var(--nova-accent-color)] py-2.5 text-xs font-semibold text-white shadow-lg shadow-[var(--nova-accent-color)]/25 transition hover:brightness-110 active:scale-95 disabled:pointer-events-none disabled:opacity-40"
+            className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[var(--nova-accent-color)] py-2.5 text-xs font-semibold text-[var(--fixed-white-100)] shadow-lg shadow-[var(--nova-accent-color)]/25 transition hover:brightness-110 active:scale-95 disabled:pointer-events-none disabled:opacity-40"
           >
             <Sparkles className="h-3.5 w-3.5" />
             {schedule.mode === 'scheduled'

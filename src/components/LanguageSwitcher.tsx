@@ -87,14 +87,14 @@ export const LanguageSwitcher: React.FC<{ compact?: boolean }> = ({ compact = fa
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         aria-expanded={isOpen}
-        className={`flex items-center gap-2 rounded-xl transition-all duration-200 border border-white/10 bg-[#1a1b26] hover:bg-[#22242f] text-white/90 hover:text-white shadow-md backdrop-blur-sm cursor-pointer ${
+        className={`flex items-center gap-2 rounded-xl transition-all duration-200 border border-[var(--fixed-white-10)] bg-[#1a1b26] hover:bg-[#22242f] text-[var(--fixed-white-90)] hover:text-[var(--fixed-white-100)] shadow-md backdrop-blur-sm cursor-pointer ${
           compact ? 'px-2.5 py-1.5 text-xs' : 'px-3.5 py-2 text-sm'
         }`}
         title="Change Language / Змінити мову / Сменить язык"
       >
         <span className="text-base leading-none">{currentLang.flag}</span>
         <span className="font-medium tracking-wide">{compact ? currentLang.code.toUpperCase() : currentLang.nativeName}</span>
-        <ChevronDown className={`w-3.5 h-3.5 text-white/45 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`w-3.5 h-3.5 text-[var(--fixed-white-45)] transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
       {isOpen &&
@@ -102,9 +102,9 @@ export const LanguageSwitcher: React.FC<{ compact?: boolean }> = ({ compact = fa
           <div
             ref={menuRef}
             style={menuStyle}
-            className="z-[120] flex flex-col overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] rounded-xl bg-[#14151d]/98 border border-white/15 shadow-2xl shadow-black/70 backdrop-blur-xl py-1.5 animate-in fade-in zoom-in-95 duration-150"
+            className="z-[120] flex flex-col overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] rounded-xl bg-[#14151d]/98 border border-[var(--fixed-white-15)] shadow-2xl shadow-black/70 backdrop-blur-xl py-1.5 animate-in fade-in zoom-in-95 duration-150"
           >
-            <div className="sticky top-0 shrink-0 bg-[#14151d]/98 px-3 py-1.5 text-[10px] font-bold text-white/45 uppercase tracking-wider border-b border-white/5 flex items-center gap-1.5">
+            <div className="sticky top-0 shrink-0 bg-[#14151d]/98 px-3 py-1.5 text-[10px] font-bold text-[var(--fixed-white-45)] uppercase tracking-wider border-b border-[var(--fixed-white-5)] flex items-center gap-1.5">
               <Globe className="w-3 h-3 text-[var(--nova-accent-color)]" />
               Language / Мова
             </div>
@@ -117,10 +117,10 @@ export const LanguageSwitcher: React.FC<{ compact?: boolean }> = ({ compact = fa
                   changeLanguage(lang.code as Language);
                   setIsOpen(false);
                 }}
-                className={`w-full shrink-0 text-left px-3.5 py-2.5 text-sm flex items-center justify-between hover:bg-white/[0.06] transition-colors cursor-pointer ${
+                className={`w-full shrink-0 text-left px-3.5 py-2.5 text-sm flex items-center justify-between hover:bg-[var(--fixed-white-6)] transition-colors cursor-pointer ${
                   language === lang.code
                     ? 'text-[var(--nova-accent-color)] font-semibold bg-[var(--nova-accent-color)]/10'
-                    : 'text-white/80 hover:text-white'
+                    : 'text-[var(--fixed-white-80)] hover:text-[var(--fixed-white-100)]'
                 }`}
               >
                 <div className="flex items-center gap-2.5">

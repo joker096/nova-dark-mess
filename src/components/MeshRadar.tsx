@@ -211,13 +211,13 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
 
   return (
     <section
-      className={`relative w-full h-[600px] rounded-2xl bg-[#0b0c10] border border-white/10 shadow-2xl shadow-black/80 overflow-hidden ${className}`}
+      className={`relative w-full h-[600px] rounded-2xl bg-[#0b0c10] border border-[var(--fixed-white-10)] shadow-2xl shadow-black/80 overflow-hidden ${className}`}
     >
       {/* Header */}
-      <div className="absolute inset-x-0 top-0 z-30 px-6 py-4 bg-[#12131c]/80 backdrop-blur-md border-b border-white/10 flex items-center justify-between">
+      <div className="absolute inset-x-0 top-0 z-30 px-6 py-4 bg-[#12131c]/80 backdrop-blur-md border-b border-[var(--fixed-white-10)] flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Globe className="w-4 h-4 text-[var(--nova-accent-color,#ff4e18)]" />
-          <h2 className="text-sm font-semibold text-white">Mesh Network Radar</h2>
+          <h2 className="text-sm font-semibold text-[var(--fixed-white-100)]">Mesh Network Radar</h2>
         </div>
         {/* Zoom controls */}
         <div className="flex items-center gap-1">
@@ -225,8 +225,8 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
             type="button"
             onClick={() => setViewScale(view.scale - SCALE_STEP, 400, 300)}
             disabled={view.scale <= MIN_SCALE}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-white/70 hover:text-white transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed ${
-              view.scale <= MIN_SCALE ? 'bg-white/5' : 'bg-white/10 hover:bg-white/20'
+            className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--fixed-white-70)] hover:text-[var(--fixed-white-100)] transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed ${
+              view.scale <= MIN_SCALE ? 'bg-[var(--fixed-white-5)]' : 'bg-[var(--fixed-white-10)] hover:bg-[var(--fixed-white-20)]'
             }"
             title="Уменьшить"
           >
@@ -235,7 +235,7 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
           <button
             type="button"
             onClick={() => setView({ scale: 1, x: 0, y: 0 })}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-medium text-white/70 hover:text-white transition active:scale-95 bg-white/10 hover:bg-white/20"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-medium text-[var(--fixed-white-70)] hover:text-[var(--fixed-white-100)] transition active:scale-95 bg-[var(--fixed-white-10)] hover:bg-[var(--fixed-white-20)]"
             title="По размеру"
           >
             {Math.round(view.scale * 100)}%
@@ -244,8 +244,8 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
             type="button"
             onClick={() => setViewScale(view.scale + SCALE_STEP, 400, 300)}
             disabled={view.scale >= MAX_SCALE}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-white/70 hover:text-white transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed ${
-              view.scale >= MAX_SCALE ? 'bg-white/5' : 'bg-white/10 hover:bg-white/20'
+            className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--fixed-white-70)] hover:text-[var(--fixed-white-100)] transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed ${
+              view.scale >= MAX_SCALE ? 'bg-[var(--fixed-white-5)]' : 'bg-[var(--fixed-white-10)] hover:bg-[var(--fixed-white-20)]'
             }"
             title="Увеличить"
           >
@@ -397,7 +397,7 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
                     <foreignObject x={node.x - 60} y={node.y + 18} width="120" height="24">
                       <div
                         className={`text-[10px] font-medium whitespace-nowrap ${
-                          node.status === 'offline' ? 'text-[#6b7280]' : 'text-white'
+                          node.status === 'offline' ? 'text-[#6b7280]' : 'text-[var(--fixed-white-100)]'
                         }`}
                       >
                         {node.label}
@@ -478,7 +478,7 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
       </div>
 
       {/* Footer stats */}
-      <div className="absolute inset-x-0 bottom-0 z-30 px-6 py-3 bg-[#12131c]/80 backdrop-blur-md border-t border-white/10 flex items-center justify-between text-[11px] text-[#8c919d]">
+      <div className="absolute inset-x-0 bottom-0 z-30 px-6 py-3 bg-[#12131c]/80 backdrop-blur-md border-t border-[var(--fixed-white-10)] flex items-center justify-between text-[11px] text-[#8c919d]">
         <div className="flex items-center gap-1">
           <Activity className="w-3 h-3" />
           <span>{nodes.length} mesh nodes</span>

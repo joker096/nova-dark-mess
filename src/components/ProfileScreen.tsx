@@ -331,7 +331,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         const url = await toDataURL(`nova-safety:${identity.fingerprint}`, {
           width: 220,
           margin: 2,
-          color: { dark: '#000000', light: '#ffffff' },
+          color: { dark: '#000000', light: '#ffffff' },  // nova-color-ok: QR must stay black on white to scan
         });
         if (!cancelled) setSafetyQrUrl(url);
       } catch {
@@ -359,7 +359,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         const url = await toDataURL(encodeDeviceLinkOffer(offer), {
           width: 220,
           margin: 2,
-          color: { dark: '#000000', light: '#ffffff' },
+          color: { dark: '#000000', light: '#ffffff' },  // nova-color-ok: QR must stay black on white to scan
         });
         if (!cancelled) setDeviceLinkQrUrl(url);
       } catch {
@@ -534,7 +534,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       const url = await toDataURL(profileUrl, {
         width: 260,
         margin: 2,
-        color: { dark: '#000000', light: '#ffffff' },
+        color: { dark: '#000000', light: '#ffffff' },  // nova-color-ok: QR must stay black on white to scan
       });
       setQrDataUrl(url);
     } catch {
@@ -1318,7 +1318,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           <div className="space-y-4">
             {/* Secondary Media Category Sub-filters (All, Photos, Videos) */}
             <div className="flex items-center justify-between pb-1">
-              <div className="flex items-center gap-1.5 bg-[var(--nova-surface)] p-1 rounded-xl border border-white/[0.04]">
+              <div className="flex items-center gap-1.5 bg-[var(--nova-surface)] p-1 rounded-xl border border-[var(--fixed-white-4)]">
                 <button
                   onClick={() => setMediaFilter('all')}
                   className={`min-h-11 px-3 py-2 rounded-lg text-xs font-medium transition cursor-pointer ${
@@ -1796,7 +1796,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 value={peerSafetyInput}
                 onChange={(e) => setPeerSafetyInput(e.target.value)}
                 placeholder="Paste contact safety number"
-                className="w-full rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] px-3 py-2 text-xs text-[var(--nova-text-primary)] placeholder-white/30 focus:border-[var(--nova-accent-color)]/60 focus:outline-none"
+                className="w-full rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] px-3 py-2 text-xs text-[var(--nova-text-primary)] placeholder-[var(--fixed-white-30)] focus:border-[var(--nova-accent-color)]/60 focus:outline-none"
               />
               {peerSafetyInput.trim() && (
                 <p

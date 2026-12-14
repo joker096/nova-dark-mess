@@ -120,7 +120,7 @@ export const BackupTransferModal: React.FC<BackupTransferModalProps> = ({
               )}
             </div>
           )}
-          <div className="space-y-2 rounded-xl border border-[var(--nova-border-subtle)] bg-white/[0.02] p-3">
+          <div className="space-y-2 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--fixed-white-2)] p-3">
             <label className="block text-[11px] font-medium text-[var(--nova-text-secondary)]">Cloud endpoint (optional)</label>
             <input
               type="url"
@@ -172,7 +172,7 @@ export const BackupTransferModal: React.FC<BackupTransferModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:bg-white/[0.1] transition cursor-pointer"
+            className="flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--fixed-white-10)] transition cursor-pointer"
           >
             Cancel
           </button>

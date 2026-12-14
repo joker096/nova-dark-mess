@@ -35,7 +35,7 @@ export const NovaTabBar = forwardRef<HTMLDivElement, NovaTabBarProps>(
         className={`flex h-12 min-w-0 flex-1 items-center justify-center rounded-full p-2 transition-all duration-200 cursor-pointer ${
           selectedTabIndex === index
             ? 'text-[var(--c-primary)] bg-[var(--c-primary)]/10'
-            : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/[0.04]'
+            : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--fixed-white-4)]'
         } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--c-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-card)] disabled:opacity-40 disabled:cursor-not-allowed`}
         style={{
           position: 'relative',
@@ -47,7 +47,7 @@ export const NovaTabBar = forwardRef<HTMLDivElement, NovaTabBarProps>(
             <span
               className={`absolute -top-1 -right-1 min-w-[16px] h-5 px-1 rounded-full text-[10px] font-bold flex items-center justify-center ${
                 tab.badgeMuted
-                  ? 'bg-[var(--c-badge-muted)] text-white'
+                  ? 'bg-[var(--c-badge-muted)] text-[var(--fixed-white-100)]'
                   : 'bg-[var(--c-badge)] text-[var(--c-on-primary)]'
               }`}
             >

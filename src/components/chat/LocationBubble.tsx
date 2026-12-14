@@ -22,7 +22,7 @@ export const LocationBubble: React.FC<LocationBubbleProps> = ({ location }) => {
           colour remap so the vector streets and the marker stay readable. */}
       <div
         data-theme-preserve="dark"
-        className="relative h-32 rounded-xl overflow-hidden bg-[#13141f] border border-white/10 mb-2 group"
+        className="relative h-32 rounded-xl overflow-hidden bg-[#13141f] border border-[var(--fixed-white-10)] mb-2 group"
       >
         {/* Vector Grid & Map Lines */}
         <div className="absolute inset-0 opacity-25 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:12px_12px]" />
@@ -50,14 +50,14 @@ export const LocationBubble: React.FC<LocationBubbleProps> = ({ location }) => {
           {location.isLive ? (
             <div className="relative flex items-center justify-center">
               <span className="absolute w-10 h-10 rounded-full bg-emerald-500/30 animate-ping" />
-              <div className="w-7 h-7 rounded-full bg-emerald-500 border-2 border-white flex items-center justify-center shadow-lg shadow-emerald-500/60">
-                <Navigation className="w-3.5 h-3.5 text-white transform -rotate-45" />
+              <div className="w-7 h-7 rounded-full bg-emerald-500 border-2 border-[var(--fixed-white-100)] flex items-center justify-center shadow-lg shadow-emerald-500/60">
+                <Navigation className="w-3.5 h-3.5 text-[var(--fixed-white-100)] transform -rotate-45" />
               </div>
             </div>
           ) : (
             <div className="relative flex flex-col items-center">
-              <div className="w-7 h-7 rounded-full bg-[var(--nova-accent-color,#ff4e18)] border-2 border-white flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/60">
-                <MapPin className="w-3.5 h-3.5 text-white" />
+              <div className="w-7 h-7 rounded-full bg-[var(--nova-accent-color,#ff4e18)] border-2 border-[var(--fixed-white-100)] flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/60">
+                <MapPin className="w-3.5 h-3.5 text-[var(--fixed-white-100)]" />
               </div>
             </div>
           )}
@@ -69,9 +69,9 @@ export const LocationBubble: React.FC<LocationBubbleProps> = ({ location }) => {
           target="_blank"
           rel="noopener noreferrer"
           onClick={(e) => e.stopPropagation()}
-          className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1.5 text-white font-semibold text-xs backdrop-blur-xs"
+          className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1.5 text-[var(--fixed-white-100)] font-semibold text-xs backdrop-blur-xs"
         >
-          <ExternalLink className="w-4 h-4 text-white" />
+          <ExternalLink className="w-4 h-4 text-[var(--fixed-white-100)]" />
           <span>{t('location.openInMaps', 'Open in Maps')}</span>
         </a>
       </div>
@@ -79,9 +79,9 @@ export const LocationBubble: React.FC<LocationBubbleProps> = ({ location }) => {
       {/* Place Description & Action */}
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-bold text-white truncate">{location.title}</p>
+          <p className="text-xs font-bold text-[var(--fixed-white-100)] truncate">{location.title}</p>
           {location.address && (
-            <p className="text-[10.5px] text-white/70 truncate mt-0.5">{location.address}</p>
+            <p className="text-[10.5px] text-[var(--fixed-white-70)] truncate mt-0.5">{location.address}</p>
           )}
           {location.duration && (
             <p className="text-[9.5px] text-emerald-400 font-medium mt-0.5">

@@ -62,7 +62,7 @@ export const MessageInlineKeyboard: React.FC<MessageInlineKeyboardProps> = ({
                     disabled={disabled}
                     onClick={() => onOpenWebApp?.(botId, button.web_app!.url)}
                     onContextMenu={(e) => handleContextMenu(e, button.web_app!.url)}
-                    className="w-full truncate rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-[var(--nova-accent-color,#ff4e18)] transition hover:bg-white/10 disabled:opacity-40"
+                    className="w-full truncate rounded-xl border border-[var(--fixed-white-10)] bg-[var(--fixed-white-5)] px-3 py-2 text-sm text-[var(--nova-accent-color,#ff4e18)] transition hover:bg-[var(--fixed-white-10)] disabled:opacity-40"
                   >
                     {button.text}
                   </button>
@@ -72,7 +72,7 @@ export const MessageInlineKeyboard: React.FC<MessageInlineKeyboardProps> = ({
                     disabled={disabled}
                     onClick={() => onCallback(botId, messageId, button.callback_data!)}
                     onContextMenu={(e) => handleContextMenu(e, button.callback_data)}
-                    className="w-full truncate rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white/90 transition hover:bg-white/10 active:scale-[0.98] disabled:opacity-40"
+                    className="w-full truncate rounded-xl border border-[var(--fixed-white-10)] bg-[var(--fixed-white-5)] px-3 py-2 text-sm text-[var(--fixed-white-90)] transition hover:bg-[var(--fixed-white-10)] active:scale-[0.98] disabled:opacity-40"
                   >
                     {button.text}
                   </button>
@@ -82,20 +82,20 @@ export const MessageInlineKeyboard: React.FC<MessageInlineKeyboardProps> = ({
                     target="_blank"
                     rel="noopener noreferrer nofollow"
                     onContextMenu={(e) => handleContextMenu(e, button.url)}
-                    className="flex w-full items-center justify-center gap-1.5 truncate rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-[var(--nova-accent-color,#ff4e18)] transition hover:bg-white/10"
+                    className="flex w-full items-center justify-center gap-1.5 truncate rounded-xl border border-[var(--fixed-white-10)] bg-[var(--fixed-white-5)] px-3 py-2 text-sm text-[var(--nova-accent-color,#ff4e18)] transition hover:bg-[var(--fixed-white-10)]"
                   >
                     <span className="truncate">{button.text}</span>
                     <ExternalLink size={12} className="shrink-0 opacity-70" aria-hidden />
                   </a>
                 ) : (
-                  <span className="flex w-full items-center justify-center gap-1.5 truncate rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white/40">
+                  <span className="flex w-full items-center justify-center gap-1.5 truncate rounded-xl border border-[var(--fixed-white-10)] bg-[var(--fixed-white-5)] px-3 py-2 text-sm text-[var(--fixed-white-40)]">
                     <span className="truncate">{button.text}</span>
                   </span>
                 )}
                 {revealed !== null && revealed === action && action !== '' && (
                   <span
                     role="status"
-                    className="absolute -top-6 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-lg border border-white/10 bg-[#1e202a] px-2 py-1 text-[10px] text-white/70 shadow-lg"
+                    className="absolute -top-6 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-lg border border-[var(--fixed-white-10)] bg-[#1e202a] px-2 py-1 text-[10px] text-[var(--fixed-white-70)] shadow-lg"
                   >
                     {isCallback ? t('bot.callbackAction', { defaultValue: 'Sends: {{action}}', action }) : action}
                   </span>

@@ -41,18 +41,18 @@ export const PinnedMessagesCarousel: React.FC<PinnedMessagesCarouselProps> = ({
     {/* DISMISSIBLE PINNED MESSAGES CAROUSEL */}
     {isPinnedCarouselOpen && (
       <div className="px-3 -mt-1 mb-2 shrink-0 relative z-30 animate-in slide-in-from-top-2 fade-in duration-200">
-        <div className="bg-[#151622]/95 backdrop-blur-xl border border-white/10 rounded-2xl p-2.5 shadow-2xl shadow-black/70">
+        <div className="bg-[#151622]/95 backdrop-blur-xl border border-[var(--fixed-white-10)] rounded-2xl p-2.5 shadow-2xl shadow-black/70">
           {/* Header row of carousel */}
-          <div className="flex items-center justify-between pb-1.5 border-b border-white/5 px-1">
+          <div className="flex items-center justify-between pb-1.5 border-b border-[var(--fixed-white-5)] px-1">
             <div className="flex items-center gap-1.5">
               <div className="w-5 h-5 rounded-full bg-[var(--nova-accent-color,#ff4e18)]/20 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)]">
                 <Pin className="w-3 h-3 fill-current" />
               </div>
-              <span className="text-xs font-bold text-white tracking-wide">
+              <span className="text-xs font-bold text-[var(--fixed-white-100)] tracking-wide">
                 Pinned Messages
               </span>
               {pinnedMessages.length > 0 && (
-                <span className="text-[10px] text-white/50 px-1.5 py-0.2 rounded-full bg-white/5 font-mono">
+                <span className="text-[10px] text-[var(--fixed-white-50)] px-1.5 py-0.2 rounded-full bg-[var(--fixed-white-5)] font-mono">
                   {currentPinIndex + 1}/{pinnedMessages.length}
                 </span>
               )}
@@ -63,14 +63,14 @@ export const PinnedMessagesCarousel: React.FC<PinnedMessagesCarouselProps> = ({
                 <>
                   <button
                     onClick={handlePrevPin}
-                    className="w-6 h-6 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-white/70 hover:text-white transition cursor-pointer"
+                    className="w-6 h-6 rounded-full bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-15)] flex items-center justify-center text-[var(--fixed-white-70)] hover:text-[var(--fixed-white-100)] transition cursor-pointer"
                     title={t('common.previous')}
                   >
                     <ChevronLeft className="w-3.5 h-3.5" />
                   </button>
                   <button
                     onClick={handleNextPin}
-                    className="w-6 h-6 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-white/70 hover:text-white transition cursor-pointer"
+                    className="w-6 h-6 rounded-full bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-15)] flex items-center justify-center text-[var(--fixed-white-70)] hover:text-[var(--fixed-white-100)] transition cursor-pointer"
                     title={t('common.next')}
                   >
                     <ChevronRight className="w-3.5 h-3.5" />
@@ -79,7 +79,7 @@ export const PinnedMessagesCarousel: React.FC<PinnedMessagesCarouselProps> = ({
               )}
               <button
                 onClick={() => setIsPinnedCarouselOpen(false)}
-                className="w-6 h-6 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-white/70 hover:text-white transition cursor-pointer ml-1"
+                className="w-6 h-6 rounded-full bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-15)] flex items-center justify-center text-[var(--fixed-white-70)] hover:text-[var(--fixed-white-100)] transition cursor-pointer ml-1"
                 title={t('common.close')}
               >
                 <X className="w-3.5 h-3.5" />
@@ -91,12 +91,12 @@ export const PinnedMessagesCarousel: React.FC<PinnedMessagesCarouselProps> = ({
           {currentPinnedMsg ? (
             <div
               onClick={() => handleJumpToMessage(currentPinnedMsg.id)}
-              className="mt-2 p-2 rounded-xl bg-[#1b1c28]/90 hover:bg-[#202232] border border-white/5 transition cursor-pointer group flex items-start justify-between gap-2.5 active:scale-[0.99]"
+              className="mt-2 p-2 rounded-xl bg-[#1b1c28]/90 hover:bg-[#202232] border border-[var(--fixed-white-5)] transition cursor-pointer group flex items-start justify-between gap-2.5 active:scale-[0.99]"
               title={t('chat.replyingTo')}
             >
               <div className="flex items-start gap-2.5 min-w-0 flex-1">
                 {currentPinnedMsg.images && currentPinnedMsg.images.length > 0 ? (
-                  <div className="w-9 h-9 rounded-lg overflow-hidden shrink-0 border border-white/10">
+                  <div className="w-9 h-9 rounded-lg overflow-hidden shrink-0 border border-[var(--fixed-white-10)]">
                     <LazyMedia
                       src={currentPinnedMsg.images[0]}
                       alt=""
@@ -108,7 +108,7 @@ export const PinnedMessagesCarousel: React.FC<PinnedMessagesCarouselProps> = ({
                     <Mic className="w-4 h-4" />
                   </div>
                 ) : (
-                  <div className="w-9 h-9 rounded-lg bg-[#252836] border border-white/5 flex items-center justify-center text-xs font-bold text-white/80 shrink-0">
+                  <div className="w-9 h-9 rounded-lg bg-[#252836] border border-[var(--fixed-white-5)] flex items-center justify-center text-xs font-bold text-[var(--fixed-white-80)] shrink-0">
                     {currentPinnedMsg.senderId === 'me' ? t('common.you') : profile.name}
                   </div>
                 )}
@@ -118,17 +118,17 @@ export const PinnedMessagesCarousel: React.FC<PinnedMessagesCarouselProps> = ({
                     <span className="text-[11px] font-semibold text-[var(--nova-accent-color,#ff4e18)]">
                       {currentPinnedMsg.senderId === 'me' ? t('common.you') : profile.name}
                     </span>
-                    <span className="text-[10px] text-white/40">
+                    <span className="text-[10px] text-[var(--fixed-white-40)]">
                       {currentPinnedMsg.time}
                     </span>
                     {currentPinnedMsg.pinnedNote && (
-                      <span className="text-[10px] text-white/50 truncate hidden sm:inline">
+                      <span className="text-[10px] text-[var(--fixed-white-50)] truncate hidden sm:inline">
                         · {currentPinnedMsg.pinnedNote}
                       </span>
                     )}
                   </div>
 
-                  <p className="text-xs text-white/90 truncate mt-0.5 font-normal">
+                  <p className="text-xs text-[var(--fixed-white-90)] truncate mt-0.5 font-normal">
                     {currentPinnedMsg.voiceNote
                       ? t('voiceMessage', { duration: currentPinnedMsg.voiceNote.duration })
                       : currentPinnedMsg.text || t('chat.photoAttachment')}
@@ -139,7 +139,7 @@ export const PinnedMessagesCarousel: React.FC<PinnedMessagesCarouselProps> = ({
               <div className="flex items-center gap-1 shrink-0 self-center">
                 <button
                   onClick={(e) => handleUnpinMessage(currentPinnedMsg.id, e)}
-                  className="p-1 rounded-md text-white/40 hover:text-red-400 hover:bg-white/5 transition cursor-pointer"
+                  className="p-1 rounded-md text-[var(--fixed-white-40)] hover:text-red-400 hover:bg-[var(--fixed-white-5)] transition cursor-pointer"
                   title={t('common.unpin')}
                 >
                   <PinOff className="w-3.5 h-3.5" />
@@ -150,7 +150,7 @@ export const PinnedMessagesCarousel: React.FC<PinnedMessagesCarouselProps> = ({
               </div>
             </div>
           ) : (
-            <div className="py-3 text-center text-xs text-white/40">
+            <div className="py-3 text-center text-xs text-[var(--fixed-white-40)]">
               No pinned messages yet. Long-press any message to pin it.
             </div>
           )}
@@ -165,7 +165,7 @@ export const PinnedMessagesCarousel: React.FC<PinnedMessagesCarouselProps> = ({
                   className={`transition-all duration-200 cursor-pointer ${
                     idx === currentPinIndex
                       ? 'w-4 h-1 rounded-full bg-[var(--nova-accent-color,#ff4e18)]'
-                      : 'w-1.5 h-1 rounded-full bg-white/20 hover:bg-white/40'
+                      : 'w-1.5 h-1 rounded-full bg-[var(--fixed-white-20)] hover:bg-[var(--fixed-white-40)]'
                   }`}
                   title={`Go to pinned message ${idx + 1}`}
                   aria-label={`Go to pinned message ${idx + 1}`}

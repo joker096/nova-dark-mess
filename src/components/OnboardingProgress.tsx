@@ -35,12 +35,12 @@ export const OnboardingProgress: React.FC<OnboardingProgressProps> = ({
             className={`h-1 flex-1 rounded-full transition motion-reduce:transition-none ${
               index < safeCurrentStep
                 ? 'bg-[var(--nova-accent-color,#ff4e18)]'
-                : 'bg-white/10'
+                : 'bg-[var(--fixed-white-10)]'
             }`}
           />
         ))}
       </div>
-      <span className="text-[10px] text-white/40 font-mono tabular-nums" aria-hidden="true">
+      <span className="text-[10px] text-[var(--fixed-white-40)] font-mono tabular-nums" aria-hidden="true">
         {label}
       </span>
     </>

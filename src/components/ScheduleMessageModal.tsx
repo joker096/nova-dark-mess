@@ -130,7 +130,7 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
             >
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold">In 5 seconds</span>
-                <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-[var(--nova-accent-color)] text-white font-bold">
+                <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-[var(--nova-accent-color)] text-[var(--fixed-white-100)] font-bold">
                   Demo
                 </span>
               </div>
@@ -233,7 +233,7 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
           <button
             type="button"
             onClick={handleConfirmSchedule}
-            className="flex-1 py-2.5 rounded-xl bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color, ff5d2b)] text-white font-semibold text-xs transition cursor-pointer shadow-lg shadow-[var(--nova-accent-color)]/25 flex items-center justify-center gap-1.5 active:scale-95"
+            className="flex-1 py-2.5 rounded-xl bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color, ff5d2b)] text-[var(--fixed-white-100)] font-semibold text-xs transition cursor-pointer shadow-lg shadow-[var(--nova-accent-color)]/25 flex items-center justify-center gap-1.5 active:scale-95"
           >
             <Send className="w-3.5 h-3.5" />
             <span>Schedule Message</span>

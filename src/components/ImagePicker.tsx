@@ -55,7 +55,7 @@ export const ImagePicker: React.FC<ImagePickerProps> = ({
       )}
 
       <div
-        className={`relative w-full overflow-hidden rounded-2xl border border-white/10 bg-[#101118] ${ASPECT_CLASS[aspect]}`}
+        className={`relative w-full overflow-hidden rounded-2xl border border-[var(--fixed-white-10)] bg-[#101118] ${ASPECT_CLASS[aspect]}`}
       >
         {value ? (
           <LazyMedia
@@ -65,8 +65,8 @@ export const ImagePicker: React.FC<ImagePickerProps> = ({
             className="h-full w-full object-cover"
           />
         ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-white/30">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/5">
+          <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-[var(--fixed-white-30)]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--fixed-white-5)]">
               <ImageIcon className="h-5 w-5" />
             </div>
             <span className="text-[11px] font-medium">{t('common.chooseImage')}</span>
@@ -77,7 +77,7 @@ export const ImagePicker: React.FC<ImagePickerProps> = ({
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={uploading}
-          className="absolute bottom-2 right-2 flex items-center gap-1.5 rounded-full border border-white/15 bg-black/60 px-2.5 py-1.5 text-[10px] font-semibold text-white backdrop-blur-md transition hover:bg-black/80 disabled:opacity-60"
+          className="absolute bottom-2 right-2 flex items-center gap-1.5 rounded-full border border-[var(--fixed-white-15)] bg-black/60 px-2.5 py-1.5 text-[10px] font-semibold text-[var(--fixed-white-100)] backdrop-blur-md transition hover:bg-black/80 disabled:opacity-60"
         >
           <Upload className="h-3 w-3" />
           {uploading ? t('common.loading') : t('common.upload')}
@@ -108,7 +108,7 @@ export const ImagePicker: React.FC<ImagePickerProps> = ({
               className={`relative aspect-square overflow-hidden rounded-xl border transition active:scale-95 ${
                 selected
                   ? 'border-[var(--nova-accent-color)] ring-2 ring-[var(--nova-accent-color)]/30'
-                  : 'border-white/5 opacity-70 hover:opacity-100'
+                  : 'border-[var(--fixed-white-5)] opacity-70 hover:opacity-100'
               }`}
             >
               <LazyMedia
@@ -118,7 +118,7 @@ export const ImagePicker: React.FC<ImagePickerProps> = ({
                 className="h-full w-full object-cover"
               />
               {selected && (
-                <span className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--nova-accent-color)] text-white shadow">
+                <span className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--nova-accent-color)] text-[var(--fixed-white-100)] shadow">
                   <Check className="h-2.5 w-2.5" />
                 </span>
               )}

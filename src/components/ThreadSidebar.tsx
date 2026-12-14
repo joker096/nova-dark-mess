@@ -129,7 +129,7 @@ export const ThreadSidebar: React.FC<ThreadSidebarProps> = ({
               <div className="relative shrink-0">
                 <div className="w-10 h-10 rounded-full overflow-hidden border border-[var(--border-strong)] bg-[var(--bg-surface-2)]">
                   {msg.senderId === 'me' ? (
-                    <div className="w-full h-full bg-[var(--nova-accent-color)] flex items-center justify-center text-white text-xs font-bold">You</div>
+                    <div className="w-full h-full bg-[var(--nova-accent-color)] flex items-center justify-center text-[var(--fixed-white-100)] text-xs font-bold">You</div>
                   ) : senderInfo.avatar ? (
                     <LazyMedia src={senderInfo.avatar} alt="" className="w-full h-full object-cover" />
                   ) : (
@@ -191,7 +191,7 @@ export const ThreadSidebar: React.FC<ThreadSidebarProps> = ({
           <div className="flex items-start gap-2">
             <div className="w-8 h-8 rounded-full overflow-hidden border border-[var(--nova-border-color)] bg-[var(--nova-surface-high)] shrink-0 mt-0.5">
               {rootMessage.senderId === 'me' ? (
-                <div className="w-full h-full bg-[var(--nova-accent-color)] flex items-center justify-center text-white text-xs font-bold">You</div>
+                <div className="w-full h-full bg-[var(--nova-accent-color)] flex items-center justify-center text-[var(--fixed-white-100)] text-xs font-bold">You</div>
               ) : (() => {
                 const senderInfo = getSenderInfo(rootMessage);
                 return senderInfo.avatar ? (

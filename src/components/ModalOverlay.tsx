@@ -47,7 +47,7 @@ export const ModalOverlay: React.FC<ModalOverlayProps> = ({
             e.stopPropagation();
             onClose();
           }}
-          className="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center text-white text-base hover:bg-white/20 transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]"
+          className="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-[var(--fixed-white-10)] backdrop-blur-md flex items-center justify-center text-[var(--fixed-white-100)] text-base hover:bg-[var(--fixed-white-20)] transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]"
           aria-label="Close modal"
         >
           <X className="w-5 h-5" />
@@ -199,14 +199,14 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
         />
 
         {/* Toolbar */}
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-white/10 backdrop-blur-md rounded-full px-4 py-2 z-10">
+        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-[var(--fixed-white-10)] backdrop-blur-md rounded-full px-4 py-2 z-10">
           {onPrev && (
             <button
               onClick={(e) => {
                 e.stopPropagation();
                 onPrev?.();
               }}
-              className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-white/20 transition-colors"
+              className="w-10 h-10 rounded-full bg-[var(--fixed-white-10)] flex items-center justify-center text-[var(--fixed-white-100)] hover:bg-[var(--fixed-white-20)] transition-colors"
               aria-label="Previous"
             >
               <ChevronLeft className="w-5 h-5" />
@@ -218,7 +218,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
                 e.stopPropagation();
                 onDownload();
               }}
-              className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-white/20 transition-colors"
+              className="w-10 h-10 rounded-full bg-[var(--fixed-white-10)] flex items-center justify-center text-[var(--fixed-white-100)] hover:bg-[var(--fixed-white-20)] transition-colors"
               aria-label="Download"
             >
               <Download className="w-5 h-5" />
@@ -231,7 +231,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
                   e.stopPropagation();
                   onZoomOut?.();
                 }}
-                className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-white/20 transition-colors"
+                className="w-10 h-10 rounded-full bg-[var(--fixed-white-10)] flex items-center justify-center text-[var(--fixed-white-100)] hover:bg-[var(--fixed-white-20)] transition-colors"
                 aria-label="Zoom out"
               >
                 <Minimize className="w-5 h-5" />
@@ -241,7 +241,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
                   e.stopPropagation();
                   onZoomIn?.();
                 }}
-                className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-white/20 transition-colors"
+                className="w-10 h-10 rounded-full bg-[var(--fixed-white-10)] flex items-center justify-center text-[var(--fixed-white-100)] hover:bg-[var(--fixed-white-20)] transition-colors"
                 aria-label="Zoom in"
               >
                 <Maximize className="w-5 h-5" />
@@ -254,7 +254,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
                 e.stopPropagation();
                 onNext?.();
               }}
-              className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-white/20 transition-colors"
+              className="w-10 h-10 rounded-full bg-[var(--fixed-white-10)] flex items-center justify-center text-[var(--fixed-white-100)] hover:bg-[var(--fixed-white-20)] transition-colors"
               aria-label="Next"
             >
               <ChevronRight className="w-5 h-5" />
@@ -264,13 +264,13 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
 
         {/* Counter */}
         {totalCount && currentIndex !== undefined && (
-          <div className="absolute top-4 left-1/2 -translate-x-1/2 bg-white/10 backdrop-blur-md rounded-full px-4 py-1.5 text-white text-sm font-medium z-10">
+          <div className="absolute top-4 left-1/2 -translate-x-1/2 bg-[var(--fixed-white-10)] backdrop-blur-md rounded-full px-4 py-1.5 text-[var(--fixed-white-100)] text-sm font-medium z-10">
             {currentIndex + 1} / {totalCount}
           </div>
         )}
 
         {/* Keyboard hints */}
-        <div className="absolute bottom-4 left-4 right-4 flex justify-center gap-4 text-white/60 text-xs pointer-events-none">
+        <div className="absolute bottom-4 left-4 right-4 flex justify-center gap-4 text-[var(--fixed-white-60)] text-xs pointer-events-none">
           <span>← → navigate</span>
           <span>Scroll to zoom</span>
           <span>Double-click reset</span>

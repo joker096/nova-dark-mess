@@ -134,7 +134,7 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
           {/* Sample Chat Bubbles */}
           <div className="relative z-10 space-y-1.5">
             <div className="flex justify-start">
-              <div className="bg-[var(--nova-surface-raised)]/90 border border-white/[0.08] text-[var(--nova-text-primary)] rounded-[14px] rounded-tl-[2px] px-2.5 py-1 text-[11px] shadow-sm max-w-[70%]">
+              <div className="bg-[var(--nova-surface-raised)]/90 border border-[var(--fixed-white-8)] text-[var(--nova-text-primary)] rounded-[14px] rounded-tl-[2px] px-2.5 py-1 text-[11px] shadow-sm max-w-[70%]">
                 Sounds good, let's meet at 7pm!
               </div>
             </div>

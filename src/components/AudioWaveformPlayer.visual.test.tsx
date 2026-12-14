@@ -36,7 +36,7 @@ describe('AudioWaveformPlayer visual snapshot', () => {
     const btn = container.querySelector('button')!;
     expect(btn.className).toContain('w-9 h-9 rounded-full');
     expect(btn.className).toContain('bg-[var(--nova-accent-color)]');
-    expect(btn.className).toContain('text-white');
+    expect(btn.className).toContain('text-[var(--fixed-white-100)]');
     expect(btn).toHaveAttribute('aria-label', 'Play voice message');
   });
 

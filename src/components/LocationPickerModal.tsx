@@ -93,14 +93,14 @@ export const LocationPickerModal: React.FC<LocationPickerModalProps> = ({
     >
       <div className="space-y-4">
         {/* Mode Selector */}
-        <div className="flex items-center gap-1.5 p-1 bg-[#10111a] rounded-2xl border border-white/5">
+        <div className="flex items-center gap-1.5 p-1 bg-[#10111a] rounded-2xl border border-[var(--fixed-white-5)]">
           <button
             type="button"
             onClick={() => setMode('place')}
             className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${
               mode === 'place'
-                ? 'bg-[var(--nova-accent-color,#ff4e18)] text-white shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/30'
-                : 'text-white/60 hover:text-white'
+                ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--fixed-white-100)] shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/30'
+                : 'text-[var(--fixed-white-60)] hover:text-[var(--fixed-white-100)]'
             }`}
           >
             <MapPin className="w-4 h-4" />
@@ -112,8 +112,8 @@ export const LocationPickerModal: React.FC<LocationPickerModalProps> = ({
             onClick={() => setMode('live')}
             className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${
               mode === 'live'
-                ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/30'
-                : 'text-white/60 hover:text-white'
+                ? 'bg-emerald-500 text-[var(--fixed-white-100)] shadow-md shadow-emerald-500/30'
+                : 'text-[var(--fixed-white-60)] hover:text-[var(--fixed-white-100)]'
             }`}
           >
             <Radio className="w-4 h-4 animate-pulse" />
@@ -122,7 +122,7 @@ export const LocationPickerModal: React.FC<LocationPickerModalProps> = ({
         </div>
 
         {/* Map Preview Graphic */}
-        <div className="relative h-44 rounded-2xl overflow-hidden bg-[#151722] border border-white/10 flex items-center justify-center">
+        <div className="relative h-44 rounded-2xl overflow-hidden bg-[#151722] border border-[var(--fixed-white-10)] flex items-center justify-center">
           {/* Stylized Vector Grid Lines */}
           <div className="absolute inset-0 opacity-20 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px]" />
           <svg className="absolute inset-0 w-full h-full opacity-30" xmlns="http://www.w3.org/2000/svg">
@@ -138,24 +138,24 @@ export const LocationPickerModal: React.FC<LocationPickerModalProps> = ({
               <div className="relative flex items-center justify-center">
                 <span className="absolute w-12 h-12 rounded-full bg-emerald-500/30 animate-ping" />
                 <span className="absolute w-8 h-8 rounded-full bg-emerald-500/50 animate-pulse" />
-                <div className="w-6 h-6 rounded-full bg-emerald-500 border-2 border-white flex items-center justify-center shadow-lg shadow-emerald-500/50">
-                  <Radio className="w-3.5 h-3.5 text-white" />
+                <div className="w-6 h-6 rounded-full bg-emerald-500 border-2 border-[var(--fixed-white-100)] flex items-center justify-center shadow-lg shadow-emerald-500/50">
+                  <Radio className="w-3.5 h-3.5 text-[var(--fixed-white-100)]" />
                 </div>
               </div>
             ) : (
               <div className="relative flex flex-col items-center animate-bounce">
-                <div className="w-8 h-8 rounded-full bg-[var(--nova-accent-color,#ff4e18)] border-2 border-white flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/60">
-                  <MapPin className="w-4 h-4 text-white" />
+                <div className="w-8 h-8 rounded-full bg-[var(--nova-accent-color,#ff4e18)] border-2 border-[var(--fixed-white-100)] flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/60">
+                  <MapPin className="w-4 h-4 text-[var(--fixed-white-100)]" />
                 </div>
                 <div className="w-2 h-2 rounded-full bg-[var(--nova-accent-color,#ff4e18)] mt-0.5" />
               </div>
             )}
 
-            <div className="mt-2 px-3 py-1 rounded-full bg-[#10111a]/95 border border-white/20 backdrop-blur-md shadow-xl text-center">
-              <p className="text-xs font-semibold text-white truncate max-w-[200px]">
+            <div className="mt-2 px-3 py-1 rounded-full bg-[#10111a]/95 border border-[var(--fixed-white-20)] backdrop-blur-md shadow-xl text-center">
+              <p className="text-xs font-semibold text-[var(--fixed-white-100)] truncate max-w-[200px]">
                 {mode === 'live' ? 'Broadcasting live location' : selectedPlace.title}
               </p>
-              <p className="text-[10px] text-white/50">{selectedPlace.address}</p>
+              <p className="text-[10px] text-[var(--fixed-white-50)]">{selectedPlace.address}</p>
             </div>
           </div>
         </div>
@@ -179,8 +179,8 @@ export const LocationPickerModal: React.FC<LocationPickerModalProps> = ({
                   onClick={() => setLiveDuration(dur.id as any)}
                   className={`py-2 px-3 rounded-xl text-xs font-semibold border transition cursor-pointer ${
                     liveDuration === dur.id
-                      ? 'border-emerald-400 bg-emerald-500 text-white shadow-md'
-                      : 'border-white/10 bg-white/5 text-white/70 hover:text-white hover:bg-white/10'
+                      ? 'border-emerald-400 bg-emerald-500 text-[var(--fixed-white-100)] shadow-md'
+                      : 'border-[var(--fixed-white-10)] bg-[var(--fixed-white-5)] text-[var(--fixed-white-70)] hover:text-[var(--fixed-white-100)] hover:bg-[var(--fixed-white-10)]'
                   }`}
                 >
                   {dur.label}
@@ -197,14 +197,14 @@ export const LocationPickerModal: React.FC<LocationPickerModalProps> = ({
         ) : (
           <div className="space-y-2">
             {/* Search Input */}
-            <div className="flex items-center gap-2 bg-[#11121a] px-3 py-2 rounded-xl border border-white/10">
-              <Search className="w-4 h-4 text-white/40" />
+            <div className="flex items-center gap-2 bg-[#11121a] px-3 py-2 rounded-xl border border-[var(--fixed-white-10)]">
+              <Search className="w-4 h-4 text-[var(--fixed-white-40)]" />
               <input
                 type="text"
                 value={customSearch}
                 onChange={(e) => setCustomSearch(e.target.value)}
                 placeholder={t('location.searchNearby', 'Search nearby places...')}
-                className="w-full bg-transparent text-xs text-white placeholder-white/30 focus:outline-none"
+                className="w-full bg-transparent text-xs text-[var(--fixed-white-100)] placeholder-[var(--fixed-white-30)] focus:outline-none"
               />
             </div>
 
@@ -219,23 +219,23 @@ export const LocationPickerModal: React.FC<LocationPickerModalProps> = ({
                     onClick={() => setSelectedPlace(place)}
                     className={`w-full flex items-center justify-between p-2.5 rounded-xl border transition text-left cursor-pointer ${
                       isSelected
-                        ? 'border-[var(--nova-accent-color,#ff4e18)]/70 bg-[var(--nova-accent-color,#ff4e18)]/15 text-white'
-                        : 'border-white/5 bg-white/5 hover:bg-white/10 text-white/80'
+                        ? 'border-[var(--nova-accent-color,#ff4e18)]/70 bg-[var(--nova-accent-color,#ff4e18)]/15 text-[var(--fixed-white-100)]'
+                        : 'border-[var(--fixed-white-5)] bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-10)] text-[var(--fixed-white-80)]'
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div
                         className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
                           isSelected
-                            ? 'bg-[var(--nova-accent-color,#ff4e18)] text-white'
-                            : 'bg-white/10 text-white/60'
+                            ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--fixed-white-100)]'
+                            : 'bg-[var(--fixed-white-10)] text-[var(--fixed-white-60)]'
                         }`}
                       >
                         <Navigation className="w-3.5 h-3.5" />
                       </div>
                       <div className="min-w-0">
-                        <p className="text-xs font-semibold text-white truncate">{place.title}</p>
-                        <p className="text-[10px] text-white/50 truncate">{place.address}</p>
+                        <p className="text-xs font-semibold text-[var(--fixed-white-100)] truncate">{place.title}</p>
+                        <p className="text-[10px] text-[var(--fixed-white-50)] truncate">{place.address}</p>
                       </div>
                     </div>
                     {isSelected && <Check className="w-4 h-4 text-[var(--nova-accent-color,#ff4e18)] stroke-[3]" />}
@@ -247,18 +247,18 @@ export const LocationPickerModal: React.FC<LocationPickerModalProps> = ({
         )}
 
         {/* Modal Buttons */}
-        <div className="flex items-center justify-end gap-2 pt-2 border-t border-white/10">
+        <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--fixed-white-10)]">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 hover:text-white transition cursor-pointer active:scale-95"
+            className="px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-10)] border border-[var(--fixed-white-10)] text-[var(--fixed-white-70)] hover:text-[var(--fixed-white-100)] transition cursor-pointer active:scale-95"
           >
             {t('common.cancel', 'Cancel')}
           </button>
           <button
             type="button"
             onClick={handleSend}
-            className={`flex items-center px-4 py-2 rounded-xl text-xs font-semibold text-white shadow-md transition cursor-pointer active:scale-95 ${
+            className={`flex items-center px-4 py-2 rounded-xl text-xs font-semibold text-[var(--fixed-white-100)] shadow-md transition cursor-pointer active:scale-95 ${
               mode === 'live'
                 ? 'bg-emerald-600 hover:bg-emerald-500'
                 : 'bg-[var(--nova-accent-color,#ff4e18)] hover:brightness-110'

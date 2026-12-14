@@ -138,7 +138,7 @@ export function applyAppTheme(theme: AppTheme): void {
   root.setAttribute('data-theme', effectiveTheme);
   root.style.colorScheme = effectiveTheme;
   body.className =
-    'antialiased selection:bg-[var(--nova-accent-color)]/30 selection:text-white';
+    'antialiased selection:bg-[var(--nova-accent-color)]/30 selection:text-[var(--fixed-white-100)]';
   body.style.backgroundColor = 'var(--nova-canvas)';
   body.style.color = 'var(--nova-text-primary)';
   try {

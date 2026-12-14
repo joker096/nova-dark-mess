@@ -38,7 +38,7 @@ export const JoinRequestNotice: React.FC<JoinRequestNoticeProps> = ({
           <Users className="w-4 h-4" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-semibold text-white truncate">{notice.groupName}</p>
+          <p className="text-[11px] font-semibold text-[var(--fixed-white-100)] truncate">{notice.groupName}</p>
           <p className="text-[10.5px] text-[#a9aeba] truncate">
             {t('chats.joinRequestNotice', { who: notice.who })}
           </p>
@@ -54,7 +54,7 @@ export const JoinRequestNotice: React.FC<JoinRequestNoticeProps> = ({
           type="button"
           onClick={onDismiss}
           aria-label={t('common.close')}
-          className="p-1 rounded-lg text-white/40 hover:text-white hover:bg-white/10 transition cursor-pointer shrink-0"
+          className="p-1 rounded-lg text-[var(--fixed-white-40)] hover:text-[var(--fixed-white-100)] hover:bg-[var(--fixed-white-10)] transition cursor-pointer shrink-0"
         >
           <X className="w-3.5 h-3.5" />
         </button>

@@ -770,7 +770,7 @@ export const AnonymousMessengerScreen: React.FC<{
     void toDataURL(inviteLink, {
       width: 240,
       margin: 2,
-      color: { dark: '#000000', light: '#ffffff' },
+      color: { dark: '#000000', light: '#ffffff' },  // nova-color-ok: QR must stay black on white to scan
     })
       .then((dataUrl) => {
         if (active) setInviteQr(dataUrl);
@@ -1992,24 +1992,24 @@ export const AnonymousMessengerScreen: React.FC<{
   };
 
   if (!isLoaded) {
-    return <div className="flex h-full items-center justify-center bg-[#090a0e] text-sm text-white/60" data-theme-preserve="dark">{labels.loading}</div>;
+    return <div className="flex h-full items-center justify-center bg-[#090a0e] text-sm text-[var(--fixed-white-60)]" data-theme-preserve="dark">{labels.loading}</div>;
   }
 
   return (
-    <main className="flex h-full min-h-0 flex-col bg-[#090a0e] text-white" data-theme-preserve="dark">
-      <header className="flex shrink-0 items-center gap-3 border-b border-white/[0.08] px-4 py-3">
+    <main className="flex h-full min-h-0 flex-col bg-[#090a0e] text-[var(--fixed-white-100)]" data-theme-preserve="dark">
+      <header className="flex shrink-0 items-center gap-3 border-b border-[var(--fixed-white-8)] px-4 py-3">
         <button
           type="button"
           onClick={onBack}
           aria-label={t('common.back')}
-          className="rounded-full p-2 text-white/70 hover:bg-white/10 hover:text-white"
+          className="rounded-full p-2 text-[var(--fixed-white-70)] hover:bg-[var(--fixed-white-10)] hover:text-[var(--fixed-white-100)]"
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
         <ShieldCheck className="h-5 w-5 text-[var(--nova-accent-color)]" />
         <div className="min-w-0">
           <h1 className="truncate text-base font-semibold">{labels.title}</h1>
-          <p className="text-xs text-white/50">{labels.subtitle}</p>
+          <p className="text-xs text-[var(--fixed-white-50)]">{labels.subtitle}</p>
         </div>
         {usesLocalMode && (
           <button
@@ -2033,23 +2033,23 @@ export const AnonymousMessengerScreen: React.FC<{
           id="local-contacts-panel"
           aria-label={labels.localContactsTitle}
           data-testid="local-contacts-panel"
-          className="shrink-0 border-b border-white/10 bg-[#0d0f15] px-4 py-3"
+          className="shrink-0 border-b border-[var(--fixed-white-10)] bg-[#0d0f15] px-4 py-3"
         >
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-xs font-semibold text-white/80">
+            <h2 className="text-xs font-semibold text-[var(--fixed-white-80)]">
               {labels.localContactsTitle}
             </h2>
             <button
               type="button"
               onClick={() => setLocalContactsOpen(false)}
               aria-label={t('common.close')}
-              className="rounded-full px-2 text-sm text-white/50 hover:text-white"
+              className="rounded-full px-2 text-sm text-[var(--fixed-white-50)] hover:text-[var(--fixed-white-100)]"
             >
               ×
             </button>
           </div>
           {localOnlyContacts.length === 0 ? (
-            <p className="pt-2 text-[11px] text-white/45">{labels.noLocalContacts}</p>
+            <p className="pt-2 text-[11px] text-[var(--fixed-white-45)]">{labels.noLocalContacts}</p>
           ) : (
             <ul className="mt-2 space-y-1">
               {localOnlyContacts.map((entry) => {
@@ -2064,7 +2064,7 @@ export const AnonymousMessengerScreen: React.FC<{
                         setSelectedContactId(entry.id);
                         setLocalContactsOpen(false);
                       }}
-                      className="min-w-0 flex-1 truncate rounded-xl px-2 py-1.5 text-left text-xs text-white/70 hover:bg-white/10"
+                      className="min-w-0 flex-1 truncate rounded-xl px-2 py-1.5 text-left text-xs text-[var(--fixed-white-70)] hover:bg-[var(--fixed-white-10)]"
                     >
                       {name}
                     </button>
@@ -2072,7 +2072,7 @@ export const AnonymousMessengerScreen: React.FC<{
                       type="button"
                       onClick={() => setContactPendingDeleteId(entry.id)}
                       aria-label={`${labels.deleteContact}: ${name}`}
-                      className="rounded-lg p-1.5 text-white/35 hover:bg-red-500/10 hover:text-red-300"
+                      className="rounded-lg p-1.5 text-[var(--fixed-white-35)] hover:bg-red-500/10 hover:text-red-300"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -2092,11 +2092,11 @@ export const AnonymousMessengerScreen: React.FC<{
       <div className="grid min-h-0 flex-1 gap-3 overflow-y-auto p-3 xl:grid-cols-[minmax(280px,360px)_1fr]">
         <section className="space-y-3">
           <div className="space-y-1 rounded-2xl border border-[var(--nova-accent-color)]/25 bg-[var(--nova-accent-color)]/[0.06] p-3">
-            <h2 className="text-xs font-semibold text-white">{labels.setupTitle}</h2>
-            <p className="text-xs leading-relaxed text-white/60">{labels.pairingGuide}</p>
+            <h2 className="text-xs font-semibold text-[var(--fixed-white-100)]">{labels.setupTitle}</h2>
+            <p className="text-xs leading-relaxed text-[var(--fixed-white-60)]">{labels.pairingGuide}</p>
             <p className="pt-1 text-[11px] leading-relaxed text-amber-200/75">{labels.privacyNote}</p>
           </div>
-          <div className="space-y-3 rounded-2xl border border-white/10 bg-[#11131a] p-3">
+          <div className="space-y-3 rounded-2xl border border-[var(--fixed-white-10)] bg-[#11131a] p-3">
             {usesLocalMode ? (
               <div
                 ref={localModePanelRef}
@@ -2134,40 +2134,40 @@ export const AnonymousMessengerScreen: React.FC<{
                   !isConfigured ||
                   Boolean(state.pendingInbox && state.pendingInbox.expiresAt > Date.now())
                 }
-                className="w-full rounded-xl bg-[var(--nova-accent-color)] px-3 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+                className="w-full rounded-xl bg-[var(--nova-accent-color)] px-3 py-2.5 text-sm font-semibold text-[var(--fixed-white-100)] disabled:opacity-50"
               >
                 {labels.createInvite}
               </button>
             )}
             {inviteLink && !usesLocalMode && (
-              <div className="space-y-2 rounded-xl border border-white/10 bg-black/20 p-3">
-                <label className="block space-y-1 text-xs text-white/60">
+              <div className="space-y-2 rounded-xl border border-[var(--fixed-white-10)] bg-black/20 p-3">
+                <label className="block space-y-1 text-xs text-[var(--fixed-white-60)]">
                   <span>{labels.inviteLink}</span>
                   <textarea
                     readOnly
                     value={inviteLink}
                     rows={2}
-                    className="w-full resize-y rounded-xl border border-white/10 bg-black/30 p-2 font-mono text-xs text-white/80"
+                    className="w-full resize-y rounded-xl border border-[var(--fixed-white-10)] bg-black/30 p-2 font-mono text-xs text-[var(--fixed-white-80)]"
                   />
                 </label>
                 <div className="flex gap-2">
                   <button
                     type="button"
                     onClick={() => void shareInvite()}
-                    className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-white/10 px-3 py-2 text-xs font-medium hover:bg-white/15"
+                    className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--fixed-white-10)] px-3 py-2 text-xs font-medium hover:bg-[var(--fixed-white-15)]"
                   >
                     {labels.shareInvite}
                   </button>
                   <button
                     type="button"
                     onClick={() => void copyInvite()}
-                    className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-white/10 px-3 py-2 text-xs font-medium hover:bg-white/15"
+                    className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--fixed-white-10)] px-3 py-2 text-xs font-medium hover:bg-[var(--fixed-white-15)]"
                   >
                     <Copy className="h-4 w-4" />
                     {labels.copyInvite}
                   </button>
                 </div>
-                <div className="flex flex-col items-center gap-2 rounded-xl bg-white p-3">
+                <div className="flex flex-col items-center gap-2 rounded-xl bg-[var(--fixed-white-100)] p-3">
                 {inviteQr ? (
                   <LazyMedia
                     src={inviteQr}
@@ -2190,20 +2190,20 @@ export const AnonymousMessengerScreen: React.FC<{
                 {labels.pending}
               </p>
             )}
-            <label className="block space-y-1 text-xs text-white/60">
+            <label className="block space-y-1 text-xs text-[var(--fixed-white-60)]">
               <span>{labels.importInvite}</span>
               <textarea
                 value={inviteInput}
                 onChange={(event) => setInviteInput(event.target.value)}
                 rows={2}
-                className="w-full resize-y rounded-xl border border-white/10 bg-black/30 p-2 font-mono text-xs text-white"
+                className="w-full resize-y rounded-xl border border-[var(--fixed-white-10)] bg-black/30 p-2 font-mono text-xs text-[var(--fixed-white-100)]"
               />
             </label>
             <button
               type="button"
               onClick={() => void acceptInvite()}
               disabled={isBusy || !inviteInput.trim()}
-              className="w-full rounded-xl bg-white/10 px-3 py-2 text-sm hover:bg-white/15 disabled:opacity-50"
+              className="w-full rounded-xl bg-[var(--fixed-white-10)] px-3 py-2 text-sm hover:bg-[var(--fixed-white-15)] disabled:opacity-50"
             >
               {labels.acceptInvite}
             </button>
@@ -2212,7 +2212,7 @@ export const AnonymousMessengerScreen: React.FC<{
                 type="button"
                 onClick={() => void checkInbox()}
                 disabled={isBusy}
-                className="w-full rounded-xl border border-white/10 px-3 py-2 text-xs text-white/70 hover:bg-white/10 disabled:opacity-50"
+                className="w-full rounded-xl border border-[var(--fixed-white-10)] px-3 py-2 text-xs text-[var(--fixed-white-70)] hover:bg-[var(--fixed-white-10)] disabled:opacity-50"
               >
                 {labels.refreshInbox}
               </button>
@@ -2223,16 +2223,16 @@ export const AnonymousMessengerScreen: React.FC<{
             ref={advancedSettingsRef}
             open={advancedOpen}
             onToggle={(event) => setAdvancedOpen(event.currentTarget.open)}
-            className="rounded-2xl border border-white/10 bg-[#11131a] p-3"
+            className="rounded-2xl border border-[var(--fixed-white-10)] bg-[#11131a] p-3"
           >
             <summary
               ref={advancedSummaryRef}
-              className="min-h-6 cursor-pointer py-1 text-xs font-medium text-white/70"
+              className="min-h-6 cursor-pointer py-1 text-xs font-medium text-[var(--fixed-white-70)]"
             >
               {labels.advanced}
             </summary>
             <form onSubmit={saveSettings} className="mt-3 space-y-2">
-              <p className="text-xs leading-relaxed text-white/50">{labels.advancedNote}</p>
+              <p className="text-xs leading-relaxed text-[var(--fixed-white-50)]">{labels.advancedNote}</p>
               <button
                 type="button"
                 onClick={() => {
@@ -2260,7 +2260,7 @@ export const AnonymousMessengerScreen: React.FC<{
                 ['relayPublicKey', labels.relayKey, 'base64url X25519 key'],
                 ['pushToken', labels.pushToken, 'unifiedpush-endpoint-or-token'],
               ] as const).map(([field, label, placeholder]) => (
-                <label key={field} className="block space-y-1 text-xs text-white/60">
+                <label key={field} className="block space-y-1 text-xs text-[var(--fixed-white-60)]">
                   <span>{label}</span>
                   <input
                     ref={field === 'relayUrl' ? relayUrlInputRef : undefined}
@@ -2272,12 +2272,12 @@ export const AnonymousMessengerScreen: React.FC<{
                     placeholder={placeholder}
                     autoComplete="off"
                     spellCheck={false}
-                    className="w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none focus:border-[var(--nova-accent-color)]"
+                    className="w-full rounded-xl border border-[var(--fixed-white-10)] bg-black/30 px-3 py-2 text-sm text-[var(--fixed-white-100)] outline-none focus:border-[var(--nova-accent-color)]"
                   />
                 </label>
               ))}
-              <p className="text-[11px] leading-relaxed text-white/45">{labels.pushTokenHint}</p>
-              <label className="flex items-center gap-2 text-xs text-white/60">
+              <p className="text-[11px] leading-relaxed text-[var(--fixed-white-45)]">{labels.pushTokenHint}</p>
+              <label className="flex items-center gap-2 text-xs text-[var(--fixed-white-60)]">
                 <input
                   type="checkbox"
                   checked={settingsForm.tor}
@@ -2285,16 +2285,16 @@ export const AnonymousMessengerScreen: React.FC<{
                     setRelayCheck(null);
                     setSettingsForm((current) => ({ ...current, tor: event.target.checked }));
                   }}
-                  className="h-4 w-4 rounded border-white/20 bg-black/30"
+                  className="h-4 w-4 rounded border-[var(--fixed-white-20)] bg-black/30"
                 />
                 <span>{labels.torRouting}</span>
               </label>
-              <p className="text-[11px] leading-relaxed text-white/45">{labels.torHint}</p>
+              <p className="text-[11px] leading-relaxed text-[var(--fixed-white-45)]">{labels.torHint}</p>
               <button
                 type="button"
                 onClick={() => void checkRelayConnection()}
                 disabled={isBusy}
-                className="w-full rounded-xl border border-white/15 px-3 py-2 text-sm font-medium text-white/80 hover:bg-white/10 disabled:opacity-50"
+                className="w-full rounded-xl border border-[var(--fixed-white-15)] px-3 py-2 text-sm font-medium text-[var(--fixed-white-80)] hover:bg-[var(--fixed-white-10)] disabled:opacity-50"
               >
                 {isBusy ? labels.checkingRelay : labels.checkRelay}
               </button>
@@ -2309,7 +2309,7 @@ export const AnonymousMessengerScreen: React.FC<{
               <button
                 type="submit"
                 disabled={isBusy}
-                className="w-full rounded-xl bg-white/10 px-3 py-2 text-sm font-medium hover:bg-white/15 disabled:opacity-50"
+                className="w-full rounded-xl bg-[var(--fixed-white-10)] px-3 py-2 text-sm font-medium hover:bg-[var(--fixed-white-15)] disabled:opacity-50"
               >
                 {labels.saveSettings}
               </button>
@@ -2324,7 +2324,7 @@ export const AnonymousMessengerScreen: React.FC<{
                     target?.focus();
                   }, 0);
                 }}
-                className="w-full rounded-xl border border-white/10 px-3 py-2 text-xs font-medium text-white/60 hover:bg-white/5"
+                className="w-full rounded-xl border border-[var(--fixed-white-10)] px-3 py-2 text-xs font-medium text-[var(--fixed-white-60)] hover:bg-[var(--fixed-white-5)]"
               >
                 {labels.closeSettings}
               </button>
@@ -2335,12 +2335,12 @@ export const AnonymousMessengerScreen: React.FC<{
           {error && <p role="alert" className="break-words text-xs text-red-300">{error}</p>}
         </section>
 
-        <section className="flex min-h-[360px] min-w-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#11131a]">
-          <div className="border-b border-white/10 px-3 py-2 text-xs font-semibold text-white/70">
+        <section className="flex min-h-[360px] min-w-0 flex-col overflow-hidden rounded-2xl border border-[var(--fixed-white-10)] bg-[#11131a]">
+          <div className="border-b border-[var(--fixed-white-10)] px-3 py-2 text-xs font-semibold text-[var(--fixed-white-70)]">
             {labels.contacts}
           </div>
           <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-            <div className="max-h-36 shrink-0 overflow-y-auto border-b border-white/10 md:max-h-none md:w-56 md:border-b-0 md:border-r">
+            <div className="max-h-36 shrink-0 overflow-y-auto border-b border-[var(--fixed-white-10)] md:max-h-none md:w-56 md:border-b-0 md:border-r">
               {state.contacts.map((entry) => {
                 const name =
                   entry.contact.peerInvite.displayName?.trim() ||
@@ -2349,7 +2349,7 @@ export const AnonymousMessengerScreen: React.FC<{
                   <div
                     key={entry.id}
                     className={`flex items-center gap-1 ${
-                      selectedContactId === entry.id ? 'bg-white/10' : ''
+                      selectedContactId === entry.id ? 'bg-[var(--fixed-white-10)]' : ''
                     }`}
                   >
                     <button
@@ -2357,8 +2357,8 @@ export const AnonymousMessengerScreen: React.FC<{
                       onClick={() => setSelectedContactId(entry.id)}
                       className={`min-w-0 flex-1 truncate px-3 py-3 text-left text-sm ${
                         selectedContactId === entry.id
-                          ? 'text-white'
-                          : 'text-white/60 hover:bg-white/5'
+                          ? 'text-[var(--fixed-white-100)]'
+                          : 'text-[var(--fixed-white-60)] hover:bg-[var(--fixed-white-5)]'
                       }`}
                     >
                       {name}
@@ -2367,7 +2367,7 @@ export const AnonymousMessengerScreen: React.FC<{
                       type="button"
                       onClick={() => setContactPendingDeleteId(entry.id)}
                       aria-label={`${labels.deleteContact}: ${name}`}
-                      className="mr-1 shrink-0 rounded-lg p-1.5 text-white/30 hover:bg-red-500/10 hover:text-red-300"
+                      className="mr-1 shrink-0 rounded-lg p-1.5 text-[var(--fixed-white-30)] hover:bg-red-500/10 hover:text-red-300"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -2378,12 +2378,12 @@ export const AnonymousMessengerScreen: React.FC<{
                 <div className="px-3 py-3 text-xs text-amber-200/70">{labels.pending}</div>
               )}
               {state.contacts.length === 0 && !state.pendingInbox && (
-                <p className="p-3 text-xs leading-relaxed text-white/40">{labels.emptyContacts}</p>
+                <p className="p-3 text-xs leading-relaxed text-[var(--fixed-white-40)]">{labels.emptyContacts}</p>
               )}
             </div>
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
               {selectedContact && (
-                <div className="space-y-2 border-b border-white/10 p-2">
+                <div className="space-y-2 border-b border-[var(--fixed-white-10)] p-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
@@ -2391,7 +2391,7 @@ export const AnonymousMessengerScreen: React.FC<{
                       disabled={isBusy || selectedContactBlocked || !isConfigured}
                       title={isRussian ? 'Аудиозвонок' : 'Voice call'}
                       aria-label={isRussian ? 'Аудиозвонок' : 'Voice call'}
-                      className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 text-white/70 hover:bg-white/10 disabled:opacity-40"
+                      className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--fixed-white-10)] text-[var(--fixed-white-70)] hover:bg-[var(--fixed-white-10)] disabled:opacity-40"
                     >
                       <Phone className="h-4 w-4" />
                     </button>
@@ -2401,7 +2401,7 @@ export const AnonymousMessengerScreen: React.FC<{
                       disabled={isBusy || selectedContactBlocked || !isConfigured}
                       title={isRussian ? 'Видеозвонок' : 'Video call'}
                       aria-label={isRussian ? 'Видеозвонок' : 'Video call'}
-                      className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 text-white/70 hover:bg-white/10 disabled:opacity-40"
+                      className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--fixed-white-10)] text-[var(--fixed-white-70)] hover:bg-[var(--fixed-white-10)] disabled:opacity-40"
                     >
                       <Video className="h-4 w-4" />
                     </button>
@@ -2431,7 +2431,7 @@ export const AnonymousMessengerScreen: React.FC<{
                           setReportCategory(event.target.value);
                         }
                       }}
-                      className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#181a22] px-2 py-2 text-xs text-white"
+                      className="min-w-0 flex-1 rounded-xl border border-[var(--fixed-white-10)] bg-[#181a22] px-2 py-2 text-xs text-[var(--fixed-white-100)]"
                     >
                       <option value="spam">Spam</option>
                       <option value="harassment">Harassment</option>
@@ -2440,7 +2440,7 @@ export const AnonymousMessengerScreen: React.FC<{
                     <button
                       type="button"
                       onClick={toggleSelectedContactBlock}
-                      className="rounded-xl border border-white/10 px-3 py-2 text-xs hover:bg-white/10"
+                      className="rounded-xl border border-[var(--fixed-white-10)] px-3 py-2 text-xs hover:bg-[var(--fixed-white-10)]"
                     >
                       {selectedContactBlocked ? labels.unblock : labels.block}
                     </button>
@@ -2448,12 +2448,12 @@ export const AnonymousMessengerScreen: React.FC<{
                       type="button"
                       onClick={() => void reportSelectedContact()}
                       disabled={isBusy}
-                      className="rounded-xl border border-white/10 px-3 py-2 text-xs hover:bg-white/10 disabled:opacity-50"
+                      className="rounded-xl border border-[var(--fixed-white-10)] px-3 py-2 text-xs hover:bg-[var(--fixed-white-10)] disabled:opacity-50"
                     >
                       {labels.report}
                     </button>
                   </div>
-                  <p className="text-[10px] text-white/40">{labels.reportPrivacy}</p>
+                  <p className="text-[10px] text-[var(--fixed-white-40)]">{labels.reportPrivacy}</p>
                 </div>
               )}
               <div className="flex-1 space-y-2 overflow-y-auto p-3">
@@ -2462,15 +2462,15 @@ export const AnonymousMessengerScreen: React.FC<{
                     key={message.id}
                     className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm ${
                       message.fromMe
-                        ? 'ml-auto bg-[var(--nova-accent-color)] text-white'
-                        : 'mr-auto bg-white/10 text-white/90'
+                        ? 'ml-auto bg-[var(--nova-accent-color)] text-[var(--fixed-white-100)]'
+                        : 'mr-auto bg-[var(--fixed-white-10)] text-[var(--fixed-white-90)]'
                     }`}
                   >
                     {message.file ? (
                       <a
                         href={`data:${sanitizeDownloadMime(message.file.mime)};base64,${message.file.data}`}
                         download={message.file.name}
-                        className="flex items-center gap-2 break-all underline decoration-white/40"
+                        className="flex items-center gap-2 break-all underline decoration-[var(--fixed-white-40)]"
                       >
                         <Paperclip className="h-4 w-4 shrink-0" />
                         <span>{message.file.name}</span>
@@ -2488,10 +2488,10 @@ export const AnonymousMessengerScreen: React.FC<{
                   </div>
                 ))}
                 {!selectedContact && (
-                  <p className="pt-4 text-center text-xs text-white/35">{labels.emptyContacts}</p>
+                  <p className="pt-4 text-center text-xs text-[var(--fixed-white-35)]">{labels.emptyContacts}</p>
                 )}
               </div>
-              <form onSubmit={sendMessage} className="flex gap-2 border-t border-white/10 p-2">
+              <form onSubmit={sendMessage} className="flex gap-2 border-t border-[var(--fixed-white-10)] p-2">
                 <input
                   ref={fileInputRef}
                   type="file"
@@ -2504,7 +2504,7 @@ export const AnonymousMessengerScreen: React.FC<{
                   aria-label={labels.attachFile}
                   title={labels.attachFile}
                   disabled={!selectedContact || selectedContactBlocked || isBusy}
-                  className="rounded-full bg-white/10 p-2.5 text-white/80 hover:bg-white/15 disabled:opacity-40"
+                  className="rounded-full bg-[var(--fixed-white-10)] p-2.5 text-[var(--fixed-white-80)] hover:bg-[var(--fixed-white-15)] disabled:opacity-40"
                 >
                   <Paperclip className="h-4 w-4" />
                 </button>
@@ -2513,13 +2513,13 @@ export const AnonymousMessengerScreen: React.FC<{
                   onChange={(event) => setDraft(event.target.value)}
                   disabled={!selectedContact || selectedContactBlocked || isBusy}
                   placeholder={labels.messagePlaceholder}
-                  className="min-w-0 flex-1 rounded-full border border-white/10 bg-black/30 px-4 py-2 text-sm text-white outline-none focus:border-[var(--nova-accent-color)] disabled:opacity-40"
+                  className="min-w-0 flex-1 rounded-full border border-[var(--fixed-white-10)] bg-black/30 px-4 py-2 text-sm text-[var(--fixed-white-100)] outline-none focus:border-[var(--nova-accent-color)] disabled:opacity-40"
                 />
                 <button
                   type="submit"
                   aria-label={t('common.send')}
                   disabled={!selectedContact || selectedContactBlocked || isBusy || !draft.trim()}
-                  className="rounded-full bg-[var(--nova-accent-color)] p-2.5 text-white disabled:opacity-40"
+                  className="rounded-full bg-[var(--nova-accent-color)] p-2.5 text-[var(--fixed-white-100)] disabled:opacity-40"
                 >
                   <Send className="h-4 w-4" />
                 </button>
@@ -2536,9 +2536,9 @@ export const AnonymousMessengerScreen: React.FC<{
           aria-modal="true"
           aria-label={isRussian ? 'Входящий звонок' : 'Incoming call'}
         >
-          <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-[#11131a] p-5 text-center">
-            <p className="text-sm font-semibold text-white">{anonCall.contactName}</p>
-            <p className="mt-1 text-xs text-white/50">
+          <div className="w-full max-w-sm rounded-2xl border border-[var(--fixed-white-10)] bg-[#11131a] p-5 text-center">
+            <p className="text-sm font-semibold text-[var(--fixed-white-100)]">{anonCall.contactName}</p>
+            <p className="mt-1 text-xs text-[var(--fixed-white-50)]">
               {anonCall.mode === 'video'
                 ? isRussian ? 'Видеозвонок' : 'Video call'
                 : isRussian ? 'Аудиозвонок' : 'Voice call'}
@@ -2547,14 +2547,14 @@ export const AnonymousMessengerScreen: React.FC<{
               <button
                 type="button"
                 onClick={() => void callSessionRef.current?.decline()}
-                className="flex-1 rounded-xl border border-white/10 px-3 py-2 text-xs text-white/70 hover:bg-white/5"
+                className="flex-1 rounded-xl border border-[var(--fixed-white-10)] px-3 py-2 text-xs text-[var(--fixed-white-70)] hover:bg-[var(--fixed-white-5)]"
               >
                 {isRussian ? 'Отклонить' : 'Decline'}
               </button>
               <button
                 type="button"
                 onClick={() => void callSessionRef.current?.accept()}
-                className="flex-1 rounded-xl bg-emerald-500 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-400"
+                className="flex-1 rounded-xl bg-emerald-500 px-3 py-2 text-xs font-semibold text-[var(--fixed-white-100)] hover:bg-emerald-400"
               >
                 {isRussian ? 'Принять' : 'Accept'}
               </button>
@@ -2602,13 +2602,13 @@ export const AnonymousMessengerScreen: React.FC<{
           onClick={() => setContactPendingDeleteId(null)}
         >
           <div
-            className="w-full max-w-sm rounded-2xl border border-white/10 bg-[#11131a] p-4"
+            className="w-full max-w-sm rounded-2xl border border-[var(--fixed-white-10)] bg-[#11131a] p-4"
             onClick={(event) => event.stopPropagation()}
           >
-            <h2 id="delete-contact-title" className="text-sm font-semibold text-white">
+            <h2 id="delete-contact-title" className="text-sm font-semibold text-[var(--fixed-white-100)]">
               {labels.deleteContactConfirm}
             </h2>
-            <p className="mt-2 text-xs leading-relaxed text-white/60">
+            <p className="mt-2 text-xs leading-relaxed text-[var(--fixed-white-60)]">
               {contactPendingDelete.messages.length > 0
                 ? labels.deleteContactHistory(contactPendingDelete.messages.length)
                 : labels.deleteContactBody}
@@ -2617,7 +2617,7 @@ export const AnonymousMessengerScreen: React.FC<{
               <button
                 type="button"
                 onClick={() => setContactPendingDeleteId(null)}
-                className="flex-1 rounded-xl border border-white/10 px-3 py-2 text-xs text-white/70 hover:bg-white/5"
+                className="flex-1 rounded-xl border border-[var(--fixed-white-10)] px-3 py-2 text-xs text-[var(--fixed-white-70)] hover:bg-[var(--fixed-white-5)]"
               >
                 {t('common.cancel')}
               </button>

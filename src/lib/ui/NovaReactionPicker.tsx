@@ -230,14 +230,14 @@ export function NovaReactionPicker({
                     }
                   }}
                   maxLength={8}
-                  className="min-w-0 flex-1 rounded-lg border border-white/10 bg-[#1e2028] px-2 py-1.5 text-xs text-white placeholder-white/30 focus:border-[var(--nova-accent-color)]/50 focus:outline-none"
+                  className="min-w-0 flex-1 rounded-lg border border-[var(--fixed-white-10)] bg-[#1e2028] px-2 py-1.5 text-xs text-[var(--fixed-white-100)] placeholder-[var(--fixed-white-30)] focus:border-[var(--nova-accent-color)]/50 focus:outline-none"
                   placeholder="❤️"
                 />
                 <button
                   type="button"
                   onClick={commitCustom}
                   disabled={!custom.trim()}
-                  className="flex h-8 w-8 items-center justify-center rounded-xl text-sm transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex h-8 w-8 items-center justify-center rounded-xl text-sm transition hover:bg-[var(--fixed-white-10)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] disabled:cursor-not-allowed disabled:opacity-50"
                   aria-label={customSubmitLabel}
                 >
                   <Plus className="h-3 w-3" aria-hidden="true" />

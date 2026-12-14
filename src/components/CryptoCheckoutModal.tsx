@@ -77,16 +77,16 @@ export const CryptoCheckoutModal: React.FC<CryptoCheckoutModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="crypto-checkout-title"
-        className="bg-[#151621] border border-white/10 rounded-3xl w-full max-w-md text-white shadow-2xl flex flex-col max-h-[85vh] overflow-hidden animate-in slide-in-from-bottom-3 duration-250"
+        className="bg-[#151621] border border-[var(--fixed-white-10)] rounded-3xl w-full max-w-md text-[var(--fixed-white-100)] shadow-2xl flex flex-col max-h-[85vh] overflow-hidden animate-in slide-in-from-bottom-3 duration-250"
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-white/5 pb-3 shrink-0 p-4">
+        <div className="flex items-center justify-between border-b border-[var(--fixed-white-5)] pb-3 shrink-0 p-4">
           <div className="flex items-center gap-2">
             <div className="w-9 h-9 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)]">
               <DollarSign className="w-4 h-4" />
             </div>
             <div>
-              <h3 id="crypto-checkout-title" className="font-bold text-sm text-white leading-tight">
+              <h3 id="crypto-checkout-title" className="font-bold text-sm text-[var(--fixed-white-100)] leading-tight">
                 {t('premium.cryptoTitle')}
               </h3>
               <p className="text-[10px] text-[#828795]">
@@ -96,7 +96,7 @@ export const CryptoCheckoutModal: React.FC<CryptoCheckoutModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-white/70 hover:text-white transition cursor-pointer"
+            className="w-8 h-8 rounded-full bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-15)] flex items-center justify-center text-[var(--fixed-white-70)] hover:text-[var(--fixed-white-100)] transition cursor-pointer"
             aria-label={t('common.close')}
           >
             <X className="w-4 h-4" />
@@ -105,15 +105,15 @@ export const CryptoCheckoutModal: React.FC<CryptoCheckoutModalProps> = ({
 
         <div className="p-4 space-y-3 flex-1 overflow-y-auto no-scrollbar">
           {/* Amount */}
-          <div className="bg-[#1b1c28] border border-white/10 rounded-xl p-3">
+          <div className="bg-[#1b1c28] border border-[var(--fixed-white-10)] rounded-xl p-3">
             <div className="flex items-center justify-between mb-1">
               <span className="text-[11px] text-[#868b98]">{t('premium.amount')}</span>
-              <span className="text-xs font-mono text-white/60">
+              <span className="text-xs font-mono text-[var(--fixed-white-60)]">
                 ${(MIN_SUBSCRIPTION_COST / 100).toFixed(2)}
               </span>
             </div>
             <div className="flex items-end gap-1">
-              <span className="text-[20px] font-bold text-white">
+              <span className="text-[20px] font-bold text-[var(--fixed-white-100)]">
                 ${(MIN_SUBSCRIPTION_COST / 100).toFixed(2)}
               </span>
               <span className="text-[11px] text-[#868b98]">USD {t('premium.sub30Days')}</span>
@@ -158,14 +158,14 @@ export const CryptoCheckoutModal: React.FC<CryptoCheckoutModalProps> = ({
           )}
 
           {/* Manual license activation */}
-          <div className="pt-2 border-t border-white/5 space-y-2">
+          <div className="pt-2 border-t border-[var(--fixed-white-5)] space-y-2">
             <p className="text-[10px] text-[#868b98]">{t('premium.licensePrompt')}</p>
             <input
               type="text"
               value={licenseInput}
               onChange={(e) => setLicenseInput(e.target.value)}
               placeholder="MA1… / NOVA-GIFT-…"
-              className="w-full bg-[#1b1c28] border border-white/10 rounded-xl px-3 py-2 text-xs text-white font-mono"
+              className="w-full bg-[#1b1c28] border border-[var(--fixed-white-10)] rounded-xl px-3 py-2 text-xs text-[var(--fixed-white-100)] font-mono"
             />
             <NovaButton
               variant="ghost"
