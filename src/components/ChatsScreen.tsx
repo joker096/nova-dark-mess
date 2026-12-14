@@ -1,6 +1,12 @@
 import React, { useState, useMemo, useRef, useEffect, forwardRef, useImperativeHandle, useCallback } from 'react';
 import { FOLDERS_STORAGE_KEY, CHAT_SEARCH_CHIPS } from './chats/constants';
 import { LazyMedia } from './LazyMedia';
+import {
+  loadArchivedChatIds,
+  loadPinnedChatIds,
+  saveArchivedChatIds,
+  savePinnedChatIds,
+} from '../lib/chats/chatListState';
 import { useWheelScroll } from '../lib/ui/useWheelScroll';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { NovaContextMenu } from '../lib/ui/NovaContextMenu';
@@ -220,10 +226,16 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
   });
 
   const [activeFolderId, setActiveFolderId] = useState<string>('all');
-  const [archivedChatIds, setArchivedChatIds] = useState<Set<string>>(new Set());
-  const [pinnedChatIds, setPinnedChatIds] = useState<Set<string>>(() => {
-    return new Set(MOCK_CHATS.filter((c) => c.isPinned).map((c) => c.id));
-  });
+  const [archivedChatIds, setArchivedChatIds] = useState<Set<string>>(() => loadArchivedChatIds());
+  const [pinnedChatIds, setPinnedChatIds] = useState<Set<string>>(() =>
+    loadPinnedChatIds(MOCK_CHATS.filter((c) => c.isPinned).map((c) => c.id)),
+  );
+  useEffect(() => {
+    saveArchivedChatIds(archivedChatIds);
+  }, [archivedChatIds]);
+  useEffect(() => {
+    savePinnedChatIds(pinnedChatIds);
+  }, [pinnedChatIds]);
 
   // User-imported contacts (VCF import)
   const [userContacts, setUserContacts] = useState<ParsedContact[]>([]);
