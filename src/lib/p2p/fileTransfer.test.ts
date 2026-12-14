@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { FileTransferManager, type FileTransferMessage, type SerializedTransferState } from './fileTransfer';
+import { FileTransferManager, type FileTransferChunkResult, type FileTransferMessage, type SerializedTransferState } from './fileTransfer';
 
 const encoder = new TextEncoder();
 
@@ -110,7 +110,7 @@ describe('FileTransferManager', () => {
     const chunks = messages.filter((message) => message.type === 'file_chunk');
     let encodedCacheAtCallback = -1;
     let receiver!: FileTransferManager;
-    const onCompleteChunks = vi.fn(async () => {
+    const onCompleteChunks = vi.fn(async (_result: FileTransferChunkResult) => {
       encodedCacheAtCallback = receiver.getIncoming(id)?.encodedChunks.size ?? -1;
     });
     const onComplete = vi.fn();
@@ -383,8 +383,8 @@ describe('FileTransferManager', () => {
     const receiver = new FileTransferManager({ chunkSize: 4, sendToPeer: send, onError });
     const id = await sender.startTransfer('peer', 'ack-retry.bin', encoder.encode('done'));
     const messages = send.mock.calls.map(([, message]) => message);
-    const meta = messages.find(([, message]) => message.type === 'file_meta')![1];
-    const chunk = messages.find(([, message]) => message.type === 'file_chunk')![1];
+    const meta = messages.find((message): message is Extract<FileTransferMessage, { type: 'file_meta' }> => message.type === 'file_meta')!;
+    const chunk = messages.find((message): message is Extract<FileTransferMessage, { type: 'file_chunk' }> => message.type === 'file_chunk')!;
 
     await receiver.handleIncoming('peer', { type: 'file_meta', meta: meta.meta });
     await receiver.handleIncoming('peer', chunk);
@@ -423,8 +423,8 @@ describe('FileTransferManager', () => {
     });
     const id = await sender.startTransfer('peer', 'last-ack-retry.bin', encoder.encode('done'));
     const messages = send.mock.calls.map(([, message]) => message);
-    const meta = messages.find(([, message]) => message.type === 'file_meta')![1];
-    const chunk = messages.find(([, message]) => message.type === 'file_chunk')![1];
+    const meta = messages.find((message): message is Extract<FileTransferMessage, { type: 'file_meta' }> => message.type === 'file_meta')!;
+    const chunk = messages.find((message): message is Extract<FileTransferMessage, { type: 'file_chunk' }> => message.type === 'file_chunk')!;
 
     await receiver.handleIncoming('peer', { type: 'file_meta', meta: meta.meta });
     await receiver.handleIncoming('peer', chunk);
@@ -579,8 +579,8 @@ describe('FileTransferManager', () => {
     });
     const id = await sender.startTransfer('peer', 'receipt-retry.bin', encoder.encode('done'));
     const messages = send.mock.calls.map(([, message]) => message);
-    const meta = messages.find(([, message]) => message.type === 'file_meta')![1];
-    const chunk = messages.find(([, message]) => message.type === 'file_chunk')![1];
+    const meta = messages.find((message): message is Extract<FileTransferMessage, { type: 'file_meta' }> => message.type === 'file_meta')!;
+    const chunk = messages.find((message): message is Extract<FileTransferMessage, { type: 'file_chunk' }> => message.type === 'file_chunk')!;
 
     await receiver.handleIncoming('peer', { type: 'file_meta', meta: meta.meta });
     await receiver.handleIncoming('peer', chunk);

@@ -32,7 +32,7 @@ describe('ChatAttachmentMenu', () => {
         menuRef={{ current: null }}
         onAttach={onAttach}
         onClose={onClose}
-        t={(key, fallback) => fallback ?? key}
+        t={translate}
       />,
     );
 

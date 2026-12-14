@@ -23,7 +23,10 @@ function createStore() {
       values.set(key, value);
       timestamps.set(key, Date.now());
     }),
-    loadSetting: vi.fn(async <T>(key: string) => (values.get(key) as T | undefined) ?? null),
+    // vi.fn() drops the generic of EncryptedAttachmentStore.loadSetting<T>;
+    // Promise<any> keeps the mock assignable to the interface.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    loadSetting: vi.fn(async (key: string): Promise<any> => values.get(key) ?? null),
     deleteSetting: vi.fn(async (key: string) => {
       values.delete(key);
       timestamps.delete(key);
