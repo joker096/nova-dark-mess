@@ -32,7 +32,7 @@ const VARIANT_CONFIG: Record<string, string> = {
 };
 
 const BASE =
-  'relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full cursor-pointer select-none transition-[background-color,border-color,color,box-shadow,filter,transform] duration-150 ease-out motion-reduce:transition-none active:scale-[0.98] disabled:opacity-45 disabled:pointer-events-none disabled:cursor-not-allowed';
+  'relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full cursor-pointer select-none transition-[background-color,border-color,color,box-shadow,filter,transform] duration-150 ease-out motion-reduce:transition-none motion-reduce:active:scale-100 active:scale-[0.98] disabled:opacity-45 disabled:pointer-events-none disabled:cursor-not-allowed';
 
 export const NovaButton = forwardRef<HTMLButtonElement, NovaButtonProps>(
   (

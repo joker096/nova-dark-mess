@@ -18,20 +18,22 @@ interface NovaTabBarProps extends HTMLAttributes<HTMLDivElement> {
 
 export const NovaTabBar = forwardRef<HTMLDivElement, NovaTabBarProps>(
   ({ tabs, activeTab, onTabChange, fabSide: _fabSide = 'right', className, onKeyDown, ...props }, ref) => {
-    const tabElements = useMemo(() => tabs.map((tab) => (
+    const activeIndex = tabs.findIndex((tab) => tab.key === activeTab && !tab.disabled);
+    const selectedTabIndex = activeIndex >= 0 ? activeIndex : tabs.findIndex((tab) => !tab.disabled);
+    const tabElements = useMemo(() => tabs.map((tab, index) => (
       <button
         key={tab.key}
         type="button"
         role="tab"
-        aria-selected={activeTab === tab.key}
+        aria-selected={selectedTabIndex === index}
         aria-label={tab.label}
         aria-disabled={tab.disabled || undefined}
         disabled={tab.disabled}
-        tabIndex={activeTab === tab.key ? 0 : -1}
+        tabIndex={selectedTabIndex === index ? 0 : -1}
         onClick={() => onTabChange(tab.key)}
         title={tab.label}
-        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full p-2 transition-all duration-200 cursor-pointer ${
-          activeTab === tab.key
+        className={`flex h-12 min-w-0 flex-1 items-center justify-center rounded-full p-2 transition-all duration-200 cursor-pointer ${
+          selectedTabIndex === index
             ? 'text-[var(--c-primary)] bg-[var(--c-primary)]/10'
             : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/[0.04]'
         } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--c-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-card)] disabled:opacity-40 disabled:cursor-not-allowed`}
@@ -54,13 +56,12 @@ export const NovaTabBar = forwardRef<HTMLDivElement, NovaTabBarProps>(
           )}
         </span>
       </button>
-    )), [tabs, activeTab, onTabChange]);
+    )), [tabs, selectedTabIndex, onTabChange]);
 
-    const activeTabIndex = tabs.findIndex(t => t.key === activeTab);
     const indicatorStyle = useMemo(() => ({
-      transform: `translateX(${Math.max(activeTabIndex, 0) * (100 / Math.max(tabs.length, 1))}%)`,
+      transform: `translateX(${Math.max(selectedTabIndex, 0) * 100}%)`,
       width: `${tabs.length ? 100 / tabs.length : 0}%`,
-    }), [activeTabIndex, tabs.length]);
+    }), [selectedTabIndex, tabs.length]);
 
     const handleTabKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
       if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
@@ -88,7 +89,7 @@ export const NovaTabBar = forwardRef<HTMLDivElement, NovaTabBarProps>(
         style={props.style}
       >
         <div className="relative flex items-center justify-between w-full" aria-orientation="horizontal">
-          {activeTabIndex >= 0 && tabs.length > 0 && (
+          {selectedTabIndex >= 0 && tabs.length > 0 && (
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
               <div
                 className="h-[44px] rounded-full bg-[var(--c-primary)] opacity-15 transition-transform duration-200"

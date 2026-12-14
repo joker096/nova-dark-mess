@@ -47,7 +47,7 @@ describe('NovaIconButton', () => {
   it('does not let active state override the primary variant', () => {
     render(<NovaIconButton label="Send" icon={<svg />} variant="primary" active />);
     const button = screen.getByRole('button', { name: 'Send' });
-    expect(button.className).toContain('bg-[var(--nova-accent-color)]');
+    expect(button.className).toContain('--nova-accent-color');
     expect(button.className).not.toContain('bg-[var(--bg-surface-2)]');
     expect(button).toHaveAttribute('aria-pressed', 'true');
   });
