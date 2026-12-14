@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Plus, Radio, MessagesSquare, ShieldCheck, X, Pencil, Trash2 } from 'lucide-react';
 import { ChannelInfo } from '../types/messenger';
-import { MOCK_CHATS, loadCreatedGroups } from '../data/mockMessengerData';
+import { loadCreatedGroups } from '../data/mockMessengerData';
+import { chatRepository } from '../lib/chats/chatRepository';
 import {
   Community,
   createCommunity,
@@ -27,7 +28,7 @@ interface DiscussionOption {
 
 function discussionOptions(): DiscussionOption[] {
   const created = loadCreatedGroups();
-  const all = [...MOCK_CHATS, ...created];
+  const all = [...chatRepository.listChats(), ...created];
   const seen = new Set<string>();
   const options: DiscussionOption[] = [];
   for (const chat of all) {

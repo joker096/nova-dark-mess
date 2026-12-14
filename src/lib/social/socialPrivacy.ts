@@ -4,7 +4,7 @@
  * Stored per contact ID in localStorage.
  */
 
-import { CONTACT_PROFILES } from '../../data/mockMessengerData';
+import { chatRepository } from '../chats/chatRepository';
 
 const SOCIAL_PRIVACY_KEY = 'nova_social_privacy_v1';
 
@@ -153,21 +153,16 @@ export function canContactSee(
   }
 }
 
-/** Get the list of all known contact IDs (from MOCK_CHATS and CONTACT_PROFILES). */
+/** Get the list of all known contact IDs (from chats and contact profiles). */
 export function getAllContactIds(): string[] {
   const ids = new Set<string>();
-  // From CONTACT_PROFILES
-  for (const id of Object.keys(CONTACT_PROFILES)) {
+  // From contact profiles
+  for (const id of Object.keys(chatRepository.listProfiles())) {
     ids.add(id);
   }
-  // From MOCK_CHATS
-  try {
-    const { MOCK_CHATS } = require('../../data/mockMessengerData');
-    for (const chat of MOCK_CHATS) {
-      ids.add(chat.id);
-    }
-  } catch {
-    // ignore
+  // From chats
+  for (const chat of chatRepository.listChats()) {
+    ids.add(chat.id);
   }
   return Array.from(ids);
 }
@@ -176,7 +171,7 @@ export function getAllContactIds(): string[] {
 export function getBlockedContactsWithProfiles(): Array<{ id: string; name: string; avatar?: string }> {
   const blocked = getBlockedContacts();
   return blocked.map((id) => {
-    const profile = CONTACT_PROFILES[id];
+    const profile = chatRepository.getProfile(id);
     return {
       id,
       name: profile?.name ?? id,

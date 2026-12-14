@@ -29,7 +29,8 @@ import {
   Camera,
   Crown,
 } from 'lucide-react';
-import { CONTACT_PROFILES, CURRENT_USER, CONVERSATION_HISTORIES } from '../data/mockMessengerData';
+import { CURRENT_USER } from '../data/mockMessengerData';
+import { chatRepository } from '../lib/chats/chatRepository';
 import type { ChatMessage, ContactProfile, SharedMediaItem } from '../types/messenger';
 import {
   loadContactOverrides,
@@ -78,7 +79,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 
   // Production bundles intentionally remove seeded contact profiles. A route
   // to a stale/unknown contact must still render a safe placeholder rather
-  // than dereferencing CONTACT_PROFILES['katie'] (which is absent in prod).
+  // than dereferencing the demo 'katie' profile (which is absent in prod).
   const emptyProfile: ContactProfile = {
     name: isOwnProfile ? account.displayName || t('common.you') : t('chat.newConversation'),
     avatar: isOwnProfile ? account.avatar ?? '' : '',
@@ -93,8 +94,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     sharedMedia: [],
   };
   const baseProfile =
-    CONTACT_PROFILES[profileId] ??
-    (import.meta.env.PROD ? emptyProfile : CONTACT_PROFILES['katie'] ?? emptyProfile);
+    chatRepository.getProfile(profileId) ??
+    (import.meta.env.PROD ? emptyProfile : chatRepository.getProfile('katie') ?? emptyProfile);
   const [contactOverride, setContactOverride] = useState<ContactOverride | null>(() =>
     isOwnProfile ? null : loadContactOverrides()[profileId] ?? null,
   );
@@ -134,7 +135,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 
   // Extract shared content from conversation history
   const extractSharedContent = useCallback(() => {
-    const history = CONVERSATION_HISTORIES[profileId] ?? [];
+    const history = chatRepository.getMessages(profileId);
     const media: SharedMediaItem[] = [];
     const files: { id: string; name: string; size: string; date: string; mimeType?: string }[] = [];
     const links: { id: string; title: string; url: string; desc: string; date: string }[] = [];
@@ -466,11 +467,11 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           setHistorySyncStatus('syncing');
           const encrypted = await deviceLinkManagerRef.current!.exportHistorySnapshot(
             session,
-            CONVERSATION_HISTORIES,
+            chatRepository.getHistories(),
           );
           localStorage.setItem(`nova_device_link_history_${session.code}`, JSON.stringify(encrypted));
-          const totalMessages = Object.values(CONVERSATION_HISTORIES).reduce((acc, m) => acc + (m?.length || 0), 0);
-          setHistorySyncCount({ chats: Object.keys(CONVERSATION_HISTORIES).length, messages: totalMessages });
+          const totalMessages = Object.values(chatRepository.getHistories()).reduce((acc, m) => acc + (m?.length || 0), 0);
+          setHistorySyncCount({ chats: Object.keys(chatRepository.getHistories()).length, messages: totalMessages });
           setHistorySyncStatus('synced');
         } catch {
           setHistorySyncStatus('idle');
@@ -491,7 +492,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         const encrypted = JSON.parse(raw);
         const imported = await secondaryLinkManagerRef.current.importHistorySnapshot(session, encrypted);
         for (const chat of imported.chats) {
-          CONVERSATION_HISTORIES[chat.id] = chat.messages as any;
+          chatRepository.setMessages(chat.id, chat.messages as ChatMessage[]);
         }
         const total = imported.chats.reduce((acc, c) => acc + c.messages.length, 0);
         setHistorySyncCount({ chats: imported.chats.length, messages: total });

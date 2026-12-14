@@ -10,7 +10,8 @@ import {
   X,
 } from 'lucide-react';
 import { ChatMessage, SharedMediaItem } from '../types/messenger';
-import { KATIE_SHARED_MEDIA, CONTACT_PROFILES } from '../data/mockMessengerData';
+import { KATIE_SHARED_MEDIA } from '../data/mockMessengerData';
+import { chatRepository } from '../lib/chats/chatRepository';
 import { LazyMedia } from './LazyMedia';
 import { createThumbnail } from '../lib/media/imageThumbnail';
 import { useLanguage } from '../context/LanguageContext';
@@ -37,10 +38,10 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
   // A missing profile is normal for a new account and in production, where
   // demo contacts are removed. Never assume Katie's fixture is present.
   const profile = contactId
-    ? CONTACT_PROFILES[contactId] ?? (import.meta.env.PROD ? undefined : CONTACT_PROFILES['katie'])
+    ? chatRepository.getProfile(contactId) ?? (import.meta.env.PROD ? undefined : chatRepository.getProfile('katie'))
     : import.meta.env.PROD
       ? undefined
-      : CONTACT_PROFILES['katie'];
+      : chatRepository.getProfile('katie');
   const displayName = contactName || profile?.name || t('chat.newConversation');
   const [filter, setFilter] = useState<MediaFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');

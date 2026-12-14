@@ -210,7 +210,7 @@ function generateNickname(name: string): string {
 }
 
 /**
- * Match imported contacts with existing MOCK_CHATS by phone or name.
+ * Match imported contacts with existing chats by phone or name.
  */
 export function matchContactsWithChats(
   imported: ParsedContact[],

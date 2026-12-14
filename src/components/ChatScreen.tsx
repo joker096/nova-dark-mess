@@ -49,16 +49,8 @@ import {
   Mic,
   Smile,
 } from 'lucide-react';
-import {
-  CONVERSATION_HISTORIES,
-  appendConversationHistory,
-  CONTACT_PROFILES,
-  KATIE_SHARED_MEDIA,
-  MOCK_CHATS,
-  loadCreatedGroups,
-  registerCreatedGroups,
-  saveCreatedGroups,
-} from '../data/mockMessengerData';
+import { KATIE_SHARED_MEDIA, loadCreatedGroups, registerCreatedGroups, saveCreatedGroups } from '../data/mockMessengerData';
+import { chatRepository } from '../lib/chats/chatRepository';
 import { LinkPreview, extractLinkPreviewUrls } from './LinkPreview';
 import { ChatMessage, VoiceNoteData, DocumentAttachment, PollData, StickerData, LocationData } from '../types/messenger';
 import { translateText, getUserPreferredLanguage } from '../lib/translation/translate';
@@ -261,7 +253,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const { encryptAndSendMessage, checkPeerKey, identity, isDemoPeer, p2pManager, setPeerFingerprint, dbAvailable, isInitialized } = useSecurity();
   const { canUse } = usePremium();
   const { account } = useAccount();
-  const chatItem = MOCK_CHATS.find((item) => item.id === chatId);
+  const chatItem = chatRepository.listChats().find((item) => item.id === chatId);
   const isGroupChat = chatItem?.type === 'group';
   const groupMembersKey = (isGroupChat ? chatItem?.members ?? [] : []).join('|');
   const localFingerprint = identity?.fingerprint ?? 'nova_pk_local_group';
@@ -284,7 +276,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   }, [chatId]);
 
   const [messages, setMessages] = useState<ChatMessage[]>(() => {
-    return (CONVERSATION_HISTORIES[chatId] ?? []).map((msg, idx) => {
+    return chatRepository.getMessages(chatId).map((msg, idx) => {
       if (idx === 1) {
         return {
           ...msg,
@@ -386,7 +378,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       system: true,
     };
     setMessages((prev) => [...prev, message]);
-    appendConversationHistory(chatId, [message]);
+    chatRepository.appendMessages(chatId, [message]);
   };
 
   const sendEnvelope = useCallback((envelope: RoomEnvelope): boolean => {
@@ -669,7 +661,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     };
   }, [chatId, localFingerprint]);
   useEffect(() => {
-    const item = MOCK_CHATS.find((chat) => chat.id === chatId);
+    const item = chatRepository.listChats().find((chat) => chat.id === chatId);
     setGroupMembers(item?.type === 'group' ? item.members ?? [] : []);
     setIsGroupMembersOpen(false);
     setGroupInvite(item?.type === 'group' ? getOrCreateGroupInvite(chatId) : null);
@@ -752,7 +744,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   };
 
   const persistGroupMembers = (members: string[]) => {
-    const item = MOCK_CHATS.find((chat) => chat.id === chatId);
+    const item = chatRepository.listChats().find((chat) => chat.id === chatId);
     if (item?.type === 'group') item.members = members;
 
     const created = loadCreatedGroups();
@@ -888,7 +880,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         .find((entry) => entry.manifest.id === botId)?.manifest
     : null;
   const profile =
-    CONTACT_PROFILES[chatId] ||
+    chatRepository.getProfile(chatId) ||
     (chatItem?.type === 'group'
       ? {
           name: chatItem.name,
@@ -934,7 +926,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     registerCreatedGroups();
     setPeerKeyChanges([]);
     setLocalPeerFingerprint(null);
-    setMessages((CONVERSATION_HISTORIES[chatId] ?? []).map((msg, idx) => {
+    setMessages(chatRepository.getMessages(chatId).map((msg, idx) => {
       if (idx === 1) {
         return {
           ...msg,
@@ -1008,8 +1000,9 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           ...expiredIds,
         ]);
         if (cleanupIds.size > 0) {
-          CONVERSATION_HISTORIES[chatId] = (CONVERSATION_HISTORIES[chatId] ?? []).filter(
-            (message) => !cleanupIds.has(message.id),
+          chatRepository.setMessages(
+          chatId,
+            chatRepository.getMessages(chatId).filter((message) => !cleanupIds.has(message.id)),
           );
           setMessages((current) => current.filter((message) => {
             if (!cleanupIds.has(message.id)) return true;
@@ -1078,8 +1071,9 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             }
             merged.set(message.id, message);
           }
-          CONVERSATION_HISTORIES[chatId] = (CONVERSATION_HISTORIES[chatId] ?? []).filter(
-            (message) => !expiredIds.has(message.id),
+          chatRepository.setMessages(
+          chatId,
+            chatRepository.getMessages(chatId).filter((message) => !expiredIds.has(message.id)),
           );
           for (const message of restored) {
             if (deletedMessageIdsRef.current.has(message.id)) {
@@ -1151,12 +1145,12 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           };
         });
         const existingIds = new Set(
-          (CONVERSATION_HISTORIES[chatId] ?? []).map((message) => message.id),
+          chatRepository.getMessages(chatId).map((message) => message.id),
         );
         const missingMessages = securityMessages.filter((message) => !existingIds.has(message.id));
         if (missingMessages.length === 0) return;
 
-        appendConversationHistory(chatId, missingMessages);
+        chatRepository.appendMessages(chatId, missingMessages);
         setMessages((current) => {
           const currentIds = new Set(current.map((message) => message.id));
           return [
@@ -1203,7 +1197,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       playSound('incoming');
       vibrate();
       setMessages((prev) => [...prev, incomingMessage]);
-      appendConversationHistory(chatId, [incomingMessage]);
+      chatRepository.appendMessages(chatId, [incomingMessage]);
       if (dbInstance.isReady()) {
         void dbInstance.saveEncryptedMessage(
           chatId,
@@ -1331,8 +1325,9 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           }
         })();
       });
-      CONVERSATION_HISTORIES[chatId] = (CONVERSATION_HISTORIES[chatId] ?? []).filter(
-        (message) => !expiredIds.has(message.id),
+      chatRepository.setMessages(
+      chatId,
+        chatRepository.getMessages(chatId).filter((message) => !expiredIds.has(message.id)),
       );
       setMessages((current) => current.filter((message) => !expiredIds.has(message.id)));
     }, 1000);
@@ -2708,7 +2703,7 @@ const longPressTimerRef = useRef<number | null>(null);
     setRecordedVoiceNote(null);
     setReplyingTo(null);
 
-    appendConversationHistory(chatId, [newMessage]);
+    chatRepository.appendMessages(chatId, [newMessage]);
   };
 
   const handleCycleChatTheme = () => {
@@ -3306,10 +3301,10 @@ const longPressTimerRef = useRef<number | null>(null);
       editedAt: undefined,
     }));
 
-    const targetName = MOCK_CHATS.find((c) => c.id === targetChatId)?.name || 'contact';
+    const targetName = chatRepository.listChats().find((c) => c.id === targetChatId)?.name || 'contact';
 
     // Persist into the target chat history so forwarded messages are there when opened.
-    appendConversationHistory(targetChatId, newMsgs);
+    chatRepository.appendMessages(targetChatId, newMsgs);
 
     // If forwarding back into the currently open chat, update local state too.
     if (targetChatId === chatId) {
@@ -3415,7 +3410,7 @@ const longPressTimerRef = useRef<number | null>(null);
           prev.map((m) => (m.id === messageId ? { ...m, isRead: true } : m))
         );
       }, 600);
-      appendConversationHistory(chatId, [newMsg]);
+      chatRepository.appendMessages(chatId, [newMsg]);
       return;
     }
 
@@ -3527,7 +3522,7 @@ const longPressTimerRef = useRef<number | null>(null);
           prev.map((m) => (m.id === messageId ? { ...m, isRead: true } : m))
         );
       }, 600);
-      appendConversationHistory(chatId, [newMsg]);
+      chatRepository.appendMessages(chatId, [newMsg]);
       return;
     }
 
@@ -3597,7 +3592,7 @@ const longPressTimerRef = useRef<number | null>(null);
           prev.map((m) => (m.id === messageId ? { ...m, isRead: true } : m))
         );
       }, 600);
-      appendConversationHistory(chatId, [newMsg]);
+      chatRepository.appendMessages(chatId, [newMsg]);
       return;
     }
 
@@ -3695,7 +3690,7 @@ const longPressTimerRef = useRef<number | null>(null);
           prev.map((m) => (m.id === messageId ? { ...m, isRead: true } : m))
         );
       }, 500);
-      appendConversationHistory(chatId, [newMessage]);
+      chatRepository.appendMessages(chatId, [newMessage]);
       return;
     }
 
@@ -3846,7 +3841,7 @@ const longPressTimerRef = useRef<number | null>(null);
     setStagedAttachment(null);
 
     if (sendSilently) {
-      appendConversationHistory(chatId, [newMessage]);
+      chatRepository.appendMessages(chatId, [newMessage]);
       return;
     }
   };
@@ -6098,7 +6093,7 @@ const longPressTimerRef = useRef<number | null>(null);
               </button>
             </div>
             <div className="max-h-[300px] overflow-y-auto">
-              {MOCK_CHATS.filter((c) => c.id !== chatId && c.type !== 'channel').map((chat) => (
+              {chatRepository.listChats().filter((c) => c.id !== chatId && c.type !== 'channel').map((chat) => (
                 <button
                   key={chat.id}
                   onClick={() => handleForwardToChat(chat.id)}

@@ -104,7 +104,7 @@ import {
   JoinRequestRelay,
   nextJoinOutboxDelay,
 } from './lib/social/joinRequestRelay';
-import { MOCK_CHATS, CONTACT_PROFILES } from './data/mockMessengerData';
+import { chatRepository } from './lib/chats/chatRepository';
 import { isOnboardingComplete } from './lib/onboarding';
 import { useFocusTrap } from './lib/ui/useFocusTrap';
 const OnboardingWizard = lazy(() =>
@@ -547,7 +547,7 @@ export default function App() {
   const presencePrefs = loadPrivacyPrefs();
   const knownFingerprints = useMemo(() => {
     const known = new Set<string>();
-    for (const chat of MOCK_CHATS) {
+    for (const chat of chatRepository.listChats()) {
       if (chat.id && chat.id !== 'me') known.add(chat.id);
     }
     return [...known];
@@ -615,7 +615,7 @@ export default function App() {
         setJoinNotice({
           groupId: applied.groupId,
           groupName:
-            MOCK_CHATS.find((chat) => chat.id === applied.groupId)?.name ?? applied.groupId,
+            chatRepository.listChats().find((chat) => chat.id === applied.groupId)?.name ?? applied.groupId,
           who: applied.name || applied.fingerprint,
         });
       },
@@ -738,7 +738,7 @@ export default function App() {
         // An invite link asks first: joining a group is never silent.
         if (/(?:\?|&)invite=([a-f0-9]+)/i.test(link)) {
           const groupName =
-            MOCK_CHATS.find((chat) => chat.id === target.id)?.name ?? target.id;
+            chatRepository.listChats().find((chat) => chat.id === target.id)?.name ?? target.id;
           setPendingInvite({ chatId: target.id, groupName });
           return;
         }
@@ -1069,7 +1069,7 @@ export default function App() {
     }
   };   const isDesktopChatActive = currentScreen === 'chats' || currentScreen === 'chat-katie' || currentScreen === 'anonymous';
    const isDesktopChannelActive = currentScreen === 'channel-kyiv';
-   const totalUnreadChats = MOCK_CHATS.reduce((acc, chat) => acc + (chat.unreadCount || 0), 0);
+   const totalUnreadChats = chatRepository.listChats().reduce((acc, chat) => acc + (chat.unreadCount || 0), 0);
    const totalUnreadChannels = channels.reduce((acc, channel) => acc + (channel.unreadCount || 0), 0);
 
   // A fresh install has no setup record yet, so it goes through the wizard
@@ -1311,7 +1311,7 @@ export default function App() {
           onScrollToMessage={(msgId) => {
             window.dispatchEvent(new CustomEvent('nova:scrollToThreadMessage', { detail: { msgId } }));
           }}
-          profile={CONTACT_PROFILES[activeChatId]}
+          profile={chatRepository.getProfile(activeChatId)}
           isOwnProfile={activeChatId === account.id}
           accountDisplayName={account.displayName}
           accountAvatar={account.avatar}

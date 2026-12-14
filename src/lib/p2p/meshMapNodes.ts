@@ -12,7 +12,8 @@
  * resolved by the caller before they are passed into the snapshot builder.
  */
 import type { MeshNode, MeshLink } from '../../components/meshDemoData';
-import { CONVERSATION_HISTORIES, MOCK_CHATS, loadCreatedGroups } from '../../data/mockMessengerData';
+import { loadCreatedGroups } from '../../data/mockMessengerData';
+import { chatRepository } from '../chats/chatRepository';
 import { loadGroupRoles } from '../social/groupRoles';
 
 /** Fired after a new GPS fix is stored so screens recompute the mesh. */
@@ -114,12 +115,12 @@ export function buildLiveMeshSnapshot(inputs: MeshMapInputs = {}): MeshMapSnapsh
   }
 
   const groupIds = new Set<string>([
-    ...MOCK_CHATS.filter((chat) => chat.type === 'group').map((chat) => chat.id),
+    ...chatRepository.listChats().filter((chat) => chat.type === 'group').map((chat) => chat.id),
     ...loadCreatedGroups().filter((chat) => chat.type === 'group').map((chat) => chat.id),
   ]);
 
   // Live-location broadcasts received into any chat (including DMs).
-  for (const [chatId, history] of Object.entries(CONVERSATION_HISTORIES)) {
+  for (const [chatId, history] of Object.entries(chatRepository.getHistories())) {
     for (const message of history) {
       const loc = message.location;
       if (!loc || !loc.isLive) continue;

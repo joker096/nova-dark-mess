@@ -1,4 +1,4 @@
-import { CONTACT_PROFILES } from '../../data/mockMessengerData';
+import { chatRepository } from '../chats/chatRepository';
 
 export const CONTACT_OVERRIDES_KEY = 'nova_contact_overrides_v1';
 
@@ -57,7 +57,7 @@ export function saveContactOverride(
   } catch {
     void 0;
   }
-  const profile = CONTACT_PROFILES[contactId];
+  const profile = chatRepository.getProfile(contactId);
   if (profile) {
     Object.assign(profile, sanitized);
   }
@@ -67,7 +67,7 @@ export function saveContactOverride(
 export function applyContactOverrides(): void {
   const all = loadContactOverrides();
   for (const [contactId, override] of Object.entries(all)) {
-    const profile = CONTACT_PROFILES[contactId];
+    const profile = chatRepository.getProfile(contactId);
     if (profile) {
       Object.assign(profile, override);
     }

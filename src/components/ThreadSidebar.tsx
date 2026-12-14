@@ -2,8 +2,7 @@ import React, { useMemo } from 'react';
 import { ChevronLeft, MessageSquare } from 'lucide-react';
 import { LazyMedia } from './LazyMedia';
 import { ChatMessage, ContactProfile } from '../types/messenger';
-import { CONVERSATION_HISTORIES } from '../data/mockMessengerData';
-import { CONTACT_PROFILES } from '../data/mockMessengerData';
+import { chatRepository } from '../lib/chats/chatRepository';
 import { useLanguage } from '../context/LanguageContext';
 import { NovaIconButton } from '../lib/ui';
 
@@ -33,7 +32,7 @@ export const ThreadSidebar: React.FC<ThreadSidebarProps> = ({
   const threadMessages = useMemo(() => {
     if (!threadRootId) return [];
     
-    const threadMsgs = CONVERSATION_HISTORIES[chatId]?.filter((m) => 
+    const threadMsgs = chatRepository.getMessages(chatId).filter((m) => 
       m.replyTo?.id === threadRootId || m.id === threadRootId
     ) ?? [];
     
@@ -43,7 +42,7 @@ export const ThreadSidebar: React.FC<ThreadSidebarProps> = ({
 
   const rootMessage = useMemo(() => {
     if (!threadRootId) return null;
-    return CONVERSATION_HISTORIES[chatId]?.find((m) => m.id === threadRootId) ?? null;
+    return chatRepository.getMessages(chatId).find((m) => m.id === threadRootId) ?? null;
   }, [threadRootId, chatId]);
 
   // Helper to get sender display name and avatar
@@ -56,8 +55,8 @@ export const ThreadSidebar: React.FC<ThreadSidebarProps> = ({
         initials: accountDisplayName?.slice(0, 2).toUpperCase() || 'ME',
       };
     }
-    // Use the passed profile or fall back to CONTACT_PROFILES
-    const contactProfile = profile || CONTACT_PROFILES[chatId];
+    // Use the passed profile or fall back to the repository profile
+    const contactProfile = profile || chatRepository.getProfile(chatId);
     if (contactProfile) {
       return {
         name: msg.senderName || contactProfile.name,

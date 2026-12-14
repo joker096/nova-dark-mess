@@ -7,7 +7,8 @@
  * which is parked in the session relay outbox when no peer is connected.
  */
 
-import { MOCK_CHATS, loadCreatedGroups, saveCreatedGroups } from '../../data/mockMessengerData';
+import { loadCreatedGroups, saveCreatedGroups } from '../../data/mockMessengerData';
+import { chatRepository } from '../chats/chatRepository';
 import { GroupChatManager, type GroupPayload } from '../p2p/groupManager';
 import { setJoinRequestStatus } from './groupJoinRequests';
 import { isGroupAdmin, loadGroupRoles, setMemberRole, type GroupRoles } from './groupRoles';
@@ -18,13 +19,13 @@ import {
 } from './joinRequestRelay';
 
 function groupMembers(groupId: string): string[] {
-  const chat = MOCK_CHATS.find((entry) => entry.id === groupId);
+  const chat = chatRepository.listChats().find((entry) => entry.id === groupId);
   if (chat?.type === 'group' && chat.members?.length) return chat.members;
   return loadCreatedGroups().find((group) => group.id === groupId)?.members ?? [];
 }
 
 function persistGroupMembers(groupId: string, members: string[]): void {
-  const chat = MOCK_CHATS.find((entry) => entry.id === groupId);
+  const chat = chatRepository.listChats().find((entry) => entry.id === groupId);
   if (chat?.type === 'group') chat.members = members;
 
   const created = loadCreatedGroups();

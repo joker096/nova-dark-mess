@@ -35,16 +35,8 @@ import {
 } from 'lucide-react';
 import { getAllDrafts, subscribeDraftChanges } from '../lib/messaging/drafts';
 import { readFabSide, saveFabSide, FAB_SIDE_EVENT, isFabSide, type FabSide } from '../lib/ui/appearance';
-import {
-  MOCK_STORIES,
-  MOCK_CHATS,
-  CONVERSATION_HISTORIES,
-  registerCreatedGroups,
-  loadCreatedGroups,
-  saveCreatedGroups,
-  loadCreatedGroupHistories,
-  saveCreatedGroupHistories,
-} from '../data/mockMessengerData';
+import { MOCK_STORIES, registerCreatedGroups, loadCreatedGroups, saveCreatedGroups, loadCreatedGroupHistories, saveCreatedGroupHistories } from '../data/mockMessengerData';
+import { chatRepository } from '../lib/chats/chatRepository';
 import { ChatItem, Story, MessageSearchResult, ChatFolder, ChannelInfo, StoryDraft } from '../types/messenger';
 import { parseVCF, ParsedContact } from '../lib/contacts/vcfParser';
 import { FolderModal } from './FolderModal';
@@ -228,7 +220,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
   const [activeFolderId, setActiveFolderId] = useState<string>('all');
   const [archivedChatIds, setArchivedChatIds] = useState<Set<string>>(() => loadArchivedChatIds());
   const [pinnedChatIds, setPinnedChatIds] = useState<Set<string>>(() =>
-    loadPinnedChatIds(MOCK_CHATS.filter((c) => c.isPinned).map((c) => c.id)),
+    loadPinnedChatIds(chatRepository.listChats().filter((c) => c.isPinned).map((c) => c.id)),
   );
   useEffect(() => {
     saveArchivedChatIds(archivedChatIds);
@@ -402,7 +394,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
       string,
       { pending: number; requests: GroupJoinRequest[]; membership: GroupMembership | null }
     > = {};
-    for (const chat of MOCK_CHATS) {
+    for (const chat of chatRepository.listChats()) {
       if (chat.type !== 'group') continue;
       const membership = getGroupMembership(chat.id);
       const isAdmin =
@@ -445,20 +437,20 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
 
   // Filter chats by active folder when not searching
   const categoryChats = useMemo(() => {
-    if (!currentFolder) return MOCK_CHATS;
+    if (!currentFolder) return chatRepository.listChats();
     let result: ChatItem[];
     if (currentFolder.id === 'all' || currentFolder.filterType === 'all') {
-      result = MOCK_CHATS.filter((c) => !archivedChatIds.has(c.id));
+      result = chatRepository.listChats().filter((c) => !archivedChatIds.has(c.id));
     } else if (currentFolder.id === 'archive') {
-      result = MOCK_CHATS.filter((c) => archivedChatIds.has(c.id));
+      result = chatRepository.listChats().filter((c) => archivedChatIds.has(c.id));
     } else if (currentFolder.filterType === 'direct') {
-      result = MOCK_CHATS.filter((c) => c.type === 'direct');
+      result = chatRepository.listChats().filter((c) => c.type === 'direct');
     } else if (currentFolder.filterType === 'channels') {
-      result = MOCK_CHATS.filter((c) => c.isChannel || c.type === 'channel');
+      result = chatRepository.listChats().filter((c) => c.isChannel || c.type === 'channel');
     } else if (currentFolder.filterType === 'groups') {
-      result = MOCK_CHATS.filter((c) => c.type === 'group');
+      result = chatRepository.listChats().filter((c) => c.type === 'group');
     } else {
-      result = MOCK_CHATS.filter((c) => currentFolder.chatIds.includes(c.id));
+      result = chatRepository.listChats().filter((c) => currentFolder.chatIds.includes(c.id));
     }
 
     // Append user-imported contacts as direct chats (only in 'all' folder)
@@ -492,13 +484,13 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
     if (folder.id === 'all') return null;
     let matchedList: ChatItem[];
     if (folder.filterType === 'direct') {
-      matchedList = MOCK_CHATS.filter((c) => c.type === 'direct');
+      matchedList = chatRepository.listChats().filter((c) => c.type === 'direct');
     } else if (folder.filterType === 'channels') {
-      matchedList = MOCK_CHATS.filter((c) => c.isChannel || c.type === 'channel');
+      matchedList = chatRepository.listChats().filter((c) => c.isChannel || c.type === 'channel');
     } else if (folder.filterType === 'groups') {
-      matchedList = MOCK_CHATS.filter((c) => c.type === 'group');
+      matchedList = chatRepository.listChats().filter((c) => c.type === 'group');
     } else {
-      matchedList = MOCK_CHATS.filter((c) => folder.chatIds.includes(c.id));
+      matchedList = chatRepository.listChats().filter((c) => folder.chatIds.includes(c.id));
     }
     const totalUnread = matchedList.reduce(
       (acc, c) => acc + (readChats.has(c.id) ? 0 : c.unreadCount || 0),
@@ -513,13 +505,13 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
   const matchedChats = useMemo(() => {
     if (!searchQuery.trim()) return [];
     const query = searchQuery.toLowerCase().trim();
-    return MOCK_CHATS.filter((chat) => {
+    return chatRepository.listChats().filter((chat) => {
       // 1. Matches contact / channel / group name
       const nameMatch = chat.name.toLowerCase().includes(query);
       // 2. Matches message preview snippet
       const snippetMatch = chat.snippet.toLowerCase().includes(query);
       // 3. Matches any message in conversation history
-      const historyMessages = CONVERSATION_HISTORIES[chat.id] || [];
+      const historyMessages = chatRepository.getMessages(chat.id);
       const historyMatch = historyMessages.some((m) =>
         m.text?.toLowerCase().includes(query)
       );
@@ -534,7 +526,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
   // searching so opening Chats does not scan the full history on low-end phones.
   const searchIndex = useMemo(
     () => isSearching
-      ? buildGlobalSearchIndex({ chats: MOCK_CHATS, histories: CONVERSATION_HISTORIES, kinds: ['message'] })
+      ? buildGlobalSearchIndex({ chats: chatRepository.listChats(), histories: chatRepository.getHistories(), kinds: ['message'] })
       : [],
     [isSearching, groupVersion],
   );
@@ -544,12 +536,12 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
     if (!searchQuery.trim()) return [];
 
     return searchGlobal(searchIndex, searchQuery, { kinds: ['message'], limit: 150 }).map((result) => {
-      const chat = MOCK_CHATS.find((c) => c.id === result.chatId);
+      const chat = chatRepository.listChats().find((c) => c.id === result.chatId);
       const messagePrefix = `chat:${result.chatId}:`;
       const messageId = result.id.startsWith(messagePrefix)
         ? result.id.slice(messagePrefix.length)
         : result.id;
-      const msg = CONVERSATION_HISTORIES[result.chatId]?.find((m) => m.id === messageId);
+      const msg = chatRepository.getMessages(result.chatId).find((m) => m.id === messageId);
 
       return {
         chatId: result.chatId,
@@ -652,7 +644,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
 
   const handleDeleteChat = (chatId: string) => {
     // Remove from conversation history
-    delete CONVERSATION_HISTORIES[chatId];
+    chatRepository.deleteHistory(chatId);
     // Also archive it
     setArchivedChatIds((prev) => {
       const next = new Set(prev);
@@ -709,7 +701,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
 
   const bulkDelete = () => {
     selectedChatIds.forEach((chatId) => {
-      delete CONVERSATION_HISTORIES[chatId];
+      chatRepository.deleteHistory(chatId);
       setArchivedChatIds((prev) => {
         const next = new Set(prev);
         next.add(chatId);
@@ -1051,7 +1043,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                       const query = searchQuery.toLowerCase().trim();
                       const nameMatches = chat.name.toLowerCase().includes(query);
                       const snippetMatches = chat.snippet.toLowerCase().includes(query);
-                      const historyMessages = CONVERSATION_HISTORIES[chat.id] || [];
+                      const historyMessages = chatRepository.getMessages(chat.id);
                       const matchingHistMsg = historyMessages.find((m) =>
                         m.text?.toLowerCase().includes(query)
                       );
@@ -1883,7 +1875,7 @@ onClick={() => {
       <FolderModal
         isOpen={isFolderModalOpen}
         folders={folders}
-        chats={MOCK_CHATS}
+        chats={chatRepository.listChats()}
         editingFolder={editingFolder}
         onSave={handleSaveFolder}
         onDelete={handleDeleteFolder}
@@ -1895,7 +1887,7 @@ onClick={() => {
 
       {/* Chat Row Context Menu (Long Press) */}
       {contextMenuChatId && contextMenuPosition && (() => {
-        const chat = MOCK_CHATS.find(c => c.id === contextMenuChatId);
+        const chat = chatRepository.listChats().find(c => c.id === contextMenuChatId);
         if (!chat) return null;
         const isPinned = pinnedChatIds.has(chat.id);
         const isArchived = archivedChatIds.has(chat.id);
