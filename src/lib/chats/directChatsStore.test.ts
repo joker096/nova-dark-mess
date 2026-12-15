@@ -58,6 +58,7 @@ describe('directChatsStore input parsing', () => {
 
 describe('directChatsStore encrypted persistence', () => {
   beforeEach(() => {
+    vi.spyOn(dbInstance, 'loadChat').mockResolvedValue(null);
     vi.stubGlobal('navigator', {
       locks: {
         request: async <T>(_name: string, callback: () => Promise<T> | T): Promise<T> => callback(),
@@ -161,10 +162,27 @@ describe('directChatsStore encrypted persistence', () => {
     const saveChat = vi.spyOn(dbInstance, 'saveChat').mockResolvedValue(undefined);
 
     const first = await createOrGetDirectChat(fingerprint);
+    vi.spyOn(dbInstance, 'loadChat').mockResolvedValue(first);
     const second = await createOrGetDirectChat(`nova://invite?fp=${fingerprint}`);
 
     expect(second).toBe(first);
     expect(saveChat).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not return a stale cached contact after another tab deleted its record', async () => {
+    vi.spyOn(dbInstance, 'isReady').mockReturnValue(true);
+    const saveChat = vi.spyOn(dbInstance, 'saveChat').mockResolvedValue(undefined);
+
+    const first = await createOrGetDirectChat(fingerprint);
+    // Simulate another tab deleting the encrypted index entry while this tab's
+    // in-memory map still contains the old decrypted contact.
+    vi.spyOn(dbInstance, 'loadChat').mockResolvedValue(null);
+
+    const recreated = await createOrGetDirectChat(fingerprint);
+
+    expect(recreated).not.toBe(first);
+    expect(saveChat).toHaveBeenCalledTimes(2);
+    expect(listDirectChats()).toEqual([recreated]);
   });
 
   it('hydrates only valid direct-prefixed chat records', async () => {
