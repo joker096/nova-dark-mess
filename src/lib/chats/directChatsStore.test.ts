@@ -72,6 +72,41 @@ describe('directChatsStore encrypted persistence', () => {
     expect(listDirectChats()).toEqual([chat]);
   });
 
+  it('coalesces concurrent submissions for the same fingerprint', async () => {
+    vi.spyOn(dbInstance, 'isReady').mockReturnValue(true);
+    let finishSave!: () => void;
+    const saveChat = vi.spyOn(dbInstance, 'saveChat').mockImplementation(
+      () => new Promise<void>((resolve) => { finishSave = resolve; }),
+    );
+
+    const first = createOrGetDirectChat(fingerprint);
+    const second = createOrGetDirectChat(`nova://invite?fp=${fingerprint}`);
+    await Promise.resolve();
+
+    expect(saveChat).toHaveBeenCalledTimes(1);
+    finishSave();
+    const [firstChat, secondChat] = await Promise.all([first, second]);
+
+    expect(secondChat).toBe(firstChat);
+    expect(listDirectChats()).toEqual([firstChat]);
+  });
+
+  it('does not restore decrypted state when the vault is reset during a save', async () => {
+    vi.spyOn(dbInstance, 'isReady').mockReturnValue(true);
+    let finishSave!: () => void;
+    vi.spyOn(dbInstance, 'saveChat').mockImplementation(
+      () => new Promise<void>((resolve) => { finishSave = resolve; }),
+    );
+
+    const creation = createOrGetDirectChat(fingerprint);
+    await Promise.resolve();
+    resetDirectChatsStore();
+    finishSave();
+
+    await expect(creation).rejects.toThrow(/locked or reset/i);
+    expect(listDirectChats()).toEqual([]);
+  });
+
   it('does not create duplicate records for an existing fingerprint', async () => {
     vi.spyOn(dbInstance, 'isReady').mockReturnValue(true);
     const saveChat = vi.spyOn(dbInstance, 'saveChat').mockResolvedValue(undefined);
