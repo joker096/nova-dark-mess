@@ -91,6 +91,38 @@ function withCleanupLock<T>(key: string, operation: () => Promise<T>): Promise<T
 }
 
 /**
+ * Write a cleanup intent before committing an incoming attachment. The same
+ * cross-context lock is held through attachment and message persistence, so a
+ * cleanup pass cannot consume the intent while the transfer is still active.
+ * If the operation or the app fails, the durable job survives for recovery.
+ */
+export async function withReceivedAttachmentCleanupIntent<T>(
+  chatId: string,
+  storageKey: string,
+  operation: () => Promise<T>,
+): Promise<T> {
+  if (!dbInstance.isReady()) throw new Error('Secure storage is locked; refusing an unprotected attachment write.');
+  if (typeof chatId !== 'string' || chatId.length === 0 || chatId.length > 512 ||
+      typeof storageKey !== 'string' || !isValidAttachmentCleanupKey(storageKey, chatId)) {
+    throw new Error('Invalid received attachment cleanup intent.');
+  }
+  const jobKey = `${CLEANUP_PREFIX}${crypto.randomUUID()}`;
+  return withCleanupLock(jobKey, async () => {
+    await dbInstance.saveSetting(jobKey, {
+      version: 1,
+      chatId,
+      attachmentKeys: [storageKey],
+      transferCleanupPending: false,
+    } satisfies PendingChatDeletionCleanup);
+    const result = await operation();
+    // If this removal fails, the caller treats the commit as failed and rolls
+    // back the message; the durable job then performs idempotent file cleanup.
+    await dbInstance.deleteSetting(jobKey);
+    return result;
+  });
+}
+
+/**
  * Finish attachment and transfer cleanup jobs committed by deleteChatData.
  * Jobs are removed only after every owned record has been deleted. The
  * per-job Web Lock prevents two tabs from racing the same idempotent cleanup.
