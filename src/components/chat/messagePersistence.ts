@@ -32,9 +32,29 @@ export interface DeletedChatMessageTombstone {
   storageKey?: string;
 }
 
+function isValidDeletedAttachmentStorageKey(storageKey: string): boolean {
+  if (typeof storageKey !== 'string' || storageKey.length === 0) return false;
+  if (storageKey.startsWith('received_attachment_v1:') || storageKey.startsWith('received_attachment_v2:')) {
+    return storageKey.length <= 256 && storageKey.indexOf(':') !== storageKey.length - 1;
+  }
+  if (!storageKey.startsWith('received_attachment_v3:') || storageKey.length > 8192) return false;
+  const identity = storageKey.slice('received_attachment_v3:'.length);
+  const separator = identity.indexOf(':');
+  if (separator <= 0 || separator === identity.length - 1) return false;
+  try {
+    const chatId = decodeURIComponent(identity.slice(0, separator));
+    const transferId = decodeURIComponent(identity.slice(separator + 1));
+    return chatId.length > 0 && chatId.length <= 512 && transferId.length > 0 && transferId.length <= 128 &&
+      encodeURIComponent(chatId) === identity.slice(0, separator) &&
+      encodeURIComponent(transferId) === identity.slice(separator + 1);
+  } catch {
+    return false;
+  }
+}
+
 export function serializeDeletedChatMessageTombstone(messageId: string, storageKey?: string): string {
   if (typeof messageId !== 'string' || messageId.length === 0 || messageId.length > 512 ||
-      (storageKey !== undefined && (typeof storageKey !== 'string' || storageKey.length > 8192))) {
+      (storageKey !== undefined && !isValidDeletedAttachmentStorageKey(storageKey))) {
     throw new Error('Invalid deleted message tombstone');
   }
   return JSON.stringify({ kind: 'chat-message-deleted-v1', id: messageId, storageKey });
@@ -46,7 +66,7 @@ export function parseDeletedChatMessageTombstone(raw: string): DeletedChatMessag
     if (parsed?.kind !== 'chat-message-deleted-v1' || typeof parsed.id !== 'string' ||
         parsed.id.length === 0 || parsed.id.length > 512 ||
         (parsed.storageKey !== undefined &&
-          (typeof parsed.storageKey !== 'string' || parsed.storageKey.length > 8192))) return null;
+          !isValidDeletedAttachmentStorageKey(parsed.storageKey as string))) return null;
     return { id: parsed.id, ...(typeof parsed.storageKey === 'string' ? { storageKey: parsed.storageKey } : {}) };
   } catch {
     return null;
