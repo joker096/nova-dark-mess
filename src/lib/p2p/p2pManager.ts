@@ -56,7 +56,8 @@ export interface P2PManagerOptions {
   signaling?: P2PSignalingClient;
   storage?: P2PStorage;
   relay?: MeshRelay;
-  onMessage?: (fromFingerprint: string, plaintext: string) => void;
+  /** Return true only when the updated ratchet session was durably committed with the message. */
+  onMessage?: (fromFingerprint: string, plaintext: string, updatedSession: RatchetState) => boolean | void | Promise<boolean | void>;
   onPeerStateChange?: (state: P2PConnectionState) => void;
   onError?: (error: Error, peerFingerprint?: string) => void;
   /** Cached prekey bundles older than this are refreshed before re-keying. */
@@ -109,7 +110,7 @@ export class P2PManager {
   private readonly transportManager?: TransportManager;
   private iceServers?: RTCIceServer[];
   private icePolicy: 'direct' | 'relay-only';
-  private readonly onMessage?: (from: string, plaintext: string) => void;
+  private readonly onMessage?: (from: string, plaintext: string, updatedSession: RatchetState) => boolean | void | Promise<boolean | void>;
   private readonly onPeerStateChange?: (state: P2PConnectionState) => void;
   private readonly onError?: (error: Error, peer?: string) => void;
   private readonly onPeerBundle?: (fingerprint: string, bundle: PreKeyBundle) => void;
@@ -571,10 +572,22 @@ export class P2PManager {
 
     const { plaintext, updatedState } = await ratchetDecryptMessage(session, payload);
     peer.session = updatedState;
-    await this.saveSession(peer);
 
-    if (plaintext) {
-      this.onMessage?.(peerFingerprint, plaintext);
+    try {
+      // The application may atomically commit the readable message together
+      // with this ratchet advance. Await that commit before acknowledging the
+      // inbound operation; otherwise a storage failure could permanently lose
+      // a message after its one-time key has been consumed.
+      const committedWithMessage = plaintext
+        ? await this.onMessage?.(peerFingerprint, plaintext, updatedState)
+        : false;
+      if (committedWithMessage !== true) {
+        await this.saveSession(peer);
+      }
+    } catch (error) {
+      // Do not keep an in-memory ratchet advance whose durable commit failed.
+      peer.session = session;
+      throw error;
     }
   }
 
