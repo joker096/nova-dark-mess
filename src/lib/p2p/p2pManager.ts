@@ -944,10 +944,24 @@ export class P2PManager {
     return false;
   }
 
-  /** Retry every known peer's durable outbox after connectivity is restored. */
-  public async resumePendingDeliveries(): Promise<void> {
-    const peers = [...this.peers.values()].filter((peer) => !peer.removed);
-    await Promise.all(peers.map(async (peer) => {
+  /** Retry durable outboxes for known and restored contacts after connectivity returns. */
+  public async resumePendingDeliveries(peerFingerprints: readonly string[] = []): Promise<void> {
+    // Peer records are intentionally in-memory. Recreate records for encrypted
+    // contacts after process restart so their persisted outboxes are discovered.
+    const peers = new Map(this.peers);
+    for (const fingerprint of peerFingerprints) {
+      if (!fingerprint) continue;
+      try {
+        peers.set(fingerprint, this.getPeer(fingerprint));
+      } catch (error) {
+        this.onError?.(
+          error instanceof Error ? error : new Error(String(error)),
+          fingerprint,
+        );
+      }
+    }
+
+    await Promise.all([...peers.values()].filter((peer) => !peer.removed).map(async (peer) => {
       try {
         await this.flushPending(peer);
       } catch (error) {

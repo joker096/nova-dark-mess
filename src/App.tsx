@@ -106,6 +106,7 @@ import {
   nextJoinOutboxDelay,
 } from './lib/social/joinRequestRelay';
 import { chatRepository } from './lib/chats/chatRepository';
+import { listDirectChats } from './lib/chats/directChatsStore';
 import { persistIncomingDirectMessage, resolveIncomingDirectChatId } from './lib/chats/incomingDirectMessage';
 import { isOnboardingComplete } from './lib/onboarding';
 import { useFocusTrap } from './lib/ui/useFocusTrap';
@@ -382,6 +383,9 @@ export default function App() {
         manager.close();
         return;
       }
+      // Recreate in-memory peer records from the encrypted direct-chat index.
+      // This lets persisted outboxes resume immediately after a cold process restart.
+      await manager.resumePendingDeliveries(listDirectChats().map((chat) => chat.id));
       const activeManager = manager;
       if (!activeManager) throw new Error('P2P manager did not initialize.');
       const handleDirectChatDeleting = (event: Event) => {
@@ -450,7 +454,7 @@ export default function App() {
         window.removeEventListener('nova:privacy-prefs-changed', handlePrivacyPrefsChanged);
       };
       const handleP2POnline = () => {
-        void manager?.resumePendingDeliveries();
+        void manager?.resumePendingDeliveries(listDirectChats().map((chat) => chat.id));
       };
       window.addEventListener('online', handleP2POnline);
       unsubscribeP2POnline = () => {

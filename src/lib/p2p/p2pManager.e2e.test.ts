@@ -469,8 +469,7 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     });
     managers.push(recoveredManager);
     await recoveredManager.initialize();
-    const recoveredPeer = (recoveredManager as any).getPeer(bob.fingerprint);
-    await (recoveredManager as any).flushPending(recoveredPeer);
+    await recoveredManager.resumePendingDeliveries([bob.fingerprint]);
     expect(recoveredSend).toHaveBeenCalledTimes(1);
     expect(peer.pendingPayloads).toHaveLength(2);
     expect(persistedPending.get(`p2p_pending:${alice.fingerprint}:${bob.fingerprint}`)).toHaveLength(2);
