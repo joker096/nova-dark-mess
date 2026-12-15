@@ -249,8 +249,8 @@ async function testP2PManagerOverRelay(): Promise<void> {
   aliceManager.registerPeerBundle(bob.fingerprint, await bobManager.getPreKeyBundle());
   bobManager.registerPeerBundle(alice.fingerprint, await aliceManager.getPreKeyBundle());
 
-  const queued = await aliceManager.sendMessage(bob.fingerprint, 'mesh hello');
-  assert.equal(queued, true);
+  const deliveredImmediately = await aliceManager.sendMessage(bob.fingerprint, 'mesh hello');
+  assert.equal(deliveredImmediately, false); // Recipient ACK arrives asynchronously.
   await waitUntil(() => bobInbox.length === 1);
   assert.equal(bobInbox[0].text, 'mesh hello');
   assert.equal(bobInbox[0].from, alice.fingerprint);
