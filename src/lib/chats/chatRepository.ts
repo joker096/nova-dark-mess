@@ -20,9 +20,12 @@ import { listDirectChats } from './directChatsStore';
 
 export const chatRepository = {
   listChats(): ChatItem[] {
+    const directChats = listDirectChats();
+    if (directChats.length === 0) return MOCK_CHATS;
+
     const chats = [...MOCK_CHATS];
     const known = new Set(chats.map((chat) => chat.id));
-    for (const chat of listDirectChats()) {
+    for (const chat of directChats) {
       if (!known.has(chat.id)) chats.push(chat);
     }
     return chats;
