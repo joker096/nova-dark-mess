@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const state = vi.hoisted(() => ({
   jobs: new Map<string, unknown>(),
+  referencedKeys: new Set<string>(),
   clearState: vi.fn<() => Promise<void>>(),
   deleteAttachment: vi.fn<(key: string) => Promise<void>>(),
 }));
@@ -12,6 +13,7 @@ vi.mock('./db', () => ({
     listSettingRecords: async (prefix: string) =>
       [...state.jobs.keys()].filter((key) => key.startsWith(prefix)).map((key) => ({ key, updatedAt: 1 })),
     loadSetting: async (key: string) => state.jobs.get(key) ?? null,
+    getReferencedAttachmentKeys: async () => state.referencedKeys,
     deleteSetting: async (key: string) => { state.jobs.delete(key); },
   },
 }));
@@ -39,6 +41,7 @@ const job = {
 describe('pending chat deletion cleanup', () => {
   beforeEach(() => {
     state.jobs.clear();
+    state.referencedKeys.clear();
     state.clearState.mockReset().mockResolvedValue(undefined);
     state.deleteAttachment.mockReset().mockResolvedValue(undefined);
     vi.stubGlobal('navigator', {
@@ -54,6 +57,17 @@ describe('pending chat deletion cleanup', () => {
     await expect(processPendingChatDeletionCleanups()).resolves.toBe(1);
 
     expect(state.deleteAttachment).toHaveBeenCalledWith('received_attachment_v2:transfer-1', expect.anything());
+    expect(state.clearState).toHaveBeenCalledTimes(1);
+    expect(state.jobs.has(jobKey)).toBe(false);
+  });
+
+  it('retains an attachment that is still referenced by another chat', async () => {
+    state.jobs.set(jobKey, job);
+    state.referencedKeys.add('received_attachment_v2:transfer-1');
+
+    await expect(processPendingChatDeletionCleanups()).resolves.toBe(1);
+
+    expect(state.deleteAttachment).not.toHaveBeenCalled();
     expect(state.clearState).toHaveBeenCalledTimes(1);
     expect(state.jobs.has(jobKey)).toBe(false);
   });
