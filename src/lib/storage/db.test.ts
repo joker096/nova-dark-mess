@@ -71,6 +71,33 @@ describe('EncryptedDatabase', () => {
       });
     }
   });
+
+  it('atomically deletes only the selected chat messages, ratchet session, and index entry', async () => {
+    const db = await openDb();
+    const targetChat = 'nova_pk_0123456789abcdef';
+    const otherChat = 'nova_pk_fedcba9876543210';
+
+    await db.saveEncryptedMessage(targetChat, 'target-message-1', JSON.stringify({ text: 'target one' }));
+    await db.saveEncryptedMessage(targetChat, 'target-message-2', JSON.stringify({ text: 'target two' }));
+    await db.saveEncryptedMessage(otherChat, 'other-message-1', JSON.stringify({ text: 'keep this' }));
+    await db.saveSession(targetChat, { ratchet: 'target-session' });
+    await db.saveSession(otherChat, { ratchet: 'other-session' });
+    await db.saveChat(`direct:${targetChat}`, { id: targetChat, type: 'direct' });
+    await db.saveChat(`direct:${otherChat}`, { id: otherChat, type: 'direct' });
+
+    await db.deleteChatData(targetChat, `direct:${targetChat}`);
+
+    expect(await db.getEncryptedMessages(targetChat)).toEqual([]);
+    expect((await db.getEncryptedMessages(otherChat)).map((value) => JSON.parse(value))).toEqual([
+      { text: 'keep this' },
+    ]);
+    expect(await db.loadSession(targetChat)).toBeNull();
+    expect(await db.loadSession(otherChat)).toEqual({ ratchet: 'other-session' });
+    expect(await db.loadChats()).toEqual([
+      { id: `direct:${otherChat}`, value: { id: otherChat, type: 'direct' } },
+    ]);
+  });
+
   it('initializes and round-trips a message', async () => {
     const db = await openDb();
     await db.saveEncryptedMessage('chat-1', 'msg-1', JSON.stringify({ text: 'hello' }));
