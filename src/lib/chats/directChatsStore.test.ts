@@ -107,6 +107,44 @@ describe('directChatsStore encrypted persistence', () => {
     expect(listDirectChats()).toEqual([]);
   });
 
+  it('does not cancel a pending save merely because hydration starts', async () => {
+    vi.spyOn(dbInstance, 'isReady').mockReturnValue(true);
+    let finishLoad!: (records: Array<{ id: string; value: unknown }>) => void;
+    let finishSave!: () => void;
+    vi.spyOn(dbInstance, 'loadChats').mockImplementation(
+      () => new Promise((resolve) => { finishLoad = resolve; }),
+    );
+    vi.spyOn(dbInstance, 'saveChat').mockImplementation(
+      () => new Promise<void>((resolve) => { finishSave = resolve; }),
+    );
+
+    const hydration = hydrateDirectChats();
+    const creation = createOrGetDirectChat(fingerprint);
+    await Promise.resolve();
+    finishLoad([]);
+    await hydration;
+    finishSave();
+
+    await expect(creation).resolves.toMatchObject({ id: fingerprint, type: 'direct' });
+    expect(listDirectChats().map((chat) => chat.id)).toEqual([fingerprint]);
+  });
+
+  it('does not let a stale hydration snapshot erase a chat created while it was loading', async () => {
+    vi.spyOn(dbInstance, 'isReady').mockReturnValue(true);
+    let finishLoad!: (records: Array<{ id: string; value: unknown }>) => void;
+    vi.spyOn(dbInstance, 'loadChats').mockImplementation(
+      () => new Promise((resolve) => { finishLoad = resolve; }),
+    );
+    vi.spyOn(dbInstance, 'saveChat').mockResolvedValue(undefined);
+
+    const hydration = hydrateDirectChats();
+    const created = await createOrGetDirectChat(fingerprint);
+    finishLoad([]);
+    await hydration;
+
+    expect(listDirectChats()).toEqual([created]);
+  });
+
   it('does not create duplicate records for an existing fingerprint', async () => {
     vi.spyOn(dbInstance, 'isReady').mockReturnValue(true);
     const saveChat = vi.spyOn(dbInstance, 'saveChat').mockResolvedValue(undefined);
