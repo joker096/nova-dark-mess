@@ -12,6 +12,7 @@ interface PendingChatDeletionCleanup {
 }
 
 let cleanupInFlight: Promise<number> | null = null;
+let cleanupRequested = false;
 
 function isPendingCleanup(value: unknown): value is PendingChatDeletionCleanup {
   if (!value || typeof value !== 'object') return false;
@@ -44,13 +45,18 @@ function withCleanupLock<T>(key: string, operation: () => Promise<T>): Promise<T
  * per-job Web Lock prevents two tabs from racing the same idempotent cleanup.
  */
 export function processPendingChatDeletionCleanups(): Promise<number> {
-  if (cleanupInFlight) return cleanupInFlight;
+  if (cleanupInFlight) {
+    cleanupRequested = true;
+    return cleanupInFlight;
+  }
   if (!dbInstance.isReady()) return Promise.reject(new Error('Secure storage is locked.'));
   const run = (async () => {
-    const jobs = await dbInstance.listSettingRecords(CLEANUP_PREFIX);
     let completed = 0;
     const failures: unknown[] = [];
-    for (const record of jobs) {
+    do {
+      cleanupRequested = false;
+      const jobs = await dbInstance.listSettingRecords(CLEANUP_PREFIX);
+      for (const record of jobs) {
       if (!record.key.startsWith(CLEANUP_PREFIX) || record.key.length > CLEANUP_PREFIX.length + 64) {
         failures.push(new Error('Invalid chat cleanup job key.'));
         continue;
@@ -90,7 +96,8 @@ export function processPendingChatDeletionCleanups(): Promise<number> {
       } catch (error) {
         failures.push(error);
       }
-    }
+      }
+    } while (cleanupRequested);
     if (failures.length > 0) {
       throw new AggregateError(failures, `Unable to finish ${failures.length} chat deletion cleanup job(s).`);
     }
