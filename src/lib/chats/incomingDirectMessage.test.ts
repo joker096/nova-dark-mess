@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ChatMessage } from '../../types/messenger';
 
 const { db, repository } = vi.hoisted(() => ({
-  db: { isReady: vi.fn(), saveEncryptedMessage: vi.fn() },
+  db: { isReady: vi.fn(), saveEncryptedMessageWithSessionKey: vi.fn() },
   repository: { appendMessages: vi.fn(), getChat: vi.fn() },
 }));
 
@@ -35,7 +35,7 @@ describe('persistIncomingDirectMessage', () => {
   it('persists encrypted data before publishing the UI event', async () => {
     db.isReady.mockReturnValue(true);
     const order: string[] = [];
-    db.saveEncryptedMessage.mockImplementation(async () => { order.push('saved'); });
+    db.saveEncryptedMessageWithSessionKey.mockImplementation(async () => { order.push('saved'); });
     repository.appendMessages.mockImplementation(() => { order.push('cached'); });
     const listener = (event: Event) => {
       const detail = (event as CustomEvent<{ message: ChatMessage }>).detail;
@@ -48,12 +48,15 @@ describe('persistIncomingDirectMessage', () => {
         'nova_pk_0123456789abcdef',
         'nova_pk_0123456789abcdef',
         'hello',
+        { ratchet: 'next' },
       );
       expect(order).toEqual(['saved', 'cached', 'published']);
-      expect(db.saveEncryptedMessage).toHaveBeenCalledWith(
+      expect(db.saveEncryptedMessageWithSessionKey).toHaveBeenCalledWith(
         'nova_pk_0123456789abcdef',
         message.id,
         JSON.stringify({ kind: 'chat-message-v1', message }),
+        'p2p:nova_pk_0123456789abcdef',
+        { ratchet: 'next' },
       );
       expect(repository.appendMessages).toHaveBeenCalledWith(
         'nova_pk_0123456789abcdef',
@@ -73,8 +76,9 @@ describe('persistIncomingDirectMessage', () => {
         'nova_pk_0123456789abcdef',
         'nova_pk_0123456789abcdef',
         'must not be lost',
+        { ratchet: 'next' },
       )).rejects.toThrow(/encrypted vault is unavailable/i);
-      expect(db.saveEncryptedMessage).not.toHaveBeenCalled();
+      expect(db.saveEncryptedMessageWithSessionKey).not.toHaveBeenCalled();
       expect(repository.appendMessages).not.toHaveBeenCalled();
       expect(listener).not.toHaveBeenCalled();
     } finally {
@@ -84,7 +88,7 @@ describe('persistIncomingDirectMessage', () => {
 
   it('does not publish or cache when encrypted persistence fails', async () => {
     db.isReady.mockReturnValue(true);
-    db.saveEncryptedMessage.mockRejectedValue(new Error('transaction aborted'));
+    db.saveEncryptedMessageWithSessionKey.mockRejectedValue(new Error('transaction aborted'));
     const listener = vi.fn();
     window.addEventListener('nova:p2p:message', listener);
     try {
@@ -92,6 +96,7 @@ describe('persistIncomingDirectMessage', () => {
         'nova_pk_0123456789abcdef',
         'nova_pk_0123456789abcdef',
         'retry me',
+        { ratchet: 'next' },
       )).rejects.toThrow(/transaction aborted/i);
       expect(repository.appendMessages).not.toHaveBeenCalled();
       expect(listener).not.toHaveBeenCalled();
