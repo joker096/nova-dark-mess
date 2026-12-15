@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { dbInstance } from '../storage/db';
 import {
   createOrGetDirectChat,
@@ -57,9 +57,18 @@ describe('directChatsStore input parsing', () => {
 });
 
 describe('directChatsStore encrypted persistence', () => {
+  beforeEach(() => {
+    vi.stubGlobal('navigator', {
+      locks: {
+        request: async <T>(_name: string, callback: () => Promise<T> | T): Promise<T> => callback(),
+      },
+    });
+  });
+
   afterEach(() => {
     resetDirectChatsStore();
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it('stores a new direct chat under the direct:<fingerprint> key', async () => {
@@ -335,6 +344,27 @@ describe('directChatsStore encrypted persistence', () => {
 
     await expect(deleteDirectChat(fingerprint, localFingerprint)).rejects.toThrow(/transaction aborted/i);
     expect(listDirectChats()).toEqual([chat]);
+  });
+
+  it('fails closed when cross-context lifecycle locks are unavailable', async () => {
+    vi.spyOn(dbInstance, 'isReady').mockReturnValue(true);
+    const saveChat = vi.spyOn(dbInstance, 'saveChat').mockResolvedValue(undefined);
+    vi.stubGlobal('navigator', {});
+    await expect(createOrGetDirectChat(fingerprint)).rejects.toThrow(/cross-context chat lifecycle locking/i);
+    expect(saveChat).not.toHaveBeenCalled();
+    expect(listDirectChats()).toEqual([]);
+
+    vi.stubGlobal('navigator', {
+      locks: {
+        request: async <T>(_name: string, callback: () => Promise<T> | T): Promise<T> => callback(),
+      },
+    });
+    await createOrGetDirectChat(fingerprint);
+    const deleteChatData = vi.spyOn(dbInstance, 'deleteChatData').mockResolvedValue(undefined);
+    vi.stubGlobal('navigator', {});
+    await expect(deleteDirectChat(fingerprint, localFingerprint)).rejects.toThrow(/cross-context chat lifecycle locking/i);
+    expect(deleteChatData).not.toHaveBeenCalled();
+    expect(listDirectChats()).toHaveLength(1);
   });
 
   it('fails closed when the encrypted vault is unavailable', async () => {
