@@ -45,7 +45,6 @@ describe('NewConversationModal', () => {
     render(<NewConversationModal {...baseProps} isOpen={false} />);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
-});
 
   it('opens the dedicated personal P2P input without invoking anonymous contacts', () => {
     const onOpenAnonymous = vi.fn();
@@ -54,4 +53,4 @@ describe('NewConversationModal', () => {
     expect(screen.getByPlaceholderText('Paste a Nova fingerprint or invite link')).toBeInTheDocument();
     expect(onOpenAnonymous).not.toHaveBeenCalled();
   });
-\n});\n
+});
