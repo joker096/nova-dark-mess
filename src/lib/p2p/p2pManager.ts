@@ -679,7 +679,7 @@ export class P2PManager {
     }
 
     return this.withRatchetLock(peer, async () => {
-      if (peer.pendingX3dhHeader) return false;
+      if (peer.removed || peer.pendingX3dhHeader) return false;
       const session = await this.loadSession(peer);
       const generation = (session?.sessionGeneration ?? 0) + 1;
       const { state, header } = await createOutboundRatchetSession(
@@ -938,6 +938,7 @@ export class P2PManager {
     await Promise.allSettled([
       peer.sendLock ?? Promise.resolve(),
       peer.receiveLock ?? Promise.resolve(),
+      peer.ratchetLock ?? Promise.resolve(),
       peer.pendingPayloadsLoad ?? Promise.resolve(),
     ]);
     await Promise.allSettled([
