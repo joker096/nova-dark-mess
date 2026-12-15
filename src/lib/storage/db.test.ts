@@ -140,6 +140,77 @@ describe('EncryptedDatabase', () => {
     ]);
   });
 
+  it('commits an encrypted attachment cleanup job in the same transaction as chat deletion', async () => {
+    const db = await openDb();
+    const chatId = 'nova_pk_0123456789abcdef';
+    const otherChat = 'nova_pk_fedcba9876543210';
+    const attachmentKey = 'received_attachment_v2:transfer-owned-by-chat';
+    const otherAttachmentKey = 'received_attachment_v2:other-chat-attachment';
+    await db.saveEncryptedMessage(chatId, 'file-message', JSON.stringify({
+      kind: 'chat-message-v1',
+      message: {
+        id: 'file-message',
+        senderId: 'other',
+        time: '12:00',
+        document: { name: 'secret.bin', storageKey: attachmentKey },
+      },
+    }));
+    await db.saveEncryptedMessage(otherChat, 'other-file-message', JSON.stringify({
+      kind: 'chat-message-v1',
+      message: {
+        id: 'other-file-message',
+        senderId: 'other',
+        time: '12:01',
+        document: { name: 'keep.bin', storageKey: otherAttachmentKey },
+      },
+    }));
+
+    await db.deleteChatData(
+      chatId,
+      `p2p:${chatId}`,
+      `p2p_pending:nova_pk_aaaaaaaaaaaaaaaa:${chatId}`,
+      `direct:${chatId}`,
+    );
+
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(chatId));
+    const suffix = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+    const cleanupKey = `chat_delete_cleanup_v1:${suffix}`;
+    expect(await db.getEncryptedMessages(chatId)).toEqual([]);
+    expect(await db.getEncryptedMessages(otherChat)).toHaveLength(1);
+    expect(await db.loadSetting(cleanupKey)).toEqual({
+      version: 1,
+      chatId,
+      attachmentKeys: [attachmentKey],
+      transferCleanupPending: true,
+    });
+    expect((await db.listSettingRecords('chat_delete_cleanup_v1:')).map((record) => record.key))
+      .toEqual([cleanupKey]);
+  });
+
+  it('fails closed on malformed attachment references before deleting chat data', async () => {
+    const db = await openDb();
+    const chatId = 'nova_pk_0123456789abcdef';
+    await db.saveEncryptedMessage(chatId, 'bad-file-message', JSON.stringify({
+      kind: 'chat-message-v1',
+      message: {
+        id: 'bad-file-message',
+        senderId: 'other',
+        time: '12:00',
+        document: { storageKey: 'security_settings:unrelated-secret' },
+      },
+    }));
+
+    await expect(db.deleteChatData(
+      chatId,
+      `p2p:${chatId}`,
+      `p2p_pending:nova_pk_aaaaaaaaaaaaaaaa:${chatId}`,
+      `direct:${chatId}`,
+    )).rejects.toThrow(/invalid attachment storage key/i);
+
+    expect(await db.getEncryptedMessages(chatId)).toHaveLength(1);
+    expect((await db.listSettingRecords('chat_delete_cleanup_v1:'))).toEqual([]);
+  });
+
   it('initializes and round-trips a message', async () => {
     const db = await openDb();
     await db.saveEncryptedMessage('chat-1', 'msg-1', JSON.stringify({ text: 'hello' }));
