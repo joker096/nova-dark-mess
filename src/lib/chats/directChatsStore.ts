@@ -201,6 +201,7 @@ export function deleteDirectChat(fingerprintInput: string, localFingerprintInput
       // If durable deletion fails, the contact remains valid; restore its live peer gate.
       if (generation === storeGeneration && dbInstance.isReady() && directChats.has(fingerprint) && typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('nova:direct-chat-added', { detail: { fingerprint } }));
+        window.dispatchEvent(new CustomEvent('nova:direct-chat-delete-failed', { detail: { fingerprint } }));
       }
       throw error;
     });
