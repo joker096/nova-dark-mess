@@ -188,14 +188,18 @@ describe('directChatsStore encrypted persistence', () => {
   });
 
 
-  it('deletes the encrypted direct record and removes the contact from memory', async () => {
+  it('deletes the encrypted direct record under the shared lifecycle lock', async () => {
     vi.spyOn(dbInstance, 'isReady').mockReturnValue(true);
     vi.spyOn(dbInstance, 'saveChat').mockResolvedValue(undefined);
     const deleteChat = vi.spyOn(dbInstance, 'deleteChatData').mockResolvedValue(undefined);
+    const lockRequest = vi.fn(async (_name: string, callback: () => Promise<unknown>) => callback());
+    vi.stubGlobal('navigator', { locks: { request: lockRequest } });
     await createOrGetDirectChat(fingerprint);
+    lockRequest.mockClear();
 
     await expect(deleteDirectChat(fingerprint, localFingerprint)).resolves.toBe(true);
 
+    expect(lockRequest).toHaveBeenCalledWith(`nova-chat-lifecycle:${fingerprint}`, expect.any(Function));
     expect(deleteChat).toHaveBeenCalledWith(fingerprint, `p2p:${fingerprint}`, `p2p_pending:${localFingerprint}:${fingerprint}`, `direct:${fingerprint}`);
     expect(listDirectChats()).toEqual([]);
   });
