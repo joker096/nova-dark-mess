@@ -226,7 +226,16 @@ export class EncryptedFileTransferPersistence {
   async loadState(): Promise<SerializedTransferState | null> {
     if (!dbInstance.isReady()) throw new Error('Secure storage is locked');
     const root = await this.root;
-    return withRootOperation(root, () => this.loadStateUnlocked(root));
+    return withRootOperation(root, async () => {
+      // A deletion interrupted by process death is completed before a chat can
+      // resume any of its old transfers.
+      const deletionMarker = await dbInstance.loadSetting<unknown>(`${root}:deleting`);
+      if (deletionMarker !== null) {
+        await this.clearStateUnlocked(root);
+        return null;
+      }
+      return this.loadStateUnlocked(root);
+    });
   }
 
   private async loadStateUnlocked(root: string): Promise<SerializedTransferState | null> {
@@ -495,29 +504,20 @@ export class EncryptedFileTransferPersistence {
 
   private async clearStateUnlocked(root: string): Promise<void> {
     const indexKey = `${root}:index`;
-    const index = await dbInstance.loadSetting<TransferIndex | TransferIndexV1>(indexKey);
-    // Remove the active pointer first. Content-addressed chunks are retained:
-    // they may be shared by older orphaned generations and are safe to GC later.
+    const deletionMarker = `${root}:deleting`;
+    // Keep a durable intent marker until every record in this chat's hashed
+    // transfer namespace has been removed. A later loadState retries cleanup.
+    await dbInstance.saveSetting(deletionMarker, { version: 1 });
     await dbInstance.deleteSetting(indexKey);
-    if (index?.version === 2 && Array.isArray(index.transfers)) {
-      for (const item of index.transfers) {
-        if ((item.direction !== 'incoming' && item.direction !== 'outgoing') ||
-            typeof item.transferId !== 'string' || typeof item.generation !== 'string') continue;
-        const base = generationBase(root,item.generation,item.direction,item.transferId);
-        await dbInstance.deleteSetting(`${base}:meta`);
-      }
-    } else if (index?.version === 1 && Array.isArray(index.transfers)) {
-      for (const item of index.transfers) {
-        if ((item.direction !== 'incoming' && item.direction !== 'outgoing') ||
-            typeof item.transferId !== 'string' || item.transferId.length < 1 || item.transferId.length > 128) continue;
-        const base = transferKey(root,item.direction,item.transferId);
-        const metaKey = `${base}:meta`;
-        const meta = await dbInstance.loadSetting<{meta?:FileTransferMeta}>(metaKey);
-        const count = meta?.meta?.totalChunks;
-        if (!Number.isSafeInteger(count) || count! < 0 || count! > 16_384) continue;
-        await dbInstance.deleteSetting(metaKey);
-        for (let i=0;i<count!;i++) await dbInstance.deleteSetting(chunkKey(root,item.direction,item.transferId,i));
-      }
+    const records = await dbInstance.listSettingRecords(root);
+    const ownedKeys = records
+      .map((record) => record.key)
+      .filter((key) => key.startsWith(root) && key !== deletionMarker);
+    const results = await Promise.allSettled(ownedKeys.map((key) => dbInstance.deleteSetting(key)));
+    const failed = results.find((result) => result.status === 'rejected');
+    if (failed?.status === 'rejected') {
+      throw new Error(`One or more file-transfer records could not be deleted: ${String(failed.reason)}`);
     }
+    await dbInstance.deleteSetting(deletionMarker);
   }
 }
