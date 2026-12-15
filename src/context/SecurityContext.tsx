@@ -20,6 +20,7 @@ import {
 } from '../lib/crypto/ratchet';
 import { dbInstance } from '../lib/storage/db';
 import { hydrateCreatedGroups, resetCreatedGroupsStore } from '../lib/chats/createdGroupsStore';
+import { hydrateChatListState, resetChatListState } from '../lib/chats/chatListState';
 import {
   createEncryptedBackupBlob,
   restoreEncryptedBackup,
@@ -184,6 +185,7 @@ async function initializeVaultDatabase(passphrase: string, salt: Uint8Array): Pr
   await dbInstance.initializeWithKey(masterKey);
   // Load user-created groups from the vault and migrate legacy plaintext copies.
   await hydrateCreatedGroups(dbInstance).catch(() => undefined);
+  await hydrateChatListState(dbInstance).catch(() => undefined);
 
   // Retry all expired messages and previously committed cleanup tombstones,
   // including chats that have not been opened in this app session.
@@ -892,6 +894,7 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         } catch (error) {
           dbInstance.close();
           resetCreatedGroupsStore();
+          resetChatListState();
           storageReadyRef.current = false;
           dbUnavailableRef.current = true;
           setDbAvailableState(false);
