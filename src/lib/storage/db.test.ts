@@ -346,6 +346,26 @@ describe('EncryptedDatabase', () => {
     expect(session).toEqual({ ratchet: 'state' });
   });
 
+  it('atomically saves an incoming message with its namespaced P2P ratchet session', async () => {
+    const db = await openDb();
+    await db.saveEncryptedMessageWithSessionKey(
+      'nova_pk_0123456789abcdef',
+      'p2p-message-1',
+      JSON.stringify({ kind: 'chat-message-v1', message: { text: 'hello' } }),
+      'p2p:nova_pk_0123456789abcdef',
+      { ratchet: 'advanced' },
+    );
+
+    const messages = await db.getEncryptedMessages('nova_pk_0123456789abcdef');
+    expect(messages).toHaveLength(1);
+    expect(JSON.parse(messages[0])).toMatchObject({
+      kind: 'chat-message-v1',
+      message: { text: 'hello' },
+    });
+    expect(await db.loadSession('p2p:nova_pk_0123456789abcdef')).toEqual({ ratchet: 'advanced' });
+    expect(await db.loadSession('nova_pk_0123456789abcdef')).toBeNull();
+  });
+
   it('deletes a message', async () => {
     const db = await openDb();
     await db.saveEncryptedMessage('chat-1', 'msg-1', JSON.stringify({ text: 'hello' }));
