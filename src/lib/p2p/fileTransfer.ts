@@ -609,6 +609,7 @@ export class FileTransferManager {
     // Persist the transfer before network I/O so a disconnect at metadata or
     // first-chunk delivery can be resumed after restart.
     await this.markDirty();
+    if (this.clearing) throw new Error('File transfer was cancelled because its chat is being removed.');
     await this.sendToPeer?.(recipient, { type: 'file_meta', meta });
     await this.sendAllChunks(transferId);
     await this.markDirty();
