@@ -680,28 +680,11 @@ export class EncryptedDatabase {
         if (attachmentKeys.size > 4096) throw new Error('Too many attachment records for safe chat deletion.');
       }
 
-      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(chatId));
-      const suffix = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
-      const cleanupKey = `chat_delete_cleanup_v1:${suffix}`;
-      const existingCleanup = await this.loadSetting<{
-        version: number; chatId: string; attachmentKeys: string[]; transferCleanupPending: boolean;
-      }>(cleanupKey);
-      if (existingCleanup !== null &&
-          (existingCleanup.version !== 1 || existingCleanup.chatId !== chatId ||
-           !Array.isArray(existingCleanup.attachmentKeys) ||
-           existingCleanup.attachmentKeys.some((key) => typeof key !== 'string') ||
-           existingCleanup.transferCleanupPending !== true)) {
-        throw new Error('Existing chat cleanup job is invalid; refusing to overwrite it.');
-      }
-      const allAttachmentKeys = [...new Set([
-        ...(existingCleanup?.attachmentKeys ?? []),
-        ...attachmentKeys,
-      ])];
-      if (allAttachmentKeys.length > 4096) throw new Error('Too many pending attachment cleanups.');
+      const cleanupKey = `chat_delete_cleanup_v1:${crypto.randomUUID()}`;
       const cleanupRecord = {
         version: 1,
         chatId,
-        attachmentKeys: allAttachmentKeys,
+        attachmentKeys: [...attachmentKeys],
         transferCleanupPending: true,
       };
       const encryptedCleanup = await encryptAESGCM(JSON.stringify(cleanupRecord), masterKey);
