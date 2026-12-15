@@ -93,7 +93,7 @@ describe('pending chat deletion cleanup', () => {
     expect(state.deleteAttachment).not.toHaveBeenCalled();
     expect(state.jobs.get(jobKey)).toEqual({
       ...job,
-      attachmentKeys: [],
+      attachmentKeys: [...new Set(job.attachmentKeys)],
       transferCleanupPending: true,
     });
   });
