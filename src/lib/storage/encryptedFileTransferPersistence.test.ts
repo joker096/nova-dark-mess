@@ -135,6 +135,9 @@ describe('EncryptedFileTransferPersistence', () => {
   });
 
   it('retains old immutable generations after the new index is committed', async () => {
+    // This test covers browsers without Web Locks: the old generation must
+    // remain available because cross-tab-safe garbage collection is unavailable.
+    vi.stubGlobal('navigator', {});
     const persistence = new EncryptedFileTransferPersistence('chat-A');
     await persistence.saveState(state({ '0': 'YWJjZA==', '1': 'ZWZnaA==' }));
     const oldMetaKeys = [...records.keys()].filter((key) => key.includes(':g2:') && key.endsWith(':meta'));
