@@ -624,8 +624,19 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       if (detail?.fingerprint !== chatId || !Array.isArray(detail.prepare)) return;
       detail.prepare.push(fileTransferManager.stopAndDrain());
     };
+    const handleDirectChatDeleteFailed = (event: Event) => {
+      const detail = (event as CustomEvent<{ fingerprint: string }>).detail;
+      if (detail?.fingerprint !== chatId) return;
+      void fileTransferManager.resumeAfterFailedDeletion().catch((error: unknown) => {
+        console.warn('Unable to resume transfers after cancelled chat deletion:', error);
+      });
+    };
     window.addEventListener('nova:direct-chat-deleting', handleDirectChatDeleting);
-    return () => window.removeEventListener('nova:direct-chat-deleting', handleDirectChatDeleting);
+    window.addEventListener('nova:direct-chat-delete-failed', handleDirectChatDeleteFailed);
+    return () => {
+      window.removeEventListener('nova:direct-chat-deleting', handleDirectChatDeleting);
+      window.removeEventListener('nova:direct-chat-delete-failed', handleDirectChatDeleteFailed);
+    };
   }, [chatId, fileTransferManager]);
 
   useEffect(() => {
