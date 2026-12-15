@@ -67,6 +67,58 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     expect(secondEntered).toBe(true);
   });
 
+  it('refreshes cached ratchet state and outbox after acquiring the cross-tab lock', async () => {
+    const identity = await createAnonymousIdentity();
+    const remote = await createAnonymousIdentity();
+    const freshSession = { marker: 'fresh-session' };
+    const freshPayload = {
+      senderFingerprint: identity.fingerprint,
+      recipientFingerprint: remote.fingerprint,
+      ephemeralPublicKey: 'ephemeral',
+      sequenceNumber: 7,
+      ciphertext: 'ciphertext',
+    } as RatchetMessagePayload;
+    const storage = {
+      async loadSession() { return freshSession; },
+      async loadPendingPayloads() { return [freshPayload]; },
+    };
+    const manager = new P2PManager({
+      identity,
+      signaling: createSilentSignaling(),
+      storage: storage as any,
+    });
+    managers.push(manager);
+    await manager.initialize();
+    const peer = (manager as any).getPeer(remote.fingerprint);
+    peer.session = { marker: 'stale-session' };
+    peer.pendingPayloads = [];
+    peer.pendingPayloadsLoaded = true;
+
+    const lockQueues = new Map<string, Promise<void>>();
+    vi.stubGlobal('navigator', {
+      locks: {
+        async request<T>(name: string, callback: () => Promise<T>): Promise<T> {
+          const previous = lockQueues.get(name) ?? Promise.resolve();
+          let release!: () => void;
+          const gate = new Promise<void>((resolve) => { release = resolve; });
+          const tail = previous.then(() => gate);
+          lockQueues.set(name, tail);
+          await previous;
+          try { return await callback(); }
+          finally {
+            release();
+            if (lockQueues.get(name) === tail) lockQueues.delete(name);
+          }
+        },
+      },
+    });
+
+    await (manager as any).withRatchetLock(peer, async () => {
+      expect(peer.session).toMatchObject(freshSession);
+      expect(peer.pendingPayloads).toEqual([freshPayload]);
+    });
+  });
+
   it('forgets a removed peer and blocks messaging until the contact is explicitly re-added', async () => {
     const alice = await createAnonymousIdentity();
     const bob = await createAnonymousIdentity();
