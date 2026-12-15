@@ -319,7 +319,7 @@ export default function App() {
         // (b) file-transfer chunks (type: file_meta/…), or (c) plain chat text.
         // Non-bot chat text is forwarded to the active chat UI via a ref so
         // ChatScreen can render it without remounting this effect.
-        onMessage: async (fromFingerprint, text, updatedSession) => {
+        onMessage: async (fromFingerprint, text, updatedSession, updatedPreKeyStore) => {
           const chatId = resolveIncomingDirectChatId(fromFingerprint, peerFingerprintsRef.current);
           if (!chatId) throw new Error('Incoming P2P message has no matching direct chat record.');
 
@@ -370,7 +370,7 @@ export default function App() {
           // the optional bot runtime is enabled.
           // Persist at the app/transport boundary: the matching ChatScreen
           // may not be mounted while this peer message arrives.
-          await persistIncomingDirectMessage(chatId, fromFingerprint, text, updatedSession);
+          await persistIncomingDirectMessage(chatId, fromFingerprint, text, updatedSession, updatedPreKeyStore);
           return true;
         },
       });
