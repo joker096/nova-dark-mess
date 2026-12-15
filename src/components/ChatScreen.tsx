@@ -1229,44 +1229,34 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   useEffect(() => {
     if (!identity || chatItem?.type !== 'direct') return;
 
-    const onMessage = (event: CustomEvent<{ chatId: string; fromFingerprint: string; text: string }>) => {
+    const onMessage = (event: CustomEvent<{
+      chatId: string;
+      fromFingerprint: string;
+      message: ChatMessage;
+    }>) => {
       if (event.detail.chatId !== chatId) return;
-      const { text } = event.detail;
-      const messageId = 'p2p-' + Date.now();
-      const incomingMessage: ChatMessage = {
-        id: messageId,
-        senderId: 'other',
-        text,
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        createdAt: Date.now(),
-        isRead: false,
-      };
+      const { message } = event.detail;
+      const text = message.text ?? '';
       playSound('incoming');
       vibrate();
-      setMessages((prev) => [...prev, incomingMessage]);
-      chatRepository.appendMessages(chatId, [incomingMessage]);
-      if (dbInstance.isReady()) {
-        void dbInstance.saveEncryptedMessage(
-          chatId,
-          messageId,
-          JSON.stringify({ kind: 'chat-message-v1', message: incomingMessage }),
-        ).catch((error: unknown) => {
-          console.error('Incoming chat message persistence failed:', error);
-        });
-      }
+      setMessages((prev) => prev.some((item) => item.id === message.id)
+        ? prev
+        : [...prev, message]);
+      // Durability and repository caching are owned by App's transport-boundary
+      // receiver. This mounted screen only renders and forwards bot events.
       // Доставить ботам, если это чат с ботом.
       if (botId && getBotSession) {
         void getBotSession().deliverMessage(botId, {
           type: 'message',
           payload: {
-            messageId,
+            messageId: message.id,
             chat: { id: chatId, kind: 'direct' },
             text,
             isCommand: text.startsWith('/'),
             command: text.startsWith('/') ? text.slice(1).split(' ')[0] : undefined,
             mentionsBot: false,
             from: 'other',
-            timestamp: Date.now(),
+            timestamp: message.createdAt ?? Date.now(),
           },
         });
       }
