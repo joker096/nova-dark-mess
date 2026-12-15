@@ -189,6 +189,10 @@ describe('EncryptedFileTransferPersistence', () => {
       await expect(persistence.clearState()).rejects.toThrow(/could not be deleted/i);
       expect(records.has(`${root}:deleting`)).toBe(true);
       expect(records.has(chunkKey)).toBe(true);
+      vi.stubGlobal('navigator', {});
+      await expect(persistence.loadState()).rejects.toThrow(/cross-context locking is unavailable/i);
+      expect(records.has(`${root}:deleting`)).toBe(true);
+      vi.stubGlobal('navigator', { locks: { request: async (_name: string, callback: () => Promise<unknown>) => callback() } });
       await expect(persistence.loadState()).resolves.toBeNull();
       expect([...records.keys()].some((key) => key.startsWith(root))).toBe(false);
     } finally {
