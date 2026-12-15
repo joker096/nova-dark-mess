@@ -599,7 +599,7 @@ export class P2PManager {
       // Check durable packet identity before decrypting. A retry arrives with an
       // already-consumed ratchet key, so attempting decryption first would fail.
       if (receivedIds.includes(packetId)) {
-        shouldAcknowledge = payload.deliveryAckFor === undefined;
+        shouldAcknowledge = payload.deliveryAckFor === undefined && payload.requireDeliveryAck !== false;
         return;
       }
 
@@ -676,7 +676,7 @@ export class P2PManager {
             if (updatedPreKeyStore) await this.persistPreKeys(updatedPreKeyStore);
           }
           if (updatedPreKeyStore) this.preKeyStore = updatedPreKeyStore;
-          shouldAcknowledge = true;
+          shouldAcknowledge = payload.requireDeliveryAck !== false;
         }
       } catch (error) {
         peer.session = persistedSession;
@@ -696,7 +696,7 @@ export class P2PManager {
     // same lock to advance the outbound chain.
     if (shouldAcknowledge && !peer.removed) {
       const ack = JSON.stringify({ type: 'p2p_delivery_ack', packetId });
-      void this.sendMessage(peerFingerprint, ack, packetId).catch((error) => {
+      void this.sendMessage(peerFingerprint, ack, { deliveryAckFor: packetId, requireDeliveryAck: false }).catch((error) => {
         this.onError?.(error instanceof Error ? error : new Error(String(error)), peerFingerprint);
       });
     }
@@ -756,7 +756,11 @@ export class P2PManager {
     return rekeyed;
   }
 
-  public async sendMessage(peerFingerprint: string, plaintext: string, deliveryAckFor?: string): Promise<boolean> {
+  public async sendMessage(
+    peerFingerprint: string,
+    plaintext: string,
+    options: { deliveryAckFor?: string; requireDeliveryAck?: boolean } = {},
+  ): Promise<boolean> {
     await this.initialize();
     const peer = this.getPeer(peerFingerprint);
     const previousSend = peer.sendLock ?? Promise.resolve();
@@ -785,7 +789,8 @@ export class P2PManager {
         peerFingerprint,
         pendingHeader ?? undefined
       );
-      if (deliveryAckFor !== undefined) payload.deliveryAckFor = deliveryAckFor;
+      if (options.deliveryAckFor !== undefined) payload.deliveryAckFor = options.deliveryAckFor;
+      payload.requireDeliveryAck = options.requireDeliveryAck !== false;
 
       // Serialize the durable ratchet/outbox commit with ACK writes from an
       // active flush. No network send occurs before this commit completes.
@@ -958,7 +963,7 @@ export class P2PManager {
             if (peer.sendLock === activeSend) break;
           }
 
-          if (peer.pendingPayloads[0] === payload && payload.deliveryAckFor !== undefined) {
+          if (peer.pendingPayloads[0] === payload && (payload.deliveryAckFor !== undefined || payload.requireDeliveryAck === false)) {
             peer.pendingPayloads.shift();
             try {
               await this.persistPendingPayloads(peer);

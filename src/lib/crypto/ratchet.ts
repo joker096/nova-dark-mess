@@ -55,6 +55,8 @@ export interface RatchetMessagePayload {
   x3dh?: X3DHHeader;
   /** Present only on encrypted delivery-ACK control packets; not itself ACKed. */
   deliveryAckFor?: string;
+  /** Whether transport acceptance must be followed by a recipient commit ACK. */
+  requireDeliveryAck?: boolean;
 }
 
 export interface RatchetState {

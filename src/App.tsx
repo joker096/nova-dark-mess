@@ -348,6 +348,8 @@ export default function App() {
           if (botsEnabled) {
             const session = getBotSession();
             if (session.isBot(chatId)) {
+              // Persist the bot chat message before acknowledging durable delivery.
+              await persistIncomingDirectMessage(chatId, fromFingerprint, text, updatedSession, updatedPreKeyStore);
               void session.deliverMessage(chatId, {
                 type: 'message',
                 payload: {
@@ -362,7 +364,7 @@ export default function App() {
                   language,
                 },
               });
-              return false;
+              return true;
             }
           }
 

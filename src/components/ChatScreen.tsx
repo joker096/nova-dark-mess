@@ -404,7 +404,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             let failure: unknown;
             try {
               const wire = wrapGroupPayload(payload);
-              const delivered = p2pManager ? await p2pManager.sendMessage(peer, wire) : false;
+              const delivered = p2pManager ? await p2pManager.sendMessage(peer, wire, { requireDeliveryAck: false }) : false;
               if (delivered) return;
             } catch (error) {
               failure = error;
@@ -500,7 +500,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         }
         // sendMessage durably queues payloads when another flush is in flight;
         // the receiver's file_ack/file_complete messages confirm actual receipt.
-        await p2pManager.sendMessage(peerFingerprint, JSON.stringify(message));
+        await p2pManager.sendMessage(peerFingerprint, JSON.stringify(message), { requireDeliveryAck: false });
       },
       onProgress: (progress) => {
         if (!isChatMountedRef.current || activeChatIdRef.current !== chatId) return;
@@ -898,7 +898,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           if (!p2pManager) return;
           try {
             // Реальная P2P-доставка квитанции (шифруется как ratchet-сообщение).
-            await p2pManager.sendMessage(peerFingerprint, JSON.stringify(signal));
+            await p2pManager.sendMessage(peerFingerprint, JSON.stringify(signal), { requireDeliveryAck: false });
           } catch {
             /* квитанции fire-and-forget: ошибка доставки не критична */
           }
