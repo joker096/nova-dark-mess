@@ -60,6 +60,17 @@ export function attachmentStorageKey(transferId: string, chatId?: string): strin
   return `${CHAT_ATTACHMENT_KEY_PREFIX}${encodeURIComponent(chatId)}:${encodeURIComponent(transferId)}`;
 }
 
+/** Stable, globally unique message ID for a received transfer in one chat. */
+export async function createReceivedAttachmentMessageId(chatId: string, transferId: string): Promise<string> {
+  if (typeof chatId !== 'string' || chatId.length === 0 || chatId.length > 512 || !isValidTransferId(transferId)) {
+    throw new Error('Invalid received attachment identity');
+  }
+  const identity = new TextEncoder().encode(JSON.stringify([chatId, transferId]));
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', identity));
+  const suffix = Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('');
+  return `received-file-${suffix}`;
+}
+
 function isValidAttachmentStorageKey(key: string): boolean {
   if (key.startsWith(ATTACHMENT_KEY_PREFIX)) return key.length > ATTACHMENT_KEY_PREFIX.length && key.length <= ATTACHMENT_KEY_PREFIX.length + 128;
   if (!key.startsWith(CHAT_ATTACHMENT_KEY_PREFIX) || key.length > 8192) return false;
