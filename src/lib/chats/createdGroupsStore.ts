@@ -68,10 +68,16 @@ function removeLegacy(key: string): void {
   }
 }
 
+function reportVaultWriteFailure(key: string, error: unknown): void {
+  // Never copy decrypted chat metadata or message history to plaintext storage
+  // after the vault has become the source of truth.
+  console.warn(`Encrypted chat store write failed for ${key}; data remains in memory and will need retry.`, error);
+}
+
 function persist(key: string, value: unknown): void {
   const db = persistence;
   if (db?.isReady()) {
-    db.saveSetting(key, value).catch(() => writeLegacy(key, value));
+    db.saveSetting(key, value).catch((error: unknown) => reportVaultWriteFailure(key, error));
     return;
   }
   writeLegacy(key, value);
@@ -101,7 +107,7 @@ function persistGroups(previous: ChatItem[], next: ChatItem[]): void {
         if (!after.has(id)) await db.deleteChat(id);
       }
     })
-    .catch(() => writeLegacy(CREATED_GROUPS_KEY, next));
+    .catch((error: unknown) => reportVaultWriteFailure(CREATED_GROUPS_KEY, error));
 }
 
 export function setCreatedGroups(groups: ChatItem[]): void {
