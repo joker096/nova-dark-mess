@@ -92,6 +92,25 @@ describe('pending chat deletion cleanup', () => {
     expect(state.jobs.has(jobKey)).toBe(false);
   });
 
+  it('drains a cleanup job committed while another cleanup pass is active', async () => {
+    const secondKey = 'chat_delete_cleanup_v1:22345678-1234-4234-8234-123456789abc';
+    state.jobs.set(jobKey, job);
+    state.clearState.mockImplementationOnce(async () => {
+      state.jobs.set(secondKey, {
+        ...job,
+        chatId: 'nova_pk_fedcba9876543210',
+        attachmentKeys: [],
+      });
+      void processPendingChatDeletionCleanups();
+    });
+
+    await expect(processPendingChatDeletionCleanups()).resolves.toBe(2);
+
+    expect(state.jobs.has(jobKey)).toBe(false);
+    expect(state.jobs.has(secondKey)).toBe(false);
+    expect(state.clearState).toHaveBeenCalledTimes(2);
+  });
+
   it('keeps the durable job and retries after an attachment cleanup failure', async () => {
     state.jobs.set(jobKey, job);
     state.deleteAttachment.mockRejectedValueOnce(new Error('simulated attachment deletion failure'));
