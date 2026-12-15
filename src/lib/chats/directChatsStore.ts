@@ -186,6 +186,13 @@ export function deleteDirectChat(fingerprintInput: string, localFingerprintInput
         `p2p_pending:${localFingerprint}:${fingerprint}`,
         `${DIRECT_CHAT_KEY_PREFIX}${fingerprint}`,
       );
+      // The durable cleanup job is already committed. Run it now when possible;
+      // App startup also retries it if this attempt is interrupted or unavailable.
+      void import('../storage/chatDeletionCleanup')
+        .then(({ processPendingChatDeletionCleanups }) => processPendingChatDeletionCleanups())
+        .catch((error: unknown) => {
+          console.warn('P2P contact was deleted; attachment cleanup remains queued:', error);
+        });
 
       if (generation !== storeGeneration || !dbInstance.isReady()) {
         throw new Error('Encrypted vault was locked or reset while deleting the P2P contact.');
