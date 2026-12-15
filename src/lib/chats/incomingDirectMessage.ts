@@ -2,6 +2,21 @@ import type { ChatMessage } from '../../types/messenger';
 import { chatRepository } from './chatRepository';
 import { dbInstance } from '../storage/db';
 
+export function resolveIncomingDirectChatId(
+  fromFingerprint: string,
+  peerFingerprintsByChat: Record<string, string>,
+): string | null {
+  const mappedChatId = Object.entries(peerFingerprintsByChat)
+    .find(([, fingerprint]) => fingerprint === fromFingerprint)?.[0];
+  if (mappedChatId) return mappedChatId;
+
+  // Direct contacts use their canonical fingerprint as the chat ID. This
+  // fallback is essential before ChatScreen has mounted and populated the map.
+  return chatRepository.getChat(fromFingerprint)?.type === 'direct'
+    ? fromFingerprint
+    : null;
+}
+
 export interface IncomingDirectMessageEvent {
   chatId: string;
   fromFingerprint: string;
