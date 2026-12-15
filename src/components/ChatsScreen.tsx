@@ -63,6 +63,7 @@ import { CHAT_READ_EVENT, loadReadChats, markChatRead } from '../lib/messaging/u
 import { NovaChannelGlyph, NovaChatGlyph, NovaFoldersGlyph, NovaSettingsGlyph } from '../lib/ui/NovaTabIcons';
 import { ChatsMobileNavigation, type ChatsMobileNavigationItem } from './ChatsMobileNavigation';
 import { NewConversationModal } from './chats/NewConversationModal';
+import { createOrGetDirectChat } from '../lib/chats/directChatsStore';
 
 interface ChatsScreenProps {
   onSelectChat: (chatId: string) => void;
@@ -1856,6 +1857,9 @@ onClick={() => {
         newGroupLabel={t('chats.newGroup')}
         contactsLabel={t('common.contacts')}
         cancelLabel={t('common.cancel')}
+        directChatLabel={t('chat.addByFingerprint', { defaultValue: 'Add by fingerprint or link' })}
+        directChatPlaceholder={t('chat.fingerprintOrLink', { defaultValue: 'Paste a Nova fingerprint or invite link' })}
+        directChatSubmitLabel={t('chat.openDirectChat', { defaultValue: 'Open personal chat' })}
         onClose={closeNewChatModal}
         onOpenAnonymous={onOpenAnonymous}
         onCreateGroup={() => {
@@ -1863,6 +1867,11 @@ onClick={() => {
           setGroupModalOpen(true);
         }}
         onImportVCF={handleImportVCF}
+        onAddDirectChat={async (input) => {
+          const chat = await createOrGetDirectChat(input);
+          setGroupVersion((version) => version + 1);
+          onSelectChat(chat.id);
+        }}
       />
 
       {/* Group Modal (Create/Manage) */}
