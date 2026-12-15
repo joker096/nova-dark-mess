@@ -372,7 +372,6 @@ export default function App() {
             import('./components/chat/attachmentPersistence'),
             import('./components/chat/messagePersistence'),
           ]);
-          await new EncryptedFileTransferPersistence(detail.fingerprint).clearState();
           const records = await dbInstance.getEncryptedMessages(detail.fingerprint);
           const attachmentKeys = new Set<string>();
           for (const raw of records) {
@@ -388,6 +387,9 @@ export default function App() {
           await Promise.all(Array.from(attachmentKeys, (key) =>
             attachmentStore.deleteReceivedAttachment(key),
           ));
+          // Remove partial-transfer chunks only after every completed attachment
+          // has been safely reclaimed; a failed attachment cleanup remains retryable.
+          await new EncryptedFileTransferPersistence(detail.fingerprint).clearState();
         })());
       };
       const handleDirectChatAdded = (event: Event) => {
