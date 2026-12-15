@@ -263,10 +263,7 @@ export default function App() {
         saveSessionAndPendingPayloads: (sessionKey, session, pendingKey, payloads) =>
           dbInstance.saveSessionAndPendingPayloads(sessionKey, session, pendingKey, payloads),
         loadPendingPayloads: (key) => dbInstance.loadSetting<RatchetMessagePayload[]>(key),
-        savePendingPayloads: async (key, payloads) => {
-          if (payloads.length === 0) await dbInstance.deleteSetting(key);
-          else await dbInstance.saveSetting(key, payloads);
-        },
+        savePendingPayloads: (key, payloads) => dbInstance.savePendingPayloads(key, payloads),
       };
 
       manager = new P2PManager({ 
