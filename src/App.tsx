@@ -67,6 +67,7 @@ const ScreenFallback: React.FC = () => (
 import { useLanguage } from './context/LanguageContext';
 import { useAccount } from './hooks/useAccount';
 import { useSecurity } from './hooks/useSecurity';
+import { isChatHidden } from './lib/chats/hiddenChatsStore';
 import { mediaCache } from './lib/media/mediaCache';
 import { clearCache } from './lib/api';
 import type { P2PManager, P2PStorage } from './lib/p2p/p2pManager';
@@ -1144,7 +1145,7 @@ export default function App() {
     }
   };   const isDesktopChatActive = currentScreen === 'chats' || currentScreen === 'chat-katie' || currentScreen === 'anonymous';
    const isDesktopChannelActive = currentScreen === 'channel-kyiv';
-   const totalUnreadChats = chatRepository.listChats().reduce((acc, chat) => acc + (chat.unreadCount || 0), 0);
+   const totalUnreadChats = chatRepository.listChats().reduce((acc, chat) => acc + (isChatHidden(chat.id) ? 0 : chat.unreadCount || 0), 0);
    const totalUnreadChannels = channels.reduce((acc, channel) => acc + (channel.unreadCount || 0), 0);
 
   // A fresh install has no setup record yet, so it goes through the wizard
