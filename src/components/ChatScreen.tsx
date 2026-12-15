@@ -122,7 +122,7 @@ import { secureWipeMessage } from '../lib/security/secureWipe';
 import { getDraft, setDraft, clearDraft } from '../lib/messaging/drafts';
 import { dbInstance } from '../lib/storage/db';
 import { EncryptedFileTransferPersistence } from '../lib/storage/encryptedFileTransferPersistence';
-import { enqueueOrphanedChatAttachmentCleanup } from '../lib/storage/chatDeletionCleanup';
+import { enqueueOrphanedChatAttachmentCleanup, processPendingChatDeletionCleanups } from '../lib/storage/chatDeletionCleanup';
 import { cleanupOrphanedAttachmentChunks, createAttachmentObjectUrlFromChunks, createReceivedAttachmentMessageId, createReceivedAttachmentObjectUrl, deleteReceivedAttachment, persistReceivedAttachmentChunks } from './chat/attachmentPersistence';
 
 import {
@@ -982,6 +982,10 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     // Restore only versioned chat-view records. Older encrypted ratchet
     // payloads remain untouched and are not mistaken for UI messages.
     if (isInitialized && dbAvailable && dbInstance.isReady()) {
+      // Retry durable chat/attachment cleanup jobs after every vault unlock.
+      void processPendingChatDeletionCleanups().catch((error: unknown) => {
+        console.warn('Pending chat deletion cleanup remains queued:', error);
+      });
       void recoverExpiredChatMessages({
         isReady: () => dbInstance.isReady(),
         getExpiredEncryptedMessages: () => dbInstance.getExpiredEncryptedMessages(),
