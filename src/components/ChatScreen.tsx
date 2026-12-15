@@ -122,8 +122,8 @@ import { secureWipeMessage } from '../lib/security/secureWipe';
 import { getDraft, setDraft, clearDraft } from '../lib/messaging/drafts';
 import { dbInstance } from '../lib/storage/db';
 import { EncryptedFileTransferPersistence } from '../lib/storage/encryptedFileTransferPersistence';
-import { enqueueOrphanedChatAttachmentCleanup, processPendingChatDeletionCleanups } from '../lib/storage/chatDeletionCleanup';
-import { cleanupOrphanedAttachmentChunks, createAttachmentObjectUrlFromChunks, createReceivedAttachmentMessageId, createReceivedAttachmentObjectUrl, deleteReceivedAttachment, persistReceivedAttachmentChunks } from './chat/attachmentPersistence';
+import { processPendingChatDeletionCleanups, withReceivedAttachmentCleanupIntent } from '../lib/storage/chatDeletionCleanup';
+import { cleanupOrphanedAttachmentChunks, createAttachmentObjectUrlFromChunks, attachmentStorageKey, createReceivedAttachmentMessageId, createReceivedAttachmentObjectUrl, deleteReceivedAttachment, persistReceivedAttachmentChunks } from './chat/attachmentPersistence';
 
 import {
   WALLPAPER_OPTIONS,
@@ -527,44 +527,47 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           ensureNotAborted();
           if (!dbInstance.isReady()) throw new Error('Secure storage is locked; received file was not acknowledged');
           const mimeType = result.mimeType || 'application/octet-stream';
-          storageKey = await persistReceivedAttachmentChunks(
-            result.transferId,
-            result.fileName,
-            mimeType,
-            result.chunks,
-            result.size,
-            dbInstance,
-            chatId,
-          );
-          ensureNotAborted();
-          const extension = result.fileName.split('.').pop()?.toLowerCase();
-          const documentType: DocumentAttachment['type'] =
-            extension === 'pdf' ? 'pdf'
-            : extension === 'doc' || extension === 'docx' ? 'doc'
-            : extension === 'xls' || extension === 'xlsx' ? 'sheet'
-            : extension === 'zip' || extension === 'rar' ? 'zip'
-            : 'other';
-          receivedMessageId = await createReceivedAttachmentMessageId(chatId, result.transferId);
-          const receivedMessage: ChatMessage = {
-            id: receivedMessageId,
-            senderId: 'other',
-            document: {
-              name: result.fileName,
-              size: `${(result.size / (1024 * 1024)).toFixed(1)} MB`,
-              type: documentType,
-              storageKey,
-            },
-            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-            isRead: false,
-            createdAt: Date.now(),
-          };
-          await dbInstance.saveEncryptedMessage(
-            chatId,
-            receivedMessage.id,
-            JSON.stringify({ kind: 'chat-message-v1', message: receivedMessage }),
-          );
-          messageSaved = true;
-          ensureNotAborted();
+          const expectedStorageKey = attachmentStorageKey(result.transferId, chatId);
+          await withReceivedAttachmentCleanupIntent(chatId, expectedStorageKey, async () => {
+            storageKey = await persistReceivedAttachmentChunks(
+              result.transferId,
+              result.fileName,
+              mimeType,
+              result.chunks,
+              result.size,
+              dbInstance,
+              chatId,
+            );
+            ensureNotAborted();
+            const extension = result.fileName.split('.').pop()?.toLowerCase();
+            const documentType: DocumentAttachment['type'] =
+              extension === 'pdf' ? 'pdf'
+              : extension === 'doc' || extension === 'docx' ? 'doc'
+              : extension === 'xls' || extension === 'xlsx' ? 'sheet'
+              : extension === 'zip' || extension === 'rar' ? 'zip'
+              : 'other';
+            receivedMessageId = await createReceivedAttachmentMessageId(chatId, result.transferId);
+            const receivedMessage: ChatMessage = {
+              id: receivedMessageId,
+              senderId: 'other',
+              document: {
+                name: result.fileName,
+                size: `${(result.size / (1024 * 1024)).toFixed(1)} MB`,
+                type: documentType,
+                storageKey: expectedStorageKey,
+              },
+              time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              isRead: false,
+              createdAt: Date.now(),
+            };
+            await dbInstance.saveEncryptedMessage(
+              chatId,
+              receivedMessage.id,
+              JSON.stringify({ kind: 'chat-message-v1', message: receivedMessage }),
+            );
+            messageSaved = true;
+            ensureNotAborted();
+          });
           // A manager from the previous chat can finish after navigation.
           // Persist into its captured chat, but never attach its Blob URL to the
           // newly active chat's UI or toast stream.
@@ -601,14 +604,14 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             try {
               await deleteReceivedAttachment(storageKey);
             } catch (cleanupError) {
-              // Chat deletion may have snapshotted its attachment inventory
-              // before this transfer committed its manifest. Preserve a
-              // separate encrypted retry job instead of silently leaking it.
-              await enqueueOrphanedChatAttachmentCleanup(chatId, storageKey).catch((queueError) => {
-                console.error('Orphaned received attachment cleanup could not be queued:', cleanupError, queueError);
-              });
+              // The pre-committed cleanup intent remains durable and will be
+              // retried after the vault unlocks or the app restarts.
+              console.warn('Received attachment cleanup remains queued:', cleanupError);
             }
           }
+          void processPendingChatDeletionCleanups().catch((cleanupError: unknown) => {
+            console.warn('Received attachment cleanup remains queued:', cleanupError);
+          });
           throw error;
         }
 
