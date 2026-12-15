@@ -319,9 +319,9 @@ export default function App() {
         // (b) file-transfer chunks (type: file_meta/…), or (c) plain chat text.
         // Non-bot chat text is forwarded to the active chat UI via a ref so
         // ChatScreen can render it without remounting this effect.
-        onMessage: (fromFingerprint, text) => {
+        onMessage: async (fromFingerprint, text, updatedSession) => {
           const chatId = resolveIncomingDirectChatId(fromFingerprint, peerFingerprintsRef.current);
-          if (!chatId) return;
+          if (!chatId) throw new Error('Incoming P2P message has no matching direct chat record.');
 
           let parsed: unknown;
           try {
@@ -362,7 +362,7 @@ export default function App() {
                   language,
                 },
               });
-              return;
+              return false;
             }
           }
 
@@ -370,9 +370,8 @@ export default function App() {
           // the optional bot runtime is enabled.
           // Persist at the app/transport boundary: the matching ChatScreen
           // may not be mounted while this peer message arrives.
-          void persistIncomingDirectMessage(chatId, fromFingerprint, text).catch((error: unknown) => {
-            console.error('Incoming P2P message could not be committed to the encrypted vault:', error);
-          });
+          await persistIncomingDirectMessage(chatId, fromFingerprint, text, updatedSession);
+          return true;
         },
       });
       await manager.initialize();
