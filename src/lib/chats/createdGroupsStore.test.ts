@@ -46,7 +46,7 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe('createdGroupsStore', () => {
   beforeEach(() => {
-    resetCreatedGroupsStore();
+    resetCreatedGroupsStore(true);
     localStorage.clear();
     vi.restoreAllMocks();
   });
@@ -124,6 +124,19 @@ describe('createdGroupsStore', () => {
     expect(localStorage.getItem(CREATED_GROUPS_KEY)).toBeNull();
     expect(warn).toHaveBeenCalledOnce();
     expect(getCreatedGroups().map((item) => item.id)).toEqual(['g']);
+  });
+
+  it('does not write plaintext after the vault is reset on lock', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const db = makeDb();
+    await hydrateCreatedGroups(db);
+    resetCreatedGroupsStore();
+    setCreatedGroups([group('after-lock')]);
+    setCreatedGroupHistories({ 'after-lock': [{ id: 'm1', text: 'private' } as unknown as ChatMessage] });
+    await flush();
+    expect(localStorage.getItem(CREATED_GROUPS_KEY)).toBeNull();
+    expect(localStorage.getItem(CREATED_GROUP_HISTORIES_KEY)).toBeNull();
+    expect(warn).toHaveBeenCalledTimes(2);
   });
 
   it('does not write plaintext when a bound vault is temporarily unavailable', async () => {
