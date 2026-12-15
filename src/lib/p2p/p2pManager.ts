@@ -33,6 +33,7 @@ export interface P2PStorage {
     session: unknown,
     pendingKey: string,
     payloads: RatchetMessagePayload[],
+    preKeyStore?: PreKeyStoreState,
   ): Promise<void>;
   loadPendingPayloads?(peerFingerprint: string): Promise<RatchetMessagePayload[] | null>;
   savePendingPayloads?(peerFingerprint: string, payloads: RatchetMessagePayload[]): Promise<void>;
@@ -666,11 +667,12 @@ export class P2PManager {
           const nextQueue = peer.pendingPayloads.filter(
             (pending) => getRatchetPacketId(pending) !== ack.packetId
           );
-          await this.persistSessionAndPendingPayloads(peer, updatedState, nextQueue);
-          if (updatedPreKeyStore) {
-            await this.persistPreKeys(updatedPreKeyStore);
-            this.preKeyStore = updatedPreKeyStore;
-          }
+          // The ACK, ratchet advance, outbox removal, and one-time-prekey
+          // consumption are one durable state transition. A crash between
+          // separate writes could otherwise replay a consumed prekey or lose
+          // the ACK while keeping the old queue.
+          await this.persistSessionAndPendingPayloads(peer, updatedState, nextQueue, updatedPreKeyStore);
+          if (updatedPreKeyStore) this.preKeyStore = updatedPreKeyStore;
           peer.pendingPayloads = nextQueue;
           peer.session = updatedState;
           shouldFlushPending = true;
@@ -843,6 +845,7 @@ export class P2PManager {
     peer: PeerRecord,
     session: RatchetState,
     payloads: RatchetMessagePayload[],
+    preKeyStore?: PreKeyStoreState,
   ): Promise<void> {
     if (!this.storage) return;
     const sessionKey = `p2p:${peer.fingerprint}`;
@@ -858,6 +861,7 @@ export class P2PManager {
           { ...session, _p2pPendingX3dhHeader: null },
           pendingKey,
           payloads,
+          preKeyStore,
         ));
       return;
     }
@@ -868,6 +872,9 @@ export class P2PManager {
       await this.storage!.saveSession(sessionKey, session);
       if (this.storage!.savePendingPayloads) {
         await this.storage!.savePendingPayloads(pendingKey, payloads);
+      }
+      if (preKeyStore) {
+        await this.storage!.savePreKeyStore('self', preKeyStore);
       }
     });
   }
