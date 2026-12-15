@@ -746,7 +746,7 @@ export class EncryptedDatabase {
 
   /**
    * Enumerate attachment references that remain in encrypted chat history.
-   * Shared storage keys are retained until their final owning message is gone.
+   * Attachment storage keys are retained until their final owning message is gone.
    */
   public async getReferencedAttachmentKeys(): Promise<Set<string>> {
     const db = this.db;
