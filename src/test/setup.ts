@@ -1,4 +1,4 @@
-import { vi } from 'vitest';
+import { beforeEach, vi } from 'vitest';
 import '@testing-library/jest-dom';
 
 // Mini Apps in tests use https://example.com; production requires an explicit
@@ -121,4 +121,9 @@ const testWebLocks = {
     }
   },
 };
-vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { locks: testWebLocks }));
+beforeEach(() => {
+  // Individual test suites may call vi.unstubAllGlobals() during cleanup;
+  // reinstall the default lock shim before each test, while allowing a test
+  // to override navigator.locks to model unsupported browser environments.
+  vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { locks: testWebLocks }));
+});
