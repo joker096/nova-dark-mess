@@ -286,6 +286,40 @@ describe('directChatsStore encrypted persistence', () => {
   });
 
 
+  it('waits for active transfer preparation before clearing durable P2P state', async () => {
+    vi.spyOn(dbInstance, 'isReady').mockReturnValue(true);
+    vi.spyOn(dbInstance, 'saveChat').mockResolvedValue(undefined);
+    const deleteChat = vi.spyOn(dbInstance, 'deleteChatData').mockResolvedValue(undefined);
+    await createOrGetDirectChat(fingerprint);
+
+    const order: string[] = [];
+    let finishPrepare!: () => void;
+    const handleDeleting = (event: Event) => {
+      const detail = (event as CustomEvent<{
+        fingerprint: string;
+        prepare: Promise<void>[];
+        waits: Promise<void>[];
+      }>).detail;
+      if (detail.fingerprint !== fingerprint) return;
+      detail.prepare.push(new Promise<void>((resolve) => {
+        finishPrepare = () => { order.push('prepared'); resolve(); };
+      }));
+      detail.waits.push(Promise.resolve().then(() => { order.push('durable-cleanup'); }));
+    };
+    window.addEventListener('nova:direct-chat-deleting', handleDeleting);
+    try {
+      const deletion = deleteDirectChat(fingerprint, localFingerprint);
+      await vi.waitFor(() => expect(finishPrepare).toBeTypeOf('function'));
+      expect(deleteChat).not.toHaveBeenCalled();
+      finishPrepare();
+      await deletion;
+      expect(order).toEqual(['prepared', 'durable-cleanup']);
+      expect(deleteChat).toHaveBeenCalledTimes(1);
+    } finally {
+      window.removeEventListener('nova:direct-chat-deleting', handleDeleting);
+    }
+  });
+
   it('keeps the contact visible when encrypted deletion fails', async () => {
     vi.spyOn(dbInstance, 'isReady').mockReturnValue(true);
     vi.spyOn(dbInstance, 'saveChat').mockResolvedValue(undefined);
