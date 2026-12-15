@@ -27,6 +27,9 @@ export interface CreatedGroupsPersistence {
 }
 
 let persistence: CreatedGroupsPersistence | null = null;
+// Remains true across lock/reset so an established vault can never silently
+// downgrade private chat data to plaintext localStorage.
+let vaultBound = false;
 let groupsCache: ChatItem[] | null = null;
 let historiesCache: Record<string, ChatMessage[]> | null = null;
 
@@ -76,8 +79,8 @@ function reportVaultWriteFailure(key: string, error: unknown): void {
 
 function persist(key: string, value: unknown): void {
   const db = persistence;
-  if (db) {
-    if (!db.isReady()) {
+  if (vaultBound || db) {
+    if (!db || !db.isReady()) {
       reportVaultWriteFailure(key, new Error('Encrypted vault is not ready.'));
       return;
     }
@@ -96,11 +99,11 @@ let groupWrites: Promise<void> = Promise.resolve();
 
 function persistGroups(previous: ChatItem[], next: ChatItem[]): void {
   const db = persistence;
-  if (!db) {
+  if (!vaultBound && !db) {
     writeLegacy(CREATED_GROUPS_KEY, next);
     return;
   }
-  if (!db.isReady()) {
+  if (!db || !db.isReady()) {
     reportVaultWriteFailure(CREATED_GROUPS_KEY, new Error('Encrypted vault is not ready.'));
     return;
   }
@@ -181,6 +184,7 @@ async function hydrateGroups(db: CreatedGroupsPersistence): Promise<ChatItem[]> 
 
 /** Binds the encrypted database and loads (and migrates) stored groups. */
 export async function hydrateCreatedGroups(db: CreatedGroupsPersistence): Promise<void> {
+  vaultBound = true;
   persistence = db;
   groupsCache = await hydrateGroups(db);
   historiesCache = await hydrateOne(
@@ -192,8 +196,9 @@ export async function hydrateCreatedGroups(db: CreatedGroupsPersistence): Promis
 }
 
 /** Forgets the vault and cached data (lock/logout). Stored data is untouched. */
-export function resetCreatedGroupsStore(): void {
+export function resetCreatedGroupsStore(forgetVault = false): void {
   persistence = null;
+  if (forgetVault) vaultBound = false;
   groupsCache = null;
   historiesCache = null;
   groupWrites = Promise.resolve();
