@@ -53,6 +53,8 @@ export interface RatchetMessagePayload {
   encryptedContent: EncryptedData;
   timestamp: number;
   x3dh?: X3DHHeader;
+  /** Present only on encrypted delivery-ACK control packets; not itself ACKed. */
+  deliveryAckFor?: string;
 }
 
 export interface RatchetState {
