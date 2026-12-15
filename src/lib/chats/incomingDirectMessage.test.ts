@@ -74,6 +74,27 @@ describe('persistIncomingDirectMessage', () => {
     }
   });
 
+  it('persists through a mapped chat ID while locking and validating the canonical peer', async () => {
+    const peer = 'nova_pk_0123456789abcdef';
+    db.isReady.mockReturnValue(true);
+    db.loadChat.mockResolvedValue({ id: peer, type: 'direct' });
+    vi.stubGlobal('navigator', { locks: { request: async (_name: string, callback: () => Promise<unknown>) => callback() } });
+
+    const message = await persistIncomingDirectMessage('mapped-chat', peer, 'mapped hello', { ratchet: 'next' });
+
+    expect(db.loadChat).toHaveBeenCalledWith(`direct:${peer}`);
+    expect(db.saveEncryptedMessageWithSessionKey).toHaveBeenCalledWith(
+      'mapped-chat',
+      message.id,
+      JSON.stringify({ kind: 'chat-message-v1', message }),
+      `p2p:${peer}`,
+      { ratchet: 'next' },
+      undefined,
+      undefined,
+    );
+    expect(repository.appendMessages).toHaveBeenCalledWith('mapped-chat', [message]);
+  });
+
   it('does not publish or cache when the encrypted vault is unavailable', async () => {
     db.isReady.mockReturnValue(false);
     const listener = vi.fn();
