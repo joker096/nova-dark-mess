@@ -1,0 +1,86 @@
+import { dbInstance } from './db';
+import { EncryptedFileTransferPersistence } from './encryptedFileTransferPersistence';
+import { deleteReceivedAttachment } from '../../components/chat/attachmentPersistence';
+
+const CLEANUP_PREFIX = 'chat_delete_cleanup_v1:';
+
+interface PendingChatDeletionCleanup {
+  version: 1;
+  chatId: string;
+  attachmentKeys: string[];
+  transferCleanupPending: true;
+}
+
+let cleanupInFlight: Promise<number> | null = null;
+
+function isPendingCleanup(value: unknown): value is PendingChatDeletionCleanup {
+  if (!value || typeof value !== 'object') return false;
+  const job = value as Partial<PendingChatDeletionCleanup>;
+  return job.version === 1 &&
+    typeof job.chatId === 'string' && job.chatId.length > 0 && job.chatId.length <= 512 &&
+    Array.isArray(job.attachmentKeys) && job.attachmentKeys.length <= 4096 &&
+    job.attachmentKeys.every((key) =>
+      typeof key === 'string' && key.length <= 256 &&
+      (key.startsWith('received_attachment_v2:') || key.startsWith('received_attachment_v1:')),
+    ) &&
+    job.transferCleanupPending === true;
+}
+
+function withCleanupLock<T>(key: string, operation: () => Promise<T>): Promise<T> {
+  const locks = typeof navigator !== 'undefined'
+    ? (navigator as Navigator & {
+        locks?: { request<R>(name: string, callback: () => Promise<R>): Promise<R> };
+      }).locks
+    : undefined;
+  if (!locks) {
+    return Promise.reject(new Error('Cross-context locking is unavailable; cleanup remains queued.'));
+  }
+  return locks.request(`nova-chat-delete-cleanup:${key}`, operation);
+}
+
+/**
+ * Finish attachment and transfer cleanup jobs committed by deleteChatData.
+ * Jobs are removed only after every owned record has been deleted. The
+ * per-job Web Lock prevents two tabs from racing the same idempotent cleanup.
+ */
+export function processPendingChatDeletionCleanups(): Promise<number> {
+  if (cleanupInFlight) return cleanupInFlight;
+  if (!dbInstance.isReady()) return Promise.reject(new Error('Secure storage is locked.'));
+  const run = (async () => {
+    const jobs = await dbInstance.listSettingRecords(CLEANUP_PREFIX);
+    let completed = 0;
+    const failures: unknown[] = [];
+    for (const record of jobs) {
+      if (!record.key.startsWith(CLEANUP_PREFIX) || record.key.length > CLEANUP_PREFIX.length + 64) {
+        failures.push(new Error('Invalid chat cleanup job key.'));
+        continue;
+      }
+      try {
+        await withCleanupLock(record.key, async () => {
+          const job = await dbInstance.loadSetting<unknown>(record.key);
+          if (job === null) return;
+          if (!isPendingCleanup(job)) {
+            throw new Error('Invalid encrypted chat cleanup job; refusing unsafe cleanup.');
+          }
+          for (const storageKey of [...new Set(job.attachmentKeys)]) {
+            await deleteReceivedAttachment(storageKey, dbInstance);
+          }
+          await new EncryptedFileTransferPersistence(job.chatId).clearState();
+          await dbInstance.deleteSetting(record.key);
+          completed += 1;
+        });
+      } catch (error) {
+        failures.push(error);
+      }
+    }
+    if (failures.length > 0) {
+      throw new AggregateError(failures, `Unable to finish ${failures.length} chat deletion cleanup job(s).`);
+    }
+    return completed;
+  })();
+  cleanupInFlight = run;
+  void run.finally(() => {
+    if (cleanupInFlight === run) cleanupInFlight = null;
+  }).catch(() => undefined);
+  return run;
+}
