@@ -95,15 +95,15 @@ export function createOrGetDirectChat(input: string): Promise<ChatItem> {
   if (existing) {
     // Another tab may have deleted this contact while our decrypted map stayed
     // alive. Revalidate under the same lifecycle lock before returning it.
-    return withChatLifecycleLock(parsed.fingerprint, async () => {
+    return withChatLifecycleLock<ChatItem | null>(parsed.fingerprint, async () => {
       const stored = await dbInstance.loadChat<unknown>(`${DIRECT_CHAT_KEY_PREFIX}${parsed.fingerprint}`);
-      if (stored !== null && !isDirectChat(stored, parsed.fingerprint)) {
-        throw new Error('Stored encrypted P2P contact record is invalid.');
-      }
-      if (!stored) {
+      if (stored === null) {
         directChats.delete(parsed.fingerprint);
         storeRevision += 1;
         return null;
+      }
+      if (!isDirectChat(stored, parsed.fingerprint)) {
+        throw new Error('Stored encrypted P2P contact record is invalid.');
       }
       directChats.set(parsed.fingerprint, stored);
       return stored;
