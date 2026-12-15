@@ -431,3 +431,18 @@ describe('ChatsScreen - accessible mobile touch targets', () => {
   });
 });
 
+
+
+describe('ChatsScreen - personal P2P invite entry', () => {
+  it('keeps direct fingerprint invites separate from the anonymous contact flow', () => {
+    const onOpenAnonymous = vi.fn();
+    renderChats({ onOpenAnonymous });
+
+    fireEvent.click(screen.getByRole('button', { name: 'chats.newChat' }));
+    fireEvent.click(screen.getByRole('button', { name: 'chat.addByFingerprint' }));
+
+    expect(screen.getByTestId('direct-chat-invite-input')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'contact.shareTitle' })).toBeNull();
+    expect(onOpenAnonymous).not.toHaveBeenCalled();
+  });
+});
