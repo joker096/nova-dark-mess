@@ -163,7 +163,7 @@ export function deleteDirectChat(fingerprintInput: string): Promise<boolean> {
         throw new Error('Encrypted vault was locked or reset before deleting the P2P contact.');
       }
 
-      await dbInstance.deleteChat(`${DIRECT_CHAT_KEY_PREFIX}${fingerprint}`);
+      await dbInstance.deleteChatData(fingerprint, `${DIRECT_CHAT_KEY_PREFIX}${fingerprint}`);
 
       if (generation !== storeGeneration || !dbInstance.isReady()) {
         throw new Error('Encrypted vault was locked or reset while deleting the P2P contact.');
