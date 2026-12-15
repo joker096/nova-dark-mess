@@ -128,7 +128,7 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     expect(alicePeer.pendingPayloads).toHaveLength(2);
 
     online = true;
-    await (aliceManager as any).flushPending(alicePeer);
+    await aliceManager.resumePendingDeliveries();
     await waitFor(() => received.length === 2);
     await waitFor(() => alicePeer.pendingPayloads.length === 0);
     expect(received).toEqual(['first queued', 'second queued']);

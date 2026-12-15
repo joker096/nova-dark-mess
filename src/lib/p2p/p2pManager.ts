@@ -944,6 +944,21 @@ export class P2PManager {
     return false;
   }
 
+  /** Retry every known peer's durable outbox after connectivity is restored. */
+  public async resumePendingDeliveries(): Promise<void> {
+    const peers = [...this.peers.values()].filter((peer) => !peer.removed);
+    await Promise.all(peers.map(async (peer) => {
+      try {
+        await this.flushPending(peer);
+      } catch (error) {
+        this.onError?.(
+          error instanceof Error ? error : new Error(String(error)),
+          peer.fingerprint,
+        );
+      }
+    }));
+  }
+
   private async flushPending(peer: PeerRecord): Promise<void> {
     if (peer.removed) return;
     await this.ensurePendingPayloadsLoaded(peer);

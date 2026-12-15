@@ -195,6 +195,7 @@ export default function App() {
     let transportManager: TransportManager | null = null;
     let unsubscribeCallInvite: (() => void) | null = null;
     let unsubscribePrivacyPrefs: (() => void) | null = null;
+    let unsubscribeP2POnline: (() => void) | null = null;
     let unsubscribeDirectChatLifecycle: (() => void) | null = null;
     const start = async () => {
       const [signalingModule, signalingConfig, identityCrypto, aesCrypto, relayModule, transportModule, managerModule] = await Promise.all([
@@ -448,12 +449,20 @@ export default function App() {
       unsubscribePrivacyPrefs = () => {
         window.removeEventListener('nova:privacy-prefs-changed', handlePrivacyPrefsChanged);
       };
+      const handleP2POnline = () => {
+        void manager?.resumePendingDeliveries();
+      };
+      window.addEventListener('online', handleP2POnline);
+      unsubscribeP2POnline = () => {
+        window.removeEventListener('online', handleP2POnline);
+      };
       setP2PManager(manager);
     };
     void start().catch((error) => {
       if (!cancelled) console.warn('[P2P] Startup failed:', error);
       manager?.close();
       unsubscribeDirectChatLifecycle?.();
+      unsubscribeP2POnline?.();
       void transportManager?.disconnect();
       signaling?.close();
       relay?.close();
@@ -464,6 +473,7 @@ export default function App() {
       void transportManager?.disconnect();
       unsubscribeCallInvite();
       unsubscribePrivacyPrefs?.();
+      unsubscribeP2POnline?.();
       unsubscribeDirectChatLifecycle?.();
       signaling?.close();
       setCallSignaling(null);
