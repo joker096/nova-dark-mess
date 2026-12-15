@@ -4,6 +4,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { P2PManager, type P2PStorage } from './p2pManager';
 import type { RatchetMessagePayload } from '../crypto/ratchet';
 import { createAnonymousIdentity } from '../crypto/identity';
+import { withChatLifecycleLock } from '../storage/chatLifecycleLock';
 import {
   createSignalingBus,
   createRelayPair,
@@ -65,6 +66,82 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     releaseFirst();
     await Promise.all([first, second]);
     expect(secondEntered).toBe(true);
+  });
+
+  it('does not dispatch a queued ciphertext after another tab commits contact deletion', async () => {
+    const identity = await createAnonymousIdentity();
+    const remote = await createAnonymousIdentity();
+    const send = vi.fn().mockResolvedValue(undefined);
+    let active = true;
+    let commitStarted!: () => void;
+    const commitEntered = new Promise<void>((resolve) => { commitStarted = resolve; });
+    let releaseCommit!: () => void;
+    const commitGate = new Promise<void>((resolve) => { releaseCommit = resolve; });
+    const queues = new Map<string, Promise<void>>();
+
+    vi.stubGlobal('navigator', {
+      locks: {
+        async request<T>(name: string, callback: () => Promise<T>): Promise<T> {
+          const previous = queues.get(name) ?? Promise.resolve();
+          let release!: () => void;
+          const gate = new Promise<void>((resolve) => { release = resolve; });
+          const tail = previous.then(() => gate);
+          queues.set(name, tail);
+          await previous;
+          try {
+            return await callback();
+          } finally {
+            release();
+            if (queues.get(name) === tail) queues.delete(name);
+          }
+        },
+      },
+    });
+
+    const storage: P2PStorage = {
+      async loadPreKeyStore<T>() { return null; },
+      async savePreKeyStore() { /* no-op test key store */ },
+      async loadSession<T>() { return null; },
+      async saveSession() { /* outbound session bootstrap */ },
+      async loadPendingPayloads() { return null; },
+      async savePendingPayloads() { /* atomic outbox method below is used */ },
+      async saveSessionAndPendingPayloads() {
+        commitStarted();
+        await commitGate;
+      },
+      async isPeerContactActive() { return active; },
+    };
+    const manager = new P2PManager({
+      identity,
+      signaling: createSilentSignaling(),
+      storage,
+      transportManager: { send } as any,
+    });
+    const peerManager = new P2PManager({
+      identity: remote,
+      signaling: createSilentSignaling(),
+    });
+    managers.push(manager, peerManager);
+    await Promise.all([manager.initialize(), peerManager.initialize()]);
+    manager.registerPeerBundle(remote.fingerprint, await peerManager.getPreKeyBundle());
+
+    const sending = manager.sendMessage(remote.fingerprint, 'must not escape after deletion');
+    await commitEntered;
+
+    // Deletion queues behind the in-flight ratchet/outbox transaction while
+    // holding the same cross-tab lifecycle lock used by the sender.
+    let deletionCommitted = false;
+    const deleting = withChatLifecycleLock(remote.fingerprint, async () => {
+      active = false;
+      deletionCommitted = true;
+    });
+    releaseCommit();
+    await deleting;
+    expect(deletionCommitted).toBe(true);
+
+    await expect(sending).rejects.toThrow(/contact has been removed/i);
+    expect(send).not.toHaveBeenCalled();
+    expect((manager as any).peers.get(remote.fingerprint).pendingPayloads).toHaveLength(1);
   });
 
   it('refreshes cached ratchet state and outbox after acquiring the cross-tab lock', async () => {
