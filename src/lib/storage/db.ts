@@ -631,6 +631,12 @@ export class EncryptedDatabase {
     return this.putEncryptedRecord(STORE_CHATS, chatId, JSON.stringify(value));
   }
 
+  /** Read one encrypted chat-index entry; absence means the contact is not active. */
+  public async loadChat<T>(chatId: string): Promise<T | null> {
+    const value = await this.getEncryptedRecord(STORE_CHATS, chatId);
+    return value ? (JSON.parse(value) as T) : null;
+  }
+
   /** Loads every stored chat list entry, in no particular order. */
   public async loadChats<T>(): Promise<Array<{ id: string; value: T }>> {
     const masterKey = this.masterKey;
