@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const state = vi.hoisted(() => ({
   jobs: new Map<string, unknown>(),
   referencedKeys: new Set<string>(),
+  failDeleteJobOnce: false,
   clearState: vi.fn<() => Promise<void>>(),
   deleteAttachment: vi.fn<(key: string) => Promise<void>>(),
 }));
@@ -15,7 +16,13 @@ vi.mock('./db', () => ({
     loadSetting: async (key: string) => state.jobs.get(key) ?? null,
     getReferencedAttachmentKeys: async () => state.referencedKeys,
     saveSetting: async (key: string, value: unknown) => { state.jobs.set(key, value); },
-    deleteSetting: async (key: string) => { state.jobs.delete(key); },
+    deleteSetting: async (key: string) => {
+      if (state.failDeleteJobOnce) {
+        state.failDeleteJobOnce = false;
+        throw new Error('simulated cleanup-job commit failure');
+      }
+      state.jobs.delete(key);
+    },
   },
 }));
 
@@ -53,6 +60,7 @@ describe('pending chat deletion cleanup', () => {
   beforeEach(() => {
     state.jobs.clear();
     state.referencedKeys.clear();
+    state.failDeleteJobOnce = false;
     state.clearState.mockReset().mockResolvedValue(undefined);
     state.deleteAttachment.mockReset().mockResolvedValue(undefined);
     vi.stubGlobal('navigator', {
@@ -122,6 +130,35 @@ describe('pending chat deletion cleanup', () => {
     await expect(processPendingChatDeletionCleanups()).resolves.toBe(1);
     expect(state.jobs.has(jobKey)).toBe(false);
     expect(state.deleteAttachment).toHaveBeenCalledTimes(2);
+  });
+
+  it('retries safely when transfer-state cleanup fails after attachments were deleted', async () => {
+    state.jobs.set(jobKey, job);
+    state.clearState.mockRejectedValueOnce(new Error('simulated transfer-state cleanup failure'));
+
+    await expectCleanupFailure(/transfer-state cleanup failure/i);
+    expect(state.jobs.has(jobKey)).toBe(true);
+    expect(state.deleteAttachment).toHaveBeenCalledTimes(1);
+
+    await expect(processPendingChatDeletionCleanups()).resolves.toBe(1);
+    expect(state.jobs.has(jobKey)).toBe(false);
+    expect(state.deleteAttachment).toHaveBeenCalledTimes(2);
+    expect(state.clearState).toHaveBeenCalledTimes(2);
+  });
+
+  it('retries safely when deleting the durable job fails after all data cleanup', async () => {
+    state.jobs.set(jobKey, job);
+    state.failDeleteJobOnce = true;
+
+    await expectCleanupFailure(/cleanup-job commit failure/i);
+    expect(state.jobs.has(jobKey)).toBe(true);
+    expect(state.deleteAttachment).toHaveBeenCalledTimes(1);
+    expect(state.clearState).toHaveBeenCalledTimes(1);
+
+    await expect(processPendingChatDeletionCleanups()).resolves.toBe(1);
+    expect(state.jobs.has(jobKey)).toBe(false);
+    expect(state.deleteAttachment).toHaveBeenCalledTimes(2);
+    expect(state.clearState).toHaveBeenCalledTimes(2);
   });
 
   it('fails closed without cross-context locks and preserves the job', async () => {
