@@ -57,7 +57,12 @@ export interface P2PManagerOptions {
   storage?: P2PStorage;
   relay?: MeshRelay;
   /** Return true only when the updated ratchet session was durably committed with the message. */
-  onMessage?: (fromFingerprint: string, plaintext: string, updatedSession: RatchetState) => boolean | void | Promise<boolean | void>;
+  onMessage?: (
+    fromFingerprint: string,
+    plaintext: string,
+    updatedSession: RatchetState,
+    updatedPreKeyStore?: PreKeyStoreState,
+  ) => boolean | void | Promise<boolean | void>;
   onPeerStateChange?: (state: P2PConnectionState) => void;
   onError?: (error: Error, peerFingerprint?: string) => void;
   /** Cached prekey bundles older than this are refreshed before re-keying. */
@@ -110,7 +115,12 @@ export class P2PManager {
   private readonly transportManager?: TransportManager;
   private iceServers?: RTCIceServer[];
   private icePolicy: 'direct' | 'relay-only';
-  private readonly onMessage?: (from: string, plaintext: string, updatedSession: RatchetState) => boolean | void | Promise<boolean | void>;
+  private readonly onMessage?: (
+    from: string,
+    plaintext: string,
+    updatedSession: RatchetState,
+    updatedPreKeyStore?: PreKeyStoreState,
+  ) => boolean | void | Promise<boolean | void>;
   private readonly onPeerStateChange?: (state: P2PConnectionState) => void;
   private readonly onError?: (error: Error, peer?: string) => void;
   private readonly onPeerBundle?: (fingerprint: string, bundle: PreKeyBundle) => void;
@@ -524,7 +534,8 @@ export class P2PManager {
     }
 
     const peer = this.getPeer(peerFingerprint);
-    let session = await this.loadSession(peer);
+    const persistedSession = await this.loadSession(peer);
+    let session = persistedSession;
 
     // A peer-initiated re-key (sent after an edit or delete-for-everyone) arrives as
     // a fresh X3DH header carrying a higher generation. Accept it only if it moves
@@ -538,6 +549,7 @@ export class P2PManager {
       session = null;
     }
 
+    let updatedPreKeyStore: PreKeyStoreState | undefined;
     if (!session) {
       if (!payload.x3dh) {
         throw new Error('No ratchet session and no X3DH header');
@@ -563,10 +575,13 @@ export class P2PManager {
       });
 
       if (oneTimePreKey) {
-        store.oneTimePreKeys = store.oneTimePreKeys.filter(
-          (key) => key.keyId !== oneTimePreKey.keyId
-        );
-        await this.persistPreKeys(store);
+        // Defer consumption until the ratchet session and first readable
+        // message can be committed together. A failed message write must leave
+        // the one-time prekey available for a legitimate retry.
+        updatedPreKeyStore = {
+          ...store,
+          oneTimePreKeys: store.oneTimePreKeys.filter((key) => key.keyId !== oneTimePreKey.keyId),
+        };
       }
     }
 
@@ -574,19 +589,23 @@ export class P2PManager {
     peer.session = updatedState;
 
     try {
-      // The application may atomically commit the readable message together
-      // with this ratchet advance. Await that commit before acknowledging the
-      // inbound operation; otherwise a storage failure could permanently lose
-      // a message after its one-time key has been consumed.
+      // The application may atomically commit the readable message, ratchet
+      // advance and consumed one-time prekey. Await that commit before exposing
+      // the plaintext to UI code.
       const committedWithMessage = plaintext
-        ? await this.onMessage?.(peerFingerprint, plaintext, updatedState)
+        ? await this.onMessage?.(peerFingerprint, plaintext, updatedState, updatedPreKeyStore)
         : false;
       if (committedWithMessage !== true) {
         await this.saveSession(peer);
+        if (updatedPreKeyStore) {
+          await this.persistPreKeys(updatedPreKeyStore);
+        }
       }
+      if (updatedPreKeyStore) this.preKeyStore = updatedPreKeyStore;
     } catch (error) {
-      // Do not keep an in-memory ratchet advance whose durable commit failed.
-      peer.session = session;
+      // Restore the last durable session; never retain an uncommitted ratchet
+      // advance in memory, especially after a failed first-message write.
+      peer.session = persistedSession;
       throw error;
     }
   }
