@@ -37,6 +37,7 @@ export async function persistIncomingDirectMessage(
   chatId: string,
   fromFingerprint: string,
   text: string,
+  updatedSession: unknown,
 ): Promise<ChatMessage> {
   if (!dbInstance.isReady()) {
     throw new Error('Encrypted vault is unavailable; incoming message was not persisted.');
@@ -54,10 +55,12 @@ export async function persistIncomingDirectMessage(
 
   // Commit to encrypted storage first. Never announce a message to the UI as
   // received when its durable encrypted write has failed.
-  await dbInstance.saveEncryptedMessage(
+  await dbInstance.saveEncryptedMessageWithSessionKey(
     chatId,
     message.id,
     JSON.stringify({ kind: 'chat-message-v1', message }),
+    `p2p:${fromFingerprint}`,
+    updatedSession,
   );
   chatRepository.appendMessages(chatId, [message]);
 
