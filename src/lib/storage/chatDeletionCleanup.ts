@@ -29,7 +29,7 @@ function isPendingCleanup(value: unknown): value is PendingChatDeletionCleanup {
 function withCleanupLock<T>(key: string, operation: () => Promise<T>): Promise<T> {
   const locks = typeof navigator !== 'undefined'
     ? (navigator as Navigator & {
-        locks?: { request<R>(name: string, callback: () => Promise<R>): Promise<R> };
+        locks?: { request<R>(name: string, callback: () => Promise<R> | R): Promise<R> };
       }).locks
     : undefined;
   if (!locks) {
