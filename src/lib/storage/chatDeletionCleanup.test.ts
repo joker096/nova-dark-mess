@@ -36,7 +36,7 @@ vi.mock('../../components/chat/attachmentPersistence', () => ({
   deleteReceivedAttachment: state.deleteAttachment,
 }));
 
-import { processPendingChatDeletionCleanups } from './chatDeletionCleanup';
+import { enqueueOrphanedChatAttachmentCleanup, processPendingChatDeletionCleanups } from './chatDeletionCleanup';
 
 const jobKey = 'chat_delete_cleanup_v1:12345678-1234-4234-8234-123456789abc';
 const job = {
@@ -179,6 +179,27 @@ describe('pending chat deletion cleanup', () => {
 
     expect(state.deleteAttachment).toHaveBeenCalledWith(scopedKey, expect.anything());
     expect(state.jobs.has(jobKey)).toBe(false);
+  });
+
+  it('durably queues cleanup when an attachment was committed but its message was not', async () => {
+    const storageKey = 'received_attachment_v3:chat-orphan:transfer-orphan';
+    state.deleteAttachment.mockRejectedValueOnce(new Error('temporary storage failure'));
+
+    await expect(enqueueOrphanedChatAttachmentCleanup('chat-orphan', storageKey))
+      .rejects.toBeInstanceOf(AggregateError);
+
+    const pending = [...state.jobs.entries()];
+    expect(pending).toHaveLength(1);
+    expect(pending[0][1]).toMatchObject({
+      version: 1,
+      chatId: 'chat-orphan',
+      attachmentKeys: [storageKey],
+      transferCleanupPending: false,
+    });
+
+    await expect(processPendingChatDeletionCleanups()).resolves.toBe(1);
+    expect(state.deleteAttachment).toHaveBeenCalledTimes(2);
+    expect(state.jobs.size).toBe(0);
   });
 
   it('does not delete records for malformed cleanup jobs', async () => {
