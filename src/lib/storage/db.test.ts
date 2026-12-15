@@ -54,6 +54,7 @@ async function openDb(): Promise<EncryptedDatabase> {
 
 describe('EncryptedDatabase', () => {
   afterEach(async () => {
+    vi.restoreAllMocks();
     // Close the database connection and delete the database between tests
     // to avoid cross-test contamination (each test uses a different master key).
     if (currentDb) {
