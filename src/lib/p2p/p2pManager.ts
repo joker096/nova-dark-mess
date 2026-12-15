@@ -922,9 +922,9 @@ export class P2PManager {
     }
   }
 
-  private async persistPendingPayloads(peer: PeerRecord): Promise<void> {
+  private async persistPendingPayloads(peer: PeerRecord, payloads: RatchetMessagePayload[] = peer.pendingPayloads): Promise<void> {
     if (!this.storage?.savePendingPayloads) return;
-    const snapshot = peer.pendingPayloads.slice();
+    const snapshot = payloads.slice();
     await this.serializePendingPersistence(peer, () =>
       this.storage!.savePendingPayloads!(
         this.pendingPayloadStorageKey(peer),
@@ -1040,7 +1040,7 @@ export class P2PManager {
               // Another tab may have ACKed or appended while transport was in flight.
               if (peer.pendingPayloads[0] !== payload) return;
               const nextQueue = peer.pendingPayloads.slice(1);
-              await this.persistPendingPayloads(peer);
+              await this.persistPendingPayloads(peer, nextQueue);
               peer.pendingPayloads = nextQueue;
             });
           } else if (peer.pendingPayloads[0] === payload) {
