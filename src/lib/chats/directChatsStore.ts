@@ -120,6 +120,7 @@ export function createOrGetDirectChat(input: string): Promise<ChatItem> {
     directChats.set(parsed.fingerprint, chat);
     storeRevision += 1;
     if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('nova:direct-chat-added', { detail: { fingerprint: parsed.fingerprint } }));
       window.dispatchEvent(new CustomEvent('nova:direct-chats-changed'));
     }
     return chat;
@@ -165,6 +166,13 @@ export function deleteDirectChat(fingerprintInput: string, localFingerprintInput
         throw new Error('Encrypted vault was locked or reset before deleting the P2P contact.');
       }
 
+      if (typeof window !== 'undefined') {
+        const waits: Promise<void>[] = [];
+        window.dispatchEvent(new CustomEvent('nova:direct-chat-deleting', {
+          detail: { fingerprint, waits },
+        }));
+        await Promise.all(waits);
+      }
       await dbInstance.deleteChatData(
         fingerprint,
         `p2p:${fingerprint}`,
