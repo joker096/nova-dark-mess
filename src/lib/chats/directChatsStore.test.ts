@@ -199,6 +199,22 @@ describe('directChatsStore encrypted persistence', () => {
     expect(listDirectChats()).toEqual([]);
   });
 
+
+  it('deletes only the selected fingerprint and leaves other P2P contacts intact', async () => {
+    const otherFingerprint = 'nova_pk_fedcba9876543210';
+    vi.spyOn(dbInstance, 'isReady').mockReturnValue(true);
+    vi.spyOn(dbInstance, 'saveChat').mockResolvedValue(undefined);
+    const deleteChat = vi.spyOn(dbInstance, 'deleteChat').mockResolvedValue(undefined);
+    await createOrGetDirectChat(fingerprint);
+    const other = await createOrGetDirectChat(otherFingerprint);
+
+    await deleteDirectChat(fingerprint);
+
+    expect(deleteChat).toHaveBeenCalledTimes(1);
+    expect(deleteChat).toHaveBeenCalledWith(`direct:${fingerprint}`);
+    expect(listDirectChats()).toEqual([other]);
+  });
+
   it('waits for an in-flight creation before deleting the same fingerprint', async () => {
     vi.spyOn(dbInstance, 'isReady').mockReturnValue(true);
     let finishSave!: () => void;
