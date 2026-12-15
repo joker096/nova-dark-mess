@@ -1,6 +1,6 @@
 /// <reference types="vitest/globals" />
 
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { indexedDB as fakeIndexedDB, IDBKeyRange as fakeIDBKeyRange } from 'fake-indexeddb';
 
 // Install fake IndexedDB before importing the module that uses it.
@@ -70,6 +70,36 @@ describe('EncryptedDatabase', () => {
         setTimeout(() => resolve(), 1000);
       });
     }
+  });
+
+  it('rejects an encrypted message/session write that finishes after chat deletion', async () => {
+    const db = await openDb();
+    const chatId = 'nova_pk_0123456789abcdef';
+    await db.saveChat(`direct:${chatId}`, { id: chatId, type: 'direct' });
+
+    const originalEncrypt = crypto.subtle.encrypt.bind(crypto.subtle);
+    let releaseEncryption!: () => void;
+    const encryptionGate = new Promise<void>((resolve) => { releaseEncryption = resolve; });
+    const encryptSpy = vi.spyOn(crypto.subtle, 'encrypt');
+    encryptSpy.mockImplementation((async (...args: Parameters<SubtleCrypto['encrypt']>) => {
+      await encryptionGate;
+      return originalEncrypt(...args);
+    }) as typeof crypto.subtle.encrypt);
+
+    const pendingWrite = db.saveEncryptedMessageWithSession(
+      chatId,
+      'late-message',
+      JSON.stringify({ text: 'must not return' }),
+      { ratchet: 'late-session' },
+    );
+    await Promise.resolve();
+    await db.deleteChatData(chatId, `direct:${chatId}`);
+    releaseEncryption();
+
+    await expect(pendingWrite).rejects.toThrow(/chat data changed/i);
+    encryptSpy.mockRestore();
+    expect(await db.getEncryptedMessages(chatId)).toEqual([]);
+    expect(await db.loadSession(chatId)).toBeNull();
   });
 
   it('atomically deletes only the selected chat messages, ratchet session, and index entry', async () => {
