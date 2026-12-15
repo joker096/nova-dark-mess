@@ -404,9 +404,9 @@ export async function createReceivedAttachmentObjectUrl(
       url: URL.createObjectURL(new Blob([legacy.data as unknown as BlobPart], { type: legacy.mimeType })),
     };
   }
-  if (!key.startsWith(ATTACHMENT_KEY_PREFIX) || key.length > ATTACHMENT_KEY_PREFIX.length + 128) {
-    return null;
-  }
+  // Reopened chat attachments may use either the legacy transfer-global v2
+  // namespace or the chat-scoped v3 namespace introduced for collision safety.
+  if (!isValidAttachmentStorageKey(key)) return null;
 
   const manifest = await store.loadSetting<StoredAttachmentManifestV2>(key);
   if (!isManifest(manifest, key)) return null;
