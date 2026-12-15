@@ -446,3 +446,55 @@ describe('ChatsScreen - personal P2P invite entry', () => {
     expect(onOpenAnonymous).not.toHaveBeenCalled();
   });
 });
+
+describe('ChatsScreen - hidden chats behind PIN', () => {
+  it('hides a chat from the list and reveals it only after a correct PIN', async () => {
+    const { hydrateHiddenChats, resetHiddenChats } = await import('../lib/chats/hiddenChatsStore');
+    const { chatRepository } = await import('../lib/chats/chatRepository');
+    const target = chatRepository.listChats()[0];
+    const settings = new Map<string, unknown>([['nova_chats_hidden', [target.id]]]);
+    await hydrateHiddenChats({
+      isReady: () => true,
+      loadSetting: async <T,>(k: string) => (settings.get(k) as T) ?? null,
+      saveSetting: async (k: string, v: unknown) => void settings.set(k, v),
+    });
+    try {
+      const onVerifyPin = vi.fn(async (pin: string) => pin === '1234');
+      renderChats({ pinEnabled: true, onVerifyPin });
+      expect(screen.queryByRole('button', { name: new RegExp(`Chat with ${target.name}`) })).toBeNull();
+
+      fireEvent.click(screen.getByTestId('hidden-chats-open'));
+      fireEvent.change(screen.getByLabelText('PIN'), { target: { value: '0000' } });
+      await act(async () => { fireEvent.submit(screen.getByLabelText('PIN').closest('form')!); });
+      expect(screen.getByRole('alert')).toBeTruthy();
+      expect(screen.queryByRole('button', { name: new RegExp(`Chat with ${target.name}`) })).toBeNull();
+
+      fireEvent.change(screen.getByLabelText('PIN'), { target: { value: '1234' } });
+      await act(async () => { fireEvent.submit(screen.getByLabelText('PIN').closest('form')!); });
+      expect(screen.getByRole('button', { name: new RegExp(`Chat with ${target.name}`) })).toBeTruthy();
+
+      fireEvent.click(screen.getByTestId('hidden-chats-lock'));
+      expect(screen.queryByRole('button', { name: new RegExp(`Chat with ${target.name}`) })).toBeNull();
+    } finally {
+      resetHiddenChats();
+    }
+  });
+
+  it('does not hide anything when no PIN is configured', async () => {
+    const { hydrateHiddenChats, resetHiddenChats } = await import('../lib/chats/hiddenChatsStore');
+    const { chatRepository } = await import('../lib/chats/chatRepository');
+    const target = chatRepository.listChats()[0];
+    await hydrateHiddenChats({
+      isReady: () => true,
+      loadSetting: async <T,>() => [target.id] as unknown as T,
+      saveSetting: async () => undefined,
+    });
+    try {
+      renderChats();
+      expect(screen.getByRole('button', { name: new RegExp(`Chat with ${target.name}`) })).toBeTruthy();
+      expect(screen.queryByTestId('hidden-chats-open')).toBeNull();
+    } finally {
+      resetHiddenChats();
+    }
+  });
+});

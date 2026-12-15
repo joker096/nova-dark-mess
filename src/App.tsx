@@ -127,6 +127,8 @@ export default function App() {
     dbAvailable,
     setP2PManager,
     peerFingerprintsByChat,
+    pinEnabled,
+    verifyPin,
   } = useSecurity();
 
   // Media is memory-only and account-scoped: drop cached private bytes when
@@ -1053,6 +1055,8 @@ export default function App() {
             onOpenProfile={() => openProfile(account.id)}
             onOpenAnonymous={() => navigate('anonymous')}
             onOpenSettings={() => setIsSettingsOpen(true)}
+            pinEnabled={pinEnabled}
+            onVerifyPin={verifyPin}
             activeChatId={activeChatId}
             activeNavTab={currentScreen === 'chats' ? 'chats' : undefined}
             stories={stories}
@@ -1342,6 +1346,8 @@ export default function App() {
           onOpenProfile={() => openProfile(account.id)}
           onOpenAnonymous={() => navigate('anonymous')}
           onOpenSettings={() => setIsSettingsOpen(true)}
+          pinEnabled={pinEnabled}
+          onVerifyPin={verifyPin}
           activeChatId={activeChatId}
           activeNavTab={currentScreen === 'chats' ? 'chats' : undefined}
           stories={stories}

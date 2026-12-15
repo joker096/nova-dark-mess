@@ -33,11 +33,15 @@ import {
   VolumeX,
   Check,
   BellOff,
+  Eye,
+  EyeOff,
+  Lock,
 } from 'lucide-react';
 import { getAllDrafts, subscribeDraftChanges } from '../lib/messaging/drafts';
 import { readFabSide, saveFabSide, FAB_SIDE_EVENT, isFabSide, type FabSide } from '../lib/ui/appearance';
 import { MOCK_STORIES, registerCreatedGroups, loadCreatedGroups, saveCreatedGroups, loadCreatedGroupHistories, saveCreatedGroupHistories } from '../data/mockMessengerData';
 import { chatRepository } from '../lib/chats/chatRepository';
+import { getHiddenChatIds, setChatHidden } from '../lib/chats/hiddenChatsStore';
 import { ChatItem, Story, MessageSearchResult, ChatFolder, ChannelInfo, StoryDraft } from '../types/messenger';
 import { parseVCF, ParsedContact } from '../lib/contacts/vcfParser';
 import { FolderModal } from './FolderModal';
@@ -86,6 +90,9 @@ interface ChatsScreenProps {
   onViewStory?: (storyId: string) => void;
   onToggleStoryReaction?: (storyId: string, emoji: string) => void;
   getBotSession?: () => { isBot: (id: string) => boolean };
+  /** Hidden chats need a PIN; both props must be present to enable them. */
+  pinEnabled?: boolean;
+  onVerifyPin?: (pin: string) => Promise<boolean>;
 }
 
 
@@ -230,6 +237,37 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
   const [pinnedChatIds, setPinnedChatIds] = useState<Set<string>>(() =>
     loadPinnedChatIds(chatRepository.listChats().filter((c) => c.isPinned).map((c) => c.id)),
   );
+  // Hidden chats (behind the PIN): filtered out everywhere until revealed.
+  const hiddenEnabled = !!props.pinEnabled && !!props.onVerifyPin;
+  const [hiddenIds, setHiddenIds] = useState<Set<string>>(() => getHiddenChatIds());
+  const [hiddenRevealed, setHiddenRevealed] = useState(false);
+  const [pinPromptOpen, setPinPromptOpen] = useState(false);
+  const [pinValue, setPinValue] = useState('');
+  const [pinError, setPinError] = useState(false);
+  const [pinChecking, setPinChecking] = useState(false);
+  const listChats = (): ChatItem[] =>
+    chatRepository
+      .listChats()
+      .filter((c) => !hiddenEnabled || hiddenRevealed || !hiddenIds.has(c.id));
+  const handleHideToggle = (chatId: string) => {
+    const hide = !hiddenIds.has(chatId);
+    if (!setChatHidden(chatId, hide)) return;
+    setHiddenIds(getHiddenChatIds());
+  };
+  const submitHiddenPin = async () => {
+    if (!props.onVerifyPin || pinChecking || !pinValue) return;
+    setPinChecking(true);
+    const ok = await props.onVerifyPin(pinValue).catch(() => false);
+    setPinChecking(false);
+    setPinValue('');
+    if (ok) {
+      setPinError(false);
+      setPinPromptOpen(false);
+      setHiddenRevealed(true);
+    } else {
+      setPinError(true);
+    }
+  };
   useEffect(() => {
     saveArchivedChatIds(archivedChatIds);
   }, [archivedChatIds]);
@@ -405,7 +443,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
       string,
       { pending: number; requests: GroupJoinRequest[]; membership: GroupMembership | null }
     > = {};
-    for (const chat of chatRepository.listChats()) {
+    for (const chat of listChats()) {
       if (chat.type !== 'group') continue;
       const membership = getGroupMembership(chat.id);
       const isAdmin =
@@ -448,20 +486,20 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
 
   // Filter chats by active folder when not searching
   const categoryChats = useMemo(() => {
-    if (!currentFolder) return chatRepository.listChats();
+    if (!currentFolder) return listChats();
     let result: ChatItem[];
     if (currentFolder.id === 'all' || currentFolder.filterType === 'all') {
-      result = chatRepository.listChats().filter((c) => !archivedChatIds.has(c.id));
+      result = listChats().filter((c) => !archivedChatIds.has(c.id));
     } else if (currentFolder.id === 'archive') {
-      result = chatRepository.listChats().filter((c) => archivedChatIds.has(c.id));
+      result = listChats().filter((c) => archivedChatIds.has(c.id));
     } else if (currentFolder.filterType === 'direct') {
-      result = chatRepository.listChats().filter((c) => c.type === 'direct');
+      result = listChats().filter((c) => c.type === 'direct');
     } else if (currentFolder.filterType === 'channels') {
-      result = chatRepository.listChats().filter((c) => c.isChannel || c.type === 'channel');
+      result = listChats().filter((c) => c.isChannel || c.type === 'channel');
     } else if (currentFolder.filterType === 'groups') {
-      result = chatRepository.listChats().filter((c) => c.type === 'group');
+      result = listChats().filter((c) => c.type === 'group');
     } else {
-      result = chatRepository.listChats().filter((c) => currentFolder.chatIds.includes(c.id));
+      result = listChats().filter((c) => currentFolder.chatIds.includes(c.id));
     }
 
     // Append user-imported contacts as direct chats (only in 'all' folder)
@@ -488,20 +526,20 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
       if (!aPinned && bPinned) return 1;
       return 0;
     });
-  }, [currentFolder, groupVersion, archivedChatIds, pinnedChatIds, userContacts]);
+  }, [currentFolder, groupVersion, archivedChatIds, pinnedChatIds, userContacts, hiddenIds, hiddenRevealed, hiddenEnabled]);
 
   // Calculate badge (unread or count) for each folder tab
   const getFolderBadge = (folder: ChatFolder) => {
     if (folder.id === 'all') return null;
     let matchedList: ChatItem[];
     if (folder.filterType === 'direct') {
-      matchedList = chatRepository.listChats().filter((c) => c.type === 'direct');
+      matchedList = listChats().filter((c) => c.type === 'direct');
     } else if (folder.filterType === 'channels') {
-      matchedList = chatRepository.listChats().filter((c) => c.isChannel || c.type === 'channel');
+      matchedList = listChats().filter((c) => c.isChannel || c.type === 'channel');
     } else if (folder.filterType === 'groups') {
-      matchedList = chatRepository.listChats().filter((c) => c.type === 'group');
+      matchedList = listChats().filter((c) => c.type === 'group');
     } else {
-      matchedList = chatRepository.listChats().filter((c) => folder.chatIds.includes(c.id));
+      matchedList = listChats().filter((c) => folder.chatIds.includes(c.id));
     }
     const totalUnread = matchedList.reduce(
       (acc, c) => acc + (readChats.has(c.id) ? 0 : c.unreadCount || 0),
@@ -516,7 +554,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
   const matchedChats = useMemo(() => {
     if (!searchQuery.trim()) return [];
     const query = searchQuery.toLowerCase().trim();
-    return chatRepository.listChats().filter((chat) => {
+    return listChats().filter((chat) => {
       // 1. Matches contact / channel / group name
       const nameMatch = chat.name.toLowerCase().includes(query);
       // 2. Matches message preview snippet
@@ -528,7 +566,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
       );
       return nameMatch || snippetMatch || historyMatch;
     });
-  }, [searchQuery, groupVersion]);
+  }, [searchQuery, groupVersion, hiddenIds, hiddenRevealed, hiddenEnabled]);
 
   const isSearching = searchQuery.trim().length > 0;
 
@@ -537,9 +575,9 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
   // searching so opening Chats does not scan the full history on low-end phones.
   const searchIndex = useMemo(
     () => isSearching
-      ? buildGlobalSearchIndex({ chats: chatRepository.listChats(), histories: chatRepository.getHistories(), kinds: ['message'] })
+      ? buildGlobalSearchIndex({ chats: listChats(), histories: chatRepository.getHistories(), kinds: ['message'] })
       : [],
-    [isSearching, groupVersion],
+    [isSearching, groupVersion, hiddenIds, hiddenRevealed, hiddenEnabled],
   );
 
   // Search through deep conversation history across all chats
@@ -547,7 +585,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
     if (!searchQuery.trim()) return [];
 
     return searchGlobal(searchIndex, searchQuery, { kinds: ['message'], limit: 150 }).map((result) => {
-      const chat = chatRepository.listChats().find((c) => c.id === result.chatId);
+      const chat = listChats().find((c) => c.id === result.chatId);
       const messagePrefix = `chat:${result.chatId}:`;
       const messageId = result.id.startsWith(messagePrefix)
         ? result.id.slice(messagePrefix.length)
@@ -1437,6 +1475,27 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                 onOpenChat={onSelectChat}
               />
             )}
+            {hiddenEnabled && hiddenIds.size > 0 && (
+              hiddenRevealed ? (
+                <button
+                  type="button"
+                  data-testid="hidden-chats-lock"
+                  onClick={() => setHiddenRevealed(false)}
+                  className="mb-2 flex w-full items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--bg-surface-2)] px-4 py-2 text-sm text-[var(--text-secondary)]"
+                >
+                  <Lock className="h-4 w-4" /> Hide hidden chats
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  data-testid="hidden-chats-open"
+                  onClick={() => { setPinValue(''); setPinError(false); setPinPromptOpen(true); }}
+                  className="mb-2 flex w-full items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--bg-surface-2)] px-4 py-2 text-sm text-[var(--text-secondary)]"
+                >
+                  <EyeOff className="h-4 w-4" /> Hidden chats
+                </button>
+              )
+            )}
             {categoryChats.length === 0 ? (
               /* Empty Folder State */
               <div data-testid="chats-empty-state" className="flex min-h-[200px] flex-col items-center justify-center py-8 px-4 text-center animate-in fade-in">
@@ -1903,11 +1962,37 @@ onClick={() => {
         }}
       />
 
+      {pinPromptOpen && (
+        <div role="dialog" aria-modal="true" aria-label="Enter PIN" className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-4">
+          <form
+            onSubmit={(e) => { e.preventDefault(); void submitHiddenPin(); }}
+            className="w-full max-w-xs rounded-3xl border border-[var(--border)] bg-[var(--bg-app)] p-5"
+          >
+            <p className="mb-3 text-sm text-[var(--text-primary)]">Enter your PIN to show hidden chats</p>
+            <input
+              autoFocus
+              type="password"
+              inputMode="numeric"
+              autoComplete="off"
+              aria-label="PIN"
+              value={pinValue}
+              onChange={(e) => { setPinValue(e.target.value); setPinError(false); }}
+              className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg-surface-2)] px-3 py-2 text-[var(--text-primary)]"
+            />
+            {pinError && <p role="alert" className="mt-2 text-xs text-red-400">Wrong PIN</p>}
+            <div className="mt-4 flex justify-end gap-2">
+              <button type="button" onClick={() => { setPinPromptOpen(false); setPinValue(''); }} className="px-3 py-2 text-sm text-[var(--text-secondary)]">Cancel</button>
+              <button type="submit" disabled={pinChecking || !pinValue} className="rounded-xl bg-[var(--nova-accent-color)] px-4 py-2 text-sm text-white disabled:opacity-50">Show</button>
+            </div>
+          </form>
+        </div>
+      )}
+
       {/* FOLDERS MANAGEMENT / CREATION MODAL */}
       <FolderModal
         isOpen={isFolderModalOpen}
         folders={folders}
-        chats={chatRepository.listChats()}
+        chats={listChats()}
         editingFolder={editingFolder}
         onSave={handleSaveFolder}
         onDelete={handleDeleteFolder}
@@ -1919,7 +2004,7 @@ onClick={() => {
 
       {/* Chat Row Context Menu (Long Press) */}
       {contextMenuChatId && contextMenuPosition && (() => {
-        const chat = chatRepository.listChats().find(c => c.id === contextMenuChatId);
+        const chat = listChats().find(c => c.id === contextMenuChatId);
         if (!chat) return null;
         const isPinned = pinnedChatIds.has(chat.id);
         const isArchived = archivedChatIds.has(chat.id);
@@ -1936,6 +2021,14 @@ onClick={() => {
             icon: <Archive className="w-5 h-5" />,
             onClick: () => { handleArchiveToggle(chat.id); closeContextMenu(); },
           },
+          ...(hiddenEnabled
+            ? [{
+                key: 'hide',
+                label: hiddenIds.has(chat.id) ? 'Unhide' : 'Hide behind PIN',
+                icon: hiddenIds.has(chat.id) ? <Eye className="w-5 h-5" /> : <EyeOff className="w-5 h-5" />,
+                onClick: () => { handleHideToggle(chat.id); closeContextMenu(); },
+              }]
+            : []),
           {
             key: 'mute',
             label: t('common.mute'),

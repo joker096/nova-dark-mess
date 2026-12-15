@@ -22,6 +22,7 @@ import { dbInstance } from '../lib/storage/db';
 import { hydrateCreatedGroups, resetCreatedGroupsStore } from '../lib/chats/createdGroupsStore';
 import { hydrateDirectChats, resetDirectChatsStore } from '../lib/chats/directChatsStore';
 import { hydrateChatListState, resetChatListState } from '../lib/chats/chatListState';
+import { hydrateHiddenChats, resetHiddenChats } from '../lib/chats/hiddenChatsStore';
 import { hydrateImportedContacts, resetImportedContactsStore } from '../lib/contacts/importedContactsStore';
 import {
   createEncryptedBackupBlob,
@@ -190,6 +191,7 @@ async function initializeVaultDatabase(passphrase: string, salt: Uint8Array): Pr
   await hydrateCreatedGroups(dbInstance).catch(() => undefined);
   await hydrateDirectChats().catch(() => undefined);
   await hydrateChatListState(dbInstance).catch(() => undefined);
+  await hydrateHiddenChats(dbInstance).catch(() => undefined);
   await hydrateImportedContacts(dbInstance).catch(() => undefined);
 
   // Retry all expired messages and previously committed cleanup tombstones,
@@ -908,6 +910,7 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           resetCreatedGroupsStore();
           resetDirectChatsStore();
           resetChatListState();
+          resetHiddenChats();
           resetImportedContactsStore();
           storageReadyRef.current = false;
           dbUnavailableRef.current = true;
