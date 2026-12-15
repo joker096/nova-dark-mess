@@ -23,6 +23,15 @@ const peerKeyMock = vi.hoisted(() => ({
   },
 }));
 
+vi.mock('../lib/storage/encryptedFileTransferPersistence', () => ({
+  EncryptedFileTransferPersistence: class {
+    private state: unknown = null;
+    async loadState() { return this.state; }
+    async saveState(state: unknown) { this.state = state; }
+    async clearState() { this.state = null; }
+  },
+}));
+
 vi.mock('../context/LanguageContext', () => ({
   useLanguage: () => ({
     t: (key: string) => key,

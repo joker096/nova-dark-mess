@@ -1,3 +1,9 @@
+import {
+  getCreatedGroups,
+  setCreatedGroups,
+  getCreatedGroupHistories,
+  setCreatedGroupHistories,
+} from '../lib/chats/createdGroupsStore';
 import { Story, ChatItem, ChatMessage, ChannelPost, ContactProfile } from '../types/messenger';
 import { STICKER_PACKS } from './stickers';
 
@@ -678,49 +684,20 @@ if (import.meta.env.PROD) {
   });
 }
 
-const CREATED_GROUPS_KEY = 'nova_created_groups';
-const CREATED_GROUP_HISTORIES_KEY = 'nova_created_group_histories';
-
 export function loadCreatedGroups(): ChatItem[] {
-  try {
-    const raw = localStorage.getItem(CREATED_GROUPS_KEY);
-    if (!raw) return [];
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed.filter((item): item is ChatItem =>
-      typeof item === 'object' && item !== null && typeof (item as ChatItem).id === 'string',
-    );
-  } catch {
-    return [];
-  }
+  return getCreatedGroups();
 }
 
 export function saveCreatedGroups(groups: ChatItem[]): void {
-  try {
-    localStorage.setItem(CREATED_GROUPS_KEY, JSON.stringify(groups));
-  } catch {
-    /* ignore */
-  }
+  setCreatedGroups(groups);
 }
 
 export function loadCreatedGroupHistories(): Record<string, ChatMessage[]> {
-  try {
-    const raw = localStorage.getItem(CREATED_GROUP_HISTORIES_KEY);
-    if (!raw) return {};
-    const parsed: unknown = JSON.parse(raw);
-    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return {};
-    return parsed as Record<string, ChatMessage[]>;
-  } catch {
-    return {};
-  }
+  return getCreatedGroupHistories();
 }
 
 export function saveCreatedGroupHistories(histories: Record<string, ChatMessage[]>): void {
-  try {
-    localStorage.setItem(CREATED_GROUP_HISTORIES_KEY, JSON.stringify(histories));
-  } catch {
-    /* ignore */
-  }
+  setCreatedGroupHistories(histories);
 }
 
 export function registerCreatedGroups(): void {
