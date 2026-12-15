@@ -753,17 +753,10 @@ export class EncryptedDatabase {
       }
       if (!payload || typeof payload !== 'object') continue;
       const envelope = payload as { kind?: unknown; message?: unknown; storageKey?: unknown };
-      if (envelope.kind === 'chat-message-deleted-v1') {
-        const key = envelope.storageKey;
-        if (key !== undefined) {
-          if (typeof key !== 'string' || key.length > 256 ||
-              !(key.startsWith('received_attachment_v2:') || key.startsWith('received_attachment_v1:'))) {
-            throw new Error('Invalid attachment tombstone reference.');
-          }
-          referenced.add(key);
-        }
-        continue;
-      }
+      // Deleted-message tombstones represent pending deletion, not live
+      // ownership. Counting them as references would make two cleanup jobs
+      // for the same attachment keep each other alive indefinitely.
+      if (envelope.kind === 'chat-message-deleted-v1') continue;
       const message = envelope.kind === 'chat-message-v1'
         ? envelope.message
         : (envelope.message && typeof envelope.message === 'object' ? envelope.message : payload);
