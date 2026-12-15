@@ -136,6 +136,10 @@ export default function App() {
     clearCache();
   }, [identity?.fingerprint, isLocked, secureStorage, dbAvailable]);
 
+
+  const premium = isPremium();
+  const [onboardingDone, setOnboardingDone] = useState(() => isOnboardingComplete());
+
   // Retry durable chat-deletion cleanup after the encrypted vault is unlocked.
   // Failed jobs remain encrypted in IndexedDB and are safe to retry on next boot.
   useEffect(() => {
@@ -156,9 +160,6 @@ export default function App() {
     void recoverCleanup();
     return () => { cancelled = true; };
   }, [onboardingDone, dbAvailable, secureStorage, isLocked]);
-
-  const premium = isPremium();
-  const [onboardingDone, setOnboardingDone] = useState(() => isOnboardingComplete());
 
   // Bots track (docs/bots-roadmap.md §B2): one session per app lifetime.
   // With VITE_NOVA_BOTS=false the UI never receives a session, so the feature
