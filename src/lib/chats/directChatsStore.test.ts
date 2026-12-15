@@ -1,5 +1,13 @@
-import { describe, expect, it } from 'vitest';
-import { normalizeDirectFingerprint, parseDirectChatInput } from './directChatsStore';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { dbInstance } from '../storage/db';
+import {
+  createOrGetDirectChat,
+  hydrateDirectChats,
+  listDirectChats,
+  normalizeDirectFingerprint,
+  parseDirectChatInput,
+  resetDirectChatsStore,
+} from './directChatsStore';
 
 const fingerprint = 'nova_pk_0123456789abcdef';
 
@@ -43,5 +51,70 @@ describe('directChatsStore input parsing', () => {
     expect(parseDirectChatInput(
       `nova://invite?fp=${fingerprint}&handle=%00alice`,
     )?.handle).toBe('alice');
+  });
+});
+
+describe('directChatsStore encrypted persistence', () => {
+  afterEach(() => {
+    resetDirectChatsStore();
+    vi.restoreAllMocks();
+  });
+
+  it('stores a new direct chat under the direct:<fingerprint> key', async () => {
+    vi.spyOn(dbInstance, 'isReady').mockReturnValue(true);
+    const saveChat = vi.spyOn(dbInstance, 'saveChat').mockResolvedValue();
+
+    const chat = await createOrGetDirectChat(fingerprint);
+
+    expect(chat.id).toBe(fingerprint);
+    expect(chat.type).toBe('direct');
+    expect(saveChat).toHaveBeenCalledWith(`direct:${fingerprint}`, chat);
+    expect(listDirectChats()).toEqual([chat]);
+  });
+
+  it('does not create duplicate records for an existing fingerprint', async () => {
+    vi.spyOn(dbInstance, 'isReady').mockReturnValue(true);
+    const saveChat = vi.spyOn(dbInstance, 'saveChat').mockResolvedValue();
+
+    const first = await createOrGetDirectChat(fingerprint);
+    const second = await createOrGetDirectChat(`nova://invite?fp=${fingerprint}`);
+
+    expect(second).toBe(first);
+    expect(saveChat).toHaveBeenCalledTimes(1);
+  });
+
+  it('hydrates only valid direct-prefixed chat records', async () => {
+    vi.spyOn(dbInstance, 'isReady').mockReturnValue(true);
+    vi.spyOn(dbInstance, 'loadChats').mockResolvedValue([
+      {
+        id: `direct:${fingerprint}`,
+        value: {
+          id: fingerprint,
+          name: 'Alice',
+          avatar: '',
+          snippet: '',
+          time: '',
+          type: 'direct',
+        },
+      },
+      {
+        id: 'group:room',
+        value: { id: 'room', name: 'Room', type: 'group' },
+      },
+      {
+        id: `direct:nova_pk_invalid`,
+        value: { id: 'nova_pk_invalid', name: 'Invalid', type: 'direct' },
+      },
+    ] as never);
+
+    await hydrateDirectChats();
+
+    expect(listDirectChats().map((chat) => chat.id)).toEqual([fingerprint]);
+  });
+
+  it('fails closed when the encrypted vault is unavailable', async () => {
+    vi.spyOn(dbInstance, 'isReady').mockReturnValue(false);
+    await expect(createOrGetDirectChat(fingerprint)).rejects.toThrow(/vault/i);
+    expect(listDirectChats()).toEqual([]);
   });
 });
