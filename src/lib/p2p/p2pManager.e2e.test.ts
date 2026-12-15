@@ -1090,4 +1090,97 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     expect(sentPayloads[0]?.x3dh).toBeDefined();
   });
 
+
+  it('waits for an in-flight network send before committing cross-tab contact deletion', async () => {
+    const identity = await createAnonymousIdentity();
+    const remote = await createAnonymousIdentity();
+    const sendEnteredSignal = (() => {
+      let resolve!: () => void;
+      const promise = new Promise<void>((done) => { resolve = done; });
+      return { promise, resolve };
+    })();
+    const sendGate = (() => {
+      let resolve!: () => void;
+      const promise = new Promise<void>((done) => { resolve = done; });
+      return { promise, resolve };
+    })();
+    const lockQueues = new Map<string, Promise<void>>();
+    vi.stubGlobal('navigator', {
+      locks: {
+        async request<T>(name: string, callback: () => Promise<T>): Promise<T> {
+          const previous = lockQueues.get(name) ?? Promise.resolve();
+          let release!: () => void;
+          const gate = new Promise<void>((resolve) => { release = resolve; });
+          const tail = previous.then(() => gate);
+          lockQueues.set(name, tail);
+          await previous;
+          try {
+            return await callback();
+          } finally {
+            release();
+            if (lockQueues.get(name) === tail) lockQueues.delete(name);
+          }
+        },
+      },
+    });
+
+    let active = true;
+    const storage: P2PStorage = {
+      async loadPreKeyStore<T>() { return null; },
+      async savePreKeyStore() { /* no-op test key store */ },
+      async loadSession<T>() { return null; },
+      async saveSession() { /* outbound session bootstrap */ },
+      async loadPendingPayloads() { return null; },
+      async savePendingPayloads() { /* atomic outbox method below is used */ },
+      async saveSessionAndPendingPayloads() { /* durable ratchet/outbox commit */ },
+      async isPeerContactActive() { return active; },
+    };
+    const send = vi.fn(async () => {
+      sendEnteredSignal.resolve();
+      await sendGate.promise;
+    });
+    const sender = new P2PManager({
+      identity,
+      signaling: createSilentSignaling(),
+      storage,
+      transportManager: { send } as any,
+    });
+    const secondTab = new P2PManager({
+      identity,
+      signaling: createSilentSignaling(),
+      storage,
+      transportManager: { send } as any,
+    });
+    const remoteManager = new P2PManager({
+      identity: remote,
+      signaling: createSilentSignaling(),
+    });
+    managers.push(sender, secondTab, remoteManager);
+    await Promise.all([sender.initialize(), secondTab.initialize(), remoteManager.initialize()]);
+    sender.registerPeerBundle(remote.fingerprint, await remoteManager.getPreKeyBundle());
+
+    const sending = sender.sendMessage(remote.fingerprint, 'in-flight transport payload');
+    await sendEnteredSignal.promise;
+
+    let deletionCommitted = false;
+    const deleting = withChatLifecycleLock(remote.fingerprint, async () => {
+      active = false;
+      deletionCommitted = true;
+    });
+
+    // The network operation owns the shared lifecycle lock until its promise settles.
+    await Promise.resolve();
+    expect(deletionCommitted).toBe(false);
+    sendGate.resolve();
+    await deleting;
+    expect(deletionCommitted).toBe(true);
+    await expect(sending).resolves.toBe(false);
+
+    // A separate manager with a stale local view must re-check the encrypted
+    // contact index under the lock and must not start another transport send.
+    await expect(secondTab.sendMessage(remote.fingerprint, 'must be blocked'))
+      .rejects.toThrow(/contact has been removed/i);
+    expect(send).toHaveBeenCalledOnce();
+  });
+
 });
