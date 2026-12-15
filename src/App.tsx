@@ -106,7 +106,7 @@ import {
   nextJoinOutboxDelay,
 } from './lib/social/joinRequestRelay';
 import { chatRepository } from './lib/chats/chatRepository';
-import { persistIncomingDirectMessage } from './lib/chats/incomingDirectMessage';
+import { persistIncomingDirectMessage, resolveIncomingDirectChatId } from './lib/chats/incomingDirectMessage';
 import { isOnboardingComplete } from './lib/onboarding';
 import { useFocusTrap } from './lib/ui/useFocusTrap';
 const OnboardingWizard = lazy(() =>
@@ -320,8 +320,7 @@ export default function App() {
         // Non-bot chat text is forwarded to the active chat UI via a ref so
         // ChatScreen can render it without remounting this effect.
         onMessage: (fromFingerprint, text) => {
-          const chatId = Object.entries(peerFingerprintsRef.current)
-            .find(([, fp]) => fp === fromFingerprint)?.[0];
+          const chatId = resolveIncomingDirectChatId(fromFingerprint, peerFingerprintsRef.current);
           if (!chatId) return;
 
           let parsed: unknown;
