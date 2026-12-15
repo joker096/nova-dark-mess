@@ -70,6 +70,8 @@ export interface RatchetState {
   peerFingerprint: string | null;
   /** Generation of the session keys, incremented by coordinated re-keying. */
   sessionGeneration?: number;
+  /** Recent inbound packet IDs, committed with the ratchet to make retransmits idempotent. */
+  _p2pReceivedPacketIds?: string[];
 }
 
 export interface PreKeyBundleExtensions {
