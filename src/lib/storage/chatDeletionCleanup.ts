@@ -1,6 +1,7 @@
 import { dbInstance } from './db';
 import { EncryptedFileTransferPersistence } from './encryptedFileTransferPersistence';
 import { deleteReceivedAttachment } from '../../components/chat/attachmentPersistence';
+import { withChatLifecycleLock } from './chatLifecycleLock';
 
 const CLEANUP_PREFIX = 'chat_delete_cleanup_v1:';
 
@@ -170,15 +171,25 @@ export function processPendingChatDeletionCleanups(): Promise<number> {
               await deleteReceivedAttachment(storageKey, dbInstance);
             }
 
+            // A contact can be recreated while an old cleanup job is waiting.
+            // Serialize the existence check and destructive transfer cleanup with
+            // creation; if the new chat exists, retain the old cleanup intent.
+            let transferCleanupComplete = !job.transferCleanupPending;
             if (job.transferCleanupPending) {
-              await new EncryptedFileTransferPersistence(job.chatId).clearState();
+              transferCleanupComplete = await withChatLifecycleLock(job.chatId, async () => {
+                const chats = await dbInstance.loadChats<unknown>();
+                const recreated = chats.some((chat) => chat.id === `direct:${job.chatId}`);
+                if (recreated) return false;
+                await new EncryptedFileTransferPersistence(job.chatId).clearState();
+                return true;
+              });
             }
 
-            if (deferredAttachmentKeys.length > 0) {
+            if (deferredAttachmentKeys.length > 0 || !transferCleanupComplete) {
               await dbInstance.saveSetting(record.key, {
                 ...job,
                 attachmentKeys: deferredAttachmentKeys,
-                transferCleanupPending: false,
+                transferCleanupPending: !transferCleanupComplete,
               });
             } else {
               await dbInstance.deleteSetting(record.key);
