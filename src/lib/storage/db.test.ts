@@ -365,6 +365,7 @@ describe('EncryptedDatabase', () => {
       message: { text: 'hello' },
     });
     expect(await db.loadSession('p2p:nova_pk_0123456789abcdef')).toEqual({ ratchet: 'advanced' });
+    expect(await db.loadPreKeyStore('self')).toEqual({ signedPreKey: { keyId: 1 }, oneTimePreKeys: [] });
     expect(await db.loadSession('nova_pk_0123456789abcdef')).toBeNull();
   });
 
