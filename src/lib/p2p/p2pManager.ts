@@ -598,7 +598,7 @@ export class P2PManager {
           await this.loadSession(peer, true);
           if (this.storage.loadPendingPayloads) {
             const saved = await this.storage.loadPendingPayloads(this.pendingPayloadStorageKey(peer));
-            if (Array.isArray(saved)) peer.pendingPayloads = saved;
+            peer.pendingPayloads = Array.isArray(saved) ? saved : [];
             peer.pendingPayloadsLoaded = true;
           }
         }
