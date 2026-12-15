@@ -62,34 +62,34 @@ export async function persistIncomingDirectMessage(
       throw new Error('P2P contact has been removed; incoming message was not persisted.');
     }
 
-  const createdAt = Date.now();
-  const message: ChatMessage = {
-    id: createMessageId(createdAt),
-    senderId: 'other',
-    text,
-    time: new Date(createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    createdAt,
-    isRead: false,
-  };
+    const createdAt = Date.now();
+    const message: ChatMessage = {
+      id: createMessageId(createdAt),
+      senderId: 'other',
+      text,
+      time: new Date(createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      createdAt,
+      isRead: false,
+    };
 
-  // Commit to encrypted storage first. Never announce a message to the UI as
-  // received when its durable encrypted write has failed.
-  await dbInstance.saveEncryptedMessageWithSessionKey(
-    chatId,
-    message.id,
-    JSON.stringify({ kind: 'chat-message-v1', message }),
-    `p2p:${fromFingerprint}`,
-    updatedSession,
-    undefined,
-    updatedPreKeyStore,
-  );
-  chatRepository.appendMessages(chatId, [message]);
+    // Commit to encrypted storage first. Never announce a message to the UI as
+    // received when its durable encrypted write has failed.
+    await dbInstance.saveEncryptedMessageWithSessionKey(
+      chatId,
+      message.id,
+      JSON.stringify({ kind: 'chat-message-v1', message }),
+      `p2p:${fromFingerprint}`,
+      updatedSession,
+      undefined,
+      updatedPreKeyStore,
+    );
+    chatRepository.appendMessages(chatId, [message]);
 
-  if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent<IncomingDirectMessageEvent>('nova:p2p:message', {
-      detail: { chatId, fromFingerprint, message },
-    }));
-  }
-  return message;
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent<IncomingDirectMessageEvent>('nova:p2p:message', {
+        detail: { chatId, fromFingerprint, message },
+      }));
+    }
+    return message;
   });
 }
