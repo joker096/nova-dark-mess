@@ -20,6 +20,7 @@ import {
 } from '../lib/crypto/ratchet';
 import { dbInstance } from '../lib/storage/db';
 import { hydrateCreatedGroups, resetCreatedGroupsStore } from '../lib/chats/createdGroupsStore';
+import { hydrateDirectChats, resetDirectChatsStore } from '../lib/chats/directChatsStore';
 import { hydrateChatListState, resetChatListState } from '../lib/chats/chatListState';
 import { hydrateImportedContacts, resetImportedContactsStore } from '../lib/contacts/importedContactsStore';
 import {
@@ -186,6 +187,7 @@ async function initializeVaultDatabase(passphrase: string, salt: Uint8Array): Pr
   await dbInstance.initializeWithKey(masterKey);
   // Load user-created groups from the vault and migrate legacy plaintext copies.
   await hydrateCreatedGroups(dbInstance).catch(() => undefined);
+  await hydrateDirectChats().catch(() => undefined);
   await hydrateChatListState(dbInstance).catch(() => undefined);
   await hydrateImportedContacts(dbInstance).catch(() => undefined);
 
@@ -896,6 +898,7 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         } catch (error) {
           dbInstance.close();
           resetCreatedGroupsStore();
+          resetDirectChatsStore();
           resetChatListState();
           resetImportedContactsStore();
           storageReadyRef.current = false;
