@@ -152,6 +152,8 @@ export function deleteDirectChat(fingerprintInput: string): Promise<boolean> {
   }
 
   const generation = storeGeneration;
+  // Invalidate every hydration snapshot that began before this delete request.
+  storeRevision += 1;
   const pendingCreate = pendingDirectChats.get(fingerprint);
   let tracked: Promise<void>;
   const deletion = Promise.resolve(pendingCreate)
