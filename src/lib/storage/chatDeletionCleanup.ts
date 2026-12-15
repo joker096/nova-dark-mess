@@ -35,7 +35,7 @@ function withCleanupLock<T>(key: string, operation: () => Promise<T>): Promise<T
   if (!locks) {
     return Promise.reject(new Error('Cross-context locking is unavailable; cleanup remains queued.'));
   }
-  return locks.request(`nova-chat-delete-cleanup:${key}`, operation);
+  return locks.request<T>(`nova-chat-delete-cleanup:${key}`, async () => await operation());
 }
 
 /**
