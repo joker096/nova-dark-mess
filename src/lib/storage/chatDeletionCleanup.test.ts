@@ -61,13 +61,22 @@ describe('pending chat deletion cleanup', () => {
     expect(state.jobs.has(jobKey)).toBe(false);
   });
 
-  it('retains an attachment that is still referenced by another chat', async () => {
+  it('retains a durable retry job while another chat still references an attachment', async () => {
     state.jobs.set(jobKey, job);
     state.referencedKeys.add('received_attachment_v2:transfer-1');
 
     await expect(processPendingChatDeletionCleanups()).resolves.toBe(1);
 
     expect(state.deleteAttachment).not.toHaveBeenCalled();
+    expect(state.clearState).toHaveBeenCalledTimes(1);
+    expect(state.jobs.get(jobKey)).toEqual({
+      ...job,
+      transferCleanupPending: false,
+    });
+
+    state.referencedKeys.clear();
+    await expect(processPendingChatDeletionCleanups()).resolves.toBe(1);
+    expect(state.deleteAttachment).toHaveBeenCalledTimes(1);
     expect(state.clearState).toHaveBeenCalledTimes(1);
     expect(state.jobs.has(jobKey)).toBe(false);
   });
