@@ -122,6 +122,7 @@ import { secureWipeMessage } from '../lib/security/secureWipe';
 import { getDraft, setDraft, clearDraft } from '../lib/messaging/drafts';
 import { dbInstance } from '../lib/storage/db';
 import { EncryptedFileTransferPersistence } from '../lib/storage/encryptedFileTransferPersistence';
+import { enqueueOrphanedChatAttachmentCleanup } from '../lib/storage/chatDeletionCleanup';
 import { cleanupOrphanedAttachmentChunks, createAttachmentObjectUrlFromChunks, createReceivedAttachmentMessageId, createReceivedAttachmentObjectUrl, deleteReceivedAttachment, persistReceivedAttachmentChunks } from './chat/attachmentPersistence';
 
 import {
@@ -597,7 +598,16 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             }
           }
           if (storageKey && messageRemoved) {
-            await deleteReceivedAttachment(storageKey).catch(() => undefined);
+            try {
+              await deleteReceivedAttachment(storageKey);
+            } catch (cleanupError) {
+              // Chat deletion may have snapshotted its attachment inventory
+              // before this transfer committed its manifest. Preserve a
+              // separate encrypted retry job instead of silently leaking it.
+              await enqueueOrphanedChatAttachmentCleanup(chatId, storageKey).catch((queueError) => {
+                console.error('Orphaned received attachment cleanup could not be queued:', cleanupError, queueError);
+              });
+            }
           }
           throw error;
         }
