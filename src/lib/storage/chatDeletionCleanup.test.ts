@@ -171,6 +171,16 @@ describe('pending chat deletion cleanup', () => {
     expect(state.clearState).not.toHaveBeenCalled();
   });
 
+  it('accepts and deletes chat-scoped v3 attachment keys from durable cleanup jobs', async () => {
+    const scopedKey = 'received_attachment_v3:chat-A:transfer-1';
+    state.jobs.set(jobKey, { ...job, attachmentKeys: [scopedKey] });
+
+    await expect(processPendingChatDeletionCleanups()).resolves.toBe(1);
+
+    expect(state.deleteAttachment).toHaveBeenCalledWith(scopedKey, expect.anything());
+    expect(state.jobs.has(jobKey)).toBe(false);
+  });
+
   it('does not delete records for malformed cleanup jobs', async () => {
     state.jobs.set(jobKey, { ...job, attachmentKeys: ['p2p_pending:some-other-record'] });
 
