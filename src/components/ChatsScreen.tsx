@@ -720,7 +720,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
     try {
       await Promise.all(chatIds.map(async (chatId) => {
         if (normalizeDirectFingerprint(chatId)) {
-          await deleteDirectChat(chatId);
+          await deleteDirectChat(chatId, localFingerprint ?? '');
         }
         chatRepository.deleteHistory(chatId);
       }));
