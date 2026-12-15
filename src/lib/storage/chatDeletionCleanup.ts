@@ -50,59 +50,70 @@ export function processPendingChatDeletionCleanups(): Promise<number> {
     return cleanupInFlight;
   }
   if (!dbInstance.isReady()) return Promise.reject(new Error('Secure storage is locked.'));
+
   const run = (async () => {
     let completed = 0;
     const failures: unknown[] = [];
+
+    // A deletion may commit another job while this pass is running. Callers
+    // set cleanupRequested when they coalesce onto this promise; drain again.
     do {
       cleanupRequested = false;
       const jobs = await dbInstance.listSettingRecords(CLEANUP_PREFIX);
+
       for (const record of jobs) {
-      if (!record.key.startsWith(CLEANUP_PREFIX) || record.key.length > CLEANUP_PREFIX.length + 64) {
-        failures.push(new Error('Invalid chat cleanup job key.'));
-        continue;
-      }
-      try {
-        await withCleanupLock(record.key, async () => {
-          const job = await dbInstance.loadSetting<unknown>(record.key);
-          if (job === null) return;
-          if (!isPendingCleanup(job)) {
-            throw new Error('Invalid encrypted chat cleanup job; refusing unsafe cleanup.');
-          }
-          const stillReferenced = await dbInstance.getReferencedAttachmentKeys();
-          const deferredAttachmentKeys: string[] = [];
-          for (const storageKey of [...new Set(job.attachmentKeys)]) {
-            // Attachment keys are content-addressed by transfer ID rather than
-            // chat ID. Keep a durable retry entry if another live message owns it.
-            if (stillReferenced.has(storageKey)) {
-              deferredAttachmentKeys.push(storageKey);
-              continue;
+        if (!record.key.startsWith(CLEANUP_PREFIX) || record.key.length > CLEANUP_PREFIX.length + 64) {
+          failures.push(new Error('Invalid chat cleanup job key.'));
+          continue;
+        }
+
+        try {
+          await withCleanupLock(record.key, async () => {
+            const job = await dbInstance.loadSetting<unknown>(record.key);
+            if (job === null) return;
+            if (!isPendingCleanup(job)) {
+              throw new Error('Invalid encrypted chat cleanup job; refusing unsafe cleanup.');
             }
-            await deleteReceivedAttachment(storageKey, dbInstance);
-          }
-          if (job.transferCleanupPending) {
-            await new EncryptedFileTransferPersistence(job.chatId).clearState();
-          }
-          if (deferredAttachmentKeys.length > 0) {
-            await dbInstance.saveSetting(record.key, {
-              ...job,
-              attachmentKeys: deferredAttachmentKeys,
-              transferCleanupPending: false,
-            });
-          } else {
-            await dbInstance.deleteSetting(record.key);
-          }
-          completed += 1;
-        });
-      } catch (error) {
-        failures.push(error);
-      }
+
+            const stillReferenced = await dbInstance.getReferencedAttachmentKeys();
+            const deferredAttachmentKeys: string[] = [];
+            for (const storageKey of [...new Set(job.attachmentKeys)]) {
+              // Attachment keys are content-addressed by transfer ID rather than
+              // chat ID. Keep a durable retry entry if another live message owns it.
+              if (stillReferenced.has(storageKey)) {
+                deferredAttachmentKeys.push(storageKey);
+                continue;
+              }
+              await deleteReceivedAttachment(storageKey, dbInstance);
+            }
+
+            if (job.transferCleanupPending) {
+              await new EncryptedFileTransferPersistence(job.chatId).clearState();
+            }
+
+            if (deferredAttachmentKeys.length > 0) {
+              await dbInstance.saveSetting(record.key, {
+                ...job,
+                attachmentKeys: deferredAttachmentKeys,
+                transferCleanupPending: false,
+              });
+            } else {
+              await dbInstance.deleteSetting(record.key);
+            }
+            completed += 1;
+          });
+        } catch (error) {
+          failures.push(error);
+        }
       }
     } while (cleanupRequested);
+
     if (failures.length > 0) {
       throw new AggregateError(failures, `Unable to finish ${failures.length} chat deletion cleanup job(s).`);
     }
     return completed;
   })();
+
   cleanupInFlight = run;
   void run.finally(() => {
     if (cleanupInFlight === run) cleanupInFlight = null;
