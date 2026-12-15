@@ -627,6 +627,34 @@ describe('encrypted received attachment persistence', () => {
     create.mockRestore();
   });
 
+  it('restores Blob URLs from chat-scoped v3 attachment keys after reopening a chat', async () => {
+    const store = createStore();
+    const bytes = new Uint8Array([10, 20, 30, 40]);
+    const key = await persistReceivedAttachmentChunks(
+      'same-transfer',
+      'chat-file.bin',
+      'application/octet-stream',
+      [bytes],
+      bytes.length,
+      store,
+      'chat-A',
+    );
+    const create = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:chat-scoped-attachment');
+
+    const restored = await createReceivedAttachmentObjectUrl(key, store);
+
+    expect(key).toBe(attachmentStorageKey('same-transfer', 'chat-A'));
+    expect(restored).toEqual({
+      name: 'chat-file.bin',
+      mimeType: 'application/octet-stream',
+      url: 'blob:chat-scoped-attachment',
+    });
+    const blob = create.mock.calls[0][0] as Blob;
+    expect(blob.size).toBe(bytes.byteLength);
+    expect(blob.type).toBe('application/octet-stream');
+    create.mockRestore();
+  });
+
   it('creates a downloadable object URL with the requested MIME type', () => {
     const create = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:test-attachment');
     const url = createAttachmentObjectUrl(new Uint8Array([1, 2]), 'image/png');
