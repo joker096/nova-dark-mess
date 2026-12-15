@@ -656,7 +656,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
   const handleDeleteChat = async (chatId: string) => {
     try {
       if (normalizeDirectFingerprint(chatId)) {
-        await deleteDirectChat(chatId);
+        await deleteDirectChat(chatId, localFingerprint ?? '');
       }
       chatRepository.deleteHistory(chatId);
       setArchivedChatIds((prev) => {
