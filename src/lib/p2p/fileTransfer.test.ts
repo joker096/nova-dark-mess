@@ -1317,6 +1317,49 @@ describe('FileTransferManager persistence (cross-restart resumption)', () => {
       .rejects.toThrow(/being removed/i);
   });
 
+  it('aborts and drains an in-flight incoming finalization before clearing transfer state', async () => {
+    const senderTransport = vi.fn();
+    const sender = new FileTransferManager({ chunkSize: 4, sendToPeer: senderTransport });
+    await sender.startTransfer('receiver', 'incoming.bin', encoder.encode('data'));
+    const messages = senderTransport.mock.calls.map(([, message]) => message as FileTransferMessage);
+    const meta = messages.find((message) => message.type === 'file_meta');
+    const chunk = messages.find((message) => message.type === 'file_chunk');
+    if (!meta || meta.type !== 'file_meta' || !chunk || chunk.type !== 'file_chunk') {
+      throw new Error('Sender did not produce a complete test transfer');
+    }
+
+    const persistence = makePersistence();
+    const receiverTransport = vi.fn();
+    let releaseFinalization!: () => void;
+    let finalizationStarted!: () => void;
+    const finalizationGate = new Promise<void>((resolve) => { releaseFinalization = resolve; });
+    const finalizationStartedPromise = new Promise<void>((resolve) => { finalizationStarted = resolve; });
+    let finalizationSignal: AbortSignal | null = null;
+    const receiver = new FileTransferManager({
+      chunkSize: 4,
+      persistence,
+      sendToPeer: receiverTransport,
+      onCompleteChunks: async (result) => {
+        finalizationSignal = result.signal;
+        finalizationStarted();
+        await finalizationGate;
+      },
+    });
+    await receiver.handleIncoming('peer', meta);
+    const incomingChunk = receiver.handleIncoming('peer', chunk);
+    await finalizationStartedPromise;
+
+    const clearing = receiver.clearAllTransfers();
+    expect(finalizationSignal?.aborted).toBe(true);
+    releaseFinalization();
+    await incomingChunk;
+    await clearing;
+
+    expect(receiver.getAllTransferIds()).toEqual([]);
+    expect(receiverTransport.mock.calls.some(([, message]) => message.type === 'file_complete')).toBe(false);
+    expect(persistence.clearState).toHaveBeenCalledOnce();
+  });
+
   it('persists mutations that happen while a previous snapshot is still saving', async () => {
     let stored: SerializedTransferState | null = null;
     let releaseFirstSave!: () => void;
