@@ -148,13 +148,16 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     const identity = await createAnonymousIdentity();
     const remote = await createAnonymousIdentity();
     const freshSession = { marker: 'fresh-session' };
-    const freshPayload = {
+    const freshPayload: RatchetMessagePayload = {
+      version: 2,
       senderFingerprint: identity.fingerprint,
       recipientFingerprint: remote.fingerprint,
       ephemeralPublicKey: 'ephemeral',
       sequenceNumber: 7,
-      ciphertext: 'ciphertext',
-    } as RatchetMessagePayload;
+      previousChainLength: 0,
+      encryptedContent: { ciphertext: 'ciphertext', iv: 'initialization-vector' },
+      timestamp: 1,
+    };
     const storage = {
       async loadSession() { return freshSession; },
       async loadPendingPayloads() { return [freshPayload]; },
