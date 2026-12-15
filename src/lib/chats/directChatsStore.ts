@@ -183,11 +183,15 @@ export function deleteDirectChat(fingerprintInput: string, localFingerprintInput
         await Promise.all(prepare);
         await Promise.all(waits);
       }
-      await dbInstance.deleteChatData(
-        fingerprint,
-        `p2p:${fingerprint}`,
-        `p2p_pending:${localFingerprint}:${fingerprint}`,
-        `${DIRECT_CHAT_KEY_PREFIX}${fingerprint}`,
+      // Serialize the durable delete commit with cross-tab contact creation
+      // and deferred cleanup for this fingerprint.
+      await withChatLifecycleLock(fingerprint, () =>
+        dbInstance.deleteChatData(
+          fingerprint,
+          `p2p:${fingerprint}`,
+          `p2p_pending:${localFingerprint}:${fingerprint}`,
+          `${DIRECT_CHAT_KEY_PREFIX}${fingerprint}`,
+        ),
       );
       // The durable cleanup job is already committed. Run it now when possible;
       // App startup also retries it if this attempt is interrupted or unavailable.
