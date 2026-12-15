@@ -91,7 +91,12 @@ export function createOrGetDirectChat(input: string): Promise<ChatItem> {
   if (deleting) return deleting.then(() => createOrGetDirectChat(input));
 
   const existing = directChats.get(parsed.fingerprint);
-  if (existing) return Promise.resolve(existing);
+  if (existing) {
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('nova:direct-chat-added', { detail: { fingerprint: parsed.fingerprint } }));
+    }
+    return Promise.resolve(existing);
+  }
 
   // Keep an in-flight write tracked across reset. A new unlocked session must
   // not race a second write against an older transaction for the same key.
