@@ -1,6 +1,7 @@
 import type { ChatMessage } from '../../types/messenger';
 import { chatRepository } from './chatRepository';
 import { dbInstance } from '../storage/db';
+import { withChatLifecycleLock } from '../storage/chatLifecycleLock';
 
 export function resolveIncomingDirectChatId(
   fromFingerprint: string,
@@ -43,6 +44,23 @@ export async function persistIncomingDirectMessage(
   if (!dbInstance.isReady()) {
     throw new Error('Encrypted vault is unavailable; incoming message was not persisted.');
   }
+  if (chatId !== fromFingerprint) {
+    throw new Error('Incoming direct message has a non-canonical chat ID; refusing unsafe persistence.');
+  }
+
+  return withChatLifecycleLock(fromFingerprint, async () => {
+    if (!dbInstance.isReady()) {
+      throw new Error('Encrypted vault is unavailable; incoming message was not persisted.');
+    }
+    const contact = await dbInstance.loadChat<unknown>(`direct:${fromFingerprint}`);
+    if (
+      !contact ||
+      typeof contact !== 'object' ||
+      (contact as { id?: unknown }).id !== fromFingerprint ||
+      (contact as { type?: unknown }).type !== 'direct'
+    ) {
+      throw new Error('P2P contact has been removed; incoming message was not persisted.');
+    }
 
   const createdAt = Date.now();
   const message: ChatMessage = {
@@ -73,4 +91,5 @@ export async function persistIncomingDirectMessage(
     }));
   }
   return message;
+  });
 }
