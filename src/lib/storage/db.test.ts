@@ -184,6 +184,30 @@ describe('EncryptedDatabase', () => {
     });
   });
 
+  it('finds attachment keys still referenced by other chats and deletion tombstones', async () => {
+    const db = await openDb();
+    const targetChat = 'nova_pk_0123456789abcdef';
+    const otherChat = 'nova_pk_fedcba9876543210';
+    const sharedKey = 'received_attachment_v2:shared-transfer';
+    const tombstoneKey = 'received_attachment_v1:legacy-transfer';
+    await db.saveEncryptedMessage(targetChat, 'target-file', JSON.stringify({
+      kind: 'chat-message-v1',
+      message: {
+        id: 'target-file',
+        senderId: 'other',
+        time: '12:00',
+        document: { storageKey: sharedKey },
+      },
+    }));
+    await db.saveEncryptedMessage(otherChat, 'other-file', JSON.stringify({
+      kind: 'chat-message-deleted-v1',
+      id: 'other-file',
+      storageKey: tombstoneKey,
+    }));
+
+    await expect(db.getReferencedAttachmentKeys()).resolves.toEqual(new Set([sharedKey, tombstoneKey]));
+  });
+
   it('fails closed on malformed attachment references before deleting chat data', async () => {
     const db = await openDb();
     const chatId = 'nova_pk_0123456789abcdef';
