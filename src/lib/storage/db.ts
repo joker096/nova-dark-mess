@@ -562,6 +562,27 @@ export class EncryptedDatabase {
     return this.putEncryptedRecord(STORE_SETTINGS, key, JSON.stringify(value));
   }
 
+  /** Persist the P2P retry queue while honoring per-peer deletion epochs. */
+  public async savePendingPayloads(key: string, payloads: unknown[]): Promise<void> {
+    const match = /^p2p_pending:[^:]+:(nova_pk_[0-9a-f]{16})$/i.exec(key);
+    if (!match) throw new Error('Invalid P2P pending-payload storage key.');
+    if (payloads.length === 0) return this.deleteSetting(key);
+    const chatId = match[1].toLowerCase();
+    const db = this.db;
+    const masterKey = this.masterKey;
+    if (!db || !masterKey) throw new Error('DB not initialized');
+    const chatWriteEpoch = this.captureChatWriteEpoch(chatId);
+    const encryptedData = await encryptAESGCM(JSON.stringify(payloads), masterKey);
+    this.assertChatWriteEpoch(chatId, chatWriteEpoch, db, masterKey);
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_SETTINGS, 'readwrite');
+      tx.objectStore(STORE_SETTINGS).put({ key, encryptedData, updatedAt: Date.now() } satisfies StoredEncryptedRecord);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error ?? new Error('P2P pending-payload write transaction aborted'));
+    });
+  }
+
   public async loadSetting<T>(key: string): Promise<T | null> {
     const value = await this.getEncryptedRecord(STORE_SETTINGS, key);
     return value ? (JSON.parse(value) as T) : null;
@@ -595,12 +616,17 @@ export class EncryptedDatabase {
    * Atomically removes one chat's encrypted message rows, ratchet session,
    * and chat-index entry. The message index scopes deletion to this chat only.
    */
-  public deleteChatData(chatId: string, chatRecordKey: string): Promise<void> {
+  public deleteChatData(chatId: string, sessionKey: string, pendingKey: string, chatRecordKey: string): Promise<void> {
     const db = this.db;
     if (!db || !this.masterKey) return Promise.reject(new Error('DB not initialized'));
-    if (this.deletingChats.has(chatId)) return Promise.reject(new Error('Chat data deletion is already in progress.'));
-    this.deletingChats.add(chatId);
-    this.chatWriteEpochs.set(chatId, (this.chatWriteEpochs.get(chatId) ?? 0) + 1);
+    const writeKeys = [...new Set([chatId, sessionKey])];
+    if (writeKeys.some((key) => this.deletingChats.has(key))) {
+      return Promise.reject(new Error('Chat data deletion is already in progress.'));
+    }
+    writeKeys.forEach((key) => {
+      this.deletingChats.add(key);
+      this.chatWriteEpochs.set(key, (this.chatWriteEpochs.get(key) ?? 0) + 1);
+    });
 
     return new Promise((resolve, reject) => {
       let tx: IDBTransaction;
@@ -608,12 +634,12 @@ export class EncryptedDatabase {
       const finish = (error?: unknown) => {
         if (settled) return;
         settled = true;
-        this.deletingChats.delete(chatId);
+        writeKeys.forEach((key) => this.deletingChats.delete(key));
         if (error !== undefined) reject(error);
         else resolve();
       };
       try {
-        tx = db.transaction([STORE_MESSAGES, STORE_SESSIONS, STORE_CHATS], 'readwrite');
+        tx = db.transaction([STORE_MESSAGES, STORE_SESSIONS, STORE_CHATS, STORE_SETTINGS], 'readwrite');
         const messages = tx.objectStore(STORE_MESSAGES);
         const index = messages.index('chatId');
         const cursorRequest = index.openCursor(IDBKeyRange.only(chatId));
@@ -628,7 +654,8 @@ export class EncryptedDatabase {
           finish(cursorRequest.error ?? new Error('Could not enumerate chat messages for deletion.'));
         };
 
-        tx.objectStore(STORE_SESSIONS).delete(chatId);
+        tx.objectStore(STORE_SESSIONS).delete(sessionKey);
+        tx.objectStore(STORE_SETTINGS).delete(pendingKey);
         tx.objectStore(STORE_CHATS).delete(chatRecordKey);
         tx.oncomplete = () => finish();
         tx.onerror = () => finish(tx.error ?? new Error('Chat data deletion transaction failed.'));
