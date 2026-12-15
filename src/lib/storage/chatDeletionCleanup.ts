@@ -107,8 +107,8 @@ export function processPendingChatDeletionCleanups(): Promise<number> {
             const stillReferenced = await dbInstance.getReferencedAttachmentKeys();
             const deferredAttachmentKeys: string[] = [];
             for (const storageKey of [...new Set(job.attachmentKeys)]) {
-              // Attachment keys are // V3 keys are scoped to a chat; legacy V1/V2 keys may still be shared. Keep a durable retry entry while any live message references the exact key.
-              // chat ID. Keep a durable retry entry if another live message owns it.
+              // V3 keys are scoped to a chat; legacy V1/V2 keys may still be shared.
+              // Keep a durable retry entry while any live message references the exact key.
               if (stillReferenced.has(storageKey)) {
                 deferredAttachmentKeys.push(storageKey);
                 continue;
@@ -146,6 +146,11 @@ export function processPendingChatDeletionCleanups(): Promise<number> {
   cleanupInFlight = run;
   void run.finally(() => {
     if (cleanupInFlight === run) cleanupInFlight = null;
+    // A caller can arrive after the final do/while condition but before this
+    // promise's settlement callback. Do not lose that late cleanup request.
+    if (cleanupRequested && dbInstance.isReady()) {
+      void processPendingChatDeletionCleanups().catch(() => undefined);
+    }
   }).catch(() => undefined);
   return run;
 }
