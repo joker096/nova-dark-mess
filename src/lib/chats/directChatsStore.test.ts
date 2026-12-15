@@ -11,6 +11,7 @@ import {
 } from './directChatsStore';
 
 const fingerprint = 'nova_pk_0123456789abcdef';
+const localFingerprint = 'nova_pk_aaaaaaaaaaaaaaaa';
 
 describe('directChatsStore input parsing', () => {
   it('accepts a canonical fingerprint and normalizes its case', () => {
@@ -193,9 +194,9 @@ describe('directChatsStore encrypted persistence', () => {
     const deleteChat = vi.spyOn(dbInstance, 'deleteChatData').mockResolvedValue(undefined);
     await createOrGetDirectChat(fingerprint);
 
-    await expect(deleteDirectChat(fingerprint)).resolves.toBe(true);
+    await expect(deleteDirectChat(fingerprint, localFingerprint)).resolves.toBe(true);
 
-    expect(deleteChat).toHaveBeenCalledWith(fingerprint, `direct:${fingerprint}`);
+    expect(deleteChat).toHaveBeenCalledWith(fingerprint, `p2p:${fingerprint}`, `p2p_pending:${localFingerprint}:${fingerprint}`, `direct:${fingerprint}`);
     expect(listDirectChats()).toEqual([]);
   });
 
@@ -208,10 +209,10 @@ describe('directChatsStore encrypted persistence', () => {
     await createOrGetDirectChat(fingerprint);
     const other = await createOrGetDirectChat(otherFingerprint);
 
-    await deleteDirectChat(fingerprint);
+    await deleteDirectChat(fingerprint, localFingerprint);
 
     expect(deleteChat).toHaveBeenCalledTimes(1);
-    expect(deleteChat).toHaveBeenCalledWith(fingerprint, `direct:${fingerprint}`);
+    expect(deleteChat).toHaveBeenCalledWith(fingerprint, `p2p:${fingerprint}`, `p2p_pending:${localFingerprint}:${fingerprint}`, `direct:${fingerprint}`);
     expect(listDirectChats()).toEqual([other]);
   });
 
@@ -225,7 +226,7 @@ describe('directChatsStore encrypted persistence', () => {
 
     const creation = createOrGetDirectChat(fingerprint);
     await Promise.resolve();
-    const deletion = deleteDirectChat(fingerprint);
+    const deletion = deleteDirectChat(fingerprint, localFingerprint);
     await Promise.resolve();
     expect(deleteChat).not.toHaveBeenCalled();
 
@@ -247,7 +248,7 @@ describe('directChatsStore encrypted persistence', () => {
 
     await createOrGetDirectChat(fingerprint);
     const hydration = hydrateDirectChats();
-    await deleteDirectChat(fingerprint);
+    await deleteDirectChat(fingerprint, localFingerprint);
     finishLoad([{
       id: `direct:${fingerprint}`,
       value: {
@@ -275,7 +276,7 @@ describe('directChatsStore encrypted persistence', () => {
     );
 
     await createOrGetDirectChat(fingerprint);
-    const deletion = deleteDirectChat(fingerprint);
+    const deletion = deleteDirectChat(fingerprint, localFingerprint);
     await Promise.resolve();
     const recreation = createOrGetDirectChat(fingerprint);
     finishDelete();
@@ -291,7 +292,7 @@ describe('directChatsStore encrypted persistence', () => {
     vi.spyOn(dbInstance, 'deleteChatData').mockRejectedValue(new Error('transaction aborted'));
     const chat = await createOrGetDirectChat(fingerprint);
 
-    await expect(deleteDirectChat(fingerprint)).rejects.toThrow(/transaction aborted/i);
+    await expect(deleteDirectChat(fingerprint, localFingerprint)).rejects.toThrow(/transaction aborted/i);
     expect(listDirectChats()).toEqual([chat]);
   });
 
