@@ -271,13 +271,13 @@ describe('directChatsStore encrypted persistence', () => {
     vi.spyOn(dbInstance, 'isReady').mockReturnValue(true);
     vi.spyOn(dbInstance, 'saveChat').mockResolvedValue(undefined);
     let finishDelete!: () => void;
-    vi.spyOn(dbInstance, 'deleteChatData').mockImplementation(
+    const deleteChatData = vi.spyOn(dbInstance, 'deleteChatData').mockImplementation(
       () => new Promise<void>((resolve) => { finishDelete = resolve; }),
     );
 
     await createOrGetDirectChat(fingerprint);
     const deletion = deleteDirectChat(fingerprint, localFingerprint);
-    await Promise.resolve();
+    await vi.waitFor(() => expect(deleteChatData).toHaveBeenCalledTimes(1));
     const recreation = createOrGetDirectChat(fingerprint);
     finishDelete();
     await deletion;
