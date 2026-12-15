@@ -62,7 +62,11 @@ export function processPendingChatDeletionCleanups(): Promise<number> {
           if (!isPendingCleanup(job)) {
             throw new Error('Invalid encrypted chat cleanup job; refusing unsafe cleanup.');
           }
+          const stillReferenced = await dbInstance.getReferencedAttachmentKeys();
           for (const storageKey of [...new Set(job.attachmentKeys)]) {
+            // Attachment keys are content-addressed by transfer ID rather than
+            // chat ID. Preserve any key still referenced by another chat.
+            if (stillReferenced.has(storageKey)) continue;
             await deleteReceivedAttachment(storageKey, dbInstance);
           }
           await new EncryptedFileTransferPersistence(job.chatId).clearState();
