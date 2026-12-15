@@ -84,9 +84,10 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     // Alice sends a message; it goes through the relay (WebRTC channel is not
     // connected in this harness, so the relay path is exercised).
     const ok = await aliceManager.sendMessage(bob.fingerprint, 'hello, real p2p');
-    expect(ok).toBe(true);
+    expect(ok).toBe(false); // Transport acceptance is not recipient delivery.
 
     await waitFor(() => bobInbox.length === 1);
+    await waitFor(() => (aliceManager as any).peers.get(bob.fingerprint).pendingPayloads.length === 0);
     expect(bobInbox[0]).toBe('hello, real p2p');
   });
 
@@ -129,9 +130,9 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     aliceManager.registerPeerBundle(bob.fingerprint, await bobManager.getPreKeyBundle());
     bobManager.registerPeerBundle(alice.fingerprint, await aliceManager.getPreKeyBundle());
 
-    expect(await aliceManager.sendMessage(bob.fingerprint, 'first')).toBe(true);
+    expect(await aliceManager.sendMessage(bob.fingerprint, 'first')).toBe(false);
     await firstStarted;
-    expect(await aliceManager.sendMessage(bob.fingerprint, 'second')).toBe(true);
+    expect(await aliceManager.sendMessage(bob.fingerprint, 'second')).toBe(false);
 
     // The second ratchet packet must wait behind the first message's durable
     // commit callback, rather than decrypting against the same old session.
@@ -182,7 +183,7 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     aliceManager.registerPeerBundle(bob.fingerprint, await bobManager.getPreKeyBundle());
     bobManager.registerPeerBundle(alice.fingerprint, await aliceManager.getPreKeyBundle());
 
-    expect(await aliceManager.sendMessage(bob.fingerprint, 'incoming')).toBe(true);
+    expect(await aliceManager.sendMessage(bob.fingerprint, 'incoming')).toBe(false);
     await incomingStart;
 
     let replyFinished = false;
@@ -259,8 +260,9 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     aliceManager.registerPeerBundle(bob.fingerprint, bobBundleBeforeRestart);
     bobManager.registerPeerBundle(alice.fingerprint, aliceBundleBeforeRestart);
 
-    expect(await aliceManager.sendMessage(bob.fingerprint, 'before restart')).toBe(true);
+    expect(await aliceManager.sendMessage(bob.fingerprint, 'before restart')).toBe(false);
     await waitFor(() => bobInbox.length === 1);
+    await waitFor(() => (aliceManager as any).peers.get(bob.fingerprint).pendingPayloads.length === 0);
     expect(alicePersistence.sessions.has(`p2p:${bob.fingerprint}`)).toBe(true);
     expect(bobPersistence.sessions.has(`p2p:${alice.fingerprint}`)).toBe(true);
     expect(alicePersistence.prekeys.has('self')).toBe(true);
@@ -304,8 +306,9 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
 
     aliceManager.registerPeerBundle(bob.fingerprint, bobBundleAfterRestart);
     bobManager.registerPeerBundle(alice.fingerprint, aliceBundleAfterRestart);
-    expect(await aliceManager.sendMessage(bob.fingerprint, 'after restart')).toBe(true);
+    expect(await aliceManager.sendMessage(bob.fingerprint, 'after restart')).toBe(false);
     await waitFor(() => bobInbox.length === 2);
+    await waitFor(() => (aliceManager as any).peers.get(bob.fingerprint).pendingPayloads.length === 0);
     expect(bobInbox).toEqual(['before restart', 'after restart']);
   });
 
