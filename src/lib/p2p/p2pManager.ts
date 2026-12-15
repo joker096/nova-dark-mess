@@ -516,7 +516,7 @@ export class P2PManager {
     return this.createOutboundSession(peer);
   }
 
-  private enqueueIncomingPayload(
+  private async enqueueIncomingPayload(
     peerFingerprint: string,
     payload: RatchetMessagePayload,
   ): Promise<void> {
