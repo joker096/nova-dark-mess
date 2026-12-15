@@ -7,6 +7,7 @@ const FINGERPRINT_PATTERN = /^nova_pk_[0-9a-f]{16}$/i;
 
 const directChats = new Map<string, ChatItem>();
 const pendingDirectChats = new Map<string, Promise<ChatItem>>();
+const pendingDirectChatDeletes = new Map<string, Promise<void>>();
 // Vault epoch invalidates work across lock/reset. Hydration requests and store
 // mutations have independent versions so they cannot cancel one another.
 let storeGeneration = 0;
@@ -86,6 +87,9 @@ export function createOrGetDirectChat(input: string): Promise<ChatItem> {
     return Promise.reject(new Error('Unlock the encrypted vault before adding a P2P contact.'));
   }
 
+  const deleting = pendingDirectChatDeletes.get(parsed.fingerprint);
+  if (deleting) return deleting.then(() => createOrGetDirectChat(input));
+
   const existing = directChats.get(parsed.fingerprint);
   if (existing) return Promise.resolve(existing);
 
@@ -129,6 +133,54 @@ export function createOrGetDirectChat(input: string): Promise<ChatItem> {
   });
   pendingDirectChats.set(parsed.fingerprint, tracked);
   return tracked;
+}
+
+
+/**
+ * Delete one personal P2P contact from the encrypted chat index.
+ * Deletion is serialized against creation for the same fingerprint and
+ * invalidates any hydration snapshot that started before the commit.
+ */
+export function deleteDirectChat(fingerprintInput: string): Promise<boolean> {
+  const fingerprint = normalizeDirectFingerprint(fingerprintInput);
+  if (!fingerprint) return Promise.resolve(false);
+
+  const existingDelete = pendingDirectChatDeletes.get(fingerprint);
+  if (existingDelete) return existingDelete.then(() => true);
+  if (!dbInstance.isReady()) {
+    return Promise.reject(new Error('Unlock the encrypted vault before deleting a P2P contact.'));
+  }
+
+  const generation = storeGeneration;
+  const pendingCreate = pendingDirectChats.get(fingerprint);
+  let tracked: Promise<void>;
+  const deletion = Promise.resolve(pendingCreate)
+    .catch(() => undefined)
+    .then(async () => {
+      if (generation !== storeGeneration || !dbInstance.isReady()) {
+        throw new Error('Encrypted vault was locked or reset before deleting the P2P contact.');
+      }
+
+      await dbInstance.deleteChat(`${DIRECT_CHAT_KEY_PREFIX}${fingerprint}`);
+
+      if (generation !== storeGeneration || !dbInstance.isReady()) {
+        throw new Error('Encrypted vault was locked or reset while deleting the P2P contact.');
+      }
+
+      directChats.delete(fingerprint);
+      storeRevision += 1;
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('nova:direct-chats-changed'));
+      }
+    });
+
+  tracked = deletion.finally(() => {
+    if (pendingDirectChatDeletes.get(fingerprint) === tracked) {
+      pendingDirectChatDeletes.delete(fingerprint);
+    }
+  });
+  pendingDirectChatDeletes.set(fingerprint, tracked);
+  return tracked.then(() => true);
 }
 
 /** Clears decrypted fingerprints and invalidates pending work when the vault is locked or reset. */
