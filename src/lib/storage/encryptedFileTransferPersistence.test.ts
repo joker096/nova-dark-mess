@@ -152,6 +152,8 @@ describe('EncryptedFileTransferPersistence', () => {
   it('removes the active index before clearing current generation metadata', async () => {
     const persistence = new EncryptedFileTransferPersistence('chat-A');
     await persistence.saveState(state({ '0': 'YWJjZA==', '1': 'ZWZnaA==' }));
+    const indexKey = [...records.keys()].find((key) => key.endsWith(':index'))!;
+    const root = indexKey.slice(0, -':index'.length);
     vi.stubGlobal('navigator', { locks: { request: async (_name: string, callback: () => Promise<unknown>) => callback() } });
     try {
       await persistence.clearState();
@@ -160,7 +162,7 @@ describe('EncryptedFileTransferPersistence', () => {
       expect([...records.keys()].some((key) => key.includes(':g2:') && key.endsWith(':meta'))).toBe(false);
       // The hashed namespace is private to this chat, so every old generation
       // and content-addressed chunk is reclaimed by the explicit delete.
-      expect([...records.keys()].some((key) => key.startsWith(indexKey!.split(':index')[0]))).toBe(false);
+      expect([...records.keys()].some((key) => key.startsWith(root))).toBe(false);
     } finally {
       vi.unstubAllGlobals();
     }
