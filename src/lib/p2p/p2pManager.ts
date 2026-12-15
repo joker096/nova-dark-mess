@@ -21,6 +21,7 @@ import { P2PConnectionState, P2PMessengerChannel } from './webrtc';
 import { P2PSignalingClient, SignalingMessage } from './signaling';
 import { MeshRelay } from './relay';
 import { TransportManager } from '../network/TransportManager';
+import { withChatLifecycleLock } from '../storage/chatLifecycleLock';
 
 export interface P2PStorage {
   loadPreKeyStore<T>(owner: string): Promise<T | null>;
@@ -36,6 +37,8 @@ export interface P2PStorage {
     preKeyStore?: PreKeyStoreState,
   ): Promise<void>;
   loadPendingPayloads?(peerFingerprint: string): Promise<RatchetMessagePayload[] | null>;
+  /** True only while the encrypted direct-chat index still contains this peer. */
+  isPeerContactActive?(peerFingerprint: string): Promise<boolean>;
   savePendingPayloads?(peerFingerprint: string, payloads: RatchetMessagePayload[]): Promise<void>;
 }
 
@@ -573,6 +576,22 @@ export class P2PManager {
     }
   }
 
+  private async withPeerLifecycleLock<T>(peer: PeerRecord, operation: () => Promise<T>): Promise<T> {
+    const isActive = this.storage?.isPeerContactActive;
+    if (!isActive) return operation();
+
+    return withChatLifecycleLock(peer.fingerprint, async () => {
+      if (peer.removed || !(await isActive(peer.fingerprint))) {
+        this.blockedPeers.add(peer.fingerprint);
+        peer.removed = true;
+        peer.channel?.close();
+        peer.channel = null;
+        throw new Error('This P2P contact has been removed. Add the contact again before messaging.');
+      }
+      return operation();
+    });
+  }
+
   private async withRatchetLock<T>(peer: PeerRecord, operation: () => Promise<T>): Promise<T> {
     const previous = peer.ratchetLock ?? Promise.resolve();
     let release!: () => void;
@@ -581,6 +600,7 @@ export class P2PManager {
     peer.ratchetLock = queued;
     await previous.catch(() => undefined);
     try {
+      return await this.withPeerLifecycleLock(peer, async () => {
       const locks = typeof navigator !== 'undefined'
         ? (navigator as Navigator & {
             locks?: { request<T>(name: string, callback: () => Promise<T>): Promise<T> };
@@ -607,6 +627,7 @@ export class P2PManager {
       return locks
         ? await locks.request(`nova-p2p-ratchet:${peer.fingerprint}`, run)
         : await run();
+      });
     } finally {
       release();
       if (peer.ratchetLock === queued) peer.ratchetLock = null;
@@ -933,6 +954,19 @@ export class P2PManager {
   }
 
   private async dispatchPayload(
+    peer: PeerRecord,
+    payload: RatchetMessagePayload,
+    enqueueOnFailure = true,
+  ): Promise<boolean> {
+    if (this.storage?.isPeerContactActive) {
+      return this.withPeerLifecycleLock(peer, () =>
+        this.dispatchPayloadUnlocked(peer, payload, enqueueOnFailure),
+      );
+    }
+    return this.dispatchPayloadUnlocked(peer, payload, enqueueOnFailure);
+  }
+
+  private async dispatchPayloadUnlocked(
     peer: PeerRecord,
     payload: RatchetMessagePayload,
     enqueueOnFailure = true,
