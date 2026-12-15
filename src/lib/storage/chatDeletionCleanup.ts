@@ -14,6 +14,32 @@ interface PendingChatDeletionCleanup {
 let cleanupInFlight: Promise<number> | null = null;
 let cleanupRequested = false;
 
+function isValidAttachmentCleanupKey(key: string, chatId: string): boolean {
+  const v1Prefix = 'received_attachment_v1:';
+  const v2Prefix = 'received_attachment_v2:';
+  const v3Prefix = 'received_attachment_v3:';
+  if (key.startsWith(v1Prefix)) {
+    return key.length > v1Prefix.length && key.length <= v1Prefix.length + 128;
+  }
+  if (key.startsWith(v2Prefix)) {
+    return key.length > v2Prefix.length && key.length <= v2Prefix.length + 128;
+  }
+  if (!key.startsWith(v3Prefix) || key.length > 8192) return false;
+  const identity = key.slice(v3Prefix.length);
+  const separator = identity.indexOf(':');
+  if (separator <= 0 || separator === identity.length - 1) return false;
+  try {
+    const ownerChatId = decodeURIComponent(identity.slice(0, separator));
+    const transferId = decodeURIComponent(identity.slice(separator + 1));
+    return ownerChatId === chatId && ownerChatId.length > 0 && ownerChatId.length <= 512 &&
+      transferId.length > 0 && transferId.length <= 128 &&
+      encodeURIComponent(ownerChatId) === identity.slice(0, separator) &&
+      encodeURIComponent(transferId) === identity.slice(separator + 1);
+  } catch {
+    return false;
+  }
+}
+
 function isPendingCleanup(value: unknown): value is PendingChatDeletionCleanup {
   if (!value || typeof value !== 'object') return false;
   const job = value as Partial<PendingChatDeletionCleanup>;
@@ -21,8 +47,7 @@ function isPendingCleanup(value: unknown): value is PendingChatDeletionCleanup {
     typeof job.chatId === 'string' && job.chatId.length > 0 && job.chatId.length <= 512 &&
     Array.isArray(job.attachmentKeys) && job.attachmentKeys.length <= 4096 &&
     job.attachmentKeys.every((key) =>
-      typeof key === 'string' && key.length <= 8192 &&
-      (key.startsWith('received_attachment_v3:') || key.startsWith('received_attachment_v2:') || key.startsWith('received_attachment_v1:')),
+      typeof key === 'string' && isValidAttachmentCleanupKey(key, job.chatId),
     ) &&
     typeof job.transferCleanupPending === 'boolean';
 }
@@ -38,10 +63,7 @@ export async function enqueueOrphanedChatAttachmentCleanup(
 ): Promise<void> {
   if (!dbInstance.isReady()) throw new Error('Secure storage is locked; attachment cleanup remains pending in memory.');
   if (typeof chatId !== 'string' || chatId.length === 0 || chatId.length > 512 ||
-      typeof storageKey !== 'string' || storageKey.length > 8192 ||
-      !(storageKey.startsWith('received_attachment_v3:') ||
-        storageKey.startsWith('received_attachment_v2:') ||
-        storageKey.startsWith('received_attachment_v1:'))) {
+      typeof storageKey !== 'string' || !isValidAttachmentCleanupKey(storageKey, chatId)) {
     throw new Error('Invalid orphaned attachment cleanup reference.');
   }
   const key = `${CLEANUP_PREFIX}${crypto.randomUUID()}`;
