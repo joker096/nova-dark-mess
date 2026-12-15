@@ -344,10 +344,24 @@ export class EncryptedDatabase {
     });
   }
 
-  public async saveEncryptedMessageWithSession(
+  public saveEncryptedMessageWithSession(
     chatId: string,
     messageId: string,
     payloadJson: string,
+    session: unknown,
+    expiresAt?: number,
+  ): Promise<void> {
+    return this.saveEncryptedMessageWithSessionKey(
+      chatId, messageId, payloadJson, chatId, session, expiresAt,
+    );
+  }
+
+  /** Atomically commits a message and ratchet session under a distinct session key. */
+  public async saveEncryptedMessageWithSessionKey(
+    chatId: string,
+    messageId: string,
+    payloadJson: string,
+    sessionKey: string,
     session: unknown,
     expiresAt?: number,
   ): Promise<void> {
@@ -367,22 +381,22 @@ export class EncryptedDatabase {
     this.assertChatWriteEpoch(chatId, chatWriteEpoch, db, masterKey);
 
     return new Promise((resolve, reject) => {
-      const tx = db.transaction([STORE_MESSAGES, STORE_SESSIONS], 'readwrite');
-      tx.objectStore(STORE_MESSAGES).put({
-        id: messageId,
-        chatId,
-        encryptedData,
-        timestamp: updatedAt,
-        expiresAt,
-      } satisfies StoredEncryptedMessage);
-      tx.objectStore(STORE_SESSIONS).put({
-        key: chatId,
-        encryptedData: encryptedSessionData,
-        updatedAt,
-      } satisfies StoredEncryptedRecord);
+      let tx: IDBTransaction;
+      try {
+        tx = db.transaction([STORE_MESSAGES, STORE_SESSIONS], 'readwrite');
+        tx.objectStore(STORE_MESSAGES).put({
+          id: messageId, chatId, encryptedData, timestamp: updatedAt, expiresAt,
+        } satisfies StoredEncryptedMessage);
+        tx.objectStore(STORE_SESSIONS).put({
+          key: sessionKey, encryptedData: encryptedSessionData, updatedAt,
+        } satisfies StoredEncryptedRecord);
+      } catch (error) {
+        reject(error);
+        return;
+      }
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
-      tx.onabort = () => reject(tx.error ?? new Error('Encrypted message transaction aborted'));
+      tx.onabort = () => reject(tx.error ?? new Error('Encrypted message/session transaction aborted'));
     });
   }
 
