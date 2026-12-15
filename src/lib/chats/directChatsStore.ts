@@ -6,6 +6,7 @@ const DIRECT_CHAT_KEY_PREFIX = 'direct:';
 const FINGERPRINT_PATTERN = /^nova_pk_[0-9a-f]{16}$/i;
 
 const directChats = new Map<string, ChatItem>();
+const pendingDirectChats = new Map<string, Promise<ChatItem>>();
 let hydrationGeneration = 0;
 
 export function normalizeDirectFingerprint(value: string): string | null {
@@ -60,38 +61,61 @@ export function listDirectChats(): ChatItem[] {
   return [...directChats.values()];
 }
 
-export async function createOrGetDirectChat(input: string): Promise<ChatItem> {
+export function createOrGetDirectChat(input: string): Promise<ChatItem> {
   const parsed = parseDirectChatInput(input);
-  if (!parsed) throw new Error('Enter a valid Nova fingerprint or invite link.');
+  if (!parsed) return Promise.reject(new Error('Enter a valid Nova fingerprint or invite link.'));
 
-  if (!dbInstance.isReady()) throw new Error('Unlock the encrypted vault before adding a P2P contact.');
+  if (!dbInstance.isReady()) {
+    return Promise.reject(new Error('Unlock the encrypted vault before adding a P2P contact.'));
+  }
 
   const existing = directChats.get(parsed.fingerprint);
-  if (existing) return existing;
+  if (existing) return Promise.resolve(existing);
 
-  const chat: ChatItem = {
-    id: parsed.fingerprint,
-    name: parsed.handle || `Peer ${parsed.fingerprint.slice(-6)}`,
-    avatar: '',
-    snippet: '',
-    time: '',
-    unreadCount: 0,
-    type: 'direct',
-    category: 'Personal',
-  };
+  // Serialize concurrent submissions for the same peer. Without this guard,
+  // two taps can both pass the in-memory lookup and race to write chat_index.
+  const pending = pendingDirectChats.get(parsed.fingerprint);
+  if (pending) return pending;
 
-  // The vault is the source of truth. Do not fall back to plaintext storage.
-  await dbInstance.saveChat(`${DIRECT_CHAT_KEY_PREFIX}${parsed.fingerprint}`, chat);
-  if (!dbInstance.isReady()) throw new Error('Encrypted vault was locked while saving the P2P contact.');
-  directChats.set(parsed.fingerprint, chat);
-  if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent('nova:direct-chats-changed'));
-  }
-  return chat;
+  const generation = hydrationGeneration;
+  const creation = Promise.resolve().then(async () => {
+    const chat: ChatItem = {
+      id: parsed.fingerprint,
+      name: parsed.handle || `Peer ${parsed.fingerprint.slice(-6)}`,
+      avatar: '',
+      snippet: '',
+      time: '',
+      unreadCount: 0,
+      type: 'direct',
+      category: 'Personal',
+    };
+
+    // The vault is the source of truth. Do not fall back to plaintext storage.
+    await dbInstance.saveChat(`${DIRECT_CHAT_KEY_PREFIX}${parsed.fingerprint}`, chat);
+    if (generation !== hydrationGeneration || !dbInstance.isReady()) {
+      throw new Error('Encrypted vault was locked or reset while saving the P2P contact.');
+    }
+
+    directChats.set(parsed.fingerprint, chat);
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('nova:direct-chats-changed'));
+    }
+    return chat;
+  });
+
+  let tracked: Promise<ChatItem>;
+  tracked = creation.finally(() => {
+    if (pendingDirectChats.get(parsed.fingerprint) === tracked) {
+      pendingDirectChats.delete(parsed.fingerprint);
+    }
+  });
+  pendingDirectChats.set(parsed.fingerprint, tracked);
+  return tracked;
 }
 
-/** Clears decrypted fingerprints from memory when the vault is locked or reset. */
+/** Clears decrypted fingerprints and invalidates pending work when the vault is locked or reset. */
 export function resetDirectChatsStore(): void {
   hydrationGeneration += 1;
   directChats.clear();
+  pendingDirectChats.clear();
 }
