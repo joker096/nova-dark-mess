@@ -519,6 +519,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         let storageKey: string | null = null;
         let messageSaved = false;
         let receivedMessageId: string | null = null;
+        let receivedMessage: ChatMessage | null = null;
         let objectUrl: string | null = null;
         const ensureNotAborted = () => {
           if (result.signal.aborted) throw new Error('Received file finalization was cancelled');
@@ -547,7 +548,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
               : extension === 'zip' || extension === 'rar' ? 'zip'
               : 'other';
             receivedMessageId = await createReceivedAttachmentMessageId(chatId, result.transferId);
-            const receivedMessage: ChatMessage = {
+            receivedMessage = {
               id: receivedMessageId,
               senderId: 'other',
               document: {
@@ -571,13 +572,13 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           // A manager from the previous chat can finish after navigation.
           // Persist into its captured chat, but never attach its Blob URL to the
           // newly active chat's UI or toast stream.
-          if (isChatMountedRef.current && activeChatIdRef.current === chatId) {
+          if (isChatMountedRef.current && activeChatIdRef.current === chatId && receivedMessage) {
             objectUrl = createAttachmentObjectUrlFromChunks(result.chunks, mimeType);
             receivedFileUrlsRef.current.add(objectUrl);
             receivedMessage.document!.url = objectUrl;
-            setMessages((current) => current.some((message) => message.id === receivedMessage.id)
+            setMessages((current) => current.some((message) => message.id === receivedMessage!.id)
               ? current
-              : [...current, receivedMessage]);
+              : [...current, receivedMessage!]);
             setFileTransfer((current) =>
               current?.id === result.transferId ? null : current,
             );
