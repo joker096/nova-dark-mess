@@ -125,5 +125,11 @@ beforeEach(() => {
   // Individual test suites may call vi.unstubAllGlobals() during cleanup;
   // reinstall the default lock shim before each test, while allowing a test
   // to override navigator.locks to model unsupported browser environments.
-  vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { locks: testWebLocks }));
+  vi.stubGlobal('navigator', new Proxy(navigator, {
+    get(target, property) {
+      if (property === 'locks') return testWebLocks;
+      // jsdom Navigator accessors require the real Navigator receiver.
+      return Reflect.get(target, property, target);
+    },
+  }));
 });
