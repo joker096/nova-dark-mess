@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ChatMessage } from '../../types/messenger';
 
 const { db, repository } = vi.hoisted(() => ({
-  db: { isReady: vi.fn(), saveEncryptedMessageWithSessionKey: vi.fn() },
+  db: { isReady: vi.fn(), loadChat: vi.fn(), saveEncryptedMessageWithSessionKey: vi.fn() },
   repository: { appendMessages: vi.fn(), getChat: vi.fn() },
 }));
 
@@ -30,10 +30,13 @@ describe('resolveIncomingDirectChatId', () => {
 describe('persistIncomingDirectMessage', () => {
   afterEach(() => {
     vi.clearAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it('persists encrypted data before publishing the UI event', async () => {
     db.isReady.mockReturnValue(true);
+    db.loadChat.mockResolvedValue({ id: 'nova_pk_0123456789abcdef', type: 'direct' });
+    vi.stubGlobal('navigator', { locks: { request: async (_name: string, callback: () => Promise<unknown>) => callback() } });
     const order: string[] = [];
     db.saveEncryptedMessageWithSessionKey.mockImplementation(async () => { order.push('saved'); });
     repository.appendMessages.mockImplementation(() => { order.push('cached'); });
@@ -91,6 +94,8 @@ describe('persistIncomingDirectMessage', () => {
 
   it('does not publish or cache when encrypted persistence fails', async () => {
     db.isReady.mockReturnValue(true);
+    db.loadChat.mockResolvedValue({ id: 'nova_pk_0123456789abcdef', type: 'direct' });
+    vi.stubGlobal('navigator', { locks: { request: async (_name: string, callback: () => Promise<unknown>) => callback() } });
     db.saveEncryptedMessageWithSessionKey.mockRejectedValue(new Error('transaction aborted'));
     const listener = vi.fn();
     window.addEventListener('nova:p2p:message', listener);
@@ -106,5 +111,87 @@ describe('persistIncomingDirectMessage', () => {
     } finally {
       window.removeEventListener('nova:p2p:message', listener);
     }
+  });
+});
+
+
+describe('incoming direct-message lifecycle serialization', () => {
+  const peer = 'nova_pk_0123456789abcdef';
+
+  afterEach(() => {
+    vi.clearAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  function installSerialWebLocks() {
+    const queues = new Map<string, Promise<void>>();
+    vi.stubGlobal('navigator', {
+      locks: {
+        async request<T>(name: string, callback: () => Promise<T> | T): Promise<T> {
+          const previous = queues.get(name) ?? Promise.resolve();
+          let release!: () => void;
+          const gate = new Promise<void>((resolve) => { release = resolve; });
+          const tail = previous.then(() => gate);
+          queues.set(name, tail);
+          await previous;
+          try {
+            return await callback();
+          } finally {
+            release();
+            if (queues.get(name) === tail) queues.delete(name);
+          }
+        },
+      },
+    });
+  }
+
+  it('serializes inbound persistence before a later contact deletion', async () => {
+    installSerialWebLocks();
+    db.isReady.mockReturnValue(true);
+    db.loadChat.mockResolvedValue({ id: peer, type: 'direct' });
+    let releaseSave!: () => void;
+    let enteredSave!: () => void;
+    const saveEntered = new Promise<void>((resolve) => { enteredSave = resolve; });
+    const saveGate = new Promise<void>((resolve) => { releaseSave = resolve; });
+    db.saveEncryptedMessageWithSessionKey.mockImplementation(async () => {
+      enteredSave();
+      await saveGate;
+    });
+
+    const incoming = persistIncomingDirectMessage(peer, peer, 'hello', { ratchet: 'next' });
+    await saveEntered;
+    let deletionRan = false;
+    const deletion = withChatLifecycleLock(peer, async () => { deletionRan = true; });
+    await Promise.resolve();
+    expect(deletionRan).toBe(false);
+    releaseSave();
+    await incoming;
+    await deletion;
+    expect(deletionRan).toBe(true);
+    expect(repository.appendMessages).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects inbound persistence when contact deletion acquired the lock first', async () => {
+    installSerialWebLocks();
+    db.isReady.mockReturnValue(true);
+    let releaseDelete!: () => void;
+    let enteredDelete!: () => void;
+    const deleteEntered = new Promise<void>((resolve) => { enteredDelete = resolve; });
+    const deleteGate = new Promise<void>((resolve) => { releaseDelete = resolve; });
+    let contactExists = true;
+    db.loadChat.mockImplementation(async () => contactExists ? { id: peer, type: 'direct' } : null);
+
+    const deletion = withChatLifecycleLock(peer, async () => {
+      enteredDelete();
+      await deleteGate;
+      contactExists = false;
+    });
+    await deleteEntered;
+    const incoming = persistIncomingDirectMessage(peer, peer, 'must be rejected', { ratchet: 'next' });
+    releaseDelete();
+    await deletion;
+    await expect(incoming).rejects.toThrow(/contact has been removed/i);
+    expect(db.saveEncryptedMessageWithSessionKey).not.toHaveBeenCalled();
+    expect(repository.appendMessages).not.toHaveBeenCalled();
   });
 });
