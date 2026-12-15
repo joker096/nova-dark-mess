@@ -143,6 +143,61 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     expect(received).toEqual(['first', 'second']);
   });
 
+  it('serializes an outbound ratchet advance behind an inbound message commit', async () => {
+    const alice = await createAnonymousIdentity();
+    const bob = await createAnonymousIdentity();
+    const bus = createSignalingBus();
+    const { aliceRelay, bobRelay, asMeshRelay } = createRelayPair(
+      alice.fingerprint,
+      bob.fingerprint,
+    );
+
+    let releaseIncoming!: () => void;
+    let incomingStarted!: () => void;
+    const incomingCommit = new Promise<void>((resolve) => { releaseIncoming = resolve; });
+    const incomingStart = new Promise<void>((resolve) => { incomingStarted = resolve; });
+    const aliceInbox: string[] = [];
+    const aliceManager = new P2PManager({
+      identity: alice,
+      signaling: bus.clientFor(alice.fingerprint),
+      relay: asMeshRelay(aliceRelay),
+      onMessage: (_from, text) => { aliceInbox.push(text); },
+    });
+    const bobManager = new P2PManager({
+      identity: bob,
+      signaling: bus.clientFor(bob.fingerprint),
+      relay: asMeshRelay(bobRelay),
+      onMessage: async (_from, text) => {
+        if (text === 'incoming') {
+          incomingStarted();
+          await incomingCommit;
+        }
+        return false;
+      },
+    });
+    managers.push(aliceManager, bobManager);
+
+    await aliceManager.initialize();
+    await bobManager.initialize();
+    aliceManager.registerPeerBundle(bob.fingerprint, await bobManager.getPreKeyBundle());
+    bobManager.registerPeerBundle(alice.fingerprint, await aliceManager.getPreKeyBundle());
+
+    expect(await aliceManager.sendMessage(bob.fingerprint, 'incoming')).toBe(true);
+    await incomingStart;
+
+    let replyFinished = false;
+    const reply = bobManager.sendMessage(alice.fingerprint, 'reply').then(() => {
+      replyFinished = true;
+    });
+    await Promise.resolve();
+    expect(replyFinished).toBe(false);
+
+    releaseIncoming();
+    await reply;
+    await waitFor(() => aliceInbox.length === 1);
+    expect(aliceInbox).toEqual(['reply']);
+  });
+
   it('restores prekeys and the ratchet session after a manager restart', async () => {
     const alice = await createAnonymousIdentity();
     const bob = await createAnonymousIdentity();
