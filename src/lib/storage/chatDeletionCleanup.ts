@@ -21,8 +21,8 @@ function isPendingCleanup(value: unknown): value is PendingChatDeletionCleanup {
     typeof job.chatId === 'string' && job.chatId.length > 0 && job.chatId.length <= 512 &&
     Array.isArray(job.attachmentKeys) && job.attachmentKeys.length <= 4096 &&
     job.attachmentKeys.every((key) =>
-      typeof key === 'string' && key.length <= 256 &&
-      (key.startsWith('received_attachment_v2:') || key.startsWith('received_attachment_v1:')),
+      typeof key === 'string' && key.length <= 8192 &&
+      (key.startsWith('received_attachment_v3:') || key.startsWith('received_attachment_v2:') || key.startsWith('received_attachment_v1:')),
     ) &&
     typeof job.transferCleanupPending === 'boolean';
 }
