@@ -75,6 +75,8 @@ describe('EncryptedDatabase', () => {
   it('rejects an encrypted message/session write that finishes after chat deletion', async () => {
     const db = await openDb();
     const chatId = 'nova_pk_0123456789abcdef';
+    const sessionKey = `p2p:${chatId}`;
+    const pendingKey = `p2p_pending:nova_pk_aaaaaaaaaaaaaaaa:${chatId}`;
     await db.saveChat(`direct:${chatId}`, { id: chatId, type: 'direct' });
 
     const originalEncrypt = crypto.subtle.encrypt.bind(crypto.subtle);
@@ -86,20 +88,21 @@ describe('EncryptedDatabase', () => {
       return originalEncrypt(...args);
     }) as typeof crypto.subtle.encrypt);
 
-    const pendingWrite = db.saveEncryptedMessageWithSession(
-      chatId,
-      'late-message',
-      JSON.stringify({ text: 'must not return' }),
+    const pendingWrite = db.saveSessionAndPendingPayloads(
+      sessionKey,
       { ratchet: 'late-session' },
+      pendingKey,
+      [{ ciphertext: 'late-payload' }],
     );
     await Promise.resolve();
-    await db.deleteChatData(chatId, `direct:${chatId}`);
+    await db.deleteChatData(chatId, sessionKey, pendingKey, `direct:${chatId}`);
     releaseEncryption();
 
     await expect(pendingWrite).rejects.toThrow(/chat data changed/i);
     encryptSpy.mockRestore();
     expect(await db.getEncryptedMessages(chatId)).toEqual([]);
-    expect(await db.loadSession(chatId)).toBeNull();
+    expect(await db.loadSession(sessionKey)).toBeNull();
+    expect(await db.loadSetting(pendingKey)).toBeNull();
   });
 
   it('atomically deletes only the selected chat messages, ratchet session, and index entry', async () => {
@@ -110,19 +113,27 @@ describe('EncryptedDatabase', () => {
     await db.saveEncryptedMessage(targetChat, 'target-message-1', JSON.stringify({ text: 'target one' }));
     await db.saveEncryptedMessage(targetChat, 'target-message-2', JSON.stringify({ text: 'target two' }));
     await db.saveEncryptedMessage(otherChat, 'other-message-1', JSON.stringify({ text: 'keep this' }));
-    await db.saveSession(targetChat, { ratchet: 'target-session' });
-    await db.saveSession(otherChat, { ratchet: 'other-session' });
+    const targetSessionKey = `p2p:${targetChat}`;
+    const otherSessionKey = `p2p:${otherChat}`;
+    const targetPendingKey = `p2p_pending:nova_pk_aaaaaaaaaaaaaaaa:${targetChat}`;
+    const otherPendingKey = `p2p_pending:nova_pk_aaaaaaaaaaaaaaaa:${otherChat}`;
+    await db.saveSession(targetSessionKey, { ratchet: 'target-session' });
+    await db.saveSession(otherSessionKey, { ratchet: 'other-session' });
+    await db.savePendingPayloads(targetPendingKey, [{ ciphertext: 'target' }]);
+    await db.savePendingPayloads(otherPendingKey, [{ ciphertext: 'keep' }]);
     await db.saveChat(`direct:${targetChat}`, { id: targetChat, type: 'direct' });
     await db.saveChat(`direct:${otherChat}`, { id: otherChat, type: 'direct' });
 
-    await db.deleteChatData(targetChat, `direct:${targetChat}`);
+    await db.deleteChatData(targetChat, targetSessionKey, targetPendingKey, `direct:${targetChat}`);
 
     expect(await db.getEncryptedMessages(targetChat)).toEqual([]);
     expect((await db.getEncryptedMessages(otherChat)).map((value) => JSON.parse(value))).toEqual([
       { text: 'keep this' },
     ]);
-    expect(await db.loadSession(targetChat)).toBeNull();
-    expect(await db.loadSession(otherChat)).toEqual({ ratchet: 'other-session' });
+    expect(await db.loadSession(targetSessionKey)).toBeNull();
+    expect(await db.loadSession(otherSessionKey)).toEqual({ ratchet: 'other-session' });
+    expect(await db.loadSetting(targetPendingKey)).toBeNull();
+    expect(await db.loadSetting(otherPendingKey)).toEqual([{ ciphertext: 'keep' }]);
     expect(await db.loadChats()).toEqual([
       { id: `direct:${otherChat}`, value: { id: otherChat, type: 'direct' } },
     ]);
