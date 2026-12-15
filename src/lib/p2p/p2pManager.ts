@@ -590,6 +590,7 @@ export class P2PManager {
     const peer = this.getPeer(peerFingerprint);
     const packetId = getRatchetPacketId(payload);
     let shouldAcknowledge = false;
+    let shouldFlushPending = false;
 
     await this.withRatchetLock(peer, async () => {
       const persistedSession = await this.loadSession(peer);
@@ -659,8 +660,13 @@ export class P2PManager {
             (pending) => getRatchetPacketId(pending) !== ack.packetId
           );
           await this.persistSessionAndPendingPayloads(peer, updatedState, nextQueue);
+          if (updatedPreKeyStore) {
+            await this.persistPreKeys(updatedPreKeyStore);
+            this.preKeyStore = updatedPreKeyStore;
+          }
           peer.pendingPayloads = nextQueue;
           peer.session = updatedState;
+          shouldFlushPending = true;
         } else {
           const committedWithMessage = plaintext
             ? await this.onMessage?.(peerFingerprint, plaintext, updatedState, updatedPreKeyStore)
@@ -677,6 +683,14 @@ export class P2PManager {
         throw error;
       }
     });
+
+    // A received ACK may have unblocked the next FIFO item. Continue draining
+    // only after the ACK/session/outbox transaction has committed.
+    if (shouldFlushPending && !peer.removed) {
+      void this.flushPending(peer).catch((error) => {
+        this.onError?.(error instanceof Error ? error : new Error(String(error)), peerFingerprint);
+      });
+    }
 
     // Send ACK only after leaving the ratchet lock: sendMessage acquires the
     // same lock to advance the outbound chain.
