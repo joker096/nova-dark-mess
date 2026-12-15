@@ -3,8 +3,10 @@
  *
  * Reads stay synchronous (callers use them during render) through an in-memory
  * cache. Once the encrypted vault database is unlocked, `hydrateCreatedGroups`
- * loads the cache from it, migrates legacy plaintext `localStorage` entries into
- * the vault and removes them, and later writes go to the encrypted database.
+ * loads the cache from it: groups live one-per-record in the encrypted
+ * `chat_index` store, histories in an encrypted setting. Older copies (a single
+ * groups setting, or plaintext `localStorage`) are migrated and removed.
+ * Later writes go to the encrypted database.
  * While the vault is unavailable the store keeps using `localStorage`, exactly
  * as before, so nothing is lost for sessions without a vault.
  */
@@ -18,6 +20,10 @@ export interface CreatedGroupsPersistence {
   isReady(): boolean;
   loadSetting<T>(key: string): Promise<T | null>;
   saveSetting(key: string, value: unknown): Promise<void>;
+  deleteSetting(key: string): Promise<void>;
+  saveChat(chatId: string, value: unknown): Promise<void>;
+  loadChats<T>(): Promise<Array<{ id: string; value: T }>>;
+  deleteChat(chatId: string): Promise<void>;
 }
 
 let persistence: CreatedGroupsPersistence | null = null;
@@ -75,9 +81,33 @@ export function getCreatedGroups(): ChatItem[] {
   return groupsCache ?? parseGroups(readLegacy(CREATED_GROUPS_KEY));
 }
 
+// Serializes vault writes so a quick add-then-remove cannot land out of order.
+let groupWrites: Promise<void> = Promise.resolve();
+
+function persistGroups(previous: ChatItem[], next: ChatItem[]): void {
+  const db = persistence;
+  if (!db?.isReady()) {
+    writeLegacy(CREATED_GROUPS_KEY, next);
+    return;
+  }
+  const before = new Map(previous.map((group) => [group.id, JSON.stringify(group)]));
+  const after = new Map(next.map((group) => [group.id, group]));
+  groupWrites = groupWrites
+    .then(async () => {
+      for (const [id, group] of after) {
+        if (before.get(id) !== JSON.stringify(group)) await db.saveChat(id, group);
+      }
+      for (const id of before.keys()) {
+        if (!after.has(id)) await db.deleteChat(id);
+      }
+    })
+    .catch(() => writeLegacy(CREATED_GROUPS_KEY, next));
+}
+
 export function setCreatedGroups(groups: ChatItem[]): void {
+  const previous = getCreatedGroups();
   groupsCache = groups;
-  persist(CREATED_GROUPS_KEY, groups);
+  persistGroups(previous, groups);
 }
 
 export function getCreatedGroupHistories(): Record<string, ChatMessage[]> {
@@ -110,10 +140,32 @@ async function hydrateOne<T>(
   return legacy;
 }
 
+async function hydrateGroups(db: CreatedGroupsPersistence): Promise<ChatItem[]> {
+  const indexed = (await db.loadChats<unknown>()).map((entry) => entry.value).filter(isChatItem);
+  // Older copies: a single encrypted setting, then plaintext localStorage.
+  const older = [
+    ...parseGroups(await db.loadSetting<unknown>(CREATED_GROUPS_KEY)),
+    ...parseGroups(readLegacy(CREATED_GROUPS_KEY)),
+  ];
+  const known = new Set(indexed.map((group) => group.id));
+  const groups = [...indexed];
+  for (const group of older) {
+    if (known.has(group.id)) continue;
+    known.add(group.id);
+    // Also covers an interrupted earlier migration that moved only some groups.
+    await db.saveChat(group.id, group);
+    groups.push(group);
+  }
+  // Save first, delete second: a failed save above throws before any cleanup.
+  removeLegacy(CREATED_GROUPS_KEY);
+  await db.deleteSetting(CREATED_GROUPS_KEY).catch(() => undefined);
+  return groups;
+}
+
 /** Binds the encrypted database and loads (and migrates) stored groups. */
 export async function hydrateCreatedGroups(db: CreatedGroupsPersistence): Promise<void> {
   persistence = db;
-  groupsCache = await hydrateOne(db, CREATED_GROUPS_KEY, parseGroups, (v) => v.length === 0);
+  groupsCache = await hydrateGroups(db);
   historiesCache = await hydrateOne(
     db,
     CREATED_GROUP_HISTORIES_KEY,
@@ -127,4 +179,5 @@ export function resetCreatedGroupsStore(): void {
   persistence = null;
   groupsCache = null;
   historiesCache = null;
+  groupWrites = Promise.resolve();
 }

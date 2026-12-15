@@ -12,20 +12,33 @@ import {
 } from './createdGroupsStore';
 import type { ChatItem, ChatMessage } from '../../types/messenger';
 
-function makeDb(ready = true, initial: Record<string, unknown> = {}) {
+function makeDb(ready = true, initial: Record<string, unknown> = {}, chats: ChatItem[] = []) {
   const data = new Map<string, unknown>(Object.entries(initial));
-  const db: CreatedGroupsPersistence & { data: Map<string, unknown>; ready: boolean; failSave: boolean } = {
+  const chatIndex = new Map<string, unknown>(chats.map((chat) => [chat.id, chat]));
+  const db = {
     data,
+    chatIndex,
     ready,
     failSave: false,
     isReady: () => db.ready,
     loadSetting: async <T,>(key: string) => (data.has(key) ? (data.get(key) as T) : null),
-    saveSetting: async (key, value) => {
+    saveSetting: async (key: string, value: unknown) => {
       if (db.failSave) throw new Error('db write failed');
       data.set(key, JSON.parse(JSON.stringify(value)));
     },
+    deleteSetting: async (key: string) => {
+      data.delete(key);
+    },
+    saveChat: async (id: string, value: unknown) => {
+      if (db.failSave) throw new Error('db write failed');
+      chatIndex.set(id, JSON.parse(JSON.stringify(value)));
+    },
+    loadChats: async <T,>() => [...chatIndex].map(([id, value]) => ({ id, value: value as T })),
+    deleteChat: async (id: string) => {
+      chatIndex.delete(id);
+    },
   };
-  return db;
+  return db satisfies CreatedGroupsPersistence & Record<string, unknown>;
 }
 
 const group = (id: string): ChatItem => ({ id, name: id, avatar: '', snippet: '', time: '', type: 'group' });
@@ -52,11 +65,31 @@ describe('createdGroupsStore', () => {
     );
     const db = makeDb();
     await hydrateCreatedGroups(db);
-    expect((db.data.get(CREATED_GROUPS_KEY) as ChatItem[]).map((g) => g.id)).toEqual(['old']);
+    expect([...db.chatIndex.keys()]).toEqual(['old']);
     expect(db.data.has(CREATED_GROUP_HISTORIES_KEY)).toBe(true);
     expect(localStorage.getItem(CREATED_GROUPS_KEY)).toBeNull();
     expect(localStorage.getItem(CREATED_GROUP_HISTORIES_KEY)).toBeNull();
     expect(getCreatedGroups().map((g) => g.id)).toEqual(['old']);
+  });
+
+  it('migrates the single-setting copy into one chat record per group', async () => {
+    const db = makeDb(true, { [CREATED_GROUPS_KEY]: [group('a'), group('b')] });
+    await hydrateCreatedGroups(db);
+    expect([...db.chatIndex.keys()].sort()).toEqual(['a', 'b']);
+    expect(db.data.has(CREATED_GROUPS_KEY)).toBe(false);
+    expect(getCreatedGroups().map((g) => g.id).sort()).toEqual(['a', 'b']);
+  });
+
+  it('prefers the chat index per id and still recovers groups an interrupted migration missed', async () => {
+    localStorage.setItem(CREATED_GROUPS_KEY, JSON.stringify([group('stale-only')]));
+    const renamed = { ...group('both'), name: 'from-index' };
+    const db = makeDb(true, { [CREATED_GROUPS_KEY]: [group('both'), group('left-behind')] }, [renamed]);
+    await hydrateCreatedGroups(db);
+    const ids = getCreatedGroups().map((g) => g.id).sort();
+    expect(ids).toEqual(['both', 'left-behind', 'stale-only']);
+    expect(getCreatedGroups().find((g) => g.id === 'both')?.name).toBe('from-index');
+    expect(localStorage.getItem(CREATED_GROUPS_KEY)).toBeNull();
+    expect(db.data.has(CREATED_GROUPS_KEY)).toBe(false);
   });
 
   it('keeps legacy data when the vault write fails during migration', async () => {
@@ -67,14 +100,6 @@ describe('createdGroupsStore', () => {
     expect(localStorage.getItem(CREATED_GROUPS_KEY)).not.toBeNull();
   });
 
-  it('prefers vault data over leftover plaintext and cleans it up', async () => {
-    localStorage.setItem(CREATED_GROUPS_KEY, JSON.stringify([group('stale')]));
-    const db = makeDb(true, { [CREATED_GROUPS_KEY]: [group('vault')] });
-    await hydrateCreatedGroups(db);
-    expect(getCreatedGroups().map((g) => g.id)).toEqual(['vault']);
-    expect(localStorage.getItem(CREATED_GROUPS_KEY)).toBeNull();
-  });
-
   it('writes to the vault, not localStorage, once hydrated', async () => {
     const db = makeDb();
     await hydrateCreatedGroups(db);
@@ -82,10 +107,18 @@ describe('createdGroupsStore', () => {
     const history = { new: [{ id: 'm1', text: 'x' } as unknown as ChatMessage] };
     setCreatedGroupHistories(history);
     await flush();
-    expect((db.data.get(CREATED_GROUPS_KEY) as ChatItem[]).map((g) => g.id)).toEqual(['new']);
+    expect([...db.chatIndex.keys()]).toEqual(['new']);
     expect(db.data.has(CREATED_GROUP_HISTORIES_KEY)).toBe(true);
     expect(localStorage.getItem(CREATED_GROUPS_KEY)).toBeNull();
     expect(getCreatedGroupHistories()).toBe(history);
+  });
+
+  it('writes only changed groups and deletes removed ones', async () => {
+    const db = makeDb(true, {}, [group('keep'), group('drop')]);
+    await hydrateCreatedGroups(db);
+    setCreatedGroups([group('keep'), { ...group('new'), name: 'N' }]);
+    await flush();
+    expect([...db.chatIndex.keys()].sort()).toEqual(['keep', 'new']);
   });
 
   it('falls back to localStorage if a vault write fails after hydration', async () => {

@@ -7,6 +7,13 @@ import { indexedDB as fakeIndexedDB, IDBKeyRange as fakeIDBKeyRange } from 'fake
 (globalThis as unknown as { IDBKeyRange?: unknown }).IDBKeyRange = fakeIDBKeyRange;
 
 import { EncryptedDatabase } from './db';
+import {
+  getCreatedGroups,
+  hydrateCreatedGroups,
+  resetCreatedGroupsStore,
+  setCreatedGroups,
+} from '../chats/createdGroupsStore';
+import type { ChatItem } from '../../types/messenger';
 
 const DB_NAME = 'NovaDarkMessengerDB';
 
@@ -150,5 +157,24 @@ describe('EncryptedDatabase chat index', () => {
     await db.saveChat('c1', { id: 'c1' });
     await db.clearAll();
     expect(await db.loadChats()).toEqual([]);
+  });
+
+  it('persists created groups through the real encrypted database', async () => {
+    const key = await testKey();
+    const group: ChatItem = { id: 'g-real', name: 'Real', avatar: '', snippet: '', time: '', type: 'group' };
+    resetCreatedGroupsStore();
+    localStorage.clear();
+    const first = await open(key);
+    await hydrateCreatedGroups(first);
+    setCreatedGroups([group]);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(localStorage.getItem('nova_created_groups')).toBeNull();
+    first.close();
+
+    resetCreatedGroupsStore();
+    const second = await open(key);
+    await hydrateCreatedGroups(second);
+    expect(getCreatedGroups()).toEqual([group]);
+    resetCreatedGroupsStore();
   });
 });
