@@ -190,12 +190,12 @@ describe('directChatsStore encrypted persistence', () => {
   it('deletes the encrypted direct record and removes the contact from memory', async () => {
     vi.spyOn(dbInstance, 'isReady').mockReturnValue(true);
     vi.spyOn(dbInstance, 'saveChat').mockResolvedValue(undefined);
-    const deleteChat = vi.spyOn(dbInstance, 'deleteChat').mockResolvedValue(undefined);
+    const deleteChat = vi.spyOn(dbInstance, 'deleteChatData').mockResolvedValue(undefined);
     await createOrGetDirectChat(fingerprint);
 
     await expect(deleteDirectChat(fingerprint)).resolves.toBe(true);
 
-    expect(deleteChat).toHaveBeenCalledWith(`direct:${fingerprint}`);
+    expect(deleteChat).toHaveBeenCalledWith(fingerprint, `direct:${fingerprint}`);
     expect(listDirectChats()).toEqual([]);
   });
 
@@ -211,7 +211,7 @@ describe('directChatsStore encrypted persistence', () => {
     await deleteDirectChat(fingerprint);
 
     expect(deleteChat).toHaveBeenCalledTimes(1);
-    expect(deleteChat).toHaveBeenCalledWith(`direct:${fingerprint}`);
+    expect(deleteChat).toHaveBeenCalledWith(fingerprint, `direct:${fingerprint}`);
     expect(listDirectChats()).toEqual([other]);
   });
 
@@ -282,6 +282,17 @@ describe('directChatsStore encrypted persistence', () => {
     await deletion;
     await expect(recreation).resolves.toMatchObject({ id: fingerprint, type: 'direct' });
     expect(listDirectChats().map((chat) => chat.id)).toEqual([fingerprint]);
+  });
+
+
+  it('keeps the contact visible when encrypted deletion fails', async () => {
+    vi.spyOn(dbInstance, 'isReady').mockReturnValue(true);
+    vi.spyOn(dbInstance, 'saveChat').mockResolvedValue(undefined);
+    vi.spyOn(dbInstance, 'deleteChatData').mockRejectedValue(new Error('transaction aborted'));
+    const chat = await createOrGetDirectChat(fingerprint);
+
+    await expect(deleteDirectChat(fingerprint)).rejects.toThrow(/transaction aborted/i);
+    expect(listDirectChats()).toEqual([chat]);
   });
 
   it('fails closed when the encrypted vault is unavailable', async () => {
