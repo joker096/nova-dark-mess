@@ -136,6 +136,27 @@ export default function App() {
     clearCache();
   }, [identity?.fingerprint, isLocked, secureStorage, dbAvailable]);
 
+  // Retry durable chat-deletion cleanup after the encrypted vault is unlocked.
+  // Failed jobs remain encrypted in IndexedDB and are safe to retry on next boot.
+  useEffect(() => {
+    if (!onboardingDone || !dbAvailable || !secureStorage || isLocked) return;
+    let cancelled = false;
+    const recoverCleanup = async () => {
+      while (!cancelled && !dbInstance.isReady()) {
+        await new Promise((resolve) => window.setTimeout(resolve, 200));
+      }
+      if (cancelled) return;
+      try {
+        const { processPendingChatDeletionCleanups } = await import('./lib/storage/chatDeletionCleanup');
+        if (!cancelled) await processPendingChatDeletionCleanups();
+      } catch (error) {
+        console.warn('Pending chat deletion cleanup will be retried later:', error);
+      }
+    };
+    void recoverCleanup();
+    return () => { cancelled = true; };
+  }, [onboardingDone, dbAvailable, secureStorage, isLocked]);
+
   const premium = isPremium();
   const [onboardingDone, setOnboardingDone] = useState(() => isOnboardingComplete());
 
