@@ -91,6 +91,49 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     expect(bobInbox[0]).toBe('hello, real p2p');
   });
 
+  it('re-ACKs a duplicate packet without decrypting or publishing it twice', async () => {
+    const alice = await createAnonymousIdentity();
+    const bob = await createAnonymousIdentity();
+    const bus = createSignalingBus();
+    const { aliceRelay, bobRelay, asMeshRelay } = createRelayPair(
+      alice.fingerprint,
+      bob.fingerprint,
+    );
+    const received: string[] = [];
+    const aliceManager = new P2PManager({
+      identity: alice,
+      signaling: bus.clientFor(alice.fingerprint),
+      relay: asMeshRelay(aliceRelay),
+    });
+    const bobManager = new P2PManager({
+      identity: bob,
+      signaling: bus.clientFor(bob.fingerprint),
+      relay: asMeshRelay(bobRelay),
+      onMessage: (_from, text) => { received.push(text); },
+    });
+    managers.push(aliceManager, bobManager);
+
+    await aliceManager.initialize();
+    await bobManager.initialize();
+    aliceManager.registerPeerBundle(bob.fingerprint, await bobManager.getPreKeyBundle());
+    bobManager.registerPeerBundle(alice.fingerprint, await aliceManager.getPreKeyBundle());
+
+    expect(await aliceManager.sendMessage(bob.fingerprint, 'deliver once')).toBe(false);
+    await waitFor(() => received.length === 1);
+    await waitFor(() => (aliceManager as any).peers.get(bob.fingerprint).pendingPayloads.length === 0);
+
+    const originalPacket = aliceRelay.sent.find((value) =>
+      typeof value === 'object' && value !== null
+      && (value as RatchetMessagePayload).recipientFingerprint === bob.fingerprint
+      && (value as RatchetMessagePayload).deliveryAckFor === undefined
+    ) as RatchetMessagePayload | undefined;
+    expect(originalPacket).toBeDefined();
+
+    await (bobManager as any).handleIncomingPayload(alice.fingerprint, originalPacket!);
+    await waitFor(() => (aliceManager as any).peers.get(bob.fingerprint).pendingPayloads.length === 0);
+    expect(received).toEqual(['deliver once']);
+  });
+
   it('serializes inbound messages while a previous message is being committed', async () => {
     const alice = await createAnonymousIdentity();
     const bob = await createAnonymousIdentity();
