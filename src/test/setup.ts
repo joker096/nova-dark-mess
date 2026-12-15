@@ -99,3 +99,26 @@ Object.defineProperty(HTMLElement.prototype, 'scrollHeight', {
     return Math.max(this.clientHeight, 0);
   },
 });
+
+// jsdom does not implement the browser Web Locks API. P2P ratchet and chat
+// lifecycle tests must still exercise the same cross-context serialization
+// contract, so provide a deterministic per-name lock queue in the test runtime.
+// Tests that need to model unsupported browsers can explicitly stub navigator.
+const testWebLockQueues = new Map<string, Promise<void>>();
+const testWebLocks = {
+  async request<T>(name: string, callback: () => Promise<T>): Promise<T> {
+    const previous = testWebLockQueues.get(name) ?? Promise.resolve();
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    const tail = previous.catch(() => undefined).then(() => gate);
+    testWebLockQueues.set(name, tail);
+    await previous.catch(() => undefined);
+    try {
+      return await callback();
+    } finally {
+      release();
+      if (testWebLockQueues.get(name) === tail) testWebLockQueues.delete(name);
+    }
+  },
+};
+vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { locks: testWebLocks }));
