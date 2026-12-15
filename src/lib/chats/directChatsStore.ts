@@ -172,10 +172,12 @@ export function deleteDirectChat(fingerprintInput: string, localFingerprintInput
       }
 
       if (typeof window !== 'undefined') {
+        const prepare: Promise<void>[] = [];
         const waits: Promise<void>[] = [];
         window.dispatchEvent(new CustomEvent('nova:direct-chat-deleting', {
-          detail: { fingerprint, waits },
+          detail: { fingerprint, prepare, waits },
         }));
+        await Promise.all(prepare);
         await Promise.all(waits);
       }
       await dbInstance.deleteChatData(
