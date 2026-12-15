@@ -1483,7 +1483,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                   onClick={() => setHiddenRevealed(false)}
                   className="mb-2 flex w-full items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--bg-surface-2)] px-4 py-2 text-sm text-[var(--text-secondary)]"
                 >
-                  <Lock className="h-4 w-4" /> Hide hidden chats
+                  <Lock className="h-4 w-4" /> {t('chats.hidden_hiddenLock', { defaultValue: 'Hide hidden chats' })}
                 </button>
               ) : (
                 <button
@@ -1492,7 +1492,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                   onClick={() => { setPinValue(''); setPinError(false); setPinPromptOpen(true); }}
                   className="mb-2 flex w-full items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--bg-surface-2)] px-4 py-2 text-sm text-[var(--text-secondary)]"
                 >
-                  <EyeOff className="h-4 w-4" /> Hidden chats
+                  <EyeOff className="h-4 w-4" /> {t('chats.hidden_hiddenOpen', { defaultValue: 'Hidden chats' })}
                 </button>
               )
             )}
@@ -1963,26 +1963,26 @@ onClick={() => {
       />
 
       {pinPromptOpen && (
-        <div role="dialog" aria-modal="true" aria-label="Enter PIN" className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-4">
+        <div role="dialog" aria-modal="true" aria-label={t('chats.hidden_hiddenOpen', { defaultValue: 'Hidden chats' })} className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-4">
           <form
             onSubmit={(e) => { e.preventDefault(); void submitHiddenPin(); }}
             className="w-full max-w-xs rounded-3xl border border-[var(--border)] bg-[var(--bg-app)] p-5"
           >
-            <p className="mb-3 text-sm text-[var(--text-primary)]">Enter your PIN to show hidden chats</p>
+            <p className="mb-3 text-sm text-[var(--text-primary)]">{t('chats.hidden_pinPrompt', { defaultValue: 'Enter your PIN to show hidden chats' })}</p>
             <input
               autoFocus
               type="password"
               inputMode="numeric"
               autoComplete="off"
-              aria-label="PIN"
+              aria-label={t('chats.hidden_pinLabel', { defaultValue: 'PIN' })}
               value={pinValue}
               onChange={(e) => { setPinValue(e.target.value); setPinError(false); }}
               className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg-surface-2)] px-3 py-2 text-[var(--text-primary)]"
             />
-            {pinError && <p role="alert" className="mt-2 text-xs text-red-400">Wrong PIN</p>}
+            {pinError && <p role="alert" className="mt-2 text-xs text-red-400">{t('chats.hidden_pinWrong', { defaultValue: 'Wrong PIN' })}</p>}
             <div className="mt-4 flex justify-end gap-2">
-              <button type="button" onClick={() => { setPinPromptOpen(false); setPinValue(''); }} className="px-3 py-2 text-sm text-[var(--text-secondary)]">Cancel</button>
-              <button type="submit" disabled={pinChecking || !pinValue} className="rounded-xl bg-[var(--nova-accent-color)] px-4 py-2 text-sm text-white disabled:opacity-50">Show</button>
+              <button type="button" onClick={() => { setPinPromptOpen(false); setPinValue(''); }} className="px-3 py-2 text-sm text-[var(--text-secondary)]">{t('chats.hidden_cancel', { defaultValue: 'Cancel' })}</button>
+              <button type="submit" disabled={pinChecking || !pinValue} className="rounded-xl bg-[var(--nova-accent-color)] px-4 py-2 text-sm text-white disabled:opacity-50">{t('chats.hidden_show', { defaultValue: 'Show' })}</button>
             </div>
           </form>
         </div>
@@ -2024,7 +2024,7 @@ onClick={() => {
           ...(hiddenEnabled
             ? [{
                 key: 'hide',
-                label: hiddenIds.has(chat.id) ? 'Unhide' : 'Hide behind PIN',
+                label: hiddenIds.has(chat.id) ? t('chats.hidden_unhide', { defaultValue: 'Unhide' }) : t('chats.hidden_hide', { defaultValue: 'Hide behind PIN' }),
                 icon: hiddenIds.has(chat.id) ? <Eye className="w-5 h-5" /> : <EyeOff className="w-5 h-5" />,
                 onClick: () => { handleHideToggle(chat.id); closeContextMenu(); },
               }]

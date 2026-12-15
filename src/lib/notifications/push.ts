@@ -10,6 +10,7 @@
  */
 
 import { isTauri } from '../utils/platform';
+import { isChatHidden } from '../chats/hiddenChatsStore';
 
 export interface PushSubscription {
   endpoint: string;
@@ -157,6 +158,9 @@ export function setPushListener(callback: PushCallback): void {
  * Show local notification (works both native and web)
  */
 export async function showLocalNotification(message: PushMessage): Promise<void> {
+  // Messages from chats hidden behind the PIN must not surface on the lock screen.
+  const chatId = message.data?.chatId;
+  if (typeof chatId === 'string' && isChatHidden(chatId)) return;
   if (typeof Notification === 'undefined' || Notification.permission === 'denied') return;
   let permission: NotificationPermission = Notification.permission;
   if (permission !== 'granted') permission = await Notification.requestPermission();

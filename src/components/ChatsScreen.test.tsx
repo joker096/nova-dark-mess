@@ -464,13 +464,13 @@ describe('ChatsScreen - hidden chats behind PIN', () => {
       expect(screen.queryByRole('button', { name: new RegExp(`Chat with ${target.name}`) })).toBeNull();
 
       fireEvent.click(screen.getByTestId('hidden-chats-open'));
-      fireEvent.change(screen.getByLabelText('PIN'), { target: { value: '0000' } });
-      await act(async () => { fireEvent.submit(screen.getByLabelText('PIN').closest('form')!); });
+      fireEvent.change(screen.getByLabelText('chats.hidden_pinLabel'), { target: { value: '0000' } });
+      await act(async () => { fireEvent.submit(screen.getByLabelText('chats.hidden_pinLabel').closest('form')!); });
       expect(screen.getByRole('alert')).toBeTruthy();
       expect(screen.queryByRole('button', { name: new RegExp(`Chat with ${target.name}`) })).toBeNull();
 
-      fireEvent.change(screen.getByLabelText('PIN'), { target: { value: '1234' } });
-      await act(async () => { fireEvent.submit(screen.getByLabelText('PIN').closest('form')!); });
+      fireEvent.change(screen.getByLabelText('chats.hidden_pinLabel'), { target: { value: '1234' } });
+      await act(async () => { fireEvent.submit(screen.getByLabelText('chats.hidden_pinLabel').closest('form')!); });
       expect(screen.getByRole('button', { name: new RegExp(`Chat with ${target.name}`) })).toBeTruthy();
 
       fireEvent.click(screen.getByTestId('hidden-chats-lock'));

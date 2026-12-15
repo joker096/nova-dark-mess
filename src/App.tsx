@@ -625,7 +625,7 @@ export default function App() {
       if (chat.id && chat.id !== 'me') known.add(chat.id);
     }
     return [...known];
-  }, []);
+  }, [currentScreen, isLocked]);
   useEffect(() => {
     const fingerprint = identity?.fingerprint;
     if (!onboardingDone || !dbAvailable || !secureStorage || isLocked || !fingerprint || !presencePrefs.presenceSharing) return;
