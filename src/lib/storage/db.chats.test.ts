@@ -162,7 +162,7 @@ describe('EncryptedDatabase chat index', () => {
   it('persists created groups through the real encrypted database', async () => {
     const key = await testKey();
     const group: ChatItem = { id: 'g-real', name: 'Real', avatar: '', snippet: '', time: '', type: 'group' };
-    resetCreatedGroupsStore();
+    resetCreatedGroupsStore(true);
     localStorage.clear();
     const first = await open(key);
     await hydrateCreatedGroups(first);
