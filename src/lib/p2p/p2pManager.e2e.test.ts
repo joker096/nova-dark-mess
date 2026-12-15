@@ -177,6 +177,112 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     expect(received).toEqual(['deliver once']);
   });
 
+  it('recovers a lost delivery ACK from the durable receiver outbox after restart', async () => {
+    const alice = await createAnonymousIdentity();
+    const bob = await createAnonymousIdentity();
+    const bus = createSignalingBus();
+    const relays = createRelayPair(alice.fingerprint, bob.fingerprint);
+    const createPersistence = () => ({
+      prekeys: new Map<string, unknown>(),
+      sessions: new Map<string, unknown>(),
+      pending: new Map<string, RatchetMessagePayload[]>(),
+    });
+    const alicePersistence = createPersistence();
+    const bobPersistence = createPersistence();
+    const createStorage = (persistence: ReturnType<typeof createPersistence>): P2PStorage => ({
+      async loadPreKeyStore<T>(owner: string) {
+        return (persistence.prekeys.get(owner) as T | undefined) ?? null;
+      },
+      async savePreKeyStore(owner: string, value: unknown) {
+        persistence.prekeys.set(owner, structuredClone(value));
+      },
+      async loadSession<T>(key: string) {
+        return (persistence.sessions.get(key) as T | undefined) ?? null;
+      },
+      async saveSession(key: string, value: unknown) {
+        persistence.sessions.set(key, structuredClone(value));
+      },
+      async loadPendingPayloads(key: string) {
+        return persistence.pending.get(key) ?? null;
+      },
+      async savePendingPayloads(key: string, payloads: RatchetMessagePayload[]) {
+        if (payloads.length === 0) persistence.pending.delete(key);
+        else persistence.pending.set(key, structuredClone(payloads));
+      },
+      async saveSessionAndPendingPayloads(sessionKey, session, pendingKey, payloads, preKeyStore) {
+        persistence.sessions.set(sessionKey, structuredClone(session));
+        if (payloads.length === 0) persistence.pending.delete(pendingKey);
+        else persistence.pending.set(pendingKey, structuredClone(payloads));
+        if (preKeyStore !== undefined) persistence.prekeys.set('self', structuredClone(preKeyStore));
+      },
+    });
+    const aliceStorage = createStorage(alicePersistence);
+    const bobStorage = createStorage(bobPersistence);
+    const bobInbox: string[] = [];
+    const aliceManager = new P2PManager({
+      identity: alice,
+      signaling: bus.clientFor(alice.fingerprint),
+      relay: relays.asMeshRelay(relays.aliceRelay),
+      storage: aliceStorage,
+    });
+    let bobManager = new P2PManager({
+      identity: bob,
+      signaling: bus.clientFor(bob.fingerprint),
+      relay: relays.asMeshRelay(relays.bobRelay),
+      storage: bobStorage,
+      onMessage: (_from, text) => { bobInbox.push(text); },
+    });
+    managers.push(aliceManager, bobManager);
+
+    await aliceManager.initialize();
+    await bobManager.initialize();
+    aliceManager.registerPeerBundle(bob.fingerprint, await bobManager.getPreKeyBundle());
+    bobManager.registerPeerBundle(alice.fingerprint, await aliceManager.getPreKeyBundle());
+
+    // The first ACK is lost on the wire. The receiver must keep it in its
+    // durable outbox rather than considering transport failure a delivery.
+    const originalBobSend = relays.bobRelay.send.bind(relays.bobRelay);
+    relays.bobRelay.send = () => false;
+    expect(await aliceManager.sendMessage(bob.fingerprint, 'commit before ACK')).toBe(false);
+    await waitFor(() => bobInbox.length === 1);
+    await waitFor(() => bobPersistence.pending.size > 0);
+    const originalPacket = relays.aliceRelay.sent.find((value) =>
+      typeof value === 'object' && value !== null
+      && (value as RatchetMessagePayload).recipientFingerprint === bob.fingerprint
+      && (value as RatchetMessagePayload).deliveryAckFor === undefined
+    ) as RatchetMessagePayload | undefined;
+    expect(originalPacket).toBeDefined();
+    expect(bobInbox).toEqual(['commit before ACK']);
+
+    bobManager.close();
+    const recoveredAcks: RatchetMessagePayload[] = [];
+    const recoveredBus = createSignalingBus();
+    bobManager = new P2PManager({
+      identity: bob,
+      signaling: recoveredBus.clientFor(bob.fingerprint),
+      storage: bobStorage,
+      transportManager: {
+        async send(data: Uint8Array) {
+          recoveredAcks.push(JSON.parse(new TextDecoder().decode(data)) as RatchetMessagePayload);
+        },
+      } as any,
+      onMessage: (_from, text) => { bobInbox.push(text); },
+    });
+    managers.push(bobManager);
+    await bobManager.initialize();
+    bobManager.registerPeerBundle(alice.fingerprint, await aliceManager.getPreKeyBundle());
+    await bobManager.resumePendingDeliveries([alice.fingerprint]);
+
+    expect(recoveredAcks).toHaveLength(1);
+    expect(recoveredAcks[0].deliveryAckFor).toBeDefined();
+    expect(bobInbox).toEqual(['commit before ACK']);
+
+    await (aliceManager as any).handleIncomingPayload(bob.fingerprint, recoveredAcks[0]);
+    await waitFor(() => (aliceManager as any).peers.get(bob.fingerprint).pendingPayloads.length === 0);
+    expect(bobInbox).toEqual(['commit before ACK']);
+    void originalBobSend;
+  });
+
   it('serializes inbound messages while a previous message is being committed', async () => {
     const alice = await createAnonymousIdentity();
     const bob = await createAnonymousIdentity();
