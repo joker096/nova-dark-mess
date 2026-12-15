@@ -616,6 +616,19 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   }, [chatId, p2pManager, t]);
   fileManagerRef.current = fileTransferManager;
   useEffect(() => {
+    const handleDirectChatDeleting = (event: Event) => {
+      const detail = (event as CustomEvent<{
+        fingerprint: string;
+        prepare: Promise<void>[];
+      }>).detail;
+      if (detail?.fingerprint !== chatId || !Array.isArray(detail.prepare)) return;
+      detail.prepare.push(fileTransferManager.clearAllTransfers());
+    };
+    window.addEventListener('nova:direct-chat-deleting', handleDirectChatDeleting);
+    return () => window.removeEventListener('nova:direct-chat-deleting', handleDirectChatDeleting);
+  }, [chatId, fileTransferManager]);
+
+  useEffect(() => {
     // React StrictMode may replay effects for the same mounted manager.
     // Resume once per instance; closing the view must not interrupt durable
     // attachment persistence, only its UI callbacks are detached above.
