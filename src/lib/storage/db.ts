@@ -569,6 +569,45 @@ export class EncryptedDatabase {
     return this.deleteRecord(STORE_CHATS, chatId);
   }
 
+  /**
+   * Atomically removes one chat's encrypted message rows, ratchet session,
+   * and chat-index entry. The message index scopes deletion to this chat only.
+   */
+  public deleteChatData(chatId: string, chatRecordKey: string): Promise<void> {
+    const db = this.db;
+    if (!db || !this.masterKey) {
+      return Promise.reject(new Error('DB not initialized'));
+    }
+
+    return new Promise((resolve, reject) => {
+      let tx: IDBTransaction;
+      try {
+        tx = db.transaction([STORE_MESSAGES, STORE_SESSIONS, STORE_CHATS], 'readwrite');
+        const messages = tx.objectStore(STORE_MESSAGES);
+        const index = messages.index('chatId');
+        const cursorRequest = index.openCursor(IDBKeyRange.only(chatId));
+        cursorRequest.onsuccess = () => {
+          const cursor = cursorRequest.result;
+          if (!cursor) return;
+          cursor.delete();
+          cursor.continue();
+        };
+        cursorRequest.onerror = () => {
+          try { tx.abort(); } catch { /* transaction may already be inactive */ }
+          reject(cursorRequest.error ?? new Error('Could not enumerate chat messages for deletion.'));
+        };
+
+        tx.objectStore(STORE_SESSIONS).delete(chatId);
+        tx.objectStore(STORE_CHATS).delete(chatRecordKey);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error ?? new Error('Chat data deletion transaction failed.'));
+        tx.onabort = () => reject(tx.error ?? new Error('Chat data deletion transaction aborted.'));
+      } catch (error) {
+        reject(error);
+      }
+    });
+  }
+
   public deleteSetting(key: string): Promise<void> {
     return this.deleteRecord(STORE_SETTINGS, key);
   }
