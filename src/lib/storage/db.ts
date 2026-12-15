@@ -2,11 +2,13 @@ import { encryptAESGCM, decryptAESGCM, EncryptedData } from '../crypto/aes';
 import { deriveKeyFromPassphrase } from './kdf';
 
 const DB_NAME = 'NovaDarkMessengerDB';
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 const STORE_MESSAGES = 'encrypted_messages';
 const STORE_SESSIONS = 'ratchet_sessions';
 const STORE_PREKEYS = 'prekey_store';
 const STORE_SETTINGS = 'security_settings';
+/** Encrypted chat list entries (one record per chat id). Added in schema v3. */
+const STORE_CHATS = 'chat_index';
 
 function zip<T, U>(a: T[], b: U[]): Array<[T, U]> {
   const len = Math.min(a.length, b.length);
@@ -52,6 +54,8 @@ export interface DatabaseSnapshot {
   sessions: Array<{ key: string; value: unknown }>;
   prekeys: Array<{ key: string; value: unknown }>;
   settings: Array<{ key: string; value: unknown }>;
+  /** Absent in backups made before schema v3. */
+  chats?: Array<{ key: string; value: unknown }>;
 }
 
 export class EncryptedDatabase {
@@ -100,6 +104,9 @@ export class EncryptedDatabase {
         }
         if (!db.objectStoreNames.contains(STORE_SETTINGS)) {
           db.createObjectStore(STORE_SETTINGS, { keyPath: 'key' });
+        }
+        if (!db.objectStoreNames.contains(STORE_CHATS)) {
+          db.createObjectStore(STORE_CHATS, { keyPath: 'key' });
         }
       };
 
@@ -538,6 +545,30 @@ export class EncryptedDatabase {
     return value ? (JSON.parse(value) as T) : null;
   }
 
+  /** Stores one chat list entry (encrypted). `chatId` is the record key. */
+  public saveChat(chatId: string, value: unknown): Promise<void> {
+    return this.putEncryptedRecord(STORE_CHATS, chatId, JSON.stringify(value));
+  }
+
+  /** Loads every stored chat list entry, in no particular order. */
+  public async loadChats<T>(): Promise<Array<{ id: string; value: T }>> {
+    const masterKey = this.masterKey;
+    if (!this.db || !masterKey) throw new Error('DB not initialized');
+    const records = await this.getAllRecords(STORE_CHATS);
+    const output: Array<{ id: string; value: T }> = [];
+    for (const record of records) {
+      output.push({
+        id: record.key,
+        value: JSON.parse(await decryptAESGCM(record.encryptedData, masterKey)) as T,
+      });
+    }
+    return output;
+  }
+
+  public deleteChat(chatId: string): Promise<void> {
+    return this.deleteRecord(STORE_CHATS, chatId);
+  }
+
   public deleteSetting(key: string): Promise<void> {
     return this.deleteRecord(STORE_SETTINGS, key);
   }
@@ -626,6 +657,7 @@ export class EncryptedDatabase {
       sessions: await decryptRecords(STORE_SESSIONS),
       prekeys: await decryptRecords(STORE_PREKEYS),
       settings: await decryptRecords(STORE_SETTINGS),
+      chats: await decryptRecords(STORE_CHATS),
     };
   }
 
@@ -672,6 +704,8 @@ export class EncryptedDatabase {
     const sessions = validateEntries(snapshot.sessions, 'session');
     const prekeys = validateEntries(snapshot.prekeys, 'prekey');
     const settings = validateEntries(snapshot.settings, 'setting');
+    // Backups from before schema v3 have no chat list; restore then leaves it empty.
+    const chats = snapshot.chats === undefined ? [] : validateEntries(snapshot.chats, 'chat');
 
     // Prepare ciphertext before opening the transaction. IndexedDB transactions
     // can auto-close while WebCrypto awaits, so encryption must happen first.
@@ -698,10 +732,11 @@ export class EncryptedDatabase {
           updatedAt: Date.now(),
         };
       }));
-    const [sessionRecords, prekeyRecords, settingRecords] = await Promise.all([
+    const [sessionRecords, prekeyRecords, settingRecords, chatRecords] = await Promise.all([
       encryptEntries(sessions),
       encryptEntries(prekeys),
       encryptEntries(settings),
+      encryptEntries(chats),
     ]);
 
     if (this.db !== db || this.masterKey !== masterKey) {
@@ -711,7 +746,7 @@ export class EncryptedDatabase {
     // One transaction swaps all stores. Any quota, constraint, or I/O failure
     // aborts the transaction and preserves the previous database contents.
     await new Promise<void>((resolve, reject) => {
-      const stores = [STORE_MESSAGES, STORE_SESSIONS, STORE_PREKEYS, STORE_SETTINGS];
+      const stores = [STORE_MESSAGES, STORE_SESSIONS, STORE_PREKEYS, STORE_SETTINGS, STORE_CHATS];
       const tx = db.transaction(stores, 'readwrite');
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error ?? new Error('Backup restore transaction failed'));
@@ -726,6 +761,8 @@ export class EncryptedDatabase {
         sessionRecords.forEach((record) => sessionStore.put(record));
         prekeyRecords.forEach((record) => prekeyStore.put(record));
         settingRecords.forEach((record) => settingStore.put(record));
+        const chatStore = tx.objectStore(STORE_CHATS);
+        chatRecords.forEach((record) => chatStore.put(record));
       } catch (error) {
         tx.abort();
         reject(error);
@@ -755,7 +792,7 @@ export class EncryptedDatabase {
   public async clearAll(): Promise<void> {
     if (!this.db) return;
     return new Promise((resolve, reject) => {
-      const stores = [STORE_MESSAGES, STORE_SESSIONS, STORE_PREKEYS, STORE_SETTINGS];
+      const stores = [STORE_MESSAGES, STORE_SESSIONS, STORE_PREKEYS, STORE_SETTINGS, STORE_CHATS];
       const tx = this.db!.transaction(stores, 'readwrite');
       stores.forEach((store) => tx.objectStore(store).clear());
       tx.oncomplete = () => resolve();
