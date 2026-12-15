@@ -1,6 +1,7 @@
 import { dbInstance } from '../../lib/storage/db';
 
 const ATTACHMENT_KEY_PREFIX = 'received_attachment_v2:';
+const CHAT_ATTACHMENT_KEY_PREFIX = 'received_attachment_v3:';
 const LEGACY_ATTACHMENT_KEY_PREFIX = 'received_attachment_v1:';
 const MAX_ATTACHMENT_BYTES = 100 * 1024 * 1024;
 const CHUNK_BYTES = 1024 * 1024;
@@ -52,9 +53,25 @@ function isValidTransferId(transferId: string): boolean {
   return typeof transferId === 'string' && transferId.length > 0 && transferId.length <= 128;
 }
 
-export function attachmentStorageKey(transferId: string): string {
+export function attachmentStorageKey(transferId: string, chatId?: string): string {
   if (!isValidTransferId(transferId)) throw new Error('Invalid attachment transfer ID');
-  return ATTACHMENT_KEY_PREFIX + transferId;
+  if (chatId === undefined) return ATTACHMENT_KEY_PREFIX + transferId;
+  if (typeof chatId !== 'string' || chatId.length === 0 || chatId.length > 512) throw new Error('Invalid attachment chat ID');
+  return `${CHAT_ATTACHMENT_KEY_PREFIX}${encodeURIComponent(chatId)}:${encodeURIComponent(transferId)}`;
+}
+
+function isValidAttachmentStorageKey(key: string): boolean {
+  if (key.startsWith(ATTACHMENT_KEY_PREFIX)) return key.length > ATTACHMENT_KEY_PREFIX.length && key.length <= ATTACHMENT_KEY_PREFIX.length + 128;
+  if (!key.startsWith(CHAT_ATTACHMENT_KEY_PREFIX) || key.length > 8192) return false;
+  const identity = key.slice(CHAT_ATTACHMENT_KEY_PREFIX.length);
+  const separator = identity.indexOf(':');
+  if (separator <= 0 || separator === identity.length - 1) return false;
+  try {
+    const chatId = decodeURIComponent(identity.slice(0, separator));
+    const transferId = decodeURIComponent(identity.slice(separator + 1));
+    return chatId.length > 0 && chatId.length <= 512 && isValidTransferId(transferId) &&
+      encodeURIComponent(chatId) === identity.slice(0, separator) && encodeURIComponent(transferId) === identity.slice(separator + 1);
+  } catch { return false; }
 }
 
 function chunkStorageKey(key: string, index: number): string {
@@ -117,11 +134,7 @@ function isValidChunkPrefix(value: unknown, expectedKey?: string): value is stri
   const ownerKey = value.slice(0, markerIndex);
   if (expectedKey !== undefined) {
     if (ownerKey !== expectedKey) return false;
-  } else if (
-    !ownerKey.startsWith(ATTACHMENT_KEY_PREFIX) ||
-    ownerKey.length <= ATTACHMENT_KEY_PREFIX.length ||
-    ownerKey.length > ATTACHMENT_KEY_PREFIX.length + 128
-  ) {
+  } else if (!isValidAttachmentStorageKey(ownerKey)) {
     return false;
   }
   const suffix = value.slice(markerIndex + marker.length);
@@ -155,12 +168,13 @@ export async function persistReceivedAttachment(
   mimeType: string,
   data: Uint8Array,
   store: EncryptedAttachmentStore = dbInstance,
+  chatId?: string,
 ): Promise<string> {
   if (!(data instanceof Uint8Array) || data.byteLength > MAX_ATTACHMENT_BYTES) {
     throw new Error('Attachment exceeds the supported storage limit');
   }
 
-  const key = attachmentStorageKey(transferId);
+  const key = attachmentStorageKey(transferId, chatId);
   const chunkCount = Math.ceil(data.byteLength / CHUNK_BYTES);
   const previousManifest = await store.loadSetting<StoredAttachmentManifestV2>(key);
   const stagingPrefix = createStagingPrefix(key);
@@ -226,6 +240,7 @@ export async function persistReceivedAttachmentChunks(
   chunks: readonly Uint8Array[],
   size: number,
   store: EncryptedAttachmentStore = dbInstance,
+  chatId?: string,
 ): Promise<string> {
   if (!Number.isSafeInteger(size) || size < 0 || size > MAX_ATTACHMENT_BYTES ||
       !Array.isArray(chunks) || chunks.some((chunk) => !(chunk instanceof Uint8Array))) {
@@ -234,7 +249,7 @@ export async function persistReceivedAttachmentChunks(
   const actualSize = chunks.reduce((total, chunk) => total + chunk.byteLength, 0);
   if (actualSize !== size) throw new Error('Attachment chunk size mismatch');
 
-  const key = attachmentStorageKey(transferId);
+  const key = attachmentStorageKey(transferId, chatId);
   const chunkCount = Math.ceil(size / CHUNK_BYTES);
   const previousManifest = await store.loadSetting<StoredAttachmentManifestV2>(key);
   const stagingPrefix = createStagingPrefix(key);
@@ -330,7 +345,7 @@ export async function loadReceivedAttachment(
     return { name: record.name, mimeType: record.mimeType, data };
   }
 
-  if (!key.startsWith(ATTACHMENT_KEY_PREFIX) || key.length > ATTACHMENT_KEY_PREFIX.length + 128) {
+  if (!isValidAttachmentStorageKey(key)) {
     return null;
   }
 
@@ -420,7 +435,7 @@ export async function deleteReceivedAttachment(
     await store.deleteSetting(key);
     return;
   }
-  if (!key.startsWith(ATTACHMENT_KEY_PREFIX) || key.length > ATTACHMENT_KEY_PREFIX.length + 128) return;
+  if (!isValidAttachmentStorageKey(key)) return;
 
   // Never turn a failed read into "no manifest": doing so would erase the
   // only record of how many chunks belong to this attachment and strand them.
@@ -502,12 +517,15 @@ export async function cleanupOrphanedAttachmentChunks(
     if (!Number.isFinite(now) || !Number.isFinite(retentionMs) || retentionMs < 0) {
       throw new Error('Invalid orphan attachment cleanup age');
     }
-    const records = await store.listSettingRecords(ATTACHMENT_KEY_PREFIX);
+    const records = [
+      ...await store.listSettingRecords(ATTACHMENT_KEY_PREFIX),
+      ...await store.listSettingRecords(CHAT_ATTACHMENT_KEY_PREFIX),
+    ];
     const namespaces = new Map<string, { ownerKey: string; keys: string[]; newestUpdatedAt: number }>();
 
     for (const record of records) {
-      const match = /^(received_attachment_v2:.+):staging:([a-f0-9]{32}|[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}):chunk:(\d+)$/.exec(record.key);
-      if (!match || !Number.isFinite(record.updatedAt) || record.updatedAt <= 0) continue;
+      const match = /^(received_attachment_v[23]:.+):staging:([a-f0-9]{32}|[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}):chunk:(\\d+)$/.exec(record.key);
+      if (!match || !isValidAttachmentStorageKey(match[1]) || !Number.isFinite(record.updatedAt) || record.updatedAt <= 0) continue;
       const ownerKey = match[1];
       const stagingPrefix = `${ownerKey}:staging:${match[2]}`;
       const current = namespaces.get(stagingPrefix);
