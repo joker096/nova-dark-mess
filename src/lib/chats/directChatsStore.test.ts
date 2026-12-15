@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { dbInstance } from '../storage/db';
 import {
   createOrGetDirectChat,
+  deleteDirectChat,
   hydrateDirectChats,
   listDirectChats,
   normalizeDirectFingerprint,
@@ -182,6 +183,88 @@ describe('directChatsStore encrypted persistence', () => {
 
     await hydrateDirectChats();
 
+    expect(listDirectChats().map((chat) => chat.id)).toEqual([fingerprint]);
+  });
+
+
+  it('deletes the encrypted direct record and removes the contact from memory', async () => {
+    vi.spyOn(dbInstance, 'isReady').mockReturnValue(true);
+    vi.spyOn(dbInstance, 'saveChat').mockResolvedValue(undefined);
+    const deleteChat = vi.spyOn(dbInstance, 'deleteChat').mockResolvedValue(undefined);
+    await createOrGetDirectChat(fingerprint);
+
+    await expect(deleteDirectChat(fingerprint)).resolves.toBe(true);
+
+    expect(deleteChat).toHaveBeenCalledWith(`direct:${fingerprint}`);
+    expect(listDirectChats()).toEqual([]);
+  });
+
+  it('waits for an in-flight creation before deleting the same fingerprint', async () => {
+    vi.spyOn(dbInstance, 'isReady').mockReturnValue(true);
+    let finishSave!: () => void;
+    vi.spyOn(dbInstance, 'saveChat').mockImplementation(
+      () => new Promise<void>((resolve) => { finishSave = resolve; }),
+    );
+    const deleteChat = vi.spyOn(dbInstance, 'deleteChat').mockResolvedValue(undefined);
+
+    const creation = createOrGetDirectChat(fingerprint);
+    await Promise.resolve();
+    const deletion = deleteDirectChat(fingerprint);
+    await Promise.resolve();
+    expect(deleteChat).not.toHaveBeenCalled();
+
+    finishSave();
+    await creation;
+    await expect(deletion).resolves.toBe(true);
+    expect(deleteChat).toHaveBeenCalledTimes(1);
+    expect(listDirectChats()).toEqual([]);
+  });
+
+  it('does not let a hydration snapshot restore a contact after deletion', async () => {
+    vi.spyOn(dbInstance, 'isReady').mockReturnValue(true);
+    vi.spyOn(dbInstance, 'saveChat').mockResolvedValue(undefined);
+    vi.spyOn(dbInstance, 'deleteChat').mockResolvedValue(undefined);
+    let finishLoad!: (records: Array<{ id: string; value: unknown }>) => void;
+    vi.spyOn(dbInstance, 'loadChats').mockImplementation(
+      () => new Promise((resolve) => { finishLoad = resolve; }),
+    );
+
+    await createOrGetDirectChat(fingerprint);
+    const hydration = hydrateDirectChats();
+    await deleteDirectChat(fingerprint);
+    finishLoad([{
+      id: `direct:${fingerprint}`,
+      value: {
+        id: fingerprint,
+        name: 'Peer',
+        avatar: '',
+        snippet: '',
+        time: '',
+        unreadCount: 0,
+        type: 'direct',
+        category: 'Personal',
+      },
+    }]);
+    await hydration;
+
+    expect(listDirectChats()).toEqual([]);
+  });
+
+  it('waits for a pending deletion before allowing the same contact to be recreated', async () => {
+    vi.spyOn(dbInstance, 'isReady').mockReturnValue(true);
+    vi.spyOn(dbInstance, 'saveChat').mockResolvedValue(undefined);
+    let finishDelete!: () => void;
+    vi.spyOn(dbInstance, 'deleteChat').mockImplementation(
+      () => new Promise<void>((resolve) => { finishDelete = resolve; }),
+    );
+
+    await createOrGetDirectChat(fingerprint);
+    const deletion = deleteDirectChat(fingerprint);
+    await Promise.resolve();
+    const recreation = createOrGetDirectChat(fingerprint);
+    finishDelete();
+    await deletion;
+    await expect(recreation).resolves.toMatchObject({ id: fingerprint, type: 'direct' });
     expect(listDirectChats().map((chat) => chat.id)).toEqual([fingerprint]);
   });
 
