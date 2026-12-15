@@ -578,9 +578,19 @@ export class EncryptedDatabase {
     if (!db || !this.masterKey) {
       return Promise.reject(new Error('DB not initialized'));
     }
+    if (this.deletingChats.has(chatId)) {
+      return Promise.reject(new Error('Chat data deletion is already in progress.'));
+    }
+    this.deletingChats.add(chatId);
+    this.chatWriteEpochs.set(chatId, (this.chatWriteEpochs.get(chatId) ?? 0) + 1);
 
     return new Promise((resolve, reject) => {
       let tx: IDBTransaction;
+      const finish = (error?: unknown) => {
+        this.deletingChats.delete(chatId);
+        if (error !== undefined) reject(error);
+        else resolve();
+      };
       try {
         tx = db.transaction([STORE_MESSAGES, STORE_SESSIONS, STORE_CHATS], 'readwrite');
         const messages = tx.objectStore(STORE_MESSAGES);
@@ -594,16 +604,17 @@ export class EncryptedDatabase {
         };
         cursorRequest.onerror = () => {
           try { tx.abort(); } catch { /* transaction may already be inactive */ }
-          reject(cursorRequest.error ?? new Error('Could not enumerate chat messages for deletion.'));
+          try { tx.abort(); } catch { /* transaction may already be inactive */ }
+          finish(cursorRequest.error ?? new Error('Could not enumerate chat messages for deletion.'));
         };
 
         tx.objectStore(STORE_SESSIONS).delete(chatId);
         tx.objectStore(STORE_CHATS).delete(chatRecordKey);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error ?? new Error('Chat data deletion transaction failed.'));
-        tx.onabort = () => reject(tx.error ?? new Error('Chat data deletion transaction aborted.'));
+        tx.oncomplete = () => finish();
+        tx.onerror = () => finish(tx.error ?? new Error('Chat data deletion transaction failed.'));
+        tx.onabort = () => finish(tx.error ?? new Error('Chat data deletion transaction aborted.'));
       } catch (error) {
-        reject(error);
+        finish(error);
       }
     });
   }
