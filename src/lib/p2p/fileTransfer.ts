@@ -330,6 +330,14 @@ export class FileTransferManager {
     if (this.persistence) await this.persistence.clearState();
   }
 
+  /** Restore the persisted queue if the owning chat deletion was aborted. */
+  public async resumeAfterFailedDeletion(): Promise<void> {
+    if (!this.clearing) return;
+    await this.loadState();
+    this.clearing = false;
+    await this.resumeAllTransfers();
+  }
+
   private async loadState(): Promise<void> {
     if (!this.persistence) return;
     // Do not treat a locked or corrupt secure store as an empty transfer
