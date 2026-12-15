@@ -363,10 +363,10 @@ export default function App() {
         }>).detail;
         if (!detail || !Array.isArray(detail.prepare) || !Array.isArray(detail.waits)) return;
         detail.waits.push((async () => {
-          // The mounted ChatScreen first aborts active transfers and drains its
-          // persistence queue. Only then may this handler clear durable state.
-          await Promise.all(detail.prepare);
+          // Block the peer transport first, so an in-flight transfer cannot
+          // send another chunk while ChatScreen aborts and drains its handlers.
           await activeManager.removePeer(detail.fingerprint);
+          await Promise.all(detail.prepare);
           const [{ EncryptedFileTransferPersistence }, attachmentStore, messagePersistence] = await Promise.all([
             import('./lib/storage/encryptedFileTransferPersistence'),
             import('./components/chat/attachmentPersistence'),
