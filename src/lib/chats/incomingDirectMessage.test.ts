@@ -3,13 +3,29 @@ import type { ChatMessage } from '../../types/messenger';
 
 const { db, repository } = vi.hoisted(() => ({
   db: { isReady: vi.fn(), saveEncryptedMessage: vi.fn() },
-  repository: { appendMessages: vi.fn() },
+  repository: { appendMessages: vi.fn(), getChat: vi.fn() },
 }));
 
 vi.mock('../storage/db', () => ({ dbInstance: db }));
 vi.mock('./chatRepository', () => ({ chatRepository: repository }));
 
-import { persistIncomingDirectMessage } from './incomingDirectMessage';
+import { persistIncomingDirectMessage, resolveIncomingDirectChatId } from './incomingDirectMessage';
+
+describe('resolveIncomingDirectChatId', () => {
+  it('uses the existing chat-to-fingerprint mapping when present', () => {
+    expect(resolveIncomingDirectChatId('peer-fp', { 'mapped-chat': 'peer-fp' })).toBe('mapped-chat');
+  });
+
+  it('resolves a canonical direct chat ID before the chat screen has mounted', () => {
+    repository.getChat.mockReturnValue({ id: 'nova_pk_0123456789abcdef', type: 'direct' });
+    expect(resolveIncomingDirectChatId('nova_pk_0123456789abcdef', {})).toBe('nova_pk_0123456789abcdef');
+  });
+
+  it('does not route unknown peers into an unrelated chat', () => {
+    repository.getChat.mockReturnValue(undefined);
+    expect(resolveIncomingDirectChatId('unknown-peer', {})).toBeNull();
+  });
+});
 
 describe('persistIncomingDirectMessage', () => {
   afterEach(() => {
