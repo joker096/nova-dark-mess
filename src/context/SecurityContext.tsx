@@ -184,6 +184,7 @@ function base64ToBytes(value: string): Uint8Array {
 async function initializeVaultDatabase(passphrase: string, salt: Uint8Array): Promise<void> {
   const masterKey = await deriveKeyFromRandomSecret(passphrase, salt);
   dbInstance.close();
+  resetDirectChatsStore();
   await dbInstance.initializeWithKey(masterKey);
   // Load user-created groups from the vault and migrate legacy plaintext copies.
   await hydrateCreatedGroups(dbInstance).catch(() => undefined);
