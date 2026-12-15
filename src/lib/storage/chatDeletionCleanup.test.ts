@@ -90,6 +90,7 @@ describe('pending chat deletion cleanup', () => {
     await expect(processPendingChatDeletionCleanups()).resolves.toBe(1);
 
     expect(state.clearState).not.toHaveBeenCalled();
+    expect(state.deleteAttachment).not.toHaveBeenCalled();
     expect(state.jobs.get(jobKey)).toEqual({
       ...job,
       attachmentKeys: [],
