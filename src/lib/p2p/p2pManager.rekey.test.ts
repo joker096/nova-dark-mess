@@ -42,13 +42,13 @@ describe('P2PManager re-keying after edit/delete', () => {
       identity: alice,
       signaling: createSilentSignaling(),
       relay: asMeshRelay(aliceRelay),
-      onMessage: (_from, text) => aliceInbox.push(text),
+      onMessage: (_from, text) => { aliceInbox.push(text); },
     });
     const bobManager = new P2PManager({
       identity: bob,
       signaling: createSilentSignaling(),
       relay: asMeshRelay(bobRelay),
-      onMessage: (_from, text) => bobInbox.push(text),
+      onMessage: (_from, text) => { bobInbox.push(text); },
       onError: (error) => bobErrors.push(error),
     });
     managers.push(aliceManager, bobManager);
