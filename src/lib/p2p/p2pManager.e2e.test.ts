@@ -101,6 +101,7 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
 
   afterEach(() => {
     managers.splice(0).forEach((manager) => manager.close());
+    vi.unstubAllGlobals();
   });
 
   it('delivers an encrypted message from alice to bob over the relay', async () => {
