@@ -293,6 +293,8 @@ export default function App() {
           dbInstance.saveSessionAndPendingPayloads(sessionKey, session, pendingKey, payloads, preKeyStore),
         loadPendingPayloads: (key) => dbInstance.loadSetting<RatchetMessagePayload[]>(key),
         savePendingPayloads: (key, payloads) => dbInstance.savePendingPayloads(key, payloads),
+        isPeerContactActive: async (fingerprint) =>
+          Boolean(await dbInstance.loadChat<unknown>(`direct:${fingerprint}`)),
       };
 
       manager = new P2PManager({ 
