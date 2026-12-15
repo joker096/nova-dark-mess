@@ -212,6 +212,32 @@ describe('EncryptedDatabase', () => {
     await expect(db.getReferencedAttachmentKeys()).resolves.toEqual(new Set([sharedKey]));
   });
 
+  it('includes cleanup-pending tombstone attachments in the durable chat deletion job', async () => {
+    const db = await openDb();
+    const chatId = 'nova_pk_0123456789abcdef';
+    const tombstoneKey = 'received_attachment_v2:interrupted-delete';
+    await db.saveEncryptedMessage(chatId, 'deleted-file-message', JSON.stringify({
+      kind: 'chat-message-deleted-v1',
+      id: 'deleted-file-message',
+      storageKey: tombstoneKey,
+    }), undefined, true);
+
+    await db.deleteChatData(
+      chatId,
+      `p2p:${chatId}`,
+      `p2p_pending:nova_pk_aaaaaaaaaaaaaaaa:${chatId}`,
+      `direct:${chatId}`,
+    );
+
+    const cleanupJobs = await db.listSettingRecords('chat_delete_cleanup_v1:');
+    expect(cleanupJobs).toHaveLength(1);
+    expect(await db.loadSetting(cleanupJobs[0].key)).toMatchObject({
+      chatId,
+      attachmentKeys: [tombstoneKey],
+      transferCleanupPending: true,
+    });
+  });
+
   it('fails closed on malformed attachment references before deleting chat data', async () => {
     const db = await openDb();
     const chatId = 'nova_pk_0123456789abcdef';
