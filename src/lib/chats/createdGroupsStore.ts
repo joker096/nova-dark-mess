@@ -7,8 +7,8 @@
  * `chat_index` store, histories in an encrypted setting. Older copies (a single
  * groups setting, or plaintext `localStorage`) are migrated and removed.
  * Later writes go to the encrypted database.
- * While the vault is unavailable the store keeps using `localStorage`, exactly
- * as before, so nothing is lost for sessions without a vault.
+ * Legacy `localStorage` is used only before a vault has been bound. Once bound,
+ * a locked or unavailable vault fails closed and data remains memory-only.
  */
 import type { ChatItem, ChatMessage } from '../../types/messenger';
 
@@ -76,7 +76,11 @@ function reportVaultWriteFailure(key: string, error: unknown): void {
 
 function persist(key: string, value: unknown): void {
   const db = persistence;
-  if (db?.isReady()) {
+  if (db) {
+    if (!db.isReady()) {
+      reportVaultWriteFailure(key, new Error('Encrypted vault is not ready.'));
+      return;
+    }
     db.saveSetting(key, value).catch((error: unknown) => reportVaultWriteFailure(key, error));
     return;
   }
@@ -92,8 +96,12 @@ let groupWrites: Promise<void> = Promise.resolve();
 
 function persistGroups(previous: ChatItem[], next: ChatItem[]): void {
   const db = persistence;
-  if (!db?.isReady()) {
+  if (!db) {
     writeLegacy(CREATED_GROUPS_KEY, next);
+    return;
+  }
+  if (!db.isReady()) {
+    reportVaultWriteFailure(CREATED_GROUPS_KEY, new Error('Encrypted vault is not ready.'));
     return;
   }
   const before = new Map(previous.map((group) => [group.id, JSON.stringify(group)]));
