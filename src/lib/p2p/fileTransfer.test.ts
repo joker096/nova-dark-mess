@@ -1268,6 +1268,20 @@ describe('FileTransferManager persistence (cross-restart resumption)', () => {
     expect(ids).toContain('t2');
   });
 
+  it('drains active transfers while preserving durable recovery state until deletion commits', async () => {
+    const persistence = makePersistence();
+    const manager = new FileTransferManager({ chunkSize: 4, persistence, sendToPeer: vi.fn() });
+    const transferId = await manager.startTransfer('peer', 'preserve.bin', encoder.encode('data'));
+
+    await manager.stopAndDrain();
+
+    expect(manager.getAllTransferIds()).toEqual([]);
+    expect(persistence.getState()?.outgoing.map((transfer) => transfer.meta.transferId)).toEqual([transferId]);
+    expect(persistence.clearState).not.toHaveBeenCalled();
+    await expect(manager.startTransfer('peer', 'late.bin', encoder.encode('late')))
+      .rejects.toThrow(/being removed/i);
+  });
+
   it('clearAllTransfers removes all state and calls persistence clear', async () => {
     const p = makePersistence();
     const send = vi.fn();
