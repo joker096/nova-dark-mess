@@ -670,6 +670,7 @@ export class P2PManager {
       if (peer.sendLock === sendLock) peer.sendLock = null;
     }
 
+    if (peer.removed) return false;
     // An active flush will observe the appended item after its current send.
     // Do not join it here: that would deadlock callers that append during a
     // transport operation. Otherwise start and await a new flush.
@@ -857,10 +858,14 @@ export class P2PManager {
     peer.channel = null;
     await Promise.allSettled([
       peer.sendLock ?? Promise.resolve(),
-      peer.pendingFlush ?? Promise.resolve(),
-      peer.pendingPayloadsPersist ?? Promise.resolve(),
       peer.pendingPayloadsLoad ?? Promise.resolve(),
     ]);
+    await Promise.allSettled([
+      peer.pendingFlush ?? Promise.resolve(),
+      peer.pendingPayloadsPersist ?? Promise.resolve(),
+    ]);
+    // A flush may have queued its final ACK persistence while settling.
+    await Promise.allSettled([peer.pendingPayloadsPersist ?? Promise.resolve()]);
     peer.pendingPayloads = [];
     peer.session = null;
     peer.pendingX3dhHeader = null;
