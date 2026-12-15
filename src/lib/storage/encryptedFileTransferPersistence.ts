@@ -231,6 +231,12 @@ export class EncryptedFileTransferPersistence {
       // resume any of its old transfers.
       const deletionMarker = await dbInstance.loadSetting<unknown>(`${root}:deleting`);
       if (deletionMarker !== null) {
+        const lockManager = typeof navigator !== 'undefined'
+          ? (navigator as Navigator & { locks?: { request<R>(name: string, callback: () => Promise<R>): Promise<R> } }).locks
+          : undefined;
+        if (!lockManager) {
+          throw new Error('Cross-context locking is unavailable; refusing interrupted transfer cleanup');
+        }
         await this.clearStateUnlocked(root);
         return null;
       }
