@@ -141,9 +141,11 @@ export function createOrGetDirectChat(input: string): Promise<ChatItem> {
  * Deletion is serialized against creation for the same fingerprint and
  * invalidates any hydration snapshot that started before the commit.
  */
-export function deleteDirectChat(fingerprintInput: string): Promise<boolean> {
+export function deleteDirectChat(fingerprintInput: string, localFingerprintInput: string): Promise<boolean> {
   const fingerprint = normalizeDirectFingerprint(fingerprintInput);
+  const localFingerprint = normalizeDirectFingerprint(localFingerprintInput);
   if (!fingerprint) return Promise.resolve(false);
+  if (!localFingerprint) return Promise.reject(new Error('Unlock the active Nova identity before deleting a P2P contact.'));
 
   const existingDelete = pendingDirectChatDeletes.get(fingerprint);
   if (existingDelete) return existingDelete.then(() => true);
@@ -163,7 +165,12 @@ export function deleteDirectChat(fingerprintInput: string): Promise<boolean> {
         throw new Error('Encrypted vault was locked or reset before deleting the P2P contact.');
       }
 
-      await dbInstance.deleteChatData(fingerprint, `${DIRECT_CHAT_KEY_PREFIX}${fingerprint}`);
+      await dbInstance.deleteChatData(
+        fingerprint,
+        `p2p:${fingerprint}`,
+        `p2p_pending:${localFingerprint}:${fingerprint}`,
+        `${DIRECT_CHAT_KEY_PREFIX}${fingerprint}`,
+      );
 
       if (generation !== storeGeneration || !dbInstance.isReady()) {
         throw new Error('Encrypted vault was locked or reset while deleting the P2P contact.');
