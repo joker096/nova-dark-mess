@@ -682,7 +682,7 @@ export class P2PManager {
     // same lock to advance the outbound chain.
     if (shouldAcknowledge && !peer.removed) {
       const ack = JSON.stringify({ type: 'p2p_delivery_ack', packetId });
-      void this.sendMessage(peerFingerprint, ack).catch((error) => {
+      void this.sendMessage(peerFingerprint, ack, packetId).catch((error) => {
         this.onError?.(error instanceof Error ? error : new Error(String(error)), peerFingerprint);
       });
     }
@@ -742,7 +742,7 @@ export class P2PManager {
     return rekeyed;
   }
 
-  public async sendMessage(peerFingerprint: string, plaintext: string): Promise<boolean> {
+  public async sendMessage(peerFingerprint: string, plaintext: string, deliveryAckFor?: string): Promise<boolean> {
     await this.initialize();
     const peer = this.getPeer(peerFingerprint);
     const previousSend = peer.sendLock ?? Promise.resolve();
@@ -771,8 +771,7 @@ export class P2PManager {
         peerFingerprint,
         pendingHeader ?? undefined
       );
-      const deliveryAck = parseDeliveryAck(plaintext);
-      if (deliveryAck) payload.deliveryAckFor = deliveryAck.packetId;
+      if (deliveryAckFor !== undefined) payload.deliveryAckFor = deliveryAckFor;
 
       // Serialize the durable ratchet/outbox commit with ACK writes from an
       // active flush. No network send occurs before this commit completes.
