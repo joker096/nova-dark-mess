@@ -158,7 +158,8 @@ export class BotGateway implements BotGatewayAPI {
   /** Send an encrypted 1:1 message to a peer. */
   public async sendMessage(chatId: string, text: string): Promise<boolean> {
     await this.p2p.initialize();
-    return this.p2p.sendMessage(chatId, text);
+    // BotGateway's boolean reports relay/transport acceptance, not recipient commit.
+    return this.p2p.sendMessage(chatId, text, { requireDeliveryAck: false });
   }
 
   /**
@@ -264,7 +265,8 @@ export class BotGateway implements BotGatewayAPI {
 
   private async sendGroupPayload(peer: string, payload: GroupPayload): Promise<void> {
     if (!peer) return;
-    const ok = await this.p2p.sendMessage(peer, wrapGroupPayload(payload));
+    // Group frames have their own sender-key protocol and delivery semantics.
+    const ok = await this.p2p.sendMessage(peer, wrapGroupPayload(payload), { requireDeliveryAck: false });
     if (!ok) throw new Error(`Group payload not delivered to ${peer}`);
   }
 

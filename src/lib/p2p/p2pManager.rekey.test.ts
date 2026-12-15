@@ -84,8 +84,11 @@ describe('P2PManager re-keying after edit/delete', () => {
       sealed: true,
       payload: resetPayload,
     });
-    await waitFor(() => bobErrors.length === 1);
-    expect(bobErrors[0].message).toMatch(/stale session reset/i);
+    // The exact reset ciphertext was already committed. Durable packet-ID
+    // deduplication takes precedence over stale-generation validation and must
+    // acknowledge the retry without publishing the message a second time.
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(bobErrors).toHaveLength(0);
     expect(bobInbox).toHaveLength(2);
 
     await bobManager.sendMessage(alice.fingerprint, 'reply after re-key');
