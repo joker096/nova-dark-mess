@@ -7,6 +7,7 @@ import { createAnonymousIdentity } from '../crypto/identity';
 import {
   createSignalingBus,
   createRelayPair,
+  createSilentSignaling,
   installWebRtcStub,
   waitFor,
 } from '../../test/p2pHarness';
@@ -14,6 +15,58 @@ import {
 installWebRtcStub();
 
 describe('P2PManager end-to-end: two peers exchange a message', () => {
+  it('serializes ratchet mutations from separate manager instances with Web Locks', async () => {
+    const identity = await createAnonymousIdentity();
+    const remote = await createAnonymousIdentity();
+    const managersForIdentity = [
+      new P2PManager({ identity, signaling: createSilentSignaling() }),
+      new P2PManager({ identity, signaling: createSilentSignaling() }),
+    ];
+    managers.push(...managersForIdentity);
+    await Promise.all(managersForIdentity.map((manager) => manager.initialize()));
+    const peers = managersForIdentity.map((manager) => (manager as any).getPeer(remote.fingerprint));
+
+    const queues = new Map<string, Promise<void>>();
+    vi.stubGlobal('navigator', {
+      locks: {
+        async request<T>(name: string, callback: () => Promise<T>): Promise<T> {
+          const previous = queues.get(name) ?? Promise.resolve();
+          let release!: () => void;
+          const gate = new Promise<void>((resolve) => { release = resolve; });
+          const tail = previous.then(() => gate);
+          queues.set(name, tail);
+          await previous;
+          try {
+            return await callback();
+          } finally {
+            release();
+            if (queues.get(name) === tail) queues.delete(name);
+          }
+        },
+      },
+    });
+
+    let releaseFirst!: () => void;
+    const firstGate = new Promise<void>((resolve) => { releaseFirst = resolve; });
+    let firstEntered = false;
+    let secondEntered = false;
+    const first = (managersForIdentity[0] as any).withRatchetLock(peers[0], async () => {
+      firstEntered = true;
+      await firstGate;
+    });
+    await waitFor(() => firstEntered);
+    const second = (managersForIdentity[1] as any).withRatchetLock(peers[1], async () => {
+      secondEntered = true;
+    });
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(secondEntered).toBe(false);
+    releaseFirst();
+    await Promise.all([first, second]);
+    expect(secondEntered).toBe(true);
+  });
+
   it('forgets a removed peer and blocks messaging until the contact is explicitly re-added', async () => {
     const alice = await createAnonymousIdentity();
     const bob = await createAnonymousIdentity();
