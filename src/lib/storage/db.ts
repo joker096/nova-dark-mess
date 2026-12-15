@@ -364,6 +364,7 @@ export class EncryptedDatabase {
     sessionKey: string,
     session: unknown,
     expiresAt?: number,
+    preKeyStore?: unknown,
   ): Promise<void> {
     const db = this.db;
     const masterKey = this.masterKey;
@@ -374,22 +375,31 @@ export class EncryptedDatabase {
     }
 
     const updatedAt = Date.now();
-    const [encryptedData, encryptedSessionData] = await Promise.all([
+    const [encryptedData, encryptedSessionData, encryptedPreKeyData] = await Promise.all([
       encryptAESGCM(payloadJson, masterKey),
       encryptAESGCM(JSON.stringify(session), masterKey),
+      preKeyStore === undefined ? Promise.resolve(null) : encryptAESGCM(JSON.stringify(preKeyStore), masterKey),
     ]);
     this.assertChatWriteEpoch(chatId, chatWriteEpoch, db, masterKey);
 
     return new Promise((resolve, reject) => {
       let tx: IDBTransaction;
       try {
-        tx = db.transaction([STORE_MESSAGES, STORE_SESSIONS], 'readwrite');
+        tx = db.transaction(
+          encryptedPreKeyData ? [STORE_MESSAGES, STORE_SESSIONS, STORE_PREKEYS] : [STORE_MESSAGES, STORE_SESSIONS],
+          'readwrite',
+        );
         tx.objectStore(STORE_MESSAGES).put({
           id: messageId, chatId, encryptedData, timestamp: updatedAt, expiresAt,
         } satisfies StoredEncryptedMessage);
         tx.objectStore(STORE_SESSIONS).put({
           key: sessionKey, encryptedData: encryptedSessionData, updatedAt,
         } satisfies StoredEncryptedRecord);
+        if (encryptedPreKeyData) {
+          tx.objectStore(STORE_PREKEYS).put({
+            key: 'self', encryptedData: encryptedPreKeyData, updatedAt,
+          } satisfies StoredEncryptedRecord);
+        }
       } catch (error) {
         reject(error);
         return;
