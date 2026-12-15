@@ -531,6 +531,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             mimeType,
             result.chunks,
             result.size,
+            dbInstance,
+            chatId,
           );
           ensureNotAborted();
           const extension = result.fileName.split('.').pop()?.toLowerCase();
