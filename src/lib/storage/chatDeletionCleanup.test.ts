@@ -172,7 +172,7 @@ describe('pending chat deletion cleanup', () => {
   });
 
   it('accepts and deletes chat-scoped v3 attachment keys from durable cleanup jobs', async () => {
-    const scopedKey = 'received_attachment_v3:chat-A:transfer-1';
+    const scopedKey = 'received_attachment_v3:nova_pk_0123456789abcdef:transfer-1';
     state.jobs.set(jobKey, { ...job, attachmentKeys: [scopedKey] });
 
     await expect(processPendingChatDeletionCleanups()).resolves.toBe(1);
@@ -199,6 +199,29 @@ describe('pending chat deletion cleanup', () => {
 
     await expect(processPendingChatDeletionCleanups()).resolves.toBe(1);
     expect(state.deleteAttachment).toHaveBeenCalledTimes(2);
+    expect(state.jobs.size).toBe(0);
+  });
+
+  it('rejects a V3 cleanup key owned by a different chat', async () => {
+    state.jobs.set(jobKey, {
+      ...job,
+      attachmentKeys: ['received_attachment_v3:another-chat:transfer-1'],
+    });
+
+    await expectCleanupFailure(/invalid encrypted chat cleanup job/i);
+    expect(state.jobs.has(jobKey)).toBe(true);
+    expect(state.deleteAttachment).not.toHaveBeenCalled();
+  });
+
+  it('does not enqueue a malformed or cross-chat V3 attachment key', async () => {
+    await expect(enqueueOrphanedChatAttachmentCleanup(
+      'chat-orphan',
+      'received_attachment_v3:other-chat:transfer-1',
+    )).rejects.toThrow(/invalid orphaned attachment cleanup reference/i);
+    await expect(enqueueOrphanedChatAttachmentCleanup(
+      'chat-orphan',
+      'received_attachment_v3:%ZZ:transfer-1',
+    )).rejects.toThrow(/invalid orphaned attachment cleanup reference/i);
     expect(state.jobs.size).toBe(0);
   });
 
