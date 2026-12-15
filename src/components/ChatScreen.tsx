@@ -122,7 +122,7 @@ import { secureWipeMessage } from '../lib/security/secureWipe';
 import { getDraft, setDraft, clearDraft } from '../lib/messaging/drafts';
 import { dbInstance } from '../lib/storage/db';
 import { EncryptedFileTransferPersistence } from '../lib/storage/encryptedFileTransferPersistence';
-import { cleanupOrphanedAttachmentChunks, createAttachmentObjectUrlFromChunks, createReceivedAttachmentObjectUrl, deleteReceivedAttachment, persistReceivedAttachmentChunks } from './chat/attachmentPersistence';
+import { cleanupOrphanedAttachmentChunks, createAttachmentObjectUrlFromChunks, createReceivedAttachmentMessageId, createReceivedAttachmentObjectUrl, deleteReceivedAttachment, persistReceivedAttachmentChunks } from './chat/attachmentPersistence';
 
 import {
   WALLPAPER_OPTIONS,
@@ -517,6 +517,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         completedTransfersRef.current.add(result.transferId);
         let storageKey: string | null = null;
         let messageSaved = false;
+        let receivedMessageId: string | null = null;
         let objectUrl: string | null = null;
         const ensureNotAborted = () => {
           if (result.signal.aborted) throw new Error('Received file finalization was cancelled');
@@ -542,8 +543,9 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             : extension === 'xls' || extension === 'xlsx' ? 'sheet'
             : extension === 'zip' || extension === 'rar' ? 'zip'
             : 'other';
+          receivedMessageId = await createReceivedAttachmentMessageId(chatId, result.transferId);
           const receivedMessage: ChatMessage = {
-            id: `received-file-${result.transferId}`,
+            id: receivedMessageId,
             senderId: 'other',
             document: {
               name: result.fileName,
@@ -586,7 +588,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           let messageRemoved = !messageSaved;
           if (messageSaved) {
             try {
-              await dbInstance.deleteEncryptedMessage(`received-file-${result.transferId}`);
+              if (!receivedMessageId) throw new Error('Received message ID was not created');
+              await dbInstance.deleteEncryptedMessage(receivedMessageId);
               messageRemoved = true;
             } catch {
               // Keep the attachment if its durable message could not be removed.
