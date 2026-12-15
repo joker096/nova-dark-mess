@@ -524,7 +524,7 @@ export async function cleanupOrphanedAttachmentChunks(
     const namespaces = new Map<string, { ownerKey: string; keys: string[]; newestUpdatedAt: number }>();
 
     for (const record of records) {
-      const match = /^(received_attachment_v[23]:.+):staging:([a-f0-9]{32}|[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}):chunk:(\\d+)$/.exec(record.key);
+      const match = /^(received_attachment_v[23]:.+):staging:([a-f0-9]{32}|[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}):chunk:(\d+)$/.exec(record.key);
       if (!match || !isValidAttachmentStorageKey(match[1]) || !Number.isFinite(record.updatedAt) || record.updatedAt <= 0) continue;
       const ownerKey = match[1];
       const stagingPrefix = `${ownerKey}:staging:${match[2]}`;
