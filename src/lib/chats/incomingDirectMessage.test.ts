@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ChatMessage } from '../../types/messenger';
+import { withChatLifecycleLock } from '../storage/chatLifecycleLock';
 
 const { db, repository } = vi.hoisted(() => ({
   db: { isReady: vi.fn(), loadChat: vi.fn(), saveEncryptedMessageWithSessionKey: vi.fn() },
