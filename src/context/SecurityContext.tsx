@@ -747,6 +747,13 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         await dbInstance.clearAll();
       }
 
+      // The in-memory direct-chat index belongs to the previous vault snapshot.
+      // Rebuild it only after the encrypted restore/clear has committed.
+      resetDirectChatsStore();
+      if (restored.data && storageReadyRef.current) {
+        await hydrateDirectChats().catch(() => undefined);
+      }
+
       await saveStoredIdentity(restored.identity);
       if (restored.data) {
         setTotpSecret(restoredTotpSecret ?? generateTOTPSecret());
@@ -1047,6 +1054,8 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     if (storageReadyRef.current) {
       await dbInstance.clearAll().catch(() => undefined);
     }
+    // Never leave decrypted contacts from the erased account in memory.
+    resetDirectChatsStore();
     sessionsRef.current = {};
     setRatchetSessions({});
     clearStoredIdentity();
