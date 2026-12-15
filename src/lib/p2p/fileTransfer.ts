@@ -302,12 +302,13 @@ export class FileTransferManager {
   }
 
   /** Cancels all persisted transfers and clears the persistence layer. */
-  public async clearAllTransfers(): Promise<void> {
+  /** Abort and drain this chat's transfers without deleting their recovery records. */
+  public async stopAndDrain(): Promise<void> {
     this.clearing = true;
     await this.stateReady;
     for (const transfer of this.incoming.values()) transfer.abortController.abort();
-    // Stop every operation that could publish a later snapshot before clearing
-    // the durable index. This includes incoming handlers and resumed sends.
+    // Stop every operation that could publish a later snapshot before the
+    // caller decides whether the durable transfer records can be removed.
     await Promise.allSettled(Array.from(this.activeOperations));
     await Promise.allSettled(Array.from(this.pendingChunkSaves.values()));
     await Promise.allSettled([
@@ -322,6 +323,10 @@ export class FileTransferManager {
       transfer.received.clear();
     }
     this.incoming.clear();
+  }
+
+  public async clearAllTransfers(): Promise<void> {
+    await this.stopAndDrain();
     if (this.persistence) await this.persistence.clearState();
   }
 
