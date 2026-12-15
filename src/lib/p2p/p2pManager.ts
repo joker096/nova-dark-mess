@@ -328,6 +328,13 @@ export class P2PManager {
       this.bundleWaiters.delete(fingerprint);
       waiters.splice(0).forEach((resolve) => resolve(bundle));
     }
+
+    // A contact bundle is the point at which this peer becomes addressable
+    // after app startup. Resume any durable ciphertext left by a previous
+    // process even when the user does not compose another message.
+    void this.flushPending(peer).catch((error) => {
+      this.onError?.(error instanceof Error ? error : new Error(String(error)), fingerprint);
+    });
     return true;
   }
 
