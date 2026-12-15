@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useRef, useEffect, forwardRef, useImperativeHandle, useCallback } from 'react';
 import { FOLDERS_STORAGE_KEY, CHAT_SEARCH_CHIPS } from './chats/constants';
 import { LazyMedia } from './LazyMedia';
+import { getImportedContacts, setImportedContacts } from '../lib/contacts/importedContactsStore';
 import {
   loadArchivedChatIds,
   loadPinnedChatIds,
@@ -230,7 +231,10 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
   }, [pinnedChatIds]);
 
   // User-imported contacts (VCF import)
-  const [userContacts, setUserContacts] = useState<ParsedContact[]>([]);
+  const [userContacts, setUserContacts] = useState<ParsedContact[]>(() => getImportedContacts());
+  useEffect(() => {
+    setImportedContacts(userContacts);
+  }, [userContacts]);
   const [isFolderModalOpen, setIsFolderModalOpen] = useState(false);
   const [editingFolder, setEditingFolder] = useState<ChatFolder | null>(null);
 
