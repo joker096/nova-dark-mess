@@ -36,7 +36,7 @@ vi.mock('../../components/chat/attachmentPersistence', () => ({
   deleteReceivedAttachment: state.deleteAttachment,
 }));
 
-import { enqueueOrphanedChatAttachmentCleanup, processPendingChatDeletionCleanups } from './chatDeletionCleanup';
+import { enqueueOrphanedChatAttachmentCleanup, processPendingChatDeletionCleanups, withReceivedAttachmentCleanupIntent } from './chatDeletionCleanup';
 
 const jobKey = 'chat_delete_cleanup_v1:12345678-1234-4234-8234-123456789abc';
 const job = {
@@ -179,6 +179,43 @@ describe('pending chat deletion cleanup', () => {
 
     expect(state.deleteAttachment).toHaveBeenCalledWith(scopedKey, expect.anything());
     expect(state.jobs.has(jobKey)).toBe(false);
+  });
+
+  it('removes the durable intent only after the attachment and message commit succeeds', async () => {
+    const storageKey = 'received_attachment_v3:nova_pk_0123456789abcdef:transfer-prepared';
+    const operation = vi.fn().mockResolvedValue('message-committed');
+
+    await expect(withReceivedAttachmentCleanupIntent(
+      'nova_pk_0123456789abcdef',
+      storageKey,
+      operation,
+    )).resolves.toBe('message-committed');
+
+    expect(operation).toHaveBeenCalledTimes(1);
+    expect(state.jobs.size).toBe(0);
+  });
+
+  it('retains a pre-committed cleanup intent when attachment/message persistence fails', async () => {
+    const storageKey = 'received_attachment_v3:nova_pk_0123456789abcdef:transfer-interrupted';
+    const operation = vi.fn().mockRejectedValue(new Error('simulated vault lock during message commit'));
+
+    await expect(withReceivedAttachmentCleanupIntent(
+      'nova_pk_0123456789abcdef',
+      storageKey,
+      operation,
+    )).rejects.toThrow(/vault lock/i);
+
+    expect(state.jobs.size).toBe(1);
+    expect([...state.jobs.values()][0]).toMatchObject({
+      version: 1,
+      chatId: 'nova_pk_0123456789abcdef',
+      attachmentKeys: [storageKey],
+      transferCleanupPending: false,
+    });
+
+    await expect(processPendingChatDeletionCleanups()).resolves.toBe(1);
+    expect(state.deleteAttachment).toHaveBeenCalledWith(storageKey, expect.anything());
+    expect(state.jobs.size).toBe(0);
   });
 
   it('durably queues cleanup when an attachment was committed but its message was not', async () => {
