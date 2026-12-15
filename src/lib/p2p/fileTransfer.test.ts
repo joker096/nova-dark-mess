@@ -1283,6 +1283,40 @@ describe('FileTransferManager persistence (cross-restart resumption)', () => {
     expect(manager.getAllTransferIds()).toHaveLength(0);
     expect(p.clearState).toHaveBeenCalled();
   });
+  it('drains an in-flight transfer save before clearing and blocks its later network send', async () => {
+    let releaseSave!: () => void;
+    let saveStarted!: () => void;
+    const saveGate = new Promise<void>((resolve) => { releaseSave = resolve; });
+    const saveStartedPromise = new Promise<void>((resolve) => { saveStarted = resolve; });
+    const order: string[] = [];
+    const persistence = {
+      loadState: vi.fn(async () => null),
+      saveState: vi.fn(async () => {
+        order.push('save-started');
+        saveStarted();
+        await saveGate;
+        order.push('save-finished');
+      }),
+      clearState: vi.fn(async () => { order.push('cleared'); }),
+    };
+    const send = vi.fn();
+    const manager = new FileTransferManager({ persistence, sendToPeer: send });
+
+    const start = manager.startTransfer('peer', 'race.bin', encoder.encode('payload'));
+    await saveStartedPromise;
+    const clearing = manager.clearAllTransfers();
+    releaseSave();
+
+    await expect(start).rejects.toThrow(/chat is being removed/i);
+    await clearing;
+    expect(send).not.toHaveBeenCalled();
+    expect(manager.getAllTransferIds()).toEqual([]);
+    expect(order.indexOf('save-finished')).toBeLessThan(order.indexOf('cleared'));
+    expect(order.at(-1)).toBe('cleared');
+    await expect(manager.startTransfer('peer', 'late.bin', encoder.encode('late')))
+      .rejects.toThrow(/being removed/i);
+  });
+
   it('persists mutations that happen while a previous snapshot is still saving', async () => {
     let stored: SerializedTransferState | null = null;
     let releaseFirstSave!: () => void;
