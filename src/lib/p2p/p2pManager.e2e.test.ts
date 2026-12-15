@@ -159,8 +159,12 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
       timestamp: 1,
     };
     const storage = {
+      async loadPreKeyStore<T>() { return null as T | null; },
+      async savePreKeyStore() { /* no-op test key store */ },
       async loadSession() { return freshSession; },
+      async saveSession() { /* no-op test session store */ },
       async loadPendingPayloads() { return [freshPayload]; },
+      async savePendingPayloads() { /* no-op test outbox store */ },
     };
     const manager = new P2PManager({
       identity,
