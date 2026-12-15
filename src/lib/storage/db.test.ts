@@ -184,7 +184,7 @@ describe('EncryptedDatabase', () => {
     });
   });
 
-  it('finds attachment keys still referenced by other chats and deletion tombstones', async () => {
+  it('finds live attachment references but ignores deleted-message tombstones', async () => {
     const db = await openDb();
     const targetChat = 'nova_pk_0123456789abcdef';
     const otherChat = 'nova_pk_fedcba9876543210';
@@ -205,7 +205,7 @@ describe('EncryptedDatabase', () => {
       storageKey: tombstoneKey,
     }));
 
-    await expect(db.getReferencedAttachmentKeys()).resolves.toEqual(new Set([sharedKey, tombstoneKey]));
+    await expect(db.getReferencedAttachmentKeys()).resolves.toEqual(new Set([sharedKey]));
   });
 
   it('fails closed on malformed attachment references before deleting chat data', async () => {
