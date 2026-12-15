@@ -64,13 +64,13 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
       identity: alice,
       signaling: bus.clientFor(alice.fingerprint),
       relay: asMeshRelay(aliceRelay),
-      onMessage: (_from, text) => bobInbox.push(text),
+      onMessage: (_from, text) => { bobInbox.push(text); },
     });
     const bobManager = new P2PManager({
       identity: bob,
       signaling: bus.clientFor(bob.fingerprint),
       relay: asMeshRelay(bobRelay),
-      onMessage: (_from, text) => bobInbox.push(text),
+      onMessage: (_from, text) => { bobInbox.push(text); },
     });
     managers.push(aliceManager, bobManager);
 
@@ -193,7 +193,7 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
       signaling: bus.clientFor(bob.fingerprint),
       relay: relays.asMeshRelay(relays.bobRelay),
       storage: bobStorage,
-      onMessage: (_from, text) => bobInbox.push(text),
+      onMessage: (_from, text) => { bobInbox.push(text); },
     });
     managers.push(aliceManager, bobManager);
 
@@ -227,7 +227,7 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
       signaling: bus.clientFor(bob.fingerprint),
       relay: relays.asMeshRelay(relays.bobRelay),
       storage: bobStorage,
-      onMessage: (_from, text) => bobInbox.push(text),
+      onMessage: (_from, text) => { bobInbox.push(text); },
     });
     managers.push(aliceManager, bobManager);
 
