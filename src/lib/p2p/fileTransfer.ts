@@ -190,9 +190,17 @@ export class FileTransferManager {
 
   private savePending: Promise<void> | null = null;
   private saveAgain = false;
+  private clearing = false;
+  private readonly activeOperations = new Set<Promise<unknown>>();
   // A retransmitted chunk must not be ACKed until the first copy is durable.
   private readonly pendingChunkSaves = new Map<string, Promise<void>>();
   private readonly stateReady: Promise<void>;
+
+  private trackOperation<T>(operation: () => Promise<T>): Promise<T> {
+    const task = operation();
+    this.activeOperations.add(task);
+    return task.finally(() => this.activeOperations.delete(task));
+  }
 
   constructor(options: FileTransferOptions = {}) {
     this.chunkSize = Math.min(Math.max(1, options.chunkSize ?? 64 * 1024), MAX_CHUNK_SIZE);
@@ -212,7 +220,12 @@ export class FileTransferManager {
    * received incoming transfer is finalized here; partial transfers request
    * only missing chunks and outgoing transfers replay their unacknowledged data.
    */
-  public async resumeAllTransfers(): Promise<void> {
+  public resumeAllTransfers(): Promise<void> {
+    if (this.clearing) return Promise.resolve();
+    return this.trackOperation(() => this.resumeAllTransfersInternal());
+  }
+
+  private async resumeAllTransfersInternal(): Promise<void> {
     await this.stateReady;
     const transferIds = this.getAllTransferIds();
     await Promise.all(transferIds.map(async (transferId) => {
@@ -238,7 +251,12 @@ export class FileTransferManager {
   /** Resumes a persisted transfer after an app restart. For outgoing transfers,
    * un-acked chunks are re-sent. For incoming transfers, a `file_resume` message
    * is sent to the peer requesting missing chunks. */
-  public async resumeTransfer(transferId: string): Promise<void> {
+  public resumeTransfer(transferId: string): Promise<void> {
+    if (this.clearing) return Promise.resolve();
+    return this.trackOperation(() => this.resumeTransferInternal(transferId));
+  }
+
+  private async resumeTransferInternal(transferId: string): Promise<void> {
     await this.stateReady;
     const completed = this.completedIncoming.get(transferId);
     if (completed) {
@@ -285,19 +303,26 @@ export class FileTransferManager {
 
   /** Cancels all persisted transfers and clears the persistence layer. */
   public async clearAllTransfers(): Promise<void> {
+    this.clearing = true;
     await this.stateReady;
+    for (const transfer of this.incoming.values()) transfer.abortController.abort();
+    // Stop every operation that could publish a later snapshot before clearing
+    // the durable index. This includes incoming handlers and resumed sends.
+    await Promise.allSettled(Array.from(this.activeOperations));
+    await Promise.allSettled(Array.from(this.pendingChunkSaves.values()));
+    await Promise.allSettled([
+      this.savePending ?? Promise.resolve(),
+      ...Array.from(this.incoming.values(), (transfer) => transfer.finalization ?? Promise.resolve()),
+    ]);
     this.outgoing.clear();
     this.completedIncoming.clear();
     for (const transfer of this.incoming.values()) {
-      transfer.abortController.abort();
       transfer.chunks.clear();
       transfer.encodedChunks.clear();
       transfer.received.clear();
     }
     this.incoming.clear();
-    if (this.persistence) {
-      await this.persistence.clearState();
-    }
+    if (this.persistence) await this.persistence.clearState();
   }
 
   private async loadState(): Promise<void> {
@@ -519,10 +544,21 @@ export class FileTransferManager {
 
   /** Persists current transfer state to the persistence layer. */
   public async markDirty(): Promise<void> {
+    if (this.clearing) return;
     await this.saveState();
   }
 
-  public async startTransfer(
+  public startTransfer(
+    recipient: string,
+    fileName: string,
+    data: Uint8Array,
+    mimeType?: string,
+  ): Promise<string> {
+    if (this.clearing) return Promise.reject(new Error('File transfers are being removed with this chat.'));
+    return this.trackOperation(() => this.startTransferInternal(recipient, fileName, data, mimeType));
+  }
+
+  private async startTransferInternal(
     recipient: string,
     fileName: string,
     data: Uint8Array,
@@ -1076,7 +1112,12 @@ export class FileTransferManager {
   }
 
   /** Cancels an outgoing or incoming transfer and tells the peer to stop. */
-  public async cancelTransfer(transferId: string, reason = 'cancelled'): Promise<void> {
+  public cancelTransfer(transferId: string, reason = 'cancelled'): Promise<void> {
+    if (this.clearing) return Promise.resolve();
+    return this.trackOperation(() => this.cancelTransferInternal(transferId, reason));
+  }
+
+  private async cancelTransferInternal(transferId: string, reason: string): Promise<void> {
     await this.stateReady;
     const outgoing = this.outgoing.get(transferId);
     const incoming = this.incoming.get(transferId);
