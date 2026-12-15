@@ -577,7 +577,19 @@ export class P2PManager {
     peer.ratchetLock = queued;
     await previous.catch(() => undefined);
     try {
-      return await operation();
+      const locks = typeof navigator !== 'undefined'
+        ? (navigator as Navigator & {
+            locks?: { request<T>(name: string, callback: () => Promise<T>): Promise<T> };
+          }).locks
+        : undefined;
+      // Browsers without Web Locks cannot safely share one ratchet across tabs.
+      // Keep non-browser runtimes (Node tests/gateways) on the instance-local lock.
+      if (!locks && typeof window !== 'undefined') {
+        throw new Error('Cross-context P2P ratchet locking is unavailable; refusing an unsafe ratchet mutation.');
+      }
+      return locks
+        ? await locks.request(`nova-p2p-ratchet:${peer.fingerprint}`, operation)
+        : await operation();
     } finally {
       release();
       if (peer.ratchetLock === queued) peer.ratchetLock = null;
