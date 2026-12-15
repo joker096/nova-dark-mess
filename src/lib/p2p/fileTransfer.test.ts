@@ -1378,7 +1378,7 @@ describe('FileTransferManager persistence (cross-restart resumption)', () => {
     await finalizationStartedPromise;
 
     const clearing = receiver.clearAllTransfers();
-    expect(finalizationSignal?.aborted).toBe(true);
+    await vi.waitFor(() => expect(finalizationSignal?.aborted).toBe(true));
     releaseFinalization();
     await incomingChunk;
     await clearing;
