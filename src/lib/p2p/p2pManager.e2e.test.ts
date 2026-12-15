@@ -309,7 +309,7 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     expect(bobInbox).toEqual(['before restart', 'after restart']);
   });
 
-  it('awaits transport delivery and retains the ordered queue across failures', async () => {
+  it('keeps transport-accepted messages queued until a recipient delivery ACK', async () => {
     const alice = await createAnonymousIdentity();
     const bob = await createAnonymousIdentity();
     const send = vi.fn()
@@ -382,8 +382,9 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     await recoveredManager.initialize();
     const recoveredPeer = (recoveredManager as any).getPeer(bob.fingerprint);
     await (recoveredManager as any).flushPending(recoveredPeer);
-    expect(recoveredSend).toHaveBeenCalledTimes(2);
-    expect(persistedPending.has(`p2p_pending:${alice.fingerprint}:${bob.fingerprint}`)).toBe(false);
+    expect(recoveredSend).toHaveBeenCalledTimes(1);
+    expect(peer.pendingPayloads).toHaveLength(2);
+    expect(persistedPending.get(`p2p_pending:${alice.fingerprint}:${bob.fingerprint}`)).toHaveLength(2);
     expect(errors.map((error) => error.message)).toEqual([
       'network unavailable',
       'network still unavailable',
@@ -447,9 +448,9 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
 
     releaseFirstRetry();
     await flushing;
-    expect(send).toHaveBeenCalledTimes(3);
-    expect(peer.pendingPayloads).toHaveLength(0);
-    expect(persistedPending.has(`p2p_pending:${alice.fingerprint}:${bob.fingerprint}`)).toBe(false);
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(peer.pendingPayloads).toHaveLength(2);
+    expect(persistedPending.get(`p2p_pending:${alice.fingerprint}:${bob.fingerprint}`)).toHaveLength(2);
   });
 
   it('serializes pending-queue persistence so stale writes cannot resurrect sent messages', async () => {
@@ -522,10 +523,10 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
 
     await Promise.all([flushing, secondSend]);
     expect(send).toHaveBeenCalledTimes(3);
-    // Initial enqueue, concurrent enqueue, and one ACK for each delivered item.
-    expect(saveCalls).toBe(4);
-    expect(peer.pendingPayloads).toHaveLength(0);
-    expect(persistedPending.has(pendingKey)).toBe(false);
+    // Both enqueues remain durable: transport acceptance is not a delivery ACK.
+    expect(saveCalls).toBe(2);
+    expect(peer.pendingPayloads).toHaveLength(2);
+    expect(persistedPending.get(pendingKey)).toHaveLength(2);
   });
 
   it('restarts existing channels when the network privacy policy changes', async () => {
@@ -700,7 +701,7 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     await manager.initialize();
     manager.registerPeerBundle(bob.fingerprint, await peerBundleManager.getPreKeyBundle());
 
-    expect(await manager.sendMessage(bob.fingerprint, 'first message after restart')).toBe(true);
+    expect(await manager.sendMessage(bob.fingerprint, 'first message after restart')).toBe(false);
     expect(send).toHaveBeenCalledOnce();
     expect(sentPayloads[0]?.x3dh).toBeDefined();
   });
