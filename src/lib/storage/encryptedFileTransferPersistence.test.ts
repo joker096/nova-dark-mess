@@ -158,9 +158,39 @@ describe('EncryptedFileTransferPersistence', () => {
       expect(await persistence.loadState()).toBeNull();
       expect([...records.keys()].some((key) => key.endsWith(':index'))).toBe(false);
       expect([...records.keys()].some((key) => key.includes(':g2:') && key.endsWith(':meta'))).toBe(false);
-      // Content-addressed chunks are retained for deferred, reachability-based GC.
-      expect([...records.keys()].some((key) => key.includes(':chunk:'))).toBe(true);
+      // The hashed namespace is private to this chat, so every old generation
+      // and content-addressed chunk is reclaimed by the explicit delete.
+      expect([...records.keys()].some((key) => key.startsWith(indexKey!.split(':index')[0]))).toBe(false);
     } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('retries interrupted transfer cleanup from its durable deletion marker', async () => {
+    const persistence = new EncryptedFileTransferPersistence('chat-retry-clear');
+    await persistence.saveState(state({ '0': 'YWJjZA==', '1': 'ZWZnaA==' }));
+    const indexKey = [...records.keys()].find((key) => key.endsWith(':index'))!;
+    const root = indexKey.slice(0, -':index'.length);
+    const chunkKey = [...records.keys()].find((key) => key.startsWith(`${root}:chunk:`))!;
+    const originalDelete = deleteSetting.getMockImplementation()!;
+    let failOnce = true;
+    deleteSetting.mockImplementation(async (key: string) => {
+      if (key === chunkKey && failOnce) {
+        failOnce = false;
+        throw new Error('temporary chunk delete failure');
+      }
+      await originalDelete(key);
+    });
+    vi.stubGlobal('navigator', { locks: { request: async (_name: string, callback: () => Promise<unknown>) => callback() } });
+
+    try {
+      await expect(persistence.clearState()).rejects.toThrow(/could not be deleted/i);
+      expect(records.has(`${root}:deleting`)).toBe(true);
+      expect(records.has(chunkKey)).toBe(true);
+      await expect(persistence.loadState()).resolves.toBeNull();
+      expect([...records.keys()].some((key) => key.startsWith(root))).toBe(false);
+    } finally {
+      deleteSetting.mockImplementation(originalDelete);
       vi.unstubAllGlobals();
     }
   });
