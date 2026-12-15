@@ -241,7 +241,6 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
 
     // The first ACK is lost on the wire. The receiver must keep it in its
     // durable outbox rather than considering transport failure a delivery.
-    const originalBobSend = relays.bobRelay.send.bind(relays.bobRelay);
     relays.bobRelay.send = () => false;
     expect(await aliceManager.sendMessage(bob.fingerprint, 'commit before ACK')).toBe(false);
     await waitFor(() => bobInbox.length === 1);
@@ -271,16 +270,21 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     managers.push(bobManager);
     await bobManager.initialize();
     bobManager.registerPeerBundle(alice.fingerprint, await aliceManager.getPreKeyBundle());
+
+    // The sender retries the original ciphertext after the receiver restart.
+    // The durable packet-id journal must suppress a second publication while
+    // the receiver still emits an authenticated delivery ACK.
+    await (bobManager as any).handleIncomingPayload(alice.fingerprint, originalPacket!);
     await bobManager.resumePendingDeliveries([alice.fingerprint]);
 
-    expect(recoveredAcks).toHaveLength(1);
-    expect(recoveredAcks[0].deliveryAckFor).toBeDefined();
+    expect(recoveredAcks.length).toBeGreaterThanOrEqual(1);
+    const originalPacketId = `${originalPacket!.senderFingerprint}|${originalPacket!.recipientFingerprint}|${originalPacket!.ephemeralPublicKey}|${originalPacket!.sequenceNumber}`;
+    expect(recoveredAcks.every((ack) => ack.deliveryAckFor === originalPacketId)).toBe(true);
     expect(bobInbox).toEqual(['commit before ACK']);
 
     await (aliceManager as any).handleIncomingPayload(bob.fingerprint, recoveredAcks[0]);
     await waitFor(() => (aliceManager as any).peers.get(bob.fingerprint).pendingPayloads.length === 0);
     expect(bobInbox).toEqual(['commit before ACK']);
-    void originalBobSend;
   });
 
   it('serializes inbound messages while a previous message is being committed', async () => {
