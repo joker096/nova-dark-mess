@@ -678,18 +678,21 @@ export class P2PManager {
       if (refreshed) peer.bundle = refreshed;
     }
 
-    const session = await this.loadSession(peer);
-    const generation = (session?.sessionGeneration ?? 0) + 1;
-    const { state, header } = await createOutboundRatchetSession(
-      this.identity,
-      { ...peer.bundle, oneTimePreKey: undefined },
-      { generation }
-    );
+    return this.withRatchetLock(peer, async () => {
+      if (peer.pendingX3dhHeader) return false;
+      const session = await this.loadSession(peer);
+      const generation = (session?.sessionGeneration ?? 0) + 1;
+      const { state, header } = await createOutboundRatchetSession(
+        this.identity,
+        { ...peer.bundle!, oneTimePreKey: undefined },
+        { generation }
+      );
 
-    peer.session = state;
-    peer.pendingX3dhHeader = header;
-    await this.saveSession(peer);
-    return true;
+      peer.session = state;
+      peer.pendingX3dhHeader = header;
+      await this.saveSession(peer);
+      return true;
+    });
   }
 
   /** Re-keys every peer with a known bundle; returns how many were re-keyed. */
