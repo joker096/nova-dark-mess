@@ -1282,6 +1282,20 @@ describe('FileTransferManager persistence (cross-restart resumption)', () => {
       .rejects.toThrow(/being removed/i);
   });
 
+  it('restores the persisted transfer queue when contact deletion is rolled back', async () => {
+    const persistence = makePersistence();
+    const send = vi.fn();
+    const manager = new FileTransferManager({ chunkSize: 4, persistence, sendToPeer: send });
+    const transferId = await manager.startTransfer('peer', 'recover.bin', encoder.encode('data'));
+
+    await manager.stopAndDrain();
+    expect(manager.getAllTransferIds()).toEqual([]);
+    await manager.resumeAfterFailedDeletion();
+
+    expect(manager.getAllTransferIds()).toContain(transferId);
+    expect(send.mock.calls.some(([, message]) => message.type === 'file_meta')).toBe(true);
+  });
+
   it('clearAllTransfers removes all state and calls persistence clear', async () => {
     const p = makePersistence();
     const send = vi.fn();
