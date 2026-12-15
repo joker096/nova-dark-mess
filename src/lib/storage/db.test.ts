@@ -354,6 +354,8 @@ describe('EncryptedDatabase', () => {
       JSON.stringify({ kind: 'chat-message-v1', message: { text: 'hello' } }),
       'p2p:nova_pk_0123456789abcdef',
       { ratchet: 'advanced' },
+      undefined,
+      { signedPreKey: { keyId: 1 }, oneTimePreKeys: [] },
     );
 
     const messages = await db.getEncryptedMessages('nova_pk_0123456789abcdef');
