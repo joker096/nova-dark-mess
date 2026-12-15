@@ -23,7 +23,7 @@ function isPendingCleanup(value: unknown): value is PendingChatDeletionCleanup {
       typeof key === 'string' && key.length <= 256 &&
       (key.startsWith('received_attachment_v2:') || key.startsWith('received_attachment_v1:')),
     ) &&
-    job.transferCleanupPending === true;
+    typeof job.transferCleanupPending === 'boolean';
 }
 
 function withCleanupLock<T>(key: string, operation: () => Promise<T>): Promise<T> {
