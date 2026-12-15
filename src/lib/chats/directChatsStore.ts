@@ -1,6 +1,7 @@
 import type { ChatItem } from '../../types/messenger';
 import { dbInstance } from '../storage/db';
 import { parseInviteUrl } from '../deeplinks';
+import { withChatLifecycleLock } from '../storage/chatLifecycleLock';
 
 const DIRECT_CHAT_KEY_PREFIX = 'direct:';
 const FINGERPRINT_PATTERN = /^nova_pk_[0-9a-f]{16}$/i;
@@ -117,7 +118,9 @@ export function createOrGetDirectChat(input: string): Promise<ChatItem> {
     };
 
     // The vault is the source of truth. Do not fall back to plaintext storage.
-    await dbInstance.saveChat(`${DIRECT_CHAT_KEY_PREFIX}${parsed.fingerprint}`, chat);
+    await withChatLifecycleLock(parsed.fingerprint, () =>
+      dbInstance.saveChat(`${DIRECT_CHAT_KEY_PREFIX}${parsed.fingerprint}`, chat),
+    );
     if (generation !== storeGeneration || !dbInstance.isReady()) {
       throw new Error('Encrypted vault was locked or reset while saving the P2P contact.');
     }
