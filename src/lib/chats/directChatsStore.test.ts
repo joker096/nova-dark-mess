@@ -62,7 +62,7 @@ describe('directChatsStore encrypted persistence', () => {
 
   it('stores a new direct chat under the direct:<fingerprint> key', async () => {
     vi.spyOn(dbInstance, 'isReady').mockReturnValue(true);
-    const saveChat = vi.spyOn(dbInstance, 'saveChat').mockResolvedValue();
+    const saveChat = vi.spyOn(dbInstance, 'saveChat').mockResolvedValue(undefined);
 
     const chat = await createOrGetDirectChat(fingerprint);
 
@@ -74,7 +74,7 @@ describe('directChatsStore encrypted persistence', () => {
 
   it('does not create duplicate records for an existing fingerprint', async () => {
     vi.spyOn(dbInstance, 'isReady').mockReturnValue(true);
-    const saveChat = vi.spyOn(dbInstance, 'saveChat').mockResolvedValue();
+    const saveChat = vi.spyOn(dbInstance, 'saveChat').mockResolvedValue(undefined);
 
     const first = await createOrGetDirectChat(fingerprint);
     const second = await createOrGetDirectChat(`nova://invite?fp=${fingerprint}`);
