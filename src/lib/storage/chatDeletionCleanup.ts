@@ -27,6 +27,35 @@ function isPendingCleanup(value: unknown): value is PendingChatDeletionCleanup {
     typeof job.transferCleanupPending === 'boolean';
 }
 
+/**
+ * Persist cleanup for a received attachment whose message could not be committed.
+ * The normal chat-deletion job may have taken its inventory before this file
+ * finished writing, so this fallback must have its own durable retry record.
+ */
+export async function enqueueOrphanedChatAttachmentCleanup(
+  chatId: string,
+  storageKey: string,
+): Promise<void> {
+  if (!dbInstance.isReady()) throw new Error('Secure storage is locked; attachment cleanup remains pending in memory.');
+  if (typeof chatId !== 'string' || chatId.length === 0 || chatId.length > 512 ||
+      typeof storageKey !== 'string' || storageKey.length > 8192 ||
+      !(storageKey.startsWith('received_attachment_v3:') ||
+        storageKey.startsWith('received_attachment_v2:') ||
+        storageKey.startsWith('received_attachment_v1:'))) {
+    throw new Error('Invalid orphaned attachment cleanup reference.');
+  }
+  const key = `${CLEANUP_PREFIX}${crypto.randomUUID()}`;
+  await dbInstance.saveSetting(key, {
+    version: 1,
+    chatId,
+    attachmentKeys: [storageKey],
+    transferCleanupPending: false,
+  } satisfies PendingChatDeletionCleanup);
+  // Best effort now; the encrypted job remains durable if locking or storage
+  // temporarily prevents processing and can be retried on the next cleanup pass.
+  await processPendingChatDeletionCleanups();
+}
+
 function withCleanupLock<T>(key: string, operation: () => Promise<T>): Promise<T> {
   const locks = typeof navigator !== 'undefined'
     ? (navigator as Navigator & {
