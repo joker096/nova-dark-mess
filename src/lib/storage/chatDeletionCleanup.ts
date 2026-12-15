@@ -8,7 +8,7 @@ interface PendingChatDeletionCleanup {
   version: 1;
   chatId: string;
   attachmentKeys: string[];
-  transferCleanupPending: true;
+  transferCleanupPending: boolean;
 }
 
 let cleanupInFlight: Promise<number> | null = null;
@@ -63,14 +63,28 @@ export function processPendingChatDeletionCleanups(): Promise<number> {
             throw new Error('Invalid encrypted chat cleanup job; refusing unsafe cleanup.');
           }
           const stillReferenced = await dbInstance.getReferencedAttachmentKeys();
+          const deferredAttachmentKeys: string[] = [];
           for (const storageKey of [...new Set(job.attachmentKeys)]) {
             // Attachment keys are content-addressed by transfer ID rather than
-            // chat ID. Preserve any key still referenced by another chat.
-            if (stillReferenced.has(storageKey)) continue;
+            // chat ID. Keep a durable retry entry if another live message owns it.
+            if (stillReferenced.has(storageKey)) {
+              deferredAttachmentKeys.push(storageKey);
+              continue;
+            }
             await deleteReceivedAttachment(storageKey, dbInstance);
           }
-          await new EncryptedFileTransferPersistence(job.chatId).clearState();
-          await dbInstance.deleteSetting(record.key);
+          if (job.transferCleanupPending) {
+            await new EncryptedFileTransferPersistence(job.chatId).clearState();
+          }
+          if (deferredAttachmentKeys.length > 0) {
+            await dbInstance.saveSetting(record.key, {
+              ...job,
+              attachmentKeys: deferredAttachmentKeys,
+              transferCleanupPending: false,
+            });
+          } else {
+            await dbInstance.deleteSetting(record.key);
+          }
           completed += 1;
         });
       } catch (error) {
