@@ -356,9 +356,39 @@ export default function App() {
       const activeManager = manager;
       if (!activeManager) throw new Error('P2P manager did not initialize.');
       const handleDirectChatDeleting = (event: Event) => {
-        const detail = (event as CustomEvent<{ fingerprint: string; waits: Promise<void>[] }>).detail;
-        if (!detail || !Array.isArray(detail.waits)) return;
-        detail.waits.push(activeManager.removePeer(detail.fingerprint));
+        const detail = (event as CustomEvent<{
+          fingerprint: string;
+          prepare: Promise<void>[];
+          waits: Promise<void>[];
+        }>).detail;
+        if (!detail || !Array.isArray(detail.prepare) || !Array.isArray(detail.waits)) return;
+        detail.waits.push((async () => {
+          // The mounted ChatScreen first aborts active transfers and drains its
+          // persistence queue. Only then may this handler clear durable state.
+          await Promise.all(detail.prepare);
+          await activeManager.removePeer(detail.fingerprint);
+          const [{ EncryptedFileTransferPersistence }, attachmentStore, messagePersistence] = await Promise.all([
+            import('./lib/storage/encryptedFileTransferPersistence'),
+            import('./components/chat/attachmentPersistence'),
+            import('./components/chat/messagePersistence'),
+          ]);
+          await new EncryptedFileTransferPersistence(detail.fingerprint).clearState();
+          const records = await dbInstance.getEncryptedMessages(detail.fingerprint);
+          const attachmentKeys = new Set<string>();
+          for (const raw of records) {
+            const message = messagePersistence.parsePersistedChatMessage(raw);
+            if (typeof message?.document?.storageKey === 'string') {
+              attachmentKeys.add(message.document.storageKey);
+            }
+            const tombstone = messagePersistence.parseDeletedChatMessageTombstone(raw);
+            if (typeof tombstone?.storageKey === 'string') attachmentKeys.add(tombstone.storageKey);
+          }
+          // A failed chunk/manifest deletion aborts contact deletion. The
+          // encrypted message rows remain as durable retry references.
+          await Promise.all(Array.from(attachmentKeys, (key) =>
+            attachmentStore.deleteReceivedAttachment(key),
+          ));
+        })());
       };
       const handleDirectChatAdded = (event: Event) => {
         const detail = (event as CustomEvent<{ fingerprint: string }>).detail;
