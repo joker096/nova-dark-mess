@@ -126,6 +126,19 @@ describe('createdGroupsStore', () => {
     expect(getCreatedGroups().map((item) => item.id)).toEqual(['g']);
   });
 
+  it('does not write plaintext when a bound vault is temporarily unavailable', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const db = makeDb();
+    await hydrateCreatedGroups(db);
+    db.ready = false;
+    setCreatedGroups([group('locked')]);
+    setCreatedGroupHistories({ locked: [{ id: 'm1', text: 'private' } as unknown as ChatMessage] });
+    await flush();
+    expect(localStorage.getItem(CREATED_GROUPS_KEY)).toBeNull();
+    expect(localStorage.getItem(CREATED_GROUP_HISTORIES_KEY)).toBeNull();
+    expect(warn).toHaveBeenCalledTimes(2);
+  });
+
   it('does not write plaintext when a vault history write fails after hydration', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const db = makeDb();
