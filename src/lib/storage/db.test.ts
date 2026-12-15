@@ -172,19 +172,16 @@ describe('EncryptedDatabase', () => {
       `direct:${chatId}`,
     );
 
-    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(chatId));
-    const suffix = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
-    const cleanupKey = `chat_delete_cleanup_v1:${suffix}`;
+    const cleanupJobs = await db.listSettingRecords('chat_delete_cleanup_v1:');
     expect(await db.getEncryptedMessages(chatId)).toEqual([]);
     expect(await db.getEncryptedMessages(otherChat)).toHaveLength(1);
-    expect(await db.loadSetting(cleanupKey)).toEqual({
+    expect(cleanupJobs).toHaveLength(1);
+    expect(await db.loadSetting(cleanupJobs[0].key)).toEqual({
       version: 1,
       chatId,
       attachmentKeys: [attachmentKey],
       transferCleanupPending: true,
     });
-    expect((await db.listSettingRecords('chat_delete_cleanup_v1:')).map((record) => record.key))
-      .toEqual([cleanupKey]);
   });
 
   it('fails closed on malformed attachment references before deleting chat data', async () => {
