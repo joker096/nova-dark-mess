@@ -616,54 +616,135 @@ export class EncryptedDatabase {
    * Atomically removes one chat's encrypted message rows, ratchet session,
    * and chat-index entry. The message index scopes deletion to this chat only.
    */
-  public deleteChatData(chatId: string, sessionKey: string, pendingKey: string, chatRecordKey: string): Promise<void> {
+  public async deleteChatData(chatId: string, sessionKey: string, pendingKey: string, chatRecordKey: string): Promise<void> {
     const db = this.db;
-    if (!db || !this.masterKey) return Promise.reject(new Error('DB not initialized'));
+    const masterKey = this.masterKey;
+    if (!db || !masterKey) throw new Error('DB not initialized');
     const writeKeys = [...new Set([chatId, sessionKey])];
     if (writeKeys.some((key) => this.deletingChats.has(key))) {
-      return Promise.reject(new Error('Chat data deletion is already in progress.'));
+      throw new Error('Chat data deletion is already in progress.');
     }
     writeKeys.forEach((key) => {
       this.deletingChats.add(key);
       this.chatWriteEpochs.set(key, (this.chatWriteEpochs.get(key) ?? 0) + 1);
     });
 
-    return new Promise((resolve, reject) => {
-      let tx: IDBTransaction;
-      let settled = false;
-      const finish = (error?: unknown) => {
-        if (settled) return;
-        settled = true;
-        writeKeys.forEach((key) => this.deletingChats.delete(key));
-        if (error !== undefined) reject(error);
-        else resolve();
-      };
-      try {
-        tx = db.transaction([STORE_MESSAGES, STORE_SESSIONS, STORE_CHATS, STORE_SETTINGS], 'readwrite');
-        const messages = tx.objectStore(STORE_MESSAGES);
-        const index = messages.index('chatId');
-        const cursorRequest = index.openCursor(IDBKeyRange.only(chatId));
-        cursorRequest.onsuccess = () => {
-          const cursor = cursorRequest.result;
-          if (!cursor) return;
-          cursor.delete();
-          cursor.continue();
-        };
-        cursorRequest.onerror = () => {
-          try { tx.abort(); } catch { /* transaction may already be inactive */ }
-          finish(cursorRequest.error ?? new Error('Could not enumerate chat messages for deletion.'));
-        };
-
-        tx.objectStore(STORE_SESSIONS).delete(sessionKey);
-        tx.objectStore(STORE_SETTINGS).delete(pendingKey);
-        tx.objectStore(STORE_CHATS).delete(chatRecordKey);
-        tx.oncomplete = () => finish();
-        tx.onerror = () => finish(tx.error ?? new Error('Chat data deletion transaction failed.'));
-        tx.onabort = () => finish(tx.error ?? new Error('Chat data deletion transaction aborted.'));
-      } catch (error) {
-        finish(error);
+    try {
+      // Snapshot and decrypt the target chat's rows while its write epoch is
+      // fenced. The cleanup job is committed atomically with their deletion.
+      const rows = await new Promise<StoredEncryptedMessage[]>((resolve, reject) => {
+        let tx: IDBTransaction;
+        try {
+          tx = db.transaction(STORE_MESSAGES, 'readonly');
+          const request = tx.objectStore(STORE_MESSAGES).index('chatId').openCursor(IDBKeyRange.only(chatId));
+          const found: StoredEncryptedMessage[] = [];
+          request.onsuccess = () => {
+            const cursor = request.result;
+            if (!cursor) return;
+            found.push(cursor.value as StoredEncryptedMessage);
+            cursor.continue();
+          };
+          request.onerror = () => reject(request.error ?? new Error('Could not read chat messages for cleanup.'));
+          tx.oncomplete = () => resolve(found);
+          tx.onerror = () => reject(tx.error ?? new Error('Chat message snapshot failed.'));
+          tx.onabort = () => reject(tx.error ?? new Error('Chat message snapshot aborted.'));
+        } catch (error) {
+          reject(error);
+        }
+      });
+      if (this.db !== db || this.masterKey !== masterKey) {
+        throw new Error('Database connection changed while preparing chat deletion.');
       }
-    });
+
+      const attachmentKeys = new Set<string>();
+      for (const row of rows) {
+        if (!row?.encryptedData) throw new Error('Invalid encrypted chat message row; refusing unsafe deletion.');
+        const plaintext = await decryptAESGCM(row.encryptedData, masterKey);
+        let payload: unknown;
+        try { payload = JSON.parse(plaintext); } catch {
+          throw new Error('A chat message could not be parsed; refusing deletion without attachment inventory.');
+        }
+        if (!payload || typeof payload !== 'object') continue;
+        const envelope = payload as { kind?: unknown; message?: unknown };
+        if (envelope.kind !== 'chat-message-v1' || !envelope.message || typeof envelope.message !== 'object') continue;
+        const document = (envelope.message as { document?: unknown }).document;
+        if (!document || typeof document !== 'object') continue;
+        const storageKey = (document as { storageKey?: unknown }).storageKey;
+        if (storageKey === undefined) continue;
+        if (typeof storageKey !== 'string' ||
+            storageKey.length > 256 ||
+            !(storageKey.startsWith('received_attachment_v2:') || storageKey.startsWith('received_attachment_v1:'))) {
+          throw new Error('Invalid attachment storage key; refusing unsafe chat deletion.');
+        }
+        attachmentKeys.add(storageKey);
+        if (attachmentKeys.size > 4096) throw new Error('Too many attachment records for safe chat deletion.');
+      }
+
+      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(chatId));
+      const suffix = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+      const cleanupKey = `chat_delete_cleanup_v1:${suffix}`;
+      const existingCleanup = await this.loadSetting<{
+        version: number; chatId: string; attachmentKeys: string[]; transferCleanupPending: boolean;
+      }>(cleanupKey);
+      if (existingCleanup !== null &&
+          (existingCleanup.version !== 1 || existingCleanup.chatId !== chatId ||
+           !Array.isArray(existingCleanup.attachmentKeys) ||
+           existingCleanup.attachmentKeys.some((key) => typeof key !== 'string') ||
+           existingCleanup.transferCleanupPending !== true)) {
+        throw new Error('Existing chat cleanup job is invalid; refusing to overwrite it.');
+      }
+      const allAttachmentKeys = [...new Set([
+        ...(existingCleanup?.attachmentKeys ?? []),
+        ...attachmentKeys,
+      ])];
+      if (allAttachmentKeys.length > 4096) throw new Error('Too many pending attachment cleanups.');
+      const cleanupRecord = {
+        version: 1,
+        chatId,
+        attachmentKeys: allAttachmentKeys,
+        transferCleanupPending: true,
+      };
+      const encryptedCleanup = await encryptAESGCM(JSON.stringify(cleanupRecord), masterKey);
+      if (this.db !== db || this.masterKey !== masterKey) {
+        throw new Error('Database connection changed while preparing chat cleanup.');
+      }
+
+      await new Promise<void>((resolve, reject) => {
+        let tx: IDBTransaction;
+        try {
+          tx = db.transaction([STORE_MESSAGES, STORE_SESSIONS, STORE_CHATS, STORE_SETTINGS], 'readwrite');
+          const messages = tx.objectStore(STORE_MESSAGES);
+          const index = messages.index('chatId');
+          const cursorRequest = index.openCursor(IDBKeyRange.only(chatId));
+          cursorRequest.onsuccess = () => {
+            const cursor = cursorRequest.result;
+            if (!cursor) return;
+            cursor.delete();
+            cursor.continue();
+          };
+          cursorRequest.onerror = () => {
+            try { tx.abort(); } catch { /* transaction may already be inactive */ }
+            reject(cursorRequest.error ?? new Error('Could not enumerate chat messages for deletion.'));
+          };
+
+          tx.objectStore(STORE_SESSIONS).delete(sessionKey);
+          tx.objectStore(STORE_SETTINGS).delete(pendingKey);
+          tx.objectStore(STORE_CHATS).delete(chatRecordKey);
+          tx.objectStore(STORE_SETTINGS).put({
+            key: cleanupKey,
+            encryptedData: encryptedCleanup,
+            updatedAt: Date.now(),
+          } satisfies StoredEncryptedRecord);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error ?? new Error('Chat data deletion transaction failed.'));
+          tx.onabort = () => reject(tx.error ?? new Error('Chat data deletion transaction aborted.'));
+        } catch (error) {
+          reject(error);
+        }
+      });
+    } finally {
+      writeKeys.forEach((key) => this.deletingChats.delete(key));
+    }
   }
 
   public deleteSetting(key: string): Promise<void> {
