@@ -399,30 +399,11 @@ export default function App() {
           // Block the peer transport first, so an in-flight transfer cannot
           // send another chunk while ChatScreen aborts and drains its handlers.
           await activeManager.removePeer(detail.fingerprint);
+          // Stop and drain live transfer handlers, but do not delete attachment
+          // or transfer records before deleteChatData commits its durable cleanup
+          // job. The post-commit cleanup worker checks shared references and retries
+          // safely after crashes; pre-commit deletion could orphan a live chat. 
           await Promise.all(detail.prepare);
-          const [{ EncryptedFileTransferPersistence }, attachmentStore, messagePersistence] = await Promise.all([
-            import('./lib/storage/encryptedFileTransferPersistence'),
-            import('./components/chat/attachmentPersistence'),
-            import('./components/chat/messagePersistence'),
-          ]);
-          const records = await dbInstance.getEncryptedMessages(detail.fingerprint);
-          const attachmentKeys = new Set<string>();
-          for (const raw of records) {
-            const message = messagePersistence.parsePersistedChatMessage(raw);
-            if (typeof message?.document?.storageKey === 'string') {
-              attachmentKeys.add(message.document.storageKey);
-            }
-            const tombstone = messagePersistence.parseDeletedChatMessageTombstone(raw);
-            if (typeof tombstone?.storageKey === 'string') attachmentKeys.add(tombstone.storageKey);
-          }
-          // A failed chunk/manifest deletion aborts contact deletion. The
-          // encrypted message rows remain as durable retry references.
-          await Promise.all(Array.from(attachmentKeys, (key) =>
-            attachmentStore.deleteReceivedAttachment(key),
-          ));
-          // Remove partial-transfer chunks only after every completed attachment
-          // has been safely reclaimed; a failed attachment cleanup remains retryable.
-          await new EncryptedFileTransferPersistence(detail.fingerprint).clearState();
         })());
       };
       const handleDirectChatAdded = (event: Event) => {
