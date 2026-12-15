@@ -795,7 +795,7 @@ export class P2PManager {
       }
     }
 
-    if (enqueueOnFailure) {
+    if (enqueueOnFailure && !peer.removed) {
       peer.pendingPayloads.push(payload);
       await this.persistPendingPayloads(peer);
     }
@@ -803,7 +803,9 @@ export class P2PManager {
   }
 
   private async flushPending(peer: PeerRecord): Promise<void> {
+    if (peer.removed) return;
     await this.ensurePendingPayloadsLoaded(peer);
+    if (peer.removed) return;
     if (peer.pendingFlush) return peer.pendingFlush;
     if (peer.pendingPayloads.length === 0) return;
 
@@ -812,9 +814,9 @@ export class P2PManager {
       try {
         // Keep queued items in place until each send succeeds. If connectivity
         // drops mid-flush, the current and all later payloads remain retryable.
-        while (peer.pendingPayloads.length > 0) {
+        while (!peer.removed && peer.pendingPayloads.length > 0) {
           const payload = peer.pendingPayloads[0];
-          if (!(await this.dispatchPayload(peer, payload, false))) return;
+          if (!(await this.dispatchPayload(peer, payload, false)) || peer.removed) return;
 
           // A message can be ratchet-encrypted and durably appended while this
           // transport send is in flight. Wait for that commit before applying
