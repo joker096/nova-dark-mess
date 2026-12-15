@@ -96,6 +96,8 @@ interface PeerRecord {
   pendingPayloadsPersist: Promise<void> | null;
   pendingFlush: Promise<void> | null;
   sendLock: Promise<void> | null;
+  /** Serializes inbound ratchet advances for this peer. */
+  receiveLock: Promise<void> | null;
   pendingX3dhHeader: RatchetMessagePayload['x3dh'] | null;
   preKeyRequestSent: boolean;
   preKeyRequestSentAt: number;
@@ -152,7 +154,7 @@ export class P2PManager {
 
     this.relay?.onDeliver((envelope) => {
       if (envelope.sealed) {
-        void this.handleIncomingPayload(
+        void this.enqueueIncomingPayload(
           envelope.origin,
           envelope.payload as RatchetMessagePayload
         ).catch((err) => {
@@ -272,6 +274,7 @@ export class P2PManager {
         pendingPayloadsPersist: null,
         pendingFlush: null,
         sendLock: null,
+        receiveLock: null,
         pendingX3dhHeader: null,
         preKeyRequestSent: false,
         preKeyRequestSentAt: 0,
@@ -513,10 +516,27 @@ export class P2PManager {
     return this.createOutboundSession(peer);
   }
 
+  private enqueueIncomingPayload(
+    peerFingerprint: string,
+    payload: RatchetMessagePayload,
+  ): Promise<void> {
+    const peer = this.getPeer(peerFingerprint);
+    const previous = peer.receiveLock ?? Promise.resolve();
+    let tracked: Promise<void>;
+    const operation = previous
+      .catch(() => undefined)
+      .then(() => this.handleIncomingPayload(peerFingerprint, payload));
+    tracked = operation.finally(() => {
+      if (peer.receiveLock === tracked) peer.receiveLock = null;
+    });
+    peer.receiveLock = tracked;
+    return tracked;
+  }
+
   private async handleRawPayload(peerFingerprint: string, raw: string): Promise<void> {
     try {
       const payload = JSON.parse(raw) as RatchetMessagePayload;
-      await this.handleIncomingPayload(peerFingerprint, payload);
+      await this.enqueueIncomingPayload(peerFingerprint, payload);
     } catch (err) {
       this.onError?.(err instanceof Error ? err : new Error(String(err)), peerFingerprint);
     }
@@ -892,6 +912,7 @@ export class P2PManager {
     peer.channel = null;
     await Promise.allSettled([
       peer.sendLock ?? Promise.resolve(),
+      peer.receiveLock ?? Promise.resolve(),
       peer.pendingPayloadsLoad ?? Promise.resolve(),
     ]);
     await Promise.allSettled([
