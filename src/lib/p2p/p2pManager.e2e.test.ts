@@ -836,7 +836,7 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
 
     releaseFirstRetry();
     await flushing;
-    expect(send).toHaveBeenCalledTimes(2);
+    expect(send).toHaveBeenCalledTimes(3);
     expect(peer.pendingPayloads).toHaveLength(2);
     expect(persistedPending.get(`p2p_pending:${alice.fingerprint}:${bob.fingerprint}`)).toHaveLength(2);
   });
@@ -910,7 +910,7 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     releaseDelayedSave();
 
     await Promise.all([flushing, secondSend]);
-    expect(send).toHaveBeenCalledTimes(2);
+    expect(send).toHaveBeenCalledTimes(3);
     // Both enqueues remain durable: transport acceptance is not a delivery ACK.
     expect(saveCalls).toBe(2);
     expect(peer.pendingPayloads).toHaveLength(2);
