@@ -304,7 +304,10 @@ describe('directChatsStore encrypted persistence', () => {
       detail.prepare.push(new Promise<void>((resolve) => {
         finishPrepare = () => { order.push('prepared'); resolve(); };
       }));
-      detail.waits.push(Promise.resolve().then(() => { order.push('durable-cleanup'); }));
+      detail.waits.push((async () => {
+        await Promise.all(detail.prepare);
+        order.push('durable-cleanup');
+      })());
     };
     window.addEventListener('nova:direct-chat-deleting', handleDeleting);
     try {
