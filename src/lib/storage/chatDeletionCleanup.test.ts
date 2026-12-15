@@ -14,14 +14,15 @@ vi.mock('./db', () => ({
       [...state.jobs.keys()].filter((key) => key.startsWith(prefix)).map((key) => ({ key, updatedAt: 1 })),
     loadSetting: async (key: string) => state.jobs.get(key) ?? null,
     getReferencedAttachmentKeys: async () => state.referencedKeys,
+    saveSetting: async (key: string, value: unknown) => { state.jobs.set(key, value); },
     deleteSetting: async (key: string) => { state.jobs.delete(key); },
   },
 }));
 
 vi.mock('./encryptedFileTransferPersistence', () => ({
-  EncryptedFileTransferPersistence: vi.fn().mockImplementation(() => ({
-    clearState: state.clearState,
-  })),
+  EncryptedFileTransferPersistence: class {
+    clearState = state.clearState;
+  },
 }));
 
 vi.mock('../../components/chat/attachmentPersistence', () => ({
@@ -37,6 +38,16 @@ const job = {
   attachmentKeys: ['received_attachment_v2:transfer-1'],
   transferCleanupPending: true,
 };
+
+async function expectCleanupFailure(matcher: RegExp): Promise<void> {
+  const failure = processPendingChatDeletionCleanups();
+  await expect(failure).rejects.toBeInstanceOf(AggregateError);
+  await failure.catch((error: AggregateError) => {
+    expect(error.errors).toEqual(expect.arrayContaining([
+      expect.objectContaining({ message: expect.stringMatching(matcher) }),
+    ]));
+  });
+}
 
 describe('pending chat deletion cleanup', () => {
   beforeEach(() => {
@@ -85,7 +96,7 @@ describe('pending chat deletion cleanup', () => {
     state.jobs.set(jobKey, job);
     state.deleteAttachment.mockRejectedValueOnce(new Error('simulated attachment deletion failure'));
 
-    await expect(processPendingChatDeletionCleanups()).rejects.toThrow(/cleanup job/i);
+    await expectCleanupFailure(/simulated attachment deletion failure/i);
     expect(state.jobs.has(jobKey)).toBe(true);
     expect(state.clearState).not.toHaveBeenCalled();
 
@@ -98,7 +109,7 @@ describe('pending chat deletion cleanup', () => {
     state.jobs.set(jobKey, job);
     vi.stubGlobal('navigator', {});
 
-    await expect(processPendingChatDeletionCleanups()).rejects.toThrow(/cross-context locking/i);
+    await expectCleanupFailure(/cross-context locking/i);
     expect(state.jobs.has(jobKey)).toBe(true);
     expect(state.deleteAttachment).not.toHaveBeenCalled();
     expect(state.clearState).not.toHaveBeenCalled();
@@ -107,7 +118,7 @@ describe('pending chat deletion cleanup', () => {
   it('does not delete records for malformed cleanup jobs', async () => {
     state.jobs.set(jobKey, { ...job, attachmentKeys: ['p2p_pending:some-other-record'] });
 
-    await expect(processPendingChatDeletionCleanups()).rejects.toThrow(/invalid encrypted chat cleanup job/i);
+    await expectCleanupFailure(/invalid encrypted chat cleanup job/i);
     expect(state.jobs.has(jobKey)).toBe(true);
     expect(state.deleteAttachment).not.toHaveBeenCalled();
     expect(state.clearState).not.toHaveBeenCalled();
