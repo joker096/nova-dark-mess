@@ -204,7 +204,7 @@ describe('directChatsStore encrypted persistence', () => {
     const otherFingerprint = 'nova_pk_fedcba9876543210';
     vi.spyOn(dbInstance, 'isReady').mockReturnValue(true);
     vi.spyOn(dbInstance, 'saveChat').mockResolvedValue(undefined);
-    const deleteChat = vi.spyOn(dbInstance, 'deleteChat').mockResolvedValue(undefined);
+    const deleteChat = vi.spyOn(dbInstance, 'deleteChatData').mockResolvedValue(undefined);
     await createOrGetDirectChat(fingerprint);
     const other = await createOrGetDirectChat(otherFingerprint);
 
@@ -221,7 +221,7 @@ describe('directChatsStore encrypted persistence', () => {
     vi.spyOn(dbInstance, 'saveChat').mockImplementation(
       () => new Promise<void>((resolve) => { finishSave = resolve; }),
     );
-    const deleteChat = vi.spyOn(dbInstance, 'deleteChat').mockResolvedValue(undefined);
+    const deleteChat = vi.spyOn(dbInstance, 'deleteChatData').mockResolvedValue(undefined);
 
     const creation = createOrGetDirectChat(fingerprint);
     await Promise.resolve();
@@ -239,7 +239,7 @@ describe('directChatsStore encrypted persistence', () => {
   it('does not let a hydration snapshot restore a contact after deletion', async () => {
     vi.spyOn(dbInstance, 'isReady').mockReturnValue(true);
     vi.spyOn(dbInstance, 'saveChat').mockResolvedValue(undefined);
-    vi.spyOn(dbInstance, 'deleteChat').mockResolvedValue(undefined);
+    vi.spyOn(dbInstance, 'deleteChatData').mockResolvedValue(undefined);
     let finishLoad!: (records: Array<{ id: string; value: unknown }>) => void;
     vi.spyOn(dbInstance, 'loadChats').mockImplementation(
       () => new Promise((resolve) => { finishLoad = resolve; }),
@@ -270,7 +270,7 @@ describe('directChatsStore encrypted persistence', () => {
     vi.spyOn(dbInstance, 'isReady').mockReturnValue(true);
     vi.spyOn(dbInstance, 'saveChat').mockResolvedValue(undefined);
     let finishDelete!: () => void;
-    vi.spyOn(dbInstance, 'deleteChat').mockImplementation(
+    vi.spyOn(dbInstance, 'deleteChatData').mockImplementation(
       () => new Promise<void>((resolve) => { finishDelete = resolve; }),
     );
 
