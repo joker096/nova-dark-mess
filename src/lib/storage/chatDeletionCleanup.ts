@@ -78,7 +78,7 @@ export function processPendingChatDeletionCleanups(): Promise<number> {
             const stillReferenced = await dbInstance.getReferencedAttachmentKeys();
             const deferredAttachmentKeys: string[] = [];
             for (const storageKey of [...new Set(job.attachmentKeys)]) {
-              // Attachment keys are content-addressed by transfer ID rather than
+              // Attachment keys are // V3 keys are scoped to a chat; legacy V1/V2 keys may still be shared. Keep a durable retry entry while any live message references the exact key.
               // chat ID. Keep a durable retry entry if another live message owns it.
               if (stillReferenced.has(storageKey)) {
                 deferredAttachmentKeys.push(storageKey);
