@@ -78,6 +78,7 @@ export interface P2PManagerOptions {
 
 interface PeerRecord {
   fingerprint: string;
+  removed: boolean;
   bundle: PreKeyBundle | null;
   bundleUpdatedAt: number;
   session: RatchetState | null;
@@ -113,6 +114,7 @@ export class P2PManager {
   private readonly onError?: (error: Error, peer?: string) => void;
   private readonly onPeerBundle?: (fingerprint: string, bundle: PreKeyBundle) => void;
   private readonly peers = new Map<string, PeerRecord>();
+  private readonly blockedPeers = new Set<string>();
   private readonly bundleWaiters = new Map<string, Array<(bundle: PreKeyBundle) => void>>();
   private readonly bundleMaxAgeMs: number;
   private unsubscribeSignaling: (() => void) | null = null;
@@ -240,10 +242,14 @@ export class P2PManager {
   }
 
   private getPeer(fingerprint: string): PeerRecord {
+    if (this.blockedPeers.has(fingerprint)) {
+      throw new Error('This P2P contact has been removed. Add the contact again before messaging.');
+    }
     let peer = this.peers.get(fingerprint);
     if (!peer) {
       peer = {
         fingerprint,
+        removed: false,
         bundle: null,
         bundleUpdatedAt: 0,
         session: null,
@@ -265,6 +271,7 @@ export class P2PManager {
   }
 
   public registerPeerBundle(fingerprint: string, bundle: PreKeyBundle): boolean {
+    if (this.blockedPeers.has(fingerprint)) return false;
     if (!verifyPreKeyBundle(bundle)) {
       this.onError?.(new Error('Peer prekey bundle verification failed'), fingerprint);
       return false;
@@ -632,6 +639,7 @@ export class P2PManager {
     await previousSend;
 
     try {
+      if (peer.removed) throw new Error('This P2P contact has been removed.');
       await this.ensurePendingPayloadsLoaded(peer);
       // Do not wait for a network flush here. A new message must be durably
       // appended behind the in-flight head so the flush can drain it in FIFO order.
@@ -836,6 +844,32 @@ export class P2PManager {
     })();
     peer.pendingFlush = flush;
     return flush;
+  }
+
+  /** Forget one peer after its in-flight sends and outbox persistence have settled. */
+  public async removePeer(fingerprint: string): Promise<void> {
+    const peer = this.peers.get(fingerprint);
+    this.blockedPeers.add(fingerprint);
+    if (!peer) return;
+
+    peer.removed = true;
+    peer.channel?.close();
+    peer.channel = null;
+    await Promise.allSettled([
+      peer.sendLock ?? Promise.resolve(),
+      peer.pendingFlush ?? Promise.resolve(),
+      peer.pendingPayloadsPersist ?? Promise.resolve(),
+      peer.pendingPayloadsLoad ?? Promise.resolve(),
+    ]);
+    peer.pendingPayloads = [];
+    peer.session = null;
+    peer.pendingX3dhHeader = null;
+    if (this.peers.get(fingerprint) === peer) this.peers.delete(fingerprint);
+  }
+
+  /** Permit a peer again only after the user explicitly re-adds the contact. */
+  public allowPeer(fingerprint: string): void {
+    this.blockedPeers.delete(fingerprint);
   }
 
   public getPeerState(fingerprint: string): P2PConnectionState | null {
