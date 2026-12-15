@@ -3,6 +3,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   attachmentStorageKey,
+  createReceivedAttachmentMessageId,
   createAttachmentObjectUrl,
   createAttachmentObjectUrlFromChunks,
   cleanupOrphanedAttachmentChunks,
@@ -40,6 +41,16 @@ function createStore() {
 }
 
 describe('encrypted received attachment persistence', () => {
+  it('derives distinct stable message IDs for the same transfer ID in different chats', async () => {
+    const first = await createReceivedAttachmentMessageId('chat-A', 'same-transfer');
+    const second = await createReceivedAttachmentMessageId('chat-B', 'same-transfer');
+    const repeated = await createReceivedAttachmentMessageId('chat-A', 'same-transfer');
+
+    expect(first).not.toBe(second);
+    expect(first).toBe(repeated);
+    expect(first).toMatch(/^received-file-[a-f0-9]{64}$/);
+  });
+
   it('isolates identical remote transfer IDs across chats and preserves the other attachment on deletion', async () => {
     const store = createStore();
     const transferId = 'attacker-controlled-transfer-id';
