@@ -194,6 +194,13 @@ export function deleteDirectChat(fingerprintInput: string, localFingerprintInput
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('nova:direct-chats-changed'));
       }
+    })
+    .catch((error) => {
+      // If durable deletion fails, the contact remains valid; restore its live peer gate.
+      if (generation === storeGeneration && dbInstance.isReady() && directChats.has(fingerprint) && typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('nova:direct-chat-added', { detail: { fingerprint } }));
+      }
+      throw error;
     });
 
   tracked = deletion.finally(() => {
