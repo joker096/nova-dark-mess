@@ -84,8 +84,12 @@ describe('EncryptedDatabase', () => {
     let releaseEncryption!: () => void;
     const encryptionGate = new Promise<void>((resolve) => { releaseEncryption = resolve; });
     const encryptSpy = vi.spyOn(crypto.subtle, 'encrypt');
+    let blockNextEncryption = true;
     encryptSpy.mockImplementation((async (...args: Parameters<SubtleCrypto['encrypt']>) => {
-      await encryptionGate;
+      if (blockNextEncryption) {
+        blockNextEncryption = false;
+        await encryptionGate;
+      }
       return originalEncrypt(...args);
     }) as typeof crypto.subtle.encrypt);
 
