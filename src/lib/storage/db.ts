@@ -665,7 +665,21 @@ export class EncryptedDatabase {
           throw new Error('A chat message could not be parsed; refusing deletion without attachment inventory.');
         }
         if (!payload || typeof payload !== 'object') continue;
-        const envelope = payload as { kind?: unknown; message?: unknown };
+        const envelope = payload as { kind?: unknown; message?: unknown; storageKey?: unknown };
+        // A tombstone can still own an attachment whose physical cleanup was
+        // interrupted. Chat deletion must inherit that pending cleanup too.
+        if (envelope.kind === 'chat-message-deleted-v1') {
+          const tombstoneKey = envelope.storageKey;
+          if (tombstoneKey === undefined) continue;
+          if (typeof tombstoneKey !== 'string' ||
+              tombstoneKey.length > 256 ||
+              !(tombstoneKey.startsWith('received_attachment_v2:') || tombstoneKey.startsWith('received_attachment_v1:'))) {
+            throw new Error('Invalid attachment tombstone key; refusing unsafe chat deletion.');
+          }
+          attachmentKeys.add(tombstoneKey);
+          if (attachmentKeys.size > 4096) throw new Error('Too many attachment records for safe chat deletion.');
+          continue;
+        }
         if (envelope.kind !== 'chat-message-v1' || !envelope.message || typeof envelope.message !== 'object') continue;
         const document = (envelope.message as { document?: unknown }).document;
         if (!document || typeof document !== 'object') continue;
