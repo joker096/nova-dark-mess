@@ -1,0 +1,81 @@
+name: iOS Build & Deploy
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Версия (например, 1.0.1)'
+        required: true
+        default: '1.0.0'
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint (tsc)
+        run: npm run lint
+
+      - name: Run tests
+        run: npm test -- --run
+
+      - name: Install CocoaPods
+        run: |
+          brew install cocoapods || true
+          pod setup --silent || true
+
+      - name: Check Xcode version (16+ required for 16 KB memory pages)
+        shell: pwsh
+        run: |
+          $xcodeVersion = xcodebuild -version | Select-Object -First 1
+          Write-Host $xcodeVersion
+          if ($xcodeVersion -notmatch 'Xcode\s+(\d+)') {
+            Write-Error "Не удалось определить версию Xcode."
+            exit 1
+          }
+          $major = [int]$matches[1]
+          if ($major -lt 16) {
+            Write-Error "Требуется Xcode 16+ для поддержки 16 КБ страниц памяти (App Store Connect). Текущий: $xcodeVersion"
+            exit 1
+          }
+
+      - name: Build iOS (IPA)
+        shell: pwsh
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          TEAM_ID: ${{ secrets.TEAM_ID }}
+          PROVISIONING_PROFILE: ${{ secrets.PROVISIONING_PROFILE }}
+          SIGNING_CERTIFICATE: ${{ secrets.SIGNING_CERTIFICATE }}
+        run: |
+          $version = "${{ github.event.inputs.version }}"
+          if (-not $version) { $version = $GITHUB_REF_NAME -replace '^v','' }
+          $splat = @{
+            Version = $version
+            Channel = 'release'
+            AppleId = $env:APPLE_ID
+            TeamId = $env:TEAM_ID
+            ProvisioningProfile = $env:PROVISIONING_PROFILE
+            SigningCertificate = $env:SIGNING_CERTIFICATE
+          }
+          .\scripts\deploy-ios.ps1 @splat
+
+      - name: Upload iOS artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-artifacts
+          path: dist/ios/*
+          retention-days: 30

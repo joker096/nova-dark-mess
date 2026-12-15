@@ -1,0 +1,238 @@
+import React, { useRef, useState, useCallback, useLayoutEffect, useMemo } from 'react';
+
+/** Find the first row whose bottom edge is after the requested scroll offset. */
+export function findFirstItemAtOffset(prefixOffsets: readonly number[], offset: number): number {
+  let low = 0;
+  let high = Math.max(0, prefixOffsets.length - 1);
+  while (low < high) {
+    const middle = (low + high) >>> 1;
+    if (prefixOffsets[middle + 1] <= offset) low = middle + 1;
+    else high = middle;
+  }
+  return low;
+}
+
+/** Find the exclusive row end covering the requested content offset. */
+export function findEndIndexAtOffset(prefixOffsets: readonly number[], offset: number, startIndex: number): number {
+  let low = Math.min(prefixOffsets.length - 1, startIndex + 1);
+  let high = prefixOffsets.length - 1;
+  while (low < high) {
+    const middle = (low + high) >>> 1;
+    if (prefixOffsets[middle] < offset) low = middle + 1;
+    else high = middle;
+  }
+  return low;
+}
+
+export interface VirtualizedListProps<T> {
+  items: T[];
+  /**
+   * Estimated height of a single row in px. Rendered rows are measured and
+   * their real heights are used; unrendered rows fall back to this estimate.
+   * For variable-height content (e.g. message bubbles) pass a reasonable
+   * average — the list self-corrects as rows scroll into view.
+   */
+  itemHeight: number;
+  /** Pixel height of the visible viewport (the scroller). */
+  height: number;
+  /** Key for each item; used to identify rows across renders. */
+  getItemKey?: (item: T, index: number) => string;
+  renderItem: (item: T, index: number) => React.ReactNode;
+  overscan?: number;
+  className?: string;
+  /**
+   * Forward a ref to the scroll container so the parent can read
+   * `scrollHeight`/`scrollTop` or imperatively scroll (e.g. "jump to
+   * bottom").
+   */
+  containerRef?: React.RefObject<HTMLDivElement | null>;
+  /** Extra scroll handler (in addition to the internal windowing one). */
+  onScroll?: (event: React.UIEvent<HTMLDivElement>) => void;
+  onClick?: (event: React.MouseEvent<HTMLDivElement>) => void;
+}
+
+/**
+ * Windowed list: renders only the visible slice plus overscan to keep the DOM
+ * and reflow cost low for long lists.
+ *
+ * Rendered rows are measured after paint and their measured heights are used
+ * for layout, so the component works for both fixed-height rows and
+ * variable-height rows (message bubbles, etc.). Unrendered rows are estimated
+ * from `itemHeight`.
+ */
+export function VirtualizedList<T>({
+  items,
+  itemHeight,
+  height,
+  getItemKey,
+  renderItem,
+  overscan = 6,
+  className,
+  containerRef,
+  onScroll,
+  onClick,
+}: VirtualizedListProps<T>) {
+  const innerContainerRef = useRef<HTMLDivElement>(null);
+  const [scrollTop, setScrollTop] = useState(0);
+  const [recompute, setRecompute] = useState(0);
+  const [viewport, setViewport] = useState(height);
+
+  // Measured row heights (by index). Rows render in a top-down slice so an
+  // index is stable and measuring them doesn't shift the viewport.
+  const heightsRef = useRef<Map<string, number>>(new Map());
+  const rowRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+  const scrollTicking = useRef(false);
+  const scrollFrameRef = useRef<number | null>(null);
+  const getItemKeyRef = useRef(getItemKey);
+  getItemKeyRef.current = getItemKey;
+  const onScrollRef = useRef(onScroll);
+
+  // Keep the latest onScroll handler without recreating handleScroll (and thus
+  // re-attaching the DOM listener) on every render when the parent passes an
+  // inline arrow function.
+  useLayoutEffect(() => {
+    onScrollRef.current = onScroll;
+  });
+
+  const handleScroll = useCallback(
+    (e: React.UIEvent<HTMLDivElement>) => {
+      onScrollRef.current?.(e);
+      const value = e.currentTarget.scrollTop;
+      if (scrollTicking.current) return;
+      scrollTicking.current = true;
+      scrollFrameRef.current = requestAnimationFrame(() => {
+        scrollFrameRef.current = null;
+        scrollTicking.current = false;
+        setScrollTop((prev) => (prev === value ? prev : value));
+      });
+    },
+    [],
+  );
+
+  useLayoutEffect(() => () => {
+    if (scrollFrameRef.current !== null) cancelAnimationFrame(scrollFrameRef.current);
+  }, []);
+
+  const getMeasurementKey = useCallback(
+    (index: number) => {
+      const item = items[index];
+      const key = getItemKeyRef.current?.(item, index);
+      return key === undefined ? `index:${index}` : `key:${key}`;
+    },
+    [items],
+  );
+
+  // Track the visible viewport height from the DOM so the window follows
+  // resizes (the list can flex-fill its parent).
+  useLayoutEffect(() => {
+    const node = innerContainerRef.current;
+    if (!node) return;
+    setViewport(node.clientHeight || height);
+    const ro = new ResizeObserver(() => {
+      const next = node.clientHeight || height;
+      setViewport((prev) => (prev === next ? prev : next));
+    });
+    ro.observe(node);
+    return () => ro.disconnect();
+  }, [height]);
+
+  // Measure rendered rows after they mount and paint. A 0 height (e.g. under
+  // jsdom, which has no layout) is treated as "not yet measured" so the row
+  // falls back to the `itemHeight` estimate instead of collapsing the window.
+  useLayoutEffect(() => {
+    const validKeys = new Set(items.map((_, index) => getMeasurementKey(index)));
+    let changed = false;
+    heightsRef.current.forEach((_, key) => {
+      if (!validKeys.has(key)) {
+        heightsRef.current.delete(key);
+        changed = true;
+      }
+    });
+    rowRefs.current.forEach((node, key) => {
+      const measured = node.offsetHeight;
+      if (measured <= 0) return;
+      const cached = heightsRef.current.get(key);
+      if (measured !== cached) {
+        heightsRef.current.set(key, measured);
+        changed = true;
+      }
+    });
+    if (changed) setRecompute((k) => k + 1);
+  }, [items, recompute, getMeasurementKey]);
+
+  const getItemSize = useCallback(
+    (index: number) => heightsRef.current.get(getMeasurementKey(index)) ?? itemHeight,
+    [getMeasurementKey, itemHeight],
+  );
+
+  // Prefix sums are rebuilt only when the data or measured row heights change.
+  // Scrolling then uses binary search instead of scanning the full history on
+  // every animation frame (important for chats with thousands of messages).
+  const prefixOffsets = useMemo(() => {
+    const offsets = new Array<number>(items.length + 1);
+    offsets[0] = 0;
+    for (let index = 0; index < items.length; index += 1) {
+      offsets[index + 1] = offsets[index] + getItemSize(index);
+    }
+    return offsets;
+  }, [items, getItemSize, recompute]);
+
+  const { startIndex, endIndex, offsetY, totalHeight } = useMemo(() => {
+    if (items.length === 0) {
+      return { startIndex: 0, endIndex: 0, offsetY: 0, totalHeight: 0 };
+    }
+
+    const total = prefixOffsets[items.length];
+    // A hidden or not-yet-measured viewport renders all rows instead of an
+    // empty window; normal scrolling stays logarithmic after measurement.
+    if (viewport <= 0) {
+      return { startIndex: 0, endIndex: items.length, offsetY: 0, totalHeight: total };
+    }
+
+    const start = findFirstItemAtOffset(prefixOffsets, scrollTop);
+    const visibleEnd = findEndIndexAtOffset(prefixOffsets, scrollTop + viewport + itemHeight, start);
+    const end = Math.min(items.length, visibleEnd + overscan);
+
+    return {
+      startIndex: start,
+      endIndex: end,
+      offsetY: prefixOffsets[start],
+      totalHeight: total,
+    };
+  }, [items.length, prefixOffsets, scrollTop, viewport, itemHeight, overscan]);
+
+  return (
+    <div
+      ref={(node) => {
+        innerContainerRef.current = node;
+        if (containerRef) containerRef.current = node;
+      }}
+      className={className}
+      style={{ overflow: 'auto' }}
+      onScroll={handleScroll}
+      onClick={onClick}
+    >
+      <div style={{ height: totalHeight, position: 'relative' }}>
+        <div style={{ transform: `translateY(${offsetY}px)` }}>
+          {items.slice(startIndex, endIndex).map((item, i) => {
+            const index = startIndex + i;
+            const itemKey = getItemKeyRef.current ? getItemKeyRef.current(item, index) : String(index);
+            const measurementKey = getMeasurementKey(index);
+            return (
+              <div
+                key={itemKey}
+                ref={(node) => {
+                  if (node) rowRefs.current.set(measurementKey, node);
+                  else rowRefs.current.delete(measurementKey);
+                }}
+                className="pb-3"
+              >
+                {renderItem(item, index)}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,81 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { useFocusTrap } from './useFocusTrap';
+
+function FocusTrapHarness({ onEscape, label = 'Test dialog' }: { onEscape?: () => void; label?: string }) {
+  const ref = useFocusTrap<HTMLDivElement>(true, onEscape);
+  return (
+    <div ref={ref} tabIndex={-1} role="dialog" aria-label={label}>
+      <button type="button">First action {label}</button>
+      <button type="button">Second action {label}</button>
+    </div>
+  );
+}
+
+describe('useFocusTrap', () => {
+  afterEach(() => {
+    cleanup();
+    document.body.style.overflow = '';
+  });
+
+  it('keeps the original body scroll state until the final nested trap closes', () => {
+    document.body.style.overflow = 'scroll';
+    const view = render(
+      <>
+        <FocusTrapHarness />
+        <FocusTrapHarness />
+      </>,
+    );
+
+    expect(document.body.style.overflow).toBe('hidden');
+    view.rerender(<FocusTrapHarness />);
+    expect(document.body.style.overflow).toBe('hidden');
+
+    view.unmount();
+    expect(document.body.style.overflow).toBe('scroll');
+  });
+
+  it('keeps focus inside a child dialog if its parent unmounts first', () => {
+    const view = render(
+      <>
+        <FocusTrapHarness key="parent" label="Parent dialog" />
+        <FocusTrapHarness key="child" label="Child dialog" />
+      </>,
+    );
+
+    view.rerender(<FocusTrapHarness key="child" label="Child dialog" />);
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', { name: 'First action Child dialog' }),
+    );
+    expect(document.body.style.overflow).toBe('hidden');
+  });
+
+  it('updates Escape handling without resetting the current focus', () => {
+    const firstEscape = vi.fn();
+    const latestEscape = vi.fn();
+    const view = render(<FocusTrapHarness onEscape={firstEscape} />);
+    const secondAction = screen.getByRole('button', { name: 'Second action Test dialog' });
+
+    secondAction.focus();
+    view.rerender(<FocusTrapHarness onEscape={latestEscape} />);
+
+    expect(document.activeElement).toBe(secondAction);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(firstEscape).not.toHaveBeenCalled();
+    expect(latestEscape).toHaveBeenCalledTimes(1);
+  });
+
+  it('returns focus to the dialog if focus escapes before Tab navigation', () => {
+    render(
+      <>
+        <button type="button">Outside action</button>
+        <FocusTrapHarness />
+      </>,
+    );
+    const firstAction = screen.getByRole('button', { name: 'First action Test dialog' });
+    screen.getByRole('button', { name: 'Outside action' }).focus();
+
+    fireEvent.keyDown(document, { key: 'Tab' });
+    expect(document.activeElement).toBe(firstAction);
+  });
+});

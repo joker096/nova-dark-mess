@@ -1,0 +1,48 @@
+title = "Nova Dark Mess secret scanning"
+
+# This directory contains synthetic gateway fixtures. Keep the exception
+# narrowly scoped to the generated data directory.
+[[allowlists]]
+description = "Synthetic site-gateway data fixtures"
+paths = ['''^server/site-gateway/data/''']
+
+# TypeScript compiler settings contain normal identifiers that resemble
+# high-entropy values; only this exact file is excluded.
+[[allowlists]]
+description = "Gateway tsconfig false positive"
+paths = ['''^packages/gateway/tsconfig\.json$''']
+
+# Persisted order files contain provider-issued order tokens. Allow only the
+# 32-character hex token field on its own line; other secrets in these files
+# remain visible to Gitleaks.
+[[allowlists]]
+description = "Generated PaymentO order token fields only"
+condition = "AND"
+paths = ['''^orders/.*\.json$''']
+regexes = ['''"token":\s*"[A-Fa-f0-9]{32}"''']
+regexTarget = "line"
+
+# The repository contains synthetic activation records for a fixed dev_test
+# device and ord_test order. Allow only the signed MA1 license field itself.
+[[allowlists]]
+description = "Generated test activation license fields only"
+condition = "AND"
+paths = ['''^licenses/activation-.*\.json$''']
+regexes = ['''"license":\s*"MA1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+"''']
+regexTarget = "line"
+
+# Published RFC 6238 TOTP test vector used by the security self-test.
+[[allowlists]]
+description = "RFC 6238 public test vector only"
+condition = "AND"
+paths = ['''^scripts/security-selftest\.ts$''']
+regexes = ['''GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ''']
+regexTarget = "line"
+
+# RFC 4648 Base32 alphabet constant; it is an encoding table, not a secret.
+[[allowlists]]
+description = "RFC 4648 Base32 alphabet constant only"
+condition = "AND"
+paths = ['''^src/lib/p2p/totp\.ts$''']
+regexes = ['''ABCDEFGHIJKLMNOPQRSTUVWXYZ234567''']
+regexTarget = "line"

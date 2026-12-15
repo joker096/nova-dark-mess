@@ -1,0 +1,39 @@
+# Site-gateway generated test data fixtures (not for commit)
+server/site-gateway/data/
+
+# Site-gateway environment secrets
+server/site-gateway/.env
+.env
+anon-state.sqlite
+anon-state.sqlite-*
+
+# Local deployment notes (secrets; do not commit)
+DEPLOYMENT.local.md
+
+# Agent / session artifacts (do not commit)
+.e2e/
+.open-mem/
+.andromity/
+.kilo/
+
+# Payment and entitlement runtime state may contain provider tokens or signed licenses.
+# Preserve existing local records, but never add new runtime records to source control.
+orders/*.json
+licenses/*.json
+gifts/*.json
+
+# Build artifacts
+*.aab
+*.jks
+receipts/
+dist/
+packages/widget/dist/
+src-tauri/gen/
+node_modules
+
+# Ephemeral Android emulator screenshot evidence
+android-e2e-*.png
+
+# Local Android signing configuration (never commit credentials)
+/keystore.properties
+*.keystore

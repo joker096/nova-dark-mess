@@ -1,0 +1,73 @@
+[package]
+name = "app"
+version = "1.0.58"
+description = "A Tauri App"
+authors = ["you"]
+license = ""
+repository = ""
+edition = "2024"
+rust-version = "1.90"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+name = "app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.7.4", features = [] }
+
+[dependencies]
+serde_json = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+log = "0.4"
+tauri = { version = "2.12.5", features = [] }
+tauri-plugin-log = "2"
+tauri-plugin-deep-link = "2.6.3"
+tauri-plugin-notification = "2"
+# Native FCM/APNs provider is intentionally not declared: no maintained
+# Tauri push crate is available in this project; do not re-add phantom plugins.
+
+# OS credential store for the vault key and PIN material (see src/keychain.rs).
+# Each desktop platform pulls only its native backend; mobile targets get an
+# explicit "unavailable" error instead of a weakened fallback.
+[target.'cfg(target_os = "windows")'.dependencies]
+keyring = { version = "3", default-features = false, features = ["windows-native"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+keyring = { version = "3", default-features = false, features = ["apple-native"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+keyring = { version = "3", default-features = false, features = ["sync-secret-service"] }
+
+[target.'cfg(target_os = "ios")'.dependencies]
+security-framework = "2.9"
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni = "0.21"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
