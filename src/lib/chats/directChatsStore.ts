@@ -7,7 +7,11 @@ const FINGERPRINT_PATTERN = /^nova_pk_[0-9a-f]{16}$/i;
 
 const directChats = new Map<string, ChatItem>();
 const pendingDirectChats = new Map<string, Promise<ChatItem>>();
-let hydrationGeneration = 0;
+// Vault epoch invalidates work across lock/reset. Hydration requests and store
+// mutations have independent versions so they cannot cancel one another.
+let storeGeneration = 0;
+let hydrationRequest = 0;
+let storeRevision = 0;
 
 export function normalizeDirectFingerprint(value: string): string | null {
   const fingerprint = value.trim();
@@ -39,9 +43,16 @@ function isDirectChat(value: unknown, fingerprint: string): value is ChatItem {
 /** Load only direct:<fingerprint> records; group records remain owned by the group store. */
 export async function hydrateDirectChats(): Promise<void> {
   if (!dbInstance.isReady()) throw new Error('Encrypted vault is not ready.');
-  const generation = ++hydrationGeneration;
+  const generation = storeGeneration;
+  const request = ++hydrationRequest;
+  const revision = storeRevision;
   const records = await dbInstance.loadChats<unknown>();
-  if (generation !== hydrationGeneration || !dbInstance.isReady()) return;
+  if (
+    generation !== storeGeneration ||
+    request !== hydrationRequest ||
+    revision !== storeRevision ||
+    !dbInstance.isReady()
+  ) return;
 
   const hydrated = new Map<string, ChatItem>();
   for (const record of records) {
@@ -51,9 +62,15 @@ export async function hydrateDirectChats(): Promise<void> {
     hydrated.set(fingerprint, record.value);
   }
 
-  if (generation === hydrationGeneration && dbInstance.isReady()) {
+  if (
+    generation === storeGeneration &&
+    request === hydrationRequest &&
+    revision === storeRevision &&
+    dbInstance.isReady()
+  ) {
     directChats.clear();
     for (const [id, chat] of hydrated) directChats.set(id, chat);
+    storeRevision += 1;
   }
 }
 
@@ -72,12 +89,12 @@ export function createOrGetDirectChat(input: string): Promise<ChatItem> {
   const existing = directChats.get(parsed.fingerprint);
   if (existing) return Promise.resolve(existing);
 
-  // Serialize concurrent submissions for the same peer. Without this guard,
-  // two taps can both pass the in-memory lookup and race to write chat_index.
+  // Keep an in-flight write tracked across reset. A new unlocked session must
+  // not race a second write against an older transaction for the same key.
   const pending = pendingDirectChats.get(parsed.fingerprint);
   if (pending) return pending;
 
-  const generation = hydrationGeneration;
+  const generation = storeGeneration;
   const creation = Promise.resolve().then(async () => {
     const chat: ChatItem = {
       id: parsed.fingerprint,
@@ -92,11 +109,12 @@ export function createOrGetDirectChat(input: string): Promise<ChatItem> {
 
     // The vault is the source of truth. Do not fall back to plaintext storage.
     await dbInstance.saveChat(`${DIRECT_CHAT_KEY_PREFIX}${parsed.fingerprint}`, chat);
-    if (generation !== hydrationGeneration || !dbInstance.isReady()) {
+    if (generation !== storeGeneration || !dbInstance.isReady()) {
       throw new Error('Encrypted vault was locked or reset while saving the P2P contact.');
     }
 
     directChats.set(parsed.fingerprint, chat);
+    storeRevision += 1;
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('nova:direct-chats-changed'));
     }
@@ -115,7 +133,8 @@ export function createOrGetDirectChat(input: string): Promise<ChatItem> {
 
 /** Clears decrypted fingerprints and invalidates pending work when the vault is locked or reset. */
 export function resetDirectChatsStore(): void {
-  hydrationGeneration += 1;
+  storeGeneration += 1;
+  hydrationRequest += 1;
+  storeRevision += 1;
   directChats.clear();
-  pendingDirectChats.clear();
 }
