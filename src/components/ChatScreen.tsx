@@ -622,7 +622,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         prepare: Promise<void>[];
       }>).detail;
       if (detail?.fingerprint !== chatId || !Array.isArray(detail.prepare)) return;
-      detail.prepare.push(fileTransferManager.clearAllTransfers());
+      detail.prepare.push(fileTransferManager.stopAndDrain());
     };
     window.addEventListener('nova:direct-chat-deleting', handleDirectChatDeleting);
     return () => window.removeEventListener('nova:direct-chat-deleting', handleDirectChatDeleting);
