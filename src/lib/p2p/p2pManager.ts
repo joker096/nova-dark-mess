@@ -98,6 +98,8 @@ interface PeerRecord {
   sendLock: Promise<void> | null;
   /** Serializes inbound ratchet advances for this peer. */
   receiveLock: Promise<void> | null;
+  /** Shared lock for inbound decrypts and outbound ratchet advances. */
+  ratchetLock: Promise<void> | null;
   pendingX3dhHeader: RatchetMessagePayload['x3dh'] | null;
   preKeyRequestSent: boolean;
   preKeyRequestSentAt: number;
@@ -275,6 +277,7 @@ export class P2PManager {
         pendingFlush: null,
         sendLock: null,
         receiveLock: null,
+        ratchetLock: null,
         pendingX3dhHeader: null,
         preKeyRequestSent: false,
         preKeyRequestSentAt: 0,
@@ -542,6 +545,21 @@ export class P2PManager {
     }
   }
 
+  private async withRatchetLock<T>(peer: PeerRecord, operation: () => Promise<T>): Promise<T> {
+    const previous = peer.ratchetLock ?? Promise.resolve();
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    const queued = previous.catch(() => undefined).then(() => gate);
+    peer.ratchetLock = queued;
+    await previous.catch(() => undefined);
+    try {
+      return await operation();
+    } finally {
+      release();
+      if (peer.ratchetLock === queued) peer.ratchetLock = null;
+    }
+  }
+
   private async handleIncomingPayload(
     peerFingerprint: string,
     payload: RatchetMessagePayload
@@ -554,6 +572,7 @@ export class P2PManager {
     }
 
     const peer = this.getPeer(peerFingerprint);
+    await this.withRatchetLock(peer, async () => {
     const persistedSession = await this.loadSession(peer);
     let session = persistedSession;
 
@@ -628,6 +647,7 @@ export class P2PManager {
       peer.session = persistedSession;
       throw error;
     }
+    });
   }
 
   /**
@@ -691,6 +711,7 @@ export class P2PManager {
     await previousSend;
 
     try {
+      await this.withRatchetLock(peer, async () => {
       if (peer.removed) throw new Error('This P2P contact has been removed.');
       await this.ensurePendingPayloadsLoaded(peer);
       // Do not wait for a network flush here. A new message must be durably
@@ -717,6 +738,7 @@ export class P2PManager {
       peer.session = updatedState;
       peer.pendingX3dhHeader = null;
       peer.pendingPayloads = nextQueue;
+      });
     } finally {
       releaseSend();
       if (peer.sendLock === sendLock) peer.sendLock = null;
