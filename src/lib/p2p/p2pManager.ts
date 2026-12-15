@@ -349,9 +349,13 @@ export class P2PManager {
     return this.getPeer(fingerprint).bundle ?? null;
   }
 
-  private async loadSession(peer: PeerRecord): Promise<RatchetState | null> {
-    if (peer.session) return peer.session;
-    if (!this.storage) return null;
+  private async loadSession(peer: PeerRecord, refresh = false): Promise<RatchetState | null> {
+    if (!refresh && peer.session) return peer.session;
+    if (!this.storage) return peer.session;
+    if (refresh) {
+      peer.session = null;
+      peer.pendingX3dhHeader = null;
+    }
     const saved = await this.storage.loadSession<RatchetState & {
       _p2pPendingX3dhHeader?: RatchetMessagePayload['x3dh'];
     }>(`p2p:${peer.fingerprint}`);
@@ -587,9 +591,22 @@ export class P2PManager {
       if (!locks && typeof window !== 'undefined') {
         throw new Error('Cross-context P2P ratchet locking is unavailable; refusing an unsafe ratchet mutation.');
       }
+      const run = async (): Promise<T> => {
+        // The lock serializes tabs, but each manager still has its own cache.
+        // Refresh shared state only after acquiring the origin-wide lock.
+        if (this.storage) {
+          await this.loadSession(peer, true);
+          if (this.storage.loadPendingPayloads) {
+            const saved = await this.storage.loadPendingPayloads(this.pendingPayloadStorageKey(peer));
+            if (Array.isArray(saved)) peer.pendingPayloads = saved;
+            peer.pendingPayloadsLoaded = true;
+          }
+        }
+        return operation();
+      };
       return locks
-        ? await locks.request(`nova-p2p-ratchet:${peer.fingerprint}`, operation)
-        : await operation();
+        ? await locks.request(`nova-p2p-ratchet:${peer.fingerprint}`, run)
+        : await run();
     } finally {
       release();
       if (peer.ratchetLock === queued) peer.ratchetLock = null;
@@ -1018,16 +1035,14 @@ export class P2PManager {
             if (peer.sendLock === activeSend) break;
           }
 
-          if (peer.pendingPayloads[0] === payload && (payload.deliveryAckFor !== undefined || payload.requireDeliveryAck === false)) {
-            peer.pendingPayloads.shift();
-            try {
+          if (payload.deliveryAckFor !== undefined || payload.requireDeliveryAck === false) {
+            await this.withRatchetLock(peer, async () => {
+              // Another tab may have ACKed or appended while transport was in flight.
+              if (peer.pendingPayloads[0] !== payload) return;
+              const nextQueue = peer.pendingPayloads.slice(1);
               await this.persistPendingPayloads(peer);
-            } catch (error) {
-              // Keep the ciphertext retryable in memory if the durable ACK
-              // (queue removal) fails. On restart the stored copy is retried.
-              peer.pendingPayloads.unshift(payload);
-              throw error;
-            }
+              peer.pendingPayloads = nextQueue;
+            });
           } else if (peer.pendingPayloads[0] === payload) {
             // Transport acceptance is not recipient delivery. Keep normal
             // ciphertexts durable until the authenticated peer ACK arrives.
