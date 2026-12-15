@@ -730,6 +730,57 @@ export class EncryptedDatabase {
     }
   }
 
+  /**
+   * Enumerate attachment references that remain in encrypted chat history.
+   * Shared storage keys are retained until their final owning message is gone.
+   */
+  public async getReferencedAttachmentKeys(): Promise<Set<string>> {
+    const db = this.db;
+    const masterKey = this.masterKey;
+    if (!db || !masterKey) throw new Error('DB not initialized');
+    const records = await this.getAllRecords(STORE_MESSAGES);
+    if (this.db !== db || this.masterKey !== masterKey) {
+      throw new Error('Database connection changed during attachment reference scan.');
+    }
+    const referenced = new Set<string>();
+    for (const record of records) {
+      const row = record as StoredEncryptedRecord & { chatId?: string };
+      if (!row.encryptedData) throw new Error('Invalid encrypted message row during attachment reference scan.');
+      const plaintext = await decryptAESGCM(row.encryptedData, masterKey);
+      let payload: unknown;
+      try { payload = JSON.parse(plaintext); } catch {
+        throw new Error('A remaining chat message could not be parsed during attachment reference scan.');
+      }
+      if (!payload || typeof payload !== 'object') continue;
+      const envelope = payload as { kind?: unknown; message?: unknown; storageKey?: unknown };
+      if (envelope.kind === 'chat-message-deleted-v1') {
+        const key = envelope.storageKey;
+        if (key !== undefined) {
+          if (typeof key !== 'string' || key.length > 256 ||
+              !(key.startsWith('received_attachment_v2:') || key.startsWith('received_attachment_v1:'))) {
+            throw new Error('Invalid attachment tombstone reference.');
+          }
+          referenced.add(key);
+        }
+        continue;
+      }
+      const message = envelope.kind === 'chat-message-v1'
+        ? envelope.message
+        : (envelope.message && typeof envelope.message === 'object' ? envelope.message : payload);
+      if (!message || typeof message !== 'object') continue;
+      const document = (message as { document?: unknown }).document;
+      if (!document || typeof document !== 'object') continue;
+      const key = (document as { storageKey?: unknown }).storageKey;
+      if (key === undefined) continue;
+      if (typeof key !== 'string' || key.length > 256 ||
+          !(key.startsWith('received_attachment_v2:') || key.startsWith('received_attachment_v1:'))) {
+        throw new Error('Invalid attachment reference in remaining chat history.');
+      }
+      referenced.add(key);
+    }
+    return referenced;
+  }
+
   public deleteSetting(key: string): Promise<void> {
     return this.deleteRecord(STORE_SETTINGS, key);
   }
