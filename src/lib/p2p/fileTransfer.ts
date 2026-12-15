@@ -631,7 +631,15 @@ export class FileTransferManager {
     }
   }
 
-  public async handleIncoming(
+  public handleIncoming(
+    from: string,
+    message: FileTransferMessage,
+  ): Promise<void> {
+    if (this.clearing) return Promise.resolve();
+    return this.trackOperation(() => this.handleIncomingInternal(from, message));
+  }
+
+  private async handleIncomingInternal(
     from: string,
     message: FileTransferMessage,
   ): Promise<void> {
