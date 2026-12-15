@@ -122,7 +122,8 @@ import { secureWipeMessage } from '../lib/security/secureWipe';
 import { getDraft, setDraft, clearDraft } from '../lib/messaging/drafts';
 import { dbInstance } from '../lib/storage/db';
 import { EncryptedFileTransferPersistence } from '../lib/storage/encryptedFileTransferPersistence';
-import { cleanupOrphanedAttachmentChunks, createAttachmentObjectUrlFromChunks, createReceivedAttachmentObjectUrl, deleteReceivedAttachment, persistReceivedAttachmentChunks } from './chat/attachmentPersistence';
+import { processPendingChatDeletionCleanups, withReceivedAttachmentCleanupIntent } from '../lib/storage/chatDeletionCleanup';
+import { cleanupOrphanedAttachmentChunks, createAttachmentObjectUrlFromChunks, attachmentStorageKey, createReceivedAttachmentMessageId, createReceivedAttachmentObjectUrl, deleteReceivedAttachment, persistReceivedAttachmentChunks } from './chat/attachmentPersistence';
 
 import {
   WALLPAPER_OPTIONS,
@@ -517,6 +518,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         completedTransfersRef.current.add(result.transferId);
         let storageKey: string | null = null;
         let messageSaved = false;
+        let receivedMessageId: string | null = null;
+        let receivedMessage: ChatMessage | null = null;
         let objectUrl: string | null = null;
         const ensureNotAborted = () => {
           if (result.signal.aborted) throw new Error('Received file finalization was cancelled');
@@ -525,51 +528,57 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           ensureNotAborted();
           if (!dbInstance.isReady()) throw new Error('Secure storage is locked; received file was not acknowledged');
           const mimeType = result.mimeType || 'application/octet-stream';
-          storageKey = await persistReceivedAttachmentChunks(
-            result.transferId,
-            result.fileName,
-            mimeType,
-            result.chunks,
-            result.size,
-          );
-          ensureNotAborted();
-          const extension = result.fileName.split('.').pop()?.toLowerCase();
-          const documentType: DocumentAttachment['type'] =
-            extension === 'pdf' ? 'pdf'
-            : extension === 'doc' || extension === 'docx' ? 'doc'
-            : extension === 'xls' || extension === 'xlsx' ? 'sheet'
-            : extension === 'zip' || extension === 'rar' ? 'zip'
-            : 'other';
-          const receivedMessage: ChatMessage = {
-            id: `received-file-${result.transferId}`,
-            senderId: 'other',
-            document: {
-              name: result.fileName,
-              size: `${(result.size / (1024 * 1024)).toFixed(1)} MB`,
-              type: documentType,
-              storageKey,
-            },
-            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-            isRead: false,
-            createdAt: Date.now(),
-          };
-          await dbInstance.saveEncryptedMessage(
-            chatId,
-            receivedMessage.id,
-            JSON.stringify({ kind: 'chat-message-v1', message: receivedMessage }),
-          );
-          messageSaved = true;
-          ensureNotAborted();
+          const expectedStorageKey = attachmentStorageKey(result.transferId, chatId);
+          await withReceivedAttachmentCleanupIntent(chatId, expectedStorageKey, async () => {
+            storageKey = await persistReceivedAttachmentChunks(
+              result.transferId,
+              result.fileName,
+              mimeType,
+              result.chunks,
+              result.size,
+              dbInstance,
+              chatId,
+            );
+            ensureNotAborted();
+            const extension = result.fileName.split('.').pop()?.toLowerCase();
+            const documentType: DocumentAttachment['type'] =
+              extension === 'pdf' ? 'pdf'
+              : extension === 'doc' || extension === 'docx' ? 'doc'
+              : extension === 'xls' || extension === 'xlsx' ? 'sheet'
+              : extension === 'zip' || extension === 'rar' ? 'zip'
+              : 'other';
+            receivedMessageId = await createReceivedAttachmentMessageId(chatId, result.transferId);
+            receivedMessage = {
+              id: receivedMessageId,
+              senderId: 'other',
+              document: {
+                name: result.fileName,
+                size: `${(result.size / (1024 * 1024)).toFixed(1)} MB`,
+                type: documentType,
+                storageKey: expectedStorageKey,
+              },
+              time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              isRead: false,
+              createdAt: Date.now(),
+            };
+            await dbInstance.saveEncryptedMessage(
+              chatId,
+              receivedMessage.id,
+              JSON.stringify({ kind: 'chat-message-v1', message: receivedMessage }),
+            );
+            messageSaved = true;
+            ensureNotAborted();
+          });
           // A manager from the previous chat can finish after navigation.
           // Persist into its captured chat, but never attach its Blob URL to the
           // newly active chat's UI or toast stream.
-          if (isChatMountedRef.current && activeChatIdRef.current === chatId) {
+          if (isChatMountedRef.current && activeChatIdRef.current === chatId && receivedMessage) {
             objectUrl = createAttachmentObjectUrlFromChunks(result.chunks, mimeType);
             receivedFileUrlsRef.current.add(objectUrl);
             receivedMessage.document!.url = objectUrl;
-            setMessages((current) => current.some((message) => message.id === receivedMessage.id)
+            setMessages((current) => current.some((message) => message.id === receivedMessage!.id)
               ? current
-              : [...current, receivedMessage]);
+              : [...current, receivedMessage!]);
             setFileTransfer((current) =>
               current?.id === result.transferId ? null : current,
             );
@@ -584,7 +593,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           let messageRemoved = !messageSaved;
           if (messageSaved) {
             try {
-              await dbInstance.deleteEncryptedMessage(`received-file-${result.transferId}`);
+              if (!receivedMessageId) throw new Error('Received message ID was not created');
+              await dbInstance.deleteEncryptedMessage(receivedMessageId);
               messageRemoved = true;
             } catch {
               // Keep the attachment if its durable message could not be removed.
@@ -592,8 +602,17 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             }
           }
           if (storageKey && messageRemoved) {
-            await deleteReceivedAttachment(storageKey).catch(() => undefined);
+            try {
+              await deleteReceivedAttachment(storageKey);
+            } catch (cleanupError) {
+              // The pre-committed cleanup intent remains durable and will be
+              // retried after the vault unlocks or the app restarts.
+              console.warn('Received attachment cleanup remains queued:', cleanupError);
+            }
           }
+          void processPendingChatDeletionCleanups().catch((cleanupError: unknown) => {
+            console.warn('Received attachment cleanup remains queued:', cleanupError);
+          });
           throw error;
         }
 
@@ -615,6 +634,30 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     return manager;
   }, [chatId, p2pManager, t]);
   fileManagerRef.current = fileTransferManager;
+  useEffect(() => {
+    const handleDirectChatDeleting = (event: Event) => {
+      const detail = (event as CustomEvent<{
+        fingerprint: string;
+        prepare: Promise<void>[];
+      }>).detail;
+      if (detail?.fingerprint !== chatId || !Array.isArray(detail.prepare)) return;
+      detail.prepare.push(fileTransferManager.stopAndDrain());
+    };
+    const handleDirectChatDeleteFailed = (event: Event) => {
+      const detail = (event as CustomEvent<{ fingerprint: string }>).detail;
+      if (detail?.fingerprint !== chatId) return;
+      void fileTransferManager.resumeAfterFailedDeletion().catch((error: unknown) => {
+        console.warn('Unable to resume transfers after cancelled chat deletion:', error);
+      });
+    };
+    window.addEventListener('nova:direct-chat-deleting', handleDirectChatDeleting);
+    window.addEventListener('nova:direct-chat-delete-failed', handleDirectChatDeleteFailed);
+    return () => {
+      window.removeEventListener('nova:direct-chat-deleting', handleDirectChatDeleting);
+      window.removeEventListener('nova:direct-chat-delete-failed', handleDirectChatDeleteFailed);
+    };
+  }, [chatId, fileTransferManager]);
+
   useEffect(() => {
     // React StrictMode may replay effects for the same mounted manager.
     // Resume once per instance; closing the view must not interrupt durable
@@ -943,6 +986,10 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     // Restore only versioned chat-view records. Older encrypted ratchet
     // payloads remain untouched and are not mistaken for UI messages.
     if (isInitialized && dbAvailable && dbInstance.isReady()) {
+      // Retry durable chat/attachment cleanup jobs after every vault unlock.
+      void processPendingChatDeletionCleanups().catch((error: unknown) => {
+        console.warn('Pending chat deletion cleanup remains queued:', error);
+      });
       void recoverExpiredChatMessages({
         isReady: () => dbInstance.isReady(),
         getExpiredEncryptedMessages: () => dbInstance.getExpiredEncryptedMessages(),

@@ -14,15 +14,20 @@ const baseProps = {
   newGroupLabel: 'New group',
   contactsLabel: 'Contacts',
   cancelLabel: 'Cancel',
+  directChatLabel: 'Add by fingerprint or link',
+  directChatPlaceholder: 'Paste a Nova fingerprint or invite link',
+  directChatSubmitLabel: 'Open personal chat',
   onClose: vi.fn(),
   onCreateGroup: vi.fn(),
   onImportVCF: vi.fn(),
+  onAddDirectChat: vi.fn().mockResolvedValue(undefined),
 };
 
 describe('NewConversationModal', () => {
   it('renders the dialog and its available actions', () => {
     render(<NewConversationModal {...baseProps} onClose={vi.fn()} />);
     expect(screen.getByRole('dialog', { name: 'New conversation' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add by fingerprint or link' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'New group' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Contacts (VCF)' })).toBeInTheDocument();
   });
@@ -39,5 +44,13 @@ describe('NewConversationModal', () => {
   it('does not render while closed', () => {
     render(<NewConversationModal {...baseProps} isOpen={false} />);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('opens the dedicated personal P2P input without invoking anonymous contacts', () => {
+    const onOpenAnonymous = vi.fn();
+    render(<NewConversationModal {...baseProps} onOpenAnonymous={onOpenAnonymous} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Add by fingerprint or link' }));
+    expect(screen.getByPlaceholderText('Paste a Nova fingerprint or invite link')).toBeInTheDocument();
+    expect(onOpenAnonymous).not.toHaveBeenCalled();
   });
 });

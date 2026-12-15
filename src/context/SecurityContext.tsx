@@ -20,6 +20,7 @@ import {
 } from '../lib/crypto/ratchet';
 import { dbInstance } from '../lib/storage/db';
 import { hydrateCreatedGroups, resetCreatedGroupsStore } from '../lib/chats/createdGroupsStore';
+import { hydrateDirectChats, resetDirectChatsStore } from '../lib/chats/directChatsStore';
 import { hydrateChatListState, resetChatListState } from '../lib/chats/chatListState';
 import { hydrateImportedContacts, resetImportedContactsStore } from '../lib/contacts/importedContactsStore';
 import {
@@ -183,9 +184,11 @@ function base64ToBytes(value: string): Uint8Array {
 async function initializeVaultDatabase(passphrase: string, salt: Uint8Array): Promise<void> {
   const masterKey = await deriveKeyFromRandomSecret(passphrase, salt);
   dbInstance.close();
+  resetDirectChatsStore();
   await dbInstance.initializeWithKey(masterKey);
   // Load user-created groups from the vault and migrate legacy plaintext copies.
   await hydrateCreatedGroups(dbInstance).catch(() => undefined);
+  await hydrateDirectChats().catch(() => undefined);
   await hydrateChatListState(dbInstance).catch(() => undefined);
   await hydrateImportedContacts(dbInstance).catch(() => undefined);
 
@@ -744,6 +747,13 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         await dbInstance.clearAll();
       }
 
+      // The in-memory direct-chat index belongs to the previous vault snapshot.
+      // Rebuild it only after the encrypted restore/clear has committed.
+      resetDirectChatsStore();
+      if (restored.data && storageReadyRef.current) {
+        await hydrateDirectChats().catch(() => undefined);
+      }
+
       await saveStoredIdentity(restored.identity);
       if (restored.data) {
         setTotpSecret(restoredTotpSecret ?? generateTOTPSecret());
@@ -896,6 +906,7 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         } catch (error) {
           dbInstance.close();
           resetCreatedGroupsStore();
+          resetDirectChatsStore();
           resetChatListState();
           resetImportedContactsStore();
           storageReadyRef.current = false;
@@ -1043,6 +1054,8 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     if (storageReadyRef.current) {
       await dbInstance.clearAll().catch(() => undefined);
     }
+    // Never leave decrypted contacts from the erased account in memory.
+    resetDirectChatsStore();
     sessionsRef.current = {};
     setRatchetSessions({});
     clearStoredIdentity();

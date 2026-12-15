@@ -141,7 +141,10 @@ async function hydrateOne<T>(
 }
 
 async function hydrateGroups(db: CreatedGroupsPersistence): Promise<ChatItem[]> {
-  const indexed = (await db.loadChats<unknown>()).map((entry) => entry.value).filter(isChatItem);
+  const indexed = (await db.loadChats<unknown>())
+    .filter((entry) => !entry.id.startsWith('direct:'))
+    .map((entry) => entry.value)
+    .filter(isChatItem);
   // Older copies: a single encrypted setting, then plaintext localStorage.
   const older = [
     ...parseGroups(await db.loadSetting<unknown>(CREATED_GROUPS_KEY)),

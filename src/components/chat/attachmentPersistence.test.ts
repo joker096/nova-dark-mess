@@ -3,6 +3,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   attachmentStorageKey,
+  createReceivedAttachmentMessageId,
   createAttachmentObjectUrl,
   createAttachmentObjectUrlFromChunks,
   cleanupOrphanedAttachmentChunks,
@@ -40,6 +41,46 @@ function createStore() {
 }
 
 describe('encrypted received attachment persistence', () => {
+  it('derives distinct stable message IDs for the same transfer ID in different chats', async () => {
+    const first = await createReceivedAttachmentMessageId('chat-A', 'same-transfer');
+    const second = await createReceivedAttachmentMessageId('chat-B', 'same-transfer');
+    const repeated = await createReceivedAttachmentMessageId('chat-A', 'same-transfer');
+
+    expect(first).not.toBe(second);
+    expect(first).toBe(repeated);
+    expect(first).toMatch(/^received-file-[a-f0-9]{64}$/);
+  });
+
+  it('isolates identical remote transfer IDs across chats and preserves the other attachment on deletion', async () => {
+    const store = createStore();
+    const transferId = 'attacker-controlled-transfer-id';
+    const firstBytes = new Uint8Array([1, 2, 3]);
+    const secondBytes = new Uint8Array([7, 8, 9]);
+
+    const firstKey = await persistReceivedAttachmentChunks(
+      transferId, 'first.bin', 'application/octet-stream', [firstBytes], firstBytes.length, store, 'chat-A',
+    );
+    const secondKey = await persistReceivedAttachmentChunks(
+      transferId, 'second.bin', 'application/octet-stream', [secondBytes], secondBytes.length, store, 'chat-B',
+    );
+
+    expect(firstKey).not.toBe(secondKey);
+    expect(firstKey).toBe(attachmentStorageKey(transferId, 'chat-A'));
+    expect(secondKey).toBe(attachmentStorageKey(transferId, 'chat-B'));
+    expect(await loadReceivedAttachment(firstKey, store)).toEqual({
+      name: 'first.bin', mimeType: 'application/octet-stream', data: firstBytes,
+    });
+    expect(await loadReceivedAttachment(secondKey, store)).toEqual({
+      name: 'second.bin', mimeType: 'application/octet-stream', data: secondBytes,
+    });
+
+    await deleteReceivedAttachment(firstKey, store);
+    expect(await loadReceivedAttachment(firstKey, store)).toBeNull();
+    expect(await loadReceivedAttachment(secondKey, store)).toEqual({
+      name: 'second.bin', mimeType: 'application/octet-stream', data: secondBytes,
+    });
+  });
+
   it('round-trips binary data and metadata through encrypted chunks', async () => {
     const store = createStore();
     const bytes = new Uint8Array([0, 1, 2, 127, 128, 255]);
@@ -583,6 +624,34 @@ describe('encrypted received attachment persistence', () => {
     expect(blob.size).toBe(bytes.byteLength);
     expect(blob.type).toBe('application/octet-stream');
     expect(store.loadSetting).toHaveBeenCalledTimes(3);
+    create.mockRestore();
+  });
+
+  it('restores Blob URLs from chat-scoped v3 attachment keys after reopening a chat', async () => {
+    const store = createStore();
+    const bytes = new Uint8Array([10, 20, 30, 40]);
+    const key = await persistReceivedAttachmentChunks(
+      'same-transfer',
+      'chat-file.bin',
+      'application/octet-stream',
+      [bytes],
+      bytes.length,
+      store,
+      'chat-A',
+    );
+    const create = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:chat-scoped-attachment');
+
+    const restored = await createReceivedAttachmentObjectUrl(key, store);
+
+    expect(key).toBe(attachmentStorageKey('same-transfer', 'chat-A'));
+    expect(restored).toEqual({
+      name: 'chat-file.bin',
+      mimeType: 'application/octet-stream',
+      url: 'blob:chat-scoped-attachment',
+    });
+    const blob = create.mock.calls[0][0] as Blob;
+    expect(blob.size).toBe(bytes.byteLength);
+    expect(blob.type).toBe('application/octet-stream');
     create.mockRestore();
   });
 

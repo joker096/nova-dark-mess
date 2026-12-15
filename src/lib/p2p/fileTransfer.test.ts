@@ -1268,6 +1268,34 @@ describe('FileTransferManager persistence (cross-restart resumption)', () => {
     expect(ids).toContain('t2');
   });
 
+  it('drains active transfers while preserving durable recovery state until deletion commits', async () => {
+    const persistence = makePersistence();
+    const manager = new FileTransferManager({ chunkSize: 4, persistence, sendToPeer: vi.fn() });
+    const transferId = await manager.startTransfer('peer', 'preserve.bin', encoder.encode('data'));
+
+    await manager.stopAndDrain();
+
+    expect(manager.getAllTransferIds()).toEqual([]);
+    expect(persistence.getState()?.outgoing.map((transfer) => transfer.meta.transferId)).toEqual([transferId]);
+    expect(persistence.clearState).not.toHaveBeenCalled();
+    await expect(manager.startTransfer('peer', 'late.bin', encoder.encode('late')))
+      .rejects.toThrow(/being removed/i);
+  });
+
+  it('restores the persisted transfer queue when contact deletion is rolled back', async () => {
+    const persistence = makePersistence();
+    const send = vi.fn();
+    const manager = new FileTransferManager({ chunkSize: 4, persistence, sendToPeer: send });
+    const transferId = await manager.startTransfer('peer', 'recover.bin', encoder.encode('data'));
+
+    await manager.stopAndDrain();
+    expect(manager.getAllTransferIds()).toEqual([]);
+    await manager.resumeAfterFailedDeletion();
+
+    expect(manager.getAllTransferIds()).toContain(transferId);
+    expect(send.mock.calls.some(([, message]) => message.type === 'file_meta')).toBe(true);
+  });
+
   it('clearAllTransfers removes all state and calls persistence clear', async () => {
     const p = makePersistence();
     const send = vi.fn();
@@ -1283,6 +1311,83 @@ describe('FileTransferManager persistence (cross-restart resumption)', () => {
     expect(manager.getAllTransferIds()).toHaveLength(0);
     expect(p.clearState).toHaveBeenCalled();
   });
+  it('drains an in-flight transfer save before clearing and blocks its later network send', async () => {
+    let releaseSave!: () => void;
+    let saveStarted!: () => void;
+    const saveGate = new Promise<void>((resolve) => { releaseSave = resolve; });
+    const saveStartedPromise = new Promise<void>((resolve) => { saveStarted = resolve; });
+    const order: string[] = [];
+    const persistence = {
+      loadState: vi.fn(async () => null),
+      saveState: vi.fn(async () => {
+        order.push('save-started');
+        saveStarted();
+        await saveGate;
+        order.push('save-finished');
+      }),
+      clearState: vi.fn(async () => { order.push('cleared'); }),
+    };
+    const send = vi.fn();
+    const manager = new FileTransferManager({ persistence, sendToPeer: send });
+
+    const start = manager.startTransfer('peer', 'race.bin', encoder.encode('payload'));
+    await saveStartedPromise;
+    const clearing = manager.clearAllTransfers();
+    releaseSave();
+
+    await expect(start).rejects.toThrow(/chat is being removed/i);
+    await clearing;
+    expect(send).not.toHaveBeenCalled();
+    expect(manager.getAllTransferIds()).toEqual([]);
+    expect(order.indexOf('save-finished')).toBeLessThan(order.indexOf('cleared'));
+    expect(order.at(-1)).toBe('cleared');
+    await expect(manager.startTransfer('peer', 'late.bin', encoder.encode('late')))
+      .rejects.toThrow(/being removed/i);
+  });
+
+  it('aborts and drains an in-flight incoming finalization before clearing transfer state', async () => {
+    const senderTransport = vi.fn();
+    const sender = new FileTransferManager({ chunkSize: 4, sendToPeer: senderTransport });
+    await sender.startTransfer('receiver', 'incoming.bin', encoder.encode('data'));
+    const messages = senderTransport.mock.calls.map(([, message]) => message as FileTransferMessage);
+    const meta = messages.find((message) => message.type === 'file_meta');
+    const chunk = messages.find((message) => message.type === 'file_chunk');
+    if (!meta || meta.type !== 'file_meta' || !chunk || chunk.type !== 'file_chunk') {
+      throw new Error('Sender did not produce a complete test transfer');
+    }
+
+    const persistence = makePersistence();
+    const receiverTransport = vi.fn();
+    let releaseFinalization!: () => void;
+    let finalizationStarted!: () => void;
+    const finalizationGate = new Promise<void>((resolve) => { releaseFinalization = resolve; });
+    const finalizationStartedPromise = new Promise<void>((resolve) => { finalizationStarted = resolve; });
+    let finalizationSignal: AbortSignal | null = null;
+    const receiver = new FileTransferManager({
+      chunkSize: 4,
+      persistence,
+      sendToPeer: receiverTransport,
+      onCompleteChunks: async (result) => {
+        finalizationSignal = result.signal;
+        finalizationStarted();
+        await finalizationGate;
+      },
+    });
+    await receiver.handleIncoming('peer', meta);
+    const incomingChunk = receiver.handleIncoming('peer', chunk);
+    await finalizationStartedPromise;
+
+    const clearing = receiver.clearAllTransfers();
+    await vi.waitFor(() => expect(finalizationSignal?.aborted).toBe(true));
+    releaseFinalization();
+    await incomingChunk;
+    await clearing;
+
+    expect(receiver.getAllTransferIds()).toEqual([]);
+    expect(receiverTransport.mock.calls.some(([, message]) => message.type === 'file_complete')).toBe(false);
+    expect(persistence.clearState).toHaveBeenCalledOnce();
+  });
+
   it('persists mutations that happen while a previous snapshot is still saving', async () => {
     let stored: SerializedTransferState | null = null;
     let releaseFirstSave!: () => void;

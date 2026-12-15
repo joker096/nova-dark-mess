@@ -62,6 +62,19 @@ export class EncryptedDatabase {
   private db: IDBDatabase | null = null;
   private masterKey: CryptoKey | null = null;
   private openGeneration = 0;
+  private readonly chatWriteEpochs = new Map<string, number>();
+  private readonly deletingChats = new Set<string>();
+
+  private captureChatWriteEpoch(chatId: string): number {
+    if (this.deletingChats.has(chatId)) throw new Error('Chat data is being deleted.');
+    return this.chatWriteEpochs.get(chatId) ?? 0;
+  }
+
+  private assertChatWriteEpoch(chatId: string, epoch: number, db: IDBDatabase, masterKey: CryptoKey): void {
+    if (this.db !== db || this.masterKey !== masterKey || this.deletingChats.has(chatId) || (this.chatWriteEpochs.get(chatId) ?? 0) !== epoch) {
+      throw new Error('Chat data changed while the encrypted write was in progress.');
+    }
+  }
 
   public isReady(): boolean {
     return this.db !== null && this.masterKey !== null;
@@ -306,13 +319,12 @@ export class EncryptedDatabase {
     const db = this.db;
     const masterKey = this.masterKey;
     if (!db || !masterKey) throw new Error('DB not initialized');
+    const chatWriteEpoch = this.captureChatWriteEpoch(chatId);
     if (expiresAt !== undefined && !Number.isFinite(expiresAt)) {
       throw new Error('Message expiration must be a finite timestamp.');
     }
     const encryptedData = await encryptAESGCM(payloadJson, masterKey);
-    if (this.db !== db || this.masterKey !== masterKey) {
-      throw new Error('Database connection changed during encryption.');
-    }
+    this.assertChatWriteEpoch(chatId, chatWriteEpoch, db, masterKey);
 
     return new Promise((resolve, reject) => {
       const tx = db.transaction(STORE_MESSAGES, 'readwrite');
@@ -342,6 +354,7 @@ export class EncryptedDatabase {
     const db = this.db;
     const masterKey = this.masterKey;
     if (!db || !masterKey) throw new Error('DB not initialized');
+    const chatWriteEpoch = this.captureChatWriteEpoch(chatId);
     if (expiresAt !== undefined && !Number.isFinite(expiresAt)) {
       throw new Error('Message expiration must be a finite timestamp.');
     }
@@ -351,9 +364,7 @@ export class EncryptedDatabase {
       encryptAESGCM(payloadJson, masterKey),
       encryptAESGCM(JSON.stringify(session), masterKey),
     ]);
-    if (this.db !== db || this.masterKey !== masterKey) {
-      throw new Error('Database connection changed during encryption.');
-    }
+    this.assertChatWriteEpoch(chatId, chatWriteEpoch, db, masterKey);
 
     return new Promise((resolve, reject) => {
       const tx = db.transaction([STORE_MESSAGES, STORE_SESSIONS], 'readwrite');
@@ -468,6 +479,7 @@ export class EncryptedDatabase {
     const db = this.db;
     const masterKey = this.masterKey;
     if (!db || !masterKey) throw new Error('DB not initialized');
+    const chatWriteEpoch = this.captureChatWriteEpoch(sessionKey);
 
     const [encryptedSession, encryptedPending] = await Promise.all([
       encryptAESGCM(JSON.stringify(session), masterKey),
@@ -475,9 +487,7 @@ export class EncryptedDatabase {
         ? encryptAESGCM(JSON.stringify(payloads), masterKey)
         : Promise.resolve(null),
     ]);
-    if (this.db !== db || this.masterKey !== masterKey) {
-      throw new Error('Database connection changed during encryption.');
-    }
+    this.assertChatWriteEpoch(sessionKey, chatWriteEpoch, db, masterKey);
 
     return new Promise((resolve, reject) => {
       let tx: IDBTransaction | null = null;
@@ -514,8 +524,20 @@ export class EncryptedDatabase {
     });
   }
 
-  public saveSession(chatId: string, session: unknown): Promise<void> {
-    return this.putEncryptedRecord(STORE_SESSIONS, chatId, JSON.stringify(session));
+  public async saveSession(chatId: string, session: unknown): Promise<void> {
+    const db = this.db;
+    const masterKey = this.masterKey;
+    if (!db || !masterKey) throw new Error('DB not initialized');
+    const chatWriteEpoch = this.captureChatWriteEpoch(chatId);
+    const encryptedData = await encryptAESGCM(JSON.stringify(session), masterKey);
+    this.assertChatWriteEpoch(chatId, chatWriteEpoch, db, masterKey);
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_SESSIONS, 'readwrite');
+      tx.objectStore(STORE_SESSIONS).put({ key: chatId, encryptedData, updatedAt: Date.now() } satisfies StoredEncryptedRecord);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error ?? new Error('Ratchet session write transaction aborted'));
+    });
   }
 
   public async loadSession<T>(chatId: string): Promise<T | null> {
@@ -538,6 +560,27 @@ export class EncryptedDatabase {
 
   public saveSetting(key: string, value: unknown): Promise<void> {
     return this.putEncryptedRecord(STORE_SETTINGS, key, JSON.stringify(value));
+  }
+
+  /** Persist the P2P retry queue while honoring per-peer deletion epochs. */
+  public async savePendingPayloads(key: string, payloads: unknown[]): Promise<void> {
+    const match = /^p2p_pending:[^:]+:(nova_pk_[0-9a-f]{16})$/i.exec(key);
+    if (!match) throw new Error('Invalid P2P pending-payload storage key.');
+    if (payloads.length === 0) return this.deleteSetting(key);
+    const chatId = match[1].toLowerCase();
+    const db = this.db;
+    const masterKey = this.masterKey;
+    if (!db || !masterKey) throw new Error('DB not initialized');
+    const chatWriteEpoch = this.captureChatWriteEpoch(chatId);
+    const encryptedData = await encryptAESGCM(JSON.stringify(payloads), masterKey);
+    this.assertChatWriteEpoch(chatId, chatWriteEpoch, db, masterKey);
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_SETTINGS, 'readwrite');
+      tx.objectStore(STORE_SETTINGS).put({ key, encryptedData, updatedAt: Date.now() } satisfies StoredEncryptedRecord);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error ?? new Error('P2P pending-payload write transaction aborted'));
+    });
   }
 
   public async loadSetting<T>(key: string): Promise<T | null> {
@@ -567,6 +610,182 @@ export class EncryptedDatabase {
 
   public deleteChat(chatId: string): Promise<void> {
     return this.deleteRecord(STORE_CHATS, chatId);
+  }
+
+  /**
+   * Atomically removes one chat's encrypted message rows, ratchet session,
+   * and chat-index entry. The message index scopes deletion to this chat only.
+   */
+  public async deleteChatData(chatId: string, sessionKey: string, pendingKey: string, chatRecordKey: string): Promise<void> {
+    const db = this.db;
+    const masterKey = this.masterKey;
+    if (!db || !masterKey) throw new Error('DB not initialized');
+    const writeKeys = [...new Set([chatId, sessionKey])];
+    if (writeKeys.some((key) => this.deletingChats.has(key))) {
+      throw new Error('Chat data deletion is already in progress.');
+    }
+    writeKeys.forEach((key) => {
+      this.deletingChats.add(key);
+      this.chatWriteEpochs.set(key, (this.chatWriteEpochs.get(key) ?? 0) + 1);
+    });
+
+    try {
+      // Snapshot and decrypt the target chat's rows while its write epoch is
+      // fenced. The cleanup job is committed atomically with their deletion.
+      const rows = await new Promise<StoredEncryptedMessage[]>((resolve, reject) => {
+        let tx: IDBTransaction;
+        try {
+          tx = db.transaction(STORE_MESSAGES, 'readonly');
+          const request = tx.objectStore(STORE_MESSAGES).index('chatId').openCursor(IDBKeyRange.only(chatId));
+          const found: StoredEncryptedMessage[] = [];
+          request.onsuccess = () => {
+            const cursor = request.result;
+            if (!cursor) return;
+            found.push(cursor.value as StoredEncryptedMessage);
+            cursor.continue();
+          };
+          request.onerror = () => reject(request.error ?? new Error('Could not read chat messages for cleanup.'));
+          tx.oncomplete = () => resolve(found);
+          tx.onerror = () => reject(tx.error ?? new Error('Chat message snapshot failed.'));
+          tx.onabort = () => reject(tx.error ?? new Error('Chat message snapshot aborted.'));
+        } catch (error) {
+          reject(error);
+        }
+      });
+      if (this.db !== db || this.masterKey !== masterKey) {
+        throw new Error('Database connection changed while preparing chat deletion.');
+      }
+
+      const attachmentKeys = new Set<string>();
+      for (const row of rows) {
+        if (!row?.encryptedData) throw new Error('Invalid encrypted chat message row; refusing unsafe deletion.');
+        const plaintext = await decryptAESGCM(row.encryptedData, masterKey);
+        let payload: unknown;
+        try { payload = JSON.parse(plaintext); } catch {
+          throw new Error('A chat message could not be parsed; refusing deletion without attachment inventory.');
+        }
+        if (!payload || typeof payload !== 'object') continue;
+        const envelope = payload as { kind?: unknown; message?: unknown; storageKey?: unknown };
+        // A tombstone can still own an attachment whose physical cleanup was
+        // interrupted. Chat deletion must inherit that pending cleanup too.
+        if (envelope.kind === 'chat-message-deleted-v1') {
+          const tombstoneKey = envelope.storageKey;
+          if (tombstoneKey === undefined) continue;
+          if (typeof tombstoneKey !== 'string' ||
+              tombstoneKey.length > 8192 ||
+              !(tombstoneKey.startsWith('received_attachment_v3:') || tombstoneKey.startsWith('received_attachment_v2:') || tombstoneKey.startsWith('received_attachment_v1:'))) {
+            throw new Error('Invalid attachment tombstone key; refusing unsafe chat deletion.');
+          }
+          attachmentKeys.add(tombstoneKey);
+          if (attachmentKeys.size > 4096) throw new Error('Too many attachment records for safe chat deletion.');
+          continue;
+        }
+        if (envelope.kind !== 'chat-message-v1' || !envelope.message || typeof envelope.message !== 'object') continue;
+        const document = (envelope.message as { document?: unknown }).document;
+        if (!document || typeof document !== 'object') continue;
+        const storageKey = (document as { storageKey?: unknown }).storageKey;
+        if (storageKey === undefined) continue;
+        if (typeof storageKey !== 'string' ||
+            storageKey.length > 8192 ||
+            !(storageKey.startsWith('received_attachment_v3:') || storageKey.startsWith('received_attachment_v2:') || storageKey.startsWith('received_attachment_v1:'))) {
+          throw new Error('Invalid attachment storage key; refusing unsafe chat deletion.');
+        }
+        attachmentKeys.add(storageKey);
+        if (attachmentKeys.size > 4096) throw new Error('Too many attachment records for safe chat deletion.');
+      }
+
+      const cleanupKey = `chat_delete_cleanup_v1:${crypto.randomUUID()}`;
+      const cleanupRecord = {
+        version: 1,
+        chatId,
+        attachmentKeys: [...attachmentKeys],
+        transferCleanupPending: true,
+      };
+      const encryptedCleanup = await encryptAESGCM(JSON.stringify(cleanupRecord), masterKey);
+      if (this.db !== db || this.masterKey !== masterKey) {
+        throw new Error('Database connection changed while preparing chat cleanup.');
+      }
+
+      await new Promise<void>((resolve, reject) => {
+        let tx: IDBTransaction;
+        try {
+          tx = db.transaction([STORE_MESSAGES, STORE_SESSIONS, STORE_CHATS, STORE_SETTINGS], 'readwrite');
+          const messages = tx.objectStore(STORE_MESSAGES);
+          const index = messages.index('chatId');
+          const cursorRequest = index.openCursor(IDBKeyRange.only(chatId));
+          cursorRequest.onsuccess = () => {
+            const cursor = cursorRequest.result;
+            if (!cursor) return;
+            cursor.delete();
+            cursor.continue();
+          };
+          cursorRequest.onerror = () => {
+            try { tx.abort(); } catch { /* transaction may already be inactive */ }
+            reject(cursorRequest.error ?? new Error('Could not enumerate chat messages for deletion.'));
+          };
+
+          tx.objectStore(STORE_SESSIONS).delete(sessionKey);
+          tx.objectStore(STORE_SETTINGS).delete(pendingKey);
+          tx.objectStore(STORE_CHATS).delete(chatRecordKey);
+          tx.objectStore(STORE_SETTINGS).put({
+            key: cleanupKey,
+            encryptedData: encryptedCleanup,
+            updatedAt: Date.now(),
+          } satisfies StoredEncryptedRecord);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error ?? new Error('Chat data deletion transaction failed.'));
+          tx.onabort = () => reject(tx.error ?? new Error('Chat data deletion transaction aborted.'));
+        } catch (error) {
+          reject(error);
+        }
+      });
+    } finally {
+      writeKeys.forEach((key) => this.deletingChats.delete(key));
+    }
+  }
+
+  /**
+   * Enumerate attachment references that remain in encrypted chat history.
+   * Attachment storage keys are retained until their final owning message is gone.
+   */
+  public async getReferencedAttachmentKeys(): Promise<Set<string>> {
+    const db = this.db;
+    const masterKey = this.masterKey;
+    if (!db || !masterKey) throw new Error('DB not initialized');
+    const records = await this.getAllRecords(STORE_MESSAGES);
+    if (this.db !== db || this.masterKey !== masterKey) {
+      throw new Error('Database connection changed during attachment reference scan.');
+    }
+    const referenced = new Set<string>();
+    for (const record of records) {
+      const row = record as StoredEncryptedRecord & { chatId?: string };
+      if (!row.encryptedData) throw new Error('Invalid encrypted message row during attachment reference scan.');
+      const plaintext = await decryptAESGCM(row.encryptedData, masterKey);
+      let payload: unknown;
+      try { payload = JSON.parse(plaintext); } catch {
+        throw new Error('A remaining chat message could not be parsed during attachment reference scan.');
+      }
+      if (!payload || typeof payload !== 'object') continue;
+      const envelope = payload as { kind?: unknown; message?: unknown; storageKey?: unknown };
+      // Deleted-message tombstones represent pending deletion, not live
+      // ownership. Counting them as references would make two cleanup jobs
+      // for the same attachment keep each other alive indefinitely.
+      if (envelope.kind === 'chat-message-deleted-v1') continue;
+      const message = envelope.kind === 'chat-message-v1'
+        ? envelope.message
+        : (envelope.message && typeof envelope.message === 'object' ? envelope.message : payload);
+      if (!message || typeof message !== 'object') continue;
+      const document = (message as { document?: unknown }).document;
+      if (!document || typeof document !== 'object') continue;
+      const key = (document as { storageKey?: unknown }).storageKey;
+      if (key === undefined) continue;
+      if (typeof key !== 'string' || key.length > 8192 ||
+          !(key.startsWith('received_attachment_v3:') || key.startsWith('received_attachment_v2:') || key.startsWith('received_attachment_v1:'))) {
+        throw new Error('Invalid attachment reference in remaining chat history.');
+      }
+      referenced.add(key);
+    }
+    return referenced;
   }
 
   public deleteSetting(key: string): Promise<void> {

@@ -136,8 +136,30 @@ export default function App() {
     clearCache();
   }, [identity?.fingerprint, isLocked, secureStorage, dbAvailable]);
 
+
   const premium = isPremium();
   const [onboardingDone, setOnboardingDone] = useState(() => isOnboardingComplete());
+
+  // Retry durable chat-deletion cleanup after the encrypted vault is unlocked.
+  // Failed jobs remain encrypted in IndexedDB and are safe to retry on next boot.
+  useEffect(() => {
+    if (!onboardingDone || !isInitialized || !dbAvailable || !secureStorage || isLocked) return;
+    let cancelled = false;
+    const recoverCleanup = async () => {
+      while (!cancelled && !dbInstance.isReady()) {
+        await new Promise((resolve) => window.setTimeout(resolve, 200));
+      }
+      if (cancelled) return;
+      try {
+        const { processPendingChatDeletionCleanups } = await import('./lib/storage/chatDeletionCleanup');
+        if (!cancelled) await processPendingChatDeletionCleanups();
+      } catch (error) {
+        console.warn('Pending chat deletion cleanup will be retried later:', error);
+      }
+    };
+    void recoverCleanup();
+    return () => { cancelled = true; };
+  }, [onboardingDone, isInitialized, dbAvailable, secureStorage, isLocked]);
 
   // Bots track (docs/bots-roadmap.md §B2): one session per app lifetime.
   // With VITE_NOVA_BOTS=false the UI never receives a session, so the feature
@@ -169,6 +191,7 @@ export default function App() {
     let transportManager: TransportManager | null = null;
     let unsubscribeCallInvite: (() => void) | null = null;
     let unsubscribePrivacyPrefs: (() => void) | null = null;
+    let unsubscribeDirectChatLifecycle: (() => void) | null = null;
     const start = async () => {
       const [signalingModule, signalingConfig, identityCrypto, aesCrypto, relayModule, transportModule, managerModule] = await Promise.all([
         import('./lib/p2p/signaling'),
@@ -263,10 +286,7 @@ export default function App() {
         saveSessionAndPendingPayloads: (sessionKey, session, pendingKey, payloads) =>
           dbInstance.saveSessionAndPendingPayloads(sessionKey, session, pendingKey, payloads),
         loadPendingPayloads: (key) => dbInstance.loadSetting<RatchetMessagePayload[]>(key),
-        savePendingPayloads: async (key, payloads) => {
-          if (payloads.length === 0) await dbInstance.deleteSetting(key);
-          else await dbInstance.saveSetting(key, payloads);
-        },
+        savePendingPayloads: (key, payloads) => dbInstance.savePendingPayloads(key, payloads),
       };
 
       manager = new P2PManager({ 
@@ -355,6 +375,55 @@ export default function App() {
         manager.close();
         return;
       }
+      const activeManager = manager;
+      if (!activeManager) throw new Error('P2P manager did not initialize.');
+      const handleDirectChatDeleting = (event: Event) => {
+        const detail = (event as CustomEvent<{
+          fingerprint: string;
+          prepare: Promise<void>[];
+          waits: Promise<void>[];
+        }>).detail;
+        if (!detail || !Array.isArray(detail.prepare) || !Array.isArray(detail.waits)) return;
+        detail.waits.push((async () => {
+          // Block the peer transport first, so an in-flight transfer cannot
+          // send another chunk while ChatScreen aborts and drains its handlers.
+          await activeManager.removePeer(detail.fingerprint);
+          await Promise.all(detail.prepare);
+          const [{ EncryptedFileTransferPersistence }, attachmentStore, messagePersistence] = await Promise.all([
+            import('./lib/storage/encryptedFileTransferPersistence'),
+            import('./components/chat/attachmentPersistence'),
+            import('./components/chat/messagePersistence'),
+          ]);
+          const records = await dbInstance.getEncryptedMessages(detail.fingerprint);
+          const attachmentKeys = new Set<string>();
+          for (const raw of records) {
+            const message = messagePersistence.parsePersistedChatMessage(raw);
+            if (typeof message?.document?.storageKey === 'string') {
+              attachmentKeys.add(message.document.storageKey);
+            }
+            const tombstone = messagePersistence.parseDeletedChatMessageTombstone(raw);
+            if (typeof tombstone?.storageKey === 'string') attachmentKeys.add(tombstone.storageKey);
+          }
+          // A failed chunk/manifest deletion aborts contact deletion. The
+          // encrypted message rows remain as durable retry references.
+          await Promise.all(Array.from(attachmentKeys, (key) =>
+            attachmentStore.deleteReceivedAttachment(key),
+          ));
+          // Remove partial-transfer chunks only after every completed attachment
+          // has been safely reclaimed; a failed attachment cleanup remains retryable.
+          await new EncryptedFileTransferPersistence(detail.fingerprint).clearState();
+        })());
+      };
+      const handleDirectChatAdded = (event: Event) => {
+        const detail = (event as CustomEvent<{ fingerprint: string }>).detail;
+        if (detail?.fingerprint) activeManager.allowPeer(detail.fingerprint);
+      };
+      window.addEventListener('nova:direct-chat-deleting', handleDirectChatDeleting);
+      window.addEventListener('nova:direct-chat-added', handleDirectChatAdded);
+      unsubscribeDirectChatLifecycle = () => {
+        window.removeEventListener('nova:direct-chat-deleting', handleDirectChatDeleting);
+        window.removeEventListener('nova:direct-chat-added', handleDirectChatAdded);
+      };
       const handlePrivacyPrefsChanged = (event: Event) => {
         const detail = (event as CustomEvent<{
           webrtcRelayOnly: boolean;
@@ -378,6 +447,7 @@ export default function App() {
     void start().catch((error) => {
       if (!cancelled) console.warn('[P2P] Startup failed:', error);
       manager?.close();
+      unsubscribeDirectChatLifecycle?.();
       void transportManager?.disconnect();
       signaling?.close();
       relay?.close();
@@ -388,6 +458,7 @@ export default function App() {
       void transportManager?.disconnect();
       unsubscribeCallInvite();
       unsubscribePrivacyPrefs?.();
+      unsubscribeDirectChatLifecycle?.();
       signaling?.close();
       setCallSignaling(null);
       relay?.close();

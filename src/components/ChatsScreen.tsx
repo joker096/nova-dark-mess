@@ -63,6 +63,7 @@ import { CHAT_READ_EVENT, loadReadChats, markChatRead } from '../lib/messaging/u
 import { NovaChannelGlyph, NovaChatGlyph, NovaFoldersGlyph, NovaSettingsGlyph } from '../lib/ui/NovaTabIcons';
 import { ChatsMobileNavigation, type ChatsMobileNavigationItem } from './ChatsMobileNavigation';
 import { NewConversationModal } from './chats/NewConversationModal';
+import { createOrGetDirectChat, deleteDirectChat, normalizeDirectFingerprint } from '../lib/chats/directChatsStore';
 
 interface ChatsScreenProps {
   onSelectChat: (chatId: string) => void;
@@ -158,6 +159,12 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
   } = props;
   const { t } = useLanguage();
   const { account } = useAccount();
+  const [, setDirectChatsVersion] = useState(0);
+  useEffect(() => {
+    const refreshDirectChats = () => setDirectChatsVersion((version) => version + 1);
+    window.addEventListener('nova:direct-chats-changed', refreshDirectChats);
+    return () => window.removeEventListener('nova:direct-chats-changed', refreshDirectChats);
+  }, []);
   const isBotChat = (id: string) => getBotSession?.().isBot(id);
   const [readChats, setReadChats] = useState(loadReadChats);
   const [groupModalOpen, setGroupModalOpen] = useState(false);
@@ -646,16 +653,21 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
     }
   };
 
-  const handleDeleteChat = (chatId: string) => {
-    // Remove from conversation history
-    chatRepository.deleteHistory(chatId);
-    // Also archive it
-    setArchivedChatIds((prev) => {
-      const next = new Set(prev);
-      next.add(chatId);
-      return next;
-    });
-    triggerFolderToast('Chat deleted and archived');
+  const handleDeleteChat = async (chatId: string) => {
+    try {
+      if (normalizeDirectFingerprint(chatId)) {
+        await deleteDirectChat(chatId, localFingerprint ?? '');
+      }
+      chatRepository.deleteHistory(chatId);
+      setArchivedChatIds((prev) => {
+        const next = new Set(prev);
+        next.add(chatId);
+        return next;
+      });
+      triggerFolderToast('Chat deleted and archived');
+    } catch {
+      triggerFolderToast('Could not delete chat. Unlock the encrypted vault and try again.');
+    }
   };
 
   // Select Mode (Bulk Actions)
@@ -703,18 +715,26 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
     triggerFolderToast(`${selectedChatIds.size} chats archived`);
   };
 
-  const bulkDelete = () => {
-    selectedChatIds.forEach((chatId) => {
-      chatRepository.deleteHistory(chatId);
+  const bulkDelete = async () => {
+    const chatIds = [...selectedChatIds];
+    try {
+      await Promise.all(chatIds.map(async (chatId) => {
+        if (normalizeDirectFingerprint(chatId)) {
+          await deleteDirectChat(chatId, localFingerprint ?? '');
+        }
+        chatRepository.deleteHistory(chatId);
+      }));
       setArchivedChatIds((prev) => {
         const next = new Set(prev);
-        next.add(chatId);
+        chatIds.forEach((chatId) => next.add(chatId));
         return next;
       });
-    });
-    setSelectMode(false);
-    setSelectedChatIds(new Set());
-    triggerFolderToast(`${selectedChatIds.size} chats deleted and archived`);
+      setSelectMode(false);
+      setSelectedChatIds(new Set());
+      triggerFolderToast(`${chatIds.length} chats deleted and archived`);
+    } catch {
+      triggerFolderToast('Could not delete all chats. Unlock the encrypted vault and try again.');
+    }
   };
 
   const bulkMute = () => {
@@ -1856,6 +1876,9 @@ onClick={() => {
         newGroupLabel={t('chats.newGroup')}
         contactsLabel={t('common.contacts')}
         cancelLabel={t('common.cancel')}
+        directChatLabel={t('chat.addByFingerprint', { defaultValue: 'Add by fingerprint or link' })}
+        directChatPlaceholder={t('chat.fingerprintOrLink', { defaultValue: 'Paste a Nova fingerprint or invite link' })}
+        directChatSubmitLabel={t('chat.openDirectChat', { defaultValue: 'Open personal chat' })}
         onClose={closeNewChatModal}
         onOpenAnonymous={onOpenAnonymous}
         onCreateGroup={() => {
@@ -1863,6 +1886,11 @@ onClick={() => {
           setGroupModalOpen(true);
         }}
         onImportVCF={handleImportVCF}
+        onAddDirectChat={async (input) => {
+          const chat = await createOrGetDirectChat(input);
+          setGroupVersion((version) => version + 1);
+          onSelectChat(chat.id);
+        }}
       />
 
       {/* Group Modal (Create/Manage) */}

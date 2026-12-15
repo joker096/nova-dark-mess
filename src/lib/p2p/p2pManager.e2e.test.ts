@@ -14,6 +14,36 @@ import {
 installWebRtcStub();
 
 describe('P2PManager end-to-end: two peers exchange a message', () => {
+  it('forgets a removed peer and blocks messaging until the contact is explicitly re-added', async () => {
+    const alice = await createAnonymousIdentity();
+    const bob = await createAnonymousIdentity();
+    const bus = createSignalingBus();
+    const aliceManager = new P2PManager({
+      identity: alice,
+      signaling: bus.clientFor(alice.fingerprint),
+    });
+    const bobManager = new P2PManager({
+      identity: bob,
+      signaling: bus.clientFor(bob.fingerprint),
+    });
+    managers.push(aliceManager, bobManager);
+
+    await aliceManager.initialize();
+    await bobManager.initialize();
+    const bundle = await bobManager.getPreKeyBundle();
+    expect(aliceManager.registerPeerBundle(bob.fingerprint, bundle)).toBe(true);
+
+    await aliceManager.removePeer(bob.fingerprint);
+
+    expect(aliceManager.listPeers()).not.toContain(bob.fingerprint);
+    expect(aliceManager.registerPeerBundle(bob.fingerprint, bundle)).toBe(false);
+    await expect(aliceManager.sendMessage(bob.fingerprint, 'must not send')).rejects.toThrow(/removed/i);
+
+    aliceManager.allowPeer(bob.fingerprint);
+    expect(aliceManager.registerPeerBundle(bob.fingerprint, bundle)).toBe(true);
+  });
+
+
   const managers: P2PManager[] = [];
 
   afterEach(() => {
