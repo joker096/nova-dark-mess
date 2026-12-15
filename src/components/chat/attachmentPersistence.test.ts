@@ -40,6 +40,36 @@ function createStore() {
 }
 
 describe('encrypted received attachment persistence', () => {
+  it('isolates identical remote transfer IDs across chats and preserves the other attachment on deletion', async () => {
+    const store = createStore();
+    const transferId = 'attacker-controlled-transfer-id';
+    const firstBytes = new Uint8Array([1, 2, 3]);
+    const secondBytes = new Uint8Array([7, 8, 9]);
+
+    const firstKey = await persistReceivedAttachmentChunks(
+      transferId, 'first.bin', 'application/octet-stream', [firstBytes], firstBytes.length, store, 'chat-A',
+    );
+    const secondKey = await persistReceivedAttachmentChunks(
+      transferId, 'second.bin', 'application/octet-stream', [secondBytes], secondBytes.length, store, 'chat-B',
+    );
+
+    expect(firstKey).not.toBe(secondKey);
+    expect(firstKey).toBe(attachmentStorageKey(transferId, 'chat-A'));
+    expect(secondKey).toBe(attachmentStorageKey(transferId, 'chat-B'));
+    expect(await loadReceivedAttachment(firstKey, store)).toEqual({
+      name: 'first.bin', mimeType: 'application/octet-stream', data: firstBytes,
+    });
+    expect(await loadReceivedAttachment(secondKey, store)).toEqual({
+      name: 'second.bin', mimeType: 'application/octet-stream', data: secondBytes,
+    });
+
+    await deleteReceivedAttachment(firstKey, store);
+    expect(await loadReceivedAttachment(firstKey, store)).toBeNull();
+    expect(await loadReceivedAttachment(secondKey, store)).toEqual({
+      name: 'second.bin', mimeType: 'application/octet-stream', data: secondBytes,
+    });
+  });
+
   it('round-trips binary data and metadata through encrypted chunks', async () => {
     const store = createStore();
     const bytes = new Uint8Array([0, 1, 2, 127, 128, 255]);
