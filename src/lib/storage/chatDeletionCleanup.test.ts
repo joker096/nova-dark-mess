@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const state = vi.hoisted(() => ({
   jobs: new Map<string, unknown>(),
   referencedKeys: new Set<string>(),
+  activeChatIds: new Set<string>(),
   failDeleteJobOnce: false,
   clearState: vi.fn<() => Promise<void>>(),
   deleteAttachment: vi.fn<(key: string) => Promise<void>>(),
@@ -15,6 +16,7 @@ vi.mock('./db', () => ({
       [...state.jobs.keys()].filter((key) => key.startsWith(prefix)).map((key) => ({ key, updatedAt: 1 })),
     loadSetting: async (key: string) => state.jobs.get(key) ?? null,
     getReferencedAttachmentKeys: async () => state.referencedKeys,
+    loadChats: async () => [...state.activeChatIds].map((id) => ({ id, value: {} })),
     saveSetting: async (key: string, value: unknown) => { state.jobs.set(key, value); },
     deleteSetting: async (key: string) => {
       if (state.failDeleteJobOnce) {
@@ -60,6 +62,7 @@ describe('pending chat deletion cleanup', () => {
   beforeEach(() => {
     state.jobs.clear();
     state.referencedKeys.clear();
+    state.activeChatIds.clear();
     state.failDeleteJobOnce = false;
     state.clearState.mockReset().mockResolvedValue(undefined);
     state.deleteAttachment.mockReset().mockResolvedValue(undefined);
@@ -78,6 +81,20 @@ describe('pending chat deletion cleanup', () => {
     expect(state.deleteAttachment).toHaveBeenCalledWith('received_attachment_v2:transfer-1', expect.anything());
     expect(state.clearState).toHaveBeenCalledTimes(1);
     expect(state.jobs.has(jobKey)).toBe(false);
+  });
+
+  it('does not clear transfer state after the same fingerprint has been recreated', async () => {
+    state.jobs.set(jobKey, job);
+    state.activeChatIds.add(`direct:${job.chatId}`);
+
+    await expect(processPendingChatDeletionCleanups()).resolves.toBe(1);
+
+    expect(state.clearState).not.toHaveBeenCalled();
+    expect(state.jobs.get(jobKey)).toEqual({
+      ...job,
+      attachmentKeys: [],
+      transferCleanupPending: true,
+    });
   });
 
   it('retains a durable retry job while another chat still references an attachment', async () => {
