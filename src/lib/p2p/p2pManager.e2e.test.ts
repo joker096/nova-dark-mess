@@ -91,6 +91,49 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     expect(bobInbox[0]).toBe('hello, real p2p');
   });
 
+  it('continues the durable outbox after ACKing the head item', async () => {
+    const alice = await createAnonymousIdentity();
+    const bob = await createAnonymousIdentity();
+    const bus = createSignalingBus();
+    const { aliceRelay, bobRelay, asMeshRelay } = createRelayPair(
+      alice.fingerprint,
+      bob.fingerprint,
+    );
+    const realSend = aliceRelay.send.bind(aliceRelay);
+    let online = false;
+    aliceRelay.send = (destination, payload) => online ? realSend(destination, payload) : false;
+
+    const received: string[] = [];
+    const aliceManager = new P2PManager({
+      identity: alice,
+      signaling: bus.clientFor(alice.fingerprint),
+      relay: asMeshRelay(aliceRelay),
+    });
+    const bobManager = new P2PManager({
+      identity: bob,
+      signaling: bus.clientFor(bob.fingerprint),
+      relay: asMeshRelay(bobRelay),
+      onMessage: (_from, text) => { received.push(text); },
+    });
+    managers.push(aliceManager, bobManager);
+
+    await aliceManager.initialize();
+    await bobManager.initialize();
+    aliceManager.registerPeerBundle(bob.fingerprint, await bobManager.getPreKeyBundle());
+    bobManager.registerPeerBundle(alice.fingerprint, await aliceManager.getPreKeyBundle());
+
+    expect(await aliceManager.sendMessage(bob.fingerprint, 'first queued')).toBe(false);
+    expect(await aliceManager.sendMessage(bob.fingerprint, 'second queued')).toBe(false);
+    const alicePeer = (aliceManager as any).peers.get(bob.fingerprint);
+    expect(alicePeer.pendingPayloads).toHaveLength(2);
+
+    online = true;
+    await (aliceManager as any).flushPending(alicePeer);
+    await waitFor(() => received.length === 2);
+    await waitFor(() => alicePeer.pendingPayloads.length === 0);
+    expect(received).toEqual(['first queued', 'second queued']);
+  });
+
   it('re-ACKs a duplicate packet without decrypting or publishing it twice', async () => {
     const alice = await createAnonymousIdentity();
     const bob = await createAnonymousIdentity();
