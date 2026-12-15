@@ -169,6 +169,7 @@ export default function App() {
     let transportManager: TransportManager | null = null;
     let unsubscribeCallInvite: (() => void) | null = null;
     let unsubscribePrivacyPrefs: (() => void) | null = null;
+    let unsubscribeDirectChatLifecycle: (() => void) | null = null;
     const start = async () => {
       const [signalingModule, signalingConfig, identityCrypto, aesCrypto, relayModule, transportModule, managerModule] = await Promise.all([
         import('./lib/p2p/signaling'),
@@ -352,6 +353,23 @@ export default function App() {
         manager.close();
         return;
       }
+      const activeManager = manager;
+      if (!activeManager) throw new Error('P2P manager did not initialize.');
+      const handleDirectChatDeleting = (event: Event) => {
+        const detail = (event as CustomEvent<{ fingerprint: string; waits: Promise<void>[] }>).detail;
+        if (!detail || !Array.isArray(detail.waits)) return;
+        detail.waits.push(activeManager.removePeer(detail.fingerprint));
+      };
+      const handleDirectChatAdded = (event: Event) => {
+        const detail = (event as CustomEvent<{ fingerprint: string }>).detail;
+        if (detail?.fingerprint) activeManager.allowPeer(detail.fingerprint);
+      };
+      window.addEventListener('nova:direct-chat-deleting', handleDirectChatDeleting);
+      window.addEventListener('nova:direct-chat-added', handleDirectChatAdded);
+      unsubscribeDirectChatLifecycle = () => {
+        window.removeEventListener('nova:direct-chat-deleting', handleDirectChatDeleting);
+        window.removeEventListener('nova:direct-chat-added', handleDirectChatAdded);
+      };
       const handlePrivacyPrefsChanged = (event: Event) => {
         const detail = (event as CustomEvent<{
           webrtcRelayOnly: boolean;
@@ -375,6 +393,7 @@ export default function App() {
     void start().catch((error) => {
       if (!cancelled) console.warn('[P2P] Startup failed:', error);
       manager?.close();
+      unsubscribeDirectChatLifecycle?.();
       void transportManager?.disconnect();
       signaling?.close();
       relay?.close();
@@ -385,6 +404,7 @@ export default function App() {
       void transportManager?.disconnect();
       unsubscribeCallInvite();
       unsubscribePrivacyPrefs?.();
+      unsubscribeDirectChatLifecycle?.();
       signaling?.close();
       setCallSignaling(null);
       relay?.close();
