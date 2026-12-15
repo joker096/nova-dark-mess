@@ -106,6 +106,7 @@ import {
   nextJoinOutboxDelay,
 } from './lib/social/joinRequestRelay';
 import { chatRepository } from './lib/chats/chatRepository';
+import { persistIncomingDirectMessage } from './lib/chats/incomingDirectMessage';
 import { isOnboardingComplete } from './lib/onboarding';
 import { useFocusTrap } from './lib/ui/useFocusTrap';
 const OnboardingWizard = lazy(() =>
@@ -368,9 +369,11 @@ export default function App() {
 
           // Regular chat messages must reach the chat UI regardless of whether
           // the optional bot runtime is enabled.
-          window.dispatchEvent(new CustomEvent('nova:p2p:message', {
-            detail: { chatId, fromFingerprint, text },
-          }));
+          // Persist at the app/transport boundary: the matching ChatScreen
+          // may not be mounted while this peer message arrives.
+          void persistIncomingDirectMessage(chatId, fromFingerprint, text).catch((error: unknown) => {
+            console.error('Incoming P2P message could not be committed to the encrypted vault:', error);
+          });
         },
       });
       await manager.initialize();
