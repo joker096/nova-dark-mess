@@ -16,14 +16,21 @@ import {
   appendConversationHistory,
 } from '../../data/mockMessengerData';
 import type { ChatItem, ChatMessage, ContactProfile } from '../../types/messenger';
+import { listDirectChats } from './directChatsStore';
 
 export const chatRepository = {
   listChats(): ChatItem[] {
-    return MOCK_CHATS;
+    const chats = [...MOCK_CHATS];
+    const known = new Set(chats.map((chat) => chat.id));
+    for (const chat of listDirectChats()) {
+      if (!known.has(chat.id)) chats.push(chat);
+    }
+    return chats;
   },
 
   getChat(chatId: string): ChatItem | undefined {
-    return MOCK_CHATS.find((chat) => chat.id === chatId);
+    return MOCK_CHATS.find((chat) => chat.id === chatId) ??
+      listDirectChats().find((chat) => chat.id === chatId);
   },
 
   /** Sum of unread counters across all chats. */
