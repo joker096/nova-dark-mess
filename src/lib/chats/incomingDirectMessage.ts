@@ -44,8 +44,11 @@ export async function persistIncomingDirectMessage(
   if (!dbInstance.isReady()) {
     throw new Error('Encrypted vault is unavailable; incoming message was not persisted.');
   }
-  if (chatId !== fromFingerprint) {
-    throw new Error('Incoming direct message has a non-canonical chat ID; refusing unsafe persistence.');
+  // chatId may be a UI/chat-store ID mapped to this peer fingerprint.
+  // The lifecycle lock and contact lookup must use the peer fingerprint;
+  // encrypted message storage must retain the resolved chatId.
+  if (!chatId.trim()) {
+    throw new Error('Incoming direct message has an empty chat ID; refusing unsafe persistence.');
   }
 
   return withChatLifecycleLock(fromFingerprint, async () => {
