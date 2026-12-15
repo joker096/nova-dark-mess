@@ -280,7 +280,7 @@ $conf | ConvertTo-Json -Depth 10 | Set-Content $TAURI_CONF
 # Keep npm, Tauri and Rust package versions in lockstep for repeatable releases.
 $packageContent = Get-Content -LiteralPath $PACKAGE_JSON -Raw
 $packageVersionPattern = [regex]::new('("version"\s*:\s*")[^"]+(")')
-$updatedPackageContent = $packageVersionPattern.Replace($packageContent, ('$1' + $Version + '$2'), 1)
+$updatedPackageContent = $packageVersionPattern.Replace($packageContent, ('${1}' + $Version + '${2}'), 1)
 if ($updatedPackageContent -eq $packageContent) {
   Write-Error "Не удалось обновить корневую version в package.json."
   exit 1
