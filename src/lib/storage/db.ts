@@ -672,8 +672,8 @@ export class EncryptedDatabase {
           const tombstoneKey = envelope.storageKey;
           if (tombstoneKey === undefined) continue;
           if (typeof tombstoneKey !== 'string' ||
-              tombstoneKey.length > 256 ||
-              !(tombstoneKey.startsWith('received_attachment_v2:') || tombstoneKey.startsWith('received_attachment_v1:'))) {
+              tombstoneKey.length > 8192 ||
+              !(tombstoneKey.startsWith('received_attachment_v3:') || tombstoneKey.startsWith('received_attachment_v2:') || tombstoneKey.startsWith('received_attachment_v1:'))) {
             throw new Error('Invalid attachment tombstone key; refusing unsafe chat deletion.');
           }
           attachmentKeys.add(tombstoneKey);
@@ -686,8 +686,8 @@ export class EncryptedDatabase {
         const storageKey = (document as { storageKey?: unknown }).storageKey;
         if (storageKey === undefined) continue;
         if (typeof storageKey !== 'string' ||
-            storageKey.length > 256 ||
-            !(storageKey.startsWith('received_attachment_v2:') || storageKey.startsWith('received_attachment_v1:'))) {
+            storageKey.length > 8192 ||
+            !(storageKey.startsWith('received_attachment_v3:') || storageKey.startsWith('received_attachment_v2:') || storageKey.startsWith('received_attachment_v1:'))) {
           throw new Error('Invalid attachment storage key; refusing unsafe chat deletion.');
         }
         attachmentKeys.add(storageKey);
@@ -779,8 +779,8 @@ export class EncryptedDatabase {
       if (!document || typeof document !== 'object') continue;
       const key = (document as { storageKey?: unknown }).storageKey;
       if (key === undefined) continue;
-      if (typeof key !== 'string' || key.length > 256 ||
-          !(key.startsWith('received_attachment_v2:') || key.startsWith('received_attachment_v1:'))) {
+      if (typeof key !== 'string' || key.length > 8192 ||
+          !(key.startsWith('received_attachment_v3:') || key.startsWith('received_attachment_v2:') || key.startsWith('received_attachment_v1:'))) {
         throw new Error('Invalid attachment reference in remaining chat history.');
       }
       referenced.add(key);
