@@ -62,6 +62,19 @@ export class EncryptedDatabase {
   private db: IDBDatabase | null = null;
   private masterKey: CryptoKey | null = null;
   private openGeneration = 0;
+  private readonly chatWriteEpochs = new Map<string, number>();
+  private readonly deletingChats = new Set<string>();
+
+  private captureChatWriteEpoch(chatId: string): number {
+    if (this.deletingChats.has(chatId)) throw new Error('Chat data is being deleted.');
+    return this.chatWriteEpochs.get(chatId) ?? 0;
+  }
+
+  private assertChatWriteEpoch(chatId: string, epoch: number, db: IDBDatabase, masterKey: CryptoKey): void {
+    if (this.db !== db || this.masterKey !== masterKey || this.deletingChats.has(chatId) || (this.chatWriteEpochs.get(chatId) ?? 0) !== epoch) {
+      throw new Error('Chat data changed while the encrypted write was in progress.');
+    }
+  }
 
   public isReady(): boolean {
     return this.db !== null && this.masterKey !== null;
@@ -306,13 +319,12 @@ export class EncryptedDatabase {
     const db = this.db;
     const masterKey = this.masterKey;
     if (!db || !masterKey) throw new Error('DB not initialized');
+    const chatWriteEpoch = this.captureChatWriteEpoch(chatId);
     if (expiresAt !== undefined && !Number.isFinite(expiresAt)) {
       throw new Error('Message expiration must be a finite timestamp.');
     }
     const encryptedData = await encryptAESGCM(payloadJson, masterKey);
-    if (this.db !== db || this.masterKey !== masterKey) {
-      throw new Error('Database connection changed during encryption.');
-    }
+    this.assertChatWriteEpoch(chatId, chatWriteEpoch, db, masterKey);
 
     return new Promise((resolve, reject) => {
       const tx = db.transaction(STORE_MESSAGES, 'readwrite');
@@ -342,6 +354,7 @@ export class EncryptedDatabase {
     const db = this.db;
     const masterKey = this.masterKey;
     if (!db || !masterKey) throw new Error('DB not initialized');
+    const chatWriteEpoch = this.captureChatWriteEpoch(chatId);
     if (expiresAt !== undefined && !Number.isFinite(expiresAt)) {
       throw new Error('Message expiration must be a finite timestamp.');
     }
@@ -351,9 +364,7 @@ export class EncryptedDatabase {
       encryptAESGCM(payloadJson, masterKey),
       encryptAESGCM(JSON.stringify(session), masterKey),
     ]);
-    if (this.db !== db || this.masterKey !== masterKey) {
-      throw new Error('Database connection changed during encryption.');
-    }
+    this.assertChatWriteEpoch(chatId, chatWriteEpoch, db, masterKey);
 
     return new Promise((resolve, reject) => {
       const tx = db.transaction([STORE_MESSAGES, STORE_SESSIONS], 'readwrite');
@@ -468,6 +479,7 @@ export class EncryptedDatabase {
     const db = this.db;
     const masterKey = this.masterKey;
     if (!db || !masterKey) throw new Error('DB not initialized');
+    const chatWriteEpoch = this.captureChatWriteEpoch(sessionKey);
 
     const [encryptedSession, encryptedPending] = await Promise.all([
       encryptAESGCM(JSON.stringify(session), masterKey),
@@ -475,9 +487,7 @@ export class EncryptedDatabase {
         ? encryptAESGCM(JSON.stringify(payloads), masterKey)
         : Promise.resolve(null),
     ]);
-    if (this.db !== db || this.masterKey !== masterKey) {
-      throw new Error('Database connection changed during encryption.');
-    }
+    this.assertChatWriteEpoch(sessionKey, chatWriteEpoch, db, masterKey);
 
     return new Promise((resolve, reject) => {
       let tx: IDBTransaction | null = null;
@@ -514,8 +524,20 @@ export class EncryptedDatabase {
     });
   }
 
-  public saveSession(chatId: string, session: unknown): Promise<void> {
-    return this.putEncryptedRecord(STORE_SESSIONS, chatId, JSON.stringify(session));
+  public async saveSession(chatId: string, session: unknown): Promise<void> {
+    const db = this.db;
+    const masterKey = this.masterKey;
+    if (!db || !masterKey) throw new Error('DB not initialized');
+    const chatWriteEpoch = this.captureChatWriteEpoch(chatId);
+    const encryptedData = await encryptAESGCM(JSON.stringify(session), masterKey);
+    this.assertChatWriteEpoch(chatId, chatWriteEpoch, db, masterKey);
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_SESSIONS, 'readwrite');
+      tx.objectStore(STORE_SESSIONS).put({ key: chatId, encryptedData, updatedAt: Date.now() } satisfies StoredEncryptedRecord);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error ?? new Error('Ratchet session write transaction aborted'));
+    });
   }
 
   public async loadSession<T>(chatId: string): Promise<T | null> {
@@ -575,18 +597,17 @@ export class EncryptedDatabase {
    */
   public deleteChatData(chatId: string, chatRecordKey: string): Promise<void> {
     const db = this.db;
-    if (!db || !this.masterKey) {
-      return Promise.reject(new Error('DB not initialized'));
-    }
-    if (this.deletingChats.has(chatId)) {
-      return Promise.reject(new Error('Chat data deletion is already in progress.'));
-    }
+    if (!db || !this.masterKey) return Promise.reject(new Error('DB not initialized'));
+    if (this.deletingChats.has(chatId)) return Promise.reject(new Error('Chat data deletion is already in progress.'));
     this.deletingChats.add(chatId);
     this.chatWriteEpochs.set(chatId, (this.chatWriteEpochs.get(chatId) ?? 0) + 1);
 
     return new Promise((resolve, reject) => {
       let tx: IDBTransaction;
+      let settled = false;
       const finish = (error?: unknown) => {
+        if (settled) return;
+        settled = true;
         this.deletingChats.delete(chatId);
         if (error !== undefined) reject(error);
         else resolve();
@@ -603,7 +624,6 @@ export class EncryptedDatabase {
           cursor.continue();
         };
         cursorRequest.onerror = () => {
-          try { tx.abort(); } catch { /* transaction may already be inactive */ }
           try { tx.abort(); } catch { /* transaction may already be inactive */ }
           finish(cursorRequest.error ?? new Error('Could not enumerate chat messages for deletion.'));
         };
