@@ -49,6 +49,7 @@ describe('persistIncomingDirectMessage', () => {
         'nova_pk_0123456789abcdef',
         'hello',
         { ratchet: 'next' },
+        { signedPreKey: { keyId: 1 }, oneTimePreKeys: [] },
       );
       expect(order).toEqual(['saved', 'cached', 'published']);
       expect(db.saveEncryptedMessageWithSessionKey).toHaveBeenCalledWith(
@@ -57,6 +58,8 @@ describe('persistIncomingDirectMessage', () => {
         JSON.stringify({ kind: 'chat-message-v1', message }),
         'p2p:nova_pk_0123456789abcdef',
         { ratchet: 'next' },
+        undefined,
+        { signedPreKey: { keyId: 1 }, oneTimePreKeys: [] },
       );
       expect(repository.appendMessages).toHaveBeenCalledWith(
         'nova_pk_0123456789abcdef',
