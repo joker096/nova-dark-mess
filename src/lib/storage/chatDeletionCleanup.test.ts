@@ -195,6 +195,55 @@ describe('pending chat deletion cleanup', () => {
     expect(state.jobs.size).toBe(0);
   });
 
+  it('does not let a cleanup pass consume an intent while its attachment commit holds the lock', async () => {
+    const lockTails = new Map<string, Promise<void>>();
+    vi.stubGlobal('navigator', {
+      locks: {
+        request: async <T>(name: string, callback: () => Promise<T>): Promise<T> => {
+          const previous = lockTails.get(name) ?? Promise.resolve();
+          let release!: () => void;
+          const current = new Promise<void>((resolve) => { release = resolve; });
+          lockTails.set(name, current);
+          await previous;
+          try {
+            return await callback();
+          } finally {
+            release();
+            if (lockTails.get(name) === current) lockTails.delete(name);
+          }
+        },
+      },
+    });
+
+    let markOperationStarted!: () => void;
+    const operationStarted = new Promise<void>((resolve) => { markOperationStarted = resolve; });
+    let releaseOperation!: () => void;
+    const operationGate = new Promise<void>((resolve) => { releaseOperation = resolve; });
+    const storageKey = 'received_attachment_v3:nova_pk_0123456789abcdef:transfer-lock';
+    const intentPromise = withReceivedAttachmentCleanupIntent(
+      'nova_pk_0123456789abcdef',
+      storageKey,
+      async () => {
+        markOperationStarted();
+        await operationGate;
+        return 'committed';
+      },
+    );
+
+    await operationStarted;
+    expect(state.jobs.size).toBe(1);
+    const cleanupPromise = processPendingChatDeletionCleanups();
+    await Promise.resolve();
+    expect(state.deleteAttachment).not.toHaveBeenCalled();
+    expect(state.jobs.size).toBe(1);
+
+    releaseOperation();
+    await expect(intentPromise).resolves.toBe('committed');
+    await expect(cleanupPromise).resolves.toBe(0);
+    expect(state.deleteAttachment).not.toHaveBeenCalled();
+    expect(state.jobs.size).toBe(0);
+  });
+
   it('retains a pre-committed cleanup intent when attachment/message persistence fails', async () => {
     const storageKey = 'received_attachment_v3:nova_pk_0123456789abcdef:transfer-interrupted';
     const operation = vi.fn().mockRejectedValue(new Error('simulated vault lock during message commit'));
