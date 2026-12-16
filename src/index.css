@@ -875,7 +875,7 @@ html[data-theme='light'] .nova-glass-surface {
    burgundy depth across the real Android/WebView surfaces. */
 html[data-theme='dark'] body {
   background-image:
-    radial-gradient(ellipse at 9% -8%, rgba(83, 27, 43, 0.24), transparent 42%),
+    radial-gradient(ellipse at 9% -8%, rgba(70, 28, 40, 0.13), transparent 42%),
     radial-gradient(ellipse at 96% 28%, rgba(130, 91, 65, 0.055), transparent 36%),
     linear-gradient(180deg, #0a090c 0%, #0d0b0e 58%, #09080a 100%);
 }
