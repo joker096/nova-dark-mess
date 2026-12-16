@@ -15,6 +15,7 @@ DEPLOYMENT.local.md
 .open-mem/
 .andromity/
 .kilo/
+.codetree/
 
 # Payment and entitlement runtime state may contain provider tokens or signed licenses.
 # Preserve existing local records, but never add new runtime records to source control.
@@ -37,3 +38,6 @@ android-e2e-*.png
 # Local Android signing configuration (never commit credentials)
 /keystore.properties
 *.keystore
+
+*storybook.log
+storybook-static
