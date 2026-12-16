@@ -1108,28 +1108,61 @@ async function main() {
     );
     if (!addedContactVisible) fail('new P2P contact was not opened with its fingerprint-derived identity');
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-new-direct-contact.png', 'New P2P contact opened from fingerprint');
-    // Verify the real composer accepts a long draft without escaping its layout.
-    await waitForVisibleTestId('chat-message-input', 'message composer input');
-    const composerLayout = await cdpEvaluate(
-      targets.webSocketDebuggerUrl,
-      `(() => {
-        const input = document.querySelector('[data-testid="chat-message-input"]');
-        if (!(input instanceof HTMLInputElement)) return null;
-        const rect = input.getBoundingClientRect();
-        const parent = input.parentElement?.getBoundingClientRect();
-        return { width: rect.width, height: rect.height, right: rect.right, parentRight: parent?.right };
-      })()`,
+    // Verify the real composer inside the currently visible chat screen.
+    // Chat navigation can retain an inactive/hidden ChatScreen subtree in the
+    // DOM; a global first-match selector can therefore measure a zero-sized
+    // stale input even while the live composer is visibly rendered.
+    const composerLayout = await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const isVisible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find(isVisible);
+          if (!screen) return null;
+          const input = Array.from(screen.querySelectorAll('[data-testid="chat-message-input"]')).find((item) =>
+            item instanceof HTMLInputElement && isVisible(item) && !item.disabled && !item.readOnly
+          );
+          if (!input) return null;
+          const rect = input.getBoundingClientRect();
+          const parent = input.parentElement?.getBoundingClientRect();
+          if (!parent || rect.width < 100 || rect.height < 32 || rect.right > parent.right + 1) return null;
+          return { width: rect.width, height: rect.height, right: rect.right, parentRight: parent.right };
+        })()`,
+      ),
+      'measurable composer in the visible P2P chat screen',
+      15000,
+      300,
     );
-    if (!composerLayout || composerLayout.width < 100 || composerLayout.height < 32 || composerLayout.right > composerLayout.parentRight + 1) {
-      fail(`Message composer has invalid mobile geometry: ${JSON.stringify(composerLayout)}`);
-    }
+    if (!composerLayout) fail('Message composer did not become measurable in the visible P2P chat screen');
+    log(`visible P2P composer geometry: ${JSON.stringify(composerLayout)}`);
     const longComposerDraft = 'A long message draft used to verify that the composer remains usable on narrow Android screens without overflowing its rounded input surface.';
     await setInputTestId('chat-message-input', longComposerDraft);
     const composerValue = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
-      `document.querySelector('[data-testid="chat-message-input"]')?.value ?? null`,
+      `(() => {
+        const visible = (element) => {
+          if (!(element instanceof HTMLElement)) return false;
+          for (let node = element; node; node = node.parentElement) {
+            const style = getComputedStyle(node);
+            if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+          }
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        };
+        const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find(visible);
+        const input = screen && Array.from(screen.querySelectorAll('[data-testid="chat-message-input"]')).find(visible);
+        return input instanceof HTMLInputElement ? input.value : null;
+      })()`,
     );
-    if (composerValue !== longComposerDraft) fail('Message composer did not retain the complete long draft');
+    if (composerValue !== longComposerDraft) fail('Message composer did not retain the complete long draft in the visible P2P chat');
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-composer-long-draft.png', 'Long draft in P2P message composer');
     await setInputTestId('chat-message-input', '');
     log('message composer accepted a long draft and stayed within its mobile input surface');
