@@ -115,9 +115,8 @@ describe('directChatsStore encrypted persistence', () => {
 
     const first = createOrGetDirectChat(fingerprint);
     const second = createOrGetDirectChat(`nova://invite?fp=${fingerprint}`);
-    await Promise.resolve();
+    await vi.waitFor(() => expect(saveChat).toHaveBeenCalledTimes(1));
 
-    expect(saveChat).toHaveBeenCalledTimes(1);
     finishSave();
     const [firstChat, secondChat] = await Promise.all([first, second]);
 
@@ -128,12 +127,12 @@ describe('directChatsStore encrypted persistence', () => {
   it('does not restore decrypted state when the vault is reset during a save', async () => {
     vi.spyOn(dbInstance, 'isReady').mockReturnValue(true);
     let finishSave!: () => void;
-    vi.spyOn(dbInstance, 'saveChat').mockImplementation(
+    const saveChat = vi.spyOn(dbInstance, 'saveChat').mockImplementation(
       () => new Promise<void>((resolve) => { finishSave = resolve; }),
     );
 
     const creation = createOrGetDirectChat(fingerprint);
-    await Promise.resolve();
+    await vi.waitFor(() => expect(saveChat).toHaveBeenCalledTimes(1));
     resetDirectChatsStore();
     finishSave();
 
@@ -154,9 +153,9 @@ describe('directChatsStore encrypted persistence', () => {
 
     const hydration = hydrateDirectChats();
     const creation = createOrGetDirectChat(fingerprint);
-    await Promise.resolve();
     finishLoad([]);
     await hydration;
+    await vi.waitFor(() => expect(saveChat).toHaveBeenCalledTimes(1));
     finishSave();
 
     await expect(creation).resolves.toMatchObject({ id: fingerprint, type: 'direct' });
@@ -272,13 +271,13 @@ describe('directChatsStore encrypted persistence', () => {
   it('waits for an in-flight creation before deleting the same fingerprint', async () => {
     vi.spyOn(dbInstance, 'isReady').mockReturnValue(true);
     let finishSave!: () => void;
-    vi.spyOn(dbInstance, 'saveChat').mockImplementation(
+    const saveChat = vi.spyOn(dbInstance, 'saveChat').mockImplementation(
       () => new Promise<void>((resolve) => { finishSave = resolve; }),
     );
     const deleteChat = vi.spyOn(dbInstance, 'deleteChatData').mockResolvedValue(undefined);
 
     const creation = createOrGetDirectChat(fingerprint);
-    await Promise.resolve();
+    await vi.waitFor(() => expect(saveChat).toHaveBeenCalledTimes(1));
     const deletion = deleteDirectChat(fingerprint, localFingerprint);
     await Promise.resolve();
     expect(deleteChat).not.toHaveBeenCalled();
