@@ -1265,10 +1265,10 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       }
     };
 
-    const onReceipt = (event: CustomEvent<{ signal: ReceiptSignal }>) => {
-      // Bind the authenticated ratchet sender and receipt chat ID to this
-      // mounted direct conversation; another peer cannot spoof typing/read.
-      receiptManager.handleIncoming(event.detail.signal, chatId, chatId);
+    const onReceipt = (event: CustomEvent<{ peerFingerprint: string; signal: ReceiptSignal }>) => {
+      // The peer fingerprint comes from the authenticated ratchet envelope,
+      // not from the sender-controlled receipt payload.
+      receiptManager.handleIncoming(event.detail.signal, event.detail.peerFingerprint, chatId);
     };
 
     const onFile = (event: CustomEvent<{ peerFingerprint: string; message: FileTransferMessage }>) => {
