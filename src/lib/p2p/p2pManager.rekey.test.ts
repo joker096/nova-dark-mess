@@ -66,7 +66,8 @@ describe('P2PManager re-keying after edit/delete', () => {
     expect(await aliceManager.rekeyAllSessions()).toBe(1);
 
     await aliceManager.sendMessage(bob.fingerprint, 'message after delete');
-    await waitFor(() => bobInbox.length === 2);
+    await waitFor(() => bobInbox.length === 2 || bobErrors.length > 0);
+    expect(bobErrors.map((error) => error.message)).toEqual([]);
     expect(bobInbox[1]).toBe('message after delete');
 
     // Replaying the reset header must not roll Bob's keys backwards.
