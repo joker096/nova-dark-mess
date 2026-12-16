@@ -1561,7 +1561,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     } catch {
       void 0;
     }
-    return 'neon-nebula';
+    return 'minimal-noir';
   });
   const [wallpaperIntensity, setWallpaperIntensity] = useState<number>(() => {
     try {
