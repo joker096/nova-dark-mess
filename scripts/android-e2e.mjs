@@ -1285,12 +1285,11 @@ async function main() {
     // Android touch is swallowed by the first focus transition. Re-focus the
     // WebView through a non-interactive gap in the Chats header before testing
     // the search input itself.
-    const pageHasNativeFocus = await cdpEvaluate(
-      targets.webSocketDebuggerUrl,
-      'document.hasFocus()',
-    );
-    if (!pageHasNativeFocus) {
-      const focusPrimeTarget = await cdpEvaluate(
+    // document.hasFocus() can remain true while Android's native WebView
+    // view has lost window focus after a cold Activity restart. Prime native
+    // focus unconditionally before tapping an input; the DOM focus flag alone
+    // is not a reliable proxy for Android's view focus.
+    const focusPrimeTarget = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
         `(() => {
           const visible = (element) => {
@@ -1321,13 +1320,12 @@ async function main() {
       const primeY = Math.round(focusPrimeTarget.y * inputScale) + topInsetPx;
       adb(['shell', 'input', 'tap', String(primeX), String(primeY)]);
       log(`primed native WebView focus through the non-interactive Chats header at ${primeX},${primeY}`);
-      await waitFor(
-        () => cdpEvaluate(targets.webSocketDebuggerUrl, 'document.hasFocus()'),
-        'foreground WebView to regain native focus after PIN unlock',
-        5000,
-        250,
-      );
-    }
+    await waitFor(
+      () => cdpEvaluate(targets.webSocketDebuggerUrl, 'document.hasFocus()'),
+      'foreground WebView to regain native focus after PIN unlock',
+      5000,
+      250,
+    );
 
     const nativeTapX = Math.round(searchTarget.x * inputScale);
     log(`Android display mapping: ${JSON.stringify({ display: originalDisplay, densityScale: inputScale, statusBarFrame: statusBarLine.trim(), topInsetPx })}`);
