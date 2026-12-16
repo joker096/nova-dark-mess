@@ -1059,6 +1059,7 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
     // Never leave decrypted contacts from the erased account in memory.
     resetDirectChatsStore();
+    resetImportedContactsStore();
     sessionsRef.current = {};
     setRatchetSessions({});
     clearStoredIdentity();
