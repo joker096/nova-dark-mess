@@ -818,7 +818,7 @@ export class P2PManager {
   public async sendMessage(
     peerFingerprint: string,
     plaintext: string,
-    options: { deliveryAckFor?: string; requireDeliveryAck?: boolean } = {},
+    options: { deliveryAckFor?: string; requireDeliveryAck?: boolean; resolveWhenQueued?: boolean } = {},
   ): Promise<boolean> {
     await this.initialize();
     const peer = this.getPeer(peerFingerprint);
@@ -865,6 +865,16 @@ export class P2PManager {
     }
 
     if (peer.removed) return false;
+    // Protocols with their own receipt (group frames, file chunks, bot traffic)
+    // may treat a durable local outbox commit as acceptance. Do not make them
+    // retry the same logical frame merely because an earlier ACK-required item
+    // currently owns the flush. The queued ciphertext remains FIFO and durable.
+    if (options.resolveWhenQueued) {
+      void this.flushPending(peer).catch((error) => {
+        this.onError?.(error instanceof Error ? error : new Error(String(error)), peer.fingerprint);
+      });
+      return true;
+    }
     // An active flush will observe the appended item after its current send.
     // Do not join it here: that would deadlock callers that append during a
     // transport operation. Otherwise start and await a new flush.
