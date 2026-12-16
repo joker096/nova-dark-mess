@@ -1240,7 +1240,21 @@ async function main() {
         if (!input || !shell) return null;
         const inputRect = input.getBoundingClientRect();
         const shellRect = shell.getBoundingClientRect();
+        const bounds = (selector) => {
+          const element = document.querySelector(selector);
+          if (!(element instanceof HTMLElement)) return null;
+          const rect = element.getBoundingClientRect();
+          const style = getComputedStyle(element);
+          return {
+            display: style.display,
+            width: Math.round(rect.width),
+            left: Math.round(rect.left),
+            right: Math.round(rect.right),
+          };
+        };
         return {
+          viewportWidth: window.innerWidth,
+          documentWidth: document.documentElement.clientWidth,
           inputWidth: Math.round(inputRect.width),
           inputLeft: Math.round(inputRect.left),
           inputRight: Math.round(inputRect.right),
@@ -1248,6 +1262,10 @@ async function main() {
           shellRight: Math.round(shellRect.right),
           shellClientWidth: shell.clientWidth,
           shellScrollWidth: shell.scrollWidth,
+          wideStepper: bounds('[data-testid="chat-search-wide-stepper"]'),
+          wideFilter: bounds('[data-testid="chat-search-wide-filter"]'),
+          wideDone: bounds('[data-testid="chat-search-wide-done"]'),
+          compactOptions: bounds('[data-testid="chat-search-compact-options"]'),
         };
       })()`,
     );
@@ -1256,7 +1274,12 @@ async function main() {
       narrowSearchLayout.inputWidth < 80 ||
       narrowSearchLayout.inputLeft < narrowSearchLayout.shellLeft ||
       narrowSearchLayout.inputRight > narrowSearchLayout.shellRight + 1 ||
-      narrowSearchLayout.shellScrollWidth > narrowSearchLayout.shellClientWidth + 1
+      narrowSearchLayout.shellRight > narrowSearchLayout.viewportWidth + 1 ||
+      narrowSearchLayout.shellScrollWidth > narrowSearchLayout.shellClientWidth + 1 ||
+      narrowSearchLayout.wideStepper?.display !== 'none' ||
+      narrowSearchLayout.wideFilter?.display !== 'none' ||
+      narrowSearchLayout.wideDone?.display !== 'none' ||
+      narrowSearchLayout.compactOptions?.display === 'none'
     ) {
       fail(`In-chat search header overflows at 320px: ${JSON.stringify(narrowSearchLayout)}`);
     }

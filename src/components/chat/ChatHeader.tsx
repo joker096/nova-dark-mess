@@ -157,10 +157,10 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
 <>
     {/* Floating Header Pill */}
     <div className="px-2 pt-2 pb-1.5 shrink-0 relative z-20">
-      <div className="nova-glass-surface bg-[linear-gradient(115deg,rgba(255,255,255,0.055),transparent_48%),var(--nova-surface)]/95 backdrop-blur-2xl border border-[var(--nova-border-subtle)] rounded-[18px] px-2.5 py-1.5 flex items-center justify-between shadow-[0_12px_34px_rgba(0,0,0,0.34),inset_0_1px_0_rgba(255,255,255,0.055)] min-h-[50px]">
+      <div className="nova-glass-surface w-full min-w-0 bg-[linear-gradient(115deg,rgba(255,255,255,0.055),transparent_48%),var(--nova-surface)]/95 backdrop-blur-2xl border border-[var(--nova-border-subtle)] rounded-[18px] px-2.5 py-1.5 flex items-center justify-between shadow-[0_12px_34px_rgba(0,0,0,0.34),inset_0_1px_0_rgba(255,255,255,0.055)] min-h-[50px]">
         {isSearchOpen ? (
           /* ACTIVE SEARCH BAR HEADER WITH WORD STEPPER & CONTROLS */
-          <div className="relative flex min-w-0 w-full items-center gap-1.5 animate-in fade-in duration-200">
+          <div className="relative flex min-w-0 flex-1 items-center gap-1.5 animate-in fade-in duration-200">
             <button
               onClick={handleCloseSearch}
               className="h-11 w-11 rounded-full bg-[var(--nova-surface-raised)]/80 hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-primary)] active:scale-95 transition cursor-pointer shrink-0"
@@ -224,7 +224,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
 
             {/* Stepper buttons: Jump Up / Down through matches */}
             {searchQuery.trim() && matchingMessages.length > 0 && (
-              <div className="hidden min-[380px]:flex items-center gap-0.5 bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-xl p-0.5 shrink-0">
+              <div data-testid="chat-search-wide-stepper"
+                className="hidden min-[380px]:flex items-center gap-0.5 bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-xl p-0.5 shrink-0">
                 <button
                   onClick={handlePrevMatch}
                   className="h-11 w-11 rounded-lg hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color,#ff4e18)] transition cursor-pointer active:scale-95"
@@ -252,6 +253,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                     mode === 'context' ? 'filtered' : 'context'
                   )
                 }
+                data-testid="chat-search-wide-filter"
                 className={`hidden min-[380px]:flex h-11 w-11 rounded-xl items-center justify-center transition cursor-pointer active:scale-95 shrink-0 ${
                   searchFilterMode === 'filtered'
                     ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/30 border border-[var(--nova-accent-color,#ff4e18)]'
@@ -353,6 +355,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
 
             <button
               onClick={handleCloseSearch}
+              data-testid="chat-search-wide-done"
               className="hidden min-[380px]:inline-flex min-h-11 px-3 py-2 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-xs min-[380px]:text-sm font-semibold text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:scale-95 shrink-0"
             >
               {t('common.done')}
