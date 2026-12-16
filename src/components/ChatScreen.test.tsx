@@ -452,6 +452,7 @@ describe('ChatScreen - send button interactions', () => {
   it('keeps Shift+Enter available for a multiline draft without sending', () => {
     renderChat();
     const input = screen.getByPlaceholderText('chat.typeMessage') as HTMLTextAreaElement;
+    const initialBubbleCount = document.querySelectorAll('[data-testid^="bubble-"]').length;
     fireEvent.change(input, { target: { value: 'First line' } });
     const event = new KeyboardEvent('keydown', { key: 'Enter', shiftKey: true, bubbles: true, cancelable: true });
 
@@ -459,7 +460,7 @@ describe('ChatScreen - send button interactions', () => {
 
     expect(event.defaultPrevented).toBe(false);
     expect(input.value).toBe('First line');
-    expect(document.querySelectorAll('[data-testid^="bubble-"]')).toHaveLength(8);
+    expect(document.querySelectorAll('[data-testid^="bubble-"]')).toHaveLength(initialBubbleCount);
   });
 
   it('sends once for a normal pointer press without opening send options', async () => {
