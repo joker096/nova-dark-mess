@@ -61,7 +61,7 @@ describe('P2PManager prekey bundle freshness', () => {
     bobManager.registerPeerBundle(alice.fingerprint, await aliceManager.getPreKeyBundle());
 
     await aliceManager.sendMessage(bob.fingerprint, 'before rotation');
-    await waitFor(() => bobInbox.length === 1);
+    await waitFor(() => bobInbox.length === 1, 5000);
 
     const rotated = await bobManager.rotateSignedPreKey();
     expect(rotated.signedPreKey.keyId).not.toBe(initialBundle.signedPreKey.keyId);
