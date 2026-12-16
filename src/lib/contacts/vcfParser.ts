@@ -69,6 +69,8 @@ export function parseVCF(vcfString: string): VCFParseResult {
 function parseSingleVCF(content: string): ParsedContact | null {
   const lines = unfoldLines(content.trim().split(/\r?\n/));
   const contact: Partial<ParsedContact> = {};
+  let formattedName: string | undefined;
+  let structuredName: string | undefined;
   const phones: string[] = [];
   const emails: string[] = [];
 
@@ -82,8 +84,15 @@ function parseSingleVCF(content: string): ParsedContact | null {
 
     switch (upperProperty) {
       case 'FN':
+        if (!formattedName) formattedName = decodeValue(value, propertyPart);
+        break;
       case 'N':
-        if (!contact.name) contact.name = decodeValue(value, propertyPart);
+        if (!structuredName) {
+          const [family, given, additional, prefix, suffix] = value
+            .split(';')
+            .map((part) => decodeValue(part, propertyPart));
+          structuredName = [prefix, given, additional, family, suffix].filter(Boolean).join(' ');
+        }
         break;
       case 'NICKNAME':
         contact.nickname = value.trim();
@@ -119,6 +128,10 @@ function parseSingleVCF(content: string): ParsedContact | null {
         break;
     }
   }
+
+  // FN is the vCard display name and takes precedence regardless of
+  // whether the structured N field appears earlier in the file.
+  contact.name = formattedName || structuredName;
 
   // Use first phone and email
   if (phones.length > 0) contact.phone = phones[0];
