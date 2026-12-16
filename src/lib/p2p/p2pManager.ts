@@ -155,6 +155,7 @@ export class P2PManager {
   private unsubscribeSignaling: (() => void) | null = null;
   private preKeyStore: PreKeyStoreState | null = null;
   private initialized = false;
+  private closed = false;
 
   constructor(options: P2PManagerOptions) {
     this.identity = options.identity;
@@ -187,11 +188,17 @@ export class P2PManager {
   }
 
   public async initialize(): Promise<void> {
+    if (this.closed) throw new Error('P2P manager is closed.');
     if (this.initialized) return;
     await this.ensurePreKeys();
+    if (this.closed) throw new Error('P2P manager is closed.');
     // Prekey requests are signaling messages: without a connected client they
     // sit in the outbox forever and the first send can never build a session.
     await this.signaling.connect();
+    if (this.closed) {
+      this.signaling.close();
+      throw new Error('P2P manager is closed.');
+    }
     this.initialized = true;
   }
 
@@ -277,6 +284,7 @@ export class P2PManager {
   }
 
   private getPeer(fingerprint: string): PeerRecord {
+    if (this.closed) throw new Error('P2P manager is closed.');
     if (this.blockedPeers.has(fingerprint)) {
       throw new Error('This P2P contact has been removed. Add the contact again before messaging.');
     }
@@ -308,7 +316,7 @@ export class P2PManager {
   }
 
   public registerPeerBundle(fingerprint: string, bundle: PreKeyBundle): boolean {
-    if (this.blockedPeers.has(fingerprint)) return false;
+    if (this.closed || this.blockedPeers.has(fingerprint)) return false;
     if (!verifyPreKeyBundle(bundle)) {
       this.onError?.(new Error('Peer prekey bundle verification failed'), fingerprint);
       return false;
@@ -388,6 +396,7 @@ export class P2PManager {
     iceServers?: RTCIceServer[];
     icePolicy: 'direct' | 'relay-only';
   }): Promise<void> {
+    if (this.closed) return;
     const nextServers = options.iceServers ? [...options.iceServers] : undefined;
     const changed = this.icePolicy !== options.icePolicy
       || JSON.stringify(this.iceServers ?? []) !== JSON.stringify(nextServers ?? []);
@@ -577,11 +586,16 @@ export class P2PManager {
   }
 
   private async withPeerLifecycleLock<T>(peer: PeerRecord, operation: () => Promise<T>): Promise<T> {
+    const assertOpen = () => {
+      if (this.closed || peer.removed) throw new Error('P2P manager is closed.');
+    };
+    assertOpen();
     const isActive = this.storage?.isPeerContactActive;
     if (!isActive) return operation();
 
     return withChatLifecycleLock(peer.fingerprint, async () => {
-      if (peer.removed || !(await isActive(peer.fingerprint))) {
+      assertOpen();
+      if (!(await isActive(peer.fingerprint))) {
         this.blockedPeers.add(peer.fingerprint);
         peer.removed = true;
         peer.channel?.close();
@@ -864,7 +878,7 @@ export class P2PManager {
       if (peer.sendLock === sendLock) peer.sendLock = null;
     }
 
-    if (peer.removed) return false;
+    if (this.closed || peer.removed) return false;
     // Protocols with their own receipt (group frames, file chunks, bot traffic)
     // may treat a durable local outbox commit as acceptance. Do not make them
     // retry the same logical frame merely because an earlier ACK-required item
@@ -988,6 +1002,7 @@ export class P2PManager {
     payload: RatchetMessagePayload,
     enqueueOnFailure = true,
   ): Promise<boolean> {
+    if (this.closed || peer.removed) return false;
     // Preserve FIFO order: while an earlier payload is waiting for delivery,
     // newer messages join the same queue instead of overtaking it.
     if (enqueueOnFailure && (peer.flushingPendingPayloads || peer.pendingPayloads.length > 0)) {
@@ -1033,6 +1048,7 @@ export class P2PManager {
 
   /** Retry durable outboxes for known and restored contacts after connectivity returns. */
   public async resumePendingDeliveries(peerFingerprints: readonly string[] = []): Promise<void> {
+    if (this.closed) return;
     // Peer records are intentionally in-memory. Recreate records for encrypted
     // contacts after process restart so their persisted outboxes are discovered.
     const peers = new Map(this.peers);
@@ -1061,7 +1077,7 @@ export class P2PManager {
   }
 
   private async flushPending(peer: PeerRecord): Promise<void> {
-    if (peer.removed) return;
+    if (this.closed || peer.removed) return;
     if (peer.pendingFlush) return peer.pendingFlush;
 
     // Publish the in-flight promise before the first await. Callers can reach
@@ -1076,7 +1092,7 @@ export class P2PManager {
         peer.flushingPendingPayloads = true;
         // Keep queued items in place until each send succeeds. If connectivity
         // drops mid-flush, the current and all later payloads remain retryable.
-        while (!peer.removed && peer.pendingPayloads.length > 0) {
+        while (!this.closed && !peer.removed && peer.pendingPayloads.length > 0) {
           const payload = peer.pendingPayloads[0];
           const packetId = getRatchetPacketId(payload);
           if (!(await this.dispatchPayload(peer, payload, false)) || peer.removed) return;
@@ -1148,6 +1164,7 @@ export class P2PManager {
 
   /** Permit a peer again only after the user explicitly re-adds the contact. */
   public allowPeer(fingerprint: string): void {
+    if (this.closed) return;
     this.blockedPeers.delete(fingerprint);
   }
 
@@ -1160,9 +1177,14 @@ export class P2PManager {
   }
 
   public close(): void {
+    if (this.closed) return;
+    this.closed = true;
     this.unsubscribeSignaling?.();
     this.unsubscribeSignaling = null;
-    this.peers.forEach((peer) => peer.channel?.close());
+    this.peers.forEach((peer) => {
+      peer.removed = true;
+      peer.channel?.close();
+    });
     this.peers.clear();
     this.signaling.close();
     this.relay?.close();

@@ -240,6 +240,57 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     vi.unstubAllGlobals();
   });
 
+
+  it('does not dispatch a message when the manager closes during the durable outbox commit', async () => {
+    const alice = await createAnonymousIdentity();
+    const bob = await createAnonymousIdentity();
+    let releaseCommit!: () => void;
+    let commitEntered!: () => void;
+    const commitGate = new Promise<void>((resolve) => { releaseCommit = resolve; });
+    const commitStarted = new Promise<void>((resolve) => { commitEntered = resolve; });
+    const transportSend = vi.fn().mockResolvedValue(undefined);
+    const relaySend = vi.fn(() => false);
+    const relay = { onDeliver: () => undefined, send: relaySend, close: vi.fn() };
+
+    const storage: P2PStorage = {
+      async loadPreKeyStore<T>() { return null; },
+      async savePreKeyStore() { /* no-op test key store */ },
+      async loadSession<T>() { return null; },
+      async saveSession() { /* no-op fallback session store */ },
+      async loadPendingPayloads() { return null; },
+      async savePendingPayloads() { /* atomic commit below is used */ },
+      async saveSessionAndPendingPayloads() {
+        commitEntered();
+        await commitGate;
+      },
+    };
+
+    const manager = new P2PManager({
+      identity: alice,
+      signaling: createSilentSignaling(),
+      relay: relay as any,
+      transportManager: { send: transportSend } as any,
+      storage,
+    });
+    const peerManager = new P2PManager({ identity: bob, signaling: createSilentSignaling() });
+    managers.push(manager, peerManager);
+
+    await manager.initialize();
+    await peerManager.initialize();
+    manager.registerPeerBundle(bob.fingerprint, await peerManager.getPreKeyBundle());
+
+    const pendingSend = manager.sendMessage(bob.fingerprint, 'must stay queued after shutdown');
+    await commitStarted;
+    manager.close();
+    releaseCommit();
+
+    await expect(pendingSend).resolves.toBe(false);
+    expect(relaySend).not.toHaveBeenCalled();
+    expect(transportSend).not.toHaveBeenCalled();
+    await expect(manager.sendMessage(bob.fingerprint, 'after shutdown')).rejects.toThrow(/closed/i);
+    expect(manager.registerPeerBundle(bob.fingerprint, await peerManager.getPreKeyBundle())).toBe(false);
+  });
+
   it('delivers an encrypted message from alice to bob over the relay', async () => {
     const alice = await createAnonymousIdentity();
     const bob = await createAnonymousIdentity();
