@@ -1061,8 +1061,18 @@ export class P2PManager {
   }
 
   private async flushPending(peer: PeerRecord): Promise<void> {
+    const trace = (peer as PeerRecord & { __tracePendingFlush?: boolean }).__tracePendingFlush === true;
+    if (trace) console.info('[P2P flush trace] invoke', {
+      pending: Boolean(peer.pendingFlush),
+      flushing: peer.flushingPendingPayloads,
+      queueLength: peer.pendingPayloads.length,
+      caller: new Error('flushPending invocation').stack,
+    });
     if (peer.removed) return;
-    if (peer.pendingFlush) return peer.pendingFlush;
+    if (peer.pendingFlush) {
+      if (trace) console.info('[P2P flush trace] join existing flush');
+      return peer.pendingFlush;
+    }
 
     // Publish the in-flight promise before the first await. Callers can reach
     // this method concurrently while the persisted outbox is still loading
@@ -1078,7 +1088,17 @@ export class P2PManager {
         // drops mid-flush, the current and all later payloads remain retryable.
         while (!peer.removed && peer.pendingPayloads.length > 0) {
           const payload = peer.pendingPayloads[0];
-          if (!(await this.dispatchPayload(peer, payload, false)) || peer.removed) return;
+          if (trace) console.info('[P2P flush trace] dispatch', {
+            packetId: getRatchetPacketId(payload),
+            queueLength: peer.pendingPayloads.length,
+          });
+          const dispatched = await this.dispatchPayload(peer, payload, false);
+          if (trace) console.info('[P2P flush trace] dispatch resolved', {
+            packetId: getRatchetPacketId(payload),
+            dispatched,
+            queueLength: peer.pendingPayloads.length,
+          });
+          if (!dispatched || peer.removed) return;
 
           // A message can be ratchet-encrypted and durably appended while this
           // transport send is in flight. Wait for that commit before applying
@@ -1107,9 +1127,15 @@ export class P2PManager {
       } finally {
         peer.flushingPendingPayloads = false;
         if (peer.pendingFlush === flush) peer.pendingFlush = null;
+        if (trace) console.info('[P2P flush trace] finished', {
+          stillOwnsPromise: peer.pendingFlush === flush,
+          pending: Boolean(peer.pendingFlush),
+          queueLength: peer.pendingPayloads.length,
+        });
       }
     })();
     peer.pendingFlush = flush;
+    if (trace) console.info('[P2P flush trace] started');
     return flush;
   }
 
