@@ -1188,6 +1188,39 @@ async function main() {
     log(`composer collapsed after clearing the long draft: ${JSON.stringify(collapsedComposer)}`);
     log('message composer accepted a long draft and stayed within its mobile input surface');
 
+    // Add one real message so the narrow search test covers the results state,
+    // where navigation and filtering controls used to squeeze the input field.
+    const searchFixture = 'needle compact search match';
+    await setInputTestId('chat-message-input', searchFixture);
+    const enterHandled = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        });
+        const input = screen?.querySelector('[data-testid="chat-message-input"]');
+        if (!(input instanceof HTMLTextAreaElement)) return false;
+        const event = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+        input.dispatchEvent(event);
+        return event.defaultPrevented;
+      })()`,
+    );
+    if (!enterHandled) fail('Enter did not submit the search fixture from the Android composer');
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).some((screen) =>
+          screen.getBoundingClientRect().width > 0 &&
+          screen.innerText.includes('needle compact search match')
+        )`,
+      ),
+      'search fixture message to appear in the P2P conversation',
+      10000,
+      200,
+    );
+    log('Android composer Enter submitted a real message for the narrow search results scenario');
+
     // Exercise the in-chat search header at the narrowest supported mobile width.
     await cdpCommand(targets.webSocketDebuggerUrl, 'Emulation.setDeviceMetricsOverride', {
       width: 320, height: 780, deviceScaleFactor: 1, mobile: true, screenWidth: 320, screenHeight: 780,
@@ -1228,6 +1261,55 @@ async function main() {
       fail(`In-chat search header overflows at 320px: ${JSON.stringify(narrowSearchLayout)}`);
     }
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-chat-search-320.png', 'In-chat search at 320px viewport');
+    await clickTestId('chat-search-compact-options');
+    await waitForTestId('chat-search-compact-menu', 'compact search controls at 320px');
+    const compactMenuState = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const menu = Array.from(document.querySelectorAll('[data-testid="chat-search-compact-menu"]')).find((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        });
+        if (!menu) return null;
+        return {
+          counter: menu.querySelector('[role="status"]')?.textContent?.trim() ?? '',
+          previousDisabled: menu.querySelector('[data-testid="chat-search-compact-prev"]')?.disabled ?? true,
+          nextDisabled: menu.querySelector('[data-testid="chat-search-compact-next"]')?.disabled ?? true,
+          filterPressed: menu.querySelector('[data-testid="chat-search-compact-filter"]')?.getAttribute('aria-pressed') ?? null,
+        };
+      })()`,
+    );
+    if (
+      compactMenuState?.counter !== '1/1' ||
+      compactMenuState.previousDisabled ||
+      compactMenuState.nextDisabled ||
+      compactMenuState.filterPressed !== 'false'
+    ) {
+      fail(`Compact search controls are not usable with a matching result: ${JSON.stringify(compactMenuState)}`);
+    }
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-chat-search-320.png', 'In-chat search at 320px with result controls');
+    await clickTestId('chat-search-compact-next');
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `!Array.from(document.querySelectorAll('[data-testid="chat-search-compact-menu"]')).some((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        })`,
+      ),
+      'compact search menu to close after choosing the next match',
+      5000,
+      150,
+    );
+    await clickTestId('chat-search-compact-options');
+    await waitForTestId('chat-search-compact-menu', 'compact search filter control');
+    await clickTestId('chat-search-compact-filter');
+    const filterPressed = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `document.querySelector('[data-testid="chat-search-compact-filter"]')?.getAttribute('aria-pressed') === 'true'`,
+    );
+    if (!filterPressed) fail('compact search filter did not toggle into filtered-results mode');
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-chat-search-320-filtered.png', 'Filtered search at 320px');
     await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
@@ -1244,7 +1326,7 @@ async function main() {
       150,
     );
     await cdpCommand(targets.webSocketDebuggerUrl, 'Emulation.clearDeviceMetricsOverride');
-    log(`in-chat search fits 320px viewport and closes on Escape: ${JSON.stringify(narrowSearchLayout)}`);
+    log(`in-chat search fits 320px viewport with matching results and compact navigation/filter: ${JSON.stringify(narrowSearchLayout)}`);
     log('new P2P contact was created from a fingerprint, persisted, and opened in its personal chat');
     assertNoCrashes('onboarding and main chat UI');
     assertProcessAlive(pid, 'onboarding and main chat UI');
