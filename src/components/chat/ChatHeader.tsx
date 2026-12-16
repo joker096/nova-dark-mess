@@ -132,6 +132,10 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   onOpenMoreMenu,
 }) => {
   const { t } = useLanguage();
+  const [isCompactSearchMenuOpen, setIsCompactSearchMenuOpen] = React.useState(false);
+  React.useEffect(() => {
+    if (!isSearchOpen || !searchQuery.trim()) setIsCompactSearchMenuOpen(false);
+  }, [isSearchOpen, searchQuery]);
   const theme = PREMIUM_THEMES[chatTheme];
   const avatarInitials =
     profile.name
@@ -156,7 +160,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
       <div className="nova-glass-surface bg-[linear-gradient(115deg,rgba(255,255,255,0.055),transparent_48%),var(--nova-surface)]/95 backdrop-blur-2xl border border-[var(--nova-border-subtle)] rounded-[18px] px-2.5 py-1.5 flex items-center justify-between shadow-[0_12px_34px_rgba(0,0,0,0.34),inset_0_1px_0_rgba(255,255,255,0.055)] min-h-[50px]">
         {isSearchOpen ? (
           /* ACTIVE SEARCH BAR HEADER WITH WORD STEPPER & CONTROLS */
-          <div className="flex min-w-0 w-full items-center gap-1.5 animate-in fade-in duration-200">
+          <div className="relative flex min-w-0 w-full items-center gap-1.5 animate-in fade-in duration-200">
             <button
               onClick={handleCloseSearch}
               className="h-11 w-11 rounded-full bg-[var(--nova-surface-raised)]/80 hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-primary)] active:scale-95 transition cursor-pointer shrink-0"
@@ -220,7 +224,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
 
             {/* Stepper buttons: Jump Up / Down through matches */}
             {searchQuery.trim() && matchingMessages.length > 0 && (
-              <div className="flex items-center gap-0.5 bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-xl p-0.5 shrink-0">
+              <div className="hidden min-[380px]:flex items-center gap-0.5 bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-xl p-0.5 shrink-0">
                 <button
                   onClick={handlePrevMatch}
                   className="h-11 w-11 rounded-lg hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color,#ff4e18)] transition cursor-pointer active:scale-95"
@@ -248,12 +252,13 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                     mode === 'context' ? 'filtered' : 'context'
                   )
                 }
-                className={`h-11 w-11 rounded-xl flex items-center justify-center transition cursor-pointer active:scale-95 shrink-0 ${
+                className={`hidden min-[380px]:flex h-11 w-11 rounded-xl items-center justify-center transition cursor-pointer active:scale-95 shrink-0 ${
                   searchFilterMode === 'filtered'
                     ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/30 border border-[var(--nova-accent-color,#ff4e18)]'
                     : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] border border-[var(--nova-border-subtle)]'
                 }`}
                 aria-label={t('common.filter')}
+                aria-pressed={searchFilterMode === 'filtered'}
                 title={
                   searchFilterMode === 'filtered'
                     ? 'Showing filtered matches only. Click for conversation context.'
@@ -264,9 +269,91 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               </button>
             )}
 
+            {searchQuery.trim() && (
+              <div className="relative shrink-0 min-[380px]:hidden">
+                <button
+                  type="button"
+                  data-testid="chat-search-compact-options"
+                  onClick={() => setIsCompactSearchMenuOpen((open) => !open)}
+                  className="h-9 w-9 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] text-[var(--nova-text-secondary)] flex items-center justify-center transition hover:text-[var(--nova-text-primary)] active:scale-95"
+                  aria-label={t('common.more')}
+                  aria-haspopup="true"
+                  aria-expanded={isCompactSearchMenuOpen}
+                  title={t('common.more')}
+                >
+                  <MoreHorizontal className="w-4 h-4" />
+                </button>
+                {isCompactSearchMenuOpen && (
+                  <div
+                    role="group"
+                    aria-label={t('common.filter')}
+                    data-testid="chat-search-compact-menu"
+                    className="absolute right-0 top-[calc(100%+8px)] z-[70] flex items-center gap-1.5 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)] p-1.5 shadow-xl shadow-black/40"
+                  >
+                    <span
+                      role="status"
+                      className="min-w-[34px] px-1 text-center text-xs font-mono text-[var(--nova-text-muted)] whitespace-nowrap"
+                    >
+                      {matchingMessages.length > 0
+                        ? `${activeMatchIndex + 1}/${matchingMessages.length}`
+                        : '0/0'}
+                    </span>
+                    <button
+                      type="button"
+                      data-testid="chat-search-compact-prev"
+                      onClick={() => {
+                        handlePrevMatch();
+                        setIsCompactSearchMenuOpen(false);
+                      }}
+                      disabled={matchingMessages.length === 0}
+                      className="h-11 w-11 rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-overlay-medium)] disabled:opacity-40 disabled:pointer-events-none transition"
+                      aria-label={t('common.previous')}
+                      title={t('common.previous')}
+                    >
+                      <ChevronUp className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="chat-search-compact-next"
+                      onClick={() => {
+                        handleNextMatch();
+                        setIsCompactSearchMenuOpen(false);
+                      }}
+                      disabled={matchingMessages.length === 0}
+                      className="h-11 w-11 rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-overlay-medium)] disabled:opacity-40 disabled:pointer-events-none transition"
+                      aria-label={t('common.next')}
+                      title={t('common.next')}
+                    >
+                      <ChevronDown className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="chat-search-compact-filter"
+                      onClick={() => {
+                        setSearchFilterMode((mode) =>
+                          mode === 'context' ? 'filtered' : 'context'
+                        );
+                        setIsCompactSearchMenuOpen(false);
+                      }}
+                      className={`h-11 w-11 rounded-lg flex items-center justify-center transition ${
+                        searchFilterMode === 'filtered'
+                          ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)]'
+                          : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)]'
+                      }`}
+                      aria-label={t('common.filter')}
+                      aria-pressed={searchFilterMode === 'filtered'}
+                      title={t('common.filter')}
+                    >
+                      <ListFilter className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+
             <button
               onClick={handleCloseSearch}
-              className="min-h-11 px-2 min-[380px]:px-3 py-2 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-xs min-[380px]:text-sm font-semibold text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:scale-95 shrink-0"
+              className="hidden min-[380px]:inline-flex min-h-11 px-3 py-2 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-xs min-[380px]:text-sm font-semibold text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:scale-95 shrink-0"
             >
               {t('common.done')}
             </button>
