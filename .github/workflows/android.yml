@@ -123,7 +123,7 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           $version = "${{ github.event.inputs.version }}"
-          if (-not $version) { $version = $GITHUB_REF_NAME -replace '^v','' }
+          if (-not $version) { $version = $env:GITHUB_REF_NAME -replace '^v','' }
           $channel = "${{ github.event.inputs.channel }}"
           if (-not $channel) { $channel = 'release' }
           .\scripts\deploy-android.ps1 -Version $version -Channel $channel
