@@ -7,8 +7,8 @@
  * `chat_index` store, histories in an encrypted setting. Older copies (a single
  * groups setting, or plaintext `localStorage`) are migrated and removed.
  * Later writes go to the encrypted database.
- * While the vault is unavailable the store keeps using `localStorage`, exactly
- * as before, so nothing is lost for sessions without a vault.
+ * Legacy `localStorage` is used only before a vault has been bound. Once bound,
+ * a locked or unavailable vault fails closed and data remains memory-only.
  */
 import type { ChatItem, ChatMessage } from '../../types/messenger';
 
@@ -27,6 +27,9 @@ export interface CreatedGroupsPersistence {
 }
 
 let persistence: CreatedGroupsPersistence | null = null;
+// Remains true across lock/reset so an established vault can never silently
+// downgrade private chat data to plaintext localStorage.
+let vaultBound = false;
 let groupsCache: ChatItem[] | null = null;
 let historiesCache: Record<string, ChatMessage[]> | null = null;
 
@@ -68,10 +71,20 @@ function removeLegacy(key: string): void {
   }
 }
 
+function reportVaultWriteFailure(key: string, error: unknown): void {
+  // Never copy decrypted chat metadata or message history to plaintext storage
+  // after the vault has become the source of truth.
+  console.warn(`Encrypted chat store write failed for ${key}; data remains in memory and will need retry.`, error);
+}
+
 function persist(key: string, value: unknown): void {
   const db = persistence;
-  if (db?.isReady()) {
-    db.saveSetting(key, value).catch(() => writeLegacy(key, value));
+  if (vaultBound || db) {
+    if (!db || !db.isReady()) {
+      reportVaultWriteFailure(key, new Error('Encrypted vault is not ready.'));
+      return;
+    }
+    db.saveSetting(key, value).catch((error: unknown) => reportVaultWriteFailure(key, error));
     return;
   }
   writeLegacy(key, value);
@@ -86,8 +99,12 @@ let groupWrites: Promise<void> = Promise.resolve();
 
 function persistGroups(previous: ChatItem[], next: ChatItem[]): void {
   const db = persistence;
-  if (!db?.isReady()) {
+  if (!vaultBound && !db) {
     writeLegacy(CREATED_GROUPS_KEY, next);
+    return;
+  }
+  if (!db || !db.isReady()) {
+    reportVaultWriteFailure(CREATED_GROUPS_KEY, new Error('Encrypted vault is not ready.'));
     return;
   }
   const before = new Map(previous.map((group) => [group.id, JSON.stringify(group)]));
@@ -101,7 +118,7 @@ function persistGroups(previous: ChatItem[], next: ChatItem[]): void {
         if (!after.has(id)) await db.deleteChat(id);
       }
     })
-    .catch(() => writeLegacy(CREATED_GROUPS_KEY, next));
+    .catch((error: unknown) => reportVaultWriteFailure(CREATED_GROUPS_KEY, error));
 }
 
 export function setCreatedGroups(groups: ChatItem[]): void {
@@ -167,6 +184,7 @@ async function hydrateGroups(db: CreatedGroupsPersistence): Promise<ChatItem[]> 
 
 /** Binds the encrypted database and loads (and migrates) stored groups. */
 export async function hydrateCreatedGroups(db: CreatedGroupsPersistence): Promise<void> {
+  vaultBound = true;
   persistence = db;
   groupsCache = await hydrateGroups(db);
   historiesCache = await hydrateOne(
@@ -178,8 +196,9 @@ export async function hydrateCreatedGroups(db: CreatedGroupsPersistence): Promis
 }
 
 /** Forgets the vault and cached data (lock/logout). Stored data is untouched. */
-export function resetCreatedGroupsStore(): void {
+export function resetCreatedGroupsStore(forgetVault = false): void {
   persistence = null;
+  if (forgetVault) vaultBound = false;
   groupsCache = null;
   historiesCache = null;
   groupWrites = Promise.resolve();

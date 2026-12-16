@@ -4,8 +4,8 @@
  * Reads are synchronous through an in-memory cache. After the encrypted vault is
  * unlocked, `hydrateChatListState` loads the cache from it, migrates legacy
  * plaintext `localStorage` ids into the vault and removes them; later writes go
- * to the vault. Without a vault (or if a vault write fails) the store keeps using
- * `localStorage`. Storage failures never throw into the UI.
+ * to the vault. Legacy `localStorage` is used only before a vault has ever been
+ * bound; once bound, a locked or failed vault write stays memory-only.
  */
 
 export const PINNED_KEY = 'nova_chats_pinned';
@@ -19,6 +19,8 @@ export interface ChatListPersistence {
 }
 
 let persistence: ChatListPersistence | null = null;
+// Survives lock/reset so a previously unlocked vault never downgrades to plaintext.
+let vaultBound = false;
 // `undefined` = not loaded yet (read legacy storage); `null` = nothing saved yet.
 const cache = new Map<string, Set<string> | null>();
 
@@ -60,8 +62,14 @@ function write(key: string, ids: ReadonlySet<string>): void {
   const copy = new Set(ids);
   cache.set(key, copy);
   const db = persistence;
-  if (db?.isReady()) {
-    db.saveSetting(key, [...copy]).catch(() => writeLegacy(key, copy));
+  if (vaultBound || db) {
+    if (!db || !db.isReady()) {
+      console.warn(`Encrypted chat-list write skipped for ${key}: vault is unavailable; state remains in memory.`);
+      return;
+    }
+    db.saveSetting(key, [...copy]).catch((error: unknown) => {
+      console.warn(`Encrypted chat-list write failed for ${key}; state remains in memory.`, error);
+    });
     return;
   }
   writeLegacy(key, copy);
@@ -105,13 +113,15 @@ async function hydrateOne(db: ChatListPersistence, key: string): Promise<void> {
 
 /** Binds the encrypted database and loads (and migrates) pinned/archived ids. */
 export async function hydrateChatListState(db: ChatListPersistence): Promise<void> {
+  vaultBound = true;
   persistence = db;
   await hydrateOne(db, PINNED_KEY);
   await hydrateOne(db, ARCHIVED_KEY);
 }
 
 /** Forgets the vault and cached data (lock/logout). Stored data is untouched. */
-export function resetChatListState(): void {
+export function resetChatListState(forgetVault = false): void {
   persistence = null;
+  if (forgetVault) vaultBound = false;
   cache.clear();
 }

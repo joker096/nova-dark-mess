@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   CREATED_GROUPS_KEY,
   CREATED_GROUP_HISTORIES_KEY,
@@ -46,8 +46,9 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe('createdGroupsStore', () => {
   beforeEach(() => {
-    resetCreatedGroupsStore();
+    resetCreatedGroupsStore(true);
     localStorage.clear();
+    vi.restoreAllMocks();
   });
 
   it('falls back to localStorage while no vault is bound', () => {
@@ -113,21 +114,63 @@ describe('createdGroupsStore', () => {
     expect(getCreatedGroupHistories()).toBe(history);
   });
 
+  it('does not write plaintext when a vault group write fails after hydration', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const db = makeDb();
+    await hydrateCreatedGroups(db);
+    db.failSave = true;
+    setCreatedGroups([group('g')]);
+    await flush();
+    expect(localStorage.getItem(CREATED_GROUPS_KEY)).toBeNull();
+    expect(warn).toHaveBeenCalledOnce();
+    expect(getCreatedGroups().map((item) => item.id)).toEqual(['g']);
+  });
+
+  it('does not write plaintext after the vault is reset on lock', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const db = makeDb();
+    await hydrateCreatedGroups(db);
+    resetCreatedGroupsStore();
+    setCreatedGroups([group('after-lock')]);
+    setCreatedGroupHistories({ 'after-lock': [{ id: 'm1', text: 'private' } as unknown as ChatMessage] });
+    await flush();
+    expect(localStorage.getItem(CREATED_GROUPS_KEY)).toBeNull();
+    expect(localStorage.getItem(CREATED_GROUP_HISTORIES_KEY)).toBeNull();
+    expect(warn).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not write plaintext when a bound vault is temporarily unavailable', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const db = makeDb();
+    await hydrateCreatedGroups(db);
+    db.ready = false;
+    setCreatedGroups([group('locked')]);
+    setCreatedGroupHistories({ locked: [{ id: 'm1', text: 'private' } as unknown as ChatMessage] });
+    await flush();
+    expect(localStorage.getItem(CREATED_GROUPS_KEY)).toBeNull();
+    expect(localStorage.getItem(CREATED_GROUP_HISTORIES_KEY)).toBeNull();
+    expect(warn).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not write plaintext when a vault history write fails after hydration', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const db = makeDb();
+    await hydrateCreatedGroups(db);
+    db.failSave = true;
+    const history = { g: [{ id: 'm1', text: 'secret text' } as unknown as ChatMessage] };
+    setCreatedGroupHistories(history);
+    await flush();
+    expect(localStorage.getItem(CREATED_GROUP_HISTORIES_KEY)).toBeNull();
+    expect(warn).toHaveBeenCalledOnce();
+    expect(getCreatedGroupHistories()).toBe(history);
+  });
+
   it('writes only changed groups and deletes removed ones', async () => {
     const db = makeDb(true, {}, [group('keep'), group('drop')]);
     await hydrateCreatedGroups(db);
     setCreatedGroups([group('keep'), { ...group('new'), name: 'N' }]);
     await flush();
     expect([...db.chatIndex.keys()].sort()).toEqual(['keep', 'new']);
-  });
-
-  it('falls back to localStorage if a vault write fails after hydration', async () => {
-    const db = makeDb();
-    await hydrateCreatedGroups(db);
-    db.failSave = true;
-    setCreatedGroups([group('g')]);
-    await flush();
-    expect(localStorage.getItem(CREATED_GROUPS_KEY)).not.toBeNull();
   });
 
   it('ignores malformed stored values', async () => {
