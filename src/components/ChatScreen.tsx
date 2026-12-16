@@ -404,7 +404,10 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             let failure: unknown;
             try {
               const wire = wrapGroupPayload(payload);
-              const delivered = p2pManager ? await p2pManager.sendMessage(peer, wire, { requireDeliveryAck: false }) : false;
+              const delivered = p2pManager ? await p2pManager.sendMessage(peer, wire, {
+                requireDeliveryAck: false,
+                resolveWhenQueued: true,
+              }) : false;
               if (delivered) return;
             } catch (error) {
               failure = error;
