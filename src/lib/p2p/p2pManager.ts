@@ -54,6 +54,8 @@ export interface PreKeyStoreState {
   pqKemSecretKey?: string;
 }
 
+type P2PMessageHandlerResult = boolean | void | { afterCommit?: () => void | Promise<void> };
+
 export interface P2PManagerOptions {
   identity: UserIdentity;
   signalingUrl?: string;
@@ -66,7 +68,7 @@ export interface P2PManagerOptions {
     plaintext: string,
     updatedSession: RatchetState,
     updatedPreKeyStore?: PreKeyStoreState,
-  ) => boolean | void | { afterCommit?: () => void | Promise<void> } | Promise<boolean | void | { afterCommit?: () => void | Promise<void> }>;
+  ) => P2PMessageHandlerResult | Promise<P2PMessageHandlerResult>;
   onPeerStateChange?: (state: P2PConnectionState) => void;
   onError?: (error: Error, peerFingerprint?: string) => void;
   /** Cached prekey bundles older than this are refreshed before re-keying. */
@@ -139,12 +141,7 @@ export class P2PManager {
   private readonly transportManager?: TransportManager;
   private iceServers?: RTCIceServer[];
   private icePolicy: 'direct' | 'relay-only';
-  private readonly onMessage?: (
-    from: string,
-    plaintext: string,
-    updatedSession: RatchetState,
-    updatedPreKeyStore?: PreKeyStoreState,
-  ) => boolean | void | Promise<boolean | void>;
+  private readonly onMessage?: P2PManagerOptions['onMessage'];
   private readonly onPeerStateChange?: (state: P2PConnectionState) => void;
   private readonly onError?: (error: Error, peer?: string) => void;
   private readonly onPeerBundle?: (fingerprint: string, bundle: PreKeyBundle) => void;
@@ -746,7 +743,11 @@ export class P2PManager {
             ? await this.onMessage?.(peerFingerprint, plaintext, updatedState, updatedPreKeyStore)
             : false;
           const committedWithMessage = callbackResult === true;
-          if (callbackResult && typeof callbackResult === 'object' && typeof callbackResult.afterCommit === 'function') {
+          if (
+            callbackResult !== null &&
+            typeof callbackResult === 'object' &&
+            typeof callbackResult.afterCommit === 'function'
+          ) {
             afterCommit = callbackResult.afterCommit;
           }
           if (!committedWithMessage) {
