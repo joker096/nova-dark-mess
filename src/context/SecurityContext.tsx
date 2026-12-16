@@ -1130,6 +1130,10 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     try {
       const { passphrase, salt } = await getOrCreateStorageCredentials();
       await initializeVaultDatabase(passphrase, salt);
+      // If the previous vault was locked, its old ciphertext could not be
+      // cleared before the new key was created. Clear the stores again now
+      // that the fresh database connection is available.
+      await dbInstance.clearAll();
       storageReadyRef.current = true;
       dbUnavailableRef.current = false;
       setDbAvailableState(true);
