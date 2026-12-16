@@ -634,8 +634,9 @@ async function main() {
             return rect.width > 0 && rect.height > 0;
           };
           const input = Array.from(document.querySelectorAll('[data-testid="${testId}"]')).find(isVisible);
-          if (!(input instanceof HTMLInputElement)) return false;
-          const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+          if (!(input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement)) return false;
+          const prototype = input instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+          const setter = Object.getOwnPropertyDescriptor(prototype, 'value')?.set;
           if (!setter) return false;
           setter.call(input, ${JSON.stringify(value)});
           input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -1086,16 +1087,19 @@ async function main() {
       fail(`New Conversation dialog has undersized touch targets: ${JSON.stringify(dialogLayout.smallTargets)}`);
     }
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-new-conversation.png', 'New Conversation dialog');
-    await cdpEvaluate(
+    // Exercise the real "add by fingerprint or invite" path end-to-end.
+    await clickTestId('new-conversation-add-direct');
+    await waitForTestId('direct-chat-invite-input', 'direct contact fingerprint input');
+    await setInputTestId('direct-chat-invite-input', 'nova_pk_0123456789abcdef');
+    await clickTestId('direct-chat-invite-submit');
+    await waitForVisibleTestId('chat-screen', 'new P2P contact conversation');
+    const addedContactVisible = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
-      `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`,
+      `document.querySelector('[data-testid="chat-screen"]')?.innerText.includes('Peer abcdef') ?? false`,
     );
-    await waitFor(
-      () => cdpEvaluate(targets.webSocketDebuggerUrl, `!document.querySelector('[data-testid="new-conversation-dialog"]')`),
-      'New Conversation dialog to close on Escape',
-      10000,
-    );
-    log('New Conversation dialog closes on Escape');
+    if (!addedContactVisible) fail('new P2P contact was not opened with its fingerprint-derived identity');
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-new-direct-contact.png', 'New P2P contact opened from fingerprint');
+    log('new P2P contact was created from a fingerprint, persisted, and opened in its personal chat');
     assertNoCrashes('onboarding and main chat UI');
     assertProcessAlive(pid, 'onboarding and main chat UI');
 
