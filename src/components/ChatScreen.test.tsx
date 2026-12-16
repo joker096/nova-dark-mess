@@ -1057,7 +1057,12 @@ describe('ChatScreen - group chat and P2P wiring', () => {
 
 describe('ChatScreen lifecycle cleanup', () => {
   beforeEach(() => {
-    vi.useFakeTimers();
+    // This test owns only component timeouts and intervals. Keep animation
+    // frames and queued microtasks real so unrelated React/JSDOM work cannot
+    // inflate the timer count after the component has correctly unmounted.
+    vi.useFakeTimers({
+      toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'],
+    });
   });
 
   afterEach(() => {
