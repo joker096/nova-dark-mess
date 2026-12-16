@@ -1605,6 +1605,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
 
                   {/* Chat Row Content */}
                   <div
+                    data-testid={`chat-row-${chat.id}`}
                     onClick={() => selectMode ? toggleChatSelection(chat.id) : handleChatClick(chat.id, chat.isChannel)}
                     role="button"
                     aria-label={`Chat with ${chat.name}, ${chat.time}`}
