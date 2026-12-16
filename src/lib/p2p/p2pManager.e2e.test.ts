@@ -780,6 +780,68 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     ]);
   });
 
+  it('reports durable queue acceptance while an earlier ACK-required send is in flight', async () => {
+    const alice = await createAnonymousIdentity();
+    const bob = await createAnonymousIdentity();
+    let releaseFirst!: () => void;
+    let firstEntered!: () => void;
+    const firstGate = new Promise<void>((resolve) => { releaseFirst = resolve; });
+    const firstStarted = new Promise<void>((resolve) => { firstEntered = resolve; });
+    const persisted = new Map<string, RatchetMessagePayload[]>();
+    const storage: P2PStorage = {
+      async loadPreKeyStore<T>() { return null; },
+      async savePreKeyStore() { /* no-op test key store */ },
+      async loadSession<T>() { return null; },
+      async saveSession() { /* no-op test session store */ },
+      async loadPendingPayloads(key: string) { return persisted.get(key) ?? null; },
+      async savePendingPayloads(key: string, payloads: RatchetMessagePayload[]) {
+        if (payloads.length === 0) persisted.delete(key);
+        else persisted.set(key, structuredClone(payloads));
+      },
+    };
+    const send = vi.fn(async () => {
+      firstEntered();
+      await firstGate;
+    });
+    const relay = { onDeliver: () => undefined, send: () => false, close: () => undefined };
+    const manager = new P2PManager({
+      identity: alice,
+      signaling: createSignalingBus().clientFor(alice.fingerprint),
+      relay: relay as any,
+      transportManager: { send } as any,
+      storage,
+    });
+    managers.push(manager);
+    const peerManager = new P2PManager({
+      identity: bob,
+      signaling: createSignalingBus().clientFor(bob.fingerprint),
+    });
+    managers.push(peerManager);
+
+    await manager.initialize();
+    manager.registerPeerBundle(bob.fingerprint, await peerManager.getPreKeyBundle());
+
+    const firstSend = manager.sendMessage(bob.fingerprint, 'ordinary message');
+    await firstStarted;
+    await expect(manager.sendMessage(bob.fingerprint, 'group frame', {
+      requireDeliveryAck: false,
+      resolveWhenQueued: true,
+    })).resolves.toBe(true);
+
+    const peer = (manager as any).peers.get(bob.fingerprint);
+    const pendingKey = `p2p_pending:${alice.fingerprint}:${bob.fingerprint}`;
+    expect(peer.pendingPayloads).toHaveLength(2);
+    expect(persisted.get(pendingKey)).toHaveLength(2);
+    expect(peer.pendingPayloads[1].requireDeliveryAck).toBe(false);
+
+    releaseFirst();
+    await expect(firstSend).resolves.toBe(false);
+    // The first message still awaits its recipient ACK, so the queued
+    // protocol frame must remain behind it and must not be sent out of order.
+    expect(peer.pendingPayloads).toHaveLength(2);
+    expect(send).toHaveBeenCalledOnce();
+  });
+
   it('drains messages appended while a pending flush is already in flight', async () => {
     const alice = await createAnonymousIdentity();
     const bob = await createAnonymousIdentity();
