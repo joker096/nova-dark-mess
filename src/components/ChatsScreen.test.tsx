@@ -1,7 +1,8 @@
 /// <reference types="vitest/globals" />
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, waitFor } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
+import { getImportedContacts, resetImportedContactsStore } from '../lib/contacts/importedContactsStore';
 import { ChatsScreen } from './ChatsScreen';
 
 vi.mock('../context/LanguageContext', () => ({
@@ -38,6 +39,41 @@ const renderChats = (extra: Record<string, unknown> = {}) =>
       {...extra}
     />,
   );
+
+describe('ChatsScreen - VCF contact import', () => {
+  it('imports same-name contacts with different phone numbers as distinct list entries', async () => {
+    resetImportedContactsStore();
+    localStorage.clear();
+    try {
+      renderChats();
+      fireEvent.click(screen.getByRole('button', { name: 'chats.newChat' }));
+      fireEvent.click(screen.getByRole('button', { name: 'common.contacts (VCF)' }));
+
+      const input = document.getElementById('vcf-file-input') as HTMLInputElement | null;
+      expect(input).not.toBeNull();
+      const file = new File(
+        [
+          'BEGIN:VCARD\\nVERSION:3.0\\nFN:Alex Doe\\nTEL:+1-555-111-2222\\nEND:VCARD\\n' +
+          'BEGIN:VCARD\\nVERSION:3.0\\nFN:Alex Doe\\nTEL:+1-555-333-4444\\nEND:VCARD',
+        ],
+        'same-name-contacts.vcf',
+        { type: 'text/vcard' },
+      );
+      fireEvent.change(input!, { target: { files: [file] } });
+
+      await waitFor(() => expect(getImportedContacts()).toHaveLength(2));
+      await waitFor(() => {
+        const rowIds = Array.from(
+          document.querySelectorAll<HTMLElement>('[data-testid^="chat-row-contact-"]'),
+        ).map((row) => row.getAttribute('data-testid'));
+        expect(rowIds).toHaveLength(2);
+        expect(new Set(rowIds).size).toBe(2);
+      });
+    } finally {
+      resetImportedContactsStore();
+    }
+  });
+});
 
 describe('ChatsScreen - mobile bottom navigation (localized)', () => {
   beforeEach(() => {
