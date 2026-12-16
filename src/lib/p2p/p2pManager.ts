@@ -1062,12 +1062,16 @@ export class P2PManager {
 
   private async flushPending(peer: PeerRecord): Promise<void> {
     if (peer.removed) return;
-    await this.ensurePendingPayloadsLoaded(peer);
-    if (peer.removed) return;
     if (peer.pendingFlush) return peer.pendingFlush;
-    if (peer.pendingPayloads.length === 0) return;
 
+    // Publish the in-flight promise before the first await. Callers can reach
+    // this method concurrently while the persisted outbox is still loading
+    // (for example bundle registration and the first send). If the lock is
+    // assigned only after loading, both callers can start a transport flush.
     const flush = (async () => {
+      await this.ensurePendingPayloadsLoaded(peer);
+      if (peer.removed || peer.pendingPayloads.length === 0) return;
+
       peer.flushingPendingPayloads = true;
       try {
         // Keep queued items in place until each send succeeds. If connectivity
