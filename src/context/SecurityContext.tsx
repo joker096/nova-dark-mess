@@ -65,6 +65,7 @@ import { parseDeletedChatMessageTombstone, parsePersistedChatMessage } from '../
 const KEYCHAIN_SERVICE = 'nova-dark-messenger';
 const PIN_SALT_KEY = 'pin_salt';
 import { clearBiometricCredential } from '../lib/security/biometric';
+import { recoverFromMnemonicSafely } from '../lib/security/mnemonicRecovery';
 
 export interface SecurityContextType {
   identity: UserIdentity | null;
@@ -1151,8 +1152,11 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const recoverAccessWithMnemonic = useCallback(
     async (mnemonic: string): Promise<UserIdentity> => {
-      await wipeLocalState();
-      const restored = await restoreIdentityFromMnemonic(mnemonic);
+      const restored = await recoverFromMnemonicSafely(
+        mnemonic,
+        wipeLocalState,
+        restoreIdentityFromMnemonic,
+      );
       completeOnboarding('restore');
       await removePin();
       return restored;
