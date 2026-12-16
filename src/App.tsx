@@ -106,6 +106,7 @@ import {
   nextJoinOutboxDelay,
 } from './lib/social/joinRequestRelay';
 import { chatRepository } from './lib/chats/chatRepository';
+import { persistIncomingDirectMessage, resolveIncomingDirectChatId } from './lib/chats/incomingDirectMessage';
 import { isOnboardingComplete } from './lib/onboarding';
 import { useFocusTrap } from './lib/ui/useFocusTrap';
 const OnboardingWizard = lazy(() =>
@@ -318,10 +319,9 @@ export default function App() {
         // (b) file-transfer chunks (type: file_meta/…), or (c) plain chat text.
         // Non-bot chat text is forwarded to the active chat UI via a ref so
         // ChatScreen can render it without remounting this effect.
-        onMessage: (fromFingerprint, text) => {
-          const chatId = Object.entries(peerFingerprintsRef.current)
-            .find(([, fp]) => fp === fromFingerprint)?.[0];
-          if (!chatId) return;
+        onMessage: async (fromFingerprint, text, updatedSession, updatedPreKeyStore) => {
+          const chatId = resolveIncomingDirectChatId(fromFingerprint, peerFingerprintsRef.current);
+          if (!chatId) throw new Error('Incoming P2P message has no matching direct chat record.');
 
           let parsed: unknown;
           try {
@@ -362,15 +362,16 @@ export default function App() {
                   language,
                 },
               });
-              return;
+              return false;
             }
           }
 
           // Regular chat messages must reach the chat UI regardless of whether
           // the optional bot runtime is enabled.
-          window.dispatchEvent(new CustomEvent('nova:p2p:message', {
-            detail: { chatId, fromFingerprint, text },
-          }));
+          // Persist at the app/transport boundary: the matching ChatScreen
+          // may not be mounted while this peer message arrives.
+          await persistIncomingDirectMessage(chatId, fromFingerprint, text, updatedSession, updatedPreKeyStore);
+          return true;
         },
       });
       await manager.initialize();

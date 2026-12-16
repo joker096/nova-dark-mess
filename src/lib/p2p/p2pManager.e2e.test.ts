@@ -64,13 +64,13 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
       identity: alice,
       signaling: bus.clientFor(alice.fingerprint),
       relay: asMeshRelay(aliceRelay),
-      onMessage: (_from, text) => bobInbox.push(text),
+      onMessage: (_from, text) => { bobInbox.push(text); },
     });
     const bobManager = new P2PManager({
       identity: bob,
       signaling: bus.clientFor(bob.fingerprint),
       relay: asMeshRelay(bobRelay),
-      onMessage: (_from, text) => bobInbox.push(text),
+      onMessage: (_from, text) => { bobInbox.push(text); },
     });
     managers.push(aliceManager, bobManager);
 
@@ -88,6 +88,114 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
 
     await waitFor(() => bobInbox.length === 1);
     expect(bobInbox[0]).toBe('hello, real p2p');
+  });
+
+  it('serializes inbound messages while a previous message is being committed', async () => {
+    const alice = await createAnonymousIdentity();
+    const bob = await createAnonymousIdentity();
+    const bus = createSignalingBus();
+    const { aliceRelay, bobRelay, asMeshRelay } = createRelayPair(
+      alice.fingerprint,
+      bob.fingerprint,
+    );
+
+    let releaseFirst!: () => void;
+    let firstEntered!: () => void;
+    const firstCommit = new Promise<void>((resolve) => { releaseFirst = resolve; });
+    const firstStarted = new Promise<void>((resolve) => { firstEntered = resolve; });
+    const received: string[] = [];
+    const aliceManager = new P2PManager({
+      identity: alice,
+      signaling: bus.clientFor(alice.fingerprint),
+      relay: asMeshRelay(aliceRelay),
+    });
+    const bobManager = new P2PManager({
+      identity: bob,
+      signaling: bus.clientFor(bob.fingerprint),
+      relay: asMeshRelay(bobRelay),
+      onMessage: async (_from, text) => {
+        if (text === 'first') {
+          firstEntered();
+          await firstCommit;
+        }
+        received.push(text);
+        return false;
+      },
+    });
+    managers.push(aliceManager, bobManager);
+
+    await aliceManager.initialize();
+    await bobManager.initialize();
+    aliceManager.registerPeerBundle(bob.fingerprint, await bobManager.getPreKeyBundle());
+    bobManager.registerPeerBundle(alice.fingerprint, await aliceManager.getPreKeyBundle());
+
+    expect(await aliceManager.sendMessage(bob.fingerprint, 'first')).toBe(true);
+    await firstStarted;
+    expect(await aliceManager.sendMessage(bob.fingerprint, 'second')).toBe(true);
+
+    // The second ratchet packet must wait behind the first message's durable
+    // commit callback, rather than decrypting against the same old session.
+    await Promise.resolve();
+    expect(received).toEqual([]);
+
+    releaseFirst();
+    await waitFor(() => received.length === 2);
+    expect(received).toEqual(['first', 'second']);
+  });
+
+  it('serializes an outbound ratchet advance behind an inbound message commit', async () => {
+    const alice = await createAnonymousIdentity();
+    const bob = await createAnonymousIdentity();
+    const bus = createSignalingBus();
+    const { aliceRelay, bobRelay, asMeshRelay } = createRelayPair(
+      alice.fingerprint,
+      bob.fingerprint,
+    );
+
+    let releaseIncoming!: () => void;
+    let incomingStarted!: () => void;
+    const incomingCommit = new Promise<void>((resolve) => { releaseIncoming = resolve; });
+    const incomingStart = new Promise<void>((resolve) => { incomingStarted = resolve; });
+    const aliceInbox: string[] = [];
+    const aliceManager = new P2PManager({
+      identity: alice,
+      signaling: bus.clientFor(alice.fingerprint),
+      relay: asMeshRelay(aliceRelay),
+      onMessage: (_from, text) => { aliceInbox.push(text); },
+    });
+    const bobManager = new P2PManager({
+      identity: bob,
+      signaling: bus.clientFor(bob.fingerprint),
+      relay: asMeshRelay(bobRelay),
+      onMessage: async (_from, text) => {
+        if (text === 'incoming') {
+          incomingStarted();
+          await incomingCommit;
+        }
+        return false;
+      },
+    });
+    managers.push(aliceManager, bobManager);
+
+    await aliceManager.initialize();
+    await bobManager.initialize();
+    aliceManager.registerPeerBundle(bob.fingerprint, await bobManager.getPreKeyBundle());
+    bobManager.registerPeerBundle(alice.fingerprint, await aliceManager.getPreKeyBundle());
+
+    expect(await aliceManager.sendMessage(bob.fingerprint, 'incoming')).toBe(true);
+    await incomingStart;
+
+    let replyFinished = false;
+    const reply = bobManager.sendMessage(alice.fingerprint, 'reply').then(() => {
+      replyFinished = true;
+    });
+    await Promise.resolve();
+    expect(replyFinished).toBe(false);
+
+    releaseIncoming();
+    await reply;
+    await waitFor(() => aliceInbox.length === 1);
+    expect(aliceInbox).toEqual(['reply']);
   });
 
   it('restores prekeys and the ratchet session after a manager restart', async () => {
@@ -140,7 +248,7 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
       signaling: bus.clientFor(bob.fingerprint),
       relay: relays.asMeshRelay(relays.bobRelay),
       storage: bobStorage,
-      onMessage: (_from, text) => bobInbox.push(text),
+      onMessage: (_from, text) => { bobInbox.push(text); },
     });
     managers.push(aliceManager, bobManager);
 
@@ -174,7 +282,7 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
       signaling: bus.clientFor(bob.fingerprint),
       relay: relays.asMeshRelay(relays.bobRelay),
       storage: bobStorage,
-      onMessage: (_from, text) => bobInbox.push(text),
+      onMessage: (_from, text) => { bobInbox.push(text); },
     });
     managers.push(aliceManager, bobManager);
 

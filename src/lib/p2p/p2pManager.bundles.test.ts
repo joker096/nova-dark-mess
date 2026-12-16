@@ -48,7 +48,7 @@ describe('P2PManager prekey bundle freshness', () => {
       identity: bob,
       signaling: bus.clientFor(bob.fingerprint),
       relay: asMeshRelay(bobRelay),
-      onMessage: (_from, text) => bobInbox.push(text),
+      onMessage: (_from, text) => { bobInbox.push(text); },
     });
     managers.push(aliceManager, bobManager);
 
@@ -95,7 +95,7 @@ describe('P2PManager prekey bundle freshness', () => {
       identity: bob,
       signaling: createSilentSignaling(),
       relay: asMeshRelay(bobRelay),
-      onMessage: (_from, text) => bobInbox.push(text),
+      onMessage: (_from, text) => { bobInbox.push(text); },
     });
     managers.push(aliceManager, bobManager);
 
