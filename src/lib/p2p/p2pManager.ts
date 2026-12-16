@@ -1069,11 +1069,11 @@ export class P2PManager {
     // (for example bundle registration and the first send). If the lock is
     // assigned only after loading, both callers can start a transport flush.
     const flush = (async () => {
-      await this.ensurePendingPayloadsLoaded(peer);
-      if (peer.removed || peer.pendingPayloads.length === 0) return;
-
-      peer.flushingPendingPayloads = true;
       try {
+        await this.ensurePendingPayloadsLoaded(peer);
+        if (peer.removed || peer.pendingPayloads.length === 0) return;
+
+        peer.flushingPendingPayloads = true;
         // Keep queued items in place until each send succeeds. If connectivity
         // drops mid-flush, the current and all later payloads remain retryable.
         while (!peer.removed && peer.pendingPayloads.length > 0) {
