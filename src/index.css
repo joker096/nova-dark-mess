@@ -1127,3 +1127,19 @@ html[data-theme='light'] .nova-chat-input {
   background: linear-gradient(145deg, #fbfaf7, #f0eee9) !important;
   border-color: rgba(83, 67, 62, 0.18) !important;
 }
+
+
+/* Keep the composer placeholder fully visible on very narrow Android screens.
+   The textarea can wrap its localized placeholder to two lines at 320px; give
+   it enough vertical room instead of clipping the second line in the input shell. */
+@media (max-width: 360px) {
+  html[data-theme='dark'] .nova-chat-input {
+    min-height: 58px;
+    align-items: center;
+  }
+
+  html[data-theme='dark'] .nova-chat-input textarea {
+    min-height: 44px;
+    line-height: 1.25;
+  }
+}
