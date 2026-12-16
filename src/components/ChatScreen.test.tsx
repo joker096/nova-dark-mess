@@ -431,6 +431,37 @@ describe('ChatScreen - send button interactions', () => {
     expect((input as HTMLInputElement).value).toBe('');
   });
 
+  it('sends the draft on Enter without Shift', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
+    renderChat();
+    const input = screen.getByPlaceholderText('chat.typeMessage') as HTMLTextAreaElement;
+    fireEvent.change(input, { target: { value: 'Enter sends this message' } });
+    const event = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+
+    await act(async () => {
+      input.dispatchEvent(event);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(screen.getByText('Enter sends this message')).toBeTruthy();
+    expect(input.value).toBe('');
+  });
+
+  it('keeps Shift+Enter available for a multiline draft without sending', () => {
+    renderChat();
+    const input = screen.getByPlaceholderText('chat.typeMessage') as HTMLTextAreaElement;
+    fireEvent.change(input, { target: { value: 'First line' } });
+    const event = new KeyboardEvent('keydown', { key: 'Enter', shiftKey: true, bubbles: true, cancelable: true });
+
+    input.dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(false);
+    expect(input.value).toBe('First line');
+    expect(screen.queryByText('First line')).toBeNull();
+  });
+
   it('sends once for a normal pointer press without opening send options', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
     renderChat();
