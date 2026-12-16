@@ -1361,6 +1361,40 @@ async function main() {
       `document.querySelector('[data-testid="chat-search-compact-filter"]')?.getAttribute('aria-pressed') === 'true'`,
     );
     if (!filterPressed) fail('compact search filter did not toggle into filtered-results mode');
+    const resultNavigatorLayout = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const panel = document.querySelector('[data-testid="chat-search-result-navigator"]');
+        if (!(panel instanceof HTMLElement)) return null;
+        const panelRect = panel.getBoundingClientRect();
+        const buttons = Array.from(panel.querySelectorAll('button')).map((button) => {
+          const rect = button.getBoundingClientRect();
+          return {
+            width: Math.round(rect.width),
+            left: Math.round(rect.left),
+            right: Math.round(rect.right),
+            text: button.textContent?.trim() ?? '',
+          };
+        });
+        return {
+          width: Math.round(panelRect.width),
+          clientWidth: panel.clientWidth,
+          scrollWidth: panel.scrollWidth,
+          buttons,
+          buttonsInside: buttons.every((button) => button.left >= panelRect.left - 1 && button.right <= panelRect.right + 1),
+        };
+      })()`,
+    );
+    if (
+      !resultNavigatorLayout ||
+      resultNavigatorLayout.scrollWidth > resultNavigatorLayout.clientWidth + 1 ||
+      !resultNavigatorLayout.buttonsInside ||
+      resultNavigatorLayout.buttons.length !== 2 ||
+      resultNavigatorLayout.buttons.some((button) => button.width < 96)
+    ) {
+      fail(`Search result navigator overflows or compresses controls at 320px: ${JSON.stringify(resultNavigatorLayout)}`);
+    }
+    log(`320px search result navigator geometry: ${JSON.stringify(resultNavigatorLayout)}`);
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-chat-search-320-filtered.png', 'Filtered search at 320px');
     await cdpEvaluate(
       targets.webSocketDebuggerUrl,
