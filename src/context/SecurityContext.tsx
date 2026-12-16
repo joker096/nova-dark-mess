@@ -1076,10 +1076,15 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setRatchetSessions({});
     setPeerFingerprintsByChatState({});
     setP2pManagerState(null);
+    readyPromiseRef.current = null;
     clearStoredIdentity();
     setIdentity(null);
     setIs2FAEnabled(false);
-    setTotpSecret(null);
+    const freshTotpSecret = generateTOTPSecret();
+    if (storageReadyRef.current && dbInstance.isReady()) {
+      await dbInstance.saveSetting(TOTP_SECRET_SETTING, freshTotpSecret);
+    }
+    setTotpSecret(freshTotpSecret);
     resetOnboarding();
   }, []);
 
