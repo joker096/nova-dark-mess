@@ -147,7 +147,7 @@ describe('directChatsStore encrypted persistence', () => {
     vi.spyOn(dbInstance, 'loadChats').mockImplementation(
       () => new Promise((resolve) => { finishLoad = resolve; }),
     );
-    vi.spyOn(dbInstance, 'saveChat').mockImplementation(
+    const saveChat = vi.spyOn(dbInstance, 'saveChat').mockImplementation(
       () => new Promise<void>((resolve) => { finishSave = resolve; }),
     );
 
