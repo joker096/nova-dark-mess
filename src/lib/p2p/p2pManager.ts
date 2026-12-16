@@ -828,6 +828,11 @@ export class P2PManager {
 
     return this.withRatchetLock(peer, async () => {
       if (peer.removed || peer.pendingX3dhHeader) return false;
+      // Never replace a ratchet session while an earlier ciphertext is still
+      // awaiting its authenticated delivery ACK. The receiver's ACK is
+      // encrypted with the current session and must be accepted before reset.
+      await this.ensurePendingPayloadsLoaded(peer);
+      if (peer.pendingPayloads.length > 0) return false;
       const session = await this.loadSession(peer);
       const generation = (session?.sessionGeneration ?? 0) + 1;
       const { state, header } = await createOutboundRatchetSession(
