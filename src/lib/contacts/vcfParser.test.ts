@@ -104,6 +104,21 @@ END:VCARD`;
     expect(result.errors).toContain('No valid vCard found in file');
   });
 
+  it('reports non-vCard text instead of silently returning an empty result', () => {
+    const result = parseVCF('This file does not contain a vCard.');
+    expect(result.contacts).toHaveLength(0);
+    expect(result.errors).toContain('No valid vCard found in file');
+  });
+
+  it('reports vCards that have neither a display name nor a phone number', () => {
+    const result = parseVCF(`BEGIN:VCARD
+VERSION:3.0
+EMAIL:missing-identity@example.com
+END:VCARD`);
+    expect(result.contacts).toHaveLength(0);
+    expect(result.errors).toContain('Skipped vCard without a name or phone number');
+  });
+
   it('keeps phone-only vCards displayable and persistable', () => {
     const result = parseVCF(`BEGIN:VCARD
 VERSION:3.0
