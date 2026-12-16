@@ -1108,6 +1108,31 @@ async function main() {
     );
     if (!addedContactVisible) fail('new P2P contact was not opened with its fingerprint-derived identity');
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-new-direct-contact.png', 'New P2P contact opened from fingerprint');
+    // Verify the real composer accepts a long draft without escaping its layout.
+    await waitForVisibleTestId('chat-message-input', 'message composer input');
+    const composerLayout = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const input = document.querySelector('[data-testid="chat-message-input"]');
+        if (!(input instanceof HTMLInputElement)) return null;
+        const rect = input.getBoundingClientRect();
+        const parent = input.parentElement?.getBoundingClientRect();
+        return { width: rect.width, height: rect.height, right: rect.right, parentRight: parent?.right };
+      })()`,
+    );
+    if (!composerLayout || composerLayout.width < 100 || composerLayout.height < 32 || composerLayout.right > composerLayout.parentRight + 1) {
+      fail(`Message composer has invalid mobile geometry: ${JSON.stringify(composerLayout)}`);
+    }
+    const longComposerDraft = 'A long message draft used to verify that the composer remains usable on narrow Android screens without overflowing its rounded input surface.';
+    await setInputTestId('chat-message-input', longComposerDraft);
+    const composerValue = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `document.querySelector('[data-testid="chat-message-input"]')?.value ?? null`,
+    );
+    if (composerValue !== longComposerDraft) fail('Message composer did not retain the complete long draft');
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-composer-long-draft.png', 'Long draft in P2P message composer');
+    await setInputTestId('chat-message-input', '');
+    log('message composer accepted a long draft and stayed within its mobile input surface');
     log('new P2P contact was created from a fingerprint, persisted, and opened in its personal chat');
     assertNoCrashes('onboarding and main chat UI');
     assertProcessAlive(pid, 'onboarding and main chat UI');
