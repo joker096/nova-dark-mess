@@ -155,11 +155,15 @@ export class BotGateway implements BotGatewayAPI {
     return this.p2p.registerPeerBundle(fingerprint, bundle);
   }
 
-  /** Send an encrypted 1:1 message to a peer. */
+  /** Queue an encrypted 1:1 message for delivery to a peer. */
   public async sendMessage(chatId: string, text: string): Promise<boolean> {
     await this.p2p.initialize();
-    // BotGateway's boolean reports relay/transport acceptance, not recipient commit.
-    return this.p2p.sendMessage(chatId, text, { requireDeliveryAck: false });
+    // BotGateway reports durable local queue acceptance; recipient delivery has
+    // its own bot protocol semantics and does not use the generic P2P ACK.
+    return this.p2p.sendMessage(chatId, text, {
+      requireDeliveryAck: false,
+      resolveWhenQueued: true,
+    });
   }
 
   /**
@@ -266,7 +270,10 @@ export class BotGateway implements BotGatewayAPI {
   private async sendGroupPayload(peer: string, payload: GroupPayload): Promise<void> {
     if (!peer) return;
     // Group frames have their own sender-key protocol and delivery semantics.
-    const ok = await this.p2p.sendMessage(peer, wrapGroupPayload(payload), { requireDeliveryAck: false });
+    const ok = await this.p2p.sendMessage(peer, wrapGroupPayload(payload), {
+      requireDeliveryAck: false,
+      resolveWhenQueued: true,
+    });
     if (!ok) throw new Error(`Group payload not delivered to ${peer}`);
   }
 
