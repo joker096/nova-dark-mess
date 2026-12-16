@@ -22,7 +22,7 @@ export function ChatsMobileNavigation({ items }: ChatsMobileNavigationProps) {
       <nav
         data-testid="chats-mobile-nav"
         aria-label="Primary navigation"
-        className="nova-glass-nav pointer-events-auto grid w-full max-w-md grid-cols-4 gap-1 p-1.5"
+        className="nova-glass-nav pointer-events-auto grid w-full max-w-sm grid-cols-4 gap-0.5 p-1"
       >
         {items.map(({ key, label, icon: Icon, active, onClick }) => (
           <button
@@ -34,7 +34,7 @@ export function ChatsMobileNavigation({ items }: ChatsMobileNavigationProps) {
             title={label}
             aria-label={label}
             aria-current={active ? 'page' : undefined}
-            className={`group relative flex h-12 min-w-0 items-center justify-center rounded-[var(--nova-radius-md)] border transition-[background,border-color,color,box-shadow,transform] duration-200 motion-reduce:transition-none cursor-pointer active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-text,var(--nova-accent-color))] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas)] disabled:cursor-not-allowed disabled:opacity-45 ${
+            className={`group relative flex h-10 min-w-0 items-center justify-center rounded-[var(--nova-radius-md)] border transition-[background,border-color,color,box-shadow,transform] duration-200 motion-reduce:transition-none cursor-pointer active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-text,var(--nova-accent-color))] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas)] disabled:cursor-not-allowed disabled:opacity-45 ${
               active
                 ? 'border-transparent bg-transparent text-[var(--nova-accent-text,var(--nova-accent-color))] shadow-none'
                 : 'border-transparent bg-transparent text-[var(--nova-text-muted)] hover:border-[var(--nova-border-subtle)] hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-secondary)]'
@@ -48,7 +48,7 @@ export function ChatsMobileNavigation({ items }: ChatsMobileNavigationProps) {
           >
             <Icon
               aria-hidden="true"
-              className={`h-[22px] w-[22px] shrink-0 transition-transform duration-200 motion-reduce:transition-none ${
+              className={`h-5 w-5 shrink-0 transition-transform duration-200 motion-reduce:transition-none ${
                 active ? 'scale-[1.04]' : 'group-hover:scale-[1.06]'
               }`}
               strokeWidth={active ? 2.15 : 1.8}
