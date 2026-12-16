@@ -76,6 +76,24 @@ END:VCARD`;
     expect(result.contacts[0].name).toBe('Long Name That Gets Folded Across Multiple Lines');
   });
 
+  it('prefers FN over an earlier structured N field', () => {
+    const result = parseVCF(`BEGIN:VCARD
+VERSION:3.0
+N:Doe;John;;;
+FN:John Doe
+TEL:+1-555-123-4567
+END:VCARD`);
+    expect(result.contacts[0].name).toBe('John Doe');
+  });
+
+  it('formats the structured N field when FN is absent', () => {
+    const result = parseVCF(`BEGIN:VCARD
+VERSION:3.0
+N:Doe;John;Quincy;Dr.;Jr.
+END:VCARD`);
+    expect(result.contacts[0].name).toBe('Dr. John Quincy Doe Jr.');
+  });
+
   it('generates nickname from name when not provided', () => {
     const vcf = `BEGIN:VCARD
 VERSION:3.0
