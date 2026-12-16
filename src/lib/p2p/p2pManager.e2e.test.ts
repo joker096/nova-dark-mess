@@ -799,9 +799,7 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
         else persisted.set(key, structuredClone(payloads));
       },
     };
-    const sendStacks: string[] = [];
     const send = vi.fn(async () => {
-      sendStacks.push(new Error('transport send invocation').stack ?? 'stack unavailable');
       firstEntered();
       await firstGate;
     });
@@ -821,8 +819,6 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     managers.push(peerManager);
 
     await manager.initialize();
-    const tracedPeer = (manager as any).getPeer(bob.fingerprint);
-    tracedPeer.__tracePendingFlush = true;
     manager.registerPeerBundle(bob.fingerprint, await peerManager.getPreKeyBundle());
 
     const firstSend = manager.sendMessage(bob.fingerprint, 'ordinary message');
@@ -832,7 +828,7 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
       resolveWhenQueued: true,
     })).resolves.toBe(true);
 
-    const peer = tracedPeer;
+    const peer = (manager as any).peers.get(bob.fingerprint);
     const pendingKey = `p2p_pending:${alice.fingerprint}:${bob.fingerprint}`;
     expect(peer.pendingPayloads).toHaveLength(2);
     expect(persisted.get(pendingKey)).toHaveLength(2);
@@ -843,8 +839,7 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     // The first message still awaits its recipient ACK, so the queued
     // protocol frame must remain behind it and must not be sent out of order.
     expect(peer.pendingPayloads).toHaveLength(2);
-    console.info('P2P transport send invocation stacks', sendStacks);
-    expect(send, sendStacks.join('\n--- second invocation ---\n')).toHaveBeenCalledOnce();
+    expect(send).toHaveBeenCalledOnce();
   });
 
   it('drains messages appended while a pending flush is already in flight', async () => {
