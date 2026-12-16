@@ -153,7 +153,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
 <>
     {/* Floating Header Pill */}
     <div className="px-2 pt-2 pb-1.5 shrink-0 relative z-20">
-      <div className="nova-glass-surface bg-[linear-gradient(115deg,rgba(255,255,255,0.045),transparent_48%),var(--nova-surface)]/95 backdrop-blur-2xl border border-[var(--nova-border-subtle)] rounded-[20px] px-2.5 py-1.5 flex items-center justify-between shadow-[0_12px_34px_rgba(0,0,0,0.34),inset_0_1px_0_rgba(255,255,255,0.045)] min-h-[48px]">
+      <div className="nova-glass-surface bg-[linear-gradient(115deg,rgba(255,255,255,0.055),transparent_48%),var(--nova-surface)]/95 backdrop-blur-2xl border border-[var(--nova-border-subtle)] rounded-[18px] px-2.5 py-1.5 flex items-center justify-between shadow-[0_12px_34px_rgba(0,0,0,0.34),inset_0_1px_0_rgba(255,255,255,0.055)] min-h-[50px]">
         {isSearchOpen ? (
           /* ACTIVE SEARCH BAR HEADER WITH WORD STEPPER & CONTROLS */
           <div className="flex items-center gap-1.5 w-full animate-in fade-in duration-200">
@@ -321,7 +321,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                     }
                   }}
                 >
-                  <span data-testid="chat-header-name" className="max-w-full font-bold text-base text-[var(--nova-text-primary)] tracking-tight group-hover:text-[var(--nova-accent-color,#ff4e18)] transition truncate">
+                  <span data-testid="chat-header-name" className="max-w-full font-semibold text-[15px] text-[var(--nova-text-primary)] tracking-tight group-hover:text-[var(--nova-accent-text,var(--nova-accent-color))] transition truncate">
                     {profile.name}
                   </span>
 
