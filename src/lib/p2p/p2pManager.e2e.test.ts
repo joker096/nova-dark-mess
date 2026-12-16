@@ -842,7 +842,7 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     expect(send).toHaveBeenCalledOnce();
   });
 
-  it('drains messages appended while a pending flush is already in flight', async () => {
+  it('keeps later messages queued behind an ACK-required head during a retry', async () => {
     const alice = await createAnonymousIdentity();
     const bob = await createAnonymousIdentity();
     let releaseFirstRetry!: () => void;
@@ -890,15 +890,17 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     const flushing = (manager as any).flushPending(peer) as Promise<void>;
     await waitFor(() => send.mock.calls.length === 2);
 
-    // This send observes an active flush. It must join the queue rather than
-    // start a competing flush or overtake the first ciphertext.
+    // This send observes an active flush. It must join behind the first
+    // message, which still requires an authenticated recipient ACK.
     expect(await manager.sendMessage(bob.fingerprint, 'arrived during flush')).toBe(false);
     expect(peer.pendingPayloads).toHaveLength(2);
     expect(persistedPending.get(`p2p_pending:${alice.fingerprint}:${bob.fingerprint}`)).toHaveLength(2);
 
     releaseFirstRetry();
     await flushing;
-    expect(send).toHaveBeenCalledTimes(3);
+    expect(send).toHaveBeenCalledTimes(2);
+    // The retry was accepted by the transport, but the recipient has not ACKed
+    // the head. The later ciphertext must not be dispatched out of FIFO order.
     expect(peer.pendingPayloads).toHaveLength(2);
     expect(persistedPending.get(`p2p_pending:${alice.fingerprint}:${bob.fingerprint}`)).toHaveLength(2);
   });
@@ -955,7 +957,7 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     managers.push(peerManager);
     manager.registerPeerBundle(bob.fingerprint, await peerManager.getPreKeyBundle());
 
-    expect(await manager.sendMessage(bob.fingerprint, 'first queued message')).toBe(false);
+    expect(await manager.sendMessage(bob.fingerprint, 'first queued message', { requireDeliveryAck: false })).toBe(false);
     const peer = (manager as any).peers.get(bob.fingerprint);
     const flushing = (manager as any).flushPending(peer) as Promise<void>;
     await waitFor(() => send.mock.calls.length === 2);
@@ -973,10 +975,11 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
 
     await Promise.all([flushing, secondSend]);
     expect(send).toHaveBeenCalledTimes(3);
-    // Both enqueues remain durable: transport acceptance is not a delivery ACK.
-    expect(saveCalls).toBe(2);
-    expect(peer.pendingPayloads).toHaveLength(2);
-    expect(persistedPending.get(pendingKey)).toHaveLength(2);
+    // The first item has its own receipt policy and was removed after transport
+    // acceptance. The later ACK-required message remains durable until its ACK.
+    expect(saveCalls).toBe(3);
+    expect(peer.pendingPayloads).toHaveLength(1);
+    expect(persistedPending.get(pendingKey)).toHaveLength(1);
   });
 
   it('restarts existing channels when the network privacy policy changes', async () => {
