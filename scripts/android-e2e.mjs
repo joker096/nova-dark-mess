@@ -1165,6 +1165,27 @@ async function main() {
     if (composerValue !== longComposerDraft) fail('Message composer did not retain the complete long draft in the visible P2P chat');
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-composer-long-draft.png', 'Long draft in P2P message composer');
     await setInputTestId('chat-message-input', '');
+    const collapsedComposer = await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          });
+          const input = screen?.querySelector('[data-testid="chat-message-input"]');
+          if (!(input instanceof HTMLTextAreaElement)) return null;
+          return { value: input.value, height: input.getBoundingClientRect().height };
+        })()`,
+      ),
+      'composer to collapse after clearing the long draft',
+      5000,
+      150,
+    );
+    if (collapsedComposer.value !== '' || collapsedComposer.height > 48) {
+      fail(`Composer did not collapse after clearing its draft: ${JSON.stringify(collapsedComposer)}`);
+    }
+    log(`composer collapsed after clearing the long draft: ${JSON.stringify(collapsedComposer)}`);
     log('message composer accepted a long draft and stayed within its mobile input surface');
     log('new P2P contact was created from a fingerprint, persisted, and opened in its personal chat');
     assertNoCrashes('onboarding and main chat UI');
