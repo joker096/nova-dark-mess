@@ -745,8 +745,16 @@ export class P2PManager {
             ? await this.onMessage?.(peerFingerprint, plaintext, updatedState, updatedPreKeyStore)
             : false;
           if (committedWithMessage !== true) {
-            await this.saveSession(peer);
-            if (updatedPreKeyStore) await this.persistPreKeys(updatedPreKeyStore);
+            // Persist inbound ratchet advancement, the existing durable
+            // ciphertext outbox, and one-time-prekey consumption together.
+            // Control payloads (receipts/file frames) do not create a chat
+            // message, but must still use the same atomic commit boundary.
+            await this.persistSessionAndPendingPayloads(
+              peer,
+              updatedState,
+              peer.pendingPayloads,
+              updatedPreKeyStore,
+            );
           }
           if (updatedPreKeyStore) this.preKeyStore = updatedPreKeyStore;
           shouldAcknowledge = payload.requireDeliveryAck !== false;

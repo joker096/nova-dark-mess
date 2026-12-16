@@ -332,6 +332,91 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     expect(bobInbox[0]).toBe('hello, real p2p');
   });
 
+
+  it('atomically commits inbound ratchet state and one-time-prekey consumption for control payloads', async () => {
+    const alice = await createAnonymousIdentity();
+    const bob = await createAnonymousIdentity();
+    const bus = createSignalingBus();
+    const relays = createRelayPair(alice.fingerprint, bob.fingerprint);
+    const inbox: string[] = [];
+    const atomicCommits: Array<{
+      sessionKey: string;
+      pendingKey: string;
+      session: any;
+      payloads: RatchetMessagePayload[];
+      preKeyStore?: any;
+    }> = [];
+    const saveSession = vi.fn(async () => undefined);
+    const savePreKeyStore = vi.fn(async () => undefined);
+    const storage: P2PStorage = {
+      async loadPreKeyStore<T>() { return null; },
+      savePreKeyStore,
+      async loadSession<T>() { return null; },
+      saveSession,
+      async loadPendingPayloads() { return null; },
+      async savePendingPayloads() { /* atomic method below is used */ },
+      async saveSessionAndPendingPayloads(sessionKey, session, pendingKey, payloads, preKeyStore) {
+        atomicCommits.push({
+          sessionKey,
+          pendingKey,
+          session,
+          payloads: structuredClone(payloads),
+          preKeyStore: preKeyStore === undefined ? undefined : structuredClone(preKeyStore),
+        });
+      },
+    };
+    const aliceManager = new P2PManager({
+      identity: alice,
+      signaling: bus.clientFor(alice.fingerprint),
+      relay: relays.asMeshRelay(relays.aliceRelay),
+    });
+    const bobManager = new P2PManager({
+      identity: bob,
+      signaling: bus.clientFor(bob.fingerprint),
+      relay: relays.asMeshRelay(relays.bobRelay),
+      storage,
+      // Service/control payloads do not create a chat row, so the callback
+      // intentionally leaves persistence to P2PManager.
+      onMessage: (_from, text) => { inbox.push(text); },
+    });
+    managers.push(aliceManager, bobManager);
+
+    await aliceManager.initialize();
+    await bobManager.initialize();
+    const bobBundle = await bobManager.getPreKeyBundle();
+    const consumedPreKeyId = bobBundle.oneTimePreKey?.keyId;
+    expect(consumedPreKeyId).toBeDefined();
+    aliceManager.registerPeerBundle(bob.fingerprint, bobBundle);
+    bobManager.registerPeerBundle(alice.fingerprint, await aliceManager.getPreKeyBundle());
+
+    // Ignore initial key/bootstrap writes; only writes after the inbound
+    // control packet are relevant to this atomicity regression.
+    saveSession.mockClear();
+    savePreKeyStore.mockClear();
+
+    const controlPayload = JSON.stringify({
+      type: 'typing',
+      chatId: 'direct-control-test',
+      senderFingerprint: alice.fingerprint,
+      recipientFingerprint: bob.fingerprint,
+      timestamp: Date.now(),
+    });
+    await aliceManager.sendMessage(bob.fingerprint, controlPayload, { requireDeliveryAck: false });
+    await waitFor(() => inbox.length === 1);
+    await waitFor(() => atomicCommits.some((entry) => entry.preKeyStore !== undefined));
+
+    const inboundCommit = atomicCommits.find((entry) => entry.preKeyStore !== undefined);
+    expect(inboundCommit).toBeDefined();
+    expect(inboundCommit!.sessionKey).toBe(`p2p:${alice.fingerprint}`);
+    expect(inboundCommit!.pendingKey).toBe(`p2p_pending:${bob.fingerprint}:${alice.fingerprint}`);
+    expect(inboundCommit!.session._p2pReceivedPacketIds).toHaveLength(1);
+    expect(inboundCommit!.preKeyStore.oneTimePreKeys.some(
+      (key: { keyId: number }) => key.keyId === consumedPreKeyId,
+    )).toBe(false);
+    expect(saveSession).not.toHaveBeenCalled();
+    expect(savePreKeyStore).not.toHaveBeenCalled();
+  });
+
   it('continues the durable outbox after ACKing the head item', async () => {
     const alice = await createAnonymousIdentity();
     const bob = await createAnonymousIdentity();
