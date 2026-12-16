@@ -160,7 +160,7 @@ export function createOrGetDirectChat(input: string): Promise<ChatItem> {
       window.dispatchEvent(new CustomEvent('nova:direct-chat-added', { detail: { fingerprint: parsed.fingerprint } }));
       window.dispatchEvent(new CustomEvent('nova:direct-chats-changed'));
     }
-    return chat;
+    return storedChat;
   });
 
   let tracked: Promise<ChatItem>;
