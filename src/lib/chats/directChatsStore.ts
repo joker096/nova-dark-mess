@@ -134,15 +134,27 @@ export function createOrGetDirectChat(input: string): Promise<ChatItem> {
       category: 'Personal',
     };
 
-    // The vault is the source of truth. Do not fall back to plaintext storage.
-    await withChatLifecycleLock(parsed.fingerprint, () =>
-      dbInstance.saveChat(`${DIRECT_CHAT_KEY_PREFIX}${parsed.fingerprint}`, chat),
-    );
+    // Re-check the encrypted index while holding the shared lock. Another
+    // tab may have created this contact after our local cache was hydrated.
+    // Without this read, a second tab could overwrite its display name or
+    // metadata with a newly synthesized placeholder record.
+    const storedChat = await withChatLifecycleLock(parsed.fingerprint, async () => {
+      const key = `${DIRECT_CHAT_KEY_PREFIX}${parsed.fingerprint}`;
+      const stored = await dbInstance.loadChat<unknown>(key);
+      if (stored !== null) {
+        if (!isDirectChat(stored, parsed.fingerprint)) {
+          throw new Error('Stored encrypted P2P contact record is invalid.');
+        }
+        return stored;
+      }
+      await dbInstance.saveChat(key, chat);
+      return chat;
+    });
     if (generation !== storeGeneration || !dbInstance.isReady()) {
       throw new Error('Encrypted vault was locked or reset while saving the P2P contact.');
     }
 
-    directChats.set(parsed.fingerprint, chat);
+    directChats.set(parsed.fingerprint, storedChat);
     storeRevision += 1;
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('nova:direct-chat-added', { detail: { fingerprint: parsed.fingerprint } }));
