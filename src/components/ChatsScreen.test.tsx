@@ -70,7 +70,7 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     expect(activeTab.style.color).toBe('var(--nova-accent-text, var(--nova-accent-color))');
     expect(activeTab.querySelector('span')?.getAttribute('style')).toContain('background-color: var(--nova-accent-color)');
     expect(screen.getByTestId('chats-mobile-nav').className).toContain('nova-glass-nav');
-    expect(screen.getByRole('button', { name: 'chats.title' }).className).toContain('h-10');
+    expect(screen.getByRole('button', { name: 'chats.title' }).className).toContain('h-11');
   });
 
   it('keeps the chat header compact with no account login or nickname text', () => {
