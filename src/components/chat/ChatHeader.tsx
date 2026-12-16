@@ -156,7 +156,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
       <div className="nova-glass-surface bg-[linear-gradient(115deg,rgba(255,255,255,0.055),transparent_48%),var(--nova-surface)]/95 backdrop-blur-2xl border border-[var(--nova-border-subtle)] rounded-[18px] px-2.5 py-1.5 flex items-center justify-between shadow-[0_12px_34px_rgba(0,0,0,0.34),inset_0_1px_0_rgba(255,255,255,0.055)] min-h-[50px]">
         {isSearchOpen ? (
           /* ACTIVE SEARCH BAR HEADER WITH WORD STEPPER & CONTROLS */
-          <div className="flex items-center gap-1.5 w-full animate-in fade-in duration-200">
+          <div className="flex min-w-0 w-full items-center gap-1.5 animate-in fade-in duration-200">
             <button
               onClick={handleCloseSearch}
               className="h-11 w-11 rounded-full bg-[var(--nova-surface-raised)]/80 hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-primary)] active:scale-95 transition cursor-pointer shrink-0"
@@ -166,7 +166,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               <ArrowLeft className="w-4 h-4" />
             </button>
 
-            <div className="flex-1 bg-[var(--nova-surface-raised)] border border-[var(--nova-accent-color,#ff4e18)]/50 focus-within:border-[var(--nova-accent-color,#ff4e18)] rounded-xl px-2.5 py-1.5 flex items-center gap-1.5 shadow-inner min-w-0">
+            <div className="flex-1 min-w-0 bg-[var(--nova-surface-raised)] border border-[var(--nova-accent-color,#ff4e18)]/50 focus-within:border-[var(--nova-accent-color,#ff4e18)] rounded-xl px-2 py-1.5 flex items-center gap-1 shadow-inner">
               <Search className="w-4 h-4 text-[var(--nova-accent-color,#ff4e18)] shrink-0" />
               <input
                 ref={searchInputRef}
@@ -190,7 +190,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                   }
                 }}
                 placeholder={t('chat.searchInChat')}
-                className="min-h-11 w-full bg-transparent text-base leading-6 text-[var(--nova-text-primary)] placeholder-white/50 focus:outline-none py-2 min-w-0"
+                className="min-h-11 w-full flex-1 bg-transparent text-base leading-6 text-[var(--nova-text-primary)] placeholder-white/50 focus:outline-none py-2 min-w-0"
               />
 
               {searchQuery && (
@@ -200,7 +200,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                     setActiveMatchIndex(0);
                     searchInputRef.current?.focus();
                   }}
-                  className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] transition cursor-pointer shrink-0"
+                  className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] transition cursor-pointer shrink-0"
                   title={t('common.close')}
                   aria-label={t('common.close')}
                 >
@@ -210,7 +210,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
 
               {/* Match counter badge */}
               {searchQuery.trim() && (
-                <span className="text-xs font-mono px-2 py-1 rounded-full bg-[var(--nova-accent-color,#ff4e18)]/20 text-[var(--nova-accent-color,#ff4e18)] shrink-0 border border-[var(--nova-accent-color,#ff4e18)]/30 font-semibold whitespace-nowrap">
+                <span className="hidden min-[380px]:inline-flex text-xs font-mono px-1.5 py-1 rounded-full bg-[var(--nova-accent-color,#ff4e18)]/20 text-[var(--nova-accent-color,#ff4e18)] shrink-0 border border-[var(--nova-accent-color,#ff4e18)]/30 font-semibold whitespace-nowrap">
                   {matchingMessages.length > 0
                     ? `${activeMatchIndex + 1}/${matchingMessages.length}`
                     : '0/0'}
@@ -266,7 +266,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
 
             <button
               onClick={handleCloseSearch}
-              className="min-h-11 px-3 py-2 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-sm font-semibold text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:scale-95 shrink-0"
+              className="min-h-11 px-2 min-[380px]:px-3 py-2 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-xs min-[380px]:text-sm font-semibold text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:scale-95 shrink-0"
             >
               {t('common.done')}
             </button>
