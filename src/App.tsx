@@ -341,12 +341,18 @@ export default function App() {
             && /^(file_meta|file_chunk|file_ack|file_resume|file_complete|file_abort)$/.test(signal.type);
 
           if (isReceipt && signal) {
-            window.dispatchEvent(new CustomEvent('nova:p2p:receipt', { detail: { peerFingerprint: fromFingerprint, signal } }));
-            return;
+            return {
+              afterCommit: () => window.dispatchEvent(
+                new CustomEvent('nova:p2p:receipt', { detail: { peerFingerprint: fromFingerprint, signal } }),
+              ),
+            };
           }
           if (isFile && signal) {
-            window.dispatchEvent(new CustomEvent('nova:p2p:file', { detail: { peerFingerprint: fromFingerprint, message: signal } }));
-            return;
+            return {
+              afterCommit: () => window.dispatchEvent(
+                new CustomEvent('nova:p2p:file', { detail: { peerFingerprint: fromFingerprint, message: signal } }),
+              ),
+            };
           }
 
           if (botsEnabled) {
