@@ -193,6 +193,36 @@ describe('FileTransferManager', () => {
     expect(manager.getIncoming(meta.transferId)).toBeUndefined();
   });
 
+  it('retries finalization when repeated metadata arrives after attachment persistence failed', async () => {
+    const send = vi.fn();
+    const sender = new FileTransferManager({ chunkSize: 4, sendToPeer: send });
+    const id = await sender.startTransfer('peer', 'retry-finalize.bin', encoder.encode('retry me'));
+    const messages = send.mock.calls.map(([, message]) => message);
+    const meta = messages.find((message) => message.type === 'file_meta')!;
+    const chunks = messages.filter((message) => message.type === 'file_chunk');
+    const onCompleteChunks = vi.fn()
+      .mockRejectedValueOnce(new Error('attachment store temporarily unavailable'))
+      .mockResolvedValue(undefined);
+    const receiver = new FileTransferManager({
+      chunkSize: 4,
+      sendToPeer: vi.fn(),
+      onCompleteChunks,
+    });
+
+    await receiver.handleIncoming('peer', meta);
+    for (const chunk of chunks) await receiver.handleIncoming('peer', chunk);
+
+    expect(onCompleteChunks).toHaveBeenCalledOnce();
+    expect(receiver.getAllTransferIds()).toContain(id);
+    expect(receiver.getIncoming(id)?.received.size).toBe(chunks.length);
+
+    await receiver.handleIncoming('peer', meta);
+
+    expect(onCompleteChunks).toHaveBeenCalledTimes(2);
+    expect(receiver.getAllTransferIds()).not.toContain(id);
+    expect(receiver.getIncoming(id)).toBeUndefined();
+  });
+
   it('waits for asynchronous durable attachment persistence before sending file_complete', async () => {
     const send = vi.fn();
     let releasePersistence!: () => void;

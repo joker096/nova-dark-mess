@@ -1,6 +1,7 @@
 import type { ChatMessage } from '../../types/messenger';
 import { chatRepository } from './chatRepository';
 import { dbInstance } from '../storage/db';
+import { withChatLifecycleLock } from '../storage/chatLifecycleLock';
 
 export function resolveIncomingDirectChatId(
   fromFingerprint: string,
@@ -29,11 +30,12 @@ function createMessageId(now: number): string {
 }
 
 /**
- * Persist a decrypted inbound P2P message before notifying any mounted screen.
- * The app-level receiver owns durability; ChatScreen is only a presentation
- * subscriber and may not be mounted while this message arrives.
+ * Persist an inbound P2P message when the caller already owns the peer's
+ * `nova-chat-lifecycle:<fingerprint>` Web Lock. P2PManager holds this lock
+ * around its onMessage callback; requesting it again here would deadlock
+ * because Web Locks are not re-entrant.
  */
-export async function persistIncomingDirectMessage(
+export async function persistIncomingDirectMessageWhileLifecycleLocked(
   chatId: string,
   fromFingerprint: string,
   text: string,
@@ -42,6 +44,19 @@ export async function persistIncomingDirectMessage(
 ): Promise<ChatMessage> {
   if (!dbInstance.isReady()) {
     throw new Error('Encrypted vault is unavailable; incoming message was not persisted.');
+  }
+  if (!chatId.trim()) {
+    throw new Error('Incoming direct message has an empty chat ID; refusing unsafe persistence.');
+  }
+
+  const contact = await dbInstance.loadChat<unknown>(`direct:${fromFingerprint}`);
+  if (
+    !contact ||
+    typeof contact !== 'object' ||
+    (contact as { id?: unknown }).id !== fromFingerprint ||
+    (contact as { type?: unknown }).type !== 'direct'
+  ) {
+    throw new Error('P2P contact has been removed; incoming message was not persisted.');
   }
 
   const createdAt = Date.now();
@@ -73,4 +88,27 @@ export async function persistIncomingDirectMessage(
     }));
   }
   return message;
+}
+
+/**
+ * Persist a decrypted inbound P2P message before notifying any mounted screen.
+ * Use this entry point when the caller does not already hold the peer
+ * lifecycle lock.
+ */
+export async function persistIncomingDirectMessage(
+  chatId: string,
+  fromFingerprint: string,
+  text: string,
+  updatedSession: unknown,
+  updatedPreKeyStore?: unknown,
+): Promise<ChatMessage> {
+  return withChatLifecycleLock(fromFingerprint, () =>
+    persistIncomingDirectMessageWhileLifecycleLocked(
+      chatId,
+      fromFingerprint,
+      text,
+      updatedSession,
+      updatedPreKeyStore,
+    ),
+  );
 }

@@ -37,6 +37,22 @@ describe('chatRepository', () => {
     expect(id in chatRepository.getHistories()).toBe(false);
   });
 
+  it('clears decrypted P2P histories without clearing demo histories', () => {
+    const directId = 'nova_pk_0123456789abcdef';
+    const demoId = MOCK_CHATS[0].id;
+    const msg = { id: 'wipe-message', text: 'private P2P history' } as unknown as ChatMessage;
+    const demoMessage = { id: 'demo-message', text: 'demo history' } as unknown as ChatMessage;
+    chatRepository.setMessages(directId, [msg]);
+    chatRepository.setMessages(demoId, [demoMessage]);
+
+    chatRepository.clearDirectHistories();
+
+    expect(chatRepository.getMessages(directId)).toEqual([]);
+    expect(directId in chatRepository.getHistories()).toBe(false);
+    expect(chatRepository.getMessages(demoId)).toEqual([demoMessage]);
+    chatRepository.deleteHistory(demoId);
+  });
+
   it('serves contact profiles', () => {
     const [id] = Object.keys(chatRepository.listProfiles());
     expect(chatRepository.getProfile(id)).toBe(chatRepository.listProfiles()[id]);

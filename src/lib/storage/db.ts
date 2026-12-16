@@ -499,24 +499,31 @@ export class EncryptedDatabase {
     session: unknown,
     pendingKey: string,
     payloads: unknown[],
+    preKeyStore?: unknown,
   ): Promise<void> {
     const db = this.db;
     const masterKey = this.masterKey;
     if (!db || !masterKey) throw new Error('DB not initialized');
     const chatWriteEpoch = this.captureChatWriteEpoch(sessionKey);
 
-    const [encryptedSession, encryptedPending] = await Promise.all([
+    const [encryptedSession, encryptedPending, encryptedPreKeys] = await Promise.all([
       encryptAESGCM(JSON.stringify(session), masterKey),
       payloads.length > 0
         ? encryptAESGCM(JSON.stringify(payloads), masterKey)
         : Promise.resolve(null),
+      preKeyStore === undefined
+        ? Promise.resolve(null)
+        : encryptAESGCM(JSON.stringify(preKeyStore), masterKey),
     ]);
     this.assertChatWriteEpoch(sessionKey, chatWriteEpoch, db, masterKey);
 
     return new Promise((resolve, reject) => {
       let tx: IDBTransaction | null = null;
       try {
-        const transaction = db.transaction([STORE_SESSIONS, STORE_SETTINGS], 'readwrite');
+        const stores = encryptedPreKeys
+          ? [STORE_SESSIONS, STORE_SETTINGS, STORE_PREKEYS]
+          : [STORE_SESSIONS, STORE_SETTINGS];
+        const transaction = db.transaction(stores, 'readwrite');
         tx = transaction;
         const updatedAt = Date.now();
         transaction.objectStore(STORE_SESSIONS).put({
@@ -534,6 +541,13 @@ export class EncryptedDatabase {
           } satisfies StoredEncryptedRecord);
         } else {
           pendingStore.delete(pendingKey);
+        }
+        if (encryptedPreKeys) {
+          transaction.objectStore(STORE_PREKEYS).put({
+            key: 'self',
+            encryptedData: encryptedPreKeys,
+            updatedAt,
+          } satisfies StoredEncryptedRecord);
         }
       } catch (error) {
         try { tx?.abort(); } catch { /* transaction may already be inactive */ }
@@ -615,6 +629,12 @@ export class EncryptedDatabase {
   /** Stores one chat list entry (encrypted). `chatId` is the record key. */
   public saveChat(chatId: string, value: unknown): Promise<void> {
     return this.putEncryptedRecord(STORE_CHATS, chatId, JSON.stringify(value));
+  }
+
+  /** Read one encrypted chat-index entry; absence means the contact is not active. */
+  public async loadChat<T>(chatId: string): Promise<T | null> {
+    const value = await this.getEncryptedRecord(STORE_CHATS, chatId);
+    return value ? (JSON.parse(value) as T) : null;
   }
 
   /** Loads every stored chat list entry, in no particular order. */

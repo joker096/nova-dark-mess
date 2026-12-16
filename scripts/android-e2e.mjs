@@ -71,22 +71,37 @@ function fail(message) {
   throw new Error(message);
 }
 
-// Capture the rendered WebView surface, not a potentially stale Android
-// framebuffer. DOM assertions and the screenshot must describe the same frame.
+// Prefer a WebView capture so screenshots correspond to the DOM under test.
+// Some headless Android images freeze the WebView renderer while leaving the
+// Activity alive; fall back to the real emulator framebuffer in that case.
+async function capturePng(wsUrl, description) {
+  try {
+    const captured = await cdpCommand(wsUrl, 'Page.captureScreenshot', {
+      format: 'png',
+      fromSurface: true,
+      captureBeyondViewport: false,
+    }, 10_000);
+    return { png: Buffer.from(captured.data, 'base64'), source: 'WebView' };
+  } catch (error) {
+    log(`WebView screenshot unavailable for ${description}: ${error.message}; falling back to adb screencap`);
+    const png = execFileSync(ADB, ['exec-out', 'screencap', '-p'], { maxBuffer: 32 * 1024 * 1024 });
+    return { png, source: 'Android emulator framebuffer' };
+  }
+}
+
+function assertPng(png, description) {
+  const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+  if (png.length < 8 || !png.subarray(0, 8).equals(signature)) {
+    fail(`Screenshot for ${description} is not a valid PNG`);
+  }
+}
+
 async function captureScreen(wsUrl, filename, description, settleMs = 1_000) {
   await sleep(settleMs);
-  const captured = await cdpCommand(wsUrl, 'Page.captureScreenshot', {
-    format: 'png',
-    fromSurface: true,
-    captureBeyondViewport: false,
-  });
-  const screenshot = Buffer.from(captured.data, 'base64');
-  const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
-  if (screenshot.length < 8 || !screenshot.subarray(0, 8).equals(pngSignature)) {
-    fail(`WebView screenshot for ${description} is not a valid PNG`);
-  }
-  writeFileSync(screenshotPath(filename), screenshot);
-  log(`captured ${description} WebView screenshot (${screenshot.length} bytes)`);
+  const captured = await capturePng(wsUrl, description);
+  assertPng(captured.png, description);
+  writeFileSync(screenshotPath(filename), captured.png);
+  log(`captured ${description} screenshot from ${captured.source} (${captured.png.length} bytes)`);
 }
 
 const PACKAGE_PATTERN = PACKAGE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -331,16 +346,10 @@ async function captureViewportScreen(wsUrl, filename, description, width, height
   if (viewport.width !== width || viewport.innerWidth !== width) {
     fail(`CDP viewport mismatch for ${width}dp: ${JSON.stringify(viewport)}`);
   }
-  const screenshot = await cdpCommand(wsUrl, 'Page.captureScreenshot', {
-    format: 'png', fromSurface: true, captureBeyondViewport: false,
-  });
-  const png = Buffer.from(screenshot.data, 'base64');
-  const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
-  if (png.length < 8 || !png.subarray(0, 8).equals(signature)) {
-    fail(`WebView screenshot for ${description} is not a valid PNG`);
-  }
-  writeFileSync(screenshotPath(filename), png);
-  log(`captured ${description} at ${viewport.width}x${viewport.height} CSS px (${png.length} bytes)`);
+  const captured = await capturePng(wsUrl, description);
+  assertPng(captured.png, description);
+  writeFileSync(screenshotPath(filename), captured.png);
+  log(`captured ${description} at ${viewport.width}x${viewport.height} CSS px from ${captured.source} (${captured.png.length} bytes)`);
 }
 
 async function main() {
@@ -634,8 +643,9 @@ async function main() {
             return rect.width > 0 && rect.height > 0;
           };
           const input = Array.from(document.querySelectorAll('[data-testid="${testId}"]')).find(isVisible);
-          if (!(input instanceof HTMLInputElement)) return false;
-          const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+          if (!(input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement)) return false;
+          const prototype = input instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+          const setter = Object.getOwnPropertyDescriptor(prototype, 'value')?.set;
           if (!setter) return false;
           setter.call(input, ${JSON.stringify(value)});
           input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -1086,16 +1096,330 @@ async function main() {
       fail(`New Conversation dialog has undersized touch targets: ${JSON.stringify(dialogLayout.smallTargets)}`);
     }
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-new-conversation.png', 'New Conversation dialog');
+    // Exercise the real "add by fingerprint or invite" path end-to-end.
+    await clickTestId('new-conversation-add-direct');
+    await waitForTestId('direct-chat-invite-input', 'direct contact fingerprint input');
+    await setInputTestId('direct-chat-invite-input', 'nova_pk_0123456789abcdef');
+    await clickTestId('direct-chat-invite-submit');
+    await waitForVisibleTestId('chat-screen', 'new P2P contact conversation');
+    const addedContactVisible = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `document.querySelector('[data-testid="chat-screen"]')?.innerText.includes('Peer abcdef') ?? false`,
+    );
+    if (!addedContactVisible) fail('new P2P contact was not opened with its fingerprint-derived identity');
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-new-direct-contact.png', 'New P2P contact opened from fingerprint');
+    // Verify the real composer inside the currently visible chat screen.
+    // Chat navigation can retain an inactive/hidden ChatScreen subtree in the
+    // DOM; a global first-match selector can therefore measure a zero-sized
+    // stale input even while the live composer is visibly rendered.
+    const composerLayout = await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const isVisible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find(isVisible);
+          if (!screen) return null;
+          const input = Array.from(screen.querySelectorAll('[data-testid="chat-message-input"]')).find((item) =>
+            (item instanceof HTMLInputElement || item instanceof HTMLTextAreaElement) && isVisible(item) && !item.disabled && !item.readOnly
+          );
+          if (!input) return null;
+          const rect = input.getBoundingClientRect();
+          const parent = input.parentElement?.getBoundingClientRect();
+          if (!parent || rect.width < 100 || rect.height < 32 || rect.right > parent.right + 1) return null;
+          return { width: rect.width, height: rect.height, right: rect.right, parentRight: parent.right };
+        })()`,
+      ),
+      'measurable composer in the visible P2P chat screen',
+      15000,
+      300,
+    );
+    if (!composerLayout) fail('Message composer did not become measurable in the visible P2P chat screen');
+    log(`visible P2P composer geometry: ${JSON.stringify(composerLayout)}`);
+    const longComposerDraft = 'A long message draft used to verify that the composer remains usable on narrow Android screens without overflowing its rounded input surface.';
+    await setInputTestId('chat-message-input', longComposerDraft);
+    const composerValue = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const visible = (element) => {
+          if (!(element instanceof HTMLElement)) return false;
+          for (let node = element; node; node = node.parentElement) {
+            const style = getComputedStyle(node);
+            if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+          }
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        };
+        const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find(visible);
+        const input = screen && Array.from(screen.querySelectorAll('[data-testid="chat-message-input"]')).find(visible);
+        return input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement ? input.value : null;
+      })()`,
+    );
+    if (composerValue !== longComposerDraft) fail('Message composer did not retain the complete long draft in the visible P2P chat');
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-composer-long-draft.png', 'Long draft in P2P message composer');
+    await setInputTestId('chat-message-input', '');
+    const collapsedComposer = await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          });
+          const input = screen?.querySelector('[data-testid="chat-message-input"]');
+          if (!(input instanceof HTMLTextAreaElement)) return null;
+          return { value: input.value, height: input.getBoundingClientRect().height };
+        })()`,
+      ),
+      'composer to collapse after clearing the long draft',
+      5000,
+      150,
+    );
+    if (collapsedComposer.value !== '' || collapsedComposer.height > 48) {
+      fail(`Composer did not collapse after clearing its draft: ${JSON.stringify(collapsedComposer)}`);
+    }
+    log(`composer collapsed after clearing the long draft: ${JSON.stringify(collapsedComposer)}`);
+    log('message composer accepted a long draft and stayed within its mobile input surface');
+
+    // Add one real message so the narrow search test covers the results state,
+    // where navigation and filtering controls used to squeeze the input field.
+    const searchFixture = 'needle compact search match';
+    await setInputTestId('chat-message-input', searchFixture);
+    const enterHandled = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        });
+        const input = screen?.querySelector('[data-testid="chat-message-input"]');
+        if (!(input instanceof HTMLTextAreaElement)) return false;
+        const event = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+        input.dispatchEvent(event);
+        return event.defaultPrevented;
+      })()`,
+    );
+    if (!enterHandled) fail('Enter did not submit the search fixture from the Android composer');
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).some((screen) =>
+          screen.getBoundingClientRect().width > 0 &&
+          screen.innerText.includes('needle compact search match')
+        )`,
+      ),
+      'search fixture message to appear in the P2P conversation',
+      10000,
+      200,
+    );
+    log('Android composer Enter submitted a real message for the narrow search results scenario');
+
+    // The earlier responsive screenshot loop leaves a CDP metrics override
+    // for 412px active. Android WebView can ignore a second CDP width change,
+    // so narrow-search coverage must resize the real virtual display as above.
+    let narrowSearchLayout = null;
+    try {
+      const narrowSearchDisplay = setDisplayViewport(320, 842, originalDisplay.density);
+      await cdpCommand(targets.webSocketDebuggerUrl, 'Emulation.clearDeviceMetricsOverride');
+      await sleep(1200);
+      const actualSearchViewport = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        '({ width: document.documentElement.clientWidth, innerWidth, innerHeight })',
+      );
+      if (
+        actualSearchViewport.width !== narrowSearchDisplay.expectedCssWidth ||
+        actualSearchViewport.innerWidth !== narrowSearchDisplay.expectedCssWidth
+      ) {
+        fail(
+          `Android WebView did not enter the 320dp search viewport: expected ${narrowSearchDisplay.expectedCssWidth} CSS px, got ${JSON.stringify(actualSearchViewport)}`,
+        );
+      }
+      log(`narrow in-chat search uses real Android display viewport: ${JSON.stringify(actualSearchViewport)}`);
+      await cdpCommand(targets.webSocketDebuggerUrl, 'Emulation.setTouchEmulationEnabled', { enabled: true });
+    await clickTestId('chat-search-open');
+    await waitForTestId('chat-search-input', 'in-chat search input at 320px');
+    await setInputTestId('chat-search-input', 'needle');
+    narrowSearchLayout = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const input = Array.from(document.querySelectorAll('[data-testid="chat-search-input"]')).find((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        });
+        const shell = input?.closest('.nova-glass-surface');
+        if (!input || !shell) return null;
+        const inputRect = input.getBoundingClientRect();
+        const shellRect = shell.getBoundingClientRect();
+        const header = shell.parentElement;
+        const headerRect = header?.getBoundingClientRect();
+        if (!headerRect) return null;
+        const bounds = (selector) => {
+          const element = document.querySelector(selector);
+          if (!(element instanceof HTMLElement)) return null;
+          const rect = element.getBoundingClientRect();
+          const style = getComputedStyle(element);
+          return {
+            display: style.display,
+            width: Math.round(rect.width),
+            left: Math.round(rect.left),
+            right: Math.round(rect.right),
+          };
+        };
+        return {
+          viewportWidth: window.innerWidth,
+          documentWidth: document.documentElement.clientWidth,
+          inputWidth: Math.round(inputRect.width),
+          inputLeft: Math.round(inputRect.left),
+          inputRight: Math.round(inputRect.right),
+          headerLeft: Math.round(headerRect.left),
+          headerRight: Math.round(headerRect.right),
+          headerWidth: Math.round(headerRect.width),
+          shellLeft: Math.round(shellRect.left),
+          shellRight: Math.round(shellRect.right),
+          shellClientWidth: shell.clientWidth,
+          shellScrollWidth: shell.scrollWidth,
+          wideStepper: bounds('[data-testid="chat-search-wide-stepper"]'),
+          wideFilter: bounds('[data-testid="chat-search-wide-filter"]'),
+          wideDone: bounds('[data-testid="chat-search-wide-done"]'),
+          compactOptions: bounds('[data-testid="chat-search-compact-options"]'),
+        };
+      })()`,
+    );
+    if (
+      !narrowSearchLayout ||
+      narrowSearchLayout.inputWidth < 80 ||
+      narrowSearchLayout.headerLeft < -1 ||
+      narrowSearchLayout.headerRight > narrowSearchLayout.viewportWidth + 1 ||
+      narrowSearchLayout.shellLeft < narrowSearchLayout.headerLeft - 1 ||
+      narrowSearchLayout.shellRight > narrowSearchLayout.headerRight + 1 ||
+      narrowSearchLayout.inputLeft < narrowSearchLayout.shellLeft ||
+      narrowSearchLayout.inputRight > narrowSearchLayout.shellRight + 1 ||
+      narrowSearchLayout.shellRight > narrowSearchLayout.viewportWidth + 1 ||
+      narrowSearchLayout.shellScrollWidth > narrowSearchLayout.shellClientWidth + 1 ||
+      narrowSearchLayout.wideStepper?.display !== 'none' ||
+      narrowSearchLayout.wideFilter?.display !== 'none' ||
+      narrowSearchLayout.wideDone?.display !== 'none' ||
+      narrowSearchLayout.compactOptions?.display === 'none'
+    ) {
+      fail(`In-chat search header overflows at 320px: ${JSON.stringify(narrowSearchLayout)}`);
+    }
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-chat-search-320.png', 'In-chat search at 320px viewport');
+    await clickTestId('chat-search-compact-options');
+    await waitForTestId('chat-search-compact-menu', 'compact search controls at 320px');
+    const compactMenuState = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const menu = Array.from(document.querySelectorAll('[data-testid="chat-search-compact-menu"]')).find((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        });
+        if (!menu) return null;
+        return {
+          counter: menu.querySelector('[role="status"]')?.textContent?.trim() ?? '',
+          previousDisabled: menu.querySelector('[data-testid="chat-search-compact-prev"]')?.disabled ?? true,
+          nextDisabled: menu.querySelector('[data-testid="chat-search-compact-next"]')?.disabled ?? true,
+          filterPressed: menu.querySelector('[data-testid="chat-search-compact-filter"]')?.getAttribute('aria-pressed') ?? null,
+        };
+      })()`,
+    );
+    if (
+      compactMenuState?.counter !== '1/1' ||
+      compactMenuState.previousDisabled ||
+      compactMenuState.nextDisabled ||
+      compactMenuState.filterPressed !== 'false'
+    ) {
+      fail(`Compact search controls are not usable with a matching result: ${JSON.stringify(compactMenuState)}`);
+    }
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-chat-search-320.png', 'In-chat search at 320px with result controls');
+    await clickTestId('chat-search-compact-next');
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `!Array.from(document.querySelectorAll('[data-testid="chat-search-compact-menu"]')).some((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        })`,
+      ),
+      'compact search menu to close after choosing the next match',
+      5000,
+      150,
+    );
+    await clickTestId('chat-search-compact-options');
+    await waitForTestId('chat-search-compact-menu', 'compact search filter control');
+    await clickTestId('chat-search-compact-filter');
+    await clickTestId('chat-search-compact-options');
+    await waitForTestId('chat-search-compact-menu', 'reopened compact search controls after filtering');
+    const filterPressed = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `document.querySelector('[data-testid="chat-search-compact-filter"]')?.getAttribute('aria-pressed') === 'true'`,
+    );
+    if (!filterPressed) fail('compact search filter did not toggle into filtered-results mode');
+    const resultNavigatorLayout = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const panel = document.querySelector('[data-testid="chat-search-result-navigator"]');
+        if (!(panel instanceof HTMLElement)) return null;
+        const panelRect = panel.getBoundingClientRect();
+        const buttons = Array.from(panel.querySelectorAll('button')).map((button) => {
+          const rect = button.getBoundingClientRect();
+          return {
+            width: Math.round(rect.width),
+            left: Math.round(rect.left),
+            right: Math.round(rect.right),
+            text: button.textContent?.trim() ?? '',
+          };
+        });
+        return {
+          width: Math.round(panelRect.width),
+          clientWidth: panel.clientWidth,
+          scrollWidth: panel.scrollWidth,
+          buttons,
+          buttonsInside: buttons.every((button) => button.left >= panelRect.left - 1 && button.right <= panelRect.right + 1),
+        };
+      })()`,
+    );
+    if (
+      !resultNavigatorLayout ||
+      resultNavigatorLayout.scrollWidth > resultNavigatorLayout.clientWidth + 1 ||
+      !resultNavigatorLayout.buttonsInside ||
+      resultNavigatorLayout.buttons.length !== 2 ||
+      resultNavigatorLayout.buttons.some((button) => button.width < 96)
+    ) {
+      fail(`Search result navigator overflows or compresses controls at 320px: ${JSON.stringify(resultNavigatorLayout)}`);
+    }
+    log(`320px search result navigator geometry: ${JSON.stringify(resultNavigatorLayout)}`);
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-chat-search-320-filtered.png', 'Filtered search at 320px');
     await cdpEvaluate(
       targets.webSocketDebuggerUrl,
-      `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`,
+      `(() => {
+        const input = document.querySelector('[data-testid="chat-search-input"]');
+        if (!(input instanceof HTMLInputElement)) return false;
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        return true;
+      })()`,
     );
     await waitFor(
-      () => cdpEvaluate(targets.webSocketDebuggerUrl, `!document.querySelector('[data-testid="new-conversation-dialog"]')`),
-      'New Conversation dialog to close on Escape',
-      10000,
+      () => cdpEvaluate(targets.webSocketDebuggerUrl, `!document.querySelector('[data-testid="chat-search-input"]') || getComputedStyle(document.querySelector('[data-testid="chat-search-input"]')).display === 'none'`),
+      'in-chat search to close on Escape',
+      5000,
+      150,
     );
-    log('New Conversation dialog closes on Escape');
+    } finally {
+      // Restore both CDP and Android's real display configuration even when
+      // the geometry assertion or a compact-control interaction fails.
+      await cdpCommand(targets.webSocketDebuggerUrl, 'Emulation.clearDeviceMetricsOverride').catch(() => undefined);
+      restoreDisplayConfiguration(originalDisplay);
+      await sleep(1000);
+    }
+    log(`in-chat search fits 320px viewport with matching results and compact navigation/filter: ${JSON.stringify(narrowSearchLayout)}`);
+    log('new P2P contact was created from a fingerprint, persisted, and opened in its personal chat');
     assertNoCrashes('onboarding and main chat UI');
     assertProcessAlive(pid, 'onboarding and main chat UI');
 
@@ -1163,7 +1487,20 @@ async function main() {
       await sleep(120);
     }
     await waitForVisibleTestId('chats-screen', 'main chats list after successful PIN unlock', 45000);
-    await waitForVisibleTestId('chats-empty-state', 'empty chats list remains after PIN unlock', 15000);
+    const persistedDirectChatTestId = 'chat-row-nova_pk_0123456789abcdef';
+    await waitForVisibleTestId(
+      persistedDirectChatTestId,
+      'previously created P2P contact restored from the encrypted vault after PIN unlock',
+      15000,
+    );
+    const persistedDirectChatVisible = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `document.querySelector('[data-testid="${persistedDirectChatTestId}"]')?.innerText.includes('Peer abcdef') ?? false`,
+    );
+    if (!persistedDirectChatVisible) {
+      fail('P2P contact was not restored with its fingerprint-derived identity after PIN unlock');
+    }
+    log('PIN unlock restored the previously created P2P contact from the encrypted vault');
     // The ChatsScreen test IDs can exist in a stale/hidden subtree while the
     // visible mobile Suspense boundary is still showing ScreenFallback. Require
     // the actual interactive search/header surface and reject a visible loader
@@ -1206,6 +1543,7 @@ async function main() {
       fail(`chats search field is too narrow after PIN unlock: ${JSON.stringify(restoredSurface)}`);
     }
     log(`PIN unlock restored the interactive chats surface: ${JSON.stringify(restoredSurface)}`);
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-p2p-contact-restored-after-pin.png', 'P2P contact restored after PIN unlock');
     // Exercise the search field itself after the cold-start restore: typing
     // must update the controlled input and its clear action must reset it.
     const searchTarget = await waitFor(
@@ -1285,12 +1623,11 @@ async function main() {
     // Android touch is swallowed by the first focus transition. Re-focus the
     // WebView through a non-interactive gap in the Chats header before testing
     // the search input itself.
-    const pageHasNativeFocus = await cdpEvaluate(
-      targets.webSocketDebuggerUrl,
-      'document.hasFocus()',
-    );
-    if (!pageHasNativeFocus) {
-      const focusPrimeTarget = await cdpEvaluate(
+    // document.hasFocus() can remain true while Android's native WebView
+    // view has lost window focus after a cold Activity restart. Prime native
+    // focus unconditionally before tapping an input; the DOM focus flag alone
+    // is not a reliable proxy for Android's view focus.
+    const focusPrimeTarget = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
         `(() => {
           const visible = (element) => {
@@ -1321,13 +1658,12 @@ async function main() {
       const primeY = Math.round(focusPrimeTarget.y * inputScale) + topInsetPx;
       adb(['shell', 'input', 'tap', String(primeX), String(primeY)]);
       log(`primed native WebView focus through the non-interactive Chats header at ${primeX},${primeY}`);
-      await waitFor(
-        () => cdpEvaluate(targets.webSocketDebuggerUrl, 'document.hasFocus()'),
-        'foreground WebView to regain native focus after PIN unlock',
-        5000,
-        250,
-      );
-    }
+    await waitFor(
+      () => cdpEvaluate(targets.webSocketDebuggerUrl, 'document.hasFocus()'),
+      'foreground WebView to regain native focus after PIN unlock',
+      5000,
+      250,
+    );
 
     const nativeTapX = Math.round(searchTarget.x * inputScale);
     log(`Android display mapping: ${JSON.stringify({ display: originalDisplay, densityScale: inputScale, statusBarFrame: statusBarLine.trim(), topInsetPx })}`);

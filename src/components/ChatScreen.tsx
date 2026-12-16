@@ -404,7 +404,10 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             let failure: unknown;
             try {
               const wire = wrapGroupPayload(payload);
-              const delivered = p2pManager ? await p2pManager.sendMessage(peer, wire) : false;
+              const delivered = p2pManager ? await p2pManager.sendMessage(peer, wire, {
+                requireDeliveryAck: false,
+                resolveWhenQueued: true,
+              }) : false;
               if (delivered) return;
             } catch (error) {
               failure = error;
@@ -500,7 +503,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         }
         // sendMessage durably queues payloads when another flush is in flight;
         // the receiver's file_ack/file_complete messages confirm actual receipt.
-        await p2pManager.sendMessage(peerFingerprint, JSON.stringify(message));
+        await p2pManager.sendMessage(peerFingerprint, JSON.stringify(message), { requireDeliveryAck: false });
       },
       onProgress: (progress) => {
         if (!isChatMountedRef.current || activeChatIdRef.current !== chatId) return;
@@ -898,7 +901,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           if (!p2pManager) return;
           try {
             // Реальная P2P-доставка квитанции (шифруется как ratchet-сообщение).
-            await p2pManager.sendMessage(peerFingerprint, JSON.stringify(signal));
+            await p2pManager.sendMessage(peerFingerprint, JSON.stringify(signal), { requireDeliveryAck: false });
           } catch {
             /* квитанции fire-and-forget: ошибка доставки не критична */
           }
@@ -1262,8 +1265,10 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       }
     };
 
-    const onReceipt = (event: CustomEvent<{ signal: ReceiptSignal }>) => {
-      void receiptManager.handleIncoming(event.detail.signal);
+    const onReceipt = (event: CustomEvent<{ peerFingerprint: string; signal: ReceiptSignal }>) => {
+      // The peer fingerprint comes from the authenticated ratchet envelope,
+      // not from the sender-controlled receipt payload.
+      receiptManager.handleIncoming(event.detail.signal, event.detail.peerFingerprint, chatId);
     };
 
     const onFile = (event: CustomEvent<{ peerFingerprint: string; message: FileTransferMessage }>) => {
@@ -1556,7 +1561,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     } catch {
       void 0;
     }
-    return 'neon-nebula';
+    return 'minimal-noir';
   });
   const [wallpaperIntensity, setWallpaperIntensity] = useState<number>(() => {
     try {
@@ -1740,7 +1745,19 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const swipeOffsetRef = useRef(0);
   const swipingMsgIdRef = useRef<string | null>(null);
   const isDraggingRef = useRef(false);
-  const mainInputRef = useRef<HTMLInputElement>(null);
+  const mainInputRef = useRef<HTMLTextAreaElement>(null);
+
+  // Recalculate the composer after every controlled value change, including
+  // programmatic clears after send/schedule and draft restoration on chat switch.
+  // Without this, a long draft leaves the textarea stuck at its expanded height.
+  useLayoutEffect(() => {
+    const textarea = mainInputRef.current;
+    if (!textarea) return;
+    textarea.style.height = 'auto';
+    const contentHeight = textarea.scrollHeight;
+    textarea.style.height = `${Math.min(contentHeight, 144)}px`;
+    textarea.style.overflowY = contentHeight > 144 ? 'auto' : 'hidden';
+  }, [inputText, chatId]);
 
 const longPressTimerRef = useRef<number | null>(null);
   const isLongPressFiredRef = useRef(false);
@@ -5216,38 +5233,38 @@ const longPressTimerRef = useRef<number | null>(null);
 
       {/* FLOATING IN-CHAT SEARCH MATCH NAVIGATOR */}
       {isSearchOpen && searchQuery.trim() && matchingMessages.length > 0 && (
-        <div className="mx-4 mb-2 z-20 flex items-center justify-between bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-accent-color,#ff4e18)]/40 rounded-2xl px-3.5 py-2 shadow-2xl shadow-black/80 animate-in fade-in slide-in-from-bottom-2 shrink-0">
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="w-6 h-6 rounded-full bg-[var(--nova-accent-color,#ff4e18)]/20 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0">
-              <Search className="w-3.5 h-3.5" />
+        <div data-testid="chat-search-result-navigator" className="mx-4 mb-2 z-20 flex shrink-0 flex-col items-stretch gap-2 rounded-2xl border border-[var(--nova-accent-color,#ff4e18)]/40 bg-[var(--nova-surface)]/95 px-3 py-2 shadow-2xl shadow-black/80 backdrop-blur-xl animate-in fade-in slide-in-from-bottom-2 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-2">
+            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color,#ff4e18)]/20 text-[var(--nova-accent-color,#ff4e18)]">
+              <Search className="h-3.5 w-3.5" />
             </div>
-            <div className="flex flex-col min-w-0">
-              <span className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">
+            <div className="flex min-w-0 flex-1 flex-col">
+              <span className="truncate text-xs font-semibold text-[var(--nova-text-primary)]">
                 Word: <span className="text-[var(--nova-accent-color,#ff4e18)]">&quot;{searchQuery}&quot;</span>
               </span>
-              <span className="text-[11px] text-[var(--nova-text-muted)]">
+              <span className="truncate text-[11px] text-[var(--nova-text-muted)]">
                 Match {activeMatchIndex + 1} of {matchingMessages.length} •{' '}
                 {searchFilterMode === 'filtered' ? 'Filtered view' : 'In conversation stream'}
               </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="grid shrink-0 grid-cols-2 gap-1.5 sm:flex">
             <button
               onClick={handlePrevMatch}
-              className="min-h-11 px-3 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center gap-1 text-xs font-medium transition cursor-pointer active:scale-95"
+              className="flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-lg bg-[var(--nova-overlay-weak)] px-2 text-xs font-medium text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] cursor-pointer active:scale-95 sm:px-3"
               title={t('common.previous')}
             >
-              <ChevronUp className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)]" />
-              <span className="text-[12px] font-semibold">{t('common.previous')}</span>
+              <ChevronUp className="h-3.5 w-3.5 shrink-0 text-[var(--nova-accent-color,#ff4e18)]" />
+              <span className="truncate text-[12px] font-semibold">{t('common.previous')}</span>
             </button>
             <button
               onClick={handleNextMatch}
-              className="min-h-11 px-3 rounded-lg bg-[var(--nova-accent-color,#ff4e18)]/20 hover:bg-[var(--nova-accent-color,#ff4e18)]/30 border border-[var(--nova-accent-color,#ff4e18)]/40 text-[var(--nova-accent-color,#ff4e18)] flex items-center gap-1 text-xs font-medium transition cursor-pointer active:scale-95"
+              className="flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-lg border border-[var(--nova-accent-color,#ff4e18)]/40 bg-[var(--nova-accent-color,#ff4e18)]/20 px-2 text-xs font-medium text-[var(--nova-accent-color,#ff4e18)] transition hover:bg-[var(--nova-accent-color,#ff4e18)]/30 cursor-pointer active:scale-95 sm:px-3"
               title={t('common.next')}
             >
-              <span className="text-[12px] font-semibold">{t('common.next')}</span>
-              <ChevronDown className="w-3.5 h-3.5" />
+              <span className="truncate text-[12px] font-semibold">{t('common.next')}</span>
+              <ChevronDown className="h-3.5 w-3.5 shrink-0" />
             </button>
           </div>
         </div>
@@ -5563,10 +5580,10 @@ const longPressTimerRef = useRef<number | null>(null);
             <span className="text-xs line-through">S</span>
           </button>
 
-          <div className="nova-chat-input flex-1 bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] focus-within:border-[var(--nova-accent-color,#ff4e18)]/60 rounded-full pl-4 pr-1.5 py-1.5 flex items-center transition shadow-md min-w-0">
-            <input
+          <div className="nova-chat-input flex-1 bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] focus-within:border-[var(--nova-accent-color,#ff4e18)]/60 rounded-2xl pl-4 pr-1.5 py-2 flex items-center transition shadow-md min-w-0">
+            <textarea
               ref={mainInputRef}
-              type="text"
+              rows={1}
               value={inputText}
               onChange={(e) => {
                 const val = e.target.value;
@@ -5579,11 +5596,9 @@ const longPressTimerRef = useRef<number | null>(null);
                 }
               }}
               onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  if (commandMenuOpen) {
-                    e.preventDefault();
-                    return;
-                  }
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  if (commandMenuOpen) return;
                   handleSendMessage();
                 }
                 if (e.key === '/' && !inputText && !commandMenuOpen && botId) {
@@ -5601,8 +5616,9 @@ const longPressTimerRef = useRef<number | null>(null);
                 }
               }}
               placeholder={replyingTo ? t('chat.replyingToName', { name: replyingTo.senderId === 'me' ? t('common.you') : profile.name }) : t('chat.typeMessage')}
+              data-testid="chat-message-input"
               data-inline-focus
-              className="w-full bg-transparent text-sm text-[color:var(--nova-text-primary)] placeholder-[color:var(--nova-text-muted)] focus:outline-none py-1 min-w-0"
+              className="w-full max-h-36 resize-none overflow-y-hidden bg-transparent text-sm leading-5 text-[color:var(--nova-text-primary)] placeholder-[color:var(--nova-text-muted)] focus:outline-none py-1 min-w-0"
             />
             {commandMenuOpen && botCommands?.length && (
               <CommandMenu

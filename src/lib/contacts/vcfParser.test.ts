@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseVCF, matchContactsWithChats, ParsedContact } from './vcfParser';
+import { parseVCF, matchContactsWithChats, mergeImportedContacts, ParsedContact } from './vcfParser';
 
 describe('VCF Parser', () => {
   const sampleVCF3 = `BEGIN:VCARD
@@ -76,6 +76,24 @@ END:VCARD`;
     expect(result.contacts[0].name).toBe('Long Name That Gets Folded Across Multiple Lines');
   });
 
+  it('prefers FN over an earlier structured N field', () => {
+    const result = parseVCF(`BEGIN:VCARD
+VERSION:3.0
+N:Doe;John;;;
+FN:John Doe
+TEL:+1-555-123-4567
+END:VCARD`);
+    expect(result.contacts[0].name).toBe('John Doe');
+  });
+
+  it('formats the structured N field when FN is absent', () => {
+    const result = parseVCF(`BEGIN:VCARD
+VERSION:3.0
+N:Doe;John;Quincy;Dr.;Jr.
+END:VCARD`);
+    expect(result.contacts[0].name).toBe('Dr. John Quincy Doe Jr.');
+  });
+
   it('generates nickname from name when not provided', () => {
     const vcf = `BEGIN:VCARD
 VERSION:3.0
@@ -104,6 +122,31 @@ END:VCARD`;
     expect(result.errors).toContain('No valid vCard found in file');
   });
 
+  it('reports non-vCard text instead of silently returning an empty result', () => {
+    const result = parseVCF('This file does not contain a vCard.');
+    expect(result.contacts).toHaveLength(0);
+    expect(result.errors).toContain('No valid vCard found in file');
+  });
+
+  it('reports vCards that have neither a display name nor a phone number', () => {
+    const result = parseVCF(`BEGIN:VCARD
+VERSION:3.0
+EMAIL:missing-identity@example.com
+END:VCARD`);
+    expect(result.contacts).toHaveLength(0);
+    expect(result.errors).toContain('Skipped vCard without a name or phone number');
+  });
+
+  it('keeps phone-only vCards displayable and persistable', () => {
+    const result = parseVCF(`BEGIN:VCARD
+VERSION:3.0
+TEL:+1-555-123-4567
+END:VCARD`);
+    expect(result.contacts).toEqual([
+      expect.objectContaining({ name: '+15551234567', phone: '+15551234567' }),
+    ]);
+  });
+
   it('cleans phone numbers correctly', () => {
     const vcf = `BEGIN:VCARD
 VERSION:3.0
@@ -112,6 +155,36 @@ TEL:+1 (555) 123-4567
 END:VCARD`;
     const result = parseVCF(vcf);
     expect(result.contacts[0].phone).toBe('+15551234567');
+  });
+});
+
+describe('Imported contact merging', () => {
+  it('deduplicates by normalized phone or email, including duplicates in one file', () => {
+    const existing: ParsedContact[] = [{ name: 'Alice', phone: '+1 (555) 123-4567' }];
+    const incoming: ParsedContact[] = [
+      { name: 'Alice Duplicate', phone: '+15551234567' },
+      { name: 'Bob', email: 'BOB@example.com' },
+      { name: 'Robert', email: 'bob@example.com' },
+      { name: 'Charlie', phone: '+442079460958' },
+    ];
+    expect(mergeImportedContacts(existing, incoming)).toEqual([
+      existing[0],
+      incoming[1],
+      incoming[3],
+    ]);
+  });
+
+  it('does not collapse same-name contacts with different phone numbers', () => {
+    const first = { name: 'Alex', phone: '+10000000001' };
+    const second = { name: 'Alex', phone: '+10000000002' };
+    expect(mergeImportedContacts([first], [second])).toEqual([first, second]);
+  });
+
+  it('uses the name as a fallback only when both contacts lack phone and email', () => {
+    expect(mergeImportedContacts(
+      [{ name: 'Sam' }],
+      [{ name: ' sam ' }, { name: 'Sam', phone: '+123' }],
+    )).toEqual([{ name: 'Sam' }, { name: 'Sam', phone: '+123' }]);
   });
 });
 

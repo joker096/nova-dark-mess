@@ -124,6 +124,7 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
             )}
             <button
               type="submit"
+              data-testid="direct-chat-invite-submit"
               disabled={savingDirectChat || !directChatInput.trim()}
               className="min-h-11 w-full rounded-xl bg-[var(--nova-accent-color)] px-4 py-2 text-sm font-semibold text-[var(--nova-on-accent)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
             >
@@ -155,6 +156,7 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
                 onClick={() => { setAddingDirectChat(true); setDirectChatError(null); }}
                 className="flex min-h-11 w-full items-center gap-3 rounded-xl border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/10 p-3 text-left text-sm font-semibold text-[var(--nova-text-primary)] transition hover:bg-[var(--nova-accent-color)]/15"
                 aria-label={directChatLabel}
+                data-testid="new-conversation-add-direct"
               >
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)]">
                   <Fingerprint className="h-4 w-4" aria-hidden="true" />
@@ -180,7 +182,8 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
               <button
                 type="button"
                 onClick={() => {
-                  close();
+                  // Keep the input mounted while the native picker is open.
+                  // Closing here would unmount it before Android dispatches change.
                   document.getElementById('vcf-file-input')?.click();
                 }}
                 className="flex min-h-11 w-full items-center gap-3 rounded-xl bg-[var(--nova-surface-high)] p-3 text-left text-sm font-semibold text-[var(--nova-text-primary)] transition hover:bg-[var(--nova-overlay-medium)]"
@@ -199,9 +202,13 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
               accept=".vcf"
               className="hidden"
               onChange={(event) => {
-                const file = event.target.files?.[0];
-                if (file) onImportVCF(file);
-                event.target.value = '';
+                const input = event.currentTarget;
+                const file = input.files?.[0];
+                input.value = '';
+                if (file) {
+                  onImportVCF(file);
+                  close();
+                }
               }}
             />
 

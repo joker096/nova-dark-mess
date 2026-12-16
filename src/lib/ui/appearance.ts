@@ -38,33 +38,34 @@ export function saveFabSide(side: FabSide): void {
 }
 
 export const ACCENT_COLORS: Record<'default' | 'sapphire' | 'amethyst' | 'emerald', string> = {
-  default: '#326c70',
+  default: '#76263f',
   sapphire: '#668da0',
   amethyst: '#b77a4b',
   emerald: '#54836d',
 };
 
 const LIGHT_ACCENT_COLORS: Record<string, string> = {
-  '#326c70': '#28585b',
+  '#76263f': '#682238',
   '#668da0': '#416e82',
   '#b77a4b': '#98653f',
   '#54836d': '#3d6c55',
 };
 
 const DARK_ACCENT_TEXT_COLORS: Record<string, string> = {
-  '#326c70': '#83b3ae',
+  '#76263f': '#d4b69f',
   '#668da0': '#a0c5d0',
   '#b77a4b': '#e0a46b',
   '#54836d': '#8fbd9e',
 };
 
-// Normalize previously saved rose presets so an app update cannot restore
-// the retired pink accent behind the user's back.
+// Migrate the retired teal default and old rose presets to the new burgundy
+// brand accent. Other deliberate palette choices remain available.
 const LEGACY_ACCENT_COLORS: Record<string, string> = {
+  '#326c70': ACCENT_COLORS.default,
   '#c13d62': ACCENT_COLORS.default,
   '#f472b6': ACCENT_COLORS.amethyst,
-  '#a52e50': '#28585b',
-  '#db2777': '#98653f',
+  '#a52e50': ACCENT_COLORS.default,
+  '#db2777': ACCENT_COLORS.default,
 };
 
 let selectedTheme: AppTheme = 'dark';

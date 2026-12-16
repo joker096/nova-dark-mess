@@ -62,11 +62,20 @@ describe('P2PManager re-keying after edit/delete', () => {
     await waitFor(() => bobInbox.length === 1);
     expect(bobInbox[0]).toBe('original message');
 
-    // A session with a known bundle can always be re-keyed.
+    // A reset must wait until the first message's authenticated ACK has
+    // cleared its durable outbox entry; otherwise the ACK would be encrypted
+    // against the session being replaced.
+    const alicePeer = (aliceManager as unknown as {
+      peers: Map<string, { pendingPayloads: unknown[] }>;
+    }).peers.get(bob.fingerprint);
+    await waitFor(() => alicePeer?.pendingPayloads.length === 0);
+
+    // A session with a known bundle and no undelivered ciphertext can re-key.
     expect(await aliceManager.rekeyAllSessions()).toBe(1);
 
     await aliceManager.sendMessage(bob.fingerprint, 'message after delete');
-    await waitFor(() => bobInbox.length === 2);
+    await waitFor(() => bobInbox.length === 2 || bobErrors.length > 0);
+    expect(bobErrors.map((error) => error.message)).toEqual([]);
     expect(bobInbox[1]).toBe('message after delete');
 
     // Replaying the reset header must not roll Bob's keys backwards.
@@ -84,8 +93,11 @@ describe('P2PManager re-keying after edit/delete', () => {
       sealed: true,
       payload: resetPayload,
     });
-    await waitFor(() => bobErrors.length === 1);
-    expect(bobErrors[0].message).toMatch(/stale session reset/i);
+    // The exact reset ciphertext was already committed. Durable packet-ID
+    // deduplication takes precedence over stale-generation validation and must
+    // acknowledge the retry without publishing the message a second time.
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(bobErrors).toHaveLength(0);
     expect(bobInbox).toHaveLength(2);
 
     await bobManager.sendMessage(alice.fingerprint, 'reply after re-key');

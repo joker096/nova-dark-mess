@@ -21,6 +21,7 @@ import { P2PConnectionState, P2PMessengerChannel } from './webrtc';
 import { P2PSignalingClient, SignalingMessage } from './signaling';
 import { MeshRelay } from './relay';
 import { TransportManager } from '../network/TransportManager';
+import { withChatLifecycleLock } from '../storage/chatLifecycleLock';
 
 export interface P2PStorage {
   loadPreKeyStore<T>(owner: string): Promise<T | null>;
@@ -33,8 +34,11 @@ export interface P2PStorage {
     session: unknown,
     pendingKey: string,
     payloads: RatchetMessagePayload[],
+    preKeyStore?: PreKeyStoreState,
   ): Promise<void>;
   loadPendingPayloads?(peerFingerprint: string): Promise<RatchetMessagePayload[] | null>;
+  /** True only while the encrypted direct-chat index still contains this peer. */
+  isPeerContactActive?(peerFingerprint: string): Promise<boolean>;
   savePendingPayloads?(peerFingerprint: string, payloads: RatchetMessagePayload[]): Promise<void>;
 }
 
@@ -50,19 +54,21 @@ export interface PreKeyStoreState {
   pqKemSecretKey?: string;
 }
 
+type P2PMessageHandlerResult = boolean | void | { afterCommit?: () => void | Promise<void> };
+
 export interface P2PManagerOptions {
   identity: UserIdentity;
   signalingUrl?: string;
   signaling?: P2PSignalingClient;
   storage?: P2PStorage;
   relay?: MeshRelay;
-  /** Return true only when the updated ratchet session was durably committed with the message. */
+  /** Return true when the callback durably committed the message, or defer side effects until the ratchet commit succeeds. */
   onMessage?: (
     fromFingerprint: string,
     plaintext: string,
     updatedSession: RatchetState,
     updatedPreKeyStore?: PreKeyStoreState,
-  ) => boolean | void | Promise<boolean | void>;
+  ) => P2PMessageHandlerResult | Promise<P2PMessageHandlerResult>;
   onPeerStateChange?: (state: P2PConnectionState) => void;
   onError?: (error: Error, peerFingerprint?: string) => void;
   /** Cached prekey bundles older than this are refreshed before re-keying. */
@@ -110,6 +116,22 @@ const ONE_TIME_PREKEY_COUNT = 100;
 const DEFAULT_BUNDLE_MAX_AGE_MS = 5 * 60 * 1000;
 const BUNDLE_REFRESH_TIMEOUT_MS = 2000;
 const MAX_PREVIOUS_SIGNED_PREKEYS = 2;
+const MAX_RECEIVED_PACKET_IDS = 4096;
+
+function getRatchetPacketId(payload: RatchetMessagePayload): string {
+  return `${payload.senderFingerprint}|${payload.recipientFingerprint}|${payload.ephemeralPublicKey}|${payload.sequenceNumber}`;
+}
+
+function parseDeliveryAck(plaintext: string): { type: 'p2p_delivery_ack'; packetId: string } | null {
+  try {
+    const value = JSON.parse(plaintext) as { type?: unknown; packetId?: unknown };
+    return value.type === 'p2p_delivery_ack' && typeof value.packetId === 'string' && value.packetId.length > 0
+      ? { type: 'p2p_delivery_ack', packetId: value.packetId }
+      : null;
+  } catch {
+    return null;
+  }
+}
 
 export class P2PManager {
   private readonly identity: UserIdentity;
@@ -119,12 +141,7 @@ export class P2PManager {
   private readonly transportManager?: TransportManager;
   private iceServers?: RTCIceServer[];
   private icePolicy: 'direct' | 'relay-only';
-  private readonly onMessage?: (
-    from: string,
-    plaintext: string,
-    updatedSession: RatchetState,
-    updatedPreKeyStore?: PreKeyStoreState,
-  ) => boolean | void | Promise<boolean | void>;
+  private readonly onMessage?: P2PManagerOptions['onMessage'];
   private readonly onPeerStateChange?: (state: P2PConnectionState) => void;
   private readonly onError?: (error: Error, peer?: string) => void;
   private readonly onPeerBundle?: (fingerprint: string, bundle: PreKeyBundle) => void;
@@ -135,6 +152,7 @@ export class P2PManager {
   private unsubscribeSignaling: (() => void) | null = null;
   private preKeyStore: PreKeyStoreState | null = null;
   private initialized = false;
+  private closed = false;
 
   constructor(options: P2PManagerOptions) {
     this.identity = options.identity;
@@ -167,11 +185,17 @@ export class P2PManager {
   }
 
   public async initialize(): Promise<void> {
+    if (this.closed) throw new Error('P2P manager is closed.');
     if (this.initialized) return;
     await this.ensurePreKeys();
+    if (this.closed) throw new Error('P2P manager is closed.');
     // Prekey requests are signaling messages: without a connected client they
     // sit in the outbox forever and the first send can never build a session.
     await this.signaling.connect();
+    if (this.closed) {
+      this.signaling.close();
+      throw new Error('P2P manager is closed.');
+    }
     this.initialized = true;
   }
 
@@ -257,6 +281,7 @@ export class P2PManager {
   }
 
   private getPeer(fingerprint: string): PeerRecord {
+    if (this.closed) throw new Error('P2P manager is closed.');
     if (this.blockedPeers.has(fingerprint)) {
       throw new Error('This P2P contact has been removed. Add the contact again before messaging.');
     }
@@ -288,7 +313,7 @@ export class P2PManager {
   }
 
   public registerPeerBundle(fingerprint: string, bundle: PreKeyBundle): boolean {
-    if (this.blockedPeers.has(fingerprint)) return false;
+    if (this.closed || this.blockedPeers.has(fingerprint)) return false;
     if (!verifyPreKeyBundle(bundle)) {
       this.onError?.(new Error('Peer prekey bundle verification failed'), fingerprint);
       return false;
@@ -312,6 +337,13 @@ export class P2PManager {
       this.bundleWaiters.delete(fingerprint);
       waiters.splice(0).forEach((resolve) => resolve(bundle));
     }
+
+    // A contact bundle is the point at which this peer becomes addressable
+    // after app startup. Resume any durable ciphertext left by a previous
+    // process even when the user does not compose another message.
+    void this.flushPending(peer).catch((error) => {
+      this.onError?.(error instanceof Error ? error : new Error(String(error)), fingerprint);
+    });
     return true;
   }
 
@@ -325,9 +357,13 @@ export class P2PManager {
     return this.getPeer(fingerprint).bundle ?? null;
   }
 
-  private async loadSession(peer: PeerRecord): Promise<RatchetState | null> {
-    if (peer.session) return peer.session;
-    if (!this.storage) return null;
+  private async loadSession(peer: PeerRecord, refresh = false): Promise<RatchetState | null> {
+    if (!refresh && peer.session) return peer.session;
+    if (!this.storage) return peer.session;
+    if (refresh) {
+      peer.session = null;
+      peer.pendingX3dhHeader = null;
+    }
     const saved = await this.storage.loadSession<RatchetState & {
       _p2pPendingX3dhHeader?: RatchetMessagePayload['x3dh'];
     }>(`p2p:${peer.fingerprint}`);
@@ -357,6 +393,7 @@ export class P2PManager {
     iceServers?: RTCIceServer[];
     icePolicy: 'direct' | 'relay-only';
   }): Promise<void> {
+    if (this.closed) return;
     const nextServers = options.iceServers ? [...options.iceServers] : undefined;
     const changed = this.icePolicy !== options.icePolicy
       || JSON.stringify(this.iceServers ?? []) !== JSON.stringify(nextServers ?? []);
@@ -545,6 +582,27 @@ export class P2PManager {
     }
   }
 
+  private async withPeerLifecycleLock<T>(peer: PeerRecord, operation: () => Promise<T>): Promise<T> {
+    const assertOpen = () => {
+      if (this.closed || peer.removed) throw new Error('P2P manager is closed.');
+    };
+    assertOpen();
+    const isActive = this.storage?.isPeerContactActive;
+    if (!isActive) return operation();
+
+    return withChatLifecycleLock(peer.fingerprint, async () => {
+      assertOpen();
+      if (!(await isActive(peer.fingerprint))) {
+        this.blockedPeers.add(peer.fingerprint);
+        peer.removed = true;
+        peer.channel?.close();
+        peer.channel = null;
+        throw new Error('This P2P contact has been removed. Add the contact again before messaging.');
+      }
+      return operation();
+    });
+  }
+
   private async withRatchetLock<T>(peer: PeerRecord, operation: () => Promise<T>): Promise<T> {
     const previous = peer.ratchetLock ?? Promise.resolve();
     let release!: () => void;
@@ -553,7 +611,34 @@ export class P2PManager {
     peer.ratchetLock = queued;
     await previous.catch(() => undefined);
     try {
-      return await operation();
+      return await this.withPeerLifecycleLock(peer, async () => {
+      const locks = typeof navigator !== 'undefined'
+        ? (navigator as Navigator & {
+            locks?: { request<T>(name: string, callback: () => Promise<T>): Promise<T> };
+          }).locks
+        : undefined;
+      // Browsers without Web Locks cannot safely share one ratchet across tabs.
+      // Keep non-browser runtimes (Node tests/gateways) on the instance-local lock.
+      if (!locks && typeof window !== 'undefined') {
+        throw new Error('Cross-context P2P ratchet locking is unavailable; refusing an unsafe ratchet mutation.');
+      }
+      const run = async (): Promise<T> => {
+        // The lock serializes tabs, but each manager still has its own cache.
+        // Refresh shared state only after acquiring the origin-wide lock.
+        if (this.storage) {
+          await this.loadSession(peer, true);
+          if (this.storage.loadPendingPayloads) {
+            const saved = await this.storage.loadPendingPayloads(this.pendingPayloadStorageKey(peer));
+            peer.pendingPayloads = Array.isArray(saved) ? saved : [];
+            peer.pendingPayloadsLoaded = true;
+          }
+        }
+        return operation();
+      };
+      return locks
+        ? await locks.request(`nova-p2p-ratchet:${peer.fingerprint}`, run)
+        : await run();
+      });
     } finally {
       release();
       if (peer.ratchetLock === queued) peer.ratchetLock = null;
@@ -572,82 +657,145 @@ export class P2PManager {
     }
 
     const peer = this.getPeer(peerFingerprint);
+    const packetId = getRatchetPacketId(payload);
+    let shouldAcknowledge = false;
+    let shouldFlushPending = false;
+    let afterCommit: (() => void | Promise<void>) | undefined;
+
     await this.withRatchetLock(peer, async () => {
-    const persistedSession = await this.loadSession(peer);
-    let session = persistedSession;
+      const persistedSession = await this.loadSession(peer);
+      const receivedIds = persistedSession?._p2pReceivedPacketIds ?? [];
 
-    // A peer-initiated re-key (sent after an edit or delete-for-everyone) arrives as
-    // a fresh X3DH header carrying a higher generation. Accept it only if it moves
-    // forward, so a replayed old header cannot roll the session keys backwards.
-    const resetGeneration = payload.x3dh?.generation ?? 0;
-    if (resetGeneration > 0) {
-      const currentGeneration = session?.sessionGeneration ?? 0;
-      if (resetGeneration <= currentGeneration) {
-        throw new Error('Stale session reset rejected');
-      }
-      session = null;
-    }
-
-    let updatedPreKeyStore: PreKeyStoreState | undefined;
-    if (!session) {
-      if (!payload.x3dh) {
-        throw new Error('No ratchet session and no X3DH header');
-      }
-      const store = await this.ensurePreKeys();
-      const signedPreKey = [store.signedPreKey, ...(store.previousSignedPreKeys ?? [])].find(
-        (key) => key.keyId === payload.x3dh!.signedPreKeyId
-      );
-      if (!signedPreKey) {
-        throw new Error('Unknown signed prekey');
-      }
-      const oneTimePreKey =
-        payload.x3dh.oneTimePreKeyId === undefined
-          ? null
-          : store.oneTimePreKeys.find((key) => key.keyId === payload.x3dh!.oneTimePreKeyId) ?? null;
-
-      if (!oneTimePreKey && payload.x3dh.oneTimePreKeyId !== undefined) {
-        throw new Error('One-time prekey already consumed');
+      // Check durable packet identity before decrypting. A retry arrives with an
+      // already-consumed ratchet key, so attempting decryption first would fail.
+      if (receivedIds.includes(packetId)) {
+        shouldAcknowledge = payload.deliveryAckFor === undefined && payload.requireDeliveryAck !== false;
+        return;
       }
 
-      session = await createInboundRatchetSession(this.identity, signedPreKey, oneTimePreKey, payload.x3dh, {
-        localPqSecret: store?.pqKemSecretKey,
-      });
+      let session = persistedSession;
 
-      if (oneTimePreKey) {
-        // Defer consumption until the ratchet session and first readable
-        // message can be committed together. A failed message write must leave
-        // the one-time prekey available for a legitimate retry.
-        updatedPreKeyStore = {
-          ...store,
-          oneTimePreKeys: store.oneTimePreKeys.filter((key) => key.keyId !== oneTimePreKey.keyId),
-        };
+      const resetGeneration = payload.x3dh?.generation ?? 0;
+      if (resetGeneration > 0) {
+        const currentGeneration = session?.sessionGeneration ?? 0;
+        if (resetGeneration <= currentGeneration) {
+          throw new Error('Stale session reset rejected');
+        }
+        session = null;
       }
-    }
 
-    const { plaintext, updatedState } = await ratchetDecryptMessage(session, payload);
-    peer.session = updatedState;
+      let updatedPreKeyStore: PreKeyStoreState | undefined;
+      if (!session) {
+        if (!payload.x3dh) {
+          throw new Error('No ratchet session and no X3DH header');
+        }
+        const store = await this.ensurePreKeys();
+        const signedPreKey = [store.signedPreKey, ...(store.previousSignedPreKeys ?? [])].find(
+          (key) => key.keyId === payload.x3dh!.signedPreKeyId
+        );
+        if (!signedPreKey) throw new Error('Unknown signed prekey');
+        const oneTimePreKey =
+          payload.x3dh.oneTimePreKeyId === undefined
+            ? null
+            : store.oneTimePreKeys.find((key) => key.keyId === payload.x3dh!.oneTimePreKeyId) ?? null;
+        if (!oneTimePreKey && payload.x3dh.oneTimePreKeyId !== undefined) {
+          throw new Error('One-time prekey already consumed');
+        }
 
-    try {
-      // The application may atomically commit the readable message, ratchet
-      // advance and consumed one-time prekey. Await that commit before exposing
-      // the plaintext to UI code.
-      const committedWithMessage = plaintext
-        ? await this.onMessage?.(peerFingerprint, plaintext, updatedState, updatedPreKeyStore)
-        : false;
-      if (committedWithMessage !== true) {
-        await this.saveSession(peer);
-        if (updatedPreKeyStore) {
-          await this.persistPreKeys(updatedPreKeyStore);
+        session = await createInboundRatchetSession(this.identity, signedPreKey, oneTimePreKey, payload.x3dh, {
+          localPqSecret: store?.pqKemSecretKey,
+        });
+
+        if (oneTimePreKey) {
+          updatedPreKeyStore = {
+            ...store,
+            oneTimePreKeys: store.oneTimePreKeys.filter((key) => key.keyId !== oneTimePreKey.keyId),
+          };
         }
       }
-      if (updatedPreKeyStore) this.preKeyStore = updatedPreKeyStore;
-    } catch (error) {
-      // Restore the last durable session; never retain an uncommitted ratchet
-      // advance in memory, especially after a failed first-message write.
-      peer.session = persistedSession;
-      throw error;
-    }
+
+      const { plaintext, updatedState } = await ratchetDecryptMessage(session, payload);
+      updatedState._p2pReceivedPacketIds = [...receivedIds, packetId].slice(-MAX_RECEIVED_PACKET_IDS);
+      peer.session = updatedState;
+
+      try {
+        if (payload.deliveryAckFor !== undefined) {
+          const ack = parseDeliveryAck(plaintext);
+          if (!ack || ack.packetId !== payload.deliveryAckFor) {
+            throw new Error('Invalid authenticated P2P delivery acknowledgement');
+          }
+
+          await this.ensurePendingPayloadsLoaded(peer);
+          const nextQueue = peer.pendingPayloads.filter(
+            (pending) => getRatchetPacketId(pending) !== ack.packetId
+          );
+          // The ACK, ratchet advance, outbox removal, and one-time-prekey
+          // consumption are one durable state transition. A crash between
+          // separate writes could otherwise replay a consumed prekey or lose
+          // the ACK while keeping the old queue.
+          await this.persistSessionAndPendingPayloads(peer, updatedState, nextQueue, updatedPreKeyStore);
+          if (updatedPreKeyStore) this.preKeyStore = updatedPreKeyStore;
+          peer.pendingPayloads = nextQueue;
+          peer.session = updatedState;
+          shouldFlushPending = true;
+        } else {
+          const callbackResult = plaintext
+            ? await this.onMessage?.(peerFingerprint, plaintext, updatedState, updatedPreKeyStore)
+            : false;
+          const committedWithMessage = callbackResult === true;
+          if (
+            callbackResult !== null &&
+            typeof callbackResult === 'object' &&
+            typeof callbackResult.afterCommit === 'function'
+          ) {
+            afterCommit = callbackResult.afterCommit;
+          }
+          if (!committedWithMessage) {
+            // Persist inbound ratchet advancement, the existing durable
+            // ciphertext outbox, and one-time-prekey consumption together.
+            // Control-frame side effects are deferred until this commit succeeds.
+            await this.persistSessionAndPendingPayloads(
+              peer,
+              updatedState,
+              peer.pendingPayloads,
+              updatedPreKeyStore,
+            );
+          }
+          if (updatedPreKeyStore) this.preKeyStore = updatedPreKeyStore;
+          shouldAcknowledge = payload.requireDeliveryAck !== false;
+        }
+      } catch (error) {
+        peer.session = persistedSession;
+        throw error;
+      }
     });
+
+    // Control-frame effects (receipt/file dispatch) must never run before
+    // the ratchet state and packet replay marker are durable.
+    if (afterCommit && !peer.removed) {
+      try {
+        await afterCommit();
+      } catch (error) {
+        this.onError?.(error instanceof Error ? error : new Error(String(error)), peerFingerprint);
+      }
+    }
+
+    // A received ACK may have unblocked the next FIFO item. Continue draining
+    // only after the ACK/session/outbox transaction has committed.
+    if (shouldFlushPending && !peer.removed) {
+      void this.flushPending(peer).catch((error) => {
+        this.onError?.(error instanceof Error ? error : new Error(String(error)), peerFingerprint);
+      });
+    }
+
+    // Send ACK only after leaving the ratchet lock: sendMessage acquires the
+    // same lock to advance the outbound chain.
+    if (shouldAcknowledge && !peer.removed) {
+      const ack = JSON.stringify({ type: 'p2p_delivery_ack', packetId });
+      void this.sendMessage(peerFingerprint, ack, { deliveryAckFor: packetId, requireDeliveryAck: false }).catch((error) => {
+        this.onError?.(error instanceof Error ? error : new Error(String(error)), peerFingerprint);
+      });
+    }
   }
 
   /**
@@ -680,6 +828,11 @@ export class P2PManager {
 
     return this.withRatchetLock(peer, async () => {
       if (peer.removed || peer.pendingX3dhHeader) return false;
+      // Never replace a ratchet session while an earlier ciphertext is still
+      // awaiting its authenticated delivery ACK. The receiver's ACK is
+      // encrypted with the current session and must be accepted before reset.
+      await this.ensurePendingPayloadsLoaded(peer);
+      if (peer.pendingPayloads.length > 0) return false;
       const session = await this.loadSession(peer);
       const generation = (session?.sessionGeneration ?? 0) + 1;
       const { state, header } = await createOutboundRatchetSession(
@@ -704,7 +857,11 @@ export class P2PManager {
     return rekeyed;
   }
 
-  public async sendMessage(peerFingerprint: string, plaintext: string): Promise<boolean> {
+  public async sendMessage(
+    peerFingerprint: string,
+    plaintext: string,
+    options: { deliveryAckFor?: string; requireDeliveryAck?: boolean; resolveWhenQueued?: boolean } = {},
+  ): Promise<boolean> {
     await this.initialize();
     const peer = this.getPeer(peerFingerprint);
     const previousSend = peer.sendLock ?? Promise.resolve();
@@ -733,6 +890,8 @@ export class P2PManager {
         peerFingerprint,
         pendingHeader ?? undefined
       );
+      if (options.deliveryAckFor !== undefined) payload.deliveryAckFor = options.deliveryAckFor;
+      payload.requireDeliveryAck = options.requireDeliveryAck !== false;
 
       // Serialize the durable ratchet/outbox commit with ACK writes from an
       // active flush. No network send occurs before this commit completes.
@@ -747,7 +906,24 @@ export class P2PManager {
       if (peer.sendLock === sendLock) peer.sendLock = null;
     }
 
-    if (peer.removed) return false;
+    if (this.closed || peer.removed) return false;
+    // Protocols with their own receipt (group frames, file chunks, bot traffic)
+    // may treat a durable local outbox commit as acceptance. Do not make them
+    // retry the same logical frame merely because an earlier ACK-required item
+    // currently owns the flush. The queued ciphertext remains FIFO and durable.
+    if (options.resolveWhenQueued) {
+      // An active flush already owns the FIFO head. Calling flushPending again
+      // can race its completion and immediately retransmit an ACK-required head
+      // before the recipient ACK arrives. The active loop will observe appended
+      // ACK-less frames if it can advance; otherwise the authenticated ACK will
+      // restart the queue later.
+      if (!peer.pendingFlush) {
+        void this.flushPending(peer).catch((error) => {
+          this.onError?.(error instanceof Error ? error : new Error(String(error)), peer.fingerprint);
+        });
+      }
+      return true;
+    }
     // An active flush will observe the appended item after its current send.
     // Do not join it here: that would deadlock callers that append during a
     // transport operation. Otherwise start and await a new flush.
@@ -778,6 +954,7 @@ export class P2PManager {
     peer: PeerRecord,
     session: RatchetState,
     payloads: RatchetMessagePayload[],
+    preKeyStore?: PreKeyStoreState,
   ): Promise<void> {
     if (!this.storage) return;
     const sessionKey = `p2p:${peer.fingerprint}`;
@@ -793,6 +970,7 @@ export class P2PManager {
           { ...session, _p2pPendingX3dhHeader: null },
           pendingKey,
           payloads,
+          preKeyStore,
         ));
       return;
     }
@@ -803,6 +981,9 @@ export class P2PManager {
       await this.storage!.saveSession(sessionKey, session);
       if (this.storage!.savePendingPayloads) {
         await this.storage!.savePendingPayloads(pendingKey, payloads);
+      }
+      if (preKeyStore) {
+        await this.storage!.savePreKeyStore('self', preKeyStore);
       }
     });
   }
@@ -821,9 +1002,9 @@ export class P2PManager {
     }
   }
 
-  private async persistPendingPayloads(peer: PeerRecord): Promise<void> {
+  private async persistPendingPayloads(peer: PeerRecord, payloads: RatchetMessagePayload[] = peer.pendingPayloads): Promise<void> {
     if (!this.storage?.savePendingPayloads) return;
-    const snapshot = peer.pendingPayloads.slice();
+    const snapshot = payloads.slice();
     await this.serializePendingPersistence(peer, () =>
       this.storage!.savePendingPayloads!(
         this.pendingPayloadStorageKey(peer),
@@ -836,6 +1017,20 @@ export class P2PManager {
     payload: RatchetMessagePayload,
     enqueueOnFailure = true,
   ): Promise<boolean> {
+    if (this.storage?.isPeerContactActive) {
+      return this.withPeerLifecycleLock(peer, () =>
+        this.dispatchPayloadUnlocked(peer, payload, enqueueOnFailure),
+      );
+    }
+    return this.dispatchPayloadUnlocked(peer, payload, enqueueOnFailure);
+  }
+
+  private async dispatchPayloadUnlocked(
+    peer: PeerRecord,
+    payload: RatchetMessagePayload,
+    enqueueOnFailure = true,
+  ): Promise<boolean> {
+    if (this.closed || peer.removed) return false;
     // Preserve FIFO order: while an earlier payload is waiting for delivery,
     // newer messages join the same queue instead of overtaking it.
     if (enqueueOnFailure && (peer.flushingPendingPayloads || peer.pendingPayloads.length > 0)) {
@@ -879,20 +1074,55 @@ export class P2PManager {
     return false;
   }
 
-  private async flushPending(peer: PeerRecord): Promise<void> {
-    if (peer.removed) return;
-    await this.ensurePendingPayloadsLoaded(peer);
-    if (peer.removed) return;
-    if (peer.pendingFlush) return peer.pendingFlush;
-    if (peer.pendingPayloads.length === 0) return;
-
-    const flush = (async () => {
-      peer.flushingPendingPayloads = true;
+  /** Retry durable outboxes for known and restored contacts after connectivity returns. */
+  public async resumePendingDeliveries(peerFingerprints: readonly string[] = []): Promise<void> {
+    if (this.closed) return;
+    // Peer records are intentionally in-memory. Recreate records for encrypted
+    // contacts after process restart so their persisted outboxes are discovered.
+    const peers = new Map(this.peers);
+    for (const fingerprint of peerFingerprints) {
+      if (!fingerprint) continue;
       try {
+        peers.set(fingerprint, this.getPeer(fingerprint));
+      } catch (error) {
+        this.onError?.(
+          error instanceof Error ? error : new Error(String(error)),
+          fingerprint,
+        );
+      }
+    }
+
+    await Promise.all([...peers.values()].filter((peer) => !peer.removed).map(async (peer) => {
+      try {
+        await this.flushPending(peer);
+      } catch (error) {
+        this.onError?.(
+          error instanceof Error ? error : new Error(String(error)),
+          peer.fingerprint,
+        );
+      }
+    }));
+  }
+
+  private async flushPending(peer: PeerRecord): Promise<void> {
+    if (this.closed || peer.removed) return;
+    if (peer.pendingFlush) return peer.pendingFlush;
+
+    // Publish the in-flight promise before the first await. Callers can reach
+    // this method concurrently while the persisted outbox is still loading
+    // (for example bundle registration and the first send). If the lock is
+    // assigned only after loading, both callers can start a transport flush.
+    const flush = (async () => {
+      try {
+        await this.ensurePendingPayloadsLoaded(peer);
+        if (peer.removed || peer.pendingPayloads.length === 0) return;
+
+        peer.flushingPendingPayloads = true;
         // Keep queued items in place until each send succeeds. If connectivity
         // drops mid-flush, the current and all later payloads remain retryable.
-        while (!peer.removed && peer.pendingPayloads.length > 0) {
+        while (!this.closed && !peer.removed && peer.pendingPayloads.length > 0) {
           const payload = peer.pendingPayloads[0];
+          const packetId = getRatchetPacketId(payload);
           if (!(await this.dispatchPayload(peer, payload, false)) || peer.removed) return;
 
           // A message can be ratchet-encrypted and durably appended while this
@@ -905,16 +1135,23 @@ export class P2PManager {
             if (peer.sendLock === activeSend) break;
           }
 
-          if (peer.pendingPayloads[0] === payload) {
-            peer.pendingPayloads.shift();
-            try {
-              await this.persistPendingPayloads(peer);
-            } catch (error) {
-              // Keep the ciphertext retryable in memory if the durable ACK
-              // (queue removal) fails. On restart the stored copy is retried.
-              peer.pendingPayloads.unshift(payload);
-              throw error;
-            }
+          if (payload.deliveryAckFor !== undefined || payload.requireDeliveryAck === false) {
+            await this.withRatchetLock(peer, async () => {
+              // withRatchetLock refreshes the durable outbox and may replace
+              // payload objects with fresh deserialized instances. Match the
+              // queue head by its stable ratchet packet ID, never by reference.
+              const currentHead = peer.pendingPayloads[0];
+              if (!currentHead || getRatchetPacketId(currentHead) !== packetId) return;
+              const nextQueue = peer.pendingPayloads.slice(1);
+              await this.persistPendingPayloads(peer, nextQueue);
+              peer.pendingPayloads = nextQueue;
+            });
+          } else {
+            // Transport acceptance is not recipient delivery. A cross-context
+            // refresh may replace the payload object while retaining the same
+            // packet; keep it queued until the authenticated ACK arrives.
+            const currentHead = peer.pendingPayloads[0];
+            if (currentHead && getRatchetPacketId(currentHead) === packetId) return;
           }
         }
       } finally {
@@ -955,6 +1192,7 @@ export class P2PManager {
 
   /** Permit a peer again only after the user explicitly re-adds the contact. */
   public allowPeer(fingerprint: string): void {
+    if (this.closed) return;
     this.blockedPeers.delete(fingerprint);
   }
 
@@ -967,9 +1205,14 @@ export class P2PManager {
   }
 
   public close(): void {
+    if (this.closed) return;
+    this.closed = true;
     this.unsubscribeSignaling?.();
     this.unsubscribeSignaling = null;
-    this.peers.forEach((peer) => peer.channel?.close());
+    this.peers.forEach((peer) => {
+      peer.removed = true;
+      peer.channel?.close();
+    });
     this.peers.clear();
     this.signaling.close();
     this.relay?.close();

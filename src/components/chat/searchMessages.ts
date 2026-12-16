@@ -11,8 +11,21 @@ export function matchChatMessages(messages: ChatMessage[], query: string): ChatM
   if (!normalizedQuery) return [];
 
   return messages.filter((msg) => {
-    if (msg.text && msg.text.toLowerCase().includes(normalizedQuery)) return true;
-    if (msg.pinnedNote && msg.pinnedNote.toLowerCase().includes(normalizedQuery)) return true;
+    const searchableText = [
+      msg.text,
+      msg.pinnedNote,
+      msg.file?.name,
+      msg.document?.name,
+      msg.poll?.question,
+      ...(msg.poll?.options ?? []).map((option) => option.text),
+      msg.sticker?.name,
+      msg.sticker?.packName,
+      ...(msg.sticker?.tags ?? []),
+      msg.location?.title,
+      msg.location?.address,
+      msg.forwardedFrom,
+    ];
+    if (searchableText.some((value) => value?.toLowerCase().includes(normalizedQuery))) return true;
     if (
       msg.voiceNote &&
       (normalizedQuery.includes('voice') ||

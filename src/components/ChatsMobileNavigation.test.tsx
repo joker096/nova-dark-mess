@@ -3,6 +3,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { ChatsMobileNavigation, type ChatsMobileNavigationItem } from './ChatsMobileNavigation';
+import { NovaChatGlyph } from '../lib/ui/NovaTabIcons';
 
 function TestGlyph(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -18,6 +19,23 @@ const createItems = (onSelect = vi.fn()): ChatsMobileNavigationItem[] => [
   { key: 'folders', label: 'Folders', icon: TestGlyph, active: false, onClick: onSelect },
   { key: 'settings', label: 'Settings', icon: TestGlyph, active: false, onClick: onSelect },
 ];
+
+describe('NovaChatGlyph', () => {
+  it('uses a clean message outline with three dots and no detached plus ornament', () => {
+    const { container } = render(<NovaChatGlyph data-testid="nova-chat-glyph" />);
+    const icon = container.querySelector('svg');
+    expect(icon).toHaveAttribute('viewBox', '0 0 24 24');
+    expect(icon?.querySelectorAll('path')).toHaveLength(2);
+    expect(icon?.querySelectorAll('path')[0]).toHaveAttribute(
+      'd',
+      'M5.25 5.75h13.5A2.25 2.25 0 0 1 21 8v7.25a2.25 2.25 0 0 1-2.25 2.25H10l-4.6 2.9c-.5.32-1.15-.04-1.15-.63V17.1A2.24 2.24 0 0 1 3 15.25V8a2.25 2.25 0 0 1 2.25-2.25Z',
+    );
+    expect(icon?.querySelectorAll('path')[1]).toHaveAttribute(
+      'd',
+      'M8 11.5h.01M12 11.5h.01M16 11.5h.01',
+    );
+  });
+});
 
 describe('ChatsMobileNavigation', () => {
   it('renders four icon-only controls with accessible names', () => {

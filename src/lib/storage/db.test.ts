@@ -601,4 +601,27 @@ describe('EncryptedDatabase', () => {
     expect(await db.loadSetting(pendingKey)).toBeNull();
   });
 
+  it('atomically commits ACK outbox removal with one-time prekey consumption', async () => {
+    const db = await openDb();
+    const sessionKey = 'p2p:peer-ack';
+    const pendingKey = 'p2p_pending:self:peer-ack';
+    const session = { recvCount: 12, receivedPacketIds: ['ack-packet'] };
+    const preKeys = {
+      signedPreKey: { keyId: 3 },
+      oneTimePreKeys: [{ keyId: 8 }],
+    };
+
+    await db.saveSessionAndPendingPayloads(
+      sessionKey,
+      session,
+      pendingKey,
+      [],
+      preKeys,
+    );
+
+    expect(await db.loadSession(sessionKey)).toEqual(session);
+    expect(await db.loadSetting(pendingKey)).toBeNull();
+    expect(await db.loadPreKeyStore('self')).toEqual(preKeys);
+  });
+
 });

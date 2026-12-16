@@ -24,6 +24,7 @@ import { hydrateDirectChats, resetDirectChatsStore } from '../lib/chats/directCh
 import { hydrateChatListState, resetChatListState } from '../lib/chats/chatListState';
 import { hydrateHiddenChats, resetHiddenChats } from '../lib/chats/hiddenChatsStore';
 import { hydrateImportedContacts, resetImportedContactsStore } from '../lib/contacts/importedContactsStore';
+import { chatRepository } from '../lib/chats/chatRepository';
 import {
   createEncryptedBackupBlob,
   restoreEncryptedBackup,
@@ -64,6 +65,7 @@ import { parseDeletedChatMessageTombstone, parsePersistedChatMessage } from '../
 const KEYCHAIN_SERVICE = 'nova-dark-messenger';
 const PIN_SALT_KEY = 'pin_salt';
 import { clearBiometricCredential } from '../lib/security/biometric';
+import { recoverFromMnemonicSafely } from '../lib/security/mnemonicRecovery';
 
 export interface SecurityContextType {
   identity: UserIdentity | null;
@@ -1052,30 +1054,109 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return unwrappedMasterKey;
   }, []);
 
-  /** Clears local state without touching the PIN, so recovery can stay on screen. */
+  /** Clears account data and decrypted caches while retaining the current vault key
+   * for the caller's recovery flow. PIN removal happens only after recovery succeeds.
+   */
   const wipeLocalState = useCallback(async () => {
     if (storageReadyRef.current) {
-      await dbInstance.clearAll().catch(() => undefined);
+      // Do not hide a failed IndexedDB transaction: the account must not be
+      // reported as erased while encrypted records are still present.
+      await dbInstance.clearAll();
     }
-    // Never leave decrypted contacts from the erased account in memory.
+
+    // Tear down every account-scoped in-memory store before another identity
+    // can be installed. Setting identity to null also makes App unmount the
+    // account shell; its P2P effect then closes the captured transport manager.
+    resetCreatedGroupsStore();
     resetDirectChatsStore();
+    resetChatListState();
+    resetHiddenChats();
+    resetImportedContactsStore();
+    chatRepository.clearDirectHistories();
     sessionsRef.current = {};
     setRatchetSessions({});
+    setPeerFingerprintsByChatState({});
+    setP2pManagerState(null);
+    readyPromiseRef.current = null;
     clearStoredIdentity();
+    setIdentity(null);
     setIs2FAEnabled(false);
-    setTotpSecret(generateTOTPSecret());
-    unwrappedMasterKey = null;
+    const freshTotpSecret = generateTOTPSecret();
+    if (storageReadyRef.current && dbInstance.isReady()) {
+      await dbInstance.saveSetting(TOTP_SECRET_SETTING, freshTotpSecret);
+    }
+    setTotpSecret(freshTotpSecret);
+    resetOnboarding();
   }, []);
 
+  /** Permanently erases the vault and all PIN/master-key material from Keychain. */
   const clearLocalEncryptedData = useCallback(async () => {
     await wipeLocalState();
-    await removePin();
-  }, [wipeLocalState, removePin]);
+
+    // Unlike removePin(), a full erase must not unwrap and preserve the current
+    // master key as an unprotected device secret.
+    dbInstance.close();
+    storageReadyRef.current = false;
+    dbUnavailableRef.current = true;
+    setDbAvailableState(false);
+    const kc = createKeychain();
+    for (const key of [
+      PIN_HASH_KEY,
+      PIN_ENABLED_KEY,
+      PIN_SALT_KEY,
+      STORAGE_SECRET_KEY,
+      STORAGE_SALT_KEY,
+    ]) {
+      await kc.remove(KEYCHAIN_SERVICE, key);
+    }
+    await removeWrappedMasterKey();
+    try {
+      localStorage.removeItem(PIN_HASH_KEY);
+      localStorage.removeItem(PIN_ENABLED_KEY);
+    } catch { /* storage may be unavailable */ }
+    clearPinFailures();
+    clearPinResetRequest();
+    clearBiometricCredential();
+    unwrappedMasterKey = null;
+    setPinHash(null);
+    setPinEnabled(false);
+    setPinLockoutUntil(null);
+    setIsLocked(false);
+    setVaultWrappedState(false);
+    setBiometricEnabled(false);
+
+    // The app remains mounted after Settings → Erase all data. Re-open a brand
+    // new empty vault now so the onboarding flow can create an identity and set
+    // a PIN without requiring a provider remount.
+    try {
+      const { passphrase, salt } = await getOrCreateStorageCredentials();
+      await initializeVaultDatabase(passphrase, salt);
+      // If the previous vault was locked, its old ciphertext could not be
+      // cleared before the new key was created. Clear the stores again now
+      // that the fresh database connection is available.
+      await dbInstance.clearAll();
+      storageReadyRef.current = true;
+      dbUnavailableRef.current = false;
+      setDbAvailableState(true);
+      const freshTotpSecret = generateTOTPSecret();
+      await dbInstance.saveSetting(TOTP_SECRET_SETTING, freshTotpSecret);
+      setTotpSecret(freshTotpSecret);
+    } catch (error) {
+      dbInstance.close();
+      storageReadyRef.current = false;
+      dbUnavailableRef.current = true;
+      setDbAvailableState(false);
+      throw error;
+    }
+  }, [wipeLocalState]);
 
   const recoverAccessWithMnemonic = useCallback(
     async (mnemonic: string): Promise<UserIdentity> => {
-      await wipeLocalState();
-      const restored = await restoreIdentityFromMnemonic(mnemonic);
+      const restored = await recoverFromMnemonicSafely(
+        mnemonic,
+        wipeLocalState,
+        restoreIdentityFromMnemonic,
+      );
       completeOnboarding('restore');
       await removePin();
       return restored;
@@ -1097,10 +1178,9 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   );
 
   const resetLocalAccount = useCallback(async () => {
-    await wipeLocalState();
-    await removePin();
+    await clearLocalEncryptedData();
     resetOnboarding();
-  }, [wipeLocalState, removePin]);
+  }, [clearLocalEncryptedData]);
 
   // Keep the vault-wrapped flag in sync with whether a PIN-wrapped master key
   // exists at rest (F2.2).

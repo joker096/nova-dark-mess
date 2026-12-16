@@ -63,6 +63,15 @@ export const chatRepository = {
     delete CONVERSATION_HISTORIES[chatId];
   },
 
+  /** Remove decrypted P2P histories when the local account is erased. */
+  clearDirectHistories(): void {
+    for (const chatId of Object.keys(CONVERSATION_HISTORIES)) {
+      if (/^nova_pk_[0-9a-f]{16}$/i.test(chatId)) {
+        delete CONVERSATION_HISTORIES[chatId];
+      }
+    }
+  },
+
   getProfile(contactId: string): ContactProfile | undefined {
     return CONTACT_PROFILES[contactId];
   },

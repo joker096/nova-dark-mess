@@ -4,9 +4,11 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { P2PManager, type P2PStorage } from './p2pManager';
 import type { RatchetMessagePayload } from '../crypto/ratchet';
 import { createAnonymousIdentity } from '../crypto/identity';
+import { withChatLifecycleLock } from '../storage/chatLifecycleLock';
 import {
   createSignalingBus,
   createRelayPair,
+  createSilentSignaling,
   installWebRtcStub,
   waitFor,
 } from '../../test/p2pHarness';
@@ -14,6 +16,193 @@ import {
 installWebRtcStub();
 
 describe('P2PManager end-to-end: two peers exchange a message', () => {
+  it('serializes ratchet mutations from separate manager instances with Web Locks', async () => {
+    const identity = await createAnonymousIdentity();
+    const remote = await createAnonymousIdentity();
+    const managersForIdentity = [
+      new P2PManager({ identity, signaling: createSilentSignaling() }),
+      new P2PManager({ identity, signaling: createSilentSignaling() }),
+    ];
+    managers.push(...managersForIdentity);
+    await Promise.all(managersForIdentity.map((manager) => manager.initialize()));
+    const peers = managersForIdentity.map((manager) => (manager as any).getPeer(remote.fingerprint));
+
+    const queues = new Map<string, Promise<void>>();
+    vi.stubGlobal('navigator', {
+      locks: {
+        async request<T>(name: string, callback: () => Promise<T>): Promise<T> {
+          const previous = queues.get(name) ?? Promise.resolve();
+          let release!: () => void;
+          const gate = new Promise<void>((resolve) => { release = resolve; });
+          const tail = previous.then(() => gate);
+          queues.set(name, tail);
+          await previous;
+          try {
+            return await callback();
+          } finally {
+            release();
+            if (queues.get(name) === tail) queues.delete(name);
+          }
+        },
+      },
+    });
+
+    let releaseFirst!: () => void;
+    const firstGate = new Promise<void>((resolve) => { releaseFirst = resolve; });
+    let firstEntered = false;
+    let secondEntered = false;
+    const first = (managersForIdentity[0] as any).withRatchetLock(peers[0], async () => {
+      firstEntered = true;
+      await firstGate;
+    });
+    await waitFor(() => firstEntered);
+    const second = (managersForIdentity[1] as any).withRatchetLock(peers[1], async () => {
+      secondEntered = true;
+    });
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(secondEntered).toBe(false);
+    releaseFirst();
+    await Promise.all([first, second]);
+    expect(secondEntered).toBe(true);
+  });
+
+  it('does not dispatch a queued ciphertext after another tab commits contact deletion', async () => {
+    const identity = await createAnonymousIdentity();
+    const remote = await createAnonymousIdentity();
+    const send = vi.fn().mockResolvedValue(undefined);
+    let active = true;
+    let commitStarted!: () => void;
+    const commitEntered = new Promise<void>((resolve) => { commitStarted = resolve; });
+    let releaseCommit!: () => void;
+    const commitGate = new Promise<void>((resolve) => { releaseCommit = resolve; });
+    const queues = new Map<string, Promise<void>>();
+
+    vi.stubGlobal('navigator', {
+      locks: {
+        async request<T>(name: string, callback: () => Promise<T>): Promise<T> {
+          const previous = queues.get(name) ?? Promise.resolve();
+          let release!: () => void;
+          const gate = new Promise<void>((resolve) => { release = resolve; });
+          const tail = previous.then(() => gate);
+          queues.set(name, tail);
+          await previous;
+          try {
+            return await callback();
+          } finally {
+            release();
+            if (queues.get(name) === tail) queues.delete(name);
+          }
+        },
+      },
+    });
+
+    const storage: P2PStorage = {
+      async loadPreKeyStore<T>() { return null; },
+      async savePreKeyStore() { /* no-op test key store */ },
+      async loadSession<T>() { return null; },
+      async saveSession() { /* outbound session bootstrap */ },
+      async loadPendingPayloads() { return null; },
+      async savePendingPayloads() { /* atomic outbox method below is used */ },
+      async saveSessionAndPendingPayloads() {
+        commitStarted();
+        await commitGate;
+      },
+      async isPeerContactActive() { return active; },
+    };
+    const manager = new P2PManager({
+      identity,
+      signaling: createSilentSignaling(),
+      storage,
+      transportManager: { send } as any,
+    });
+    const peerManager = new P2PManager({
+      identity: remote,
+      signaling: createSilentSignaling(),
+    });
+    managers.push(manager, peerManager);
+    await Promise.all([manager.initialize(), peerManager.initialize()]);
+    manager.registerPeerBundle(remote.fingerprint, await peerManager.getPreKeyBundle());
+
+    const sending = manager.sendMessage(remote.fingerprint, 'must not escape after deletion');
+    await commitEntered;
+
+    // Deletion queues behind the in-flight ratchet/outbox transaction while
+    // holding the same cross-tab lifecycle lock used by the sender.
+    let deletionCommitted = false;
+    const deleting = withChatLifecycleLock(remote.fingerprint, async () => {
+      active = false;
+      deletionCommitted = true;
+    });
+    releaseCommit();
+    await deleting;
+    expect(deletionCommitted).toBe(true);
+
+    await expect(sending).rejects.toThrow(/contact has been removed/i);
+    expect(send).not.toHaveBeenCalled();
+    expect((manager as any).peers.get(remote.fingerprint).pendingPayloads).toHaveLength(1);
+  });
+
+  it('refreshes cached ratchet state and outbox after acquiring the cross-tab lock', async () => {
+    const identity = await createAnonymousIdentity();
+    const remote = await createAnonymousIdentity();
+    const freshSession = { marker: 'fresh-session' };
+    const freshPayload: RatchetMessagePayload = {
+      version: 2,
+      senderFingerprint: identity.fingerprint,
+      recipientFingerprint: remote.fingerprint,
+      ephemeralPublicKey: 'ephemeral',
+      sequenceNumber: 7,
+      previousChainLength: 0,
+      encryptedContent: { ciphertext: 'ciphertext', iv: 'initialization-vector' },
+      timestamp: 1,
+    };
+    const storage = {
+      async loadPreKeyStore<T>() { return null as T | null; },
+      async savePreKeyStore() { /* no-op test key store */ },
+      async loadSession() { return freshSession; },
+      async saveSession() { /* no-op test session store */ },
+      async loadPendingPayloads() { return [freshPayload]; },
+      async savePendingPayloads() { /* no-op test outbox store */ },
+    };
+    const manager = new P2PManager({
+      identity,
+      signaling: createSilentSignaling(),
+      storage: storage as any,
+    });
+    managers.push(manager);
+    await manager.initialize();
+    const peer = (manager as any).getPeer(remote.fingerprint);
+    peer.session = { marker: 'stale-session' };
+    peer.pendingPayloads = [];
+    peer.pendingPayloadsLoaded = true;
+
+    const lockQueues = new Map<string, Promise<void>>();
+    vi.stubGlobal('navigator', {
+      locks: {
+        async request<T>(name: string, callback: () => Promise<T>): Promise<T> {
+          const previous = lockQueues.get(name) ?? Promise.resolve();
+          let release!: () => void;
+          const gate = new Promise<void>((resolve) => { release = resolve; });
+          const tail = previous.then(() => gate);
+          lockQueues.set(name, tail);
+          await previous;
+          try { return await callback(); }
+          finally {
+            release();
+            if (lockQueues.get(name) === tail) lockQueues.delete(name);
+          }
+        },
+      },
+    });
+
+    await (manager as any).withRatchetLock(peer, async () => {
+      expect(peer.session).toMatchObject(freshSession);
+      expect(peer.pendingPayloads).toEqual([freshPayload]);
+    });
+  });
+
   it('forgets a removed peer and blocks messaging until the contact is explicitly re-added', async () => {
     const alice = await createAnonymousIdentity();
     const bob = await createAnonymousIdentity();
@@ -48,6 +237,58 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
 
   afterEach(() => {
     managers.splice(0).forEach((manager) => manager.close());
+    vi.unstubAllGlobals();
+  });
+
+
+  it('does not dispatch a message when the manager closes during the durable outbox commit', async () => {
+    const alice = await createAnonymousIdentity();
+    const bob = await createAnonymousIdentity();
+    let releaseCommit!: () => void;
+    let commitEntered!: () => void;
+    const commitGate = new Promise<void>((resolve) => { releaseCommit = resolve; });
+    const commitStarted = new Promise<void>((resolve) => { commitEntered = resolve; });
+    const transportSend = vi.fn().mockResolvedValue(undefined);
+    const relaySend = vi.fn(() => false);
+    const relay = { onDeliver: () => undefined, send: relaySend, close: vi.fn() };
+
+    const storage: P2PStorage = {
+      async loadPreKeyStore<T>() { return null; },
+      async savePreKeyStore() { /* no-op test key store */ },
+      async loadSession<T>() { return null; },
+      async saveSession() { /* no-op fallback session store */ },
+      async loadPendingPayloads() { return null; },
+      async savePendingPayloads() { /* atomic commit below is used */ },
+      async saveSessionAndPendingPayloads() {
+        commitEntered();
+        await commitGate;
+      },
+    };
+
+    const manager = new P2PManager({
+      identity: alice,
+      signaling: createSilentSignaling(),
+      relay: relay as any,
+      transportManager: { send: transportSend } as any,
+      storage,
+    });
+    const peerManager = new P2PManager({ identity: bob, signaling: createSilentSignaling() });
+    managers.push(manager, peerManager);
+
+    await manager.initialize();
+    await peerManager.initialize();
+    manager.registerPeerBundle(bob.fingerprint, await peerManager.getPreKeyBundle());
+
+    const pendingSend = manager.sendMessage(bob.fingerprint, 'must stay queued after shutdown');
+    await commitStarted;
+    manager.close();
+    releaseCommit();
+
+    await expect(pendingSend).resolves.toBe(false);
+    expect(relaySend).not.toHaveBeenCalled();
+    expect(transportSend).not.toHaveBeenCalled();
+    await expect(manager.sendMessage(bob.fingerprint, 'after shutdown')).rejects.toThrow(/closed/i);
+    expect(manager.registerPeerBundle(bob.fingerprint, await peerManager.getPreKeyBundle())).toBe(false);
   });
 
   it('delivers an encrypted message from alice to bob over the relay', async () => {
@@ -84,10 +325,351 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     // Alice sends a message; it goes through the relay (WebRTC channel is not
     // connected in this harness, so the relay path is exercised).
     const ok = await aliceManager.sendMessage(bob.fingerprint, 'hello, real p2p');
-    expect(ok).toBe(true);
+    expect(ok).toBe(false); // Transport acceptance is not recipient delivery.
 
     await waitFor(() => bobInbox.length === 1);
+    await waitFor(() => (aliceManager as any).peers.get(bob.fingerprint).pendingPayloads.length === 0);
     expect(bobInbox[0]).toBe('hello, real p2p');
+  });
+
+
+  it('does not run receipt/file side effects when the inbound ratchet commit fails', async () => {
+    const alice = await createAnonymousIdentity();
+    const bob = await createAnonymousIdentity();
+    const bus = createSignalingBus();
+    const relays = createRelayPair(alice.fingerprint, bob.fingerprint);
+    let failCommit = false;
+    let failedCommits = 0;
+    const afterCommit = vi.fn();
+    const onError = vi.fn();
+    const storage: P2PStorage = {
+      async loadPreKeyStore<T>() { return null; },
+      async savePreKeyStore() { /* no-op */ },
+      async loadSession<T>() { return null; },
+      async saveSession() { /* atomic method below is used */ },
+      async loadPendingPayloads() { return null; },
+      async savePendingPayloads() { /* atomic method below is used */ },
+      async saveSessionAndPendingPayloads() {
+        if (failCommit) {
+          failedCommits += 1;
+          throw new Error('IndexedDB transaction aborted');
+        }
+      },
+    };
+    const aliceManager = new P2PManager({
+      identity: alice,
+      signaling: bus.clientFor(alice.fingerprint),
+      relay: relays.asMeshRelay(relays.aliceRelay),
+    });
+    const bobManager = new P2PManager({
+      identity: bob,
+      signaling: bus.clientFor(bob.fingerprint),
+      relay: relays.asMeshRelay(relays.bobRelay),
+      storage,
+      onError,
+      onMessage: () => ({ afterCommit }),
+    });
+    managers.push(aliceManager, bobManager);
+    await Promise.all([aliceManager.initialize(), bobManager.initialize()]);
+    aliceManager.registerPeerBundle(bob.fingerprint, await bobManager.getPreKeyBundle());
+    bobManager.registerPeerBundle(alice.fingerprint, await aliceManager.getPreKeyBundle());
+
+    failCommit = true;
+    await aliceManager.sendMessage(bob.fingerprint, JSON.stringify({
+      type: 'typing',
+      chatId: alice.fingerprint,
+      senderFingerprint: alice.fingerprint,
+      recipientFingerprint: bob.fingerprint,
+      timestamp: Date.now(),
+    }), { requireDeliveryAck: false });
+
+    await waitFor(() => failedCommits === 1);
+    expect(afterCommit).not.toHaveBeenCalled();
+    expect(onError).toHaveBeenCalledWith(
+      expect.objectContaining({ message: 'IndexedDB transaction aborted' }),
+      alice.fingerprint,
+    );
+    expect((bobManager as any).peers.get(alice.fingerprint).session).toBeNull();
+  });
+
+  it('atomically commits inbound ratchet state and one-time-prekey consumption for control payloads', async () => {
+    const alice = await createAnonymousIdentity();
+    const bob = await createAnonymousIdentity();
+    const bus = createSignalingBus();
+    const relays = createRelayPair(alice.fingerprint, bob.fingerprint);
+    const inbox: string[] = [];
+    const atomicCommits: Array<{
+      sessionKey: string;
+      pendingKey: string;
+      session: any;
+      payloads: RatchetMessagePayload[];
+      preKeyStore?: any;
+    }> = [];
+    const saveSession = vi.fn(async () => undefined);
+    const savePreKeyStore = vi.fn(async () => undefined);
+    const storage: P2PStorage = {
+      async loadPreKeyStore<T>() { return null; },
+      savePreKeyStore,
+      async loadSession<T>() { return null; },
+      saveSession,
+      async loadPendingPayloads() { return null; },
+      async savePendingPayloads() { /* atomic method below is used */ },
+      async saveSessionAndPendingPayloads(sessionKey, session, pendingKey, payloads, preKeyStore) {
+        atomicCommits.push({
+          sessionKey,
+          pendingKey,
+          session,
+          payloads: structuredClone(payloads),
+          preKeyStore: preKeyStore === undefined ? undefined : structuredClone(preKeyStore),
+        });
+      },
+    };
+    const aliceManager = new P2PManager({
+      identity: alice,
+      signaling: bus.clientFor(alice.fingerprint),
+      relay: relays.asMeshRelay(relays.aliceRelay),
+    });
+    const bobManager = new P2PManager({
+      identity: bob,
+      signaling: bus.clientFor(bob.fingerprint),
+      relay: relays.asMeshRelay(relays.bobRelay),
+      storage,
+      // Service/control payloads do not create a chat row, so the callback
+      // intentionally leaves persistence to P2PManager.
+      onMessage: (_from, text) => { inbox.push(text); },
+    });
+    managers.push(aliceManager, bobManager);
+
+    await aliceManager.initialize();
+    await bobManager.initialize();
+    const bobBundle = await bobManager.getPreKeyBundle();
+    const consumedPreKeyId = bobBundle.oneTimePreKey?.keyId;
+    expect(consumedPreKeyId).toBeDefined();
+    aliceManager.registerPeerBundle(bob.fingerprint, bobBundle);
+    bobManager.registerPeerBundle(alice.fingerprint, await aliceManager.getPreKeyBundle());
+
+    // Ignore initial key/bootstrap writes; only writes after the inbound
+    // control packet are relevant to this atomicity regression.
+    saveSession.mockClear();
+    savePreKeyStore.mockClear();
+
+    const controlPayload = JSON.stringify({
+      type: 'typing',
+      chatId: 'direct-control-test',
+      senderFingerprint: alice.fingerprint,
+      recipientFingerprint: bob.fingerprint,
+      timestamp: Date.now(),
+    });
+    await aliceManager.sendMessage(bob.fingerprint, controlPayload, { requireDeliveryAck: false });
+    await waitFor(() => inbox.length === 1);
+    await waitFor(() => atomicCommits.some((entry) => entry.preKeyStore !== undefined));
+
+    const inboundCommit = atomicCommits.find((entry) => entry.preKeyStore !== undefined);
+    expect(inboundCommit).toBeDefined();
+    expect(inboundCommit!.sessionKey).toBe(`p2p:${alice.fingerprint}`);
+    expect(inboundCommit!.pendingKey).toBe(`p2p_pending:${bob.fingerprint}:${alice.fingerprint}`);
+    expect(inboundCommit!.session._p2pReceivedPacketIds).toHaveLength(1);
+    expect(inboundCommit!.preKeyStore.oneTimePreKeys.some(
+      (key: { keyId: number }) => key.keyId === consumedPreKeyId,
+    )).toBe(false);
+    expect(saveSession).not.toHaveBeenCalled();
+    expect(savePreKeyStore).not.toHaveBeenCalled();
+  });
+
+  it('continues the durable outbox after ACKing the head item', async () => {
+    const alice = await createAnonymousIdentity();
+    const bob = await createAnonymousIdentity();
+    const bus = createSignalingBus();
+    const { aliceRelay, bobRelay, asMeshRelay } = createRelayPair(
+      alice.fingerprint,
+      bob.fingerprint,
+    );
+    const realSend = aliceRelay.send.bind(aliceRelay);
+    let online = false;
+    aliceRelay.send = (destination, payload) => online ? realSend(destination, payload) : false;
+
+    const received: string[] = [];
+    const aliceManager = new P2PManager({
+      identity: alice,
+      signaling: bus.clientFor(alice.fingerprint),
+      relay: asMeshRelay(aliceRelay),
+    });
+    const bobManager = new P2PManager({
+      identity: bob,
+      signaling: bus.clientFor(bob.fingerprint),
+      relay: asMeshRelay(bobRelay),
+      onMessage: (_from, text) => { received.push(text); },
+    });
+    managers.push(aliceManager, bobManager);
+
+    await aliceManager.initialize();
+    await bobManager.initialize();
+    aliceManager.registerPeerBundle(bob.fingerprint, await bobManager.getPreKeyBundle());
+    bobManager.registerPeerBundle(alice.fingerprint, await aliceManager.getPreKeyBundle());
+
+    expect(await aliceManager.sendMessage(bob.fingerprint, 'first queued')).toBe(false);
+    expect(await aliceManager.sendMessage(bob.fingerprint, 'second queued')).toBe(false);
+    const alicePeer = (aliceManager as any).peers.get(bob.fingerprint);
+    expect(alicePeer.pendingPayloads).toHaveLength(2);
+
+    online = true;
+    await aliceManager.resumePendingDeliveries();
+    await waitFor(() => received.length === 2);
+    await waitFor(() => alicePeer.pendingPayloads.length === 0);
+    expect(received).toEqual(['first queued', 'second queued']);
+  });
+
+  it('re-ACKs a duplicate packet without decrypting or publishing it twice', async () => {
+    const alice = await createAnonymousIdentity();
+    const bob = await createAnonymousIdentity();
+    const bus = createSignalingBus();
+    const { aliceRelay, bobRelay, asMeshRelay } = createRelayPair(
+      alice.fingerprint,
+      bob.fingerprint,
+    );
+    const received: string[] = [];
+    const aliceManager = new P2PManager({
+      identity: alice,
+      signaling: bus.clientFor(alice.fingerprint),
+      relay: asMeshRelay(aliceRelay),
+    });
+    const bobManager = new P2PManager({
+      identity: bob,
+      signaling: bus.clientFor(bob.fingerprint),
+      relay: asMeshRelay(bobRelay),
+      onMessage: (_from, text) => { received.push(text); },
+    });
+    managers.push(aliceManager, bobManager);
+
+    await aliceManager.initialize();
+    await bobManager.initialize();
+    aliceManager.registerPeerBundle(bob.fingerprint, await bobManager.getPreKeyBundle());
+    bobManager.registerPeerBundle(alice.fingerprint, await aliceManager.getPreKeyBundle());
+
+    expect(await aliceManager.sendMessage(bob.fingerprint, 'deliver once')).toBe(false);
+    await waitFor(() => received.length === 1);
+    await waitFor(() => (aliceManager as any).peers.get(bob.fingerprint).pendingPayloads.length === 0);
+
+    const originalPacket = aliceRelay.sent.find((value) =>
+      typeof value === 'object' && value !== null
+      && (value as RatchetMessagePayload).recipientFingerprint === bob.fingerprint
+      && (value as RatchetMessagePayload).deliveryAckFor === undefined
+    ) as RatchetMessagePayload | undefined;
+    expect(originalPacket).toBeDefined();
+
+    await (bobManager as any).handleIncomingPayload(alice.fingerprint, originalPacket!);
+    await waitFor(() => (aliceManager as any).peers.get(bob.fingerprint).pendingPayloads.length === 0);
+    expect(received).toEqual(['deliver once']);
+  });
+
+  it('recovers a lost delivery ACK from the durable receiver outbox after restart', async () => {
+    const alice = await createAnonymousIdentity();
+    const bob = await createAnonymousIdentity();
+    const bus = createSignalingBus();
+    const relays = createRelayPair(alice.fingerprint, bob.fingerprint);
+    const createPersistence = () => ({
+      prekeys: new Map<string, unknown>(),
+      sessions: new Map<string, unknown>(),
+      pending: new Map<string, RatchetMessagePayload[]>(),
+    });
+    const alicePersistence = createPersistence();
+    const bobPersistence = createPersistence();
+    const createStorage = (persistence: ReturnType<typeof createPersistence>): P2PStorage => ({
+      async loadPreKeyStore<T>(owner: string) {
+        return (persistence.prekeys.get(owner) as T | undefined) ?? null;
+      },
+      async savePreKeyStore(owner: string, value: unknown) {
+        persistence.prekeys.set(owner, structuredClone(value));
+      },
+      async loadSession<T>(key: string) {
+        return (persistence.sessions.get(key) as T | undefined) ?? null;
+      },
+      async saveSession(key: string, value: unknown) {
+        persistence.sessions.set(key, structuredClone(value));
+      },
+      async loadPendingPayloads(key: string) {
+        return persistence.pending.get(key) ?? null;
+      },
+      async savePendingPayloads(key: string, payloads: RatchetMessagePayload[]) {
+        if (payloads.length === 0) persistence.pending.delete(key);
+        else persistence.pending.set(key, structuredClone(payloads));
+      },
+      async saveSessionAndPendingPayloads(sessionKey, session, pendingKey, payloads, preKeyStore) {
+        persistence.sessions.set(sessionKey, structuredClone(session));
+        if (payloads.length === 0) persistence.pending.delete(pendingKey);
+        else persistence.pending.set(pendingKey, structuredClone(payloads));
+        if (preKeyStore !== undefined) persistence.prekeys.set('self', structuredClone(preKeyStore));
+      },
+    });
+    const aliceStorage = createStorage(alicePersistence);
+    const bobStorage = createStorage(bobPersistence);
+    const bobInbox: string[] = [];
+    const aliceManager = new P2PManager({
+      identity: alice,
+      signaling: bus.clientFor(alice.fingerprint),
+      relay: relays.asMeshRelay(relays.aliceRelay),
+      storage: aliceStorage,
+    });
+    let bobManager = new P2PManager({
+      identity: bob,
+      signaling: bus.clientFor(bob.fingerprint),
+      relay: relays.asMeshRelay(relays.bobRelay),
+      storage: bobStorage,
+      onMessage: (_from, text) => { bobInbox.push(text); },
+    });
+    managers.push(aliceManager, bobManager);
+
+    await aliceManager.initialize();
+    await bobManager.initialize();
+    aliceManager.registerPeerBundle(bob.fingerprint, await bobManager.getPreKeyBundle());
+    bobManager.registerPeerBundle(alice.fingerprint, await aliceManager.getPreKeyBundle());
+
+    // The first ACK is lost on the wire. The receiver must keep it in its
+    // durable outbox rather than considering transport failure a delivery.
+    relays.bobRelay.send = () => false;
+    expect(await aliceManager.sendMessage(bob.fingerprint, 'commit before ACK')).toBe(false);
+    await waitFor(() => bobInbox.length === 1);
+    await waitFor(() => bobPersistence.pending.size > 0);
+    const originalPacket = relays.aliceRelay.sent.find((value) =>
+      typeof value === 'object' && value !== null
+      && (value as RatchetMessagePayload).recipientFingerprint === bob.fingerprint
+      && (value as RatchetMessagePayload).deliveryAckFor === undefined
+    ) as RatchetMessagePayload | undefined;
+    expect(originalPacket).toBeDefined();
+    expect(bobInbox).toEqual(['commit before ACK']);
+
+    bobManager.close();
+    const recoveredAcks: RatchetMessagePayload[] = [];
+    const recoveredBus = createSignalingBus();
+    bobManager = new P2PManager({
+      identity: bob,
+      signaling: recoveredBus.clientFor(bob.fingerprint),
+      storage: bobStorage,
+      transportManager: {
+        async send(data: Uint8Array) {
+          recoveredAcks.push(JSON.parse(new TextDecoder().decode(data)) as RatchetMessagePayload);
+        },
+      } as any,
+      onMessage: (_from, text) => { bobInbox.push(text); },
+    });
+    managers.push(bobManager);
+    await bobManager.initialize();
+    bobManager.registerPeerBundle(alice.fingerprint, await aliceManager.getPreKeyBundle());
+
+    // The sender retries the original ciphertext after the receiver restart.
+    // The durable packet-id journal must suppress a second publication while
+    // the receiver still emits an authenticated delivery ACK.
+    await (bobManager as any).handleIncomingPayload(alice.fingerprint, originalPacket!);
+    await bobManager.resumePendingDeliveries([alice.fingerprint]);
+
+    expect(recoveredAcks.length).toBeGreaterThanOrEqual(1);
+    const originalPacketId = `${originalPacket!.senderFingerprint}|${originalPacket!.recipientFingerprint}|${originalPacket!.ephemeralPublicKey}|${originalPacket!.sequenceNumber}`;
+    expect(recoveredAcks.every((ack) => ack.deliveryAckFor === originalPacketId)).toBe(true);
+    expect(bobInbox).toEqual(['commit before ACK']);
+
+    await (aliceManager as any).handleIncomingPayload(bob.fingerprint, recoveredAcks[0]);
+    await waitFor(() => (aliceManager as any).peers.get(bob.fingerprint).pendingPayloads.length === 0);
+    expect(bobInbox).toEqual(['commit before ACK']);
   });
 
   it('serializes inbound messages while a previous message is being committed', async () => {
@@ -129,9 +711,9 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     aliceManager.registerPeerBundle(bob.fingerprint, await bobManager.getPreKeyBundle());
     bobManager.registerPeerBundle(alice.fingerprint, await aliceManager.getPreKeyBundle());
 
-    expect(await aliceManager.sendMessage(bob.fingerprint, 'first')).toBe(true);
+    expect(await aliceManager.sendMessage(bob.fingerprint, 'first')).toBe(false);
     await firstStarted;
-    expect(await aliceManager.sendMessage(bob.fingerprint, 'second')).toBe(true);
+    expect(await aliceManager.sendMessage(bob.fingerprint, 'second')).toBe(false);
 
     // The second ratchet packet must wait behind the first message's durable
     // commit callback, rather than decrypting against the same old session.
@@ -182,7 +764,7 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     aliceManager.registerPeerBundle(bob.fingerprint, await bobManager.getPreKeyBundle());
     bobManager.registerPeerBundle(alice.fingerprint, await aliceManager.getPreKeyBundle());
 
-    expect(await aliceManager.sendMessage(bob.fingerprint, 'incoming')).toBe(true);
+    expect(await aliceManager.sendMessage(bob.fingerprint, 'incoming')).toBe(false);
     await incomingStart;
 
     let replyFinished = false;
@@ -259,8 +841,9 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     aliceManager.registerPeerBundle(bob.fingerprint, bobBundleBeforeRestart);
     bobManager.registerPeerBundle(alice.fingerprint, aliceBundleBeforeRestart);
 
-    expect(await aliceManager.sendMessage(bob.fingerprint, 'before restart')).toBe(true);
+    expect(await aliceManager.sendMessage(bob.fingerprint, 'before restart')).toBe(false);
     await waitFor(() => bobInbox.length === 1);
+    await waitFor(() => (aliceManager as any).peers.get(bob.fingerprint).pendingPayloads.length === 0);
     expect(alicePersistence.sessions.has(`p2p:${bob.fingerprint}`)).toBe(true);
     expect(bobPersistence.sessions.has(`p2p:${alice.fingerprint}`)).toBe(true);
     expect(alicePersistence.prekeys.has('self')).toBe(true);
@@ -304,12 +887,13 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
 
     aliceManager.registerPeerBundle(bob.fingerprint, bobBundleAfterRestart);
     bobManager.registerPeerBundle(alice.fingerprint, aliceBundleAfterRestart);
-    expect(await aliceManager.sendMessage(bob.fingerprint, 'after restart')).toBe(true);
+    expect(await aliceManager.sendMessage(bob.fingerprint, 'after restart')).toBe(false);
     await waitFor(() => bobInbox.length === 2);
+    await waitFor(() => (aliceManager as any).peers.get(bob.fingerprint).pendingPayloads.length === 0);
     expect(bobInbox).toEqual(['before restart', 'after restart']);
   });
 
-  it('awaits transport delivery and retains the ordered queue across failures', async () => {
+  it('keeps transport-accepted messages queued until a recipient delivery ACK', async () => {
     const alice = await createAnonymousIdentity();
     const bob = await createAnonymousIdentity();
     const send = vi.fn()
@@ -380,10 +964,10 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     });
     managers.push(recoveredManager);
     await recoveredManager.initialize();
-    const recoveredPeer = (recoveredManager as any).getPeer(bob.fingerprint);
-    await (recoveredManager as any).flushPending(recoveredPeer);
-    expect(recoveredSend).toHaveBeenCalledTimes(2);
-    expect(persistedPending.has(`p2p_pending:${alice.fingerprint}:${bob.fingerprint}`)).toBe(false);
+    await recoveredManager.resumePendingDeliveries([bob.fingerprint]);
+    expect(recoveredSend).toHaveBeenCalledTimes(1);
+    expect(peer.pendingPayloads).toHaveLength(2);
+    expect(persistedPending.get(`p2p_pending:${alice.fingerprint}:${bob.fingerprint}`)).toHaveLength(2);
     expect(errors.map((error) => error.message)).toEqual([
       'network unavailable',
       'network still unavailable',
@@ -391,7 +975,69 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     ]);
   });
 
-  it('drains messages appended while a pending flush is already in flight', async () => {
+  it('reports durable queue acceptance while an earlier ACK-required send is in flight', async () => {
+    const alice = await createAnonymousIdentity();
+    const bob = await createAnonymousIdentity();
+    let releaseFirst!: () => void;
+    let firstEntered!: () => void;
+    const firstGate = new Promise<void>((resolve) => { releaseFirst = resolve; });
+    const firstStarted = new Promise<void>((resolve) => { firstEntered = resolve; });
+    const persisted = new Map<string, RatchetMessagePayload[]>();
+    const storage: P2PStorage = {
+      async loadPreKeyStore<T>() { return null; },
+      async savePreKeyStore() { /* no-op test key store */ },
+      async loadSession<T>() { return null; },
+      async saveSession() { /* no-op test session store */ },
+      async loadPendingPayloads(key: string) { return persisted.get(key) ?? null; },
+      async savePendingPayloads(key: string, payloads: RatchetMessagePayload[]) {
+        if (payloads.length === 0) persisted.delete(key);
+        else persisted.set(key, structuredClone(payloads));
+      },
+    };
+    const send = vi.fn(async () => {
+      firstEntered();
+      await firstGate;
+    });
+    const relay = { onDeliver: () => undefined, send: () => false, close: () => undefined };
+    const manager = new P2PManager({
+      identity: alice,
+      signaling: createSignalingBus().clientFor(alice.fingerprint),
+      relay: relay as any,
+      transportManager: { send } as any,
+      storage,
+    });
+    managers.push(manager);
+    const peerManager = new P2PManager({
+      identity: bob,
+      signaling: createSignalingBus().clientFor(bob.fingerprint),
+    });
+    managers.push(peerManager);
+
+    await manager.initialize();
+    manager.registerPeerBundle(bob.fingerprint, await peerManager.getPreKeyBundle());
+
+    const firstSend = manager.sendMessage(bob.fingerprint, 'ordinary message');
+    await firstStarted;
+    await expect(manager.sendMessage(bob.fingerprint, 'group frame', {
+      requireDeliveryAck: false,
+      resolveWhenQueued: true,
+    })).resolves.toBe(true);
+
+    const peer = (manager as any).peers.get(bob.fingerprint);
+    const pendingKey = `p2p_pending:${alice.fingerprint}:${bob.fingerprint}`;
+    expect(peer.pendingPayloads).toHaveLength(2);
+    expect(persisted.get(pendingKey)).toHaveLength(2);
+    expect(peer.pendingPayloads[1].requireDeliveryAck).toBe(false);
+
+    releaseFirst();
+    await expect(firstSend).resolves.toBe(false);
+    // The first message still awaits its recipient ACK, so the queued
+    // protocol frame must remain behind it and must not be sent out of order.
+    expect(peer.pendingPayloads).toHaveLength(2);
+    expect(send).toHaveBeenCalledOnce();
+  });
+
+  it('keeps later messages queued behind an ACK-required head during a retry', async () => {
     const alice = await createAnonymousIdentity();
     const bob = await createAnonymousIdentity();
     let releaseFirstRetry!: () => void;
@@ -439,17 +1085,19 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     const flushing = (manager as any).flushPending(peer) as Promise<void>;
     await waitFor(() => send.mock.calls.length === 2);
 
-    // This send observes an active flush. It must join the queue rather than
-    // start a competing flush or overtake the first ciphertext.
+    // This send observes an active flush. It must join behind the first
+    // message, which still requires an authenticated recipient ACK.
     expect(await manager.sendMessage(bob.fingerprint, 'arrived during flush')).toBe(false);
     expect(peer.pendingPayloads).toHaveLength(2);
     expect(persistedPending.get(`p2p_pending:${alice.fingerprint}:${bob.fingerprint}`)).toHaveLength(2);
 
     releaseFirstRetry();
     await flushing;
-    expect(send).toHaveBeenCalledTimes(3);
-    expect(peer.pendingPayloads).toHaveLength(0);
-    expect(persistedPending.has(`p2p_pending:${alice.fingerprint}:${bob.fingerprint}`)).toBe(false);
+    expect(send).toHaveBeenCalledTimes(2);
+    // The retry was accepted by the transport, but the recipient has not ACKed
+    // the head. The later ciphertext must not be dispatched out of FIFO order.
+    expect(peer.pendingPayloads).toHaveLength(2);
+    expect(persistedPending.get(`p2p_pending:${alice.fingerprint}:${bob.fingerprint}`)).toHaveLength(2);
   });
 
   it('serializes pending-queue persistence so stale writes cannot resurrect sent messages', async () => {
@@ -504,7 +1152,7 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     managers.push(peerManager);
     manager.registerPeerBundle(bob.fingerprint, await peerManager.getPreKeyBundle());
 
-    expect(await manager.sendMessage(bob.fingerprint, 'first queued message')).toBe(false);
+    expect(await manager.sendMessage(bob.fingerprint, 'first queued message', { requireDeliveryAck: false })).toBe(false);
     const peer = (manager as any).peers.get(bob.fingerprint);
     const flushing = (manager as any).flushPending(peer) as Promise<void>;
     await waitFor(() => send.mock.calls.length === 2);
@@ -522,10 +1170,11 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
 
     await Promise.all([flushing, secondSend]);
     expect(send).toHaveBeenCalledTimes(3);
-    // Initial enqueue, concurrent enqueue, and one ACK for each delivered item.
-    expect(saveCalls).toBe(4);
-    expect(peer.pendingPayloads).toHaveLength(0);
-    expect(persistedPending.has(pendingKey)).toBe(false);
+    // The first item has its own receipt policy and was removed after transport
+    // acceptance. The later ACK-required message remains durable until its ACK.
+    expect(saveCalls).toBe(3);
+    expect(peer.pendingPayloads).toHaveLength(1);
+    expect(persistedPending.get(pendingKey)).toHaveLength(1);
   });
 
   it('restarts existing channels when the network privacy policy changes', async () => {
@@ -700,9 +1349,102 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     await manager.initialize();
     manager.registerPeerBundle(bob.fingerprint, await peerBundleManager.getPreKeyBundle());
 
-    expect(await manager.sendMessage(bob.fingerprint, 'first message after restart')).toBe(true);
+    expect(await manager.sendMessage(bob.fingerprint, 'first message after restart')).toBe(false);
     expect(send).toHaveBeenCalledOnce();
     expect(sentPayloads[0]?.x3dh).toBeDefined();
+  });
+
+
+  it('waits for an in-flight network send before committing cross-tab contact deletion', async () => {
+    const identity = await createAnonymousIdentity();
+    const remote = await createAnonymousIdentity();
+    const sendEnteredSignal = (() => {
+      let resolve!: () => void;
+      const promise = new Promise<void>((done) => { resolve = done; });
+      return { promise, resolve };
+    })();
+    const sendGate = (() => {
+      let resolve!: () => void;
+      const promise = new Promise<void>((done) => { resolve = done; });
+      return { promise, resolve };
+    })();
+    const lockQueues = new Map<string, Promise<void>>();
+    vi.stubGlobal('navigator', {
+      locks: {
+        async request<T>(name: string, callback: () => Promise<T>): Promise<T> {
+          const previous = lockQueues.get(name) ?? Promise.resolve();
+          let release!: () => void;
+          const gate = new Promise<void>((resolve) => { release = resolve; });
+          const tail = previous.then(() => gate);
+          lockQueues.set(name, tail);
+          await previous;
+          try {
+            return await callback();
+          } finally {
+            release();
+            if (lockQueues.get(name) === tail) lockQueues.delete(name);
+          }
+        },
+      },
+    });
+
+    let active = true;
+    const storage: P2PStorage = {
+      async loadPreKeyStore<T>() { return null; },
+      async savePreKeyStore() { /* no-op test key store */ },
+      async loadSession<T>() { return null; },
+      async saveSession() { /* outbound session bootstrap */ },
+      async loadPendingPayloads() { return null; },
+      async savePendingPayloads() { /* atomic outbox method below is used */ },
+      async saveSessionAndPendingPayloads() { /* durable ratchet/outbox commit */ },
+      async isPeerContactActive() { return active; },
+    };
+    const send = vi.fn(async () => {
+      sendEnteredSignal.resolve();
+      await sendGate.promise;
+    });
+    const sender = new P2PManager({
+      identity,
+      signaling: createSilentSignaling(),
+      storage,
+      transportManager: { send } as any,
+    });
+    const secondTab = new P2PManager({
+      identity,
+      signaling: createSilentSignaling(),
+      storage,
+      transportManager: { send } as any,
+    });
+    const remoteManager = new P2PManager({
+      identity: remote,
+      signaling: createSilentSignaling(),
+    });
+    managers.push(sender, secondTab, remoteManager);
+    await Promise.all([sender.initialize(), secondTab.initialize(), remoteManager.initialize()]);
+    sender.registerPeerBundle(remote.fingerprint, await remoteManager.getPreKeyBundle());
+
+    const sending = sender.sendMessage(remote.fingerprint, 'in-flight transport payload');
+    await sendEnteredSignal.promise;
+
+    let deletionCommitted = false;
+    const deleting = withChatLifecycleLock(remote.fingerprint, async () => {
+      active = false;
+      deletionCommitted = true;
+    });
+
+    // The network operation owns the shared lifecycle lock until its promise settles.
+    await Promise.resolve();
+    expect(deletionCommitted).toBe(false);
+    sendGate.resolve();
+    await deleting;
+    expect(deletionCommitted).toBe(true);
+    await expect(sending).resolves.toBe(false);
+
+    // A separate manager with a stale local view must re-check the encrypted
+    // contact index under the lock and must not start another transport send.
+    await expect(secondTab.sendMessage(remote.fingerprint, 'must be blocked'))
+      .rejects.toThrow(/contact has been removed/i);
+    expect(send).toHaveBeenCalledOnce();
   });
 
 });

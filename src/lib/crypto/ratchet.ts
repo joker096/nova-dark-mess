@@ -53,6 +53,10 @@ export interface RatchetMessagePayload {
   encryptedContent: EncryptedData;
   timestamp: number;
   x3dh?: X3DHHeader;
+  /** Present only on encrypted delivery-ACK control packets; not itself ACKed. */
+  deliveryAckFor?: string;
+  /** Whether transport acceptance must be followed by a recipient commit ACK. */
+  requireDeliveryAck?: boolean;
 }
 
 export interface RatchetState {
@@ -70,6 +74,8 @@ export interface RatchetState {
   peerFingerprint: string | null;
   /** Generation of the session keys, incremented by coordinated re-keying. */
   sessionGeneration?: number;
+  /** Recent inbound packet IDs, committed with the ratchet to make retransmits idempotent. */
+  _p2pReceivedPacketIds?: string[];
 }
 
 export interface PreKeyBundleExtensions {

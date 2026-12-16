@@ -9,7 +9,7 @@ interface DoodleBackgroundProps {
 
 export const DoodleBackground: React.FC<DoodleBackgroundProps> = ({
   className = '',
-  wallpaperId = 'neon-nebula',
+  wallpaperId = 'minimal-noir',
   intensity = 70,
 }) => {
   const selectedConfig =

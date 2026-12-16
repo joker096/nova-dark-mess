@@ -1,6 +1,7 @@
 import type { ChatItem } from '../../types/messenger';
 import { dbInstance } from '../storage/db';
 import { parseInviteUrl } from '../deeplinks';
+import { withChatLifecycleLock } from '../storage/chatLifecycleLock';
 
 const DIRECT_CHAT_KEY_PREFIX = 'direct:';
 const FINGERPRINT_PATTERN = /^nova_pk_[0-9a-f]{16}$/i;
@@ -92,10 +93,27 @@ export function createOrGetDirectChat(input: string): Promise<ChatItem> {
 
   const existing = directChats.get(parsed.fingerprint);
   if (existing) {
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('nova:direct-chat-added', { detail: { fingerprint: parsed.fingerprint } }));
-    }
-    return Promise.resolve(existing);
+    // Another tab may have deleted this contact while our decrypted map stayed
+    // alive. Revalidate under the same lifecycle lock before returning it.
+    return withChatLifecycleLock<ChatItem | null>(parsed.fingerprint, async () => {
+      const stored = await dbInstance.loadChat<unknown>(`${DIRECT_CHAT_KEY_PREFIX}${parsed.fingerprint}`);
+      if (stored === null) {
+        directChats.delete(parsed.fingerprint);
+        storeRevision += 1;
+        return null;
+      }
+      if (!isDirectChat(stored, parsed.fingerprint)) {
+        throw new Error('Stored encrypted P2P contact record is invalid.');
+      }
+      directChats.set(parsed.fingerprint, stored);
+      return stored;
+    }).then((stored) => {
+      if (!stored) return createOrGetDirectChat(input);
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('nova:direct-chat-added', { detail: { fingerprint: parsed.fingerprint } }));
+      }
+      return stored;
+    });
   }
 
   // Keep an in-flight write tracked across reset. A new unlocked session must
@@ -116,19 +134,33 @@ export function createOrGetDirectChat(input: string): Promise<ChatItem> {
       category: 'Personal',
     };
 
-    // The vault is the source of truth. Do not fall back to plaintext storage.
-    await dbInstance.saveChat(`${DIRECT_CHAT_KEY_PREFIX}${parsed.fingerprint}`, chat);
+    // Re-check the encrypted index while holding the shared lock. Another
+    // tab may have created this contact after our local cache was hydrated.
+    // Without this read, a second tab could overwrite its display name or
+    // metadata with a newly synthesized placeholder record.
+    const storedChat = await withChatLifecycleLock(parsed.fingerprint, async () => {
+      const key = `${DIRECT_CHAT_KEY_PREFIX}${parsed.fingerprint}`;
+      const stored = await dbInstance.loadChat<unknown>(key);
+      if (stored !== null) {
+        if (!isDirectChat(stored, parsed.fingerprint)) {
+          throw new Error('Stored encrypted P2P contact record is invalid.');
+        }
+        return stored;
+      }
+      await dbInstance.saveChat(key, chat);
+      return chat;
+    });
     if (generation !== storeGeneration || !dbInstance.isReady()) {
       throw new Error('Encrypted vault was locked or reset while saving the P2P contact.');
     }
 
-    directChats.set(parsed.fingerprint, chat);
+    directChats.set(parsed.fingerprint, storedChat);
     storeRevision += 1;
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('nova:direct-chat-added', { detail: { fingerprint: parsed.fingerprint } }));
       window.dispatchEvent(new CustomEvent('nova:direct-chats-changed'));
     }
-    return chat;
+    return storedChat;
   });
 
   let tracked: Promise<ChatItem>;
@@ -180,11 +212,15 @@ export function deleteDirectChat(fingerprintInput: string, localFingerprintInput
         await Promise.all(prepare);
         await Promise.all(waits);
       }
-      await dbInstance.deleteChatData(
-        fingerprint,
-        `p2p:${fingerprint}`,
-        `p2p_pending:${localFingerprint}:${fingerprint}`,
-        `${DIRECT_CHAT_KEY_PREFIX}${fingerprint}`,
+      // Serialize the durable delete commit with cross-tab contact creation
+      // and deferred cleanup for this fingerprint.
+      await withChatLifecycleLock(fingerprint, () =>
+        dbInstance.deleteChatData(
+          fingerprint,
+          `p2p:${fingerprint}`,
+          `p2p_pending:${localFingerprint}:${fingerprint}`,
+          `${DIRECT_CHAT_KEY_PREFIX}${fingerprint}`,
+        ),
       );
       // The durable cleanup job is already committed. Run it now when possible;
       // App startup also retries it if this attempt is interrupted or unavailable.

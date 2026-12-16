@@ -106,7 +106,8 @@ import {
   nextJoinOutboxDelay,
 } from './lib/social/joinRequestRelay';
 import { chatRepository } from './lib/chats/chatRepository';
-import { persistIncomingDirectMessage, resolveIncomingDirectChatId } from './lib/chats/incomingDirectMessage';
+import { listDirectChats } from './lib/chats/directChatsStore';
+import { persistIncomingDirectMessageWhileLifecycleLocked, resolveIncomingDirectChatId } from './lib/chats/incomingDirectMessage';
 import { isOnboardingComplete } from './lib/onboarding';
 import { useFocusTrap } from './lib/ui/useFocusTrap';
 const OnboardingWizard = lazy(() =>
@@ -195,6 +196,7 @@ export default function App() {
     let transportManager: TransportManager | null = null;
     let unsubscribeCallInvite: (() => void) | null = null;
     let unsubscribePrivacyPrefs: (() => void) | null = null;
+    let unsubscribeP2POnline: (() => void) | null = null;
     let unsubscribeDirectChatLifecycle: (() => void) | null = null;
     const start = async () => {
       const [signalingModule, signalingConfig, identityCrypto, aesCrypto, relayModule, transportModule, managerModule] = await Promise.all([
@@ -287,10 +289,12 @@ export default function App() {
         savePreKeyStore: (owner, store) => dbInstance.savePreKeyStore(owner, store),
         loadSession: <T,>(chatId: string) => dbInstance.loadSession<T>(chatId),
         saveSession: (chatId, session) => dbInstance.saveSession(chatId, session),
-        saveSessionAndPendingPayloads: (sessionKey, session, pendingKey, payloads) =>
-          dbInstance.saveSessionAndPendingPayloads(sessionKey, session, pendingKey, payloads),
+        saveSessionAndPendingPayloads: (sessionKey, session, pendingKey, payloads, preKeyStore) =>
+          dbInstance.saveSessionAndPendingPayloads(sessionKey, session, pendingKey, payloads, preKeyStore),
         loadPendingPayloads: (key) => dbInstance.loadSetting<RatchetMessagePayload[]>(key),
         savePendingPayloads: (key, payloads) => dbInstance.savePendingPayloads(key, payloads),
+        isPeerContactActive: async (fingerprint) =>
+          Boolean(await dbInstance.loadChat<unknown>(`direct:${fingerprint}`)),
       };
 
       manager = new P2PManager({ 
@@ -337,17 +341,29 @@ export default function App() {
             && /^(file_meta|file_chunk|file_ack|file_resume|file_complete|file_abort)$/.test(signal.type);
 
           if (isReceipt && signal) {
-            window.dispatchEvent(new CustomEvent('nova:p2p:receipt', { detail: { signal } }));
-            return;
+            return {
+              afterCommit: () => {
+                window.dispatchEvent(
+                  new CustomEvent('nova:p2p:receipt', { detail: { peerFingerprint: fromFingerprint, signal } }),
+                );
+              },
+            };
           }
           if (isFile && signal) {
-            window.dispatchEvent(new CustomEvent('nova:p2p:file', { detail: { peerFingerprint: fromFingerprint, message: signal } }));
-            return;
+            return {
+              afterCommit: () => {
+                window.dispatchEvent(
+                  new CustomEvent('nova:p2p:file', { detail: { peerFingerprint: fromFingerprint, message: signal } }),
+                );
+              },
+            };
           }
 
           if (botsEnabled) {
             const session = getBotSession();
             if (session.isBot(chatId)) {
+              // Persist the bot chat message before acknowledging durable delivery.
+              await persistIncomingDirectMessageWhileLifecycleLocked(chatId, fromFingerprint, text, updatedSession, updatedPreKeyStore);
               void session.deliverMessage(chatId, {
                 type: 'message',
                 payload: {
@@ -362,7 +378,7 @@ export default function App() {
                   language,
                 },
               });
-              return false;
+              return true;
             }
           }
 
@@ -370,7 +386,7 @@ export default function App() {
           // the optional bot runtime is enabled.
           // Persist at the app/transport boundary: the matching ChatScreen
           // may not be mounted while this peer message arrives.
-          await persistIncomingDirectMessage(chatId, fromFingerprint, text, updatedSession, updatedPreKeyStore);
+          await persistIncomingDirectMessageWhileLifecycleLocked(chatId, fromFingerprint, text, updatedSession, updatedPreKeyStore);
           return true;
         },
       });
@@ -379,6 +395,9 @@ export default function App() {
         manager.close();
         return;
       }
+      // Recreate in-memory peer records from the encrypted direct-chat index.
+      // This lets persisted outboxes resume immediately after a cold process restart.
+      await manager.resumePendingDeliveries(listDirectChats().map((chat) => chat.id));
       const activeManager = manager;
       if (!activeManager) throw new Error('P2P manager did not initialize.');
       const handleDirectChatDeleting = (event: Event) => {
@@ -392,30 +411,11 @@ export default function App() {
           // Block the peer transport first, so an in-flight transfer cannot
           // send another chunk while ChatScreen aborts and drains its handlers.
           await activeManager.removePeer(detail.fingerprint);
+          // Stop and drain live transfer handlers, but do not delete attachment
+          // or transfer records before deleteChatData commits its durable cleanup
+          // job. The post-commit cleanup worker checks shared references and retries
+          // safely after crashes; pre-commit deletion could orphan a live chat. 
           await Promise.all(detail.prepare);
-          const [{ EncryptedFileTransferPersistence }, attachmentStore, messagePersistence] = await Promise.all([
-            import('./lib/storage/encryptedFileTransferPersistence'),
-            import('./components/chat/attachmentPersistence'),
-            import('./components/chat/messagePersistence'),
-          ]);
-          const records = await dbInstance.getEncryptedMessages(detail.fingerprint);
-          const attachmentKeys = new Set<string>();
-          for (const raw of records) {
-            const message = messagePersistence.parsePersistedChatMessage(raw);
-            if (typeof message?.document?.storageKey === 'string') {
-              attachmentKeys.add(message.document.storageKey);
-            }
-            const tombstone = messagePersistence.parseDeletedChatMessageTombstone(raw);
-            if (typeof tombstone?.storageKey === 'string') attachmentKeys.add(tombstone.storageKey);
-          }
-          // A failed chunk/manifest deletion aborts contact deletion. The
-          // encrypted message rows remain as durable retry references.
-          await Promise.all(Array.from(attachmentKeys, (key) =>
-            attachmentStore.deleteReceivedAttachment(key),
-          ));
-          // Remove partial-transfer chunks only after every completed attachment
-          // has been safely reclaimed; a failed attachment cleanup remains retryable.
-          await new EncryptedFileTransferPersistence(detail.fingerprint).clearState();
         })());
       };
       const handleDirectChatAdded = (event: Event) => {
@@ -446,12 +446,20 @@ export default function App() {
       unsubscribePrivacyPrefs = () => {
         window.removeEventListener('nova:privacy-prefs-changed', handlePrivacyPrefsChanged);
       };
+      const handleP2POnline = () => {
+        void manager?.resumePendingDeliveries(listDirectChats().map((chat) => chat.id));
+      };
+      window.addEventListener('online', handleP2POnline);
+      unsubscribeP2POnline = () => {
+        window.removeEventListener('online', handleP2POnline);
+      };
       setP2PManager(manager);
     };
     void start().catch((error) => {
       if (!cancelled) console.warn('[P2P] Startup failed:', error);
       manager?.close();
       unsubscribeDirectChatLifecycle?.();
+      unsubscribeP2POnline?.();
       void transportManager?.disconnect();
       signaling?.close();
       relay?.close();
@@ -462,6 +470,7 @@ export default function App() {
       void transportManager?.disconnect();
       unsubscribeCallInvite();
       unsubscribePrivacyPrefs?.();
+      unsubscribeP2POnline?.();
       unsubscribeDirectChatLifecycle?.();
       signaling?.close();
       setCallSignaling(null);

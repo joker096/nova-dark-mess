@@ -43,7 +43,7 @@ import { MOCK_STORIES, registerCreatedGroups, loadCreatedGroups, saveCreatedGrou
 import { chatRepository } from '../lib/chats/chatRepository';
 import { getHiddenChatIds, setChatHidden } from '../lib/chats/hiddenChatsStore';
 import { ChatItem, Story, MessageSearchResult, ChatFolder, ChannelInfo, StoryDraft } from '../types/messenger';
-import { parseVCF, ParsedContact } from '../lib/contacts/vcfParser';
+import { mergeImportedContacts, parseVCF, ParsedContact } from '../lib/contacts/vcfParser';
 import { FolderModal } from './FolderModal';
 import { GroupModal } from './GroupModal';
 import { CommunitiesPanel } from './CommunitiesPanel';
@@ -68,6 +68,24 @@ import { NovaChannelGlyph, NovaChatGlyph, NovaFoldersGlyph, NovaSettingsGlyph } 
 import { ChatsMobileNavigation, type ChatsMobileNavigationItem } from './ChatsMobileNavigation';
 import { NewConversationModal } from './chats/NewConversationModal';
 import { createOrGetDirectChat, deleteDirectChat, normalizeDirectFingerprint } from '../lib/chats/directChatsStore';
+
+function buildImportedContactChatId(contact: ParsedContact): string {
+  const phone = contact.phone?.replace(/[^\d+]/g, '') ?? '';
+  const email = contact.email?.trim().toLowerCase() ?? '';
+  const identity = phone
+    ? `phone:${phone}`
+    : email
+      ? `email:${email}`
+      : `name:${contact.name.trim().toLowerCase()}`;
+
+  // Keep the identifier deterministic without exposing phone numbers or
+  // email addresses in DOM IDs, selection state, or test attributes.
+  let hash = 2166136261;
+  for (let index = 0; index < identity.length; index += 1) {
+    hash = Math.imul(hash ^ identity.charCodeAt(index), 16777619);
+  }
+  return `contact-${(hash >>> 0).toString(36)}`;
+}
 
 interface ChatsScreenProps {
   onSelectChat: (chatId: string) => void;
@@ -505,9 +523,9 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
     // Append user-imported contacts as direct chats (only in 'all' folder)
     if (currentFolder.id === 'all' || currentFolder.filterType === 'all') {
       const contactChats: ChatItem[] = userContacts.map((c) => ({
-        id: `contact-${c.name.replace(/\s+/g, '-').toLowerCase()}`,
+        id: buildImportedContactChatId(c),
         name: c.name,
-        avatar: c.avatar ?? `https://ui-avatars.com/api/?name=${encodeURIComponent(c.name)}&background=random`,
+        avatar: c.avatar ?? '',
         snippet: c.phone ?? c.email ?? 'Imported contact',
         time: '',
         unreadCount: 0,
@@ -803,17 +821,17 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
       const text = event.target?.result as string;
       const { contacts, errors } = parseVCF(text);
       if (contacts.length > 0) {
-        setUserContacts((prev) => {
-          const existingNames = new Set(prev.map((c) => c.name));
-          const newContacts = contacts.filter((c) => !existingNames.has(c.name));
-          return [...prev, ...newContacts];
-        });
+        const mergedContacts = mergeImportedContacts(userContacts, contacts);
+        const addedCount = mergedContacts.length - userContacts.length;
+        if (addedCount > 0) setUserContacts(mergedContacts);
+        if (addedCount > 0) {
+          triggerFolderToast(`Imported ${addedCount} new contact(s)`);
+        } else {
+          triggerFolderToast('No new contacts to import');
+        }
       }
       if (errors.length > 0) {
         triggerFolderToast(`VCF: ${errors.length} error(s) skipped`);
-      }
-      if (contacts.length > 0) {
-        triggerFolderToast(`Imported ${contacts.length} contact(s)`);
       }
     };
     reader.readAsText(file);
@@ -1122,7 +1140,13 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                           style={{ transform: isSwipingThis ? `translateX(-${swipeOffset}px)` : undefined }}
                         >
                           {/* Swipe Action Buttons */}
-                          <div className="absolute inset-y-0 right-0 flex items-center gap-1 pr-2" style={{ width: '320px' }}>
+                          <div className="absolute inset-y-0 right-0 z-0 flex items-center gap-1 pr-2" data-testid={`chat-row-actions-${chat.id}`} aria-hidden={!isSwipingThis || swipeOffset === 0} style={{
+                            width: '320px',
+                            pointerEvents: isSwipingThis && swipeOffset > 0 ? 'auto' : 'none',
+                            visibility: isSwipingThis && swipeOffset > 0 ? 'visible' : 'hidden',
+                            opacity: isSwipingThis && swipeOffset > 0 ? 1 : 0,
+                            transition: 'opacity 0.15s ease',
+                          }}>
                             <button
                               type="button"
                               onClick={(e) => { e.stopPropagation(); handlePinToggle(chat.id); resetSwipe(); }}
@@ -1166,7 +1190,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                             role="button"
                             aria-label={`Chat with ${chat.name}`}
                             tabIndex={0}
-                            className={`group relative overflow-hidden border rounded-[20px] p-3.5 transition-all duration-200 cursor-pointer flex items-center gap-3.5 shadow-[0_8px_24px_rgba(0,0,0,0.12)] hover:-translate-y-px ${
+                            className={`nova-chat-list-row group relative z-10 overflow-hidden border rounded-[20px] p-3.5 transition-all duration-200 cursor-pointer flex items-center gap-3.5 shadow-[0_8px_24px_rgba(0,0,0,0.12)] hover:-translate-y-px ${
                               isSelected
                                 ? 'bg-[var(--bg-surface-2)] border-[var(--nova-accent-color)]/60 shadow-lg shadow-[var(--nova-accent-color)]/15 ring-1 ring-[var(--nova-accent-color)]/30'
                                 : 'bg-[var(--bg-app)] hover:bg-[var(--bg-surface-2)] active:bg-[var(--bg-hover)] border border-[var(--border)]'
@@ -1550,7 +1574,13 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                   style={{ transform: isSwipingThis ? `translateX(-${swipeOffset}px)` : undefined }}
                 >
                   {/* Swipe Action Buttons (revealed from right) */}
-                  <div className="absolute inset-y-0 right-0 flex items-center gap-1 pr-2" style={{ width: '320px' }}>
+                  <div className="absolute inset-y-0 right-0 z-0 flex items-center gap-1 pr-2" data-testid={`chat-row-actions-${chat.id}`} aria-hidden={!isSwipingThis || swipeOffset === 0} style={{
+                            width: '320px',
+                            pointerEvents: isSwipingThis && swipeOffset > 0 ? 'auto' : 'none',
+                            visibility: isSwipingThis && swipeOffset > 0 ? 'visible' : 'hidden',
+                            opacity: isSwipingThis && swipeOffset > 0 ? 1 : 0,
+                            transition: 'opacity 0.15s ease',
+                          }}>
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); handlePinToggle(chat.id); resetSwipe(); }}
@@ -1605,11 +1635,12 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
 
                   {/* Chat Row Content */}
                   <div
+                    data-testid={`chat-row-${chat.id}`}
                     onClick={() => selectMode ? toggleChatSelection(chat.id) : handleChatClick(chat.id, chat.isChannel)}
                     role="button"
                     aria-label={`Chat with ${chat.name}, ${chat.time}`}
                     tabIndex={0}
-                    className={`group relative overflow-hidden border rounded-[20px] p-3.5 transition-all duration-200 cursor-pointer flex items-center gap-3.5 shadow-[0_8px_24px_rgba(0,0,0,0.12)] hover:-translate-y-px ${
+                    className={`group relative z-10 overflow-hidden border rounded-[20px] p-3.5 transition-all duration-200 cursor-pointer flex items-center gap-3.5 shadow-[0_8px_24px_rgba(0,0,0,0.12)] hover:-translate-y-px ${
                       isSelected
                         ? 'bg-[linear-gradient(115deg,rgba(127,38,63,0.20),var(--nova-surface-high)_62%)] border-[var(--nova-accent-color)]/55 shadow-[0_10px_28px_rgba(91,27,49,0.20)] ring-1 ring-[var(--nova-accent-color)]/20'
                         : 'bg-[linear-gradient(120deg,rgba(255,255,255,0.025),transparent_52%),var(--nova-surface-raised)] hover:bg-[var(--nova-surface-high)] active:bg-[var(--nova-surface-high)] border-[var(--nova-border-color)] hover:border-[var(--nova-accent-color)]/35'

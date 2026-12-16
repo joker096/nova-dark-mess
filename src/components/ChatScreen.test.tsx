@@ -431,6 +431,38 @@ describe('ChatScreen - send button interactions', () => {
     expect((input as HTMLInputElement).value).toBe('');
   });
 
+  it('sends the draft on Enter without Shift', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
+    renderChat();
+    const input = screen.getByPlaceholderText('chat.typeMessage') as HTMLTextAreaElement;
+    fireEvent.change(input, { target: { value: 'Enter sends this message' } });
+    const event = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+
+    await act(async () => {
+      input.dispatchEvent(event);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(screen.getByText('Enter sends this message')).toBeTruthy();
+    expect(input.value).toBe('');
+  });
+
+  it('keeps Shift+Enter available for a multiline draft without sending', () => {
+    renderChat();
+    const input = screen.getByPlaceholderText('chat.typeMessage') as HTMLTextAreaElement;
+    const initialBubbleCount = document.querySelectorAll('[data-testid^="bubble-"]').length;
+    fireEvent.change(input, { target: { value: 'First line' } });
+    const event = new KeyboardEvent('keydown', { key: 'Enter', shiftKey: true, bubbles: true, cancelable: true });
+
+    input.dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(false);
+    expect(input.value).toBe('First line');
+    expect(document.querySelectorAll('[data-testid^="bubble-"]')).toHaveLength(initialBubbleCount);
+  });
+
   it('sends once for a normal pointer press without opening send options', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
     renderChat();
@@ -464,7 +496,7 @@ describe('ChatScreen - send button interactions', () => {
     expect(screen.getByRole('menu', { name: 'chat.sendOptions.title' })).toBeTruthy();
 
     fireEvent.pointerUp(sendButton, { button: 0, buttons: 0, pointerId: 1, pointerType: 'touch' });
-    expect(screen.queryByText('Keep this as a draft')).toBeNull();
+    expect(screen.getByDisplayValue('Keep this as a draft')).toBeTruthy();
     expect((input as HTMLInputElement).value).toBe('Keep this as a draft');
   });
 
@@ -497,7 +529,7 @@ describe('ChatScreen - send button interactions', () => {
       isPrimary: true,
     });
 
-    expect(screen.queryByText('Cancelled pointer gesture')).toBeNull();
+    expect(screen.getByDisplayValue('Cancelled pointer gesture')).toBeTruthy();
     expect((input as HTMLInputElement).value).toBe('Cancelled pointer gesture');
   });
 
@@ -510,7 +542,7 @@ describe('ChatScreen - send button interactions', () => {
     fireEvent.pointerDown(sendButton, { button: 2, buttons: 2, pointerId: 1 });
     fireEvent.pointerUp(sendButton, { button: 2, buttons: 0, pointerId: 1 });
 
-    expect(screen.queryByText('Do not send on right click')).toBeNull();
+    expect(screen.getByDisplayValue('Do not send on right click')).toBeTruthy();
     expect((input as HTMLInputElement).value).toBe('Do not send on right click');
   });
 
@@ -1025,7 +1057,12 @@ describe('ChatScreen - group chat and P2P wiring', () => {
 
 describe('ChatScreen lifecycle cleanup', () => {
   beforeEach(() => {
-    vi.useFakeTimers();
+    // This test owns only component timeouts and intervals. Keep animation
+    // frames and queued microtasks real so unrelated React/JSDOM work cannot
+    // inflate the timer count after the component has correctly unmounted.
+    vi.useFakeTimers({
+      toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'],
+    });
   });
 
   afterEach(() => {

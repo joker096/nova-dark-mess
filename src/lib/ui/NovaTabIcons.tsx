@@ -18,8 +18,7 @@ export function NovaChatGlyph(props: NovaTabIconProps) {
   return (
     <svg {...base} {...props}>
       <path d="M5.25 5.75h13.5A2.25 2.25 0 0 1 21 8v7.25a2.25 2.25 0 0 1-2.25 2.25H10l-4.6 2.9c-.5.32-1.15-.04-1.15-.63V17.1A2.24 2.24 0 0 1 3 15.25V8a2.25 2.25 0 0 1 2.25-2.25Z" />
-      <path d="M7.5 10h9M7.5 13.5h5.75" />
-      <path d="M16.8 3.25v2.5M15.55 4.5h2.5" strokeWidth="1.45" />
+      <path d="M8 11.5h.01M12 11.5h.01M16 11.5h.01" strokeWidth="2.8" />
     </svg>
   );
 }

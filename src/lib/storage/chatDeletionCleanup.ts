@@ -1,6 +1,7 @@
 import { dbInstance } from './db';
 import { EncryptedFileTransferPersistence } from './encryptedFileTransferPersistence';
 import { deleteReceivedAttachment } from '../../components/chat/attachmentPersistence';
+import { withChatLifecycleLock } from './chatLifecycleLock';
 
 const CLEANUP_PREFIX = 'chat_delete_cleanup_v1:';
 
@@ -158,27 +159,53 @@ export function processPendingChatDeletionCleanups(): Promise<number> {
               throw new Error('Invalid encrypted chat cleanup job; refusing unsafe cleanup.');
             }
 
-            const stillReferenced = await dbInstance.getReferencedAttachmentKeys();
-            const deferredAttachmentKeys: string[] = [];
-            for (const storageKey of [...new Set(job.attachmentKeys)]) {
-              // V3 keys are scoped to a chat; legacy V1/V2 keys may still be shared.
-              // Keep a durable retry entry while any live message references the exact key.
-              if (stillReferenced.has(storageKey)) {
-                deferredAttachmentKeys.push(storageKey);
-                continue;
-              }
-              await deleteReceivedAttachment(storageKey, dbInstance);
-            }
+            let deferredAttachmentKeys: string[] = [];
+            let transferCleanupComplete = !job.transferCleanupPending;
 
             if (job.transferCleanupPending) {
-              await new EncryptedFileTransferPersistence(job.chatId).clearState();
+              // Keep the chat-existence check, attachment deletion, and transfer
+              // cleanup in one lifecycle lock. Otherwise a recreated chat could
+              // write a new attachment between the reference scan and deletion.
+              const cleanupResult = await withChatLifecycleLock(job.chatId, async () => {
+                const chats = await dbInstance.loadChats<unknown>();
+                const recreated = chats.some((chat) => chat.id === `direct:${job.chatId}`);
+                if (recreated) {
+                  return { deferredAttachmentKeys: [...new Set(job.attachmentKeys)], transferCleanupComplete: false };
+                }
+
+                const stillReferenced = await dbInstance.getReferencedAttachmentKeys();
+                const deferred: string[] = [];
+                for (const storageKey of [...new Set(job.attachmentKeys)]) {
+                  // V3 keys are scoped to a chat; legacy V1/V2 keys may still be shared.
+                  if (stillReferenced.has(storageKey)) {
+                    deferred.push(storageKey);
+                    continue;
+                  }
+                  await deleteReceivedAttachment(storageKey, dbInstance);
+                }
+                await new EncryptedFileTransferPersistence(job.chatId).clearState();
+                return { deferredAttachmentKeys: deferred, transferCleanupComplete: true };
+              });
+              deferredAttachmentKeys = cleanupResult.deferredAttachmentKeys;
+              transferCleanupComplete = cleanupResult.transferCleanupComplete;
+            } else {
+              // Orphaned-attachment jobs do not own transfer state and can be
+              // processed independently of the direct-chat lifecycle.
+              const stillReferenced = await dbInstance.getReferencedAttachmentKeys();
+              for (const storageKey of [...new Set(job.attachmentKeys)]) {
+                if (stillReferenced.has(storageKey)) {
+                  deferredAttachmentKeys.push(storageKey);
+                  continue;
+                }
+                await deleteReceivedAttachment(storageKey, dbInstance);
+              }
             }
 
-            if (deferredAttachmentKeys.length > 0) {
+            if (deferredAttachmentKeys.length > 0 || !transferCleanupComplete) {
               await dbInstance.saveSetting(record.key, {
                 ...job,
                 attachmentKeys: deferredAttachmentKeys,
-                transferCleanupPending: false,
+                transferCleanupPending: !transferCleanupComplete,
               });
             } else {
               await dbInstance.deleteSetting(record.key);

@@ -1,7 +1,8 @@
 /// <reference types="vitest/globals" />
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, act } from '@testing-library/react';
+import { render, screen, fireEvent, act, waitFor } from '@testing-library/react';
+import { getImportedContacts, resetImportedContactsStore } from '../lib/contacts/importedContactsStore';
 import { ChatsScreen } from './ChatsScreen';
 
 vi.mock('../context/LanguageContext', () => ({
@@ -39,6 +40,41 @@ const renderChats = (extra: Record<string, unknown> = {}) =>
     />,
   );
 
+describe('ChatsScreen - VCF contact import', () => {
+  it('imports same-name contacts with different phone numbers as distinct list entries', async () => {
+    resetImportedContactsStore();
+    localStorage.clear();
+    try {
+      renderChats();
+      fireEvent.click(screen.getByRole('button', { name: 'chats.newChat' }));
+      fireEvent.click(screen.getByRole('button', { name: 'common.contacts (VCF)' }));
+
+      const input = document.getElementById('vcf-file-input') as HTMLInputElement | null;
+      expect(input).not.toBeNull();
+      const file = new File(
+        [
+          'BEGIN:VCARD\nVERSION:3.0\nFN:Alex Doe\nTEL:+1-555-111-2222\nEND:VCARD\n' +
+          'BEGIN:VCARD\nVERSION:3.0\nFN:Alex Doe\nTEL:+1-555-333-4444\nEND:VCARD',
+        ],
+        'same-name-contacts.vcf',
+        { type: 'text/vcard' },
+      );
+      fireEvent.change(input!, { target: { files: [file] } });
+
+      await waitFor(() => expect(getImportedContacts()).toHaveLength(2));
+      await waitFor(() => {
+        const rowIds = Array.from(
+          document.querySelectorAll<HTMLElement>('[data-testid^="chat-row-contact-"]'),
+        ).map((row) => row.getAttribute('data-testid'));
+        expect(rowIds).toHaveLength(2);
+        expect(new Set(rowIds).size).toBe(2);
+      });
+    } finally {
+      resetImportedContactsStore();
+    }
+  });
+});
+
 describe('ChatsScreen - mobile bottom navigation (localized)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -70,7 +106,7 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     expect(activeTab.style.color).toBe('var(--nova-accent-text, var(--nova-accent-color))');
     expect(activeTab.querySelector('span')?.getAttribute('style')).toContain('background-color: var(--nova-accent-color)');
     expect(screen.getByTestId('chats-mobile-nav').className).toContain('nova-glass-nav');
-    expect(screen.getByRole('button', { name: 'chats.title' }).className).toContain('h-12');
+    expect(screen.getByRole('button', { name: 'chats.title' }).className).toContain('h-11');
   });
 
   it('keeps the chat header compact with no account login or nickname text', () => {
@@ -164,6 +200,21 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     expect(screen.queryByRole('dialog', { name: 'chat.newConversation' })).toBeNull();
   });
 
+});
+
+
+describe('ChatsScreen - swipe actions layering', () => {
+  it('keeps row actions behind the contact card and non-interactive until a swipe reveals them', () => {
+    renderChats();
+
+    const row = screen.getByTestId('chat-row-katie');
+    const actions = screen.getByTestId('chat-row-actions-katie');
+
+    expect(row.className).toContain('z-10');
+    expect(actions.className).toContain('z-0');
+    expect(actions).toHaveAttribute('aria-hidden', 'true');
+    expect(actions).toHaveStyle({ pointerEvents: 'none', visibility: 'hidden', opacity: '0' });
+  });
 });
 
 describe('ChatsScreen - forwardRef openFolderModal', () => {

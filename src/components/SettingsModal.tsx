@@ -1446,7 +1446,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 { key: 'channels', label: t('settings.channels'), icon: <Megaphone className="w-3.5 h-3.5" /> },
                 { key: 'bots', label: t('settings.bots'), icon: <Bot className="w-3.5 h-3.5" /> },
               ].map((item) => (
-                <div key={item.key} className="flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition group cursor-pointer">
+                <div key={item.key} className="w-full min-w-0 flex flex-col items-stretch gap-2 py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition group cursor-pointer sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-center gap-2.5">
                     <div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]">
                       {item.icon}
@@ -1521,7 +1521,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               { key: 'groupsAndChannels', label: t('settings.groupsAndChannels'), icon: <Users className="w-3.5 h-3.5" /> },
               { key: 'phoneNumber', label: t('settings.phoneNumber'), icon: <Phone className="w-3.5 h-3.5" /> },
             ].map((item) => (
-              <div key={item.key} className="flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition group cursor-pointer">
+              <div key={item.key} className="w-full min-w-0 flex flex-col items-stretch gap-2 py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition group cursor-pointer sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-2.5">
                   <div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]">
                     {item.icon}

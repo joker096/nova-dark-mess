@@ -16,17 +16,20 @@ describe('default app theme', () => {
     localStorage.clear();
   });
 
-  it('uses the mineral brand accent as the first-launch default', () => {
-    expect(ACCENT_COLORS.default).toBe('#326c70');
+  it('uses graphite / burgundy as the first-launch brand accent', () => {
+    expect(ACCENT_COLORS.default).toBe('#76263f');
     expect(ACCENT_COLORS.amethyst).toBe('#b77a4b');
   });
 
-  it('migrates a previously saved rose accent to the mineral palette', () => {
+  it('migrates the retired teal default and rose presets to the burgundy palette', () => {
     document.documentElement.setAttribute('data-theme', 'dark');
+    applyAccentColor('#326c70');
+    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#76263f');
     applyAccentColor('#c13d62');
-    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#326c70');
+    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#76263f');
     applyAccentColor('#f472b6');
     expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#b77a4b');
+    expect(document.documentElement.style.getPropertyValue('--nova-accent-text')).toBe('#e0a46b');
     document.documentElement.removeAttribute('data-theme');
     document.documentElement.style.removeProperty('--nova-accent-color');
     document.documentElement.style.removeProperty('--nova-accent-text');

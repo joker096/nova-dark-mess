@@ -52,6 +52,34 @@ describe('importedContactsStore', () => {
     expect((db.data.get(IMPORTED_CONTACTS_KEY) as unknown[]).length).toBe(2);
   });
 
+  it('preserves same-name contacts with distinct phone numbers during unlock hydration', async () => {
+    setImportedContacts([{ name: 'Alex', phone: '+10000000002' }]);
+    const db = makeDb([{ name: 'Alex', phone: '+10000000001' }]);
+    await hydrateImportedContacts(db);
+    expect(getImportedContacts()).toEqual([
+      { name: 'Alex', phone: '+10000000001' },
+      { name: 'Alex', phone: '+10000000002' },
+    ]);
+    expect(db.data.get(IMPORTED_CONTACTS_KEY)).toEqual(getImportedContacts());
+  });
+
+  it('clears decrypted contacts and unbinds the old vault on reset', async () => {
+    const db = makeDb();
+    await hydrateImportedContacts(db);
+    setImportedContacts([{ name: 'Old account contact', phone: '+100' }]);
+    await flush();
+
+    resetImportedContactsStore();
+    expect(getImportedContacts()).toEqual([]);
+
+    setImportedContacts([{ name: 'New session contact', phone: '+200' }]);
+    await flush();
+    expect(db.data.get(IMPORTED_CONTACTS_KEY)).toEqual([
+      { name: 'Old account contact', phone: '+100' },
+    ]);
+    expect(localStorage.length).toBe(0);
+  });
+
   it('writes changes to the vault and survives a write failure in memory', async () => {
     const db = makeDb();
     await hydrateImportedContacts(db);

@@ -6,7 +6,7 @@
  * vault they live in memory for the session only. Reads are synchronous through
  * an in-memory cache that `hydrateImportedContacts` fills after unlock.
  */
-import type { ParsedContact } from './vcfParser';
+import { mergeImportedContacts, type ParsedContact } from './vcfParser';
 
 export const IMPORTED_CONTACTS_KEY = 'nova_imported_contacts';
 
@@ -46,11 +46,12 @@ export function setImportedContacts(contacts: ParsedContact[]): void {
 export async function hydrateImportedContacts(db: ImportedContactsPersistence): Promise<void> {
   persistence = db;
   const stored = parseContacts(await db.loadSetting<unknown>(IMPORTED_CONTACTS_KEY));
-  // Contacts imported before unlock finished are kept and merged by name.
-  const names = new Set(stored.map((contact) => contact.name));
-  const pending = cache.filter((contact) => !names.has(contact.name));
-  cache = [...stored, ...pending];
-  if (pending.length > 0) await db.saveSetting(IMPORTED_CONTACTS_KEY, cache);
+  // Preserve pre-unlock imports without collapsing different people who share
+  // a name. Use the same phone/email identity rules as normal VCF imports.
+  const merged = mergeImportedContacts(stored, cache);
+  const changed = merged.length !== stored.length || merged.some((contact, index) => contact !== stored[index]);
+  cache = merged;
+  if (changed) await db.saveSetting(IMPORTED_CONTACTS_KEY, cache);
 }
 
 /** Forgets the vault and cached contacts (lock/logout). Stored data is untouched. */

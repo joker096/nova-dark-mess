@@ -1,4 +1,4 @@
-import { vi } from 'vitest';
+import { beforeEach, vi } from 'vitest';
 import '@testing-library/jest-dom';
 
 // Mini Apps in tests use https://example.com; production requires an explicit
@@ -98,4 +98,38 @@ Object.defineProperty(HTMLElement.prototype, 'scrollHeight', {
   get() {
     return Math.max(this.clientHeight, 0);
   },
+});
+
+// jsdom does not implement the browser Web Locks API. P2P ratchet and chat
+// lifecycle tests must still exercise the same cross-context serialization
+// contract, so provide a deterministic per-name lock queue in the test runtime.
+// Tests that need to model unsupported browsers can explicitly stub navigator.
+const testWebLockQueues = new Map<string, Promise<void>>();
+const testWebLocks = {
+  async request<T>(name: string, callback: () => Promise<T>): Promise<T> {
+    const previous = testWebLockQueues.get(name) ?? Promise.resolve();
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    const tail = previous.catch(() => undefined).then(() => gate);
+    testWebLockQueues.set(name, tail);
+    await previous.catch(() => undefined);
+    try {
+      return await callback();
+    } finally {
+      release();
+      if (testWebLockQueues.get(name) === tail) testWebLockQueues.delete(name);
+    }
+  },
+};
+beforeEach(() => {
+  // Individual test suites may call vi.unstubAllGlobals() during cleanup;
+  // reinstall the default lock shim before each test, while allowing a test
+  // to override navigator.locks to model unsupported browser environments.
+  vi.stubGlobal('navigator', new Proxy(navigator, {
+    get(target, property) {
+      if (property === 'locks') return testWebLocks;
+      // jsdom Navigator accessors require the real Navigator receiver.
+      return Reflect.get(target, property, target);
+    },
+  }));
 });

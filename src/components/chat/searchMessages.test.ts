@@ -28,6 +28,23 @@ describe('matchChatMessages', () => {
     expect(matchChatMessages(messages, '00:14').map((item) => item.id)).toEqual(['voice']);
   });
 
+  it('matches attachment names and rich message content', () => {
+    const messages = [
+      message({ id: 'document', text: '', document: { name: 'Project-Plan.pdf', size: '2 MB', type: 'pdf' } }),
+      message({ id: 'file', text: '', file: { name: 'Quarterly-Report.xlsx' } }),
+      message({ id: 'poll', text: '', poll: { id: 'poll-1', question: 'Release date?', options: [{ id: 'a', text: 'Next Friday', votes: 0 }], totalVotes: 0 } }),
+      message({ id: 'sticker', text: '', sticker: { id: 'sticker-1', packId: 'pack-1', packName: 'Noir Pack', name: 'Coffee Break', emoji: '☕', tags: ['morning'] } }),
+      message({ id: 'location', text: '', location: { latitude: 0, longitude: 0, title: 'Office', address: 'Rustaveli Avenue' } }),
+      message({ id: 'miss', text: 'Unrelated message' }),
+    ];
+
+    expect(matchChatMessages(messages, 'project-plan').map((item) => item.id)).toEqual(['document']);
+    expect(matchChatMessages(messages, 'quarterly-report').map((item) => item.id)).toEqual(['file']);
+    expect(matchChatMessages(messages, 'next friday').map((item) => item.id)).toEqual(['poll']);
+    expect(matchChatMessages(messages, 'coffee break').map((item) => item.id)).toEqual(['sticker']);
+    expect(matchChatMessages(messages, 'rustaveli').map((item) => item.id)).toEqual(['location']);
+  });
+
   it('matches image category keywords and returns no matches for an empty query', () => {
     const messages = [
       message({ id: 'image', text: '', images: ['photo-data'] }),

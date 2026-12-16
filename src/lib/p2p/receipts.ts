@@ -48,8 +48,21 @@ export class ReceiptManager {
     await this.sendToPeer?.(peerFingerprint, signal);
   }
 
-  public handleIncoming(signal: ReceiptSignal): void {
-    if (signal.recipientFingerprint !== this.localFingerprint) return;
+  public handleIncoming(
+    signal: ReceiptSignal,
+    expectedPeerFingerprint?: string,
+    expectedChatId?: string,
+  ): void {
+    if (
+      !signal ||
+      signal.recipientFingerprint !== this.localFingerprint ||
+      typeof signal.senderFingerprint !== 'string' ||
+      typeof signal.chatId !== 'string' ||
+      !Number.isFinite(signal.timestamp) ||
+      !['delivered', 'read', 'typing', 'typing_stop'].includes(signal.type) ||
+      (expectedPeerFingerprint && signal.senderFingerprint !== expectedPeerFingerprint) ||
+      (expectedChatId && signal.chatId !== expectedChatId)
+    ) return;
     this.onSignal?.(signal);
   }
 }

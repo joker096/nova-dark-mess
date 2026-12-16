@@ -33,35 +33,44 @@ export function parseVCF(vcfString: string): VCFParseResult {
   // Split by BEGIN:VCARD / END:VCARD
   const vcardRegex = /BEGIN:VCARD([\s\S]*?)END:VCARD/gi;
   let match;
+  let matchedCards = 0;
 
   while ((match = vcardRegex.exec(vcfString)) !== null) {
+    matchedCards += 1;
     const vcardContent = match[1];
     try {
       const contact = parseSingleVCF(vcardContent);
       if (contact) {
         contacts.push(contact);
+      } else {
+        errors.push('Skipped vCard without a name or phone number');
       }
     } catch (err) {
-      errors.push(`Failed to parse vCard: ${err instanceof Error ? err.message : 'Unknown error'}`);
+      errors.push('Failed to parse vCard: ' + (err instanceof Error ? err.message : 'Unknown error'));
     }
   }
 
-  if (contacts.length === 0) {
-    // Try parsing as a single vCard without BEGIN/END markers
+  if (matchedCards === 0) {
+    // Try parsing as a single vCard without BEGIN/END markers.
     try {
       const contact = parseSingleVCF(vcfString);
-      if (contact) contacts.push(contact);
+      if (contact) {
+        contacts.push(contact);
+      } else {
+        errors.push('No valid vCard found in file');
+      }
     } catch {
       errors.push('No valid vCard found in file');
     }
   }
-
   return { contacts, errors };
 }
 
 function parseSingleVCF(content: string): ParsedContact | null {
   const lines = unfoldLines(content.trim().split(/\r?\n/));
   const contact: Partial<ParsedContact> = {};
+  let formattedName: string | undefined;
+  let structuredName: string | undefined;
   const phones: string[] = [];
   const emails: string[] = [];
 
@@ -75,8 +84,15 @@ function parseSingleVCF(content: string): ParsedContact | null {
 
     switch (upperProperty) {
       case 'FN':
+        if (!formattedName) formattedName = decodeValue(value, propertyPart);
+        break;
       case 'N':
-        if (!contact.name) contact.name = decodeValue(value, propertyPart);
+        if (!structuredName) {
+          const [family, given, additional, prefix, suffix] = value
+            .split(';')
+            .map((part) => decodeValue(part, propertyPart));
+          structuredName = [prefix, given, additional, family, suffix].filter(Boolean).join(' ');
+        }
         break;
       case 'NICKNAME':
         contact.nickname = value.trim();
@@ -113,12 +129,19 @@ function parseSingleVCF(content: string): ParsedContact | null {
     }
   }
 
+  // FN is the vCard display name and takes precedence regardless of
+  // whether the structured N field appears earlier in the file.
+  contact.name = formattedName || structuredName;
+
   // Use first phone and email
   if (phones.length > 0) contact.phone = phones[0];
   if (emails.length > 0) contact.email = emails[0];
 
-  // Require at least a name or phone
+  // Require at least a name or phone. A phone-only vCard still needs a
+  // stable display name because the imported-contact UI and encrypted store
+  // require one.
   if (!contact.name && !contact.phone) return null;
+  if (!contact.name && contact.phone) contact.name = contact.phone;
 
   // Generate nickname from name if not provided
   if (!contact.nickname && contact.name) {
@@ -207,6 +230,34 @@ function generateNickname(name: string): string {
     return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
   }
   return name.slice(0, 2).toUpperCase();
+}
+
+/**
+ * Merge imported address-book entries without duplicating the same person.
+ * Prefer stable phone/email identifiers; use the name only when neither entry
+ * has a phone number or email address.
+ */
+export function mergeImportedContacts(
+  existing: ParsedContact[],
+  incoming: ParsedContact[],
+): ParsedContact[] {
+  const merged = [...existing];
+  for (const candidate of incoming) {
+    const candidatePhone = candidate.phone ? normalizePhone(candidate.phone) : '';
+    const candidateEmail = candidate.email?.trim().toLowerCase() ?? '';
+    const candidateName = candidate.name.trim().toLowerCase();
+    const duplicate = merged.some((current) => {
+      const currentPhone = current.phone ? normalizePhone(current.phone) : '';
+      const currentEmail = current.email?.trim().toLowerCase() ?? '';
+      const phoneMatch = Boolean(candidatePhone && currentPhone && candidatePhone === currentPhone);
+      const emailMatch = Boolean(candidateEmail && currentEmail && candidateEmail === currentEmail);
+      const nameOnlyMatch = !candidatePhone && !candidateEmail && !currentPhone && !currentEmail &&
+        candidateName === current.name.trim().toLowerCase();
+      return phoneMatch || emailMatch || nameOnlyMatch;
+    });
+    if (!duplicate) merged.push(candidate);
+  }
+  return merged;
 }
 
 /**
