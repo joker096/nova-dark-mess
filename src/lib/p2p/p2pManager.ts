@@ -60,13 +60,13 @@ export interface P2PManagerOptions {
   signaling?: P2PSignalingClient;
   storage?: P2PStorage;
   relay?: MeshRelay;
-  /** Return true only when the updated ratchet session was durably committed with the message. */
+  /** Return true when the callback durably committed the message, or defer side effects until the ratchet commit succeeds. */
   onMessage?: (
     fromFingerprint: string,
     plaintext: string,
     updatedSession: RatchetState,
     updatedPreKeyStore?: PreKeyStoreState,
-  ) => boolean | void | Promise<boolean | void>;
+  ) => boolean | void | { afterCommit?: () => void | Promise<void> } | Promise<boolean | void | { afterCommit?: () => void | Promise<void> }>;
   onPeerStateChange?: (state: P2PConnectionState) => void;
   onError?: (error: Error, peerFingerprint?: string) => void;
   /** Cached prekey bundles older than this are refreshed before re-keying. */
@@ -663,6 +663,7 @@ export class P2PManager {
     const packetId = getRatchetPacketId(payload);
     let shouldAcknowledge = false;
     let shouldFlushPending = false;
+    let afterCommit: (() => void | Promise<void>) | undefined;
 
     await this.withRatchetLock(peer, async () => {
       const persistedSession = await this.loadSession(peer);
@@ -741,14 +742,17 @@ export class P2PManager {
           peer.session = updatedState;
           shouldFlushPending = true;
         } else {
-          const committedWithMessage = plaintext
+          const callbackResult = plaintext
             ? await this.onMessage?.(peerFingerprint, plaintext, updatedState, updatedPreKeyStore)
             : false;
-          if (committedWithMessage !== true) {
+          const committedWithMessage = callbackResult === true;
+          if (callbackResult && typeof callbackResult === 'object' && typeof callbackResult.afterCommit === 'function') {
+            afterCommit = callbackResult.afterCommit;
+          }
+          if (!committedWithMessage) {
             // Persist inbound ratchet advancement, the existing durable
             // ciphertext outbox, and one-time-prekey consumption together.
-            // Control payloads (receipts/file frames) do not create a chat
-            // message, but must still use the same atomic commit boundary.
+            // Control-frame side effects are deferred until this commit succeeds.
             await this.persistSessionAndPendingPayloads(
               peer,
               updatedState,
@@ -764,6 +768,16 @@ export class P2PManager {
         throw error;
       }
     });
+
+    // Control-frame effects (receipt/file dispatch) must never run before
+    // the ratchet state and packet replay marker are durable.
+    if (afterCommit && !peer.removed) {
+      try {
+        await afterCommit();
+      } catch (error) {
+        this.onError?.(error instanceof Error ? error : new Error(String(error)), peerFingerprint);
+      }
+    }
 
     // A received ACK may have unblocked the next FIFO item. Continue draining
     // only after the ACK/session/outbox transaction has committed.
