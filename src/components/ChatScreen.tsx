@@ -1745,7 +1745,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const swipeOffsetRef = useRef(0);
   const swipingMsgIdRef = useRef<string | null>(null);
   const isDraggingRef = useRef(false);
-  const mainInputRef = useRef<HTMLInputElement>(null);
+  const mainInputRef = useRef<HTMLTextAreaElement>(null);
 
 const longPressTimerRef = useRef<number | null>(null);
   const isLongPressFiredRef = useRef(false);
@@ -5568,15 +5568,18 @@ const longPressTimerRef = useRef<number | null>(null);
             <span className="text-xs line-through">S</span>
           </button>
 
-          <div className="nova-chat-input flex-1 bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] focus-within:border-[var(--nova-accent-color,#ff4e18)]/60 rounded-full pl-4 pr-1.5 py-1.5 flex items-center transition shadow-md min-w-0">
-            <input
+          <div className="nova-chat-input flex-1 bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] focus-within:border-[var(--nova-accent-color,#ff4e18)]/60 rounded-2xl pl-4 pr-1.5 py-2 flex items-center transition shadow-md min-w-0">
+            <textarea
               ref={mainInputRef}
-              type="text"
+              rows={1}
               value={inputText}
               onChange={(e) => {
                 const val = e.target.value;
                 setInputText(val);
                 setDraft(chatId, val);
+                e.currentTarget.style.height = 'auto';
+                e.currentTarget.style.height = `${Math.min(e.currentTarget.scrollHeight, 144)}px`;
+                e.currentTarget.style.overflowY = e.currentTarget.scrollHeight > 144 ? 'auto' : 'hidden';
                 if (val) {
                   void receiptManager.sendReceipt(chatId, chatId, 'typing');
                 } else {
@@ -5584,11 +5587,9 @@ const longPressTimerRef = useRef<number | null>(null);
                 }
               }}
               onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  if (commandMenuOpen) {
-                    e.preventDefault();
-                    return;
-                  }
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  if (commandMenuOpen) return;
                   handleSendMessage();
                 }
                 if (e.key === '/' && !inputText && !commandMenuOpen && botId) {
@@ -5608,7 +5609,7 @@ const longPressTimerRef = useRef<number | null>(null);
               placeholder={replyingTo ? t('chat.replyingToName', { name: replyingTo.senderId === 'me' ? t('common.you') : profile.name }) : t('chat.typeMessage')}
               data-testid="chat-message-input"
               data-inline-focus
-              className="w-full bg-transparent text-sm text-[color:var(--nova-text-primary)] placeholder-[color:var(--nova-text-muted)] focus:outline-none py-1 min-w-0"
+              className="w-full max-h-36 resize-none overflow-y-hidden bg-transparent text-sm leading-5 text-[color:var(--nova-text-primary)] placeholder-[color:var(--nova-text-muted)] focus:outline-none py-1 min-w-0"
             />
             {commandMenuOpen && botCommands?.length && (
               <CommandMenu
