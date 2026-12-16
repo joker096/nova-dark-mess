@@ -963,3 +963,28 @@ html[data-theme='dark'] :where(button:not(:disabled), [role='button']:not([aria-
       transform 180ms var(--nova-ease-out);
   }
 }
+
+
+/* Android conversation refinement: tighter rhythm and a quieter premium finish. */
+html[data-theme='dark'] .nova-chat-composer {
+  padding-left: max(0.75rem, env(safe-area-inset-left));
+  padding-right: max(0.75rem, env(safe-area-inset-right));
+}
+html[data-theme='dark'] .nova-message-bubble-in,
+html[data-theme='dark'] .nova-message-bubble-out {
+  border-radius: 20px;
+}
+html[data-theme='dark'] .nova-message-bubble-in {
+  border: 1px solid rgba(174, 135, 128, 0.2);
+}
+html[data-theme='dark'] .nova-message-bubble-out {
+  border: 1px solid rgba(224, 167, 174, 0.16);
+}
+html[data-theme='dark'] .nova-chat-input {
+  min-height: 46px;
+}
+@media (max-width: 420px) {
+  html[data-theme='dark'] .nova-chat-composer {
+    padding-top: 0.45rem;
+  }
+}
