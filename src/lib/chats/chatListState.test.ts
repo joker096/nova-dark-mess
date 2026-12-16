@@ -13,7 +13,7 @@ import {
 
 describe('chatListState', () => {
   beforeEach(() => {
-    resetChatListState();
+    resetChatListState(true);
     localStorage.clear();
   });
 
@@ -46,16 +46,17 @@ describe('chatListState', () => {
 
 describe('chatListState vault persistence', () => {
   beforeEach(() => {
-    resetChatListState();
+    resetChatListState(true);
     localStorage.clear();
   });
 
   function makeDb(initial: Record<string, unknown> = {}) {
     const data = new Map<string, unknown>(Object.entries(initial));
-    const db: ChatListPersistence & { data: Map<string, unknown>; failSave: boolean } = {
+    const db: ChatListPersistence & { data: Map<string, unknown>; failSave: boolean; ready: boolean } = {
       data,
       failSave: false,
-      isReady: () => true,
+      ready: true,
+      isReady: () => db.ready,
       loadSetting: async <T,>(key: string) => (data.has(key) ? (data.get(key) as T) : null),
       saveSetting: async (key, value) => {
         if (db.failSave) throw new Error('db write failed');
@@ -83,7 +84,7 @@ describe('chatListState vault persistence', () => {
     expect([...loadPinnedChatIds(['demo'])]).toEqual(['demo']);
   });
 
-  it('writes to the vault after hydration and falls back to localStorage on failure', async () => {
+  it('writes to the vault after hydration and never falls back to plaintext on failure', async () => {
     const db = makeDb();
     await hydrateChatListState(db);
     savePinnedChatIds(new Set(['x']));
@@ -93,7 +94,28 @@ describe('chatListState vault persistence', () => {
     db.failSave = true;
     saveArchivedChatIds(new Set(['y']));
     await flush();
-    expect(JSON.parse(localStorage.getItem(ARCHIVED_KEY)!)).toEqual(['y']);
+    expect(localStorage.getItem(ARCHIVED_KEY)).toBeNull();
+    expect([...loadArchivedChatIds()]).toEqual(['y']);
+  });
+
+  it('does not write plaintext after the vault is reset on lock', async () => {
+    const db = makeDb();
+    await hydrateChatListState(db);
+    resetChatListState();
+    savePinnedChatIds(new Set(['locked']));
+    saveArchivedChatIds(new Set(['private']));
+    expect(localStorage.getItem(PINNED_KEY)).toBeNull();
+    expect(localStorage.getItem(ARCHIVED_KEY)).toBeNull();
+  });
+
+  it('does not write plaintext when the bound vault is temporarily unavailable', async () => {
+    const db = makeDb();
+    await hydrateChatListState(db);
+    db.ready = false;
+    savePinnedChatIds(new Set(['locked']));
+    saveArchivedChatIds(new Set(['private']));
+    expect(localStorage.getItem(PINNED_KEY)).toBeNull();
+    expect(localStorage.getItem(ARCHIVED_KEY)).toBeNull();
   });
 
   it('keeps legacy ids if the migration write fails', async () => {
