@@ -8,6 +8,7 @@
 npm run android:aab        # release AAB для Google Play
 npm run android:release    # поднять версию и собрать release-сборку Android
 npm run tauri:dev:android  # запуск на устройстве/эмуляторе в dev-режиме
+cd src-tauri && cargo tauri android build --debug
 ```
 
 ## Возможности
