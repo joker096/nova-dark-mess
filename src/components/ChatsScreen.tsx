@@ -43,7 +43,7 @@ import { MOCK_STORIES, registerCreatedGroups, loadCreatedGroups, saveCreatedGrou
 import { chatRepository } from '../lib/chats/chatRepository';
 import { getHiddenChatIds, setChatHidden } from '../lib/chats/hiddenChatsStore';
 import { ChatItem, Story, MessageSearchResult, ChatFolder, ChannelInfo, StoryDraft } from '../types/messenger';
-import { parseVCF, ParsedContact } from '../lib/contacts/vcfParser';
+import { mergeImportedContacts, parseVCF, ParsedContact } from '../lib/contacts/vcfParser';
 import { FolderModal } from './FolderModal';
 import { GroupModal } from './GroupModal';
 import { CommunitiesPanel } from './CommunitiesPanel';
@@ -803,17 +803,17 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
       const text = event.target?.result as string;
       const { contacts, errors } = parseVCF(text);
       if (contacts.length > 0) {
-        setUserContacts((prev) => {
-          const existingNames = new Set(prev.map((c) => c.name));
-          const newContacts = contacts.filter((c) => !existingNames.has(c.name));
-          return [...prev, ...newContacts];
-        });
+        const mergedContacts = mergeImportedContacts(userContacts, contacts);
+        const addedCount = mergedContacts.length - userContacts.length;
+        if (addedCount > 0) setUserContacts(mergedContacts);
+        if (addedCount > 0) {
+          triggerFolderToast(`Imported ${addedCount} new contact(s)`);
+        } else {
+          triggerFolderToast('No new contacts to import');
+        }
       }
       if (errors.length > 0) {
         triggerFolderToast(`VCF: ${errors.length} error(s) skipped`);
-      }
-      if (contacts.length > 0) {
-        triggerFolderToast(`Imported ${contacts.length} contact(s)`);
       }
     };
     reader.readAsText(file);
