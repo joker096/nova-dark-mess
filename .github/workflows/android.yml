@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Версия x.y.z выше package.json и опубликованной версии Play (1.0.81; следующая — 1.0.82)'
+        description: 'Версия x.y.z выше package.json и максимальной уже загруженной версии Play (1.0.87 находится на проверке; следующая — 1.0.88)'
         required: true
       channel:
         description: 'Канал сборки'

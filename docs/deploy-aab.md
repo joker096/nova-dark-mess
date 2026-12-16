@@ -1,9 +1,11 @@
 # Инструкция по деплою — сборка обновлённого AAB
 
-Nova Dark Messenger · обновлено 2026-12-07
+Nova Dark Messenger · обновлено 2026-12-16
 
 Как собрать и получить обновлённый `.aab` (Google Play) в любой момент.
-В Play Console опубликована версия `1.0.81` (versionCode `1000081`). Следующая целевая версия — `1.0.82` (versionCode `1000082`); release script обновит версии в исходниках перед сборкой. Скрипт блокирует версии не выше package.json и последней опубликованной версии Play (`1.0.81`); после публикации обновите константу `LAST_PUBLISHED_PLAY_VERSION` в `scripts/deploy-android.ps1`.
+Последняя публикация в Play Console — `1.0.81` (versionCode `1000081`, 9 декабря 2026). Текущая рабочая версия `1.0.87` (versionCode `1000087`) уже загружена и находится на проверке. Следующая допустимая версия для новой загрузки — `1.0.88` (versionCode `1000088`). Не используйте повторно versionCode уже загруженного AAB: это относится и к версиям, которые ещё проверяются или не начали полное внедрение.
+
+Релизный скрипт блокирует версии не выше package.json и максимальной уже загруженной версии Play (`1.0.87`) через `HIGHEST_UPLOADED_PLAY_VERSION` в `scripts/deploy-android.ps1`. После каждой новой загрузки обновляйте эту константу по фактическому максимальному versionCode в Play Console.
 
 Перед загрузкой отдельно сравните `versionCode` внутри AAB с максимальным уже загруженным кодом в Play Console. Release script проверяет рост версии относительно package.json, но не может прочитать историю загрузок Play Console.
 
@@ -19,7 +21,7 @@ Workflow `.github/workflows/android.yml` принимает `workflow_dispatch` 
 1. Откройте: <https://github.com/joker096/nova-dark-mess/actions/workflows/android.yml>
 2. Кнопка **«Run workflow»** (справа сверху).
 3. Поля:
-   - **version** — `1.0.82` (опубликованная версия `1.0.81`; package.json сейчас `1.0.58`);
+   - **version** — `1.0.88` (рабочая версия `1.0.87` / versionCode `1000087` уже на проверке; package.json сейчас `1.0.58`);
    - **channel** — `release` (подписанный AAB + APK) или `debug` (быстрый APK).
 4. **Run workflow** → ждите ~15–20 минут.
 5. На странице запуска, внизу, появится артефакт **`android-artifacts`** —
@@ -38,7 +40,7 @@ git push
 Затем в любой момент — новая версия и сборка:
 
 ```powershell
-$VERSION = "1.0.82"          # следующая версия после опубликованной 1.0.81
+$VERSION = "1.0.88"          # выше уже загруженной рабочей версии 1.0.87 / versionCode 1000087
 git commit --allow-empty -m "release: v$VERSION"
 git push
 gh workflow run android.yml --ref fix/security-ci-presence-android -f version=$VERSION -f channel=release
@@ -58,14 +60,14 @@ gh run download --name android-artifacts --dir dist\android
 Пуш тега `v*` тоже триггерит сборку:
 
 ```powershell
-$VERSION = "1.0.82"
+$VERSION = "1.0.88"
 git commit --allow-empty -m "release: v$VERSION"
 git push
 git tag v$VERSION
 git push origin v$VERSION
 ```
 
-Версия берётся из имени тега (`v1.0.82` → `1.0.82`).
+Версия берётся из имени тега (`v1.0.88` → `1.0.88`).
 
 ## Способ 4 — локальная сборка (без CI)
 
@@ -80,10 +82,10 @@ git push origin v$VERSION
 #    Создавать новый НЕЛЬЗЯ — Play его не примет.
 
 # 2. Собрать (lint + тесты + подпись включены)
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\deploy-android.ps1 -Version 1.0.82 -Channel release
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\deploy-android.ps1 -Version 1.0.88 -Channel release
 ```
 
-Результат: `dist\android\NovaDarkMessenger-1.0.82.aab` (+ APK).
+Результат: `dist\android\NovaDarkMessenger-1.0.88.aab` (+ APK).
 Быстрая сборка без проверок: добавить `-SkipTests -SkipLint`.
 
 Скрипт проверяет, что AAB подписан **тем же** ключом, что указан в
@@ -203,7 +205,7 @@ reset, обновите ожидаемые SHA-1/SHA-256 в обоих release s
 4. **RELEASE_NOTES.md** — скрипт `release-notes.ps1` обновляет его сам
    на шаге 2 локальной сборки; при CI-сборке заполните вручную.
 5. Следующую загрузку в Play делайте с **увеличенной версией**
-   (`1.0.81` → `1.0.82` …), иначе Play отклонит AAB как дубль `versionCode`.
+   (`1.0.87` → `1.0.88` …), иначе Play отклонит AAB как дубль `versionCode`.
 
 ## Что попало в этот релиз (справка)
 

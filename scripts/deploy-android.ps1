@@ -56,9 +56,9 @@ if ($Channel -eq 'release') {
   if ($requestedVersion -le $currentVersion) {
     throw "Release version $Version must be greater than package.json version $currentPackageVersion to avoid a duplicate or downgraded Google Play versionCode."
   }
-  $lastPublishedVersion = [version]$LAST_PUBLISHED_PLAY_VERSION
-  if ($requestedVersion -le $lastPublishedVersion) {
-    throw "Release version $Version must be greater than the last published Google Play version $LAST_PUBLISHED_PLAY_VERSION. Update the version only after confirming the highest uploaded versionCode in Play Console."
+  $highestUploadedVersion = [version]$HIGHEST_UPLOADED_PLAY_VERSION
+  if ($requestedVersion -le $highestUploadedVersion) {
+    throw "Release version $Version must be greater than the highest version already uploaded to Google Play (including releases under review): $HIGHEST_UPLOADED_PLAY_VERSION. Confirm the maximum uploaded versionCode in Play Console before building."
   }
 }
 
@@ -71,8 +71,9 @@ $ARTIFACTS = Join-Path $ROOT 'dist\android'
 $EXPECTED_UPLOAD_SHA1 = 'FB:7A:94:21:B4:CE:82:1D:7B:43:94:2B:4F:BF:08:BB:C5:68:3D:44'
 $EXPECTED_UPLOAD_SHA256 = 'EB:4E:9B:87:7D:A0:3E:CF:F2:A6:0D:D4:91:C0:A2:39:61:60:08:58:8A:A4:BA:47:D7:E5:F9:90:EE:B5:F8:AC'
 $EXPECTED_UPLOAD_ALIAS = 'messandanger'
-# Last version already published to Google Play; update this constant only after a store release.
-$LAST_PUBLISHED_PLAY_VERSION = '1.0.81'
+# Highest version already uploaded to Google Play, including releases still under review.
+# Version codes cannot be reused after an AAB is uploaded, even if its review is pending or the rollout has not started.
+$HIGHEST_UPLOADED_PLAY_VERSION = '1.0.87'
 
 $keystoreProps = @{}
 if (Test-Path -LiteralPath $KEYSTORE_PROPS) {

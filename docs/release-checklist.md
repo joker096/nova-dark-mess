@@ -15,7 +15,7 @@ Use this checklist for a mobile release. A green PR build is not a signed releas
 ## 2. Android identity, version and signing
 
 - [ ] Keep the published package ID `com.messanger.e2e`; changing it creates a different Play app.
-- [ ] Google Play currently has version `1.0.81` / versionCode `1000081`; planned next release is `1.0.82` / versionCode `1000082`.
+- [ ] Last completed Google Play publication: `1.0.81` / versionCode `1000081` (9 Dec 2026). The current working release `1.0.87` / versionCode `1000087` is already uploaded and under review; the next upload must use at least `1.0.88` / versionCode `1000088`, even before the current rollout starts.
 - [ ] Confirm the final versionCode is greater than the highest code already uploaded in Play Console.
 - [ ] Restore and use only the existing Play upload key (alias `messandanger`; expected SHA-1 is enforced by the release script). Never generate a replacement key without an official Play upload-key reset.
 - [ ] Configure the required GitHub Actions secrets before attempting a signed release: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
