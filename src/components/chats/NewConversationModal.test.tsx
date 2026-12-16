@@ -49,7 +49,7 @@ describe('NewConversationModal', () => {
     const input = document.getElementById('vcf-file-input') as HTMLInputElement | null;
     expect(input).not.toBeNull();
     const file = new File(
-      ['BEGIN:VCARD\\nVERSION:3.0\\nFN:Alex Doe\\nTEL:+15551112222\\nEND:VCARD'],
+      ['BEGIN:VCARD\nVERSION:3.0\nFN:Alex Doe\nTEL:+15551112222\nEND:VCARD'],
       'contacts.vcf',
       { type: 'text/vcard' },
     );
