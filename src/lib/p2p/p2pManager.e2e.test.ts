@@ -799,7 +799,9 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
         else persisted.set(key, structuredClone(payloads));
       },
     };
+    const sendStacks: string[] = [];
     const send = vi.fn(async () => {
+      sendStacks.push(new Error('transport send invocation').stack ?? 'stack unavailable');
       firstEntered();
       await firstGate;
     });
@@ -839,7 +841,8 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     // The first message still awaits its recipient ACK, so the queued
     // protocol frame must remain behind it and must not be sent out of order.
     expect(peer.pendingPayloads).toHaveLength(2);
-    expect(send).toHaveBeenCalledOnce();
+    console.info('P2P transport send invocation stacks', sendStacks);
+    expect(send, sendStacks.join('\n--- second invocation ---\n')).toHaveBeenCalledOnce();
   });
 
   it('drains messages appended while a pending flush is already in flight', async () => {
