@@ -870,9 +870,16 @@ export class P2PManager {
     // retry the same logical frame merely because an earlier ACK-required item
     // currently owns the flush. The queued ciphertext remains FIFO and durable.
     if (options.resolveWhenQueued) {
-      void this.flushPending(peer).catch((error) => {
-        this.onError?.(error instanceof Error ? error : new Error(String(error)), peer.fingerprint);
-      });
+      // An active flush already owns the FIFO head. Calling flushPending again
+      // can race its completion and immediately retransmit an ACK-required head
+      // before the recipient ACK arrives. The active loop will observe appended
+      // ACK-less frames if it can advance; otherwise the authenticated ACK will
+      // restart the queue later.
+      if (!peer.pendingFlush) {
+        void this.flushPending(peer).catch((error) => {
+          this.onError?.(error instanceof Error ? error : new Error(String(error)), peer.fingerprint);
+        });
+      }
       return true;
     }
     // An active flush will observe the appended item after its current send.
