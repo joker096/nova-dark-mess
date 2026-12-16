@@ -166,6 +166,21 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
 
 });
 
+
+describe('ChatsScreen - swipe actions layering', () => {
+  it('keeps row actions behind the contact card and non-interactive until a swipe reveals them', () => {
+    renderChats();
+
+    const row = screen.getByTestId('chat-row-katie');
+    const actions = screen.getByTestId('chat-row-actions-katie');
+
+    expect(row.className).toContain('z-10');
+    expect(actions.className).toContain('z-0');
+    expect(actions).toHaveAttribute('aria-hidden', 'true');
+    expect(actions).toHaveStyle({ pointerEvents: 'none' });
+  });
+});
+
 describe('ChatsScreen - forwardRef openFolderModal', () => {
   it('exposes openFolderModal via ref', () => {
     const refCallback = vi.fn();
