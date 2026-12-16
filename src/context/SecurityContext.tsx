@@ -24,6 +24,7 @@ import { hydrateDirectChats, resetDirectChatsStore } from '../lib/chats/directCh
 import { hydrateChatListState, resetChatListState } from '../lib/chats/chatListState';
 import { hydrateHiddenChats, resetHiddenChats } from '../lib/chats/hiddenChatsStore';
 import { hydrateImportedContacts, resetImportedContactsStore } from '../lib/contacts/importedContactsStore';
+import { chatRepository } from '../lib/chats/chatRepository';
 import {
   createEncryptedBackupBlob,
   restoreEncryptedBackup,
@@ -1070,6 +1071,7 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     resetChatListState();
     resetHiddenChats();
     resetImportedContactsStore();
+    chatRepository.clearDirectHistories();
     sessionsRef.current = {};
     setRatchetSessions({});
     setPeerFingerprintsByChatState({});
