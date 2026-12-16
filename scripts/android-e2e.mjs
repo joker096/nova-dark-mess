@@ -1304,6 +1304,8 @@ async function main() {
     await clickTestId('chat-search-compact-options');
     await waitForTestId('chat-search-compact-menu', 'compact search filter control');
     await clickTestId('chat-search-compact-filter');
+    await clickTestId('chat-search-compact-options');
+    await waitForTestId('chat-search-compact-menu', 'reopened compact search controls after filtering');
     const filterPressed = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `document.querySelector('[data-testid="chat-search-compact-filter"]')?.getAttribute('aria-pressed') === 'true'`,
