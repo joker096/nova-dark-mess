@@ -177,7 +177,7 @@ describe('ChatsScreen - swipe actions layering', () => {
     expect(row.className).toContain('z-10');
     expect(actions.className).toContain('z-0');
     expect(actions).toHaveAttribute('aria-hidden', 'true');
-    expect(actions).toHaveStyle({ pointerEvents: 'none' });
+    expect(actions).toHaveStyle({ pointerEvents: 'none', visibility: 'hidden', opacity: '0' });
   });
 });
 
