@@ -1257,6 +1257,9 @@ async function main() {
         if (!input || !shell) return null;
         const inputRect = input.getBoundingClientRect();
         const shellRect = shell.getBoundingClientRect();
+        const header = shell.parentElement;
+        const headerRect = header?.getBoundingClientRect();
+        if (!headerRect) return null;
         const bounds = (selector) => {
           const element = document.querySelector(selector);
           if (!(element instanceof HTMLElement)) return null;
@@ -1275,6 +1278,9 @@ async function main() {
           inputWidth: Math.round(inputRect.width),
           inputLeft: Math.round(inputRect.left),
           inputRight: Math.round(inputRect.right),
+          headerLeft: Math.round(headerRect.left),
+          headerRight: Math.round(headerRect.right),
+          headerWidth: Math.round(headerRect.width),
           shellLeft: Math.round(shellRect.left),
           shellRight: Math.round(shellRect.right),
           shellClientWidth: shell.clientWidth,
@@ -1289,6 +1295,10 @@ async function main() {
     if (
       !narrowSearchLayout ||
       narrowSearchLayout.inputWidth < 80 ||
+      narrowSearchLayout.headerLeft < -1 ||
+      narrowSearchLayout.headerRight > narrowSearchLayout.viewportWidth + 1 ||
+      narrowSearchLayout.shellLeft < narrowSearchLayout.headerLeft - 1 ||
+      narrowSearchLayout.shellRight > narrowSearchLayout.headerRight + 1 ||
       narrowSearchLayout.inputLeft < narrowSearchLayout.shellLeft ||
       narrowSearchLayout.inputRight > narrowSearchLayout.shellRight + 1 ||
       narrowSearchLayout.shellRight > narrowSearchLayout.viewportWidth + 1 ||
