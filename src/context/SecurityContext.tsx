@@ -1052,26 +1052,67 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return unwrappedMasterKey;
   }, []);
 
-  /** Clears local state without touching the PIN, so recovery can stay on screen. */
+  /** Clears account data and decrypted caches while retaining the current vault key
+   * for the caller's recovery flow. PIN removal happens only after recovery succeeds.
+   */
   const wipeLocalState = useCallback(async () => {
     if (storageReadyRef.current) {
-      await dbInstance.clearAll().catch(() => undefined);
+      // Do not hide a failed IndexedDB transaction: the account must not be
+      // reported as erased while encrypted records are still present.
+      await dbInstance.clearAll();
     }
-    // Never leave decrypted contacts from the erased account in memory.
+
+    // Tear down every account-scoped in-memory store before another identity
+    // can be installed. Setting identity to null also makes App unmount the
+    // account shell; its P2P effect then closes the captured transport manager.
+    resetCreatedGroupsStore();
     resetDirectChatsStore();
+    resetChatListState();
+    resetHiddenChats();
     resetImportedContactsStore();
     sessionsRef.current = {};
     setRatchetSessions({});
+    setPeerFingerprintsByChatState({});
+    setP2pManagerState(null);
     clearStoredIdentity();
+    setIdentity(null);
     setIs2FAEnabled(false);
-    setTotpSecret(generateTOTPSecret());
-    unwrappedMasterKey = null;
+    setTotpSecret(null);
+    resetOnboarding();
   }, []);
 
+  /** Permanently erases the vault and all PIN/master-key material from Keychain. */
   const clearLocalEncryptedData = useCallback(async () => {
     await wipeLocalState();
-    await removePin();
-  }, [wipeLocalState, removePin]);
+
+    // Unlike removePin(), a full erase must not unwrap and preserve the current
+    // master key as an unprotected device secret.
+    dbInstance.close();
+    storageReadyRef.current = false;
+    dbUnavailableRef.current = false;
+    setDbAvailableState(true);
+    const kc = createKeychain();
+    for (const key of [
+      PIN_HASH_KEY,
+      PIN_ENABLED_KEY,
+      PIN_SALT_KEY,
+      STORAGE_SECRET_KEY,
+      STORAGE_SALT_KEY,
+    ]) {
+      await kc.remove(KEYCHAIN_SERVICE, key);
+    }
+    await removeWrappedMasterKey();
+    clearPinFailures();
+    clearPinResetRequest();
+    clearBiometricCredential();
+    unwrappedMasterKey = null;
+    setPinHash(null);
+    setPinEnabled(false);
+    setPinLockoutUntil(null);
+    setIsLocked(false);
+    setVaultWrappedState(false);
+    setBiometricEnabled(false);
+  }, [wipeLocalState]);
 
   const recoverAccessWithMnemonic = useCallback(
     async (mnemonic: string): Promise<UserIdentity> => {
@@ -1098,10 +1139,9 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   );
 
   const resetLocalAccount = useCallback(async () => {
-    await wipeLocalState();
-    await removePin();
+    await clearLocalEncryptedData();
     resetOnboarding();
-  }, [wipeLocalState, removePin]);
+  }, [clearLocalEncryptedData]);
 
   // Keep the vault-wrapped flag in sync with whether a PIN-wrapped master key
   // exists at rest (F2.2).
