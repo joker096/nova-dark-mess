@@ -10,7 +10,7 @@ const { db, repository } = vi.hoisted(() => ({
 vi.mock('../storage/db', () => ({ dbInstance: db }));
 vi.mock('./chatRepository', () => ({ chatRepository: repository }));
 
-import { persistIncomingDirectMessage, resolveIncomingDirectChatId } from './incomingDirectMessage';
+import { persistIncomingDirectMessage, persistIncomingDirectMessageWhileLifecycleLocked, resolveIncomingDirectChatId } from './incomingDirectMessage';
 
 describe('resolveIncomingDirectChatId', () => {
   it('uses the existing chat-to-fingerprint mapping when present', () => {
@@ -145,11 +145,13 @@ describe('incoming direct-message lifecycle serialization', () => {
     vi.unstubAllGlobals();
   });
 
-  function installSerialWebLocks() {
+  function installSerialWebLocks(): string[] {
+    const requestedNames: string[] = [];
     const queues = new Map<string, Promise<void>>();
     vi.stubGlobal('navigator', {
       locks: {
         async request<T>(name: string, callback: () => Promise<T> | T): Promise<T> {
+          requestedNames.push(name);
           const previous = queues.get(name) ?? Promise.resolve();
           let release!: () => void;
           const gate = new Promise<void>((resolve) => { release = resolve; });
@@ -165,7 +167,32 @@ describe('incoming direct-message lifecycle serialization', () => {
         },
       },
     });
+    return requestedNames;
   }
+
+  it('persists under the P2P manager lifecycle lock without reacquiring it', async () => {
+    const requestedNames = installSerialWebLocks();
+    db.isReady.mockReturnValue(true);
+    db.loadChat.mockResolvedValue({ id: peer, type: 'direct' });
+    db.saveEncryptedMessageWithSessionKey.mockResolvedValue(undefined);
+
+    const message = await withChatLifecycleLock(peer, () =>
+      persistIncomingDirectMessageWhileLifecycleLocked(peer, peer, 'hello under lock', { ratchet: 'next' }),
+    );
+
+    expect(requestedNames).toEqual([`nova-chat-lifecycle:${peer}`]);
+    expect(db.loadChat).toHaveBeenCalledWith(`direct:${peer}`);
+    expect(db.saveEncryptedMessageWithSessionKey).toHaveBeenCalledWith(
+      peer,
+      message.id,
+      JSON.stringify({ kind: 'chat-message-v1', message }),
+      `p2p:${peer}`,
+      { ratchet: 'next' },
+      undefined,
+      undefined,
+    );
+    expect(repository.appendMessages).toHaveBeenCalledWith(peer, [message]);
+  });
 
   it('serializes inbound persistence before a later contact deletion', async () => {
     installSerialWebLocks();
