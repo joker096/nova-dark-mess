@@ -766,9 +766,9 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       </div>
 
       {/* Avatar & Profile Hero */}
-      <div className="flex flex-col items-center pt-2 pb-5 px-5">
+      <div className="nova-glass-surface mx-4 mt-2 mb-4 flex flex-col items-center rounded-[26px] pt-5 pb-5 px-5">
         <div className="relative mb-3">
-          <div className="w-24 h-24 rounded-full overflow-hidden p-1 bg-gradient-to-tr from-[var(--nova-surface-high)] via-[var(--nova-surface-high)] to-[var(--nova-accent-color)]/40 shadow-xl shadow-black/80">
+          <div className="w-24 h-24 rounded-full overflow-hidden p-1 bg-gradient-to-tr from-[var(--nova-surface-high)] via-[var(--nova-surface-high)] to-[var(--nova-accent-color)]/55 shadow-[0_12px_30px_rgba(0,0,0,0.38),0_0_0_1px_rgba(194,165,143,0.18)]">
             {avatar && !avatarLoadFailed ? (
               <button
                 type="button"
@@ -892,14 +892,14 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         </p>
 
         {/* Quick Action Buttons */}
-        <div className={`grid ${isOwnProfile ? 'grid-cols-1' : 'grid-cols-4'} gap-3 mt-6 w-full max-w-[360px]`}>
+        <div className={`grid ${isOwnProfile ? 'grid-cols-1' : 'grid-cols-4'} gap-2.5 mt-5 w-full max-w-[360px]`}>
           {!isOwnProfile && (
           <button
             onClick={onOpenChat}
             className="flex flex-col items-center gap-1.5 group cursor-pointer min-h-[76px]"
             aria-label={t('profile.message')}
           >
-            <div className="w-14 h-14 rounded-full bg-[var(--nova-surface-raised)] group-hover:bg-[var(--nova-accent-color)] group-hover:shadow-lg group-hover:shadow-[var(--nova-accent-color)]/25 border border-[var(--nova-border-subtle)] flex items-center justify-center transition duration-200 active:scale-90">
+            <div className="w-12 h-12 rounded-[18px] bg-[var(--nova-surface-raised)] group-hover:bg-[var(--nova-accent-color)] group-hover:shadow-lg group-hover:shadow-[var(--nova-accent-color)]/25 border border-[var(--nova-border-subtle)] flex items-center justify-center transition duration-200 active:scale-90">
               <MessageSquare className="w-5 h-5 text-[var(--nova-text-primary)] group-hover:text-[var(--nova-text-primary)]" />
             </div>
             <span className="text-xs font-medium text-[var(--nova-text-muted)] group-hover:text-[var(--nova-text-primary)] transition">
