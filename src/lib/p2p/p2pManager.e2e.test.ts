@@ -333,6 +333,65 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
   });
 
 
+  it('does not run receipt/file side effects when the inbound ratchet commit fails', async () => {
+    const alice = await createAnonymousIdentity();
+    const bob = await createAnonymousIdentity();
+    const bus = createSignalingBus();
+    const relays = createRelayPair(alice.fingerprint, bob.fingerprint);
+    let failCommit = false;
+    let failedCommits = 0;
+    const afterCommit = vi.fn();
+    const onError = vi.fn();
+    const storage: P2PStorage = {
+      async loadPreKeyStore<T>() { return null; },
+      async savePreKeyStore() { /* no-op */ },
+      async loadSession<T>() { return null; },
+      async saveSession() { /* atomic method below is used */ },
+      async loadPendingPayloads() { return null; },
+      async savePendingPayloads() { /* atomic method below is used */ },
+      async saveSessionAndPendingPayloads() {
+        if (failCommit) {
+          failedCommits += 1;
+          throw new Error('IndexedDB transaction aborted');
+        }
+      },
+    };
+    const aliceManager = new P2PManager({
+      identity: alice,
+      signaling: bus.clientFor(alice.fingerprint),
+      relay: relays.asMeshRelay(relays.aliceRelay),
+    });
+    const bobManager = new P2PManager({
+      identity: bob,
+      signaling: bus.clientFor(bob.fingerprint),
+      relay: relays.asMeshRelay(relays.bobRelay),
+      storage,
+      onError,
+      onMessage: () => ({ afterCommit }),
+    });
+    managers.push(aliceManager, bobManager);
+    await Promise.all([aliceManager.initialize(), bobManager.initialize()]);
+    aliceManager.registerPeerBundle(bob.fingerprint, await bobManager.getPreKeyBundle());
+    bobManager.registerPeerBundle(alice.fingerprint, await aliceManager.getPreKeyBundle());
+
+    failCommit = true;
+    await aliceManager.sendMessage(bob.fingerprint, JSON.stringify({
+      type: 'typing',
+      chatId: alice.fingerprint,
+      senderFingerprint: alice.fingerprint,
+      recipientFingerprint: bob.fingerprint,
+      timestamp: Date.now(),
+    }), { requireDeliveryAck: false });
+
+    await waitFor(() => failedCommits === 1);
+    expect(afterCommit).not.toHaveBeenCalled();
+    expect(onError).toHaveBeenCalledWith(
+      expect.objectContaining({ message: 'IndexedDB transaction aborted' }),
+      alice.fingerprint,
+    );
+    expect((bobManager as any).peers.get(alice.fingerprint).session).toBeNull();
+  });
+
   it('atomically commits inbound ratchet state and one-time-prekey consumption for control payloads', async () => {
     const alice = await createAnonymousIdentity();
     const bob = await createAnonymousIdentity();
