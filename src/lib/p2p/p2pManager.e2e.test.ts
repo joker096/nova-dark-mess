@@ -821,6 +821,8 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     managers.push(peerManager);
 
     await manager.initialize();
+    const tracedPeer = (manager as any).getPeer(bob.fingerprint);
+    tracedPeer.__tracePendingFlush = true;
     manager.registerPeerBundle(bob.fingerprint, await peerManager.getPreKeyBundle());
 
     const firstSend = manager.sendMessage(bob.fingerprint, 'ordinary message');
@@ -830,7 +832,7 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
       resolveWhenQueued: true,
     })).resolves.toBe(true);
 
-    const peer = (manager as any).peers.get(bob.fingerprint);
+    const peer = tracedPeer;
     const pendingKey = `p2p_pending:${alice.fingerprint}:${bob.fingerprint}`;
     expect(peer.pendingPayloads).toHaveLength(2);
     expect(persisted.get(pendingKey)).toHaveLength(2);
