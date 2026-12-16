@@ -1061,18 +1061,8 @@ export class P2PManager {
   }
 
   private async flushPending(peer: PeerRecord): Promise<void> {
-    const trace = (peer as PeerRecord & { __tracePendingFlush?: boolean }).__tracePendingFlush === true;
-    if (trace) console.info('[P2P flush trace] invoke', {
-      pending: Boolean(peer.pendingFlush),
-      flushing: peer.flushingPendingPayloads,
-      queueLength: peer.pendingPayloads.length,
-      caller: new Error('flushPending invocation').stack,
-    });
     if (peer.removed) return;
-    if (peer.pendingFlush) {
-      if (trace) console.info('[P2P flush trace] join existing flush');
-      return peer.pendingFlush;
-    }
+    if (peer.pendingFlush) return peer.pendingFlush;
 
     // Publish the in-flight promise before the first await. Callers can reach
     // this method concurrently while the persisted outbox is still loading
@@ -1088,17 +1078,8 @@ export class P2PManager {
         // drops mid-flush, the current and all later payloads remain retryable.
         while (!peer.removed && peer.pendingPayloads.length > 0) {
           const payload = peer.pendingPayloads[0];
-          if (trace) console.info('[P2P flush trace] dispatch', {
-            packetId: getRatchetPacketId(payload),
-            queueLength: peer.pendingPayloads.length,
-          });
-          const dispatched = await this.dispatchPayload(peer, payload, false);
-          if (trace) console.info('[P2P flush trace] dispatch resolved', {
-            packetId: getRatchetPacketId(payload),
-            dispatched,
-            queueLength: peer.pendingPayloads.length,
-          });
-          if (!dispatched || peer.removed) return;
+          const packetId = getRatchetPacketId(payload);
+          if (!(await this.dispatchPayload(peer, payload, false)) || peer.removed) return;
 
           // A message can be ratchet-encrypted and durably appended while this
           // transport send is in flight. Wait for that commit before applying
@@ -1112,30 +1093,29 @@ export class P2PManager {
 
           if (payload.deliveryAckFor !== undefined || payload.requireDeliveryAck === false) {
             await this.withRatchetLock(peer, async () => {
-              // Another tab may have ACKed or appended while transport was in flight.
-              if (peer.pendingPayloads[0] !== payload) return;
+              // withRatchetLock refreshes the durable outbox and may replace
+              // payload objects with fresh deserialized instances. Match the
+              // queue head by its stable ratchet packet ID, never by reference.
+              const currentHead = peer.pendingPayloads[0];
+              if (!currentHead || getRatchetPacketId(currentHead) !== packetId) return;
               const nextQueue = peer.pendingPayloads.slice(1);
               await this.persistPendingPayloads(peer, nextQueue);
               peer.pendingPayloads = nextQueue;
             });
-          } else if (peer.pendingPayloads[0] === payload) {
-            // Transport acceptance is not recipient delivery. Keep normal
-            // ciphertexts durable until the authenticated peer ACK arrives.
-            return;
+          } else {
+            // Transport acceptance is not recipient delivery. A cross-context
+            // refresh may replace the payload object while retaining the same
+            // packet; keep it queued until the authenticated ACK arrives.
+            const currentHead = peer.pendingPayloads[0];
+            if (currentHead && getRatchetPacketId(currentHead) === packetId) return;
           }
         }
       } finally {
         peer.flushingPendingPayloads = false;
         if (peer.pendingFlush === flush) peer.pendingFlush = null;
-        if (trace) console.info('[P2P flush trace] finished', {
-          stillOwnsPromise: peer.pendingFlush === flush,
-          pending: Boolean(peer.pendingFlush),
-          queueLength: peer.pendingPayloads.length,
-        });
       }
     })();
     peer.pendingFlush = flush;
-    if (trace) console.info('[P2P flush trace] started');
     return flush;
   }
 
