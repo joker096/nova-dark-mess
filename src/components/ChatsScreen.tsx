@@ -401,8 +401,10 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        searchInputRef.current?.focus();
-        searchInputRef.current?.select();
+        requestAnimationFrame(() => {
+          searchInputRef.current?.focus();
+          searchInputRef.current?.select();
+        });
       }
     };
     window.addEventListener('keydown', handleKeyDown);
