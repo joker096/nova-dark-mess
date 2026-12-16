@@ -1167,7 +1167,20 @@ async function main() {
       await sleep(120);
     }
     await waitForVisibleTestId('chats-screen', 'main chats list after successful PIN unlock', 45000);
-    await waitForVisibleTestId('chats-empty-state', 'empty chats list remains after PIN unlock', 15000);
+    const persistedDirectChatTestId = 'chat-row-nova_pk_0123456789abcdef';
+    await waitForVisibleTestId(
+      persistedDirectChatTestId,
+      'previously created P2P contact restored from the encrypted vault after PIN unlock',
+      15000,
+    );
+    const persistedDirectChatVisible = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `document.querySelector('[data-testid="${persistedDirectChatTestId}"]')?.innerText.includes('Peer abcdef') ?? false`,
+    );
+    if (!persistedDirectChatVisible) {
+      fail('P2P contact was not restored with its fingerprint-derived identity after PIN unlock');
+    }
+    log('PIN unlock restored the previously created P2P contact from the encrypted vault');
     // The ChatsScreen test IDs can exist in a stale/hidden subtree while the
     // visible mobile Suspense boundary is still showing ScreenFallback. Require
     // the actual interactive search/header surface and reject a visible loader
@@ -1210,6 +1223,7 @@ async function main() {
       fail(`chats search field is too narrow after PIN unlock: ${JSON.stringify(restoredSurface)}`);
     }
     log(`PIN unlock restored the interactive chats surface: ${JSON.stringify(restoredSurface)}`);
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-p2p-contact-restored-after-pin.png', 'P2P contact restored after PIN unlock');
     // Exercise the search field itself after the cold-start restore: typing
     // must update the controlled input and its clear action must reset it.
     const searchTarget = await waitFor(
