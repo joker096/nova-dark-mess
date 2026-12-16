@@ -1,7 +1,6 @@
 {
   "name": "nova-dark-messenger",
   "private": true,
-<<<<<<< HEAD
   "version": "1.0.87",
   "type": "module",
   "scripts": {
@@ -92,7 +91,7 @@
     "tsx": "^4.21.0",
     "typescript": "^5.9.3",
     "vite": "^8.3.0",
-    "vite-plugin-compression": "^0.5.1",
+    "vite-plugin-compression": "^0.51",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.0"
   },
