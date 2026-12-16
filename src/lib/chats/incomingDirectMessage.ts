@@ -30,11 +30,6 @@ function createMessageId(now: number): string {
 }
 
 /**
- * Persist a decrypted inbound P2P message before notifying any mounted screen.
- * The app-level receiver owns durability; ChatScreen is only a presentation
- * subscriber and may not be mounted while this message arrives.
- */
-/**
  * Persist an inbound P2P message when the caller already owns the peer's
  * `nova-chat-lifecycle:<fingerprint>` Web Lock. P2PManager holds this lock
  * around its onMessage callback; requesting it again here would deadlock
