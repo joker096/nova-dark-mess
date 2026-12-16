@@ -117,8 +117,11 @@ function parseSingleVCF(content: string): ParsedContact | null {
   if (phones.length > 0) contact.phone = phones[0];
   if (emails.length > 0) contact.email = emails[0];
 
-  // Require at least a name or phone
+  // Require at least a name or phone. A phone-only vCard still needs a
+  // stable display name because the imported-contact UI and encrypted store
+  // require one.
   if (!contact.name && !contact.phone) return null;
+  if (!contact.name && contact.phone) contact.name = contact.phone;
 
   // Generate nickname from name if not provided
   if (!contact.nickname && contact.name) {
@@ -207,6 +210,34 @@ function generateNickname(name: string): string {
     return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
   }
   return name.slice(0, 2).toUpperCase();
+}
+
+/**
+ * Merge imported address-book entries without duplicating the same person.
+ * Prefer stable phone/email identifiers; use the name only when neither entry
+ * has a phone number or email address.
+ */
+export function mergeImportedContacts(
+  existing: ParsedContact[],
+  incoming: ParsedContact[],
+): ParsedContact[] {
+  const merged = [...existing];
+  for (const candidate of incoming) {
+    const candidatePhone = candidate.phone ? normalizePhone(candidate.phone) : '';
+    const candidateEmail = candidate.email?.trim().toLowerCase() ?? '';
+    const candidateName = candidate.name.trim().toLowerCase();
+    const duplicate = merged.some((current) => {
+      const currentPhone = current.phone ? normalizePhone(current.phone) : '';
+      const currentEmail = current.email?.trim().toLowerCase() ?? '';
+      const phoneMatch = Boolean(candidatePhone && currentPhone && candidatePhone === currentPhone);
+      const emailMatch = Boolean(candidateEmail && currentEmail && candidateEmail === currentEmail);
+      const nameOnlyMatch = !candidatePhone && !candidateEmail && !currentPhone && !currentEmail &&
+        candidateName === current.name.trim().toLowerCase();
+      return phoneMatch || emailMatch || nameOnlyMatch;
+    });
+    if (!duplicate) merged.push(candidate);
+  }
+  return merged;
 }
 
 /**
