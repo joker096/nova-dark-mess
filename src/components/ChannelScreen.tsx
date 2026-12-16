@@ -1033,7 +1033,8 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                     }}
                     placeholder={t('channel.searchFeedPlaceholder')}
                     aria-label={t('channel.searchFeedPlaceholder')}
-                    data-inline-focus\n                    className="min-w-0 flex-1 border-0 bg-transparent px-0 py-1 text-sm text-[var(--nova-text-primary)] placeholder:text-[var(--nova-text-muted)] shadow-none focus:outline-none focus:ring-0"
+                    data-inline-focus
+                    className="min-w-0 flex-1 border-0 bg-transparent px-0 py-1 text-sm text-[var(--nova-text-primary)] placeholder:text-[var(--nova-text-muted)] shadow-none focus:outline-none focus:ring-0"
                   />
                   {searchQuery && (
                     <button
