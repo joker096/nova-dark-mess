@@ -34,7 +34,13 @@ function createMessageId(now: number): string {
  * The app-level receiver owns durability; ChatScreen is only a presentation
  * subscriber and may not be mounted while this message arrives.
  */
-export async function persistIncomingDirectMessage(
+/**
+ * Persist an inbound P2P message when the caller already owns the peer's
+ * `nova-chat-lifecycle:<fingerprint>` Web Lock. P2PManager holds this lock
+ * around its onMessage callback; requesting it again here would deadlock
+ * because Web Locks are not re-entrant.
+ */
+export async function persistIncomingDirectMessageWhileLifecycleLocked(
   chatId: string,
   fromFingerprint: string,
   text: string,
@@ -44,55 +50,70 @@ export async function persistIncomingDirectMessage(
   if (!dbInstance.isReady()) {
     throw new Error('Encrypted vault is unavailable; incoming message was not persisted.');
   }
-  // chatId may be a UI/chat-store ID mapped to this peer fingerprint.
-  // The lifecycle lock and contact lookup must use the peer fingerprint;
-  // encrypted message storage must retain the resolved chatId.
   if (!chatId.trim()) {
     throw new Error('Incoming direct message has an empty chat ID; refusing unsafe persistence.');
   }
 
-  return withChatLifecycleLock(fromFingerprint, async () => {
-    if (!dbInstance.isReady()) {
-      throw new Error('Encrypted vault is unavailable; incoming message was not persisted.');
-    }
-    const contact = await dbInstance.loadChat<unknown>(`direct:${fromFingerprint}`);
-    if (
-      !contact ||
-      typeof contact !== 'object' ||
-      (contact as { id?: unknown }).id !== fromFingerprint ||
-      (contact as { type?: unknown }).type !== 'direct'
-    ) {
-      throw new Error('P2P contact has been removed; incoming message was not persisted.');
-    }
+  const contact = await dbInstance.loadChat<unknown>(`direct:${fromFingerprint}`);
+  if (
+    !contact ||
+    typeof contact !== 'object' ||
+    (contact as { id?: unknown }).id !== fromFingerprint ||
+    (contact as { type?: unknown }).type !== 'direct'
+  ) {
+    throw new Error('P2P contact has been removed; incoming message was not persisted.');
+  }
 
-    const createdAt = Date.now();
-    const message: ChatMessage = {
-      id: createMessageId(createdAt),
-      senderId: 'other',
-      text,
-      time: new Date(createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      createdAt,
-      isRead: false,
-    };
+  const createdAt = Date.now();
+  const message: ChatMessage = {
+    id: createMessageId(createdAt),
+    senderId: 'other',
+    text,
+    time: new Date(createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    createdAt,
+    isRead: false,
+  };
 
-    // Commit to encrypted storage first. Never announce a message to the UI as
-    // received when its durable encrypted write has failed.
-    await dbInstance.saveEncryptedMessageWithSessionKey(
+  // Commit to encrypted storage first. Never announce a message to the UI as
+  // received when its durable encrypted write has failed.
+  await dbInstance.saveEncryptedMessageWithSessionKey(
+    chatId,
+    message.id,
+    JSON.stringify({ kind: 'chat-message-v1', message }),
+    `p2p:${fromFingerprint}`,
+    updatedSession,
+    undefined,
+    updatedPreKeyStore,
+  );
+  chatRepository.appendMessages(chatId, [message]);
+
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent<IncomingDirectMessageEvent>('nova:p2p:message', {
+      detail: { chatId, fromFingerprint, message },
+    }));
+  }
+  return message;
+}
+
+/**
+ * Persist a decrypted inbound P2P message before notifying any mounted screen.
+ * Use this entry point when the caller does not already hold the peer
+ * lifecycle lock.
+ */
+export async function persistIncomingDirectMessage(
+  chatId: string,
+  fromFingerprint: string,
+  text: string,
+  updatedSession: unknown,
+  updatedPreKeyStore?: unknown,
+): Promise<ChatMessage> {
+  return withChatLifecycleLock(fromFingerprint, () =>
+    persistIncomingDirectMessageWhileLifecycleLocked(
       chatId,
-      message.id,
-      JSON.stringify({ kind: 'chat-message-v1', message }),
-      `p2p:${fromFingerprint}`,
+      fromFingerprint,
+      text,
       updatedSession,
-      undefined,
       updatedPreKeyStore,
-    );
-    chatRepository.appendMessages(chatId, [message]);
-
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent<IncomingDirectMessageEvent>('nova:p2p:message', {
-        detail: { chatId, fromFingerprint, message },
-      }));
-    }
-    return message;
-  });
+    ),
+  );
 }
