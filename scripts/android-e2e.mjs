@@ -1187,6 +1187,64 @@ async function main() {
     }
     log(`composer collapsed after clearing the long draft: ${JSON.stringify(collapsedComposer)}`);
     log('message composer accepted a long draft and stayed within its mobile input surface');
+
+    // Exercise the in-chat search header at the narrowest supported mobile width.
+    await cdpCommand(targets.webSocketDebuggerUrl, 'Emulation.setDeviceMetricsOverride', {
+      width: 320, height: 780, deviceScaleFactor: 1, mobile: true, screenWidth: 320, screenHeight: 780,
+    });
+    await cdpCommand(targets.webSocketDebuggerUrl, 'Emulation.setTouchEmulationEnabled', { enabled: true });
+    await clickTestId('chat-search-open');
+    await waitForTestId('chat-search-input', 'in-chat search input at 320px');
+    await setInputTestId('chat-search-input', 'needle');
+    const narrowSearchLayout = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const input = Array.from(document.querySelectorAll('[data-testid="chat-search-input"]')).find((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        });
+        const shell = input?.closest('.nova-glass-surface');
+        if (!input || !shell) return null;
+        const inputRect = input.getBoundingClientRect();
+        const shellRect = shell.getBoundingClientRect();
+        return {
+          inputWidth: Math.round(inputRect.width),
+          inputLeft: Math.round(inputRect.left),
+          inputRight: Math.round(inputRect.right),
+          shellLeft: Math.round(shellRect.left),
+          shellRight: Math.round(shellRect.right),
+          shellClientWidth: shell.clientWidth,
+          shellScrollWidth: shell.scrollWidth,
+        };
+      })()`,
+    );
+    if (
+      !narrowSearchLayout ||
+      narrowSearchLayout.inputWidth < 80 ||
+      narrowSearchLayout.inputLeft < narrowSearchLayout.shellLeft ||
+      narrowSearchLayout.inputRight > narrowSearchLayout.shellRight + 1 ||
+      narrowSearchLayout.shellScrollWidth > narrowSearchLayout.shellClientWidth + 1
+    ) {
+      fail(`In-chat search header overflows at 320px: ${JSON.stringify(narrowSearchLayout)}`);
+    }
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-chat-search-320.png', 'In-chat search at 320px viewport');
+    await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const input = document.querySelector('[data-testid="chat-search-input"]');
+        if (!(input instanceof HTMLInputElement)) return false;
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        return true;
+      })()`,
+    );
+    await waitFor(
+      () => cdpEvaluate(targets.webSocketDebuggerUrl, `!document.querySelector('[data-testid="chat-search-input"]') || getComputedStyle(document.querySelector('[data-testid="chat-search-input"]')).display === 'none'`),
+      'in-chat search to close on Escape',
+      5000,
+      150,
+    );
+    await cdpCommand(targets.webSocketDebuggerUrl, 'Emulation.clearDeviceMetricsOverride');
+    log(`in-chat search fits 320px viewport and closes on Escape: ${JSON.stringify(narrowSearchLayout)}`);
     log('new P2P contact was created from a fingerprint, persisted, and opened in its personal chat');
     assertNoCrashes('onboarding and main chat UI');
     assertProcessAlive(pid, 'onboarding and main chat UI');
