@@ -459,7 +459,7 @@ describe('ChatScreen - send button interactions', () => {
 
     expect(event.defaultPrevented).toBe(false);
     expect(input.value).toBe('First line');
-    expect(screen.queryByText('First line')).toBeNull();
+    expect(document.querySelectorAll('[data-testid^="bubble-"]')).toHaveLength(8);
   });
 
   it('sends once for a normal pointer press without opening send options', async () => {
