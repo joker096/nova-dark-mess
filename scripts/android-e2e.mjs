@@ -1221,15 +1221,32 @@ async function main() {
     );
     log('Android composer Enter submitted a real message for the narrow search results scenario');
 
-    // Exercise the in-chat search header at the narrowest supported mobile width.
-    await cdpCommand(targets.webSocketDebuggerUrl, 'Emulation.setDeviceMetricsOverride', {
-      width: 320, height: 780, deviceScaleFactor: 1, mobile: true, screenWidth: 320, screenHeight: 780,
-    });
-    await cdpCommand(targets.webSocketDebuggerUrl, 'Emulation.setTouchEmulationEnabled', { enabled: true });
+    // The earlier responsive screenshot loop leaves a CDP metrics override
+    // for 412px active. Android WebView can ignore a second CDP width change,
+    // so narrow-search coverage must resize the real virtual display as above.
+    let narrowSearchLayout = null;
+    try {
+      const narrowSearchDisplay = setDisplayViewport(320, 842, originalDisplay.density);
+      await cdpCommand(targets.webSocketDebuggerUrl, 'Emulation.clearDeviceMetricsOverride');
+      await sleep(1200);
+      const actualSearchViewport = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        '({ width: document.documentElement.clientWidth, innerWidth, innerHeight })',
+      );
+      if (
+        actualSearchViewport.width !== narrowSearchDisplay.expectedCssWidth ||
+        actualSearchViewport.innerWidth !== narrowSearchDisplay.expectedCssWidth
+      ) {
+        fail(
+          `Android WebView did not enter the 320dp search viewport: expected ${narrowSearchDisplay.expectedCssWidth} CSS px, got ${JSON.stringify(actualSearchViewport)}`,
+        );
+      }
+      log(`narrow in-chat search uses real Android display viewport: ${JSON.stringify(actualSearchViewport)}`);
+      await cdpCommand(targets.webSocketDebuggerUrl, 'Emulation.setTouchEmulationEnabled', { enabled: true });
     await clickTestId('chat-search-open');
     await waitForTestId('chat-search-input', 'in-chat search input at 320px');
     await setInputTestId('chat-search-input', 'needle');
-    const narrowSearchLayout = await cdpEvaluate(
+    narrowSearchLayout = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
         const input = Array.from(document.querySelectorAll('[data-testid="chat-search-input"]')).find((element) => {
@@ -1350,7 +1367,13 @@ async function main() {
       5000,
       150,
     );
-    await cdpCommand(targets.webSocketDebuggerUrl, 'Emulation.clearDeviceMetricsOverride');
+    } finally {
+      // Restore both CDP and Android's real display configuration even when
+      // the geometry assertion or a compact-control interaction fails.
+      await cdpCommand(targets.webSocketDebuggerUrl, 'Emulation.clearDeviceMetricsOverride').catch(() => undefined);
+      restoreDisplayConfiguration(originalDisplay);
+      await sleep(1000);
+    }
     log(`in-chat search fits 320px viewport with matching results and compact navigation/filter: ${JSON.stringify(narrowSearchLayout)}`);
     log('new P2P contact was created from a fingerprint, persisted, and opened in its personal chat');
     assertNoCrashes('onboarding and main chat UI');
