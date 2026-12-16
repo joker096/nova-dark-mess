@@ -53,8 +53,8 @@ describe('ChatsScreen - VCF contact import', () => {
       expect(input).not.toBeNull();
       const file = new File(
         [
-          'BEGIN:VCARD\\nVERSION:3.0\\nFN:Alex Doe\\nTEL:+1-555-111-2222\\nEND:VCARD\\n' +
-          'BEGIN:VCARD\\nVERSION:3.0\\nFN:Alex Doe\\nTEL:+1-555-333-4444\\nEND:VCARD',
+          'BEGIN:VCARD\nVERSION:3.0\nFN:Alex Doe\nTEL:+1-555-111-2222\nEND:VCARD\n' +
+          'BEGIN:VCARD\nVERSION:3.0\nFN:Alex Doe\nTEL:+1-555-333-4444\nEND:VCARD',
         ],
         'same-name-contacts.vcf',
         { type: 'text/vcard' },
