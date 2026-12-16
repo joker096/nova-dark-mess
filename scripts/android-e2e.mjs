@@ -1128,7 +1128,7 @@ async function main() {
           const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find(isVisible);
           if (!screen) return null;
           const input = Array.from(screen.querySelectorAll('[data-testid="chat-message-input"]')).find((item) =>
-            item instanceof HTMLInputElement && isVisible(item) && !item.disabled && !item.readOnly
+            (item instanceof HTMLInputElement || item instanceof HTMLTextAreaElement) && isVisible(item) && !item.disabled && !item.readOnly
           );
           if (!input) return null;
           const rect = input.getBoundingClientRect();
@@ -1159,7 +1159,7 @@ async function main() {
         };
         const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find(visible);
         const input = screen && Array.from(screen.querySelectorAll('[data-testid="chat-message-input"]')).find(visible);
-        return input instanceof HTMLInputElement ? input.value : null;
+        return input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement ? input.value : null;
       })()`,
     );
     if (composerValue !== longComposerDraft) fail('Message composer did not retain the complete long draft in the visible P2P chat');
