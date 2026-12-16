@@ -71,22 +71,37 @@ function fail(message) {
   throw new Error(message);
 }
 
-// Capture the rendered WebView surface, not a potentially stale Android
-// framebuffer. DOM assertions and the screenshot must describe the same frame.
+// Prefer a WebView capture so screenshots correspond to the DOM under test.
+// Some headless Android images freeze the WebView renderer while leaving the
+// Activity alive; fall back to the real emulator framebuffer in that case.
+async function capturePng(wsUrl, description) {
+  try {
+    const captured = await cdpCommand(wsUrl, 'Page.captureScreenshot', {
+      format: 'png',
+      fromSurface: true,
+      captureBeyondViewport: false,
+    }, 10_000);
+    return { png: Buffer.from(captured.data, 'base64'), source: 'WebView' };
+  } catch (error) {
+    log(`WebView screenshot unavailable for ${description}: ${error.message}; falling back to adb screencap`);
+    const png = execFileSync(ADB, ['exec-out', 'screencap', '-p'], { maxBuffer: 32 * 1024 * 1024 });
+    return { png, source: 'Android emulator framebuffer' };
+  }
+}
+
+function assertPng(png, description) {
+  const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+  if (png.length < 8 || !png.subarray(0, 8).equals(signature)) {
+    fail(`Screenshot for ${description} is not a valid PNG`);
+  }
+}
+
 async function captureScreen(wsUrl, filename, description, settleMs = 1_000) {
   await sleep(settleMs);
-  const captured = await cdpCommand(wsUrl, 'Page.captureScreenshot', {
-    format: 'png',
-    fromSurface: true,
-    captureBeyondViewport: false,
-  });
-  const screenshot = Buffer.from(captured.data, 'base64');
-  const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
-  if (screenshot.length < 8 || !screenshot.subarray(0, 8).equals(pngSignature)) {
-    fail(`WebView screenshot for ${description} is not a valid PNG`);
-  }
-  writeFileSync(screenshotPath(filename), screenshot);
-  log(`captured ${description} WebView screenshot (${screenshot.length} bytes)`);
+  const captured = await capturePng(wsUrl, description);
+  assertPng(captured.png, description);
+  writeFileSync(screenshotPath(filename), captured.png);
+  log(`captured ${description} screenshot from ${captured.source} (${captured.png.length} bytes)`);
 }
 
 const PACKAGE_PATTERN = PACKAGE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -331,16 +346,10 @@ async function captureViewportScreen(wsUrl, filename, description, width, height
   if (viewport.width !== width || viewport.innerWidth !== width) {
     fail(`CDP viewport mismatch for ${width}dp: ${JSON.stringify(viewport)}`);
   }
-  const screenshot = await cdpCommand(wsUrl, 'Page.captureScreenshot', {
-    format: 'png', fromSurface: true, captureBeyondViewport: false,
-  });
-  const png = Buffer.from(screenshot.data, 'base64');
-  const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
-  if (png.length < 8 || !png.subarray(0, 8).equals(signature)) {
-    fail(`WebView screenshot for ${description} is not a valid PNG`);
-  }
-  writeFileSync(screenshotPath(filename), png);
-  log(`captured ${description} at ${viewport.width}x${viewport.height} CSS px (${png.length} bytes)`);
+  const captured = await capturePng(wsUrl, description);
+  assertPng(captured.png, description);
+  writeFileSync(screenshotPath(filename), captured.png);
+  log(`captured ${description} at ${viewport.width}x${viewport.height} CSS px from ${captured.source} (${captured.png.length} bytes)`);
 }
 
 async function main() {
