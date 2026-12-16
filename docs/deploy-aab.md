@@ -82,7 +82,7 @@ git push origin v$VERSION
 #    Создавать новый НЕЛЬЗЯ — Play его не примет.
 
 # 2. Собрать (lint + тесты + подпись включены)
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\deploy-android.ps1 -Version 1.0.82 -Channel release
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\deploy-android.ps1 -Version 1.0.88 -Channel release
 ```
 
 Результат: `dist\android\NovaDarkMessenger-1.0.88.aab` (+ APK).
