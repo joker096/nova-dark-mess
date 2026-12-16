@@ -507,7 +507,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
       const contactChats: ChatItem[] = userContacts.map((c) => ({
         id: `contact-${c.name.replace(/\s+/g, '-').toLowerCase()}`,
         name: c.name,
-        avatar: c.avatar ?? `https://ui-avatars.com/api/?name=${encodeURIComponent(c.name)}&background=random`,
+        avatar: c.avatar ?? '',
         snippet: c.phone ?? c.email ?? 'Imported contact',
         time: '',
         unreadCount: 0,
