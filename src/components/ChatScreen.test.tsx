@@ -464,7 +464,7 @@ describe('ChatScreen - send button interactions', () => {
     expect(screen.getByRole('menu', { name: 'chat.sendOptions.title' })).toBeTruthy();
 
     fireEvent.pointerUp(sendButton, { button: 0, buttons: 0, pointerId: 1, pointerType: 'touch' });
-    expect(screen.queryByDisplayValue('Keep this as a draft')).toBeNull();
+    expect(screen.getByDisplayValue('Keep this as a draft')).toBeTruthy();
     expect((input as HTMLInputElement).value).toBe('Keep this as a draft');
   });
 
@@ -497,7 +497,7 @@ describe('ChatScreen - send button interactions', () => {
       isPrimary: true,
     });
 
-    expect(screen.queryByDisplayValue('Cancelled pointer gesture')).toBeNull();
+    expect(screen.getByDisplayValue('Cancelled pointer gesture')).toBeTruthy();
     expect((input as HTMLInputElement).value).toBe('Cancelled pointer gesture');
   });
 
@@ -510,7 +510,7 @@ describe('ChatScreen - send button interactions', () => {
     fireEvent.pointerDown(sendButton, { button: 2, buttons: 2, pointerId: 1 });
     fireEvent.pointerUp(sendButton, { button: 2, buttons: 0, pointerId: 1 });
 
-    expect(screen.queryByDisplayValue('Do not send on right click')).toBeNull();
+    expect(screen.getByDisplayValue('Do not send on right click')).toBeTruthy();
     expect((input as HTMLInputElement).value).toBe('Do not send on right click');
   });
 
