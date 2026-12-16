@@ -1021,7 +1021,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
             {searchOpen ? (
               <>
-                <div className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-[var(--nova-accent-color)]/40 bg-[var(--nova-surface)] px-3 py-1.5">
+                <div className="nova-channel-search flex min-w-0 flex-1 items-center gap-2 rounded-full border bg-[var(--nova-surface)] px-3 py-1.5">
                   <Search className="h-3.5 w-3.5 shrink-0 text-[var(--nova-text-muted)]" />
                   <input
                     ref={searchInputRef}
@@ -1033,7 +1033,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                     }}
                     placeholder={t('channel.searchFeedPlaceholder')}
                     aria-label={t('channel.searchFeedPlaceholder')}
-                    className="min-w-0 flex-1 bg-transparent text-xs text-[var(--nova-text-primary)] placeholder-white/35 focus:outline-none"
+                    data-inline-focus\n                    className="min-w-0 flex-1 border-0 bg-transparent px-0 py-1 text-sm text-[var(--nova-text-primary)] placeholder:text-[var(--nova-text-muted)] shadow-none focus:outline-none focus:ring-0"
                   />
                   {searchQuery && (
                     <button
