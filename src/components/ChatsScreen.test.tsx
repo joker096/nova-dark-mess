@@ -1,7 +1,7 @@
 /// <reference types="vitest/globals" />
 
-import { describe, it, expect, vi, beforeEach, waitFor } from 'vitest';
-import { render, screen, fireEvent, act } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, fireEvent, act, waitFor } from '@testing-library/react';
 import { getImportedContacts, resetImportedContactsStore } from '../lib/contacts/importedContactsStore';
 import { ChatsScreen } from './ChatsScreen';
 
