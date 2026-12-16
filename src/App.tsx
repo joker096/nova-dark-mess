@@ -342,16 +342,20 @@ export default function App() {
 
           if (isReceipt && signal) {
             return {
-              afterCommit: () => window.dispatchEvent(
-                new CustomEvent('nova:p2p:receipt', { detail: { peerFingerprint: fromFingerprint, signal } }),
-              ),
+              afterCommit: () => {
+                window.dispatchEvent(
+                  new CustomEvent('nova:p2p:receipt', { detail: { peerFingerprint: fromFingerprint, signal } }),
+                );
+              },
             };
           }
           if (isFile && signal) {
             return {
-              afterCommit: () => window.dispatchEvent(
-                new CustomEvent('nova:p2p:file', { detail: { peerFingerprint: fromFingerprint, message: signal } }),
-              ),
+              afterCommit: () => {
+                window.dispatchEvent(
+                  new CustomEvent('nova:p2p:file', { detail: { peerFingerprint: fromFingerprint, message: signal } }),
+                );
+              },
             };
           }
 
