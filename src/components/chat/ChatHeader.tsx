@@ -156,11 +156,11 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   return (
 <>
     {/* Floating Header Pill */}
-    <div className="px-2 pt-2 pb-1.5 shrink-0 relative z-20">
-      <div className="nova-glass-surface w-full min-w-0 bg-[linear-gradient(115deg,rgba(255,255,255,0.055),transparent_48%),var(--nova-surface)]/95 backdrop-blur-2xl border border-[var(--nova-border-subtle)] rounded-[18px] px-2.5 py-1.5 flex items-center justify-between shadow-[0_12px_34px_rgba(0,0,0,0.34),inset_0_1px_0_rgba(255,255,255,0.055)] min-h-[50px]">
+    <div className="w-full max-w-full min-w-0 box-border px-2 pt-2 pb-1.5 relative z-20">
+      <div className="nova-glass-surface relative w-full max-w-full min-w-0 box-border bg-[linear-gradient(115deg,rgba(255,255,255,0.055),transparent_48%),var(--nova-surface)]/95 backdrop-blur-2xl border border-[var(--nova-border-subtle)] rounded-[18px] px-2.5 py-1.5 flex items-center justify-between shadow-[0_12px_34px_rgba(0,0,0,0.34),inset_0_1px_0_rgba(255,255,255,0.055)] min-h-[50px]">
         {isSearchOpen ? (
           /* ACTIVE SEARCH BAR HEADER WITH WORD STEPPER & CONTROLS */
-          <div className="relative flex min-w-0 flex-1 items-center gap-1.5 animate-in fade-in duration-200">
+          <div className="relative z-[80] flex w-full max-w-full min-w-0 flex-1 items-center gap-1.5 animate-in fade-in duration-200">
             <button
               onClick={handleCloseSearch}
               className="h-11 w-11 rounded-full bg-[var(--nova-surface-raised)]/80 hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-primary)] active:scale-95 transition cursor-pointer shrink-0"
@@ -272,7 +272,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
             )}
 
             {searchQuery.trim() && (
-              <div className="relative shrink-0 min-[380px]:hidden">
+              <div className="relative z-[80] shrink-0 min-[380px]:hidden">
                 <button
                   type="button"
                   data-testid="chat-search-compact-options"
@@ -290,7 +290,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                     role="group"
                     aria-label={t('common.filter')}
                     data-testid="chat-search-compact-menu"
-                    className="absolute right-0 top-[calc(100%+8px)] z-[70] flex items-center gap-1.5 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)] p-1.5 shadow-xl shadow-black/40"
+                    className="absolute right-0 top-[calc(100%+8px)] z-[100] flex items-center gap-1.5 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)] p-1.5 shadow-xl shadow-black/40"
                   >
                     <span
                       role="status"
