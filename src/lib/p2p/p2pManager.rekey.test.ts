@@ -62,7 +62,15 @@ describe('P2PManager re-keying after edit/delete', () => {
     await waitFor(() => bobInbox.length === 1);
     expect(bobInbox[0]).toBe('original message');
 
-    // A session with a known bundle can always be re-keyed.
+    // A reset must wait until the first message's authenticated ACK has
+    // cleared its durable outbox entry; otherwise the ACK would be encrypted
+    // against the session being replaced.
+    const alicePeer = (aliceManager as unknown as {
+      peers: Map<string, { pendingPayloads: unknown[] }>;
+    }).peers.get(bob.fingerprint);
+    await waitFor(() => alicePeer?.pendingPayloads.length === 0);
+
+    // A session with a known bundle and no undelivered ciphertext can re-key.
     expect(await aliceManager.rekeyAllSessions()).toBe(1);
 
     await aliceManager.sendMessage(bob.fingerprint, 'message after delete');
