@@ -31,31 +31,38 @@ export function parseVCF(vcfString: string): VCFParseResult {
   }
 
   // Split by BEGIN:VCARD / END:VCARD
-  const vcardRegex = /BEGIN:VCARD([\s\S]*?)END:VCARD/gi;
+  const vcardRegex = /BEGIN:VCARD([\\s\\S]*?)END:VCARD/gi;
   let match;
+  let matchedCards = 0;
 
   while ((match = vcardRegex.exec(vcfString)) !== null) {
+    matchedCards += 1;
     const vcardContent = match[1];
     try {
       const contact = parseSingleVCF(vcardContent);
       if (contact) {
         contacts.push(contact);
+      } else {
+        errors.push('Skipped vCard without a name or phone number');
       }
     } catch (err) {
-      errors.push(`Failed to parse vCard: ${err instanceof Error ? err.message : 'Unknown error'}`);
+      errors.push('Failed to parse vCard: ' + (err instanceof Error ? err.message : 'Unknown error'));
     }
   }
 
-  if (contacts.length === 0) {
-    // Try parsing as a single vCard without BEGIN/END markers
+  if (matchedCards === 0) {
+    // Try parsing as a single vCard without BEGIN/END markers.
     try {
       const contact = parseSingleVCF(vcfString);
-      if (contact) contacts.push(contact);
+      if (contact) {
+        contacts.push(contact);
+      } else {
+        errors.push('No valid vCard found in file');
+      }
     } catch {
       errors.push('No valid vCard found in file');
     }
   }
-
   return { contacts, errors };
 }
 
