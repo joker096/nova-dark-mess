@@ -70,7 +70,7 @@ import { NewConversationModal } from './chats/NewConversationModal';
 import { createOrGetDirectChat, deleteDirectChat, normalizeDirectFingerprint } from '../lib/chats/directChatsStore';
 
 function buildImportedContactChatId(contact: ParsedContact): string {
-  const phone = contact.phone?.replace(/[^\\d+]/g, '') ?? '';
+  const phone = contact.phone?.replace(/[^\d+]/g, '') ?? '';
   const email = contact.email?.trim().toLowerCase() ?? '';
   const identity = phone
     ? `phone:${phone}`
