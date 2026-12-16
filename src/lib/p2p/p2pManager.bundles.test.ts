@@ -38,6 +38,7 @@ describe('P2PManager prekey bundle freshness', () => {
     );
 
     const bobInbox: string[] = [];
+    const bobErrors: Error[] = [];
     const aliceManager = new P2PManager({
       identity: alice,
       signaling: bus.clientFor(alice.fingerprint),
@@ -49,6 +50,7 @@ describe('P2PManager prekey bundle freshness', () => {
       signaling: bus.clientFor(bob.fingerprint),
       relay: asMeshRelay(bobRelay),
       onMessage: (_from, text) => { bobInbox.push(text); },
+      onError: (error) => bobErrors.push(error),
     });
     managers.push(aliceManager, bobManager);
 
@@ -68,7 +70,8 @@ describe('P2PManager prekey bundle freshness', () => {
     expect(bus.sent.some((message) => message.type === 'prekey_request')).toBe(true);
 
     await aliceManager.sendMessage(bob.fingerprint, 'after rotation');
-    await waitFor(() => bobInbox.length === 2);
+    await waitFor(() => bobInbox.length === 2 || bobErrors.length > 0);
+    expect(bobErrors.map((error) => error.message)).toEqual([]);
     expect(bobInbox[1]).toBe('after rotation');
     expect(lastResetPayloadFrom(aliceRelay.sent)?.x3dh?.signedPreKeyId).toBe(
       rotated.signedPreKey.keyId,
