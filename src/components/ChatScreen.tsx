@@ -5233,38 +5233,38 @@ const longPressTimerRef = useRef<number | null>(null);
 
       {/* FLOATING IN-CHAT SEARCH MATCH NAVIGATOR */}
       {isSearchOpen && searchQuery.trim() && matchingMessages.length > 0 && (
-        <div className="mx-4 mb-2 z-20 flex items-center justify-between bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-accent-color,#ff4e18)]/40 rounded-2xl px-3.5 py-2 shadow-2xl shadow-black/80 animate-in fade-in slide-in-from-bottom-2 shrink-0">
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="w-6 h-6 rounded-full bg-[var(--nova-accent-color,#ff4e18)]/20 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0">
-              <Search className="w-3.5 h-3.5" />
+        <div className="mx-4 mb-2 z-20 flex shrink-0 flex-col items-stretch gap-2 rounded-2xl border border-[var(--nova-accent-color,#ff4e18)]/40 bg-[var(--nova-surface)]/95 px-3 py-2 shadow-2xl shadow-black/80 backdrop-blur-xl animate-in fade-in slide-in-from-bottom-2 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-2">
+            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color,#ff4e18)]/20 text-[var(--nova-accent-color,#ff4e18)]">
+              <Search className="h-3.5 w-3.5" />
             </div>
-            <div className="flex flex-col min-w-0">
-              <span className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">
+            <div className="flex min-w-0 flex-1 flex-col">
+              <span className="truncate text-xs font-semibold text-[var(--nova-text-primary)]">
                 Word: <span className="text-[var(--nova-accent-color,#ff4e18)]">&quot;{searchQuery}&quot;</span>
               </span>
-              <span className="text-[11px] text-[var(--nova-text-muted)]">
+              <span className="truncate text-[11px] text-[var(--nova-text-muted)]">
                 Match {activeMatchIndex + 1} of {matchingMessages.length} •{' '}
                 {searchFilterMode === 'filtered' ? 'Filtered view' : 'In conversation stream'}
               </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="grid shrink-0 grid-cols-2 gap-1.5 sm:flex">
             <button
               onClick={handlePrevMatch}
-              className="min-h-11 px-3 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center gap-1 text-xs font-medium transition cursor-pointer active:scale-95"
+              className="flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-lg bg-[var(--nova-overlay-weak)] px-2 text-xs font-medium text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] cursor-pointer active:scale-95 sm:px-3"
               title={t('common.previous')}
             >
-              <ChevronUp className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)]" />
-              <span className="text-[12px] font-semibold">{t('common.previous')}</span>
+              <ChevronUp className="h-3.5 w-3.5 shrink-0 text-[var(--nova-accent-color,#ff4e18)]" />
+              <span className="truncate text-[12px] font-semibold">{t('common.previous')}</span>
             </button>
             <button
               onClick={handleNextMatch}
-              className="min-h-11 px-3 rounded-lg bg-[var(--nova-accent-color,#ff4e18)]/20 hover:bg-[var(--nova-accent-color,#ff4e18)]/30 border border-[var(--nova-accent-color,#ff4e18)]/40 text-[var(--nova-accent-color,#ff4e18)] flex items-center gap-1 text-xs font-medium transition cursor-pointer active:scale-95"
+              className="flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-lg border border-[var(--nova-accent-color,#ff4e18)]/40 bg-[var(--nova-accent-color,#ff4e18)]/20 px-2 text-xs font-medium text-[var(--nova-accent-color,#ff4e18)] transition hover:bg-[var(--nova-accent-color,#ff4e18)]/30 cursor-pointer active:scale-95 sm:px-3"
               title={t('common.next')}
             >
-              <span className="text-[12px] font-semibold">{t('common.next')}</span>
-              <ChevronDown className="w-3.5 h-3.5" />
+              <span className="truncate text-[12px] font-semibold">{t('common.next')}</span>
+              <ChevronDown className="h-3.5 w-3.5 shrink-0" />
             </button>
           </div>
         </div>
