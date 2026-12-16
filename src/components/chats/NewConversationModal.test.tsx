@@ -32,6 +32,34 @@ describe('NewConversationModal', () => {
     expect(screen.getByRole('button', { name: 'Contacts (VCF)' })).toBeInTheDocument();
   });
 
+  it('keeps the VCF input mounted until a file is selected', () => {
+    const onClose = vi.fn();
+    const onImportVCF = vi.fn();
+    render(
+      <NewConversationModal
+        {...baseProps}
+        onClose={onClose}
+        onImportVCF={onImportVCF}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Contacts (VCF)' }));
+    expect(onClose).not.toHaveBeenCalled();
+
+    const input = document.getElementById('vcf-file-input') as HTMLInputElement | null;
+    expect(input).not.toBeNull();
+    const file = new File(
+      ['BEGIN:VCARD\\nVERSION:3.0\\nFN:Alex Doe\\nTEL:+15551112222\\nEND:VCARD'],
+      'contacts.vcf',
+      { type: 'text/vcard' },
+    );
+    fireEvent.change(input!, { target: { files: [file] } });
+
+    expect(onImportVCF).toHaveBeenCalledWith(file);
+    expect(onClose).toHaveBeenCalledOnce();
+    expect(input!.value).toBe('');
+  });
+
   it('closes before invoking the group action', () => {
     const onClose = vi.fn();
     const onCreateGroup = vi.fn();
