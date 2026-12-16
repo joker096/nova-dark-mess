@@ -23,7 +23,7 @@ export const SettingsToggleRow: React.FC<{ label: string; enabled: boolean; onTo
     onClick={onToggle}
     className="w-full min-h-11 flex items-center justify-between gap-3 py-2 px-2 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition group cursor-pointer"
   >
-    <span className="text-[13px] text-[var(--nova-text-primary)] group-hover:text-[var(--nova-text-primary)] transition">{label}</span>
+    <span className="min-w-0 text-[13px] text-[var(--nova-text-primary)] group-hover:text-[var(--nova-text-primary)] transition">{label}</span>
     <span
       className={`relative w-9 h-5 rounded-full transition-colors duration-200 flex items-center px-0.5 ${
         enabled ? 'bg-[var(--nova-accent-color)]' : 'bg-[var(--nova-overlay-medium)]'
@@ -49,13 +49,13 @@ export const PrivacyScopeSelector: React.FC<{ value: PrivacyScope; onChange: (v:
   ];
 
   return (
-    <div className="flex items-center gap-1">
+    <div className="grid w-full min-w-0 grid-cols-3 gap-1 sm:flex sm:w-auto sm:shrink-0">
       {scopes.map((scope) => (
         <button
           key={scope.value}
           type="button"
           onClick={() => onChange(scope.value)}
-          className={`min-h-11 px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer ${
+          className={`min-h-11 min-w-0 px-1.5 py-2 text-[10px] sm:px-3 sm:text-xs rounded-xl font-medium whitespace-nowrap transition cursor-pointer ${
             value === scope.value
               ? 'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] shadow-sm'
               : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]'
@@ -79,7 +79,7 @@ export const NotificationLevelSelector: React.FC<{ value: NotificationLevel; onC
   ];
 
   return (
-    <div className="flex items-center gap-1">
+    <div className="grid w-full min-w-0 grid-cols-3 gap-1 sm:flex sm:w-auto sm:shrink-0">
       {levels.map((level) => (
         <button
           key={level.value}
