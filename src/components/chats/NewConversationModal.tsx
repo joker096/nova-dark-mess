@@ -182,7 +182,8 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
               <button
                 type="button"
                 onClick={() => {
-                  close();
+                  // Keep the input mounted while the native picker is open.
+                  // Closing here would unmount it before Android dispatches change.
                   document.getElementById('vcf-file-input')?.click();
                 }}
                 className="flex min-h-11 w-full items-center gap-3 rounded-xl bg-[var(--nova-surface-high)] p-3 text-left text-sm font-semibold text-[var(--nova-text-primary)] transition hover:bg-[var(--nova-overlay-medium)]"
@@ -201,9 +202,13 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
               accept=".vcf"
               className="hidden"
               onChange={(event) => {
-                const file = event.target.files?.[0];
-                if (file) onImportVCF(file);
-                event.target.value = '';
+                const input = event.currentTarget;
+                const file = input.files?.[0];
+                input.value = '';
+                if (file) {
+                  onImportVCF(file);
+                  close();
+                }
               }}
             />
 
