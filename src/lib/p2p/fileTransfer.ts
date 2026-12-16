@@ -724,12 +724,19 @@ export class FileTransferManager {
             });
             return;
           }
-          // Resume: re-request missing chunks.
+          // Resume incomplete transfers by requesting only missing chunks.
+          // If every chunk is already durable, the previous finalization may
+          // have failed while persisting the attachment. Re-run it here rather
+          // than replying with an empty resume list and leaving both peers idle.
           const missing: number[] = [];
           for (let i = 0; i < meta.totalChunks; i++) {
             if (!incoming.received.has(i)) missing.push(i);
           }
-          await this.sendToPeer?.(from, { type: 'file_resume', transferId: meta.transferId, missing });
+          if (missing.length === 0) {
+            await this.finalizeIncoming(incoming);
+          } else {
+            await this.sendToPeer?.(from, { type: 'file_resume', transferId: meta.transferId, missing });
+          }
           return;
         }
         this.incoming.set(meta.transferId, {
