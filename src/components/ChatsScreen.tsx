@@ -69,6 +69,24 @@ import { ChatsMobileNavigation, type ChatsMobileNavigationItem } from './ChatsMo
 import { NewConversationModal } from './chats/NewConversationModal';
 import { createOrGetDirectChat, deleteDirectChat, normalizeDirectFingerprint } from '../lib/chats/directChatsStore';
 
+function buildImportedContactChatId(contact: ParsedContact): string {
+  const phone = contact.phone?.replace(/[^\\d+]/g, '') ?? '';
+  const email = contact.email?.trim().toLowerCase() ?? '';
+  const identity = phone
+    ? `phone:${phone}`
+    : email
+      ? `email:${email}`
+      : `name:${contact.name.trim().toLowerCase()}`;
+
+  // Keep the identifier deterministic without exposing phone numbers or
+  // email addresses in DOM IDs, selection state, or test attributes.
+  let hash = 2166136261;
+  for (let index = 0; index < identity.length; index += 1) {
+    hash = Math.imul(hash ^ identity.charCodeAt(index), 16777619);
+  }
+  return `contact-${(hash >>> 0).toString(36)}`;
+}
+
 interface ChatsScreenProps {
   onSelectChat: (chatId: string) => void;
   onOpenChannel: (channelId?: string) => void;
@@ -505,7 +523,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
     // Append user-imported contacts as direct chats (only in 'all' folder)
     if (currentFolder.id === 'all' || currentFolder.filterType === 'all') {
       const contactChats: ChatItem[] = userContacts.map((c) => ({
-        id: `contact-${c.name.replace(/\s+/g, '-').toLowerCase()}`,
+        id: buildImportedContactChatId(c),
         name: c.name,
         avatar: c.avatar ?? '',
         snippet: c.phone ?? c.email ?? 'Imported contact',
