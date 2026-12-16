@@ -107,7 +107,7 @@ import {
 } from './lib/social/joinRequestRelay';
 import { chatRepository } from './lib/chats/chatRepository';
 import { listDirectChats } from './lib/chats/directChatsStore';
-import { persistIncomingDirectMessage, resolveIncomingDirectChatId } from './lib/chats/incomingDirectMessage';
+import { persistIncomingDirectMessageWhileLifecycleLocked, resolveIncomingDirectChatId } from './lib/chats/incomingDirectMessage';
 import { isOnboardingComplete } from './lib/onboarding';
 import { useFocusTrap } from './lib/ui/useFocusTrap';
 const OnboardingWizard = lazy(() =>
@@ -353,7 +353,7 @@ export default function App() {
             const session = getBotSession();
             if (session.isBot(chatId)) {
               // Persist the bot chat message before acknowledging durable delivery.
-              await persistIncomingDirectMessage(chatId, fromFingerprint, text, updatedSession, updatedPreKeyStore);
+              await persistIncomingDirectMessageWhileLifecycleLocked(chatId, fromFingerprint, text, updatedSession, updatedPreKeyStore);
               void session.deliverMessage(chatId, {
                 type: 'message',
                 payload: {
@@ -376,7 +376,7 @@ export default function App() {
           // the optional bot runtime is enabled.
           // Persist at the app/transport boundary: the matching ChatScreen
           // may not be mounted while this peer message arrives.
-          await persistIncomingDirectMessage(chatId, fromFingerprint, text, updatedSession, updatedPreKeyStore);
+          await persistIncomingDirectMessageWhileLifecycleLocked(chatId, fromFingerprint, text, updatedSession, updatedPreKeyStore);
           return true;
         },
       });
