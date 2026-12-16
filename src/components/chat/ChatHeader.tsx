@@ -551,7 +551,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
 
               {/* Search Messages in Chat Button */}
               <button
-                onClick={() => setIsSearchOpen(true)}\n                data-testid="chat-search-open"
+                onClick={() => setIsSearchOpen(true)}
+                data-testid="chat-search-open"
                 className="h-11 w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#ff4e18)]/20 border border-[var(--nova-border-subtle)] hover:border-[var(--nova-accent-color,#ff4e18)]/40 text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color,#ff4e18)] flex items-center justify-center transition cursor-pointer active:scale-95"
                 title={t('common.search')}
                 aria-label={t('common.search')}
