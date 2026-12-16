@@ -480,6 +480,23 @@ describe('ChatsScreen - accessible mobile touch targets', () => {
     expect(search.getAttribute('aria-keyshortcuts')).toBe('Control+K Meta+K');
     expect(search.autocomplete).toBe('off');
   });
+
+  it('focuses chat search on Ctrl+K after the next animation frame', () => {
+    renderChats();
+    const search = screen.getByPlaceholderText('chats.searchPlaceholder') as HTMLInputElement;
+    const requestFrame = vi.fn((callback: FrameRequestCallback) => {
+      callback(0);
+      return 1;
+    });
+    vi.stubGlobal('requestAnimationFrame', requestFrame);
+    try {
+      fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+      expect(requestFrame).toHaveBeenCalledTimes(1);
+      expect(search).toHaveFocus();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });
 
 
