@@ -962,7 +962,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
-        <DoodleBackground />
+        <DoodleBackground wallpaperId="minimal-noir" intensity={35} />
         <div data-testid="channel-no-channels" className="relative z-10 flex flex-1 flex-col items-center justify-center p-6 text-center">
           <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] text-[var(--nova-accent-color)]">
             <Radio className="h-6 w-6" />
