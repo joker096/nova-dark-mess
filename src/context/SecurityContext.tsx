@@ -1089,8 +1089,8 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     // master key as an unprotected device secret.
     dbInstance.close();
     storageReadyRef.current = false;
-    dbUnavailableRef.current = false;
-    setDbAvailableState(true);
+    dbUnavailableRef.current = true;
+    setDbAvailableState(false);
     const kc = createKeychain();
     for (const key of [
       PIN_HASH_KEY,
@@ -1102,6 +1102,10 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       await kc.remove(KEYCHAIN_SERVICE, key);
     }
     await removeWrappedMasterKey();
+    try {
+      localStorage.removeItem(PIN_HASH_KEY);
+      localStorage.removeItem(PIN_ENABLED_KEY);
+    } catch { /* storage may be unavailable */ }
     clearPinFailures();
     clearPinResetRequest();
     clearBiometricCredential();
@@ -1112,6 +1116,26 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setIsLocked(false);
     setVaultWrappedState(false);
     setBiometricEnabled(false);
+
+    // The app remains mounted after Settings → Erase all data. Re-open a brand
+    // new empty vault now so the onboarding flow can create an identity and set
+    // a PIN without requiring a provider remount.
+    try {
+      const { passphrase, salt } = await getOrCreateStorageCredentials();
+      await initializeVaultDatabase(passphrase, salt);
+      storageReadyRef.current = true;
+      dbUnavailableRef.current = false;
+      setDbAvailableState(true);
+      const freshTotpSecret = generateTOTPSecret();
+      await dbInstance.saveSetting(TOTP_SECRET_SETTING, freshTotpSecret);
+      setTotpSecret(freshTotpSecret);
+    } catch (error) {
+      dbInstance.close();
+      storageReadyRef.current = false;
+      dbUnavailableRef.current = true;
+      setDbAvailableState(false);
+      throw error;
+    }
   }, [wipeLocalState]);
 
   const recoverAccessWithMnemonic = useCallback(
