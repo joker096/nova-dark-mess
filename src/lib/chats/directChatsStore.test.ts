@@ -84,6 +84,28 @@ describe('directChatsStore encrypted persistence', () => {
     expect(listDirectChats()).toEqual([chat]);
   });
 
+  it('reuses a durable contact created in another tab before local hydration', async () => {
+    vi.spyOn(dbInstance, 'isReady').mockReturnValue(true);
+    const persisted: import('../../types/messenger').ChatItem = {
+      id: fingerprint,
+      name: 'Alice from another tab',
+      avatar: '',
+      snippet: 'Existing encrypted contact',
+      time: '',
+      unreadCount: 2,
+      type: 'direct',
+      category: 'Personal',
+    };
+    vi.spyOn(dbInstance, 'loadChat').mockResolvedValue(persisted);
+    const saveChat = vi.spyOn(dbInstance, 'saveChat').mockResolvedValue(undefined);
+
+    const chat = await createOrGetDirectChat(fingerprint);
+
+    expect(chat).toEqual(persisted);
+    expect(saveChat).not.toHaveBeenCalled();
+    expect(listDirectChats()).toEqual([persisted]);
+  });
+
   it('coalesces concurrent submissions for the same fingerprint', async () => {
     vi.spyOn(dbInstance, 'isReady').mockReturnValue(true);
     let finishSave!: () => void;
