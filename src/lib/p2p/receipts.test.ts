@@ -22,4 +22,33 @@ describe('ReceiptManager', () => {
     manager.handleIncoming({ type: 'typing', chatId: 'chat1', senderFingerprint: 'peer', recipientFingerprint: 'other', timestamp: 1 });
     expect(onSignal).not.toHaveBeenCalled();
   });
+
+  it('rejects receipt signals spoofing another peer or chat', () => {
+    const onSignal = vi.fn();
+    const manager = new ReceiptManager({ localFingerprint: 'me', onSignal });
+    const signal = {
+      type: 'typing' as const,
+      chatId: 'chat1',
+      senderFingerprint: 'peer',
+      recipientFingerprint: 'me',
+      timestamp: Date.now(),
+    };
+
+    manager.handleIncoming({ ...signal, senderFingerprint: 'attacker' }, 'peer', 'chat1');
+    manager.handleIncoming({ ...signal, chatId: 'other-chat' }, 'peer', 'chat1');
+    expect(onSignal).not.toHaveBeenCalled();
+  });
+
+  it('accepts receipts only for the active peer conversation', () => {
+    const onSignal = vi.fn();
+    const manager = new ReceiptManager({ localFingerprint: 'me', onSignal });
+    manager.handleIncoming({
+      type: 'typing',
+      chatId: 'peer',
+      senderFingerprint: 'peer',
+      recipientFingerprint: 'me',
+      timestamp: Date.now(),
+    }, 'peer', 'peer');
+    expect(onSignal).toHaveBeenCalledTimes(1);
+  });
 });
