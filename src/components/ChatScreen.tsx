@@ -1747,6 +1747,18 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const isDraggingRef = useRef(false);
   const mainInputRef = useRef<HTMLTextAreaElement>(null);
 
+  // Recalculate the composer after every controlled value change, including
+  // programmatic clears after send/schedule and draft restoration on chat switch.
+  // Without this, a long draft leaves the textarea stuck at its expanded height.
+  useLayoutEffect(() => {
+    const textarea = mainInputRef.current;
+    if (!textarea) return;
+    textarea.style.height = 'auto';
+    const contentHeight = textarea.scrollHeight;
+    textarea.style.height = `${Math.min(contentHeight, 144)}px`;
+    textarea.style.overflowY = contentHeight > 144 ? 'auto' : 'hidden';
+  }, [inputText, chatId]);
+
 const longPressTimerRef = useRef<number | null>(null);
   const isLongPressFiredRef = useRef(false);
   const pointerStartPosRef = useRef<{ x: number; y: number } | null>(null);
@@ -5577,9 +5589,6 @@ const longPressTimerRef = useRef<number | null>(null);
                 const val = e.target.value;
                 setInputText(val);
                 setDraft(chatId, val);
-                e.currentTarget.style.height = 'auto';
-                e.currentTarget.style.height = `${Math.min(e.currentTarget.scrollHeight, 144)}px`;
-                e.currentTarget.style.overflowY = e.currentTarget.scrollHeight > 144 ? 'auto' : 'hidden';
                 if (val) {
                   void receiptManager.sendReceipt(chatId, chatId, 'typing');
                 } else {
