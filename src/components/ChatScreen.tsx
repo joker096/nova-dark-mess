@@ -5606,6 +5606,7 @@ const longPressTimerRef = useRef<number | null>(null);
                 }
               }}
               placeholder={replyingTo ? t('chat.replyingToName', { name: replyingTo.senderId === 'me' ? t('common.you') : profile.name }) : t('chat.typeMessage')}
+              data-testid="chat-message-input"
               data-inline-focus
               className="w-full bg-transparent text-sm text-[color:var(--nova-text-primary)] placeholder-[color:var(--nova-text-muted)] focus:outline-none py-1 min-w-0"
             />
