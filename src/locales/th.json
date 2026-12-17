@@ -376,7 +376,28 @@
     },
     "insertMode": "แทรก ไม่ต้องส่ง",
     "insertModeHint": "แตะสติกเกอร์เพื่อใส่ลงในช่องข้อความแทนการส่ง",
-    "packs": "แพ็กสติกเกอร์",
+    "packs": {
+      "animalsMemes": {
+        "name": "สัตว์และมีม",
+        "description": "สัตว์น่ารักและใบหน้ามีม"
+      },
+      "basicEmotions": {
+        "name": "อารมณ์พื้นฐาน",
+        "description": "การแสดงออกทางสีหน้าที่สำคัญ"
+      },
+      "holidays": {
+        "name": "เทศกาล",
+        "description": "ธีมเทศกาลและตามฤดูกาล"
+      },
+      "reactions": {
+        "name": "ปฏิกิริยา",
+        "description": "ปฏิกิริยาด้วยท่าทางมือ"
+      },
+      "workIt": {
+        "name": "งานและไอที",
+        "description": "เทคโนโลยี งานออฟฟิศ และประสิทธิภาพการทำงาน"
+      }
+    },
     "gifResults": "ผลการค้นหา GIF",
     "noGifsFound": "ไม่พบ GIF สำหรับ \"{query}\"",
     "noGifsCategory": "ไม่มี GIF ในหมวดหมู่นี้",
