@@ -202,6 +202,27 @@ export async function grantAdditionalPermissions(
   return bot;
 }
 
+/** Persist the exact permission set explicitly selected by the user. */
+export async function updateBotPermissions(
+  botId: string,
+  granted: readonly BotPermission[],
+  storage: BotStorage,
+): Promise<InstalledBot> {
+  const registry = await storage.load();
+  const bot = registry.bots.find((item) => item.manifest.id === botId);
+  if (!bot) throw new BotInstallError(`Bot not installed: ${botId}`);
+  const requested = new Set(bot.manifest.requestedPermissions);
+  const invalid = granted.find((permission) =>
+    !(ALL_BOT_PERMISSIONS as readonly string[]).includes(permission) || !requested.has(permission),
+  );
+  if (invalid) throw new BotInstallError(`Permission was not requested by this bot: ${invalid}`);
+  const selected = new Set(granted);
+  bot.grantedPermissions = [...selected];
+  bot.deniedPermissions = bot.manifest.requestedPermissions.filter((permission) => !selected.has(permission));
+  await storage.save(registry);
+  return bot;
+}
+
 /** Revoke one previously granted permission without changing other grants. */
 export async function revokeBotPermission(
   botId: string,
