@@ -111,7 +111,8 @@
     "installFileDesc": "Selecciona un archivo JSON de manifiesto del bot para instalarlo.",
     "chooseFile": "Elegir archivo de manifiesto",
     "continueInstall": "Continuar instalación",
-    "localDefaultName": "Bot local"
+    "localDefaultName": "Bot local",
+    "commands": "Comandos del bot"
   },
   "moderation": {
     "title": "Moderación y apelaciones",
@@ -874,7 +875,15 @@
     "thisDevice": "This device",
     "newDevice": "New device",
     "scanQrWithCamera": "Scan QR with camera",
-    "stopCameraScan": "Stop camera scan"
+    "stopCameraScan": "Stop camera scan",
+    "avatarSaveFailed": "No se pudo guardar la foto.",
+    "avatarChooseImage": "Elige un archivo de imagen.",
+    "avatarProcessing": "Preparando foto…",
+    "saveFailed": "No se pudieron guardar los cambios.",
+    "viewAvatar": "Ver foto del perfil",
+    "noFiles": "No hay archivos compartidos",
+    "noLinks": "No hay enlaces compartidos",
+    "noVoice": "No hay mensajes de voz"
   },
   "stories": {
     "title": "Historias",
@@ -1091,7 +1100,14 @@
     "mediaItemCount": "Total: {{count}}",
     "openMedia": "Abrir {{type}} {{index}}: {{caption}}",
     "realTimeMatch": "Coincidencia en tiempo real",
-    "foundInMessage": "Encontrado en el mensaje:"
+    "foundInMessage": "Encontrado en el mensaje:",
+    "draft": "Borrador",
+    "addByFingerprint": "Añadir por huella digital o enlace",
+    "fingerprintOrLink": "Pega una huella de Nova o un enlace de invitación",
+    "openDirectChat": "Abrir chat personal",
+    "fileUnavailableOnDevice": "El archivo no está disponible en este dispositivo",
+    "jumpToLatest": "Ir al último mensaje",
+    "clickToJump": "Haz clic para ir"
   },
   "analytics": {
     "title": "Panel de analítica",
@@ -1309,7 +1325,8 @@
     "adminRole": "Administrator",
     "demote": "Demote",
     "addAdmin": "Add",
-    "addAdminPlaceholder": "User ID or @username"
+    "addAdminPlaceholder": "User ID or @username",
+    "subscribersCompact": "{{value}} suscriptores"
   },
   "chats": {
     "joinRequestNotice": "{{who}} quiere unirse",
@@ -1361,7 +1378,8 @@
     "swipeHintDismiss": "Got it",
     "folderEmpty": "No hay conversaciones en esta carpeta",
     "folderEmptySubtitle": "Mueve un chat aquí o inicia una nueva conversación.",
-    "manageFolderChats": "Administrar chats de la carpeta"
+    "manageFolderChats": "Administrar chats de la carpeta",
+    "newAction": "Nueva acción"
   },
   "common": {
     "unlockWithBiometric": "Desbloquear con huella",
@@ -1570,5 +1588,44 @@
     "notificationLevel": "Level: {{level}}",
     "noCustomFolders": "No custom folders yet",
     "createFolderFirst": "Create a folder first to configure its notifications"
+  },
+  "actions": {
+    "unarchive": "Desarchivar chat",
+    "archive": "Archivar chat",
+    "unpin": "Desfijar chat",
+    "pin": "Fijar chat"
+  },
+  "contacts": {
+    "import": "Importar VCF"
+  },
+  "voiceMessage": "Mensaje de voz · {{duration}} s",
+  "group": {
+    "settings": "Ajustes del grupo",
+    "create": "Crear grupo",
+    "members": "Miembros",
+    "manage": "Administrar",
+    "name": "Nombre del grupo",
+    "relayUrl": "URL del relay",
+    "addMember": "Añadir miembro",
+    "you": "Tú",
+    "admin": "Administrador",
+    "removeMember": "Eliminar miembro",
+    "session": "Sesión del grupo",
+    "rotateKey": "Rotar clave",
+    "sendTestMessage": "Enviar mensaje de prueba",
+    "dangerZone": "Zona peligrosa",
+    "confirmDelete": "¿Eliminar este grupo? Esta acción no se puede deshacer.",
+    "deleteGroup": "Eliminar grupo",
+    "exportImport": "Exportar / Importar",
+    "exportKey": "Copiar datos del grupo",
+    "importPrompt": "Pega los datos del grupo para importarlos",
+    "importKey": "Importar datos del grupo",
+    "p2pNote": "Los mensajes del grupo se cifran y se entregan a sus miembros mediante el relay configurado.",
+    "creating": "Creando…",
+    "rotating": "Rotando…",
+    "testMessage": "Mensaje de prueba",
+    "dataCopied": "¡Datos del grupo copiados al portapapeles!",
+    "imported": "¡Grupo importado!",
+    "invalidData": "Datos del grupo no válidos"
   }
 }
