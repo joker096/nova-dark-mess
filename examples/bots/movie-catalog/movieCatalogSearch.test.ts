@@ -66,6 +66,20 @@ describe('Movie Catalog translated copy quality', () => {
     }
   });
 
+  it('keeps previously corrupted movie translations corrected', () => {
+    expect(getCopy(1, 'uk').title).toBe('Втеча з Шоушенка');
+    expect(getCopy(1, 'uk').description).not.toContain('підружуваються');
+    expect(getCopy(1, 'th').title).not.toContain('ความรุนแรง');
+    expect(getCopy(2, 'id').description).toContain('Patriark yang menua');
+    expect(getCopy(2, 'id').description).not.toContain('Patriarcha tua');
+    expect(getCopy(3, 'uk').description).toContain('суспільного надбання');
+    expect(getCopy(4, 'id').description).toContain('mencegah');
+    expect(getCopy(5, 'uk').description).toContain('єврейський перукар');
+    expect(getCopy(5, 'uk').description).not.toContain('жид');
+    expect(getCopy(5, 'pl').title).toBe('Wielki dyktator');
+    expect(getCopy(5, 'sv').title).toBe('Den store diktatorn');
+  });
+
   it('keeps Turkish movie copy free of Cyrillic fragments and uses the correct Vietnamese drama genre', () => {
     for (let id = 1; id <= 15; id += 1) {
       const turkish = getCopy(id, 'tr');
