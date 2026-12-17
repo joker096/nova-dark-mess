@@ -30,6 +30,11 @@ vi.mock('../context/LanguageContext', () => ({
       if (key === 'profile.scanQrWithCamera') return 'Scan QR with camera';
       if (key === 'profile.stopCameraScan') return 'Stop camera scan';
       if (key === 'profile.linkNewDevice') return 'Link a new device';
+      if (key === 'profile.deviceLinkComplete') return 'Complete linking';
+      if (key === 'profile.deviceLinkCreateReply') return 'Create reply code';
+      if (key === 'profile.deviceLinkHandshakeCompleteOne') return 'Handshake complete — 1 device linked.';
+      if (key === 'profile.deviceLinkHandshakeCompleteMany') return `Handshake complete — ${opts?.count} devices linked.`;
+      if (key === 'profile.deviceLinkHistorySynced') return `History synced (${opts?.chats} chats, ${opts?.messages} messages)`;
       return key;
     },
     language: 'en',
