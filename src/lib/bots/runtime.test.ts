@@ -119,12 +119,21 @@ describe('bot registry storage', () => {
     expect(ok.manifest.username).toBe('other_bot');
   });
 
-  it('reports pending consent for newly requested permissions', async () => {
+  it('installs with no permissions by default and grants only requested permissions', async () => {
+    const installed = await installBot(manifest, [], storage);
+    expect(installed.grantedPermissions).toEqual([]);
+    const second = await installBot({ ...manifest, id: 'other', username: 'other_bot' }, ['send_messages', 'manage_bots'], storage);
+    expect(second.grantedPermissions).toEqual(['send_messages']);
+  });
+
+  it('requires explicit consent for newly requested permissions and preserves existing grants', async () => {
     const installed = await installBot(manifest, ['send_messages'], storage);
     expect(pendingConsent(installed)).toEqual(['inline_keyboard', 'read_messages']);
     await grantAdditionalPermissions('echo', ['inline_keyboard'], storage);
     const registry = await storage.load();
+    expect(registry.bots[0].grantedPermissions).toEqual(['send_messages', 'inline_keyboard']);
     expect(pendingConsent(registry.bots[0])).toEqual(['read_messages']);
+    await expect(grantAdditionalPermissions('echo', ['manage_bots' as never], storage)).rejects.toThrow(BotInstallError);
   });
 });
 
