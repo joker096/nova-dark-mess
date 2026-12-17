@@ -151,7 +151,11 @@
       },
       "echo": {
         "name": "Echo Bot",
-        "description": "Stuurt elk bericht terug. /start toont het toetsenbord."
+        "description": "Stuurt elk bericht terug. /start toont het toetsenbord.",
+        "commands": {
+          "start": "Toon het Echo-toetsenbord",
+          "help": "Wat kan deze bot doen?"
+        }
       }
     }
   },
