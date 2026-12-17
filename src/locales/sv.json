@@ -406,9 +406,9 @@
     "slideToCancelShort": "‹ avbryt · lås ↑",
     "oneHandHint": "Tryck för att spela in · håll ned och dra uppåt för att låsa · dra åt vänster för att avbryta",
     "slideUpToLock": "Dra uppåt för att låsa",
-    "locked": "Locked",
+    "locked": "Låst",
     "stopAndPreview": "Stoppa och förhandsgranska",
-    "sendNow": "Send now",
+    "sendNow": "Skicka nu",
     "recordingFailed": "Röstinspelningen misslyckades",
     "microphoneUnavailable": "Mikrofonen är inte tillgänglig",
     "reRecord": "Spela in röstmeddelandet igen"
