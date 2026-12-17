@@ -1163,7 +1163,8 @@
     "conversationStream": "في مجرى المحادثة",
     "sendNow": "إرسال الآن",
     "sentScheduledNow": "تم إرسال الرسالة المجدولة الآن",
-    "scheduledMessagesCancelled": "تم إلغاء الرسائل المجدولة"
+    "scheduledMessagesCancelled": "تم إلغاء الرسائل المجدولة",
+    "replyCancelled": "تم إلغاء الرد"
   },
   "analytics": {
     "title": "لوحة التحليلات",
