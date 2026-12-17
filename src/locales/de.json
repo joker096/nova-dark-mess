@@ -1007,7 +1007,17 @@
     "translation": "Translation",
     "translateFailed": "Translation failed",
     "dismiss": "Dismiss",
-    "newConversation": "Neuer Chat"
+    "newConversation": "Neuer Chat",
+    "offlineSendPending": "Du bist offline. Nachrichten werden gesendet, sobald du wieder verbunden bist.",
+    "suggested": "Vorgeschlagen:",
+    "noWordsFound": "Keine Wörter in diesem Chat gefunden",
+    "noSearchMatches": "Keine Nachrichten entsprechen „{{query}}“. Versuche eine andere Suche.",
+    "releaseToCancel": "Loslassen zum Abbrechen",
+    "userRecordingAudio": "{{name}} nimmt eine Sprachnachricht auf",
+    "userTyping": "{{name}} schreibt",
+    "selectDeselectHint": "Tippe auf Nachrichten, um sie auszuwählen oder die Auswahl aufzuheben",
+    "attachmentReadyToSend": "Bereit, zusammen mit deiner Nachricht gesendet zu werden",
+    "thread": "Thread"
   },
   "analytics": {
     "title": "Analysten-Dashboard",
