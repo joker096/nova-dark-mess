@@ -1696,3 +1696,11 @@ export function getNovaFatherUiTranslationCount(language: string): number {
   const locale = (language || 'en').split('-')[0].toLowerCase();
   return (UI_COPY[locale] ?? UI_COPY.en).length;
 }
+
+
+export function getNovaFatherOperationErrorText(message: string, language: string): string {
+  if (message.startsWith('Username must')) return getNovaFatherUiText('usernameInvalid', language);
+  if (message === 'A bot needs an entry module') return getNovaFatherUiText('entryPointRequired', language);
+  if (message.startsWith('Bot not installed:')) return getNovaFatherUiText('notFound', language);
+  return getNovaFatherUiText('operationFailed', language);
+}
