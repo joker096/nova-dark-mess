@@ -1688,7 +1688,8 @@
     "illegalContent": "Yasa dışı içerik",
     "messages": "mesajlar",
     "sticker": "çıkartma",
-    "unknown": "Bilinmiyor"
+    "unknown": "Bilinmiyor",
+    "chat": "Sohbet"
   },
   "meshMap": {
     "title": "Mesh Haritası",
