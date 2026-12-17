@@ -1359,7 +1359,9 @@
     "replyingTo": "Risposta a",
     "post": "post",
     "adminDemoted": "Amministratore del canale rimosso",
-    "adminAdded": "Amministratore del canale aggiunto"
+    "adminAdded": "Amministratore del canale aggiunto",
+    "notificationsEnabled": "Notifiche del canale attivate",
+    "notificationsDisabled": "Notifiche del canale disattivate"
   },
   "schedule": {
     "title": "Pubblica l'ora",
