@@ -329,7 +329,9 @@
     "noGifsCategory": "No GIFs in this category",
     "configureGiphy": "Configure Giphy API Key",
     "configureTenor": "Configure Tenor API Key",
-    "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)"
+    "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)",
+    "clearSearch": "Borrar búsqueda de stickers",
+    "clearGifSearch": "Borrar búsqueda de GIF"
   },
   "poll": {
     "title": "Encuesta",
@@ -919,7 +921,11 @@
     "viewAvatar": "Ver foto del perfil",
     "noFiles": "No hay archivos compartidos",
     "noLinks": "No hay enlaces compartidos",
-    "noVoice": "No hay mensajes de voz"
+    "noVoice": "No hay mensajes de voz",
+    "qrCode": "Código QR",
+    "qrUnavailable": "El código QR no está disponible. Cierra e inténtalo de nuevo.",
+    "scanToAdd": "Escanea para añadir a {{nickname}} a tus contactos",
+    "qrHeading": "Código QR de {{name}}"
   },
   "stories": {
     "title": "Historias",
@@ -1143,7 +1149,11 @@
     "openDirectChat": "Abrir chat personal",
     "fileUnavailableOnDevice": "El archivo no está disponible en este dispositivo",
     "jumpToLatest": "Ir al último mensaje",
-    "clickToJump": "Haz clic para ir"
+    "clickToJump": "Haz clic para ir",
+    "insertEmoji": "Insertar {{emoji}}",
+    "selectionActions": "Acciones de selección de texto",
+    "messagesSelected": "{{count}} mensajes seleccionados",
+    "tapMessagesToSelect": "Toca los mensajes para seleccionarlos o deseleccionarlos"
   },
   "analytics": {
     "title": "Panel de analítica",
