@@ -997,7 +997,9 @@
     "deviceLinkCopyReplyManually": "انسخ رمز الرد يدويًا",
     "deviceLinkCopyReply": "نسخ رمز الرد",
     "deviceLinkSyncHistory": "مزامنة سجل المحادثات",
-    "compareSafetyNumber": "قارن رقم الأمان هذا برقم جهة اتصالك:"
+    "compareSafetyNumber": "قارن رقم الأمان هذا برقم جهة اتصالك:",
+    "safetyMatch": "متطابق",
+    "safetyMismatch": "غير متطابق"
   },
   "stories": {
     "title": "القصص",
