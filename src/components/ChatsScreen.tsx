@@ -1986,6 +1986,7 @@ onClick={() => {
         directChatLabel={t('chat.addByFingerprint', { defaultValue: 'Add by fingerprint or link' })}
         directChatPlaceholder={t('chat.fingerprintOrLink', { defaultValue: 'Paste a Nova fingerprint or invite link' })}
         directChatSubmitLabel={t('chat.openDirectChat', { defaultValue: 'Open personal chat' })}
+        directChatErrorFallback={t('errors.unknownError')}
         onClose={closeNewChatModal}
         onOpenAnonymous={onOpenAnonymous}
         onCreateGroup={() => {
