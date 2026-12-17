@@ -268,8 +268,6 @@ Implemented 2026-12-17: `prefers-reduced-motion: reduce` shortens transitions, l
 **🔴 Gaps in Nova:**
 - **VoiceOver gaps** — VirtualizedList messages not navigable
 - **No dynamic type** — only 4 fixed sizes, not system slider
-- **VoiceOver gaps** — VirtualizedList messages not navigable
-- **No dynamic type** — only 4 fixed sizes, not system slider
 
 ---
 
