@@ -1750,5 +1750,17 @@
   "video": {
     "packetLoss": "Mất gói: {{value}}%",
     "filter": "Bộ lọc: {{value}}"
+  },
+  "audio": {
+    "clickToSeek": "Nhấp để tua đến vị trí",
+    "playbackSpeed": "Tốc độ phát"
+  },
+  "media": {
+    "download": "Tải phương tiện",
+    "copyUrl": "Sao chép URL phương tiện",
+    "closeViewer": "Đóng trình xem",
+    "previous": "Phương tiện trước",
+    "next": "Phương tiện tiếp theo",
+    "viewInChat": "Xem trong trò chuyện"
   }
 }
