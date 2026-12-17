@@ -928,7 +928,17 @@
     "translation": "Translation",
     "translateFailed": "Translation failed",
     "dismiss": "Dismiss",
-    "newConversation": "Ny konversation"
+    "newConversation": "Ny konversation",
+    "offlineSendPending": "Du är offline. Meddelanden skickas när anslutningen återupprättas.",
+    "suggested": "Förslag:",
+    "noWordsFound": "Inga ord hittades i den här chatten",
+    "noSearchMatches": "Inga meddelanden matchar ”{{query}}”. Försök med en annan sökning.",
+    "releaseToCancel": "Släpp för att avbryta",
+    "userRecordingAudio": "{{name}} spelar in ljud",
+    "userTyping": "{{name}} skriver",
+    "selectDeselectHint": "Tryck på meddelanden för att välja eller avmarkera dem",
+    "attachmentReadyToSend": "Redo att skickas med ditt meddelande",
+    "thread": "Tråd"
   },
   "analytics": {
     "title": "Analysinstrumentpanel",
