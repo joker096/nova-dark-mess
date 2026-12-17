@@ -331,6 +331,28 @@ describe('SettingsModal', () => {
     expect(saved.fontSize).toBe('small');
   });
 
+  it('persists the adjustable text scale and applies it to the app root', () => {
+    renderSettings();
+    const slider = screen.getByRole('slider', { name: 'settings.fontSize' });
+
+    expect(slider).toHaveValue('100');
+    fireEvent.change(slider, { target: { value: '125' } });
+
+    expect(localStorage.getItem('nova_font_scale')).toBe('125');
+    expect(document.documentElement.style.fontSize).toBe('20px');
+    expect(document.documentElement.style.getPropertyValue('--nova-font-scale')).toBe('1.25');
+    expect(screen.getByTestId('settings-font-scale-value')).toHaveTextContent('125%');
+  });
+
+  it('restores the saved adjustable text scale when Settings opens', () => {
+    localStorage.setItem('nova_font_scale', '140');
+    renderSettings();
+
+    expect(screen.getByRole('slider', { name: 'settings.fontSize' })).toHaveValue('140');
+    expect(screen.getByTestId('settings-font-scale-value')).toHaveTextContent('140%');
+    expect(document.documentElement.style.fontSize).toBe('22.4px');
+  });
+
   it('opens the analytics dashboard from settings and closes the modal', () => {
     const onOpenAnalytics = vi.fn();
     const { onClose } = renderSettings(vi.fn(), onOpenAnalytics);
