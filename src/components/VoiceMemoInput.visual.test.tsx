@@ -141,7 +141,7 @@ describe('VoiceMemoInput visual snapshot', () => {
     });
     let sendButton: HTMLElement | null = null;
     await waitFor(() => {
-      const candidate = screen.getByTitle('Send voice note (hold to schedule)');
+      const candidate = screen.getByTitle('Send voice note');
       if (candidate.isConnected) sendButton = candidate;
       expect(candidate.isConnected).toBe(true);
     });
