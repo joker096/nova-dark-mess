@@ -886,7 +886,8 @@
     "deviceLinkReplyCopied": "Svarskoden har kopierats",
     "deviceLinkCopyReplyManually": "Kopiera svarskoden manuellt",
     "deviceLinkCopyReply": "Kopiera svarskod",
-    "deviceLinkSyncHistory": "Synkronisera historik"
+    "deviceLinkSyncHistory": "Synkronisera historik",
+    "compareSafetyNumber": "Jämför det här säkerhetsnumret med din kontakts nummer:"
   },
   "stories": {
     "title": "Berättelser",
@@ -1146,7 +1147,9 @@
     "messageScheduled": "Meddelande schemalagt ({{time}})",
     "translatedTo": "Översatt till {{language}}",
     "downloadStarted": "Nedladdning startad",
-    "threadMessageFrom": "Trådmeddelande från {{name}}"
+    "threadMessageFrom": "Trådmeddelande från {{name}}",
+    "noPinnedMessages": "Inga fästa meddelanden ännu. Håll ned ett meddelande för att fästa det.",
+    "trySearchExample": "Prova en exempelsökning"
   },
   "analytics": {
     "title": "Analysinstrumentpanel",
