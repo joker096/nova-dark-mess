@@ -690,7 +690,16 @@
     "pasteNetworkProfile": "Paste JSON",
     "networkProfileCopied": "Network profile link copied",
     "networkProfileImported": "Network profile imported",
-    "networkProfileInvalid": "Invalid profile format"
+    "networkProfileInvalid": "Invalid profile format",
+    "privacyEveryone": "الجميع",
+    "privacyContacts": "جهات اتصالي",
+    "privacyNobody": "لا أحد",
+    "notificationAll": "كل الرسائل",
+    "notificationMentions": "الإشارات فقط",
+    "notificationNone": "لا شيء",
+    "fontSmall": "صغير",
+    "fontMedium": "متوسط",
+    "fontLarge": "كبير"
   },
   "profile": {
     "title": "الملف الشخصي",
