@@ -994,7 +994,9 @@
     "deviceLinkCopyReplyManually": "Copia el código de respuesta manualmente",
     "deviceLinkCopyReply": "Copiar código de respuesta",
     "deviceLinkSyncHistory": "Sincronizar historial",
-    "compareSafetyNumber": "Compara este número de seguridad con el de tu contacto:"
+    "compareSafetyNumber": "Compara este número de seguridad con el de tu contacto:",
+    "safetyMatch": "Coincide",
+    "safetyMismatch": "No coincide"
   },
   "stories": {
     "title": "Historias",
