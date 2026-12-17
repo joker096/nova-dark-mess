@@ -624,7 +624,19 @@
     "driveRefreshBackups": "Actualiser les sauvegardes",
     "driveBackups": "Sauvegardes",
     "driveRestore": "Restaurer la sauvegarde",
-    "driveNoBackups": "Aucune sauvegarde pour le moment"
+    "driveNoBackups": "Aucune sauvegarde pour le moment",
+    "driveConnectSuccess": "Google Drive connecté avec succès",
+    "driveConnectError": "Échec de la connexion : {{error}}",
+    "driveDisconnectSuccess": "Google Drive déconnecté",
+    "driveDisconnectError": "Échec de la déconnexion : {{error}}",
+    "driveBackupSuccess": "Sauvegarde importée avec succès",
+    "driveBackupError": "Échec de la sauvegarde : {{error}}",
+    "driveRefreshSuccess": "Liste des sauvegardes actualisée",
+    "driveRefreshError": "Échec de l’actualisation : {{error}}",
+    "driveRestoreSuccess": "Sauvegarde restaurée",
+    "driveRestoreError": "Échec de la restauration : {{error}}",
+    "driveDeleteSuccess": "Sauvegarde supprimée",
+    "driveDeleteError": "Échec de la suppression : {{error}}"
   },
   "profile": {
     "title": "Profil",
