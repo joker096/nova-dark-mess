@@ -938,7 +938,14 @@
     "userTyping": "{{name}} pisze",
     "selectDeselectHint": "Dotknij wiadomości, aby zaznaczyć lub odznaczyć",
     "attachmentReadyToSend": "Gotowe do wysłania z Twoją wiadomością",
-    "thread": "Wątek"
+    "thread": "Wątek",
+    "sharedMediaSummary": "{{count}} zdjęć i filmów z {{name}}",
+    "filterMediaPlaceholder": "Filtruj według podpisu lub wiadomości…",
+    "noMediaFound": "Nie znaleziono multimediów",
+    "noMediaMatches": "Brak wyników dla „{{query}}”",
+    "sharedMediaEmptyHint": "Zdjęcia i filmy udostępnione w tej rozmowie pojawią się tutaj",
+    "mediaItemCount": "Łącznie: {{count}}",
+    "openMedia": "Otwórz {{type}} {{index}}: {{caption}}"
   },
   "analytics": {
     "title": "Panel analityczny",
@@ -1423,7 +1430,9 @@
     "navigate": "← → nawiguj",
     "scrollToZoom": "Przewiń, aby powiększyć",
     "doubleClickReset": "Kliknij dwukrotnie, aby zresetować",
-    "escapeClose": "Esc, aby zamknąć"
+    "escapeClose": "Esc, aby zamknąć",
+    "photos": "Zdjęcia",
+    "videos": "Filmy"
   },
   "meshMap": {
     "title": "Mapa siatki",
