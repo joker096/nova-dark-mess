@@ -5318,9 +5318,9 @@ const longPressTimerRef = useRef<number | null>(null);
             <div className="truncate flex-1">
               <div className="flex items-center gap-1.5">
                 <span className="text-[var(--nova-accent-color,#ff4e18)] font-bold text-[12px] group-hover:underline">
-                  Replying to {replyingTo.senderId === 'me' ? 'Yourself' : profile.name}
+                  {t('chat.replyingToName', { name: replyingTo.senderId === 'me' ? t('common.you') : profile.name })}
                 </span>
-                <span className="text-[11px] text-[var(--nova-text-muted)]">· Click to jump</span>
+                <span className="text-[11px] text-[var(--nova-text-muted)]">· {t('chat.clickToJump')}</span>
               </div>
               <p className="text-[var(--nova-text-muted)] truncate text-[12px] mt-0.5 font-normal">
                 {replyingTo.text || (replyingTo.voiceNote ? t('voiceMessage', { duration: replyingTo.voiceNote.duration }) : t('chat.photoAttachment'))}
@@ -5651,8 +5651,8 @@ const longPressTimerRef = useRef<number | null>(null);
                     ? 'text-[var(--nova-accent-color,#ff4e18)] bg-[var(--nova-overlay-medium)]'
                     : 'text-[var(--nova-text-muted)] hover:text-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-overlay-medium)]'
                 }`}
-                title={t('bot.commands', { defaultValue: 'Bot commands' })}
-                aria-label={t('bot.commands', { defaultValue: 'Bot commands' })}
+                title={t('bot.commands')}
+                aria-label={t('bot.commands')}
               >
                 <Bot className="w-4 h-4" />
               </button>
