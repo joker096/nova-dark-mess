@@ -88,7 +88,11 @@
     "enable": "Aktifkan",
     "notInstalled": "Bot belum dipasang. Pasang dulu.",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "installFailed": "Instalasi bot gagal",
+    "createFailed": "Bot lokal tidak dapat dibuat",
+    "invalidManifest": "File manifes bot tidak valid",
+    "readFileFailed": "File tidak dapat dibaca"
   },
   "moderation": {
     "title": "Moderasi & banding",
@@ -715,7 +719,20 @@
     "driveRestoreSuccess": "Cadangan berhasil dipulihkan",
     "driveRestoreError": "Pemulihan gagal: {{error}}",
     "driveDeleteSuccess": "Cadangan dihapus",
-    "driveDeleteError": "Gagal menghapus: {{error}}"
+    "driveDeleteError": "Gagal menghapus: {{error}}",
+    "cloudUrlInvalid": "URL cloud harus diawali http:// atau https://",
+    "backupCloudUploaded": "Cadangan terenkripsi diunggah ke cloud",
+    "backupExported": "Cadangan diekspor",
+    "cloudBackupUrlRequired": "Masukkan URL cadangan cloud terlebih dahulu",
+    "cloudBackupDownloaded": "{{size}} KB diunduh dari cloud",
+    "backupDownloadFailed": "Unduhan cadangan gagal",
+    "backupFileRequired": "Pilih file .nova-backup",
+    "invalidBackupFile": "Ini bukan file .nova-backup",
+    "backupImported": "Cadangan diimpor",
+    "backupImportFailed": "Impor cadangan gagal",
+    "totpSecretMissing": "Rahasia TOTP tidak tersedia",
+    "twoFactorActivated": "Autentikasi dua faktor diaktifkan",
+    "invalidTotpCode": "Kode autentikasi tidak valid"
   },
   "profile": {
     "title": "Profil",
