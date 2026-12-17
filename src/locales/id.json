@@ -25,7 +25,8 @@
       "siteId": "ID Situs",
       "pubkey": "Kunci publik",
       "snippet": "Sematkan cuplikan",
-      "dnd": "Jangan ganggu"
+      "dnd": "Jangan ganggu",
+      "defaultGreeting": "Halo! Ada yang bisa saya bantu?"
     },
     "actionCloseThread": "Tutup rangkaian pesan",
     "actionBlockGuest": "Blokir tamu",
