@@ -1,5 +1,6 @@
 import { forwardRef, type HTMLAttributes, useState, useRef, useEffect, useImperativeHandle } from 'react';
 import { Paperclip, Send, Mic, Smile, X, ChevronDown } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface NovaComposerHandle {
   focus: () => void;
@@ -34,7 +35,7 @@ export const NovaComposer = forwardRef<NovaComposerHandle, NovaComposerProps>(
       onVoiceStart,
       onVoiceEnd,
       onEmojiClick,
-      placeholder = 'Message',
+      placeholder,
       disabled = false,
       maxLines = 5,
       showVoice = true,
@@ -48,6 +49,8 @@ export const NovaComposer = forwardRef<NovaComposerHandle, NovaComposerProps>(
     },
     ref
   ) => {
+    const { t } = useLanguage();
+    const resolvedPlaceholder = placeholder ?? t('chat.typeMessage');
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     const [height, setHeight] = useState(44);
     const [isRecording, setIsRecording] = useState(false);
@@ -121,10 +124,10 @@ export const NovaComposer = forwardRef<NovaComposerHandle, NovaComposerProps>(
                 <div className="flex items-center gap-1.5 text-xs mb-1">
                   <ChevronDown className="w-3 h-3 text-[var(--c-primary)]" aria-hidden="true" />
                   <span className="font-medium text-[var(--c-primary)]">
-                    {isEditing ? 'Editing' : 'Replying to'}
+                    {isEditing ? t('common.edit') : t('common.reply')}
                   </span>
                   <span className="text-[var(--text-secondary)]">
-                    {isEditing ? '' : (replyTo?.isOwn ? 'You' : replyTo?.name)}
+                    {isEditing ? '' : (replyTo?.isOwn ? t('common.you') : replyTo?.name)}
                   </span>
                 </div>
                 <p className="text-[14px] text-[var(--text-primary)] truncate line-clamp-1">
@@ -136,7 +139,7 @@ export const NovaComposer = forwardRef<NovaComposerHandle, NovaComposerProps>(
                   type="button"
                   onClick={isEditing ? onCancelEdit : onCancelReply}
                   className="flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-soft)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
-                  aria-label={isEditing ? 'Cancel editing' : 'Cancel reply'}
+                  aria-label={t('common.cancel')}
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -152,7 +155,7 @@ export const NovaComposer = forwardRef<NovaComposerHandle, NovaComposerProps>(
               onClick={onAttach}
               disabled={disabled}
               className="flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl text-[var(--text-control-primary)] transition-colors hover:bg-[var(--bg-field)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-45"
-              aria-label="Attach"
+              aria-label={t('common.attach')}
             >
               <Paperclip className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -164,7 +167,7 @@ export const NovaComposer = forwardRef<NovaComposerHandle, NovaComposerProps>(
               value={value}
               onChange={handleChange}
               onKeyDown={handleKeyDown}
-              placeholder={placeholder}
+              placeholder={resolvedPlaceholder}
               disabled={disabled}
               rows={1}
               className="w-full min-h-11 rounded-2xl border border-[var(--border)] bg-[var(--bg-field)] px-4 py-2.5 pr-12 text-base leading-6 text-[var(--text-primary)] placeholder-[var(--text-secondary)] outline-none focus:border-[var(--nova-accent-color)] focus:ring-2 focus:ring-[var(--nova-accent-color)]/20 resize-none transition-[border-color,box-shadow] duration-150"
@@ -172,7 +175,7 @@ export const NovaComposer = forwardRef<NovaComposerHandle, NovaComposerProps>(
                 height: `${height}px`,
                 maxHeight: `${44 * maxLines}px`,
               } as React.CSSProperties}
-              aria-label={placeholder}
+              aria-label={resolvedPlaceholder}
               data-inline-focus="true"
             />
 
@@ -181,7 +184,7 @@ export const NovaComposer = forwardRef<NovaComposerHandle, NovaComposerProps>(
                 type="button"
                 onClick={handleEmojiToggle}
                 disabled={disabled}
-                aria-label="Emoji"
+                aria-label={t('common.emojis')}
                 aria-expanded={showEmojiPicker}
                 aria-controls="nova-composer-emoji-picker"
                 className="flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-xl text-[var(--text-control-primary)] transition-colors hover:bg-[var(--bg-soft)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] disabled:cursor-not-allowed disabled:opacity-45"
@@ -197,7 +200,7 @@ export const NovaComposer = forwardRef<NovaComposerHandle, NovaComposerProps>(
               onClick={onSend}
               disabled={disabled}
               className="flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--c-primary)] text-[var(--c-on-primary)] shadow-sm transition-[filter,transform,box-shadow] duration-150 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 active:scale-95 disabled:cursor-not-allowed disabled:opacity-45"
-              aria-label="Send"
+              aria-label={t('common.send')}
             >
               <Send className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -212,7 +215,7 @@ export const NovaComposer = forwardRef<NovaComposerHandle, NovaComposerProps>(
               onPointerCancel={handleVoiceEnd}
               onLostPointerCapture={handleVoiceEnd}
               disabled={disabled}
-              aria-label={isRecording ? 'Stop voice message' : 'Voice message'}
+              aria-label={t('chat.voiceMessage')}
               aria-pressed={isRecording}
               className={`flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl transition-[background-color,color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-45 ${
                 isRecording
@@ -226,7 +229,7 @@ export const NovaComposer = forwardRef<NovaComposerHandle, NovaComposerProps>(
         </div>
 
         {showEmojiPicker && (
-          <div id="nova-composer-emoji-picker" role="group" aria-label="Emoji picker" className="absolute bottom-full left-0 right-0 z-20 mb-2 rounded-2xl border border-[var(--border-divider)] bg-[var(--bg-card)] p-2 shadow-lg">
+          <div id="nova-composer-emoji-picker" role="group" aria-label={t('common.emojis')} className="absolute bottom-full left-0 right-0 z-20 mb-2 rounded-2xl border border-[var(--border-divider)] bg-[var(--bg-card)] p-2 shadow-lg">
             <div className="flex flex-wrap gap-1 justify-center">
               {['😀', '😂', '😍', '😎', '🤔', '😭', '😡', '👍', '👎', '❤️', '🔥', '🎉', '🙏', '🤝', '✅', '❌'].map((emoji) => (
                 <button
