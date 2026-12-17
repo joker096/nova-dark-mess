@@ -1439,7 +1439,10 @@
     "photos": "사진",
     "videos": "동영상",
     "noResults": "검색 결과가 없습니다",
-    "quickActions": "빠른 작업"
+    "quickActions": "빠른 작업",
+    "spam": "스팸",
+    "harassment": "괴롭힘",
+    "illegalContent": "불법 콘텐츠"
   },
   "meshMap": {
     "title": "메쉬 맵",
