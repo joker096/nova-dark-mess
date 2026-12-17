@@ -97,6 +97,14 @@ describe('Movie Catalog help localization', () => {
     expect(getMovieCatalogHelpText('th-TH')).toBe(getMovieCatalogHelpText('th'));
     expect(getMovieCatalogHelpText('hi-IN')).toBe(getMovieCatalogHelpText('hi'));
   });
+  it('keeps help placeholders printable and does not promote inline search in every locale', () => {
+    for (const language of getMovieCatalogFaqLanguages()) {
+      const help = getMovieCatalogHelpText(language);
+      expect(help).not.toMatch(/\\/search <[^>]+>/);
+      expect(help).not.toContain('@moviecatalog_bot');
+    }
+  });
+
 });
 
 describe('Movie Catalog shared genre labels', () => {
