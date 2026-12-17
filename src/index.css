@@ -1140,3 +1140,20 @@ html[data-theme='light'] .nova-chat-input {
     line-height: 1.25;
   }
 }
+
+
+/* Respect the operating system's reduced-motion preference. Keep state
+   changes perceivable, but remove perceptible movement and stop decorative
+   loops; programmatic smooth scrolling becomes immediate as well. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-delay: 0ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
