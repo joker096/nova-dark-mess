@@ -928,7 +928,17 @@
     "translation": "Translation",
     "translateFailed": "Translation failed",
     "dismiss": "Dismiss",
-    "newConversation": "Nuova conversazione"
+    "newConversation": "Nuova conversazione",
+    "offlineSendPending": "Sei offline. I messaggi verranno inviati quando tornerai online.",
+    "suggested": "Suggeriti:",
+    "noWordsFound": "Nessuna parola trovata in questa chat",
+    "noSearchMatches": "Nessun messaggio corrisponde a “{{query}}”. Prova un'altra ricerca.",
+    "releaseToCancel": "Rilascia per annullare",
+    "userRecordingAudio": "{{name}} sta registrando un audio",
+    "userTyping": "{{name}} sta scrivendo",
+    "selectDeselectHint": "Tocca i messaggi per selezionarli o deselezionarli",
+    "attachmentReadyToSend": "Pronto per essere inviato con il tuo messaggio",
+    "thread": "Thread"
   },
   "analytics": {
     "title": "Pannello di analisi",
