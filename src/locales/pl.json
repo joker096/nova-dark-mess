@@ -460,7 +460,19 @@
     "intensity": "Intensywność",
     "blur": "Rozmycie",
     "brightness": "Jasność",
-    "preview": "Podgląd"
+    "preview": "Podgląd",
+    "description": "Ciemne abstrakcyjne gradienty i geometryczne wzory",
+    "cycleTitle": "Przejdź do następnej tapety",
+    "cycle": "Zmień",
+    "close": "Zamknij menu",
+    "all": "Wszystkie ({{count}})",
+    "abstractGradients": "Abstrakcyjne gradienty",
+    "geometric": "Geometryczne",
+    "subtle": "Subtelny",
+    "vivid": "Żywy",
+    "savedBrowser": "Zapisywane między sesjami przeglądarki",
+    "resetDefault": "Przywróć domyślne",
+    "locked": "Zablokowane"
   },
   "settings": {
     "biometricUnlock": "Odblokowanie odciskiem palca",
@@ -1534,7 +1546,18 @@
     "noPeers": "Nie ma jeszcze żadnych partnerów na żywo. Otwórz czat z innym użytkownikiem online lub udostępnij lokalizację na żywo.",
     "locationPermissionDenied": "Mess&Anger nie ma dostępu do Twojej lokalizacji. Zezwól na dostęp do lokalizacji w ustawieniach Androida i spróbuj ponownie.",
     "locationError": "Nie można ustalić Twojej lokalizacji. Sprawdź, czy lokalizacja jest włączona i Mess&Anger ma uprawnienia, a następnie spróbuj ponownie.",
-    "subtitle": "Wizualny radar pobliskich węzłów przekaźnikowych"
+    "subtitle": "Wizualny radar pobliskich węzłów przekaźnikowych",
+    "radarTitle": "Radar sieci mesh",
+    "zoomOut": "Pomniejsz",
+    "fitView": "Resetuj powiększenie",
+    "zoomIn": "Powiększ",
+    "throughput": "Przepustowość: {{value}} KB/s",
+    "nodes": "Węzły mesh: {{count}}",
+    "activeRoutes": "Aktywne trasy: {{count}}",
+    "blocked": "Zablokowane: {{count}}",
+    "e2eeRouting": "Routing mesh E2EE",
+    "dhtDiscoveryActive": "Wykrywanie DHT aktywne",
+    "online": "MESH ONLINE"
   },
   "app": {
     "name": "Mess&Anger",
@@ -1625,5 +1648,32 @@
     "dataCopied": "Dane grupy skopiowano do schowka!",
     "imported": "Grupa została zaimportowana!",
     "invalidData": "Nieprawidłowe dane grupy"
+  },
+  "miniApp": {
+    "label": "Miniaplikacja",
+    "hideMainButton": "Ukryj główny przycisk",
+    "close": "Zamknij",
+    "loading": "Ładowanie miniaplikacji…",
+    "mainButton": "Główny przycisk"
+  },
+  "fileSelection": {
+    "title": "Dołącz multimedia lub dokument",
+    "subtitle": "Wybierz pliki do udostępnienia na czacie",
+    "close": "Zamknij",
+    "photos": "Zdjęcia ({{count}})",
+    "documents": "Dokumenty ({{count}})",
+    "browseDeviceTitle": "Wybierz plik z tego urządzenia",
+    "browseDevice": "Przeglądaj urządzenie",
+    "modified": "Zmodyfikowano {{date}}",
+    "captionPlaceholder": "Dodaj opcjonalną wiadomość lub podpis…",
+    "photoSelected": "Wybrano {{count}} zdjęcie",
+    "photosSelected": "Wybrano {{count}} zdjęcia",
+    "documentSelected": "Wybrano {{count}} dokument",
+    "noFilesSelected": "Nie wybrano plików",
+    "attach": "Dołącz",
+    "send": "Wyślij"
+  },
+  "linkPreview": {
+    "remove": "Usuń podgląd linku"
   }
 }
