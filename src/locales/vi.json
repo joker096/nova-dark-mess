@@ -993,7 +993,9 @@
     "deviceLinkCopyReplyManually": "Sao chép mã phản hồi thủ công",
     "deviceLinkCopyReply": "Sao chép mã phản hồi",
     "deviceLinkSyncHistory": "Đồng bộ luồng lịch sử",
-    "compareSafetyNumber": "So sánh số an toàn này với số của người liên hệ:"
+    "compareSafetyNumber": "So sánh số an toàn này với số của người liên hệ:",
+    "safetyMatch": "Khớp",
+    "safetyMismatch": "Không khớp"
   },
   "stories": {
     "title": "Truyện",
