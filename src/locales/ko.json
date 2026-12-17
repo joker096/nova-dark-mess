@@ -1056,7 +1056,8 @@
     "conversationStream": "대화 스트림에서",
     "sendNow": "지금 보내기",
     "sentScheduledNow": "예약된 메시지를 지금 보냈습니다",
-    "scheduledMessagesCancelled": "예약된 메시지가 취소되었습니다"
+    "scheduledMessagesCancelled": "예약된 메시지가 취소되었습니다",
+    "replyCancelled": "답장이 취소되었습니다"
   },
   "analytics": {
     "title": "분석 대시보드",
