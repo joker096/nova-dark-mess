@@ -1560,7 +1560,9 @@
     "blocked": "{{count}} bloqueadas",
     "e2eeRouting": "Enrutamiento mesh E2EE",
     "dhtDiscoveryActive": "Descubrimiento DHT activo",
-    "online": "MESH EN LÍNEA"
+    "online": "MESH EN LÍNEA",
+    "relaying": "Retransmitiendo",
+    "connecting": "Conectando"
   },
   "app": {
     "name": "Mess&Anger",
