@@ -445,7 +445,8 @@
     "stopScreenShare": "Zatrzymaj udostępnianie ekranu",
     "videoFilterCurrent": "Filtr wideo (obecnie: {{filter}})",
     "ipHiddenViaRelay": "IP ukryte przez przekaźnik TURN",
-    "directP2pIpVisible": "Bezpośrednie P2P (IP widoczny)"
+    "directP2pIpVisible": "Bezpośrednie P2P (IP widoczny)",
+    "screenSharing": "Udostępnianie ekranu"
   },
   "wallpaper": {
     "title": "Tapeta czatu",
