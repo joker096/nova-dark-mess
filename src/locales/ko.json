@@ -1377,7 +1377,15 @@
     "pinResetNotAllowed": "PIN reset not yet allowed. Wait 7 days.",
     "pinResetFailed": "PIN reset failed. Try again.",
     "dismiss": "Dismiss",
-    "clearSearch": "검색 지우기"
+    "clearSearch": "검색 지우기",
+    "dialog": "대화상자",
+    "download": "다운로드",
+    "zoomOut": "축소",
+    "zoomIn": "확대",
+    "navigate": "← → 탐색",
+    "scrollToZoom": "스크롤하여 확대",
+    "doubleClickReset": "두 번 클릭하여 재설정",
+    "escapeClose": "Esc를 눌러 닫기"
   },
   "meshMap": {
     "title": "메쉬 맵",
