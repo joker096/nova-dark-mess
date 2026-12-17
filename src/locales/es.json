@@ -459,7 +459,8 @@
     "stopAndPreview": "Stop and preview",
     "sendNow": "Send now",
     "recordingFailed": "Voice recording failed",
-    "microphoneUnavailable": "Microphone unavailable"
+    "microphoneUnavailable": "Microphone unavailable",
+    "reRecord": "Volver a grabar la nota de voz"
   },
   "videoCall": {
     "title": "Videollamada",
@@ -482,7 +483,9 @@
     "addParticipant": "Añadir participante",
     "screenShare": "Compartir pantalla",
     "record": "Grabar",
-    "stopRecording": "Detener grabación"
+    "stopRecording": "Detener grabación",
+    "connectionFailed": "Error de conexión",
+    "cameraPreview": "Vista previa de tu cámara"
   },
   "wallpaper": {
     "title": "Fondo de chat",
