@@ -928,7 +928,17 @@
     "translation": "Translation",
     "translateFailed": "Translation failed",
     "dismiss": "Dismiss",
-    "newConversation": "Nova conversa"
+    "newConversation": "Nova conversa",
+    "offlineSendPending": "Você está offline. As mensagens serão enviadas quando a conexão voltar.",
+    "suggested": "Sugestões:",
+    "noWordsFound": "Nenhuma palavra encontrada nesta conversa",
+    "noSearchMatches": "Nenhuma mensagem corresponde a “{{query}}”. Tente outra pesquisa.",
+    "releaseToCancel": "Solte para cancelar",
+    "userRecordingAudio": "{{name}} está gravando áudio",
+    "userTyping": "{{name}} está digitando",
+    "selectDeselectHint": "Toque nas mensagens para selecionar ou desmarcar",
+    "attachmentReadyToSend": "Pronto para enviar com sua mensagem",
+    "thread": "Tópico"
   },
   "analytics": {
     "title": "Painel analítico",
