@@ -111,7 +111,8 @@
     "installFileDesc": "Selecione um arquivo JSON de manifesto do bot para instalar.",
     "chooseFile": "Escolher arquivo de manifesto",
     "continueInstall": "Continuar instalação",
-    "localDefaultName": "Bot local"
+    "localDefaultName": "Bot local",
+    "commands": "Comandos do bot"
   },
   "moderation": {
     "title": "Moderação e apelações",
@@ -794,7 +795,15 @@
     "thisDevice": "This device",
     "newDevice": "New device",
     "scanQrWithCamera": "Scan QR with camera",
-    "stopCameraScan": "Stop camera scan"
+    "stopCameraScan": "Stop camera scan",
+    "avatarSaveFailed": "Não foi possível salvar a foto.",
+    "avatarChooseImage": "Escolha um arquivo de imagem.",
+    "avatarProcessing": "Preparando foto…",
+    "saveFailed": "Não foi possível salvar as alterações.",
+    "viewAvatar": "Ver foto do perfil",
+    "noFiles": "Nenhum arquivo compartilhado",
+    "noLinks": "Nenhum link compartilhado",
+    "noVoice": "Nenhuma mensagem de voz"
   },
   "stories": {
     "title": "Histórias",
@@ -1011,7 +1020,14 @@
     "mediaItemCount": "Total: {{count}}",
     "openMedia": "Abrir {{type}} {{index}}: {{caption}}",
     "realTimeMatch": "Correspondência em tempo real",
-    "foundInMessage": "Encontrado na mensagem:"
+    "foundInMessage": "Encontrado na mensagem:",
+    "draft": "Rascunho",
+    "addByFingerprint": "Adicionar por impressão digital ou link",
+    "fingerprintOrLink": "Cole uma impressão digital Nova ou um link de convite",
+    "openDirectChat": "Abrir conversa pessoal",
+    "fileUnavailableOnDevice": "O arquivo não está disponível neste dispositivo",
+    "jumpToLatest": "Ir para a mensagem mais recente",
+    "clickToJump": "Clique para ir"
   },
   "analytics": {
     "title": "Painel analítico",
@@ -1298,7 +1314,8 @@
     "adminRole": "Administrator",
     "demote": "Demote",
     "addAdmin": "Add",
-    "addAdminPlaceholder": "User ID or @username"
+    "addAdminPlaceholder": "User ID or @username",
+    "subscribersCompact": "{{value}} inscritos"
   },
   "schedule": {
     "title": "Horário de publicação",
@@ -1357,7 +1374,8 @@
     "swipeHintDismiss": "Got it",
     "folderEmpty": "Não há conversas nesta pasta",
     "folderEmptySubtitle": "Mova uma conversa para cá ou inicie uma nova.",
-    "manageFolderChats": "Gerenciar conversas da pasta"
+    "manageFolderChats": "Gerenciar conversas da pasta",
+    "newAction": "Nova ação"
   },
   "channels": "Canais",
   "common": {
@@ -1567,5 +1585,44 @@
     "notificationLevel": "Level: {{level}}",
     "noCustomFolders": "No custom folders yet",
     "createFolderFirst": "Create a folder first to configure its notifications"
+  },
+  "actions": {
+    "unarchive": "Desarquivar conversa",
+    "archive": "Arquivar conversa",
+    "unpin": "Desafixar conversa",
+    "pin": "Fixar conversa"
+  },
+  "contacts": {
+    "import": "Importar VCF"
+  },
+  "voiceMessage": "Mensagem de voz · {{duration}} s",
+  "group": {
+    "settings": "Configurações do grupo",
+    "create": "Criar grupo",
+    "members": "Membros",
+    "manage": "Gerenciar",
+    "name": "Nome do grupo",
+    "relayUrl": "URL do relay",
+    "addMember": "Adicionar membro",
+    "you": "Você",
+    "admin": "Administrador",
+    "removeMember": "Remover membro",
+    "session": "Sessão do grupo",
+    "rotateKey": "Alternar chave",
+    "sendTestMessage": "Enviar mensagem de teste",
+    "dangerZone": "Zona de perigo",
+    "confirmDelete": "Excluir este grupo? Esta ação não pode ser desfeita.",
+    "deleteGroup": "Excluir grupo",
+    "exportImport": "Exportar / Importar",
+    "exportKey": "Copiar dados do grupo",
+    "importPrompt": "Cole os dados do grupo para importar",
+    "importKey": "Importar dados do grupo",
+    "p2pNote": "As mensagens do grupo são criptografadas e entregues aos membros pelo relay configurado.",
+    "creating": "Criando…",
+    "rotating": "Alternando…",
+    "testMessage": "Mensagem de teste",
+    "dataCopied": "Dados do grupo copiados para a área de transferência!",
+    "imported": "Grupo importado!",
+    "invalidData": "Dados do grupo inválidos"
   }
 }
