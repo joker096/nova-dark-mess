@@ -703,7 +703,19 @@
     "driveRefreshBackups": "Segarkan cadangan",
     "driveBackups": "Cadangan",
     "driveRestore": "Pulihkan cadangan",
-    "driveNoBackups": "Belum ada cadangan"
+    "driveNoBackups": "Belum ada cadangan",
+    "driveConnectSuccess": "Google Drive berhasil terhubung",
+    "driveConnectError": "Gagal terhubung: {{error}}",
+    "driveDisconnectSuccess": "Google Drive terputus",
+    "driveDisconnectError": "Gagal memutuskan koneksi: {{error}}",
+    "driveBackupSuccess": "Cadangan berhasil diunggah",
+    "driveBackupError": "Pencadangan gagal: {{error}}",
+    "driveRefreshSuccess": "Daftar cadangan diperbarui",
+    "driveRefreshError": "Gagal memperbarui: {{error}}",
+    "driveRestoreSuccess": "Cadangan berhasil dipulihkan",
+    "driveRestoreError": "Pemulihan gagal: {{error}}",
+    "driveDeleteSuccess": "Cadangan dihapus",
+    "driveDeleteError": "Gagal menghapus: {{error}}"
   },
   "profile": {
     "title": "Profil",
