@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getLocalizedMovie, getMovieCatalogHelpText, resolveMovieGenre, searchMovies } from './index';
+import { getMovieCatalogGenreLabel, getMovieCatalogFaqLanguages, MOVIE_CATALOG_GENRE_IDS } from './faqTranslations';
 
 describe('Movie Catalog localized search', () => {
   it('finds movies by their translated titles and keeps original-title search', () => {
@@ -96,4 +97,26 @@ describe('Movie Catalog help localization', () => {
     expect(getMovieCatalogHelpText('th-TH')).toBe(getMovieCatalogHelpText('th'));
     expect(getMovieCatalogHelpText('hi-IN')).toBe(getMovieCatalogHelpText('hi'));
   });
+describe('Movie Catalog shared genre labels', () => {
+  it('uses the canonical localized genre dictionary for every genre and locale', () => {
+    const sampleMovie = {
+      id: 'unknown',
+      title: 'Sample',
+      description: 'Sample description',
+      genre: [...MOVIE_CATALOG_GENRE_IDS],
+    };
+
+    for (const language of getMovieCatalogFaqLanguages()) {
+      expect(getLocalizedMovie(sampleMovie, language).genre)
+        .toEqual(MOVIE_CATALOG_GENRE_IDS.map(genre => getMovieCatalogGenreLabel(genre, language)));
+    }
+  });
+
+  it('finds movies using the same translated genre names shown in the catalog', () => {
+    expect(searchMovies('Crimine', 'it').map(movie => movie.id)).toContain('2');
+    expect(searchMovies('Suspense', 'es').map(movie => movie.id)).toContain('3');
+    expect(searchMovies('Kriminal', 'sv').map(movie => movie.id)).toContain('2');
+  });
+});
+
 });
