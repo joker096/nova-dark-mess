@@ -1623,9 +1623,9 @@
     "tagline": "安全で美しいメッセージング"
   },
   "botReports": {
-    "empty": "You have not reported any bots yet",
-    "submitted": "Thanks, your report was saved on this device",
-    "oneDay": "Last 24 hours"
+    "empty": "まだボットを報告していません",
+    "submitted": "ありがとうございます。報告はこのデバイスに保存されました",
+    "oneDay": "過去24時間"
   },
   "foldersObj": {
     "title": "チャットフォルダー",
