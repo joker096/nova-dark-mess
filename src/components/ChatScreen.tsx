@@ -3988,7 +3988,7 @@ const longPressTimerRef = useRef<number | null>(null);
       {!isOnline && (
         <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-[var(--nova-surface-high)]/95 border border-[var(--nova-border-subtle)] text-[var(--nova-text-primary)] text-xs px-3.5 py-1.5 rounded-full shadow-2xl backdrop-blur-md flex items-center gap-2 animate-in fade-in slide-in-from-top-2">
           <Clock className="w-3.5 h-3.5 text-[var(--nova-text-muted)]" />
-          <span>You appear to be offline — messages will send when reconnected</span>
+          <span>{t('chat.offlineSendPending')}</span>
         </div>
       )}
 
@@ -4076,7 +4076,7 @@ const longPressTimerRef = useRef<number | null>(null);
           {/* QUICK SEARCH KEYWORD CHIPS (when search is open) */}
       {isSearchOpen && (
         <div ref={quickSearchChipsRef} className="px-3 -mt-1 mb-2 shrink-0 z-20 flex items-center gap-1.5 overflow-x-auto no-scrollbar animate-in slide-in-from-top-1 fade-in" data-testid="quick-search-chips">
-          <span className="text-[11px] text-[var(--nova-text-muted)] shrink-0 font-medium pl-1">Suggested:</span>
+          <span className="text-[11px] text-[var(--nova-text-muted)] shrink-0 font-medium pl-1">{t('chat.suggested')}</span>
           {QUICK_SEARCH_CHIPS.map((chip) => (
             <button
               key={chip}
@@ -4393,9 +4393,9 @@ const longPressTimerRef = useRef<number | null>(null);
             <div className="w-12 h-12 rounded-full bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-muted)] mb-3 shadow-inner">
               <Search className="w-5 h-5 text-[var(--nova-text-muted)]" />
             </div>
-            <p className="text-sm font-semibold text-[var(--nova-text-primary)]">No words found in this chat</p>
+            <p className="text-sm font-semibold text-[var(--nova-text-primary)]">{t('chat.noWordsFound')}</p>
             <p className="text-xs text-[var(--nova-text-muted)] mt-1 max-w-[240px]">
-              No messages match &quot;{searchQuery}&quot;. Try searching for words like &quot;Harry&apos;s&quot;, &quot;hang out&quot;, or &quot;Sunday&quot;.
+              {t('chat.noSearchMatches', { query: searchQuery })}
             </p>
             <div className="flex items-center gap-2 mt-4">
               <button
@@ -4558,14 +4558,14 @@ const longPressTimerRef = useRef<number | null>(null);
                 >
                   <div className="flex items-center gap-1.5 text-[var(--nova-accent-color,#ff4e18)] font-bold mb-1">
                     <Reply className="w-3 h-3" />
-                    <span>Replying to {msg.senderId === 'me' ? 'Yourself' : profile.name}</span>
+                    <span>{t('chat.replyingToName', { name: msg.senderId === 'me' ? t('common.you') : profile.name })}</span>
                   </div>
                   <p className="text-[var(--nova-text-secondary)] truncate text-[12px]">
                     {msg.text || (msg.voiceNote ? t('voiceMessage', { duration: msg.voiceNote.duration }) : t('chat.photoAttachment'))}
                   </p>
                   <div className="mt-1 flex items-center gap-1 text-[11px] text-[var(--nova-text-muted)]">
                     <X className="w-3 h-3" />
-                    <span>Release to cancel</span>
+                    <span>{t('chat.releaseToCancel')}</span>
                   </div>
                 </div>
               )}
@@ -4785,7 +4785,7 @@ const longPressTimerRef = useRef<number | null>(null);
                       }`}
                     >
                       <Pin className="w-2.5 h-2.5 fill-current" />
-                      <span>Pinned</span>
+                      <span>{t('common.pinned')}</span>
                       {msg.pinnedNote && (
                         <span className="opacity-90 font-normal">
                           • <MessageTextHighlight text={msg.pinnedNote} query={searchQuery} isActiveMessageMatch={isCurrentSearchMatch} />
@@ -4870,7 +4870,7 @@ const longPressTimerRef = useRef<number | null>(null);
                             title={t('common.reply')}
                           >
                             <Reply className="w-2.5 h-2.5" />
-                            <span className="text-[11px]">Reply</span>
+                            <span className="text-[11px]">{t('common.reply')}</span>
                           </button>
                             <div className="flex items-center gap-1.5">
                               <span className="text-[11px] text-[var(--nova-text-secondary)] font-mono">{msg.time}</span>
@@ -4901,7 +4901,7 @@ const longPressTimerRef = useRef<number | null>(null);
                               type="button"
                               onClick={() => handleDownloadDocument(msg.document!)}
                               className="p-1.5 rounded-lg bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] transition cursor-pointer active:scale-95"
-                              title="Download document"
+                              title={t('common.download')}
                             >
                               <Download className="w-3.5 h-3.5" />
                             </button>
@@ -4964,7 +4964,7 @@ const longPressTimerRef = useRef<number | null>(null);
                               const urls = extractLinkPreviewUrls(msg.text);
                               if (urls.length > 0) {
                                 return (
-                                  <div className="mt-2 flex flex-col gap-1.5" role="list" aria-label="Link previews">
+                                  <div className="mt-2 flex flex-col gap-1.5" role="list" aria-label={t('common.links')}>
                                     {urls.slice(0, 3).map((url) => (
                                         <LinkPreview key={url} url={url} />
                                     ))}
@@ -5108,10 +5108,10 @@ const longPressTimerRef = useRef<number | null>(null);
                               handleReplyMessage(msg);
                             }}
                             className="min-h-10 text-[var(--nova-accent-color,#ff4e18)] hover:text-[var(--nova-accent-text)] flex items-center gap-1 py-0.5 px-1.5 rounded-md hover:bg-[var(--nova-overlay-weak)] cursor-pointer transition active:scale-90"
-                            title="Reply to this message"
+                            title={t('chat.replyingTo')}
                           >
                             <Reply className="w-3 h-3" />
-                            <span className="text-[11px] font-semibold">Reply</span>
+                            <span className="text-[11px] font-semibold">{t('common.reply')}</span>
                           </button>
                           <button
                             type="button"
@@ -5122,7 +5122,7 @@ const longPressTimerRef = useRef<number | null>(null);
                               setActiveReactionMsgId((curr) => (curr === msg.id ? null : msg.id));
                             }}
                             className="min-w-10 min-h-10 text-[var(--nova-text-muted)] hover:text-rose-400 p-1 rounded-md hover:bg-[var(--nova-overlay-weak)] transition active:scale-90 cursor-pointer"
-                            title="Add reaction"
+                            title={t('common.react')}
                           >
                             <Heart className="w-3 h-3" />
                           </button>
@@ -5184,7 +5184,7 @@ const longPressTimerRef = useRef<number | null>(null);
               {typingActivity === 'recording' ? (
                 <>
                   <Mic className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)] animate-pulse" />
-                  <span className="text-xs text-[var(--nova-accent-color,#ff4e18)] font-semibold">Katie is recording audio</span>
+                  <span className="text-xs text-[var(--nova-accent-color,#ff4e18)] font-semibold">{t('chat.userRecordingAudio', { name: profile.name })}</span>
                   <div className="flex items-center gap-0.5 h-2.5">
                     <span className="w-0.5 bg-[var(--nova-accent-color,#ff4e18)] rounded-full animate-[pulse_0.8s_ease-in-out_infinite] h-1" />
                     <span className="w-0.5 bg-[var(--nova-accent-color,#ff4e18)] rounded-full animate-[pulse_0.8s_ease-in-out_0.2s_infinite] h-2.5" />
@@ -5194,7 +5194,7 @@ const longPressTimerRef = useRef<number | null>(null);
                 </>
               ) : (
                 <>
-                  <span className="text-xs text-[var(--nova-accent-color,#ff4e18)] font-semibold">Katie is typing</span>
+                  <span className="text-xs text-[var(--nova-accent-color,#ff4e18)] font-semibold">{t('chat.userTyping', { name: profile.name })}</span>
                   <div className="flex items-center gap-1">
                     <span className="w-1.5 h-1.5 rounded-full bg-[var(--nova-accent-color,#ff4e18)] animate-bounce [animation-delay:-0.32s]" />
                     <span className="w-1.5 h-1.5 rounded-full bg-[var(--nova-accent-color,#ff4e18)] animate-bounce [animation-delay:-0.16s]" />
@@ -5216,7 +5216,7 @@ const longPressTimerRef = useRef<number | null>(null);
           }}
           className="absolute bottom-20 right-4 z-30 flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/30 transition hover:brightness-110 active:scale-95"
           aria-label={`Scroll to ${unreadCount} new message${unreadCount === 1 ? '' : 's'}`}
-          title="Scroll to latest messages"
+          title={t('chat.jumpToLatest')}
         >
           <ChevronDown className="h-4 w-4" />
           {unreadCount > 0 && (
@@ -5281,7 +5281,7 @@ const longPressTimerRef = useRef<number | null>(null);
               <span className="text-xs font-semibold text-[var(--nova-text-primary)]">
                 {forwardSelectedIds.size} message{forwardSelectedIds.size > 1 ? 's' : ''} selected
               </span>
-              <p className="text-[11px] text-[var(--nova-text-muted)]">Tap messages to select or deselect</p>
+              <p className="text-[11px] text-[var(--nova-text-muted)]">{t('chat.selectDeselectHint')}</p>
             </div>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -5336,7 +5336,7 @@ const longPressTimerRef = useRef<number | null>(null);
             title={t('common.cancel')}
           >
             <X className="w-3.5 h-3.5 text-[var(--nova-text-secondary)]" />
-            <span>Cancel</span>
+            <span>{t('common.cancel')}</span>
           </button>
         </div>
       )}
@@ -5455,7 +5455,7 @@ const longPressTimerRef = useRef<number | null>(null);
                     {stagedAttachment.images.length}{' '}
                     {stagedAttachment.images.length === 1 ? 'photo attached' : 'photos attached'}
                   </span>
-                  <span className="text-[11px] text-[var(--nova-text-muted)]">Ready to send with your message</span>
+                  <span className="text-[11px] text-[var(--nova-text-muted)]">{t('chat.attachmentReadyToSend')}</span>
                 </div>
               </div>
             )}
@@ -5478,7 +5478,7 @@ const longPressTimerRef = useRef<number | null>(null);
               type="button"
               onClick={() => setStagedAttachment(null)}
               className="p-1.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] transition cursor-pointer shrink-0 ml-auto"
-              title="Remove attachment"
+              title={t('common.remove')}
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -6136,11 +6136,11 @@ const longPressTimerRef = useRef<number | null>(null);
             onClick={(e) => e.stopPropagation()}
           >
             <div className="p-4 border-b border-[var(--nova-border-subtle)] flex items-center justify-between">
-              <h3 className="font-bold text-lg text-[var(--nova-text-primary)]">Forward to</h3>
+              <h3 className="font-bold text-lg text-[var(--nova-text-primary)]">{t('common.forward')}</h3>
               <button
                 onClick={() => setIsForwardModalOpen(false)}
                 className="p-1.5 rounded-full text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
-                aria-label="Close forward dialog"
+                aria-label={t('common.close')}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -6175,16 +6175,16 @@ const longPressTimerRef = useRef<number | null>(null);
           ref={threadRef}
           role="dialog"
           aria-modal="true"
-          aria-label="Thread"
+          aria-label={t('chat.thread')}
           className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-6 animate-in fade-in"
         >
           <div className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-3xl p-5 max-w-md w-full shadow-2xl space-y-3 max-h-[70vh] overflow-y-auto">
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">Thread</h3>
+              <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('chat.thread')}</h3>
               <button
                 onClick={() => setActiveThreadRootId(null)}
                 className="p-1.5 text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
-                aria-label="Close thread"
+                aria-label={t('common.close')}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -6365,14 +6365,14 @@ const longPressTimerRef = useRef<number | null>(null);
             ref={mediaLightboxRef}
             role="dialog"
             aria-modal="true"
-            aria-label="Media viewer"
+            aria-label={t('common.media')}
             data-theme-preserve="dark"
             tabIndex={-1}
             className="fixed inset-0 z-[80] flex items-center justify-center bg-black/95 p-4 text-[var(--nova-text-primary)] backdrop-blur-md"
           >
             <button
               type="button"
-              aria-label="Close media viewer"
+              aria-label={t('common.close')}
               onClick={() => { setMediaLightbox(null); setMediaScale(1); setMediaPosition({ x: 0, y: 0 }); }}
               className="absolute right-4 top-4 z-20 rounded-full bg-[var(--nova-overlay-medium)] p-2 text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-strong)] cursor-pointer"
             >
@@ -6383,7 +6383,7 @@ const longPressTimerRef = useRef<number | null>(null);
               {mediaLightbox.urls.length > 1 && (
                 <button
                   type="button"
-                  aria-label="Previous media"
+                  aria-label={t('common.previous')}
                   onClick={() => {
                     setMediaLightbox((current) =>
                       current
@@ -6460,7 +6460,7 @@ const longPressTimerRef = useRef<number | null>(null);
               {mediaLightbox.urls.length > 1 && (
                 <button
                   type="button"
-                  aria-label="Next media"
+                  aria-label={t('common.next')}
                   onClick={() => {
                     setMediaLightbox((current) =>
                       current
@@ -6487,7 +6487,7 @@ const longPressTimerRef = useRef<number | null>(null);
               <div className="absolute bottom-16 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 bg-black/70 backdrop-blur-sm rounded-full px-3 py-1.5">
                 <button
                   type="button"
-                  aria-label="Zoom out"
+                  aria-label={t('common.zoomOut')}
                   onClick={() => setMediaScale((s) => Math.max(1, s - 0.5))}
                   className="p-1.5 text-[var(--nova-text-primary)] hover:text-[var(--nova-accent-color)] cursor-pointer"
                 >
@@ -6495,7 +6495,7 @@ const longPressTimerRef = useRef<number | null>(null);
                 </button>
                 <button
                   type="button"
-                  aria-label="Reset zoom"
+                  aria-label={t('common.reset')}
                   onClick={() => { setMediaScale(1); setMediaPosition({ x: 0, y: 0 }); }}
                   className="px-2 py-1.5 text-xs font-medium text-[var(--nova-text-secondary)] bg-[var(--nova-overlay-medium)] rounded-full hover:bg-[var(--nova-overlay-strong)] cursor-pointer"
                 >
@@ -6503,7 +6503,7 @@ const longPressTimerRef = useRef<number | null>(null);
                 </button>
                 <button
                   type="button"
-                  aria-label="Zoom in"
+                  aria-label={t('common.zoomIn')}
                   onClick={() => setMediaScale((s) => Math.min(4, s + 0.5))}
                   className="p-1.5 text-[var(--nova-text-primary)] hover:text-[var(--nova-accent-color)] cursor-pointer"
                 >
