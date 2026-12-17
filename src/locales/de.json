@@ -1027,7 +1027,9 @@
     "noMediaMatches": "Keine Treffer für „{{query}}“",
     "sharedMediaEmptyHint": "Hier werden Fotos und Videos aus diesem Gespräch angezeigt",
     "mediaItemCount": "Gesamt: {{count}}",
-    "openMedia": "{{type}} {{index}} öffnen: {{caption}}"
+    "openMedia": "{{type}} {{index}} öffnen: {{caption}}",
+    "realTimeMatch": "Echtzeit-Treffer",
+    "foundInMessage": "In Nachricht gefunden:"
   },
   "analytics": {
     "title": "Analysten-Dashboard",
@@ -1435,7 +1437,9 @@
     "doubleClickReset": "Doppelklick zum Zurücksetzen",
     "escapeClose": "Esc schließen",
     "photos": "Fotos",
-    "videos": "Videos"
+    "videos": "Videos",
+    "noResults": "Keine Ergebnisse gefunden",
+    "quickActions": "Schnellaktionen"
   },
   "meshMap": {
     "title": "Mesh-Karte",
