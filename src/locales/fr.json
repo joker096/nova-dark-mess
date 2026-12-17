@@ -460,7 +460,19 @@
     "intensity": "Intensité",
     "blur": "Flou",
     "brightness": "Luminosité",
-    "preview": "Aperçu"
+    "preview": "Aperçu",
+    "description": "Dégradés abstraits sombres et motifs géométriques",
+    "cycleTitle": "Passer au fond suivant",
+    "cycle": "Changer",
+    "close": "Fermer le menu",
+    "all": "Tout ({{count}})",
+    "abstractGradients": "Dégradés abstraits",
+    "geometric": "Géométrique",
+    "subtle": "Discret",
+    "vivid": "Vif",
+    "savedBrowser": "Enregistré entre les sessions du navigateur",
+    "resetDefault": "Rétablir les valeurs par défaut",
+    "locked": "Verrouillé"
   },
   "settings": {
     "biometricUnlock": "Déverrouillage par empreinte",
@@ -1534,7 +1546,18 @@
     "noPeers": "Pas encore de pairs en direct. Ouvrez une discussion avec un homologue en ligne ou partagez votre position en direct.",
     "locationPermissionDenied": "Mess&Anger ne peut pas accéder à votre position. Autorisez l’accès à la position dans les paramètres Android, puis réessayez.",
     "locationError": "Impossible de déterminer votre position. Vérifiez que la localisation est activée et autorisée pour Mess&Anger, puis réessayez.",
-    "subtitle": "Radar visuel des nœuds relais à proximité"
+    "subtitle": "Radar visuel des nœuds relais à proximité",
+    "radarTitle": "Radar du réseau mesh",
+    "zoomOut": "Dézoomer",
+    "fitView": "Réinitialiser le zoom",
+    "zoomIn": "Zoomer",
+    "throughput": "Débit : {{value}} Ko/s",
+    "nodes": "{{count}} nœuds mesh",
+    "activeRoutes": "{{count}} routes actives",
+    "blocked": "{{count}} bloqués",
+    "e2eeRouting": "Routage mesh E2EE",
+    "dhtDiscoveryActive": "Découverte DHT active",
+    "online": "MESH EN LIGNE"
   },
   "app": {
     "name": "Mess&Anger",
@@ -1625,5 +1648,32 @@
     "dataCopied": "Données du groupe copiées dans le presse-papiers !",
     "imported": "Groupe importé !",
     "invalidData": "Données du groupe invalides"
+  },
+  "miniApp": {
+    "label": "Mini-app",
+    "hideMainButton": "Masquer le bouton principal",
+    "close": "Fermer",
+    "loading": "Chargement de la mini-app…",
+    "mainButton": "Bouton principal"
+  },
+  "fileSelection": {
+    "title": "Joindre un média ou un document",
+    "subtitle": "Sélectionnez des fichiers à partager dans la discussion",
+    "close": "Fermer",
+    "photos": "Photos ({{count}})",
+    "documents": "Documents ({{count}})",
+    "browseDeviceTitle": "Parcourir un fichier sur cet appareil",
+    "browseDevice": "Parcourir l’appareil",
+    "modified": "Modifié le {{date}}",
+    "captionPlaceholder": "Ajouter un message ou une légende facultative…",
+    "photoSelected": "{{count}} photo sélectionnée",
+    "photosSelected": "{{count}} photos sélectionnées",
+    "documentSelected": "{{count}} document sélectionné",
+    "noFilesSelected": "Aucun fichier sélectionné",
+    "attach": "Joindre",
+    "send": "Envoyer"
+  },
+  "linkPreview": {
+    "remove": "Supprimer l’aperçu du lien"
   }
 }
