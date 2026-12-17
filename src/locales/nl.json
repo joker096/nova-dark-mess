@@ -886,7 +886,8 @@
     "deviceLinkReplyCopied": "Antwoordcode gekopieerd",
     "deviceLinkCopyReplyManually": "Kopieer de antwoordcode handmatig",
     "deviceLinkCopyReply": "Antwoordcode kopiëren",
-    "deviceLinkSyncHistory": "Geschiedenis synchroniseren"
+    "deviceLinkSyncHistory": "Geschiedenis synchroniseren",
+    "compareSafetyNumber": "Vergelijk dit veiligheidsnummer met dat van je contact:"
   },
   "stories": {
     "title": "Verhalen",
@@ -1146,7 +1147,9 @@
     "messageScheduled": "Bericht gepland ({{time}})",
     "translatedTo": "Vertaald naar {{language}}",
     "downloadStarted": "Download gestart",
-    "threadMessageFrom": "Threadbericht van {{name}}"
+    "threadMessageFrom": "Threadbericht van {{name}}",
+    "noPinnedMessages": "Er zijn nog geen vastgezette berichten. Houd een bericht ingedrukt om het vast te zetten.",
+    "trySearchExample": "Voorbeeldzoekopdracht proberen"
   },
   "analytics": {
     "title": "Analytics-dashboard",
