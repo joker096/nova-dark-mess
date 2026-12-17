@@ -938,7 +938,14 @@
     "userTyping": "{{name}}正在输入",
     "selectDeselectHint": "点击消息以选择或取消选择",
     "attachmentReadyToSend": "已准备好与消息一起发送",
-    "thread": "讨论串"
+    "thread": "讨论串",
+    "sharedMediaSummary": "与 {{name}} 共享的 {{count}} 张照片和视频",
+    "filterMediaPlaceholder": "按说明或消息筛选…",
+    "noMediaFound": "未找到媒体",
+    "noMediaMatches": "没有与“{{query}}”匹配的结果",
+    "sharedMediaEmptyHint": "此对话中分享的照片和视频会显示在这里",
+    "mediaItemCount": "总计：{{count}}",
+    "openMedia": "打开{{type}} {{index}}：{{caption}}"
   },
   "analytics": {
     "title": "分析仪表板",
@@ -1423,7 +1430,9 @@
     "navigate": "← → 导航",
     "scrollToZoom": "滚动以缩放",
     "doubleClickReset": "双击重置",
-    "escapeClose": "按 Esc 关闭"
+    "escapeClose": "按 Esc 关闭",
+    "photos": "照片",
+    "videos": "视频"
   },
   "meshMap": {
     "title": "网格图",
