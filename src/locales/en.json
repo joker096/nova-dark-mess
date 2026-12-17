@@ -152,7 +152,9 @@
     "doubleClickReset": "Double-click reset",
     "escapeClose": "Esc close",
     "photos": "Photos",
-    "videos": "Videos"
+    "videos": "Videos",
+    "noResults": "No results found",
+    "quickActions": "Quick actions"
   },
   "channels": "Channels",
   "chats": {
@@ -691,7 +693,9 @@
     "noMediaMatches": "No matches found for “{{query}}”",
     "sharedMediaEmptyHint": "Photos and videos shared in this conversation will appear here",
     "mediaItemCount": "Total: {{count}}",
-    "openMedia": "Open {{type}} {{index}}: {{caption}}"
+    "openMedia": "Open {{type}} {{index}}: {{caption}}",
+    "realTimeMatch": "Real-time match",
+    "foundInMessage": "Found in message:"
   },
   "stories": {
     "title": "Stories",
