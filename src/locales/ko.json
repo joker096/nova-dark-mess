@@ -1623,9 +1623,9 @@
     "tagline": "안전하고 아름다운 메시징"
   },
   "botReports": {
-    "empty": "You have not reported any bots yet",
-    "submitted": "Thanks, your report was saved on this device",
-    "oneDay": "Last 24 hours"
+    "empty": "아직 신고한 봇이 없습니다",
+    "submitted": "감사합니다. 신고가 이 기기에 저장되었습니다",
+    "oneDay": "지난 24시간"
   },
   "foldersObj": {
     "title": "채팅 폴더",
