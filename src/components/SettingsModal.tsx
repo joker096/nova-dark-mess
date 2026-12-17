@@ -230,7 +230,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   // --- Bots (Phase B3) ---
   const [botsOpen, setBotsOpen] = useState(false);
   const [installOpen, setInstallOpen] = useState(false);
-  const [installingBot, setInstallingBot] = useState<{ manifest: InstalledBot['manifest']; granted: BotPermission[] } | null>(null);
+  const [installingBot, setInstallingBot] = useState<{ manifest: InstalledBot['manifest']; granted: BotPermission[]; existingGrants?: BotPermission[] } | null>(null);
   const [installError, setInstallError] = useState<string | null>(null);
   /** Developer registry: create a local L1 bot manifest + keypair in the vault. */
   const [devRegistryOpen, setDevRegistryOpen] = useState(false);
@@ -358,12 +358,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       const session = getBotSession?.();
       if (!session) return;
       const installed = session.listBots().find((b) => b.manifest.id === manifest.id);
-      if (installed) {
-        setInstallingBot(null);
-        return;
-      }
-      // Permission grants are opt-in: the user must select each permission.
-      setInstallingBot({ manifest, granted: [] });
+      const existingGrants = installed ? [...installed.grantedPermissions] : undefined;
+      // Initial installs start empty. Re-consent starts with the user's current
+      // grants selected so they can add or revoke permissions deliberately.
+      setInstallingBot({ manifest, granted: existingGrants ?? [], existingGrants });
       setInstallOpen(true);
       setInstallError(null);
     },
@@ -371,13 +369,25 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   );
 
   const confirmInstall = useCallback(async () => {
-    // Never install a bot with an empty consent set, even if the UI is bypassed.
-    if (!installingBot || installingBot.granted.length === 0) return;
+    if (!installingBot) return;
+    const { granted, existingGrants } = installingBot;
+    const selectionChanged = Boolean(
+      existingGrants &&
+      (granted.length !== existingGrants.length ||
+        existingGrants.some((permission) => !granted.includes(permission))),
+    );
+    // A first install needs at least one explicit grant. Re-consent requires
+    // an actual change, but may intentionally revoke every permission.
+    if (existingGrants ? !selectionChanged : granted.length === 0) return;
     const session = getBotSession?.();
     if (!session) return;
     setInstallError(null);
     try {
-      await session.installBot(installingBot.manifest, installingBot.granted);
+      if (existingGrants) {
+        await session.updateBotPermissions(installingBot.manifest.id, granted);
+      } else {
+        await session.installBot(installingBot.manifest, granted);
+      }
       setBotsVersion((version) => version + 1);
       setInstallOpen(false);
       setInstallingBot(null);
@@ -2851,13 +2861,31 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         </div>
                         <div className="flex items-center gap-1">
                           {pending.length > 0 ? (
-                            <button
-                              type="button"
-                              onClick={() => requestInstall(bot.manifest)}
-                              className="px-2 py-1 rounded-lg bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/30 text-[var(--nova-accent-color)] text-[10px] font-medium hover:bg-[var(--nova-accent-color)]/20 transition active:scale-95"
-                            >
-                              {t('bot.permissionsRequired')}
-                            </button>
+                            <>
+                              <button
+                                type="button"
+                                data-testid={`bot-permissions-required-${bot.manifest.id}`}
+                                onClick={() => requestInstall(bot.manifest)}
+                                className="px-2 py-1 rounded-lg bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/30 text-[var(--nova-accent-color)] text-[10px] font-medium hover:bg-[var(--nova-accent-color)]/20 transition active:scale-95"
+                              >
+                                {t('bot.permissionsRequired')}
+                              </button>
+                              {onOpenBotChat && (
+                                <button
+                                  type="button"
+                                  data-testid={`open-bot-chat-${bot.manifest.id}`}
+                                  onClick={() => {
+                                    setBotsOpen(false);
+                                    onClose();
+                                    onOpenBotChat(bot.manifest.id);
+                                  }}
+                                  className="px-2 py-1 rounded-lg border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/10 text-[10px] font-medium text-[var(--nova-accent-color)] transition hover:bg-[var(--nova-accent-color)]/20 active:scale-95"
+                                  title={t('bot.openChat', { defaultValue: 'Open chat' })}
+                                >
+                                  {t('bot.openChat', { defaultValue: 'Open chat' })}
+                                </button>
+                              )}
+                            </>
                           ) : (
                             <>
                               {bot.blocked && (
@@ -3056,15 +3084,21 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <button
                   type="button"
                   data-testid="bot-install-confirm"
-                  disabled={installingBot.granted.length === 0}
+                  disabled={installingBot.existingGrants
+                    ? installingBot.granted.length === installingBot.existingGrants.length &&
+                      installingBot.existingGrants.every((permission) => installingBot.granted.includes(permission))
+                    : installingBot.granted.length === 0}
                   onClick={confirmInstall}
                   className={`flex-1 py-2 rounded-xl text-[11px] font-medium text-[var(--nova-text-primary)] transition cursor-pointer ${
-                    installingBot.granted.length === 0
+                    (installingBot.existingGrants
+                      ? installingBot.granted.length === installingBot.existingGrants.length &&
+                        installingBot.existingGrants.every((permission) => installingBot.granted.includes(permission))
+                      : installingBot.granted.length === 0)
                       ? 'bg-[var(--nova-overlay-weak)] border-[var(--nova-border-subtle)] text-[var(--nova-text-muted)] cursor-not-allowed'
                       : 'bg-[var(--nova-accent-color)] border border-[var(--nova-accent-color)]/30 hover:bg-[var(--nova-accent-color)]/20 active:scale-95'
                   }`}
                 >
-                  {t('bot.install')}
+                  {installingBot.existingGrants ? t('bot.savePermissions') : t('bot.install')}
                 </button>
               </div>
             </div>
