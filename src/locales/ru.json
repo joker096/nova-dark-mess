@@ -115,7 +115,21 @@
     "localDefaultName": "Локальный бот",
     "commands": "Команды бота",
     "savePermissions": "Сохранить разрешения",
-    "callbackAction": "Отправляет: {{action}}"
+    "callbackAction": "Отправляет: {{action}}",
+    "catalog": {
+      "movieCatalog": {
+        "name": "Каталог фильмов 🎬",
+        "description": "Бесплатный каталог фильмов со ссылками на просмотр. Ищите фильмы, выбирайте жанры и смотрите онлайн."
+      },
+      "novaFather": {
+        "name": "NovaFather 🤖",
+        "description": "Официальный бот для создания и управления ботами Nova."
+      },
+      "echo": {
+        "name": "Эхо-бот",
+        "description": "Повторяет каждое сообщение. Команда /start открывает клавиатуру."
+      }
+    }
   },
   "moderation": {
     "title": "Модерация и апелляции",
