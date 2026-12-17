@@ -115,7 +115,21 @@
     "localDefaultName": "로컬 봇",
     "commands": "봇 명령어",
     "savePermissions": "권한 저장",
-    "callbackAction": "전송: {{action}}"
+    "callbackAction": "전송: {{action}}",
+    "catalog": {
+      "movieCatalog": {
+        "name": "영화 카탈로그 🎬",
+        "description": "스트리밍 링크가 포함된 무료 영화 카탈로그입니다. 영화를 검색하고 장르를 둘러보며 온라인으로 시청하세요."
+      },
+      "novaFather": {
+        "name": "NovaFather 🤖",
+        "description": "Nova 봇을 만들고 관리하는 공식 봇입니다."
+      },
+      "echo": {
+        "name": "에코 봇",
+        "description": "모든 메시지를 그대로 돌려보냅니다. /start를 누르면 키보드가 표시됩니다."
+      }
+    }
   },
   "moderation": {
     "title": "검토 및 항소",
