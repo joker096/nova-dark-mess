@@ -1423,7 +1423,8 @@
     "conversationStream": "В переписке",
     "sendNow": "Отправить сейчас",
     "sentScheduledNow": "Запланированное сообщение отправлено",
-    "scheduledMessagesCancelled": "Запланированные сообщения отменены"
+    "scheduledMessagesCancelled": "Запланированные сообщения отменены",
+    "replyCancelled": "Ответ отменён"
   },
   "chats": {
     "joinRequestNotice": "{{who}} просит вступить",
