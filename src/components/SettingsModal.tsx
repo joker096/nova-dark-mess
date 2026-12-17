@@ -230,7 +230,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   // --- Bots (Phase B3) ---
   const [botsOpen, setBotsOpen] = useState(false);
   const [installOpen, setInstallOpen] = useState(false);
-  const [installingBot, setInstallingBot] = useState<{ manifest: InstalledBot['manifest']; granted: BotPermission[] } | null>(null);
+  const [installingBot, setInstallingBot] = useState<{ manifest: InstalledBot['manifest']; granted: BotPermission[]; existingBotId?: string } | null>(null);
   const [installError, setInstallError] = useState<string | null>(null);
   /** Developer registry: create a local L1 bot manifest + keypair in the vault. */
   const [devRegistryOpen, setDevRegistryOpen] = useState(false);
@@ -280,7 +280,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           setBotsOpen(true);
           const manifest = AVAILABLE_BUILTIN_BOTS.find((item) => item.id === pendingBotInstall.id);
           if (manifest) {
-            setInstallingBot({ manifest, granted: [...manifest.requestedPermissions] });
+            setInstallingBot({ manifest, granted: [] });
             setInstallOpen(true);
             setInstallError(null);
           } else {
@@ -359,15 +359,23 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       if (!session) return;
       const installed = session.listBots().find((b) => b.manifest.id === manifest.id);
       if (installed) {
-        setInstallingBot(null);
+        const pending = pendingConsent(installed);
+        if (pending.length === 0) {
+          setInstallingBot(null);
+          return;
+        }
+        setInstallingBot({
+          manifest: { ...installed.manifest, requestedPermissions: pending },
+          granted: [],
+          existingBotId: installed.manifest.id,
+        });
+        setInstallOpen(true);
+        setInstallError(null);
         return;
       }
-      const requested = manifest.requestedPermissions.slice();
       setInstallingBot({ manifest, granted: [] });
       setInstallOpen(true);
       setInstallError(null);
-      // Pre-select all requested permissions; user can toggle below.
-      setInstallingBot((prev) => (prev ? { ...prev, granted: requested } : null));
     },
     [getBotSession],
   );
@@ -378,7 +386,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     if (!session) return;
     setInstallError(null);
     try {
-      await session.installBot(installingBot.manifest, installingBot.granted);
+      if (installingBot.existingBotId) {
+        await session.grantAdditionalPermissions(installingBot.existingBotId, installingBot.granted);
+      } else {
+        await session.installBot(installingBot.manifest, installingBot.granted);
+      }
       setBotsVersion((version) => version + 1);
       setInstallOpen(false);
       setInstallingBot(null);
@@ -430,7 +442,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         setFileManifest(manifest);
         setInstallFromFile(false);
         // Open the same consent flow used for links.
-        setInstallingBot({ manifest, granted: [...manifest.requestedPermissions] });
+        setInstallingBot({ manifest, granted: [] });
         setInstallOpen(true);
       } catch (err) {
         setFileError(err instanceof Error ? err.message : t('bot.invalidManifest'));
@@ -3056,7 +3068,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <button
                   type="button"
                   data-testid="bot-install-confirm"
-                  disabled={installingBot.granted.length === 0}
+                  disabled={Boolean(installingBot.existingBotId) && installingBot.granted.length === 0}
                   onClick={confirmInstall}
                   className={`flex-1 py-2 rounded-xl text-[11px] font-medium text-[var(--nova-text-primary)] transition cursor-pointer ${
                     installingBot.granted.length === 0
@@ -3064,7 +3076,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       : 'bg-[var(--nova-accent-color)] border border-[var(--nova-accent-color)]/30 hover:bg-[var(--nova-accent-color)]/20 active:scale-95'
                   }`}
                 >
-                  {t('bot.grantAll')}
+                  {installingBot.existingBotId ? t('bot.savePermissions') : t('bot.install')}
                 </button>
               </div>
             </div>
@@ -3199,7 +3211,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <button
                     type="button"
                     onClick={() => {
-                      setInstallingBot({ manifest: fileManifest, granted: [...fileManifest.requestedPermissions] });
+                      setInstallingBot({ manifest: fileManifest, granted: [] });
                       setInstallFromFile(false);
                       setInstallOpen(true);
                     }}
