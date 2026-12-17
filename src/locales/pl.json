@@ -406,9 +406,9 @@
     "slideToCancelShort": "‹ anuluj · zablokuj ↑",
     "oneHandHint": "Dotknij, aby nagrać · przytrzymaj i przesuń w górę, aby zablokować · przesuń w lewo, aby anulować",
     "slideUpToLock": "Przesuń w górę, aby zablokować",
-    "locked": "Locked",
+    "locked": "Zablokowano",
     "stopAndPreview": "Zatrzymaj i odsłuchaj",
-    "sendNow": "Send now",
+    "sendNow": "Wyślij teraz",
     "recordingFailed": "Nie udało się nagrać głosu",
     "microphoneUnavailable": "Mikrofon niedostępny",
     "reRecord": "Nagraj ponownie wiadomość głosową"
