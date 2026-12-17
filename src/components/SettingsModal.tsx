@@ -119,6 +119,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onOpenMeshMap,
 }) => {
   const { t } = useLanguage();
+  const botCatalogKeys: Record<string, { name: string; description: string }> = {
+    movie_catalog: { name: 'bot.catalog.movieCatalog.name', description: 'bot.catalog.movieCatalog.description' },
+    novafather: { name: 'bot.catalog.novaFather.name', description: 'bot.catalog.novaFather.description' },
+    echo: { name: 'bot.catalog.echo.name', description: 'bot.catalog.echo.description' },
+  };
+  const botDisplayName = (manifest: { id: string; name: string }) =>
+    botCatalogKeys[manifest.id] ? t(botCatalogKeys[manifest.id].name, { defaultValue: manifest.name }) : manifest.name;
+  const botDisplayDescription = (manifest: { id: string; description?: string }) =>
+    botCatalogKeys[manifest.id] ? t(botCatalogKeys[manifest.id].description, { defaultValue: manifest.description ?? '' }) : manifest.description ?? '';
   const dialogRef = useFocusTrap<HTMLDivElement>(isOpen, onClose);
   const { canUse } = usePremium();
   const [prefs, setPrefs] = useState<Prefs>(loadPrefs);
@@ -2867,7 +2876,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             <Settings className="w-4 h-4" />
                           </div>
                           <div className="min-w-0 flex-1">
-                            <p className="text-[12px] font-semibold text-[var(--nova-text-primary)] truncate">{bot.manifest.name}</p>
+                            <p className="text-[12px] font-semibold text-[var(--nova-text-primary)] truncate">{botDisplayName(bot.manifest)}</p>
                             <p className="text-[10px] text-[var(--nova-text-muted)] truncate">
                               @{bot.manifest.username} · {bot.blocked
                                 ? t('bot.blocked', { defaultValue: 'Blocked' })
@@ -2978,9 +2987,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             {manifest.id === 'echo' && <Settings className="w-4 h-4" />}
                           </div>
                           <div className="min-w-0 flex-1">
-                            <p className="text-[12px] font-semibold text-[var(--nova-text-primary)] truncate">{manifest.name}</p>
+                            <p className="text-[12px] font-semibold text-[var(--nova-text-primary)] truncate">{botDisplayName(manifest)}</p>
                             <p className="text-[10px] text-[var(--nova-text-muted)] truncate">
-                              @{manifest.username} · {t('bot.builtin', { defaultValue: 'Built-in' })}
+                              {botDisplayDescription(manifest)}
                             </p>
                           </div>
                         </div>
@@ -3055,8 +3064,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
             <div className="p-4 space-y-4">
               <div>
-                <p className="text-[13px] font-semibold text-[var(--nova-text-primary)]">{installingBot.manifest.name}</p>
-                <p className="text-[10px] text-[var(--nova-text-muted)] mt-0.5">@{installingBot.manifest.username}</p>
+                <p className="text-[13px] font-semibold text-[var(--nova-text-primary)]">{botDisplayName(installingBot.manifest)}</p>
+                <p className="text-[10px] text-[var(--nova-text-muted)] mt-0.5">@{installingBot.manifest.username}</p>\n                {botDisplayDescription(installingBot.manifest) && <p className="text-[11px] text-[var(--nova-text-secondary)] mt-1">{botDisplayDescription(installingBot.manifest)}</p>}
               </div>
               <div className="space-y-2">
                 <p className="text-[11px] font-medium text-[var(--nova-text-secondary)]">{t('bot.permissionsRequired')}</p>
