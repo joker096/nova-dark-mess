@@ -1278,7 +1278,28 @@
     },
     "insertMode": "Wstaw, nie wysyłaj",
     "insertModeHint": "Dotknij naklejki, aby wstawić ją do pola tekstowego zamiast wysyłać",
-    "packs": "Pakiety naklejek",
+    "packs": {
+      "animalsMemes": {
+        "name": "Zwierzęta i memy",
+        "description": "Urocze zwierzęta i memiczne twarze"
+      },
+      "basicEmotions": {
+        "name": "Podstawowe emocje",
+        "description": "Najważniejsze wyrazy twarzy"
+      },
+      "holidays": {
+        "name": "Święta",
+        "description": "Motywy świąteczne i sezonowe"
+      },
+      "reactions": {
+        "name": "Reakcje",
+        "description": "Reakcje gestami dłoni"
+      },
+      "workIt": {
+        "name": "Praca i IT",
+        "description": "Technologia, biuro i produktywność"
+      }
+    },
     "gifResults": "Wyniki wyszukiwania GIF",
     "noGifsFound": "Nie znaleziono GIF-ów dla „{query}”",
     "noGifsCategory": "Brak GIF-ów w tej kategorii",
