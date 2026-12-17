@@ -25,7 +25,8 @@
       "siteId": "ID du site",
       "pubkey": "Clé publique",
       "snippet": "Extrait d'intégration",
-      "dnd": "Ne pas déranger"
+      "dnd": "Ne pas déranger",
+      "defaultGreeting": "Bonjour ! Comment puis-je vous aider ?"
     },
     "actionCloseThread": "Fermer le fil de discussion",
     "actionBlockGuest": "Bloquer l'invité",
