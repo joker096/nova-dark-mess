@@ -1388,7 +1388,9 @@
     "replyingTo": "ตอบกลับ",
     "post": "โพสต์",
     "adminDemoted": "นำผู้ดูแลช่องออกแล้ว",
-    "adminAdded": "เพิ่มผู้ดูแลช่องแล้ว"
+    "adminAdded": "เพิ่มผู้ดูแลช่องแล้ว",
+    "notificationsEnabled": "เปิดการแจ้งเตือนช่องแล้ว",
+    "notificationsDisabled": "ปิดการแจ้งเตือนช่องแล้ว"
   },
   "chats": {
     "joinRequestNotice": "{{who}} ต้องการเข้าร่วม",
