@@ -1757,7 +1757,11 @@
       },
       "echo": {
         "name": "Echo Bot",
-        "description": "Echoes every message back. /start shows the keyboard."
+        "description": "Echoes every message back. /start shows the keyboard.",
+        "commands": {
+          "start": "Show the echo keyboard",
+          "help": "What can this bot do?"
+        }
       }
     }
   },
