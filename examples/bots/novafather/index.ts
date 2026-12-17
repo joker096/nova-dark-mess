@@ -409,7 +409,7 @@ const novafatherBot: BotModule = {
 
         if (action === 'toggle') {
           if (botId === ctx.manifest.id) {
-            await ctx.answerCallbackQuery(queryId, { text: 'NovaFather cannot disable itself', showAlert: true });
+            await ctx.answerCallbackQuery(queryId, { text: ui('cannotDisableSelf', lang), showAlert: true });
             return;
           }
           await ctx.setBotEnabled(botId, !bot.enabled);
@@ -453,7 +453,7 @@ const novafatherBot: BotModule = {
           state.pendingAction = { type: 'gateway_bot', data: { botId } };
           await saveUserState(ctx, userId, state);
           await ctx.editMessage(chat.id, messageId,
-            `🌐 <b>Gateway for ${bot.manifest.name}</b>\n\nEnter the L2/L3 gateway URL, or "none" to clear it:\n\n<i>Example: https://gateway.your-domain.com</i>\n\n<i>The bot will use this gateway for L2/L3 transport instead of local L1 mode.</i>`,
+            ui('gatewayPrompt', lang, { botName: bot.manifest.name }),
             { keyboard: [[{ text: `❌ ${ui('cancel', lang)}`, callback_data: `manage:${botId}` }]] }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -464,7 +464,7 @@ const novafatherBot: BotModule = {
           state.pendingAction = { type: 'peer_bot', data: { botId } };
           await saveUserState(ctx, userId, state);
           await ctx.editMessage(chat.id, messageId,
-            `🆔 <b>Peer fingerprint for ${bot.manifest.name}</b>\n\nEnter the fingerprint printed by the gateway CLI (or <code>getMe</code>), or "none" to clear it:\n\n<i>Group frames will be delivered to this fingerprint over an encrypted 1:1 session.</i>`,
+            ui('peerPrompt', lang, { botName: bot.manifest.name }),
             { keyboard: [[{ text: `❌ ${ui('cancel', lang)}`, callback_data: `manage:${botId}` }]] }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -475,7 +475,7 @@ const novafatherBot: BotModule = {
           state.pendingAction = { type: 'commands_bot', data: { botId } };
           await saveUserState(ctx, userId, state);
           await ctx.editMessage(chat.id, messageId,
-            `📝 <b>Set Commands for ${bot.manifest.name}</b>\n\nEnter commands as JSON array:\n\n<code>[\n  {"command": "start", "description": "Start bot"},\n  {"command": "help", "description": "Show help"}\n]</code>`,
+            ui('commandsPrompt', lang, { botName: bot.manifest.name }),
             { keyboard: [[{ text: `❌ ${ui('cancel', lang)}`, callback_data: `manage:${botId}` }]] }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -486,7 +486,7 @@ const novafatherBot: BotModule = {
           state.pendingAction = { type: 'desc_bot', data: { botId } };
           await saveUserState(ctx, userId, state);
           await ctx.editMessage(chat.id, messageId,
-            `📄 <b>Set Description for ${bot.manifest.name}</b>\n\nEnter new description:`,
+            ui('descriptionEditPrompt', lang, { botName: bot.manifest.name }),
             { keyboard: [[{ text: `❌ ${ui('cancel', lang)}`, callback_data: `manage:${botId}` }]] }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -495,9 +495,9 @@ const novafatherBot: BotModule = {
 
         if (action === 'delete') {
           await ctx.editMessage(chat.id, messageId,
-            `⚠️ <b>Delete ${bot.manifest.name}?</b>\n\nThis action cannot be undone. All data will be lost.`,
+            ui('deleteConfirm', lang, { botName: bot.manifest.name }),
             { keyboard: [
-              [{ text: '🗑 Confirm Delete', callback_data: `delete_confirm:${botId}` }],
+              [{ text: `🗑 ${ui('delete', lang)}`, callback_data: `delete_confirm:${botId}` }],
               [{ text: `❌ ${ui('cancel', lang)}`, callback_data: `manage:${botId}` }],
             ]}
           );
@@ -507,13 +507,13 @@ const novafatherBot: BotModule = {
 
         if (action === 'delete_confirm') {
           if (botId === ctx.manifest.id) {
-            await ctx.answerCallbackQuery(queryId, { text: 'NovaFather cannot delete itself', showAlert: true });
+            await ctx.answerCallbackQuery(queryId, { text: ui('cannotDeleteSelf', lang), showAlert: true });
             return;
           }
           await ctx.uninstallBot(botId);
           state.bots = await ctx.listBots();
           await ctx.editMessage(chat.id, messageId,
-            '🗑 <b>Bot deleted</b>',
+            ui('botDeleted', lang),
             { keyboard: createMainKeyboard(lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -652,7 +652,7 @@ async function handlePendingAction(
       }
       state.bots = await ctx.listBots();
       await ctx.sendMessage(chatId,
-        peerFingerprint ? `✅ Peer fingerprint set: ${peerFingerprint}` : '✅ Peer fingerprint cleared');
+        peerFingerprint ? ui('peerSet', lang, { fingerprint: peerFingerprint }) : ui('peerCleared', lang));
     } else if (action.type === 'gateway_bot') {
       const value = text.trim();
       const gatewayUrl = value.toLowerCase() === 'none' ? undefined : value;
@@ -665,24 +665,24 @@ async function handlePendingAction(
       }
       state.bots = await ctx.listBots();
       await ctx.sendMessage(chatId,
-        gatewayUrl ? `✅ Gateway URL set: ${gatewayUrl}` : '✅ Gateway URL cleared');
+        gatewayUrl ? ui('gatewaySet', lang, { gatewayUrl }) : ui('gatewayCleared', lang));
     } else if (action.type === 'commands_bot') {
       try {
         const commands = JSON.parse(text);
         if (!Array.isArray(commands)) throw new Error('Not an array');
         await ctx.setBotCommands(action.data.botId, commands);
         state.bots = await ctx.listBots();
-        await ctx.sendMessage(chatId, `✅ Commands updated (${commands.length} commands)`);
+        await ctx.sendMessage(chatId, ui('commandsUpdated', lang, { count: String(commands.length) }));
       } catch (error) {
         const message = error instanceof Error ? error.message : 'Invalid command list';
-        await ctx.sendMessage(chatId, `❌ ${message}\n\nUse format: [{"command": "start", "description": "..."}]`);
+        await ctx.sendMessage(chatId, ui('commandsError', lang, { message }));
         return;
       }
     } else if (action.type === 'desc_bot') {
       try {
         await ctx.setBotDescription(action.data.botId, text);
         state.bots = await ctx.listBots();
-        await ctx.sendMessage(chatId, `✅ Description updated: ${text}`);
+        await ctx.sendMessage(chatId, ui('descriptionUpdated', lang, { description: text }));
       } catch (error) {
         const message = error instanceof Error ? error.message : 'Could not update description';
         await ctx.sendMessage(chatId, `❌ ${message}`);
@@ -691,11 +691,11 @@ async function handlePendingAction(
     }
     state.pendingAction = undefined;
     await saveUserState(ctx, userId, state);
-    await ctx.sendMessage(chatId, 'Done!', { keyboard: createMainKeyboard(lang) });
+    await ctx.sendMessage(chatId, ui('doneText', lang), { keyboard: createMainKeyboard(lang) });
     return;
   }
 
-  await ctx.sendMessage(chatId, 'Unknown state. Cancelled.', { keyboard: createMainKeyboard(lang) });
+  await ctx.sendMessage(chatId, ui('unknownState', lang), { keyboard: createMainKeyboard(lang) });
   state.pendingAction = undefined;
   await saveUserState(ctx, userId, state);
 }

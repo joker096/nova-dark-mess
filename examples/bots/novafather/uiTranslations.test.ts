@@ -12,6 +12,8 @@ describe('NovaFather UI translations', () => {
     }
   });
   it('interpolates dynamic bot management values', () => {
+    expect(getNovaFatherUiText('deleteConfirm', 'ru', { botName: 'Demo' })).toContain('Demo');
+    expect(getNovaFatherUiText('gatewaySet', 'ru', { gatewayUrl: 'https://example.test' })).toContain('https://example.test');
     expect(getNovaFatherUiText('gatewayPrompt', 'ru', { botName: 'Demo' })).toContain('Demo');
     expect(getNovaFatherUiText('commandsUpdated', 'ru', { count: '3' })).toContain('3');
     expect(getNovaFatherUiText('descriptionError', 'ru', { message: 'invalid' })).toContain('invalid');
