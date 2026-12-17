@@ -1056,7 +1056,8 @@
     "conversationStream": "No fluxo da conversa",
     "sendNow": "Enviar agora",
     "sentScheduledNow": "Mensagem agendada enviada agora",
-    "scheduledMessagesCancelled": "Mensagens agendadas canceladas"
+    "scheduledMessagesCancelled": "Mensagens agendadas canceladas",
+    "replyCancelled": "Resposta cancelada"
   },
   "analytics": {
     "title": "Painel analítico",
