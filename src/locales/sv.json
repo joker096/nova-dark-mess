@@ -194,7 +194,8 @@
     "howStep2": "A moderator reviews it; akuta fall prioriteras.",
     "howStep3": "Du kan överklaga en sanktion en gång, i appen, utan e-post.",
     "noIdentityNote": "Mess&Anger ber aldrig om telefon, e-post eller ID för moderering. Sanktioner gäller för en pseudonym nyckel, inte en juridisk identitet.",
-    "footer": "End-to-end-krypterade chattar skannas aldrig."
+    "footer": "End-to-end-krypterade chattar skannas aldrig.",
+    "appealClosedBody": "Överklagandetiden för det här ärendet har löpt ut."
   },
   "ads": {
     "label": "Ad",
@@ -1057,7 +1058,10 @@
     "sendNow": "Skicka nu",
     "sentScheduledNow": "Schemalagt meddelande skickat nu",
     "scheduledMessagesCancelled": "Schemalagda meddelanden avbrutna",
-    "replyCancelled": "Svaret avbröts"
+    "replyCancelled": "Svaret avbröts",
+    "noThreadMessages": "Det finns inga meddelanden i den här tråden ännu",
+    "noThreadMessagesDesc": "Svar på meddelanden visas här",
+    "threadMessages": "Trådmeddelanden"
   },
   "analytics": {
     "title": "Analysinstrumentpanel",
@@ -1347,7 +1351,14 @@
     "demote": "Demote",
     "addAdmin": "Add",
     "addAdminPlaceholder": "User ID or @username",
-    "subscribersCompact": "{{value}} prenumeranter"
+    "subscribersCompact": "{{value}} prenumeranter",
+    "postPinned": "Inlägget har fästs",
+    "postUnpinned": "Inlägget har lossats",
+    "replyPreviewTitle": "Svar på inlägg",
+    "replyingTo": "Svar på",
+    "post": "inlägg",
+    "adminDemoted": "Kanaladministratör borttagen",
+    "adminAdded": "Kanaladministratör tillagd"
   },
   "schedule": {
     "title": "Publicera tid",
@@ -1553,7 +1564,9 @@
     "quickActions": "Snabbåtgärder",
     "spam": "Skräppost",
     "harassment": "Trakasserier",
-    "illegalContent": "Olagligt innehåll"
+    "illegalContent": "Olagligt innehåll",
+    "messages": "meddelanden",
+    "sticker": "klistermärke"
   },
   "meshMap": {
     "title": "Nätkarta",
