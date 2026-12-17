@@ -445,7 +445,8 @@
     "stopScreenShare": "Sluta dela skärmen",
     "videoFilterCurrent": "Videofilter (aktuellt: {{filter}})",
     "ipHiddenViaRelay": "IP dold via TURN-relä",
-    "directP2pIpVisible": "Direkt P2P (IP synlig)"
+    "directP2pIpVisible": "Direkt P2P (IP synlig)",
+    "screenSharing": "Skärmdelning"
   },
   "wallpaper": {
     "title": "Chattbakgrund",
