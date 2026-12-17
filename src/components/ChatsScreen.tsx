@@ -1410,7 +1410,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                   className="w-[76px] h-[96px] shrink-0 flex flex-col items-center gap-1.5 group focus:outline-none active:scale-95 transition cursor-pointer"
                   aria-label={`Story from ${story.name}`}
                 >
-                  <span className="relative block w-[68px] h-[68px] rounded-full p-[2px] bg-gradient-to-br from-[#f59e0b] via-[#e11d48] to-[#881337] shadow-[0_3px_14px_rgba(136,19,55,0.28)]">
+                  <span className="relative block w-[68px] h-[68px] rounded-full p-[2px] bg-gradient-to-br from-[#78c9ef] via-[#318bb9] to-[#d98246] shadow-[0_3px_14px_rgba(49,139,185,0.28)]">
                     <span className="relative block w-full h-full rounded-full overflow-hidden border-2 border-[var(--nova-canvas)] bg-[var(--nova-surface-high)]">
                       <LazyMedia
                         src={story.coverImage}
