@@ -706,7 +706,11 @@
     "vivid": "Kräftig",
     "savedBrowser": "Wird sitzungsübergreifend im Browser gespeichert",
     "resetDefault": "Standard wiederherstellen",
-    "locked": "Gesperrt"
+    "locked": "Gesperrt",
+    "livePreview": "Live-Vorschau",
+    "active": "Aktiv",
+    "sampleIncoming": "Klingt gut, treffen wir uns um 19 Uhr!",
+    "sampleOutgoing": "Abgemacht! Bis dann 🙌"
   },
   "settings": {
     "biometricUnlock": "Entsperren per Fingerabdruck",
