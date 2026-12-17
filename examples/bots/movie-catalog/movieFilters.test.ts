@@ -33,4 +33,31 @@ describe('Movie Catalog filters', () => {
     expect(parseMovieFilters('2020', '11')).toEqual({ year: '2020' });
     expect(parseMovieFilters('all', 'all')).toEqual({});
   });
+
+  it('round-trips a versioned search filter callback without losing the original query', () => {
+    const query = 'director:Frank Darabont';
+    const callback = createSearchFilterCallback(query, { year: '2010-2019', rating: 8.5 });
+    expect(callback).toBe('search_filter:v2:director%3AFrank%20Darabont:2010-2019:8.5');
+    expect(parseSearchFilterCallback(callback)).toEqual({
+      query,
+      filters: { year: '2010-2019', rating: 8.5 },
+    });
+  });
+
+  it('parses intermediate query-first and legacy page-first callbacks', () => {
+    expect(parseSearchFilterCallback('search_filter:Matrix:0:2010-2019:8.5')).toEqual({
+      query: 'Matrix',
+      filters: { year: '2010-2019', rating: 8.5 },
+    });
+    expect(parseSearchFilterCallback('search_filter:0:Matrix:year:pre2000')).toEqual({
+      query: 'Matrix',
+      filters: { year: 'pre2000' },
+    });
+  });
+
+  it('rejects malformed and unrelated search filter callbacks', () => {
+    expect(parseSearchFilterCallback('popular_filter:0:2020:8.5')).toBeNull();
+    expect(parseSearchFilterCallback('search_filter:v2:%E0%A4%A:2020:all')).toBeNull();
+  });
+
 });
