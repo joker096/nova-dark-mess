@@ -1377,7 +1377,15 @@
     "pinResetNotAllowed": "PIN reset not yet allowed. Wait 7 days.",
     "pinResetFailed": "PIN reset failed. Try again.",
     "dismiss": "Dismiss",
-    "clearSearch": "ล้างการค้นหา"
+    "clearSearch": "ล้างการค้นหา",
+    "dialog": "กล่องโต้ตอบ",
+    "download": "ดาวน์โหลด",
+    "zoomOut": "ซูมออก",
+    "zoomIn": "ซูมเข้า",
+    "navigate": "← → นำทาง",
+    "scrollToZoom": "เลื่อนเพื่อซูม",
+    "doubleClickReset": "ดับเบิลคลิกเพื่อรีเซ็ต",
+    "escapeClose": "กด Esc เพื่อปิด"
   },
   "meshMap": {
     "title": "แผนที่เมช",
