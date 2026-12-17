@@ -35,7 +35,7 @@ describe('NovaComposer', () => {
 
   it('uses accessible touch-sized attachment and emoji controls', () => {
     renderWithLanguage(<NovaComposer value="" onChange={vi.fn()} onSend={vi.fn()} onAttach={vi.fn()} onVoiceStart={vi.fn()} />);
-    for (const label of ['Attach', 'Emoji', 'Voice message']) {
+    for (const label of ['Attach', 'Emojis', 'Voice message']) {
       const button = screen.getByRole('button', { name: label });
       expect(button).toHaveClass('min-h-11', 'min-w-11');
       expect(button).toHaveClass('focus-visible:ring-2');
@@ -66,12 +66,12 @@ describe('NovaComposer', () => {
   it('closes the emoji panel after inserting a selection', () => {
     const onChange = vi.fn();
     renderWithLanguage(<NovaComposer value="" onChange={onChange} onSend={vi.fn()} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Emoji' }));
-    expect(screen.getByRole('group', { name: 'Emoji picker' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Emojis' }));
+    expect(screen.getByRole('group', { name: 'Emojis' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '😀' }));
     expect(onChange).toHaveBeenCalledWith('😀');
-    expect(screen.queryByRole('group', { name: 'Emoji picker' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Emoji' })).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('group', { name: 'Emojis' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Emojis' })).toHaveAttribute('aria-expanded', 'false');
   });
 
   it('does not expose a send action for an empty draft', () => {
