@@ -1623,9 +1623,9 @@
     "tagline": "Sicher & beautiful Messaging"
   },
   "botReports": {
-    "empty": "You have not reported any bots yet",
-    "submitted": "Thanks, your report was saved on this device",
-    "oneDay": "Last 24 hours"
+    "empty": "Du hast noch keine Bots gemeldet",
+    "submitted": "Danke, dein Bericht wurde auf diesem Gerät gespeichert",
+    "oneDay": "Letzte 24 Stunden"
   },
   "foldersObj": {
     "title": "Chat-Ordner",
