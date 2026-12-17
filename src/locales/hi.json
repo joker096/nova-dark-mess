@@ -1359,7 +1359,9 @@
     "replyingTo": "जवाब दे रहे हैं",
     "post": "पोस्ट",
     "adminDemoted": "चैनल एडमिन हटाया गया",
-    "adminAdded": "चैनल एडमिन जोड़ा गया"
+    "adminAdded": "चैनल एडमिन जोड़ा गया",
+    "notificationsEnabled": "चैनल सूचनाएँ चालू की गईं",
+    "notificationsDisabled": "चैनल सूचनाएँ बंद की गईं"
   },
   "schedule": {
     "title": "प्रकाशित करने का समय",
