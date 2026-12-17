@@ -1416,7 +1416,14 @@
     "insertEmoji": "Вставить {{emoji}}",
     "selectionActions": "Действия с выделенным текстом",
     "messagesSelected": "Выбрано сообщений: {{count}}",
-    "tapMessagesToSelect": "Нажмите на сообщения, чтобы выбрать или снять выбор"
+    "tapMessagesToSelect": "Нажмите на сообщения, чтобы выбрать или снять выбор",
+    "searchWord": "Слово:",
+    "matchPosition": "Совпадение {{current}} из {{total}}",
+    "filteredView": "Только совпадения",
+    "conversationStream": "В переписке",
+    "sendNow": "Отправить сейчас",
+    "sentScheduledNow": "Запланированное сообщение отправлено",
+    "scheduledMessagesCancelled": "Запланированные сообщения отменены"
   },
   "chats": {
     "joinRequestNotice": "{{who}} просит вступить",
