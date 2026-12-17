@@ -361,7 +361,8 @@
     "errorOptionsRequired": "กรุณาใส่ตัวเลือกอย่างน้อย 2 ข้อ",
     "errorSelectCorrectOption": "กรุณาเลือกคำตอบที่ถูกต้องสำหรับควิซ",
     "votesCount_one": "{{count}} เสียง",
-    "votesCount_other": "{{count}} เสียง"
+    "votesCount_other": "{{count}} เสียง",
+    "dismissError": "ปิดข้อความผิดพลาด"
   },
   "premium": {
     "title": "พรีเมี่ยม",
@@ -393,7 +394,28 @@
     "now": "ตอนนี้",
     "later": "กำหนดการ",
     "time": "เวลา",
-    "futureTime": "เลือกเวลาในอนาคต"
+    "futureTime": "เลือกเวลาในอนาคต",
+    "description": "ส่งโดยอัตโนมัติตามเวลาที่เลือก",
+    "messagePreview": "ตัวอย่างข้อความ",
+    "voiceMessage": "ข้อความเสียง",
+    "chooseDeliveryTime": "เลือกเวลาส่ง",
+    "in5Seconds": "ในอีก 5 วินาที",
+    "demo": "สาธิต",
+    "quickDeliveryTest": "ทดสอบการส่งอย่างรวดเร็ว",
+    "in15Minutes": "ในอีก 15 นาที",
+    "shortDelay": "หน่วงเวลาสั้น ๆ",
+    "tonightAt": "คืนนี้ 21:00 น.",
+    "eveningReminder": "การเตือนตอนเย็น",
+    "tomorrowAt": "พรุ่งนี้ 09:00 น.",
+    "morningFollowUp": "ติดตามตอนเช้า",
+    "customDateTime": "วันที่และเวลาแบบกำหนดเอง",
+    "date": "วันที่",
+    "scheduleMessage": "ตั้งเวลาส่งข้อความ",
+    "in5SecondsLabel": "ในอีก 5 วินาที",
+    "in15MinutesLabel": "ในอีก 15 นาที",
+    "tonightLabel": "คืนนี้ 21:00 น.",
+    "tomorrowLabel": "พรุ่งนี้ 09:00 น.",
+    "atTime": "{{date}} เวลา {{time}}"
   },
   "channels": "ช่อง",
   "accessibility": {
@@ -1690,5 +1712,12 @@
   },
   "linkPreview": {
     "remove": "นำตัวอย่างลิงก์ออก"
+  },
+  "navigation": {
+    "primary": "การนำทางหลัก"
+  },
+  "video": {
+    "packetLoss": "แพ็กเก็ตสูญหาย: {{value}}%",
+    "filter": "ตัวกรอง: {{value}}"
   }
 }
