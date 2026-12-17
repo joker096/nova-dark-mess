@@ -88,7 +88,11 @@
     "enable": "使能够",
     "notInstalled": "未安装机器人。请先安装。",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "installFailed": "机器人安装失败",
+    "createFailed": "无法创建本地机器人",
+    "invalidManifest": "机器人清单文件无效",
+    "readFileFailed": "无法读取文件"
   },
   "moderation": {
     "title": "审核和上诉",
@@ -636,7 +640,20 @@
     "driveRestoreSuccess": "备份已恢复",
     "driveRestoreError": "恢复失败：{{error}}",
     "driveDeleteSuccess": "备份已删除",
-    "driveDeleteError": "删除失败：{{error}}"
+    "driveDeleteError": "删除失败：{{error}}",
+    "cloudUrlInvalid": "云端 URL 必须以 http:// 或 https:// 开头",
+    "backupCloudUploaded": "加密备份已上传到云端",
+    "backupExported": "备份已导出",
+    "cloudBackupUrlRequired": "请先输入云端备份 URL",
+    "cloudBackupDownloaded": "已从云端下载 {{size}} KB",
+    "backupDownloadFailed": "备份下载失败",
+    "backupFileRequired": "请选择 .nova-backup 文件",
+    "invalidBackupFile": "这不是 .nova-backup 文件",
+    "backupImported": "备份已导入",
+    "backupImportFailed": "备份导入失败",
+    "totpSecretMissing": "TOTP 密钥不可用",
+    "twoFactorActivated": "双重身份验证已启用",
+    "invalidTotpCode": "身份验证代码无效"
   },
   "profile": {
     "title": "公司简介",
