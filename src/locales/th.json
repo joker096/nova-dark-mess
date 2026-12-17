@@ -1017,7 +1017,14 @@
     "userTyping": "{{name}} กำลังพิมพ์",
     "selectDeselectHint": "แตะข้อความเพื่อเลือกหรือยกเลิกการเลือก",
     "attachmentReadyToSend": "พร้อมส่งไปพร้อมกับข้อความของคุณ",
-    "thread": "เธรด"
+    "thread": "เธรด",
+    "sharedMediaSummary": "รูปภาพและวิดีโอ {{count}} รายการกับ {{name}}",
+    "filterMediaPlaceholder": "กรองตามคำบรรยายหรือข้อความ…",
+    "noMediaFound": "ไม่พบสื่อ",
+    "noMediaMatches": "ไม่พบผลลัพธ์สำหรับ “{{query}}”",
+    "sharedMediaEmptyHint": "รูปภาพและวิดีโอที่แชร์ในการสนทนานี้จะแสดงที่นี่",
+    "mediaItemCount": "ทั้งหมด: {{count}}",
+    "openMedia": "เปิด {{type}} {{index}}: {{caption}}"
   },
   "analytics": {
     "title": "แดชบอร์ดวิเคราะห์ข้อมูล",
@@ -1423,7 +1430,9 @@
     "navigate": "← → นำทาง",
     "scrollToZoom": "เลื่อนเพื่อซูม",
     "doubleClickReset": "ดับเบิลคลิกเพื่อรีเซ็ต",
-    "escapeClose": "กด Esc เพื่อปิด"
+    "escapeClose": "กด Esc เพื่อปิด",
+    "photos": "รูปภาพ",
+    "videos": "วิดีโอ"
   },
   "meshMap": {
     "title": "แผนที่เมช",
