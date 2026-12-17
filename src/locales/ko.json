@@ -1721,5 +1721,17 @@
   },
   "linkPreview": {
     "remove": "링크 미리보기 제거"
+  },
+  "audio": {
+    "clickToSeek": "클릭하여 탐색",
+    "playbackSpeed": "재생 속도"
+  },
+  "media": {
+    "download": "미디어 다운로드",
+    "copyUrl": "미디어 URL 복사",
+    "closeViewer": "뷰어 닫기",
+    "previous": "이전 미디어",
+    "next": "다음 미디어",
+    "viewInChat": "채팅에서 보기"
   }
 }
