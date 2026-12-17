@@ -1152,7 +1152,14 @@
     "insertEmoji": "Sisipkan {{emoji}}",
     "selectionActions": "Tindakan pemilihan teks",
     "messagesSelected": "{{count}} pesan dipilih",
-    "tapMessagesToSelect": "Ketuk pesan untuk memilih atau membatalkan pilihan"
+    "tapMessagesToSelect": "Ketuk pesan untuk memilih atau membatalkan pilihan",
+    "searchWord": "Kata:",
+    "matchPosition": "Kecocokan {{current}} dari {{total}}",
+    "filteredView": "Tampilan difilter",
+    "conversationStream": "Dalam alur percakapan",
+    "sendNow": "Kirim Sekarang",
+    "sentScheduledNow": "Pesan terjadwal dikirim sekarang",
+    "scheduledMessagesCancelled": "Pesan terjadwal dibatalkan"
   },
   "analytics": {
     "title": "Dasbor Analitik",
