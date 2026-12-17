@@ -1359,7 +1359,9 @@
     "replyingTo": "Reageren op",
     "post": "bericht",
     "adminDemoted": "Kanaalbeheerder verwijderd",
-    "adminAdded": "Kanaalbeheerder toegevoegd"
+    "adminAdded": "Kanaalbeheerder toegevoegd",
+    "notificationsEnabled": "Kanaalmeldingen ingeschakeld",
+    "notificationsDisabled": "Kanaalmeldingen uitgeschakeld"
   },
   "schedule": {
     "title": "Publiceer tijd",
