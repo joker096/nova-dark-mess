@@ -1127,7 +1127,8 @@
     "reactionAdded": "Reazione {{emoji}} aggiunta",
     "messageScheduled": "Messaggio programmato ({{time}})",
     "translatedTo": "Tradotto in {{language}}",
-    "downloadStarted": "Download avviato"
+    "downloadStarted": "Download avviato",
+    "threadMessageFrom": "Messaggio nel thread di {{name}}"
   },
   "analytics": {
     "title": "Pannello di analisi",
@@ -1686,7 +1687,8 @@
     "harassment": "Molestie",
     "illegalContent": "Contenuto illegale",
     "messages": "messaggi",
-    "sticker": "adesivo"
+    "sticker": "adesivo",
+    "unknown": "Sconosciuto"
   },
   "meshMap": {
     "title": "Mappa a maglie",
