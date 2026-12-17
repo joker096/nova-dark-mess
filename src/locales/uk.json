@@ -1629,9 +1629,9 @@
     "tagline": "Безпечний та красивий месенджер"
   },
   "botReports": {
-    "empty": "You have not reported any bots yet",
-    "submitted": "Thanks, your report was saved on this device",
-    "oneDay": "Last 24 hours"
+    "empty": "Ви ще не повідомляли про ботів",
+    "submitted": "Дякуємо, ваше повідомлення збережено на цьому пристрої",
+    "oneDay": "Останні 24 години"
   },
   "foldersObj": {
     "title": "Папки чатів",
