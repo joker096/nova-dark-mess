@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getLocalizedMovie, getMovieCatalogHelpText, resolveMovieGenre, searchMovies } from './index';
+import { getLocalizedMovie, getMovieCatalogFaqEntryText, getMovieCatalogHelpText, resolveMovieGenre, searchMovies } from './index';
 import { getMovieCatalogGenreLabel, getMovieCatalogFaqLanguages, MOVIE_CATALOG_GENRE_IDS } from './faqTranslations';
 
 describe('Movie Catalog localized search', () => {
@@ -116,6 +116,17 @@ describe('Movie Catalog shared genre labels', () => {
     expect(searchMovies('Crimine', 'it').map(movie => movie.id)).toContain('2');
     expect(searchMovies('Suspense', 'es').map(movie => movie.id)).toContain('3');
     expect(searchMovies('Kriminal', 'sv').map(movie => movie.id)).toContain('2');
+  });
+});
+
+describe('Movie Catalog English FAQ fallback', () => {
+  it('does not advertise unsupported inline search when English FAQ falls back to source copy', () => {
+    const question = getMovieCatalogFaqEntryText(10, 'q', 'en');
+    const answer = getMovieCatalogFaqEntryText(10, 'a', 'en');
+    expect(question).toBe('Does Movie Catalog support inline search?');
+    expect(answer).toContain('not supported');
+    expect(answer).toContain('/search <title>');
+    expect(answer).not.toContain('@moviecatalog_bot');
   });
 });
 
