@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getNovaFatherUiLanguages, getNovaFatherUiText, getNovaFatherUiTranslationCount, NOVAFATHER_UI_KEYS } from './uiTranslations';
+import { getNovaFatherOperationErrorText, getNovaFatherUiLanguages, getNovaFatherUiText, getNovaFatherUiTranslationCount, NOVAFATHER_UI_KEYS } from './uiTranslations';
 
 describe('NovaFather UI translations', () => {
   it('provides every UI string in all 20 supported languages', () => {
@@ -50,6 +50,19 @@ describe('NovaFather UI translations', () => {
       ] as const) {
         expect(getNovaFatherUiText(key, language)).not.toBe('');
       }
+    }
+  });
+
+  it('maps internal validator errors to localized user messages in every language', () => {
+    for (const language of getNovaFatherUiLanguages()) {
+      expect(getNovaFatherOperationErrorText('Username must be valid', language))
+        .toBe(getNovaFatherUiText('usernameInvalid', language));
+      expect(getNovaFatherOperationErrorText('A bot needs an entry module', language))
+        .toBe(getNovaFatherUiText('entryPointRequired', language));
+      expect(getNovaFatherOperationErrorText('Bot not installed: demo', language))
+        .toBe(getNovaFatherUiText('notFound', language));
+      expect(getNovaFatherOperationErrorText('Gateway URL must be valid', language))
+        .toBe(getNovaFatherUiText('operationFailed', language));
     }
   });
 
