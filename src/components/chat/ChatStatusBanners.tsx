@@ -67,11 +67,11 @@ export const ChatStatusBanners: React.FC<ChatStatusBannersProps> = ({
           </div>
           <div className="flex flex-col min-w-0">
             <span className="text-xs font-semibold text-[var(--fixed-white-100)] truncate">
-              Word: <span className="text-[var(--nova-accent-color,#ff4e18)]">&quot;{searchQuery}&quot;</span>
+              {t('chat.searchWord')} <span className="text-[var(--nova-accent-color,#ff4e18)]">&quot;{searchQuery}&quot;</span>
             </span>
             <span className="text-[10px] text-[#8e93a0]">
-              Match {activeMatchIndex + 1} of {matchingMessages.length} •{' '}
-              {searchFilterMode === 'filtered' ? 'Filtered view' : 'In conversation stream'}
+              {t('chat.matchPosition', { current: activeMatchIndex + 1, total: matchingMessages.length })} •{' '}
+              {searchFilterMode === 'filtered' ? t('chat.filteredView') : t('chat.conversationStream')}
             </span>
           </div>
         </div>
@@ -83,14 +83,14 @@ export const ChatStatusBanners: React.FC<ChatStatusBannersProps> = ({
             title={t('common.previous')}
           >
             <ChevronUp className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)]" />
-            <span className="text-[11px] font-semibold">Prev</span>
+            <span className="text-[11px] font-semibold">{t('common.previous')}</span>
           </button>
           <button
             onClick={handleNextMatch}
             className="px-2 py-1 rounded-lg bg-[var(--nova-accent-color,#ff4e18)]/20 hover:bg-[var(--nova-accent-color,#ff4e18)]/30 border border-[var(--nova-accent-color,#ff4e18)]/40 text-[var(--nova-accent-color,#ff4e18)] flex items-center gap-1 text-xs font-medium transition cursor-pointer active:scale-95"
             title={t('common.next')}
           >
-            <span className="text-[11px] font-semibold">Next</span>
+            <span className="text-[11px] font-semibold">{t('common.next')}</span>
             <ChevronDown className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -157,7 +157,7 @@ export const ChatStatusBanners: React.FC<ChatStatusBannersProps> = ({
         <button
           onClick={() => {
             setReplyingTo(null);
-            triggerPinnedToast('Reply cancelled');
+            triggerPinnedToast(t('chat.replyCancelled'));
           }}
           className="px-2 py-1 rounded-lg bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-15)] text-[var(--fixed-white-70)] hover:text-[var(--fixed-white-100)] transition flex items-center gap-1 text-[11px] font-semibold cursor-pointer shrink-0 active:scale-95"
           title={t('common.cancel')}
@@ -177,7 +177,7 @@ export const ChatStatusBanners: React.FC<ChatStatusBannersProps> = ({
             <strong className="text-[var(--nova-accent-color,#ff4e18)] font-semibold">
               {scheduledMessages.length}
             </strong>{' '}
-            {scheduledMessages.length === 1 ? 'message scheduled' : 'messages scheduled'} (
+            {t('chat.scheduledCount', { count: scheduledMessages.length })} (
             {scheduledMessages[0].formattedTime})
           </span>
         </div>
@@ -196,16 +196,16 @@ export const ChatStatusBanners: React.FC<ChatStatusBannersProps> = ({
                 isRead: true,
               };
               setMessages((msgs) => [...msgs, newMsg]);
-              triggerPinnedToast('Sent scheduled message now');
+              triggerPinnedToast(t('chat.sentScheduledNow'));
             }}
             className="text-[10px] text-[var(--nova-accent-color,#ff4e18)] hover:text-[#ff6e38] font-semibold hover:underline cursor-pointer"
           >
-            Send Now
+            {t('chat.sendNow')}
           </button>
           <button
             onClick={() => {
               setScheduledMessages([]);
-              triggerPinnedToast('Scheduled messages cancelled');
+              triggerPinnedToast(t('chat.scheduledMessagesCancelled'));
             }}
             className="text-[var(--fixed-white-40)] hover:text-[var(--fixed-white-100)] p-0.5 cursor-pointer text-xs"
             title={t('common.cancel')}
