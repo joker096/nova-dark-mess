@@ -616,7 +616,15 @@
     "notificationNone": "कोई नहीं",
     "fontSmall": "छोटा",
     "fontMedium": "मध्यम",
-    "fontLarge": "बड़ा"
+    "fontLarge": "बड़ा",
+    "driveConnect": "Google Drive कनेक्ट करें",
+    "driveConnecting": "कनेक्ट हो रहा है…",
+    "driveConnected": "कनेक्ट किया गया",
+    "drivePassphraseMin": "पासफ़्रेज़ (कम से कम 8 अक्षर)",
+    "driveRefreshBackups": "बैकअप रीफ़्रेश करें",
+    "driveBackups": "बैकअप",
+    "driveRestore": "बैकअप पुनर्स्थापित करें",
+    "driveNoBackups": "अभी तक कोई बैकअप नहीं है"
   },
   "profile": {
     "title": "प्रोफाइल",
