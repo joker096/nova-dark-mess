@@ -1359,7 +1359,9 @@
     "replyingTo": "답글 대상",
     "post": "게시물",
     "adminDemoted": "채널 관리자가 제거되었습니다",
-    "adminAdded": "채널 관리자가 추가되었습니다"
+    "adminAdded": "채널 관리자가 추가되었습니다",
+    "notificationsEnabled": "채널 알림이 활성화되었습니다",
+    "notificationsDisabled": "채널 알림이 비활성화되었습니다"
   },
   "schedule": {
     "title": "게시 시간",
