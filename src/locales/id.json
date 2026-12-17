@@ -115,7 +115,21 @@
     "localDefaultName": "Bot Lokal",
     "commands": "Perintah bot",
     "savePermissions": "Simpan izin",
-    "callbackAction": "Mengirim: {{action}}"
+    "callbackAction": "Mengirim: {{action}}",
+    "catalog": {
+      "movieCatalog": {
+        "name": "Katalog Film 🎬",
+        "description": "Katalog film gratis dengan tautan streaming. Cari film, jelajahi genre, dan tonton secara online."
+      },
+      "novaFather": {
+        "name": "NovaFather 🤖",
+        "description": "Bot resmi untuk membuat dan mengelola bot Nova."
+      },
+      "echo": {
+        "name": "Bot Gema",
+        "description": "Mengirimkan kembali setiap pesan. /start menampilkan papan tombol."
+      }
+    }
   },
   "moderation": {
     "title": "Moderasi & banding",
