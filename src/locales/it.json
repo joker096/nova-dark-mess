@@ -194,7 +194,8 @@
     "howStep2": "Un moderatore lo esamina; viene data priorità ai casi urgenti.",
     "howStep3": "Puoi presentare ricorso contro una sanzione una sola volta, nell'app, senza e-mail.",
     "noIdentityNote": "Mess&Anger non chiede mai telefono, email o ID per la moderazione. Le sanzioni si applicano a una chiave pseudonima, non a un'identità legale.",
-    "footer": "Le chat crittografate end-to-end non vengono mai scansionate."
+    "footer": "Le chat crittografate end-to-end non vengono mai scansionate.",
+    "appealClosedBody": "Il periodo di ricorso per questo caso è terminato."
   },
   "ads": {
     "label": "Annuncio",
@@ -1057,7 +1058,10 @@
     "sendNow": "Invia ora",
     "sentScheduledNow": "Messaggio programmato inviato ora",
     "scheduledMessagesCancelled": "Messaggi programmati annullati",
-    "replyCancelled": "Risposta annullata"
+    "replyCancelled": "Risposta annullata",
+    "noThreadMessages": "Non ci sono ancora messaggi in questo thread",
+    "noThreadMessagesDesc": "Le risposte ai messaggi appariranno qui",
+    "threadMessages": "Messaggi del thread"
   },
   "analytics": {
     "title": "Pannello di analisi",
@@ -1347,7 +1351,14 @@
     "demote": "Demote",
     "addAdmin": "Add",
     "addAdminPlaceholder": "User ID or @username",
-    "subscribersCompact": "{{value}} iscritti"
+    "subscribersCompact": "{{value}} iscritti",
+    "postPinned": "Post fissato",
+    "postUnpinned": "Post rimosso dai fissati",
+    "replyPreviewTitle": "Risposta al post",
+    "replyingTo": "Risposta a",
+    "post": "post",
+    "adminDemoted": "Amministratore del canale rimosso",
+    "adminAdded": "Amministratore del canale aggiunto"
   },
   "schedule": {
     "title": "Pubblica l'ora",
@@ -1553,7 +1564,9 @@
     "quickActions": "Azioni rapide",
     "spam": "Spam",
     "harassment": "Molestie",
-    "illegalContent": "Contenuto illegale"
+    "illegalContent": "Contenuto illegale",
+    "messages": "messaggi",
+    "sticker": "adesivo"
   },
   "meshMap": {
     "title": "Mappa a maglie",
