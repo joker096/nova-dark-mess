@@ -1649,7 +1649,19 @@
     "testMessage": "Wiadomość testowa",
     "dataCopied": "Dane grupy skopiowano do schowka!",
     "imported": "Grupa została zaimportowana!",
-    "invalidData": "Nieprawidłowe dane grupy"
+    "invalidData": "Nieprawidłowe dane grupy",
+    "minMembersAndName": "Dodaj nazwę grupy i co najmniej dwóch członków.",
+    "created": "Utworzono grupę „{{name}}”.",
+    "keysDistributionFailed": "Nie udało się rozprowadzić kluczy do {{count}} członków.",
+    "createdAndDistributed": "Utworzono grupę; klucze dostarczono do {{count}} członków.",
+    "createFailed": "Nie udało się utworzyć grupy. Spróbuj ponownie.",
+    "memberRemovedAndKeyRotated": "Usunięto członka i obrócono klucz.",
+    "removeMemberFailed": "Nie udało się usunąć członka. Spróbuj ponownie.",
+    "messageSent": "Wiadomość wysłana.",
+    "sendFailed": "Nie udało się wysłać wiadomości. Spróbuj ponownie.",
+    "keyRotated": "Obrócono klucz i rozprowadzono go do {{count}} członków.",
+    "rotateFailed": "Nie udało się obrócić klucza grupy. Spróbuj ponownie.",
+    "newMember": "Nowy członek"
   },
   "miniApp": {
     "label": "Miniaplikacja",
