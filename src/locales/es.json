@@ -1018,7 +1018,14 @@
     "userTyping": "{{name}} está escribiendo",
     "selectDeselectHint": "Toca los mensajes para seleccionarlos o deseleccionarlos",
     "attachmentReadyToSend": "Listo para enviarse con tu mensaje",
-    "thread": "Hilo"
+    "thread": "Hilo",
+    "sharedMediaSummary": "{{count}} fotos y vídeos con {{name}}",
+    "filterMediaPlaceholder": "Filtrar por descripción o mensaje…",
+    "noMediaFound": "No se encontraron archivos multimedia",
+    "noMediaMatches": "No hay resultados para «{{query}}»",
+    "sharedMediaEmptyHint": "Aquí aparecerán las fotos y vídeos compartidos en esta conversación",
+    "mediaItemCount": "Total: {{count}}",
+    "openMedia": "Abrir {{type}} {{index}}: {{caption}}"
   },
   "analytics": {
     "title": "Panel de analítica",
@@ -1426,7 +1433,9 @@
     "navigate": "← → navegar",
     "scrollToZoom": "Desplázate para ampliar",
     "doubleClickReset": "Doble clic para restablecer",
-    "escapeClose": "Esc para cerrar"
+    "escapeClose": "Esc para cerrar",
+    "photos": "Fotos",
+    "videos": "Vídeos"
   },
   "meshMap": {
     "title": "Mapa mesh",
