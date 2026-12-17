@@ -25,7 +25,8 @@
       "siteId": "ID sito",
       "pubkey": "Chiave pubblica",
       "snippet": "Incorpora snippet",
-      "dnd": "Non disturbare"
+      "dnd": "Non disturbare",
+      "defaultGreeting": "Ciao! Come posso aiutarti?"
     },
     "actionCloseThread": "Chiudi discussione",
     "actionBlockGuest": "Blocca ospite",
