@@ -376,7 +376,28 @@
     },
     "insertMode": "Sisipkan, jangan kirim",
     "insertModeHint": "Ketuk stiker untuk memasukkannya ke kolom teks, bukan mengirimnya",
-    "packs": "Paket stiker",
+    "packs": {
+      "animalsMemes": {
+        "name": "Hewan & Meme",
+        "description": "Hewan lucu dan wajah meme"
+      },
+      "basicEmotions": {
+        "name": "Emosi Dasar",
+        "description": "Ekspresi wajah utama"
+      },
+      "holidays": {
+        "name": "Hari Raya",
+        "description": "Tema perayaan dan musiman"
+      },
+      "reactions": {
+        "name": "Reaksi",
+        "description": "Reaksi dengan gerakan tangan"
+      },
+      "workIt": {
+        "name": "Kerja & TI",
+        "description": "Teknologi, kantor, dan produktivitas"
+      }
+    },
     "gifResults": "Hasil pencarian GIF",
     "noGifsFound": "Tidak ada GIF untuk \"{query}\"",
     "noGifsCategory": "Tidak ada GIF dalam kategori ini",
