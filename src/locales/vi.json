@@ -1439,7 +1439,10 @@
     "photos": "Ảnh",
     "videos": "Video",
     "noResults": "Không tìm thấy kết quả",
-    "quickActions": "Thao tác nhanh"
+    "quickActions": "Thao tác nhanh",
+    "spam": "Spam",
+    "harassment": "Quấy rối",
+    "illegalContent": "Nội dung bất hợp pháp"
   },
   "meshMap": {
     "title": "Bản đồ Mesh",
