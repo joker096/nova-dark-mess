@@ -1376,7 +1376,8 @@
     "pinResetCalculating": "Calculating...",
     "pinResetNotAllowed": "PIN reset not yet allowed. Wait 7 days.",
     "pinResetFailed": "PIN reset failed. Try again.",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "clearSearch": "Aramayı temizle"
   },
   "meshMap": {
     "title": "Mesh Haritası",
