@@ -92,6 +92,29 @@ describe('NovaFather system bot', () => {
     expect(sink.sent[0].keyboard?.length).toBeGreaterThan(0);
   });
 
+  it('localizes the callback main-menu title and action prompt using the current chat language', async () => {
+    const { sink, runtime } = setup();
+    const editSpy = vi.spyOn(sink, 'edit');
+    await novafatherBot.init(runtime.createContext());
+
+    await runtime.deliverUpdate({
+      type: 'callback_query',
+      payload: {
+        id: 'cb_main_menu_ru',
+        chat: { id: 'chat_novafather', kind: 'direct' },
+        messageId: 'm_main_menu',
+        data: 'main_menu',
+        from: 'fp_owner',
+        timestamp: Date.now(),
+        language: 'ru',
+      },
+    });
+
+    expect(editSpy).toHaveBeenCalledTimes(1);
+    expect(editSpy.mock.calls[0][0].text).toContain('Выберите действие:');
+    expect(editSpy.mock.calls[0][0].text).not.toContain('Choose an action');
+  });
+
   it('reports an empty installed-bot list', async () => {
     const { sink, runtime } = setup();
     await novafatherBot.init(runtime.createContext());
