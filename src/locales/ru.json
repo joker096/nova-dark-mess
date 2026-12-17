@@ -1487,7 +1487,10 @@
     "photos": "Фото",
     "videos": "Видео",
     "noResults": "Ничего не найдено",
-    "quickActions": "Быстрые действия"
+    "quickActions": "Быстрые действия",
+    "spam": "Спам",
+    "harassment": "Домогательства и травля",
+    "illegalContent": "Незаконный контент"
   },
   "meshMap": {
     "title": "Меш-карта",
