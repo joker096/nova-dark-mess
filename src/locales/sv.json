@@ -1289,7 +1289,28 @@
     "clearGifSearch": "Rensa GIF-sökning",
     "sizeSmall": "Små klistermärken",
     "sizeMedium": "Medelstora klistermärken",
-    "sizeLarge": "Stora klistermärken"
+    "sizeLarge": "Stora klistermärken",
+    "new": "Nytt",
+    "insertEmoji": "Infoga {emoji}",
+    "importedStickerCount": "Antal dekaler: {count}",
+    "gifCategories": {
+      "trending": "Trendar",
+      "reactions": "Reaktioner",
+      "celebrate": "Fira",
+      "love": "Kärlek",
+      "funny": "Roligt",
+      "animals": "Djur",
+      "gaming": "Spel",
+      "anime": "Anime",
+      "memes": "Memer"
+    },
+    "categories": {
+      "animals": "Djur",
+      "emotions": "Känslor",
+      "holidays": "Högtider",
+      "reactions": "Reaktioner",
+      "work": "Arbete"
+    }
   },
   "poll": {
     "title": "Omröstning",
