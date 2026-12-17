@@ -64,13 +64,19 @@ import {
   ACCENT_COLORS,
   APP_THEME_KEY,
   FONT_SIZE_KEY,
+  FONT_SCALE_MAX,
+  FONT_SCALE_MIN,
+  FONT_SCALE_STEP,
   FontSize,
   applyAppTheme,
   applyAccentColor,
   applyFontSize,
+  normalizeFontScale,
   readAppTheme,
   readFabSide,
+  readFontScale,
   saveFabSide,
+  saveFontScale,
   type FabSide,
 } from '../lib/ui/appearance';
 
@@ -147,6 +153,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     dbAvailable,
   } = useSecurity();
   const [appTheme, setAppTheme] = useState<'light' | 'dark' | 'system'>(readAppTheme);
+  const [fontScale, setFontScale] = useState<number>(readFontScale);
   const [chatColorTheme, setChatColorTheme] = useState<'default' | 'sapphire' | 'amethyst' | 'emerald'>(() => {
     try {
       const saved = localStorage.getItem(CHAT_THEME_KEY);
@@ -477,13 +484,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   useEffect(() => {
     applyAppTheme(appTheme);
-    applyFontSize(prefs.fontSize);
+    applyFontSize(prefs.fontSize, fontScale);
     applyAccentColor(ACCENT_COLORS[chatColorTheme]);
     try {
       localStorage.setItem(APP_THEME_KEY, appTheme);
       localStorage.setItem(FONT_SIZE_KEY, prefs.fontSize);
     } catch { void 0; }
-  }, [appTheme, chatColorTheme, prefs.fontSize]);
+  }, [appTheme, chatColorTheme, prefs.fontSize, fontScale]);
 
   useEffect(() => {
     if (!isOpen || !privacyPrefs.metadataMinimization) return;
@@ -1155,6 +1162,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     { value: 'large', label: 'Large' },
   ];
 
+  const updateFontScale = (value: number) => {
+    const normalized = normalizeFontScale(value);
+    setFontScale(normalized);
+    saveFontScale(normalized);
+  };
+
   const fabSideOptions: { value: FabSide; label: string }[] = [
     { value: 'right', label: t('settings.fabHandRight', { defaultValue: 'Right hand' }) },
     { value: 'left', label: t('settings.fabHandLeft', { defaultValue: 'Left hand' }) },
@@ -1241,9 +1254,30 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </button>
               ))}
             </div>
+            <div className="mt-2 px-1">
+              <input
+                id="settings-font-scale"
+                data-testid="settings-font-scale"
+                type="range"
+                min={FONT_SCALE_MIN}
+                max={FONT_SCALE_MAX}
+                step={FONT_SCALE_STEP}
+                value={fontScale}
+                onChange={(event) => updateFontScale(Number(event.target.value))}
+                aria-valuetext={`${fontScale}%`}
+                className="h-11 w-full cursor-pointer accent-[var(--nova-accent-color)]"
+              />
+              <div className="flex justify-between text-[10px] tabular-nums text-[var(--nova-text-muted)]">
+                <span>{FONT_SCALE_MIN}%</span>
+                <span>{FONT_SCALE_MAX}%</span>
+              </div>
+            </div>
           </div>
           <div className="py-1">
-            <div className="text-[13px] text-[var(--nova-text-primary)] mb-1.5 px-1">{t('settings.fontSize')}</div>
+            <div className="mb-1.5 flex items-center justify-between px-1">
+              <label htmlFor="settings-font-scale" className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.fontSize')}</label>
+              <output data-testid="settings-font-scale-value" htmlFor="settings-font-scale" className="text-[11px] font-semibold tabular-nums text-[var(--nova-accent-color)]">{fontScale}%</output>
+            </div>
             <div className="flex gap-1.5">
               {fontSizeOptions.map((opt) => (
                 <button
