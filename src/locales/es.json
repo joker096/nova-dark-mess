@@ -897,7 +897,8 @@
     "coverTrafficActive": "El tráfico de cobertura está activo (batería {{battery}}%{{charging}}).",
     "coverTrafficPaused": "El tráfico de cobertura está en pausa para ahorrar batería ({{battery}}%).",
     "chargingSuffix": ", cargando",
-    "backupNow": "Crear copia ahora"
+    "backupNow": "Crear copia ahora",
+    "relayQueueRotationHint": "Las colas rotan entre relés cada semana para que ningún operador pueda ver todo el historial de un contacto."
   },
   "profile": {
     "title": "Perfil",
