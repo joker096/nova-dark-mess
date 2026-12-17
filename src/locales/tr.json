@@ -1388,7 +1388,9 @@
     "replyingTo": "Şuna yanıt:",
     "post": "gönderi",
     "adminDemoted": "Kanal yöneticisi kaldırıldı",
-    "adminAdded": "Kanal yöneticisi eklendi"
+    "adminAdded": "Kanal yöneticisi eklendi",
+    "notificationsEnabled": "Kanal bildirimleri etkinleştirildi",
+    "notificationsDisabled": "Kanal bildirimleri devre dışı bırakıldı"
   },
   "chats": {
     "joinRequestNotice": "{{who}} katılmak istiyor",
