@@ -872,7 +872,9 @@
     "qrCode": "QR code",
     "qrUnavailable": "QR code unavailable. Close and try again.",
     "scanToAdd": "Scan to add {{nickname}} to your contact list",
-    "qrHeading": "QR code for {{name}}"
+    "qrHeading": "QR code for {{name}}",
+    "phoneRevealHint": "Double-click to reveal",
+    "phoneHideHint": "Double-click to hide"
   },
   "settings": {
     "biometricUnlock": "Fingerprint unlock",
