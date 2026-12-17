@@ -113,7 +113,8 @@
     "continueInstall": "Tiếp tục cài đặt",
     "localDefaultName": "Bot cục bộ",
     "commands": "Lệnh bot",
-    "savePermissions": "Lưu quyền"
+    "savePermissions": "Lưu quyền",
+    "callbackAction": "Gửi: {{action}}"
   },
   "moderation": {
     "title": "Kiểm duyệt và khiếu nại",
