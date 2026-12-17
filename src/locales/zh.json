@@ -151,7 +151,11 @@
       },
       "echo": {
         "name": "回声机器人",
-        "description": "回显每条消息。/start 显示键盘。"
+        "description": "回显每条消息。/start 显示键盘。",
+        "commands": {
+          "start": "显示 Echo 键盘",
+          "help": "这个机器人能做什么？"
+        }
       }
     }
   },
