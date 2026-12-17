@@ -112,7 +112,8 @@
     "chooseFile": "اختيار ملف البيان",
     "continueInstall": "متابعة التثبيت",
     "localDefaultName": "روبوت محلي",
-    "commands": "أوامر الروبوت"
+    "commands": "أوامر الروبوت",
+    "savePermissions": "حفظ الأذونات"
   },
   "moderation": {
     "title": "الإشراف والاستئناف",
