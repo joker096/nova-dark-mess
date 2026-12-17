@@ -789,7 +789,8 @@
     "cloudUrlProtocolRequired": "클라우드 URL은 http:// 또는 https://로 시작해야 합니다",
     "coverTrafficActive": "커버 트래픽 활성화 (배터리 {{battery}}%{{charging}}).",
     "coverTrafficPaused": "배터리 절약을 위해 커버 트래픽 일시 중지 ({{battery}}%).",
-    "chargingSuffix": ", 충전 중"
+    "chargingSuffix": ", 충전 중",
+    "backupNow": "지금 백업"
   },
   "profile": {
     "title": "프로필",
@@ -869,7 +870,23 @@
     "scanToAdd": "스캔하여 {{nickname}}님을 연락처에 추가",
     "qrHeading": "{{name}}의 QR 코드",
     "phoneRevealHint": "번호를 표시하려면 두 번 클릭",
-    "phoneHideHint": "번호를 숨기려면 두 번 클릭"
+    "phoneHideHint": "번호를 숨기려면 두 번 클릭",
+    "deviceLinkScanHint": "새 기기에서 이 QR 코드를 스캔하거나 코드를 입력하세요:",
+    "deviceLinkSendLink": "또는 이 링크를 새 기기로 보내세요:",
+    "deviceLinkPasteReply": "그런 다음 새 기기에 표시된 응답 코드를 붙여넣으세요.",
+    "deviceLinkComplete": "기기 연결 완료",
+    "deviceLinkHandshakeCompleteOne": "핸드셰이크 완료 — 기기 1대가 연결되었습니다.",
+    "deviceLinkHandshakeCompleteMany": "핸드셰이크 완료 — 기기 {{count}}대가 연결되었습니다.",
+    "deviceLinkTransferringHistory": "암호화된 기록 전송 중…",
+    "deviceLinkHistorySynced": "기록 동기화 완료 (채팅 {{chats}}개, 메시지 {{messages}}개)",
+    "deviceLinkCaptureQr": "QR 캡처",
+    "deviceLinkPastePrimaryLink": "또는 기본 기기에 표시된 링크를 붙여넣으세요:",
+    "deviceLinkCreateReply": "응답 코드 만들기",
+    "deviceLinkPasteReplyPrimary": "연결을 완료하려면 이 응답 코드를 기본 기기에 붙여넣으세요:",
+    "deviceLinkReplyCopied": "응답 코드를 복사했습니다",
+    "deviceLinkCopyReplyManually": "응답 코드를 직접 복사하세요",
+    "deviceLinkCopyReply": "응답 코드 복사",
+    "deviceLinkSyncHistory": "기록 동기화"
   },
   "stories": {
     "title": "스토리",
@@ -1874,6 +1891,7 @@
   },
   "video": {
     "packetLoss": "패킷 손실: {{value}}%",
-    "filter": "필터: {{value}}"
+    "filter": "필터: {{value}}",
+    "sharing": "화면 공유 중"
   }
 }
