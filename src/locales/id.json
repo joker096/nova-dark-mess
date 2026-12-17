@@ -1007,7 +1007,17 @@
     "translation": "Translation",
     "translateFailed": "Translation failed",
     "dismiss": "Dismiss",
-    "newConversation": "Percakapan baru"
+    "newConversation": "Percakapan baru",
+    "offlineSendPending": "Anda sedang offline. Pesan akan dikirim saat Anda tersambung kembali.",
+    "suggested": "Disarankan:",
+    "noWordsFound": "Tidak ada kata ditemukan di chat ini",
+    "noSearchMatches": "Tidak ada pesan yang cocok dengan “{{query}}”. Coba pencarian lain.",
+    "releaseToCancel": "Lepaskan untuk membatalkan",
+    "userRecordingAudio": "{{name}} sedang merekam audio",
+    "userTyping": "{{name}} sedang mengetik",
+    "selectDeselectHint": "Ketuk pesan untuk memilih atau membatalkan pilihan",
+    "attachmentReadyToSend": "Siap dikirim bersama pesan Anda",
+    "thread": "Utas"
   },
   "analytics": {
     "title": "Dasbor Analitik",
