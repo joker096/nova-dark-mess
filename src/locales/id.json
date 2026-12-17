@@ -992,7 +992,8 @@
     "deviceLinkReplyCopied": "Kode balasan disalin",
     "deviceLinkCopyReplyManually": "Salin kode balasan secara manual",
     "deviceLinkCopyReply": "Salin kode balasan",
-    "deviceLinkSyncHistory": "Sinkronkan riwayat"
+    "deviceLinkSyncHistory": "Sinkronkan riwayat",
+    "compareSafetyNumber": "Bandingkan nomor keamanan ini dengan nomor kontak Anda:"
   },
   "stories": {
     "title": "Cerita",
@@ -1252,7 +1253,9 @@
     "messageScheduled": "Pesan dijadwalkan ({{time}})",
     "translatedTo": "Diterjemahkan ke {{language}}",
     "downloadStarted": "Unduhan dimulai",
-    "threadMessageFrom": "Pesan utas dari {{name}}"
+    "threadMessageFrom": "Pesan utas dari {{name}}",
+    "noPinnedMessages": "Belum ada pesan yang disematkan. Tekan lama pesan apa pun untuk menyematkannya.",
+    "trySearchExample": "Coba contoh pencarian"
   },
   "analytics": {
     "title": "Dasbor Analitik",
