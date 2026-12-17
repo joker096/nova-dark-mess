@@ -672,7 +672,17 @@
     "botBlocked": "Bot blocked",
     "demoPeer": "Demo",
     "demoPeerTitle": "Demo contact: the safety number below belongs to a key this device generated, it is not a real peer key.",
-    "newConversation": "New conversation"
+    "newConversation": "New conversation",
+    "offlineSendPending": "You're offline. Messages will be sent when you reconnect.",
+    "suggested": "Suggested:",
+    "noWordsFound": "No words found in this chat",
+    "noSearchMatches": "No messages match “{{query}}”. Try another search.",
+    "releaseToCancel": "Release to cancel",
+    "userRecordingAudio": "{{name}} is recording audio",
+    "userTyping": "{{name}} is typing",
+    "selectDeselectHint": "Tap messages to select or deselect",
+    "attachmentReadyToSend": "Ready to send with your message",
+    "thread": "Thread"
   },
   "stories": {
     "title": "Stories",
