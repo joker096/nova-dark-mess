@@ -113,7 +113,8 @@
     "continueInstall": "Installation fortsetzen",
     "localDefaultName": "Lokaler Bot",
     "commands": "Bot-Befehle",
-    "savePermissions": "Berechtigungen speichern"
+    "savePermissions": "Berechtigungen speichern",
+    "callbackAction": "Sendet: {{action}}"
   },
   "moderation": {
     "title": "Moderation und Einsprüche",
