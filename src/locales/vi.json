@@ -992,7 +992,8 @@
     "deviceLinkReplyCopied": "Đã sao chép mã phản hồi",
     "deviceLinkCopyReplyManually": "Sao chép mã phản hồi thủ công",
     "deviceLinkCopyReply": "Sao chép mã phản hồi",
-    "deviceLinkSyncHistory": "Đồng bộ luồng lịch sử"
+    "deviceLinkSyncHistory": "Đồng bộ luồng lịch sử",
+    "compareSafetyNumber": "So sánh số an toàn này với số của người liên hệ:"
   },
   "stories": {
     "title": "Truyện",
@@ -1252,7 +1253,9 @@
     "messageScheduled": "Đã lên lịch gửi tin nhắn ({{time}})",
     "translatedTo": "Đã dịch sang {{language}}",
     "downloadStarted": "Đã bắt đầu tải xuống",
-    "threadMessageFrom": "Tin nhắn trong chuỗi từ {{name}}"
+    "threadMessageFrom": "Tin nhắn trong chuỗi từ {{name}}",
+    "noPinnedMessages": "Chưa có tin nhắn ghim. Nhấn giữ một tin nhắn bất kỳ để ghim.",
+    "trySearchExample": "Thử tìm kiếm mẫu"
   },
   "analytics": {
     "title": "Bảng điều khiển phân tích",
