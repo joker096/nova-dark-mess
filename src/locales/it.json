@@ -1649,7 +1649,19 @@
     "testMessage": "Messaggio di prova",
     "dataCopied": "Dati del gruppo copiati negli appunti!",
     "imported": "Gruppo importato!",
-    "invalidData": "Dati del gruppo non validi"
+    "invalidData": "Dati del gruppo non validi",
+    "minMembersAndName": "Aggiungi un nome al gruppo e almeno due membri.",
+    "created": "Gruppo “{{name}}” creato.",
+    "keysDistributionFailed": "Impossibile distribuire le chiavi a {{count}} membri.",
+    "createdAndDistributed": "Gruppo creato; chiavi consegnate a {{count}} membri.",
+    "createFailed": "Impossibile creare il gruppo. Riprova.",
+    "memberRemovedAndKeyRotated": "Membro rimosso e chiave ruotata.",
+    "removeMemberFailed": "Impossibile rimuovere il membro. Riprova.",
+    "messageSent": "Messaggio inviato.",
+    "sendFailed": "Impossibile inviare il messaggio. Riprova.",
+    "keyRotated": "Chiave ruotata e distribuita a {{count}} membri.",
+    "rotateFailed": "Impossibile ruotare la chiave del gruppo. Riprova.",
+    "newMember": "Nuovo membro"
   },
   "miniApp": {
     "label": "Mini app",
