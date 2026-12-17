@@ -88,7 +88,11 @@
     "enable": "सक्षम",
     "notInstalled": "बॉट इंस्टॉल नहीं है। कृपया पहले इसे इंस्टॉल करें।",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "installFailed": "बॉट इंस्टॉल नहीं हो सका",
+    "createFailed": "स्थानीय बॉट नहीं बनाया जा सका",
+    "invalidManifest": "अमान्य बॉट मैनिफ़ेस्ट फ़ाइल",
+    "readFileFailed": "फ़ाइल पढ़ी नहीं जा सकी"
   },
   "moderation": {
     "title": "मॉडरेशन और अपील",
@@ -636,7 +640,20 @@
     "driveRestoreSuccess": "बैकअप पुनर्स्थापित हुआ",
     "driveRestoreError": "पुनर्स्थापना विफल: {{error}}",
     "driveDeleteSuccess": "बैकअप हटाया गया",
-    "driveDeleteError": "हटाने में विफल: {{error}}"
+    "driveDeleteError": "हटाने में विफल: {{error}}",
+    "cloudUrlInvalid": "क्लाउड URL http:// या https:// से शुरू होना चाहिए",
+    "backupCloudUploaded": "एन्क्रिप्टेड बैकअप क्लाउड पर अपलोड हुआ",
+    "backupExported": "बैकअप निर्यात किया गया",
+    "cloudBackupUrlRequired": "पहले क्लाउड बैकअप URL दर्ज करें",
+    "cloudBackupDownloaded": "क्लाउड से {{size}} KB डाउनलोड हुआ",
+    "backupDownloadFailed": "बैकअप डाउनलोड विफल",
+    "backupFileRequired": "एक .nova-backup फ़ाइल चुनें",
+    "invalidBackupFile": "यह .nova-backup फ़ाइल नहीं है",
+    "backupImported": "बैकअप आयात किया गया",
+    "backupImportFailed": "बैकअप आयात विफल",
+    "totpSecretMissing": "TOTP सीक्रेट उपलब्ध नहीं है",
+    "twoFactorActivated": "दो-कारक प्रमाणीकरण सक्षम किया गया",
+    "invalidTotpCode": "अमान्य प्रमाणीकरण कोड"
   },
   "profile": {
     "title": "प्रोफाइल",
