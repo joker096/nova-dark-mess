@@ -71,4 +71,21 @@ describe('CommandMenu', () => {
     );
     expect(emptyContainer.firstChild).toBeNull();
   });
+  it('uses localized NovaFather command descriptions instead of English manifest copy', () => {
+    render(
+      <CommandMenu
+        botId="novafather"
+        commands={[{ command: 'newbot', description: 'Create a new bot (L1 local)' }]}
+        isOpen={true}
+        onSelect={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole('menuitem').textContent)
+      .toContain('bot.catalog.novaFather.commands.newbot');
+    expect(screen.getByRole('menuitem').textContent)
+      .not.toContain('Create a new bot');
+  });
+
 });
