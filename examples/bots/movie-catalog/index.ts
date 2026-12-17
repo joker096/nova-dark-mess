@@ -356,17 +356,7 @@ function getMoviesByGenre(genre: string): Movie[] {
   return MOVIES.filter(m => m.genre.some(g => g.toLowerCase() === genre.toLowerCase()));
 }
 
-function getMoviesByYearRange(minYear?: number, maxYear?: number): Movie[] {
-  return MOVIES.filter(m => {
-    if (minYear && m.year < minYear) return false;
-    if (maxYear && m.year > maxYear) return false;
-    return true;
-  });
-}
 
-function getMoviesByRating(minRating?: number): Movie[] {
-  return MOVIES.filter(m => !minRating || m.rating >= minRating);
-}
 
 
 
@@ -1578,7 +1568,7 @@ const movieCatalogBot: BotModule = {
           let filters: MovieFilters;
 
           // Accept callbacks from the previous callback-data layout during rollout.
-          if (Number.isFinite(Number(parts[1]))) {
+          if (parts[3] === 'year' || parts[3] === 'rating') {
             query = decodeURIComponent(parts[2] || '');
             filters = parts[3] === 'year'
               ? parseMovieFilters(parts[4])
