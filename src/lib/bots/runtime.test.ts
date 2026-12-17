@@ -16,6 +16,7 @@ import {
   revokeBotPermission,
   setBotEnabled,
   uninstallBot,
+  updateBotPermissions,
 } from './runtime';
 import type { BotManifest, BotOutgoingMessage } from './types';
 
@@ -125,6 +126,25 @@ describe('bot registry storage', () => {
     expect(installed.grantedPermissions).toEqual([]);
     const second = await installBot({ ...manifest, id: 'other', username: 'other_bot' }, ['send_messages', 'manage_bots'], storage);
     expect(second.grantedPermissions).toEqual(['send_messages']);
+  });
+
+  it('allows explicit re-consent for a previously revoked permission and records the exact set', async () => {
+    await installBot(manifest, ['send_messages'], storage);
+    await revokeBotPermission('echo', 'send_messages', storage);
+    const revoked = (await storage.load()).bots[0];
+    expect(pendingConsent(revoked)).toEqual(['inline_keyboard', 'read_messages']);
+    expect(revoked.deniedPermissions).toContain('send_messages');
+
+    await updateBotPermissions('echo', ['send_messages', 'read_messages'], storage);
+    const restored = (await storage.load()).bots[0];
+    expect(restored.grantedPermissions).toEqual(['send_messages', 'read_messages']);
+    expect(restored.deniedPermissions).toEqual(['inline_keyboard']);
+    expect(pendingConsent(restored)).toEqual([]);
+
+    await updateBotPermissions('echo', [], storage);
+    const noneGranted = (await storage.load()).bots[0];
+    expect(noneGranted.grantedPermissions).toEqual([]);
+    expect(noneGranted.deniedPermissions).toEqual(['send_messages', 'inline_keyboard', 'read_messages']);
   });
 
   it('requires explicit consent for newly requested permissions and preserves existing grants', async () => {
