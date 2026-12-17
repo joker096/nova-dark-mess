@@ -1393,7 +1393,7 @@ const movieCatalogBot: BotModule = {
             );
           } else {
             await ctx.sendMessage(chatId,
-              `🔍 <b>${ui('searchNoResults', lang, { query: text })}</b>\n\\n${ui('tryDifferent', lang)}`,
+              `🔍 <b>${ui('searchNoResults', lang, { query: text })}</b>\n\n${ui('tryDifferent', lang)}`,
               { keyboard: createTranslatedMainKeyboard(lang) }
             );
           }
