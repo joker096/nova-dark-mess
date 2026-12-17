@@ -686,7 +686,16 @@
     "pasteNetworkProfile": "Paste JSON",
     "networkProfileCopied": "Network profile link copied",
     "networkProfileImported": "Network profile imported",
-    "networkProfileInvalid": "Invalid profile format"
+    "networkProfileInvalid": "Invalid profile format",
+    "privacyEveryone": "Herkes",
+    "privacyContacts": "Kişilerim",
+    "privacyNobody": "Hiç kimse",
+    "notificationAll": "Tüm mesajlar",
+    "notificationMentions": "Yalnızca bahsetmeler",
+    "notificationNone": "Hiçbiri",
+    "fontSmall": "Küçük",
+    "fontMedium": "Orta",
+    "fontLarge": "Büyük"
   },
   "profile": {
     "title": "Profil",
