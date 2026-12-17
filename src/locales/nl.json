@@ -616,7 +616,15 @@
     "notificationNone": "Geen",
     "fontSmall": "Klein",
     "fontMedium": "Gemiddeld",
-    "fontLarge": "Groot"
+    "fontLarge": "Groot",
+    "driveConnect": "Google Drive verbinden",
+    "driveConnecting": "Verbinden…",
+    "driveConnected": "Verbonden",
+    "drivePassphraseMin": "Wachtwoordzin (minimaal 8 tekens)",
+    "driveRefreshBackups": "Back-ups vernieuwen",
+    "driveBackups": "Back-ups",
+    "driveRestore": "Back-up herstellen",
+    "driveNoBackups": "Nog geen back-ups"
   },
   "profile": {
     "title": "Profiel",
