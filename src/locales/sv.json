@@ -119,7 +119,18 @@
     "catalog": {
       "movieCatalog": {
         "name": "Filmkatalog 🎬",
-        "description": "Gratis filmkatalog med streaminglänkar. Sök filmer, bläddra bland genrer och titta online."
+        "description": "Gratis filmkatalog med streaminglänkar. Sök filmer, bläddra bland genrer och titta online.",
+        "commands": {
+          "start": "Öppna huvudmenyn med kategorier",
+          "popular": "Visa populära filmer",
+          "genres": "Bläddra bland filmer efter genre",
+          "search": "Sök filmer efter titel",
+          "random": "Få en slumpmässig filmrekommendation",
+          "watchlist": "Visa dina sparade filmer",
+          "history": "Visa nyligen visade filmer",
+          "faq": "Öppna filmkatalogens hjälp och vanliga frågor",
+          "help": "Visa hjälp och kommandon"
+        }
       },
       "novaFather": {
         "name": "NovaFather 🤖",
