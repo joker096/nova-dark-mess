@@ -387,7 +387,28 @@
     "clearGifSearch": "ล้างการค้นหา GIF",
     "sizeSmall": "สติกเกอร์ขนาดเล็ก",
     "sizeMedium": "สติกเกอร์ขนาดกลาง",
-    "sizeLarge": "สติกเกอร์ขนาดใหญ่"
+    "sizeLarge": "สติกเกอร์ขนาดใหญ่",
+    "new": "ใหม่",
+    "insertEmoji": "แทรก {emoji}",
+    "importedStickerCount": "จำนวนสติกเกอร์: {count}",
+    "gifCategories": {
+      "trending": "กำลังมาแรง",
+      "reactions": "ปฏิกิริยา",
+      "celebrate": "ฉลอง",
+      "love": "ความรัก",
+      "funny": "ตลก",
+      "animals": "สัตว์",
+      "gaming": "เกม",
+      "anime": "อนิเมะ",
+      "memes": "มีม"
+    },
+    "categories": {
+      "animals": "สัตว์",
+      "emotions": "อารมณ์",
+      "holidays": "วันหยุด",
+      "reactions": "ปฏิกิริยา",
+      "work": "งาน"
+    }
   },
   "poll": {
     "title": "โพล",
