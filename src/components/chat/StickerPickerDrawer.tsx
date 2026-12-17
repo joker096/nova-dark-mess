@@ -161,6 +161,33 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
     memes: t('stickers.gifCategories.memes', 'Memes'),
   };
 
+  const stickerPackLabels: Record<string, { name: string; description: string }> = {
+    'animals-memes': {
+      name: t('stickers.packs.animalsMemes.name', 'Animals & Memes'),
+      description: t('stickers.packs.animalsMemes.description', 'Cute animals and meme faces'),
+    },
+    'basic-emotions': {
+      name: t('stickers.packs.basicEmotions.name', 'Basic Emotions'),
+      description: t('stickers.packs.basicEmotions.description', 'Essential face emotions'),
+    },
+    holidays: {
+      name: t('stickers.packs.holidays.name', 'Holidays'),
+      description: t('stickers.packs.holidays.description', 'Festive and seasonal'),
+    },
+    reactions: {
+      name: t('stickers.packs.reactions.name', 'Reactions'),
+      description: t('stickers.packs.reactions.description', 'Hand gesture reactions'),
+    },
+    'work-it': {
+      name: t('stickers.packs.workIt.name', 'Work & IT'),
+      description: t('stickers.packs.workIt.description', 'Tech, office and productivity'),
+    },
+  };
+  const getStickerPackName = (pack: { id: string; name: string; imported?: boolean }) =>
+    !pack.imported ? stickerPackLabels[pack.id]?.name ?? pack.name : pack.name;
+  const getStickerPackDescription = (pack: { id: string; description: string; imported?: boolean }) =>
+    !pack.imported ? stickerPackLabels[pack.id]?.description ?? pack.description : pack.description;
+
   const selectedPack =
     sortedPacks.find((pack) => pack.id === activePackId) || sortedPacks[0];
 
@@ -611,8 +638,8 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
                     key={pack.id}
                     type="button"
                     onClick={() => setActivePackId(pack.id)}
-                    title={`${pack.name} — ${pack.description}`}
-                    aria-label={pack.name}
+                    title={`${getStickerPackName(pack)} — ${getStickerPackDescription(pack)}`}
+                    aria-label={getStickerPackName(pack)}
                     aria-pressed={isActivePack}
                     className={`relative flex flex-col items-center justify-center w-11 h-11 rounded-2xl shrink-0 border transition cursor-pointer active:scale-95 ${
                       isActivePack
@@ -622,7 +649,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
                   >
                     <span className="text-base leading-none">{pack.icon}</span>
                     <span className="text-[8px] font-semibold truncate w-full text-center mt-0.5 px-0.5">
-                      {pack.name}
+                      {getStickerPackName(pack)}
                     </span>
                     {isStickerNew(pack) && (
                       <span className="absolute -top-0.5 -left-0.5 w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_4px_rgba(52,211,153,0.8)]" />
