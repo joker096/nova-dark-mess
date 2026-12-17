@@ -92,6 +92,9 @@ interface SettingsModalProps {
   onOpenSites?: () => void;
   /** Bot session for Settings → Bots management (Phase B3). */
   getBotSession?: () => BotSession;
+  /** Open Settings directly on the bot registry from primary navigation. */
+  openBotsOnOpen?: boolean;
+  onBotsOpenHandled?: () => void;
   /** Pending bot install from deep link (Phase B3). */
   pendingBotInstall?: { id: string; startPayload?: string } | null;
   /** Called when the bot install flow is handled (dismissed or completed). */
@@ -108,6 +111,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onOpenAnalytics,
   onOpenSites,
   getBotSession,
+  openBotsOnOpen = false,
+  onBotsOpenHandled,
   pendingBotInstall,
   onBotInstallHandled,
   onOpenBotChat,
@@ -249,21 +254,52 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     toastTimer.current = window.setTimeout(() => setToastMessage(null), 2200);
   };
 
-  // Handle pending bot install from deep link
+  // Primary navigation opens the existing bot registry; deep links to a
+  // bundled bot go straight to the same explicit per-permission consent flow.
   useEffect(() => {
     if (!isOpen) return;
-    if (pendingBotInstall && getBotSession) {
-      const session = getBotSession();
-      const bot = session.listBots().find((b) => b.manifest.id === pendingBotInstall.id);
-      if (!bot) {
-        // Bot not installed - open bots modal to install it
-        setBotsOpen(true);
-        // Show a toast or notification that the bot needs to be installed first
-        showToast(`${t('bot.notInstalled', { defaultValue: 'Bot not installed. Please install it first.' })}: ${pendingBotInstall.id}`);
+    let cancelled = false;
+
+    const openRequestedBots = async () => {
+      const session = getBotSession?.();
+      if ((openBotsOnOpen || pendingBotInstall) && session) {
+        await session.ensureReady();
+        if (cancelled) return;
       }
-    }
-    onBotInstallHandled?.();
-  }, [isOpen, pendingBotInstall, getBotSession, onBotInstallHandled]);
+
+      if (openBotsOnOpen && session) {
+        setBotsOpen(true);
+        onBotsOpenHandled?.();
+      }
+
+      if (pendingBotInstall && session) {
+        const installed = session.listBots().find((bot) => bot.manifest.id === pendingBotInstall.id);
+        if (!installed) {
+          setBotsOpen(true);
+          const manifest = AVAILABLE_BUILTIN_BOTS.find((item) => item.id === pendingBotInstall.id);
+          if (manifest) {
+            setInstallingBot({ manifest, granted: [...manifest.requestedPermissions] });
+            setInstallOpen(true);
+            setInstallError(null);
+          } else {
+            showToast(`${t('bot.notInstalled', { defaultValue: 'Bot not installed. Please install it first.' })}: ${pendingBotInstall.id}`);
+          }
+        }
+        onBotInstallHandled?.();
+      }
+    };
+
+    void openRequestedBots().catch((error) => {
+      if (!cancelled) {
+        console.error('Failed to open bot registry:', error);
+        showToast(t('bot.openFailed', { defaultValue: 'Unable to open bot registry' }));
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, openBotsOnOpen, pendingBotInstall, getBotSession, onBotsOpenHandled, onBotInstallHandled]);
 
   // The registry is mutable; this counter forces a re-render after
   // enable/block/install actions so the list reflects the new state.
@@ -341,6 +377,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     setInstallError(null);
     try {
       await session.installBot(installingBot.manifest, installingBot.granted);
+      setBotsVersion((version) => version + 1);
       setInstallOpen(false);
       setInstallingBot(null);
     } catch (err) {
