@@ -536,7 +536,28 @@
     "clearGifSearch": "Clear GIF search",
     "sizeSmall": "Small stickers",
     "sizeMedium": "Medium stickers",
-    "sizeLarge": "Large stickers"
+    "sizeLarge": "Large stickers",
+    "new": "New",
+    "insertEmoji": "Insert {emoji}",
+    "importedStickerCount": "Sticker count: {count}",
+    "gifCategories": {
+      "trending": "Trending",
+      "reactions": "Reactions",
+      "celebrate": "Celebrate",
+      "love": "Love",
+      "funny": "Funny",
+      "animals": "Animals",
+      "gaming": "Gaming",
+      "anime": "Anime",
+      "memes": "Memes"
+    },
+    "categories": {
+      "animals": "Animals",
+      "emotions": "Emotions",
+      "holidays": "Holidays",
+      "reactions": "Reactions",
+      "work": "Work"
+    }
   },
   "contact": {
     "shareTitle": "Share contact",
