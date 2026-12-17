@@ -4988,7 +4988,7 @@ const longPressTimerRef = useRef<number | null>(null);
                               title={t('common.reply')}
                             >
                               <Reply className="w-2.5 h-2.5" />
-                              <span className="text-[11px]">Reply</span>
+                              <span className="text-[11px]">{t('common.reply')}</span>
                             </button>
                             <button
                               type="button"
@@ -5080,7 +5080,7 @@ const longPressTimerRef = useRef<number | null>(null);
                             type="button"
                             onClick={() => handleDownloadDocument(msg.document!)}
                             className="p-1.5 rounded-lg bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:scale-95"
-                            title="Download document"
+                            title={t('common.download')}
                           >
                             <Download className="w-3.5 h-3.5" />
                           </button>
@@ -6516,7 +6516,7 @@ const longPressTimerRef = useRef<number | null>(null);
             <div className="absolute bottom-16 right-4 z-20 flex items-center gap-2">
               <button
                 type="button"
-                aria-label="Share"
+                aria-label={t('common.share')}
                 onClick={async () => {
                   const url = mediaLightbox.urls[mediaLightbox.index];
                   if (navigator.share) {
@@ -6532,7 +6532,7 @@ const longPressTimerRef = useRef<number | null>(null);
               </button>
               <button
                 type="button"
-                aria-label="Download"
+                aria-label={t('common.download')}
                 onClick={() => {
                   const url = mediaLightbox.urls[mediaLightbox.index];
                   const a = document.createElement('a');
