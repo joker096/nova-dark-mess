@@ -1439,7 +1439,10 @@
     "photos": "Fotoğraflar",
     "videos": "Videolar",
     "noResults": "Sonuç bulunamadı",
-    "quickActions": "Hızlı işlemler"
+    "quickActions": "Hızlı işlemler",
+    "spam": "Spam",
+    "harassment": "Taciz",
+    "illegalContent": "Yasa dışı içerik"
   },
   "meshMap": {
     "title": "Mesh Haritası",
