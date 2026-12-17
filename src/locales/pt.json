@@ -1377,7 +1377,15 @@
     "pinResetNotAllowed": "PIN reset not yet allowed. Wait 7 days.",
     "pinResetFailed": "PIN reset failed. Try again.",
     "dismiss": "Dismiss",
-    "clearSearch": "Limpar pesquisa"
+    "clearSearch": "Limpar pesquisa",
+    "dialog": "Diálogo",
+    "download": "Baixar",
+    "zoomOut": "Diminuir zoom",
+    "zoomIn": "Aumentar zoom",
+    "navigate": "← → navegar",
+    "scrollToZoom": "Role para ampliar",
+    "doubleClickReset": "Clique duas vezes para redefinir",
+    "escapeClose": "Esc para fechar"
   },
   "meshMap": {
     "title": "Mapa de malha",
