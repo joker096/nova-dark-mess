@@ -445,7 +445,8 @@
     "stopScreenShare": "स्क्रीन शेयरिंग बंद करें",
     "videoFilterCurrent": "वीडियो फ़िल्टर (वर्तमान: {{filter}})",
     "ipHiddenViaRelay": "TURN रिले के माध्यम से IP छिपा है",
-    "directP2pIpVisible": "सीधा P2P (IP दिखाई देता है)"
+    "directP2pIpVisible": "सीधा P2P (IP दिखाई देता है)",
+    "screenSharing": "स्क्रीन शेयरिंग"
   },
   "wallpaper": {
     "title": "चैट वॉलपेपर",
