@@ -706,7 +706,11 @@
     "vivid": "Terang",
     "savedBrowser": "Disimpan di antara sesi browser",
     "resetDefault": "Atur ulang ke default",
-    "locked": "Terkunci"
+    "locked": "Terkunci",
+    "livePreview": "Pratinjau langsung",
+    "active": "Aktif",
+    "sampleIncoming": "Kedengarannya bagus, ayo bertemu pukul 19.00!",
+    "sampleOutgoing": "Sepakat! Sampai jumpa 🙌"
   },
   "settings": {
     "biometricUnlock": "Buka kunci dengan sidik jari",
