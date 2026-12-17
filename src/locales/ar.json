@@ -1021,7 +1021,14 @@
     "userTyping": "{{name}} يكتب",
     "selectDeselectHint": "اضغط على الرسائل لتحديدها أو إلغاء تحديدها",
     "attachmentReadyToSend": "جاهز للإرسال مع رسالتك",
-    "thread": "سلسلة المحادثة"
+    "thread": "سلسلة المحادثة",
+    "sharedMediaSummary": "{{count}} من الصور والفيديوهات مع {{name}}",
+    "filterMediaPlaceholder": "تصفية حسب التعليق أو الرسالة…",
+    "noMediaFound": "لم يتم العثور على وسائط",
+    "noMediaMatches": "لا توجد نتائج لـ «{{query}}»",
+    "sharedMediaEmptyHint": "ستظهر هنا الصور والفيديوهات التي تمت مشاركتها في هذه المحادثة",
+    "mediaItemCount": "الإجمالي: {{count}}",
+    "openMedia": "افتح {{type}} {{index}}: {{caption}}"
   },
   "analytics": {
     "title": "لوحة التحليلات",
@@ -1435,7 +1442,9 @@
     "navigate": "← → للتنقل",
     "scrollToZoom": "مرّر للتكبير",
     "doubleClickReset": "انقر مرتين لإعادة الضبط",
-    "escapeClose": "Esc للإغلاق"
+    "escapeClose": "Esc للإغلاق",
+    "photos": "الصور",
+    "videos": "الفيديوهات"
   },
   "meshMap": {
     "title": "خريطة مِش",
