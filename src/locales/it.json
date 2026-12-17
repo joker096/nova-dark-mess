@@ -151,7 +151,11 @@
       },
       "echo": {
         "name": "Bot Eco",
-        "description": "Ripete ogni messaggio. /start mostra la tastiera."
+        "description": "Ripete ogni messaggio. /start mostra la tastiera.",
+        "commands": {
+          "start": "Mostra la tastiera Echo",
+          "help": "Cosa può fare questo bot?"
+        }
       }
     }
   },
