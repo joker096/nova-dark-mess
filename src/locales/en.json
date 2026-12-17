@@ -1291,7 +1291,11 @@
     "vivid": "Vivid",
     "savedBrowser": "Saved across browser sessions",
     "resetDefault": "Reset default",
-    "locked": "Locked"
+    "locked": "Locked",
+    "livePreview": "Live Preview",
+    "active": "Active",
+    "sampleIncoming": "Sounds good, let's meet at 7pm!",
+    "sampleOutgoing": "Deal! See you there 🙌"
   },
   "videoCall": {
     "title": "Video Call",
