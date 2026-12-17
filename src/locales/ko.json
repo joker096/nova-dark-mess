@@ -558,7 +558,11 @@
     "vivid": "선명함",
     "savedBrowser": "브라우저 세션 간 저장됨",
     "resetDefault": "기본값으로 재설정",
-    "locked": "잠김"
+    "locked": "잠김",
+    "livePreview": "실시간 미리보기",
+    "active": "활성",
+    "sampleIncoming": "좋아요, 저녁 7시에 만나요!",
+    "sampleOutgoing": "좋아요! 그때 봐요 🙌"
   },
   "settings": {
     "biometricUnlock": "지문 잠금 해제",
