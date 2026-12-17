@@ -653,7 +653,18 @@
     "backupImportFailed": "Nie udało się zaimportować kopii zapasowej",
     "totpSecretMissing": "Brak sekretu TOTP",
     "twoFactorActivated": "Włączono uwierzytelnianie dwuskładnikowe",
-    "invalidTotpCode": "Nieprawidłowy kod uwierzytelniający"
+    "invalidTotpCode": "Nieprawidłowy kod uwierzytelniający",
+    "exportPassphraseHint": "Wprowadź hasło, aby zaszyfrować plik kopii zapasowej.",
+    "importPassphraseHint": "Wybierz plik .nova-backup i wprowadź hasło przywracania.",
+    "cloudBlobReady": "Kopia w chmurze gotowa ({{size}} KB)",
+    "cloudEndpointOptional": "Punkt końcowy chmury (opcjonalnie)",
+    "bearerTokenOptional": "Token Bearer (opcjonalnie, przechowywany w pamięci)",
+    "bearerToken": "Token Bearer",
+    "cloudBackupPrivacyNote": "Przesyłany jest tylko zaszyfrowany plik .nova-backup. Klucze pozostają na tym urządzeniu.",
+    "downloading": "Pobieranie…",
+    "downloadFromCloud": "Pobierz z chmury",
+    "backupUploadedInstead": "Kopia zostanie przesłana do chmury zamiast zapisana lokalnie.",
+    "processing": "Przetwarzanie…"
   },
   "profile": {
     "title": "Profil",
