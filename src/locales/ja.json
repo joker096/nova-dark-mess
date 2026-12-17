@@ -1688,7 +1688,8 @@
     "illegalContent": "違法なコンテンツ",
     "messages": "メッセージ",
     "sticker": "ステッカー",
-    "unknown": "不明"
+    "unknown": "不明",
+    "chat": "チャット"
   },
   "meshMap": {
     "title": "メッシュマップ",
