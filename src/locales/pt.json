@@ -267,7 +267,15 @@
     "phraseCheckPrompt": "Escolha a palavra nº {{position}}",
     "phraseCheckWrong": "Palavra errada. Verifique a frase anotada e tente novamente.",
     "backupReminder": "Você ainda não salvou um backup. Sem ele, as conversas armazenadas neste dispositivo não poderão ser restauradas se o telefone for perdido.",
-    "backupNow": "Criar backup"
+    "backupNow": "Criar backup",
+    "recoveryPhraseTitle": "Mess&Anger — frase de recuperação",
+    "recoveryPhraseOfflineWarning": "Qualquer pessoa que tenha estas palavras pode restaurar esta conta. Guarde este ficheiro offline.",
+    "phraseCopiedToClipboard": " A frase também foi copiada para a área de transferência.",
+    "phraseSaveSaved": "Ficheiro guardado.{{clipboardNote}}",
+    "phraseSaveShared": "O menu de partilha do sistema está aberto. Escolha Ficheiros ou armazenamento na nuvem para guardar a frase.{{clipboardNote}}",
+    "phraseSaveDownloaded": "Transferência solicitada. Se o ficheiro não aparecer, copie a frase com o botão acima — as palavras também são apresentadas no ecrã.{{clipboardNote}}",
+    "phraseSaveCancelled": "A gravação foi cancelada. A frase continua no ecrã — copie-a com o botão acima.{{clipboardNote}}",
+    "phraseSaveFailed": "Não foi possível guardar o ficheiro. Copie a frase com o botão acima — também é apresentada no ecrã.{{clipboardNote}}"
   },
   "legal": {
     "lastUpdated": "Última atualização",
