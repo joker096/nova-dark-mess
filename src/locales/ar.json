@@ -543,7 +543,19 @@
     "intensity": "الشدة",
     "blur": "ضبابية",
     "brightness": "السطوع",
-    "preview": "معاينة"
+    "preview": "معاينة",
+    "description": "تدرجات تجريدية داكنة وأنماط هندسية",
+    "cycleTitle": "الانتقال إلى الخلفية التالية",
+    "cycle": "تبديل",
+    "close": "إغلاق القائمة",
+    "all": "الكل ({{count}})",
+    "abstractGradients": "تدرجات تجريدية",
+    "geometric": "هندسي",
+    "subtle": "هادئ",
+    "vivid": "زاهي",
+    "savedBrowser": "يُحفظ بين جلسات المتصفح",
+    "resetDefault": "إعادة ضبط الافتراضي",
+    "locked": "مقفل"
   },
   "settings": {
     "biometricUnlock": "فتح القفل ببصمة الإصبع",
@@ -1546,7 +1558,18 @@
     "noPeers": "لا يوجد أقران متصلون بعد. افتح محادثة مع قرين متصل أو شارك موقعك.",
     "locationPermissionDenied": "لا يستطيع Mess&Anger الوصول إلى موقعك. اسمح بالوصول إلى الموقع في إعدادات Android ثم حاول مجددًا.",
     "locationError": "تعذر تحديد موقعك. تحقق من تفعيل الموقع ومنح Mess&Anger الإذن ثم حاول مجددًا.",
-    "subtitle": "رادار مرئي لعُقد الترحيل القريبة"
+    "subtitle": "رادار مرئي لعُقد الترحيل القريبة",
+    "radarTitle": "رادار شبكة Mesh",
+    "zoomOut": "تصغير",
+    "fitView": "إعادة ضبط التكبير",
+    "zoomIn": "تكبير",
+    "throughput": "معدل النقل: {{value}} كيلوبايت/ث",
+    "nodes": "{{count}} عقد Mesh",
+    "activeRoutes": "{{count}} مسارات نشطة",
+    "blocked": "{{count}} محظور",
+    "e2eeRouting": "توجيه Mesh بتشفير E2EE",
+    "dhtDiscoveryActive": "اكتشاف DHT نشط",
+    "online": "شبكة MESH متصلة"
   },
   "app": {
     "name": "Mess&Anger",
@@ -1637,5 +1660,32 @@
     "dataCopied": "تم نسخ بيانات المجموعة إلى الحافظة!",
     "imported": "تم استيراد المجموعة!",
     "invalidData": "بيانات المجموعة غير صالحة"
+  },
+  "miniApp": {
+    "label": "تطبيق مصغّر",
+    "hideMainButton": "إخفاء الزر الرئيسي",
+    "close": "إغلاق",
+    "loading": "جارٍ تحميل التطبيق المصغّر…",
+    "mainButton": "الزر الرئيسي"
+  },
+  "fileSelection": {
+    "title": "إرفاق وسائط أو مستند",
+    "subtitle": "اختر ملفات لمشاركتها في المحادثة",
+    "close": "إغلاق",
+    "photos": "الصور ({{count}})",
+    "documents": "المستندات ({{count}})",
+    "browseDeviceTitle": "تصفح ملفًا من هذا الجهاز",
+    "browseDevice": "استعراض الجهاز",
+    "modified": "تم التعديل {{date}}",
+    "captionPlaceholder": "أضف رسالة أو تعليقًا اختياريًا…",
+    "photoSelected": "تم اختيار {{count}} صورة",
+    "photosSelected": "تم اختيار {{count}} صور",
+    "documentSelected": "تم اختيار {{count}} مستند",
+    "noFilesSelected": "لم يتم اختيار ملفات",
+    "attach": "إرفاق",
+    "send": "إرسال"
+  },
+  "linkPreview": {
+    "remove": "إزالة معاينة الرابط"
   }
 }
