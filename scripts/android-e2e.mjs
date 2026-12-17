@@ -1422,6 +1422,88 @@ async function main() {
     }
     log(`in-chat search fits 320px viewport with matching results and compact navigation/filter: ${JSON.stringify(narrowSearchLayout)}`);
     log('new P2P contact was created from a fingerprint, persisted, and opened in its personal chat');
+
+    // All fresh-account, P2P, composer and 320px search assertions are complete.
+    // Exercise Movie Catalog before the PIN process-restart test, while the
+    // mobile app is back on Chats and no search keyboard is active.
+    await clickTestId('chat-header-back-button');
+    await waitForVisibleTestId('chats-screen', 'Chats screen before Movie Catalog install');
+    await clickTestId('chats-mobile-nav-bots');
+    await waitForTestId('bots-registry-dialog', 'Bot Registry dialog from mobile navigation');
+
+    const catalogAvailability = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `({
+        installed: Boolean(document.querySelector('[data-testid="bots-registry-dialog"] [data-testid="installed-bot-movie_catalog"]')),
+        available: Boolean(document.querySelector('[data-testid="bots-registry-dialog"] [data-testid="available-bot-movie_catalog"]')),
+      })`,
+    );
+    if (catalogAvailability.installed || !catalogAvailability.available) {
+      fail(`Movie Catalog should be available but not installed in a fresh profile: ${JSON.stringify(catalogAvailability)}`);
+    }
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-bots-registry.png', 'Bot Registry with Movie Catalog available');
+    await clickTestId('install-bot-movie_catalog');
+    await waitForTestId('bot-install-consent-dialog', 'Movie Catalog permission consent dialog');
+
+    const requestedPermissions = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `Array.from(document.querySelectorAll('[data-testid="bot-install-consent-dialog"] [role="switch"]'))
+        .map((item) => ({ name: item.getAttribute('aria-label'), checked: item.getAttribute('aria-checked') === 'true' }))`,
+    );
+    if (requestedPermissions.length !== 4 || requestedPermissions.some((permission) => !permission.checked)) {
+      fail(`Movie Catalog permission review did not expose the four requested grants: ${JSON.stringify(requestedPermissions)}`);
+    }
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movie-catalog-consent.png', 'Movie Catalog per-permission consent');
+
+    const installedBeforeConsent = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `Boolean(document.querySelector('[data-testid="bots-registry-dialog"] [data-testid="installed-bot-movie_catalog"]'))`,
+    );
+    if (installedBeforeConsent) fail('Movie Catalog was installed before the user confirmed permissions');
+
+    await clickTestId('bot-install-confirm');
+    await waitForTestId('installed-bot-movie_catalog', 'Movie Catalog installed row after consent', 15000);
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movie-catalog-installed.png', 'Movie Catalog installed in Bot Registry');
+    await clickTestId('open-bot-chat-movie_catalog');
+    await waitForVisibleTestId('chat-screen', 'Movie Catalog chat after installation', 20000);
+    await setInputTestId('chat-message-input', '/start');
+
+    const submittedStart = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const visible = (element) => {
+          if (!(element instanceof HTMLElement)) return false;
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
+        };
+        const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find(visible);
+        const input = screen && Array.from(screen.querySelectorAll('[data-testid="chat-message-input"]')).find(visible);
+        if (!input) return false;
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+        return true;
+      })()`,
+    );
+    if (!submittedStart) fail('Movie Catalog chat did not expose a usable message composer');
+
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).some((screen) => {
+          const rect = screen.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0 && getComputedStyle(screen).display !== 'none' &&
+            (screen.innerText || '').includes('Welcome to Movie Catalog Bot');
+        })`,
+      ),
+      'Movie Catalog /start welcome message',
+      20000,
+    );
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movie-catalog-chat.png', 'Movie Catalog /start response in chat');
+    await clickTestId('chat-header-back-button');
+    await waitForVisibleTestId('chats-screen', 'Chats screen after leaving Movie Catalog', 15000);
+    log('Movie Catalog install/consent/chat flow passes on Android emulator');
+
+    assertNoCrashes('onboarding, P2P and Movie Catalog flows');
+    assertProcessAlive(pid, 'onboarding, P2P and Movie Catalog flows');
     assertNoCrashes('onboarding and main chat UI');
     assertProcessAlive(pid, 'onboarding and main chat UI');
 
@@ -1786,110 +1868,6 @@ async function main() {
     assertProcessAlive(pid, 'PIN restore and unlock');
 
     assertProcessAlive(pid, 'onboarding and main chat UI');
-
-    // Only run the Movie Catalog chat flow after the fresh-account empty
-    // chats and P2P-contact assertions above; installing a bot can create a
-    // chat-list row and must not invalidate those earlier smoke checks.
-    await cdpEvaluate(
-      targets.webSocketDebuggerUrl,
-      `(() => {
-        const active = document.activeElement;
-        if (active instanceof HTMLElement) active.blur();
-        return true;
-      })()`,
-    );
-    const imeStateBeforeBotNavigation = adbQuiet(['shell', 'dumpsys', 'input_method']);
-    if (/mInputShown=true|mIsInputViewShown=true/.test(imeStateBeforeBotNavigation)) {
-      adbQuiet(['shell', 'input', 'keyevent', '4']);
-      await waitFor(
-        () => !/mInputShown=true|mIsInputViewShown=true/.test(adbQuiet(['shell', 'dumpsys', 'input_method'])),
-        'Android keyboard dismissal before opening the Bot Registry',
-        5000,
-        250,
-      );
-    }
-    await waitFor(
-      () => cdpEvaluate(
-        targets.webSocketDebuggerUrl,
-        `(() => {
-          const button = document.querySelector('[data-testid="chats-mobile-nav-bots"]');
-          if (!(button instanceof HTMLElement)) return false;
-          const rect = button.getBoundingClientRect();
-          return rect.width > 0 && rect.height > 0 && getComputedStyle(button).display !== 'none';
-        })()`,
-      ),
-      'Bot navigation after dismissing the Android keyboard',
-      10000,
-    );
-    // The fifth destination must expose the built-in catalog and its
-    // installation consent; a fresh account must not have it silently installed.
-    await clickTestId('chats-mobile-nav-bots');
-    await waitForTestId('bots-registry-dialog', 'Bot Registry dialog from mobile navigation');
-    const catalogAvailability = await cdpEvaluate(
-      targets.webSocketDebuggerUrl,
-      `({
-        installed: Boolean(document.querySelector('[data-testid="bots-registry-dialog"] [data-testid="installed-bot-movie_catalog"]')),
-        available: Boolean(document.querySelector('[data-testid="bots-registry-dialog"] [data-testid="available-bot-movie_catalog"]')),
-      })`,
-    );
-    if (catalogAvailability.installed || !catalogAvailability.available) {
-      fail(`Movie Catalog should be available but not installed in a fresh profile: ${JSON.stringify(catalogAvailability)}`);
-    }
-    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-bots-registry.png', 'Bot Registry with Movie Catalog available');
-    await clickTestId('install-bot-movie_catalog');
-    await waitForTestId('bot-install-consent-dialog', 'Movie Catalog permission consent dialog');
-    const requestedPermissions = await cdpEvaluate(
-      targets.webSocketDebuggerUrl,
-      `Array.from(document.querySelectorAll('[data-testid="bot-install-consent-dialog"] [role="switch"]'))
-        .map((item) => ({ name: item.textContent?.trim(), checked: item.getAttribute('aria-checked') === 'true' }))`,
-    );
-    if (requestedPermissions.length !== 4 || requestedPermissions.some((permission) => !permission.checked)) {
-      fail(`Movie Catalog permission review did not expose the four requested grants: ${JSON.stringify(requestedPermissions)}`);
-    }
-    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movie-catalog-consent.png', 'Movie Catalog per-permission consent');
-    const installedBeforeConsent = await cdpEvaluate(
-      targets.webSocketDebuggerUrl,
-      `Boolean(document.querySelector('[data-testid="bots-registry-dialog"] [data-testid="installed-bot-movie_catalog"]'))`,
-    );
-    if (installedBeforeConsent) fail('Movie Catalog was installed before the user confirmed permissions');
-    await clickTestId('bot-install-confirm');
-    await waitForTestId('installed-bot-movie_catalog', 'Movie Catalog installed row after consent', 15000);
-    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movie-catalog-installed.png', 'Movie Catalog installed in Bot Registry');
-    await clickTestId('open-bot-chat-movie_catalog');
-    await waitForVisibleTestId('chat-screen', 'Movie Catalog chat after installation', 20000);
-    await setInputTestId('chat-message-input', '/start');
-    const submittedStart = await cdpEvaluate(
-      targets.webSocketDebuggerUrl,
-      `(() => {
-        const visible = (element) => {
-          if (!(element instanceof HTMLElement)) return false;
-          const rect = element.getBoundingClientRect();
-          return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
-        };
-        const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find(visible);
-        const input = screen && Array.from(screen.querySelectorAll('[data-testid="chat-message-input"]')).find(visible);
-        if (!input) return false;
-        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
-        return true;
-      })()`,
-    );
-    if (!submittedStart) fail('Movie Catalog chat did not expose a usable message composer');
-    await waitFor(
-      () => cdpEvaluate(
-        targets.webSocketDebuggerUrl,
-        `Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).some((screen) => {
-          const rect = screen.getBoundingClientRect();
-          return rect.width > 0 && rect.height > 0 && getComputedStyle(screen).display !== 'none' &&
-            (screen.innerText || '').includes('Welcome to Movie Catalog Bot');
-        })`,
-      ),
-      'Movie Catalog /start welcome message',
-      20000,
-    );
-    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movie-catalog-chat.png', 'Movie Catalog /start response in chat');
-    await clickTestId('chat-header-back-button');
-    await waitForVisibleTestId('chats-screen', 'Chats screen after leaving Movie Catalog', 15000);
-    log('Movie Catalog install/consent/chat flow passes on Android emulator');
 
     const probe = `(async () => {
         const results = {};
