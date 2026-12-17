@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getLocalizedMovie, getMovieCatalogFaqEntryText, getMovieCatalogHelpText, resolveMovieGenre, searchMovies } from './index';
+import { getLocalizedMovie, getMovieCatalogFaqEntryText, getMovieCatalogHelpText, getMovieCatalogTextTranslationCount, getMovieCatalogTextTranslationKeys, resolveMovieGenre, searchMovies } from './index';
 import { getMovieCatalogGenreLabel, getMovieCatalogFaqLanguages, MOVIE_CATALOG_GENRE_IDS } from './faqTranslations';
 
 describe('Movie Catalog localized search', () => {
@@ -175,4 +175,20 @@ describe('Movie Catalog storage privacy FAQ', () => {
       expect(answer).toMatch(/app|storage|local|хранилище|сховище|almacen|speicher|memori|penyimpanan|yerel|depolama|bộ nhớ|التخزين|พื้นที่จัดเก็บ|stockage|armazenamento|memoria|pamięć|opslag|lagring|存储|ストレージ|저장소|स्टोरेज/i);
     }
   });
+
+describe('Movie Catalog bot copy coverage', () => {
+  it('provides every static bot-copy key in all 20 supported locales', () => {
+    const languages = [
+      'en', 'ru', 'uk', 'de', 'es', 'tr', 'id', 'vi', 'ar', 'th',
+      'fr', 'pt', 'it', 'pl', 'nl', 'sv', 'zh', 'ja', 'ko', 'hi',
+    ];
+    const keys = getMovieCatalogTextTranslationKeys();
+    expect(keys.length).toBe(25);
+    for (const language of languages) {
+      expect(getMovieCatalogTextTranslationCount(language)).toBe(keys.length);
+      expect(getMovieCatalogTextTranslationCount(`${language}-REGION`)).toBe(keys.length);
+    }
+  });
+});
+
 });
