@@ -333,7 +333,7 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
               <p className="text-sm font-semibold text-[var(--nova-text-primary)]/80">{t('chat.noMediaFound')}</p>
               <p className="text-xs text-[var(--nova-text-primary)]/40 mt-0.5">
                 {searchQuery
-                  ? {t('chat.noMediaMatches', { query: searchQuery })}
+                  ? t('chat.noMediaMatches', { query: searchQuery })
                   : t('chat.sharedMediaEmptyHint')}
               </p>
             </div>
