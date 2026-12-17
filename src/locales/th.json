@@ -1623,9 +1623,9 @@
     "tagline": "การส่งข้อความที่ปลอดภัยและสวยงาม"
   },
   "botReports": {
-    "empty": "You have not reported any bots yet",
-    "submitted": "Thanks, your report was saved on this device",
-    "oneDay": "Last 24 hours"
+    "empty": "คุณยังไม่ได้รายงานบอตใดๆ",
+    "submitted": "ขอบคุณ รายงานของคุณถูกบันทึกไว้ในอุปกรณ์นี้แล้ว",
+    "oneDay": "24 ชั่วโมงที่ผ่านมา"
   },
   "foldersObj": {
     "title": "โฟลเดอร์แชต",
