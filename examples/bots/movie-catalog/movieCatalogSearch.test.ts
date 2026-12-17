@@ -138,6 +138,7 @@ describe('Movie Catalog English FAQ fallback', () => {
     expect(answer).toContain('/search [title]');
     expect(answer).not.toContain('@moviecatalog_bot');
   });
+});
 
 describe('Movie Catalog storage privacy FAQ', () => {
   it('accurately explains local storage and the lack of bot-level encryption in every locale', () => {
@@ -171,9 +172,7 @@ describe('Movie Catalog storage privacy FAQ', () => {
     for (const [language, expectedPhrase] of Object.entries(expectedPhrases)) {
       const answer = getMovieCatalogFaqEntryText(14, 'a', language);
       expect(answer, `privacy FAQ for ${language}`).toContain(expectedPhrase);
-      expect(answer).toMatch(/app|storage|local|хранилище|сховище|almacen|speicher|memori|bộ nhớ|التخزين|พื้นที่จัดเก็บ|stockage|armazenamento|memoria|pamięć|opslag|lagring|存储|ストレージ|저장소|स्टोरेज/i);
+      expect(answer).toMatch(/app|storage|local|хранилище|сховище|almacen|speicher|memori|penyimpanan|yerel|depolama|bộ nhớ|التخزين|พื้นที่จัดเก็บ|stockage|armazenamento|memoria|pamięć|opslag|lagring|存储|ストレージ|저장소|स्टोरेज/i);
     }
   });
-});
-
 });
