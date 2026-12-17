@@ -276,7 +276,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
               if (onMaximize) onMaximize();
             }}
             className="w-5 h-5 rounded-full bg-[var(--nova-canvas)]/60 hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] flex items-center justify-center transition"
-            title="Expand to full screen"
+            title={t('videoCall.maximize')}
           >
             <Maximize2 className="w-2.5 h-2.5" />
           </button>
@@ -299,7 +299,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
               handleHangUp();
             }}
             className="w-6 h-6 rounded-full bg-red-500 hover:bg-red-600 text-[var(--nova-text-primary)] flex items-center justify-center shadow-md active:scale-90 transition shrink-0"
-            title="End call"
+            title={t('videoCall.endCall')}
           >
             <PhoneOff className="w-3 h-3" />
           </button>
@@ -383,7 +383,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
                 onMinimize();
               }}
               className="w-9 h-9 rounded-full bg-[var(--nova-canvas)]/40 hover:bg-[var(--nova-canvas)]/60 backdrop-blur-md border border-[var(--nova-border-color)] text-[var(--nova-text-primary)]/80 hover:text-[var(--nova-text-primary)] flex items-center justify-center transition active:scale-95 cursor-pointer"
-              title="Minimize to Picture-in-Picture"
+              title={t('videoCall.minimize')}
             >
               <Minimize2 className="w-4 h-4" />
             </button>
@@ -403,12 +403,12 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
           {callStatus === 'failed' ? (
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-[var(--nova-text-primary)]/90" />
-              <span className="text-xs font-medium text-[var(--nova-text-primary)]">Connection failed</span>
+              <span className="text-xs font-medium text-[var(--nova-text-primary)]">{t('videoCall.connectionFailed')}</span>
             </div>
           ) : callStatus === 'connecting' ? (
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-[var(--nova-accent-color,#ff4e18)] animate-ping" />
-              <span className="text-xs font-medium text-[var(--nova-accent-color,#ff4e18)]">Connecting...</span>
+              <span className="text-xs font-medium text-[var(--nova-accent-color,#ff4e18)]">{t('videoCall.connecting')}</span>
             </div>
           ) : (
             <div className="flex items-center gap-1.5 font-mono text-xs font-semibold tracking-wide text-[var(--nova-text-primary)]">
@@ -446,7 +446,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
       {!isVoiceCall && (
         <div
           data-testid="self-view"
-          aria-label="Your camera preview"
+          aria-label={t('videoCall.cameraPreview')}
           className="absolute top-16 right-4 z-30 w-28 h-40 bg-[var(--nova-canvas)]/90 rounded-2xl border-2 border-[var(--nova-border-color)] shadow-2xl overflow-hidden backdrop-blur-md transition-all duration-300"
         >
           {isCameraOn ? (
@@ -495,7 +495,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
                   handleFlipCamera();
                 }}
                 className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-[var(--nova-canvas)]/60 hover:bg-[var(--nova-canvas)]/80 text-[var(--nova-text-primary)] flex items-center justify-center transition active:scale-90"
-                title="Flip camera"
+                title={t('videoCall.switchCamera')}
               >
                 <RefreshCw className="w-3 h-3" />
               </button>
@@ -506,7 +506,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
               <div className="w-9 h-9 rounded-full bg-[var(--nova-overlay-weak)] flex items-center justify-center mb-1 text-[var(--nova-text-primary)]/40">
                 <VideoOff className="w-4 h-4 text-[var(--nova-accent-color)]" />
               </div>
-              <span className="text-[10px] font-semibold text-[var(--nova-text-primary)]/70">Camera Off</span>
+              <span className="text-[10px] font-semibold text-[var(--nova-text-primary)]/70">{t('videoCall.cameraOff')}</span>
               <span className="text-[8px] text-[var(--nova-text-primary)]/40 mt-0.5">
                 {isMicOn ? 'Mic on' : 'Mic muted'}
               </span>
@@ -604,7 +604,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
                   ? 'bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)]'
                   : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-muted)]/40 cursor-not-allowed'
               }`}
-              title="Switch front / rear camera"
+              title={t('videoCall.switchCamera')}
             >
               <RefreshCw className="w-5 h-5" />
             </button>
