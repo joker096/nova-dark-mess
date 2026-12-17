@@ -1006,12 +1006,12 @@ html[data-theme='light'] {
   --nova-field-focus-ring: rgba(127, 38, 63, 0.1);
 }
 html[data-theme='dark'] {
-  --nova-field-bg: rgba(255, 255, 255, 0.035);
-  --nova-field-bg-hover: rgba(255, 255, 255, 0.055);
-  --nova-field-border: rgba(174, 135, 128, 0.2);
-  --nova-field-border-focus: rgba(194, 165, 143, 0.68);
-  --nova-field-placeholder: #8d969d;
-  --nova-field-focus-ring: rgba(127, 38, 63, 0.14);
+  --nova-field-bg: rgba(11, 29, 47, 0.9);
+  --nova-field-bg-hover: rgba(19, 43, 66, 0.96);
+  --nova-field-border: rgba(105, 174, 216, 0.2);
+  --nova-field-border-focus: rgba(119, 198, 238, 0.68);
+  --nova-field-placeholder: #88a3ba;
+  --nova-field-focus-ring: rgba(49, 139, 185, 0.16);
 }
 input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='search']):not([data-inline-focus]),
 textarea:not([data-inline-focus]),
