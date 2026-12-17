@@ -558,7 +558,11 @@
     "vivid": "鮮やか",
     "savedBrowser": "ブラウザーのセッション間で保存",
     "resetDefault": "デフォルトに戻す",
-    "locked": "ロック中"
+    "locked": "ロック中",
+    "livePreview": "ライブプレビュー",
+    "active": "有効",
+    "sampleIncoming": "いいですね、19時に会いましょう！",
+    "sampleOutgoing": "了解！また会いましょう 🙌"
   },
   "settings": {
     "biometricUnlock": "指紋ロック解除",
