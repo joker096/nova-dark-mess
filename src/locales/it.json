@@ -1056,7 +1056,8 @@
     "conversationStream": "Nel flusso della conversazione",
     "sendNow": "Invia ora",
     "sentScheduledNow": "Messaggio programmato inviato ora",
-    "scheduledMessagesCancelled": "Messaggi programmati annullati"
+    "scheduledMessagesCancelled": "Messaggi programmati annullati",
+    "replyCancelled": "Risposta annullata"
   },
   "analytics": {
     "title": "Pannello di analisi",
