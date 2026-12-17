@@ -947,7 +947,16 @@
     "networkProfileCopied": "Network profile link copied",
     "networkProfileImported": "Network profile imported",
     "networkProfileInvalid": "Invalid profile format",
-    "removeTurnServer": "Remove TURN server"
+    "removeTurnServer": "Remove TURN server",
+    "privacyEveryone": "Everyone",
+    "privacyContacts": "My Contacts",
+    "privacyNobody": "Nobody",
+    "notificationAll": "All Messages",
+    "notificationMentions": "Mentions Only",
+    "notificationNone": "None",
+    "fontSmall": "Small",
+    "fontMedium": "Medium",
+    "fontLarge": "Large"
   },
   "wallpaper": {
     "title": "Chat Wallpaper",
