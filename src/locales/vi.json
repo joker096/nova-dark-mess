@@ -1649,7 +1649,19 @@
     "testMessage": "Tin nhắn thử",
     "dataCopied": "Đã sao chép dữ liệu nhóm vào bảng tạm!",
     "imported": "Đã nhập nhóm!",
-    "invalidData": "Dữ liệu nhóm không hợp lệ"
+    "invalidData": "Dữ liệu nhóm không hợp lệ",
+    "minMembersAndName": "Thêm tên nhóm và ít nhất hai thành viên.",
+    "created": "Đã tạo nhóm “{{name}}”.",
+    "keysDistributionFailed": "Không thể phân phối khóa cho {{count}} thành viên.",
+    "createdAndDistributed": "Đã tạo nhóm; khóa đã được gửi đến {{count}} thành viên.",
+    "createFailed": "Không thể tạo nhóm. Vui lòng thử lại.",
+    "memberRemovedAndKeyRotated": "Đã xóa thành viên và xoay khóa.",
+    "removeMemberFailed": "Không thể xóa thành viên. Vui lòng thử lại.",
+    "messageSent": "Đã gửi tin nhắn.",
+    "sendFailed": "Không thể gửi tin nhắn. Vui lòng thử lại.",
+    "keyRotated": "Đã xoay khóa và phân phối cho {{count}} thành viên.",
+    "rotateFailed": "Không thể xoay khóa nhóm. Vui lòng thử lại.",
+    "newMember": "Thành viên mới"
   },
   "miniApp": {
     "label": "Mini App",
