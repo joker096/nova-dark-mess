@@ -1385,7 +1385,15 @@
     "pinResetNotAllowed": "PIN reset not yet allowed. Wait 7 days.",
     "pinResetFailed": "PIN reset failed. Try again.",
     "dismiss": "Dismiss",
-    "clearSearch": "Очистити пошук"
+    "clearSearch": "Очистити пошук",
+    "dialog": "Діалог",
+    "download": "Завантажити",
+    "zoomOut": "Зменшити",
+    "zoomIn": "Збільшити",
+    "navigate": "← → навігація",
+    "scrollToZoom": "Прокрутіть, щоб змінити масштаб",
+    "doubleClickReset": "Подвійне клацання — скинути масштаб",
+    "escapeClose": "Esc — закрити"
   },
   "meshMap": {
     "title": "Меш-карта",
