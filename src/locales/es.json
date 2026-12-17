@@ -1753,5 +1753,17 @@
   "video": {
     "packetLoss": "Pérdida de paquetes: {{value}} %",
     "filter": "Filtro: {{value}}"
+  },
+  "audio": {
+    "clickToSeek": "Haz clic para buscar",
+    "playbackSpeed": "Velocidad de reproducción"
+  },
+  "media": {
+    "download": "Descargar contenido",
+    "copyUrl": "Copiar URL del contenido",
+    "closeViewer": "Cerrar visor",
+    "previous": "Contenido anterior",
+    "next": "Contenido siguiente",
+    "viewInChat": "Ver en el chat"
   }
 }
