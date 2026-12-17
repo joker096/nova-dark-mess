@@ -1599,7 +1599,8 @@
     "continueInstall": "Continue install",
     "localDefaultName": "Local Bot",
     "commands": "Bot commands",
-    "savePermissions": "Save permissions"
+    "savePermissions": "Save permissions",
+    "callbackAction": "Sends: {{action}}"
   },
   "sites": {
     "title": "Sites",
