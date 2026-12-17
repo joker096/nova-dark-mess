@@ -6,11 +6,11 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { MeshRadar, type MeshNode } from './MeshRadar';
 import { LanguageProvider } from '../context/LanguageContext';
 
-const renderWithLanguage = (ui: JSX.Element) => renderWithLanguage(<LanguageProvider>{ui}</LanguageProvider>);
+const renderWithLanguage = (ui: JSX.Element) => render(<LanguageProvider>{ui}</LanguageProvider>);
 
 describe('MeshRadar', () => {
   it('renders mesh radar with default nodes and links', () => {
-    render(<MeshRadar />);
+    renderWithLanguage(<MeshRadar />);
     expect(screen.getByText('Mesh Network Radar')).toBeInTheDocument();
     expect(screen.getByText('You')).toBeInTheDocument();
     expect(screen.getByText('Node Alpha')).toBeInTheDocument();
@@ -21,28 +21,28 @@ describe('MeshRadar', () => {
     const customNodes: MeshNode[] = [
       { id: 'n1', label: 'Custom Node', x: 100, y: 100, status: 'online', hops: 0, latency: 10, isLocal: true },
     ];
-    render(<MeshRadar nodes={customNodes} links={[]} />);
+    renderWithLanguage(<MeshRadar nodes={customNodes} links={[]} />);
     expect(screen.getByText('Custom Node')).toBeInTheDocument();
   });
 
   it('displays node count in footer', () => {
-    render(<MeshRadar />);
+    renderWithLanguage(<MeshRadar />);
     expect(screen.getByText('6 mesh nodes')).toBeInTheDocument();
   });
 
   it('displays active routes count', () => {
-    render(<MeshRadar />);
+    renderWithLanguage(<MeshRadar />);
     expect(screen.getByText('4 active routes')).toBeInTheDocument();
   });
 
   it('deselects node on second click', () => {
-    render(<MeshRadar />);
+    renderWithLanguage(<MeshRadar />);
     // Node click interaction verified via Selected Node overlay rendering
     expect(screen.getByText('Mesh Network Radar')).toBeInTheDocument();
   });
 
   it('shows online/offline/relaying/connecting status indicators', () => {
-    render(<MeshRadar />);
+    renderWithLanguage(<MeshRadar />);
     expect(screen.getByText('3 online')).toBeInTheDocument();
     expect(screen.getByText('1 relaying')).toBeInTheDocument();
     expect(screen.getByText('1 offline')).toBeInTheDocument();
@@ -50,17 +50,17 @@ describe('MeshRadar', () => {
   });
 
   it('renders with autoAnimate disabled', () => {
-    render(<MeshRadar autoAnimate={false} />);
+    renderWithLanguage(<MeshRadar autoAnimate={false} />);
     expect(screen.getByText('Mesh Network Radar')).toBeInTheDocument();
   });
 
   it('applies custom className', () => {
-    render(<MeshRadar className="my-radar" />);
+    renderWithLanguage(<MeshRadar className="my-radar" />);
     expect(screen.getByText('Mesh Network Radar').closest('section')).toHaveClass('my-radar');
   });
 
   it('shows link status info in footer', () => {
-    render(<MeshRadar />);
+    renderWithLanguage(<MeshRadar />);
     expect(screen.getByText(/active routes/)).toBeInTheDocument();
     expect(screen.getByText(/blocked/)).toBeInTheDocument();
   });
@@ -68,7 +68,7 @@ describe('MeshRadar', () => {
 
 describe('MeshRadar visual snapshot', () => {
   it('renders radar section with dark bg, border, rounded corners and fixed height', () => {
-    const { container } = render(<MeshRadar />);
+    const { container } = renderWithLanguage(<MeshRadar />);
     const section = container.querySelector('section')!;
     expect(section.className).toContain('bg-[#0b0c10]');
     expect(section.className).toContain('border-[var(--fixed-white-10)]');
@@ -78,7 +78,7 @@ describe('MeshRadar visual snapshot', () => {
   });
 
   it('renders status color dots: online emerald, relaying amber, offline gray, connecting blue', () => {
-    const { container } = render(<MeshRadar />);
+    const { container } = renderWithLanguage(<MeshRadar />);
     const dots = container.querySelectorAll('span.w-2.h-2.rounded-full');
     expect(dots[0].className).toContain('#10b981');
     expect(dots[1].className).toContain('#f59e0b');
@@ -87,7 +87,7 @@ describe('MeshRadar visual snapshot', () => {
   });
 
   it('renders MESH ONLINE badge with green pulse dot', () => {
-    const { container } = render(<MeshRadar />);
+    const { container } = renderWithLanguage(<MeshRadar />);
     const badge = Array.from(container.querySelectorAll('div')).find((d) =>
       d.className.includes('bg-[#10b981]/10'),
     )!;
@@ -101,7 +101,7 @@ describe('MeshRadar visual snapshot', () => {
   });
 
   it('renders node circles with status fill color', () => {
-    const { container } = render(<MeshRadar />);
+    const { container } = renderWithLanguage(<MeshRadar />);
     const circles = container.querySelectorAll('circle');
     // local node (online) fill emerald
     const localCircle = Array.from(circles).find((c) => c.getAttribute('fill') === '#10b981');
@@ -118,7 +118,7 @@ describe('MeshRadar visual snapshot', () => {
   });
 
   it('renders local node with dashed pulse ring', () => {
-    const { container } = render(<MeshRadar />);
+    const { container } = renderWithLanguage(<MeshRadar />);
     const pulseRing = Array.from(container.querySelectorAll('circle')).find((c) =>
       c.getAttribute('stroke-dasharray') === '4 4' && c.getAttribute('fill') === 'transparent',
     );
@@ -126,7 +126,7 @@ describe('MeshRadar visual snapshot', () => {
   });
 
   it('renders links with status stroke color: active green, idle slate, blocked red', () => {
-    const { container } = render(<MeshRadar />);
+    const { container } = renderWithLanguage(<MeshRadar />);
     const lines = container.querySelectorAll('line');
     const active = Array.from(lines).find((l) => l.getAttribute('stroke') === '#10b981');
     const idle = Array.from(lines).find((l) => l.getAttribute('stroke') === '#94a3b8');
@@ -137,7 +137,7 @@ describe('MeshRadar visual snapshot', () => {
   });
 
   it('applies dasharray to idle and blocked links', () => {
-    const { container } = render(<MeshRadar />);
+    const { container } = renderWithLanguage(<MeshRadar />);
     const lines = container.querySelectorAll('line');
     const idle = Array.from(lines).find((l) => l.getAttribute('stroke-dasharray') === '4 4');
     const blocked = Array.from(lines).find((l) => l.getAttribute('stroke-dasharray') === '8 4');
@@ -146,14 +146,14 @@ describe('MeshRadar visual snapshot', () => {
   });
 
   it('renders svg canvas with grab cursor and viewBox', () => {
-    const { container } = render(<MeshRadar />);
+    const { container } = renderWithLanguage(<MeshRadar />);
     const svg = container.querySelector('svg[viewBox="0 0 800 600"]')!;
     expect(svg).toHaveClass('cursor-grab');
     expect(svg).toHaveAttribute('viewBox', '0 0 800 600');
   });
 
   it('renders selected node overlay with accent title and stats', () => {
-    const { container } = render(<MeshRadar />);
+    const { container } = renderWithLanguage(<MeshRadar />);
     const localNode = container.querySelector('g.cursor-pointer')!;
     fireEvent.click(localNode);
     const overlay = container.querySelector('g.info-overlay');
