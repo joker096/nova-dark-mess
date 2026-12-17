@@ -1049,7 +1049,14 @@
     "insertEmoji": "插入 {{emoji}}",
     "selectionActions": "文本选择操作",
     "messagesSelected": "已选择 {{count}} 条消息",
-    "tapMessagesToSelect": "点击消息以选择或取消选择"
+    "tapMessagesToSelect": "点击消息以选择或取消选择",
+    "searchWord": "词：",
+    "matchPosition": "第 {{current}} 条，共 {{total}} 条匹配",
+    "filteredView": "筛选视图",
+    "conversationStream": "在对话流中",
+    "sendNow": "立即发送",
+    "sentScheduledNow": "已立即发送计划消息",
+    "scheduledMessagesCancelled": "已取消计划消息"
   },
   "analytics": {
     "title": "分析仪表板",
