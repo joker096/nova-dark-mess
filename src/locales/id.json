@@ -895,7 +895,8 @@
     "cloudUrlProtocolRequired": "URL cloud harus diawali http:// atau https://",
     "coverTrafficActive": "Lalu lintas penyamaran aktif (baterai {{battery}}%{{charging}}).",
     "coverTrafficPaused": "Lalu lintas penyamaran dijeda untuk menghemat baterai ({{battery}}%).",
-    "chargingSuffix": ", mengisi daya"
+    "chargingSuffix": ", mengisi daya",
+    "backupNow": "Cadangkan Sekarang"
   },
   "profile": {
     "title": "Profil",
@@ -975,7 +976,23 @@
     "scanToAdd": "Pindai untuk menambahkan {{nickname}} ke kontak Anda",
     "qrHeading": "Kode QR untuk {{name}}",
     "phoneRevealHint": "Klik dua kali untuk menampilkan nomor",
-    "phoneHideHint": "Klik dua kali untuk menyembunyikan nomor"
+    "phoneHideHint": "Klik dua kali untuk menyembunyikan nomor",
+    "deviceLinkScanHint": "Pindai QR ini di perangkat baru Anda atau masukkan kode:",
+    "deviceLinkSendLink": "Atau kirim tautan ini ke perangkat baru:",
+    "deviceLinkPasteReply": "Lalu tempel kode balasan yang ditampilkan di perangkat baru.",
+    "deviceLinkComplete": "Selesaikan penautan",
+    "deviceLinkHandshakeCompleteOne": "Jabat tangan selesai — 1 perangkat tertaut.",
+    "deviceLinkHandshakeCompleteMany": "Jabat tangan selesai — {{count}} perangkat tertaut.",
+    "deviceLinkTransferringHistory": "Mentransfer riwayat terenkripsi…",
+    "deviceLinkHistorySynced": "Riwayat disinkronkan ({{chats}} obrolan, {{messages}} pesan)",
+    "deviceLinkCaptureQr": "Ambil QR",
+    "deviceLinkPastePrimaryLink": "Atau tempel tautan yang ditampilkan di perangkat utama Anda:",
+    "deviceLinkCreateReply": "Buat kode balasan",
+    "deviceLinkPasteReplyPrimary": "Tempel kode balasan ini di perangkat utama untuk menyelesaikan penautan:",
+    "deviceLinkReplyCopied": "Kode balasan disalin",
+    "deviceLinkCopyReplyManually": "Salin kode balasan secara manual",
+    "deviceLinkCopyReply": "Salin kode balasan",
+    "deviceLinkSyncHistory": "Sinkronkan riwayat"
   },
   "stories": {
     "title": "Cerita",
@@ -1860,7 +1877,8 @@
   },
   "video": {
     "packetLoss": "Kehilangan paket: {{value}}%",
-    "filter": "Filter: {{value}}"
+    "filter": "Filter: {{value}}",
+    "sharing": "Sedang berbagi layar"
   },
   "audio": {
     "clickToSeek": "Klik untuk mencari",
