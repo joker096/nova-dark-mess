@@ -1,13 +1,17 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { LanguageProvider } from '../../context/LanguageContext';
 import { describe, expect, it, vi } from 'vitest';
 import { TextSelectionMenu } from './TextSelectionMenu';
+
+const renderWithLanguage = (ui: ReactNode) => render(<LanguageProvider>{ui}</LanguageProvider>);
 
 describe('TextSelectionMenu', () => {
   it('exposes copy and translate actions without closing when the menu surface is clicked', () => {
     const onClose = vi.fn();
     const onCopy = vi.fn();
     const onTranslate = vi.fn();
-    render(
+    renderWithLanguage(
       <TextSelectionMenu
         position={{ x: 120, y: 180 }}
         onClose={onClose}
@@ -27,7 +31,7 @@ describe('TextSelectionMenu', () => {
 
   it('closes when the user clicks outside the menu', () => {
     const onClose = vi.fn();
-    render(
+    renderWithLanguage(
       <TextSelectionMenu
         position={{ x: 120, y: 180 }}
         onClose={onClose}
