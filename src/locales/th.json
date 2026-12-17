@@ -1233,7 +1233,8 @@
     "reactionAdded": "เพิ่มรีแอ็กชัน {{emoji}} แล้ว",
     "messageScheduled": "ตั้งเวลาส่งข้อความแล้ว ({{time}})",
     "translatedTo": "แปลเป็น {{language}} แล้ว",
-    "downloadStarted": "เริ่มดาวน์โหลดแล้ว"
+    "downloadStarted": "เริ่มดาวน์โหลดแล้ว",
+    "threadMessageFrom": "ข้อความในเธรดจาก {{name}}"
   },
   "analytics": {
     "title": "แดชบอร์ดวิเคราะห์ข้อมูล",
@@ -1686,7 +1687,8 @@
     "harassment": "การคุกคาม",
     "illegalContent": "เนื้อหาผิดกฎหมาย",
     "messages": "ข้อความ",
-    "sticker": "สติกเกอร์"
+    "sticker": "สติกเกอร์",
+    "unknown": "ไม่ทราบ"
   },
   "meshMap": {
     "title": "แผนที่เมช",
