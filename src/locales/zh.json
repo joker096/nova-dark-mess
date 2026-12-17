@@ -1185,7 +1185,8 @@
     "errorOptionsRequired": "请提供至少2个选项",
     "errorSelectCorrectOption": "请选择测验的正确答案",
     "votesCount_one": "{{count}} 票",
-    "votesCount_other": "{{count}} 票"
+    "votesCount_other": "{{count}} 票",
+    "dismissError": "隐藏错误"
   },
   "location": {
     "shareTitle": "分享位置",
@@ -1365,7 +1366,28 @@
     "now": "现在",
     "later": "时间表",
     "time": "时间",
-    "futureTime": "选择未来的一个时间"
+    "futureTime": "选择未来的一个时间",
+    "description": "在选定时间自动发送",
+    "messagePreview": "消息预览",
+    "voiceMessage": "语音消息",
+    "chooseDeliveryTime": "选择发送时间",
+    "in5Seconds": "5 秒后",
+    "demo": "演示",
+    "quickDeliveryTest": "快速发送测试",
+    "in15Minutes": "15 分钟后",
+    "shortDelay": "短暂延迟",
+    "tonightAt": "今晚 21:00",
+    "eveningReminder": "晚间提醒",
+    "tomorrowAt": "明天 09:00",
+    "morningFollowUp": "早间提醒",
+    "customDateTime": "自定义日期和时间",
+    "date": "日期",
+    "scheduleMessage": "定时发送消息",
+    "in5SecondsLabel": "5 秒后",
+    "in15MinutesLabel": "15 分钟后",
+    "tonightLabel": "今晚 21:00",
+    "tomorrowLabel": "明天 09:00",
+    "atTime": "{{date}} {{time}}"
   },
   "chats": {
     "joinRequestNotice": "{{who}} 想要加入",
@@ -1733,5 +1755,12 @@
     "previous": "上一项媒体",
     "next": "下一项媒体",
     "viewInChat": "在聊天中查看"
+  },
+  "navigation": {
+    "primary": "主导航"
+  },
+  "video": {
+    "packetLoss": "丢包率：{{value}}%",
+    "filter": "滤镜：{{value}}"
   }
 }
