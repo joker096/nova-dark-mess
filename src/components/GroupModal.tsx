@@ -192,7 +192,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
         if (onGroupCreated) onGroupCreated(groupId);
         setActiveTab('members');
       }
-    } catch (err) {
+    } catch {
       setErrorMsg(t('group.createFailed'));
     } finally {
       setIsCreating(false);
@@ -242,7 +242,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
       localStorage.setItem(`anon_group_${groupId}`, JSON.stringify(groupData));
       
       setSuccessMsg(t('group.memberRemovedAndKeyRotated'));
-    } catch (err) {
+    } catch {
       setErrorMsg(t('group.removeMemberFailed'));
     } finally {
       setIsRotating(false);
@@ -260,7 +260,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
         message
       );
       setSuccessMsg(t('group.messageSent'));
-    } catch (err) {
+    } catch {
       setErrorMsg(t('group.sendFailed'));
     }
   };
@@ -276,7 +276,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
       );
       setSession(newSession);
       setSuccessMsg(t('group.keyRotated', { count: result.delivered.length }));
-    } catch (err) {
+    } catch {
       setErrorMsg(t('group.rotateFailed'));
     } finally {
       setIsRotating(false);
