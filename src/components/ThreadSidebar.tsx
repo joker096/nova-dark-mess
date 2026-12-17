@@ -50,7 +50,7 @@ export const ThreadSidebar: React.FC<ThreadSidebarProps> = ({
     const explicitAvatar = msg.avatar;
     if (msg.senderId === 'me') {
       return {
-        name: t('chat.you'),
+        name: t('common.you'),
         avatar: accountAvatar || '',
         initials: accountDisplayName?.slice(0, 2).toUpperCase() || 'ME',
       };
@@ -81,12 +81,12 @@ export const ThreadSidebar: React.FC<ThreadSidebarProps> = ({
   const getMessageContent = (msg: ChatMessage) => {
     if (msg.text) return msg.text;
     if (msg.voiceNote) return t('chat.voiceMessage');
-    if (msg.images && msg.images.length > 0) return t('chat.photo');
-    if (msg.document) return t('chat.file');
-    if (msg.file) return msg.file.name || t('chat.file');
-    if (msg.poll) return t('chat.poll');
-    if (msg.location) return t('chat.location');
-    if (msg.sticker) return t('chat.sticker');
+    if (msg.images && msg.images.length > 0) return t('common.photo');
+    if (msg.document) return t('common.file');
+    if (msg.file) return msg.file.name || t('common.file');
+    if (msg.poll) return t('common.poll');
+    if (msg.location) return t('common.location');
+    if (msg.sticker) return t('common.sticker');
     return '';
   };
 
@@ -181,7 +181,7 @@ export const ThreadSidebar: React.FC<ThreadSidebarProps> = ({
           <MessageSquare className="w-5 h-5 text-[var(--nova-accent-color)]" />
           <h2 className="font-semibold text-[15px] text-[var(--nova-text-primary)] truncate">{t('chat.thread')}</h2>
         </div>
-        <span className="text-[11px] text-[#8c919d]">{threadMessages.length} {t('chat.messages')}</span>
+        <span className="text-[11px] text-[#8c919d]">{threadMessages.length} {t('common.messages')}</span>
       </header>
 
       {/* Root Message Preview */}
