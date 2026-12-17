@@ -1056,7 +1056,8 @@
     "conversationStream": "In gespreksstroom",
     "sendNow": "Nu verzenden",
     "sentScheduledNow": "Gepland bericht nu verzonden",
-    "scheduledMessagesCancelled": "Geplande berichten geannuleerd"
+    "scheduledMessagesCancelled": "Geplande berichten geannuleerd",
+    "replyCancelled": "Antwoord geannuleerd"
   },
   "analytics": {
     "title": "Analytics-dashboard",
