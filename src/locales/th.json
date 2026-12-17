@@ -1007,7 +1007,17 @@
     "translation": "Translation",
     "translateFailed": "Translation failed",
     "dismiss": "Dismiss",
-    "newConversation": "แชตใหม่"
+    "newConversation": "แชตใหม่",
+    "offlineSendPending": "คุณออฟไลน์อยู่ ข้อความจะถูกส่งเมื่อเชื่อมต่ออีกครั้ง",
+    "suggested": "แนะนำ:",
+    "noWordsFound": "ไม่พบคำในแชตนี้",
+    "noSearchMatches": "ไม่มีข้อความที่ตรงกับ “{{query}}” ลองค้นหาแบบอื่น",
+    "releaseToCancel": "ปล่อยเพื่อยกเลิก",
+    "userRecordingAudio": "{{name}} กำลังบันทึกเสียง",
+    "userTyping": "{{name}} กำลังพิมพ์",
+    "selectDeselectHint": "แตะข้อความเพื่อเลือกหรือยกเลิกการเลือก",
+    "attachmentReadyToSend": "พร้อมส่งไปพร้อมกับข้อความของคุณ",
+    "thread": "เธรด"
   },
   "analytics": {
     "title": "แดชบอร์ดวิเคราะห์ข้อมูล",
