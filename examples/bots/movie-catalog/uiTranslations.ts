@@ -748,7 +748,7 @@ export function getMovieCatalogUiText(key: UiKey, language: string, values: UiVa
   const locale = (language || 'en').split('-')[0].toLowerCase();
   const index = MOVIE_CATALOG_UI_KEYS.indexOf(key);
   const template = (UI_COPY[locale] ?? UI_COPY.en)[index] ?? UI_COPY.en[index];
-  return template.replace(/{{(\\w+)}}/g, (_match, name: string) => values[name] ?? '');
+  return template.replace(/{{(\w+)}}/g, (_match, name: string) => values[name] ?? '');
 }
 
 export function getMovieCatalogUiLanguages(): string[] {

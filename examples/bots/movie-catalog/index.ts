@@ -1320,7 +1320,7 @@ const movieCatalogBot: BotModule = {
           if (results.length === 0) {
             await ctx.sendMessage(chatId,
               `🔍 <b>${ui('searchNoResults', lang, { query })}</b>\n\n${ui('tryDifferent', lang)}`,
-              { keyboard: [[{ text: `🔍 ${ui('searchAgain', lang)}`, callback_data: 'search' }, { text: '🏠 Main Menu', callback_data: 'main_menu' }]] }
+              { keyboard: [[{ text: `🔍 ${ui('searchAgain', lang)}`, callback_data: 'search' }, { text: `🏠 ${ui('mainMenu', lang)}`, callback_data: 'main_menu' }]] }
             );
             return;
           }
@@ -1613,7 +1613,7 @@ const movieCatalogBot: BotModule = {
           const genre = data.split(':')[1];
           const movies = getMoviesByGenre(genre);
           if (movies.length === 0) {
-            await ctx.answerCallbackQuery(queryId, { text: `No movies found for ${genre}`, showAlert: true });
+            await ctx.answerCallbackQuery(queryId, { text: ui('noMoviesForGenre', lang, { genre }), showAlert: true });
             return;
           }
           const keyboard: any[][] = movies.map(m => [
