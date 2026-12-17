@@ -88,7 +88,11 @@
     "enable": "Olanak vermek",
     "notInstalled": "Bot yüklü değil. Lütfen önce yükleyin.",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "installFailed": "Bot yüklenemedi",
+    "createFailed": "Yerel bot oluşturulamadı",
+    "invalidManifest": "Geçersiz bot bildirim dosyası",
+    "readFileFailed": "Dosya okunamadı"
   },
   "moderation": {
     "title": "Moderasyon ve itirazlar",
@@ -715,7 +719,20 @@
     "driveRestoreSuccess": "Yedek geri yüklendi",
     "driveRestoreError": "Geri yükleme başarısız: {{error}}",
     "driveDeleteSuccess": "Yedek silindi",
-    "driveDeleteError": "Silme başarısız: {{error}}"
+    "driveDeleteError": "Silme başarısız: {{error}}",
+    "cloudUrlInvalid": "Bulut URL'si http:// veya https:// ile başlamalıdır",
+    "backupCloudUploaded": "Şifrelenmiş yedek buluta yüklendi",
+    "backupExported": "Yedek dışa aktarıldı",
+    "cloudBackupUrlRequired": "Önce bulut yedekleme URL'sini girin",
+    "cloudBackupDownloaded": "Buluttan {{size}} KB indirildi",
+    "backupDownloadFailed": "Yedek indirilemedi",
+    "backupFileRequired": "Bir .nova-backup dosyası seçin",
+    "invalidBackupFile": "Bu bir .nova-backup dosyası değil",
+    "backupImported": "Yedek içe aktarıldı",
+    "backupImportFailed": "Yedek içe aktarılamadı",
+    "totpSecretMissing": "TOTP gizli anahtarı yok",
+    "twoFactorActivated": "İki faktörlü kimlik doğrulama etkinleştirildi",
+    "invalidTotpCode": "Geçersiz kimlik doğrulama kodu"
   },
   "profile": {
     "title": "Profil",
