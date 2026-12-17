@@ -927,7 +927,23 @@
     "scanToAdd": "Scan to add {{nickname}} to your contact list",
     "qrHeading": "QR code for {{name}}",
     "phoneRevealHint": "Double-click to reveal",
-    "phoneHideHint": "Double-click to hide"
+    "phoneHideHint": "Double-click to hide",
+    "deviceLinkScanHint": "Scan this QR on your new device, or enter code:",
+    "deviceLinkSendLink": "Or send this link to the new device:",
+    "deviceLinkPasteReply": "Then paste the reply code shown on the new device.",
+    "deviceLinkComplete": "Complete linking",
+    "deviceLinkHandshakeCompleteOne": "Handshake complete — 1 device linked.",
+    "deviceLinkHandshakeCompleteMany": "Handshake complete — {{count}} devices linked.",
+    "deviceLinkTransferringHistory": "Transferring encrypted history…",
+    "deviceLinkHistorySynced": "History synced ({{chats}} chats, {{messages}} messages)",
+    "deviceLinkCaptureQr": "Capture QR",
+    "deviceLinkPastePrimaryLink": "Or paste the link shown on your primary device:",
+    "deviceLinkCreateReply": "Create reply code",
+    "deviceLinkPasteReplyPrimary": "Paste this reply code on the primary device to finish linking:",
+    "deviceLinkReplyCopied": "Reply code copied",
+    "deviceLinkCopyReplyManually": "Copy the reply code manually",
+    "deviceLinkCopyReply": "Copy reply code",
+    "deviceLinkSyncHistory": "Sync history stream"
   },
   "settings": {
     "biometricUnlock": "Fingerprint unlock",
@@ -1200,7 +1216,8 @@
     "cloudUrlProtocolRequired": "Cloud URL must start with http:// or https://",
     "coverTrafficActive": "Cover traffic active (battery {{battery}}%{{charging}}).",
     "coverTrafficPaused": "Cover traffic paused to save battery ({{battery}}%).",
-    "chargingSuffix": ", charging"
+    "chargingSuffix": ", charging",
+    "backupNow": "Backup Now"
   },
   "wallpaper": {
     "title": "Chat Wallpaper",
@@ -1860,7 +1877,8 @@
   },
   "video": {
     "packetLoss": "Packet loss: {{value}}%",
-    "filter": "Filter: {{value}}"
+    "filter": "Filter: {{value}}",
+    "sharing": "Sharing"
   },
   "audio": {
     "clickToSeek": "Click to seek",
