@@ -113,7 +113,8 @@
     "continueInstall": "Yüklemeye devam et",
     "localDefaultName": "Yerel Bot",
     "commands": "Bot komutları",
-    "savePermissions": "İzinleri kaydet"
+    "savePermissions": "İzinleri kaydet",
+    "callbackAction": "Gönderir: {{action}}"
   },
   "moderation": {
     "title": "Moderasyon ve itirazlar",
