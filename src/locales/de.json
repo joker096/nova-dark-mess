@@ -1159,7 +1159,8 @@
     "conversationStream": "Im Gesprächsverlauf",
     "sendNow": "Jetzt senden",
     "sentScheduledNow": "Geplante Nachricht jetzt gesendet",
-    "scheduledMessagesCancelled": "Geplante Nachrichten abgebrochen"
+    "scheduledMessagesCancelled": "Geplante Nachrichten abgebrochen",
+    "replyCancelled": "Antwort abgebrochen"
   },
   "analytics": {
     "title": "Analysten-Dashboard",
