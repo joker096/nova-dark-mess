@@ -88,7 +88,11 @@
     "enable": "Włącz",
     "notInstalled": "Bot nie jest zainstalowany. Najpierw go zainstaluj.",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "installFailed": "Nie udało się zainstalować bota",
+    "createFailed": "Nie udało się utworzyć lokalnego bota",
+    "invalidManifest": "Nieprawidłowy plik manifestu bota",
+    "readFileFailed": "Nie udało się odczytać pliku"
   },
   "moderation": {
     "title": "Moderacja i odwołania",
@@ -636,7 +640,20 @@
     "driveRestoreSuccess": "Przywrócono kopię zapasową",
     "driveRestoreError": "Przywracanie nie powiodło się: {{error}}",
     "driveDeleteSuccess": "Usunięto kopię zapasową",
-    "driveDeleteError": "Usuwanie nie powiodło się: {{error}}"
+    "driveDeleteError": "Usuwanie nie powiodło się: {{error}}",
+    "cloudUrlInvalid": "Adres chmury musi zaczynać się od http:// lub https://",
+    "backupCloudUploaded": "Zaszyfrowana kopia zapasowa przesłana do chmury",
+    "backupExported": "Wyeksportowano kopię zapasową",
+    "cloudBackupUrlRequired": "Najpierw podaj adres kopii zapasowej w chmurze",
+    "cloudBackupDownloaded": "Pobrano {{size}} KB z chmury",
+    "backupDownloadFailed": "Nie udało się pobrać kopii zapasowej",
+    "backupFileRequired": "Wybierz plik .nova-backup",
+    "invalidBackupFile": "To nie jest plik .nova-backup",
+    "backupImported": "Zaimportowano kopię zapasową",
+    "backupImportFailed": "Nie udało się zaimportować kopii zapasowej",
+    "totpSecretMissing": "Brak sekretu TOTP",
+    "twoFactorActivated": "Włączono uwierzytelnianie dwuskładnikowe",
+    "invalidTotpCode": "Nieprawidłowy kod uwierzytelniający"
   },
   "profile": {
     "title": "Profil",
