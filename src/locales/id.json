@@ -1623,9 +1623,9 @@
     "tagline": "Pesan aman dan indah"
   },
   "botReports": {
-    "empty": "You have not reported any bots yet",
-    "submitted": "Thanks, your report was saved on this device",
-    "oneDay": "Last 24 hours"
+    "empty": "Anda belum melaporkan bot apa pun",
+    "submitted": "Terima kasih, laporan Anda tersimpan di perangkat ini",
+    "oneDay": "24 jam terakhir"
   },
   "foldersObj": {
     "title": "Folder Chat",
