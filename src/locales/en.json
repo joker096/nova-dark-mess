@@ -525,7 +525,28 @@
     },
     "insertMode": "Insert, don't send",
     "insertModeHint": "Tap a sticker to put it in the text field instead of sending it",
-    "packs": "Sticker packs",
+    "packs": {
+      "animalsMemes": {
+        "name": "Animals & Memes",
+        "description": "Cute animals and meme faces"
+      },
+      "basicEmotions": {
+        "name": "Basic Emotions",
+        "description": "Essential face emotions"
+      },
+      "holidays": {
+        "name": "Holidays",
+        "description": "Festive and seasonal"
+      },
+      "reactions": {
+        "name": "Reactions",
+        "description": "Hand gesture reactions"
+      },
+      "workIt": {
+        "name": "Work & IT",
+        "description": "Tech, office and productivity"
+      }
+    },
     "gifResults": "GIF search results",
     "noGifsFound": "No GIFs found for \"{query}\"",
     "noGifsCategory": "No GIFs in this category",
