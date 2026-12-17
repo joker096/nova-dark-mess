@@ -524,7 +524,8 @@
     "stopScreenShare": "Dừng chia sẻ màn hình",
     "videoFilterCurrent": "Bộ lọc video (hiện tại: {{filter}})",
     "ipHiddenViaRelay": "IP được ẩn qua bộ chuyển tiếp TURN",
-    "directP2pIpVisible": "P2P trực tiếp (IP hiển thị)"
+    "directP2pIpVisible": "P2P trực tiếp (IP hiển thị)",
+    "screenSharing": "Chia sẻ màn hình"
   },
   "wallpaper": {
     "title": "Nền trò chuyện",
