@@ -681,7 +681,8 @@
     "stopAndPreview": "Stop and preview",
     "sendNow": "Send now",
     "recordingFailed": "Voice recording failed",
-    "microphoneUnavailable": "Microphone unavailable"
+    "microphoneUnavailable": "Microphone unavailable",
+    "reRecord": "Записати голосове повідомлення ще раз"
   },
   "videoCall": {
     "title": "Вiдеозв'язок",
@@ -704,7 +705,9 @@
     "addParticipant": "Додати учасника",
     "screenShare": "Демонстрацiя екрану",
     "record": "Запис",
-    "stopRecording": "Зупинити запис"
+    "stopRecording": "Зупинити запис",
+    "connectionFailed": "Не вдалося встановити з’єднання",
+    "cameraPreview": "Попередній перегляд із вашої камери"
   },
   "wallpaper": {
     "title": "Облiйки чату",
