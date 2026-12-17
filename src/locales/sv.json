@@ -25,7 +25,8 @@
       "siteId": "Webbplats-ID",
       "pubkey": "Offentlig nyckel",
       "snippet": "Bädda in kodavsnitt",
-      "dnd": "Stör ej"
+      "dnd": "Stör ej",
+      "defaultGreeting": "Hej! Hur kan jag hjälpa till?"
     },
     "actionCloseThread": "Stäng tråden",
     "actionBlockGuest": "Blockera gäst",
