@@ -85,7 +85,7 @@ function createPermissionsKeyboard(selected: BotPermissionName[] = [], lang: str
   ALL_PERMISSIONS.forEach(perm => {
     const isSelected = selected.includes(perm);
     keyboard.push([{ 
-      text: `${isSelected ? '✅' : '☐'} ${perm}`, 
+      text: `${isSelected ? '✅' : '☐'} ${getPermissionLabel(perm, lang)}`, 
       callback_data: `perm_toggle:${perm}` 
     }]);
   });
@@ -93,6 +93,11 @@ function createPermissionsKeyboard(selected: BotPermissionName[] = [], lang: str
   // `perm_done` installs the drafted manifest (see the newbot flow).
   keyboard.push([{ text: `⬅️ ${ui('back', lang)}`, callback_data: 'newbot_cancel' }]);
   return keyboard;
+}
+
+function getPermissionLabel(permission: BotPermissionName, lang: string): string {
+  const keys: Record<BotPermissionName, Parameters<typeof ui>[0]> = { send_messages: 'permSendMessages', read_messages: 'permReadMessages', inline_keyboard: 'permInlineKeyboard', media: 'permMedia', mention_only: 'permMentionOnly' };
+  return ui(keys[permission], lang);
 }
 
 function formatBotInfo(bot: InstalledBot, lang: string = 'en'): string {
@@ -289,7 +294,7 @@ const novafatherBot: BotModule = {
           state.pendingAction.type = 'newbot_perms';
           await saveUserState(ctx, userId, state);
           await ctx.editMessage(chat.id, messageId,
-            '➕ <b>Create New Bot</b>\n\nSelect <b>permissions</b>, then tap Done:\n\n<i>Tap to toggle</i>',
+            ui('permissionsPrompt', lang),
             { keyboard: createPermissionsKeyboard(state.pendingAction.data.permissions, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -352,7 +357,7 @@ const novafatherBot: BotModule = {
             state.pendingAction.data.permissions = perms;
             await saveUserState(ctx, userId, state);
             await ctx.editMessage(chat.id, messageId,
-              '➕ <b>Create New Bot</b>\n\nSelect <b>permissions</b>, then tap Done:\n\n<i>Tap to toggle</i>',
+              ui('permissionsPrompt', lang),
               { keyboard: createPermissionsKeyboard(perms, lang) }
             );
           }
@@ -365,33 +370,12 @@ const novafatherBot: BotModule = {
             await ctx.answerCallbackQuery(queryId);
             return;
           }
-          const draft = state.pendingAction.data;
-          state.pendingAction = undefined;
-          try {
-            const installed = await ctx.installBotFromDraft({
-              entryPoint: draft.entryPoint ?? '',
-              name: draft.name ?? '',
-              username: draft.username ?? '',
-              description: draft.description,
-              commands: draft.commands,
-              permissions: draft.permissions ?? [],
-            });
-            state.bots = await ctx.listBots();
-            await saveUserState(ctx, userId, state);
-            await ctx.editMessage(chat.id, messageId,
-              `✅ <b>Bot installed</b>\n\n<b>${installed.manifest.name}</b> (@${installed.manifest.username})\n<b>Module:</b> <code>${installed.manifest.entryPoint}</code>\n\nThe module runs locally after the app reloads. Manage it with /mybots.`,
-              { keyboard: createMainKeyboard(lang) }
-            );
-            await ctx.answerCallbackQuery(queryId, { text: 'Bot installed' });
-          } catch (error) {
-            const message = error instanceof Error ? error.message : 'Could not install the bot';
-            await saveUserState(ctx, userId, state);
-            await ctx.editMessage(chat.id, messageId,
-              `❌ <b>Not installed</b>\n\n${message}`,
-              { keyboard: createMainKeyboard(lang) }
-            );
-            await ctx.answerCallbackQuery(queryId, { text: 'Install failed', showAlert: true });
-          }
+          // Confirm permissions first; the next text update supplies the bundled module path.
+          await saveUserState(ctx, userId, state);
+          await ctx.editMessage(chat.id, messageId, ui('entryPointPrompt', lang), {
+            keyboard: [[{ text: `❌ ${ui('cancel', lang)}`, callback_data: 'newbot_cancel' }]],
+          });
+          await ctx.answerCallbackQuery(queryId);
           return;
         }
 
@@ -553,7 +537,7 @@ async function startNewBot(
   state.pendingAction = { type: 'newbot_name', data: { permissions: [] } };
   await saveUserState(ctx, userId, state);
   await ctx.sendMessage(chatId,
-    '➕ <b>Create New Bot</b>\n\nEnter the bot\'s <b>name</b>.\n\n<i>The bot is installed as a manifest: its code module must already be bundled in the app or arrive with the manifest. Nothing is downloaded and no key is created here.</i>',
+    ui('newBotNamePrompt', lang),
     { keyboard: [[{ text: `❌ ${ui('cancel', lang)}`, callback_data: 'newbot_cancel' }]] }
   );
 }
@@ -572,14 +556,14 @@ async function handlePendingAction(
 
   if (action.type === 'newbot_name') {
     if (!text.trim()) {
-      await ctx.sendMessage(chatId, '❌ Name cannot be empty. Enter the bot name:');
+      await ctx.sendMessage(chatId, ui('nameRequired', lang));
       return;
     }
     action.data.name = text.slice(0, 64);
     action.type = 'newbot_username';
     await saveUserState(ctx, userId, state);
     await ctx.sendMessage(chatId,
-      `➕ <b>Create New Bot</b>\n\nEnter the bot's <b>username</b> (a-z, 0-9, _, must end with "bot"):\n\n<i>Example: movie_catalog_bot</i>`,
+      ui('usernamePrompt', lang),
       { keyboard: [[{ text: `❌ ${ui('cancel', lang)}`, callback_data: 'newbot_cancel' }]] }
     );
     return;
@@ -589,7 +573,7 @@ async function handlePendingAction(
     // Same rule the manifest validator applies (isValidBotUsername).
     if (!/^[a-z][a-z0-9_]{2,31}bot$/.test(text.toLowerCase())) {
       await ctx.sendMessage(chatId,
-        '❌ Invalid username. 5-32 chars, a-z/0-9/_, must end with "bot".',
+        ui('usernameInvalid', lang),
         { keyboard: [[{ text: `❌ ${ui('cancel', lang)}`, callback_data: 'newbot_cancel' }]] }
       );
       return;
@@ -598,9 +582,9 @@ async function handlePendingAction(
     action.type = 'newbot_desc';
     await saveUserState(ctx, userId, state);
     await ctx.sendMessage(chatId,
-      `➕ <b>Create New Bot</b>\n\nEnter a <b>description</b> (optional), or skip:`,
+      ui('descriptionPrompt', lang),
       { keyboard: [
-        [{ text: 'Skip', callback_data: 'newbot_skip_desc' }],
+        [{ text: ui('skip', lang), callback_data: 'newbot_skip_desc' }],
         [{ text: `❌ ${ui('cancel', lang)}`, callback_data: 'newbot_cancel' }],
       ]}
     );
@@ -612,7 +596,7 @@ async function handlePendingAction(
     action.type = 'newbot_perms';
     await saveUserState(ctx, userId, state);
     await ctx.sendMessage(chatId,
-      `➕ <b>Create New Bot</b>\n\nSelect <b>permissions</b>, then tap Done:\n\n<i>Tap to toggle</i>`,
+      ui('permissionsPrompt', lang),
       { keyboard: createPermissionsKeyboard(action.data.permissions, lang) }
     );
     return;
@@ -624,7 +608,7 @@ async function handlePendingAction(
     // main-menu callback.
     const entryPoint = text.trim().slice(0, 256);
     if (!entryPoint) {
-      await ctx.sendMessage(chatId, '❌ Entry module cannot be empty. Send it again:');
+      await ctx.sendMessage(chatId, ui('entryPointRequired', lang));
       return;
     }
     const draft = { ...action.data, entryPoint };
@@ -641,13 +625,13 @@ async function handlePendingAction(
       state.bots = await ctx.listBots();
       await saveUserState(ctx, userId, state);
       await ctx.sendMessage(chatId,
-        `✅ <b>Bot installed</b>\n\n<b>${installed.manifest.name}</b> (@${installed.manifest.username})\n<b>Module:</b> <code>${installed.manifest.entryPoint}</code>\n\nManage it with /mybots.`,
+        ui('installSuccess', lang, { name: installed.manifest.name, username: installed.manifest.username, module: installed.manifest.entryPoint })`,
         { keyboard: createMainKeyboard(lang) }
       );
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Could not install the bot';
       await saveUserState(ctx, userId, state);
-      await ctx.sendMessage(chatId, `❌ <b>Not installed</b>\n\n${message}`, {
+      await ctx.sendMessage(chatId, ui('installError', lang, { message }), {
         keyboard: createMainKeyboard(lang),
       });
     }
