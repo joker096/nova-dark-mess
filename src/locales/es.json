@@ -25,7 +25,8 @@
       "siteId": "ID del sitio",
       "pubkey": "Clave pública",
       "snippet": "Fragmento para insertar",
-      "dnd": "No molestar"
+      "dnd": "No molestar",
+      "defaultGreeting": "¡Hola! ¿En qué puedo ayudarte?"
     },
     "actionCloseThread": "Cerrar hilo",
     "actionBlockGuest": "Bloquear invitado",
