@@ -2427,7 +2427,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       className="flex-1 py-1.5 rounded-xl bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/30 text-[var(--nova-accent-color)] text-[11px] font-medium hover:bg-[var(--nova-accent-color)]/20 transition active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       <Upload className="w-3.5 h-3.5" />
-                      Backup Now
+                      {t('settings.backupNow')}
                     </button>
                     <button
                       onClick={handleGDriveRefresh}
