@@ -790,7 +790,8 @@
     "coverTrafficActive": "カバートラフィック有効（バッテリー {{battery}}%{{charging}}）。",
     "coverTrafficPaused": "バッテリー節約のためカバートラフィックを一時停止中（{{battery}}%）。",
     "chargingSuffix": "、充電中",
-    "backupNow": "今すぐバックアップ"
+    "backupNow": "今すぐバックアップ",
+    "relayQueueRotationHint": "キューは毎週リレー間で切り替わり、単一の運営者が連絡先の履歴全体を把握できないようにします。"
   },
   "profile": {
     "title": "プロフィール",
