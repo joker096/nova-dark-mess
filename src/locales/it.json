@@ -1289,7 +1289,28 @@
     "clearGifSearch": "Cancella ricerca GIF",
     "sizeSmall": "Adesivi piccoli",
     "sizeMedium": "Adesivi medi",
-    "sizeLarge": "Adesivi grandi"
+    "sizeLarge": "Adesivi grandi",
+    "new": "Nuovo",
+    "insertEmoji": "Inserisci {emoji}",
+    "importedStickerCount": "Numero di adesivi: {count}",
+    "gifCategories": {
+      "trending": "Di tendenza",
+      "reactions": "Reazioni",
+      "celebrate": "Festeggia",
+      "love": "Amore",
+      "funny": "Divertente",
+      "animals": "Animali",
+      "gaming": "Videogiochi",
+      "anime": "Anime",
+      "memes": "Meme"
+    },
+    "categories": {
+      "animals": "Animali",
+      "emotions": "Emozioni",
+      "holidays": "Festività",
+      "reactions": "Reazioni",
+      "work": "Lavoro"
+    }
   },
   "poll": {
     "title": "Sondaggio",
