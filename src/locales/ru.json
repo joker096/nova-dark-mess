@@ -364,7 +364,9 @@
     "noGifsCategory": "В этой категории нет GIF",
     "configureGiphy": "Настроить Giphy API Key",
     "configureTenor": "Настроить Tenor API Key",
-    "apiKeyPlaceholder": "Введите API ключ (получить на developers.giphy.com)"
+    "apiKeyPlaceholder": "Введите API ключ (получить на developers.giphy.com)",
+    "clearSearch": "Очистить поиск стикеров",
+    "clearGifSearch": "Очистить поиск GIF"
   },
   "poll": {
     "title": "Опрос",
@@ -1182,7 +1184,11 @@
     "viewAvatar": "Просмотреть фото профиля",
     "noFiles": "Нет общих файлов",
     "noLinks": "Нет общих ссылок",
-    "noVoice": "Нет голосовых сообщений"
+    "noVoice": "Нет голосовых сообщений",
+    "qrCode": "QR-код",
+    "qrUnavailable": "QR-код недоступен. Закройте окно и попробуйте ещё раз.",
+    "scanToAdd": "Отсканируйте код, чтобы добавить {{nickname}} в контакты",
+    "qrHeading": "QR-код пользователя {{name}}"
   },
   "stories": {
     "title": "Истории",
@@ -1406,7 +1412,11 @@
     "openDirectChat": "Открыть личный чат",
     "fileUnavailableOnDevice": "Файл недоступен на этом устройстве",
     "jumpToLatest": "Перейти к последнему сообщению",
-    "clickToJump": "Нажмите, чтобы перейти"
+    "clickToJump": "Нажмите, чтобы перейти",
+    "insertEmoji": "Вставить {{emoji}}",
+    "selectionActions": "Действия с выделенным текстом",
+    "messagesSelected": "Выбрано сообщений: {{count}}",
+    "tapMessagesToSelect": "Нажмите на сообщения, чтобы выбрать или снять выбор"
   },
   "chats": {
     "joinRequestNotice": "{{who}} просит вступить",
