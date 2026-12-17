@@ -624,7 +624,19 @@
     "driveRefreshBackups": "백업 새로고침",
     "driveBackups": "백업",
     "driveRestore": "백업 복원",
-    "driveNoBackups": "아직 백업이 없습니다"
+    "driveNoBackups": "아직 백업이 없습니다",
+    "driveConnectSuccess": "Google Drive에 연결했습니다",
+    "driveConnectError": "연결 실패: {{error}}",
+    "driveDisconnectSuccess": "Google Drive 연결을 해제했습니다",
+    "driveDisconnectError": "연결 해제 실패: {{error}}",
+    "driveBackupSuccess": "백업을 업로드했습니다",
+    "driveBackupError": "백업 실패: {{error}}",
+    "driveRefreshSuccess": "백업 목록을 새로 고쳤습니다",
+    "driveRefreshError": "새로 고침 실패: {{error}}",
+    "driveRestoreSuccess": "백업을 복원했습니다",
+    "driveRestoreError": "복원 실패: {{error}}",
+    "driveDeleteSuccess": "백업을 삭제했습니다",
+    "driveDeleteError": "삭제 실패: {{error}}"
   },
   "profile": {
     "title": "프로필",
