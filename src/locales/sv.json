@@ -823,7 +823,9 @@
     "qrCode": "QR-kod",
     "qrUnavailable": "QR-koden är inte tillgänglig. Stäng och försök igen.",
     "scanToAdd": "Skanna för att lägga till {{nickname}} i dina kontakter",
-    "qrHeading": "QR-kod för {{name}}"
+    "qrHeading": "QR-kod för {{name}}",
+    "phoneRevealHint": "Dubbelklicka för att visa numret",
+    "phoneHideHint": "Dubbelklicka för att dölja numret"
   },
   "stories": {
     "title": "Berättelser",
