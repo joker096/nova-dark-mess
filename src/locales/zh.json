@@ -616,7 +616,15 @@
     "notificationNone": "无",
     "fontSmall": "小",
     "fontMedium": "中",
-    "fontLarge": "大"
+    "fontLarge": "大",
+    "driveConnect": "连接 Google 云端硬盘",
+    "driveConnecting": "正在连接…",
+    "driveConnected": "已连接",
+    "drivePassphraseMin": "密码短语（至少 8 个字符）",
+    "driveRefreshBackups": "刷新备份",
+    "driveBackups": "备份",
+    "driveRestore": "恢复备份",
+    "driveNoBackups": "暂无备份"
   },
   "profile": {
     "title": "公司简介",
