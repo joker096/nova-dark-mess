@@ -887,7 +887,9 @@
     "deviceLinkCopyReplyManually": "返信コードを手動でコピーしてください",
     "deviceLinkCopyReply": "返信コードをコピー",
     "deviceLinkSyncHistory": "履歴を同期",
-    "compareSafetyNumber": "この安全番号を連絡先の番号と照合してください："
+    "compareSafetyNumber": "この安全番号を連絡先の番号と照合してください：",
+    "safetyMatch": "一致",
+    "safetyMismatch": "不一致"
   },
   "stories": {
     "title": "ストーリー",
