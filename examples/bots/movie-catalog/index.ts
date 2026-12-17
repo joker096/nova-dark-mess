@@ -1518,12 +1518,8 @@ const movieCatalogBot: BotModule = {
 
         if (data.startsWith('popular_page:')) {
           const parts = data.split(':');
-          const page = parseInt(parts[1], 10);
-          const filters: { year?: string; rating?: number } = {};
-          if (parts[2] === 'filter') {
-            if (parts[3] === 'year' && parts[4] !== 'all') filters.year = parts[4];
-            if (parts[3] === 'rating' && parts[4] !== 'all') filters.rating = parseFloat(parts[4]);
-          }
+          const page = Math.max(0, parseInt(parts[1], 10) || 0);
+          const filters = parseMovieFilters(parts[2], parts[3]);
           await ctx.editMessage(chat.id, messageId,
             `🎬 <b>${ui('popularTitle', lang)}</b>\n\n${ui('popularIntro', lang)}`,
             { keyboard: createPopularKeyboard(page, filters, lang) }
@@ -1534,13 +1530,18 @@ const movieCatalogBot: BotModule = {
 
         if (data.startsWith('popular_filter:')) {
           const parts = data.split(':');
-          const page = parseInt(parts[1], 10);
-          const filters: { year?: string; rating?: number } = {};
-          if (parts[2] === 'year' && parts[3] !== 'all') filters.year = parts[3];
-          if (parts[2] === 'rating' && parts[3] !== 'all') filters.rating = parseFloat(parts[3]);
+          let filters: MovieFilters;
+          // Keep compatibility with buttons rendered by the previous release.
+          if (parts[1] === 'year') {
+            filters = parseMovieFilters(parts[2]);
+          } else if (parts[1] === 'rating') {
+            filters = parseMovieFilters(undefined, parts[2]);
+          } else {
+            filters = parseMovieFilters(parts[2], parts[3]);
+          }
           await ctx.editMessage(chat.id, messageId,
             `🎬 <b>${ui('popularTitle', lang)}</b>\n\n${ui('popularIntro', lang)}`,
-            { keyboard: createPopularKeyboard(page, filters, lang) }
+            { keyboard: createPopularKeyboard(0, filters, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
           return;
@@ -1558,16 +1559,13 @@ const movieCatalogBot: BotModule = {
 
         if (data.startsWith('search_page:')) {
           const parts = data.split(':');
-          const page = parseInt(parts[1], 10);
-          const query = decodeURIComponent(parts[2]);
-          const filters: { year?: string; rating?: number } = {};
-          if (parts[3] === 'filter') {
-            if (parts[4] === 'year' && parts[5] !== 'all') filters.year = parts[5];
-            if (parts[4] === 'rating' && parts[5] !== 'all') filters.rating = parseFloat(parts[5]);
-          }
+          const page = Math.max(0, parseInt(parts[1], 10) || 0);
+          const query = decodeURIComponent(parts[2] || '');
+          const filters = parseMovieFilters(parts[3], parts[4]);
           const results = searchMovies(query);
+          const filteredCount = filterMovies(results, filters).length;
           await ctx.editMessage(chat.id, messageId,
-            `🔍 <b>${ui('searchResults', lang, { query, count: String(results.length) })}</b>`,
+            `🔍 <b>${ui('searchResults', lang, { query, count: String(filteredCount) })}</b>`,
             { keyboard: createSearchResultsKeyboard(results, query, page, filters, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1576,15 +1574,44 @@ const movieCatalogBot: BotModule = {
 
         if (data.startsWith('search_filter:')) {
           const parts = data.split(':');
-          const page = parseInt(parts[1], 10);
-          const query = decodeURIComponent(parts[2]);
-          const filters: { year?: string; rating?: number } = {};
-          if (parts[3] === 'year' && parts[4] !== 'all') filters.year = parts[4];
-          if (parts[3] === 'rating' && parts[4] !== 'all') filters.rating = parseFloat(parts[4]);
+          let query: string;
+          let filters: MovieFilters;
+
+          // Accept callbacks from the previous callback-data layout during rollout.
+          if (Number.isFinite(Number(parts[1]))) {
+            query = decodeURIComponent(parts[2] || '');
+            filters = parts[3] === 'year'
+              ? parseMovieFilters(parts[4])
+              : parseMovieFilters(undefined, parts[4]);
+          } else {
+            query = decodeURIComponent(parts[1] || '');
+            filters = parseMovieFilters(parts[3], parts[4]);
+          }
+
           const results = searchMovies(query);
+          const filteredCount = filterMovies(results, filters).length;
           await ctx.editMessage(chat.id, messageId,
-            `🔍 <b>${ui('searchResults', lang, { query, count: String(results.length) })}</b>`,
-            { keyboard: createSearchResultsKeyboard(results, query, page, filters, lang) }
+            `🔍 <b>${ui('searchResults', lang, { query, count: String(filteredCount) })}</b>`,
+            { keyboard: createSearchResultsKeyboard(results, query, 0, filters, lang) }
+          );
+          await ctx.answerCallbackQuery(queryId);
+          return;
+        }
+
+        // Handle buttons emitted by an older build, which embedded the filter
+        // suffix after the encoded search query rather than using search_filter:.
+        if (data.startsWith('search:') && data.includes('_filter:')) {
+          const filterMarker = data.lastIndexOf('_filter:');
+          const query = decodeURIComponent(data.slice('search:'.length, filterMarker));
+          const [dimension, value] = data.slice(filterMarker + '_filter:'.length).split(':');
+          const filters = dimension === 'year'
+            ? parseMovieFilters(value)
+            : parseMovieFilters(undefined, value);
+          const results = searchMovies(query);
+          const filteredCount = filterMovies(results, filters).length;
+          await ctx.editMessage(chat.id, messageId,
+            `🔍 <b>${ui('searchResults', lang, { query, count: String(filteredCount) })}</b>`,
+            { keyboard: createSearchResultsKeyboard(results, query, 0, filters, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
           return;
