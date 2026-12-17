@@ -2363,14 +2363,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color)]/20 border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <HardDrive className="w-4 h-4" />
-                <span>{gdriveLinking ? 'Connecting...' : 'Connect Google Drive'}</span>
+                <span>{gdriveLinking ? t('settings.driveConnecting') : t('settings.driveConnect')}</span>
               </button>
             ) : (
               <div className="space-y-2">
                 <div className="flex items-center justify-between px-1 py-2">
                   <div className="flex items-center gap-2">
                     <HardDrive className="w-4 h-4 text-[var(--nova-accent-color)]" />
-                    <span className="text-[11px] font-medium text-[var(--nova-text-secondary)]">Connected</span>
+                    <span className="text-[11px] font-medium text-[var(--nova-text-secondary)]">{t('settings.driveConnected')}</span>
                     <span className="w-2 h-2 rounded-full bg-green-400" />
                   </div>
                   <button
@@ -2384,7 +2384,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <div className="space-y-1 px-1">
                   {/* Passphrase input for Google Drive backup */}
                   <div className="space-y-1">
-                    <label className="block text-[10px] font-medium text-[var(--nova-text-muted)]">Passphrase (min 8 chars)</label>
+                    <label className="block text-[10px] font-medium text-[var(--nova-text-muted)]">{t('settings.drivePassphraseMin')}</label>
                     <input
                       type="password"
                       value={exportPassphrase}
@@ -2405,7 +2405,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <button
                       onClick={handleGDriveRefresh}
                       disabled={gdriveLoading}
-                      aria-label="Refresh backups"
+                      aria-label={t('settings.driveRefreshBackups')}
                       className="px-3 py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[11px] font-medium text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition active:scale-95 disabled:opacity-50"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
@@ -2413,7 +2413,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   </div>
                   {gdriveBackups.length > 0 && (
                     <div className="max-h-48 overflow-y-auto space-y-1 border-t border-[var(--nova-border-subtle)] pt-2">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--nova-text-muted)] px-1">Backups</p>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--nova-text-muted)] px-1">{t('settings.driveBackups')}</p>
                       {gdriveBackups.map((backup) => (
                         <div
                           key={backup.id}
@@ -2433,7 +2433,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                               onClick={() => handleGDriveRestore(backup.id)}
                               disabled={backupBusy || importPassphrase.length < 8}
                               className="p-1.5 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color)]/20 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition disabled:opacity-50"
-                              title="Restore"
+                              title={t('settings.driveRestore')}
                             >
                               <Download className="w-3.5 h-3.5" />
                             </button>
@@ -2451,7 +2451,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     </div>
                   )}
                   {gdriveBackups.length === 0 && (
-                    <p className="text-[11px] text-[var(--nova-text-muted)] text-center py-2">No backups yet</p>
+                    <p className="text-[11px] text-[var(--nova-text-muted)] text-center py-2">{t('settings.driveNoBackups')}</p>
                   )}
                 </div>
                 {gdriveMsg && (
