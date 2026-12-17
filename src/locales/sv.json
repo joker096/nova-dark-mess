@@ -112,7 +112,8 @@
     "chooseFile": "Välj manifestfil",
     "continueInstall": "Fortsätt installationen",
     "localDefaultName": "Lokal bot",
-    "commands": "Botkommandon"
+    "commands": "Botkommandon",
+    "savePermissions": "Spara behörigheter"
   },
   "moderation": {
     "title": "Måttlighet & överklaganden",
