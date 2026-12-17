@@ -817,7 +817,11 @@
     "viewAvatar": "Ver foto do perfil",
     "noFiles": "Nenhum arquivo compartilhado",
     "noLinks": "Nenhum link compartilhado",
-    "noVoice": "Nenhuma mensagem de voz"
+    "noVoice": "Nenhuma mensagem de voz",
+    "qrCode": "Código QR",
+    "qrUnavailable": "Código QR indisponível. Feche e tente novamente.",
+    "scanToAdd": "Digitalize para adicionar {{nickname}} aos seus contatos",
+    "qrHeading": "Código QR de {{name}}"
   },
   "stories": {
     "title": "Histórias",
@@ -1041,7 +1045,11 @@
     "openDirectChat": "Abrir conversa pessoal",
     "fileUnavailableOnDevice": "O arquivo não está disponível neste dispositivo",
     "jumpToLatest": "Ir para a mensagem mais recente",
-    "clickToJump": "Clique para ir"
+    "clickToJump": "Clique para ir",
+    "insertEmoji": "Inserir {{emoji}}",
+    "selectionActions": "Ações de seleção de texto",
+    "messagesSelected": "{{count}} mensagens selecionadas",
+    "tapMessagesToSelect": "Toque nas mensagens para selecionar ou desmarcar"
   },
   "analytics": {
     "title": "Painel analítico",
@@ -1131,7 +1139,9 @@
     "noGifsCategory": "No GIFs in this category",
     "configureGiphy": "Configure Giphy API Key",
     "configureTenor": "Configure Tenor API Key",
-    "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)"
+    "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)",
+    "clearSearch": "Limpar busca de figurinhas",
+    "clearGifSearch": "Limpar busca de GIF"
   },
   "poll": {
     "title": "Enquete",
