@@ -103,7 +103,7 @@ type InlineCandidate = { file: string; line: number; text: string; kind: 'jsx-te
 const UI_ATTR_PATTERNS = [
   /\b(?:placeholder|title|aria-label|alt|label|tooltip|description)=["']([^"']*[A-Za-z][^"']*)["']/g,
   /\b(?:toast\.(?:success|error|info|warning)|alert|confirm)\(\s*["']([^"']*[A-Za-z][^"']*)["']/g,
-  /\\bt\\(\\s*['\"][^'\"]+['\"]\\s*,\\s*['\"]([^'\"]*[A-Za-z][^'\"]*)['\"]\\s*\\)/g,
+  /\bt\(\s*['"][^'"]+['"]\s*,\s*['"]([^'"]*[A-Za-z][^'"]*)['"]\s*\)/g,
   />([^<>{}\n]*[A-Za-z][^<>{}\n]*)</g,
 ];
 
