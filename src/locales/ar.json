@@ -1400,7 +1400,9 @@
     "replyingTo": "الرد على",
     "post": "منشور",
     "adminDemoted": "تمت إزالة مشرف القناة",
-    "adminAdded": "تمت إضافة مشرف القناة"
+    "adminAdded": "تمت إضافة مشرف القناة",
+    "notificationsEnabled": "تم تفعيل إشعارات القناة",
+    "notificationsDisabled": "تم تعطيل إشعارات القناة"
   },
   "chats": {
     "joinRequestNotice": "{{who}} يريد الانضمام",
