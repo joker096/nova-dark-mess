@@ -115,7 +115,21 @@
     "localDefaultName": "บอตในเครื่อง",
     "commands": "คำสั่งบอต",
     "savePermissions": "บันทึกสิทธิ์",
-    "callbackAction": "ส่ง: {{action}}"
+    "callbackAction": "ส่ง: {{action}}",
+    "catalog": {
+      "movieCatalog": {
+        "name": "แคตตาล็อกภาพยนตร์ 🎬",
+        "description": "แคตตาล็อกภาพยนตร์ฟรีพร้อมลิงก์สตรีมมิง ค้นหาภาพยนตร์ เรียกดูประเภท และรับชมออนไลน์"
+      },
+      "novaFather": {
+        "name": "NovaFather 🤖",
+        "description": "บอตอย่างเป็นทางการสำหรับสร้างและจัดการบอต Nova"
+      },
+      "echo": {
+        "name": "บอตเสียงสะท้อน",
+        "description": "ส่งข้อความทุกข้อความกลับมา /start จะแสดงแป้นพิมพ์"
+      }
+    }
   },
   "moderation": {
     "title": "การกลั่นกรองและการอุทธรณ์",
