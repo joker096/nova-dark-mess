@@ -1439,7 +1439,10 @@
     "photos": "写真",
     "videos": "動画",
     "noResults": "結果が見つかりません",
-    "quickActions": "クイックアクション"
+    "quickActions": "クイックアクション",
+    "spam": "スパム",
+    "harassment": "嫌がらせ",
+    "illegalContent": "違法なコンテンツ"
   },
   "meshMap": {
     "title": "メッシュマップ",
