@@ -565,7 +565,8 @@
     "turnCameraOff": "Tắt camera",
     "turnCameraOn": "Bật camera",
     "muteMicrophone": "Tắt tiếng mic",
-    "unmuteMicrophone": "Bật tiếng mic"
+    "unmuteMicrophone": "Bật tiếng mic",
+    "hd1080p60fps": "HD 1080p · 60 khung hình/giây"
   },
   "wallpaper": {
     "title": "Nền trò chuyện",

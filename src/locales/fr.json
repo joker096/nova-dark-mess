@@ -462,7 +462,8 @@
     "turnCameraOff": "Désactiver la caméra",
     "turnCameraOn": "Activer la caméra",
     "muteMicrophone": "Couper le micro",
-    "unmuteMicrophone": "Réactiver le micro"
+    "unmuteMicrophone": "Réactiver le micro",
+    "hd1080p60fps": "HD 1080p · 60 i/s"
   },
   "wallpaper": {
     "title": "Fond d'écran de discussion",

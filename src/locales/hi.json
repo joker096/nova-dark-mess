@@ -462,7 +462,8 @@
     "turnCameraOff": "कैमरा बंद करें",
     "turnCameraOn": "कैमरा चालू करें",
     "muteMicrophone": "माइक्रोफ़ोन म्यूट करें",
-    "unmuteMicrophone": "माइक्रोफ़ोन अनम्यूट करें"
+    "unmuteMicrophone": "माइक्रोफ़ोन अनम्यूट करें",
+    "hd1080p60fps": "HD 1080p · 60 fps"
   },
   "wallpaper": {
     "title": "चैट वॉलपेपर",

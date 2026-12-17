@@ -437,7 +437,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
         {callStatus === 'connected' && !qualityStats && (
           <div className="flex items-center gap-1.5 bg-[var(--nova-canvas)]/40 backdrop-blur-md border border-[var(--nova-border-color)] px-2.5 py-1 rounded-full text-[11px] text-[var(--nova-text-primary)]/80">
             <Signal className="w-3 h-3 text-emerald-400" />
-            <span className="font-mono text-[10px]">{isVoiceCall ? 'HD Audio' : '1080p 60fps'}</span>
+            <span className="font-mono text-[10px]">{isVoiceCall ? t('videoCall.hdAudio') : t('videoCall.hd1080p60fps')}</span>
           </div>
         )}
       </div>

@@ -462,7 +462,8 @@
     "turnCameraOff": "카메라 끄기",
     "turnCameraOn": "카메라 켜기",
     "muteMicrophone": "마이크 음소거",
-    "unmuteMicrophone": "마이크 음소거 해제"
+    "unmuteMicrophone": "마이크 음소거 해제",
+    "hd1080p60fps": "HD 1080p · 60fps"
   },
   "wallpaper": {
     "title": "채팅 배경화면",

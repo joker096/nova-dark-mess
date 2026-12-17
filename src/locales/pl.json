@@ -462,7 +462,8 @@
     "turnCameraOff": "Wyłącz kamerę",
     "turnCameraOn": "Włącz kamerę",
     "muteMicrophone": "Wycisz mikrofon",
-    "unmuteMicrophone": "Włącz mikrofon"
+    "unmuteMicrophone": "Włącz mikrofon",
+    "hd1080p60fps": "HD 1080p · 60 kl./s"
   },
   "wallpaper": {
     "title": "Tapeta czatu",

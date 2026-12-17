@@ -1229,7 +1229,8 @@
     "turnCameraOff": "Turn camera off",
     "turnCameraOn": "Turn camera on",
     "muteMicrophone": "Mute microphone",
-    "unmuteMicrophone": "Unmute microphone"
+    "unmuteMicrophone": "Unmute microphone",
+    "hd1080p60fps": "HD 1080p · 60 fps"
   },
   "voiceMemo": {
     "tapToRecord": "Tap to record",

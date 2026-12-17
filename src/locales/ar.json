@@ -569,7 +569,8 @@
     "turnCameraOff": "إيقاف الكاميرا",
     "turnCameraOn": "تشغيل الكاميرا",
     "muteMicrophone": "كتم الميكروفون",
-    "unmuteMicrophone": "إلغاء كتم الميكروفون"
+    "unmuteMicrophone": "إلغاء كتم الميكروفون",
+    "hd1080p60fps": "HD 1080p · 60 إطار/ث"
   },
   "wallpaper": {
     "title": "خلفية المحادثة",

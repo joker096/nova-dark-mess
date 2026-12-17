@@ -565,7 +565,8 @@
     "turnCameraOff": "Kamera ausschalten",
     "turnCameraOn": "Kamera einschalten",
     "muteMicrophone": "Mikrofon stummschalten",
-    "unmuteMicrophone": "Mikrofon-Stummschaltung aufheben"
+    "unmuteMicrophone": "Mikrofon-Stummschaltung aufheben",
+    "hd1080p60fps": "HD 1080p · 60 fps"
   },
   "wallpaper": {
     "title": "Chat-Hintergrund",

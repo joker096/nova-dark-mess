@@ -566,7 +566,8 @@
     "turnCameraOff": "Apagar la cámara",
     "turnCameraOn": "Encender la cámara",
     "muteMicrophone": "Silenciar el micrófono",
-    "unmuteMicrophone": "Activar el micrófono"
+    "unmuteMicrophone": "Activar el micrófono",
+    "hd1080p60fps": "HD 1080p · 60 fps"
   },
   "wallpaper": {
     "title": "Fondo de chat",

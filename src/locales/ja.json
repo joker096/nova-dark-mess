@@ -462,7 +462,8 @@
     "turnCameraOff": "カメラをオフにする",
     "turnCameraOn": "カメラをオンにする",
     "muteMicrophone": "マイクをミュート",
-    "unmuteMicrophone": "マイクのミュートを解除"
+    "unmuteMicrophone": "マイクのミュートを解除",
+    "hd1080p60fps": "HD 1080p・60 fps"
   },
   "wallpaper": {
     "title": "チャット壁紙",

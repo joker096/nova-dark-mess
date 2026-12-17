@@ -565,7 +565,8 @@
     "turnCameraOff": "ปิดกล้อง",
     "turnCameraOn": "เปิดกล้อง",
     "muteMicrophone": "ปิดเสียงไมโครโฟน",
-    "unmuteMicrophone": "เปิดเสียงไมโครโฟน"
+    "unmuteMicrophone": "เปิดเสียงไมโครโฟน",
+    "hd1080p60fps": "HD 1080p · 60 fps"
   },
   "wallpaper": {
     "title": "ภาพพื้นหลังการสนทนา",

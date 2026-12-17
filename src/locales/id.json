@@ -565,7 +565,8 @@
     "turnCameraOff": "Matikan kamera",
     "turnCameraOn": "Nyalakan kamera",
     "muteMicrophone": "Bisukan mikrofon",
-    "unmuteMicrophone": "Aktifkan suara mikrofon"
+    "unmuteMicrophone": "Aktifkan suara mikrofon",
+    "hd1080p60fps": "HD 1080p · 60 fps"
   },
   "wallpaper": {
     "title": "Wallpaper obrolan",

@@ -462,7 +462,8 @@
     "turnCameraOff": "Stäng av kameran",
     "turnCameraOn": "Sätt på kameran",
     "muteMicrophone": "Stäng av mikrofonen",
-    "unmuteMicrophone": "Sätt på mikrofonen"
+    "unmuteMicrophone": "Sätt på mikrofonen",
+    "hd1080p60fps": "HD 1080p · 60 fps"
   },
   "wallpaper": {
     "title": "Chattbakgrund",

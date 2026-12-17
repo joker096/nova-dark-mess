@@ -838,7 +838,8 @@
     "turnCameraOff": "Выключить камеру",
     "turnCameraOn": "Включить камеру",
     "muteMicrophone": "Выключить микрофон",
-    "unmuteMicrophone": "Включить микрофон"
+    "unmuteMicrophone": "Включить микрофон",
+    "hd1080p60fps": "HD 1080p · 60 кадр/с"
   },
   "wallpaper": {
     "title": "Обои чата",

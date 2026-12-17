@@ -462,7 +462,8 @@
     "turnCameraOff": "Camera uitschakelen",
     "turnCameraOn": "Camera inschakelen",
     "muteMicrophone": "Microfoon dempen",
-    "unmuteMicrophone": "Microfoon dempen opheffen"
+    "unmuteMicrophone": "Microfoon dempen opheffen",
+    "hd1080p60fps": "HD 1080p · 60 fps"
   },
   "wallpaper": {
     "title": "Chat-achtergrond",

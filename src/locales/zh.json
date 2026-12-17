@@ -462,7 +462,8 @@
     "turnCameraOff": "关闭摄像头",
     "turnCameraOn": "开启摄像头",
     "muteMicrophone": "静音麦克风",
-    "unmuteMicrophone": "取消麦克风静音"
+    "unmuteMicrophone": "取消麦克风静音",
+    "hd1080p60fps": "高清 1080p · 60 fps"
   },
   "wallpaper": {
     "title": "聊天壁纸",
