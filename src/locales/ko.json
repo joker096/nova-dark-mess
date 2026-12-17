@@ -887,7 +887,9 @@
     "deviceLinkCopyReplyManually": "응답 코드를 직접 복사하세요",
     "deviceLinkCopyReply": "응답 코드 복사",
     "deviceLinkSyncHistory": "기록 동기화",
-    "compareSafetyNumber": "이 안전 번호를 연락처의 안전 번호와 비교하세요:"
+    "compareSafetyNumber": "이 안전 번호를 연락처의 안전 번호와 비교하세요:",
+    "safetyMatch": "일치",
+    "safetyMismatch": "일치하지 않음"
   },
   "stories": {
     "title": "스토리",
