@@ -112,7 +112,8 @@
     "chooseFile": "Manifestbestand kiezen",
     "continueInstall": "Installatie voortzetten",
     "localDefaultName": "Lokale bot",
-    "commands": "Botopdrachten"
+    "commands": "Botopdrachten",
+    "savePermissions": "Machtigingen opslaan"
   },
   "moderation": {
     "title": "Moderatie en bezwaar",
