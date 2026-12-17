@@ -1027,7 +1027,9 @@
     "noMediaMatches": "ไม่พบผลลัพธ์สำหรับ “{{query}}”",
     "sharedMediaEmptyHint": "รูปภาพและวิดีโอที่แชร์ในการสนทนานี้จะแสดงที่นี่",
     "mediaItemCount": "ทั้งหมด: {{count}}",
-    "openMedia": "เปิด {{type}} {{index}}: {{caption}}"
+    "openMedia": "เปิด {{type}} {{index}}: {{caption}}",
+    "realTimeMatch": "ตรงกันแบบเรียลไทม์",
+    "foundInMessage": "พบในข้อความ:"
   },
   "analytics": {
     "title": "แดชบอร์ดวิเคราะห์ข้อมูล",
@@ -1435,7 +1437,9 @@
     "doubleClickReset": "ดับเบิลคลิกเพื่อรีเซ็ต",
     "escapeClose": "กด Esc เพื่อปิด",
     "photos": "รูปภาพ",
-    "videos": "วิดีโอ"
+    "videos": "วิดีโอ",
+    "noResults": "ไม่พบผลลัพธ์",
+    "quickActions": "การดำเนินการด่วน"
   },
   "meshMap": {
     "title": "แผนที่เมช",
