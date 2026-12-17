@@ -458,7 +458,8 @@
     "stopAndPreview": "Stop and preview",
     "sendNow": "Send now",
     "recordingFailed": "Voice recording failed",
-    "microphoneUnavailable": "Microphone unavailable"
+    "microphoneUnavailable": "Microphone unavailable",
+    "reRecord": "บันทึกข้อความเสียงอีกครั้ง"
   },
   "videoCall": {
     "title": "วิดีโอคอล",
@@ -481,7 +482,9 @@
     "addParticipant": "เพิ่มผู้เข้าร่วม",
     "screenShare": "แชร์หน้าจอ",
     "record": "บันทึก",
-    "stopRecording": "หยุดบันทึก"
+    "stopRecording": "หยุดบันทึก",
+    "connectionFailed": "การเชื่อมต่อล้มเหลว",
+    "cameraPreview": "ตัวอย่างภาพจากกล้องของคุณ"
   },
   "wallpaper": {
     "title": "ภาพพื้นหลังการสนทนา",
