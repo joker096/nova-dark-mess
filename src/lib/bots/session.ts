@@ -21,6 +21,7 @@ import {
   generateBotSecret,
   installBot,
   grantAdditionalPermissions,
+  revokeBotPermission,
   setBotBlocked,
   setBotEnabled,
   setPeerFingerprint,
@@ -356,6 +357,15 @@ export class BotSession {
   public async grantAdditionalPermissions(botId: string, permissions: readonly BotPermission[]): Promise<InstalledBot> {
     await this.ensureReady();
     const updated = await grantAdditionalPermissions(botId, permissions, this.storage);
+    this.registry = await this.storage.load();
+    await this.rebuildRuntime(botId);
+    return updated;
+  }
+
+  /** Revoke one permission immediately and rebuild the runtime permission snapshot. */
+  public async revokePermission(botId: string, permission: BotPermission): Promise<InstalledBot> {
+    await this.ensureReady();
+    const updated = await revokeBotPermission(botId, permission, this.storage);
     this.registry = await this.storage.load();
     await this.rebuildRuntime(botId);
     return updated;
