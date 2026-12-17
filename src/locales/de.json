@@ -194,7 +194,8 @@
     "howStep2": "Ein Moderator rezensiert es; Dringende Fälle haben Vorrang.",
     "howStep3": "Sie können einmalig in der App und ohne E-Mail Einspruch gegen eine Sanktion einlegen.",
     "noIdentityNote": "Mess&Anger fragt niemals nach einer Telefonnummer, E-Mail-Adresse oder einem Ausweis für die Moderation. Sanktionen gelten für einen pseudonymen Schlüssel, nicht für eine rechtliche Identität.",
-    "footer": "Ende-zu-Ende-verschlüsselte Chats werden niemals gescannt."
+    "footer": "Ende-zu-Ende-verschlüsselte Chats werden niemals gescannt.",
+    "appealClosedBody": "Die Einspruchsfrist für diesen Fall ist abgelaufen."
   },
   "ads": {
     "label": "Anzeige",
@@ -1160,7 +1161,10 @@
     "sendNow": "Jetzt senden",
     "sentScheduledNow": "Geplante Nachricht jetzt gesendet",
     "scheduledMessagesCancelled": "Geplante Nachrichten abgebrochen",
-    "replyCancelled": "Antwort abgebrochen"
+    "replyCancelled": "Antwort abgebrochen",
+    "noThreadMessages": "In diesem Thread gibt es noch keine Nachrichten",
+    "noThreadMessagesDesc": "Antworten auf Nachrichten werden hier angezeigt",
+    "threadMessages": "Thread-Nachrichten"
   },
   "analytics": {
     "title": "Analysten-Dashboard",
@@ -1377,7 +1381,14 @@
     "demote": "Demote",
     "addAdmin": "Add",
     "addAdminPlaceholder": "User ID or @username",
-    "subscribersCompact": "{{value}} Abonnenten"
+    "subscribersCompact": "{{value}} Abonnenten",
+    "postPinned": "Beitrag angeheftet",
+    "postUnpinned": "Anheftung des Beitrags aufgehoben",
+    "replyPreviewTitle": "Antwort auf Beitrag",
+    "replyingTo": "Antwort auf",
+    "post": "Beitrag",
+    "adminDemoted": "Kanaladministrator entfernt",
+    "adminAdded": "Kanaladministrator hinzugefügt"
   },
   "chats": {
     "joinRequestNotice": "{{who}} möchte beitreten",
@@ -1575,7 +1586,9 @@
     "quickActions": "Schnellaktionen",
     "spam": "Spam",
     "harassment": "Belästigung",
-    "illegalContent": "Illegale Inhalte"
+    "illegalContent": "Illegale Inhalte",
+    "messages": "Nachrichten",
+    "sticker": "Sticker"
   },
   "meshMap": {
     "title": "Mesh-Karte",
