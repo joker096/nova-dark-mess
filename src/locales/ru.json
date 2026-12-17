@@ -1424,7 +1424,8 @@
     "pinResetNotAllowed": "Сброс PIN пока недоступен. Подождите 7 дней.",
     "pinResetFailed": "Сброс PIN не удался. Попробуйте снова.",
     "copyFailed": "Could not copy",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "clearSearch": "Очистить поиск"
   },
   "meshMap": {
     "title": "Меш-карта",
