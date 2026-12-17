@@ -76,7 +76,7 @@ const UI_COPY: Record<string, readonly string[]> = {
     "Done!",
     "Unknown state. The operation was cancelled.",
     "Main Menu",
-    "Invalid JSON. Send an array of command objects with command and description fields."
+    "Invalid JSON. Send an array of command objects with command and description fields.",
     "The operation could not be completed. Check the value and try again.",
     "NovaFather 🤖",
     "Official bot for creating and managing Nova bots.",
@@ -160,7 +160,7 @@ const UI_COPY: Record<string, readonly string[]> = {
     "Готово!",
     "Неизвестное состояние. Операция отменена.",
     "Главное меню",
-    "Неверный JSON. Отправьте массив объектов команд с полями command и description."
+    "Неверный JSON. Отправьте массив объектов команд с полями command и description.",
     "Не удалось выполнить действие. Проверьте введённое значение и попробуйте ещё раз.",
     "NovaFather 🤖",
     "Официальный бот для создания и управления ботами Nova.",
@@ -244,7 +244,7 @@ const UI_COPY: Record<string, readonly string[]> = {
     "Готово!",
     "Невідомий стан. Операцію скасовано.",
     "Головне меню",
-    "Некоректний JSON. Надішліть масив об’єктів команд із полями command і description."
+    "Некоректний JSON. Надішліть масив об’єктів команд із полями command і description.",
     "Не вдалося виконати дію. Перевірте введене значення й спробуйте ще раз.",
     "NovaFather 🤖",
     "Офіційний бот для створення та керування ботами Nova.",
@@ -328,7 +328,7 @@ const UI_COPY: Record<string, readonly string[]> = {
     "Fertig!",
     "Unbekannter Zustand. Der Vorgang wurde abgebrochen.",
     "Hauptmenü",
-    "Ungültiges JSON. Sende ein Array von Befehlsobjekten mit den Feldern command und description."
+    "Ungültiges JSON. Sende ein Array von Befehlsobjekten mit den Feldern command und description.",
     "Der Vorgang konnte nicht abgeschlossen werden. Prüfe die Eingabe und versuche es erneut.",
     "NovaFather 🤖",
     "Offizieller Bot zum Erstellen und Verwalten von Nova-Bots.",
@@ -412,7 +412,7 @@ const UI_COPY: Record<string, readonly string[]> = {
     "¡Listo!",
     "Estado desconocido. Se canceló la operación.",
     "Menú principal",
-    "JSON no válido. Envía un array de objetos de comando con los campos command y description."
+    "JSON no válido. Envía un array de objetos de comando con los campos command y description.",
     "No se pudo completar la operación. Comprueba el dato e inténtalo de nuevo.",
     "NovaFather 🤖",
     "Bot oficial para crear y administrar bots de Nova.",
@@ -496,7 +496,7 @@ const UI_COPY: Record<string, readonly string[]> = {
     "Tamamlandı!",
     "Bilinmeyen durum. İşlem iptal edildi.",
     "Ana Menü",
-    "Geçersiz JSON. command ve description alanlarına sahip bir komut nesneleri dizisi gönderin."
+    "Geçersiz JSON. command ve description alanlarına sahip bir komut nesneleri dizisi gönderin.",
     "İşlem tamamlanamadı. Girdiğini kontrol edip tekrar dene.",
     "NovaFather 🤖",
     "Nova botları oluşturmak ve yönetmek için resmî bot.",
@@ -580,7 +580,7 @@ const UI_COPY: Record<string, readonly string[]> = {
     "Selesai!",
     "Status tidak dikenal. Operasi dibatalkan.",
     "Menu Utama",
-    "JSON tidak valid. Kirim array objek perintah dengan kolom command dan description."
+    "JSON tidak valid. Kirim array objek perintah dengan kolom command dan description.",
     "Operasi tidak dapat diselesaikan. Periksa masukan lalu coba lagi.",
     "NovaFather 🤖",
     "Bot resmi untuk membuat dan mengelola bot Nova.",
@@ -664,7 +664,7 @@ const UI_COPY: Record<string, readonly string[]> = {
     "Hoàn tất!",
     "Trạng thái không xác định. Thao tác đã bị hủy.",
     "Menu chính",
-    "JSON không hợp lệ. Hãy gửi mảng đối tượng lệnh có các trường command và description."
+    "JSON không hợp lệ. Hãy gửi mảng đối tượng lệnh có các trường command và description.",
     "Không thể hoàn tất thao tác. Hãy kiểm tra thông tin đã nhập và thử lại.",
     "NovaFather 🤖",
     "Bot chính thức để tạo và quản lý bot Nova.",
@@ -748,7 +748,7 @@ const UI_COPY: Record<string, readonly string[]> = {
     "تم!",
     "حالة غير معروفة. تم إلغاء العملية.",
     "القائمة الرئيسية",
-    "JSON غير صالح. أرسل مصفوفة من كائنات الأوامر تحتوي على الحقلين command وdescription."
+    "JSON غير صالح. أرسل مصفوفة من كائنات الأوامر تحتوي على الحقلين command وdescription.",
     "تعذّر إكمال العملية. تحقق من البيانات المدخلة وحاول مرة أخرى.",
     "NovaFather 🤖",
     "البوت الرسمي لإنشاء وإدارة بوتات Nova.",
@@ -832,7 +832,7 @@ const UI_COPY: Record<string, readonly string[]> = {
     "เสร็จสิ้น!",
     "ไม่รู้จักสถานะ ยกเลิกการดำเนินการแล้ว",
     "เมนูหลัก",
-    "JSON ไม่ถูกต้อง โปรดส่งอาร์เรย์ของออบเจ็กต์คำสั่งที่มีฟิลด์ command และ description"
+    "JSON ไม่ถูกต้อง โปรดส่งอาร์เรย์ของออบเจ็กต์คำสั่งที่มีฟิลด์ command และ description",
     "ไม่สามารถดำเนินการให้เสร็จสิ้นได้ โปรดตรวจสอบข้อมูลแล้วลองอีกครั้ง",
     "NovaFather 🤖",
     "บอตอย่างเป็นทางการสำหรับสร้างและจัดการบอต Nova",
@@ -916,7 +916,7 @@ const UI_COPY: Record<string, readonly string[]> = {
     "Terminé !",
     "État inconnu. L’opération a été annulée.",
     "Menu principal",
-    "JSON invalide. Envoyez un tableau d’objets de commande avec les champs command et description."
+    "JSON invalide. Envoyez un tableau d’objets de commande avec les champs command et description.",
     "L’opération n’a pas pu aboutir. Vérifiez la saisie et réessayez.",
     "NovaFather 🤖",
     "Bot officiel pour créer et gérer des bots Nova.",
@@ -1000,7 +1000,7 @@ const UI_COPY: Record<string, readonly string[]> = {
     "Concluído!",
     "Estado desconhecido. A operação foi cancelada.",
     "Menu principal",
-    "JSON inválido. Envie um array de objetos de comando com os campos command e description."
+    "JSON inválido. Envie um array de objetos de comando com os campos command e description.",
     "Não foi possível concluir a operação. Verifique os dados e tente novamente.",
     "NovaFather 🤖",
     "Bot oficial para criar e gerenciar bots Nova.",
@@ -1084,7 +1084,7 @@ const UI_COPY: Record<string, readonly string[]> = {
     "Fatto!",
     "Stato sconosciuto. Operazione annullata.",
     "Menu principale",
-    "JSON non valido. Invia un array di oggetti comando con i campi command e description."
+    "JSON non valido. Invia un array di oggetti comando con i campi command e description.",
     "Impossibile completare l’operazione. Controlla i dati e riprova.",
     "NovaFather 🤖",
     "Bot ufficiale per creare e gestire i bot Nova.",
@@ -1168,7 +1168,7 @@ const UI_COPY: Record<string, readonly string[]> = {
     "Gotowe!",
     "Nieznany stan. Operacja została anulowana.",
     "Menu główne",
-    "Nieprawidłowy JSON. Wyślij tablicę obiektów poleceń z polami command i description."
+    "Nieprawidłowy JSON. Wyślij tablicę obiektów poleceń z polami command i description.",
     "Nie udało się wykonać operacji. Sprawdź wprowadzone dane i spróbuj ponownie.",
     "NovaFather 🤖",
     "Oficjalny bot do tworzenia i zarządzania botami Nova.",
@@ -1252,7 +1252,7 @@ const UI_COPY: Record<string, readonly string[]> = {
     "Gereed!",
     "Onbekende status. De bewerking is geannuleerd.",
     "Hoofdmenu",
-    "Ongeldige JSON. Verzend een array met opdrachtobjecten met de velden command en description."
+    "Ongeldige JSON. Verzend een array met opdrachtobjecten met de velden command en description.",
     "De bewerking kon niet worden voltooid. Controleer de invoer en probeer het opnieuw.",
     "NovaFather 🤖",
     "Officiële bot voor het maken en beheren van Nova-bots.",
@@ -1336,7 +1336,7 @@ const UI_COPY: Record<string, readonly string[]> = {
     "Klart!",
     "Okänt tillstånd. Åtgärden avbröts.",
     "Huvudmeny",
-    "Ogiltig JSON. Skicka en array med kommandon som innehåller fälten command och description."
+    "Ogiltig JSON. Skicka en array med kommandon som innehåller fälten command och description.",
     "Åtgärden kunde inte slutföras. Kontrollera inmatningen och försök igen.",
     "NovaFather 🤖",
     "Officiell bot för att skapa och hantera Nova-botar.",
@@ -1420,7 +1420,7 @@ const UI_COPY: Record<string, readonly string[]> = {
     "完成！",
     "状态未知。操作已取消。",
     "主菜单",
-    "JSON 格式无效。请发送包含 command 和 description 字段的命令对象数组。"
+    "JSON 格式无效。请发送包含 command 和 description 字段的命令对象数组。",
     "无法完成此操作。请检查输入内容后重试。",
     "NovaFather 🤖",
     "用于创建和管理 Nova 机器人的官方机器人。",
@@ -1504,7 +1504,7 @@ const UI_COPY: Record<string, readonly string[]> = {
     "完了！",
     "状態が不明です。操作をキャンセルしました。",
     "メインメニュー",
-    "JSON が無効です。command と description のフィールドを含むコマンドオブジェクトの配列を送信してください。"
+    "JSON が無効です。command と description のフィールドを含むコマンドオブジェクトの配列を送信してください。",
     "操作を完了できませんでした。入力内容を確認して、もう一度お試しください。",
     "NovaFather 🤖",
     "Novaボットを作成・管理する公式ボットです。",
@@ -1588,7 +1588,7 @@ const UI_COPY: Record<string, readonly string[]> = {
     "완료!",
     "알 수 없는 상태입니다. 작업이 취소되었습니다.",
     "메인 메뉴",
-    "JSON 형식이 올바르지 않습니다. command 및 description 필드가 있는 명령 객체 배열을 보내세요."
+    "JSON 형식이 올바르지 않습니다. command 및 description 필드가 있는 명령 객체 배열을 보내세요.",
     "작업을 완료하지 못했습니다. 입력한 내용을 확인한 후 다시 시도해 주세요.",
     "NovaFather 🤖",
     "Nova 봇을 만들고 관리하는 공식 봇입니다.",
@@ -1672,7 +1672,7 @@ const UI_COPY: Record<string, readonly string[]> = {
     "हो गया!",
     "अज्ञात स्थिति। कार्रवाई रद्द कर दी गई।",
     "मुख्य मेनू",
-    "JSON अमान्य है। command और description फ़ील्ड वाले कमांड ऑब्जेक्ट का array भेजें।"
+    "JSON अमान्य है। command और description फ़ील्ड वाले कमांड ऑब्जेक्ट का array भेजें।",
     "कार्रवाई पूरी नहीं हो सकी। दर्ज की गई जानकारी जाँचें और फिर कोशिश करें।",
     "NovaFather 🤖",
     "Nova बॉट बनाने और प्रबंधित करने के लिए आधिकारिक बॉट।",
