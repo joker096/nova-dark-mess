@@ -142,6 +142,25 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
   const entries = useMemo(() => allStickerEntries(sortedPacks), [sortedPacks]);
   const categories = useMemo(() => getStickerCategories(sortedPacks), [sortedPacks]);
 
+  const stickerCategoryLabels: Record<string, string> = {
+    animals: t('stickers.categories.animals', 'Animals'),
+    emotions: t('stickers.categories.emotions', 'Emotions'),
+    holidays: t('stickers.categories.holidays', 'Holidays'),
+    reactions: t('stickers.categories.reactions', 'Reactions'),
+    work: t('stickers.categories.work', 'Work'),
+  };
+  const gifCategoryLabels: Record<string, string> = {
+    trending: t('stickers.gifCategories.trending', 'Trending'),
+    reactions: t('stickers.gifCategories.reactions', 'Reactions'),
+    celebrate: t('stickers.gifCategories.celebrate', 'Celebrate'),
+    love: t('stickers.gifCategories.love', 'Love'),
+    funny: t('stickers.gifCategories.funny', 'Funny'),
+    animals: t('stickers.gifCategories.animals', 'Animals'),
+    gaming: t('stickers.gifCategories.gaming', 'Gaming'),
+    anime: t('stickers.gifCategories.anime', 'Anime'),
+    memes: t('stickers.gifCategories.memes', 'Memes'),
+  };
+
   const selectedPack =
     sortedPacks.find((pack) => pack.id === activePackId) || sortedPacks[0];
 
@@ -554,7 +573,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
                 onClick={() => setFilter(`${CATEGORY_PREFIX}${category}`)}
                 className={filterChipClass(filter === `${CATEGORY_PREFIX}${category}`)}
               >
-                {category.charAt(0).toUpperCase() + category.slice(1)}
+                {stickerCategoryLabels[category] ?? category.charAt(0).toUpperCase() + category.slice(1)}
               </button>
             ))}
           </div>
@@ -620,7 +639,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
           {selectedPack?.imported && (
             <div className="flex items-center gap-2 rounded-xl border border-[var(--fixed-white-10)] bg-[var(--fixed-white-5)] px-2.5 py-1.5">
               <span className="flex-1 text-[10px] text-[var(--fixed-white-70)] truncate">
-                {t('stickers.importedPack', 'Imported pack')} • {selectedPack.stickers.length} stickers
+                {t('stickers.importedPack', 'Imported pack')} • {t('stickers.importedStickerCount', 'Sticker count: {count}', { count: selectedPack.stickers.length })}
               </span>
               <button
                 type="button"
@@ -747,7 +766,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
 
                     {isStickerNew(pack) && !locked && (
                       <span className="absolute top-1 left-1 text-[7px] px-1 py-0.5 rounded-md bg-emerald-400/20 text-emerald-300 font-bold pointer-events-none">
-                        NEW
+                        {t('stickers.new', 'NEW')}
                       </span>
                     )}
                   </div>
@@ -772,7 +791,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
                 type="button"
                 onClick={() => onSelectEmoji(emoji)}
                 className="text-2xl p-2 rounded-2xl hover:bg-[var(--fixed-white-10)] hover:scale-125 transition active:scale-90 cursor-pointer shrink-0"
-                title={`Insert ${emoji}`}
+                title={t('stickers.insertEmoji', 'Insert {emoji}', { emoji })}
               >
                 {emoji}
               </button>
@@ -823,7 +842,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
                   }`}
                 >
                   <span className="text-[12px]">{cat.emoji}</span>
-                  <span>{cat.label}</span>
+                  <span>{gifCategoryLabels[cat.id] ?? cat.label}</span>
                 </button>
               ))}
             </div>
