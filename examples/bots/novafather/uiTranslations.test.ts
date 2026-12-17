@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { getNovaFatherUiLanguages, getNovaFatherUiText, NOVAFATHER_UI_KEYS } from './uiTranslations';
+import { getNovaFatherUiLanguages, getNovaFatherUiText, getNovaFatherUiTranslationCount, NOVAFATHER_UI_KEYS } from './uiTranslations';
 
 describe('NovaFather UI translations', () => {
   it('provides every UI string in all 20 supported languages', () => {
     expect(getNovaFatherUiLanguages()).toHaveLength(20);
     for (const language of getNovaFatherUiLanguages()) {
+      expect(getNovaFatherUiTranslationCount(language)).toBe(NOVAFATHER_UI_KEYS.length);
       for (const key of NOVAFATHER_UI_KEYS) {
         expect(getNovaFatherUiText(key, language)).not.toBe('');
         expect(getNovaFatherUiText(key, language)).not.toBe(key);
