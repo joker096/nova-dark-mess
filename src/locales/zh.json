@@ -817,7 +817,11 @@
     "viewAvatar": "查看个人资料照片",
     "noFiles": "没有共享文件",
     "noLinks": "没有共享链接",
-    "noVoice": "没有语音消息"
+    "noVoice": "没有语音消息",
+    "qrCode": "二维码",
+    "qrUnavailable": "二维码不可用。请关闭后重试。",
+    "scanToAdd": "扫描以将 {{nickname}} 添加到联系人",
+    "qrHeading": "{{name}} 的二维码"
   },
   "stories": {
     "title": "故事",
@@ -1041,7 +1045,11 @@
     "openDirectChat": "打开个人聊天",
     "fileUnavailableOnDevice": "此设备上没有该文件",
     "jumpToLatest": "跳转到最新消息",
-    "clickToJump": "点击跳转"
+    "clickToJump": "点击跳转",
+    "insertEmoji": "插入 {{emoji}}",
+    "selectionActions": "文本选择操作",
+    "messagesSelected": "已选择 {{count}} 条消息",
+    "tapMessagesToSelect": "点击消息以选择或取消选择"
   },
   "analytics": {
     "title": "分析仪表板",
@@ -1131,7 +1139,9 @@
     "noGifsCategory": "No GIFs in this category",
     "configureGiphy": "Configure Giphy API Key",
     "configureTenor": "Configure Tenor API Key",
-    "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)"
+    "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)",
+    "clearSearch": "清除贴纸搜索",
+    "clearGifSearch": "清除 GIF 搜索"
   },
   "poll": {
     "title": "民意调查",
