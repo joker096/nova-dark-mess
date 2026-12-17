@@ -607,7 +607,16 @@
     "pasteNetworkProfile": "Paste JSON",
     "networkProfileCopied": "Network profile link copied",
     "networkProfileImported": "Network profile imported",
-    "networkProfileInvalid": "Invalid profile format"
+    "networkProfileInvalid": "Invalid profile format",
+    "privacyEveryone": "所有人",
+    "privacyContacts": "我的联系人",
+    "privacyNobody": "无人",
+    "notificationAll": "所有消息",
+    "notificationMentions": "仅提及",
+    "notificationNone": "无",
+    "fontSmall": "小",
+    "fontMedium": "中",
+    "fontLarge": "大"
   },
   "profile": {
     "title": "公司简介",
