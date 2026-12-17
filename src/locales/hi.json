@@ -823,7 +823,9 @@
     "qrCode": "QR कोड",
     "qrUnavailable": "QR कोड उपलब्ध नहीं है। बंद करके फिर कोशिश करें।",
     "scanToAdd": "{{nickname}} को संपर्क सूची में जोड़ने के लिए स्कैन करें",
-    "qrHeading": "{{name}} का QR कोड"
+    "qrHeading": "{{name}} का QR कोड",
+    "phoneRevealHint": "नंबर दिखाने के लिए डबल-क्लिक करें",
+    "phoneHideHint": "नंबर छिपाने के लिए डबल-क्लिक करें"
   },
   "stories": {
     "title": "कहानियां",
