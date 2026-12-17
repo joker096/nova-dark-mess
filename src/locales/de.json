@@ -458,7 +458,8 @@
     "stopAndPreview": "Stop and preview",
     "sendNow": "Send now",
     "recordingFailed": "Voice recording failed",
-    "microphoneUnavailable": "Microphone unavailable"
+    "microphoneUnavailable": "Microphone unavailable",
+    "reRecord": "Sprachnachricht erneut aufnehmen"
   },
   "videoCall": {
     "title": "Videotelefonat",
@@ -481,7 +482,9 @@
     "addParticipant": "Teilnehmer hinzufügen",
     "screenShare": "Bildschirmtrennung",
     "record": "Aufnehmen",
-    "stopRecording": "Aufnahme stoppen"
+    "stopRecording": "Aufnahme stoppen",
+    "connectionFailed": "Verbindung fehlgeschlagen",
+    "cameraPreview": "Vorschau deiner Kamera"
   },
   "wallpaper": {
     "title": "Chat-Hintergrund",
