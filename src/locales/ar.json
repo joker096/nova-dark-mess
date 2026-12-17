@@ -1700,7 +1700,8 @@
     "illegalContent": "محتوى غير قانوني",
     "messages": "رسائل",
     "sticker": "ملصق",
-    "unknown": "غير معروف"
+    "unknown": "غير معروف",
+    "chat": "الدردشة"
   },
   "meshMap": {
     "title": "خريطة مِش",
