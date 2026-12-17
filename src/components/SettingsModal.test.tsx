@@ -201,6 +201,37 @@ describe('SettingsModal', () => {
     expect(onBotInstallHandled).toHaveBeenCalledTimes(1);
   });
 
+  it('lets users explicitly restore a previously revoked bot permission', async () => {
+    const installedBot = {
+      manifest: {
+        id: 'movie_catalog', name: 'Movie Catalog', username: 'moviecatalog_bot', version: '1.0.0',
+        commands: [], requestedPermissions: ['read_messages', 'send_messages'],
+        entryPoint: '/examples/bots/movie-catalog/index.ts',
+      },
+      grantedPermissions: ['read_messages'], deniedPermissions: ['send_messages'],
+      installedAt: Date.now(), enabled: true,
+    };
+    const session = {
+      ensureReady: vi.fn(async () => {}),
+      listBots: vi.fn(() => [installedBot]),
+      updateBotPermissions: vi.fn(async (_id: string, granted: string[]) => ({ ...installedBot, grantedPermissions: granted })),
+    };
+
+    render(
+      <SettingsModal isOpen onClose={vi.fn()} getBotSession={() => session as never} openBotsOnOpen />,
+    );
+
+    await waitFor(() => expect(screen.getByTestId('installed-bot-movie_catalog')).toBeTruthy());
+    fireEvent.click(screen.getByRole('button', { name: 'bot.permissionsRequired' }));
+    expect(screen.getByRole('switch', { name: 'bot.readMessages' })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('switch', { name: 'bot.sendMessages' })).toHaveAttribute('aria-checked', 'false');
+
+    fireEvent.click(screen.getByRole('switch', { name: 'bot.sendMessages' }));
+    fireEvent.click(screen.getByTestId('bot-install-confirm'));
+
+    await waitFor(() => expect(session.updateBotPermissions).toHaveBeenCalledWith('movie_catalog', ['read_messages', 'send_messages']));
+  });
+
   it('hides the Bots section when no bot session is supplied', () => {
     const { unmount } = renderSettings();
     expect(screen.queryByText('bot.title')).toBeNull();
