@@ -706,7 +706,11 @@
     "vivid": "Rực rỡ",
     "savedBrowser": "Được lưu qua các phiên trình duyệt",
     "resetDefault": "Đặt lại mặc định",
-    "locked": "Đã khóa"
+    "locked": "Đã khóa",
+    "livePreview": "Xem trước trực tiếp",
+    "active": "Đang bật",
+    "sampleIncoming": "Hay đấy, chúng ta gặp nhau lúc 19:00 nhé!",
+    "sampleOutgoing": "Đồng ý! Hẹn gặp lại 🙌"
   },
   "settings": {
     "biometricUnlock": "Mở khóa bằng vân tay",
