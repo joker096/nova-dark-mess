@@ -28,15 +28,15 @@ export const ChatAttachmentMenu: React.FC<ChatAttachmentMenuProps> = ({
     <div ref={menuRef} className="flex items-center gap-2 p-2 bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-accent-color,#ff4e18)]/30 rounded-2xl shadow-2xl animate-in slide-in-from-bottom-2 duration-150 overflow-x-auto scrollbar-x" data-testid="chat-attachment-menu">
       <button type="button" onClick={() => onAttach('photo')} className={actionClassName}>
         <Camera className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)]" />
-        <span>Photo</span>
+        <span>{t('common.photo')}</span>
       </button>
       <button type="button" onClick={() => onAttach('location')} className={actionClassName}>
         <MapPin className="w-3.5 h-3.5 text-emerald-400" />
-        <span>Location</span>
+        <span>{t('common.location')}</span>
       </button>
       <button type="button" onClick={() => onAttach('document')} className={actionClassName}>
         <FileText className="w-3.5 h-3.5 text-blue-400" />
-        <span>Document</span>
+        <span>{t('common.document')}</span>
       </button>
       <button type="button" onClick={() => onAttach('poll')} className={actionClassName}>
         <BarChart2 className="w-3.5 h-3.5 text-amber-400" />
@@ -48,7 +48,7 @@ export const ChatAttachmentMenu: React.FC<ChatAttachmentMenuProps> = ({
       </button>
       <button type="button" onClick={() => onAttach('voice')} className={actionClassName}>
         <Mic className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)]" />
-        <span>Voice Memo</span>
+        <span>{t('common.voice')}</span>
       </button>
       <button type="button" onClick={onClose} className="p-1.5 rounded-xl text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition ml-auto shrink-0" title={t('common.close', 'Close')} aria-label={t('common.close', 'Close')}>
         <X className="w-3.5 h-3.5" />
