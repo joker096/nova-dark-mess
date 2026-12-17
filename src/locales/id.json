@@ -134,7 +134,20 @@
       },
       "novaFather": {
         "name": "NovaFather 🤖",
-        "description": "Bot resmi untuk membuat dan mengelola bot Nova."
+        "description": "Bot resmi untuk membuat dan mengelola bot Nova.",
+        "commands": {
+          "start": "Tampilkan menu utama dan perintah",
+          "newbot": "Buat bot lokal baru (L1)",
+          "mybots": "Daftar bot Anda",
+          "token": "Kelola token bot (L3)",
+          "revoke": "Cabut token",
+          "setwebhook": "Atur URL webhook untuk bot (L3)",
+          "deletewebhook": "Hapus webhook bot",
+          "setgateway": "Hubungkan URL gateway L2/L3 ke bot",
+          "setcommands": "Atur daftar perintah bot",
+          "setdescription": "Atur deskripsi bot",
+          "help": "Tampilkan bantuan dan referensi perintah"
+        }
       },
       "echo": {
         "name": "Bot Gema",
