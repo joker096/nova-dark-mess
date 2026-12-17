@@ -88,7 +88,11 @@
     "enable": "Inschakelen",
     "notInstalled": "Bot niet geïnstalleerd. Installeer hem eerst.",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "installFailed": "Botinstallatie mislukt",
+    "createFailed": "Lokale bot maken is mislukt",
+    "invalidManifest": "Ongeldig botmanifestbestand",
+    "readFileFailed": "Bestand kon niet worden gelezen"
   },
   "moderation": {
     "title": "Moderatie en bezwaar",
@@ -636,7 +640,20 @@
     "driveRestoreSuccess": "Back-up hersteld",
     "driveRestoreError": "Herstellen mislukt: {{error}}",
     "driveDeleteSuccess": "Back-up verwijderd",
-    "driveDeleteError": "Verwijderen mislukt: {{error}}"
+    "driveDeleteError": "Verwijderen mislukt: {{error}}",
+    "cloudUrlInvalid": "Cloud-URL moet beginnen met http:// of https://",
+    "backupCloudUploaded": "Versleutelde back-up geüpload naar de cloud",
+    "backupExported": "Back-up geëxporteerd",
+    "cloudBackupUrlRequired": "Voer eerst de cloudback-up-URL in",
+    "cloudBackupDownloaded": "{{size}} KB gedownload uit de cloud",
+    "backupDownloadFailed": "Back-up downloaden mislukt",
+    "backupFileRequired": "Kies een .nova-backup-bestand",
+    "invalidBackupFile": "Dit is geen .nova-backup-bestand",
+    "backupImported": "Back-up geïmporteerd",
+    "backupImportFailed": "Back-up importeren mislukt",
+    "totpSecretMissing": "TOTP-geheim niet beschikbaar",
+    "twoFactorActivated": "Twee-factor-authenticatie ingeschakeld",
+    "invalidTotpCode": "Ongeldige verificatiecode"
   },
   "profile": {
     "title": "Profiel",
