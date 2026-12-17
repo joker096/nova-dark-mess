@@ -1376,7 +1376,8 @@
     "pinResetCalculating": "Calculating...",
     "pinResetNotAllowed": "PIN reset not yet allowed. Wait 7 days.",
     "pinResetFailed": "PIN reset failed. Try again.",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "clearSearch": "검색 지우기"
   },
   "meshMap": {
     "title": "메쉬 맵",
