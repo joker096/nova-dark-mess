@@ -928,7 +928,17 @@
     "translation": "Translation",
     "translateFailed": "Translation failed",
     "dismiss": "Dismiss",
-    "newConversation": "新对话"
+    "newConversation": "新对话",
+    "offlineSendPending": "你当前处于离线状态。重新连接后将发送消息。",
+    "suggested": "建议：",
+    "noWordsFound": "在此聊天中未找到相关词语",
+    "noSearchMatches": "没有与“{{query}}”匹配的消息。请尝试其他搜索。",
+    "releaseToCancel": "松开以取消",
+    "userRecordingAudio": "{{name}}正在录制语音",
+    "userTyping": "{{name}}正在输入",
+    "selectDeselectHint": "点击消息以选择或取消选择",
+    "attachmentReadyToSend": "已准备好与消息一起发送",
+    "thread": "讨论串"
   },
   "analytics": {
     "title": "分析仪表板",
