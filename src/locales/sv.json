@@ -460,7 +460,19 @@
     "intensity": "Intensitet",
     "blur": "Oskärpa",
     "brightness": "Ljusstyrka",
-    "preview": "Förhandsgranska"
+    "preview": "Förhandsgranska",
+    "description": "Mörka abstrakta gradienter och geometriska mönster",
+    "cycleTitle": "Byt till nästa bakgrund",
+    "cycle": "Byt",
+    "close": "Stäng menyn",
+    "all": "Alla ({{count}})",
+    "abstractGradients": "Abstrakta gradienter",
+    "geometric": "Geometrisk",
+    "subtle": "Diskret",
+    "vivid": "Livfull",
+    "savedBrowser": "Sparas mellan webbläsarsessioner",
+    "resetDefault": "Återställ standard",
+    "locked": "Låst"
   },
   "settings": {
     "biometricUnlock": "Upplåsning med fingeravtryck",
@@ -1534,7 +1546,18 @@
     "noPeers": "Inga livekamrater än. Öppna en chatt med en peer online eller dela live-plats.",
     "locationPermissionDenied": "Mess&Anger kan inte komma åt din plats. Tillåt platsåtkomst i Android-inställningarna och försök igen.",
     "locationError": "Det gick inte att fastställa din plats. Kontrollera att plats är aktiverat och att Mess&Anger har behörighet och försök igen.",
-    "subtitle": "Visuell radar över närliggande relaynoder"
+    "subtitle": "Visuell radar över närliggande relaynoder",
+    "radarTitle": "Mesh-nätverksradar",
+    "zoomOut": "Zooma ut",
+    "fitView": "Återställ zoom",
+    "zoomIn": "Zooma in",
+    "throughput": "Genomströmning: {{value}} KB/s",
+    "nodes": "{{count}} mesh-noder",
+    "activeRoutes": "{{count}} aktiva rutter",
+    "blocked": "{{count}} blockerade",
+    "e2eeRouting": "E2EE-meshroutning",
+    "dhtDiscoveryActive": "DHT-upptäckt aktiv",
+    "online": "MESH ONLINE"
   },
   "app": {
     "name": "Mess&Anger",
@@ -1625,5 +1648,32 @@
     "dataCopied": "Gruppdata har kopierats till urklipp!",
     "imported": "Gruppen har importerats!",
     "invalidData": "Ogiltiga gruppdata"
+  },
+  "miniApp": {
+    "label": "Miniapp",
+    "hideMainButton": "Dölj huvudknappen",
+    "close": "Stäng",
+    "loading": "Laddar miniapp…",
+    "mainButton": "Huvudknapp"
+  },
+  "fileSelection": {
+    "title": "Bifoga media eller dokument",
+    "subtitle": "Välj filer att dela i chatten",
+    "close": "Stäng",
+    "photos": "Foton ({{count}})",
+    "documents": "Dokument ({{count}})",
+    "browseDeviceTitle": "Välj en fil från den här enheten",
+    "browseDevice": "Bläddra på enheten",
+    "modified": "Ändrad {{date}}",
+    "captionPlaceholder": "Lägg till ett valfritt meddelande eller en bildtext…",
+    "photoSelected": "{{count}} foto valt",
+    "photosSelected": "{{count}} foton valda",
+    "documentSelected": "{{count}} dokument valt",
+    "noFilesSelected": "Inga filer valda",
+    "attach": "Bifoga",
+    "send": "Skicka"
+  },
+  "linkPreview": {
+    "remove": "Ta bort länkförhandsvisning"
   }
 }
