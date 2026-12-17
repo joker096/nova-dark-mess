@@ -703,7 +703,19 @@
     "driveRefreshBackups": "Backups aktualisieren",
     "driveBackups": "Backups",
     "driveRestore": "Backup wiederherstellen",
-    "driveNoBackups": "Noch keine Backups"
+    "driveNoBackups": "Noch keine Backups",
+    "driveConnectSuccess": "Google Drive erfolgreich verbunden",
+    "driveConnectError": "Verbindung fehlgeschlagen: {{error}}",
+    "driveDisconnectSuccess": "Google Drive getrennt",
+    "driveDisconnectError": "Trennen fehlgeschlagen: {{error}}",
+    "driveBackupSuccess": "Backup erfolgreich hochgeladen",
+    "driveBackupError": "Backup fehlgeschlagen: {{error}}",
+    "driveRefreshSuccess": "Backupliste aktualisiert",
+    "driveRefreshError": "Aktualisierung fehlgeschlagen: {{error}}",
+    "driveRestoreSuccess": "Backup wiederhergestellt",
+    "driveRestoreError": "Wiederherstellung fehlgeschlagen: {{error}}",
+    "driveDeleteSuccess": "Backup gelöscht",
+    "driveDeleteError": "Löschen fehlgeschlagen: {{error}}"
   },
   "profile": {
     "title": "Profil",
