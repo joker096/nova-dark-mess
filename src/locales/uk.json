@@ -748,7 +748,8 @@
     "stopScreenShare": "Зупинити демонстрацію екрана",
     "videoFilterCurrent": "Відеофільтр (поточний: {{filter}})",
     "ipHiddenViaRelay": "IP приховано через TURN-ретранслятор",
-    "directP2pIpVisible": "Пряме P2P-з’єднання (IP видимий)"
+    "directP2pIpVisible": "Пряме P2P-з’єднання (IP видимий)",
+    "screenSharing": "Демонстрація екрана"
   },
   "wallpaper": {
     "title": "Облiйки чату",
