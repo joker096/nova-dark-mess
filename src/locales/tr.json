@@ -706,7 +706,11 @@
     "vivid": "Canlı",
     "savedBrowser": "Tarayıcı oturumları arasında saklanır",
     "resetDefault": "Varsayılana sıfırla",
-    "locked": "Kilitli"
+    "locked": "Kilitli",
+    "livePreview": "Canlı önizleme",
+    "active": "Aktif",
+    "sampleIncoming": "Kulağa iyi geliyor, saat 19.00'da buluşalım!",
+    "sampleOutgoing": "Anlaştık! Görüşürüz 🙌"
   },
   "settings": {
     "biometricUnlock": "Parmak iziyle kilit açma",
