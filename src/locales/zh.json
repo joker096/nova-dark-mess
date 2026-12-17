@@ -1688,7 +1688,8 @@
     "illegalContent": "非法内容",
     "messages": "条消息",
     "sticker": "贴纸",
-    "unknown": "未知"
+    "unknown": "未知",
+    "chat": "聊天"
   },
   "meshMap": {
     "title": "网格图",
