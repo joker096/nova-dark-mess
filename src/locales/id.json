@@ -686,7 +686,16 @@
     "pasteNetworkProfile": "Paste JSON",
     "networkProfileCopied": "Network profile link copied",
     "networkProfileImported": "Network profile imported",
-    "networkProfileInvalid": "Invalid profile format"
+    "networkProfileInvalid": "Invalid profile format",
+    "privacyEveryone": "Semua orang",
+    "privacyContacts": "Kontak saya",
+    "privacyNobody": "Tidak seorang pun",
+    "notificationAll": "Semua pesan",
+    "notificationMentions": "Hanya sebutan",
+    "notificationNone": "Tidak ada",
+    "fontSmall": "Kecil",
+    "fontMedium": "Sedang",
+    "fontLarge": "Besar"
   },
   "profile": {
     "title": "Profil",
