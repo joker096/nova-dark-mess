@@ -512,9 +512,9 @@
     "slideToCancelShort": "‹ ยกเลิก · ล็อก ↑",
     "oneHandHint": "แตะเพื่อบันทึก · กดค้างแล้วเลื่อนขึ้นเพื่อล็อก · เลื่อนไปทางซ้ายเพื่อยกเลิก",
     "slideUpToLock": "เลื่อนขึ้นเพื่อล็อก",
-    "locked": "Locked",
+    "locked": "ล็อกแล้ว",
     "stopAndPreview": "หยุดและดูตัวอย่าง",
-    "sendNow": "Send now",
+    "sendNow": "ส่งทันที",
     "recordingFailed": "บันทึกเสียงไม่สำเร็จ",
     "microphoneUnavailable": "ไม่พบไมโครโฟน",
     "reRecord": "บันทึกข้อความเสียงอีกครั้ง"
