@@ -1185,7 +1185,8 @@
     "errorOptionsRequired": "Forneça pelo menos duas opções",
     "errorSelectCorrectOption": "Por favor escolha a resposta correta para o quiz",
     "votesCount_one": "{{count}} voto",
-    "votesCount_other": "{{count}} votos"
+    "votesCount_other": "{{count}} votos",
+    "dismissError": "Ocultar erro"
   },
   "location": {
     "shareTitle": "Compartilhar localização",
@@ -1365,7 +1366,28 @@
     "now": "Agora",
     "later": "Cronograma",
     "time": "Hora",
-    "futureTime": "Escolha um momento no futuro"
+    "futureTime": "Escolha um momento no futuro",
+    "description": "Enviar automaticamente no horário escolhido",
+    "messagePreview": "Pré-visualização da mensagem",
+    "voiceMessage": "Mensagem de voz",
+    "chooseDeliveryTime": "Escolher horário de envio",
+    "in5Seconds": "Em 5 segundos",
+    "demo": "Demonstração",
+    "quickDeliveryTest": "Teste rápido de envio",
+    "in15Minutes": "Em 15 minutos",
+    "shortDelay": "Pequeno atraso",
+    "tonightAt": "Hoje às 21:00",
+    "eveningReminder": "Lembrete da noite",
+    "tomorrowAt": "Amanhã às 09:00",
+    "morningFollowUp": "Lembrete da manhã",
+    "customDateTime": "Data e hora personalizadas",
+    "date": "Data",
+    "scheduleMessage": "Agendar mensagem",
+    "in5SecondsLabel": "em 5 segundos",
+    "in15MinutesLabel": "em 15 minutos",
+    "tonightLabel": "Hoje às 21:00",
+    "tomorrowLabel": "Amanhã às 09:00",
+    "atTime": "{{date}} às {{time}}"
   },
   "chats": {
     "joinRequestNotice": "{{who}} quer participar",
@@ -1733,5 +1755,12 @@
     "previous": "Mídia anterior",
     "next": "Próxima mídia",
     "viewInChat": "Ver no chat"
+  },
+  "navigation": {
+    "primary": "Navegação principal"
+  },
+  "video": {
+    "packetLoss": "Perda de pacotes: {{value}}%",
+    "filter": "Filtro: {{value}}"
   }
 }
