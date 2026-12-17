@@ -1649,7 +1649,19 @@
     "testMessage": "Testbericht",
     "dataCopied": "Groepsgegevens gekopieerd naar klembord!",
     "imported": "Groep geïmporteerd!",
-    "invalidData": "Ongeldige groepsgegevens"
+    "invalidData": "Ongeldige groepsgegevens",
+    "minMembersAndName": "Voeg een groepsnaam en minimaal twee leden toe.",
+    "created": "Groep “{{name}}” gemaakt.",
+    "keysDistributionFailed": "Sleutels konden niet naar {{count}} leden worden verspreid.",
+    "createdAndDistributed": "Groep gemaakt; sleutels afgeleverd bij {{count}} leden.",
+    "createFailed": "Groep kon niet worden gemaakt. Probeer het opnieuw.",
+    "memberRemovedAndKeyRotated": "Lid verwijderd en sleutel vernieuwd.",
+    "removeMemberFailed": "Lid kon niet worden verwijderd. Probeer het opnieuw.",
+    "messageSent": "Bericht verzonden.",
+    "sendFailed": "Bericht kon niet worden verzonden. Probeer het opnieuw.",
+    "keyRotated": "Sleutel vernieuwd en verspreid naar {{count}} leden.",
+    "rotateFailed": "Groepssleutel kon niet worden vernieuwd. Probeer het opnieuw.",
+    "newMember": "Nieuw lid"
   },
   "miniApp": {
     "label": "Mini-app",
