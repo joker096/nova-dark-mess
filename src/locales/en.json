@@ -491,7 +491,9 @@
     "noGifsCategory": "No GIFs in this category",
     "configureGiphy": "Configure Giphy API Key",
     "configureTenor": "Configure Tenor API Key",
-    "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)"
+    "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)",
+    "clearSearch": "Clear sticker search",
+    "clearGifSearch": "Clear GIF search"
   },
   "contact": {
     "shareTitle": "Share contact",
@@ -743,7 +745,11 @@
     "openDirectChat": "Open personal chat",
     "fileUnavailableOnDevice": "File is not available on this device",
     "jumpToLatest": "Jump to latest message",
-    "clickToJump": "Click to jump"
+    "clickToJump": "Click to jump",
+    "insertEmoji": "Insert {{emoji}}",
+    "selectionActions": "Text selection actions",
+    "messagesSelected": "{{count}} messages selected",
+    "tapMessagesToSelect": "Tap messages to select or deselect"
   },
   "stories": {
     "title": "Stories",
@@ -840,7 +846,11 @@
     "viewAvatar": "View profile photo",
     "noFiles": "No files shared",
     "noLinks": "No links shared",
-    "noVoice": "No voice messages"
+    "noVoice": "No voice messages",
+    "qrCode": "QR code",
+    "qrUnavailable": "QR code unavailable. Close and try again.",
+    "scanToAdd": "Scan to add {{nickname}} to your contact list",
+    "qrHeading": "QR code for {{name}}"
   },
   "settings": {
     "biometricUnlock": "Fingerprint unlock",
