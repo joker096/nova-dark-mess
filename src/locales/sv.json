@@ -111,7 +111,8 @@
     "installFileDesc": "Välj en JSON-manifestfil för boten att installera.",
     "chooseFile": "Välj manifestfil",
     "continueInstall": "Fortsätt installationen",
-    "localDefaultName": "Lokal bot"
+    "localDefaultName": "Lokal bot",
+    "commands": "Botkommandon"
   },
   "moderation": {
     "title": "Måttlighet & överklaganden",
@@ -794,7 +795,15 @@
     "thisDevice": "This device",
     "newDevice": "New device",
     "scanQrWithCamera": "Scan QR with camera",
-    "stopCameraScan": "Stop camera scan"
+    "stopCameraScan": "Stop camera scan",
+    "avatarSaveFailed": "Det gick inte att spara fotot.",
+    "avatarChooseImage": "Välj en bildfil.",
+    "avatarProcessing": "Förbereder foto…",
+    "saveFailed": "Det gick inte att spara ändringarna.",
+    "viewAvatar": "Visa profilbild",
+    "noFiles": "Inga delade filer",
+    "noLinks": "Inga delade länkar",
+    "noVoice": "Inga röstmeddelanden"
   },
   "stories": {
     "title": "Berättelser",
@@ -1011,7 +1020,14 @@
     "mediaItemCount": "Totalt: {{count}}",
     "openMedia": "Öppna {{type}} {{index}}: {{caption}}",
     "realTimeMatch": "Matchning i realtid",
-    "foundInMessage": "Hittades i meddelandet:"
+    "foundInMessage": "Hittades i meddelandet:",
+    "draft": "Utkast",
+    "addByFingerprint": "Lägg till med fingeravtryck eller länk",
+    "fingerprintOrLink": "Klistra in ett Nova-fingeravtryck eller en inbjudningslänk",
+    "openDirectChat": "Öppna privat chatt",
+    "fileUnavailableOnDevice": "Filen är inte tillgänglig på den här enheten",
+    "jumpToLatest": "Hoppa till senaste meddelandet",
+    "clickToJump": "Klicka för att hoppa"
   },
   "analytics": {
     "title": "Analysinstrumentpanel",
@@ -1298,7 +1314,8 @@
     "adminRole": "Administrator",
     "demote": "Demote",
     "addAdmin": "Add",
-    "addAdminPlaceholder": "User ID or @username"
+    "addAdminPlaceholder": "User ID or @username",
+    "subscribersCompact": "{{value}} prenumeranter"
   },
   "schedule": {
     "title": "Publicera tid",
@@ -1357,7 +1374,8 @@
     "swipeHintDismiss": "Got it",
     "folderEmpty": "Inga konversationer i den här mappen",
     "folderEmptySubtitle": "Flytta en chatt hit eller starta en ny konversation.",
-    "manageFolderChats": "Hantera mappens chattar"
+    "manageFolderChats": "Hantera mappens chattar",
+    "newAction": "Ny åtgärd"
   },
   "channels": "Kanaler",
   "common": {
@@ -1567,5 +1585,44 @@
     "notificationLevel": "Level: {{level}}",
     "noCustomFolders": "No custom folders yet",
     "createFolderFirst": "Create a folder first to configure its notifications"
+  },
+  "actions": {
+    "unarchive": "Återställ chatt från arkivet",
+    "archive": "Arkivera chatt",
+    "unpin": "Lossa chatt",
+    "pin": "Fäst chatt"
+  },
+  "contacts": {
+    "import": "Importera VCF"
+  },
+  "voiceMessage": "Röstmeddelande · {{duration}} s",
+  "group": {
+    "settings": "Gruppinställningar",
+    "create": "Skapa grupp",
+    "members": "Medlemmar",
+    "manage": "Hantera",
+    "name": "Gruppnamn",
+    "relayUrl": "Relay-URL",
+    "addMember": "Lägg till medlem",
+    "you": "Du",
+    "admin": "Administratör",
+    "removeMember": "Ta bort medlem",
+    "session": "Gruppsession",
+    "rotateKey": "Rotera nyckel",
+    "sendTestMessage": "Skicka testmeddelande",
+    "dangerZone": "Riskzon",
+    "confirmDelete": "Ta bort gruppen? Åtgärden kan inte ångras.",
+    "deleteGroup": "Ta bort grupp",
+    "exportImport": "Exportera / Importera",
+    "exportKey": "Kopiera gruppdata",
+    "importPrompt": "Klistra in gruppdata för import",
+    "importKey": "Importera gruppdata",
+    "p2pNote": "Gruppmeddelanden krypteras och levereras till medlemmarna via den konfigurerade relaynoden.",
+    "creating": "Skapar…",
+    "rotating": "Roterar…",
+    "testMessage": "Testmeddelande",
+    "dataCopied": "Gruppdata har kopierats till urklipp!",
+    "imported": "Gruppen har importerats!",
+    "invalidData": "Ogiltiga gruppdata"
   }
 }
