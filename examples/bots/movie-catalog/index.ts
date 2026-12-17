@@ -1388,12 +1388,12 @@ const movieCatalogBot: BotModule = {
           const results = searchMovies(text);
           if (results.length > 0) {
             await ctx.sendMessage(chatId,
-              `🔍 <b>Search Results for "${text}"</b> (${results.length} found):`,
+              `🔍 <b>${ui('searchResults', lang, { query: text, count: String(results.length) })}</b>`,
               { keyboard: createTranslatedSearchResultsKeyboard(results, text, 0, lang) }
             );
           } else {
             await ctx.sendMessage(chatId,
-              ui('noMoviesForGenre', lang, { genre: text }),
+              `🔍 <b>${ui('searchNoResults', lang, { query: text })}</b>\\n\\n${ui('tryDifferent', lang)}`,
               { keyboard: createTranslatedMainKeyboard(lang) }
             );
           }
