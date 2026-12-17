@@ -703,7 +703,19 @@
     "driveRefreshBackups": "รีเฟรชข้อมูลสำรอง",
     "driveBackups": "ข้อมูลสำรอง",
     "driveRestore": "กู้คืนข้อมูลสำรอง",
-    "driveNoBackups": "ยังไม่มีข้อมูลสำรอง"
+    "driveNoBackups": "ยังไม่มีข้อมูลสำรอง",
+    "driveConnectSuccess": "เชื่อมต่อ Google Drive สำเร็จ",
+    "driveConnectError": "เชื่อมต่อไม่สำเร็จ: {{error}}",
+    "driveDisconnectSuccess": "ยกเลิกการเชื่อมต่อ Google Drive แล้ว",
+    "driveDisconnectError": "ยกเลิกการเชื่อมต่อไม่สำเร็จ: {{error}}",
+    "driveBackupSuccess": "อัปโหลดข้อมูลสำรองสำเร็จ",
+    "driveBackupError": "สำรองข้อมูลไม่สำเร็จ: {{error}}",
+    "driveRefreshSuccess": "อัปเดตรายการข้อมูลสำรองแล้ว",
+    "driveRefreshError": "รีเฟรชไม่สำเร็จ: {{error}}",
+    "driveRestoreSuccess": "กู้คืนข้อมูลสำรองสำเร็จ",
+    "driveRestoreError": "กู้คืนไม่สำเร็จ: {{error}}",
+    "driveDeleteSuccess": "ลบข้อมูลสำรองแล้ว",
+    "driveDeleteError": "ลบไม่สำเร็จ: {{error}}"
   },
   "profile": {
     "title": "โปรไฟล์",
