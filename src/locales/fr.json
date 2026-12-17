@@ -445,7 +445,8 @@
     "stopScreenShare": "Arrêter le partage d’écran",
     "videoFilterCurrent": "Filtre vidéo (actuel : {{filter}})",
     "ipHiddenViaRelay": "IP masquée via relais TURN",
-    "directP2pIpVisible": "P2P direct (IP visible)"
+    "directP2pIpVisible": "P2P direct (IP visible)",
+    "screenSharing": "Partage d’écran"
   },
   "wallpaper": {
     "title": "Fond d'écran de discussion",
