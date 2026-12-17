@@ -88,7 +88,11 @@
     "enable": "Aktivera",
     "notInstalled": "Boten är inte installerad. Installera den först.",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "installFailed": "Det gick inte att installera boten",
+    "createFailed": "Det gick inte att skapa en lokal bot",
+    "invalidManifest": "Ogiltig manifestfil för bot",
+    "readFileFailed": "Det gick inte att läsa filen"
   },
   "moderation": {
     "title": "Måttlighet & överklaganden",
@@ -636,7 +640,20 @@
     "driveRestoreSuccess": "Säkerhetskopian har återställts",
     "driveRestoreError": "Återställningen misslyckades: {{error}}",
     "driveDeleteSuccess": "Säkerhetskopian har tagits bort",
-    "driveDeleteError": "Borttagningen misslyckades: {{error}}"
+    "driveDeleteError": "Borttagningen misslyckades: {{error}}",
+    "cloudUrlInvalid": "Moln-URL:en måste börja med http:// eller https://",
+    "backupCloudUploaded": "Krypterad säkerhetskopia har laddats upp till molnet",
+    "backupExported": "Säkerhetskopia exporterad",
+    "cloudBackupUrlRequired": "Ange molnets URL för säkerhetskopian först",
+    "cloudBackupDownloaded": "{{size}} KB hämtades från molnet",
+    "backupDownloadFailed": "Det gick inte att hämta säkerhetskopian",
+    "backupFileRequired": "Välj en .nova-backup-fil",
+    "invalidBackupFile": "Det här är inte en .nova-backup-fil",
+    "backupImported": "Säkerhetskopia importerad",
+    "backupImportFailed": "Det gick inte att importera säkerhetskopian",
+    "totpSecretMissing": "TOTP-hemlighet saknas",
+    "twoFactorActivated": "Tvåfaktorsautentisering aktiverad",
+    "invalidTotpCode": "Ogiltig autentiseringskod"
   },
   "profile": {
     "title": "Profil",
