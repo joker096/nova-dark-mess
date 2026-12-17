@@ -113,7 +113,8 @@
     "continueInstall": "インストールを続行",
     "localDefaultName": "ローカルボット",
     "commands": "ボットコマンド",
-    "savePermissions": "権限を保存"
+    "savePermissions": "権限を保存",
+    "callbackAction": "送信: {{action}}"
   },
   "moderation": {
     "title": "モデレーションと異議申し立て",
