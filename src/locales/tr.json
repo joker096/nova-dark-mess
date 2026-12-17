@@ -25,7 +25,8 @@
       "siteId": "Site kimliği",
       "pubkey": "Ortak anahtar",
       "snippet": "Snippet'i yerleştir",
-      "dnd": "Rahatsız etmeyin"
+      "dnd": "Rahatsız etmeyin",
+      "defaultGreeting": "Merhaba! Nasıl yardımcı olabilirim?"
     },
     "actionCloseThread": "Konuyu kapat",
     "actionBlockGuest": "Misafiri engelle",
