@@ -1270,7 +1270,17 @@
     "ipVisibleTitle": "Прямой P2P медиапоток: собеседник видит ваш IP. Включите 'Скрыть IP в звонках' в Настройки → Приватность, чтобы маршрутизировать через TURN.",
     "demoPeer": "Demo",
     "demoPeerTitle": "Demo contact: the safety number below belongs to a key this device generated, it is not a real peer key.",
-    "newConversation": "Новый диалог"
+    "newConversation": "Новый диалог",
+    "offlineSendPending": "Вы не в сети. Сообщения отправятся после восстановления соединения.",
+    "suggested": "Рекомендуем:",
+    "noWordsFound": "В этом чате ничего не найдено",
+    "noSearchMatches": "Нет сообщений по запросу «{{query}}». Попробуйте другой запрос.",
+    "releaseToCancel": "Отпустите, чтобы отменить",
+    "userRecordingAudio": "{{name}} записывает голосовое сообщение",
+    "userTyping": "{{name}} печатает",
+    "selectDeselectHint": "Нажмите на сообщения, чтобы выбрать или снять выбор",
+    "attachmentReadyToSend": "Готово к отправке вместе с сообщением",
+    "thread": "Ветка обсуждения"
   },
   "chats": {
     "joinRequestNotice": "{{who}} просит вступить",
