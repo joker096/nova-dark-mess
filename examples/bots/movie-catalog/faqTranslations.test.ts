@@ -36,4 +36,26 @@ describe('Movie Catalog FAQ translations', () => {
     expect(getMovieCatalogFaqText(0, 'a', 'ru-RU', 'fallback')).toContain('/start');
     expect(getMovieCatalogFaqText(0, 'q', 'unknown', 'English fallback')).toBe('English fallback');
   });
+
+  it('does not advertise unsupported inline search in any locale', () => {
+    for (const language of getMovieCatalogFaqLanguages()) {
+      const question = getMovieCatalogFaqText(
+        10,
+        'q',
+        language,
+        'Does Movie Catalog support inline search?',
+      );
+      const answer = getMovieCatalogFaqText(
+        10,
+        'a',
+        language,
+        'Not yet. Use /search in the bot chat.',
+      );
+
+      expect(question).not.toMatch(/What is Inline Mode\?/i);
+      expect(answer).toContain('/search');
+      expect(answer).not.toMatch(/Type @moviecatalog_bot .* in any chat/i);
+    }
+  });
+
 });
