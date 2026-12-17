@@ -1233,7 +1233,8 @@
     "reactionAdded": "{{emoji}} tepkisi eklendi",
     "messageScheduled": "Mesaj planlandı ({{time}})",
     "translatedTo": "{{language}} diline çevrildi",
-    "downloadStarted": "İndirme başlatıldı"
+    "downloadStarted": "İndirme başlatıldı",
+    "threadMessageFrom": "{{name}} adlı kişiden konu mesajı"
   },
   "analytics": {
     "title": "Analitik Paneli",
@@ -1686,7 +1687,8 @@
     "harassment": "Taciz",
     "illegalContent": "Yasa dışı içerik",
     "messages": "mesajlar",
-    "sticker": "çıkartma"
+    "sticker": "çıkartma",
+    "unknown": "Bilinmiyor"
   },
   "meshMap": {
     "title": "Mesh Haritası",
