@@ -113,7 +113,8 @@
     "continueInstall": "Fortsätt installationen",
     "localDefaultName": "Lokal bot",
     "commands": "Botkommandon",
-    "savePermissions": "Spara behörigheter"
+    "savePermissions": "Spara behörigheter",
+    "callbackAction": "Skickar: {{action}}"
   },
   "moderation": {
     "title": "Måttlighet & överklaganden",
