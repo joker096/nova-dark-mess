@@ -1377,7 +1377,15 @@
     "pinResetNotAllowed": "PIN reset not yet allowed. Wait 7 days.",
     "pinResetFailed": "PIN reset failed. Try again.",
     "dismiss": "Dismiss",
-    "clearSearch": "खोज साफ़ करें"
+    "clearSearch": "खोज साफ़ करें",
+    "dialog": "संवाद बॉक्स",
+    "download": "डाउनलोड",
+    "zoomOut": "ज़ूम आउट",
+    "zoomIn": "ज़ूम इन",
+    "navigate": "← → नेविगेट करें",
+    "scrollToZoom": "ज़ूम करने के लिए स्क्रॉल करें",
+    "doubleClickReset": "रीसेट करने के लिए डबल-क्लिक करें",
+    "escapeClose": "बंद करने के लिए Esc दबाएँ"
   },
   "meshMap": {
     "title": "जाल मानचित्र",
