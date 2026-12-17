@@ -886,7 +886,8 @@
     "deviceLinkReplyCopied": "回复代码已复制",
     "deviceLinkCopyReplyManually": "请手动复制回复代码",
     "deviceLinkCopyReply": "复制回复代码",
-    "deviceLinkSyncHistory": "同步历史记录"
+    "deviceLinkSyncHistory": "同步历史记录",
+    "compareSafetyNumber": "将此安全号码与联系人的安全号码进行比较："
   },
   "stories": {
     "title": "故事",
@@ -1146,7 +1147,9 @@
     "messageScheduled": "已安排消息发送时间（{{time}}）",
     "translatedTo": "已翻译为 {{language}}",
     "downloadStarted": "已开始下载",
-    "threadMessageFrom": "来自 {{name}} 的串聊消息"
+    "threadMessageFrom": "来自 {{name}} 的串聊消息",
+    "noPinnedMessages": "尚无置顶消息。长按任意消息即可置顶。",
+    "trySearchExample": "试用示例搜索"
   },
   "analytics": {
     "title": "分析仪表板",
