@@ -948,7 +948,9 @@
     "noMediaMatches": "Inga träffar för ”{{query}}”",
     "sharedMediaEmptyHint": "Foton och videor som delas i den här chatten visas här",
     "mediaItemCount": "Totalt: {{count}}",
-    "openMedia": "Öppna {{type}} {{index}}: {{caption}}"
+    "openMedia": "Öppna {{type}} {{index}}: {{caption}}",
+    "realTimeMatch": "Matchning i realtid",
+    "foundInMessage": "Hittades i meddelandet:"
   },
   "analytics": {
     "title": "Analysinstrumentpanel",
@@ -1435,7 +1437,9 @@
     "doubleClickReset": "Dubbelklicka för att återställa",
     "escapeClose": "Esc för att stänga",
     "photos": "Foton",
-    "videos": "Videor"
+    "videos": "Videor",
+    "noResults": "Inga resultat hittades",
+    "quickActions": "Snabbåtgärder"
   },
   "meshMap": {
     "title": "Nätkarta",
