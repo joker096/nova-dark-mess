@@ -141,7 +141,8 @@
     "pinResetNotAllowed": "PIN reset not yet allowed. Wait 7 days.",
     "pinResetFailed": "PIN reset failed. Try again.",
     "copyFailed": "Could not copy",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "clearSearch": "Clear search"
   },
   "channels": "Channels",
   "chats": {
