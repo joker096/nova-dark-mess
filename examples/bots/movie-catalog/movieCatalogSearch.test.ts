@@ -26,6 +26,22 @@ describe('Movie Catalog translated copy quality', () => {
     genre: [],
   }, language);
 
+  it('provides translated titles and descriptions for all 15 films in all 19 non-English locales', () => {
+    const languages = [
+      'ru', 'uk', 'de', 'es', 'tr', 'id', 'vi', 'ar', 'th', 'fr',
+      'pt', 'it', 'pl', 'nl', 'sv', 'zh', 'ja', 'ko', 'hi',
+    ];
+    for (const language of languages) {
+      for (let id = 1; id <= 15; id += 1) {
+        const movie = getCopy(id, language);
+        expect(movie.title, `movie ${id} title in ${language}`).not.toBe('Fallback title');
+        expect(movie.description, `movie ${id} description in ${language}`).not.toBe('Fallback description');
+        expect(movie.title.trim()).not.toBe('');
+        expect(movie.description.trim()).not.toBe('');
+      }
+    }
+  });
+
   it('does not contain mixed Chinese characters or unrelated Thai words in translated cards', () => {
     for (let id = 1; id <= 15; id += 1) {
       const thai = getCopy(id, 'th');
