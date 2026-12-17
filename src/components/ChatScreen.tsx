@@ -5129,7 +5129,7 @@ const longPressTimerRef = useRef<number | null>(null);
                               e.stopPropagation();
                               setActiveReactionMsgId((curr) => (curr === msg.id ? null : msg.id));
                             }}
-                            className="min-w-10 min-h-10 text-[var(--nova-text-muted)] hover:text-rose-400 p-1 rounded-md hover:bg-[var(--nova-overlay-weak)] transition active:scale-90 cursor-pointer"
+                            className="min-w-10 min-h-10 text-[var(--nova-text-muted)] hover:text-[var(--nova-accent-color)] p-1 rounded-md hover:bg-[var(--nova-overlay-weak)] transition active:scale-90 cursor-pointer"
                             title="Add reaction"
                           >
                             <Heart className="w-3 h-3" />
