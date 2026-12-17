@@ -119,7 +119,18 @@
     "catalog": {
       "movieCatalog": {
         "name": "Catálogo de filmes 🎬",
-        "description": "Catálogo gratuito de filmes com links de streaming. Pesquise filmes, explore gêneros e assista online."
+        "description": "Catálogo gratuito de filmes com links de streaming. Pesquise filmes, explore gêneros e assista online.",
+        "commands": {
+          "start": "Abrir o menu principal com categorias",
+          "popular": "Mostrar filmes populares",
+          "genres": "Explorar filmes por gênero",
+          "search": "Pesquisar filmes por título",
+          "random": "Receber uma recomendação aleatória de filme",
+          "watchlist": "Mostrar seus filmes salvos",
+          "history": "Mostrar filmes vistos recentemente",
+          "faq": "Abrir a ajuda e as perguntas frequentes do catálogo",
+          "help": "Mostrar ajuda e comandos"
+        }
       },
       "novaFather": {
         "name": "NovaFather 🤖",
