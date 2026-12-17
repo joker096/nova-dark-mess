@@ -5215,7 +5215,7 @@ const longPressTimerRef = useRef<number | null>(null);
             if (node) node.scrollTo({ top: node.scrollHeight, behavior: 'smooth' });
           }}
           className="absolute bottom-20 right-4 z-30 flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/30 transition hover:brightness-110 active:scale-95"
-          aria-label={`Scroll to ${unreadCount} new message${unreadCount === 1 ? '' : 's'}`}
+          aria-label={t('chat.jumpToLatest')}
           title={t('chat.jumpToLatest')}
         >
           <ChevronDown className="h-4 w-4" />
