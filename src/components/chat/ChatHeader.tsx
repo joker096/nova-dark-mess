@@ -495,7 +495,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                   <button
                     onClick={() => setActiveHeaderTab('gallery')}
                     type="button"
-                    aria-label={`Gallery, ${sharedMediaCount} items`}
+                    aria-label={`${t('common.gallery')} ${sharedMediaCount}`}
                     className={`min-h-11 px-2.5 py-2 rounded-md text-xs font-semibold transition cursor-pointer flex items-center gap-1 ${
                       activeHeaderTab === 'gallery'
                         ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] shadow-sm'
@@ -503,7 +503,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                     }`}
                   >
                     <ImageIcon className="w-2.5 h-2.5" />
-                    <span>Gallery</span>
+                    <span>{t('common.gallery')}</span>
                     <span className="text-[11px] opacity-80 font-mono">({sharedMediaCount})</span>
                   </button>
                 </div>
