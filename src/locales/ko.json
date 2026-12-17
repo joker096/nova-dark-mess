@@ -406,9 +406,9 @@
     "slideToCancelShort": "‹ 취소 · 잠금 ↑",
     "oneHandHint": "탭하여 녹음 · 길게 누른 채 위로 밀어 잠금 · 왼쪽으로 밀어 취소",
     "slideUpToLock": "위로 밀어 잠금",
-    "locked": "Locked",
+    "locked": "잠김",
     "stopAndPreview": "중지하고 미리 듣기",
-    "sendNow": "Send now",
+    "sendNow": "지금 보내기",
     "recordingFailed": "음성 녹음에 실패했습니다",
     "microphoneUnavailable": "마이크를 사용할 수 없습니다",
     "reRecord": "음성 메시지 다시 녹음"
