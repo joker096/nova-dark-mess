@@ -938,7 +938,14 @@
     "userTyping": "{{name}} is aan het typen",
     "selectDeselectHint": "Tik op berichten om ze te selecteren of de selectie op te heffen",
     "attachmentReadyToSend": "Klaar om met je bericht te verzenden",
-    "thread": "Thread"
+    "thread": "Thread",
+    "sharedMediaSummary": "{{count}} foto's en video's met {{name}}",
+    "filterMediaPlaceholder": "Filter op bijschrift of bericht…",
+    "noMediaFound": "Geen media gevonden",
+    "noMediaMatches": "Geen resultaten voor “{{query}}”",
+    "sharedMediaEmptyHint": "Foto's en video's die in dit gesprek zijn gedeeld, verschijnen hier",
+    "mediaItemCount": "Totaal: {{count}}",
+    "openMedia": "Open {{type}} {{index}}: {{caption}}"
   },
   "analytics": {
     "title": "Analytics-dashboard",
@@ -1423,7 +1430,9 @@
     "navigate": "← → navigeren",
     "scrollToZoom": "Scroll om te zoomen",
     "doubleClickReset": "Dubbelklik om te resetten",
-    "escapeClose": "Esc om te sluiten"
+    "escapeClose": "Esc om te sluiten",
+    "photos": "Foto's",
+    "videos": "Video's"
   },
   "meshMap": {
     "title": "Mesh-kaart",
