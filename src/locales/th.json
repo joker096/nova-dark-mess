@@ -329,7 +329,9 @@
     "noGifsCategory": "No GIFs in this category",
     "configureGiphy": "Configure Giphy API Key",
     "configureTenor": "Configure Tenor API Key",
-    "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)"
+    "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)",
+    "clearSearch": "ล้างการค้นหาสติกเกอร์",
+    "clearGifSearch": "ล้างการค้นหา GIF"
   },
   "poll": {
     "title": "โพล",
@@ -918,7 +920,11 @@
     "viewAvatar": "ดูรูปโปรไฟล์",
     "noFiles": "ไม่มีไฟล์ที่แชร์",
     "noLinks": "ไม่มีลิงก์ที่แชร์",
-    "noVoice": "ไม่มีข้อความเสียง"
+    "noVoice": "ไม่มีข้อความเสียง",
+    "qrCode": "QR code",
+    "qrUnavailable": "ไม่สามารถใช้ QR code ได้ ปิดแล้วลองอีกครั้ง",
+    "scanToAdd": "สแกนเพื่อเพิ่ม {{nickname}} ในรายชื่อติดต่อ",
+    "qrHeading": "QR code ของ {{name}}"
   },
   "stories": {
     "title": "สตอรี่",
@@ -1142,7 +1148,11 @@
     "openDirectChat": "เปิดแชตส่วนตัว",
     "fileUnavailableOnDevice": "ไม่มีไฟล์นี้ในอุปกรณ์",
     "jumpToLatest": "ไปยังข้อความล่าสุด",
-    "clickToJump": "คลิกเพื่อไป"
+    "clickToJump": "คลิกเพื่อไป",
+    "insertEmoji": "แทรก {{emoji}}",
+    "selectionActions": "การดำเนินการเลือกข้อความ",
+    "messagesSelected": "เลือกข้อความแล้ว {{count}} รายการ",
+    "tapMessagesToSelect": "แตะข้อความเพื่อเลือกหรือยกเลิกการเลือก"
   },
   "analytics": {
     "title": "แดชบอร์ดวิเคราะห์ข้อมูล",
