@@ -789,7 +789,8 @@
     "cloudUrlProtocolRequired": "クラウド URL は http:// または https:// で始まる必要があります",
     "coverTrafficActive": "カバートラフィック有効（バッテリー {{battery}}%{{charging}}）。",
     "coverTrafficPaused": "バッテリー節約のためカバートラフィックを一時停止中（{{battery}}%）。",
-    "chargingSuffix": "、充電中"
+    "chargingSuffix": "、充電中",
+    "backupNow": "今すぐバックアップ"
   },
   "profile": {
     "title": "プロフィール",
@@ -869,7 +870,23 @@
     "scanToAdd": "スキャンして {{nickname}} を連絡先に追加",
     "qrHeading": "{{name}} の QR コード",
     "phoneRevealHint": "ダブルクリックして番号を表示",
-    "phoneHideHint": "ダブルクリックして番号を非表示"
+    "phoneHideHint": "ダブルクリックして番号を非表示",
+    "deviceLinkScanHint": "新しい端末でこのQRコードをスキャンするか、コードを入力してください：",
+    "deviceLinkSendLink": "または、このリンクを新しい端末に送信してください：",
+    "deviceLinkPasteReply": "次に、新しい端末に表示された返信コードを貼り付けてください。",
+    "deviceLinkComplete": "端末のリンクを完了",
+    "deviceLinkHandshakeCompleteOne": "ハンドシェイク完了 — 1台の端末をリンクしました。",
+    "deviceLinkHandshakeCompleteMany": "ハンドシェイク完了 — {{count}}台の端末をリンクしました。",
+    "deviceLinkTransferringHistory": "暗号化された履歴を転送中…",
+    "deviceLinkHistorySynced": "履歴を同期しました（チャット{{chats}}件、メッセージ{{messages}}件）",
+    "deviceLinkCaptureQr": "QRをキャプチャ",
+    "deviceLinkPastePrimaryLink": "またはメイン端末に表示されたリンクを貼り付けてください：",
+    "deviceLinkCreateReply": "返信コードを作成",
+    "deviceLinkPasteReplyPrimary": "リンクを完了するには、この返信コードをメイン端末に貼り付けてください：",
+    "deviceLinkReplyCopied": "返信コードをコピーしました",
+    "deviceLinkCopyReplyManually": "返信コードを手動でコピーしてください",
+    "deviceLinkCopyReply": "返信コードをコピー",
+    "deviceLinkSyncHistory": "履歴を同期"
   },
   "stories": {
     "title": "ストーリー",
@@ -1876,6 +1893,7 @@
   },
   "video": {
     "packetLoss": "パケット損失: {{value}}%",
-    "filter": "フィルター: {{value}}"
+    "filter": "フィルター: {{value}}",
+    "sharing": "画面を共有中"
   }
 }
