@@ -909,7 +909,16 @@
     "pasteNetworkProfile": "Paste JSON",
     "networkProfileCopied": "Network profile link copied",
     "networkProfileImported": "Network profile imported",
-    "networkProfileInvalid": "Invalid profile format"
+    "networkProfileInvalid": "Invalid profile format",
+    "privacyEveryone": "Усі",
+    "privacyContacts": "Мої контакти",
+    "privacyNobody": "Ніхто",
+    "notificationAll": "Усі повідомлення",
+    "notificationMentions": "Лише згадки",
+    "notificationNone": "Вимкнено",
+    "fontSmall": "Малий",
+    "fontMedium": "Середній",
+    "fontLarge": "Великий"
   },
   "profile": {
     "title": "Профіль",
