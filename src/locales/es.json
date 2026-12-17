@@ -112,7 +112,8 @@
     "chooseFile": "Elegir archivo de manifiesto",
     "continueInstall": "Continuar instalación",
     "localDefaultName": "Bot local",
-    "commands": "Comandos del bot"
+    "commands": "Comandos del bot",
+    "savePermissions": "Guardar permisos"
   },
   "moderation": {
     "title": "Moderación y apelaciones",
