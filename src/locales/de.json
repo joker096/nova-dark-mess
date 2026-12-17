@@ -1017,7 +1017,14 @@
     "userTyping": "{{name}} schreibt",
     "selectDeselectHint": "Tippe auf Nachrichten, um sie auszuwählen oder die Auswahl aufzuheben",
     "attachmentReadyToSend": "Bereit, zusammen mit deiner Nachricht gesendet zu werden",
-    "thread": "Thread"
+    "thread": "Thread",
+    "sharedMediaSummary": "{{count}} Fotos und Videos mit {{name}}",
+    "filterMediaPlaceholder": "Nach Bildunterschrift oder Nachricht filtern…",
+    "noMediaFound": "Keine Medien gefunden",
+    "noMediaMatches": "Keine Treffer für „{{query}}“",
+    "sharedMediaEmptyHint": "Hier werden Fotos und Videos aus diesem Gespräch angezeigt",
+    "mediaItemCount": "Gesamt: {{count}}",
+    "openMedia": "{{type}} {{index}} öffnen: {{caption}}"
   },
   "analytics": {
     "title": "Analysten-Dashboard",
@@ -1423,7 +1430,9 @@
     "navigate": "← → navigieren",
     "scrollToZoom": "Zum Zoomen scrollen",
     "doubleClickReset": "Doppelklick zum Zurücksetzen",
-    "escapeClose": "Esc schließen"
+    "escapeClose": "Esc schließen",
+    "photos": "Fotos",
+    "videos": "Videos"
   },
   "meshMap": {
     "title": "Mesh-Karte",
