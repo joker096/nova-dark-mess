@@ -387,7 +387,28 @@
     "clearGifSearch": "Xóa tìm kiếm GIF",
     "sizeSmall": "Nhãn dán nhỏ",
     "sizeMedium": "Nhãn dán vừa",
-    "sizeLarge": "Nhãn dán lớn"
+    "sizeLarge": "Nhãn dán lớn",
+    "new": "Mới",
+    "insertEmoji": "Chèn {emoji}",
+    "importedStickerCount": "Số lượng nhãn dán: {count}",
+    "gifCategories": {
+      "trending": "Thịnh hành",
+      "reactions": "Biểu cảm",
+      "celebrate": "Ăn mừng",
+      "love": "Tình yêu",
+      "funny": "Hài hước",
+      "animals": "Động vật",
+      "gaming": "Trò chơi",
+      "anime": "Anime",
+      "memes": "Meme"
+    },
+    "categories": {
+      "animals": "Động vật",
+      "emotions": "Cảm xúc",
+      "holidays": "Ngày lễ",
+      "reactions": "Phản ứng",
+      "work": "Công việc"
+    }
   },
   "poll": {
     "title": "Bình chọn",
