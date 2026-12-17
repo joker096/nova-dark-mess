@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import novafatherBot from '../../../examples/bots/novafather';
+import novafatherBot, { formatBotInfo } from '../../../examples/bots/novafather';
 import { novafatherManifest } from '../../../examples/bots/novafather/manifest';
 import { echoBotManifest } from '../../../examples/bots/echo/manifest';
 import {
@@ -318,4 +318,24 @@ describe('NovaFather system bot', () => {
 
     expect(sink.sent.at(-1)?.text).toContain('Invalid username');
   });
+  it('escapes untrusted manifest fields before rendering bot details as HTML', () => {
+    const unsafeBot: InstalledBot = {
+      manifest: {
+        ...echoBotManifest,
+        name: '<b>Injected name</b>',
+        username: 'bad<script>',
+        description: '<script>alert(1)</script>',
+      },
+      grantedPermissions: ['send_messages'],
+      installedAt: Date.UTC(2026, 0, 1),
+      enabled: true,
+    };
+
+    const rendered = formatBotInfo(unsafeBot, 'en');
+    expect(rendered).toContain('&lt;b&gt;Injected name&lt;/b&gt;');
+    expect(rendered).toContain('bad&lt;script&gt;');
+    expect(rendered).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
+    expect(rendered).not.toContain('<script>');
+  });
+
 });
