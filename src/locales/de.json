@@ -539,7 +539,19 @@
     "intensity": "Intensität",
     "blur": "Unschärfe",
     "brightness": "Helligkeit",
-    "preview": "Vorschau"
+    "preview": "Vorschau",
+    "description": "Dunkle abstrakte Farbverläufe und geometrische Muster",
+    "cycleTitle": "Zum nächsten Hintergrund wechseln",
+    "cycle": "Wechseln",
+    "close": "Menü schließen",
+    "all": "Alle ({{count}})",
+    "abstractGradients": "Abstrakte Farbverläufe",
+    "geometric": "Geometrisch",
+    "subtle": "Dezent",
+    "vivid": "Kräftig",
+    "savedBrowser": "Wird sitzungsübergreifend im Browser gespeichert",
+    "resetDefault": "Standard wiederherstellen",
+    "locked": "Gesperrt"
   },
   "settings": {
     "biometricUnlock": "Entsperren per Fingerabdruck",
@@ -1534,7 +1546,18 @@
     "noPeers": "Noch keine aktiven Peers. Öffne einen Chat mit einem Online-Peer oder teile deinen Standort.",
     "locationPermissionDenied": "Mess&Anger kann nicht auf deinen Standort zugreifen. Erlaube den Standortzugriff in den Android-Einstellungen und versuche es erneut.",
     "locationError": "Dein Standort konnte nicht ermittelt werden. Prüfe, ob der Standort aktiviert ist und Mess&Anger die Berechtigung hat, und versuche es erneut.",
-    "subtitle": "Visuelles Radar nahegelegener Relay-Knoten"
+    "subtitle": "Visuelles Radar nahegelegener Relay-Knoten",
+    "radarTitle": "Mesh-Netzwerk-Radar",
+    "zoomOut": "Verkleinern",
+    "fitView": "Zoom zurücksetzen",
+    "zoomIn": "Vergrößern",
+    "throughput": "Datendurchsatz: {{value}} KB/s",
+    "nodes": "{{count}} Mesh-Knoten",
+    "activeRoutes": "{{count}} aktive Routen",
+    "blocked": "{{count}} blockiert",
+    "e2eeRouting": "E2EE-Mesh-Routing",
+    "dhtDiscoveryActive": "DHT-Erkennung aktiv",
+    "online": "MESH ONLINE"
   },
   "app": {
     "name": "Mess&Anger",
@@ -1625,5 +1648,32 @@
     "dataCopied": "Gruppendaten in die Zwischenablage kopiert!",
     "imported": "Gruppe importiert!",
     "invalidData": "Ungültige Gruppendaten"
+  },
+  "miniApp": {
+    "label": "Mini-App",
+    "hideMainButton": "Hauptschaltfläche ausblenden",
+    "close": "Schließen",
+    "loading": "Mini-App wird geladen…",
+    "mainButton": "Hauptschaltfläche"
+  },
+  "fileSelection": {
+    "title": "Medien oder Dokument anhängen",
+    "subtitle": "Wähle Dateien zum Teilen im Chat aus",
+    "close": "Schließen",
+    "photos": "Fotos ({{count}})",
+    "documents": "Dokumente ({{count}})",
+    "browseDeviceTitle": "Datei von diesem Gerät auswählen",
+    "browseDevice": "Gerät durchsuchen",
+    "modified": "Geändert {{date}}",
+    "captionPlaceholder": "Optionale Nachricht oder Bildunterschrift hinzufügen…",
+    "photoSelected": "{{count}} Foto ausgewählt",
+    "photosSelected": "{{count}} Fotos ausgewählt",
+    "documentSelected": "{{count}} Dokument ausgewählt",
+    "noFilesSelected": "Keine Dateien ausgewählt",
+    "attach": "Anhängen",
+    "send": "Senden"
+  },
+  "linkPreview": {
+    "remove": "Linkvorschau entfernen"
   }
 }
