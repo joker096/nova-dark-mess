@@ -817,7 +817,11 @@
     "viewAvatar": "प्रोफ़ाइल फ़ोटो देखें",
     "noFiles": "साझा की गई कोई फ़ाइल नहीं",
     "noLinks": "साझा किया गया कोई लिंक नहीं",
-    "noVoice": "कोई वॉइस संदेश नहीं"
+    "noVoice": "कोई वॉइस संदेश नहीं",
+    "qrCode": "QR कोड",
+    "qrUnavailable": "QR कोड उपलब्ध नहीं है। बंद करके फिर कोशिश करें।",
+    "scanToAdd": "{{nickname}} को संपर्क सूची में जोड़ने के लिए स्कैन करें",
+    "qrHeading": "{{name}} का QR कोड"
   },
   "stories": {
     "title": "कहानियां",
@@ -1041,7 +1045,11 @@
     "openDirectChat": "निजी चैट खोलें",
     "fileUnavailableOnDevice": "यह फ़ाइल इस डिवाइस पर उपलब्ध नहीं है",
     "jumpToLatest": "नवीनतम संदेश पर जाएँ",
-    "clickToJump": "जाने के लिए क्लिक करें"
+    "clickToJump": "जाने के लिए क्लिक करें",
+    "insertEmoji": "{{emoji}} डालें",
+    "selectionActions": "चयनित टेक्स्ट की कार्रवाइयाँ",
+    "messagesSelected": "{{count}} संदेश चुने गए",
+    "tapMessagesToSelect": "संदेश चुनने या चयन हटाने के लिए टैप करें"
   },
   "analytics": {
     "title": "एनालिटिक्स डैशबोर्ड",
@@ -1131,7 +1139,9 @@
     "noGifsCategory": "No GIFs in this category",
     "configureGiphy": "Configure Giphy API Key",
     "configureTenor": "Configure Tenor API Key",
-    "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)"
+    "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)",
+    "clearSearch": "स्टिकर खोज साफ़ करें",
+    "clearGifSearch": "GIF खोज साफ़ करें"
   },
   "poll": {
     "title": "मतदान",
