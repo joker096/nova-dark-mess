@@ -1240,7 +1240,14 @@
     "userTyping": "{{name}} друкує",
     "selectDeselectHint": "Торкніться повідомлень, щоб вибрати або скасувати вибір",
     "attachmentReadyToSend": "Готово до надсилання разом із повідомленням",
-    "thread": "Гілка обговорення"
+    "thread": "Гілка обговорення",
+    "sharedMediaSummary": "{{count}} фото й відео з {{name}}",
+    "filterMediaPlaceholder": "Пошук за підписом або повідомленням…",
+    "noMediaFound": "Медіа не знайдено",
+    "noMediaMatches": "За запитом «{{query}}» нічого не знайдено",
+    "sharedMediaEmptyHint": "Тут з’являться фото й відео, якими ви поділилися в цій розмові",
+    "mediaItemCount": "Усього: {{count}}",
+    "openMedia": "Відкрити: {{type}} {{index}} — {{caption}}"
   },
   "chats": {
     "joinRequestNotice": "{{who}} просить долучитися",
@@ -1431,7 +1438,9 @@
     "navigate": "← → навігація",
     "scrollToZoom": "Прокрутіть, щоб змінити масштаб",
     "doubleClickReset": "Подвійне клацання — скинути масштаб",
-    "escapeClose": "Esc — закрити"
+    "escapeClose": "Esc — закрити",
+    "photos": "Фото",
+    "videos": "Відео"
   },
   "meshMap": {
     "title": "Меш-карта",
