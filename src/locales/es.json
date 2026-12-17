@@ -896,7 +896,8 @@
     "cloudUrlProtocolRequired": "La URL de la nube debe comenzar con http:// o https://",
     "coverTrafficActive": "El tráfico de cobertura está activo (batería {{battery}}%{{charging}}).",
     "coverTrafficPaused": "El tráfico de cobertura está en pausa para ahorrar batería ({{battery}}%).",
-    "chargingSuffix": ", cargando"
+    "chargingSuffix": ", cargando",
+    "backupNow": "Crear copia ahora"
   },
   "profile": {
     "title": "Perfil",
@@ -976,7 +977,23 @@
     "scanToAdd": "Escanea para añadir a {{nickname}} a tus contactos",
     "qrHeading": "Código QR de {{name}}",
     "phoneRevealHint": "Haz doble clic para mostrar el número",
-    "phoneHideHint": "Haz doble clic para ocultar el número"
+    "phoneHideHint": "Haz doble clic para ocultar el número",
+    "deviceLinkScanHint": "Escanea este código QR en tu nuevo dispositivo o introduce el código:",
+    "deviceLinkSendLink": "O envía este enlace al nuevo dispositivo:",
+    "deviceLinkPasteReply": "Después pega el código de respuesta que aparece en el nuevo dispositivo.",
+    "deviceLinkComplete": "Completar vinculación",
+    "deviceLinkHandshakeCompleteOne": "Conexión completada: 1 dispositivo vinculado.",
+    "deviceLinkHandshakeCompleteMany": "Conexión completada: {{count}} dispositivos vinculados.",
+    "deviceLinkTransferringHistory": "Transfiriendo el historial cifrado…",
+    "deviceLinkHistorySynced": "Historial sincronizado ({{chats}} chats, {{messages}} mensajes)",
+    "deviceLinkCaptureQr": "Capturar QR",
+    "deviceLinkPastePrimaryLink": "O pega el enlace que aparece en tu dispositivo principal:",
+    "deviceLinkCreateReply": "Crear código de respuesta",
+    "deviceLinkPasteReplyPrimary": "Pega este código de respuesta en el dispositivo principal para terminar la vinculación:",
+    "deviceLinkReplyCopied": "Código de respuesta copiado",
+    "deviceLinkCopyReplyManually": "Copia el código de respuesta manualmente",
+    "deviceLinkCopyReply": "Copiar código de respuesta",
+    "deviceLinkSyncHistory": "Sincronizar historial"
   },
   "stories": {
     "title": "Historias",
@@ -1863,7 +1880,8 @@
   },
   "video": {
     "packetLoss": "Pérdida de paquetes: {{value}} %",
-    "filter": "Filtro: {{value}}"
+    "filter": "Filtro: {{value}}",
+    "sharing": "Compartiendo pantalla"
   },
   "audio": {
     "clickToSeek": "Haz clic para buscar",
