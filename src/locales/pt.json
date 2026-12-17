@@ -653,7 +653,18 @@
     "backupImportFailed": "Falha ao importar o backup",
     "totpSecretMissing": "Segredo TOTP indisponível",
     "twoFactorActivated": "Autenticação de dois fatores ativada",
-    "invalidTotpCode": "Código de autenticação inválido"
+    "invalidTotpCode": "Código de autenticação inválido",
+    "exportPassphraseHint": "Insira uma frase secreta para criptografar o arquivo de backup.",
+    "importPassphraseHint": "Selecione um arquivo .nova-backup e insira a frase de restauração.",
+    "cloudBlobReady": "Backup na nuvem pronto ({{size}} KB)",
+    "cloudEndpointOptional": "Endpoint na nuvem (opcional)",
+    "bearerTokenOptional": "Token Bearer (opcional, mantido na memória)",
+    "bearerToken": "Token Bearer",
+    "cloudBackupPrivacyNote": "Somente o arquivo .nova-backup criptografado é enviado. As chaves permanecem neste dispositivo.",
+    "downloading": "Baixando…",
+    "downloadFromCloud": "Baixar da nuvem",
+    "backupUploadedInstead": "O backup será enviado para a nuvem em vez de ser salvo localmente.",
+    "processing": "Processando…"
   },
   "profile": {
     "title": "Perfil",
