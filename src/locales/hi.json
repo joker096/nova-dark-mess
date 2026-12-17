@@ -1056,7 +1056,8 @@
     "conversationStream": "बातचीत स्ट्रीम में",
     "sendNow": "अभी भेजें",
     "sentScheduledNow": "शेड्यूल किया गया संदेश अभी भेजा गया",
-    "scheduledMessagesCancelled": "शेड्यूल किए गए संदेश रद्द किए गए"
+    "scheduledMessagesCancelled": "शेड्यूल किए गए संदेश रद्द किए गए",
+    "replyCancelled": "जवाब रद्द किया गया"
   },
   "analytics": {
     "title": "एनालिटिक्स डैशबोर्ड",
