@@ -3056,11 +3056,22 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </div>
               <div className="space-y-2">
                 <p className="text-[11px] font-medium text-[var(--nova-text-secondary)]">{t('bot.permissionsRequired')}</p>
-                {installingBot.manifest.requestedPermissions.map((perm) => (
+                {installingBot.manifest.requestedPermissions.map((perm) => {
+                  const permissionLabelKey: Record<BotPermission, string> = {
+                    read_messages: 'bot.readMessages',
+                    send_messages: 'bot.sendMessages',
+                    inline_keyboard: 'bot.inlineKeyboard',
+                    media: 'bot.media',
+                    mention_only: 'bot.mentionOnly',
+                    manage_bots: 'bot.permission',
+                  };
+                  const permissionLabel = t(permissionLabelKey[perm], { defaultValue: perm });
+                  return (
                   <button
                     key={perm}
                     type="button"
                     role="switch"
+                    aria-label={permissionLabel}
                     aria-checked={installingBot.granted.includes(perm)}
                     onClick={() => {
                       setInstallingBot((prev) => {
@@ -3077,14 +3088,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         : 'bg-[var(--nova-overlay-weak)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
                     }`}
                   >
-                    <span className="text-[11px]">{perm}</span>
+                    <span className="text-[11px]">{permissionLabel}</span>
                     {installingBot.granted.includes(perm) ? (
                       <Check className="w-3 h-3 shrink-0" />
                     ) : (
                       <span className="w-3 h-3 shrink-0 opacity-0" />
                     )}
                   </button>
-                ))}
+                  );
+                })}
               </div>
               <div className="flex gap-2">
                 <button
