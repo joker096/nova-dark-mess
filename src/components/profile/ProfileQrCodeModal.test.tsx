@@ -2,14 +2,17 @@
 /// <reference types="@testing-library/jest-dom" />
 
 import { fireEvent, render, screen } from '@testing-library/react';
-import React, { createRef } from 'react';
+import React, { createRef, type ReactNode } from 'react';
+import { LanguageProvider } from '../../context/LanguageContext';
 import { describe, expect, it, vi } from 'vitest';
 import { ProfileQrCodeModal } from './ProfileQrCodeModal';
+
+const renderWithLanguage = (ui: ReactNode) => render(<LanguageProvider>{ui}</LanguageProvider>);
 
 describe('ProfileQrCodeModal', () => {
   it('renders the QR contact details and closes on request', () => {
     const onClose = vi.fn();
-    render(
+    renderWithLanguage(
       <ProfileQrCodeModal
         isOpen
         dialogRef={createRef<HTMLDivElement>()}
@@ -20,7 +23,7 @@ describe('ProfileQrCodeModal', () => {
       />,
     );
     expect(screen.getByRole('dialog', { name: 'QR code' })).toBeInTheDocument();
-    expect(screen.getByText("Alex's QR Code")).toBeInTheDocument();
+    expect(screen.getByText("QR code for Alex")).toBeInTheDocument();
     expect(screen.getByText(/Scan to add @alex/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(onClose).toHaveBeenCalledOnce();
