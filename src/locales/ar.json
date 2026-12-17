@@ -736,7 +736,18 @@
     "backupImportFailed": "فشل استيراد النسخة الاحتياطية",
     "totpSecretMissing": "سر TOTP غير متاح",
     "twoFactorActivated": "تم تفعيل المصادقة الثنائية",
-    "invalidTotpCode": "رمز المصادقة غير صالح"
+    "invalidTotpCode": "رمز المصادقة غير صالح",
+    "exportPassphraseHint": "أدخل عبارة مرور لتشفير ملف النسخة الاحتياطية.",
+    "importPassphraseHint": "اختر ملف .nova-backup وأدخل عبارة مرور الاستعادة.",
+    "cloudBlobReady": "النسخة الاحتياطية السحابية جاهزة ({{size}} كيلوبايت)",
+    "cloudEndpointOptional": "نقطة نهاية السحابة (اختياري)",
+    "bearerTokenOptional": "رمز Bearer (اختياري، يُحفظ في الذاكرة)",
+    "bearerToken": "رمز Bearer",
+    "cloudBackupPrivacyNote": "يتم تحميل ملف .nova-backup المشفر فقط. تبقى المفاتيح على هذا الجهاز.",
+    "downloading": "جارٍ التنزيل…",
+    "downloadFromCloud": "تنزيل من السحابة",
+    "backupUploadedInstead": "سيتم تحميل النسخة الاحتياطية بدلاً من حفظها محلياً.",
+    "processing": "جارٍ المعالجة…"
   },
   "profile": {
     "title": "الملف الشخصي",
