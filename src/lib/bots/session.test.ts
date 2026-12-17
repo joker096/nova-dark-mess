@@ -69,6 +69,30 @@ describe('BotSession — blocked and disabled bots', () => {
     });
   });
 
+  it('waits for replacement runtime handlers before delivering the first chat message', async () => {
+    const storage = new InMemoryBotStorage();
+    const sent: BotOutgoingMessage[] = [];
+    const sink: MessageSink = {
+      send: async (message) => { sent.push(message); },
+      edit: async () => false,
+      del: async () => false,
+      answerCallback: async () => undefined,
+      sendTyping: async () => undefined,
+    };
+    const session = new BotSession(storage, sink);
+    await session.ensureReady();
+
+    // Mounting a bot chat replaces the runtime with one connected to the
+    // chat-scoped sink. The first update may arrive before the dynamic module
+    // import has finished registering the handler.
+    session.setMessageSink(sink);
+    expect(session.deliverUpdate('echo', messageUpdate())).toBe(true);
+
+    await vi.waitFor(() => {
+      expect(sent.map((message) => message.text)).toContain('hello');
+    });
+  });
+
   it('stops delivering updates and callbacks while blocked', async () => {
     const session = new BotSession(new InMemoryBotStorage());
     await session.ensureReady();
