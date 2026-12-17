@@ -1543,7 +1543,8 @@
     "chooseFile": "Choose manifest file",
     "continueInstall": "Continue install",
     "localDefaultName": "Local Bot",
-    "commands": "Bot commands"
+    "commands": "Bot commands",
+    "savePermissions": "Save permissions"
   },
   "sites": {
     "title": "Sites",
