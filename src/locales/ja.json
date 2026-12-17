@@ -1276,11 +1276,11 @@
       "comfortable": "Large stickers, fewer per row",
       "compact": "Small stickers, more per row"
     },
-    "insertMode": "Insert, don't send",
+    "insertMode": "挿入して送信しない",
     "insertModeHint": "ステッカーをタップすると送信せずにテキスト欄へ挿入します",
     "packs": "ステッカーパック",
     "gifResults": "GIFの検索結果",
-    "noGifsFound": "No GIFs found for \"{query}\"",
+    "noGifsFound": "「{query}」に一致する GIF は見つかりませんでした",
     "noGifsCategory": "このカテゴリにGIFはありません",
     "configureGiphy": "Configure Giphy API Key",
     "configureTenor": "Configure Tenor API Key",
@@ -1291,7 +1291,28 @@
     "sizeMedium": "中サイズのステッカー",
     "sizeLarge": "大きいステッカー",
     "density.comfortable": "大きいステッカー（1行あたり少なめ）",
-    "density.compact": "小さいステッカー（1行あたり多め）"
+    "density.compact": "小さいステッカー（1行あたり多め）",
+    "new": "新着",
+    "insertEmoji": "{emoji}を挿入",
+    "importedStickerCount": "ステッカー数：{count}",
+    "gifCategories": {
+      "trending": "トレンド",
+      "reactions": "リアクション",
+      "celebrate": "お祝い",
+      "love": "愛",
+      "funny": "おもしろ",
+      "animals": "動物",
+      "gaming": "ゲーム",
+      "anime": "アニメ",
+      "memes": "ミーム"
+    },
+    "categories": {
+      "animals": "動物",
+      "emotions": "感情",
+      "holidays": "祝日",
+      "reactions": "リアクション",
+      "work": "仕事"
+    }
   },
   "poll": {
     "title": "投票",
