@@ -1007,7 +1007,17 @@
     "translation": "Translation",
     "translateFailed": "Translation failed",
     "dismiss": "Dismiss",
-    "newConversation": "Cuộc trò chuyện mới"
+    "newConversation": "Cuộc trò chuyện mới",
+    "offlineSendPending": "Bạn đang ngoại tuyến. Tin nhắn sẽ được gửi khi kết nối lại.",
+    "suggested": "Đề xuất:",
+    "noWordsFound": "Không tìm thấy từ nào trong cuộc trò chuyện này",
+    "noSearchMatches": "Không có tin nhắn khớp với “{{query}}”. Hãy thử tìm kiếm khác.",
+    "releaseToCancel": "Thả ra để hủy",
+    "userRecordingAudio": "{{name}} đang ghi âm",
+    "userTyping": "{{name}} đang nhập",
+    "selectDeselectHint": "Chạm vào tin nhắn để chọn hoặc bỏ chọn",
+    "attachmentReadyToSend": "Sẵn sàng gửi cùng tin nhắn của bạn",
+    "thread": "Chuỗi thảo luận"
   },
   "analytics": {
     "title": "Bảng điều khiển phân tích",
