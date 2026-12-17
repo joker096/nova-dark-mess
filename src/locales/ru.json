@@ -111,7 +111,8 @@
     "installFileDesc": "Выберите JSON-файл манифеста бота для установки.",
     "chooseFile": "Выбрать файл манифеста",
     "continueInstall": "Продолжить установку",
-    "localDefaultName": "Локальный бот"
+    "localDefaultName": "Локальный бот",
+    "commands": "Команды бота"
   },
   "moderation": {
     "title": "Модерация и апелляции",
@@ -565,7 +566,8 @@
     "adminRole": "Administrator",
     "demote": "Demote",
     "addAdmin": "Add",
-    "addAdminPlaceholder": "User ID or @username"
+    "addAdminPlaceholder": "User ID or @username",
+    "subscribersCompact": "Подписчиков: {{value}}"
   },
   "schedule": {
     "title": "Время публикации",
@@ -1136,7 +1138,15 @@
     "downloading": "Скачивание {{name}}...",
     "downloaded": "Сохранено в галерею",
     "linkCopied": "Ссылка скопирована",
-    "sharedToClipboard": "Скопировано в буфер обмена"
+    "sharedToClipboard": "Скопировано в буфер обмена",
+    "avatarSaveFailed": "Не удалось сохранить фото.",
+    "avatarChooseImage": "Выберите файл изображения.",
+    "avatarProcessing": "Подготовка фото…",
+    "saveFailed": "Не удалось сохранить изменения.",
+    "viewAvatar": "Просмотреть фото профиля",
+    "noFiles": "Нет общих файлов",
+    "noLinks": "Нет общих ссылок",
+    "noVoice": "Нет голосовых сообщений"
   },
   "stories": {
     "title": "Истории",
@@ -1353,7 +1363,14 @@
     "mediaItemCount": "Всего: {{count}}",
     "openMedia": "Открыть: {{type}} {{index}} — {{caption}}",
     "realTimeMatch": "Совпадение в реальном времени",
-    "foundInMessage": "Найдено в сообщении:"
+    "foundInMessage": "Найдено в сообщении:",
+    "draft": "Черновик",
+    "addByFingerprint": "Добавить по отпечатку или ссылке",
+    "fingerprintOrLink": "Вставьте отпечаток Nova или ссылку-приглашение",
+    "openDirectChat": "Открыть личный чат",
+    "fileUnavailableOnDevice": "Файл недоступен на этом устройстве",
+    "jumpToLatest": "Перейти к последнему сообщению",
+    "clickToJump": "Нажмите, чтобы перейти"
   },
   "chats": {
     "joinRequestNotice": "{{who}} просит вступить",
@@ -1405,7 +1422,8 @@
     "fabMoveRight": "Перенести кнопку вправо (правая рука)",
     "folderEmpty": "В этой папке пока нет чатов",
     "folderEmptySubtitle": "Переместите сюда чат или начните новый разговор.",
-    "manageFolderChats": "Управление чатами папки"
+    "manageFolderChats": "Управление чатами папки",
+    "newAction": "Новое действие"
   },
   "channels": "Каналы",
   "common": {
@@ -1573,5 +1591,44 @@
     "empty": "You have not reported any bots yet",
     "submitted": "Thanks, your report was saved on this device",
     "oneDay": "Last 24 hours"
+  },
+  "actions": {
+    "unarchive": "Вернуть чат из архива",
+    "archive": "Архивировать чат",
+    "unpin": "Открепить чат",
+    "pin": "Закрепить чат"
+  },
+  "contacts": {
+    "import": "Импортировать VCF"
+  },
+  "voiceMessage": "Голосовое сообщение · {{duration}} с",
+  "group": {
+    "settings": "Настройки группы",
+    "create": "Создать группу",
+    "members": "Участники",
+    "manage": "Управление",
+    "name": "Название группы",
+    "relayUrl": "URL ретранслятора",
+    "addMember": "Добавить участника",
+    "you": "Вы",
+    "admin": "Администратор",
+    "removeMember": "Удалить участника",
+    "session": "Сеанс группы",
+    "rotateKey": "Сменить ключ",
+    "sendTestMessage": "Отправить тестовое сообщение",
+    "dangerZone": "Опасная зона",
+    "confirmDelete": "Удалить эту группу? Это действие нельзя отменить.",
+    "deleteGroup": "Удалить группу",
+    "exportImport": "Экспорт / импорт",
+    "exportKey": "Скопировать данные группы",
+    "importPrompt": "Вставьте данные группы для импорта",
+    "importKey": "Импортировать данные группы",
+    "p2pNote": "Сообщения группы шифруются и доставляются участникам через настроенный ретранслятор.",
+    "creating": "Создание…",
+    "rotating": "Смена ключа…",
+    "testMessage": "Тестовое сообщение",
+    "dataCopied": "Данные группы скопированы в буфер обмена!",
+    "imported": "Группа импортирована!",
+    "invalidData": "Некорректные данные группы"
   }
 }
