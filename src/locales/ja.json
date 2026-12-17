@@ -88,7 +88,11 @@
     "enable": "を無効にする",
     "notInstalled": "ボットがインストールされていません。先にインストールしてください。",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "installFailed": "ボットのインストールに失敗しました",
+    "createFailed": "ローカルボットを作成できませんでした",
+    "invalidManifest": "ボットのマニフェストファイルが無効です",
+    "readFileFailed": "ファイルを読み込めませんでした"
   },
   "moderation": {
     "title": "モデレーションと異議申し立て",
@@ -636,7 +640,20 @@
     "driveRestoreSuccess": "バックアップを復元しました",
     "driveRestoreError": "復元に失敗しました：{{error}}",
     "driveDeleteSuccess": "バックアップを削除しました",
-    "driveDeleteError": "削除に失敗しました：{{error}}"
+    "driveDeleteError": "削除に失敗しました：{{error}}",
+    "cloudUrlInvalid": "クラウド URL は http:// または https:// で始まる必要があります",
+    "backupCloudUploaded": "暗号化バックアップをクラウドにアップロードしました",
+    "backupExported": "バックアップをエクスポートしました",
+    "cloudBackupUrlRequired": "先にクラウドバックアップ URL を入力してください",
+    "cloudBackupDownloaded": "クラウドから {{size}} KB をダウンロードしました",
+    "backupDownloadFailed": "バックアップのダウンロードに失敗しました",
+    "backupFileRequired": ".nova-backup ファイルを選択してください",
+    "invalidBackupFile": "これは .nova-backup ファイルではありません",
+    "backupImported": "バックアップをインポートしました",
+    "backupImportFailed": "バックアップのインポートに失敗しました",
+    "totpSecretMissing": "TOTP シークレットがありません",
+    "twoFactorActivated": "二要素認証を有効にしました",
+    "invalidTotpCode": "認証コードが無効です"
   },
   "profile": {
     "title": "プロフィール",
