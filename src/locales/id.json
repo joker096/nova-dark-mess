@@ -1750,5 +1750,17 @@
   "video": {
     "packetLoss": "Kehilangan paket: {{value}}%",
     "filter": "Filter: {{value}}"
+  },
+  "audio": {
+    "clickToSeek": "Klik untuk mencari",
+    "playbackSpeed": "Kecepatan pemutaran"
+  },
+  "media": {
+    "download": "Unduh media",
+    "copyUrl": "Salin URL media",
+    "closeViewer": "Tutup penampil",
+    "previous": "Media sebelumnya",
+    "next": "Media berikutnya",
+    "viewInChat": "Lihat di Chat"
   }
 }
