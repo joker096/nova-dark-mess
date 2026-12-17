@@ -61,3 +61,67 @@ export function parseMovieFilters(year?: string, rating?: string): MovieFilters 
 
   return filters;
 }
+
+export interface SearchFilterCallback {
+  query: string;
+  filters: MovieFilters;
+}
+
+/** Versioned callback format avoids ambiguity with older page-first callbacks. */
+export function createSearchFilterCallback(query: string, filters: MovieFilters): string {
+  return [
+    'search_filter',
+    'v2',
+    encodeURIComponent(query),
+    filters.year ?? 'all',
+    filters.rating === undefined ? 'all' : String(filters.rating),
+  ].join(':');
+}
+
+export function parseSearchFilterCallback(data: string): SearchFilterCallback | null {
+  const parts = data.split(':');
+  if (parts[0] !== 'search_filter') return null;
+
+  try {
+    if (parts[1] === 'v2') {
+      return {
+        query: decodeURIComponent(parts[2] ?? ''),
+        filters: parseMovieFilters(parts[3], parts[4]),
+      };
+    }
+
+    // Early PR builds emitted query-first callbacks without a version marker:
+    // search_filter:<query>:0:<year>:<rating>.
+    if (parts[3] === 'year' || parts[3] === 'rating') {
+      const queryFirst = !Number.isFinite(Number(parts[1])) || Number.isFinite(Number(parts[2]));
+      if (queryFirst) {
+        return {
+          query: decodeURIComponent(parts[1] ?? ''),
+          filters: parseMovieFilters(
+            parts[3] === 'year' ? parts[4] : undefined,
+            parts[3] === 'rating' ? parts[4] : undefined,
+          ),
+        };
+      }
+
+      // Older page-first callback layout:
+      // search_filter:<page>:<query>:<year|rating>:<value>.
+      return {
+        query: decodeURIComponent(parts[2] ?? ''),
+        filters: parseMovieFilters(
+          parts[3] === 'year' ? parts[4] : undefined,
+          parts[3] === 'rating' ? parts[4] : undefined,
+        ),
+      };
+    }
+
+    // Also accept the intermediate query-first layout:
+    // search_filter:<query>:0:<year>:<rating>.
+    return {
+      query: decodeURIComponent(parts[1] ?? ''),
+      filters: parseMovieFilters(parts[3], parts[4]),
+    };
+  } catch {
+    return null;
+  }
+}
