@@ -616,7 +616,15 @@
     "notificationNone": "Brak",
     "fontSmall": "Mały",
     "fontMedium": "Średni",
-    "fontLarge": "Duży"
+    "fontLarge": "Duży",
+    "driveConnect": "Połącz z Dyskiem Google",
+    "driveConnecting": "Łączenie…",
+    "driveConnected": "Połączono",
+    "drivePassphraseMin": "Hasło (co najmniej 8 znaków)",
+    "driveRefreshBackups": "Odśwież kopie zapasowe",
+    "driveBackups": "Kopie zapasowe",
+    "driveRestore": "Przywróć kopię",
+    "driveNoBackups": "Brak kopii zapasowych"
   },
   "profile": {
     "title": "Profil",
