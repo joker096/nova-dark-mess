@@ -246,13 +246,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimer = useRef<number | null>(null);
 
-  const showToast = (message: string) => {
+  const showToast = useCallback((message: string) => {
     setToastMessage(message);
     if (toastTimer.current !== null) {
       window.clearTimeout(toastTimer.current);
     }
     toastTimer.current = window.setTimeout(() => setToastMessage(null), 2200);
-  };
+  }, []);
 
   // Primary navigation opens the existing bot registry; deep links to a
   // bundled bot go straight to the same explicit per-permission consent flow.
@@ -299,7 +299,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [isOpen, openBotsOnOpen, pendingBotInstall, getBotSession, onBotsOpenHandled, onBotInstallHandled]);
+  }, [isOpen, openBotsOnOpen, pendingBotInstall, getBotSession, onBotsOpenHandled, onBotInstallHandled, showToast, t]);
 
   // The registry is mutable; this counter forces a re-render after
   // enable/block/install actions so the list reflects the new state.
