@@ -1278,7 +1278,28 @@
     },
     "insertMode": "삽입, 전송하지 않음",
     "insertModeHint": "스티커를 탭하면 전송하지 않고 텍스트 입력란에 삽입됩니다",
-    "packs": "스티커 팩",
+    "packs": {
+      "animalsMemes": {
+        "name": "동물과 밈",
+        "description": "귀여운 동물과 밈 얼굴"
+      },
+      "basicEmotions": {
+        "name": "기본 감정",
+        "description": "기본적인 얼굴 표정"
+      },
+      "holidays": {
+        "name": "기념일",
+        "description": "축제 및 계절 테마"
+      },
+      "reactions": {
+        "name": "리액션",
+        "description": "손동작 리액션"
+      },
+      "workIt": {
+        "name": "업무와 IT",
+        "description": "기술, 사무실 및 생산성"
+      }
+    },
     "gifResults": "GIF 검색 결과",
     "noGifsFound": "\"{query}\"에 대한 GIF가 없습니다",
     "noGifsCategory": "이 카테고리에 GIF가 없습니다",
