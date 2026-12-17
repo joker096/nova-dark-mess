@@ -7,6 +7,7 @@ import type { BotContext, BotModule } from '../../../src/lib/bots/runtime';
 import { movieCatalogBotManifest } from './manifest';
 import { getMovieCatalogUiText as ui } from './uiTranslations';
 import { getMovieCatalogFaqText, getMovieCatalogGenreLabel } from './faqTranslations';
+import { filterMovies, parseMovieFilters, type MovieFilters } from './movieFilters';
 
 export const manifest = movieCatalogBotManifest;
 
@@ -372,40 +373,39 @@ function getMoviesByRating(minRating?: number): Movie[] {
 
 
 
-function addFilterButtons(keyboard: any[][], baseCallback: string, lang: string = 'en'): void {
+function addFilterButtons(
+  keyboard: any[][],
+  scope: 'popular' | 'search',
+  lang: string = 'en',
+  filters: MovieFilters = {},
+  query = '',
+): void {
+  const currentYear = filters.year ?? 'all';
+  const currentRating = filters.rating === undefined ? 'all' : String(filters.rating);
+  const callback = (year: string, rating: string): string => scope === 'popular'
+    ? `popular_filter:0:${year}:${rating}`
+    : `search_filter:${encodeURIComponent(query)}:0:${year}:${rating}`;
+
   keyboard.push([
-    { text: `📅 ${ui('yearAll', lang)}`, callback_data: `${baseCallback}_filter:year:all` },
-    { text: `⭐ ${ui('ratingAll', lang)}`, callback_data: `${baseCallback}_filter:rating:all` },
+    { text: `📅 ${ui('yearAll', lang)}`, callback_data: callback('all', currentRating) },
+    { text: `⭐ ${ui('ratingAll', lang)}`, callback_data: callback(currentYear, 'all') },
   ]);
   keyboard.push([
-    { text: `📅 ${ui('year', lang)}: 2020+`, callback_data: `${baseCallback}_filter:year:2020` },
-    { text: `📅 ${ui('year', lang)}: 2010–2019`, callback_data: `${baseCallback}_filter:year:2010-2019` },
-    { text: `📅 ${ui('year', lang)}: 2000–2009`, callback_data: `${baseCallback}_filter:year:2000-2009` },
-    { text: `📅 ${ui('year', lang)}: <2000`, callback_data: `${baseCallback}_filter:year:pre2000` },
+    { text: `📅 ${ui('year', lang)}: 2020+`, callback_data: callback('2020', currentRating) },
+    { text: `📅 ${ui('year', lang)}: 2010–2019`, callback_data: callback('2010-2019', currentRating) },
+    { text: `📅 ${ui('year', lang)}: 2000–2009`, callback_data: callback('2000-2009', currentRating) },
+    { text: `📅 ${ui('year', lang)}: <2000`, callback_data: callback('pre2000', currentRating) },
   ]);
   keyboard.push([
-    { text: `⭐ ${ui('rating', lang)}: 8.5+`, callback_data: `${baseCallback}_filter:rating:8.5` },
-    { text: `⭐ ${ui('rating', lang)}: 8.0+`, callback_data: `${baseCallback}_filter:rating:8.0` },
-    { text: `⭐ ${ui('rating', lang)}: 7.5+`, callback_data: `${baseCallback}_filter:rating:7.5` },
-    { text: `⭐ ${ui('rating', lang)}: 7.0+`, callback_data: `${baseCallback}_filter:rating:7.0` },
+    { text: `⭐ ${ui('rating', lang)}: 8.5+`, callback_data: callback(currentYear, '8.5') },
+    { text: `⭐ ${ui('rating', lang)}: 8.0+`, callback_data: callback(currentYear, '8.0') },
+    { text: `⭐ ${ui('rating', lang)}: 7.5+`, callback_data: callback(currentYear, '7.5') },
+    { text: `⭐ ${ui('rating', lang)}: 7.0+`, callback_data: callback(currentYear, '7.0') },
   ]);
 }
 
-function createPopularKeyboard(page = 0, filters: { year?: string; rating?: number } = {}, lang: string = 'en'): any[][] {
-  let movies = MOVIES.slice();
-  
-  if (filters.year) {
-    switch (filters.year) {
-      case '2020': movies = getMoviesByYearRange(2020); break;
-      case '2010-2019': movies = getMoviesByYearRange(2010, 2019); break;
-      case '2000-2009': movies = getMoviesByYearRange(2000, 2009); break;
-      case 'pre2000': movies = getMoviesByYearRange(undefined, 1999); break;
-    }
-  }
-  if (filters.rating) {
-    movies = getMoviesByRating(filters.rating);
-  }
-
+function createPopularKeyboard(page = 0, filters: MovieFilters = {}, lang: string = 'en'): any[][] {
+  const movies = filterMovies(MOVIES, filters);
   const perPage = 5;
   const start = page * perPage;
   const pageMovies = movies.slice(start, start + perPage);
@@ -416,30 +416,24 @@ function createPopularKeyboard(page = 0, filters: { year?: string; rating?: numb
   });
 
   const nav: any[] = [];
-  if (page > 0) nav.push({ text: `⬅️ ${ui('previous', lang)}`, callback_data: `popular_page:${page - 1}` });
-  if (start + perPage < movies.length) nav.push({ text: `${ui('next', lang)} ➡️`, callback_data: `popular_page:${page + 1}` });
+  const state = `${filters.year ?? 'all'}:${filters.rating ?? 'all'}`;
+  if (page > 0) nav.push({ text: `⬅️ ${ui('previous', lang)}`, callback_data: `popular_page:${page - 1}:${state}` });
+  if (start + perPage < movies.length) nav.push({ text: `${ui('next', lang)} ➡️`, callback_data: `popular_page:${page + 1}:${state}` });
   if (nav.length > 0) keyboard.push(nav);
 
-  addFilterButtons(keyboard, 'popular', lang);
+  addFilterButtons(keyboard, 'popular', lang, filters);
   keyboard.push([{ text: `🏠 ${ui('mainMenu', lang)}`, callback_data: 'main_menu' }]);
   return keyboard;
 }
 
-function createSearchResultsKeyboard(movies: Movie[], query: string, page = 0, filters: { year?: string; rating?: number } = {}, lang: string = 'en'): any[][] {
-  let filteredMovies = movies.slice();
-  
-  if (filters.year) {
-    switch (filters.year) {
-      case '2020': filteredMovies = getMoviesByYearRange(2020); break;
-      case '2010-2019': filteredMovies = getMoviesByYearRange(2010, 2019); break;
-      case '2000-2009': filteredMovies = getMoviesByYearRange(2000, 2009); break;
-      case 'pre2000': filteredMovies = getMoviesByYearRange(undefined, 1999); break;
-    }
-  }
-  if (filters.rating) {
-    filteredMovies = getMoviesByRating(filters.rating);
-  }
-
+function createSearchResultsKeyboard(
+  movies: Movie[],
+  query: string,
+  page = 0,
+  filters: MovieFilters = {},
+  lang: string = 'en',
+): any[][] {
+  const filteredMovies = filterMovies(movies, filters);
   const perPage = 5;
   const start = page * perPage;
   const pageMovies = filteredMovies.slice(start, start + perPage);
@@ -450,16 +444,15 @@ function createSearchResultsKeyboard(movies: Movie[], query: string, page = 0, f
   });
 
   const nav: any[] = [];
-  if (page > 0) nav.push({ text: `⬅️ ${ui('previous', lang)}`, callback_data: `search_page:${page - 1}:${encodeURIComponent(query)}` });
-  if (start + perPage < filteredMovies.length) nav.push({ text: `${ui('next', lang)} ➡️`, callback_data: `search_page:${page + 1}:${encodeURIComponent(query)}` });
+  const state = `${filters.year ?? 'all'}:${filters.rating ?? 'all'}`;
+  if (page > 0) nav.push({ text: `⬅️ ${ui('previous', lang)}`, callback_data: `search_page:${page - 1}:${encodeURIComponent(query)}:${state}` });
+  if (start + perPage < filteredMovies.length) nav.push({ text: `${ui('next', lang)} ➡️`, callback_data: `search_page:${page + 1}:${encodeURIComponent(query)}:${state}` });
   if (nav.length > 0) keyboard.push(nav);
 
-  addFilterButtons(keyboard, `search:${encodeURIComponent(query)}`, lang);
+  addFilterButtons(keyboard, 'search', lang, filters, query);
   keyboard.push([{ text: `🔍 ${ui('searchAgain', lang)}`, callback_data: 'search' }, { text: `🏠 ${ui('mainMenu', lang)}`, callback_data: 'main_menu' }]);
   return keyboard;
 }
-
-
 
 // ──────────────────────────────────────────────────────────────────────────────
 // FAQ Data
@@ -1151,22 +1144,7 @@ function createTranslatedHistoryKeyboard(history: HistoryEntry[], lang: string):
 }
 
 function createTranslatedPopularKeyboard(page = 0, lang: string = 'en'): any[][] {
-  const perPage = 5;
-  const start = page * perPage;
-  const movies = MOVIES.slice(start, start + perPage);
-
-  const keyboard: any[][] = [];
-  movies.forEach(movie => {
-    keyboard.push([{ text: `🎬 ${getLocalizedMovie(movie, lang as SupportedLang).title} (${movie.year}) ⭐${movie.rating}`, callback_data: `movie:${movie.id}` }]);
-  });
-
-  const nav: any[] = [];
-  if (page > 0) nav.push({ text: `⬅️ ${ui('previous', lang)}`, callback_data: `popular_page:${page - 1}` });
-  if (start + perPage < MOVIES.length) nav.push({ text: `${ui('next', lang)} ➡️`, callback_data: `popular_page:${page + 1}` });
-  if (nav.length > 0) keyboard.push(nav);
-
-  keyboard.push([{ text: t('main_menu', lang), callback_data: 'main_menu' }]);
-  return keyboard;
+  return createPopularKeyboard(page, {}, lang);
 }
 
 function createTranslatedGenresKeyboard(page = 0, lang: string = 'en'): any[][] {
@@ -1194,22 +1172,7 @@ function createTranslatedGenresKeyboard(page = 0, lang: string = 'en'): any[][] 
 }
 
 function createTranslatedSearchResultsKeyboard(movies: Movie[], query: string, page = 0, lang: string = 'en'): any[][] {
-  const perPage = 5;
-  const start = page * perPage;
-  const pageMovies = movies.slice(start, start + perPage);
-
-  const keyboard: any[][] = [];
-  pageMovies.forEach(movie => {
-    keyboard.push([{ text: `🎬 ${getLocalizedMovie(movie, lang as SupportedLang).title} (${movie.year}) ⭐${movie.rating}`, callback_data: `movie:${movie.id}` }]);
-  });
-
-  const nav: any[] = [];
-  if (page > 0) nav.push({ text: `⬅️ ${ui('previous', lang)}`, callback_data: `search_page:${page - 1}:${encodeURIComponent(query)}` });
-  if (start + perPage < movies.length) nav.push({ text: `${ui('next', lang)} ➡️`, callback_data: `search_page:${page + 1}:${encodeURIComponent(query)}` });
-  if (nav.length > 0) keyboard.push(nav);
-
-  keyboard.push([{ text: t('search_btn', lang), callback_data: 'search' }, { text: t('main_menu', lang), callback_data: 'main_menu' }]);
-  return keyboard;
+  return createSearchResultsKeyboard(movies, query, page, {}, lang);
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
