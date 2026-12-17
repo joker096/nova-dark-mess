@@ -125,11 +125,11 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
                 {activeOption.name}
               </span>
               <span className="text-[9px] text-[var(--nova-accent-color)] font-medium bg-[var(--nova-accent-color)]/15 px-1.5 py-0.5 rounded-full border border-[var(--nova-accent-color)]/30 uppercase tracking-wider">
-                Active
+                {t('wallpaper.active', 'Active')}
               </span>
             </div>
             <span className="text-[9.5px] text-[var(--nova-text-secondary)] bg-black/40 px-2 py-0.5 rounded-full">
-              Live Preview
+              {t('wallpaper.livePreview', 'Live Preview')}
             </span>
           </div>
 
@@ -137,12 +137,12 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
           <div className="relative z-10 space-y-1.5">
             <div className="flex justify-start">
               <div className="bg-[var(--nova-surface-raised)]/90 border border-[var(--fixed-white-8)] text-[var(--nova-text-primary)] rounded-[14px] rounded-tl-[2px] px-2.5 py-1 text-[11px] shadow-sm max-w-[70%]">
-                Sounds good, let's meet at 7pm!
+                {t('wallpaper.sampleIncoming', "Sounds good, let's meet at 7pm!")}
               </div>
             </div>
             <div className="flex justify-end">
               <div className="bg-gradient-to-r from-[var(--nova-accent-color, ff521a)] to-[var(--nova-accent-color, ff3b00)] text-[var(--nova-on-accent)] rounded-[14px] rounded-br-[2px] px-2.5 py-1 text-[11px] shadow-md shadow-[var(--nova-accent-color)]/20 flex items-center gap-1.5">
-                <span>Deal! See you there 🙌</span>
+                <span>{t('wallpaper.sampleOutgoing', 'Deal! See you there 🙌')}</span>
                 <CheckCheck className="w-3 h-3 text-[var(--nova-text-primary)]" />
               </div>
             </div>
