@@ -817,7 +817,11 @@
     "viewAvatar": "프로필 사진 보기",
     "noFiles": "공유된 파일이 없습니다",
     "noLinks": "공유된 링크가 없습니다",
-    "noVoice": "음성 메시지가 없습니다"
+    "noVoice": "음성 메시지가 없습니다",
+    "qrCode": "QR 코드",
+    "qrUnavailable": "QR 코드를 사용할 수 없습니다. 닫고 다시 시도하세요.",
+    "scanToAdd": "스캔하여 {{nickname}}님을 연락처에 추가",
+    "qrHeading": "{{name}}의 QR 코드"
   },
   "stories": {
     "title": "스토리",
@@ -1041,7 +1045,11 @@
     "openDirectChat": "개인 채팅 열기",
     "fileUnavailableOnDevice": "이 기기에서 파일을 사용할 수 없습니다",
     "jumpToLatest": "최신 메시지로 이동",
-    "clickToJump": "클릭하여 이동"
+    "clickToJump": "클릭하여 이동",
+    "insertEmoji": "{{emoji}} 삽입",
+    "selectionActions": "텍스트 선택 작업",
+    "messagesSelected": "메시지 {{count}}개 선택됨",
+    "tapMessagesToSelect": "메시지를 눌러 선택하거나 선택 해제하세요"
   },
   "analytics": {
     "title": "분석 대시보드",
@@ -1131,7 +1139,9 @@
     "noGifsCategory": "No GIFs in this category",
     "configureGiphy": "Configure Giphy API Key",
     "configureTenor": "Configure Tenor API Key",
-    "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)"
+    "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)",
+    "clearSearch": "스티커 검색 지우기",
+    "clearGifSearch": "GIF 검색 지우기"
   },
   "poll": {
     "title": "설문조사",
