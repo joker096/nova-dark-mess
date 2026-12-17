@@ -30,3 +30,9 @@ export function getEchoCopy(key: EchoCopyKey, language: string, values: Record<s
   const template = (ECHO_COPY[locale] ?? ECHO_COPY.en)[key];
   return template.replace(/{{(\w+)}}/g, (_match, name: string) => values[name] ?? '');
 }
+
+/** Resolve internal callback identifiers to the localized labels users saw. */
+export function getEchoCallbackLabel(callbackData: string, language: string): string {
+  if (callbackData === 'echo:ping') return getEchoCopy('ping', language);
+  return callbackData;
+}
