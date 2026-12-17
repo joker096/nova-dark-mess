@@ -607,7 +607,16 @@
     "pasteNetworkProfile": "Paste JSON",
     "networkProfileCopied": "Network profile link copied",
     "networkProfileImported": "Network profile imported",
-    "networkProfileInvalid": "Invalid profile format"
+    "networkProfileInvalid": "Invalid profile format",
+    "privacyEveryone": "모든 사람",
+    "privacyContacts": "내 연락처",
+    "privacyNobody": "아무도 없음",
+    "notificationAll": "모든 메시지",
+    "notificationMentions": "멘션만",
+    "notificationNone": "없음",
+    "fontSmall": "작게",
+    "fontMedium": "보통",
+    "fontLarge": "크게"
   },
   "profile": {
     "title": "프로필",
