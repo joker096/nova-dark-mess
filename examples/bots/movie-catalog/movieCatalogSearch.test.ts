@@ -97,6 +97,8 @@ describe('Movie Catalog help localization', () => {
     expect(getMovieCatalogHelpText('th-TH')).toBe(getMovieCatalogHelpText('th'));
     expect(getMovieCatalogHelpText('hi-IN')).toBe(getMovieCatalogHelpText('hi'));
   });
+});
+
 describe('Movie Catalog shared genre labels', () => {
   it('uses the canonical localized genre dictionary for every genre and locale', () => {
     const sampleMovie = {
@@ -128,6 +130,4 @@ describe('Movie Catalog English FAQ fallback', () => {
     expect(answer).toContain('/search [title]');
     expect(answer).not.toContain('@moviecatalog_bot');
   });
-});
-
 });
