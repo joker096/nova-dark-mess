@@ -62,10 +62,12 @@ describe('ChatsMobileNavigation', () => {
     expect(screen.getByRole('button', { name: 'Chats' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('button', { name: 'Channel' })).not.toHaveAttribute('aria-current');
 
-    rerenderWithLanguage(
-      <ChatsMobileNavigation
-        items={createItems().map((item) => ({ ...item, active: item.key === 'channel' }))}
-      />,
+    rerender(
+      <LanguageProvider>
+        <ChatsMobileNavigation
+          items={createItems().map((item) => ({ ...item, active: item.key === 'channel' }))}
+        />
+      </LanguageProvider>,
     );
 
     expect(screen.getByRole('button', { name: 'Chats' })).not.toHaveAttribute('aria-current');
