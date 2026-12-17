@@ -1008,7 +1008,17 @@
     "translation": "Translation",
     "translateFailed": "Translation failed",
     "dismiss": "Dismiss",
-    "newConversation": "Nueva conversación"
+    "newConversation": "Nueva conversación",
+    "offlineSendPending": "Estás sin conexión. Los mensajes se enviarán cuando vuelvas a conectarte.",
+    "suggested": "Sugerido:",
+    "noWordsFound": "No se encontraron palabras en este chat",
+    "noSearchMatches": "Ningún mensaje coincide con «{{query}}». Prueba otra búsqueda.",
+    "releaseToCancel": "Suelta para cancelar",
+    "userRecordingAudio": "{{name}} está grabando audio",
+    "userTyping": "{{name}} está escribiendo",
+    "selectDeselectHint": "Toca los mensajes para seleccionarlos o deseleccionarlos",
+    "attachmentReadyToSend": "Listo para enviarse con tu mensaje",
+    "thread": "Hilo"
   },
   "analytics": {
     "title": "Panel de analítica",
