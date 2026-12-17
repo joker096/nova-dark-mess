@@ -86,7 +86,7 @@ describe('Movie Catalog help localization', () => {
   it('keeps Thai and Hindi help text in their own writing systems', () => {
     const thai = getMovieCatalogHelpText('th');
     const hindi = getMovieCatalogHelpText('hi');
-    expect(thai).not.toMatch(/[\\u4e00-\\u9fff]/);
+    expect(thai).not.toMatch(/[\u4e00-\u9fff]/);
     expect(thai).toContain('ถูกกฎหมาย');
     expect(hindi).not.toContain('。');
     expect(hindi).toContain('।');
