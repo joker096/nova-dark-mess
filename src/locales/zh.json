@@ -823,7 +823,9 @@
     "qrCode": "二维码",
     "qrUnavailable": "二维码不可用。请关闭后重试。",
     "scanToAdd": "扫描以将 {{nickname}} 添加到联系人",
-    "qrHeading": "{{name}} 的二维码"
+    "qrHeading": "{{name}} 的二维码",
+    "phoneRevealHint": "双击以显示号码",
+    "phoneHideHint": "双击以隐藏号码"
   },
   "stories": {
     "title": "故事",
