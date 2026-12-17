@@ -886,7 +886,8 @@
     "deviceLinkReplyCopied": "응답 코드를 복사했습니다",
     "deviceLinkCopyReplyManually": "응답 코드를 직접 복사하세요",
     "deviceLinkCopyReply": "응답 코드 복사",
-    "deviceLinkSyncHistory": "기록 동기화"
+    "deviceLinkSyncHistory": "기록 동기화",
+    "compareSafetyNumber": "이 안전 번호를 연락처의 안전 번호와 비교하세요:"
   },
   "stories": {
     "title": "스토리",
@@ -1146,7 +1147,9 @@
     "messageScheduled": "메시지 예약됨 ({{time}})",
     "translatedTo": "{{language}}(으)로 번역됨",
     "downloadStarted": "다운로드 시작됨",
-    "threadMessageFrom": "{{name}}님의 스레드 메시지"
+    "threadMessageFrom": "{{name}}님의 스레드 메시지",
+    "noPinnedMessages": "고정된 메시지가 없습니다. 메시지를 길게 눌러 고정하세요.",
+    "trySearchExample": "예시 검색 사용해 보기"
   },
   "analytics": {
     "title": "분석 대시보드",
