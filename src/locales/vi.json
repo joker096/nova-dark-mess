@@ -134,7 +134,20 @@
       },
       "novaFather": {
         "name": "NovaFather 🤖",
-        "description": "Bot chính thức để tạo và quản lý bot Nova."
+        "description": "Bot chính thức để tạo và quản lý bot Nova.",
+        "commands": {
+          "start": "Hiển thị menu chính và các lệnh",
+          "newbot": "Tạo bot cục bộ mới (L1)",
+          "mybots": "Liệt kê bot của bạn",
+          "token": "Quản lý mã thông báo bot (L3)",
+          "revoke": "Thu hồi mã thông báo",
+          "setwebhook": "Đặt URL webhook cho bot (L3)",
+          "deletewebhook": "Xóa webhook của bot",
+          "setgateway": "Gắn URL cổng L2/L3 vào bot",
+          "setcommands": "Đặt danh sách lệnh của bot",
+          "setdescription": "Đặt mô tả bot",
+          "help": "Hiển thị trợ giúp và danh sách lệnh"
+        }
       },
       "echo": {
         "name": "Bot Vọng âm",
