@@ -948,7 +948,9 @@
     "noMediaMatches": "Geen resultaten voor “{{query}}”",
     "sharedMediaEmptyHint": "Foto's en video's die in dit gesprek zijn gedeeld, verschijnen hier",
     "mediaItemCount": "Totaal: {{count}}",
-    "openMedia": "Open {{type}} {{index}}: {{caption}}"
+    "openMedia": "Open {{type}} {{index}}: {{caption}}",
+    "realTimeMatch": "Realtime overeenkomst",
+    "foundInMessage": "Gevonden in bericht:"
   },
   "analytics": {
     "title": "Analytics-dashboard",
@@ -1435,7 +1437,9 @@
     "doubleClickReset": "Dubbelklik om te resetten",
     "escapeClose": "Esc om te sluiten",
     "photos": "Foto's",
-    "videos": "Video's"
+    "videos": "Video's",
+    "noResults": "Geen resultaten gevonden",
+    "quickActions": "Snelle acties"
   },
   "meshMap": {
     "title": "Mesh-kaart",
