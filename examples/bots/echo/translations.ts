@@ -25,6 +25,10 @@ const ECHO_COPY: Record<string, EchoCopy> = {
   hi: { welcome: 'कोई बटन दबाएँ — मैं उसी क्रिया का जवाब दूँगा।', ping: 'कनेक्शन जाँच', docs: 'Nova दस्तावेज़', help: 'मैं संदेशों को दोहराता हूँ और बटन दबाने पर जवाब देता हूँ। /start आज़माएँ।', pressed: 'आपने दबाया: {{value}}', lastPressed: 'आख़िरी बार दबाया गया: {{value}}' },
 };
 
+export function getEchoCopyLanguages(): string[] {
+  return Object.keys(ECHO_COPY);
+}
+
 export function getEchoCopy(key: EchoCopyKey, language: string, values: Record<string, string> = {}): string {
   const locale = (language || 'en').split('-')[0].toLowerCase();
   const template = (ECHO_COPY[locale] ?? ECHO_COPY.en)[key];
