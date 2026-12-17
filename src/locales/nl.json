@@ -267,7 +267,15 @@
     "phraseCheckPrompt": "Kies woord #{{position}}",
     "phraseCheckWrong": "Verkeerd woord. Controleer je opgeschreven herstelzin en probeer opnieuw.",
     "backupReminder": "Je hebt nog geen back-up opgeslagen. Zonder back-up kunnen chats op dit apparaat niet worden hersteld als je telefoon kwijt is.",
-    "backupNow": "Back-up maken"
+    "backupNow": "Back-up maken",
+    "recoveryPhraseTitle": "Mess&Anger — herstelzin",
+    "recoveryPhraseOfflineWarning": "Iedereen met deze woorden kan dit account herstellen. Bewaar dit bestand offline.",
+    "phraseCopiedToClipboard": " De zin is ook naar het klembord gekopieerd.",
+    "phraseSaveSaved": "Bestand opgeslagen.{{clipboardNote}}",
+    "phraseSaveShared": "Het systeemmenu voor delen is geopend. Kies Bestanden of cloudopslag om de zin te bewaren.{{clipboardNote}}",
+    "phraseSaveDownloaded": "Download aangevraagd. Als er geen bestand verschijnt, kopieer je de zin met de knop hierboven — de woorden staan ook op het scherm.{{clipboardNote}}",
+    "phraseSaveCancelled": "Opslaan geannuleerd. De zin blijft op het scherm staan — kopieer deze met de knop hierboven.{{clipboardNote}}",
+    "phraseSaveFailed": "Het bestand kon niet worden opgeslagen. Kopieer de zin met de knop hierboven — deze staat ook op het scherm.{{clipboardNote}}"
   },
   "legal": {
     "lastUpdated": "Laatst bijgewerkt",
