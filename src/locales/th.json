@@ -992,7 +992,8 @@
     "deviceLinkReplyCopied": "คัดลอกรหัสตอบกลับแล้ว",
     "deviceLinkCopyReplyManually": "คัดลอกรหัสตอบกลับด้วยตนเอง",
     "deviceLinkCopyReply": "คัดลอกรหัสตอบกลับ",
-    "deviceLinkSyncHistory": "ซิงค์ประวัติการสนทนา"
+    "deviceLinkSyncHistory": "ซิงค์ประวัติการสนทนา",
+    "compareSafetyNumber": "เปรียบเทียบหมายเลขความปลอดภัยนี้กับหมายเลขของผู้ติดต่อ:"
   },
   "stories": {
     "title": "สตอรี่",
@@ -1252,7 +1253,9 @@
     "messageScheduled": "ตั้งเวลาส่งข้อความแล้ว ({{time}})",
     "translatedTo": "แปลเป็น {{language}} แล้ว",
     "downloadStarted": "เริ่มดาวน์โหลดแล้ว",
-    "threadMessageFrom": "ข้อความในเธรดจาก {{name}}"
+    "threadMessageFrom": "ข้อความในเธรดจาก {{name}}",
+    "noPinnedMessages": "ยังไม่มีข้อความที่ปักหมุด แตะข้อความค้างไว้เพื่อปักหมุด",
+    "trySearchExample": "ลองค้นหาตัวอย่าง"
   },
   "analytics": {
     "title": "แดชบอร์ดวิเคราะห์ข้อมูล",
