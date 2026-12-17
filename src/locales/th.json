@@ -695,7 +695,15 @@
     "notificationNone": "ไม่มี",
     "fontSmall": "เล็ก",
     "fontMedium": "กลาง",
-    "fontLarge": "ใหญ่"
+    "fontLarge": "ใหญ่",
+    "driveConnect": "เชื่อมต่อ Google Drive",
+    "driveConnecting": "กำลังเชื่อมต่อ…",
+    "driveConnected": "เชื่อมต่อแล้ว",
+    "drivePassphraseMin": "ข้อความรหัสผ่าน (อย่างน้อย 8 ตัวอักษร)",
+    "driveRefreshBackups": "รีเฟรชข้อมูลสำรอง",
+    "driveBackups": "ข้อมูลสำรอง",
+    "driveRestore": "กู้คืนข้อมูลสำรอง",
+    "driveNoBackups": "ยังไม่มีข้อมูลสำรอง"
   },
   "profile": {
     "title": "โปรไฟล์",
