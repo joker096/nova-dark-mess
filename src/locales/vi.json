@@ -695,7 +695,15 @@
     "notificationNone": "Không",
     "fontSmall": "Nhỏ",
     "fontMedium": "Vừa",
-    "fontLarge": "Lớn"
+    "fontLarge": "Lớn",
+    "driveConnect": "Kết nối Google Drive",
+    "driveConnecting": "Đang kết nối…",
+    "driveConnected": "Đã kết nối",
+    "drivePassphraseMin": "Cụm mật khẩu (tối thiểu 8 ký tự)",
+    "driveRefreshBackups": "Làm mới bản sao lưu",
+    "driveBackups": "Bản sao lưu",
+    "driveRestore": "Khôi phục bản sao lưu",
+    "driveNoBackups": "Chưa có bản sao lưu"
   },
   "profile": {
     "title": "Hồ sơ",
