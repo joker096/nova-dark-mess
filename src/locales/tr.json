@@ -524,7 +524,8 @@
     "stopScreenShare": "Ekran paylaşımını durdur",
     "videoFilterCurrent": "Video filtresi (şu an: {{filter}})",
     "ipHiddenViaRelay": "IP TURN aktarımıyla gizleniyor",
-    "directP2pIpVisible": "Doğrudan P2P (IP görünür)"
+    "directP2pIpVisible": "Doğrudan P2P (IP görünür)",
+    "screenSharing": "Ekran paylaşımı"
   },
   "wallpaper": {
     "title": "Sohbet duvar kağıdı",
