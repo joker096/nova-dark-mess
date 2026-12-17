@@ -1152,7 +1152,14 @@
     "insertEmoji": "{{emoji}} einfügen",
     "selectionActions": "Aktionen zur Textauswahl",
     "messagesSelected": "{{count}} Nachrichten ausgewählt",
-    "tapMessagesToSelect": "Tippe auf Nachrichten, um sie auszuwählen oder abzuwählen"
+    "tapMessagesToSelect": "Tippe auf Nachrichten, um sie auszuwählen oder abzuwählen",
+    "searchWord": "Wort:",
+    "matchPosition": "{{current}} von {{total}} Treffern",
+    "filteredView": "Gefilterte Ansicht",
+    "conversationStream": "Im Gesprächsverlauf",
+    "sendNow": "Jetzt senden",
+    "sentScheduledNow": "Geplante Nachricht jetzt gesendet",
+    "scheduledMessagesCancelled": "Geplante Nachrichten abgebrochen"
   },
   "analytics": {
     "title": "Analysten-Dashboard",
