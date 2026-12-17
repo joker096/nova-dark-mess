@@ -329,7 +329,9 @@
     "noGifsCategory": "No GIFs in this category",
     "configureGiphy": "Configure Giphy API Key",
     "configureTenor": "Configure Tenor API Key",
-    "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)"
+    "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)",
+    "clearSearch": "Xóa tìm kiếm nhãn dán",
+    "clearGifSearch": "Xóa tìm kiếm GIF"
   },
   "poll": {
     "title": "Bình chọn",
@@ -918,7 +920,11 @@
     "viewAvatar": "Xem ảnh hồ sơ",
     "noFiles": "Chưa chia sẻ tệp nào",
     "noLinks": "Chưa chia sẻ liên kết nào",
-    "noVoice": "Chưa có tin nhắn thoại"
+    "noVoice": "Chưa có tin nhắn thoại",
+    "qrCode": "Mã QR",
+    "qrUnavailable": "Mã QR không khả dụng. Hãy đóng và thử lại.",
+    "scanToAdd": "Quét để thêm {{nickname}} vào danh bạ",
+    "qrHeading": "Mã QR của {{name}}"
   },
   "stories": {
     "title": "Truyện",
@@ -1142,7 +1148,11 @@
     "openDirectChat": "Mở trò chuyện cá nhân",
     "fileUnavailableOnDevice": "Tệp không có trên thiết bị này",
     "jumpToLatest": "Chuyển đến tin nhắn mới nhất",
-    "clickToJump": "Nhấn để chuyển đến"
+    "clickToJump": "Nhấn để chuyển đến",
+    "insertEmoji": "Chèn {{emoji}}",
+    "selectionActions": "Thao tác chọn văn bản",
+    "messagesSelected": "Đã chọn {{count}} tin nhắn",
+    "tapMessagesToSelect": "Chạm vào tin nhắn để chọn hoặc bỏ chọn"
   },
   "analytics": {
     "title": "Bảng điều khiển phân tích",
