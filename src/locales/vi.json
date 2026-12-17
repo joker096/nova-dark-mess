@@ -1159,7 +1159,8 @@
     "conversationStream": "Trong luồng trò chuyện",
     "sendNow": "Gửi ngay",
     "sentScheduledNow": "Đã gửi tin nhắn theo lịch ngay bây giờ",
-    "scheduledMessagesCancelled": "Đã hủy các tin nhắn đã lên lịch"
+    "scheduledMessagesCancelled": "Đã hủy các tin nhắn đã lên lịch",
+    "replyCancelled": "Đã hủy trả lời"
   },
   "analytics": {
     "title": "Bảng điều khiển phân tích",
