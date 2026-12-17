@@ -112,7 +112,8 @@
     "chooseFile": "マニフェストファイルを選択",
     "continueInstall": "インストールを続行",
     "localDefaultName": "ローカルボット",
-    "commands": "ボットコマンド"
+    "commands": "ボットコマンド",
+    "savePermissions": "権限を保存"
   },
   "moderation": {
     "title": "モデレーションと異議申し立て",
