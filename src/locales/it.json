@@ -887,7 +887,9 @@
     "deviceLinkCopyReplyManually": "Copia manualmente il codice di risposta",
     "deviceLinkCopyReply": "Copia codice di risposta",
     "deviceLinkSyncHistory": "Sincronizza cronologia",
-    "compareSafetyNumber": "Confronta questo numero di sicurezza con quello del tuo contatto:"
+    "compareSafetyNumber": "Confronta questo numero di sicurezza con quello del tuo contatto:",
+    "safetyMatch": "Corrisponde",
+    "safetyMismatch": "Non corrisponde"
   },
   "stories": {
     "title": "Storie",
