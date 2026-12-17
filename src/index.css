@@ -30,8 +30,7 @@
   --nova-danger-gradient-to: #9e542f;
   --nova-action-color: #d98246;
 
-  /* Shared design scale: wine = brand/active, mineral = surfaces. Components
-     pick from these instead of ad-hoc radii, shadows and glass colours. */
+  /* Shared design scale: navy glass surfaces, cool blue identity and copper actions. */
   --nova-radius-sm: 12px;
   --nova-radius-md: 16px;
   --nova-radius-lg: 22px;
@@ -41,9 +40,9 @@
   --nova-elev-2: 0 10px 28px rgba(0, 0, 0, 0.26);
   --nova-elev-3: 0 14px 42px rgba(0, 0, 0, 0.48);
   --nova-glass-nav-bg:
-    linear-gradient(145deg, rgba(48, 25, 35, 0.9), rgba(14, 11, 16, 0.94));
-  --nova-glass-nav-border: rgba(164, 105, 124, 0.2);
-  --nova-glass-nav-highlight: rgba(231, 205, 200, 0.09);
+    linear-gradient(145deg, rgba(18, 45, 68, 0.92), rgba(7, 19, 33, 0.96));
+  --nova-glass-nav-border: rgba(114, 177, 220, 0.22);
+  --nova-glass-nav-highlight: rgba(201, 233, 250, 0.08);
 }
 
 /* The Android shell pads the native content view with WindowInsets, so the
@@ -97,14 +96,18 @@ html[data-theme='light'] {
 
 html[data-theme='dark'] {
   color-scheme: dark;
-  --nova-canvas: #0e0b10;
-  --nova-surface: #111b20;
-  --nova-surface-raised: #19282d;
-  --nova-surface-high: #23373c;
-  --nova-text-primary: #f8fafc;
-  --nova-text-secondary: #b9c8c4;
-  --nova-text-muted: #8796a3;
-  --nova-border-color: rgba(155, 190, 183, 0.18);
+  --nova-canvas: #071321;
+  --nova-surface: #0c1e32;
+  --nova-surface-raised: #122940;
+  --nova-surface-high: #193852;
+  --nova-text-primary: #edf6fd;
+  --nova-text-secondary: #b8cadb;
+  --nova-text-muted: #839cb2;
+  --nova-border-color: rgba(114, 177, 220, 0.18);
+  --nova-glass-nav-bg:
+    linear-gradient(145deg, rgba(18, 45, 68, 0.92), rgba(7, 19, 33, 0.96));
+  --nova-glass-nav-border: rgba(114, 177, 220, 0.22);
+  --nova-glass-nav-highlight: rgba(201, 233, 250, 0.08);
 }
 
 /* Mineral accent: icons and labels use a readable theme-aware tint; filled
