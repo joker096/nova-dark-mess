@@ -297,7 +297,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
       >
         <div className="flex items-center justify-between">
           <h3 className="font-bold text-lg text-[var(--nova-text-primary)]">
-            {existingGroup ? 'Group Settings' : 'Create Group'}
+            {existingGroup ? t('group.settings') : t('group.create')}
           </h3>
           <button
             onClick={() => { setErrorMsg(''); setSuccessMsg(''); onClose(); }}
@@ -437,13 +437,13 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                 disabled={isCreating || !groupName.trim() || members.length < 2}
                 className="flex-1 py-2.5 bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-semibold text-sm rounded-xl transition disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {isCreating ? 'Creating...' : t('group.create')}
+                {isCreating ? t('group.creating') : t('group.create')}
               </button>
               <button
                 onClick={() => { setErrorMsg(''); setSuccessMsg(''); onClose(); }}
                 className="flex-1 py-2.5 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] font-semibold text-sm rounded-xl transition"
               >
-                Cancel
+                {t('common.cancel')}
               </button>
             </div>
           </div>
@@ -519,7 +519,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                     {t('group.session')}
                   </h4>
                   <span className="px-2 py-0.5 text-[10px] font-mono bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)] rounded">
-                    v{session.version} • {session.members.length} members
+                    v{session.version} • {session.members.length} {t('group.members').toLowerCase()}
                   </span>
                 </div>
                 <div className="mt-2 flex gap-2">
@@ -528,10 +528,10 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                     disabled={isRotating}
                     className="flex-1 py-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] font-semibold text-sm rounded-xl transition disabled:opacity-50"
                   >
-                    {isRotating ? 'Rotating...' : t('group.rotateKey')}
+                    {isRotating ? t('group.rotating') : t('group.rotateKey')}
                   </button>
                   <button
-                    onClick={() => handleSendMessage('Test message')}
+                    onClick={() => handleSendMessage(t('group.testMessage'))}
                     className="flex-1 py-2 bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-semibold text-sm rounded-xl transition"
                   >
                     {t('group.sendTestMessage')}
@@ -573,7 +573,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                     const groupData = localStorage.getItem(`anon_group_${groupId}`);
                     if (groupData) {
                       navigator.clipboard.writeText(groupData);
-                      setSuccessMsg('Group data copied to clipboard!');
+                      setSuccessMsg(t('group.dataCopied'));
                     }
                   }}
                   className="w-full py-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] font-semibold text-sm rounded-xl transition"
@@ -586,9 +586,9 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                     if (text) {
                       try {
                         localStorage.setItem(`anon_group_${groupId}`, text);
-                        setSuccessMsg('Group imported!');
+                        setSuccessMsg(t('group.imported'));
                       } catch {
-                        setErrorMsg('Invalid group data');
+                        setErrorMsg(t('group.invalidData'));
                       }
                     }
                   }}
