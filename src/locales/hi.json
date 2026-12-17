@@ -1289,7 +1289,28 @@
     "clearGifSearch": "GIF खोज साफ़ करें",
     "sizeSmall": "छोटे स्टिकर",
     "sizeMedium": "मध्यम स्टिकर",
-    "sizeLarge": "बड़े स्टिकर"
+    "sizeLarge": "बड़े स्टिकर",
+    "new": "नया",
+    "insertEmoji": "{emoji} डालें",
+    "importedStickerCount": "स्टिकर की संख्या: {count}",
+    "gifCategories": {
+      "trending": "ट्रेंडिंग",
+      "reactions": "प्रतिक्रियाएँ",
+      "celebrate": "जश्न",
+      "love": "प्यार",
+      "funny": "मज़ेदार",
+      "animals": "जानवर",
+      "gaming": "गेमिंग",
+      "anime": "एनीमे",
+      "memes": "मीम"
+    },
+    "categories": {
+      "animals": "जानवर",
+      "emotions": "भावनाएँ",
+      "holidays": "छुट्टियाँ",
+      "reactions": "प्रतिक्रियाएँ",
+      "work": "काम"
+    }
   },
   "poll": {
     "title": "मतदान",
