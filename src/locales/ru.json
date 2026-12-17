@@ -721,7 +721,8 @@
     "stopAndPreview": "Stop and preview",
     "sendNow": "Send now",
     "recordingFailed": "Voice recording failed",
-    "microphoneUnavailable": "Microphone unavailable"
+    "microphoneUnavailable": "Microphone unavailable",
+    "reRecord": "Записать голосовое сообщение ещё раз"
   },
   "videoCall": {
     "title": "Видеозвонок",
@@ -744,7 +745,9 @@
     "addParticipant": "Добавить участника",
     "screenShare": "Демонстрация экрана",
     "record": "Запись",
-    "stopRecording": "Остановить запись"
+    "stopRecording": "Остановить запись",
+    "connectionFailed": "Не удалось установить соединение",
+    "cameraPreview": "Предпросмотр с вашей камеры"
   },
   "wallpaper": {
     "title": "Обои чата",
