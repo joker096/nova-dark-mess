@@ -707,7 +707,19 @@
     "driveRefreshBackups": "تحديث النسخ الاحتياطية",
     "driveBackups": "النسخ الاحتياطية",
     "driveRestore": "استعادة نسخة احتياطية",
-    "driveNoBackups": "لا توجد نسخ احتياطية بعد"
+    "driveNoBackups": "لا توجد نسخ احتياطية بعد",
+    "driveConnectSuccess": "تم ربط Google Drive بنجاح",
+    "driveConnectError": "فشل الاتصال: {{error}}",
+    "driveDisconnectSuccess": "تم فصل Google Drive",
+    "driveDisconnectError": "فشل قطع الاتصال: {{error}}",
+    "driveBackupSuccess": "تم تحميل النسخة الاحتياطية بنجاح",
+    "driveBackupError": "فشل النسخ الاحتياطي: {{error}}",
+    "driveRefreshSuccess": "تم تحديث قائمة النسخ الاحتياطية",
+    "driveRefreshError": "فشل التحديث: {{error}}",
+    "driveRestoreSuccess": "تمت استعادة النسخة الاحتياطية",
+    "driveRestoreError": "فشلت الاستعادة: {{error}}",
+    "driveDeleteSuccess": "تم حذف النسخة الاحتياطية",
+    "driveDeleteError": "فشل الحذف: {{error}}"
   },
   "profile": {
     "title": "الملف الشخصي",
