@@ -24,7 +24,9 @@
     "blocked": "{{count}} blocked",
     "e2eeRouting": "E2EE mesh routing",
     "dhtDiscoveryActive": "DHT discovery active",
-    "online": "MESH ONLINE"
+    "online": "MESH ONLINE",
+    "relaying": "Relaying",
+    "connecting": "Connecting"
   },
   "common": {
     "unlockWithBiometric": "Unlock with fingerprint",
