@@ -90,6 +90,8 @@ describe('Movie Catalog translated copy quality', () => {
     expect(getCopy(14, 'pl').description).toContain('niewidomej sprzedawczyni');
     expect(getCopy(15, 'pl').title).toBe('Kacza zupa');
     expect(getCopy(15, 'vi').title).toBe('Duck Soup');
+    expect(getCopy(2, 'nl').title).toBe('De peetvader');
+    expect(getCopy(14, 'it').title).toBe('Luci della città');
   });
 
   it('keeps Turkish movie copy free of Cyrillic fragments and uses the correct Vietnamese drama genre', () => {
