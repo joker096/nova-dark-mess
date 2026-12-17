@@ -1464,7 +1464,8 @@
     "reactionAdded": "Додано реакцію {{emoji}}",
     "messageScheduled": "Повідомлення заплановано на {{time}}",
     "translatedTo": "Перекладено мовою {{language}}",
-    "downloadStarted": "Завантаження розпочато"
+    "downloadStarted": "Завантаження розпочато",
+    "threadMessageFrom": "Повідомлення у гілці від {{name}}"
   },
   "chats": {
     "joinRequestNotice": "{{who}} просить долучитися",
@@ -1692,7 +1693,8 @@
     "harassment": "Домагання та цькування",
     "illegalContent": "Незаконний вміст",
     "messages": "повідомлення",
-    "sticker": "стікер"
+    "sticker": "стікер",
+    "unknown": "Невідомо"
   },
   "meshMap": {
     "title": "Меш-карта",
