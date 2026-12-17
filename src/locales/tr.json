@@ -732,7 +732,18 @@
     "backupImportFailed": "Yedek içe aktarılamadı",
     "totpSecretMissing": "TOTP gizli anahtarı yok",
     "twoFactorActivated": "İki faktörlü kimlik doğrulama etkinleştirildi",
-    "invalidTotpCode": "Geçersiz kimlik doğrulama kodu"
+    "invalidTotpCode": "Geçersiz kimlik doğrulama kodu",
+    "exportPassphraseHint": "Yedek dosyasını şifrelemek için bir parola ifadesi girin.",
+    "importPassphraseHint": "Bir .nova-backup dosyası seçin ve geri yükleme parola ifadesini girin.",
+    "cloudBlobReady": "Bulut yedeği hazır ({{size}} KB)",
+    "cloudEndpointOptional": "Bulut uç noktası (isteğe bağlı)",
+    "bearerTokenOptional": "Bearer belirteci (isteğe bağlı, bellekte tutulur)",
+    "bearerToken": "Bearer belirteci",
+    "cloudBackupPrivacyNote": "Yalnızca şifrelenmiş .nova-backup dosyası yüklenir. Anahtarlar bu cihazda kalır.",
+    "downloading": "İndiriliyor…",
+    "downloadFromCloud": "Buluttan indir",
+    "backupUploadedInstead": "Yedek yerel olarak kaydedilmek yerine buluta yüklenecek.",
+    "processing": "İşleniyor…"
   },
   "profile": {
     "title": "Profil",
