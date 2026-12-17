@@ -1233,7 +1233,8 @@
     "reactionAdded": "Đã thêm biểu cảm {{emoji}}",
     "messageScheduled": "Đã lên lịch gửi tin nhắn ({{time}})",
     "translatedTo": "Đã dịch sang {{language}}",
-    "downloadStarted": "Đã bắt đầu tải xuống"
+    "downloadStarted": "Đã bắt đầu tải xuống",
+    "threadMessageFrom": "Tin nhắn trong chuỗi từ {{name}}"
   },
   "analytics": {
     "title": "Bảng điều khiển phân tích",
@@ -1686,7 +1687,8 @@
     "harassment": "Quấy rối",
     "illegalContent": "Nội dung bất hợp pháp",
     "messages": "tin nhắn",
-    "sticker": "nhãn dán"
+    "sticker": "nhãn dán",
+    "unknown": "Không rõ"
   },
   "meshMap": {
     "title": "Bản đồ Mesh",
