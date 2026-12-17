@@ -256,17 +256,19 @@
 |-----------|-----------|----------|----------|--------|---------|---------|----------|
 | **Color contrast (AA)** | ✅ Audit passes | ✅ Good | ✅ Good | ✅ Good | ✅ Good | ✅ Good | ✅ Excellent |
 | **Text scaling** | ✅ 4 sizes + system | ✅ System + app | ✅ System + app | ✅ System + app | ✅ System + app | ✅ System + app | ✅ System |
-| **VoiceOver/TalkBack** | 🟡 Partial | ✅ Excellent | ✅ Excellent | ✅ Excellent | ✅ Good | 🟡 Basic | ✅ Excellent |
-| **Keyboard navigation** | 🟡 Focus traps ok | ❌ Web only | ❌ Web only | ❌ Web only | ✅ Excellent | ❌ Web only | ❌ Native |
+| **VoiceOver/TalkBack** | 🟡 Partial — web chat list landmarks; device testing pending | ✅ Excellent | ✅ Excellent | ✅ Excellent | ✅ Good | 🟡 Basic | ✅ Excellent |
+| **Keyboard navigation** | 🟡 Focus traps + focusable message list | ❌ Web only | ❌ Web only | ❌ Web only | ✅ Excellent | ❌ Web only | ❌ Native |
 | **Focus indicators** | ✅ Visible | ✅ Visible | ✅ Visible | ✅ Visible | ✅ Visible | ✅ Visible | ✅ Visible |
-| **ARIA labels** | 🟡 Buttons fixed recently | ✅ Good | ✅ Good | ✅ Good | ✅ Good | 🟡 Basic | ✅ Excellent |
+| **ARIA labels** | 🟡 Buttons + labelled virtualized message list | ✅ Good | ✅ Good | ✅ Good | ✅ Good | 🟡 Basic | ✅ Excellent |
 | **Reduced motion** | ✅ Honors system preference | ✅ Respects | ✅ Respects | ✅ Respects | ✅ Respects | ❌ Missing | ✅ Respects |
 | **RTL support** | ✅ Arabic locale | ✅ Full | ✅ Full | ✅ Full | ✅ Full | ❌ None | ✅ Full |
 
-Implemented 2026-12-17: `prefers-reduced-motion: reduce` shortens transitions, limits animations to one iteration, and changes smooth scrolling to immediate scrolling. `scripts/android-e2e.mjs` emulates both motion preferences in the Android WebView and checks the resulting computed styles.
+Implemented 2026-12-17: `prefers-reduced-motion: reduce` shortens transitions, limits animations to one iteration, and changes smooth scrolling to immediate scrolling. `scripts/android-e2e.mjs` emulates the reduced-motion preference in the Android WebView and checks computed styles while restoring the device's original setting.
+
+Implemented 2026-12-17: `VirtualizedList` exposes a localized `role="list"` landmark, a keyboard-focusable scroll container, and `role="listitem"` rows with `aria-posinset` / `aria-setsize`. This preserves windowing without adding noisy live announcements on scroll. Component accessibility tests and Android E2E pass; real TalkBack / VoiceOver device verification remains open.
 
 **🔴 Gaps in Nova:**
-- **VoiceOver gaps** — VirtualizedList messages not navigable
+- **VoiceOver/TalkBack device verification** — web chat timeline now exposes a labelled, focusable list with logical row positions; verify actual navigation and message announcements with screen readers before closing this gap
 - **No dynamic type** — only 4 fixed sizes, not system slider
 
 ---
