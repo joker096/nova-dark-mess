@@ -253,6 +253,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     }
     toastTimer.current = window.setTimeout(() => setToastMessage(null), 2200);
   }, []);
+  const botNotInstalledToast = t('bot.notInstalled', { defaultValue: 'Bot not installed. Please install it first.' });
+  const botRegistryOpenFailedToast = t('bot.openFailed', { defaultValue: 'Unable to open bot registry' });
 
   // Primary navigation opens the existing bot registry; deep links to a
   // bundled bot go straight to the same explicit per-permission consent flow.
@@ -282,7 +284,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             setInstallOpen(true);
             setInstallError(null);
           } else {
-            showToast(`${t('bot.notInstalled', { defaultValue: 'Bot not installed. Please install it first.' })}: ${pendingBotInstall.id}`);
+            showToast(`${botNotInstalledToast}: ${pendingBotInstall.id}`);
           }
         }
         onBotInstallHandled?.();
@@ -292,14 +294,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     void openRequestedBots().catch((error) => {
       if (!cancelled) {
         console.error('Failed to open bot registry:', error);
-        showToast(t('bot.openFailed', { defaultValue: 'Unable to open bot registry' }));
+        showToast(botRegistryOpenFailedToast);
       }
     });
 
     return () => {
       cancelled = true;
     };
-  }, [isOpen, openBotsOnOpen, pendingBotInstall, getBotSession, onBotsOpenHandled, onBotInstallHandled, showToast, t]);
+  }, [isOpen, openBotsOnOpen, pendingBotInstall, getBotSession, onBotsOpenHandled, onBotInstallHandled, showToast, botNotInstalledToast, botRegistryOpenFailedToast]);
 
   // The registry is mutable; this counter forces a re-render after
   // enable/block/install actions so the list reflects the new state.
