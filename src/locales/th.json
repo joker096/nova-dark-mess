@@ -194,7 +194,8 @@
     "howStep2": "ผู้ดำเนินรายการจะตรวจสอบ; กรณีเร่งด่วนได้รับการจัดลำดับความสำคัญ",
     "howStep3": "คุณสามารถอุทธรณ์การคว่ำบาตรได้ 1 ครั้งในแอป โดยไม่ต้องใช้อีเมล",
     "noIdentityNote": "Mess&Anger ไม่เคยขอโทรศัพท์ อีเมล หรือบัตรประจำตัวเพื่อการกลั่นกรอง การลงโทษมีผลกับคีย์ที่ใช้นามแฝง ไม่ใช่ข้อมูลประจำตัวทางกฎหมาย",
-    "footer": "การแชทที่เข้ารหัสตั้งแต่ต้นทางถึงปลายทางจะไม่ถูกสแกน"
+    "footer": "การแชทที่เข้ารหัสตั้งแต่ต้นทางถึงปลายทางจะไม่ถูกสแกน",
+    "appealClosedBody": "ระยะเวลาอุทธรณ์สำหรับกรณีนี้สิ้นสุดแล้ว"
   },
   "ads": {
     "label": "โฆษณา",
@@ -1160,7 +1161,10 @@
     "sendNow": "ส่งตอนนี้",
     "sentScheduledNow": "ส่งข้อความที่ตั้งเวลาไว้แล้ว",
     "scheduledMessagesCancelled": "ยกเลิกข้อความที่ตั้งเวลาไว้แล้ว",
-    "replyCancelled": "ยกเลิกการตอบกลับแล้ว"
+    "replyCancelled": "ยกเลิกการตอบกลับแล้ว",
+    "noThreadMessages": "ยังไม่มีข้อความในเธรดนี้",
+    "noThreadMessagesDesc": "ข้อความที่ส่งเป็นการตอบกลับจะแสดงที่นี่",
+    "threadMessages": "ข้อความในเธรด"
   },
   "analytics": {
     "title": "แดชบอร์ดวิเคราะห์ข้อมูล",
@@ -1377,7 +1381,14 @@
     "demote": "Demote",
     "addAdmin": "Add",
     "addAdminPlaceholder": "User ID or @username",
-    "subscribersCompact": "ผู้ติดตาม {{value}} คน"
+    "subscribersCompact": "ผู้ติดตาม {{value}} คน",
+    "postPinned": "ปักหมุดโพสต์แล้ว",
+    "postUnpinned": "เลิกปักหมุดโพสต์แล้ว",
+    "replyPreviewTitle": "ตอบกลับโพสต์",
+    "replyingTo": "ตอบกลับ",
+    "post": "โพสต์",
+    "adminDemoted": "นำผู้ดูแลช่องออกแล้ว",
+    "adminAdded": "เพิ่มผู้ดูแลช่องแล้ว"
   },
   "chats": {
     "joinRequestNotice": "{{who}} ต้องการเข้าร่วม",
@@ -1575,7 +1586,9 @@
     "quickActions": "การดำเนินการด่วน",
     "spam": "สแปม",
     "harassment": "การคุกคาม",
-    "illegalContent": "เนื้อหาผิดกฎหมาย"
+    "illegalContent": "เนื้อหาผิดกฎหมาย",
+    "messages": "ข้อความ",
+    "sticker": "สติกเกอร์"
   },
   "meshMap": {
     "title": "แผนที่เมช",
