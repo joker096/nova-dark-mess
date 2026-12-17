@@ -398,7 +398,8 @@
     "votesCount_one": "{{count}} голос",
     "votesCount_few": "{{count}} голоса",
     "votesCount_many": "{{count}} голосов",
-    "votesCount_other": "{{count}} голоса"
+    "votesCount_other": "{{count}} голоса",
+    "dismissError": "Скрыть ошибку"
   },
   "location": {
     "shareTitle": "Поделиться местоположением",
@@ -575,7 +576,28 @@
     "now": "Сейчас",
     "later": "Запланировать",
     "time": "Время",
-    "futureTime": "Выберите время в будущем"
+    "futureTime": "Выберите время в будущем",
+    "description": "Отправить автоматически в выбранное время",
+    "messagePreview": "Предпросмотр сообщения",
+    "voiceMessage": "Голосовое сообщение",
+    "chooseDeliveryTime": "Выберите время отправки",
+    "in5Seconds": "Через 5 секунд",
+    "demo": "Демо",
+    "quickDeliveryTest": "Проверка быстрой доставки",
+    "in15Minutes": "Через 15 минут",
+    "shortDelay": "Небольшая задержка",
+    "tonightAt": "Сегодня в 21:00",
+    "eveningReminder": "Вечернее напоминание",
+    "tomorrowAt": "Завтра в 09:00",
+    "morningFollowUp": "Утреннее напоминание",
+    "customDateTime": "Свои дата и время",
+    "date": "Дата",
+    "scheduleMessage": "Запланировать сообщение",
+    "in5SecondsLabel": "через 5 секунд",
+    "in15MinutesLabel": "через 15 минут",
+    "tonightLabel": "Сегодня в 21:00",
+    "tomorrowLabel": "Завтра в 09:00",
+    "atTime": "{{date}} в {{time}}"
   },
   "analytics": {
     "title": "Аналитическая панель",
@@ -1696,5 +1718,12 @@
   },
   "linkPreview": {
     "remove": "Удалить предпросмотр ссылки"
+  },
+  "navigation": {
+    "primary": "Основная навигация"
+  },
+  "video": {
+    "packetLoss": "Потеря пакетов: {{value}}%",
+    "filter": "Фильтр: {{value}}"
   }
 }
