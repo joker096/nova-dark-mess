@@ -539,7 +539,19 @@
     "intensity": "Độ mạnh",
     "blur": "Mờ",
     "brightness": "Độ sáng",
-    "preview": "Xem trước"
+    "preview": "Xem trước",
+    "description": "Dải chuyển màu trừu tượng tối và họa tiết hình học",
+    "cycleTitle": "Chuyển sang hình nền tiếp theo",
+    "cycle": "Đổi",
+    "close": "Đóng menu",
+    "all": "Tất cả ({{count}})",
+    "abstractGradients": "Dải chuyển màu trừu tượng",
+    "geometric": "Hình học",
+    "subtle": "Nhẹ",
+    "vivid": "Rực rỡ",
+    "savedBrowser": "Được lưu qua các phiên trình duyệt",
+    "resetDefault": "Đặt lại mặc định",
+    "locked": "Đã khóa"
   },
   "settings": {
     "biometricUnlock": "Mở khóa bằng vân tay",
@@ -1534,7 +1546,18 @@
     "noPeers": "Chưa có peer trực tuyến. Mở trò chuyện với người đang online hoặc chia sẻ vị trí.",
     "locationPermissionDenied": "Mess&Anger không thể truy cập vị trí của bạn. Hãy cho phép quyền truy cập vị trí trong cài đặt Android rồi thử lại.",
     "locationError": "Không thể xác định vị trí của bạn. Hãy kiểm tra vị trí đã bật và Mess&Anger được cấp quyền, rồi thử lại.",
-    "subtitle": "Radar trực quan các nút relay lân cận"
+    "subtitle": "Radar trực quan các nút relay lân cận",
+    "radarTitle": "Ra đa mạng mesh",
+    "zoomOut": "Thu nhỏ",
+    "fitView": "Đặt lại mức thu phóng",
+    "zoomIn": "Phóng to",
+    "throughput": "Thông lượng: {{value}} KB/giây",
+    "nodes": "{{count}} nút mesh",
+    "activeRoutes": "{{count}} tuyến đang hoạt động",
+    "blocked": "{{count}} bị chặn",
+    "e2eeRouting": "Định tuyến mesh E2EE",
+    "dhtDiscoveryActive": "Khám phá DHT đang hoạt động",
+    "online": "MESH TRỰC TUYẾN"
   },
   "app": {
     "name": "Mess&Anger",
@@ -1625,5 +1648,32 @@
     "dataCopied": "Đã sao chép dữ liệu nhóm vào bảng tạm!",
     "imported": "Đã nhập nhóm!",
     "invalidData": "Dữ liệu nhóm không hợp lệ"
+  },
+  "miniApp": {
+    "label": "Mini App",
+    "hideMainButton": "Ẩn nút chính",
+    "close": "Đóng",
+    "loading": "Đang tải Mini App…",
+    "mainButton": "Nút chính"
+  },
+  "fileSelection": {
+    "title": "Đính kèm phương tiện hoặc tài liệu",
+    "subtitle": "Chọn tệp để chia sẻ trong trò chuyện",
+    "close": "Đóng",
+    "photos": "Ảnh ({{count}})",
+    "documents": "Tài liệu ({{count}})",
+    "browseDeviceTitle": "Chọn tệp từ thiết bị này",
+    "browseDevice": "Duyệt thiết bị",
+    "modified": "Đã sửa đổi {{date}}",
+    "captionPlaceholder": "Thêm tin nhắn hoặc chú thích tùy chọn…",
+    "photoSelected": "Đã chọn {{count}} ảnh",
+    "photosSelected": "Đã chọn {{count}} ảnh",
+    "documentSelected": "Đã chọn {{count}} tài liệu",
+    "noFilesSelected": "Chưa chọn tệp nào",
+    "attach": "Đính kèm",
+    "send": "Gửi"
+  },
+  "linkPreview": {
+    "remove": "Xóa bản xem trước liên kết"
   }
 }
