@@ -993,7 +993,9 @@
     "deviceLinkCopyReplyManually": "Yanıt kodunu elle kopyalayın",
     "deviceLinkCopyReply": "Yanıt kodunu kopyala",
     "deviceLinkSyncHistory": "Geçmiş akışını eşitle",
-    "compareSafetyNumber": "Bu güvenlik numarasını kişinizinkiyle karşılaştırın:"
+    "compareSafetyNumber": "Bu güvenlik numarasını kişinizinkiyle karşılaştırın:",
+    "safetyMatch": "Eşleşiyor",
+    "safetyMismatch": "Eşleşmiyor"
   },
   "stories": {
     "title": "Hikayeler",
