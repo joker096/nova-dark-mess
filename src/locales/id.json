@@ -732,7 +732,18 @@
     "backupImportFailed": "Impor cadangan gagal",
     "totpSecretMissing": "Rahasia TOTP tidak tersedia",
     "twoFactorActivated": "Autentikasi dua faktor diaktifkan",
-    "invalidTotpCode": "Kode autentikasi tidak valid"
+    "invalidTotpCode": "Kode autentikasi tidak valid",
+    "exportPassphraseHint": "Masukkan frasa sandi untuk mengenkripsi file cadangan.",
+    "importPassphraseHint": "Pilih file .nova-backup dan masukkan frasa sandi pemulihan.",
+    "cloudBlobReady": "Cadangan cloud siap ({{size}} KB)",
+    "cloudEndpointOptional": "Endpoint cloud (opsional)",
+    "bearerTokenOptional": "Token Bearer (opsional, disimpan di memori)",
+    "bearerToken": "Token Bearer",
+    "cloudBackupPrivacyNote": "Hanya file .nova-backup terenkripsi yang diunggah. Kunci tetap di perangkat ini.",
+    "downloading": "Mengunduh…",
+    "downloadFromCloud": "Unduh dari cloud",
+    "backupUploadedInstead": "Cadangan akan diunggah, bukan disimpan secara lokal.",
+    "processing": "Memproses…"
   },
   "profile": {
     "title": "Profil",
