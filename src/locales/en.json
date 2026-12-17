@@ -13,7 +13,18 @@
     "noPeers": "No live peers yet. Open a chat with an online peer, or share live location.",
     "locationPermissionDenied": "Mess&Anger can't access your location. Allow location access in Android settings, then try again.",
     "locationError": "Couldn't determine your location. Check that location is enabled and Mess&Anger has permission, then try again.",
-    "subtitle": "Visual radar of nearby relay nodes"
+    "subtitle": "Visual radar of nearby relay nodes",
+    "radarTitle": "Mesh Network Radar",
+    "zoomOut": "Zoom out",
+    "fitView": "Reset zoom",
+    "zoomIn": "Zoom in",
+    "throughput": "Throughput: {{value}} KB/s",
+    "nodes": "{{count}} mesh nodes",
+    "activeRoutes": "{{count}} active routes",
+    "blocked": "{{count}} blocked",
+    "e2eeRouting": "E2EE mesh routing",
+    "dhtDiscoveryActive": "DHT discovery active",
+    "online": "MESH ONLINE"
   },
   "common": {
     "unlockWithBiometric": "Unlock with fingerprint",
@@ -1089,7 +1100,19 @@
     "intensity": "Intensity",
     "blur": "Blur",
     "brightness": "Brightness",
-    "preview": "Preview"
+    "preview": "Preview",
+    "description": "Dark abstract gradients and geometric patterns",
+    "cycleTitle": "Cycle to next wallpaper",
+    "cycle": "Cycle",
+    "close": "Close menu",
+    "all": "All ({{count}})",
+    "abstractGradients": "Abstract gradients",
+    "geometric": "Geometric",
+    "subtle": "Subtle",
+    "vivid": "Vivid",
+    "savedBrowser": "Saved across browser sessions",
+    "resetDefault": "Reset default",
+    "locked": "Locked"
   },
   "videoCall": {
     "title": "Video Call",
@@ -1625,5 +1648,32 @@
     "dataCopied": "Group data copied to clipboard!",
     "imported": "Group imported!",
     "invalidData": "Invalid group data"
+  },
+  "miniApp": {
+    "label": "Mini App",
+    "hideMainButton": "Hide main button",
+    "close": "Close",
+    "loading": "Loading Mini App…",
+    "mainButton": "Main Button"
+  },
+  "fileSelection": {
+    "title": "Attach media or document",
+    "subtitle": "Select files to share in chat",
+    "close": "Close",
+    "photos": "Photos ({{count}})",
+    "documents": "Documents ({{count}})",
+    "browseDeviceTitle": "Browse a file from this device",
+    "browseDevice": "Browse device",
+    "modified": "Modified {{date}}",
+    "captionPlaceholder": "Add an optional message or caption…",
+    "photoSelected": "{{count}} photo selected",
+    "photosSelected": "{{count}} photos selected",
+    "documentSelected": "{{count}} document selected",
+    "noFilesSelected": "No files selected",
+    "attach": "Attach",
+    "send": "Send"
+  },
+  "linkPreview": {
+    "remove": "Remove link preview"
   }
 }
