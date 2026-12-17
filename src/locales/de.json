@@ -151,7 +151,11 @@
       },
       "echo": {
         "name": "Echo-Bot",
-        "description": "Sendet jede Nachricht zurück. /start zeigt die Tastatur."
+        "description": "Sendet jede Nachricht zurück. /start zeigt die Tastatur.",
+        "commands": {
+          "start": "Echo-Tastatur anzeigen",
+          "help": "Was kann dieser Bot?"
+        }
       }
     }
   },
