@@ -1359,7 +1359,9 @@
     "replyingTo": "回复",
     "post": "帖子",
     "adminDemoted": "已移除频道管理员",
-    "adminAdded": "已添加频道管理员"
+    "adminAdded": "已添加频道管理员",
+    "notificationsEnabled": "已开启频道通知",
+    "notificationsDisabled": "已关闭频道通知"
   },
   "schedule": {
     "title": "发布时间",
