@@ -319,7 +319,7 @@ const novafatherBot: BotModule = {
           state.pendingAction = undefined;
           await saveUserState(ctx, userId, state);
           await ctx.editMessage(chat.id, messageId,
-            `🤖 <b>NovaFather</b>\n\n${ui('chooseAction', lang)}`,
+            `🤖 <b>${ui('botNovaFatherName', lang)}</b>\n\n${ui('chooseAction', lang)}`,
             { keyboard: createMainKeyboard(lang) }
           );
           await ctx.answerCallbackQuery(queryId);
