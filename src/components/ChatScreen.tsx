@@ -4651,10 +4651,10 @@ const longPressTimerRef = useRef<number | null>(null);
                     onPointerDown={(e) => e.stopPropagation()}
                     className={`absolute -top-3.5 ${isMine ? 'left-3' : 'right-3'} z-20 hidden sm:flex items-center gap-1 bg-[var(--nova-surface)]/95 border border-[var(--nova-border-color)] backdrop-blur-xl rounded-full px-2 py-0.5 shadow-xl shadow-black/80 opacity-0 transition-all duration-150 scale-95 select-none hidden`}
                   >
-                    <NovaTooltip label="Add reaction (emoji popup)">
+                    <NovaTooltip label={t('common.react')}>
                       <NovaIconButton
                         ref={pickerTriggerRef}
-                        label="Add reaction (emoji popup)"
+                        label={t('common.react')}
                         icon={<Heart className="fill-[#b77a4b]/45" />}
                         size={32}
                         className="text-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color)]/15"
@@ -4665,9 +4665,9 @@ const longPressTimerRef = useRef<number | null>(null);
                         }}
                       />
                     </NovaTooltip>
-                    <NovaTooltip label="Reply to message">
+                    <NovaTooltip label={t('common.reply')}>
                       <NovaIconButton
-                        label="Reply to message"
+                        label={t('common.reply')}
                         icon={<Reply />}
                         size={32}
                         className="text-[var(--nova-accent-color,#ff4e18)]"
@@ -4678,9 +4678,9 @@ const longPressTimerRef = useRef<number | null>(null);
                         }}
                       />
                     </NovaTooltip>
-                    <NovaTooltip label="Forward message">
+                    <NovaTooltip label={t('common.forward')}>
                       <NovaIconButton
-                        label="Forward message"
+                        label={t('common.forward')}
                         icon={<Forward />}
                         size={32}
                         className="text-[var(--nova-accent-color,#ff4e18)]"

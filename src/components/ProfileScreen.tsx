@@ -1781,7 +1781,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             <h3 className="font-bold text-lg text-[var(--nova-text-primary)]">{t('profile.safetyNumber')}</h3>
             <div className="bg-[var(--nova-on-accent)] p-4 rounded-2xl inline-block shadow-inner flex items-center justify-center">
               {safetyQrUrl ? (
-                <img src={safetyQrUrl} alt="Safety QR" className="w-44 h-44 rounded-lg" />
+                <img src={safetyQrUrl} alt={`${t('profile.safetyNumber')} ${t('profile.qrCode')}`} className="w-44 h-44 rounded-lg" />
               ) : (
                 <div className="w-44 h-44 bg-black flex items-center justify-center rounded-lg">
                   <QrCode className="w-32 h-32 text-black" />
@@ -1866,7 +1866,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               <>
                 <div className="bg-[var(--nova-on-accent)] p-4 rounded-2xl inline-block shadow-inner flex items-center justify-center">
                   {deviceLinkQrUrl ? (
-                    <img src={deviceLinkQrUrl} alt="Device link QR" className="w-44 h-44 rounded-lg" />
+                    <img src={deviceLinkQrUrl} alt={`${t('profile.newDevice')} ${t('profile.qrCode')}`} className="w-44 h-44 rounded-lg" />
                   ) : (
                     <div className="w-44 h-44 bg-black flex items-center justify-center rounded-lg">
                       <QrCode className="w-32 h-32 text-black" />
