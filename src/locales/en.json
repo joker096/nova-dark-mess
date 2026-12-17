@@ -1134,7 +1134,8 @@
     "stopScreenShare": "Stop screen sharing",
     "videoFilterCurrent": "Video filter (current: {{filter}})",
     "ipHiddenViaRelay": "IP hidden via TURN relay",
-    "directP2pIpVisible": "Direct P2P (IP visible)"
+    "directP2pIpVisible": "Direct P2P (IP visible)",
+    "screenSharing": "Screen sharing"
   },
   "voiceMemo": {
     "tapToRecord": "Tap to record",
