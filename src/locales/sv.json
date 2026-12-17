@@ -1056,7 +1056,8 @@
     "conversationStream": "I konversationsflödet",
     "sendNow": "Skicka nu",
     "sentScheduledNow": "Schemalagt meddelande skickat nu",
-    "scheduledMessagesCancelled": "Schemalagda meddelanden avbrutna"
+    "scheduledMessagesCancelled": "Schemalagda meddelanden avbrutna",
+    "replyCancelled": "Svaret avbröts"
   },
   "analytics": {
     "title": "Analysinstrumentpanel",
