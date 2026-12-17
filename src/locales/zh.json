@@ -111,7 +111,8 @@
     "installFileDesc": "选择要安装的机器人 JSON 清单文件。",
     "chooseFile": "选择清单文件",
     "continueInstall": "继续安装",
-    "localDefaultName": "本地机器人"
+    "localDefaultName": "本地机器人",
+    "commands": "机器人命令"
   },
   "moderation": {
     "title": "审核和上诉",
@@ -794,7 +795,15 @@
     "thisDevice": "This device",
     "newDevice": "New device",
     "scanQrWithCamera": "Scan QR with camera",
-    "stopCameraScan": "Stop camera scan"
+    "stopCameraScan": "Stop camera scan",
+    "avatarSaveFailed": "无法保存照片。",
+    "avatarChooseImage": "请选择图像文件。",
+    "avatarProcessing": "正在准备照片…",
+    "saveFailed": "无法保存更改。",
+    "viewAvatar": "查看个人资料照片",
+    "noFiles": "没有共享文件",
+    "noLinks": "没有共享链接",
+    "noVoice": "没有语音消息"
   },
   "stories": {
     "title": "故事",
@@ -1011,7 +1020,14 @@
     "mediaItemCount": "总计：{{count}}",
     "openMedia": "打开{{type}} {{index}}：{{caption}}",
     "realTimeMatch": "实时匹配",
-    "foundInMessage": "在消息中找到："
+    "foundInMessage": "在消息中找到：",
+    "draft": "草稿",
+    "addByFingerprint": "通过指纹或链接添加",
+    "fingerprintOrLink": "粘贴 Nova 指纹或邀请链接",
+    "openDirectChat": "打开个人聊天",
+    "fileUnavailableOnDevice": "此设备上没有该文件",
+    "jumpToLatest": "跳转到最新消息",
+    "clickToJump": "点击跳转"
   },
   "analytics": {
     "title": "分析仪表板",
@@ -1298,7 +1314,8 @@
     "adminRole": "Administrator",
     "demote": "Demote",
     "addAdmin": "Add",
-    "addAdminPlaceholder": "User ID or @username"
+    "addAdminPlaceholder": "User ID or @username",
+    "subscribersCompact": "{{value}} 位订阅者"
   },
   "schedule": {
     "title": "发布时间",
@@ -1357,7 +1374,8 @@
     "swipeHintDismiss": "Got it",
     "folderEmpty": "此文件夹中没有对话",
     "folderEmptySubtitle": "将聊天移到此处，或开始新对话。",
-    "manageFolderChats": "管理文件夹聊天"
+    "manageFolderChats": "管理文件夹聊天",
+    "newAction": "新操作"
   },
   "channels": "渠道",
   "common": {
@@ -1567,5 +1585,44 @@
     "notificationLevel": "Level: {{level}}",
     "noCustomFolders": "No custom folders yet",
     "createFolderFirst": "Create a folder first to configure its notifications"
+  },
+  "actions": {
+    "unarchive": "从归档中移出聊天",
+    "archive": "归档聊天",
+    "unpin": "取消置顶聊天",
+    "pin": "置顶聊天"
+  },
+  "contacts": {
+    "import": "导入 VCF"
+  },
+  "voiceMessage": "语音消息 · {{duration}} 秒",
+  "group": {
+    "settings": "群组设置",
+    "create": "创建群组",
+    "members": "成员",
+    "manage": "管理",
+    "name": "群组名称",
+    "relayUrl": "中继 URL",
+    "addMember": "添加成员",
+    "you": "你",
+    "admin": "管理员",
+    "removeMember": "移除成员",
+    "session": "群组会话",
+    "rotateKey": "轮换密钥",
+    "sendTestMessage": "发送测试消息",
+    "dangerZone": "危险区域",
+    "confirmDelete": "确定删除此群组吗？此操作无法撤销。",
+    "deleteGroup": "删除群组",
+    "exportImport": "导出 / 导入",
+    "exportKey": "复制群组数据",
+    "importPrompt": "粘贴要导入的群组数据",
+    "importKey": "导入群组数据",
+    "p2pNote": "群组消息经过加密，并通过已配置的中继发送给成员。",
+    "creating": "正在创建…",
+    "rotating": "正在轮换…",
+    "testMessage": "测试消息",
+    "dataCopied": "群组数据已复制到剪贴板！",
+    "imported": "群组已导入！",
+    "invalidData": "群组数据无效"
   }
 }
