@@ -1278,7 +1278,28 @@
     },
     "insertMode": "Inserir, não enviar",
     "insertModeHint": "Toque em uma figurinha para colocá-la no campo de texto em vez de enviá-la",
-    "packs": "Pacotes de figurinhas",
+    "packs": {
+      "animalsMemes": {
+        "name": "Animais e memes",
+        "description": "Animais fofos e rostos de memes"
+      },
+      "basicEmotions": {
+        "name": "Emoções básicas",
+        "description": "Expressões faciais essenciais"
+      },
+      "holidays": {
+        "name": "Feriados",
+        "description": "Temas festivos e sazonais"
+      },
+      "reactions": {
+        "name": "Reações",
+        "description": "Reações com gestos das mãos"
+      },
+      "workIt": {
+        "name": "Trabalho e TI",
+        "description": "Tecnologia, escritório e produtividade"
+      }
+    },
     "gifResults": "Resultados da pesquisa de GIFs",
     "noGifsFound": "Nenhum GIF encontrado para \"{query}\"",
     "noGifsCategory": "Não há GIFs nesta categoria",
