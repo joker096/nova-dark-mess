@@ -985,7 +985,20 @@
     "driveRestoreSuccess": "Backup restored successfully",
     "driveRestoreError": "Restore failed: {{error}}",
     "driveDeleteSuccess": "Backup deleted",
-    "driveDeleteError": "Delete failed: {{error}}"
+    "driveDeleteError": "Delete failed: {{error}}",
+    "cloudUrlInvalid": "Cloud URL must start with http:// or https://",
+    "backupCloudUploaded": "Encrypted backup uploaded to cloud",
+    "backupExported": "Backup exported",
+    "cloudBackupUrlRequired": "Enter the cloud backup URL first",
+    "cloudBackupDownloaded": "Downloaded {{size}} KB from cloud",
+    "backupDownloadFailed": "Backup download failed",
+    "backupFileRequired": "Choose a .nova-backup file",
+    "invalidBackupFile": "This is not a .nova-backup file",
+    "backupImported": "Backup imported",
+    "backupImportFailed": "Backup import failed",
+    "totpSecretMissing": "No TOTP secret available",
+    "twoFactorActivated": "Two-factor authentication enabled",
+    "invalidTotpCode": "Invalid authentication code"
   },
   "wallpaper": {
     "title": "Chat Wallpaper",
@@ -1380,7 +1393,11 @@
     "enable": "Enable",
     "notInstalled": "Bot not installed. Please install it first.",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "installFailed": "Bot installation failed",
+    "createFailed": "Could not create local bot",
+    "invalidManifest": "Invalid bot manifest file",
+    "readFileFailed": "Could not read file"
   },
   "sites": {
     "title": "Sites",
