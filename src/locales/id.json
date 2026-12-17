@@ -387,7 +387,28 @@
     "clearGifSearch": "Hapus pencarian GIF",
     "sizeSmall": "Stiker kecil",
     "sizeMedium": "Stiker sedang",
-    "sizeLarge": "Stiker besar"
+    "sizeLarge": "Stiker besar",
+    "new": "Baru",
+    "insertEmoji": "Sisipkan {emoji}",
+    "importedStickerCount": "Jumlah stiker: {count}",
+    "gifCategories": {
+      "trending": "Tren",
+      "reactions": "Reaksi",
+      "celebrate": "Perayaan",
+      "love": "Cinta",
+      "funny": "Lucu",
+      "animals": "Hewan",
+      "gaming": "Game",
+      "anime": "Anime",
+      "memes": "Meme"
+    },
+    "categories": {
+      "animals": "Hewan",
+      "emotions": "Emosi",
+      "holidays": "Hari raya",
+      "reactions": "Reaksi",
+      "work": "Pekerjaan"
+    }
   },
   "poll": {
     "title": "Polling",
