@@ -973,7 +973,7 @@ const MOVIE_TRANSLATIONS: Record<string, Partial<Record<SupportedLang, { title: 
 // Localized Movie Content Helper
 // ──────────────────────────────────────────────────────────────────────────────
 
-function getLocalizedMovie(movie: Movie, lang: SupportedLang | string): { title: string; description: string; genre: string[] } {
+export function getLocalizedMovie(movie: Pick<Movie, 'id' | 'title' | 'description' | 'genre'>, lang: SupportedLang | string): { title: string; description: string; genre: string[] } {
   const locale = lang.split('-')[0].toLowerCase() as SupportedLang;
   const translation = MOVIE_TRANSLATIONS[movie.id]?.[locale];
   if (translation) {
