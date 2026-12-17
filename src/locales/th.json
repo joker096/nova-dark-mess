@@ -926,7 +926,9 @@
     "qrCode": "QR code",
     "qrUnavailable": "ไม่สามารถใช้ QR code ได้ ปิดแล้วลองอีกครั้ง",
     "scanToAdd": "สแกนเพื่อเพิ่ม {{nickname}} ในรายชื่อติดต่อ",
-    "qrHeading": "QR code ของ {{name}}"
+    "qrHeading": "QR code ของ {{name}}",
+    "phoneRevealHint": "ดับเบิลคลิกเพื่อแสดงหมายเลข",
+    "phoneHideHint": "ดับเบิลคลิกเพื่อซ่อนหมายเลข"
   },
   "stories": {
     "title": "สตอรี่",
