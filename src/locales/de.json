@@ -1233,7 +1233,8 @@
     "reactionAdded": "Reaktion {{emoji}} hinzugefügt",
     "messageScheduled": "Nachricht geplant ({{time}})",
     "translatedTo": "Übersetzt in {{language}}",
-    "downloadStarted": "Download gestartet"
+    "downloadStarted": "Download gestartet",
+    "threadMessageFrom": "Thread-Nachricht von {{name}}"
   },
   "analytics": {
     "title": "Analysten-Dashboard",
@@ -1686,7 +1687,8 @@
     "harassment": "Belästigung",
     "illegalContent": "Illegale Inhalte",
     "messages": "Nachrichten",
-    "sticker": "Sticker"
+    "sticker": "Sticker",
+    "unknown": "Unbekannt"
   },
   "meshMap": {
     "title": "Mesh-Karte",
