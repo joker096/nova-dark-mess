@@ -699,7 +699,15 @@
     "notificationNone": "لا شيء",
     "fontSmall": "صغير",
     "fontMedium": "متوسط",
-    "fontLarge": "كبير"
+    "fontLarge": "كبير",
+    "driveConnect": "ربط Google Drive",
+    "driveConnecting": "جارٍ الاتصال…",
+    "driveConnected": "متصل",
+    "drivePassphraseMin": "عبارة المرور (8 أحرف على الأقل)",
+    "driveRefreshBackups": "تحديث النسخ الاحتياطية",
+    "driveBackups": "النسخ الاحتياطية",
+    "driveRestore": "استعادة نسخة احتياطية",
+    "driveNoBackups": "لا توجد نسخ احتياطية بعد"
   },
   "profile": {
     "title": "الملف الشخصي",
