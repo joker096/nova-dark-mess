@@ -112,7 +112,8 @@
     "chooseFile": "Manifest dosyası seç",
     "continueInstall": "Yüklemeye devam et",
     "localDefaultName": "Yerel Bot",
-    "commands": "Bot komutları"
+    "commands": "Bot komutları",
+    "savePermissions": "İzinleri kaydet"
   },
   "moderation": {
     "title": "Moderasyon ve itirazlar",
