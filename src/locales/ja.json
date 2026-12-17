@@ -928,7 +928,17 @@
     "translation": "Translation",
     "translateFailed": "Translation failed",
     "dismiss": "Dismiss",
-    "newConversation": "新しい会話"
+    "newConversation": "新しい会話",
+    "offlineSendPending": "オフラインです。再接続するとメッセージが送信されます。",
+    "suggested": "おすすめ：",
+    "noWordsFound": "このチャットに該当する単語はありません",
+    "noSearchMatches": "「{{query}}」に一致するメッセージはありません。別の語句で検索してください。",
+    "releaseToCancel": "離してキャンセル",
+    "userRecordingAudio": "{{name}}が音声を録音しています",
+    "userTyping": "{{name}}が入力中です",
+    "selectDeselectHint": "メッセージをタップして選択または選択解除します",
+    "attachmentReadyToSend": "メッセージと一緒に送信できます",
+    "thread": "スレッド"
   },
   "analytics": {
     "title": "分析ダッシュボード",
