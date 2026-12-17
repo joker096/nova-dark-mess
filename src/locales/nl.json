@@ -119,7 +119,18 @@
     "catalog": {
       "movieCatalog": {
         "name": "Filmcatalogus 🎬",
-        "description": "Gratis filmcatalogus met streaminglinks. Zoek films, blader door genres en kijk online."
+        "description": "Gratis filmcatalogus met streaminglinks. Zoek films, blader door genres en kijk online.",
+        "commands": {
+          "start": "Open het hoofdmenu met categorieën",
+          "popular": "Toon populaire films",
+          "genres": "Blader door films op genre",
+          "search": "Zoek films op titel",
+          "random": "Ontvang een willekeurige filmaanbeveling",
+          "watchlist": "Toon je opgeslagen films",
+          "history": "Toon recent bekeken films",
+          "faq": "Open de hulp en FAQ van de filmcatalogus",
+          "help": "Toon hulp en opdrachten"
+        }
       },
       "novaFather": {
         "name": "NovaFather 🤖",
