@@ -1186,7 +1186,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                             <button
                               type="button"
                               onClick={(e) => { e.stopPropagation(); handlePinToggle(chat.id); resetSwipe(); }}
-                              className="w-10 h-10 rounded-full bg-amber-500/20 hover:bg-amber-500/30 flex items-center justify-center text-amber-400 transition cursor-pointer"
+                              className="w-10 h-10 min-w-[44px] min-h-[44px] rounded-full bg-amber-500/20 hover:bg-amber-500/30 flex items-center justify-center text-amber-400 transition cursor-pointer"
                               aria-label={pinnedChatIds.has(chat.id) ? t('common.unpin') : t('common.pin')}
                               title={pinnedChatIds.has(chat.id) ? 'Unpin' : 'Pin'}
                             >
@@ -1195,7 +1195,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                             <button
                               type="button"
                               onClick={(e) => { e.stopPropagation(); handleArchiveToggle(chat.id); resetSwipe(); }}
-                              className="w-10 h-10 rounded-full bg-blue-500/20 hover:bg-blue-500/30 flex items-center justify-center text-blue-400 transition cursor-pointer"
+                              className="w-10 h-10 min-w-[44px] min-h-[44px] rounded-full bg-blue-500/20 hover:bg-blue-500/30 flex items-center justify-center text-blue-400 transition cursor-pointer"
                               aria-label={archivedChatIds.has(chat.id) ? t('actions.unarchive') : t('actions.archive')}
                               title={archivedChatIds.has(chat.id) ? 'Unarchive' : 'Archive'}
                             >
@@ -1204,7 +1204,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                             <button
                               type="button"
                               onClick={(e) => { e.stopPropagation(); handleDeleteChat(chat.id); resetSwipe(); }}
-                              className="w-10 h-10 rounded-full bg-red-500/20 hover:bg-red-500/30 flex items-center justify-center text-red-400 transition cursor-pointer"
+                              className="w-10 h-10 min-w-[44px] min-h-[44px] rounded-full bg-red-500/20 hover:bg-red-500/30 flex items-center justify-center text-red-400 transition cursor-pointer"
                               aria-label={t('common.delete', { defaultValue: 'Delete' })}
                               title="Delete"
                             >
@@ -1213,7 +1213,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                             <button
                               type="button"
                               onClick={(e) => { e.stopPropagation(); handleMuteToggle(chat.id); resetSwipe(); }}
-                              className="w-10 h-10 rounded-full bg-gray-500/20 hover:bg-gray-500/30 flex items-center justify-center text-gray-400 transition cursor-pointer"
+                              className="w-10 h-10 min-w-[44px] min-h-[44px] rounded-full bg-gray-500/20 hover:bg-gray-500/30 flex items-center justify-center text-gray-400 transition cursor-pointer"
                               aria-label={t('common.mute', { defaultValue: 'Mute' })}
                               title="Mute"
                             >
@@ -1630,7 +1630,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); handlePinToggle(chat.id); resetSwipe(); }}
-                      className="w-10 h-10 rounded-full bg-amber-500/20 hover:bg-amber-500/30 flex items-center justify-center text-amber-400 transition cursor-pointer"
+                      className="w-10 h-10 min-w-[44px] min-h-[44px] rounded-full bg-amber-500/20 hover:bg-amber-500/30 flex items-center justify-center text-amber-400 transition cursor-pointer"
                       aria-label={pinnedChatIds.has(chat.id) ? t('common.unpin') : t('common.pin')}
                       title={pinnedChatIds.has(chat.id) ? 'Unpin' : 'Pin'}
                     >
@@ -1639,7 +1639,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); handleArchiveToggle(chat.id); resetSwipe(); }}
-                      className="w-10 h-10 rounded-full bg-blue-500/20 hover:bg-blue-500/30 flex items-center justify-center text-blue-400 transition cursor-pointer"
+                      className="w-10 h-10 min-w-[44px] min-h-[44px] rounded-full bg-blue-500/20 hover:bg-blue-500/30 flex items-center justify-center text-blue-400 transition cursor-pointer"
                       aria-label={archivedChatIds.has(chat.id) ? t('actions.unarchive') : t('actions.archive')}
                       title={archivedChatIds.has(chat.id) ? 'Unarchive' : 'Archive'}
                     >
@@ -1648,7 +1648,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); resetSwipe(); }}
-                      className="w-10 h-10 rounded-full bg-red-500/20 hover:bg-red-500/30 flex items-center justify-center text-red-400 transition cursor-pointer"
+                      className="w-10 h-10 min-w-[44px] min-h-[44px] rounded-full bg-red-500/20 hover:bg-red-500/30 flex items-center justify-center text-red-400 transition cursor-pointer"
                       aria-label={t('common.delete', { defaultValue: 'Delete' })}
                       title="Delete"
                     >
@@ -1657,7 +1657,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); resetSwipe(); }}
-                      className="w-10 h-10 rounded-full bg-gray-500/20 hover:bg-gray-500/30 flex items-center justify-center text-gray-400 transition cursor-pointer"
+                      className="w-10 h-10 min-w-[44px] min-h-[44px] rounded-full bg-gray-500/20 hover:bg-gray-500/30 flex items-center justify-center text-gray-400 transition cursor-pointer"
                       aria-label={t('common.mute', { defaultValue: 'Mute' })}
                       title="Mute"
                     >
@@ -1793,7 +1793,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                             e.stopPropagation();
                             handleArchiveToggle(chat.id);
                           }}
-                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] cursor-pointer"
+                          className="flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0 text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] cursor-pointer"
                           aria-label={
                             archivedChatIds.has(chat.id)
                               ? t('actions.unarchive', { defaultValue: 'Unarchive chat' })
@@ -1817,7 +1817,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                             e.stopPropagation();
                             handlePinToggle(chat.id);
                           }}
-                          className="w-7 h-7 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer shrink-0"
+                          className="flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] sm:h-7 sm:w-7 sm:min-h-0 sm:min-w-0 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer shrink-0"
                           aria-label={
                             pinnedChatIds.has(chat.id)
                               ? t('common.unpin', { defaultValue: 'Unpin' })
@@ -2077,7 +2077,7 @@ onClick={() => {
             {pinError && <p role="alert" className="mt-2 text-xs text-red-400">{t('chats.hidden_pinWrong', { defaultValue: 'Wrong PIN' })}</p>}
             <div className="mt-4 flex justify-end gap-2">
               <button type="button" onClick={() => { setPinPromptOpen(false); setPinValue(''); }} className="px-3 py-2 text-sm text-[var(--text-secondary)]">{t('chats.hidden_cancel', { defaultValue: 'Cancel' })}</button>
-              <button type="submit" disabled={pinChecking || !pinValue} className="rounded-xl bg-[var(--nova-accent-color)] px-4 py-2 text-sm text-white disabled:opacity-50">{t('chats.hidden_show', { defaultValue: 'Show' })}</button>
+              <button type="submit" disabled={pinChecking || !pinValue} className="min-h-11 rounded-xl bg-[var(--nova-accent-color)] px-4 py-2 text-sm text-white disabled:opacity-50">{t('chats.hidden_show', { defaultValue: 'Show' })}</button>
             </div>
           </form>
         </div>

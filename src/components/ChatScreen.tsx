@@ -4004,7 +4004,7 @@ const longPressTimerRef = useRef<number | null>(null);
           <button
             type="button"
             onClick={handleUndoDelete}
-            className="rounded-full px-2 py-0.5 text-[12px] font-bold uppercase tracking-wide text-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-overlay-medium)] cursor-pointer"
+            className="inline-flex min-h-11 items-center justify-center rounded-full px-2 py-0.5 text-[12px] font-bold uppercase tracking-wide text-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-overlay-medium)] cursor-pointer"
           >
             {t('common.undo')}
           </button>
@@ -4266,14 +4266,14 @@ const longPressTimerRef = useRef<number | null>(null);
                   <>
                     <button
                       onClick={handlePrevPin}
-                      className="w-6 h-6 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                      className="h-11 w-11 min-h-11 min-w-11 sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
                       title={t('common.previous')}
                     >
                       <ChevronLeft className="w-3.5 h-3.5" />
                     </button>
                     <button
                       onClick={handleNextPin}
-                      className="w-6 h-6 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                      className="h-11 w-11 min-h-11 min-w-11 sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
                       title={t('common.next')}
                     >
                       <ChevronRight className="w-3.5 h-3.5" />
@@ -4282,7 +4282,7 @@ const longPressTimerRef = useRef<number | null>(null);
                 )}
                 <button
                   onClick={() => setIsPinnedCarouselOpen(false)}
-                  className="w-6 h-6 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer ml-1"
+                  className="h-11 w-11 min-h-11 min-w-11 sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer ml-1"
                   title={t('common.close')}
                 >
                   <X className="w-3.5 h-3.5" />
@@ -4364,14 +4364,21 @@ const longPressTimerRef = useRef<number | null>(null);
                 {pinnedMessages.map((_, idx) => (
                   <button
                     key={idx}
+                    type="button"
                     onClick={() => setCurrentPinIndex(idx)}
-                    className={`transition-all duration-200 cursor-pointer ${
-                      idx === currentPinIndex
-                        ? 'w-4 h-1 rounded-full bg-[var(--nova-accent-color,#ff4e18)]'
-                        : 'w-1.5 h-1 rounded-full bg-[var(--nova-overlay-strong)] hover:bg-[var(--nova-overlay-strong)]'
-                    }`}
+                    className="relative inline-flex h-11 w-11 min-h-11 min-w-11 items-center justify-center cursor-pointer"
+                    aria-label={`Go to pinned message ${idx + 1}`} 
                     title={`Go to pinned message ${idx + 1}`}
-                  />
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`block transition-all duration-200 ${
+                        idx === currentPinIndex
+                          ? 'w-4 h-1 rounded-full bg-[var(--nova-accent-color,#ff4e18)]'
+                          : 'w-1.5 h-1 rounded-full bg-[var(--nova-overlay-strong)] hover:bg-[var(--nova-overlay-strong)]'
+                      }`}
+                    />
+                  </button>
                 ))}
               </div>
             )}
@@ -4434,7 +4441,7 @@ const longPressTimerRef = useRef<number | null>(null);
               type="button"
               onClick={handleAskToJoinAgain}
               aria-label={t('chat.joinRequestRetry')}
-              className="px-2 py-0.5 rounded-full bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] text-[11px] font-semibold transition cursor-pointer shrink-0"
+              className="inline-flex min-h-11 items-center justify-center px-2 py-0.5 rounded-full bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] text-[11px] font-semibold transition cursor-pointer shrink-0"
             >
               {t('chat.joinRequestRetry')}
             </button>
@@ -5295,7 +5302,7 @@ const longPressTimerRef = useRef<number | null>(null);
             </button>
             <button
               onClick={handleCancelForward}
-              className="px-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition flex items-center gap-1 text-[12px] font-semibold cursor-pointer active:scale-95"
+              className="inline-flex min-h-11 items-center justify-center px-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition flex items-center gap-1 text-[12px] font-semibold cursor-pointer active:scale-95"
               title={t('common.cancel')}
             >
               <X className="w-3.5 h-3.5 text-[var(--nova-text-secondary)]" />
@@ -5333,7 +5340,7 @@ const longPressTimerRef = useRef<number | null>(null);
               setReplyingTo(null);
               triggerPinnedToast('Reply cancelled');
             }}
-            className="px-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition flex items-center gap-1 text-[12px] font-semibold cursor-pointer shrink-0 active:scale-95"
+            className="inline-flex min-h-11 items-center justify-center px-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition flex items-center gap-1 text-[12px] font-semibold cursor-pointer shrink-0 active:scale-95"
             title={t('common.cancel')}
           >
             <X className="w-3.5 h-3.5 text-[var(--nova-text-secondary)]" />
