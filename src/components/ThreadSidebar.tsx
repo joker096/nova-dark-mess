@@ -192,7 +192,7 @@ export const ThreadSidebar: React.FC<ThreadSidebarProps> = ({
           <div className="flex items-start gap-2">
             <div className="w-8 h-8 rounded-full overflow-hidden border border-[var(--nova-border-color)] bg-[var(--nova-surface-high)] shrink-0 mt-0.5">
               {rootMessage.senderId === 'me' ? (
-                <div className="w-full h-full bg-[var(--nova-accent-color)] flex items-center justify-center text-[var(--fixed-white-100)] text-xs font-bold">You</div>
+                <div className="w-full h-full bg-[var(--nova-accent-color)] flex items-center justify-center text-[var(--fixed-white-100)] text-xs font-bold">{t('common.you')}</div>
               ) : (() => {
                 const senderInfo = getSenderInfo(rootMessage);
                 return senderInfo.avatar ? (
