@@ -926,7 +926,19 @@
     "driveRefreshBackups": "Оновити резервні копії",
     "driveBackups": "Резервні копії",
     "driveRestore": "Відновити копію",
-    "driveNoBackups": "Резервних копій поки немає"
+    "driveNoBackups": "Резервних копій поки немає",
+    "driveConnectSuccess": "Google Диск успішно підключено",
+    "driveConnectError": "Не вдалося підключитися: {{error}}",
+    "driveDisconnectSuccess": "Google Диск відключено",
+    "driveDisconnectError": "Не вдалося відключити: {{error}}",
+    "driveBackupSuccess": "Резервну копію завантажено",
+    "driveBackupError": "Помилка резервного копіювання: {{error}}",
+    "driveRefreshSuccess": "Список резервних копій оновлено",
+    "driveRefreshError": "Не вдалося оновити список: {{error}}",
+    "driveRestoreSuccess": "Резервну копію відновлено",
+    "driveRestoreError": "Не вдалося відновити копію: {{error}}",
+    "driveDeleteSuccess": "Резервну копію видалено",
+    "driveDeleteError": "Не вдалося видалити копію: {{error}}"
   },
   "profile": {
     "title": "Профіль",
