@@ -51,4 +51,11 @@ describe('Movie Catalog UI translations', () => {
     }
   });
 
+  it('uses printable search argument placeholders in every locale', () => {
+    for (const language of getMovieCatalogUiLanguages()) {
+      expect(getMovieCatalogUiText('searchPrompt', language)).not.toMatch(/\\/search <[^>]+>/);
+      expect(getMovieCatalogUiText('searchPrompt', language)).toContain('/search [');
+    }
+  });
+
 });
