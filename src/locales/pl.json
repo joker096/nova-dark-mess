@@ -790,7 +790,8 @@
     "coverTrafficActive": "Ruch maskujący aktywny (bateria {{battery}}%{{charging}}).",
     "coverTrafficPaused": "Ruch maskujący wstrzymany, aby oszczędzać baterię ({{battery}}%).",
     "chargingSuffix": ", ładowanie",
-    "backupNow": "Utwórz kopię teraz"
+    "backupNow": "Utwórz kopię teraz",
+    "relayQueueRotationHint": "Kolejki zmieniają przekaźniki co tydzień, aby żaden operator nie widział pełnej historii kontaktu."
   },
   "profile": {
     "title": "Profil",
