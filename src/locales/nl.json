@@ -817,7 +817,11 @@
     "viewAvatar": "Profielfoto bekijken",
     "noFiles": "Geen gedeelde bestanden",
     "noLinks": "Geen gedeelde links",
-    "noVoice": "Geen spraakberichten"
+    "noVoice": "Geen spraakberichten",
+    "qrCode": "QR-code",
+    "qrUnavailable": "QR-code niet beschikbaar. Sluit en probeer het opnieuw.",
+    "scanToAdd": "Scan om {{nickname}} aan je contacten toe te voegen",
+    "qrHeading": "QR-code voor {{name}}"
   },
   "stories": {
     "title": "Verhalen",
@@ -1041,7 +1045,11 @@
     "openDirectChat": "Persoonlijke chat openen",
     "fileUnavailableOnDevice": "Bestand is niet beschikbaar op dit apparaat",
     "jumpToLatest": "Naar het nieuwste bericht springen",
-    "clickToJump": "Klik om te springen"
+    "clickToJump": "Klik om te springen",
+    "insertEmoji": "{{emoji}} invoegen",
+    "selectionActions": "Acties voor tekstselectie",
+    "messagesSelected": "{{count}} berichten geselecteerd",
+    "tapMessagesToSelect": "Tik op berichten om ze te selecteren of deselecteren"
   },
   "analytics": {
     "title": "Analytics-dashboard",
@@ -1131,7 +1139,9 @@
     "noGifsCategory": "No GIFs in this category",
     "configureGiphy": "Configure Giphy API Key",
     "configureTenor": "Configure Tenor API Key",
-    "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)"
+    "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)",
+    "clearSearch": "Stickerzoekopdracht wissen",
+    "clearGifSearch": "GIF-zoekopdracht wissen"
   },
   "poll": {
     "title": "Opiniepeiling",
