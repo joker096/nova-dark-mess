@@ -115,7 +115,21 @@
     "localDefaultName": "ローカルボット",
     "commands": "ボットコマンド",
     "savePermissions": "権限を保存",
-    "callbackAction": "送信: {{action}}"
+    "callbackAction": "送信: {{action}}",
+    "catalog": {
+      "movieCatalog": {
+        "name": "映画カタログ 🎬",
+        "description": "配信リンク付きの無料映画カタログ。映画を検索し、ジャンルを閲覧してオンラインで視聴できます。"
+      },
+      "novaFather": {
+        "name": "NovaFather 🤖",
+        "description": "Novaボットを作成・管理する公式ボットです。"
+      },
+      "echo": {
+        "name": "エコーボット",
+        "description": "すべてのメッセージをそのまま返します。/startでキーボードを表示します。"
+      }
+    }
   },
   "moderation": {
     "title": "モデレーションと異議申し立て",
