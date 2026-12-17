@@ -1289,7 +1289,28 @@
     "clearGifSearch": "GIF-zoekopdracht wissen",
     "sizeSmall": "Kleine stickers",
     "sizeMedium": "Middelgrote stickers",
-    "sizeLarge": "Grote stickers"
+    "sizeLarge": "Grote stickers",
+    "new": "Nieuw",
+    "insertEmoji": "{emoji} invoegen",
+    "importedStickerCount": "Aantal stickers: {count}",
+    "gifCategories": {
+      "trending": "Trending",
+      "reactions": "Reacties",
+      "celebrate": "Vieren",
+      "love": "Liefde",
+      "funny": "Grappig",
+      "animals": "Dieren",
+      "gaming": "Gamen",
+      "anime": "Anime",
+      "memes": "Memes"
+    },
+    "categories": {
+      "animals": "Dieren",
+      "emotions": "Emoties",
+      "holidays": "Feestdagen",
+      "reactions": "Reacties",
+      "work": "Werk"
+    }
   },
   "poll": {
     "title": "Opiniepeiling",
