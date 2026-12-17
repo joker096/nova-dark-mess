@@ -34,7 +34,19 @@ vi.mock('../lib/storage/encryptedFileTransferPersistence', () => ({
 
 vi.mock('../context/LanguageContext', () => ({
   useLanguage: () => ({
-    t: (key: string) => key,
+    t: (key: string) => ({
+      'chat.pinnedMessages': 'Pinned Messages',
+      'chat.clickToJump': 'Click to jump',
+      'chat.noPinnedMessages': 'No pinned messages yet. Long-press any message to pin it.',
+      'chat.dateToday': 'Today',
+      'chat.trySearchExample': 'Try a sample search',
+      'chat.searchWord': 'Word:',
+      'chat.matchPosition': '1 of 1 matches',
+      'chat.filteredView': 'Filtered view',
+      'chat.conversationStream': 'In conversation stream',
+      'chat.sendNow': 'Send Now',
+      'common.clearSearch': 'Clear search',
+    }[key] ?? key),
     language: 'en',
     changeLanguage: vi.fn(),
     languages: [],
