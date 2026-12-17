@@ -311,7 +311,7 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
   // Render participant video
   const renderParticipantVideo = (p: GroupCallParticipant, isMain = false, size: 'main' | 'pip' | 'grid' = 'grid') => {
     const isLocal = p.isLocal;
-    const isScreen{t('video.sharing')} = p.isScreenSharing && p.screenStream;
+    const isScreenSharing = p.isScreenSharing && p.screenStream;
     const stream = isScreenSharing ? p.screenStream : p.stream;
 
     const dimensions = {
@@ -358,7 +358,7 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
         {isScreenSharing && (
           <div className="absolute top-2 left-2 z-10 bg-amber-500/90 text-black px-2 py-0.5 rounded text-[9px] font-bold flex items-center gap-1">
             <Monitor className="w-3 h-3" />
-            Sharing
+            {t('video.sharing')}
           </div>
         )}
 
