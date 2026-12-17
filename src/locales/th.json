@@ -524,7 +524,8 @@
     "stopScreenShare": "หยุดแชร์หน้าจอ",
     "videoFilterCurrent": "ฟิลเตอร์วิดีโอ (ปัจจุบัน: {{filter}})",
     "ipHiddenViaRelay": "ซ่อน IP ผ่าน TURN relay",
-    "directP2pIpVisible": "P2P โดยตรง (มองเห็น IP)"
+    "directP2pIpVisible": "P2P โดยตรง (มองเห็น IP)",
+    "screenSharing": "การแชร์หน้าจอ"
   },
   "wallpaper": {
     "title": "ภาพพื้นหลังการสนทนา",
