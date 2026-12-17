@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getMovieCatalogFaqLanguages, getMovieCatalogFaqText, getMovieCatalogGenreLabel, MOVIE_CATALOG_FAQ_COUNT, MOVIE_CATALOG_GENRE_IDS } from './faqTranslations';
+import { getMovieCatalogFaqLanguages, getMovieCatalogFaqText, getMovieCatalogGenreLabel, getMovieCatalogGenreTranslationCount, MOVIE_CATALOG_FAQ_COUNT, MOVIE_CATALOG_GENRE_IDS } from './faqTranslations';
 
 describe('Movie Catalog FAQ translations', () => {
   it('provides 19 question and answer translations for every supported locale', () => {
@@ -23,6 +23,7 @@ describe('Movie Catalog FAQ translations', () => {
   it('translates all genre labels in every locale while preserving stable genre IDs', () => {
     expect(MOVIE_CATALOG_GENRE_IDS).toHaveLength(22);
     for (const language of getMovieCatalogFaqLanguages()) {
+      expect(getMovieCatalogGenreTranslationCount(language)).toBe(MOVIE_CATALOG_GENRE_IDS.length);
       for (const genre of MOVIE_CATALOG_GENRE_IDS) {
         expect(getMovieCatalogGenreLabel(genre, language)).not.toBe('');
       }
