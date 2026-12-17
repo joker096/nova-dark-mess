@@ -1159,7 +1159,8 @@
     "conversationStream": "Dalam alur percakapan",
     "sendNow": "Kirim Sekarang",
     "sentScheduledNow": "Pesan terjadwal dikirim sekarang",
-    "scheduledMessagesCancelled": "Pesan terjadwal dibatalkan"
+    "scheduledMessagesCancelled": "Pesan terjadwal dibatalkan",
+    "replyCancelled": "Balasan dibatalkan"
   },
   "analytics": {
     "title": "Dasbor Analitik",
