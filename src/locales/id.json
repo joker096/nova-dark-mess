@@ -581,7 +581,10 @@
     "voiceCallEndedDuration": "Panggilan suara berakhir · {{duration}}",
     "videoCallEndedDuration": "Panggilan video berakhir · {{duration}}",
     "groupVoiceCallEndedDuration": "Panggilan suara grup berakhir · {{duration}}",
-    "groupVideoCallEndedDuration": "Panggilan video grup berakhir · {{duration}}"
+    "groupVideoCallEndedDuration": "Panggilan video grup berakhir · {{duration}}",
+    "voiceCallRecord": "📞 Panggilan suara dengan {{name}} · Durasi: {{duration}}",
+    "videoCallRecord": "📹 Panggilan video dengan {{name}} · Durasi: {{duration}}",
+    "groupCallRecord": "📹 Panggilan grup ({{type}}) · Peserta: {{count}} · Durasi: {{duration}}"
   },
   "wallpaper": {
     "title": "Wallpaper obrolan",

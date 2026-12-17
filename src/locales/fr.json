@@ -478,7 +478,10 @@
     "voiceCallEndedDuration": "Appel vocal terminé · {{duration}}",
     "videoCallEndedDuration": "Appel vidéo terminé · {{duration}}",
     "groupVoiceCallEndedDuration": "Appel vocal de groupe terminé · {{duration}}",
-    "groupVideoCallEndedDuration": "Appel vidéo de groupe terminé · {{duration}}"
+    "groupVideoCallEndedDuration": "Appel vidéo de groupe terminé · {{duration}}",
+    "voiceCallRecord": "📞 Appel vocal avec {{name}} · Durée : {{duration}}",
+    "videoCallRecord": "📹 Appel vidéo avec {{name}} · Durée : {{duration}}",
+    "groupCallRecord": "📹 Appel de groupe ({{type}}) · Participants : {{count}} · Durée : {{duration}}"
   },
   "wallpaper": {
     "title": "Fond d'écran de discussion",

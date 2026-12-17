@@ -478,7 +478,10 @@
     "voiceCallEndedDuration": "Spraakoproep beëindigd · {{duration}}",
     "videoCallEndedDuration": "Video-oproep beëindigd · {{duration}}",
     "groupVoiceCallEndedDuration": "Groepsspraakoproep beëindigd · {{duration}}",
-    "groupVideoCallEndedDuration": "Groepsvideo-oproep beëindigd · {{duration}}"
+    "groupVideoCallEndedDuration": "Groepsvideo-oproep beëindigd · {{duration}}",
+    "voiceCallRecord": "📞 Spraakoproep met {{name}} · Duur: {{duration}}",
+    "videoCallRecord": "📹 Video-oproep met {{name}} · Duur: {{duration}}",
+    "groupCallRecord": "📹 Groepsoproep ({{type}}) · Deelnemers: {{count}} · Duur: {{duration}}"
   },
   "wallpaper": {
     "title": "Chat-achtergrond",

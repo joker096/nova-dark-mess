@@ -1248,7 +1248,10 @@
     "voiceCallEndedDuration": "Voice call ended · {{duration}}",
     "videoCallEndedDuration": "Video call ended · {{duration}}",
     "groupVoiceCallEndedDuration": "Group voice call ended · {{duration}}",
-    "groupVideoCallEndedDuration": "Group video call ended · {{duration}}"
+    "groupVideoCallEndedDuration": "Group video call ended · {{duration}}",
+    "voiceCallRecord": "📞 Voice call with {{name}} · Duration: {{duration}}",
+    "videoCallRecord": "📹 Video call with {{name}} · Duration: {{duration}}",
+    "groupCallRecord": "📹 Group call ({{type}}) · Participants: {{count}} · Duration: {{duration}}"
   },
   "voiceMemo": {
     "tapToRecord": "Tap to record",

@@ -581,7 +581,10 @@
     "voiceCallEndedDuration": "Sesli arama sona erdi · {{duration}}",
     "videoCallEndedDuration": "Görüntülü arama sona erdi · {{duration}}",
     "groupVoiceCallEndedDuration": "Grup sesli araması sona erdi · {{duration}}",
-    "groupVideoCallEndedDuration": "Grup görüntülü araması sona erdi · {{duration}}"
+    "groupVideoCallEndedDuration": "Grup görüntülü araması sona erdi · {{duration}}",
+    "voiceCallRecord": "📞 {{name}} ile sesli arama · Süre: {{duration}}",
+    "videoCallRecord": "📹 {{name}} ile görüntülü arama · Süre: {{duration}}",
+    "groupCallRecord": "📹 Grup araması ({{type}}) · Katılımcılar: {{count}} · Süre: {{duration}}"
   },
   "wallpaper": {
     "title": "Sohbet duvar kağıdı",

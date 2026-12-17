@@ -581,7 +581,10 @@
     "voiceCallEndedDuration": "สิ้นสุดการโทรด้วยเสียง · {{duration}}",
     "videoCallEndedDuration": "สิ้นสุดการโทรวิดีโอ · {{duration}}",
     "groupVoiceCallEndedDuration": "สิ้นสุดการโทรด้วยเสียงแบบกลุ่ม · {{duration}}",
-    "groupVideoCallEndedDuration": "สิ้นสุดการโทรวิดีโอแบบกลุ่ม · {{duration}}"
+    "groupVideoCallEndedDuration": "สิ้นสุดการโทรวิดีโอแบบกลุ่ม · {{duration}}",
+    "voiceCallRecord": "📞 โทรด้วยเสียงกับ {{name}} · ระยะเวลา: {{duration}}",
+    "videoCallRecord": "📹 วิดีโอคอลกับ {{name}} · ระยะเวลา: {{duration}}",
+    "groupCallRecord": "📹 การโทรกลุ่ม ({{type}}) · ผู้เข้าร่วม: {{count}} · ระยะเวลา: {{duration}}"
   },
   "wallpaper": {
     "title": "ภาพพื้นหลังการสนทนา",

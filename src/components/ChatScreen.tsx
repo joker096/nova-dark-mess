@@ -2432,7 +2432,7 @@ const longPressTimerRef = useRef<number | null>(null);
       ? privacyPrefs.turnServers
       : resolveTurnServers();
     if (privacyPrefs.webrtcRelayOnly && turnServers.length === 0) {
-      triggerPinnedToast('TURN is required for relay-only calls; configure it in Settings → Privacy');
+      triggerPinnedToast(t('videoCall.turnRequiredForRelayOnly'));
       return;
     }
 
@@ -2557,7 +2557,7 @@ const longPressTimerRef = useRef<number | null>(null);
     const callRecordMsg: ChatMessage = {
       id: 'call-' + Date.now(),
       senderId: 'me',
-      text: `${mode === 'voice' ? '📞 Voice' : '📹 Video'} call with ${profile.name.split(' ')[0]} • Duration: ${durationFormatted}`,
+      text: t(mode === 'voice' ? 'videoCall.voiceCallRecord' : 'videoCall.videoCallRecord', { name: profile.name.split(' ')[0], duration: durationFormatted }),
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       isRead: true,
     };
@@ -2577,7 +2577,7 @@ const longPressTimerRef = useRef<number | null>(null);
     const callRecordMsg: ChatMessage = {
       id: 'call-' + Date.now(),
       senderId: 'me',
-      text: `📹 Group ${mode === 'voice' ? 'voice' : 'video'} call with ${groupMembers.length + 1} participant${groupMembers.length !== 0 ? 's' : ''} • Duration: ${durationFormatted}`,
+      text: t('videoCall.groupCallRecord', { type: t(mode === 'voice' ? 'chat.voiceCall' : 'chat.videoCall'), count: groupMembers.length + 1, duration: durationFormatted }),
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       isRead: true,
     };

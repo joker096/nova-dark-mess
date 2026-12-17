@@ -582,7 +582,10 @@
     "voiceCallEndedDuration": "Llamada de voz finalizada · {{duration}}",
     "videoCallEndedDuration": "Videollamada finalizada · {{duration}}",
     "groupVoiceCallEndedDuration": "Llamada grupal de voz finalizada · {{duration}}",
-    "groupVideoCallEndedDuration": "Videollamada grupal finalizada · {{duration}}"
+    "groupVideoCallEndedDuration": "Videollamada grupal finalizada · {{duration}}",
+    "voiceCallRecord": "📞 Llamada de voz con {{name}} · Duración: {{duration}}",
+    "videoCallRecord": "📹 Videollamada con {{name}} · Duración: {{duration}}",
+    "groupCallRecord": "📹 Llamada grupal ({{type}}) · Participantes: {{count}} · Duración: {{duration}}"
   },
   "wallpaper": {
     "title": "Fondo de chat",

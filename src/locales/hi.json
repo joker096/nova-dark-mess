@@ -478,7 +478,10 @@
     "voiceCallEndedDuration": "वॉइस कॉल समाप्त · {{duration}}",
     "videoCallEndedDuration": "वीडियो कॉल समाप्त · {{duration}}",
     "groupVoiceCallEndedDuration": "ग्रुप वॉइस कॉल समाप्त · {{duration}}",
-    "groupVideoCallEndedDuration": "ग्रुप वीडियो कॉल समाप्त · {{duration}}"
+    "groupVideoCallEndedDuration": "ग्रुप वीडियो कॉल समाप्त · {{duration}}",
+    "voiceCallRecord": "📞 {{name}} के साथ वॉइस कॉल · अवधि: {{duration}}",
+    "videoCallRecord": "📹 {{name}} के साथ वीडियो कॉल · अवधि: {{duration}}",
+    "groupCallRecord": "📹 ग्रुप कॉल ({{type}}) · प्रतिभागी: {{count}} · अवधि: {{duration}}"
   },
   "wallpaper": {
     "title": "चैट वॉलपेपर",

@@ -581,7 +581,10 @@
     "voiceCallEndedDuration": "Sprachanruf beendet · {{duration}}",
     "videoCallEndedDuration": "Videoanruf beendet · {{duration}}",
     "groupVoiceCallEndedDuration": "Gruppen-Sprachanruf beendet · {{duration}}",
-    "groupVideoCallEndedDuration": "Gruppen-Videoanruf beendet · {{duration}}"
+    "groupVideoCallEndedDuration": "Gruppen-Videoanruf beendet · {{duration}}",
+    "voiceCallRecord": "📞 Sprachanruf mit {{name}} · Dauer: {{duration}}",
+    "videoCallRecord": "📹 Videoanruf mit {{name}} · Dauer: {{duration}}",
+    "groupCallRecord": "📹 Gruppenanruf ({{type}}) · Teilnehmende: {{count}} · Dauer: {{duration}}"
   },
   "wallpaper": {
     "title": "Chat-Hintergrund",

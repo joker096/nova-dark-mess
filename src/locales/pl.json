@@ -478,7 +478,10 @@
     "voiceCallEndedDuration": "Połączenie głosowe zakończone · {{duration}}",
     "videoCallEndedDuration": "Połączenie wideo zakończone · {{duration}}",
     "groupVoiceCallEndedDuration": "Grupowe połączenie głosowe zakończone · {{duration}}",
-    "groupVideoCallEndedDuration": "Grupowe połączenie wideo zakończone · {{duration}}"
+    "groupVideoCallEndedDuration": "Grupowe połączenie wideo zakończone · {{duration}}",
+    "voiceCallRecord": "📞 Połączenie głosowe z {{name}} · Czas: {{duration}}",
+    "videoCallRecord": "📹 Połączenie wideo z {{name}} · Czas: {{duration}}",
+    "groupCallRecord": "📹 Połączenie grupowe ({{type}}) · Uczestnicy: {{count}} · Czas: {{duration}}"
   },
   "wallpaper": {
     "title": "Tapeta czatu",

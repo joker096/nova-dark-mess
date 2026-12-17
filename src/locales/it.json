@@ -478,7 +478,10 @@
     "voiceCallEndedDuration": "Chiamata vocale terminata · {{duration}}",
     "videoCallEndedDuration": "Videochiamata terminata · {{duration}}",
     "groupVoiceCallEndedDuration": "Chiamata vocale di gruppo terminata · {{duration}}",
-    "groupVideoCallEndedDuration": "Videochiamata di gruppo terminata · {{duration}}"
+    "groupVideoCallEndedDuration": "Videochiamata di gruppo terminata · {{duration}}",
+    "voiceCallRecord": "📞 Chiamata vocale con {{name}} · Durata: {{duration}}",
+    "videoCallRecord": "📹 Videochiamata con {{name}} · Durata: {{duration}}",
+    "groupCallRecord": "📹 Chiamata di gruppo ({{type}}) · Partecipanti: {{count}} · Durata: {{duration}}"
   },
   "wallpaper": {
     "title": "Sfondo della chat",

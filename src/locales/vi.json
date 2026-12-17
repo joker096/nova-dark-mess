@@ -581,7 +581,10 @@
     "voiceCallEndedDuration": "Cuộc gọi thoại đã kết thúc · {{duration}}",
     "videoCallEndedDuration": "Cuộc gọi video đã kết thúc · {{duration}}",
     "groupVoiceCallEndedDuration": "Cuộc gọi thoại nhóm đã kết thúc · {{duration}}",
-    "groupVideoCallEndedDuration": "Cuộc gọi video nhóm đã kết thúc · {{duration}}"
+    "groupVideoCallEndedDuration": "Cuộc gọi video nhóm đã kết thúc · {{duration}}",
+    "voiceCallRecord": "📞 Cuộc gọi thoại với {{name}} · Thời lượng: {{duration}}",
+    "videoCallRecord": "📹 Cuộc gọi video với {{name}} · Thời lượng: {{duration}}",
+    "groupCallRecord": "📹 Cuộc gọi nhóm ({{type}}) · Người tham gia: {{count}} · Thời lượng: {{duration}}"
   },
   "wallpaper": {
     "title": "Nền trò chuyện",

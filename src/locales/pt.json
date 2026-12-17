@@ -478,7 +478,10 @@
     "voiceCallEndedDuration": "Chamada de voz encerrada · {{duration}}",
     "videoCallEndedDuration": "Chamada de vídeo encerrada · {{duration}}",
     "groupVoiceCallEndedDuration": "Chamada de voz em grupo encerrada · {{duration}}",
-    "groupVideoCallEndedDuration": "Chamada de vídeo em grupo encerrada · {{duration}}"
+    "groupVideoCallEndedDuration": "Chamada de vídeo em grupo encerrada · {{duration}}",
+    "voiceCallRecord": "📞 Chamada de voz com {{name}} · Duração: {{duration}}",
+    "videoCallRecord": "📹 Chamada de vídeo com {{name}} · Duração: {{duration}}",
+    "groupCallRecord": "📹 Chamada em grupo ({{type}}) · Participantes: {{count}} · Duração: {{duration}}"
   },
   "wallpaper": {
     "title": "Papel de parede de bate-papo",

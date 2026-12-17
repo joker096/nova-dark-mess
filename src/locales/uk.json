@@ -812,7 +812,10 @@
     "voiceCallEndedDuration": "Голосовий дзвінок завершено · {{duration}}",
     "videoCallEndedDuration": "Відеодзвінок завершено · {{duration}}",
     "groupVoiceCallEndedDuration": "Груповий голосовий дзвінок завершено · {{duration}}",
-    "groupVideoCallEndedDuration": "Груповий відеодзвінок завершено · {{duration}}"
+    "groupVideoCallEndedDuration": "Груповий відеодзвінок завершено · {{duration}}",
+    "voiceCallRecord": "📞 Голосовий дзвінок із {{name}} · Тривалість: {{duration}}",
+    "videoCallRecord": "📹 Відеодзвінок із {{name}} · Тривалість: {{duration}}",
+    "groupCallRecord": "📹 Груповий дзвінок ({{type}}) · Учасники: {{count}} · Тривалість: {{duration}}"
   },
   "wallpaper": {
     "title": "Облiйки чату",

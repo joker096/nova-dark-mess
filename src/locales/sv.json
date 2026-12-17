@@ -478,7 +478,10 @@
     "voiceCallEndedDuration": "Röstsamtalet avslutades · {{duration}}",
     "videoCallEndedDuration": "Videosamtalet avslutades · {{duration}}",
     "groupVoiceCallEndedDuration": "Gruppens röstsamtal avslutades · {{duration}}",
-    "groupVideoCallEndedDuration": "Gruppens videosamtal avslutades · {{duration}}"
+    "groupVideoCallEndedDuration": "Gruppens videosamtal avslutades · {{duration}}",
+    "voiceCallRecord": "📞 Röstsamtal med {{name}} · Längd: {{duration}}",
+    "videoCallRecord": "📹 Videosamtal med {{name}} · Längd: {{duration}}",
+    "groupCallRecord": "📹 Grupp­samtal ({{type}}) · Deltagare: {{count}} · Längd: {{duration}}"
   },
   "wallpaper": {
     "title": "Chattbakgrund",

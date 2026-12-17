@@ -854,7 +854,10 @@
     "voiceCallEndedDuration": "Голосовой звонок завершён · {{duration}}",
     "videoCallEndedDuration": "Видеозвонок завершён · {{duration}}",
     "groupVoiceCallEndedDuration": "Групповой голосовой звонок завершён · {{duration}}",
-    "groupVideoCallEndedDuration": "Групповой видеозвонок завершён · {{duration}}"
+    "groupVideoCallEndedDuration": "Групповой видеозвонок завершён · {{duration}}",
+    "voiceCallRecord": "📞 Голосовой звонок с {{name}} · Длительность: {{duration}}",
+    "videoCallRecord": "📹 Видеозвонок с {{name}} · Длительность: {{duration}}",
+    "groupCallRecord": "📹 Групповой звонок ({{type}}) · Участники: {{count}} · Длительность: {{duration}}"
   },
   "wallpaper": {
     "title": "Обои чата",

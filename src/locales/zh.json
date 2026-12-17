@@ -478,7 +478,10 @@
     "voiceCallEndedDuration": "语音通话已结束 · {{duration}}",
     "videoCallEndedDuration": "视频通话已结束 · {{duration}}",
     "groupVoiceCallEndedDuration": "群组语音通话已结束 · {{duration}}",
-    "groupVideoCallEndedDuration": "群组视频通话已结束 · {{duration}}"
+    "groupVideoCallEndedDuration": "群组视频通话已结束 · {{duration}}",
+    "voiceCallRecord": "📞 与 {{name}} 的语音通话 · 时长：{{duration}}",
+    "videoCallRecord": "📹 与 {{name}} 的视频通话 · 时长：{{duration}}",
+    "groupCallRecord": "📹 群组通话（{{type}}）· 参与者：{{count}} · 时长：{{duration}}"
   },
   "wallpaper": {
     "title": "聊天壁纸",

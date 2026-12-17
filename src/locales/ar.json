@@ -585,7 +585,10 @@
     "voiceCallEndedDuration": "انتهى الاتصال الصوتي · {{duration}}",
     "videoCallEndedDuration": "انتهى الاتصال المرئي · {{duration}}",
     "groupVoiceCallEndedDuration": "انتهت المكالمة الصوتية الجماعية · {{duration}}",
-    "groupVideoCallEndedDuration": "انتهت مكالمة الفيديو الجماعية · {{duration}}"
+    "groupVideoCallEndedDuration": "انتهت مكالمة الفيديو الجماعية · {{duration}}",
+    "voiceCallRecord": "📞 مكالمة صوتية مع {{name}} · المدة: {{duration}}",
+    "videoCallRecord": "📹 مكالمة فيديو مع {{name}} · المدة: {{duration}}",
+    "groupCallRecord": "📹 مكالمة جماعية ({{type}}) · المشاركون: {{count}} · المدة: {{duration}}"
   },
   "wallpaper": {
     "title": "خلفية المحادثة",

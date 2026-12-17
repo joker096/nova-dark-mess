@@ -478,7 +478,10 @@
     "voiceCallEndedDuration": "음성 통화 종료 · {{duration}}",
     "videoCallEndedDuration": "영상 통화 종료 · {{duration}}",
     "groupVoiceCallEndedDuration": "그룹 음성 통화 종료 · {{duration}}",
-    "groupVideoCallEndedDuration": "그룹 영상 통화 종료 · {{duration}}"
+    "groupVideoCallEndedDuration": "그룹 영상 통화 종료 · {{duration}}",
+    "voiceCallRecord": "📞 {{name}}님과 음성 통화 · 시간: {{duration}}",
+    "videoCallRecord": "📹 {{name}}님과 영상 통화 · 시간: {{duration}}",
+    "groupCallRecord": "📹 그룹 통화 ({{type}}) · 참가자: {{count}} · 시간: {{duration}}"
   },
   "wallpaper": {
     "title": "채팅 배경화면",
