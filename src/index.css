@@ -650,6 +650,9 @@ select:disabled {
 }
 
 /* Respect the OS reduced-motion setting for every animated surface. */
+/* Honor the OS accessibility setting globally: reduce transitions and
+   animations to an imperceptible duration, stop decorative loops, and avoid
+   smooth scrolling while preserving immediate state feedback. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -1138,22 +1141,5 @@ html[data-theme='light'] .nova-chat-input {
   html[data-theme='dark'] .nova-chat-input textarea {
     min-height: 44px;
     line-height: 1.25;
-  }
-}
-
-
-/* Respect the operating system's reduced-motion preference. Keep state
-   changes perceivable, but remove perceptible movement and stop decorative
-   loops; programmatic smooth scrolling becomes immediate as well. */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-delay: 0ms !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-    transition-delay: 0ms !important;
-    transition-duration: 0.01ms !important;
   }
 }
