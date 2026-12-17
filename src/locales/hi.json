@@ -1439,7 +1439,10 @@
     "photos": "फ़ोटो",
     "videos": "वीडियो",
     "noResults": "कोई परिणाम नहीं मिला",
-    "quickActions": "त्वरित कार्रवाइयाँ"
+    "quickActions": "त्वरित कार्रवाइयाँ",
+    "spam": "स्पैम",
+    "harassment": "उत्पीड़न",
+    "illegalContent": "अवैध सामग्री"
   },
   "meshMap": {
     "title": "जाल मानचित्र",
