@@ -267,7 +267,15 @@
     "phraseCheckPrompt": "Wybierz słowo nr {{position}}",
     "phraseCheckWrong": "Błędne słowo. Sprawdź zapisaną frazę i spróbuj ponownie.",
     "backupReminder": "Nie zapisano jeszcze kopii zapasowej. Bez niej czatów przechowywanych na tym urządzeniu nie da się przywrócić po utracie telefonu.",
-    "backupNow": "Utwórz kopię"
+    "backupNow": "Utwórz kopię",
+    "recoveryPhraseTitle": "Mess&Anger — fraza odzyskiwania",
+    "recoveryPhraseOfflineWarning": "Każda osoba mająca te słowa może odzyskać to konto. Przechowuj ten plik offline.",
+    "phraseCopiedToClipboard": " Fraza została również skopiowana do schowka.",
+    "phraseSaveSaved": "Plik zapisany.{{clipboardNote}}",
+    "phraseSaveShared": "Otwarto systemowe menu udostępniania. Wybierz Pliki lub dysk w chmurze, aby zachować frazę.{{clipboardNote}}",
+    "phraseSaveDownloaded": "Zażądano pobrania. Jeśli plik się nie pojawi, skopiuj frazę przyciskiem powyżej — słowa są również widoczne na ekranie.{{clipboardNote}}",
+    "phraseSaveCancelled": "Anulowano zapisywanie. Fraza nadal jest widoczna na ekranie — skopiuj ją przyciskiem powyżej.{{clipboardNote}}",
+    "phraseSaveFailed": "Nie udało się zapisać pliku. Skopiuj frazę przyciskiem powyżej — jest również widoczna na ekranie.{{clipboardNote}}"
   },
   "legal": {
     "lastUpdated": "Ostatnia aktualizacja",
