@@ -49,6 +49,13 @@ describe('Movie Catalog translated copy quality', () => {
     }
   });
 
+  it('keeps Hindi card copy free of Chinese-character contamination', () => {
+    for (let id = 1; id <= 15; id += 1) {
+      const hindi = getCopy(id, 'hi');
+      expect(`${hindi.title} ${hindi.description} ${hindi.genre.join(' ')}`).not.toMatch(/[\\u4e00-\\u9fff]/);
+    }
+  });
+
   it('keeps Vietnamese and Arabic card copy free of Chinese-character contamination', () => {
     for (let id = 1; id <= 15; id += 1) {
       const vietnamese = getCopy(id, 'vi');
