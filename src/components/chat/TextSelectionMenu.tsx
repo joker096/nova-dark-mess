@@ -1,4 +1,5 @@
 import { Copy, Languages } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface TextSelectionMenuProps {
   position: { x: number; y: number };
@@ -14,11 +15,12 @@ export function TextSelectionMenu({
   onCopy,
   onTranslate,
 }: TextSelectionMenuProps) {
+  const { t } = useLanguage();
   return (
     <div className="fixed inset-0 z-[80]" onClick={onClose}>
       <div
         role="group"
-        aria-label="Text selection actions"
+        aria-label={t('chat.selectionActions')}
         onClick={(event) => event.stopPropagation()}
         className="fixed z-[85] bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-xl p-2 shadow-[var(--shadow-2)] animate-in zoom-in-95 fade-in duration-150"
         style={{
@@ -33,7 +35,7 @@ export function TextSelectionMenu({
           className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] rounded-lg cursor-pointer"
         >
           <Copy className="w-4 h-4" />
-          <span>Copy</span>
+          <span>{t('common.copy')}</span>
         </button>
         <button
           type="button"
@@ -41,7 +43,7 @@ export function TextSelectionMenu({
           className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] rounded-lg cursor-pointer"
         >
           <Languages className="w-4 h-4" />
-          <span>Translate</span>
+          <span>{t('chat.translate')}</span>
         </button>
       </div>
     </div>
