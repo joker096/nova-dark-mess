@@ -361,7 +361,8 @@
     "errorOptionsRequired": "Bitte gib mindestens 2 Optionen an",
     "errorSelectCorrectOption": "Bitte wähle die richtige Antwort für das Quiz",
     "votesCount_one": "{{count}} Stimme",
-    "votesCount_other": "{{count}} Stimmen"
+    "votesCount_other": "{{count}} Stimmen",
+    "dismissError": "Fehler ausblenden"
   },
   "premium": {
     "title": "Prämie",
@@ -393,7 +394,28 @@
     "now": "Jetzt",
     "later": "Planen",
     "time": "Zeit",
-    "futureTime": "Wählen Sie eine Zeit in der Zukunft"
+    "futureTime": "Wählen Sie eine Zeit in der Zukunft",
+    "description": "Automatisch zu einer ausgewählten Zeit senden",
+    "messagePreview": "Nachrichtenvorschau",
+    "voiceMessage": "Sprachnachricht",
+    "chooseDeliveryTime": "Sendezeit auswählen",
+    "in5Seconds": "In 5 Sekunden",
+    "demo": "Demo",
+    "quickDeliveryTest": "Test für schnelle Zustellung",
+    "in15Minutes": "In 15 Minuten",
+    "shortDelay": "Kurze Verzögerung",
+    "tonightAt": "Heute um 21:00",
+    "eveningReminder": "Abenderinnerung",
+    "tomorrowAt": "Morgen um 09:00",
+    "morningFollowUp": "Morgendliche Erinnerung",
+    "customDateTime": "Eigenes Datum und eigene Uhrzeit",
+    "date": "Datum",
+    "scheduleMessage": "Nachricht planen",
+    "in5SecondsLabel": "in 5 Sekunden",
+    "in15MinutesLabel": "in 15 Minuten",
+    "tonightLabel": "Heute um 21:00",
+    "tomorrowLabel": "Morgen um 09:00",
+    "atTime": "{{date}} um {{time}}"
   },
   "channels": "Kanäle",
   "accessibility": {
@@ -1690,5 +1712,12 @@
   },
   "linkPreview": {
     "remove": "Linkvorschau entfernen"
+  },
+  "navigation": {
+    "primary": "Hauptnavigation"
+  },
+  "video": {
+    "packetLoss": "Paketverlust: {{value}} %",
+    "filter": "Filter: {{value}}"
   }
 }
