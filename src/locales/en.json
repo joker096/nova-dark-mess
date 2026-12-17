@@ -211,7 +211,8 @@
     "fabMoveRight": "Move button right (right hand)",
     "folderEmpty": "No conversations in this folder",
     "folderEmptySubtitle": "Move a chat here or start a new conversation.",
-    "manageFolderChats": "Manage folder chats"
+    "manageFolderChats": "Manage folder chats",
+    "newAction": "New Action"
   },
   "schedule": {
     "title": "Publish time",
@@ -364,7 +365,8 @@
     "adminRole": "Administrator",
     "demote": "Demote",
     "addAdmin": "Add",
-    "addAdminPlaceholder": "User ID or @username"
+    "addAdminPlaceholder": "User ID or @username",
+    "subscribersCompact": "{{value}} subscribers"
   },
   "location": {
     "shareTitle": "Share Location",
@@ -699,7 +701,14 @@
     "mediaItemCount": "Total: {{count}}",
     "openMedia": "Open {{type}} {{index}}: {{caption}}",
     "realTimeMatch": "Real-time match",
-    "foundInMessage": "Found in message:"
+    "foundInMessage": "Found in message:",
+    "draft": "Draft",
+    "addByFingerprint": "Add by fingerprint or link",
+    "fingerprintOrLink": "Paste a Nova fingerprint or invite link",
+    "openDirectChat": "Open personal chat",
+    "fileUnavailableOnDevice": "File is not available on this device",
+    "jumpToLatest": "Jump to latest message",
+    "clickToJump": "Click to jump"
   },
   "stories": {
     "title": "Stories",
@@ -788,7 +797,15 @@
     "downloading": "Downloading {{name}}...",
     "downloaded": "Downloaded to camera roll",
     "linkCopied": "Link copied to clipboard",
-    "sharedToClipboard": "Shared to clipboard"
+    "sharedToClipboard": "Shared to clipboard",
+    "avatarSaveFailed": "Could not save the photo.",
+    "avatarChooseImage": "Choose an image file.",
+    "avatarProcessing": "Preparing photo…",
+    "saveFailed": "Could not save changes.",
+    "viewAvatar": "View profile photo",
+    "noFiles": "No files shared",
+    "noLinks": "No links shared",
+    "noVoice": "No voice messages"
   },
   "settings": {
     "biometricUnlock": "Fingerprint unlock",
@@ -1499,7 +1516,8 @@
     "installFileDesc": "Select a bot manifest JSON file to install.",
     "chooseFile": "Choose manifest file",
     "continueInstall": "Continue install",
-    "localDefaultName": "Local Bot"
+    "localDefaultName": "Local Bot",
+    "commands": "Bot commands"
   },
   "sites": {
     "title": "Sites",
@@ -1567,5 +1585,44 @@
     "empty": "You have not reported any bots yet",
     "submitted": "Thanks, your report was saved on this device",
     "oneDay": "Last 24 hours"
+  },
+  "actions": {
+    "unarchive": "Unarchive chat",
+    "archive": "Archive chat",
+    "unpin": "Unpin chat",
+    "pin": "Pin chat"
+  },
+  "contacts": {
+    "import": "Import VCF"
+  },
+  "voiceMessage": "Voice message · {{duration}}s",
+  "group": {
+    "settings": "Group settings",
+    "create": "Create group",
+    "members": "Members",
+    "manage": "Manage",
+    "name": "Group name",
+    "relayUrl": "Relay URL",
+    "addMember": "Add member",
+    "you": "You",
+    "admin": "Admin",
+    "removeMember": "Remove member",
+    "session": "Group session",
+    "rotateKey": "Rotate key",
+    "sendTestMessage": "Send test message",
+    "dangerZone": "Danger zone",
+    "confirmDelete": "Delete this group? This action cannot be undone.",
+    "deleteGroup": "Delete group",
+    "exportImport": "Export / Import",
+    "exportKey": "Copy group data",
+    "importPrompt": "Paste the group data to import",
+    "importKey": "Import group data",
+    "p2pNote": "Group messages are encrypted and delivered to members through the configured relay.",
+    "creating": "Creating…",
+    "rotating": "Rotating…",
+    "testMessage": "Test message",
+    "dataCopied": "Group data copied to clipboard!",
+    "imported": "Group imported!",
+    "invalidData": "Invalid group data"
   }
 }
