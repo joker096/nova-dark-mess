@@ -1605,7 +1605,9 @@
     "blocked": "Заблокировано: {{count}}",
     "e2eeRouting": "Маршрутизация mesh с E2EE",
     "dhtDiscoveryActive": "Обнаружение узлов DHT активно",
-    "online": "MESH В СЕТИ"
+    "online": "MESH В СЕТИ",
+    "relaying": "Ретрансляция",
+    "connecting": "Подключение"
   },
   "app": {
     "name": "Mess&Anger",
