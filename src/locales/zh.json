@@ -1557,7 +1557,9 @@
     "blocked": "{{count}} 个已阻止",
     "e2eeRouting": "E2EE mesh 路由",
     "dhtDiscoveryActive": "DHT 发现已启用",
-    "online": "MESH 在线"
+    "online": "MESH 在线",
+    "relaying": "正在中继",
+    "connecting": "正在连接"
   },
   "app": {
     "name": "Mess&Anger",
