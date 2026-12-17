@@ -681,7 +681,7 @@
     "webrtcRelayOnlyHint": "يمرّر وسائط المكالمة عبر مرحّل كي لا يرى الطرف الآخر عنوان IP أبدًا. يتطلب خادم TURN خاصًا؛ بدونه قد لا تتم المكالمات.",
     "anonymity": "إخفاء الهوية",
     "multiRelay": "Multi-relay",
-    "multiRelayHint": "Use multiple relays for better privacy",
+    "multiRelayHint": "وزّع حركة المرور عبر عدة مرحّلات لتعزيز الخصوصية.",
     "relayEndpoints": "نقاط الترحيل",
     "addRelay": "إضافة نقطة ترحيل",
     "removeRelay": "Remove relay",
@@ -900,7 +900,8 @@
     "coverTrafficActive": "حركة مرور التمويه نشطة (البطارية {{battery}}%{{charging}}).",
     "coverTrafficPaused": "أُوقفت حركة مرور التمويه لتوفير البطارية ({{battery}}%).",
     "chargingSuffix": "، جارٍ الشحن",
-    "backupNow": "نسخ احتياطي الآن"
+    "backupNow": "نسخ احتياطي الآن",
+    "relayQueueRotationHint": "تتناوب قوائم الانتظار بين مرحّلات الاتصال أسبوعيًا حتى لا يتمكن مشغّل واحد من رؤية سجل جهة الاتصال بالكامل."
   },
   "profile": {
     "title": "الملف الشخصي",
