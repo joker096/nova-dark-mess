@@ -141,7 +141,7 @@ const novafatherBot: BotModule = {
           if (state.bots.length === 0) {
             await ctx.sendMessage(chatId,
               `📋 <b>${ui('myBotsTitle', lang)}</b>\n\n${ui('noBotsInstalled', lang)} ${ui('addFromSettings', lang)}`,
-              { keyboard: [[{ text: '🏠 Main Menu', callback_data: 'main_menu' }]] }
+              { keyboard: [[{ text: `🏠 ${ui('mainMenu', lang)}`, callback_data: 'main_menu' }]] }
             );
             return;
           }
@@ -158,23 +158,17 @@ const novafatherBot: BotModule = {
         }
 
         if (cmd === 'token' || cmd === 'revoke') {
-          await ctx.sendMessage(chatId,
-            '🔑 <b>L3 tokens are issued by the gateway</b>\n\n' +
-            'The app never creates or stores bot tokens: the gateway does, in its '
-            + '<code>botToken</code> option. Start the gateway with that token and '
-            + 'it will authenticate <code>/bot&lt;token&gt;/…</code> requests. '
-            + 'Revoke a token by restarting the gateway with a new one.'
-          );
+          await ctx.sendMessage(chatId, ui('tokenInfo', lang));
           return;
         }
 
         if (cmd === 'setwebhook') {
           if (state.bots.length === 0) {
-            await ctx.sendMessage(chatId, 'No bots available.');
+            await ctx.sendMessage(chatId, ui('noBotsAvailable', lang));
             return;
           }
           await ctx.sendMessage(chatId,
-            '🔗 <b>Set Webhook</b>\n\nSelect a bot to configure its webhook:',
+            ui('selectBotToUpdate', lang, { action: ui('menuWebhook', lang) }),
             { keyboard: createBotListKeyboard(state.bots, 'webhook', lang) }
           );
           return;
@@ -182,11 +176,11 @@ const novafatherBot: BotModule = {
 
         if (cmd === 'deletewebhook') {
           if (state.bots.length === 0) {
-            await ctx.sendMessage(chatId, 'No bots available.');
+            await ctx.sendMessage(chatId, ui('noBotsAvailable', lang));
             return;
           }
           await ctx.sendMessage(chatId,
-            '🗑 <b>Delete Webhook</b>\n\nSelect a bot to remove its webhook:',
+            ui('selectBotToUpdate', lang, { action: ui('delete', lang) }),
             { keyboard: createBotListKeyboard(state.bots, 'deletewebhook', lang) }
           );
           return;
@@ -194,11 +188,11 @@ const novafatherBot: BotModule = {
 
         if (cmd === 'setgateway') {
           if (state.bots.length === 0) {
-            await ctx.sendMessage(chatId, 'No bots available.');
+            await ctx.sendMessage(chatId, ui('noBotsAvailable', lang));
             return;
           }
           await ctx.sendMessage(chatId,
-            '🌐 <b>Set Gateway</b>\n\nSelect a bot to attach an L2/L3 gateway URL:',
+            ui('selectBotToUpdate', lang, { action: ui('menuGateway', lang) }),
             { keyboard: createBotListKeyboard(state.bots, 'gateway', lang) }
           );
           return;
@@ -206,11 +200,11 @@ const novafatherBot: BotModule = {
 
         if (cmd === 'setpeer') {
           if (state.bots.length === 0) {
-            await ctx.sendMessage(chatId, 'No bots available.');
+            await ctx.sendMessage(chatId, ui('noBotsAvailable', lang));
             return;
           }
           await ctx.sendMessage(chatId,
-            '🆔 <b>Set Peer Fingerprint</b>\n\nSelect a bot to attach its mesh fingerprint (printed by the gateway CLI or returned by getMe):',
+            ui('selectBotToUpdate', lang, { action: ui('peerId', lang) }),
             { keyboard: createBotListKeyboard(state.bots, 'peer', lang) }
           );
           return;
@@ -218,11 +212,11 @@ const novafatherBot: BotModule = {
 
         if (cmd === 'setcommands') {
           if (state.bots.length === 0) {
-            await ctx.sendMessage(chatId, 'No bots available.');
+            await ctx.sendMessage(chatId, ui('noBotsAvailable', lang));
             return;
           }
           await ctx.sendMessage(chatId,
-            '📝 <b>Set Commands</b>\n\nSelect a bot to update its command list:',
+            ui('selectBotToUpdate', lang, { action: ui('menuCommands', lang) }),
             { keyboard: createBotListKeyboard(state.bots, 'commands', lang) }
           );
           return;
@@ -230,11 +224,11 @@ const novafatherBot: BotModule = {
 
         if (cmd === 'setdescription') {
           if (state.bots.length === 0) {
-            await ctx.sendMessage(chatId, 'No bots available.');
+            await ctx.sendMessage(chatId, ui('noBotsAvailable', lang));
             return;
           }
           await ctx.sendMessage(chatId,
-            '📄 <b>Set Description</b>\n\nSelect a bot to update its description:',
+            ui('selectBotToUpdate', lang, { action: ui('menuDescription', lang) }),
             { keyboard: createBotListKeyboard(state.bots, 'description', lang) }
           );
           return;
@@ -412,7 +406,7 @@ const novafatherBot: BotModule = {
 
         if (action === 'manage') {
           await ctx.editMessage(chat.id, messageId,
-            `${formatBotInfo(bot, lang)}\n\n<b>Actions:</b>`,
+            `${formatBotInfo(bot, lang)}\n\n<b>${ui('actions', lang)}:</b>`,
             { keyboard: [
               [{ text: bot.enabled ? `❌ ${ui('disable', lang)}` : `✅ ${ui('enable', lang)}`, callback_data: `toggle:${botId}` }],
               [{ text: `🔑 ${ui('token', lang)}`, callback_data: `token:${botId}` }],
@@ -438,7 +432,7 @@ const novafatherBot: BotModule = {
           const newEnabled = !bot.enabled;
           state.bots = await ctx.listBots();
           await ctx.editMessage(chat.id, messageId,
-            `${formatBotInfo(bot, lang)}\n\n<b>Actions:</b>`,
+            `${formatBotInfo(bot, lang)}\n\n<b>${ui('actions', lang)}:</b>`,
             { keyboard: [
               [{ text: newEnabled ? `❌ ${ui('disable', lang)}` : `✅ ${ui('enable', lang)}`, callback_data: `toggle:${botId}` }],
               [{ text: `🔑 ${ui('token', lang)}`, callback_data: `token:${botId}` }],
@@ -457,7 +451,7 @@ const novafatherBot: BotModule = {
 
         if (action === 'token') {
           await ctx.answerCallbackQuery(queryId, {
-            text: 'L3 tokens live in the gateway config, not in the app',
+            text: ui('tokenInfo', lang),
             showAlert: true,
           });
           return;
@@ -465,7 +459,7 @@ const novafatherBot: BotModule = {
 
         if (action === 'webhook' || action === 'deletewebhook') {
           await ctx.answerCallbackQuery(queryId, {
-            text: 'Webhooks are configured on the gateway with setWebhook',
+            text: ui('webhookInfo', lang),
             showAlert: true,
           });
           return;
