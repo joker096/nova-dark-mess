@@ -1691,7 +1691,8 @@
     "illegalContent": "Contenido ilegal",
     "messages": "mensajes",
     "sticker": "pegatina",
-    "unknown": "Desconocido"
+    "unknown": "Desconocido",
+    "chat": "Chat"
   },
   "meshMap": {
     "title": "Mapa mesh",
