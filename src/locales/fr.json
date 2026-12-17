@@ -1623,9 +1623,9 @@
     "tagline": "Messagerie sécurisée et belle"
   },
   "botReports": {
-    "empty": "You have not reported any bots yet",
-    "submitted": "Thanks, your report was saved on this device",
-    "oneDay": "Last 24 hours"
+    "empty": "Vous n’avez encore signalé aucun bot",
+    "submitted": "Merci, votre signalement a été enregistré sur cet appareil",
+    "oneDay": "Dernières 24 heures"
   },
   "foldersObj": {
     "title": "Dossiers de discussion",
