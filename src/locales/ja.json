@@ -823,7 +823,9 @@
     "qrCode": "QRコード",
     "qrUnavailable": "QRコードを利用できません。閉じてもう一度お試しください。",
     "scanToAdd": "スキャンして {{nickname}} を連絡先に追加",
-    "qrHeading": "{{name}} の QR コード"
+    "qrHeading": "{{name}} の QR コード",
+    "phoneRevealHint": "ダブルクリックして番号を表示",
+    "phoneHideHint": "ダブルクリックして番号を非表示"
   },
   "stories": {
     "title": "ストーリー",
