@@ -157,7 +157,7 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
             onClick={handlePrev}
             disabled={count <= 1}
             className="absolute left-4 z-20 w-11 h-11 rounded-full bg-black/60 hover:bg-[var(--nova-accent-color)] text-[var(--fixed-white-100)] flex items-center justify-center backdrop-blur-md border border-[var(--fixed-white-10)] transition active:scale-95 cursor-pointer shadow-xl disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-black/60"
-            title="Previous media (Left Arrow)"
+            title={t('media.previous')}
             aria-label={t('media.previous')}
           >
             <ChevronLeft className="w-6 h-6" />
@@ -210,7 +210,7 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
             onClick={handleNext}
             disabled={count <= 1}
             className="absolute right-4 z-20 w-11 h-11 rounded-full bg-black/60 hover:bg-[var(--nova-accent-color)] text-[var(--fixed-white-100)] flex items-center justify-center backdrop-blur-md border border-[var(--fixed-white-10)] transition active:scale-95 cursor-pointer shadow-xl disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-black/60"
-            title="Next media (Right Arrow)"
+            title={t('media.next')}
             aria-label={t('media.next')}
           >
             <ChevronRight className="w-6 h-6" />
@@ -229,8 +229,8 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
                   onClick={() => setZoomScale(zoom.scale - 0.25)}
                   disabled={zoom.scale <= 1}
                   className="w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                  title="Уменьшить"
-                  aria-label="Уменьшить"
+                  title={t('common.zoomOut')}
+                  aria-label={t('common.zoomOut')}
                 >
                   <Minus className="w-3 h-3" />
                 </button>
@@ -239,8 +239,8 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
                   onClick={() => setZoomScale(zoom.scale + 0.25)}
                   disabled={zoom.scale >= 4}
                   className="w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                  title="Увеличить"
-                  aria-label="Увеличить"
+                  title={t('common.zoomIn')}
+                  aria-label={t('common.zoomIn')}
                 >
                   <Plus className="w-3 h-3" />
                 </button>
@@ -248,8 +248,8 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
                   type="button"
                   onClick={() => setZoomScale(1)}
                   className="w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer"
-                  title="По размеру"
-                  aria-label="Сбросить масштаб"
+                  title={t('common.reset')}
+                  aria-label={t('common.reset')}
                 >
                   <Maximize2 className="w-3 h-3" />
                 </button>
