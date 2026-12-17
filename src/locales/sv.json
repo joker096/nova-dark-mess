@@ -134,7 +134,20 @@
       },
       "novaFather": {
         "name": "NovaFather 🤖",
-        "description": "Officiell bot för att skapa och hantera Nova-botar."
+        "description": "Officiell bot för att skapa och hantera Nova-botar.",
+        "commands": {
+          "start": "Visa huvudmenyn och kommandon",
+          "newbot": "Skapa en ny lokal bot (L1)",
+          "mybots": "Lista dina botar",
+          "token": "Hantera bottokens (L3)",
+          "revoke": "Återkalla en token",
+          "setwebhook": "Ange webhook-URL för en bot (L3)",
+          "deletewebhook": "Ta bort en bots webhook",
+          "setgateway": "Koppla en L2/L3-gateway-URL till en bot",
+          "setcommands": "Ange botens kommandolista",
+          "setdescription": "Ange botbeskrivning",
+          "help": "Visa hjälp och kommandoreferens"
+        }
       },
       "echo": {
         "name": "Eko-bot",
