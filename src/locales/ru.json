@@ -966,7 +966,19 @@
     "driveRefreshBackups": "Обновить список копий",
     "driveBackups": "Резервные копии",
     "driveRestore": "Восстановить копию",
-    "driveNoBackups": "Пока нет резервных копий"
+    "driveNoBackups": "Пока нет резервных копий",
+    "driveConnectSuccess": "Google Диск успешно подключён",
+    "driveConnectError": "Не удалось подключиться: {{error}}",
+    "driveDisconnectSuccess": "Google Диск отключён",
+    "driveDisconnectError": "Не удалось отключить: {{error}}",
+    "driveBackupSuccess": "Резервная копия успешно загружена",
+    "driveBackupError": "Не удалось создать копию: {{error}}",
+    "driveRefreshSuccess": "Список резервных копий обновлён",
+    "driveRefreshError": "Не удалось обновить список: {{error}}",
+    "driveRestoreSuccess": "Резервная копия восстановлена",
+    "driveRestoreError": "Не удалось восстановить копию: {{error}}",
+    "driveDeleteSuccess": "Резервная копия удалена",
+    "driveDeleteError": "Не удалось удалить копию: {{error}}"
   },
   "profile": {
     "title": "Профиль",
