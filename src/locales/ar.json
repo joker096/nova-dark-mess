@@ -1762,5 +1762,17 @@
   "video": {
     "packetLoss": "فقدان الحزم: {{value}}٪",
     "filter": "تصفية: {{value}}"
+  },
+  "audio": {
+    "clickToSeek": "انقر للانتقال",
+    "playbackSpeed": "سرعة التشغيل"
+  },
+  "media": {
+    "download": "تنزيل الوسائط",
+    "copyUrl": "نسخ عنوان URL للوسائط",
+    "closeViewer": "إغلاق العارض",
+    "previous": "الوسائط السابقة",
+    "next": "الوسائط التالية",
+    "viewInChat": "عرض في المحادثة"
   }
 }
