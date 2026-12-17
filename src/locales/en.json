@@ -142,7 +142,15 @@
     "pinResetFailed": "PIN reset failed. Try again.",
     "copyFailed": "Could not copy",
     "dismiss": "Dismiss",
-    "clearSearch": "Clear search"
+    "clearSearch": "Clear search",
+    "dialog": "Dialog",
+    "download": "Download",
+    "zoomOut": "Zoom out",
+    "zoomIn": "Zoom in",
+    "navigate": "← → navigate",
+    "scrollToZoom": "Scroll to zoom",
+    "doubleClickReset": "Double-click reset",
+    "escapeClose": "Esc close"
   },
   "channels": "Channels",
   "chats": {
