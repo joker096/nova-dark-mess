@@ -996,7 +996,8 @@
     "deviceLinkReplyCopied": "تم نسخ رمز الرد",
     "deviceLinkCopyReplyManually": "انسخ رمز الرد يدويًا",
     "deviceLinkCopyReply": "نسخ رمز الرد",
-    "deviceLinkSyncHistory": "مزامنة سجل المحادثات"
+    "deviceLinkSyncHistory": "مزامنة سجل المحادثات",
+    "compareSafetyNumber": "قارن رقم الأمان هذا برقم جهة اتصالك:"
   },
   "stories": {
     "title": "القصص",
@@ -1256,7 +1257,9 @@
     "messageScheduled": "تمت جدولة الرسالة ({{time}})",
     "translatedTo": "تمت الترجمة إلى {{language}}",
     "downloadStarted": "بدأ التنزيل",
-    "threadMessageFrom": "رسالة في سلسلة المحادثة من {{name}}"
+    "threadMessageFrom": "رسالة في سلسلة المحادثة من {{name}}",
+    "noPinnedMessages": "لا توجد رسائل مثبتة بعد. اضغط مطولًا على أي رسالة لتثبيتها.",
+    "trySearchExample": "جرّب بحثًا نموذجيًا"
   },
   "analytics": {
     "title": "لوحة التحليلات",
