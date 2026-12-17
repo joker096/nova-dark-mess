@@ -78,6 +78,18 @@ describe('Movie Catalog translated copy quality', () => {
     expect(getCopy(5, 'uk').description).not.toContain('жид');
     expect(getCopy(5, 'pl').title).toBe('Wielki dyktator');
     expect(getCopy(5, 'sv').title).toBe('Den store diktatorn');
+    expect(getCopy(6, 'uk').description).toContain('суспільного надбання');
+    expect(getCopy(6, 'uk').description).not.toContain('публічний домен');
+    expect(getCopy(7, 'sv').description).not.toContain('Tystfilmskräsck');
+    expect(getCopy(8, 'sv').description).not.toContain('inborgarr');
+    expect(getCopy(9, 'uk').title).toBe('Safety Last!');
+    expect(getCopy(10, 'zh').title).not.toBe('淘金记');
+    expect(getCopy(11, 'es').description).toContain('proyeccionista');
+    expect(getCopy(12, 'pl').description).not.toContain('jecha');
+    expect(getCopy(13, 'id').description).toContain('gelandangan');
+    expect(getCopy(14, 'pl').description).toContain('niewidomej sprzedawczyni');
+    expect(getCopy(15, 'pl').title).toBe('Kacza zupa');
+    expect(getCopy(15, 'vi').title).toBe('Duck Soup');
   });
 
   it('keeps Turkish movie copy free of Cyrillic fragments and uses the correct Vietnamese drama genre', () => {
