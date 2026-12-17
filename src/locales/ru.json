@@ -1265,7 +1265,8 @@
     "deviceLinkReplyCopied": "Код ответа скопирован",
     "deviceLinkCopyReplyManually": "Скопируйте код ответа вручную",
     "deviceLinkCopyReply": "Скопировать код ответа",
-    "deviceLinkSyncHistory": "Синхронизировать историю"
+    "deviceLinkSyncHistory": "Синхронизировать историю",
+    "compareSafetyNumber": "Сравните этот номер безопасности с номером собеседника:"
   },
   "stories": {
     "title": "Истории",
@@ -1525,7 +1526,9 @@
     "messageScheduled": "Сообщение запланировано на {{time}}",
     "translatedTo": "Переведено на {{language}}",
     "downloadStarted": "Загрузка началась",
-    "threadMessageFrom": "Сообщение в ветке от {{name}}"
+    "threadMessageFrom": "Сообщение в ветке от {{name}}",
+    "noPinnedMessages": "Закреплённых сообщений пока нет. Нажмите и удерживайте сообщение, чтобы закрепить его.",
+    "trySearchExample": "Попробовать пример поиска"
   },
   "chats": {
     "joinRequestNotice": "{{who}} просит вступить",
