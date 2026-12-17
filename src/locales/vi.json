@@ -703,7 +703,19 @@
     "driveRefreshBackups": "Làm mới bản sao lưu",
     "driveBackups": "Bản sao lưu",
     "driveRestore": "Khôi phục bản sao lưu",
-    "driveNoBackups": "Chưa có bản sao lưu"
+    "driveNoBackups": "Chưa có bản sao lưu",
+    "driveConnectSuccess": "Đã kết nối Google Drive thành công",
+    "driveConnectError": "Không thể kết nối: {{error}}",
+    "driveDisconnectSuccess": "Đã ngắt kết nối Google Drive",
+    "driveDisconnectError": "Không thể ngắt kết nối: {{error}}",
+    "driveBackupSuccess": "Đã tải bản sao lưu lên thành công",
+    "driveBackupError": "Sao lưu thất bại: {{error}}",
+    "driveRefreshSuccess": "Đã làm mới danh sách bản sao lưu",
+    "driveRefreshError": "Không thể làm mới: {{error}}",
+    "driveRestoreSuccess": "Đã khôi phục bản sao lưu",
+    "driveRestoreError": "Khôi phục thất bại: {{error}}",
+    "driveDeleteSuccess": "Đã xóa bản sao lưu",
+    "driveDeleteError": "Xóa thất bại: {{error}}"
   },
   "profile": {
     "title": "Hồ sơ",
