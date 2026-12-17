@@ -113,7 +113,8 @@
     "continueInstall": "متابعة التثبيت",
     "localDefaultName": "روبوت محلي",
     "commands": "أوامر الروبوت",
-    "savePermissions": "حفظ الأذونات"
+    "savePermissions": "حفظ الأذونات",
+    "callbackAction": "يرسل: {{action}}"
   },
   "moderation": {
     "title": "الإشراف والاستئناف",
