@@ -422,7 +422,28 @@
     "clearGifSearch": "Очистить поиск GIF",
     "sizeSmall": "Маленькие стикеры",
     "sizeMedium": "Средние стикеры",
-    "sizeLarge": "Большие стикеры"
+    "sizeLarge": "Большие стикеры",
+    "new": "Новое",
+    "insertEmoji": "Вставить {emoji}",
+    "importedStickerCount": "Количество стикеров: {count}",
+    "gifCategories": {
+      "trending": "Популярное",
+      "reactions": "Реакции",
+      "celebrate": "Праздник",
+      "love": "Любовь",
+      "funny": "Смешное",
+      "animals": "Животные",
+      "gaming": "Игры",
+      "anime": "Аниме",
+      "memes": "Мемы"
+    },
+    "categories": {
+      "animals": "Животные",
+      "emotions": "Эмоции",
+      "holidays": "Праздники",
+      "reactions": "Реакции",
+      "work": "Работа"
+    }
   },
   "poll": {
     "title": "Опрос",
