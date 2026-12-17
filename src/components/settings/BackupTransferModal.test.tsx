@@ -6,7 +6,11 @@ import { describe, expect, it, vi } from 'vitest';
 import type { TFunction } from 'i18next';
 import { BackupTransferModal } from './BackupTransferModal';
 
-const translate = ((key: string) => key) as TFunction<'translation', undefined>;
+const labels: Record<string, string> = {
+  'settings.importBackup': 'Import',
+  'settings.exportBackup': 'Export',
+};
+const translate = ((key: string) => labels[key] ?? key) as TFunction<'translation', undefined>;
 const baseProps = {
   t: translate,
   exportPassphrase: '',
