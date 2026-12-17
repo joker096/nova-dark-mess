@@ -1278,7 +1278,28 @@
     },
     "insertMode": "डालें, भेजें नहीं",
     "insertModeHint": "भेजने के बजाय स्टिकर को टेक्स्ट फ़ील्ड में डालने के लिए टैप करें",
-    "packs": "स्टिकर पैक",
+    "packs": {
+      "animalsMemes": {
+        "name": "जानवर और मीम",
+        "description": "प्यारे जानवर और मीम चेहरे"
+      },
+      "basicEmotions": {
+        "name": "मूल भावनाएँ",
+        "description": "चेहरे के प्रमुख भाव"
+      },
+      "holidays": {
+        "name": "त्योहार",
+        "description": "उत्सव और मौसम के विषय"
+      },
+      "reactions": {
+        "name": "प्रतिक्रियाएँ",
+        "description": "हाथ के इशारों से प्रतिक्रियाएँ"
+      },
+      "workIt": {
+        "name": "काम और आईटी",
+        "description": "तकनीक, कार्यालय और उत्पादकता"
+      }
+    },
     "gifResults": "GIF खोज परिणाम",
     "noGifsFound": "\"{query}\" के लिए कोई GIF नहीं मिला",
     "noGifsCategory": "इस श्रेणी में कोई GIF नहीं",
