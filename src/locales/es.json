@@ -194,7 +194,8 @@
     "howStep2": "Un moderador lo revisa; Se priorizan los casos urgentes.",
     "howStep3": "Puedes apelar una sanción una vez, en la aplicación, sin correo electrónico.",
     "noIdentityNote": "Mess&Anger nunca solicita un teléfono, correo electrónico o identificación para moderación. Las sanciones se aplican a una clave seudónima, no a una identidad legal.",
-    "footer": "Los chats cifrados de extremo a extremo nunca se analizan."
+    "footer": "Los chats cifrados de extremo a extremo nunca se analizan.",
+    "appealClosedBody": "El plazo de apelación de este caso ha finalizado."
   },
   "ads": {
     "label": "Anuncio",
@@ -1161,7 +1162,10 @@
     "sendNow": "Enviar ahora",
     "sentScheduledNow": "Mensaje programado enviado ahora",
     "scheduledMessagesCancelled": "Mensajes programados cancelados",
-    "replyCancelled": "Respuesta cancelada"
+    "replyCancelled": "Respuesta cancelada",
+    "noThreadMessages": "Aún no hay mensajes en este hilo",
+    "noThreadMessagesDesc": "Las respuestas a los mensajes aparecerán aquí",
+    "threadMessages": "Mensajes del hilo"
   },
   "analytics": {
     "title": "Panel de analítica",
@@ -1380,7 +1384,14 @@
     "demote": "Demote",
     "addAdmin": "Add",
     "addAdminPlaceholder": "User ID or @username",
-    "subscribersCompact": "{{value}} suscriptores"
+    "subscribersCompact": "{{value}} suscriptores",
+    "postPinned": "Publicación fijada",
+    "postUnpinned": "Publicación desfijada",
+    "replyPreviewTitle": "Responder a la publicación",
+    "replyingTo": "Responder a",
+    "post": "publicación",
+    "adminDemoted": "Administrador del canal eliminado",
+    "adminAdded": "Administrador del canal añadido"
   },
   "chats": {
     "joinRequestNotice": "{{who}} quiere unirse",
@@ -1578,7 +1589,9 @@
     "quickActions": "Acciones rápidas",
     "spam": "Spam",
     "harassment": "Acoso",
-    "illegalContent": "Contenido ilegal"
+    "illegalContent": "Contenido ilegal",
+    "messages": "mensajes",
+    "sticker": "pegatina"
   },
   "meshMap": {
     "title": "Mapa mesh",
