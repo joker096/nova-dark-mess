@@ -677,7 +677,7 @@
     "webrtcRelayOnlyHint": "Mengalirkan media panggilan lewat relai sehingga orang lain tidak pernah melihat alamat IP Anda. Butuh server TURN sendiri; tanpanya panggilan mungkin gagal tersambung.",
     "anonymity": "Anonimitas",
     "multiRelay": "Multi-relay",
-    "multiRelayHint": "Use multiple relays for better privacy",
+    "multiRelayHint": "Bagi lalu lintas melalui beberapa relay agar privasi lebih terjaga.",
     "relayEndpoints": "Endpoint relay",
     "addRelay": "Tambahkan relay",
     "removeRelay": "Remove relay",
@@ -896,7 +896,8 @@
     "coverTrafficActive": "Lalu lintas penyamaran aktif (baterai {{battery}}%{{charging}}).",
     "coverTrafficPaused": "Lalu lintas penyamaran dijeda untuk menghemat baterai ({{battery}}%).",
     "chargingSuffix": ", mengisi daya",
-    "backupNow": "Cadangkan Sekarang"
+    "backupNow": "Cadangkan Sekarang",
+    "relayQueueRotationHint": "Antrean bergilir antar-relay setiap minggu agar tidak ada satu operator pun yang dapat melihat seluruh riwayat kontak."
   },
   "profile": {
     "title": "Profil",
@@ -1081,7 +1082,7 @@
     "files": "Berkas",
     "links": "Tautan",
     "voiceMessages": "Pesan suara",
-    "pinnedMessages": "Pesan dit.sematkan",
+    "pinnedMessages": "Pesan yang disematkan",
     "searchInChat": "Cari di obrolan",
     "noMessages": "Belum ada pesan",
     "startConversation": "Sapa untuk memulai percakapan!",
