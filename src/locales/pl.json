@@ -928,7 +928,17 @@
     "translation": "Translation",
     "translateFailed": "Translation failed",
     "dismiss": "Dismiss",
-    "newConversation": "Nowa rozmowa"
+    "newConversation": "Nowa rozmowa",
+    "offlineSendPending": "Jesteś offline. Wiadomości zostaną wysłane po ponownym połączeniu.",
+    "suggested": "Sugerowane:",
+    "noWordsFound": "Nie znaleziono słów na tym czacie",
+    "noSearchMatches": "Brak wiadomości pasujących do „{{query}}”. Spróbuj wyszukać coś innego.",
+    "releaseToCancel": "Puść, aby anulować",
+    "userRecordingAudio": "{{name}} nagrywa wiadomość głosową",
+    "userTyping": "{{name}} pisze",
+    "selectDeselectHint": "Dotknij wiadomości, aby zaznaczyć lub odznaczyć",
+    "attachmentReadyToSend": "Gotowe do wysłania z Twoją wiadomością",
+    "thread": "Wątek"
   },
   "analytics": {
     "title": "Panel analityczny",
