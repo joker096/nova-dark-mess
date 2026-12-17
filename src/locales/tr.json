@@ -267,7 +267,15 @@
     "phraseCheckPrompt": "{{position}}. kelimeyi seçin",
     "phraseCheckWrong": "Yanlış kelime. Yazdığınız ifadeyi kontrol edip tekrar deneyin.",
     "backupReminder": "Henüz yedek kaydetmediniz. Telefon kaybolursa bu cihazdaki sohbetler yedek olmadan geri yüklenemez.",
-    "backupNow": "Yedek oluştur"
+    "backupNow": "Yedek oluştur",
+    "recoveryPhraseTitle": "Mess&Anger — kurtarma ifadesi",
+    "recoveryPhraseOfflineWarning": "Bu kelimelere sahip herkes hesabı kurtarabilir. Bu dosyayı çevrimdışı saklayın.",
+    "phraseCopiedToClipboard": " İfade panoya da kopyalandı.",
+    "phraseSaveSaved": "Dosya kaydedildi.{{clipboardNote}}",
+    "phraseSaveShared": "Sistem paylaşım menüsü açıldı. İfadeyi saklamak için Dosyalar'ı veya bulut depolamayı seçin.{{clipboardNote}}",
+    "phraseSaveDownloaded": "İndirme istendi. Dosya görünmezse yukarıdaki düğmeyle ifadeyi kopyalayın — kelimeler ekranda da gösterilir.{{clipboardNote}}",
+    "phraseSaveCancelled": "Kaydetme iptal edildi. İfade ekranda kalır — yukarıdaki düğmeyle kopyalayın.{{clipboardNote}}",
+    "phraseSaveFailed": "Dosya kaydedilemedi. Yukarıdaki düğmeyle ifadeyi kopyalayın — ifade ekranda da gösterilir.{{clipboardNote}}"
   },
   "legal": {
     "lastUpdated": "Son güncelleme",
