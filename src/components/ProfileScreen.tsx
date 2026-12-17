@@ -1216,7 +1216,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                       setPhoneRevealed(!phoneRevealed);
                     }
                   }}
-                  title={phoneRevealed ? 'Double-click to hide' : 'Double-click to reveal'}
+                  title={phoneRevealed ? t('profile.phoneHideHint') : t('profile.phoneRevealHint')}
                 >
                   {phoneRevealed ? profile.phone : profile.phone?.replace(/./g, '●') || '—'}
                 </p>
