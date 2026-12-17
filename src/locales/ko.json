@@ -790,7 +790,8 @@
     "coverTrafficActive": "커버 트래픽 활성화 (배터리 {{battery}}%{{charging}}).",
     "coverTrafficPaused": "배터리 절약을 위해 커버 트래픽 일시 중지 ({{battery}}%).",
     "chargingSuffix": ", 충전 중",
-    "backupNow": "지금 백업"
+    "backupNow": "지금 백업",
+    "relayQueueRotationHint": "대기열은 매주 릴레이 간에 순환하므로 단일 운영자가 연락처의 전체 기록을 볼 수 없습니다."
   },
   "profile": {
     "title": "프로필",
