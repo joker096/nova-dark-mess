@@ -7,7 +7,7 @@ import type { BotContext, BotModule } from '../../../src/lib/bots/runtime';
 import { movieCatalogBotManifest } from './manifest';
 import { getMovieCatalogUiText as ui } from './uiTranslations';
 import { getMovieCatalogFaqText, getMovieCatalogGenreLabel } from './faqTranslations';
-import { createSearchFilterCallback, filterMovies, parseMovieFilters, parseSearchFilterCallback, type MovieFilters } from './movieFilters';
+import { createSearchFilterCallback, createSearchPageCallback, filterMovies, parseMovieFilters, parseSearchFilterCallback, parseSearchPageCallback, type MovieFilters } from './movieFilters';
 
 export const manifest = movieCatalogBotManifest;
 
@@ -305,6 +305,15 @@ function sanitizeStreamSources(sources: StreamSource[]): StreamSource[] {
 // Helpers
 // ──────────────────────────────────────────────────────────────────────────────
 
+function escapeHtmlText(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 function getRandomMovie(): Movie {
   return MOVIES[Math.floor(Math.random() * MOVIES.length)];
 }
@@ -443,8 +452,8 @@ function createSearchResultsKeyboard(
 
   const nav: any[] = [];
   const state = `${filters.year ?? 'all'}:${filters.rating ?? 'all'}`;
-  if (page > 0) nav.push({ text: `⬅️ ${ui('previous', lang)}`, callback_data: `search_page:${page - 1}:${encodeURIComponent(query)}:${state}` });
-  if (start + perPage < filteredMovies.length) nav.push({ text: `${ui('next', lang)} ➡️`, callback_data: `search_page:${page + 1}:${encodeURIComponent(query)}:${state}` });
+  if (page > 0) nav.push({ text: `⬅️ ${ui('previous', lang)}`, callback_data: createSearchPageCallback(page - 1, query, filters) });
+  if (start + perPage < filteredMovies.length) nav.push({ text: `${ui('next', lang)} ➡️`, callback_data: createSearchPageCallback(page + 1, query, filters) });
   if (nav.length > 0) keyboard.push(nav);
 
   addFilterButtons(keyboard, 'search', lang, filters, query);
@@ -1304,13 +1313,13 @@ const movieCatalogBot: BotModule = {
           const results = searchMovies(query, lang);
           if (results.length === 0) {
             await ctx.sendMessage(chatId,
-              `🔍 <b>${ui('searchNoResults', lang, { query })}</b>\n\n${ui('tryDifferent', lang)}`,
+              `🔍 <b>${ui('searchNoResults', lang, { query: escapeHtmlText(query) })}</b>\n\n${ui('tryDifferent', lang)}`,
               { keyboard: [[{ text: `🔍 ${ui('searchAgain', lang)}`, callback_data: 'search' }, { text: `🏠 ${ui('mainMenu', lang)}`, callback_data: 'main_menu' }]] }
             );
             return;
           }
           await ctx.sendMessage(chatId,
-            `🔍 <b>${ui('searchResults', lang, { query, count: String(results.length) })}</b>`,
+            `🔍 <b>${ui('searchResults', lang, { query: escapeHtmlText(query), count: String(results.length) })}</b>`,
             { keyboard: createTranslatedSearchResultsKeyboard(results, query, 0, lang) }
           );
           return;
@@ -1370,12 +1379,12 @@ const movieCatalogBot: BotModule = {
           const results = searchMovies(text, lang);
           if (results.length > 0) {
             await ctx.sendMessage(chatId,
-              `🔍 <b>${ui('searchResults', lang, { query: text, count: String(results.length) })}</b>`,
+              `🔍 <b>${ui('searchResults', lang, { query: escapeHtmlText(text), count: String(results.length) })}</b>`,
               { keyboard: createTranslatedSearchResultsKeyboard(results, text, 0, lang) }
             );
           } else {
             await ctx.sendMessage(chatId,
-              `🔍 <b>${ui('searchNoResults', lang, { query: text })}</b>\n\n${ui('tryDifferent', lang)}`,
+              `🔍 <b>${ui('searchNoResults', lang, { query: escapeHtmlText(text) })}</b>\n\n${ui('tryDifferent', lang)}`,
               { keyboard: createTranslatedMainKeyboard(lang) }
             );
           }
@@ -1563,22 +1572,25 @@ const movieCatalogBot: BotModule = {
           return;
         }
 
-        if (data.startsWith('search_page:')) {
-          const parts = data.split(':');
-          const page = Math.max(0, parseInt(parts[1], 10) || 0);
-          const query = decodeURIComponent(parts[2] || '');
-          const filters = parseMovieFilters(parts[3], parts[4]);
+        if (data.startsWith('sp:') || data.startsWith('search_page:')) {
+          const pageAction = parseSearchPageCallback(data);
+          if (!pageAction) {
+            await ctx.answerCallbackQuery(queryId, { text: ui('unknownAction', lang) });
+            return;
+          }
+
+          const { page, query, filters } = pageAction;
           const results = searchMovies(query, lang);
           const filteredCount = filterMovies(results, filters).length;
           await ctx.editMessage(chat.id, messageId,
-            `🔍 <b>${ui('searchResults', lang, { query, count: String(filteredCount) })}</b>`,
+            `🔍 <b>${ui('searchResults', lang, { query: escapeHtmlText(query), count: String(filteredCount) })}</b>`,
             { keyboard: createSearchResultsKeyboard(results, query, page, filters, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
           return;
         }
 
-        if (data.startsWith('search_filter:')) {
+        if (data.startsWith('sf:') || data.startsWith('search_filter:')) {
           const filterAction = parseSearchFilterCallback(data);
           if (!filterAction) {
             await ctx.answerCallbackQuery(queryId, { text: ui('unknownAction', lang) });
@@ -1589,7 +1601,7 @@ const movieCatalogBot: BotModule = {
           const results = searchMovies(query, lang);
           const filteredCount = filterMovies(results, filters).length;
           await ctx.editMessage(chat.id, messageId,
-            `🔍 <b>${ui('searchResults', lang, { query, count: String(filteredCount) })}</b>`,
+            `🔍 <b>${ui('searchResults', lang, { query: escapeHtmlText(query), count: String(filteredCount) })}</b>`,
             { keyboard: createSearchResultsKeyboard(results, query, 0, filters, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1608,7 +1620,7 @@ const movieCatalogBot: BotModule = {
           const results = searchMovies(query, lang);
           const filteredCount = filterMovies(results, filters).length;
           await ctx.editMessage(chat.id, messageId,
-            `🔍 <b>${ui('searchResults', lang, { query, count: String(filteredCount) })}</b>`,
+            `🔍 <b>${ui('searchResults', lang, { query: escapeHtmlText(query), count: String(filteredCount) })}</b>`,
             { keyboard: createSearchResultsKeyboard(results, query, 0, filters, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
