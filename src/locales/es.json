@@ -267,7 +267,15 @@
     "phraseCheckPrompt": "Elige la palabra n.º {{position}}",
     "phraseCheckWrong": "Palabra incorrecta. Revisa la frase que anotaste e inténtalo de nuevo.",
     "backupReminder": "Aún no has guardado una copia de seguridad. Sin ella, los chats guardados en este dispositivo no se podrán recuperar si pierdes el teléfono.",
-    "backupNow": "Crear copia"
+    "backupNow": "Crear copia",
+    "recoveryPhraseTitle": "Mess&Anger — frase de recuperación",
+    "recoveryPhraseOfflineWarning": "Cualquier persona que tenga estas palabras puede restaurar esta cuenta. Guarda este archivo sin conexión.",
+    "phraseCopiedToClipboard": " La frase también se copió en el portapapeles.",
+    "phraseSaveSaved": "Archivo guardado.{{clipboardNote}}",
+    "phraseSaveShared": "Se abrió el menú para compartir del sistema. Elige Archivos o almacenamiento en la nube para guardar la frase.{{clipboardNote}}",
+    "phraseSaveDownloaded": "Descarga solicitada. Si no aparece ningún archivo, copia la frase con el botón de arriba; las palabras también se muestran en pantalla.{{clipboardNote}}",
+    "phraseSaveCancelled": "Guardado cancelado. La frase sigue en pantalla; cópiala con el botón de arriba.{{clipboardNote}}",
+    "phraseSaveFailed": "No se pudo guardar el archivo. Copia la frase con el botón de arriba; también se muestra en pantalla.{{clipboardNote}}"
   },
   "legal": {
     "lastUpdated": "Actualizado",
