@@ -267,7 +267,15 @@
     "phraseCheckPrompt": "Wählen Sie Wort Nr. {{position}}",
     "phraseCheckWrong": "Falsches Wort. Prüfen Sie Ihre notierte Phrase und versuchen Sie es erneut.",
     "backupReminder": "Sie haben noch kein Backup gespeichert. Ohne eines lassen sich die auf diesem Gerät gespeicherten Chats bei Verlust des Telefons nicht wiederherstellen.",
-    "backupNow": "Backup erstellen"
+    "backupNow": "Backup erstellen",
+    "recoveryPhraseTitle": "Mess&Anger — Wiederherstellungsphrase",
+    "recoveryPhraseOfflineWarning": "Jede Person mit diesen Wörtern kann dieses Konto wiederherstellen. Bewahre diese Datei offline auf.",
+    "phraseCopiedToClipboard": " Die Phrase wurde auch in die Zwischenablage kopiert.",
+    "phraseSaveSaved": "Datei gespeichert.{{clipboardNote}}",
+    "phraseSaveShared": "Das Systemmenü zum Teilen ist geöffnet. Wähle Dateien oder einen Cloud-Speicher, um die Phrase zu sichern.{{clipboardNote}}",
+    "phraseSaveDownloaded": "Download angefordert. Wenn keine Datei erscheint, kopiere die Phrase über die Schaltfläche oben — die Wörter werden auch auf dem Bildschirm angezeigt.{{clipboardNote}}",
+    "phraseSaveCancelled": "Speichern abgebrochen. Die Phrase bleibt auf dem Bildschirm — kopiere sie über die Schaltfläche oben.{{clipboardNote}}",
+    "phraseSaveFailed": "Datei konnte nicht gespeichert werden. Kopiere die Phrase über die Schaltfläche oben — sie wird auch auf dem Bildschirm angezeigt.{{clipboardNote}}"
   },
   "legal": {
     "lastUpdated": "Zuletzt aktualisiert",
