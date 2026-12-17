@@ -1278,7 +1278,28 @@
     },
     "insertMode": "Inserisci, non inviare",
     "insertModeHint": "Tocca un adesivo per inserirlo nel campo di testo invece di inviarlo",
-    "packs": "Pacchetti di adesivi",
+    "packs": {
+      "animalsMemes": {
+        "name": "Animali e meme",
+        "description": "Animali carini e facce da meme"
+      },
+      "basicEmotions": {
+        "name": "Emozioni di base",
+        "description": "Espressioni facciali essenziali"
+      },
+      "holidays": {
+        "name": "Festività",
+        "description": "Temi festivi e stagionali"
+      },
+      "reactions": {
+        "name": "Reazioni",
+        "description": "Reazioni con gesti delle mani"
+      },
+      "workIt": {
+        "name": "Lavoro e IT",
+        "description": "Tecnologia, ufficio e produttività"
+      }
+    },
     "gifResults": "Risultati ricerca GIF",
     "noGifsFound": "Nessuna GIF trovata per \"{query}\"",
     "noGifsCategory": "Nessuna GIF in questa categoria",
