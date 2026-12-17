@@ -732,7 +732,18 @@
     "backupImportFailed": "Không thể nhập bản sao lưu",
     "totpSecretMissing": "Không có bí mật TOTP",
     "twoFactorActivated": "Đã bật xác thực hai yếu tố",
-    "invalidTotpCode": "Mã xác thực không hợp lệ"
+    "invalidTotpCode": "Mã xác thực không hợp lệ",
+    "exportPassphraseHint": "Nhập cụm mật khẩu để mã hóa tệp sao lưu.",
+    "importPassphraseHint": "Chọn tệp .nova-backup và nhập cụm mật khẩu khôi phục.",
+    "cloudBlobReady": "Bản sao lưu đám mây đã sẵn sàng ({{size}} KB)",
+    "cloudEndpointOptional": "Điểm cuối đám mây (không bắt buộc)",
+    "bearerTokenOptional": "Mã thông báo Bearer (không bắt buộc, chỉ lưu trong bộ nhớ)",
+    "bearerToken": "Mã thông báo Bearer",
+    "cloudBackupPrivacyNote": "Chỉ tệp .nova-backup đã mã hóa được tải lên. Khóa vẫn ở trên thiết bị này.",
+    "downloading": "Đang tải xuống…",
+    "downloadFromCloud": "Tải xuống từ đám mây",
+    "backupUploadedInstead": "Bản sao lưu sẽ được tải lên thay vì lưu cục bộ.",
+    "processing": "Đang xử lý…"
   },
   "profile": {
     "title": "Hồ sơ",
