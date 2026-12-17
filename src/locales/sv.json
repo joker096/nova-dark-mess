@@ -558,7 +558,11 @@
     "vivid": "Livfull",
     "savedBrowser": "Sparas mellan webbläsarsessioner",
     "resetDefault": "Återställ standard",
-    "locked": "Låst"
+    "locked": "Låst",
+    "livePreview": "Liveförhandsvisning",
+    "active": "Aktiv",
+    "sampleIncoming": "Det låter bra, vi ses klockan 19!",
+    "sampleOutgoing": "Toppen! Vi ses 🙌"
   },
   "settings": {
     "biometricUnlock": "Upplåsning med fingeravtryck",
