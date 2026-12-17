@@ -173,7 +173,8 @@
     "harassment": "Harassment",
     "illegalContent": "Illegal content",
     "messages": "messages",
-    "sticker": "sticker"
+    "sticker": "sticker",
+    "unknown": "Unknown"
   },
   "channels": "Channels",
   "chats": {
@@ -821,7 +822,8 @@
     "reactionAdded": "Reacted {{emoji}}",
     "messageScheduled": "Message scheduled ({{time}})",
     "translatedTo": "Translated to {{language}}",
-    "downloadStarted": "Download started"
+    "downloadStarted": "Download started",
+    "threadMessageFrom": "Thread message from {{name}}"
   },
   "stories": {
     "title": "Stories",
