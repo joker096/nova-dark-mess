@@ -948,7 +948,9 @@
     "noMediaMatches": "Aucun résultat pour « {{query}} »",
     "sharedMediaEmptyHint": "Les photos et vidéos partagées dans cette conversation apparaîtront ici",
     "mediaItemCount": "Total : {{count}}",
-    "openMedia": "Ouvrir {{type}} {{index}} : {{caption}}"
+    "openMedia": "Ouvrir {{type}} {{index}} : {{caption}}",
+    "realTimeMatch": "Correspondance en temps réel",
+    "foundInMessage": "Trouvé dans le message :"
   },
   "analytics": {
     "title": "Tableau de bord d'analyse",
@@ -1435,7 +1437,9 @@
     "doubleClickReset": "Double-cliquer pour réinitialiser",
     "escapeClose": "Esc pour fermer",
     "photos": "Photos",
-    "videos": "Vidéos"
+    "videos": "Vidéos",
+    "noResults": "Aucun résultat trouvé",
+    "quickActions": "Actions rapides"
   },
   "meshMap": {
     "title": "Carte de maillage",
