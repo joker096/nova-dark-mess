@@ -749,7 +749,14 @@
     "insertEmoji": "Insert {{emoji}}",
     "selectionActions": "Text selection actions",
     "messagesSelected": "{{count}} messages selected",
-    "tapMessagesToSelect": "Tap messages to select or deselect"
+    "tapMessagesToSelect": "Tap messages to select or deselect",
+    "searchWord": "Word:",
+    "matchPosition": "{{current}} of {{total}} matches",
+    "filteredView": "Filtered view",
+    "conversationStream": "In conversation stream",
+    "sendNow": "Send Now",
+    "sentScheduledNow": "Sent scheduled message now",
+    "scheduledMessagesCancelled": "Scheduled messages cancelled"
   },
   "stories": {
     "title": "Stories",
