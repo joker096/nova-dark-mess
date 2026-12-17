@@ -1725,7 +1725,18 @@
     "catalog": {
       "movieCatalog": {
         "name": "Movie Catalog 🎬",
-        "description": "Free movie catalog with streaming links. Search, browse genres, and watch movies online."
+        "description": "Free movie catalog with streaming links. Search, browse genres, and watch movies online.",
+        "commands": {
+          "start": "Open main menu with categories",
+          "popular": "Show popular movies",
+          "genres": "Browse by genre",
+          "search": "Search movies by title",
+          "random": "Get a random movie recommendation",
+          "watchlist": "Show your saved movies",
+          "history": "Show recently viewed movies",
+          "faq": "Browse movie catalog help and FAQ",
+          "help": "Show help and commands"
+        }
       },
       "novaFather": {
         "name": "NovaFather 🤖",
