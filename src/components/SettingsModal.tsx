@@ -3065,7 +3065,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <div className="p-4 space-y-4">
               <div>
                 <p className="text-[13px] font-semibold text-[var(--nova-text-primary)]">{botDisplayName(installingBot.manifest)}</p>
-                <p className="text-[10px] text-[var(--nova-text-muted)] mt-0.5">@{installingBot.manifest.username}</p>\n                {botDisplayDescription(installingBot.manifest) && <p className="text-[11px] text-[var(--nova-text-secondary)] mt-1">{botDisplayDescription(installingBot.manifest)}</p>}
+                <p className="text-[10px] text-[var(--nova-text-muted)] mt-0.5">@{installingBot.manifest.username}</p>
+                {botDisplayDescription(installingBot.manifest) && <p className="text-[11px] text-[var(--nova-text-secondary)] mt-1">{botDisplayDescription(installingBot.manifest)}</p>}
               </div>
               <div className="space-y-2">
                 <p className="text-[11px] font-medium text-[var(--nova-text-secondary)]">{t('bot.permissionsRequired')}</p>
