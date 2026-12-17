@@ -134,7 +134,20 @@
       },
       "novaFather": {
         "name": "NovaFather 🤖",
-        "description": "Officiële bot voor het maken en beheren van Nova-bots."
+        "description": "Officiële bot voor het maken en beheren van Nova-bots.",
+        "commands": {
+          "start": "Toon het hoofdmenu en de opdrachten",
+          "newbot": "Maak een nieuwe lokale bot (L1)",
+          "mybots": "Toon je bots",
+          "token": "Beheer bot-tokens (L3)",
+          "revoke": "Trek een token in",
+          "setwebhook": "Stel de webhook-URL voor een bot in (L3)",
+          "deletewebhook": "Verwijder de webhook van een bot",
+          "setgateway": "Koppel een L2/L3-gateway-URL aan een bot",
+          "setcommands": "Stel de opdrachtenlijst van de bot in",
+          "setdescription": "Stel de botbeschrijving in",
+          "help": "Toon hulp en opdrachtenoverzicht"
+        }
       },
       "echo": {
         "name": "Echo Bot",
