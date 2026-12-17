@@ -111,7 +111,8 @@
     "installFileDesc": "Yüklemek için bir bot manifest JSON dosyası seç.",
     "chooseFile": "Manifest dosyası seç",
     "continueInstall": "Yüklemeye devam et",
-    "localDefaultName": "Yerel Bot"
+    "localDefaultName": "Yerel Bot",
+    "commands": "Bot komutları"
   },
   "moderation": {
     "title": "Moderasyon ve itirazlar",
@@ -873,7 +874,15 @@
     "thisDevice": "This device",
     "newDevice": "New device",
     "scanQrWithCamera": "Scan QR with camera",
-    "stopCameraScan": "Stop camera scan"
+    "stopCameraScan": "Stop camera scan",
+    "avatarSaveFailed": "Fotoğraf kaydedilemedi.",
+    "avatarChooseImage": "Bir görüntü dosyası seçin.",
+    "avatarProcessing": "Fotoğraf hazırlanıyor…",
+    "saveFailed": "Değişiklikler kaydedilemedi.",
+    "viewAvatar": "Profil fotoğrafını görüntüle",
+    "noFiles": "Paylaşılan dosya yok",
+    "noLinks": "Paylaşılan bağlantı yok",
+    "noVoice": "Sesli mesaj yok"
   },
   "stories": {
     "title": "Hikayeler",
@@ -1090,7 +1099,14 @@
     "mediaItemCount": "Toplam: {{count}}",
     "openMedia": "{{type}} {{index}} öğesini aç: {{caption}}",
     "realTimeMatch": "Gerçek zamanlı eşleşme",
-    "foundInMessage": "Mesajda bulundu:"
+    "foundInMessage": "Mesajda bulundu:",
+    "draft": "Taslak",
+    "addByFingerprint": "Parmak izi veya bağlantıyla ekle",
+    "fingerprintOrLink": "Bir Nova parmak izi veya davet bağlantısı yapıştır",
+    "openDirectChat": "Kişisel sohbeti aç",
+    "fileUnavailableOnDevice": "Dosya bu cihazda mevcut değil",
+    "jumpToLatest": "En son mesaja git",
+    "clickToJump": "Gitmek için tıkla"
   },
   "analytics": {
     "title": "Analitik Paneli",
@@ -1306,7 +1322,8 @@
     "adminRole": "Administrator",
     "demote": "Demote",
     "addAdmin": "Add",
-    "addAdminPlaceholder": "User ID or @username"
+    "addAdminPlaceholder": "User ID or @username",
+    "subscribersCompact": "{{value}} abone"
   },
   "chats": {
     "joinRequestNotice": "{{who}} katılmak istiyor",
@@ -1358,7 +1375,8 @@
     "swipeHintDismiss": "Got it",
     "folderEmpty": "Bu klasörde henüz sohbet yok",
     "folderEmptySubtitle": "Buraya bir sohbet taşıyın veya yeni bir sohbet başlatın.",
-    "manageFolderChats": "Klasör sohbetlerini yönet"
+    "manageFolderChats": "Klasör sohbetlerini yönet",
+    "newAction": "Yeni işlem"
   },
   "common": {
     "unlockWithBiometric": "Parmak iziyle aç",
@@ -1567,5 +1585,44 @@
     "notificationLevel": "Level: {{level}}",
     "noCustomFolders": "No custom folders yet",
     "createFolderFirst": "Create a folder first to configure its notifications"
+  },
+  "actions": {
+    "unarchive": "Arşivden çıkar",
+    "archive": "Sohbeti arşivle",
+    "unpin": "Sohbet sabitlemesini kaldır",
+    "pin": "Sohbeti sabitle"
+  },
+  "contacts": {
+    "import": "VCF içe aktar"
+  },
+  "voiceMessage": "Sesli mesaj · {{duration}} sn",
+  "group": {
+    "settings": "Grup ayarları",
+    "create": "Grup oluştur",
+    "members": "Üyeler",
+    "manage": "Yönet",
+    "name": "Grup adı",
+    "relayUrl": "Aktarma URL'si",
+    "addMember": "Üye ekle",
+    "you": "Sen",
+    "admin": "Yönetici",
+    "removeMember": "Üyeyi kaldır",
+    "session": "Grup oturumu",
+    "rotateKey": "Anahtarı döndür",
+    "sendTestMessage": "Test mesajı gönder",
+    "dangerZone": "Tehlikeli bölge",
+    "confirmDelete": "Bu grup silinsin mi? Bu işlem geri alınamaz.",
+    "deleteGroup": "Grubu sil",
+    "exportImport": "Dışa aktar / İçe aktar",
+    "exportKey": "Grup verilerini kopyala",
+    "importPrompt": "İçe aktarmak için grup verilerini yapıştır",
+    "importKey": "Grup verilerini içe aktar",
+    "p2pNote": "Grup mesajları şifrelenir ve yapılandırılan aktarma sunucusu üzerinden üyelere iletilir.",
+    "creating": "Oluşturuluyor…",
+    "rotating": "Döndürülüyor…",
+    "testMessage": "Test mesajı",
+    "dataCopied": "Grup verileri panoya kopyalandı!",
+    "imported": "Grup içe aktarıldı!",
+    "invalidData": "Geçersiz grup verileri"
   }
 }
