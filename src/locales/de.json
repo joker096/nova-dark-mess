@@ -115,7 +115,21 @@
     "localDefaultName": "Lokaler Bot",
     "commands": "Bot-Befehle",
     "savePermissions": "Berechtigungen speichern",
-    "callbackAction": "Sendet: {{action}}"
+    "callbackAction": "Sendet: {{action}}",
+    "catalog": {
+      "movieCatalog": {
+        "name": "Filmkatalog 🎬",
+        "description": "Kostenloser Filmkatalog mit Streaming-Links. Filme suchen, Genres durchsuchen und online ansehen."
+      },
+      "novaFather": {
+        "name": "NovaFather 🤖",
+        "description": "Offizieller Bot zum Erstellen und Verwalten von Nova-Bots."
+      },
+      "echo": {
+        "name": "Echo-Bot",
+        "description": "Sendet jede Nachricht zurück. /start zeigt die Tastatur."
+      }
+    }
   },
   "moderation": {
     "title": "Moderation und Einsprüche",
