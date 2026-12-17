@@ -1623,9 +1623,9 @@
     "tagline": "Mensagens seguras e bonitas"
   },
   "botReports": {
-    "empty": "You have not reported any bots yet",
-    "submitted": "Thanks, your report was saved on this device",
-    "oneDay": "Last 24 hours"
+    "empty": "Você ainda não denunciou nenhum bot",
+    "submitted": "Obrigado, sua denúncia foi salva neste dispositivo",
+    "oneDay": "Últimas 24 horas"
   },
   "foldersObj": {
     "title": "Pastas de conversas",
