@@ -1618,7 +1618,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                       onClick={(e) => { e.stopPropagation(); resetSwipe(); }}
                       className="w-10 h-10 rounded-full bg-red-500/20 hover:bg-red-500/30 flex items-center justify-center text-red-400 transition cursor-pointer"
                       aria-label={t('common.delete', { defaultValue: 'Delete' })}
-                      title="Delete"
+                      title={t('common.delete')}
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -1627,7 +1627,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                       onClick={(e) => { e.stopPropagation(); resetSwipe(); }}
                       className="w-10 h-10 rounded-full bg-gray-500/20 hover:bg-gray-500/30 flex items-center justify-center text-gray-400 transition cursor-pointer"
                       aria-label={t('common.mute', { defaultValue: 'Mute' })}
-                      title="Mute"
+                      title={t('common.mute')}
                     >
                       <VolumeX className="w-4 h-4" />
                     </button>
