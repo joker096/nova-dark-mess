@@ -151,7 +151,11 @@
       },
       "echo": {
         "name": "Bot Gema",
-        "description": "Mengirimkan kembali setiap pesan. /start menampilkan papan tombol."
+        "description": "Mengirimkan kembali setiap pesan. /start menampilkan papan tombol.",
+        "commands": {
+          "start": "Tampilkan papan tombol Echo",
+          "help": "Apa yang bisa dilakukan bot ini?"
+        }
       }
     }
   },
