@@ -194,7 +194,8 @@
     "howStep2": "Một người điều hành xem xét nó; những trường hợp khẩn cấp được ưu tiên.",
     "howStep3": "Bạn có thể khiếu nại lệnh trừng phạt một lần, trong ứng dụng mà không cần email.",
     "noIdentityNote": "Mess&Anger không bao giờ yêu cầu điện thoại, email hoặc ID để kiểm duyệt. Các biện pháp trừng phạt áp dụng cho khóa bí danh, không phải danh tính hợp pháp.",
-    "footer": "Các cuộc trò chuyện được mã hóa hai đầu không bao giờ được quét."
+    "footer": "Các cuộc trò chuyện được mã hóa hai đầu không bao giờ được quét.",
+    "appealClosedBody": "Thời hạn kháng nghị cho trường hợp này đã kết thúc."
   },
   "ads": {
     "label": "Quảng cáo",
@@ -1160,7 +1161,10 @@
     "sendNow": "Gửi ngay",
     "sentScheduledNow": "Đã gửi tin nhắn theo lịch ngay bây giờ",
     "scheduledMessagesCancelled": "Đã hủy các tin nhắn đã lên lịch",
-    "replyCancelled": "Đã hủy trả lời"
+    "replyCancelled": "Đã hủy trả lời",
+    "noThreadMessages": "Chưa có tin nhắn trong chuỗi này",
+    "noThreadMessagesDesc": "Các tin nhắn trả lời sẽ xuất hiện tại đây",
+    "threadMessages": "Tin nhắn trong chuỗi"
   },
   "analytics": {
     "title": "Bảng điều khiển phân tích",
@@ -1377,7 +1381,14 @@
     "demote": "Demote",
     "addAdmin": "Add",
     "addAdminPlaceholder": "User ID or @username",
-    "subscribersCompact": "{{value}} người đăng ký"
+    "subscribersCompact": "{{value}} người đăng ký",
+    "postPinned": "Đã ghim bài đăng",
+    "postUnpinned": "Đã bỏ ghim bài đăng",
+    "replyPreviewTitle": "Trả lời bài đăng",
+    "replyingTo": "Trả lời",
+    "post": "bài đăng",
+    "adminDemoted": "Đã xóa quản trị viên kênh",
+    "adminAdded": "Đã thêm quản trị viên kênh"
   },
   "chats": {
     "joinRequestNotice": "{{who}} muốn tham gia",
@@ -1575,7 +1586,9 @@
     "quickActions": "Thao tác nhanh",
     "spam": "Spam",
     "harassment": "Quấy rối",
-    "illegalContent": "Nội dung bất hợp pháp"
+    "illegalContent": "Nội dung bất hợp pháp",
+    "messages": "tin nhắn",
+    "sticker": "nhãn dán"
   },
   "meshMap": {
     "title": "Bản đồ Mesh",
