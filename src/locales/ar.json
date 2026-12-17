@@ -111,7 +111,8 @@
     "installFileDesc": "اختر ملف JSON لبيان الروبوت لتثبيته.",
     "chooseFile": "اختيار ملف البيان",
     "continueInstall": "متابعة التثبيت",
-    "localDefaultName": "روبوت محلي"
+    "localDefaultName": "روبوت محلي",
+    "commands": "أوامر الروبوت"
   },
   "moderation": {
     "title": "الإشراف والاستئناف",
@@ -877,7 +878,15 @@
     "thisDevice": "This device",
     "newDevice": "New device",
     "scanQrWithCamera": "Scan QR with camera",
-    "stopCameraScan": "Stop camera scan"
+    "stopCameraScan": "Stop camera scan",
+    "avatarSaveFailed": "تعذّر حفظ الصورة.",
+    "avatarChooseImage": "اختر ملف صورة.",
+    "avatarProcessing": "جارٍ تجهيز الصورة…",
+    "saveFailed": "تعذّر حفظ التغييرات.",
+    "viewAvatar": "عرض صورة الملف الشخصي",
+    "noFiles": "لا توجد ملفات مشتركة",
+    "noLinks": "لا توجد روابط مشتركة",
+    "noVoice": "لا توجد رسائل صوتية"
   },
   "stories": {
     "title": "القصص",
@@ -1094,7 +1103,14 @@
     "mediaItemCount": "الإجمالي: {{count}}",
     "openMedia": "افتح {{type}} {{index}}: {{caption}}",
     "realTimeMatch": "تطابق مباشر",
-    "foundInMessage": "تم العثور عليه في الرسالة:"
+    "foundInMessage": "تم العثور عليه في الرسالة:",
+    "draft": "مسودة",
+    "addByFingerprint": "إضافة باستخدام البصمة أو الرابط",
+    "fingerprintOrLink": "الصق بصمة Nova أو رابط الدعوة",
+    "openDirectChat": "فتح محادثة شخصية",
+    "fileUnavailableOnDevice": "الملف غير متاح على هذا الجهاز",
+    "jumpToLatest": "الانتقال إلى أحدث رسالة",
+    "clickToJump": "انقر للانتقال"
   },
   "analytics": {
     "title": "لوحة التحليلات",
@@ -1318,7 +1334,8 @@
     "adminRole": "Administrator",
     "demote": "Demote",
     "addAdmin": "Add",
-    "addAdminPlaceholder": "User ID or @username"
+    "addAdminPlaceholder": "User ID or @username",
+    "subscribersCompact": "{{value}} مشترك"
   },
   "chats": {
     "joinRequestNotice": "{{who}} يريد الانضمام",
@@ -1370,7 +1387,8 @@
     "swipeHintDismiss": "Got it",
     "folderEmpty": "لا توجد محادثات في هذا المجلد",
     "folderEmptySubtitle": "انقل محادثة إلى هنا أو ابدأ محادثة جديدة.",
-    "manageFolderChats": "إدارة محادثات المجلد"
+    "manageFolderChats": "إدارة محادثات المجلد",
+    "newAction": "إجراء جديد"
   },
   "common": {
     "unlockWithBiometric": "فتح ببصمة الإصبع",
@@ -1579,5 +1597,44 @@
     "notificationLevel": "Level: {{level}}",
     "noCustomFolders": "No custom folders yet",
     "createFolderFirst": "Create a folder first to configure its notifications"
+  },
+  "actions": {
+    "unarchive": "إلغاء أرشفة المحادثة",
+    "archive": "أرشفة المحادثة",
+    "unpin": "إلغاء تثبيت المحادثة",
+    "pin": "تثبيت المحادثة"
+  },
+  "contacts": {
+    "import": "استيراد VCF"
+  },
+  "voiceMessage": "رسالة صوتية · {{duration}} ثانية",
+  "group": {
+    "settings": "إعدادات المجموعة",
+    "create": "إنشاء مجموعة",
+    "members": "الأعضاء",
+    "manage": "إدارة",
+    "name": "اسم المجموعة",
+    "relayUrl": "عنوان URL للترحيل",
+    "addMember": "إضافة عضو",
+    "you": "أنت",
+    "admin": "مشرف",
+    "removeMember": "إزالة عضو",
+    "session": "جلسة المجموعة",
+    "rotateKey": "تدوير المفتاح",
+    "sendTestMessage": "إرسال رسالة اختبار",
+    "dangerZone": "منطقة الخطر",
+    "confirmDelete": "هل تريد حذف هذه المجموعة؟ لا يمكن التراجع عن هذا الإجراء.",
+    "deleteGroup": "حذف المجموعة",
+    "exportImport": "تصدير / استيراد",
+    "exportKey": "نسخ بيانات المجموعة",
+    "importPrompt": "الصق بيانات المجموعة لاستيرادها",
+    "importKey": "استيراد بيانات المجموعة",
+    "p2pNote": "تُشفّر رسائل المجموعة وتُرسل إلى الأعضاء عبر مرحّل البيانات المُعدّ.",
+    "creating": "جارٍ الإنشاء…",
+    "rotating": "جارٍ التدوير…",
+    "testMessage": "رسالة اختبار",
+    "dataCopied": "تم نسخ بيانات المجموعة إلى الحافظة!",
+    "imported": "تم استيراد المجموعة!",
+    "invalidData": "بيانات المجموعة غير صالحة"
   }
 }
