@@ -1388,7 +1388,9 @@
     "replyingTo": "Trả lời",
     "post": "bài đăng",
     "adminDemoted": "Đã xóa quản trị viên kênh",
-    "adminAdded": "Đã thêm quản trị viên kênh"
+    "adminAdded": "Đã thêm quản trị viên kênh",
+    "notificationsEnabled": "Đã bật thông báo kênh",
+    "notificationsDisabled": "Đã tắt thông báo kênh"
   },
   "chats": {
     "joinRequestNotice": "{{who}} muốn tham gia",
