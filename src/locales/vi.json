@@ -926,7 +926,9 @@
     "qrCode": "Mã QR",
     "qrUnavailable": "Mã QR không khả dụng. Hãy đóng và thử lại.",
     "scanToAdd": "Quét để thêm {{nickname}} vào danh bạ",
-    "qrHeading": "Mã QR của {{name}}"
+    "qrHeading": "Mã QR của {{name}}",
+    "phoneRevealHint": "Nhấp đúp để hiện số",
+    "phoneHideHint": "Nhấp đúp để ẩn số"
   },
   "stories": {
     "title": "Truyện",
