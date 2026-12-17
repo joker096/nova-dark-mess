@@ -1649,7 +1649,19 @@
     "testMessage": "Message de test",
     "dataCopied": "Données du groupe copiées dans le presse-papiers !",
     "imported": "Groupe importé !",
-    "invalidData": "Données du groupe invalides"
+    "invalidData": "Données du groupe invalides",
+    "minMembersAndName": "Ajoutez un nom au groupe et au moins deux membres.",
+    "created": "Groupe « {{name}} » créé.",
+    "keysDistributionFailed": "Impossible de distribuer les clés à {{count}} membres.",
+    "createdAndDistributed": "Groupe créé ; clés distribuées à {{count}} membres.",
+    "createFailed": "Impossible de créer le groupe. Réessayez.",
+    "memberRemovedAndKeyRotated": "Membre supprimé et clé renouvelée.",
+    "removeMemberFailed": "Impossible de supprimer le membre. Réessayez.",
+    "messageSent": "Message envoyé.",
+    "sendFailed": "Impossible d’envoyer le message. Réessayez.",
+    "keyRotated": "Clé renouvelée et distribuée à {{count}} membres.",
+    "rotateFailed": "Impossible de renouveler la clé du groupe. Réessayez.",
+    "newMember": "Nouveau membre"
   },
   "miniApp": {
     "label": "Mini-app",
