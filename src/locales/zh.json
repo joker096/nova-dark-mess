@@ -887,7 +887,9 @@
     "deviceLinkCopyReplyManually": "请手动复制回复代码",
     "deviceLinkCopyReply": "复制回复代码",
     "deviceLinkSyncHistory": "同步历史记录",
-    "compareSafetyNumber": "将此安全号码与联系人的安全号码进行比较："
+    "compareSafetyNumber": "将此安全号码与联系人的安全号码进行比较：",
+    "safetyMatch": "匹配",
+    "safetyMismatch": "不匹配"
   },
   "stories": {
     "title": "故事",
