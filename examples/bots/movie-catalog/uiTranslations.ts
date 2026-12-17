@@ -754,3 +754,8 @@ export function getMovieCatalogUiText(key: UiKey, language: string, values: UiVa
 export function getMovieCatalogUiLanguages(): string[] {
   return Object.keys(UI_COPY);
 }
+
+export function getMovieCatalogUiTranslationCount(language: string): number {
+  const locale = (language || 'en').split('-')[0].toLowerCase();
+  return UI_COPY[locale]?.length ?? 0;
+}
