@@ -1623,9 +1623,9 @@
     "tagline": "Trò chuyện an toàn & đẹp"
   },
   "botReports": {
-    "empty": "You have not reported any bots yet",
-    "submitted": "Thanks, your report was saved on this device",
-    "oneDay": "Last 24 hours"
+    "empty": "Bạn chưa báo cáo bot nào",
+    "submitted": "Cảm ơn, báo cáo của bạn đã được lưu trên thiết bị này",
+    "oneDay": "24 giờ qua"
   },
   "foldersObj": {
     "title": "Thư mục trò chuyện",
