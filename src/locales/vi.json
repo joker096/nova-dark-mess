@@ -267,7 +267,15 @@
     "phraseCheckPrompt": "Chọn từ số {{position}}",
     "phraseCheckWrong": "Sai từ. Hãy kiểm tra lại cụm từ đã ghi và thử lại.",
     "backupReminder": "Bạn chưa lưu bản sao lưu. Nếu mất điện thoại, các cuộc trò chuyện chỉ lưu trên thiết bị này sẽ không thể khôi phục.",
-    "backupNow": "Tạo bản sao lưu"
+    "backupNow": "Tạo bản sao lưu",
+    "recoveryPhraseTitle": "Mess&Anger — cụm từ khôi phục",
+    "recoveryPhraseOfflineWarning": "Bất kỳ ai có những từ này đều có thể khôi phục tài khoản. Hãy giữ tệp này ngoại tuyến.",
+    "phraseCopiedToClipboard": " Cụm từ cũng đã được sao chép vào bộ nhớ tạm.",
+    "phraseSaveSaved": "Đã lưu tệp.{{clipboardNote}}",
+    "phraseSaveShared": "Menu chia sẻ của hệ thống đã mở. Chọn Tệp hoặc bộ nhớ đám mây để lưu cụm từ.{{clipboardNote}}",
+    "phraseSaveDownloaded": "Đã yêu cầu tải xuống. Nếu không thấy tệp, hãy sao chép cụm từ bằng nút ở trên — các từ cũng hiển thị trên màn hình.{{clipboardNote}}",
+    "phraseSaveCancelled": "Đã hủy lưu. Cụm từ vẫn hiển thị trên màn hình — hãy sao chép bằng nút ở trên.{{clipboardNote}}",
+    "phraseSaveFailed": "Không thể lưu tệp. Hãy sao chép cụm từ bằng nút ở trên — cụm từ cũng hiển thị trên màn hình.{{clipboardNote}}"
   },
   "legal": {
     "lastUpdated": "Cập nhật",
