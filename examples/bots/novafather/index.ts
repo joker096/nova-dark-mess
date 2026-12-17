@@ -18,7 +18,7 @@
 
 import type { BotContext, BotModule, InstalledBot } from '../../../src/lib/bots/runtime';
 import { novafatherManifest } from './manifest';
-import { getNovaFatherUiText as ui } from './uiTranslations';
+import { getNovaFatherOperationErrorText, getNovaFatherUiText as ui } from './uiTranslations';
 
 export const manifest = novafatherManifest;
 
@@ -138,10 +138,7 @@ function formatHelp(lang: string = 'en'): string { return ui('helpText', lang); 
 
 function getLocalizedOperationError(error: unknown, lang: string): string {
   const rawMessage = error instanceof Error ? error.message : '';
-  if (rawMessage.startsWith('Username must')) return ui('usernameInvalid', lang);
-  if (rawMessage === 'A bot needs an entry module') return ui('entryPointRequired', lang);
-  if (rawMessage.startsWith('Bot not installed:')) return ui('notFound', lang);
-  return ui('operationFailed', lang);
+  return getNovaFatherOperationErrorText(rawMessage, lang);
 }
 
 const novafatherBot: BotModule = {
