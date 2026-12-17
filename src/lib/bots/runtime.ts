@@ -42,6 +42,8 @@ export interface InstalledBot {
   manifest: BotManifest;
   /** Permissions explicitly granted by the user at install (or re-consent). */
   grantedPermissions: BotPermission[];
+  /** Permissions explicitly revoked by the user; do not re-prompt on every settings visit. */
+  deniedPermissions?: BotPermission[];
   installedAt: number;
   /** False when the user disabled the bot without uninstalling it. */
   enabled: boolean;
@@ -116,7 +118,10 @@ export class EncryptedBotStorage implements BotStorage {
         typeof b === 'object' &&
         isValidBotManifest((b as InstalledBot).manifest) &&
         Array.isArray((b as InstalledBot).grantedPermissions) &&
-        (b as InstalledBot).grantedPermissions.every((p) => (ALL_BOT_PERMISSIONS as readonly string[]).includes(p)),
+        (b as InstalledBot).grantedPermissions.every((p) => (ALL_BOT_PERMISSIONS as readonly string[]).includes(p)) &&
+        ((b as InstalledBot).deniedPermissions === undefined ||
+          (Array.isArray((b as InstalledBot).deniedPermissions) &&
+            (b as InstalledBot).deniedPermissions!.every((p) => (ALL_BOT_PERMISSIONS as readonly string[]).includes(p)))),
       );
       return { bots };
     } catch {
@@ -192,6 +197,7 @@ export async function grantAdditionalPermissions(
   );
   if (invalid) throw new BotInstallError(`Permission was not requested by this bot: ${invalid}`);
   bot.grantedPermissions = [...new Set([...bot.grantedPermissions, ...newPermissions])];
+  bot.deniedPermissions = (bot.deniedPermissions ?? []).filter((p) => !newPermissions.includes(p));
   await storage.save(registry);
   return bot;
 }
@@ -206,6 +212,9 @@ export async function revokeBotPermission(
   const bot = registry.bots.find((b) => b.manifest.id === botId);
   if (!bot) throw new BotInstallError(`Bot not installed: ${botId}`);
   bot.grantedPermissions = bot.grantedPermissions.filter((granted) => granted !== permission);
+  if (bot.manifest.requestedPermissions.includes(permission)) {
+    bot.deniedPermissions = [...new Set([...(bot.deniedPermissions ?? []), permission])];
+  }
   await storage.save(registry);
   return bot;
 }
@@ -276,7 +285,9 @@ export async function setPeerFingerprint(
 }
 
 export function pendingConsent(installed: InstalledBot): BotPermission[] {
-  return permissionsChanged(installed.grantedPermissions, installed.manifest.requestedPermissions);
+  const denied = new Set(installed.deniedPermissions ?? []);
+  return permissionsChanged(installed.grantedPermissions, installed.manifest.requestedPermissions)
+    .filter((permission) => !denied.has(permission));
 }
 
 // ---------------------------------------------------------------------------
