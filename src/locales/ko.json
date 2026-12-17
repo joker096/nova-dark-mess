@@ -938,7 +938,14 @@
     "userTyping": "{{name}}님이 입력 중입니다",
     "selectDeselectHint": "메시지를 탭하여 선택하거나 선택을 해제하세요",
     "attachmentReadyToSend": "메시지와 함께 보낼 준비가 되었습니다",
-    "thread": "스레드"
+    "thread": "스레드",
+    "sharedMediaSummary": "{{name}}님과 공유한 사진 및 동영상 {{count}}개",
+    "filterMediaPlaceholder": "캡션 또는 메시지로 필터링…",
+    "noMediaFound": "미디어를 찾을 수 없습니다",
+    "noMediaMatches": "“{{query}}”에 대한 결과가 없습니다",
+    "sharedMediaEmptyHint": "이 대화에서 공유한 사진과 동영상이 여기에 표시됩니다",
+    "mediaItemCount": "전체: {{count}}",
+    "openMedia": "{{type}} {{index}} 열기: {{caption}}"
   },
   "analytics": {
     "title": "분석 대시보드",
@@ -1423,7 +1430,9 @@
     "navigate": "← → 탐색",
     "scrollToZoom": "스크롤하여 확대",
     "doubleClickReset": "두 번 클릭하여 재설정",
-    "escapeClose": "Esc를 눌러 닫기"
+    "escapeClose": "Esc를 눌러 닫기",
+    "photos": "사진",
+    "videos": "동영상"
   },
   "meshMap": {
     "title": "메쉬 맵",
