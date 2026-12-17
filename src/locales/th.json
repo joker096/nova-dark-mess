@@ -993,7 +993,9 @@
     "deviceLinkCopyReplyManually": "คัดลอกรหัสตอบกลับด้วยตนเอง",
     "deviceLinkCopyReply": "คัดลอกรหัสตอบกลับ",
     "deviceLinkSyncHistory": "ซิงค์ประวัติการสนทนา",
-    "compareSafetyNumber": "เปรียบเทียบหมายเลขความปลอดภัยนี้กับหมายเลขของผู้ติดต่อ:"
+    "compareSafetyNumber": "เปรียบเทียบหมายเลขความปลอดภัยนี้กับหมายเลขของผู้ติดต่อ:",
+    "safetyMatch": "ตรงกัน",
+    "safetyMismatch": "ไม่ตรงกัน"
   },
   "stories": {
     "title": "สตอรี่",
