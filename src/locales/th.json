@@ -677,7 +677,7 @@
     "webrtcRelayOnlyHint": "ส่งสื่อของการโทรผ่านรีเลย์เพื่อไม่ให้อีกฝ่ายเห็นที่อยู่ IP ของคุณ ต้องมีเซิร์ฟเวอร์ TURN ของตัวเอง หากไม่มีการโทรอาจเชื่อมต่อไม่ได้",
     "anonymity": "การไม่เปิดเผยตัวตน",
     "multiRelay": "Multi-relay",
-    "multiRelayHint": "Use multiple relays for better privacy",
+    "multiRelayHint": "กระจายการรับส่งข้อมูลผ่านรีเลย์หลายตัวเพื่อเพิ่มความเป็นส่วนตัว.",
     "relayEndpoints": "จุดรีเลย์",
     "addRelay": "เพิ่มรีเลย์",
     "removeRelay": "Remove relay",
@@ -896,7 +896,8 @@
     "coverTrafficActive": "ทราฟฟิกพรางตัวทำงานอยู่ (แบตเตอรี่ {{battery}}%{{charging}})",
     "coverTrafficPaused": "หยุดทราฟฟิกพรางตัวเพื่อประหยัดแบตเตอรี่ชั่วคราว ({{battery}}%)",
     "chargingSuffix": ", กำลังชาร์จ",
-    "backupNow": "สำรองข้อมูลตอนนี้"
+    "backupNow": "สำรองข้อมูลตอนนี้",
+    "relayQueueRotationHint": "คิวจะสลับไปมาระหว่างรีเลย์ทุกสัปดาห์ เพื่อไม่ให้ผู้ให้บริการรายใดรายหนึ่งเห็นประวัติทั้งหมดของผู้ติดต่อ"
   },
   "profile": {
     "title": "โปรไฟล์",
@@ -1081,7 +1082,7 @@
     "files": "ไฟล์",
     "links": "ลิงก์",
     "voiceMessages": "คำสารเสียง",
-    "pinnedMessages": "คำสารที่ตรึง",
+    "pinnedMessages": "ข้อความที่ปักหมุด",
     "searchInChat": "ค้นหากการสนทนา",
     "noMessages": "ยังไม่มีคำสาร",
     "startConversation": "ทักทายเพื่อเริ่มบทสนทนา!",
