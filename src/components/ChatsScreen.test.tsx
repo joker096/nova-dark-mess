@@ -26,6 +26,7 @@ vi.mock('./GroupModal', () => ({
 
 const onOpenFolders = vi.fn();
 const onOpenProfile = vi.fn();
+const onOpenBots = vi.fn();
 
 const renderChats = (extra: Record<string, unknown> = {}) =>
   render(
@@ -34,6 +35,7 @@ const renderChats = (extra: Record<string, unknown> = {}) =>
       onOpenChannel={vi.fn()}
       onOpenProfile={onOpenProfile}
       onOpenFolders={onOpenFolders}
+      onOpenBots={onOpenBots}
       activeChatId={'katie'}
       activeNavTab={'chats'}
       {...extra}
@@ -81,19 +83,26 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     localStorage.removeItem('nova_read_chats_v1');
   });
 
-  it('renders four bottom-nav tabs with localized keys and moves analytics to settings', () => {
+  it('renders five bottom-nav tabs with localized keys and moves analytics to settings', () => {
     renderChats();
     expect(screen.getByRole('button', { name: 'chats.title' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'channels' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'folders' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'bot.title' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'settings.title' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'analytics.title' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'meshMap.title' })).toBeNull();
   });
 
+  it('opens bot management from the primary mobile navigation', () => {
+    renderChats();
+    fireEvent.click(screen.getByRole('button', { name: 'bot.title' }));
+    expect(onOpenBots).toHaveBeenCalledTimes(1);
+  });
+
   it('renders the mobile bottom navigation as icons only while keeping accessible names', () => {
     renderChats();
-    for (const label of ['chats.title', 'channels', 'folders', 'settings.title']) {
+    for (const label of ['chats.title', 'channels', 'folders', 'bot.title', 'settings.title']) {
       const button = screen.getByRole('button', { name: label });
       expect(button.textContent?.trim()).toBe('');
       expect(button.getAttribute('aria-label')).toBe(label);
