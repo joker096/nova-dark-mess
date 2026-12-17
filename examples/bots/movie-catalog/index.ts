@@ -6,6 +6,7 @@
 import type { BotContext, BotModule } from '../../../src/lib/bots/runtime';
 import { movieCatalogBotManifest } from './manifest';
 import { getMovieCatalogUiText as ui } from './uiTranslations';
+import { getMovieCatalogFaqText, getMovieCatalogGenreLabel } from './faqTranslations';
 
 export const manifest = movieCatalogBotManifest;
 
@@ -1071,7 +1072,8 @@ function createTranslatedFAQKeyboard(categoryId?: string, lang: string = 'en'): 
   const questions = FAQ_DATA.filter(f => f.category === categoryId);
 
   questions.forEach((faq, index) => {
-    const shortQ = faq.question.length > 40 ? faq.question.slice(0, 37) + '…' : faq.question;
+    const questionText = getMovieCatalogFaqText(FAQ_DATA.indexOf(faq), 'q', lang, faq.question);
+    const shortQ = questionText.length > 40 ? questionText.slice(0, 37) + '…' : questionText;
     keyboard.push([{ text: `❓ ${shortQ}`, callback_data: `faq_q:${categoryId}:${index}` }]);
   });
 
@@ -1082,7 +1084,10 @@ function createTranslatedFAQKeyboard(categoryId?: string, lang: string = 'en'): 
 
 function formatTranslatedFAQAnswer(faq: FAQEntry, categoryId: string, index: number, lang: string): string {
   const total = FAQ_DATA.filter(f => f.category === categoryId).length;
-  return `❓ <b>${faq.question}</b>\n\n${faq.answer}\n\n` +
+  const faqIndex = FAQ_DATA.indexOf(faq);
+  const question = getMovieCatalogFaqText(faqIndex, 'q', lang, faq.question);
+  const answer = getMovieCatalogFaqText(faqIndex, 'a', lang, faq.answer);
+  return `❓ <b>${question}</b>\n\n${answer}\n\n` +
     `<i>${ui('categoryLabel', lang, { category: getFAQCategoryLabel(categoryId, lang) })} · ${ui('questionCounter', lang, { index: String(index + 1), total: String(total) })}</i>`;
 }
 
@@ -1160,7 +1165,7 @@ function createTranslatedGenresKeyboard(page = 0, lang: string = 'en'): any[][] 
   const keyboard: any[][] = [];
   for (let i = 0; i < pageGenres.length; i += 2) {
     const row = pageGenres.slice(i, i + 2).map(g => ({
-      text: g,
+      text: getMovieCatalogGenreLabel(g, lang),
       callback_data: `genre:${g.toLowerCase()}`,
     }));
     keyboard.push(row);
@@ -1613,7 +1618,7 @@ const movieCatalogBot: BotModule = {
           const genre = data.split(':')[1];
           const movies = getMoviesByGenre(genre);
           if (movies.length === 0) {
-            await ctx.answerCallbackQuery(queryId, { text: ui('noMoviesForGenre', lang, { genre }), showAlert: true });
+            await ctx.answerCallbackQuery(queryId, { text: ui('noMoviesForGenre', lang, { genre: getMovieCatalogGenreLabel(genre, lang) }), showAlert: true });
             return;
           }
           const keyboard: any[][] = movies.map(m => [
@@ -1621,7 +1626,7 @@ const movieCatalogBot: BotModule = {
           ]);
           keyboard.push([{ text: t('main_menu', lang), callback_data: 'main_menu' }]);
           await ctx.editMessage(chat.id, messageId,
-            `🎭 <b>${ui('moviesByGenre', lang, { genre, count: String(movies.length) })}</b>`,
+            `🎭 <b>${ui('moviesByGenre', lang, { genre: getMovieCatalogGenreLabel(genre, lang), count: String(movies.length) })}</b>`,
             { keyboard }
           );
           await ctx.answerCallbackQuery(queryId);
