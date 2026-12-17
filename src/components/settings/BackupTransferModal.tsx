@@ -78,11 +78,11 @@ export const BackupTransferModal: React.FC<BackupTransferModalProps> = ({
         <div className="p-4 space-y-3">
           <p className="text-[11px] text-[var(--nova-text-muted)]">
             {isExport
-              ? 'Enter a passphrase to encrypt the backup file.'
-              : 'Select a .nova-backup file and enter the restore passphrase.'}
+              ? t('settings.exportPassphraseHint')
+              : t('settings.importPassphraseHint')}
           </p>
           <div className="space-y-2">
-            <label className="block text-[11px] font-medium text-[var(--nova-text-secondary)]">Passphrase</label>
+            <label className="block text-[11px] font-medium text-[var(--nova-text-secondary)]">{t('settings.drivePassphraseMin')}</label>
             <input
               type="password"
               value={isExport ? exportPassphrase : importPassphrase}
@@ -91,12 +91,12 @@ export const BackupTransferModal: React.FC<BackupTransferModalProps> = ({
                 : onImportPassphraseChange(event.target.value)}
               className="w-full bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] rounded-xl px-3 py-2 text-[12px] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition"
               placeholder="••••••••"
-              aria-label="Passphrase"
+              aria-label={t('settings.drivePassphraseMin')}
             />
           </div>
           {isImport && (
             <div className="space-y-2">
-              <label className="block text-[11px] font-medium text-[var(--nova-text-secondary)]">Backup file</label>
+              <label className="block text-[11px] font-medium text-[var(--nova-text-secondary)]">{t('common.file')}</label>
               <button
                 type="button"
                 onClick={() => (document.getElementById('backup-file-input') as HTMLInputElement | null)?.click()}
@@ -115,30 +115,30 @@ export const BackupTransferModal: React.FC<BackupTransferModalProps> = ({
               />
               {!importFile && importCloudBlob && (
                 <p className="text-[11px] text-[var(--nova-text-muted)]">
-                  Cloud blob ready ({Math.max(1, Math.round(importCloudBlob.size / 1024))} KB)
+                  {t('settings.cloudBlobReady', { size: Math.max(1, Math.round(importCloudBlob.size / 1024)) })}
                 </p>
               )}
             </div>
           )}
           <div className="space-y-2 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--fixed-white-2)] p-3">
-            <label className="block text-[11px] font-medium text-[var(--nova-text-secondary)]">Cloud endpoint (optional)</label>
+            <label className="block text-[11px] font-medium text-[var(--nova-text-secondary)]">{t('settings.cloudEndpointOptional')}</label>
             <input
               type="url"
               value={cloudUrl}
               onChange={(event) => onCloudUrlChange(event.target.value)}
               className="w-full bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] rounded-xl px-3 py-2 text-[12px] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition"
               placeholder="https://your-webdav.example/nova-latest.nova-backup"
-              aria-label="Cloud endpoint"
+              aria-label={t('settings.cloudEndpointOptional')}
             />
             <input
               type="password"
               value={cloudToken}
               onChange={(event) => onCloudTokenChange(event.target.value)}
               className="w-full bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] rounded-xl px-3 py-2 text-[12px] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition"
-              placeholder="Bearer token (optional, kept in memory)"
-              aria-label="Bearer token"
+              placeholder={t('settings.bearerTokenOptional')}
+              aria-label={t('settings.bearerToken')}
             />
-            <p className="text-[10px] text-[var(--nova-text-muted)]">Only the encrypted .nova-backup blob is uploaded. Keys stay on this device.</p>
+            <p className="text-[10px] text-[var(--nova-text-muted)]">{t('settings.cloudBackupPrivacyNote')}</p>
             {isImport && (
               <button
                 type="button"
@@ -151,12 +151,12 @@ export const BackupTransferModal: React.FC<BackupTransferModalProps> = ({
                 }`}
               >
                 <Download className="w-4 h-4" />
-                <span>{backupBusy ? 'Downloading...' : 'Download from cloud'}</span>
+                <span>{backupBusy ? t('settings.downloading') : t('settings.downloadFromCloud')}</span>
               </button>
             )}
           </div>
           {isExport && cloudUrl.trim() && (
-            <p className="text-[11px] text-[var(--nova-accent-color)]">The backup will be uploaded instead of saved locally.</p>
+            <p className="text-[11px] text-[var(--nova-accent-color)]">{t('settings.backupUploadedInstead')}</p>
           )}
           {backupMsg && (
             <div className={`rounded-xl px-3 py-2 text-[11px] text-[var(--nova-text-primary)] ${
@@ -174,7 +174,7 @@ export const BackupTransferModal: React.FC<BackupTransferModalProps> = ({
             onClick={onClose}
             className="flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--fixed-white-10)] transition cursor-pointer"
           >
-            Cancel
+            {t('common.cancel')}
           </button>
           <button
             type="button"
@@ -186,7 +186,7 @@ export const BackupTransferModal: React.FC<BackupTransferModalProps> = ({
                 : 'bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color, ff5f2e)] border border-[var(--nova-accent-color)]/30 shadow-md shadow-[var(--nova-accent-color)]/25'
             }`}
           >
-            {backupBusy ? 'Processing...' : isExport ? (cloudUrl.trim() ? 'Upload' : 'Export') : 'Import'}
+            {backupBusy ? t('settings.processing') : isExport ? (cloudUrl.trim() ? t('common.upload') : t('settings.exportBackup')) : t('settings.importBackup')}
           </button>
         </div>
       </div>
