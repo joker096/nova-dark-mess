@@ -1439,7 +1439,10 @@
     "photos": "รูปภาพ",
     "videos": "วิดีโอ",
     "noResults": "ไม่พบผลลัพธ์",
-    "quickActions": "การดำเนินการด่วน"
+    "quickActions": "การดำเนินการด่วน",
+    "spam": "สแปม",
+    "harassment": "การคุกคาม",
+    "illegalContent": "เนื้อหาผิดกฎหมาย"
   },
   "meshMap": {
     "title": "แผนที่เมช",
