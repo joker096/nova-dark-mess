@@ -194,7 +194,8 @@
     "howStep2": "Um moderador analisa; casos urgentes são priorizados.",
     "howStep3": "Você pode recorrer de uma sanção uma vez, no aplicativo, sem e-mail.",
     "noIdentityNote": "Mess&Anger nunca pede telefone, email ou ID para moderação. As sanções se aplicam a uma chave pseudônima, não a uma identidade legal.",
-    "footer": "Bate-papos criptografados de ponta a ponta nunca são verificados."
+    "footer": "Bate-papos criptografados de ponta a ponta nunca são verificados.",
+    "appealClosedBody": "O prazo de recurso deste caso terminou."
   },
   "ads": {
     "label": "Anúncio",
@@ -1057,7 +1058,10 @@
     "sendNow": "Enviar agora",
     "sentScheduledNow": "Mensagem agendada enviada agora",
     "scheduledMessagesCancelled": "Mensagens agendadas canceladas",
-    "replyCancelled": "Resposta cancelada"
+    "replyCancelled": "Resposta cancelada",
+    "noThreadMessages": "Ainda não há mensagens nesta conversa",
+    "noThreadMessagesDesc": "As respostas às mensagens aparecerão aqui",
+    "threadMessages": "Mensagens da conversa"
   },
   "analytics": {
     "title": "Painel analítico",
@@ -1347,7 +1351,14 @@
     "demote": "Demote",
     "addAdmin": "Add",
     "addAdminPlaceholder": "User ID or @username",
-    "subscribersCompact": "{{value}} inscritos"
+    "subscribersCompact": "{{value}} inscritos",
+    "postPinned": "Publicação fixada",
+    "postUnpinned": "Publicação desafixada",
+    "replyPreviewTitle": "Respondendo à publicação",
+    "replyingTo": "Respondendo a",
+    "post": "publicação",
+    "adminDemoted": "Administrador do canal removido",
+    "adminAdded": "Administrador do canal adicionado"
   },
   "schedule": {
     "title": "Horário de publicação",
@@ -1553,7 +1564,9 @@
     "quickActions": "Ações rápidas",
     "spam": "Spam",
     "harassment": "Assédio",
-    "illegalContent": "Conteúdo ilegal"
+    "illegalContent": "Conteúdo ilegal",
+    "messages": "mensagens",
+    "sticker": "figurinha"
   },
   "meshMap": {
     "title": "Mapa de malha",
