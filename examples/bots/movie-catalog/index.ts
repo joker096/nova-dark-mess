@@ -309,16 +309,18 @@ function getRandomMovie(): Movie {
   return MOVIES[Math.floor(Math.random() * MOVIES.length)];
 }
 
-function searchMovies(query: string): Movie[] {
+function searchMovies(query: string, language: string = 'en'): Movie[] {
   const q = query.toLowerCase().trim();
   if (!q) return [];
-  
+
+  const lang = language.split('-')[0].toLowerCase() as SupportedLang;
+
   // Support special search operators: director:<name>, actor:<name>, year:<year>, rating:<min>
   const directorMatch = q.match(/director:(\S+)/);
   const actorMatch = q.match(/actor:(\S+)/);
   const yearMatch = q.match(/year:(\d{4})/);
   const ratingMatch = q.match(/rating:(\d+\.?\d*)/);
-  
+
   // Remove operators from query for general search
   const generalQuery = q
     .replace(/director:\S+/g, '')
@@ -326,34 +328,40 @@ function searchMovies(query: string): Movie[] {
     .replace(/year:\d{4}/g, '')
     .replace(/rating:\d+\.?\d*/g, '')
     .trim();
-  
-  return MOVIES.filter(m => {
-    // General text search
-    const generalMatch = !generalQuery || 
-      m.title.toLowerCase().includes(generalQuery) ||
-      m.genre.some(g => g.toLowerCase().includes(generalQuery)) ||
-      m.description.toLowerCase().includes(generalQuery) ||
-      (m.director && m.director.toLowerCase().includes(generalQuery)) ||
-      (m.actors && m.actors.some(a => a.toLowerCase().includes(generalQuery)));
-    
-    // Director filter
-    const directorFilter = !directorMatch || (m.director && m.director.toLowerCase().includes(directorMatch[1].toLowerCase()));
-    
-    // Actor filter
-    const actorFilter = !actorMatch || (m.actors && m.actors.some(a => a.toLowerCase().includes(actorMatch[1].toLowerCase())));
-    
-    // Year filter
-    const yearFilter = !yearMatch || m.year === parseInt(yearMatch[1], 10);
-    
-    // Rating filter
-    const ratingFilter = !ratingMatch || m.rating >= parseFloat(ratingMatch[1]);
-    
+
+  return MOVIES.filter(movie => {
+    const localized = getLocalizedMovie(movie, lang);
+    const generalMatch = !generalQuery ||
+      localized.title.toLowerCase().includes(generalQuery) ||
+      movie.title.toLowerCase().includes(generalQuery) ||
+      localized.genre.some(genre => genre.toLowerCase().includes(generalQuery)) ||
+      movie.genre.some(genre => genre.toLowerCase().includes(generalQuery)) ||
+      localized.description.toLowerCase().includes(generalQuery) ||
+      movie.description.toLowerCase().includes(generalQuery) ||
+      (movie.director && movie.director.toLowerCase().includes(generalQuery)) ||
+      (movie.actors && movie.actors.some(actor => actor.toLowerCase().includes(generalQuery)));
+
+    const directorFilter = !directorMatch ||
+      (movie.director && movie.director.toLowerCase().includes(directorMatch[1].toLowerCase()));
+    const actorFilter = !actorMatch ||
+      (movie.actors && movie.actors.some(actor => actor.toLowerCase().includes(actorMatch[1].toLowerCase())));
+    const yearFilter = !yearMatch || movie.year === parseInt(yearMatch[1], 10);
+    const ratingFilter = !ratingMatch || movie.rating >= parseFloat(ratingMatch[1]);
+
     return generalMatch && directorFilter && actorFilter && yearFilter && ratingFilter;
   });
 }
 
 function getMoviesByGenre(genre: string): Movie[] {
-  return MOVIES.filter(m => m.genre.some(g => g.toLowerCase() === genre.toLowerCase()));
+  return MOVIES.filter(movie => movie.genre.some(item => item.toLowerCase() === genre.toLowerCase()));
+}
+
+function resolveMovieGenre(genreInput: string, language: string): string | undefined {
+  const normalizedInput = genreInput.trim().toLowerCase();
+  return GENRES.find(genre =>
+    genre.toLowerCase() === normalizedInput ||
+    getMovieCatalogGenreLabel(genre, language).toLowerCase() === normalizedInput
+  );
 }
 
 
@@ -965,8 +973,9 @@ const MOVIE_TRANSLATIONS: Record<string, Partial<Record<SupportedLang, { title: 
 // Localized Movie Content Helper
 // ──────────────────────────────────────────────────────────────────────────────
 
-function getLocalizedMovie(movie: Movie, lang: SupportedLang): { title: string; description: string; genre: string[] } {
-  const translation = MOVIE_TRANSLATIONS[movie.id]?.[lang];
+function getLocalizedMovie(movie: Movie, lang: SupportedLang | string): { title: string; description: string; genre: string[] } {
+  const locale = lang.split('-')[0].toLowerCase() as SupportedLang;
+  const translation = MOVIE_TRANSLATIONS[movie.id]?.[locale];
   if (translation) {
     return { title: translation.title, description: translation.description, genre: translation.genre };
   }
@@ -1287,7 +1296,7 @@ const movieCatalogBot: BotModule = {
             );
             return;
           }
-          const results = searchMovies(query);
+          const results = searchMovies(query, lang);
           if (results.length === 0) {
             await ctx.sendMessage(chatId,
               `🔍 <b>${ui('searchNoResults', lang, { query })}</b>\n\n${ui('tryDifferent', lang)}`,
@@ -1306,10 +1315,12 @@ const movieCatalogBot: BotModule = {
           const args = update.payload.text.split(' ').slice(1).join(' ').trim().toLowerCase();
           let movie: Movie;
           if (args.startsWith('genre:')) {
-            const genre = args.replace('genre:', '').trim();
-            const genreMovies = getMoviesByGenre(genre);
+            const genreInput = args.replace('genre:', '').trim();
+            const genreId = resolveMovieGenre(genreInput, lang);
+            const genreMovies = genreId ? getMoviesByGenre(genreId) : [];
             if (genreMovies.length === 0) {
-              await ctx.sendMessage(chatId, ui('noMoviesForGenre', lang, { genre }));
+              const displayGenre = genreId ? getMovieCatalogGenreLabel(genreId, lang) : genreInput;
+              await ctx.sendMessage(chatId, ui('noMoviesForGenre', lang, { genre: displayGenre }));
               return;
             }
             movie = genreMovies[Math.floor(Math.random() * genreMovies.length)];
@@ -1351,7 +1362,7 @@ const movieCatalogBot: BotModule = {
       if (update.type === 'message') {
         const text = update.payload.text.trim();
         if (text.length > 0) {
-          const results = searchMovies(text);
+          const results = searchMovies(text, lang);
           if (results.length > 0) {
             await ctx.sendMessage(chatId,
               `🔍 <b>${ui('searchResults', lang, { query: text, count: String(results.length) })}</b>`,
@@ -1552,7 +1563,7 @@ const movieCatalogBot: BotModule = {
           const page = Math.max(0, parseInt(parts[1], 10) || 0);
           const query = decodeURIComponent(parts[2] || '');
           const filters = parseMovieFilters(parts[3], parts[4]);
-          const results = searchMovies(query);
+          const results = searchMovies(query, lang);
           const filteredCount = filterMovies(results, filters).length;
           await ctx.editMessage(chat.id, messageId,
             `🔍 <b>${ui('searchResults', lang, { query, count: String(filteredCount) })}</b>`,
@@ -1578,7 +1589,7 @@ const movieCatalogBot: BotModule = {
             filters = parseMovieFilters(parts[3], parts[4]);
           }
 
-          const results = searchMovies(query);
+          const results = searchMovies(query, lang);
           const filteredCount = filterMovies(results, filters).length;
           await ctx.editMessage(chat.id, messageId,
             `🔍 <b>${ui('searchResults', lang, { query, count: String(filteredCount) })}</b>`,
@@ -1597,7 +1608,7 @@ const movieCatalogBot: BotModule = {
           const filters = dimension === 'year'
             ? parseMovieFilters(value)
             : parseMovieFilters(undefined, value);
-          const results = searchMovies(query);
+          const results = searchMovies(query, lang);
           const filteredCount = filterMovies(results, filters).length;
           await ctx.editMessage(chat.id, messageId,
             `🔍 <b>${ui('searchResults', lang, { query, count: String(filteredCount) })}</b>`,
