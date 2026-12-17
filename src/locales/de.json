@@ -926,7 +926,9 @@
     "qrCode": "QR-Code",
     "qrUnavailable": "QR-Code nicht verfügbar. Schließen und erneut versuchen.",
     "scanToAdd": "Scanne den Code, um {{nickname}} zu deinen Kontakten hinzuzufügen",
-    "qrHeading": "QR-Code für {{name}}"
+    "qrHeading": "QR-Code für {{name}}",
+    "phoneRevealHint": "Doppelklicken, um die Nummer anzuzeigen",
+    "phoneHideHint": "Doppelklicken, um die Nummer auszublenden"
   },
   "stories": {
     "title": "Geschichten",
