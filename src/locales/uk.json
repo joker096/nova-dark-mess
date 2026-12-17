@@ -1224,7 +1224,9 @@
     "deviceLinkCopyReplyManually": "Скопіюйте код відповіді вручну",
     "deviceLinkCopyReply": "Скопіювати код відповіді",
     "deviceLinkSyncHistory": "Синхронізувати історію",
-    "compareSafetyNumber": "Порівняйте цей номер безпеки з номером співрозмовника:"
+    "compareSafetyNumber": "Порівняйте цей номер безпеки з номером співрозмовника:",
+    "safetyMatch": "Збігається",
+    "safetyMismatch": "Не збігається"
   },
   "stories": {
     "title": "Сторіз",
