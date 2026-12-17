@@ -817,7 +817,11 @@
     "viewAvatar": "Voir la photo de profil",
     "noFiles": "Aucun fichier partagé",
     "noLinks": "Aucun lien partagé",
-    "noVoice": "Aucun message vocal"
+    "noVoice": "Aucun message vocal",
+    "qrCode": "Code QR",
+    "qrUnavailable": "Code QR indisponible. Fermez et réessayez.",
+    "scanToAdd": "Scannez pour ajouter {{nickname}} à vos contacts",
+    "qrHeading": "Code QR de {{name}}"
   },
   "stories": {
     "title": "Histoires",
@@ -1041,7 +1045,11 @@
     "openDirectChat": "Ouvrir une discussion privée",
     "fileUnavailableOnDevice": "Le fichier n’est pas disponible sur cet appareil",
     "jumpToLatest": "Aller au dernier message",
-    "clickToJump": "Cliquer pour accéder"
+    "clickToJump": "Cliquer pour accéder",
+    "insertEmoji": "Insérer {{emoji}}",
+    "selectionActions": "Actions de sélection de texte",
+    "messagesSelected": "{{count}} messages sélectionnés",
+    "tapMessagesToSelect": "Touchez les messages pour les sélectionner ou désélectionner"
   },
   "analytics": {
     "title": "Tableau de bord d'analyse",
@@ -1131,7 +1139,9 @@
     "noGifsCategory": "No GIFs in this category",
     "configureGiphy": "Configure Giphy API Key",
     "configureTenor": "Configure Tenor API Key",
-    "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)"
+    "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)",
+    "clearSearch": "Effacer la recherche de stickers",
+    "clearGifSearch": "Effacer la recherche de GIF"
   },
   "poll": {
     "title": "Sondage",
