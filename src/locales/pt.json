@@ -460,7 +460,19 @@
     "intensity": "Intensidade",
     "blur": "Desfoque",
     "brightness": "Brilho",
-    "preview": "Visualização"
+    "preview": "Visualização",
+    "description": "Gradientes abstratos escuros e padrões geométricos",
+    "cycleTitle": "Ir para o próximo plano de fundo",
+    "cycle": "Alternar",
+    "close": "Fechar menu",
+    "all": "Todos ({{count}})",
+    "abstractGradients": "Gradientes abstratos",
+    "geometric": "Geométrico",
+    "subtle": "Sutil",
+    "vivid": "Vivo",
+    "savedBrowser": "Salvo entre sessões do navegador",
+    "resetDefault": "Redefinir padrão",
+    "locked": "Bloqueado"
   },
   "settings": {
     "biometricUnlock": "Desbloqueio com digital",
@@ -1534,7 +1546,18 @@
     "noPeers": "Ainda não há pares ativos. Abra um bate-papo com um colega on-line ou compartilhe a localização ao vivo.",
     "locationPermissionDenied": "O Mess&Anger não consegue acessar sua localização. Permita o acesso à localização nas configurações do Android e tente novamente.",
     "locationError": "Não foi possível determinar sua localização. Verifique se a localização está ativada e se o Mess&Anger tem permissão e tente novamente.",
-    "subtitle": "Radar visual de nós relay próximos"
+    "subtitle": "Radar visual de nós relay próximos",
+    "radarTitle": "Radar da rede mesh",
+    "zoomOut": "Diminuir zoom",
+    "fitView": "Redefinir zoom",
+    "zoomIn": "Aumentar zoom",
+    "throughput": "Taxa de transferência: {{value}} KB/s",
+    "nodes": "{{count}} nós mesh",
+    "activeRoutes": "{{count}} rotas ativas",
+    "blocked": "{{count}} bloqueadas",
+    "e2eeRouting": "Roteamento mesh E2EE",
+    "dhtDiscoveryActive": "Descoberta DHT ativa",
+    "online": "MESH ONLINE"
   },
   "app": {
     "name": "Mess&Anger",
@@ -1625,5 +1648,32 @@
     "dataCopied": "Dados do grupo copiados para a área de transferência!",
     "imported": "Grupo importado!",
     "invalidData": "Dados do grupo inválidos"
+  },
+  "miniApp": {
+    "label": "Miniaplicativo",
+    "hideMainButton": "Ocultar botão principal",
+    "close": "Fechar",
+    "loading": "Carregando miniaplicativo…",
+    "mainButton": "Botão principal"
+  },
+  "fileSelection": {
+    "title": "Anexar mídia ou documento",
+    "subtitle": "Selecione arquivos para compartilhar no chat",
+    "close": "Fechar",
+    "photos": "Fotos ({{count}})",
+    "documents": "Documentos ({{count}})",
+    "browseDeviceTitle": "Procurar arquivo neste dispositivo",
+    "browseDevice": "Procurar dispositivo",
+    "modified": "Modificado {{date}}",
+    "captionPlaceholder": "Adicione uma mensagem ou legenda opcional…",
+    "photoSelected": "{{count}} foto selecionada",
+    "photosSelected": "{{count}} fotos selecionadas",
+    "documentSelected": "{{count}} documento selecionado",
+    "noFilesSelected": "Nenhum arquivo selecionado",
+    "attach": "Anexar",
+    "send": "Enviar"
+  },
+  "linkPreview": {
+    "remove": "Remover prévia do link"
   }
 }
