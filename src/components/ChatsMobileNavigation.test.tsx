@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { ChatsMobileNavigation, type ChatsMobileNavigationItem } from './ChatsMobileNavigation';
 import { NovaChatGlyph } from '../lib/ui/NovaTabIcons';
 
-const renderWithLanguage = (ui: JSX.Element) => renderWithLanguage(<LanguageProvider>{ui}</LanguageProvider>);
+const renderWithLanguage = (ui: JSX.Element) => render(<LanguageProvider>{ui}</LanguageProvider>);
 
 function TestGlyph(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -26,7 +26,7 @@ const createItems = (onSelect = vi.fn()): ChatsMobileNavigationItem[] => [
 
 describe('NovaChatGlyph', () => {
   it('uses a clean message outline with three dots and no detached plus ornament', () => {
-    const { container } = render(<NovaChatGlyph data-testid="nova-chat-glyph" />);
+    const { container } = renderWithLanguage(<NovaChatGlyph data-testid="nova-chat-glyph" />);
     const icon = container.querySelector('svg');
     expect(icon).toHaveAttribute('viewBox', '0 0 24 24');
     expect(icon?.querySelectorAll('path')).toHaveLength(2);
@@ -43,7 +43,7 @@ describe('NovaChatGlyph', () => {
 
 describe('ChatsMobileNavigation', () => {
   it('renders five icon-only controls with accessible names', () => {
-    render(<ChatsMobileNavigation items={createItems()} />);
+    renderWithLanguage(<ChatsMobileNavigation items={createItems()} />);
 
     const nav = screen.getByRole('navigation', { name: 'Primary navigation' });
     expect(nav.querySelectorAll('button')).toHaveLength(5);
@@ -57,12 +57,12 @@ describe('ChatsMobileNavigation', () => {
   });
 
   it('marks exactly the active destination as the current page', () => {
-    const { rerender } = render(<ChatsMobileNavigation items={createItems()} />);
+    const { rerender } = renderWithLanguage(<ChatsMobileNavigation items={createItems()} />);
 
     expect(screen.getByRole('button', { name: 'Chats' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('button', { name: 'Channel' })).not.toHaveAttribute('aria-current');
 
-    rerender(
+    rerenderWithLanguage(
       <ChatsMobileNavigation
         items={createItems().map((item) => ({ ...item, active: item.key === 'channel' }))}
       />,
@@ -73,7 +73,7 @@ describe('ChatsMobileNavigation', () => {
   });
 
   it('uses the selected app accent for the active destination', () => {
-    render(<ChatsMobileNavigation items={createItems()} />);
+    renderWithLanguage(<ChatsMobileNavigation items={createItems()} />);
     const activeButton = screen.getByRole('button', { name: 'Chats' });
     expect(activeButton).toHaveStyle({
       color: 'var(--nova-accent-text, var(--nova-accent-color))',
@@ -85,7 +85,7 @@ describe('ChatsMobileNavigation', () => {
 
   it('forwards clicks to the selected destination', () => {
     const onSelect = vi.fn();
-    render(<ChatsMobileNavigation items={createItems(onSelect)} />);
+    renderWithLanguage(<ChatsMobileNavigation items={createItems(onSelect)} />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Folders' }));
     expect(onSelect).toHaveBeenCalledTimes(1);
@@ -94,7 +94,7 @@ describe('ChatsMobileNavigation', () => {
   it('disables destinations without an action instead of exposing inert buttons', () => {
     const items = createItems();
     items[1] = { ...items[1], onClick: undefined };
-    render(<ChatsMobileNavigation items={items} />);
+    renderWithLanguage(<ChatsMobileNavigation items={items} />);
 
     expect(screen.getByRole('button', { name: 'Channel' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Chats' })).toBeEnabled();
