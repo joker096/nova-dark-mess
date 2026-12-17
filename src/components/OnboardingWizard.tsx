@@ -24,6 +24,7 @@ import {
   switchAccount,
 } from '../lib/account/multiAccount';
 import { completeOnboarding, type OnboardingPath } from '../lib/onboarding';
+import { queueGettingStartedGuide } from '../lib/gettingStarted';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { copyTextToClipboard, saveTextFile, type TextSaveOutcome } from '../lib/ui/download';
 
@@ -305,6 +306,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
         }
       }
       completeOnboarding(path ?? 'create');
+      queueGettingStartedGuide();
       try {
         localStorage.removeItem(PENDING_ONBOARDING_ACCOUNT_KEY);
       } catch {

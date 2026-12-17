@@ -37,6 +37,7 @@ import {
   Eye,
   EyeOff,
   Lock,
+  CircleHelp,
 } from 'lucide-react';
 import { getAllDrafts, subscribeDraftChanges } from '../lib/messaging/drafts';
 import { readFabSide, saveFabSide, FAB_SIDE_EVENT, isFabSide, type FabSide } from '../lib/ui/appearance';
@@ -68,6 +69,8 @@ import { CHAT_READ_EVENT, loadReadChats, markChatRead } from '../lib/messaging/u
 import { NovaChannelGlyph, NovaChatGlyph, NovaFoldersGlyph, NovaSettingsGlyph } from '../lib/ui/NovaTabIcons';
 import { ChatsMobileNavigation, type ChatsMobileNavigationItem } from './ChatsMobileNavigation';
 import { NewConversationModal } from './chats/NewConversationModal';
+import { GettingStartedModal } from './GettingStartedModal';
+import { consumeGettingStartedGuide } from '../lib/gettingStarted';
 import { createOrGetDirectChat, deleteDirectChat, normalizeDirectFingerprint } from '../lib/chats/directChatsStore';
 
 function buildImportedContactChatId(contact: ParsedContact): string {
@@ -392,6 +395,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
   const [isStoryComposerOpen, setIsStoryComposerOpen] = useState(false);
   const storyFeed = useMemo(() => getStoryFeed(stories, now), [stories, now]);
   const [newChatModalOpen, setNewChatModalOpen] = useState(false);
+  const [gettingStartedOpen, setGettingStartedOpen] = useState(() => consumeGettingStartedGuide());
   const closeNewChatModal = useCallback(() => setNewChatModalOpen(false), []);
   const newChatDialogRef = useFocusTrap<HTMLDivElement>(newChatModalOpen, closeNewChatModal);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -908,6 +912,16 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
 
         {/* Keep only the two actions that are immediately useful from the chat list. */}
         <div data-testid="chats-header-actions" className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setGettingStartedOpen(true)}
+            className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-overlay-medium)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-90"
+            aria-label={t('gettingStarted.openGuide')}
+            title={t('gettingStarted.openGuide')}
+            data-testid="chats-help-button"
+          >
+            <CircleHelp className="w-[18px] h-[18px]" />
+          </button>
           <button
             onClick={() => setNewChatModalOpen(true)}
             className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-90"
@@ -1558,6 +1572,16 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                 >
                   {t('chats.newChat')}
                 </button>
+                {activeFolderId === 'all' && (
+                  <button
+                    type="button"
+                    onClick={() => setGettingStartedOpen(true)}
+                    className="mt-2 min-h-10 px-3 rounded-full text-xs font-medium text-[var(--nova-accent-color)] transition hover:bg-[var(--nova-overlay-weak)]"
+                    data-testid="chats-empty-help"
+                  >
+                    {t('gettingStarted.howToAddContact')}
+                  </button>
+                )}
                 {activeFolderId !== 'all' && (
                   <button
                     type="button"
@@ -1972,17 +1996,35 @@ onClick={() => {
         }}
       />
 
+      <GettingStartedModal
+        isOpen={gettingStartedOpen}
+        onClose={() => setGettingStartedOpen(false)}
+        onAddContact={() => {
+          setGettingStartedOpen(false);
+          setNewChatModalOpen(true);
+        }}
+      />
+
       <NewConversationModal
         isOpen={newChatModalOpen}
         dialogRef={newChatDialogRef}
         title={t('chat.newConversation')}
-        anonymousLabel={t('contact.shareTitle')}
+        anonymousLabel={t('gettingStarted.anonymousChat')}
+        anonymousDescription={t('gettingStarted.anonymousChatDescription')}
         newGroupLabel={t('chats.newGroup')}
-        contactsLabel={t('common.contacts')}
+        newGroupDescription={t('gettingStarted.newGroupDescription')}
+        contactsImportLabel={t('gettingStarted.importAddressBook')}
+        contactsImportDescription={t('gettingStarted.importAddressBookDescription')}
         cancelLabel={t('common.cancel')}
-        directChatLabel={t('chat.addByFingerprint', { defaultValue: 'Add by fingerprint or link' })}
-        directChatPlaceholder={t('chat.fingerprintOrLink', { defaultValue: 'Paste a Nova fingerprint or invite link' })}
-        directChatSubmitLabel={t('chat.openDirectChat', { defaultValue: 'Open personal chat' })}
+        directChatLabel={t('gettingStarted.addContact')}
+        directChatDescription={t('gettingStarted.addContactDescription')}
+        directChatPlaceholder={t('gettingStarted.idOrInvitePlaceholder')}
+        directChatSubmitLabel={t('gettingStarted.openPersonalChat')}
+        directChatErrorFallback={t('errors.unknownError')}
+        directChatInvalidError={t('gettingStarted.invalidInviteInput')}
+        directChatHintTitle={t('gettingStarted.idHintTitle')}
+        directChatHintBody={t('gettingStarted.idHintBody')}
+        directChatExample={t('gettingStarted.idExample')}
         onClose={closeNewChatModal}
         onOpenAnonymous={onOpenAnonymous}
         onCreateGroup={() => {

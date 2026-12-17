@@ -7,11 +7,20 @@ interface NewConversationModalProps {
   title: string;
   anonymousLabel: string;
   newGroupLabel: string;
-  contactsLabel: string;
   cancelLabel: string;
   directChatLabel: string;
   directChatPlaceholder: string;
   directChatSubmitLabel: string;
+  directChatErrorFallback: string;
+  directChatInvalidError: string;
+  directChatDescription: string;
+  directChatHintTitle: string;
+  directChatHintBody: string;
+  directChatExample: string;
+  contactsImportLabel: string;
+  contactsImportDescription: string;
+  newGroupDescription: string;
+  anonymousDescription: string;
   onClose: () => void;
   onOpenAnonymous?: () => void;
   onCreateGroup: () => void;
@@ -26,11 +35,20 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
   title,
   anonymousLabel,
   newGroupLabel,
-  contactsLabel,
   cancelLabel,
   directChatLabel,
   directChatPlaceholder,
   directChatSubmitLabel,
+  directChatErrorFallback,
+  directChatInvalidError,
+  directChatDescription,
+  directChatHintTitle,
+  directChatHintBody,
+  directChatExample,
+  contactsImportLabel,
+  contactsImportDescription,
+  newGroupDescription,
+  anonymousDescription,
   onClose,
   onOpenAnonymous,
   onCreateGroup,
@@ -63,7 +81,8 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
       setDirectChatInput('');
       onClose();
     } catch (error) {
-      setDirectChatError(error instanceof Error ? error.message : 'Could not add this P2P contact.');
+      const message = error instanceof Error ? error.message : '';
+      setDirectChatError(message.includes('valid Nova fingerprint or invite link') ? directChatInvalidError : directChatErrorFallback);
     } finally {
       setSavingDirectChat(false);
     }
@@ -117,6 +136,11 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
               disabled={savingDirectChat}
               className="min-h-24 w-full resize-none rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)] p-3 text-sm text-[var(--nova-text-primary)] outline-none placeholder:text-[var(--nova-text-muted)] focus:border-[var(--nova-accent-color)]"
             />
+            <div className="rounded-xl border border-[var(--nova-accent-color)]/20 bg-[var(--nova-accent-color)]/5 p-3">
+              <p className="text-xs font-semibold text-[var(--nova-text-primary)]">{directChatHintTitle}</p>
+              <p className="mt-1 text-xs leading-relaxed text-[var(--nova-text-secondary)]">{directChatHintBody}</p>
+              <code className="mt-2 inline-block rounded-md bg-[var(--nova-surface-high)] px-2 py-1 text-[11px] text-[var(--nova-accent-color)]">{directChatExample}</code>
+            </div>
             {directChatError && (
               <p role="alert" data-testid="direct-chat-invite-error" className="text-xs leading-relaxed text-red-400">
                 {directChatError}
@@ -133,23 +157,6 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
           </form>
         ) : (
           <>
-            {onOpenAnonymous && (
-              <button
-                type="button"
-                onClick={() => {
-                  close();
-                  onOpenAnonymous();
-                }}
-                className="flex min-h-11 w-full items-center gap-3 rounded-xl border border-[var(--nova-accent-color)]/40 bg-[var(--nova-accent-color)]/10 p-3 text-left transition hover:bg-[var(--nova-accent-color)]/20"
-                aria-label={anonymousLabel}
-              >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)]">
-                  <UserRound className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <span className="text-sm font-semibold text-[var(--nova-text-primary)]">{anonymousLabel}</span>
-              </button>
-            )}
-
             <div className="space-y-2">
               <button
                 type="button"
@@ -161,7 +168,10 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)]">
                   <Fingerprint className="h-4 w-4" aria-hidden="true" />
                 </span>
-                <span>{directChatLabel}</span>
+                <span className="min-w-0 text-left">
+                  <span className="block">{directChatLabel}</span>
+                  <span className="mt-0.5 block text-xs font-normal leading-relaxed text-[var(--nova-text-muted)]">{directChatDescription}</span>
+                </span>
               </button>
 
               <button
@@ -176,7 +186,10 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)]">
                   <Users className="h-4 w-4" aria-hidden="true" />
                 </span>
-                <span>{newGroupLabel}</span>
+                <span className="min-w-0 text-left">
+                  <span className="block">{newGroupLabel}</span>
+                  <span className="mt-0.5 block text-xs font-normal leading-relaxed text-[var(--nova-text-muted)]">{newGroupDescription}</span>
+                </span>
               </button>
 
               <button
@@ -187,14 +200,37 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
                   document.getElementById('vcf-file-input')?.click();
                 }}
                 className="flex min-h-11 w-full items-center gap-3 rounded-xl bg-[var(--nova-surface-high)] p-3 text-left text-sm font-semibold text-[var(--nova-text-primary)] transition hover:bg-[var(--nova-overlay-medium)]"
-                aria-label={`${contactsLabel} (VCF)`}
+                aria-label={contactsImportLabel}
               >
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)]">
                   <Cloud className="h-4 w-4" aria-hidden="true" />
                 </span>
-                <span>{contactsLabel} (VCF)</span>
+                <span className="min-w-0 text-left">
+                  <span className="block">{contactsImportLabel}</span>
+                  <span className="mt-0.5 block text-xs font-normal leading-relaxed text-[var(--nova-text-muted)]">{contactsImportDescription}</span>
+                </span>
               </button>
             </div>
+
+            {onOpenAnonymous && (
+              <button
+                type="button"
+                onClick={() => {
+                  close();
+                  onOpenAnonymous();
+                }}
+                className="flex min-h-11 w-full items-center gap-3 rounded-xl border border-[var(--nova-accent-color)]/40 bg-[var(--nova-accent-color)]/10 p-3 text-left transition hover:bg-[var(--nova-accent-color)]/20"
+                aria-label={anonymousLabel}
+              >
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)]">
+                  <UserRound className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <span className="min-w-0 text-left">
+                  <span className="block text-sm font-semibold text-[var(--nova-text-primary)]">{anonymousLabel}</span>
+                  <span className="mt-0.5 block text-xs font-normal leading-relaxed text-[var(--nova-text-muted)]">{anonymousDescription}</span>
+                </span>
+              </button>
+            )}
 
             <input
               id="vcf-file-input"

@@ -49,7 +49,7 @@ describe('ChatsScreen - VCF contact import', () => {
     try {
       renderChats();
       fireEvent.click(screen.getByRole('button', { name: 'chats.newChat' }));
-      fireEvent.click(screen.getByRole('button', { name: 'common.contacts (VCF)' }));
+      fireEvent.click(screen.getByRole('button', { name: 'gettingStarted.importAddressBook' }));
 
       const input = document.getElementById('vcf-file-input') as HTMLInputElement | null;
       expect(input).not.toBeNull();
@@ -77,10 +77,26 @@ describe('ChatsScreen - VCF contact import', () => {
   });
 });
 
+describe('ChatsScreen - getting started help', () => {
+  it('opens the guide automatically when first-run setup queued it', () => {
+    localStorage.setItem('nova_getting_started_pending_v1', '1');
+    renderChats();
+    expect(screen.getByRole('dialog', { name: 'gettingStarted.step1Title' })).toBeInTheDocument();
+    expect(localStorage.getItem('nova_getting_started_pending_v1')).toBeNull();
+  });
+
+  it('keeps the guide available from the chat-list help button', () => {
+    renderChats();
+    fireEvent.click(screen.getByRole('button', { name: 'gettingStarted.openGuide' }));
+    expect(screen.getByRole('dialog', { name: 'gettingStarted.step1Title' })).toBeInTheDocument();
+  });
+});
+
 describe('ChatsScreen - mobile bottom navigation (localized)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.removeItem('nova_read_chats_v1');
+    localStorage.removeItem('nova_getting_started_pending_v1');
   });
 
   it('renders five bottom-nav tabs with localized keys and moves analytics to settings', () => {
