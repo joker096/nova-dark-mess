@@ -1027,7 +1027,9 @@
     "noMediaMatches": "Không có kết quả cho “{{query}}”",
     "sharedMediaEmptyHint": "Ảnh và video được chia sẻ trong cuộc trò chuyện này sẽ xuất hiện tại đây",
     "mediaItemCount": "Tổng: {{count}}",
-    "openMedia": "Mở {{type}} {{index}}: {{caption}}"
+    "openMedia": "Mở {{type}} {{index}}: {{caption}}",
+    "realTimeMatch": "Kết quả khớp theo thời gian thực",
+    "foundInMessage": "Tìm thấy trong tin nhắn:"
   },
   "analytics": {
     "title": "Bảng điều khiển phân tích",
@@ -1435,7 +1437,9 @@
     "doubleClickReset": "Nhấp đúp để đặt lại",
     "escapeClose": "Nhấn Esc để đóng",
     "photos": "Ảnh",
-    "videos": "Video"
+    "videos": "Video",
+    "noResults": "Không tìm thấy kết quả",
+    "quickActions": "Thao tác nhanh"
   },
   "meshMap": {
     "title": "Bản đồ Mesh",
