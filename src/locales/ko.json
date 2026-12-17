@@ -267,7 +267,15 @@
     "phraseCheckPrompt": "{{position}}번째 단어 선택",
     "phraseCheckWrong": "틀린 단어입니다. 적어 둔 문구를 확인하고 다시 시도하세요.",
     "backupReminder": "아직 백업을 저장하지 않았습니다. 백업이 없으면 휴대폰을 잃어버렸을 때 이 기기에만 저장된 채팅을 복원할 수 없습니다.",
-    "backupNow": "백업 만들기"
+    "backupNow": "백업 만들기",
+    "recoveryPhraseTitle": "Mess&Anger — 복구 문구",
+    "recoveryPhraseOfflineWarning": "이 단어를 가진 사람은 누구나 이 계정을 복구할 수 있습니다. 이 파일은 오프라인으로 보관하세요.",
+    "phraseCopiedToClipboard": " 복구 문구도 클립보드에 복사되었습니다.",
+    "phraseSaveSaved": "파일이 저장되었습니다.{{clipboardNote}}",
+    "phraseSaveShared": "시스템 공유 메뉴가 열렸습니다. 문구를 보관하려면 파일 또는 클라우드 저장소를 선택하세요.{{clipboardNote}}",
+    "phraseSaveDownloaded": "다운로드를 요청했습니다. 파일이 나타나지 않으면 위 버튼으로 문구를 복사하세요 — 단어는 화면에도 표시됩니다.{{clipboardNote}}",
+    "phraseSaveCancelled": "저장이 취소되었습니다. 문구는 화면에 그대로 있습니다 — 위 버튼으로 복사하세요.{{clipboardNote}}",
+    "phraseSaveFailed": "파일을 저장하지 못했습니다. 위 버튼으로 문구를 복사하세요 — 문구는 화면에도 표시됩니다.{{clipboardNote}}"
   },
   "legal": {
     "lastUpdated": "마지막 업데이트",
