@@ -1327,6 +1327,11 @@ const GENRE_COPY: Record<string, readonly string[]> = {
   ]
 };
 
+export function getMovieCatalogGenreTranslationCount(language: string): number {
+  const locale = (language || 'en').split('-')[0].toLowerCase();
+  return GENRE_COPY[locale]?.length ?? 0;
+}
+
 export function getMovieCatalogGenreLabel(genre: string, language: string): string {
   const index = MOVIE_CATALOG_GENRE_IDS.findIndex(id => id.toLowerCase() === genre.toLowerCase());
   if (index < 0) return genre;
