@@ -1377,7 +1377,15 @@
     "pinResetNotAllowed": "PIN reset not yet allowed. Wait 7 days.",
     "pinResetFailed": "PIN reset failed. Try again.",
     "dismiss": "Dismiss",
-    "clearSearch": "Zoekopdracht wissen"
+    "clearSearch": "Zoekopdracht wissen",
+    "dialog": "Dialoogvenster",
+    "download": "Downloaden",
+    "zoomOut": "Uitzoomen",
+    "zoomIn": "Inzoomen",
+    "navigate": "← → navigeren",
+    "scrollToZoom": "Scroll om te zoomen",
+    "doubleClickReset": "Dubbelklik om te resetten",
+    "escapeClose": "Esc om te sluiten"
   },
   "meshMap": {
     "title": "Mesh-kaart",
