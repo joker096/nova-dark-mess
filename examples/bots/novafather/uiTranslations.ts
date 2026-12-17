@@ -1,4 +1,4 @@
-export const NOVAFATHER_UI_KEYS = ["menuMyBots","menuTokens","menuWebhook","menuGateway","menuCommands","menuDescription","menuHelp","back","done","cancel","skip","welcome","chooseAction","myBotsTitle","noBotsInstalled","addFromSettings","tapToManageBot","noBotsAvailable","unknownCommand","helpText","infoId","infoStatus","infoPermissions","infoDescription","infoCreated","noDescription","enabled","disabled","actions","enable","disable","token","peerId","delete","selectBotToUpdate","tokenInfo","webhookInfo","notFound","newBotNamePrompt","nameRequired","usernamePrompt","usernameInvalid","descriptionPrompt","permissionsPrompt","entryPointPrompt","entryPointRequired","installSuccess","installError","permSendMessages","permReadMessages","permInlineKeyboard","permMedia","permMentionOnly","cannotDisableSelf","cannotDeleteSelf","gatewayPrompt","peerPrompt","commandsPrompt","descriptionEditPrompt","deleteConfirm","botDeleted","peerSet","peerCleared","fingerprintError","gatewaySet","gatewayCleared","gatewayError","commandsUpdated","commandsError","descriptionUpdated","descriptionError","doneText","unknownState","mainMenu","commandsJsonInvalid", "operationFailed"] as const;
+export const NOVAFATHER_UI_KEYS = ["menuMyBots","menuTokens","menuWebhook","menuGateway","menuCommands","menuDescription","menuHelp","back","done","cancel","skip","welcome","chooseAction","myBotsTitle","noBotsInstalled","addFromSettings","tapToManageBot","noBotsAvailable","unknownCommand","helpText","infoId","infoStatus","infoPermissions","infoDescription","infoCreated","noDescription","enabled","disabled","actions","enable","disable","token","peerId","delete","selectBotToUpdate","tokenInfo","webhookInfo","notFound","newBotNamePrompt","nameRequired","usernamePrompt","usernameInvalid","descriptionPrompt","permissionsPrompt","entryPointPrompt","entryPointRequired","installSuccess","installError","permSendMessages","permReadMessages","permInlineKeyboard","permMedia","permMentionOnly","cannotDisableSelf","cannotDeleteSelf","gatewayPrompt","peerPrompt","commandsPrompt","descriptionEditPrompt","deleteConfirm","botDeleted","peerSet","peerCleared","fingerprintError","gatewaySet","gatewayCleared","gatewayError","commandsUpdated","commandsError","descriptionUpdated","descriptionError","doneText","unknownState","mainMenu","commandsJsonInvalid", "operationFailed", "botNovaFatherName", "botNovaFatherDescription", "botEchoName", "botEchoDescription", "botMovieCatalogName", "botMovieCatalogDescription"] as const;
 type UiKey = typeof NOVAFATHER_UI_KEYS[number];
 const UI_COPY: Record<string, readonly string[]> = {
   "en": [
@@ -78,6 +78,12 @@ const UI_COPY: Record<string, readonly string[]> = {
     "Main Menu",
     "Invalid JSON. Send an array of command objects with command and description fields."
     "The operation could not be completed. Check the value and try again.",
+    "NovaFather 🤖",
+    "Official bot for creating and managing Nova bots.",
+    "Echo Bot",
+    "Echoes every message back. /start shows the keyboard.",
+    "Movie Catalog 🎬",
+    "Free movie catalog with streaming links. Search, browse genres, and watch movies online.",
   ],
   "ru": [
     "Мои боты",
@@ -156,6 +162,12 @@ const UI_COPY: Record<string, readonly string[]> = {
     "Главное меню",
     "Неверный JSON. Отправьте массив объектов команд с полями command и description."
     "Не удалось выполнить действие. Проверьте введённое значение и попробуйте ещё раз.",
+    "NovaFather 🤖",
+    "Официальный бот для создания и управления ботами Nova.",
+    "Эхо-бот",
+    "Повторяет каждое сообщение. Команда /start открывает клавиатуру.",
+    "Каталог фильмов 🎬",
+    "Бесплатный каталог фильмов со ссылками на просмотр. Ищите фильмы, выбирайте жанры и смотрите онлайн.",
   ],
   "uk": [
     "Мої боти",
@@ -234,6 +246,12 @@ const UI_COPY: Record<string, readonly string[]> = {
     "Головне меню",
     "Некоректний JSON. Надішліть масив об’єктів команд із полями command і description."
     "Не вдалося виконати дію. Перевірте введене значення й спробуйте ще раз.",
+    "NovaFather 🤖",
+    "Офіційний бот для створення та керування ботами Nova.",
+    "Ехо-бот",
+    "Повторює кожне повідомлення. Команда /start відкриває клавіатуру.",
+    "Каталог фільмів 🎬",
+    "Безкоштовний каталог фільмів із посиланнями для перегляду. Шукайте фільми, переглядайте жанри та дивіться онлайн.",
   ],
   "de": [
     "Meine Bots",
@@ -312,6 +330,12 @@ const UI_COPY: Record<string, readonly string[]> = {
     "Hauptmenü",
     "Ungültiges JSON. Sende ein Array von Befehlsobjekten mit den Feldern command und description."
     "Der Vorgang konnte nicht abgeschlossen werden. Prüfe die Eingabe und versuche es erneut.",
+    "NovaFather 🤖",
+    "Offizieller Bot zum Erstellen und Verwalten von Nova-Bots.",
+    "Echo-Bot",
+    "Sendet jede Nachricht zurück. /start zeigt die Tastatur.",
+    "Filmkatalog 🎬",
+    "Kostenloser Filmkatalog mit Streaming-Links. Filme suchen, Genres durchsuchen und online ansehen.",
   ],
   "es": [
     "Mis bots",
@@ -390,6 +414,12 @@ const UI_COPY: Record<string, readonly string[]> = {
     "Menú principal",
     "JSON no válido. Envía un array de objetos de comando con los campos command y description."
     "No se pudo completar la operación. Comprueba el dato e inténtalo de nuevo.",
+    "NovaFather 🤖",
+    "Bot oficial para crear y administrar bots de Nova.",
+    "Bot Eco",
+    "Repite cada mensaje. /start muestra el teclado.",
+    "Catálogo de películas 🎬",
+    "Catálogo gratuito de películas con enlaces de streaming. Busca películas, explora géneros y míralas en línea.",
   ],
   "tr": [
     "Botlarım",
@@ -468,6 +498,12 @@ const UI_COPY: Record<string, readonly string[]> = {
     "Ana Menü",
     "Geçersiz JSON. command ve description alanlarına sahip bir komut nesneleri dizisi gönderin."
     "İşlem tamamlanamadı. Girdiğini kontrol edip tekrar dene.",
+    "NovaFather 🤖",
+    "Nova botları oluşturmak ve yönetmek için resmî bot.",
+    "Yankı Botu",
+    "Her mesajı geri gönderir. /start klavyeyi gösterir.",
+    "Film Kataloğu 🎬",
+    "Yayın bağlantıları içeren ücretsiz film kataloğu. Film arayın, türlere göz atın ve çevrimiçi izleyin.",
   ],
   "id": [
     "Bot Saya",
@@ -546,6 +582,12 @@ const UI_COPY: Record<string, readonly string[]> = {
     "Menu Utama",
     "JSON tidak valid. Kirim array objek perintah dengan kolom command dan description."
     "Operasi tidak dapat diselesaikan. Periksa masukan lalu coba lagi.",
+    "NovaFather 🤖",
+    "Bot resmi untuk membuat dan mengelola bot Nova.",
+    "Bot Gema",
+    "Mengirimkan kembali setiap pesan. /start menampilkan papan tombol.",
+    "Katalog Film 🎬",
+    "Katalog film gratis dengan tautan streaming. Cari film, jelajahi genre, dan tonton secara online.",
   ],
   "vi": [
     "Bot của tôi",
@@ -624,6 +666,12 @@ const UI_COPY: Record<string, readonly string[]> = {
     "Menu chính",
     "JSON không hợp lệ. Hãy gửi mảng đối tượng lệnh có các trường command và description."
     "Không thể hoàn tất thao tác. Hãy kiểm tra thông tin đã nhập và thử lại.",
+    "NovaFather 🤖",
+    "Bot chính thức để tạo và quản lý bot Nova.",
+    "Bot Vọng âm",
+    "Gửi lại mọi tin nhắn. /start hiển thị bàn phím.",
+    "Danh mục phim 🎬",
+    "Danh mục phim miễn phí có liên kết xem trực tuyến. Tìm phim, duyệt thể loại và xem online.",
   ],
   "ar": [
     "روبوتاتي",
@@ -702,6 +750,12 @@ const UI_COPY: Record<string, readonly string[]> = {
     "القائمة الرئيسية",
     "JSON غير صالح. أرسل مصفوفة من كائنات الأوامر تحتوي على الحقلين command وdescription."
     "تعذّر إكمال العملية. تحقق من البيانات المدخلة وحاول مرة أخرى.",
+    "NovaFather 🤖",
+    "البوت الرسمي لإنشاء وإدارة بوتات Nova.",
+    "بوت الصدى",
+    "يعيد إرسال كل رسالة. يعرض /start لوحة المفاتيح.",
+    "كتالوج الأفلام 🎬",
+    "كتالوج أفلام مجاني مع روابط للمشاهدة. ابحث عن الأفلام واستعرض الأنواع وشاهد عبر الإنترنت.",
   ],
   "th": [
     "บอตของฉัน",
@@ -780,6 +834,12 @@ const UI_COPY: Record<string, readonly string[]> = {
     "เมนูหลัก",
     "JSON ไม่ถูกต้อง โปรดส่งอาร์เรย์ของออบเจ็กต์คำสั่งที่มีฟิลด์ command และ description"
     "ไม่สามารถดำเนินการให้เสร็จสิ้นได้ โปรดตรวจสอบข้อมูลแล้วลองอีกครั้ง",
+    "NovaFather 🤖",
+    "บอตอย่างเป็นทางการสำหรับสร้างและจัดการบอต Nova",
+    "บอตเสียงสะท้อน",
+    "ส่งข้อความทุกข้อความกลับมา /start จะแสดงแป้นพิมพ์",
+    "แคตตาล็อกภาพยนตร์ 🎬",
+    "แคตตาล็อกภาพยนตร์ฟรีพร้อมลิงก์สตรีมมิง ค้นหาภาพยนตร์ เรียกดูประเภท และรับชมออนไลน์",
   ],
   "fr": [
     "Mes bots",
@@ -858,6 +918,12 @@ const UI_COPY: Record<string, readonly string[]> = {
     "Menu principal",
     "JSON invalide. Envoyez un tableau d’objets de commande avec les champs command et description."
     "L’opération n’a pas pu aboutir. Vérifiez la saisie et réessayez.",
+    "NovaFather 🤖",
+    "Bot officiel pour créer et gérer des bots Nova.",
+    "Bot Écho",
+    "Répète chaque message. /start affiche le clavier.",
+    "Catalogue de films 🎬",
+    "Catalogue gratuit de films avec liens de streaming. Recherchez des films, parcourez les genres et regardez en ligne.",
   ],
   "pt": [
     "Meus bots",
@@ -936,6 +1002,12 @@ const UI_COPY: Record<string, readonly string[]> = {
     "Menu principal",
     "JSON inválido. Envie um array de objetos de comando com os campos command e description."
     "Não foi possível concluir a operação. Verifique os dados e tente novamente.",
+    "NovaFather 🤖",
+    "Bot oficial para criar e gerenciar bots Nova.",
+    "Bot Eco",
+    "Repete cada mensagem. /start exibe o teclado.",
+    "Catálogo de filmes 🎬",
+    "Catálogo gratuito de filmes com links de streaming. Pesquise filmes, explore gêneros e assista online.",
   ],
   "it": [
     "I miei bot",
@@ -1014,6 +1086,12 @@ const UI_COPY: Record<string, readonly string[]> = {
     "Menu principale",
     "JSON non valido. Invia un array di oggetti comando con i campi command e description."
     "Impossibile completare l’operazione. Controlla i dati e riprova.",
+    "NovaFather 🤖",
+    "Bot ufficiale per creare e gestire i bot Nova.",
+    "Bot Eco",
+    "Ripete ogni messaggio. /start mostra la tastiera.",
+    "Catalogo film 🎬",
+    "Catalogo gratuito di film con link streaming. Cerca film, esplora i generi e guarda online.",
   ],
   "pl": [
     "Moje boty",
@@ -1092,6 +1170,12 @@ const UI_COPY: Record<string, readonly string[]> = {
     "Menu główne",
     "Nieprawidłowy JSON. Wyślij tablicę obiektów poleceń z polami command i description."
     "Nie udało się wykonać operacji. Sprawdź wprowadzone dane i spróbuj ponownie.",
+    "NovaFather 🤖",
+    "Oficjalny bot do tworzenia i zarządzania botami Nova.",
+    "Bot Echo",
+    "Odsyła każdą wiadomość. /start wyświetla klawiaturę.",
+    "Katalog filmów 🎬",
+    "Bezpłatny katalog filmów z linkami do streamingu. Wyszukuj filmy, przeglądaj gatunki i oglądaj online.",
   ],
   "nl": [
     "Mijn bots",
@@ -1170,6 +1254,12 @@ const UI_COPY: Record<string, readonly string[]> = {
     "Hoofdmenu",
     "Ongeldige JSON. Verzend een array met opdrachtobjecten met de velden command en description."
     "De bewerking kon niet worden voltooid. Controleer de invoer en probeer het opnieuw.",
+    "NovaFather 🤖",
+    "Officiële bot voor het maken en beheren van Nova-bots.",
+    "Echo Bot",
+    "Stuurt elk bericht terug. /start toont het toetsenbord.",
+    "Filmcatalogus 🎬",
+    "Gratis filmcatalogus met streaminglinks. Zoek films, blader door genres en kijk online.",
   ],
   "sv": [
     "Mina bottar",
@@ -1248,6 +1338,12 @@ const UI_COPY: Record<string, readonly string[]> = {
     "Huvudmeny",
     "Ogiltig JSON. Skicka en array med kommandon som innehåller fälten command och description."
     "Åtgärden kunde inte slutföras. Kontrollera inmatningen och försök igen.",
+    "NovaFather 🤖",
+    "Officiell bot för att skapa och hantera Nova-botar.",
+    "Eko-bot",
+    "Skickar tillbaka varje meddelande. /start visar tangentbordet.",
+    "Filmkatalog 🎬",
+    "Gratis filmkatalog med streaminglänkar. Sök filmer, bläddra bland genrer och titta online.",
   ],
   "zh": [
     "我的机器人",
@@ -1326,6 +1422,12 @@ const UI_COPY: Record<string, readonly string[]> = {
     "主菜单",
     "JSON 格式无效。请发送包含 command 和 description 字段的命令对象数组。"
     "无法完成此操作。请检查输入内容后重试。",
+    "NovaFather 🤖",
+    "用于创建和管理 Nova 机器人的官方机器人。",
+    "回声机器人",
+    "回显每条消息。/start 显示键盘。",
+    "电影目录 🎬",
+    "提供在线播放链接的免费电影目录。搜索电影、浏览类型并在线观看。",
   ],
   "ja": [
     "マイボット",
@@ -1404,6 +1506,12 @@ const UI_COPY: Record<string, readonly string[]> = {
     "メインメニュー",
     "JSON が無効です。command と description のフィールドを含むコマンドオブジェクトの配列を送信してください。"
     "操作を完了できませんでした。入力内容を確認して、もう一度お試しください。",
+    "NovaFather 🤖",
+    "Novaボットを作成・管理する公式ボットです。",
+    "エコーボット",
+    "すべてのメッセージをそのまま返します。/startでキーボードを表示します。",
+    "映画カタログ 🎬",
+    "配信リンク付きの無料映画カタログ。映画を検索し、ジャンルを閲覧してオンラインで視聴できます。",
   ],
   "ko": [
     "내 봇",
@@ -1482,6 +1590,12 @@ const UI_COPY: Record<string, readonly string[]> = {
     "메인 메뉴",
     "JSON 형식이 올바르지 않습니다. command 및 description 필드가 있는 명령 객체 배열을 보내세요."
     "작업을 완료하지 못했습니다. 입력한 내용을 확인한 후 다시 시도해 주세요.",
+    "NovaFather 🤖",
+    "Nova 봇을 만들고 관리하는 공식 봇입니다.",
+    "에코 봇",
+    "모든 메시지를 그대로 돌려보냅니다. /start를 누르면 키보드가 표시됩니다.",
+    "영화 카탈로그 🎬",
+    "스트리밍 링크가 포함된 무료 영화 카탈로그입니다. 영화를 검색하고 장르를 둘러보며 온라인으로 시청하세요.",
   ],
   "hi": [
     "मेरे बॉट",
@@ -1560,6 +1674,12 @@ const UI_COPY: Record<string, readonly string[]> = {
     "मुख्य मेनू",
     "JSON अमान्य है। command और description फ़ील्ड वाले कमांड ऑब्जेक्ट का array भेजें।"
     "कार्रवाई पूरी नहीं हो सकी। दर्ज की गई जानकारी जाँचें और फिर कोशिश करें।",
+    "NovaFather 🤖",
+    "Nova बॉट बनाने और प्रबंधित करने के लिए आधिकारिक बॉट।",
+    "इको बॉट",
+    "हर संदेश वापस भेजता है। /start कीबोर्ड दिखाता है।",
+    "फ़िल्म कैटलॉग 🎬",
+    "स्ट्रीमिंग लिंक वाला मुफ़्त फ़िल्म कैटलॉग। फ़िल्में खोजें, शैलियाँ देखें और ऑनलाइन फ़िल्में देखें।",
   ]
 };
 
