@@ -194,7 +194,8 @@
     "howStep2": "يقوم أحد المشرفين بمراجعتها؛ يتم إعطاء الأولوية للحالات العاجلة.",
     "howStep3": "يمكنك استئناف العقوبة مرة واحدة، داخل التطبيق، دون إرسال بريد إلكتروني.",
     "noIdentityNote": "Mess&Anger لا تطلب أبدًا هاتفًا أو بريدًا إلكترونيًا أو معرفًا للإشراف. تنطبق العقوبات على مفتاح باسم مستعار، وليس على هوية قانونية.",
-    "footer": "لا يتم فحص الدردشات المشفرة من طرف إلى طرف مطلقًا."
+    "footer": "لا يتم فحص الدردشات المشفرة من طرف إلى طرف مطلقًا.",
+    "appealClosedBody": "انتهت فترة الاستئناف لهذه الحالة."
   },
   "ads": {
     "label": "إعلان",
@@ -1164,7 +1165,10 @@
     "sendNow": "إرسال الآن",
     "sentScheduledNow": "تم إرسال الرسالة المجدولة الآن",
     "scheduledMessagesCancelled": "تم إلغاء الرسائل المجدولة",
-    "replyCancelled": "تم إلغاء الرد"
+    "replyCancelled": "تم إلغاء الرد",
+    "noThreadMessages": "لا توجد رسائل في سلسلة النقاش هذه بعد",
+    "noThreadMessagesDesc": "ستظهر هنا الرسائل المرسلة كردود",
+    "threadMessages": "رسائل سلسلة النقاش"
   },
   "analytics": {
     "title": "لوحة التحليلات",
@@ -1389,7 +1393,14 @@
     "demote": "Demote",
     "addAdmin": "Add",
     "addAdminPlaceholder": "User ID or @username",
-    "subscribersCompact": "{{value}} مشترك"
+    "subscribersCompact": "{{value}} مشترك",
+    "postPinned": "تم تثبيت المنشور",
+    "postUnpinned": "تم إلغاء تثبيت المنشور",
+    "replyPreviewTitle": "الرد على المنشور",
+    "replyingTo": "الرد على",
+    "post": "منشور",
+    "adminDemoted": "تمت إزالة مشرف القناة",
+    "adminAdded": "تمت إضافة مشرف القناة"
   },
   "chats": {
     "joinRequestNotice": "{{who}} يريد الانضمام",
@@ -1587,7 +1598,9 @@
     "quickActions": "إجراءات سريعة",
     "spam": "رسائل مزعجة",
     "harassment": "مضايقة",
-    "illegalContent": "محتوى غير قانوني"
+    "illegalContent": "محتوى غير قانوني",
+    "messages": "رسائل",
+    "sticker": "ملصق"
   },
   "meshMap": {
     "title": "خريطة مِش",
