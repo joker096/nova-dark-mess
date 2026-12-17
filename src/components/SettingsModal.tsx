@@ -383,9 +383,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       setInstallOpen(false);
       setInstallingBot(null);
     } catch (err) {
-      setInstallError(err instanceof Error ? err.message : 'Install failed');
+      setInstallError(err instanceof Error ? err.message : t('bot.installFailed'));
     }
-  }, [installingBot, getBotSession]);
+  }, [installingBot, getBotSession, t]);
 
   /** Create a local L1 bot: generate a keypair in the vault, build a manifest,
    *  and install it with the developer-selected permissions. */
@@ -413,11 +413,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       setDevDesc('');
       setDevRegistryOpen(false);
     } catch (err) {
-      setDevError(err instanceof Error ? err.message : 'Failed to create local bot');
+      setDevError(err instanceof Error ? err.message : t('bot.createFailed'));
     } finally {
       setDevCreating(false);
     }
-  }, [devName, devUsername, devDesc, getBotSession]);
+  }, [devName, devUsername, devDesc, getBotSession, t]);
 
   /** Read a manifest from a local file and queue it for the install consent flow. */
   const readFileManifest = useCallback((file: File) => {
@@ -433,12 +433,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         setInstallingBot({ manifest, granted: [...manifest.requestedPermissions] });
         setInstallOpen(true);
       } catch (err) {
-        setFileError(err instanceof Error ? err.message : 'Invalid manifest file');
+        setFileError(err instanceof Error ? err.message : t('bot.invalidManifest'));
       }
     };
-    reader.onerror = () => setFileError('Failed to read file');
+    reader.onerror = () => setFileError(t('bot.readFileFailed'));
     reader.readAsText(file);
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -879,7 +879,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       return;
     }
     if (cloudUrl.trim() && !/^https?:\/\//i.test(cloudUrl.trim())) {
-      setBackupMsg('Cloud URL must start with http:// or https://');
+      setBackupMsg(t('settings.cloudUrlInvalid'));
       return;
     }
     saveCloudUrl(cloudUrl.trim());
@@ -890,7 +890,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       const blob = await exportEncryptedBackup(exportPassphrase, chatList);
       if (cloudUrl.trim()) {
         await uploadEncryptedBackup(cloudTarget(), blob);
-        setBackupMsg('Encrypted backup uploaded to cloud');
+        setBackupMsg(t('settings.backupCloudUploaded'));
         setBackupModal(null);
         setExportPassphrase('');
         return;
@@ -905,11 +905,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       document.body.removeChild(a);
       // Revoking immediately can cancel the download before the browser reads it.
       window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
-      setBackupMsg('Backup exported');
+      setBackupMsg(t('settings.backupExported'));
       setBackupModal(null);
       setExportPassphrase('');
     } catch (err) {
-      setBackupMsg(err instanceof Error ? err.message : 'Export failed');
+      setBackupMsg(err instanceof Error ? err.message : t('settings.exportFailed'));
     } finally {
       setBackupBusy(false);
     }
@@ -917,7 +917,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   const handleDownloadFromCloud = async () => {
     if (!cloudUrl.trim()) {
-      setBackupMsg('Enter the cloud backup URL first');
+      setBackupMsg(t('settings.cloudBackupUrlRequired'));
       return;
     }
     if (!/^https?:\/\//i.test(cloudUrl.trim())) {
@@ -931,9 +931,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       const blob = await downloadEncryptedBackup(cloudTarget());
       setImportCloudBlob(blob);
       setImportFile(null);
-      setBackupMsg(`Downloaded ${Math.max(1, Math.round(blob.size / 1024))} KB from cloud`);
+      setBackupMsg(t('settings.cloudBackupDownloaded', { size: Math.max(1, Math.round(blob.size / 1024)) }));
     } catch (err) {
-      setBackupMsg(err instanceof Error ? err.message : 'Download failed');
+      setBackupMsg(err instanceof Error ? err.message : t('settings.backupDownloadFailed'));
     } finally {
       setBackupBusy(false);
     }
@@ -942,7 +942,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const handleImportBackup = async () => {
     const source = importFile ?? importCloudBlob;
     if (!source) {
-      setBackupMsg('Choose a .nova-backup file');
+      setBackupMsg(t('settings.backupFileRequired'));
       return;
     }
     if (importPassphrase.length < 8) {
@@ -954,16 +954,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     try {
       const text = await source.text();
       if (!text.includes('NOVA_BACKUP')) {
-        throw new Error('This is not a .nova-backup file');
+        throw new Error(t('settings.invalidBackupFile'));
       }
       await importEncryptedBackup(text, importPassphrase);
-      setBackupMsg('Backup imported');
+      setBackupMsg(t('settings.backupImported'));
       setBackupModal(null);
       setImportFile(null);
       setImportCloudBlob(null);
       setImportPassphrase('');
     } catch (err) {
-      setBackupMsg(err instanceof Error ? err.message : 'Import failed');
+      setBackupMsg(err instanceof Error ? err.message : t('settings.backupImportFailed'));
     } finally {
       setBackupBusy(false);
     }
@@ -983,7 +983,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   const handleActivate2FA = async () => {
     if (!totpSecret) {
-      setOtpMsg('No TOTP secret available');
+      setOtpMsg(t('settings.totpSecretMissing'));
       return;
     }
     setOtpMsg(null);
@@ -991,10 +991,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     if (ok) {
       setShow2FASetup(false);
       setOtpInput('');
-      setOtpMsg('2FA activated');
+      setOtpMsg(t('settings.twoFactorActivated'));
       setTimeout(() => setOtpMsg(null), 2000);
     } else {
-      setOtpMsg('Invalid code');
+      setOtpMsg(t('settings.invalidTotpCode'));
     }
   };
 
