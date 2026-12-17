@@ -111,7 +111,8 @@
     "installFileDesc": "เลือกไฟล์ JSON manifest ของบอตเพื่อติดตั้ง",
     "chooseFile": "เลือกไฟล์ manifest",
     "continueInstall": "ดำเนินการติดตั้งต่อ",
-    "localDefaultName": "บอตในเครื่อง"
+    "localDefaultName": "บอตในเครื่อง",
+    "commands": "คำสั่งบอต"
   },
   "moderation": {
     "title": "การกลั่นกรองและการอุทธรณ์",
@@ -873,7 +874,15 @@
     "thisDevice": "This device",
     "newDevice": "New device",
     "scanQrWithCamera": "Scan QR with camera",
-    "stopCameraScan": "Stop camera scan"
+    "stopCameraScan": "Stop camera scan",
+    "avatarSaveFailed": "บันทึกรูปภาพไม่ได้",
+    "avatarChooseImage": "เลือกไฟล์รูปภาพ",
+    "avatarProcessing": "กำลังเตรียมรูปภาพ…",
+    "saveFailed": "บันทึกการเปลี่ยนแปลงไม่ได้",
+    "viewAvatar": "ดูรูปโปรไฟล์",
+    "noFiles": "ไม่มีไฟล์ที่แชร์",
+    "noLinks": "ไม่มีลิงก์ที่แชร์",
+    "noVoice": "ไม่มีข้อความเสียง"
   },
   "stories": {
     "title": "สตอรี่",
@@ -1090,7 +1099,14 @@
     "mediaItemCount": "ทั้งหมด: {{count}}",
     "openMedia": "เปิด {{type}} {{index}}: {{caption}}",
     "realTimeMatch": "ตรงกันแบบเรียลไทม์",
-    "foundInMessage": "พบในข้อความ:"
+    "foundInMessage": "พบในข้อความ:",
+    "draft": "ฉบับร่าง",
+    "addByFingerprint": "เพิ่มด้วยลายนิ้วมือหรือลิงก์",
+    "fingerprintOrLink": "วางลายนิ้วมือ Nova หรือลิงก์คำเชิญ",
+    "openDirectChat": "เปิดแชตส่วนตัว",
+    "fileUnavailableOnDevice": "ไม่มีไฟล์นี้ในอุปกรณ์",
+    "jumpToLatest": "ไปยังข้อความล่าสุด",
+    "clickToJump": "คลิกเพื่อไป"
   },
   "analytics": {
     "title": "แดชบอร์ดวิเคราะห์ข้อมูล",
@@ -1306,7 +1322,8 @@
     "adminRole": "Administrator",
     "demote": "Demote",
     "addAdmin": "Add",
-    "addAdminPlaceholder": "User ID or @username"
+    "addAdminPlaceholder": "User ID or @username",
+    "subscribersCompact": "ผู้ติดตาม {{value}} คน"
   },
   "chats": {
     "joinRequestNotice": "{{who}} ต้องการเข้าร่วม",
@@ -1358,7 +1375,8 @@
     "swipeHintDismiss": "Got it",
     "folderEmpty": "ยังไม่มีบทสนทนาในโฟลเดอร์นี้",
     "folderEmptySubtitle": "ย้ายแชตมาที่นี่หรือเริ่มบทสนทนาใหม่",
-    "manageFolderChats": "จัดการแชตในโฟลเดอร์"
+    "manageFolderChats": "จัดการแชตในโฟลเดอร์",
+    "newAction": "การดำเนินการใหม่"
   },
   "common": {
     "unlockWithBiometric": "ปลดล็อกด้วยลายนิ้วมือ",
@@ -1567,5 +1585,44 @@
     "notificationLevel": "Level: {{level}}",
     "noCustomFolders": "No custom folders yet",
     "createFolderFirst": "Create a folder first to configure its notifications"
+  },
+  "actions": {
+    "unarchive": "นำแชตออกจากคลัง",
+    "archive": "เก็บแชตเข้าคลัง",
+    "unpin": "เลิกปักหมุดแชต",
+    "pin": "ปักหมุดแชต"
+  },
+  "contacts": {
+    "import": "นำเข้า VCF"
+  },
+  "voiceMessage": "ข้อความเสียง · {{duration}} วินาที",
+  "group": {
+    "settings": "การตั้งค่ากลุ่ม",
+    "create": "สร้างกลุ่ม",
+    "members": "สมาชิก",
+    "manage": "จัดการ",
+    "name": "ชื่อกลุ่ม",
+    "relayUrl": "URL รีเลย์",
+    "addMember": "เพิ่มสมาชิก",
+    "you": "คุณ",
+    "admin": "ผู้ดูแล",
+    "removeMember": "นำสมาชิกออก",
+    "session": "เซสชันกลุ่ม",
+    "rotateKey": "หมุนเวียนคีย์",
+    "sendTestMessage": "ส่งข้อความทดสอบ",
+    "dangerZone": "พื้นที่อันตราย",
+    "confirmDelete": "ลบกลุ่มนี้หรือไม่ การดำเนินการนี้ไม่สามารถย้อนกลับได้",
+    "deleteGroup": "ลบกลุ่ม",
+    "exportImport": "ส่งออก / นำเข้า",
+    "exportKey": "คัดลอกข้อมูลกลุ่ม",
+    "importPrompt": "วางข้อมูลกลุ่มเพื่อนำเข้า",
+    "importKey": "นำเข้าข้อมูลกลุ่ม",
+    "p2pNote": "ข้อความกลุ่มจะถูกเข้ารหัสและส่งถึงสมาชิกผ่านรีเลย์ที่กำหนดค่าไว้",
+    "creating": "กำลังสร้าง…",
+    "rotating": "กำลังหมุนเวียน…",
+    "testMessage": "ข้อความทดสอบ",
+    "dataCopied": "คัดลอกข้อมูลกลุ่มไปยังคลิปบอร์ดแล้ว!",
+    "imported": "นำเข้ากลุ่มแล้ว!",
+    "invalidData": "ข้อมูลกลุ่มไม่ถูกต้อง"
   }
 }
