@@ -113,7 +113,8 @@
     "continueInstall": "ดำเนินการติดตั้งต่อ",
     "localDefaultName": "บอตในเครื่อง",
     "commands": "คำสั่งบอต",
-    "savePermissions": "บันทึกสิทธิ์"
+    "savePermissions": "บันทึกสิทธิ์",
+    "callbackAction": "ส่ง: {{action}}"
   },
   "moderation": {
     "title": "การกลั่นกรองและการอุทธรณ์",
