@@ -1126,7 +1126,8 @@
     "cloudUrlProtocolRequired": "Адреса хмари має починатися з http:// або https://",
     "coverTrafficActive": "Маскувальний трафік активний (заряд батареї {{battery}}%{{charging}}).",
     "coverTrafficPaused": "Маскувальний трафік призупинено для заощадження заряду ({{battery}}%).",
-    "chargingSuffix": ", триває заряджання"
+    "chargingSuffix": ", триває заряджання",
+    "backupNow": "Створити резервну копію"
   },
   "profile": {
     "title": "Профіль",
@@ -1206,7 +1207,23 @@
     "scanToAdd": "Скануйте код, щоб додати {{nickname}} до контактів",
     "qrHeading": "QR-код користувача {{name}}",
     "phoneRevealHint": "Двічі клацніть, щоб показати номер",
-    "phoneHideHint": "Двічі клацніть, щоб приховати номер"
+    "phoneHideHint": "Двічі клацніть, щоб приховати номер",
+    "deviceLinkScanHint": "Відскануйте цей QR-код на новому пристрої або введіть код:",
+    "deviceLinkSendLink": "Або надішліть це посилання на новий пристрій:",
+    "deviceLinkPasteReply": "Потім вставте код відповіді, показаний на новому пристрої.",
+    "deviceLinkComplete": "Завершити підключення",
+    "deviceLinkHandshakeCompleteOne": "Підключення завершено — 1 пристрій пов’язано.",
+    "deviceLinkHandshakeCompleteMany": "Підключення завершено — пристроїв пов’язано: {{count}}.",
+    "deviceLinkTransferringHistory": "Передавання зашифрованої історії…",
+    "deviceLinkHistorySynced": "Історію синхронізовано (чатів: {{chats}}, повідомлень: {{messages}})",
+    "deviceLinkCaptureQr": "Захопити QR-код",
+    "deviceLinkPastePrimaryLink": "Або вставте посилання з основного пристрою:",
+    "deviceLinkCreateReply": "Створити код відповіді",
+    "deviceLinkPasteReplyPrimary": "Вставте цей код відповіді на основному пристрої, щоб завершити підключення:",
+    "deviceLinkReplyCopied": "Код відповіді скопійовано",
+    "deviceLinkCopyReplyManually": "Скопіюйте код відповіді вручну",
+    "deviceLinkCopyReply": "Скопіювати код відповіді",
+    "deviceLinkSyncHistory": "Синхронізувати історію"
   },
   "stories": {
     "title": "Сторіз",
@@ -1866,7 +1883,8 @@
   },
   "video": {
     "packetLoss": "Втрата пакетів: {{value}}%",
-    "filter": "Фільтр: {{value}}"
+    "filter": "Фільтр: {{value}}",
+    "sharing": "Демонстрація екрана"
   },
   "audio": {
     "clickToSeek": "Натисніть, щоб перейти до фрагмента",
