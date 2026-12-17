@@ -938,7 +938,14 @@
     "userTyping": "{{name}} टाइप कर रहे हैं",
     "selectDeselectHint": "चुनने या चयन हटाने के लिए संदेशों पर टैप करें",
     "attachmentReadyToSend": "आपके संदेश के साथ भेजने के लिए तैयार",
-    "thread": "थ्रेड"
+    "thread": "थ्रेड",
+    "sharedMediaSummary": "{{name}} के साथ {{count}} फ़ोटो और वीडियो",
+    "filterMediaPlaceholder": "कैप्शन या संदेश से फ़िल्टर करें…",
+    "noMediaFound": "कोई मीडिया नहीं मिला",
+    "noMediaMatches": "“{{query}}” के लिए कोई परिणाम नहीं मिला",
+    "sharedMediaEmptyHint": "इस बातचीत में साझा किए गए फ़ोटो और वीडियो यहाँ दिखाई देंगे",
+    "mediaItemCount": "कुल: {{count}}",
+    "openMedia": "{{type}} {{index}} खोलें: {{caption}}"
   },
   "analytics": {
     "title": "एनालिटिक्स डैशबोर्ड",
@@ -1423,7 +1430,9 @@
     "navigate": "← → नेविगेट करें",
     "scrollToZoom": "ज़ूम करने के लिए स्क्रॉल करें",
     "doubleClickReset": "रीसेट करने के लिए डबल-क्लिक करें",
-    "escapeClose": "बंद करने के लिए Esc दबाएँ"
+    "escapeClose": "बंद करने के लिए Esc दबाएँ",
+    "photos": "फ़ोटो",
+    "videos": "वीडियो"
   },
   "meshMap": {
     "title": "जाल मानचित्र",
