@@ -1,3 +1,4 @@
+import { useLanguage } from '../context/LanguageContext';
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { Play, Pause } from 'lucide-react';
 import { VoiceNoteData } from '../types/messenger';
@@ -13,6 +14,7 @@ interface AudioWaveformPlayerProps {
 }
 
 export const AudioWaveformPlayer: React.FC<AudioWaveformPlayerProps> = ({
+  const { t } = useLanguage();
   voiceNote,
   isMe = false,
   compact = false,
@@ -253,7 +255,7 @@ export const AudioWaveformPlayer: React.FC<AudioWaveformPlayerProps> = ({
         {/* Interactive Waveform Bar Visualizer */}
         <div
           className="flex items-center gap-[2px] h-7 cursor-pointer group py-1"
-          title="Click to seek"
+          title={t('audio.clickToSeek')}
         >
           {waveform.map((height, i) => {
             const isPlayed = i <= activeBarIndex;
@@ -306,7 +308,7 @@ export const AudioWaveformPlayer: React.FC<AudioWaveformPlayerProps> = ({
         <button
           onClick={cycleSpeed}
           className="min-w-6 min-h-6 px-1.5 py-0.5 rounded-full bg-[var(--nova-surface)] hover:bg-[var(--nova-surface-high)] text-[10px] font-semibold text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer shrink-0"
-          title="Playback speed"
+          title={t('audio.playbackSpeed')}
         >
           {playbackSpeed}x
         </button>
