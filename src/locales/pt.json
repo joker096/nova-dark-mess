@@ -1359,7 +1359,9 @@
     "replyingTo": "Respondendo a",
     "post": "publicação",
     "adminDemoted": "Administrador do canal removido",
-    "adminAdded": "Administrador do canal adicionado"
+    "adminAdded": "Administrador do canal adicionado",
+    "notificationsEnabled": "Notificações do canal ativadas",
+    "notificationsDisabled": "Notificações do canal desativadas"
   },
   "schedule": {
     "title": "Horário de publicação",
