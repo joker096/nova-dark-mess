@@ -930,7 +930,9 @@
     "qrCode": "رمز QR",
     "qrUnavailable": "رمز QR غير متاح. أغلق وحاول مرة أخرى.",
     "scanToAdd": "امسح لإضافة {{nickname}} إلى قائمة جهات الاتصال",
-    "qrHeading": "رمز QR الخاص بـ {{name}}"
+    "qrHeading": "رمز QR الخاص بـ {{name}}",
+    "phoneRevealHint": "انقر نقرًا مزدوجًا لإظهار الرقم",
+    "phoneHideHint": "انقر نقرًا مزدوجًا لإخفاء الرقم"
   },
   "stories": {
     "title": "القصص",
