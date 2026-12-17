@@ -13,6 +13,7 @@ import {
   grantAdditionalPermissions,
   installBot,
   pendingConsent,
+  revokeBotPermission,
   setBotEnabled,
   uninstallBot,
 } from './runtime';
@@ -133,6 +134,9 @@ describe('bot registry storage', () => {
     const registry = await storage.load();
     expect(registry.bots[0].grantedPermissions).toEqual(['send_messages', 'inline_keyboard']);
     expect(pendingConsent(registry.bots[0])).toEqual(['read_messages']);
+    await revokeBotPermission('echo', 'send_messages', storage);
+    const afterRevoke = (await storage.load()).bots[0];
+    expect(afterRevoke.grantedPermissions).toEqual(['inline_keyboard']);
     await expect(grantAdditionalPermissions('echo', ['manage_bots' as never], storage)).rejects.toThrow(BotInstallError);
   });
 });
