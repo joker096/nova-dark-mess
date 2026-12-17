@@ -616,7 +616,15 @@
     "notificationNone": "Aucun",
     "fontSmall": "Petit",
     "fontMedium": "Moyen",
-    "fontLarge": "Grand"
+    "fontLarge": "Grand",
+    "driveConnect": "Connecter Google Drive",
+    "driveConnecting": "Connexion…",
+    "driveConnected": "Connecté",
+    "drivePassphraseMin": "Phrase secrète (8 caractères minimum)",
+    "driveRefreshBackups": "Actualiser les sauvegardes",
+    "driveBackups": "Sauvegardes",
+    "driveRestore": "Restaurer la sauvegarde",
+    "driveNoBackups": "Aucune sauvegarde pour le moment"
   },
   "profile": {
     "title": "Profil",
