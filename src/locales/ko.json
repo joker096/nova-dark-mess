@@ -948,7 +948,9 @@
     "noMediaMatches": "“{{query}}”에 대한 결과가 없습니다",
     "sharedMediaEmptyHint": "이 대화에서 공유한 사진과 동영상이 여기에 표시됩니다",
     "mediaItemCount": "전체: {{count}}",
-    "openMedia": "{{type}} {{index}} 열기: {{caption}}"
+    "openMedia": "{{type}} {{index}} 열기: {{caption}}",
+    "realTimeMatch": "실시간 일치",
+    "foundInMessage": "메시지에서 찾음:"
   },
   "analytics": {
     "title": "분석 대시보드",
@@ -1435,7 +1437,9 @@
     "doubleClickReset": "두 번 클릭하여 재설정",
     "escapeClose": "Esc를 눌러 닫기",
     "photos": "사진",
-    "videos": "동영상"
+    "videos": "동영상",
+    "noResults": "검색 결과가 없습니다",
+    "quickActions": "빠른 작업"
   },
   "meshMap": {
     "title": "메쉬 맵",
