@@ -111,7 +111,8 @@
     "installFileDesc": "Seleziona un file JSON del manifest del bot da installare.",
     "chooseFile": "Scegli file manifest",
     "continueInstall": "Continua installazione",
-    "localDefaultName": "Bot locale"
+    "localDefaultName": "Bot locale",
+    "commands": "Comandi del bot"
   },
   "moderation": {
     "title": "Moderazione e ricorsi",
@@ -794,7 +795,15 @@
     "thisDevice": "This device",
     "newDevice": "New device",
     "scanQrWithCamera": "Scan QR with camera",
-    "stopCameraScan": "Stop camera scan"
+    "stopCameraScan": "Stop camera scan",
+    "avatarSaveFailed": "Impossibile salvare la foto.",
+    "avatarChooseImage": "Scegli un file immagine.",
+    "avatarProcessing": "Preparazione della foto…",
+    "saveFailed": "Impossibile salvare le modifiche.",
+    "viewAvatar": "Visualizza foto profilo",
+    "noFiles": "Nessun file condiviso",
+    "noLinks": "Nessun link condiviso",
+    "noVoice": "Nessun messaggio vocale"
   },
   "stories": {
     "title": "Storie",
@@ -1011,7 +1020,14 @@
     "mediaItemCount": "Totale: {{count}}",
     "openMedia": "Apri {{type}} {{index}}: {{caption}}",
     "realTimeMatch": "Corrispondenza in tempo reale",
-    "foundInMessage": "Trovato nel messaggio:"
+    "foundInMessage": "Trovato nel messaggio:",
+    "draft": "Bozza",
+    "addByFingerprint": "Aggiungi tramite impronta o link",
+    "fingerprintOrLink": "Incolla un'impronta Nova o un link di invito",
+    "openDirectChat": "Apri chat personale",
+    "fileUnavailableOnDevice": "Il file non è disponibile su questo dispositivo",
+    "jumpToLatest": "Vai all'ultimo messaggio",
+    "clickToJump": "Fai clic per andare"
   },
   "analytics": {
     "title": "Pannello di analisi",
@@ -1298,7 +1314,8 @@
     "adminRole": "Administrator",
     "demote": "Demote",
     "addAdmin": "Add",
-    "addAdminPlaceholder": "User ID or @username"
+    "addAdminPlaceholder": "User ID or @username",
+    "subscribersCompact": "{{value}} iscritti"
   },
   "schedule": {
     "title": "Pubblica l'ora",
@@ -1357,7 +1374,8 @@
     "swipeHintDismiss": "Got it",
     "folderEmpty": "Nessuna conversazione in questa cartella",
     "folderEmptySubtitle": "Sposta qui una chat o avvia una nuova conversazione.",
-    "manageFolderChats": "Gestisci le chat della cartella"
+    "manageFolderChats": "Gestisci le chat della cartella",
+    "newAction": "Nuova azione"
   },
   "channels": "Canali",
   "common": {
@@ -1567,5 +1585,44 @@
     "notificationLevel": "Level: {{level}}",
     "noCustomFolders": "No custom folders yet",
     "createFolderFirst": "Create a folder first to configure its notifications"
+  },
+  "actions": {
+    "unarchive": "Ripristina chat dall'archivio",
+    "archive": "Archivia chat",
+    "unpin": "Rimuovi chat dai fissati",
+    "pin": "Fissa chat"
+  },
+  "contacts": {
+    "import": "Importa VCF"
+  },
+  "voiceMessage": "Messaggio vocale · {{duration}} s",
+  "group": {
+    "settings": "Impostazioni gruppo",
+    "create": "Crea gruppo",
+    "members": "Membri",
+    "manage": "Gestisci",
+    "name": "Nome gruppo",
+    "relayUrl": "URL relay",
+    "addMember": "Aggiungi membro",
+    "you": "Tu",
+    "admin": "Amministratore",
+    "removeMember": "Rimuovi membro",
+    "session": "Sessione del gruppo",
+    "rotateKey": "Ruota chiave",
+    "sendTestMessage": "Invia messaggio di prova",
+    "dangerZone": "Zona pericolosa",
+    "confirmDelete": "Eliminare questo gruppo? L'azione non può essere annullata.",
+    "deleteGroup": "Elimina gruppo",
+    "exportImport": "Esporta / Importa",
+    "exportKey": "Copia dati del gruppo",
+    "importPrompt": "Incolla i dati del gruppo da importare",
+    "importKey": "Importa dati del gruppo",
+    "p2pNote": "I messaggi del gruppo sono crittografati e consegnati ai membri tramite il relay configurato.",
+    "creating": "Creazione…",
+    "rotating": "Rotazione…",
+    "testMessage": "Messaggio di prova",
+    "dataCopied": "Dati del gruppo copiati negli appunti!",
+    "imported": "Gruppo importato!",
+    "invalidData": "Dati del gruppo non validi"
   }
 }
