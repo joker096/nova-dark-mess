@@ -1,4 +1,4 @@
-export const NOVAFATHER_UI_KEYS = ["menuMyBots","menuTokens","menuWebhook","menuGateway","menuCommands","menuDescription","menuHelp","back","done","cancel","skip","welcome","chooseAction","myBotsTitle","noBotsInstalled","addFromSettings","tapToManageBot","noBotsAvailable","unknownCommand","helpText","infoId","infoStatus","infoPermissions","infoDescription","infoCreated","noDescription","enabled","disabled","actions","enable","disable","token","peerId","delete","selectBotToUpdate","tokenInfo","webhookInfo","notFound","newBotNamePrompt","nameRequired","usernamePrompt","usernameInvalid","descriptionPrompt","permissionsPrompt","entryPointPrompt","entryPointRequired","installSuccess","installError","permSendMessages","permReadMessages","permInlineKeyboard","permMedia","permMentionOnly","cannotDisableSelf","cannotDeleteSelf","gatewayPrompt","peerPrompt","commandsPrompt","descriptionEditPrompt","deleteConfirm","botDeleted","peerSet","peerCleared","fingerprintError","gatewaySet","gatewayCleared","gatewayError","commandsUpdated","commandsError","descriptionUpdated","descriptionError","doneText","unknownState","mainMenu"] as const;
+export const NOVAFATHER_UI_KEYS = ["menuMyBots","menuTokens","menuWebhook","menuGateway","menuCommands","menuDescription","menuHelp","back","done","cancel","skip","welcome","chooseAction","myBotsTitle","noBotsInstalled","addFromSettings","tapToManageBot","noBotsAvailable","unknownCommand","helpText","infoId","infoStatus","infoPermissions","infoDescription","infoCreated","noDescription","enabled","disabled","actions","enable","disable","token","peerId","delete","selectBotToUpdate","tokenInfo","webhookInfo","notFound","newBotNamePrompt","nameRequired","usernamePrompt","usernameInvalid","descriptionPrompt","permissionsPrompt","entryPointPrompt","entryPointRequired","installSuccess","installError","permSendMessages","permReadMessages","permInlineKeyboard","permMedia","permMentionOnly","cannotDisableSelf","cannotDeleteSelf","gatewayPrompt","peerPrompt","commandsPrompt","descriptionEditPrompt","deleteConfirm","botDeleted","peerSet","peerCleared","fingerprintError","gatewaySet","gatewayCleared","gatewayError","commandsUpdated","commandsError","descriptionUpdated","descriptionError","doneText","unknownState","mainMenu","commandsJsonInvalid"] as const;
 type UiKey = typeof NOVAFATHER_UI_KEYS[number];
 const UI_COPY: Record<string, readonly string[]> = {
   "en": [
@@ -75,7 +75,8 @@ const UI_COPY: Record<string, readonly string[]> = {
     "❌ Could not update the description: {{message}}",
     "Done!",
     "Unknown state. The operation was cancelled.",
-    "Main Menu"
+    "Main Menu",
+    "Invalid JSON. Send an array of command objects with command and description fields."
   ],
   "ru": [
     "Мои боты",
@@ -151,7 +152,8 @@ const UI_COPY: Record<string, readonly string[]> = {
     "❌ Не удалось обновить описание: {{message}}",
     "Готово!",
     "Неизвестное состояние. Операция отменена.",
-    "Главное меню"
+    "Главное меню",
+    "Неверный JSON. Отправьте массив объектов команд с полями command и description."
   ],
   "uk": [
     "Мої боти",
@@ -227,7 +229,8 @@ const UI_COPY: Record<string, readonly string[]> = {
     "❌ Не вдалося оновити опис: {{message}}",
     "Готово!",
     "Невідомий стан. Операцію скасовано.",
-    "Головне меню"
+    "Головне меню",
+    "Некоректний JSON. Надішліть масив об’єктів команд із полями command і description."
   ],
   "de": [
     "Meine Bots",
@@ -303,7 +306,8 @@ const UI_COPY: Record<string, readonly string[]> = {
     "❌ Beschreibung konnte nicht aktualisiert werden: {{message}}",
     "Fertig!",
     "Unbekannter Zustand. Der Vorgang wurde abgebrochen.",
-    "Hauptmenü"
+    "Hauptmenü",
+    "Ungültiges JSON. Sende ein Array von Befehlsobjekten mit den Feldern command und description."
   ],
   "es": [
     "Mis bots",
@@ -379,7 +383,8 @@ const UI_COPY: Record<string, readonly string[]> = {
     "❌ No se pudo actualizar la descripción: {{message}}",
     "¡Listo!",
     "Estado desconocido. Se canceló la operación.",
-    "Menú principal"
+    "Menú principal",
+    "JSON no válido. Envía un array de objetos de comando con los campos command y description."
   ],
   "tr": [
     "Botlarım",
@@ -455,7 +460,8 @@ const UI_COPY: Record<string, readonly string[]> = {
     "❌ Açıklama güncellenemedi: {{message}}",
     "Tamamlandı!",
     "Bilinmeyen durum. İşlem iptal edildi.",
-    "Ana Menü"
+    "Ana Menü",
+    "Geçersiz JSON. command ve description alanlarına sahip bir komut nesneleri dizisi gönderin."
   ],
   "id": [
     "Bot Saya",
@@ -531,7 +537,8 @@ const UI_COPY: Record<string, readonly string[]> = {
     "❌ Deskripsi tidak dapat diperbarui: {{message}}",
     "Selesai!",
     "Status tidak dikenal. Operasi dibatalkan.",
-    "Menu Utama"
+    "Menu Utama",
+    "JSON tidak valid. Kirim array objek perintah dengan kolom command dan description."
   ],
   "vi": [
     "Bot của tôi",
@@ -607,7 +614,8 @@ const UI_COPY: Record<string, readonly string[]> = {
     "❌ Không thể cập nhật mô tả: {{message}}",
     "Hoàn tất!",
     "Trạng thái không xác định. Thao tác đã bị hủy.",
-    "Menu chính"
+    "Menu chính",
+    "JSON không hợp lệ. Hãy gửi mảng đối tượng lệnh có các trường command và description."
   ],
   "ar": [
     "روبوتاتي",
@@ -683,7 +691,8 @@ const UI_COPY: Record<string, readonly string[]> = {
     "❌ تعذر تحديث الوصف: {{message}}",
     "تم!",
     "حالة غير معروفة. تم إلغاء العملية.",
-    "القائمة الرئيسية"
+    "القائمة الرئيسية",
+    "JSON غير صالح. أرسل مصفوفة من كائنات الأوامر تحتوي على الحقلين command وdescription."
   ],
   "th": [
     "บอตของฉัน",
@@ -759,7 +768,8 @@ const UI_COPY: Record<string, readonly string[]> = {
     "❌ อัปเดตคำอธิบายไม่ได้: {{message}}",
     "เสร็จสิ้น!",
     "ไม่รู้จักสถานะ ยกเลิกการดำเนินการแล้ว",
-    "เมนูหลัก"
+    "เมนูหลัก",
+    "JSON ไม่ถูกต้อง โปรดส่งอาร์เรย์ของออบเจ็กต์คำสั่งที่มีฟิลด์ command และ description"
   ],
   "fr": [
     "Mes bots",
@@ -835,7 +845,8 @@ const UI_COPY: Record<string, readonly string[]> = {
     "❌ Impossible de mettre à jour la description : {{message}}",
     "Terminé !",
     "État inconnu. L’opération a été annulée.",
-    "Menu principal"
+    "Menu principal",
+    "JSON invalide. Envoyez un tableau d’objets de commande avec les champs command et description."
   ],
   "pt": [
     "Meus bots",
@@ -911,7 +922,8 @@ const UI_COPY: Record<string, readonly string[]> = {
     "❌ Não foi possível atualizar a descrição: {{message}}",
     "Concluído!",
     "Estado desconhecido. A operação foi cancelada.",
-    "Menu principal"
+    "Menu principal",
+    "JSON inválido. Envie um array de objetos de comando com os campos command e description."
   ],
   "it": [
     "I miei bot",
@@ -987,7 +999,8 @@ const UI_COPY: Record<string, readonly string[]> = {
     "❌ Impossibile aggiornare la descrizione: {{message}}",
     "Fatto!",
     "Stato sconosciuto. Operazione annullata.",
-    "Menu principale"
+    "Menu principale",
+    "JSON non valido. Invia un array di oggetti comando con i campi command e description."
   ],
   "pl": [
     "Moje boty",
@@ -1063,7 +1076,8 @@ const UI_COPY: Record<string, readonly string[]> = {
     "❌ Nie udało się zaktualizować opisu: {{message}}",
     "Gotowe!",
     "Nieznany stan. Operacja została anulowana.",
-    "Menu główne"
+    "Menu główne",
+    "Nieprawidłowy JSON. Wyślij tablicę obiektów poleceń z polami command i description."
   ],
   "nl": [
     "Mijn bots",
@@ -1139,7 +1153,8 @@ const UI_COPY: Record<string, readonly string[]> = {
     "❌ Beschrijving kon niet worden bijgewerkt: {{message}}",
     "Gereed!",
     "Onbekende status. De bewerking is geannuleerd.",
-    "Hoofdmenu"
+    "Hoofdmenu",
+    "Ongeldige JSON. Verzend een array met opdrachtobjecten met de velden command en description."
   ],
   "sv": [
     "Mina bottar",
@@ -1215,7 +1230,8 @@ const UI_COPY: Record<string, readonly string[]> = {
     "❌ Det gick inte att uppdatera beskrivningen: {{message}}",
     "Klart!",
     "Okänt tillstånd. Åtgärden avbröts.",
-    "Huvudmeny"
+    "Huvudmeny",
+    "Ogiltig JSON. Skicka en array med kommandon som innehåller fälten command och description."
   ],
   "zh": [
     "我的机器人",
@@ -1291,7 +1307,8 @@ const UI_COPY: Record<string, readonly string[]> = {
     "❌ 无法更新描述：{{message}}",
     "完成！",
     "状态未知。操作已取消。",
-    "主菜单"
+    "主菜单",
+    "JSON 格式无效。请发送包含 command 和 description 字段的命令对象数组。"
   ],
   "ja": [
     "マイボット",
@@ -1367,7 +1384,8 @@ const UI_COPY: Record<string, readonly string[]> = {
     "❌ 説明を更新できませんでした：{{message}}",
     "完了！",
     "状態が不明です。操作をキャンセルしました。",
-    "メインメニュー"
+    "メインメニュー",
+    "JSON が無効です。command と description のフィールドを含むコマンドオブジェクトの配列を送信してください。"
   ],
   "ko": [
     "내 봇",
@@ -1443,7 +1461,8 @@ const UI_COPY: Record<string, readonly string[]> = {
     "❌ 설명을 업데이트하지 못했습니다: {{message}}",
     "완료!",
     "알 수 없는 상태입니다. 작업이 취소되었습니다.",
-    "메인 메뉴"
+    "메인 메뉴",
+    "JSON 형식이 올바르지 않습니다. command 및 description 필드가 있는 명령 객체 배열을 보내세요."
   ],
   "hi": [
     "मेरे बॉट",
@@ -1519,7 +1538,8 @@ const UI_COPY: Record<string, readonly string[]> = {
     "❌ विवरण अपडेट नहीं हो सका: {{message}}",
     "हो गया!",
     "अज्ञात स्थिति। कार्रवाई रद्द कर दी गई।",
-    "मुख्य मेनू"
+    "मुख्य मेनू",
+    "JSON अमान्य है। command और description फ़ील्ड वाले कमांड ऑब्जेक्ट का array भेजें।"
   ]
 };
 

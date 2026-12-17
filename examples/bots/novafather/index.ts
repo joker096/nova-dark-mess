@@ -90,7 +90,7 @@ function createPermissionsKeyboard(selected: BotPermissionName[] = [], lang: str
     }]);
   });
   keyboard.push([{ text: `✅ ${ui('done', lang)}`, callback_data: 'perm_done' }]);
-  // `perm_done` installs the drafted manifest (see the newbot flow).
+  // `perm_done` confirms the selected permissions and advances to the bundled module path prompt.
   keyboard.push([{ text: `⬅️ ${ui('back', lang)}`, callback_data: 'newbot_cancel' }]);
   return keyboard;
 }
@@ -101,7 +101,7 @@ function getPermissionLabel(permission: BotPermissionName, lang: string): string
 }
 
 function formatBotInfo(bot: InstalledBot, lang: string = 'en'): string {
-  const perms = bot.grantedPermissions.join(', ') || '—';
+  const perms = bot.grantedPermissions.map(permission => getPermissionLabel(permission, lang)).join(', ') || '—';
   return `🤖 <b>${bot.manifest.name}</b> (@${bot.manifest.username})
 <b>${ui('infoId', lang)}:</b> ${bot.manifest.id}
 <b>${ui('infoStatus', lang)}:</b> ${bot.enabled ? `✅ ${ui('enabled', lang)}` : `❌ ${ui('disabled', lang)}`}
@@ -667,14 +667,23 @@ async function handlePendingAction(
       await ctx.sendMessage(chatId,
         gatewayUrl ? ui('gatewaySet', lang, { gatewayUrl }) : ui('gatewayCleared', lang));
     } else if (action.type === 'commands_bot') {
+      let commands: unknown;
       try {
-        const commands = JSON.parse(text);
-        if (!Array.isArray(commands)) throw new Error('Not an array');
+        commands = JSON.parse(text);
+      } catch {
+        await ctx.sendMessage(chatId, ui('commandsJsonInvalid', lang));
+        return;
+      }
+      if (!Array.isArray(commands)) {
+        await ctx.sendMessage(chatId, ui('commandsJsonInvalid', lang));
+        return;
+      }
+      try {
         await ctx.setBotCommands(action.data.botId, commands);
         state.bots = await ctx.listBots();
         await ctx.sendMessage(chatId, ui('commandsUpdated', lang, { count: String(commands.length) }));
       } catch (error) {
-        const message = error instanceof Error ? error.message : 'Invalid command list';
+        const message = error instanceof Error ? error.message : ui('commandsJsonInvalid', lang);
         await ctx.sendMessage(chatId, ui('commandsError', lang, { message }));
         return;
       }
