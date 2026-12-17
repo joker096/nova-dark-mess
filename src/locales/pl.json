@@ -789,7 +789,8 @@
     "cloudUrlProtocolRequired": "Adres URL chmury musi zaczynać się od http:// lub https://",
     "coverTrafficActive": "Ruch maskujący aktywny (bateria {{battery}}%{{charging}}).",
     "coverTrafficPaused": "Ruch maskujący wstrzymany, aby oszczędzać baterię ({{battery}}%).",
-    "chargingSuffix": ", ładowanie"
+    "chargingSuffix": ", ładowanie",
+    "backupNow": "Utwórz kopię teraz"
   },
   "profile": {
     "title": "Profil",
@@ -869,7 +870,23 @@
     "scanToAdd": "Zeskanuj, aby dodać {{nickname}} do kontaktów",
     "qrHeading": "Kod QR użytkownika {{name}}",
     "phoneRevealHint": "Kliknij dwukrotnie, aby pokazać numer",
-    "phoneHideHint": "Kliknij dwukrotnie, aby ukryć numer"
+    "phoneHideHint": "Kliknij dwukrotnie, aby ukryć numer",
+    "deviceLinkScanHint": "Zeskanuj ten kod QR na nowym urządzeniu lub wpisz kod:",
+    "deviceLinkSendLink": "Albo wyślij ten link na nowe urządzenie:",
+    "deviceLinkPasteReply": "Następnie wklej kod odpowiedzi wyświetlony na nowym urządzeniu.",
+    "deviceLinkComplete": "Zakończ łączenie",
+    "deviceLinkHandshakeCompleteOne": "Połączenie zakończone — połączono 1 urządzenie.",
+    "deviceLinkHandshakeCompleteMany": "Połączenie zakończone — połączono {{count}} urządzeń.",
+    "deviceLinkTransferringHistory": "Przesyłanie zaszyfrowanej historii…",
+    "deviceLinkHistorySynced": "Historia zsynchronizowana ({{chats}} czatów, {{messages}} wiadomości)",
+    "deviceLinkCaptureQr": "Przechwyć QR",
+    "deviceLinkPastePrimaryLink": "Lub wklej link wyświetlony na urządzeniu głównym:",
+    "deviceLinkCreateReply": "Utwórz kod odpowiedzi",
+    "deviceLinkPasteReplyPrimary": "Wklej ten kod odpowiedzi na urządzeniu głównym, aby zakończyć łączenie:",
+    "deviceLinkReplyCopied": "Skopiowano kod odpowiedzi",
+    "deviceLinkCopyReplyManually": "Skopiuj kod odpowiedzi ręcznie",
+    "deviceLinkCopyReply": "Kopiuj kod odpowiedzi",
+    "deviceLinkSyncHistory": "Synchronizuj historię"
   },
   "stories": {
     "title": "Historie",
@@ -1874,6 +1891,7 @@
   },
   "video": {
     "packetLoss": "Utrata pakietów: {{value}}%",
-    "filter": "Filtr: {{value}}"
+    "filter": "Filtr: {{value}}",
+    "sharing": "Udostępnianie ekranu"
   }
 }
