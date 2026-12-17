@@ -88,7 +88,11 @@
     "enable": "Включить",
     "notInstalled": "Бот не установлен. Пожалуйста, установите его сначала.",
     "blocked": "Заблокирован",
-    "unblock": "Разблокировать"
+    "unblock": "Разблокировать",
+    "installFailed": "Не удалось установить бота",
+    "createFailed": "Не удалось создать локального бота",
+    "invalidManifest": "Некорректный файл манифеста бота",
+    "readFileFailed": "Не удалось прочитать файл"
   },
   "moderation": {
     "title": "Модерация и апелляции",
@@ -978,7 +982,20 @@
     "driveRestoreSuccess": "Резервная копия восстановлена",
     "driveRestoreError": "Не удалось восстановить копию: {{error}}",
     "driveDeleteSuccess": "Резервная копия удалена",
-    "driveDeleteError": "Не удалось удалить копию: {{error}}"
+    "driveDeleteError": "Не удалось удалить копию: {{error}}",
+    "cloudUrlInvalid": "Адрес облака должен начинаться с http:// или https://",
+    "backupCloudUploaded": "Зашифрованная резервная копия загружена в облако",
+    "backupExported": "Резервная копия экспортирована",
+    "cloudBackupUrlRequired": "Сначала укажите адрес облачной резервной копии",
+    "cloudBackupDownloaded": "Из облака загружено {{size}} КБ",
+    "backupDownloadFailed": "Не удалось скачать резервную копию",
+    "backupFileRequired": "Выберите файл .nova-backup",
+    "invalidBackupFile": "Это не файл .nova-backup",
+    "backupImported": "Резервная копия импортирована",
+    "backupImportFailed": "Не удалось импортировать резервную копию",
+    "totpSecretMissing": "Секрет TOTP недоступен",
+    "twoFactorActivated": "Двухфакторная аутентификация включена",
+    "invalidTotpCode": "Неверный код аутентификации"
   },
   "profile": {
     "title": "Профиль",
