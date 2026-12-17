@@ -1049,7 +1049,14 @@
     "insertEmoji": "Inserisci {{emoji}}",
     "selectionActions": "Azioni di selezione del testo",
     "messagesSelected": "{{count}} messaggi selezionati",
-    "tapMessagesToSelect": "Tocca i messaggi per selezionarli o deselezionarli"
+    "tapMessagesToSelect": "Tocca i messaggi per selezionarli o deselezionarli",
+    "searchWord": "Parola:",
+    "matchPosition": "Corrispondenza {{current}} di {{total}}",
+    "filteredView": "Vista filtrata",
+    "conversationStream": "Nel flusso della conversazione",
+    "sendNow": "Invia ora",
+    "sentScheduledNow": "Messaggio programmato inviato ora",
+    "scheduledMessagesCancelled": "Messaggi programmati annullati"
   },
   "analytics": {
     "title": "Pannello di analisi",
