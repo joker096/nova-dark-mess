@@ -232,7 +232,28 @@
     "now": "Now",
     "later": "Schedule",
     "time": "Time",
-    "futureTime": "Choose a time in the future"
+    "futureTime": "Choose a time in the future",
+    "description": "Send automatically at a chosen time",
+    "messagePreview": "Message Preview",
+    "voiceMessage": "Voice message",
+    "chooseDeliveryTime": "Choose Delivery Time",
+    "in5Seconds": "In 5 seconds",
+    "demo": "Demo",
+    "quickDeliveryTest": "Quick delivery test",
+    "in15Minutes": "In 15 minutes",
+    "shortDelay": "Short delay",
+    "tonightAt": "Tonight 21:00",
+    "eveningReminder": "Evening reminder",
+    "tomorrowAt": "Tomorrow 09:00",
+    "morningFollowUp": "Morning follow-up",
+    "customDateTime": "Custom Date & Time",
+    "date": "Date",
+    "scheduleMessage": "Schedule Message",
+    "in5SecondsLabel": "in 5 seconds",
+    "in15MinutesLabel": "in 15 minutes",
+    "tonightLabel": "Tonight at 21:00",
+    "tomorrowLabel": "Tomorrow at 09:00",
+    "atTime": "{{date}} at {{time}}"
   },
   "channel": {
     "searchFeed": "Search channel feed...",
@@ -430,7 +451,8 @@
     "errorOptionsRequired": "Please provide at least 2 options",
     "errorSelectCorrectOption": "Please choose the correct answer for the quiz",
     "votesCount_one": "{{count}} vote",
-    "votesCount_other": "{{count}} votes"
+    "votesCount_other": "{{count}} votes",
+    "dismissError": "Dismiss error"
   },
   "stickers": {
     "title": "Stickers",
@@ -1690,5 +1712,12 @@
   },
   "linkPreview": {
     "remove": "Remove link preview"
+  },
+  "navigation": {
+    "primary": "Primary navigation"
+  },
+  "video": {
+    "packetLoss": "Packet loss: {{value}}%",
+    "filter": "Filter: {{value}}"
   }
 }
