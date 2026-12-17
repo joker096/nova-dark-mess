@@ -1280,7 +1280,14 @@
     "userTyping": "{{name}} печатает",
     "selectDeselectHint": "Нажмите на сообщения, чтобы выбрать или снять выбор",
     "attachmentReadyToSend": "Готово к отправке вместе с сообщением",
-    "thread": "Ветка обсуждения"
+    "thread": "Ветка обсуждения",
+    "sharedMediaSummary": "{{count}} фото и видео с {{name}}",
+    "filterMediaPlaceholder": "Поиск по подписи или сообщению…",
+    "noMediaFound": "Медиа не найдено",
+    "noMediaMatches": "По запросу «{{query}}» ничего не найдено",
+    "sharedMediaEmptyHint": "Здесь появятся фото и видео, которыми вы поделились в этом чате",
+    "mediaItemCount": "Всего: {{count}}",
+    "openMedia": "Открыть: {{type}} {{index}} — {{caption}}"
   },
   "chats": {
     "joinRequestNotice": "{{who}} просит вступить",
@@ -1471,7 +1478,9 @@
     "navigate": "← → навигация",
     "scrollToZoom": "Прокрутите, чтобы изменить масштаб",
     "doubleClickReset": "Двойной щелчок — сбросить масштаб",
-    "escapeClose": "Esc — закрыть"
+    "escapeClose": "Esc — закрыть",
+    "photos": "Фото",
+    "videos": "Видео"
   },
   "meshMap": {
     "title": "Меш-карта",
