@@ -789,7 +789,8 @@
     "cloudUrlProtocolRequired": "De cloud-URL moet beginnen met http:// of https://",
     "coverTrafficActive": "Coververkeer actief (batterij {{battery}}%{{charging}}).",
     "coverTrafficPaused": "Coververkeer gepauzeerd om batterij te besparen ({{battery}}%).",
-    "chargingSuffix": ", wordt opgeladen"
+    "chargingSuffix": ", wordt opgeladen",
+    "backupNow": "Nu back-uppen"
   },
   "profile": {
     "title": "Profiel",
@@ -869,7 +870,23 @@
     "scanToAdd": "Scan om {{nickname}} aan je contacten toe te voegen",
     "qrHeading": "QR-code voor {{name}}",
     "phoneRevealHint": "Dubbelklik om het nummer te tonen",
-    "phoneHideHint": "Dubbelklik om het nummer te verbergen"
+    "phoneHideHint": "Dubbelklik om het nummer te verbergen",
+    "deviceLinkScanHint": "Scan deze QR-code op je nieuwe apparaat of voer de code in:",
+    "deviceLinkSendLink": "Of stuur deze link naar het nieuwe apparaat:",
+    "deviceLinkPasteReply": "Plak daarna de antwoordcode die op het nieuwe apparaat wordt weergegeven.",
+    "deviceLinkComplete": "Koppeling voltooien",
+    "deviceLinkHandshakeCompleteOne": "Handshake voltooid — 1 apparaat gekoppeld.",
+    "deviceLinkHandshakeCompleteMany": "Handshake voltooid — {{count}} apparaten gekoppeld.",
+    "deviceLinkTransferringHistory": "Versleutelde geschiedenis overzetten…",
+    "deviceLinkHistorySynced": "Geschiedenis gesynchroniseerd ({{chats}} chats, {{messages}} berichten)",
+    "deviceLinkCaptureQr": "QR vastleggen",
+    "deviceLinkPastePrimaryLink": "Of plak de link die op je hoofdapparaat wordt weergegeven:",
+    "deviceLinkCreateReply": "Antwoordcode maken",
+    "deviceLinkPasteReplyPrimary": "Plak deze antwoordcode op het hoofdapparaat om de koppeling te voltooien:",
+    "deviceLinkReplyCopied": "Antwoordcode gekopieerd",
+    "deviceLinkCopyReplyManually": "Kopieer de antwoordcode handmatig",
+    "deviceLinkCopyReply": "Antwoordcode kopiëren",
+    "deviceLinkSyncHistory": "Geschiedenis synchroniseren"
   },
   "stories": {
     "title": "Verhalen",
@@ -1874,6 +1891,7 @@
   },
   "video": {
     "packetLoss": "Pakketverlies: {{value}}%",
-    "filter": "Filter: {{value}}"
+    "filter": "Filter: {{value}}",
+    "sharing": "Scherm delen"
   }
 }
