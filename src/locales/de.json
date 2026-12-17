@@ -1388,7 +1388,9 @@
     "replyingTo": "Antwort auf",
     "post": "Beitrag",
     "adminDemoted": "Kanaladministrator entfernt",
-    "adminAdded": "Kanaladministrator hinzugefügt"
+    "adminAdded": "Kanaladministrator hinzugefügt",
+    "notificationsEnabled": "Kanalbenachrichtigungen aktiviert",
+    "notificationsDisabled": "Kanalbenachrichtigungen deaktiviert"
   },
   "chats": {
     "joinRequestNotice": "{{who}} möchte beitreten",
