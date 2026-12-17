@@ -376,7 +376,28 @@
     },
     "insertMode": "Chèn, không gửi",
     "insertModeHint": "Nhấn vào nhãn dán để chèn vào trường văn bản thay vì gửi",
-    "packs": "Gói nhãn dán",
+    "packs": {
+      "animalsMemes": {
+        "name": "Động vật & Meme",
+        "description": "Động vật dễ thương và khuôn mặt meme"
+      },
+      "basicEmotions": {
+        "name": "Cảm xúc cơ bản",
+        "description": "Những biểu cảm khuôn mặt thiết yếu"
+      },
+      "holidays": {
+        "name": "Lễ hội",
+        "description": "Chủ đề lễ hội và theo mùa"
+      },
+      "reactions": {
+        "name": "Phản ứng",
+        "description": "Biểu cảm bằng cử chỉ tay"
+      },
+      "workIt": {
+        "name": "Công việc & CNTT",
+        "description": "Công nghệ, văn phòng và năng suất"
+      }
+    },
     "gifResults": "Kết quả tìm kiếm GIF",
     "noGifsFound": "Không tìm thấy GIF cho \"{query}\"",
     "noGifsCategory": "Không có GIF trong danh mục này",
