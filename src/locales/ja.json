@@ -1278,7 +1278,28 @@
     },
     "insertMode": "挿入して送信しない",
     "insertModeHint": "ステッカーをタップすると送信せずにテキスト欄へ挿入します",
-    "packs": "ステッカーパック",
+    "packs": {
+      "animalsMemes": {
+        "name": "動物とミーム",
+        "description": "かわいい動物とミームの顔"
+      },
+      "basicEmotions": {
+        "name": "基本の感情",
+        "description": "基本的な顔の表情"
+      },
+      "holidays": {
+        "name": "祝日",
+        "description": "祝日や季節のテーマ"
+      },
+      "reactions": {
+        "name": "リアクション",
+        "description": "手のジェスチャーによるリアクション"
+      },
+      "workIt": {
+        "name": "仕事とIT",
+        "description": "テクノロジー、オフィス、生産性"
+      }
+    },
     "gifResults": "GIFの検索結果",
     "noGifsFound": "「{query}」に一致する GIF は見つかりませんでした",
     "noGifsCategory": "このカテゴリにGIFはありません",
