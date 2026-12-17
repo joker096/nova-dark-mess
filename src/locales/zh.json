@@ -112,7 +112,8 @@
     "chooseFile": "选择清单文件",
     "continueInstall": "继续安装",
     "localDefaultName": "本地机器人",
-    "commands": "机器人命令"
+    "commands": "机器人命令",
+    "savePermissions": "保存权限"
   },
   "moderation": {
     "title": "审核和上诉",
