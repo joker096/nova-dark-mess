@@ -88,7 +88,11 @@
     "enable": "Cho phép",
     "notInstalled": "Bot chưa được cài đặt. Vui lòng cài đặt trước.",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "installFailed": "Cài đặt bot thất bại",
+    "createFailed": "Không thể tạo bot cục bộ",
+    "invalidManifest": "Tệp kê khai bot không hợp lệ",
+    "readFileFailed": "Không thể đọc tệp"
   },
   "moderation": {
     "title": "Kiểm duyệt và khiếu nại",
@@ -715,7 +719,20 @@
     "driveRestoreSuccess": "Đã khôi phục bản sao lưu",
     "driveRestoreError": "Khôi phục thất bại: {{error}}",
     "driveDeleteSuccess": "Đã xóa bản sao lưu",
-    "driveDeleteError": "Xóa thất bại: {{error}}"
+    "driveDeleteError": "Xóa thất bại: {{error}}",
+    "cloudUrlInvalid": "URL đám mây phải bắt đầu bằng http:// hoặc https://",
+    "backupCloudUploaded": "Đã tải bản sao lưu được mã hóa lên đám mây",
+    "backupExported": "Đã xuất bản sao lưu",
+    "cloudBackupUrlRequired": "Trước tiên hãy nhập URL bản sao lưu trên đám mây",
+    "cloudBackupDownloaded": "Đã tải {{size}} KB từ đám mây",
+    "backupDownloadFailed": "Không thể tải bản sao lưu",
+    "backupFileRequired": "Chọn tệp .nova-backup",
+    "invalidBackupFile": "Đây không phải tệp .nova-backup",
+    "backupImported": "Đã nhập bản sao lưu",
+    "backupImportFailed": "Không thể nhập bản sao lưu",
+    "totpSecretMissing": "Không có bí mật TOTP",
+    "twoFactorActivated": "Đã bật xác thực hai yếu tố",
+    "invalidTotpCode": "Mã xác thực không hợp lệ"
   },
   "profile": {
     "title": "Hồ sơ",
