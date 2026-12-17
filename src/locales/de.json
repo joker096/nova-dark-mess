@@ -895,7 +895,8 @@
     "cloudUrlProtocolRequired": "Die Cloud-URL muss mit http:// oder https:// beginnen",
     "coverTrafficActive": "Tarnverkehr aktiv (Akku {{battery}}%{{charging}}).",
     "coverTrafficPaused": "Tarnverkehr pausiert, um Akku zu sparen ({{battery}}%).",
-    "chargingSuffix": ", wird geladen"
+    "chargingSuffix": ", wird geladen",
+    "backupNow": "Jetzt sichern"
   },
   "profile": {
     "title": "Profil",
@@ -975,7 +976,23 @@
     "scanToAdd": "Scanne den Code, um {{nickname}} zu deinen Kontakten hinzuzufügen",
     "qrHeading": "QR-Code für {{name}}",
     "phoneRevealHint": "Doppelklicken, um die Nummer anzuzeigen",
-    "phoneHideHint": "Doppelklicken, um die Nummer auszublenden"
+    "phoneHideHint": "Doppelklicken, um die Nummer auszublenden",
+    "deviceLinkScanHint": "Scanne diesen QR-Code auf deinem neuen Gerät oder gib den Code ein:",
+    "deviceLinkSendLink": "Oder sende diesen Link an das neue Gerät:",
+    "deviceLinkPasteReply": "Füge anschließend den Antwortcode ein, der auf dem neuen Gerät angezeigt wird.",
+    "deviceLinkComplete": "Verknüpfung abschließen",
+    "deviceLinkHandshakeCompleteOne": "Handshake abgeschlossen — 1 Gerät verknüpft.",
+    "deviceLinkHandshakeCompleteMany": "Handshake abgeschlossen — {{count}} Geräte verknüpft.",
+    "deviceLinkTransferringHistory": "Verschlüsselten Verlauf übertragen…",
+    "deviceLinkHistorySynced": "Verlauf synchronisiert ({{chats}} Chats, {{messages}} Nachrichten)",
+    "deviceLinkCaptureQr": "QR-Code erfassen",
+    "deviceLinkPastePrimaryLink": "Oder füge den Link von deinem Hauptgerät ein:",
+    "deviceLinkCreateReply": "Antwortcode erstellen",
+    "deviceLinkPasteReplyPrimary": "Füge diesen Antwortcode auf dem Hauptgerät ein, um die Verknüpfung abzuschließen:",
+    "deviceLinkReplyCopied": "Antwortcode kopiert",
+    "deviceLinkCopyReplyManually": "Kopiere den Antwortcode manuell",
+    "deviceLinkCopyReply": "Antwortcode kopieren",
+    "deviceLinkSyncHistory": "Verlauf synchronisieren"
   },
   "stories": {
     "title": "Geschichten",
@@ -1860,7 +1877,8 @@
   },
   "video": {
     "packetLoss": "Paketverlust: {{value}} %",
-    "filter": "Filter: {{value}}"
+    "filter": "Filter: {{value}}",
+    "sharing": "Bildschirm wird geteilt"
   },
   "audio": {
     "clickToSeek": "Klicken, um zu springen",
