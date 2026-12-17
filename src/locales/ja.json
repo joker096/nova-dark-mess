@@ -1557,7 +1557,9 @@
     "blocked": "ブロック {{count}} 件",
     "e2eeRouting": "E2EE メッシュルーティング",
     "dhtDiscoveryActive": "DHT 検出が有効",
-    "online": "MESH ONLINE"
+    "online": "MESH ONLINE",
+    "relaying": "中継中",
+    "connecting": "接続中"
   },
   "app": {
     "name": "Mess&Anger",
