@@ -1152,7 +1152,14 @@
     "insertEmoji": "{{emoji}} ekle",
     "selectionActions": "Metin seçimi işlemleri",
     "messagesSelected": "{{count}} mesaj seçildi",
-    "tapMessagesToSelect": "Seçmek veya seçimi kaldırmak için mesajlara dokunun"
+    "tapMessagesToSelect": "Seçmek veya seçimi kaldırmak için mesajlara dokunun",
+    "searchWord": "Kelime:",
+    "matchPosition": "{{total}} eşleşmeden {{current}}.",
+    "filteredView": "Filtrelenmiş görünüm",
+    "conversationStream": "Sohbet akışında",
+    "sendNow": "Şimdi gönder",
+    "sentScheduledNow": "Planlanan mesaj şimdi gönderildi",
+    "scheduledMessagesCancelled": "Planlanan mesajlar iptal edildi"
   },
   "analytics": {
     "title": "Analitik Paneli",
