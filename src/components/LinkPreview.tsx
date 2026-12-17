@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useLanguage } from '../context/LanguageContext';
 import { LazyMedia } from './LazyMedia';
 import { ExternalLink, X } from 'lucide-react';
 import { cachedFetch } from '../lib/api';
@@ -37,6 +38,7 @@ function extractDomain(url: string): string {
 }
 
 export function LinkPreview({ url, onClose }: LinkPreviewProps) {
+  const { t } = useLanguage();
   const [data, setData] = useState<LinkPreviewData | null>(null);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
@@ -137,7 +139,7 @@ export function LinkPreview({ url, onClose }: LinkPreviewProps) {
           type="button"
           onClick={(e) => { e.stopPropagation(); onClose?.(); }}
           className="absolute right-2 top-2 z-10 rounded-full bg-black/50 p-1 text-[var(--fixed-white-60)] hover:text-[var(--fixed-white-100)] hover:bg-black/70 cursor-pointer opacity-0 group-hover:opacity-100 transition"
-          aria-label="Remove link preview"
+          aria-label={t('linkPreview.remove')}
         >
           <X className="h-3.5 w-3.5" />
         </button>

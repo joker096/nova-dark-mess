@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { useLanguage } from '../context/LanguageContext';
 import {
   Activity,
   Globe,
@@ -78,6 +79,7 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
   links: propsLinks,
   autoAnimate = true,
 }) => {
+  const { t } = useLanguage();
   const [nodes, setNodes] = useState<MeshNode[]>(propsNodes ?? DEFAULT_NODES);
   const [links, setLinks] = useState<MeshLink[]>(propsLinks ?? DEFAULT_LINKS);
   const [selectedNode, setSelectedNode] = useState<string | null>(null);
@@ -217,7 +219,7 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
       <div className="absolute inset-x-0 top-0 z-30 px-6 py-4 bg-[#12131c]/80 backdrop-blur-md border-b border-[var(--fixed-white-10)] flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Globe className="w-4 h-4 text-[var(--nova-accent-color,#ff4e18)]" />
-          <h2 className="text-sm font-semibold text-[var(--fixed-white-100)]">Mesh Network Radar</h2>
+          <h2 className="text-sm font-semibold text-[var(--fixed-white-100)]">{t('meshMap.radarTitle')}</h2>
         </div>
         {/* Zoom controls */}
         <div className="flex items-center gap-1">
@@ -228,7 +230,7 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
             className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--fixed-white-70)] hover:text-[var(--fixed-white-100)] transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed ${
               view.scale <= MIN_SCALE ? 'bg-[var(--fixed-white-5)]' : 'bg-[var(--fixed-white-10)] hover:bg-[var(--fixed-white-20)]'
             }"
-            title="Уменьшить"
+            title={t('meshMap.zoomOut')}
           >
             <Minus className="w-3 h-3" />
           </button>
@@ -236,7 +238,7 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
             type="button"
             onClick={() => setView({ scale: 1, x: 0, y: 0 })}
             className="w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-medium text-[var(--fixed-white-70)] hover:text-[var(--fixed-white-100)] transition active:scale-95 bg-[var(--fixed-white-10)] hover:bg-[var(--fixed-white-20)]"
-            title="По размеру"
+            title={t('meshMap.fitView')}
           >
             {Math.round(view.scale * 100)}%
           </button>
@@ -247,7 +249,7 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
             className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--fixed-white-70)] hover:text-[var(--fixed-white-100)] transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed ${
               view.scale >= MAX_SCALE ? 'bg-[var(--fixed-white-5)]' : 'bg-[var(--fixed-white-10)] hover:bg-[var(--fixed-white-20)]'
             }"
-            title="Увеличить"
+            title={t('meshMap.zoomIn')}
           >
             <Plus className="w-3 h-3" />
           </button>
@@ -255,26 +257,23 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
         <div className="flex items-center gap-4 text-[11px] text-[#8c919d]">
           <div className="flex items-center gap-1">
             <span className={`w-2 h-2 rounded-full bg-[${STATUS_COLORS.online}]`} />{' '}
-            <span>{stats.online} online</span>
+            <span>{stats.online} {t('common.online')}</span>
           </div>
           <div className="flex items-center gap-1">
             <span className={`w-2 h-2 rounded-full bg-[${STATUS_COLORS.relaying}]`} />{' '}
-            <span>{stats.relaying} relaying</span>
+            <span>{stats.relaying} {t('meshMap.relaying')}</span>
           </div>
           <div className="flex items-center gap-1">
             <span className={`w-2 h-2 rounded-full bg-[${STATUS_COLORS.offline}]`} />{' '}
-            <span>{stats.offline} offline</span>
+            <span>{stats.offline} {t('common.offline')}</span>
           </div>
           <div className="flex items-center gap-1">
             <span className={`w-2 h-2 rounded-full bg-[${STATUS_COLORS.connecting}]`} />{' '}
-            <span>{stats.connecting} connecting</span>
+            <span>{stats.connecting} {t('meshMap.connecting')}</span>
           </div>
         </div>
         <div className="flex items-center gap-1">
-          <span className="text-xs font-mono text-[var(--nova-accent-color,#ff4e18)]">
-            {Math.round(stats.totalBps / 1000)} KB/s
-          </span>
-          <span className="text-xs text-[#8c919d]">throughput</span>
+          <span className="text-xs font-mono text-[var(--nova-accent-color,#ff4e18)]">{t('meshMap.throughput', { value: Math.round(stats.totalBps / 1000) })}</span>
         </div>
       </div>
 
@@ -469,7 +468,7 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
                   Latency: {hoveredLinkData.latency}ms
                 </text>
                 <text x={536} y={94} fill="#8c919d" fontSize="11">
-                  Throughput: {Math.round(hoveredLinkData.bytesPerSecond / 1000)} KB/s
+                  {t('meshMap.throughput', { value: Math.round(hoveredLinkData.bytesPerSecond / 1000) })}
                 </text>
               </g>
             )}
@@ -481,27 +480,27 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
       <div className="absolute inset-x-0 bottom-0 z-30 px-6 py-3 bg-[#12131c]/80 backdrop-blur-md border-t border-[var(--fixed-white-10)] flex items-center justify-between text-[11px] text-[#8c919d]">
         <div className="flex items-center gap-1">
           <Activity className="w-3 h-3" />
-          <span>{nodes.length} mesh nodes</span>
+          <span>{t('meshMap.nodes', { count: nodes.length })}</span>
         </div>
         <div className="flex items-center gap-1">
-          <span>{links.filter((l) => l.status === 'active').length} active routes</span>
+          <span>{t('meshMap.activeRoutes', { count: links.filter((l) => l.status === 'active').length })}</span>
           <span className="text-[#6b7280]">|</span>
-          <span>{links.filter((l) => l.status === 'blocked').length} blocked</span>
+          <span>{t('meshMap.blocked', { count: links.filter((l) => l.status === 'blocked').length })}</span>
         </div>
         <div className="flex items-center gap-1">
           <ShieldAlert className="w-3 h-3" />
-          <span>E2EE mesh routing</span>
+          <span>{t('meshMap.e2eeRouting')}</span>
         </div>
         <div className="flex items-center gap-1">
           <Link className="w-3 h-3" />
-          <span>DHT discovery active</span>
+          <span>{t('meshMap.dhtDiscoveryActive')}</span>
         </div>
       </div>
 
       {/* Status badge */}
       <div className="absolute top-4 right-4 z-30 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#10b981]/10 border border-[#10b981]/20 text-[10px] text-[#10b981]">
         <span className="w-1.5 h-1.5 rounded-full bg-[#10b981] animate-pulse" />
-        <span>MESH ONLINE</span>
+        <span>{t('meshMap.online')}</span>
       </div>
     </section>
   );

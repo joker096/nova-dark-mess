@@ -2433,9 +2433,9 @@ export const AnonymousMessengerScreen: React.FC<{
                       }}
                       className="min-w-0 flex-1 rounded-xl border border-[var(--fixed-white-10)] bg-[#181a22] px-2 py-2 text-xs text-[var(--fixed-white-100)]"
                     >
-                      <option value="spam">Spam</option>
-                      <option value="harassment">Harassment</option>
-                      <option value="illegal">Illegal content</option>
+                      <option value="spam">{t('common.spam')}</option>
+                      <option value="harassment">{t('common.harassment')}</option>
+                      <option value="illegal">{t('common.illegalContent')}</option>
                     </select>
                     <button
                       type="button"

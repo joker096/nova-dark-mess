@@ -139,7 +139,7 @@ export const PollCreateModal: React.FC<PollCreateModalProps> = ({
               type="button"
               onClick={() => setError(null)}
               className="text-rose-400 hover:text-[var(--fixed-white-100)]"
-              aria-label="Dismiss error"
+              aria-label={t('poll.dismissError')}
             >
               ✕
             </button>

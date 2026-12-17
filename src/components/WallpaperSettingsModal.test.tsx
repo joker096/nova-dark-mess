@@ -4,6 +4,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { WallpaperSettingsModal } from './WallpaperSettingsModal';
 import { WALLPAPER_OPTIONS } from '../data/wallpapers';
+import { LanguageProvider } from '../context/LanguageContext';
 
 const premiumState = { allowed: false };
 vi.mock('../hooks/usePremium', () => ({
@@ -16,11 +17,13 @@ vi.mock('../hooks/usePremium', () => ({
   }),
 }));
 
+const renderWithLanguage = (ui: JSX.Element) => render(<LanguageProvider>{ui}</LanguageProvider>);
+
 const premiumWallpaper = WALLPAPER_OPTIONS.find((option) => option.premium)!;
 const freeWallpaper = WALLPAPER_OPTIONS.find((option) => !option.premium)!;
 
 const renderModal = (onSelect = vi.fn()) => {
-  render(
+  renderWithLanguage(
     <WallpaperSettingsModal
       isOpen
       currentWallpaper="neon-nebula"

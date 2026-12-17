@@ -1,6 +1,7 @@
 import React from 'react';
 import type { PrivacyScope } from '../../lib/social/socialPrivacy';
 import type { NotificationLevel } from '../../lib/notifications/notificationPrefs';
+import { useLanguage } from '../../context/LanguageContext';
 
 export const SettingsSectionHeader: React.FC<{ icon: React.ReactNode; title: string }> = ({ icon, title }) => (
   <div className="flex items-center gap-2 px-1 pt-3 pb-1 first:pt-0">
@@ -42,10 +43,11 @@ export const PrivacyScopeSelector: React.FC<{ value: PrivacyScope; onChange: (v:
   value,
   onChange,
 }) => {
+  const { t } = useLanguage();
   const scopes: { value: PrivacyScope; label: string }[] = [
-    { value: 'everyone', label: 'Everyone' },
-    { value: 'contacts', label: 'My Contacts' },
-    { value: 'nobody', label: 'Nobody' },
+    { value: 'everyone', label: t('settings.privacyEveryone') },
+    { value: 'contacts', label: t('settings.privacyContacts') },
+    { value: 'nobody', label: t('settings.privacyNobody') },
   ];
 
   return (
@@ -72,10 +74,11 @@ export const NotificationLevelSelector: React.FC<{ value: NotificationLevel; onC
   value,
   onChange,
 }) => {
+  const { t } = useLanguage();
   const levels: { value: NotificationLevel; label: string }[] = [
-    { value: 'all', label: 'All Messages' },
-    { value: 'mentions', label: 'Mentions Only' },
-    { value: 'none', label: 'None' },
+    { value: 'all', label: t('settings.notificationAll') },
+    { value: 'mentions', label: t('settings.notificationMentions') },
+    { value: 'none', label: t('settings.notificationNone') },
   ];
 
   return (

@@ -1,4 +1,5 @@
 import type { ComponentType, SVGProps } from 'react';
+import { useLanguage } from '../context/LanguageContext';
 
 export type ChatsMobileNavigationItem = {
   key: 'chats' | 'channel' | 'folders' | 'bots' | 'settings';
@@ -17,11 +18,12 @@ interface ChatsMobileNavigationProps {
  * Keeps navigation rendering and accessibility behavior out of ChatsScreen.
  */
 export function ChatsMobileNavigation({ items }: ChatsMobileNavigationProps) {
+  const { t } = useLanguage();
   return (
     <div className="absolute bottom-0 safe-bottom-nav inset-x-0 z-30 flex justify-center px-3 pointer-events-none lg:hidden">
       <nav
         data-testid="chats-mobile-nav"
-        aria-label="Primary navigation"
+        aria-label={t('navigation.primary')}
         className="nova-glass-nav pointer-events-auto grid w-full max-w-sm grid-cols-5 gap-0.5 p-1"
       >
         {items.map(({ key, label, icon: Icon, active, onClick }) => (

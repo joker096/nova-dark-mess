@@ -392,9 +392,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       setInstallOpen(false);
       setInstallingBot(null);
     } catch (err) {
-      setInstallError(err instanceof Error ? err.message : 'Install failed');
+      setInstallError(err instanceof Error ? err.message : t('bot.installFailed'));
     }
-  }, [installingBot, getBotSession]);
+  }, [installingBot, getBotSession, t]);
 
   /** Create a local L1 bot: generate a keypair in the vault, build a manifest,
    *  and install it with the developer-selected permissions. */
@@ -407,7 +407,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       const identity = await createAnonymousIdentity();
       const manifest: BotManifest = {
         id: `bot_local_${identity.fingerprint.slice(0, 8)}`,
-        name: devName.trim() || 'Local Bot',
+        name: devName.trim() || t('bot.localDefaultName'),
         username: devUsername.trim() || `local_${identity.fingerprint.slice(0, 8)}bot`,
         description: devDesc.trim() || undefined,
         version: '1.0.0',
@@ -422,11 +422,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       setDevDesc('');
       setDevRegistryOpen(false);
     } catch (err) {
-      setDevError(err instanceof Error ? err.message : 'Failed to create local bot');
+      setDevError(err instanceof Error ? err.message : t('bot.createFailed'));
     } finally {
       setDevCreating(false);
     }
-  }, [devName, devUsername, devDesc, getBotSession]);
+  }, [devName, devUsername, devDesc, getBotSession, t]);
 
   /** Read a manifest from a local file and queue it for the install consent flow. */
   const readFileManifest = useCallback((file: File) => {
@@ -442,12 +442,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         setInstallingBot({ manifest, granted: [] });
         setInstallOpen(true);
       } catch (err) {
-        setFileError(err instanceof Error ? err.message : 'Invalid manifest file');
+        setFileError(err instanceof Error ? err.message : t('bot.invalidManifest'));
       }
     };
-    reader.onerror = () => setFileError('Failed to read file');
+    reader.onerror = () => setFileError(t('bot.readFileFailed'));
     reader.readAsText(file);
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -573,13 +573,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       // In a real app, this would initiate OAuth flow
       await new Promise(resolve => setTimeout(resolve, 1000));
       setGdriveConnected(true);
-      setGdriveMsg('Google Drive connected successfully');
+      setGdriveMsg(t('settings.driveConnectSuccess'));
     } catch (error) {
-      setGdriveMsg('Failed to connect: ' + (error instanceof Error ? error.message : 'Unknown error'));
+      setGdriveMsg(t('settings.driveConnectError', { error: error instanceof Error ? error.message : t('common.error') }));
     } finally {
       setGdriveLinking(false);
     }
-  }, []);
+  }, [t]);
 
   const handleGDriveDisconnect = useCallback(async () => {
     setGdriveLoading(true);
@@ -588,13 +588,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       await new Promise(resolve => setTimeout(resolve, 500));
       setGdriveConnected(false);
       setGdriveBackups([]);
-      setGdriveMsg('Google Drive disconnected');
+      setGdriveMsg(t('settings.driveDisconnectSuccess'));
     } catch (error) {
-      setGdriveMsg('Failed to disconnect: ' + (error instanceof Error ? error.message : 'Unknown error'));
+      setGdriveMsg(t('settings.driveDisconnectError', { error: error instanceof Error ? error.message : t('common.error') }));
     } finally {
       setGdriveLoading(false);
     }
-  }, []);
+  }, [t]);
 
   const handleGDriveBackup = useCallback(async () => {
     if (!gdriveConnected) return;
@@ -610,13 +610,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         createdAt: Date.now(),
       };
       setGdriveBackups(prev => [newBackup, ...prev]);
-      setGdriveMsg('Backup uploaded successfully');
+      setGdriveMsg(t('settings.driveBackupSuccess'));
     } catch (error) {
-      setGdriveMsg('Backup failed: ' + (error instanceof Error ? error.message : 'Unknown error'));
+      setGdriveMsg(t('settings.driveBackupError', { error: error instanceof Error ? error.message : t('common.error') }));
     } finally {
       setGdriveLoading(false);
     }
-  }, [gdriveConnected]);
+  }, [gdriveConnected, t]);
 
   const handleGDriveRefresh = useCallback(async () => {
     if (!gdriveConnected) return;
@@ -625,13 +625,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     try {
       await new Promise(resolve => setTimeout(resolve, 800));
       // In a real app, this would list backups from Google Drive
-      setGdriveMsg('Backup list refreshed');
+      setGdriveMsg(t('settings.driveRefreshSuccess'));
     } catch (error) {
-      setGdriveMsg('Refresh failed: ' + (error instanceof Error ? error.message : 'Unknown error'));
+      setGdriveMsg(t('settings.driveRefreshError', { error: error instanceof Error ? error.message : t('common.error') }));
     } finally {
       setGdriveLoading(false);
     }
-  }, [gdriveConnected]);
+  }, [gdriveConnected, t]);
 
   const handleGDriveRestore = useCallback(async (backupId: string) => {
     if (!gdriveConnected) return;
@@ -639,13 +639,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     setGdriveMsg(null);
     try {
       await new Promise(resolve => setTimeout(resolve, 1000));
-      setGdriveMsg('Backup restored successfully');
+      setGdriveMsg(t('settings.driveRestoreSuccess'));
     } catch (error) {
-      setGdriveMsg('Restore failed: ' + (error instanceof Error ? error.message : 'Unknown error'));
+      setGdriveMsg(t('settings.driveRestoreError', { error: error instanceof Error ? error.message : t('common.error') }));
     } finally {
       setGdriveLoading(false);
     }
-  }, [gdriveConnected]);
+  }, [gdriveConnected, t]);
 
   const handleGDriveDelete = useCallback(async (backupId: string) => {
     if (!gdriveConnected) return;
@@ -654,13 +654,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     try {
       await new Promise(resolve => setTimeout(resolve, 500));
       setGdriveBackups(prev => prev.filter(b => b.id !== backupId));
-      setGdriveMsg('Backup deleted');
+      setGdriveMsg(t('settings.driveDeleteSuccess'));
     } catch (error) {
-      setGdriveMsg('Delete failed: ' + (error instanceof Error ? error.message : 'Unknown error'));
+      setGdriveMsg(t('settings.driveDeleteError', { error: error instanceof Error ? error.message : t('common.error') }));
     } finally {
       setGdriveLoading(false);
     }
-  }, [gdriveConnected]);
+  }, [gdriveConnected, t]);
 
   const formatBytes = (bytes: number): string => {
     if (bytes === 0) return '0 B';
@@ -718,7 +718,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     const operator = newRelayOperator.trim() || undefined;
     if (!url) return;
     if (!/^https?:\/\//i.test(url)) {
-      showToast('Relay URL must start with http:// or https://');
+      showToast(t('settings.relayUrlProtocolRequired'));
       return;
     }
     const id = 'relay_' + Math.random().toString(36).slice(2, 10);
@@ -888,7 +888,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       return;
     }
     if (cloudUrl.trim() && !/^https?:\/\//i.test(cloudUrl.trim())) {
-      setBackupMsg('Cloud URL must start with http:// or https://');
+      setBackupMsg(t('settings.cloudUrlInvalid'));
       return;
     }
     saveCloudUrl(cloudUrl.trim());
@@ -899,7 +899,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       const blob = await exportEncryptedBackup(exportPassphrase, chatList);
       if (cloudUrl.trim()) {
         await uploadEncryptedBackup(cloudTarget(), blob);
-        setBackupMsg('Encrypted backup uploaded to cloud');
+        setBackupMsg(t('settings.backupCloudUploaded'));
         setBackupModal(null);
         setExportPassphrase('');
         return;
@@ -914,11 +914,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       document.body.removeChild(a);
       // Revoking immediately can cancel the download before the browser reads it.
       window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
-      setBackupMsg('Backup exported');
+      setBackupMsg(t('settings.backupExported'));
       setBackupModal(null);
       setExportPassphrase('');
     } catch (err) {
-      setBackupMsg(err instanceof Error ? err.message : 'Export failed');
+      setBackupMsg(err instanceof Error ? err.message : t('settings.exportFailed'));
     } finally {
       setBackupBusy(false);
     }
@@ -926,11 +926,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   const handleDownloadFromCloud = async () => {
     if (!cloudUrl.trim()) {
-      setBackupMsg('Enter the cloud backup URL first');
+      setBackupMsg(t('settings.cloudBackupUrlRequired'));
       return;
     }
     if (!/^https?:\/\//i.test(cloudUrl.trim())) {
-      setBackupMsg('Cloud URL must start with http:// or https://');
+      setBackupMsg(t('settings.cloudUrlProtocolRequired'));
       return;
     }
     setBackupBusy(true);
@@ -940,9 +940,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       const blob = await downloadEncryptedBackup(cloudTarget());
       setImportCloudBlob(blob);
       setImportFile(null);
-      setBackupMsg(`Downloaded ${Math.max(1, Math.round(blob.size / 1024))} KB from cloud`);
+      setBackupMsg(t('settings.cloudBackupDownloaded', { size: Math.max(1, Math.round(blob.size / 1024)) }));
     } catch (err) {
-      setBackupMsg(err instanceof Error ? err.message : 'Download failed');
+      setBackupMsg(err instanceof Error ? err.message : t('settings.backupDownloadFailed'));
     } finally {
       setBackupBusy(false);
     }
@@ -951,7 +951,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const handleImportBackup = async () => {
     const source = importFile ?? importCloudBlob;
     if (!source) {
-      setBackupMsg('Choose a .nova-backup file');
+      setBackupMsg(t('settings.backupFileRequired'));
       return;
     }
     if (importPassphrase.length < 8) {
@@ -963,16 +963,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     try {
       const text = await source.text();
       if (!text.includes('NOVA_BACKUP')) {
-        throw new Error('This is not a .nova-backup file');
+        throw new Error(t('settings.invalidBackupFile'));
       }
       await importEncryptedBackup(text, importPassphrase);
-      setBackupMsg('Backup imported');
+      setBackupMsg(t('settings.backupImported'));
       setBackupModal(null);
       setImportFile(null);
       setImportCloudBlob(null);
       setImportPassphrase('');
     } catch (err) {
-      setBackupMsg(err instanceof Error ? err.message : 'Import failed');
+      setBackupMsg(err instanceof Error ? err.message : t('settings.backupImportFailed'));
     } finally {
       setBackupBusy(false);
     }
@@ -992,7 +992,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   const handleActivate2FA = async () => {
     if (!totpSecret) {
-      setOtpMsg('No TOTP secret available');
+      setOtpMsg(t('settings.totpSecretMissing'));
       return;
     }
     setOtpMsg(null);
@@ -1000,10 +1000,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     if (ok) {
       setShow2FASetup(false);
       setOtpInput('');
-      setOtpMsg('2FA activated');
+      setOtpMsg(t('settings.twoFactorActivated'));
       setTimeout(() => setOtpMsg(null), 2000);
     } else {
-      setOtpMsg('Invalid code');
+      setOtpMsg(t('settings.invalidTotpCode'));
     }
   };
 
@@ -1150,9 +1150,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   };
 
   const fontSizeOptions: { value: Prefs['fontSize']; label: string }[] = [
-    { value: 'small', label: 'Small' },
-    { value: 'medium', label: 'Medium' },
-    { value: 'large', label: 'Large' },
+    { value: 'small', label: t('settings.fontSmall') },
+    { value: 'medium', label: t('settings.fontMedium') },
+    { value: 'large', label: t('settings.fontLarge') },
   ];
 
   const fabSideOptions: { value: FabSide; label: string }[] = [
@@ -1797,7 +1797,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </button>
               </div>
               <p className="text-[10px] text-[var(--nova-text-muted)]">
-                When 'Hide my IP in calls' is enabled, media flows through these TURN relays so peers cannot see your IP address.
+                {t('settings.turnServersHint')}
               </p>
             </div>
           )}
@@ -2233,7 +2233,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           {show2FASetup && !is2FAEnabled && (
             <div className="space-y-2 px-1 py-2">
               <p className="text-[11px] text-[var(--nova-text-muted)]">
-                Enter the 6-digit code from your authenticator app to activate 2FA.
+                {t('settings.twoFactorSetupHint')}
               </p>
               <div className="flex items-center gap-2">
                 <span className="text-[11px] font-mono text-[var(--nova-text-muted)] select-all">{totpSecret ?? ''}</span>
@@ -2251,7 +2251,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 disabled={!otpInput || otpInput.length !== 6}
                 className="w-full py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[11px] font-medium text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
               >
-                Activate
+                {t('settings.twoFactorActivate')}
               </button>
               {otpMsg && (
                 <div className={`text-[11px] px-1 ${otpMsg === 'Invalid code' ? 'text-red-400' : 'text-[var(--nova-accent-color)]'}`}>
@@ -2372,14 +2372,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color)]/20 border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <HardDrive className="w-4 h-4" />
-                <span>{gdriveLinking ? 'Connecting...' : 'Connect Google Drive'}</span>
+                <span>{gdriveLinking ? t('settings.driveConnecting') : t('settings.driveConnect')}</span>
               </button>
             ) : (
               <div className="space-y-2">
                 <div className="flex items-center justify-between px-1 py-2">
                   <div className="flex items-center gap-2">
                     <HardDrive className="w-4 h-4 text-[var(--nova-accent-color)]" />
-                    <span className="text-[11px] font-medium text-[var(--nova-text-secondary)]">Connected</span>
+                    <span className="text-[11px] font-medium text-[var(--nova-text-secondary)]">{t('settings.driveConnected')}</span>
                     <span className="w-2 h-2 rounded-full bg-green-400" />
                   </div>
                   <button
@@ -2387,13 +2387,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     disabled={gdriveLoading}
                     className="text-[11px] text-red-400 hover:text-red-300 disabled:opacity-50"
                   >
-                    Disconnect
+                    {t('settings.driveDisconnect')}
                   </button>
                 </div>
                 <div className="space-y-1 px-1">
                   {/* Passphrase input for Google Drive backup */}
                   <div className="space-y-1">
-                    <label className="block text-[10px] font-medium text-[var(--nova-text-muted)]">Passphrase (min 8 chars)</label>
+                    <label className="block text-[10px] font-medium text-[var(--nova-text-muted)]">{t('settings.drivePassphraseMin')}</label>
                     <input
                       type="password"
                       value={exportPassphrase}
@@ -2414,7 +2414,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <button
                       onClick={handleGDriveRefresh}
                       disabled={gdriveLoading}
-                      aria-label="Refresh backups"
+                      aria-label={t('settings.driveRefreshBackups')}
                       className="px-3 py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[11px] font-medium text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition active:scale-95 disabled:opacity-50"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
@@ -2422,7 +2422,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   </div>
                   {gdriveBackups.length > 0 && (
                     <div className="max-h-48 overflow-y-auto space-y-1 border-t border-[var(--nova-border-subtle)] pt-2">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--nova-text-muted)] px-1">Backups</p>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--nova-text-muted)] px-1">{t('settings.driveBackups')}</p>
                       {gdriveBackups.map((backup) => (
                         <div
                           key={backup.id}
@@ -2442,7 +2442,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                               onClick={() => handleGDriveRestore(backup.id)}
                               disabled={backupBusy || importPassphrase.length < 8}
                               className="p-1.5 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color)]/20 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition disabled:opacity-50"
-                              title="Restore"
+                              title={t('settings.driveRestore')}
                             >
                               <Download className="w-3.5 h-3.5" />
                             </button>
@@ -2450,7 +2450,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                               onClick={() => handleGDriveDelete(backup.id)}
                               disabled={gdriveLoading}
                               className="p-1.5 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-red-500/20 text-[var(--nova-text-muted)] hover:text-red-400 transition disabled:opacity-50"
-                              title="Delete"
+                              title={t('common.delete')}
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -2460,7 +2460,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     </div>
                   )}
                   {gdriveBackups.length === 0 && (
-                    <p className="text-[11px] text-[var(--nova-text-muted)] text-center py-2">No backups yet</p>
+                    <p className="text-[11px] text-[var(--nova-text-muted)] text-center py-2">{t('settings.driveNoBackups')}</p>
                   )}
                 </div>
                 {gdriveMsg && (
@@ -3141,7 +3141,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <input
                     value={devName}
                     onChange={(e) => setDevName(e.target.value)}
-                    placeholder="My Bot"
+                    placeholder={t('bot.name')}
                     className="w-full py-1.5 px-2 rounded-lg bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[11px] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition"
                   />
                 </div>
@@ -3150,7 +3150,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <input
                     value={devUsername}
                     onChange={(e) => setDevUsername(e.target.value)}
-                    placeholder="mybot"
+                    placeholder={t('bot.username')}
                     className="w-full py-1.5 px-2 rounded-lg bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[11px] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition"
                   />
                 </div>
@@ -3159,7 +3159,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <input
                     value={devDesc}
                     onChange={(e) => setDevDesc(e.target.value)}
-                    placeholder="Optional description"
+                    placeholder={t('bot.description')}
                     className="w-full py-1.5 px-2 rounded-lg bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[11px] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition"
                   />
                 </div>

@@ -36,27 +36,27 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
 
     if (selectedPreset === '5s') {
       targetDate = new Date(Date.now() + 5000);
-      formattedLabel = 'in 5 seconds';
+      formattedLabel = t('schedule.in5SecondsLabel');
     } else if (selectedPreset === '15m') {
       targetDate = new Date(Date.now() + 15 * 60 * 1000);
-      formattedLabel = 'in 15 minutes';
+      formattedLabel = t('schedule.in15MinutesLabel');
     } else if (selectedPreset === 'tonight') {
       targetDate = new Date();
       targetDate.setHours(21, 0, 0, 0);
       if (targetDate.getTime() <= Date.now()) {
         targetDate.setDate(targetDate.getDate() + 1);
       }
-      formattedLabel = `Tonight at 21:00`;
+      formattedLabel = t('schedule.tonightLabel');
     } else if (selectedPreset === 'tomorrow') {
       targetDate = new Date();
       targetDate.setDate(targetDate.getDate() + 1);
       targetDate.setHours(9, 0, 0, 0);
-      formattedLabel = `Tomorrow at 09:00`;
+      formattedLabel = t('schedule.tomorrowLabel');
     } else {
       const [year, month, day] = customDate.split('-').map(Number);
       const [hours, minutes] = customTime.split(':').map(Number);
       targetDate = new Date(year, month - 1, day, hours, minutes);
-      formattedLabel = `${customDate} at ${customTime}`;
+      formattedLabel = t('schedule.atTime', { date: customDate, time: customTime });
     }
 
     onSchedule(targetDate, formattedLabel);
@@ -84,10 +84,10 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
             </div>
             <div>
               <h3 id="schedule-message-title" className="font-bold text-sm text-[var(--nova-text-primary)] leading-tight">
-                Schedule Message
+                {t('schedule.scheduleMessage')}
               </h3>
               <p className="text-[10px] text-[#828795]">
-                Send automatically at a chosen time
+                {t('schedule.description')}
               </p>
             </div>
           </div>
@@ -104,17 +104,17 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
         {/* Message preview snippet */}
         <div className="bg-[var(--nova-surface-high)] border border-[var(--nova-border-color)] rounded-2xl p-3">
           <span className="text-[10px] font-semibold text-[var(--nova-accent-color)] uppercase tracking-wider block mb-1">
-            Message Preview
+            {t('schedule.messagePreview')}
           </span>
           <p className="text-xs text-[var(--nova-text-primary)]/90 italic truncate">
-            "{messageText || 'Voice message'}"
+            "{messageText || t('schedule.voiceMessage')}"
           </p>
         </div>
 
         {/* Quick Presets */}
         <div className="space-y-1.5">
           <label className="text-[11px] font-semibold text-[#868b98] px-1">
-            Choose Delivery Time
+            {t('schedule.chooseDeliveryTime')}
           </label>
 
           <div className="grid grid-cols-2 gap-2">
@@ -129,12 +129,12 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold">In 5 seconds</span>
+                <span className="text-xs font-semibold">{t('schedule.in5Seconds')}</span>
                 <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-[var(--nova-accent-color)] text-[var(--fixed-white-100)] font-bold">
-                  Demo
+                  {t('schedule.demo')}
                 </span>
               </div>
-              <p className="text-[10px] text-[#717682] mt-0.5">Quick delivery test</p>
+              <p className="text-[10px] text-[#717682] mt-0.5">{t('schedule.quickDeliveryTest')}</p>
             </button>
 
             {/* 15 Minutes */}
@@ -147,8 +147,8 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
                   : 'border-[var(--nova-border-color)] bg-[var(--nova-surface-high)] text-[var(--nova-text-secondary)]/70 hover:text-[var(--nova-text-primary)] hover:border-[var(--nova-border-color)]/40'
               }`}
             >
-              <span className="text-xs font-semibold block">In 15 minutes</span>
-              <p className="text-[10px] text-[#717682] mt-0.5">Short delay</p>
+              <span className="text-xs font-semibold block">{t('schedule.in15Minutes')}</span>
+              <p className="text-[10px] text-[#717682] mt-0.5">{t('schedule.shortDelay')}</p>
             </button>
 
             {/* Tonight at 21:00 */}
@@ -161,8 +161,8 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
                   : 'border-[var(--nova-border-color)] bg-[var(--nova-surface-high)] text-[var(--nova-text-secondary)]/70 hover:text-[var(--nova-text-primary)] hover:border-[var(--nova-border-color)]/40'
               }`}
             >
-              <span className="text-xs font-semibold block">Tonight 21:00</span>
-              <p className="text-[10px] text-[#717682] mt-0.5">Evening reminder</p>
+              <span className="text-xs font-semibold block">{t('schedule.tonightAt')}</span>
+              <p className="text-[10px] text-[#717682] mt-0.5">{t('schedule.eveningReminder')}</p>
             </button>
 
             {/* Tomorrow at 09:00 */}
@@ -175,8 +175,8 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
                   : 'border-[var(--nova-border-color)] bg-[var(--nova-surface-high)] text-[var(--nova-text-secondary)]/70 hover:text-[var(--nova-text-primary)] hover:border-[var(--nova-border-color)]/40'
               }`}
             >
-              <span className="text-xs font-semibold block">Tomorrow 09:00</span>
-              <p className="text-[10px] text-[#717682] mt-0.5">Morning follow-up</p>
+              <span className="text-xs font-semibold block">{t('schedule.tomorrowAt')}</span>
+              <p className="text-[10px] text-[#717682] mt-0.5">{t('schedule.morningFollowUp')}</p>
             </button>
           </div>
         </div>
@@ -194,7 +194,7 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
           >
             <div className="flex items-center gap-2">
               <Calendar className="w-4 h-4 text-[var(--nova-accent-color)]" />
-              <span className="text-xs font-semibold">Custom Date & Time</span>
+              <span className="text-xs font-semibold">{t('schedule.customDateTime')}</span>
             </div>
             {selectedPreset === 'custom' && (
               <Check className="w-4 h-4 text-[var(--nova-accent-color)]" />
@@ -207,7 +207,7 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
               className="grid grid-cols-2 gap-2 mt-2 p-2 bg-[var(--nova-surface-high)] rounded-xl border border-[var(--nova-border-color)] animate-in fade-in"
             >
               <div>
-                <label className="text-[10px] text-[#868b98] block mb-1">Date</label>
+                <label className="text-[10px] text-[#868b98] block mb-1">{t('schedule.date')}</label>
                 <input
                   type="date"
                   value={customDate}
@@ -216,7 +216,7 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
                 />
               </div>
               <div>
-                <label className="text-[10px] text-[#868b98] block mb-1">Time</label>
+                <label className="text-[10px] text-[#868b98] block mb-1">{t('schedule.time')}</label>
                 <input
                   type="time"
                   value={customTime}
@@ -236,14 +236,14 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
             className="flex-1 py-2.5 rounded-xl bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color, ff5d2b)] text-[var(--fixed-white-100)] font-semibold text-xs transition cursor-pointer shadow-lg shadow-[var(--nova-accent-color)]/25 flex items-center justify-center gap-1.5 active:scale-95"
           >
             <Send className="w-3.5 h-3.5" />
-            <span>Schedule Message</span>
+            <span>{t('schedule.scheduleMessage')}</span>
           </button>
           <button
             type="button"
             onClick={onClose}
             className="px-4 py-2.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)]/70 hover:text-[var(--nova-text-primary)] font-semibold text-xs transition cursor-pointer"
           >
-            Cancel
+            {t('common.cancel')}
           </button>
         </div>
       </div>

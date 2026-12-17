@@ -79,8 +79,8 @@ describe('VideoCallOverlay visual snapshot', () => {
     expect(pip!.className).toContain('shadow-2xl');
     expect(pip!.className).toContain('rounded-2xl');
     expect(screen.getByText('HD 1080p')).toBeInTheDocument();
-    expect(screen.getByTitle('End call')).toBeInTheDocument();
-    expect(screen.getByTitle('Expand to full screen')).toBeInTheDocument();
+    expect(screen.getByTitle('End Call')).toBeInTheDocument();
+    expect(screen.getByTitle('Maximize')).toBeInTheDocument();
   });
 
   it('renders full-screen overlay with dark bg and animate-in', async () => {
@@ -123,7 +123,7 @@ describe('VideoCallOverlay visual snapshot', () => {
 
   it('renders top bar controls: minimize, encryption badge, quality badge', () => {
     renderWithLanguage(<VideoCallOverlay isOpen onEndCall={onEndCall} onMinimize={vi.fn()} contactName="Katie Rogers" />);
-    expect(screen.getByTitle('Minimize to Picture-in-Picture')).toBeTruthy();
+    expect(screen.getByTitle('Minimize')).toBeTruthy();
     expect(screen.getByText(/end-to-end encrypted/i)).toBeTruthy();
     act(() => {
       vi.advanceTimersByTime(1200);

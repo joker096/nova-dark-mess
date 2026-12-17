@@ -568,7 +568,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
           type="button"
           onClick={() => setStagedVoiceNote(null)}
           className="w-11 h-11 rounded-full bg-[var(--nova-surface-high)]/95 hover:bg-red-950/60 border border-[var(--nova-border-color)] hover:border-red-500/40 text-[var(--nova-text-secondary)] hover:text-red-400 flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0"
-          title="Discard voice recording"
+          title={t('voiceMemo.delete')}
         >
           <Trash2 className="w-4 h-4" />
         </button>
@@ -588,7 +588,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
           type="button"
           onClick={() => startRecording(false)}
           className="w-11 h-11 rounded-full bg-[var(--nova-surface-high)]/95 hover:bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-color)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0"
-          title="Re-record voice note"
+          title={t('voiceMemo.reRecord')}
         >
           <RefreshCw className="w-4 h-4" />
         </button>
@@ -629,7 +629,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
             }
           }}
           className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)] hover:brightness-110 active:scale-95 text-[var(--fixed-white-100)] flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color)]/40 transition cursor-pointer shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nova-accent-color)] touch-manipulation"
-          title="Send voice note (hold to schedule)"
+          title={t('voiceMemo.send')}
         >
           <Send className="w-4 h-4 ml-0.5" />
         </button>

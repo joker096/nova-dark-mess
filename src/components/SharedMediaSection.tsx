@@ -80,10 +80,10 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
               id: `chat-img-${msg.id}-${idx}`,
               type: 'image',
               url: imgUrl,
-              date: msg.time ? `Today, ${msg.time}` : 'Today',
-              monthGroup: 'Current Chat',
-              caption: msg.text || 'Shared photo in chat',
-              chatMessageSnippet: msg.text || 'Photo attachment',
+              date: msg.time ? `${t('common.today')}, ${msg.time}` : t('common.today'),
+              monthGroup: t('chat.newConversation'),
+              caption: msg.text || t('chat.photoAttachment'),
+              chatMessageSnippet: msg.text || t('chat.photoAttachment'),
               messageId: msg.id,
               senderId: msg.senderId,
             });
@@ -114,7 +114,7 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
     });
 
     return list;
-  }, [messages, profile]);
+  }, [messages, profile, t]);
 
   // Generate thumbnails on demand for images missing one, so the gallery
   // renders small previews instead of full-resolution photos.
@@ -184,7 +184,7 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
   const groupedMedia = useMemo(() => {
     const groups: { [group: string]: SharedMediaItem[] } = {};
     filteredMedia.forEach((item) => {
-      const g = item.monthGroup || 'Shared Media';
+      const g = item.monthGroup === 'Current Chat' ? t('chat.newConversation') : item.monthGroup === 'Shared Media' ? t('chat.media') : (item.monthGroup || t('chat.media'));
       if (!groups[g]) {
         groups[g] = [];
       }
@@ -243,10 +243,10 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
               </div>
               <div>
                 <h2 className="text-sm font-bold text-[var(--nova-text-primary)] leading-tight">
-                  Shared Media
+                  {t('chat.media')}
                 </h2>
                 <p className="text-[10px] text-[var(--nova-text-primary)]/50">
-                  {allMediaItems.length} photos & videos with {displayName.split(' ')[0]}
+                  {t('chat.sharedMediaSummary', { count: allMediaItems.length, name: displayName.split(' ')[0] })}
                 </p>
               </div>
             </div>
@@ -254,7 +254,7 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
             <button
               onClick={onClose}
               className="w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)]/70 hover:text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer active:scale-95"
-              title="Return to chat"
+              title={t('common.back')}
             >
               <X className="w-4 h-4" />
             </button>
@@ -267,14 +267,14 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Filter by caption or message..."
+              placeholder={t('chat.filterMediaPlaceholder')}
               className="w-full bg-transparent text-xs text-[var(--nova-text-primary)] placeholder-[var(--nova-text-secondary)]/40 focus:outline-none min-w-0"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
                 className="text-[var(--nova-text-primary)]/40 hover:text-[var(--nova-text-primary)] text-xs cursor-pointer"
-                aria-label="Clear media search"
+                aria-label={t('common.clearSearch')}
               >
                 ✕
               </button>
@@ -291,7 +291,7 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
                   : 'text-[var(--nova-text-primary)]/60 hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)]'
               }`}
             >
-              <span>All ({allMediaItems.length})</span>
+              <span>{t('common.all')} ({allMediaItems.length})</span>
             </button>
 
             <button
@@ -303,7 +303,7 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
               }`}
             >
               <ImageIcon className="w-3 h-3" />
-              <span>Photos ({photosCount})</span>
+              <span>{t('common.photos')} ({photosCount})</span>
             </button>
 
             <button
@@ -315,7 +315,7 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
               }`}
             >
               <Film className="w-3 h-3" />
-              <span>Videos ({videosCount})</span>
+              <span>{t('common.videos')} ({videosCount})</span>
             </button>
           </div>
         </div>
@@ -330,11 +330,11 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
               <ImageIcon className="w-7 h-7" />
             </div>
             <div>
-              <p className="text-sm font-semibold text-[var(--nova-text-primary)]/80">No media found</p>
+              <p className="text-sm font-semibold text-[var(--nova-text-primary)]/80">{t('chat.noMediaFound')}</p>
               <p className="text-xs text-[var(--nova-text-primary)]/40 mt-0.5">
                 {searchQuery
-                  ? `No matches found for "${searchQuery}"`
-                  : 'Photos and videos shared in this conversation will appear here'}
+                  ? t('chat.noMediaMatches', { query: searchQuery })
+                  : t('chat.sharedMediaEmptyHint')}
               </p>
             </div>
           </div>
@@ -351,7 +351,7 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
                     ·
                   </span>
                   <span className="text-[var(--nova-text-primary)]/40 font-normal">
-                    {items.length} {items.length === 1 ? 'item' : 'items'}
+                    {t('chat.mediaItemCount', { count: items.length })}
                   </span>
                 </div>
               </div>
@@ -364,14 +364,14 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
                     <button
                       key={item.id}
                       type="button"
-                      aria-label={`Open ${item.type} ${globalIndex + 1}: ${item.caption || item.date}`}
+                      aria-label={t('chat.openMedia', { type: t(item.type === 'image' ? 'common.photo' : 'common.video'), index: globalIndex + 1, caption: item.caption || item.date })}
                       onClick={() => setLightboxItemId(item.id)}
                       className="group relative block w-full aspect-square rounded-xl overflow-hidden bg-[#181922] border border-[var(--fixed-white-5)] hover:border-[var(--nova-accent-color)]/60 cursor-pointer shadow-md transition-all duration-200 active:scale-[0.97] p-0 text-left"
                     >
                       {/* Media Image / Thumbnail */}
                       <LazyMedia
                         src={getThumbnailUrl(item)}
-                        alt={item.caption || 'Shared media'}
+                        alt={item.caption || t('chat.media')}
                         className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-300"
                       />
 

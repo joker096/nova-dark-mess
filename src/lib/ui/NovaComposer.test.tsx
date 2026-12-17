@@ -4,15 +4,19 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { NovaComposer } from './NovaComposer';
+import { LanguageProvider } from '../../context/LanguageContext';
+import type { ReactNode } from 'react';
+
+const renderWithLanguage = (ui: ReactNode) => render(<LanguageProvider>{ui}</LanguageProvider>);
 
 describe('NovaComposer', () => {
   it('hides attachment controls when no attachment action is available', () => {
-    render(<NovaComposer value="" onChange={vi.fn()} onSend={vi.fn()} />);
+    renderWithLanguage(<NovaComposer value="" onChange={vi.fn()} onSend={vi.fn()} />);
     expect(screen.queryByRole('button', { name: 'Attach' })).toBeNull();
   });
 
   it('places the reply preview above the composer controls', () => {
-    render(
+    renderWithLanguage(
       <NovaComposer
         value=""
         onChange={vi.fn()}
@@ -30,8 +34,8 @@ describe('NovaComposer', () => {
   });
 
   it('uses accessible touch-sized attachment and emoji controls', () => {
-    render(<NovaComposer value="" onChange={vi.fn()} onSend={vi.fn()} onAttach={vi.fn()} onVoiceStart={vi.fn()} />);
-    for (const label of ['Attach', 'Emoji', 'Voice message']) {
+    renderWithLanguage(<NovaComposer value="" onChange={vi.fn()} onSend={vi.fn()} onAttach={vi.fn()} onVoiceStart={vi.fn()} />);
+    for (const label of ['Attach', 'Emojis', 'Voice message']) {
       const button = screen.getByRole('button', { name: label });
       expect(button).toHaveClass('min-h-11', 'min-w-11');
       expect(button).toHaveClass('focus-visible:ring-2');
@@ -41,7 +45,7 @@ describe('NovaComposer', () => {
   it('keeps the voice control mounted through a complete pointer recording gesture', () => {
     const onVoiceStart = vi.fn();
     const onVoiceEnd = vi.fn();
-    render(
+    renderWithLanguage(
       <NovaComposer
         value=""
         onChange={vi.fn()}
@@ -61,17 +65,17 @@ describe('NovaComposer', () => {
 
   it('closes the emoji panel after inserting a selection', () => {
     const onChange = vi.fn();
-    render(<NovaComposer value="" onChange={onChange} onSend={vi.fn()} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Emoji' }));
-    expect(screen.getByRole('group', { name: 'Emoji picker' })).toBeInTheDocument();
+    renderWithLanguage(<NovaComposer value="" onChange={onChange} onSend={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Emojis' }));
+    expect(screen.getByRole('group', { name: 'Emojis' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '😀' }));
     expect(onChange).toHaveBeenCalledWith('😀');
-    expect(screen.queryByRole('group', { name: 'Emoji picker' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Emoji' })).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('group', { name: 'Emojis' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Emojis' })).toHaveAttribute('aria-expanded', 'false');
   });
 
   it('does not expose a send action for an empty draft', () => {
-    render(<NovaComposer value="   " onChange={vi.fn()} onSend={vi.fn()} showVoice={false} />);
+    renderWithLanguage(<NovaComposer value="   " onChange={vi.fn()} onSend={vi.fn()} showVoice={false} />);
     expect(screen.queryByRole('button', { name: 'Send' })).toBeNull();
   });
 });
