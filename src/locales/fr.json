@@ -1127,7 +1127,8 @@
     "reactionAdded": "Réaction {{emoji}} ajoutée",
     "messageScheduled": "Message programmé ({{time}})",
     "translatedTo": "Traduit en {{language}}",
-    "downloadStarted": "Téléchargement démarré"
+    "downloadStarted": "Téléchargement démarré",
+    "threadMessageFrom": "Message du fil de discussion de {{name}}"
   },
   "analytics": {
     "title": "Tableau de bord d'analyse",
@@ -1686,7 +1687,8 @@
     "harassment": "Harcèlement",
     "illegalContent": "Contenu illégal",
     "messages": "messages",
-    "sticker": "autocollant"
+    "sticker": "autocollant",
+    "unknown": "Inconnu"
   },
   "meshMap": {
     "title": "Carte de maillage",
