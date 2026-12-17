@@ -398,7 +398,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       const identity = await createAnonymousIdentity();
       const manifest: BotManifest = {
         id: `bot_local_${identity.fingerprint.slice(0, 8)}`,
-        name: devName.trim() || 'Local Bot',
+        name: devName.trim() || t('bot.localDefaultName'),
         username: devUsername.trim() || `local_${identity.fingerprint.slice(0, 8)}bot`,
         description: devDesc.trim() || undefined,
         version: '1.0.0',
@@ -709,7 +709,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     const operator = newRelayOperator.trim() || undefined;
     if (!url) return;
     if (!/^https?:\/\//i.test(url)) {
-      showToast('Relay URL must start with http:// or https://');
+      showToast(t('settings.relayUrlProtocolRequired'));
       return;
     }
     const id = 'relay_' + Math.random().toString(36).slice(2, 10);
@@ -921,7 +921,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       return;
     }
     if (!/^https?:\/\//i.test(cloudUrl.trim())) {
-      setBackupMsg('Cloud URL must start with http:// or https://');
+      setBackupMsg(t('settings.cloudUrlProtocolRequired'));
       return;
     }
     setBackupBusy(true);
@@ -2224,7 +2224,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           {show2FASetup && !is2FAEnabled && (
             <div className="space-y-2 px-1 py-2">
               <p className="text-[11px] text-[var(--nova-text-muted)]">
-                Enter the 6-digit code from your authenticator app to activate 2FA.
+                {t('settings.twoFactorSetupHint')}
               </p>
               <div className="flex items-center gap-2">
                 <span className="text-[11px] font-mono text-[var(--nova-text-muted)] select-all">{totpSecret ?? ''}</span>
@@ -2242,7 +2242,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 disabled={!otpInput || otpInput.length !== 6}
                 className="w-full py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[11px] font-medium text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
               >
-                Activate
+                {t('settings.twoFactorActivate')}
               </button>
               {otpMsg && (
                 <div className={`text-[11px] px-1 ${otpMsg === 'Invalid code' ? 'text-red-400' : 'text-[var(--nova-accent-color)]'}`}>
@@ -2378,7 +2378,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     disabled={gdriveLoading}
                     className="text-[11px] text-red-400 hover:text-red-300 disabled:opacity-50"
                   >
-                    Disconnect
+                    {t('settings.driveDisconnect')}
                   </button>
                 </div>
                 <div className="space-y-1 px-1">
