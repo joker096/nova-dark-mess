@@ -817,7 +817,11 @@
     "viewAvatar": "プロフィール写真を表示",
     "noFiles": "共有ファイルはありません",
     "noLinks": "共有リンクはありません",
-    "noVoice": "音声メッセージはありません"
+    "noVoice": "音声メッセージはありません",
+    "qrCode": "QRコード",
+    "qrUnavailable": "QRコードを利用できません。閉じてもう一度お試しください。",
+    "scanToAdd": "スキャンして {{nickname}} を連絡先に追加",
+    "qrHeading": "{{name}} の QR コード"
   },
   "stories": {
     "title": "ストーリー",
@@ -1041,7 +1045,11 @@
     "openDirectChat": "個人チャットを開く",
     "fileUnavailableOnDevice": "このデバイスではファイルを利用できません",
     "jumpToLatest": "最新メッセージへ移動",
-    "clickToJump": "クリックして移動"
+    "clickToJump": "クリックして移動",
+    "insertEmoji": "{{emoji}} を挿入",
+    "selectionActions": "テキスト選択の操作",
+    "messagesSelected": "{{count}} 件のメッセージを選択",
+    "tapMessagesToSelect": "メッセージをタップして選択または選択解除"
   },
   "analytics": {
     "title": "分析ダッシュボード",
@@ -1131,7 +1139,9 @@
     "noGifsCategory": "No GIFs in this category",
     "configureGiphy": "Configure Giphy API Key",
     "configureTenor": "Configure Tenor API Key",
-    "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)"
+    "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)",
+    "clearSearch": "ステッカー検索をクリア",
+    "clearGifSearch": "GIF検索をクリア"
   },
   "poll": {
     "title": "投票",
