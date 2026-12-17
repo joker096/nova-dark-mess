@@ -1377,7 +1377,15 @@
     "pinResetNotAllowed": "PIN reset not yet allowed. Wait 7 days.",
     "pinResetFailed": "PIN reset failed. Try again.",
     "dismiss": "Dismiss",
-    "clearSearch": "Effacer la recherche"
+    "clearSearch": "Effacer la recherche",
+    "dialog": "Boîte de dialogue",
+    "download": "Télécharger",
+    "zoomOut": "Dézoomer",
+    "zoomIn": "Zoomer",
+    "navigate": "← → naviguer",
+    "scrollToZoom": "Faire défiler pour zoomer",
+    "doubleClickReset": "Double-cliquer pour réinitialiser",
+    "escapeClose": "Esc pour fermer"
   },
   "meshMap": {
     "title": "Carte de maillage",
