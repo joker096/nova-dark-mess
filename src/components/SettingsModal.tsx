@@ -339,6 +339,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     [getBotSession],
   );
 
+  const revokeBotPermissionFromSettings = useCallback(
+    (botId: string, permission: BotPermission) => {
+      const session = getBotSession?.();
+      if (!session) return;
+      void session.revokePermission(botId, permission)
+        .then(() => setBotsVersion((version) => version + 1))
+        .catch((err) => console.error('Failed to revoke bot permission:', err));
+    },
+    [getBotSession],
+  );
+
   const uninstallBot = useCallback(
     (botId: string) => {
       const session = getBotSession?.();
@@ -419,7 +430,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         commands: [],
         requestedPermissions: ['send_messages'],
       };
-      await session.installBot(manifest, ['send_messages']);
+      await session.installBot(manifest, []);
       setDevName('');
       setDevUsername('');
       setDevDesc('');
@@ -2860,6 +2871,24 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                   ? t('bot.granted')
                                   : t('bot.disabled')}
                             </p>
+                            <div className="mt-1 flex flex-wrap gap-1">
+                              {bot.grantedPermissions.map((permission) => {
+                                const permissionLabelKey: Record<BotPermission, string> = {
+                                  read_messages: 'bot.readMessages',
+                                  send_messages: 'bot.sendMessages',
+                                  inline_keyboard: 'bot.inlineKeyboard',
+                                  media: 'bot.media',
+                                  mention_only: 'bot.mentionOnly',
+                                  manage_bots: 'bot.manageBots',
+                                };
+                                return (
+                                  <span key={permission} className="inline-flex items-center gap-1 rounded-md bg-[var(--nova-overlay-weak)] px-1.5 py-0.5 text-[9px] text-[var(--nova-text-muted)]">
+                                    {t(permissionLabelKey[permission], { defaultValue: permission })}
+                                    <button type="button" aria-label={`${t('bot.revoke')} ${permission}`} onClick={() => revokeBotPermissionFromSettings(bot.manifest.id, permission)} className="text-[var(--nova-accent-color)] hover:underline">{t('bot.revoke')}</button>
+                                  </span>
+                                );
+                              })}
+                            </div>
                           </div>
                         </div>
                         <div className="flex items-center gap-1">
