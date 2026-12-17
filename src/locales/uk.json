@@ -1223,7 +1223,8 @@
     "deviceLinkReplyCopied": "Код відповіді скопійовано",
     "deviceLinkCopyReplyManually": "Скопіюйте код відповіді вручну",
     "deviceLinkCopyReply": "Скопіювати код відповіді",
-    "deviceLinkSyncHistory": "Синхронізувати історію"
+    "deviceLinkSyncHistory": "Синхронізувати історію",
+    "compareSafetyNumber": "Порівняйте цей номер безпеки з номером співрозмовника:"
   },
   "stories": {
     "title": "Сторіз",
@@ -1483,7 +1484,9 @@
     "messageScheduled": "Повідомлення заплановано на {{time}}",
     "translatedTo": "Перекладено мовою {{language}}",
     "downloadStarted": "Завантаження розпочато",
-    "threadMessageFrom": "Повідомлення у гілці від {{name}}"
+    "threadMessageFrom": "Повідомлення у гілці від {{name}}",
+    "noPinnedMessages": "Закріплених повідомлень поки немає. Натисніть і утримуйте повідомлення, щоб закріпити його.",
+    "trySearchExample": "Спробувати приклад пошуку"
   },
   "chats": {
     "joinRequestNotice": "{{who}} просить долучитися",
