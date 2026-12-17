@@ -992,7 +992,8 @@
     "deviceLinkReplyCopied": "Yanıt kodu kopyalandı",
     "deviceLinkCopyReplyManually": "Yanıt kodunu elle kopyalayın",
     "deviceLinkCopyReply": "Yanıt kodunu kopyala",
-    "deviceLinkSyncHistory": "Geçmiş akışını eşitle"
+    "deviceLinkSyncHistory": "Geçmiş akışını eşitle",
+    "compareSafetyNumber": "Bu güvenlik numarasını kişinizinkiyle karşılaştırın:"
   },
   "stories": {
     "title": "Hikayeler",
@@ -1252,7 +1253,9 @@
     "messageScheduled": "Mesaj planlandı ({{time}})",
     "translatedTo": "{{language}} diline çevrildi",
     "downloadStarted": "İndirme başlatıldı",
-    "threadMessageFrom": "{{name}} adlı kişiden konu mesajı"
+    "threadMessageFrom": "{{name}} adlı kişiden konu mesajı",
+    "noPinnedMessages": "Henüz sabitlenmiş mesaj yok. Sabitlemek için herhangi bir mesaja uzun basın.",
+    "trySearchExample": "Örnek aramayı dene"
   },
   "analytics": {
     "title": "Analitik Paneli",
