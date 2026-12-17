@@ -1254,24 +1254,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </button>
               ))}
             </div>
-            <div className="mt-2 px-1">
-              <input
-                id="settings-font-scale"
-                data-testid="settings-font-scale"
-                type="range"
-                min={FONT_SCALE_MIN}
-                max={FONT_SCALE_MAX}
-                step={FONT_SCALE_STEP}
-                value={fontScale}
-                onChange={(event) => updateFontScale(Number(event.target.value))}
-                aria-valuetext={`${fontScale}%`}
-                className="h-11 w-full cursor-pointer accent-[var(--nova-accent-color)]"
-              />
-              <div className="flex justify-between text-[10px] tabular-nums text-[var(--nova-text-muted)]">
-                <span>{FONT_SCALE_MIN}%</span>
-                <span>{FONT_SCALE_MAX}%</span>
-              </div>
-            </div>
           </div>
           <div className="py-1">
             <div className="mb-1.5 flex items-center justify-between px-1">
@@ -1303,6 +1285,24 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <span className="text-[9px] uppercase tracking-wider mt-0.5">{opt.label}</span>
                 </button>
               ))}
+            </div>
+            <div className="mt-2 px-1">
+              <input
+                id="settings-font-scale"
+                data-testid="settings-font-scale"
+                type="range"
+                min={FONT_SCALE_MIN}
+                max={FONT_SCALE_MAX}
+                step={FONT_SCALE_STEP}
+                value={fontScale}
+                onChange={(event) => updateFontScale(Number(event.target.value))}
+                aria-valuetext={`${fontScale}%`}
+                className="h-11 w-full cursor-pointer accent-[var(--nova-accent-color)]"
+              />
+              <div className="flex justify-between text-[10px] tabular-nums text-[var(--nova-text-muted)]">
+                <span>{FONT_SCALE_MIN}%</span>
+                <span>{FONT_SCALE_MAX}%</span>
+              </div>
             </div>
           </div>
           <div className="py-1">
