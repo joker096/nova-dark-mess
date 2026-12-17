@@ -113,7 +113,8 @@
     "continueInstall": "설치 계속",
     "localDefaultName": "로컬 봇",
     "commands": "봇 명령어",
-    "savePermissions": "권한 저장"
+    "savePermissions": "권한 저장",
+    "callbackAction": "전송: {{action}}"
   },
   "moderation": {
     "title": "검토 및 항소",
