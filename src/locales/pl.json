@@ -1359,7 +1359,9 @@
     "replyingTo": "Odpowiedź na",
     "post": "wpis",
     "adminDemoted": "Usunięto administratora kanału",
-    "adminAdded": "Dodano administratora kanału"
+    "adminAdded": "Dodano administratora kanału",
+    "notificationsEnabled": "Powiadomienia kanału włączone",
+    "notificationsDisabled": "Powiadomienia kanału wyłączone"
   },
   "schedule": {
     "title": "Czas publikacji",
