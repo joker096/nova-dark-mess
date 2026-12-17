@@ -1,9 +1,12 @@
 /// <reference types="vitest/globals" />
 
 import { fireEvent, render, screen } from '@testing-library/react';
+import { LanguageProvider } from '../context/LanguageContext';
 import { describe, expect, it, vi } from 'vitest';
 import { ChatsMobileNavigation, type ChatsMobileNavigationItem } from './ChatsMobileNavigation';
 import { NovaChatGlyph } from '../lib/ui/NovaTabIcons';
+
+const renderWithLanguage = (ui: JSX.Element) => renderWithLanguage(<LanguageProvider>{ui}</LanguageProvider>);
 
 function TestGlyph(props: React.SVGProps<SVGSVGElement>) {
   return (
