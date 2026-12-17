@@ -1439,7 +1439,10 @@
     "photos": "Foto's",
     "videos": "Video's",
     "noResults": "Geen resultaten gevonden",
-    "quickActions": "Snelle acties"
+    "quickActions": "Snelle acties",
+    "spam": "Spam",
+    "harassment": "Intimidatie",
+    "illegalContent": "Illegale inhoud"
   },
   "meshMap": {
     "title": "Mesh-kaart",
