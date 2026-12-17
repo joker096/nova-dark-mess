@@ -1728,7 +1728,8 @@
       "siteId": "Site ID",
       "pubkey": "Public key",
       "snippet": "Embed snippet",
-      "dnd": "Do not disturb"
+      "dnd": "Do not disturb",
+      "defaultGreeting": "Hello! How can I help?"
     },
     "actionCloseThread": "Close thread",
     "actionBlockGuest": "Block guest",
