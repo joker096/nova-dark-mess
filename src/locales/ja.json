@@ -267,7 +267,15 @@
     "phraseCheckPrompt": "{{position}}番目の単語を選択",
     "phraseCheckWrong": "単語が違います。書き留めたフレーズを確認して、もう一度お試しください。",
     "backupReminder": "バックアップがまだ保存されていません。バックアップがないと、この端末に保存されたチャットはスマートフォンを紛失した際に復元できません。",
-    "backupNow": "バックアップを作成"
+    "backupNow": "バックアップを作成",
+    "recoveryPhraseTitle": "Mess&Anger — リカバリーフレーズ",
+    "recoveryPhraseOfflineWarning": "この単語を知っている人は誰でもアカウントを復元できます。このファイルはオフラインで保管してください。",
+    "phraseCopiedToClipboard": " フレーズはクリップボードにもコピーされました。",
+    "phraseSaveSaved": "ファイルを保存しました。{{clipboardNote}}",
+    "phraseSaveShared": "システムの共有メニューが開きました。フレーズを保存するには「ファイル」またはクラウドストレージを選択してください。{{clipboardNote}}",
+    "phraseSaveDownloaded": "ダウンロードを要求しました。ファイルが表示されない場合は、上のボタンでフレーズをコピーしてください — 単語は画面にも表示されています。{{clipboardNote}}",
+    "phraseSaveCancelled": "保存をキャンセルしました。フレーズは画面に残っています — 上のボタンでコピーしてください。{{clipboardNote}}",
+    "phraseSaveFailed": "ファイルを保存できませんでした。上のボタンでフレーズをコピーしてください — フレーズは画面にも表示されています。{{clipboardNote}}"
   },
   "legal": {
     "lastUpdated": "最終更新日",
