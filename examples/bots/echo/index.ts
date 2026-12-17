@@ -6,7 +6,7 @@
  */
 import type { BotContext, BotModule } from '../../../src/lib/bots/runtime';
 import { echoBotManifest } from './manifest';
-import { getEchoCopy } from './translations';
+import { getEchoCallbackLabel, getEchoCopy } from './translations';
 
 export const manifest = echoBotManifest;
 
@@ -36,7 +36,7 @@ const echoBot: BotModule = {
         return;
       }
       if (update.type === 'callback_query') {
-        const value = update.payload.data;
+        const value = getEchoCallbackLabel(update.payload.data, language);
         void ctx.answerCallbackQuery(update.payload.id, {
           text: getEchoCopy('pressed', language, { value }),
         });
