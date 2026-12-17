@@ -823,7 +823,9 @@
     "qrCode": "QR 코드",
     "qrUnavailable": "QR 코드를 사용할 수 없습니다. 닫고 다시 시도하세요.",
     "scanToAdd": "스캔하여 {{nickname}}님을 연락처에 추가",
-    "qrHeading": "{{name}}의 QR 코드"
+    "qrHeading": "{{name}}의 QR 코드",
+    "phoneRevealHint": "번호를 표시하려면 두 번 클릭",
+    "phoneHideHint": "번호를 숨기려면 두 번 클릭"
   },
   "stories": {
     "title": "스토리",
