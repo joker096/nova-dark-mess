@@ -558,7 +558,11 @@
     "vivid": "चमकीला",
     "savedBrowser": "ब्राउज़र सत्रों के बीच सहेजा गया",
     "resetDefault": "डिफ़ॉल्ट रीसेट करें",
-    "locked": "लॉक किया गया"
+    "locked": "लॉक किया गया",
+    "livePreview": "लाइव पूर्वावलोकन",
+    "active": "सक्रिय",
+    "sampleIncoming": "अच्छा है, शाम 7 बजे मिलते हैं!",
+    "sampleOutgoing": "तय रहा! फिर मिलते हैं 🙌"
   },
   "settings": {
     "biometricUnlock": "फ़िंगरप्रिंट अनलॉक",
