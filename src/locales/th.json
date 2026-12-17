@@ -686,7 +686,16 @@
     "pasteNetworkProfile": "Paste JSON",
     "networkProfileCopied": "Network profile link copied",
     "networkProfileImported": "Network profile imported",
-    "networkProfileInvalid": "Invalid profile format"
+    "networkProfileInvalid": "Invalid profile format",
+    "privacyEveryone": "ทุกคน",
+    "privacyContacts": "รายชื่อติดต่อของฉัน",
+    "privacyNobody": "ไม่มีใคร",
+    "notificationAll": "ข้อความทั้งหมด",
+    "notificationMentions": "เฉพาะการกล่าวถึง",
+    "notificationNone": "ไม่มี",
+    "fontSmall": "เล็ก",
+    "fontMedium": "กลาง",
+    "fontLarge": "ใหญ่"
   },
   "profile": {
     "title": "โปรไฟล์",
