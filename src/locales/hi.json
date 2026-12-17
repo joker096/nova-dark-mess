@@ -1127,7 +1127,8 @@
     "reactionAdded": "{{emoji}} प्रतिक्रिया जोड़ी गई",
     "messageScheduled": "संदेश निर्धारित किया गया ({{time}})",
     "translatedTo": "{{language}} में अनुवादित",
-    "downloadStarted": "डाउनलोड शुरू हुआ"
+    "downloadStarted": "डाउनलोड शुरू हुआ",
+    "threadMessageFrom": "{{name}} की थ्रेड में संदेश"
   },
   "analytics": {
     "title": "एनालिटिक्स डैशबोर्ड",
@@ -1686,7 +1687,8 @@
     "harassment": "उत्पीड़न",
     "illegalContent": "अवैध सामग्री",
     "messages": "संदेश",
-    "sticker": "स्टिकर"
+    "sticker": "स्टिकर",
+    "unknown": "अज्ञात"
   },
   "meshMap": {
     "title": "जाल मानचित्र",
