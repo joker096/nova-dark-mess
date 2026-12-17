@@ -115,7 +115,21 @@
     "localDefaultName": "स्थानीय बॉट",
     "commands": "बॉट कमांड",
     "savePermissions": "अनुमतियाँ सहेजें",
-    "callbackAction": "भेजता है: {{action}}"
+    "callbackAction": "भेजता है: {{action}}",
+    "catalog": {
+      "movieCatalog": {
+        "name": "फ़िल्म कैटलॉग 🎬",
+        "description": "स्ट्रीमिंग लिंक वाला मुफ़्त फ़िल्म कैटलॉग। फ़िल्में खोजें, शैलियाँ देखें और ऑनलाइन फ़िल्में देखें।"
+      },
+      "novaFather": {
+        "name": "NovaFather 🤖",
+        "description": "Nova बॉट बनाने और प्रबंधित करने के लिए आधिकारिक बॉट।"
+      },
+      "echo": {
+        "name": "इको बॉट",
+        "description": "हर संदेश वापस भेजता है। /start कीबोर्ड दिखाता है।"
+      }
+    }
   },
   "moderation": {
     "title": "मॉडरेशन और अपील",
