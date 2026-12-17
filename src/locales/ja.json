@@ -1649,7 +1649,19 @@
     "testMessage": "テストメッセージ",
     "dataCopied": "グループデータをクリップボードにコピーしました！",
     "imported": "グループをインポートしました！",
-    "invalidData": "グループデータが無効です"
+    "invalidData": "グループデータが無効です",
+    "minMembersAndName": "グループ名を入力し、2人以上のメンバーを追加してください。",
+    "created": "グループ「{{name}}」を作成しました。",
+    "keysDistributionFailed": "{{count}} 人のメンバーに鍵を配布できませんでした。",
+    "createdAndDistributed": "グループを作成し、{{count}} 人のメンバーに鍵を配布しました。",
+    "createFailed": "グループを作成できませんでした。もう一度お試しください。",
+    "memberRemovedAndKeyRotated": "メンバーを削除し、鍵をローテーションしました。",
+    "removeMemberFailed": "メンバーを削除できませんでした。もう一度お試しください。",
+    "messageSent": "メッセージを送信しました。",
+    "sendFailed": "メッセージを送信できませんでした。もう一度お試しください。",
+    "keyRotated": "鍵をローテーションし、{{count}} 人のメンバーに配布しました。",
+    "rotateFailed": "グループ鍵をローテーションできませんでした。もう一度お試しください。",
+    "newMember": "新しいメンバー"
   },
   "miniApp": {
     "label": "ミニアプリ",
