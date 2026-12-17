@@ -376,7 +376,28 @@
     },
     "insertMode": "Ekle, gönderme",
     "insertModeHint": "Göndermek yerine metin alanına eklemek için çıkartmaya dokunun",
-    "packs": "Çıkartma paketleri",
+    "packs": {
+      "animalsMemes": {
+        "name": "Hayvanlar ve Mizah",
+        "description": "Sevimli hayvanlar ve meme yüzleri"
+      },
+      "basicEmotions": {
+        "name": "Temel Duygular",
+        "description": "Temel yüz ifadeleri"
+      },
+      "holidays": {
+        "name": "Bayramlar",
+        "description": "Kutlama ve mevsim temaları"
+      },
+      "reactions": {
+        "name": "Tepkiler",
+        "description": "El hareketi tepkileri"
+      },
+      "workIt": {
+        "name": "İş ve BT",
+        "description": "Teknoloji, ofis ve verimlilik"
+      }
+    },
     "gifResults": "GIF arama sonuçları",
     "noGifsFound": "\"{query}\" için GIF bulunamadı",
     "noGifsCategory": "Bu kategoride GIF yok",
