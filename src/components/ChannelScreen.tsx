@@ -1955,7 +1955,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
             {lightbox.images.length > 1 && (
               <button
                 type="button"
-                aria-label="Previous media"
+                aria-label={t('common.previous')}
                 onClick={() => {
                   setLightbox((current) =>
                     current
@@ -2032,7 +2032,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
             {lightbox.images.length > 1 && (
               <button
                 type="button"
-                aria-label="Next media"
+                aria-label={t('common.next')}
                 onClick={() => {
                   setLightbox((current) =>
                     current
@@ -2059,7 +2059,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
             <div className="absolute bottom-16 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 bg-black/70 backdrop-blur-sm rounded-full px-3 py-1.5">
               <button
                 type="button"
-                aria-label="Zoom out"
+                aria-label={t('common.zoomOut')}
                 onClick={() => setMediaScale((s) => Math.max(1, s - 0.5))}
                 className="p-1.5 text-[var(--nova-text-primary)] hover:text-[var(--nova-accent-color)] cursor-pointer"
               >
@@ -2067,7 +2067,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
               </button>
               <button
                 type="button"
-                aria-label="Reset zoom"
+                aria-label={t('common.reset')}
                 onClick={() => { setMediaScale(1); setMediaPosition({ x: 0, y: 0 }); }}
                 className="px-2 py-1.5 text-xs font-medium text-[var(--nova-text-secondary)] bg-[var(--nova-overlay-medium)] rounded-full hover:bg-[var(--nova-overlay-strong)] cursor-pointer"
               >
@@ -2075,7 +2075,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
               </button>
               <button
                 type="button"
-                aria-label="Zoom in"
+                aria-label={t('common.zoomIn')}
                 onClick={() => setMediaScale((s) => Math.min(4, s + 0.5))}
                 className="p-1.5 text-[var(--nova-text-primary)] hover:text-[var(--nova-accent-color)] cursor-pointer"
               >
@@ -2088,14 +2088,14 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
           <div className="absolute bottom-16 right-4 z-20 flex items-center gap-2">
             <button
               type="button"
-              aria-label="Share"
+              aria-label={t('common.share')}
               onClick={async () => {
                 const url = lightbox.images[lightbox.index];
                 if (navigator.share) {
-                  await navigator.share({ title: 'Media', url });
+                  await navigator.share({ title: t('common.media'), url });
                 } else {
                   await navigator.clipboard.writeText(url);
-                  showToast('Link copied');
+                  showToast(t('channel.linkCopied'));
                 }
               }}
               className="p-2 bg-black/70 backdrop-blur-sm rounded-full text-[var(--nova-on-accent)] hover:text-[var(--nova-accent-color)] cursor-pointer"
@@ -2104,7 +2104,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
             </button>
             <button
               type="button"
-              aria-label="Save"
+              aria-label={t('common.save')}
               onClick={async () => {
                 const url = lightbox.images[lightbox.index];
                 try {
