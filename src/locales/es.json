@@ -704,7 +704,19 @@
     "driveRefreshBackups": "Actualizar copias de seguridad",
     "driveBackups": "Copias de seguridad",
     "driveRestore": "Restaurar copia",
-    "driveNoBackups": "Aún no hay copias de seguridad"
+    "driveNoBackups": "Aún no hay copias de seguridad",
+    "driveConnectSuccess": "Google Drive conectado correctamente",
+    "driveConnectError": "No se pudo conectar: {{error}}",
+    "driveDisconnectSuccess": "Google Drive desconectado",
+    "driveDisconnectError": "No se pudo desconectar: {{error}}",
+    "driveBackupSuccess": "Copia de seguridad subida correctamente",
+    "driveBackupError": "Error en la copia de seguridad: {{error}}",
+    "driveRefreshSuccess": "Lista de copias actualizada",
+    "driveRefreshError": "No se pudo actualizar: {{error}}",
+    "driveRestoreSuccess": "Copia de seguridad restaurada",
+    "driveRestoreError": "No se pudo restaurar: {{error}}",
+    "driveDeleteSuccess": "Copia de seguridad eliminada",
+    "driveDeleteError": "No se pudo eliminar: {{error}}"
   },
   "profile": {
     "title": "Perfil",
