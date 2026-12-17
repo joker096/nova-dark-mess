@@ -145,6 +145,24 @@ export default function App() {
 
   const premium = isPremium();
   const [onboardingDone, setOnboardingDone] = useState(() => isOnboardingComplete());
+  const [isDesktopLayout, setIsDesktopLayout] = useState(() => (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(min-width: 1024px)').matches
+  ));
+
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+    const query = window.matchMedia('(min-width: 1024px)');
+    const updateLayout = () => setIsDesktopLayout(query.matches);
+    updateLayout();
+    if (typeof query.addEventListener === 'function') {
+      query.addEventListener('change', updateLayout);
+      return () => query.removeEventListener('change', updateLayout);
+    }
+    query.addListener(updateLayout);
+    return () => query.removeListener(updateLayout);
+  }, []);
 
   // Retry durable chat-deletion cleanup after the encrypted vault is unlocked.
   // Failed jobs remain encrypted in IndexedDB and are safe to retry on next boot.
@@ -1067,7 +1085,8 @@ export default function App() {
       case 'chats':
         return (
           <ChatsScreen
-            onSelectChat={(id) => {
+            showGettingStartedOnMount={!isDesktopLayout}
+            onSelectChat={(id) => {}
               navigate('chat-katie', { chatId: id });
             }}
             onOpenChannel={openChannel}
@@ -1375,6 +1394,7 @@ export default function App() {
             has a live ref (it used to go dead on the Channels screen). */}
         <ChatsScreen
           ref={foldersRef}
+          showGettingStartedOnMount={isDesktopLayout}
           onSelectChat={(id) => {
             navigate('chat-katie', { chatId: id });
           }}

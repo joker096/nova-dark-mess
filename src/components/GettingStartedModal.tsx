@@ -102,6 +102,7 @@ export const GettingStartedModal: React.FC<GettingStartedModalProps> = ({
         <div className="flex items-center justify-between gap-3 border-t border-[var(--nova-border-subtle)] pt-4">
           <button
             type="button"
+            data-testid="getting-started-skip"
             onClick={() => step === 0 ? onClose() : setStep((current) => current - 1)}
             className="flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-sm font-medium text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-weak)]"
           >

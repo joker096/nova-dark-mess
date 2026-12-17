@@ -113,6 +113,8 @@ interface ChatsScreenProps {
   onViewStory?: (storyId: string) => void;
   onToggleStoryReaction?: (storyId: string, emoji: string) => void;
   getBotSession?: () => { isBot: (id: string) => boolean };
+  /** Only the currently visible responsive instance may consume first-run help. */
+  showGettingStartedOnMount?: boolean;
   /** Hidden chats need a PIN; both props must be present to enable them. */
   pinEnabled?: boolean;
   onVerifyPin?: (pin: string) => Promise<boolean>;
@@ -187,6 +189,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
     onViewStory,
     onToggleStoryReaction,
     getBotSession,
+    showGettingStartedOnMount = true,
   } = props;
   const { t } = useLanguage();
   const { account } = useAccount();
@@ -395,7 +398,12 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
   const [isStoryComposerOpen, setIsStoryComposerOpen] = useState(false);
   const storyFeed = useMemo(() => getStoryFeed(stories, now), [stories, now]);
   const [newChatModalOpen, setNewChatModalOpen] = useState(false);
-  const [gettingStartedOpen, setGettingStartedOpen] = useState(() => consumeGettingStartedGuide());
+  const [gettingStartedOpen, setGettingStartedOpen] = useState(false);
+  useEffect(() => {
+    if (showGettingStartedOnMount && consumeGettingStartedGuide()) {
+      setGettingStartedOpen(true);
+    }
+  }, [showGettingStartedOnMount]);
   const closeNewChatModal = useCallback(() => setNewChatModalOpen(false), []);
   const newChatDialogRef = useFocusTrap<HTMLDivElement>(newChatModalOpen, closeNewChatModal);
   const searchInputRef = useRef<HTMLInputElement>(null);

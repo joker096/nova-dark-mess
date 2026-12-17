@@ -78,11 +78,19 @@ describe('ChatsScreen - VCF contact import', () => {
 });
 
 describe('ChatsScreen - getting started help', () => {
-  it('opens the guide automatically when first-run setup queued it', () => {
+  it('opens the guide automatically when the visible layout instance consumes the first-run flag', async () => {
     localStorage.setItem('nova_getting_started_pending_v1', '1');
-    renderChats();
-    expect(screen.getByRole('dialog', { name: 'gettingStarted.step1Title' })).toBeInTheDocument();
+    renderChats({ showGettingStartedOnMount: true });
+    expect(await screen.findByRole('dialog', { name: 'gettingStarted.step1Title' })).toBeInTheDocument();
     expect(localStorage.getItem('nova_getting_started_pending_v1')).toBeNull();
+  });
+
+  it('does not consume the first-run guide from the hidden responsive instance', () => {
+    localStorage.setItem('nova_getting_started_pending_v1', '1');
+    renderChats({ showGettingStartedOnMount: false });
+    expect(screen.queryByRole('dialog', { name: 'gettingStarted.step1Title' })).toBeNull();
+    expect(localStorage.getItem('nova_getting_started_pending_v1')).toBe('1');
+    localStorage.removeItem('nova_getting_started_pending_v1');
   });
 
   it('keeps the guide available from the chat-list help button', () => {

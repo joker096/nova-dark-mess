@@ -161,8 +161,9 @@ describe('App - desktop navigation rail', () => {
     expect(screen.queryByTestId('chats-screen')).toBeNull();
   });
 
-  it('shows the desktop bot entry only when local bots are enabled', () => {
+  it('shows the desktop bot entry only when local bots are enabled', async () => {
     render(<App />);
+    await screen.findByTestId('chats-screen');
 
     if (!NOVA_BOTS) {
       expect(screen.queryByTestId('desktop-open-bots')).toBeNull();

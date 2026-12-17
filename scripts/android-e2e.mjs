@@ -789,6 +789,32 @@ async function main() {
     if (onboardingStillVisible) {
       fail('onboarding wizard is still visible above the chats list after completion');
     }
+
+    // Only the currently visible responsive ChatsScreen may consume the queued
+    // guide. Verify it is visible, dismissible, and replayable on real Android.
+    await waitForTestId('getting-started-dialog', 'first-run getting-started guide', 15000);
+    await clickTestId('getting-started-skip');
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `!document.querySelector('[data-testid="getting-started-dialog"]')`,
+      ),
+      'first-run getting-started guide dismissal',
+      10000,
+    );
+    await clickTestId('chats-help-button');
+    await waitForTestId('getting-started-dialog', 'replayed getting-started guide', 10000);
+    await clickTestId('getting-started-skip');
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `!document.querySelector('[data-testid="getting-started-dialog"]')`,
+      ),
+      'replayed getting-started guide dismissal',
+      10000,
+    );
+    log('first-run guide is visible on Android, dismissible, and replayable from the Chats help button');
+
     const visibleChatScreen = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).some((element) => {
