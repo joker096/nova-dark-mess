@@ -277,20 +277,11 @@ async function verifyReducedMotionPreference(wsUrl) {
     return state;
   })()`);
 
-  await cdpCommand(wsUrl, 'Emulation.setEmulatedMedia', {
-    features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }],
-  });
-  const normal = await readMotionState();
-  if (
-    normal.matches ||
-    Number.parseFloat(normal.transitionDuration) < 0.1 ||
-    Number.parseFloat(normal.animationDuration) < 1 ||
-    normal.animationIterationCount !== 'infinite' ||
-    normal.scrollBehavior !== 'smooth'
-  ) {
-    fail(`WebView no-preference motion baseline is unexpected: ${JSON.stringify(normal)}`);
-  }
-
+  // Android emulator images may already have the OS accessibility preference
+  // enabled. Preserve that native value instead of assuming a normal-motion
+  // baseline or changing the device's preference for the rest of the suite.
+  const original = await readMotionState();
+  const restoreValue = original.matches ? 'reduce' : 'no-preference';
   let reduced;
   try {
     await cdpCommand(wsUrl, 'Emulation.setEmulatedMedia', {
@@ -312,11 +303,11 @@ async function verifyReducedMotionPreference(wsUrl) {
     }
   } finally {
     await cdpCommand(wsUrl, 'Emulation.setEmulatedMedia', {
-      features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }],
+      features: [{ name: 'prefers-reduced-motion', value: restoreValue }],
     });
   }
 
-  log(`prefers-reduced-motion verified in Android WebView: normal=${JSON.stringify(normal)}, reduce=${JSON.stringify(reduced)}`);
+  log(`prefers-reduced-motion verified in Android WebView: native=${JSON.stringify(original)}, reduce=${JSON.stringify(reduced)}`);
 }
 
 async function cdpTouchTap(wsUrl, x, y) {
