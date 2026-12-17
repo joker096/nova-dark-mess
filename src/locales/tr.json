@@ -1750,5 +1750,17 @@
   "video": {
     "packetLoss": "Paket kaybı: %{{value}}",
     "filter": "Filtre: {{value}}"
+  },
+  "audio": {
+    "clickToSeek": "Atlamak için tıklayın",
+    "playbackSpeed": "Oynatma hızı"
+  },
+  "media": {
+    "download": "Medyayı indir",
+    "copyUrl": "Medya URL'sini kopyala",
+    "closeViewer": "Görüntüleyiciyi kapat",
+    "previous": "Önceki medya",
+    "next": "Sonraki medya",
+    "viewInChat": "Sohbette görüntüle"
   }
 }
