@@ -112,7 +112,8 @@
     "chooseFile": "मैनिफ़ेस्ट फ़ाइल चुनें",
     "continueInstall": "इंस्टॉलेशन जारी रखें",
     "localDefaultName": "स्थानीय बॉट",
-    "commands": "बॉट कमांड"
+    "commands": "बॉट कमांड",
+    "savePermissions": "अनुमतियाँ सहेजें"
   },
   "moderation": {
     "title": "मॉडरेशन और अपील",
