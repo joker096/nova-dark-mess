@@ -134,7 +134,20 @@
       },
       "novaFather": {
         "name": "NovaFather 🤖",
-        "description": "Bot ufficiale per creare e gestire i bot Nova."
+        "description": "Bot ufficiale per creare e gestire i bot Nova.",
+        "commands": {
+          "start": "Mostra il menu principale e i comandi",
+          "newbot": "Crea un nuovo bot locale (L1)",
+          "mybots": "Elenca i tuoi bot",
+          "token": "Gestisci i token dei bot (L3)",
+          "revoke": "Revoca un token",
+          "setwebhook": "Imposta l'URL del webhook di un bot (L3)",
+          "deletewebhook": "Elimina il webhook di un bot",
+          "setgateway": "Collega l'URL del gateway L2/L3 a un bot",
+          "setcommands": "Imposta l'elenco dei comandi del bot",
+          "setdescription": "Imposta la descrizione del bot",
+          "help": "Mostra la guida e il riferimento dei comandi"
+        }
       },
       "echo": {
         "name": "Bot Eco",
