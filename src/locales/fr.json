@@ -1688,7 +1688,8 @@
     "illegalContent": "Contenu illégal",
     "messages": "messages",
     "sticker": "autocollant",
-    "unknown": "Inconnu"
+    "unknown": "Inconnu",
+    "chat": "Discussion"
   },
   "meshMap": {
     "title": "Carte de maillage",
