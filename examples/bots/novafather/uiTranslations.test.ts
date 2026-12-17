@@ -11,8 +11,9 @@ describe('NovaFather UI translations', () => {
       }
     }
   });
-  it('interpolates installation values', () => {
-    expect(getNovaFatherUiText('installSuccess', 'ru', { name: 'Demo', username: 'demo_bot', module: '/examples/bots/echo/index.ts' })).toContain('Demo (@demo_bot)');
-    expect(getNovaFatherUiText('installError', 'ru', { message: 'Manifest invalid' })).toContain('Manifest invalid');
+  it('interpolates dynamic bot management values', () => {
+    expect(getNovaFatherUiText('gatewayPrompt', 'ru', { botName: 'Demo' })).toContain('Demo');
+    expect(getNovaFatherUiText('commandsUpdated', 'ru', { count: '3' })).toContain('3');
+    expect(getNovaFatherUiText('descriptionError', 'ru', { message: 'invalid' })).toContain('invalid');
   });
 });
