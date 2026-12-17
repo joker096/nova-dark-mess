@@ -24,6 +24,13 @@ function flatten(obj: Locale, prefix = ''): Record<string, string> {
   return result;
 }
 
+function placeholderSignature(value: string): string {
+  return [...value.matchAll(/\{\{\s*([^{}]+?)\s*\}\}/g)]
+    .map((match) => match[1].trim())
+    .sort()
+    .join('|');
+}
+
 function walk(dir: string, files: string[] = []): string[] {
   for (const entry of readdirSync(dir)) {
     const full = join(dir, entry);
@@ -132,6 +139,22 @@ function audit(): boolean {
       console.warn(`[${lang}] Empty values (${empties.length}):`);
       for (const [k] of empties) {
         console.warn(`  - ${k}`);
+      }
+      hasErrors = true;
+    }
+  }
+
+  // Interpolation variables are part of the translation contract.
+  // A missing variable can silently render broken counts, filenames or labels.
+  for (const lang of LANGUAGES) {
+    if (lang === 'en') continue;
+    const mismatches = referenceKeys.filter((key) =>
+      placeholderSignature(locales.en[key]) !== placeholderSignature(locales[lang][key] ?? ''),
+    );
+    if (mismatches.length > 0) {
+      console.error(`[${lang}] Placeholder mismatches (${mismatches.length}):`);
+      for (const key of mismatches) {
+        console.error(`  - ${key}: expected "${placeholderSignature(locales.en[key])}", got "${placeholderSignature(locales[lang][key] ?? '')}"`);
       }
       hasErrors = true;
     }
