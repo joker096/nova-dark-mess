@@ -97,20 +97,22 @@ function auditKeyUsage(locales: Record<string, Record<string, string>>): boolean
 }
 
 
+
 type InlineCandidate = { file: string; line: number; text: string; kind: 'jsx-text' | 'attribute' | 'toast' };
 
 const UI_ATTR_PATTERNS = [
-  /\\b(?:placeholder|title|aria-label|alt|label|tooltip|description)=["']([^"']*[A-Za-z][^"']*)["']/g,
-  /\\b(?:toast\\.(?:success|error|info|warning)|alert|confirm)\\(\\s*["']([^"']*[A-Za-z][^"']*)["']/g,
-  />([^<>{}\\n]*[A-Za-z][^<>{}\\n]*)</g,
+  /\b(?:placeholder|title|aria-label|alt|label|tooltip|description)=["']([^"']*[A-Za-z][^"']*)["']/g,
+  /\b(?:toast\.(?:success|error|info|warning)|alert|confirm)\(\s*["']([^"']*[A-Za-z][^"']*)["']/g,
+  />([^<>{}\n]*[A-Za-z][^<>{}\n]*)</g,
 ];
 
 function isLikelyUiText(value: string): boolean {
-  const text = value.trim().replace(/\\s+/g, ' ');
+  const text = value.trim().replace(/\s+/g, ' ');
   if (text.length < 3) return false;
-  if (/^(?:https?:|mailto:|data:|blob:|\\/|[A-Z0-9_./:-]+)$/i.test(text)) return false;
-  if (/^(?:[A-Z]{2,8}|[A-Z]{2,5}\\s?\\d{1,4})$/.test(text)) return false;
-  if (/^\\{\\{[^}]+\\}\\}$/.test(text)) return false;
+  if (/^(?:https?:|mailto:|data:|blob:|\/|[A-Z0-9_./:-]+)$/i.test(text)) return false;
+  if (/^(?:[A-Z]{2,8}|[A-Z]{2,5}\s?\d{1,4})$/.test(text)) return false;
+  if (/^\{\{[^}]+\}\}$/.test(text)) return false;
+  if (/^[\w.-]+\.(?:com|org|net|io|app|dev|name)$/i.test(text)) return false;
   return /[A-Za-z]{3,}/.test(text);
 }
 
@@ -126,9 +128,9 @@ function auditInlineUiText(): void {
         const value = match[1].trim();
         if (!isLikelyUiText(value)) continue;
         const offset = match.index ?? 0;
-        const line = source.slice(0, offset).split(/\\r?\\n/).length;
+        const line = source.slice(0, offset).split(/\r?\n/).length;
         const kind = patternIndex === 0 ? 'attribute' : patternIndex === 1 ? 'toast' : 'jsx-text';
-        const identity = `${relative(process.cwd(), file)}:${line}:${kind}:${value}`;
+        const identity = [relative(process.cwd(), file), line, kind, value].join(':');
         if (seen.has(identity)) continue;
         seen.add(identity);
         candidates.push({ file: relative(process.cwd(), file), line, text: value, kind });
@@ -136,11 +138,11 @@ function auditInlineUiText(): void {
     }
   }
   if (candidates.length) {
-    console.warn(`\\nPossible hard-coded UI text outside t() (${candidates.length} candidates):`);
+    console.warn('\nPossible hard-coded UI text outside t() (' + candidates.length + ' candidates):');
     for (const item of candidates.slice(0, 250)) {
-      console.warn(`  - ${item.file}:${item.line} [${item.kind}] "${item.text.slice(0, 100)}"`);
+      console.warn('  - ' + item.file + ':' + item.line + ' [' + item.kind + '] "' + item.text.slice(0, 100) + '"');
     }
-    if (candidates.length > 250) console.warn(`  ... ${candidates.length - 250} more candidates`);
+    if (candidates.length > 250) console.warn('  ... ' + (candidates.length - 250) + ' more candidates');
   } else {
     console.log('Inline UI text audit: no candidates found');
   }
@@ -210,7 +212,10 @@ function audit(): boolean {
     }
   }
 
-  // Detect user-facing literals that bypass translation. This is a warning-only diagnostic.\n  auditInlineUiText();\n\n  // Static check: every literal t() key must exist in en.json.
+  // Detect user-facing literals that bypass translation. This is a warning-only diagnostic.
+  auditInlineUiText();
+
+  // Static check: every literal t() key must exist in en.json.
   if (!auditKeyUsage(locales)) {
     hasErrors = true;
   }
