@@ -69,4 +69,39 @@ describe('NovaFather UI translations', () => {
   it('falls back to the base language for regional locale tags', () => {
     expect(getNovaFatherUiText('deleteConfirm', 'ru-RU', { botName: 'Demo' })).toContain('Demo');
   });
+  it('preserves every English dynamic placeholder in all translated templates', () => {
+    const values = {
+      action: '__ACTION__',
+      name: '__NAME__',
+      username: '__USERNAME__',
+      module: '__MODULE__',
+      message: '__MESSAGE__',
+      botName: '__BOT_NAME__',
+      fingerprint: '__FINGERPRINT__',
+      gatewayUrl: '__GATEWAY_URL__',
+      count: '__COUNT__',
+      description: '__DESCRIPTION__',
+    };
+    const markers = Object.values(values);
+
+    for (const language of getNovaFatherUiLanguages()) {
+      for (const key of NOVAFATHER_UI_KEYS) {
+        const english = getNovaFatherUiText(key, 'en', values);
+        const translated = getNovaFatherUiText(key, language, values);
+        for (const marker of markers) {
+          if (english.includes(marker)) {
+            expect(translated, `${language}.${key} must preserve ${marker}`).toContain(marker);
+          }
+        }
+      }
+    }
+  });
+
+  it('keeps the invalid-JSON message separate from the generic operation error in every locale', () => {
+    for (const language of getNovaFatherUiLanguages()) {
+      expect(getNovaFatherUiText('commandsJsonInvalid', language))
+        .not.toBe(getNovaFatherUiText('operationFailed', language));
+    }
+  });
+
 });
