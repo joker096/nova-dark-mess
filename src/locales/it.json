@@ -789,7 +789,8 @@
     "cloudUrlProtocolRequired": "L'URL cloud deve iniziare con http:// o https://",
     "coverTrafficActive": "Il traffico di copertura è attivo (batteria {{battery}}%{{charging}}).",
     "coverTrafficPaused": "Il traffico di copertura è in pausa per risparmiare batteria ({{battery}}%).",
-    "chargingSuffix": ", in carica"
+    "chargingSuffix": ", in carica",
+    "backupNow": "Esegui backup ora"
   },
   "profile": {
     "title": "Profilo",
@@ -869,7 +870,23 @@
     "scanToAdd": "Scansiona per aggiungere {{nickname}} ai tuoi contatti",
     "qrHeading": "Codice QR di {{name}}",
     "phoneRevealHint": "Fai doppio clic per mostrare il numero",
-    "phoneHideHint": "Fai doppio clic per nascondere il numero"
+    "phoneHideHint": "Fai doppio clic per nascondere il numero",
+    "deviceLinkScanHint": "Scansiona questo QR sul nuovo dispositivo o inserisci il codice:",
+    "deviceLinkSendLink": "Oppure invia questo link al nuovo dispositivo:",
+    "deviceLinkPasteReply": "Poi incolla il codice di risposta mostrato sul nuovo dispositivo.",
+    "deviceLinkComplete": "Completa collegamento",
+    "deviceLinkHandshakeCompleteOne": "Handshake completato — 1 dispositivo collegato.",
+    "deviceLinkHandshakeCompleteMany": "Handshake completato — {{count}} dispositivi collegati.",
+    "deviceLinkTransferringHistory": "Trasferimento della cronologia crittografata…",
+    "deviceLinkHistorySynced": "Cronologia sincronizzata ({{chats}} chat, {{messages}} messaggi)",
+    "deviceLinkCaptureQr": "Acquisisci QR",
+    "deviceLinkPastePrimaryLink": "Oppure incolla il link mostrato sul dispositivo principale:",
+    "deviceLinkCreateReply": "Crea codice di risposta",
+    "deviceLinkPasteReplyPrimary": "Incolla questo codice di risposta sul dispositivo principale per completare il collegamento:",
+    "deviceLinkReplyCopied": "Codice di risposta copiato",
+    "deviceLinkCopyReplyManually": "Copia manualmente il codice di risposta",
+    "deviceLinkCopyReply": "Copia codice di risposta",
+    "deviceLinkSyncHistory": "Sincronizza cronologia"
   },
   "stories": {
     "title": "Storie",
@@ -1874,6 +1891,7 @@
   },
   "video": {
     "packetLoss": "Perdita di pacchetti: {{value}}%",
-    "filter": "Filtro: {{value}}"
+    "filter": "Filtro: {{value}}",
+    "sharing": "Condivisione schermo"
   }
 }
