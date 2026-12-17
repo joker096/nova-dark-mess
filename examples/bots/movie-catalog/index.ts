@@ -1070,6 +1070,15 @@ function t(key: string, lang: string): string {
   return translation[locale] || translation.en || key;
 }
 
+export function getMovieCatalogTextTranslationCount(language: string): number {
+  const locale = (language || 'en').split('-')[0].toLowerCase() as SupportedLang;
+  return Object.values(TRANSLATIONS).filter(translation => Boolean(translation[locale])).length;
+}
+
+export function getMovieCatalogTextTranslationKeys(): string[] {
+  return Object.keys(TRANSLATIONS);
+}
+
 export function getMovieCatalogHelpText(language: string): string {
   return t('help', language);
 }
