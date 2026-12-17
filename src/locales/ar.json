@@ -267,7 +267,15 @@
     "phraseCheckPrompt": "اختر الكلمة رقم {{position}}",
     "phraseCheckWrong": "كلمة خاطئة. راجع العبارة المكتوبة وحاول مرة أخرى.",
     "backupReminder": "لم تحفظ نسخة احتياطية بعد. بدونها لا يمكن استعادة المحادثات المخزنة على هذا الجهاز إذا فُقد الهاتف.",
-    "backupNow": "إنشاء نسخة احتياطية"
+    "backupNow": "إنشاء نسخة احتياطية",
+    "recoveryPhraseTitle": "Mess&Anger — عبارة الاسترداد",
+    "recoveryPhraseOfflineWarning": "يمكن لأي شخص يمتلك هذه الكلمات استعادة هذا الحساب. احتفظ بهذا الملف دون اتصال بالإنترنت.",
+    "phraseCopiedToClipboard": " تم أيضًا نسخ العبارة إلى الحافظة.",
+    "phraseSaveSaved": "تم حفظ الملف.{{clipboardNote}}",
+    "phraseSaveShared": "قائمة المشاركة في النظام مفتوحة. اختر «الملفات» أو التخزين السحابي لحفظ العبارة.{{clipboardNote}}",
+    "phraseSaveDownloaded": "تم طلب التنزيل. إذا لم يظهر الملف، فانسخ العبارة باستخدام الزر أعلاه — الكلمات معروضة أيضًا على الشاشة.{{clipboardNote}}",
+    "phraseSaveCancelled": "تم إلغاء الحفظ. لا تزال العبارة ظاهرة على الشاشة — انسخها باستخدام الزر أعلاه.{{clipboardNote}}",
+    "phraseSaveFailed": "تعذر حفظ الملف. انسخ العبارة باستخدام الزر أعلاه — فهي معروضة أيضًا على الشاشة.{{clipboardNote}}"
   },
   "legal": {
     "lastUpdated": "آخر تحديث",
