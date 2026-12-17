@@ -1649,7 +1649,19 @@
     "testMessage": "Mensagem de teste",
     "dataCopied": "Dados do grupo copiados para a área de transferência!",
     "imported": "Grupo importado!",
-    "invalidData": "Dados do grupo inválidos"
+    "invalidData": "Dados do grupo inválidos",
+    "minMembersAndName": "Adicione um nome ao grupo e pelo menos dois membros.",
+    "created": "Grupo “{{name}}” criado.",
+    "keysDistributionFailed": "Não foi possível distribuir as chaves para {{count}} membros.",
+    "createdAndDistributed": "Grupo criado; chaves entregues a {{count}} membros.",
+    "createFailed": "Não foi possível criar o grupo. Tente novamente.",
+    "memberRemovedAndKeyRotated": "Membro removido e chave renovada.",
+    "removeMemberFailed": "Não foi possível remover o membro. Tente novamente.",
+    "messageSent": "Mensagem enviada.",
+    "sendFailed": "Não foi possível enviar a mensagem. Tente novamente.",
+    "keyRotated": "Chave renovada e distribuída a {{count}} membros.",
+    "rotateFailed": "Não foi possível renovar a chave do grupo. Tente novamente.",
+    "newMember": "Novo membro"
   },
   "miniApp": {
     "label": "Miniaplicativo",
