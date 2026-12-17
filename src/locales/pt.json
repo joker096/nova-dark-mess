@@ -406,9 +406,9 @@
     "slideToCancelShort": "‹ cancelar · bloquear ↑",
     "oneHandHint": "Toque para gravar · mantenha pressionado e deslize para cima para bloquear · deslize para a esquerda para cancelar",
     "slideUpToLock": "Deslize para cima para bloquear",
-    "locked": "Locked",
+    "locked": "Bloqueado",
     "stopAndPreview": "Parar e pré-visualizar",
-    "sendNow": "Send now",
+    "sendNow": "Enviar agora",
     "recordingFailed": "Falha na gravação de voz",
     "microphoneUnavailable": "Microfone indisponível",
     "reRecord": "Gravar a mensagem de voz novamente"
