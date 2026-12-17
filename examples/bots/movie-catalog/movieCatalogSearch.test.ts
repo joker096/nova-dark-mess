@@ -100,7 +100,7 @@ describe('Movie Catalog help localization', () => {
   it('keeps help placeholders printable and does not promote inline search in every locale', () => {
     for (const language of getMovieCatalogFaqLanguages()) {
       const help = getMovieCatalogHelpText(language);
-      expect(help).not.toMatch(/\\/search <[^>]+>/);
+      expect(help).not.toContain('/search <');
       expect(help).not.toContain('@moviecatalog_bot');
     }
   });
