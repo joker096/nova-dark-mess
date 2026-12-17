@@ -948,7 +948,9 @@
     "noMediaMatches": "没有与“{{query}}”匹配的结果",
     "sharedMediaEmptyHint": "此对话中分享的照片和视频会显示在这里",
     "mediaItemCount": "总计：{{count}}",
-    "openMedia": "打开{{type}} {{index}}：{{caption}}"
+    "openMedia": "打开{{type}} {{index}}：{{caption}}",
+    "realTimeMatch": "实时匹配",
+    "foundInMessage": "在消息中找到："
   },
   "analytics": {
     "title": "分析仪表板",
@@ -1435,7 +1437,9 @@
     "doubleClickReset": "双击重置",
     "escapeClose": "按 Esc 关闭",
     "photos": "照片",
-    "videos": "视频"
+    "videos": "视频",
+    "noResults": "未找到结果",
+    "quickActions": "快捷操作"
   },
   "meshMap": {
     "title": "网格图",
