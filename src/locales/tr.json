@@ -926,7 +926,9 @@
     "qrCode": "QR kodu",
     "qrUnavailable": "QR kodu kullanılamıyor. Kapatıp tekrar deneyin.",
     "scanToAdd": "{{nickname}} kişisini kişilerinize eklemek için tarayın",
-    "qrHeading": "{{name}} için QR kodu"
+    "qrHeading": "{{name}} için QR kodu",
+    "phoneRevealHint": "Numarayı göstermek için çift tıklayın",
+    "phoneHideHint": "Numarayı gizlemek için çift tıklayın"
   },
   "stories": {
     "title": "Hikayeler",
