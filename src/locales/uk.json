@@ -1376,7 +1376,14 @@
     "insertEmoji": "Вставити {{emoji}}",
     "selectionActions": "Дії з виділеним текстом",
     "messagesSelected": "Вибрано повідомлень: {{count}}",
-    "tapMessagesToSelect": "Натисніть повідомлення, щоб вибрати або скасувати вибір"
+    "tapMessagesToSelect": "Натисніть повідомлення, щоб вибрати або скасувати вибір",
+    "searchWord": "Слово:",
+    "matchPosition": "Збіг {{current}} із {{total}}",
+    "filteredView": "Лише збіги",
+    "conversationStream": "У стрічці розмови",
+    "sendNow": "Надіслати зараз",
+    "sentScheduledNow": "Заплановане повідомлення надіслано",
+    "scheduledMessagesCancelled": "Заплановані повідомлення скасовано"
   },
   "chats": {
     "joinRequestNotice": "{{who}} просить долучитися",
