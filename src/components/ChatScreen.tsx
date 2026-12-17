@@ -5622,6 +5622,7 @@ const longPressTimerRef = useRef<number | null>(null);
             />
             {commandMenuOpen && botCommands?.length && (
               <CommandMenu
+                botId={botId}
                 commands={botCommands}
                 isOpen={commandMenuOpen}
                 onSelect={(command) => {
