@@ -1250,7 +1250,9 @@
     "noMediaMatches": "За запитом «{{query}}» нічого не знайдено",
     "sharedMediaEmptyHint": "Тут з’являться фото й відео, якими ви поділилися в цій розмові",
     "mediaItemCount": "Усього: {{count}}",
-    "openMedia": "Відкрити: {{type}} {{index}} — {{caption}}"
+    "openMedia": "Відкрити: {{type}} {{index}} — {{caption}}",
+    "realTimeMatch": "Збіг у реальному часі",
+    "foundInMessage": "Знайдено в повідомленні:"
   },
   "chats": {
     "joinRequestNotice": "{{who}} просить долучитися",
@@ -1443,7 +1445,9 @@
     "doubleClickReset": "Подвійне клацання — скинути масштаб",
     "escapeClose": "Esc — закрити",
     "photos": "Фото",
-    "videos": "Відео"
+    "videos": "Відео",
+    "noResults": "Нічого не знайдено",
+    "quickActions": "Швидкі дії"
   },
   "meshMap": {
     "title": "Меш-карта",
