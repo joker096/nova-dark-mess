@@ -25,7 +25,8 @@
       "siteId": "معرف الموقع",
       "pubkey": "المفتاح العام",
       "snippet": "تضمين مقتطف",
-      "dnd": "عدم الإزعاج"
+      "dnd": "عدم الإزعاج",
+      "defaultGreeting": "مرحبًا! كيف يمكنني مساعدتك؟"
     },
     "actionCloseThread": "إغلاق الموضوع",
     "actionBlockGuest": "حظر الضيف",
