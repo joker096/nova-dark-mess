@@ -564,13 +564,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       // In a real app, this would initiate OAuth flow
       await new Promise(resolve => setTimeout(resolve, 1000));
       setGdriveConnected(true);
-      setGdriveMsg('Google Drive connected successfully');
+      setGdriveMsg(t('settings.driveConnectSuccess'));
     } catch (error) {
-      setGdriveMsg('Failed to connect: ' + (error instanceof Error ? error.message : 'Unknown error'));
+      setGdriveMsg(t('settings.driveConnectError', { error: error instanceof Error ? error.message : t('common.error') }));
     } finally {
       setGdriveLinking(false);
     }
-  }, []);
+  }, [t]);
 
   const handleGDriveDisconnect = useCallback(async () => {
     setGdriveLoading(true);
@@ -579,13 +579,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       await new Promise(resolve => setTimeout(resolve, 500));
       setGdriveConnected(false);
       setGdriveBackups([]);
-      setGdriveMsg('Google Drive disconnected');
+      setGdriveMsg(t('settings.driveDisconnectSuccess'));
     } catch (error) {
-      setGdriveMsg('Failed to disconnect: ' + (error instanceof Error ? error.message : 'Unknown error'));
+      setGdriveMsg(t('settings.driveDisconnectError', { error: error instanceof Error ? error.message : t('common.error') }));
     } finally {
       setGdriveLoading(false);
     }
-  }, []);
+  }, [t]);
 
   const handleGDriveBackup = useCallback(async () => {
     if (!gdriveConnected) return;
@@ -601,13 +601,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         createdAt: Date.now(),
       };
       setGdriveBackups(prev => [newBackup, ...prev]);
-      setGdriveMsg('Backup uploaded successfully');
+      setGdriveMsg(t('settings.driveBackupSuccess'));
     } catch (error) {
-      setGdriveMsg('Backup failed: ' + (error instanceof Error ? error.message : 'Unknown error'));
+      setGdriveMsg(t('settings.driveBackupError', { error: error instanceof Error ? error.message : t('common.error') }));
     } finally {
       setGdriveLoading(false);
     }
-  }, [gdriveConnected]);
+  }, [gdriveConnected, t]);
 
   const handleGDriveRefresh = useCallback(async () => {
     if (!gdriveConnected) return;
@@ -616,13 +616,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     try {
       await new Promise(resolve => setTimeout(resolve, 800));
       // In a real app, this would list backups from Google Drive
-      setGdriveMsg('Backup list refreshed');
+      setGdriveMsg(t('settings.driveRefreshSuccess'));
     } catch (error) {
-      setGdriveMsg('Refresh failed: ' + (error instanceof Error ? error.message : 'Unknown error'));
+      setGdriveMsg(t('settings.driveRefreshError', { error: error instanceof Error ? error.message : t('common.error') }));
     } finally {
       setGdriveLoading(false);
     }
-  }, [gdriveConnected]);
+  }, [gdriveConnected, t]);
 
   const handleGDriveRestore = useCallback(async (backupId: string) => {
     if (!gdriveConnected) return;
@@ -630,13 +630,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     setGdriveMsg(null);
     try {
       await new Promise(resolve => setTimeout(resolve, 1000));
-      setGdriveMsg('Backup restored successfully');
+      setGdriveMsg(t('settings.driveRestoreSuccess'));
     } catch (error) {
-      setGdriveMsg('Restore failed: ' + (error instanceof Error ? error.message : 'Unknown error'));
+      setGdriveMsg(t('settings.driveRestoreError', { error: error instanceof Error ? error.message : t('common.error') }));
     } finally {
       setGdriveLoading(false);
     }
-  }, [gdriveConnected]);
+  }, [gdriveConnected, t]);
 
   const handleGDriveDelete = useCallback(async (backupId: string) => {
     if (!gdriveConnected) return;
@@ -645,13 +645,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     try {
       await new Promise(resolve => setTimeout(resolve, 500));
       setGdriveBackups(prev => prev.filter(b => b.id !== backupId));
-      setGdriveMsg('Backup deleted');
+      setGdriveMsg(t('settings.driveDeleteSuccess'));
     } catch (error) {
-      setGdriveMsg('Delete failed: ' + (error instanceof Error ? error.message : 'Unknown error'));
+      setGdriveMsg(t('settings.driveDeleteError', { error: error instanceof Error ? error.message : t('common.error') }));
     } finally {
       setGdriveLoading(false);
     }
-  }, [gdriveConnected]);
+  }, [gdriveConnected, t]);
 
   const formatBytes = (bytes: number): string => {
     if (bytes === 0) return '0 B';
