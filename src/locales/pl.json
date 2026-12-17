@@ -817,7 +817,11 @@
     "viewAvatar": "Zobacz zdjęcie profilowe",
     "noFiles": "Brak udostępnionych plików",
     "noLinks": "Brak udostępnionych linków",
-    "noVoice": "Brak wiadomości głosowych"
+    "noVoice": "Brak wiadomości głosowych",
+    "qrCode": "Kod QR",
+    "qrUnavailable": "Kod QR jest niedostępny. Zamknij i spróbuj ponownie.",
+    "scanToAdd": "Zeskanuj, aby dodać {{nickname}} do kontaktów",
+    "qrHeading": "Kod QR użytkownika {{name}}"
   },
   "stories": {
     "title": "Historie",
@@ -1041,7 +1045,11 @@
     "openDirectChat": "Otwórz czat prywatny",
     "fileUnavailableOnDevice": "Plik jest niedostępny na tym urządzeniu",
     "jumpToLatest": "Przejdź do najnowszej wiadomości",
-    "clickToJump": "Kliknij, aby przejść"
+    "clickToJump": "Kliknij, aby przejść",
+    "insertEmoji": "Wstaw {{emoji}}",
+    "selectionActions": "Działania zaznaczania tekstu",
+    "messagesSelected": "Wybrano {{count}} wiadomości",
+    "tapMessagesToSelect": "Dotknij wiadomości, aby zaznaczyć lub odznaczyć"
   },
   "analytics": {
     "title": "Panel analityczny",
@@ -1131,7 +1139,9 @@
     "noGifsCategory": "No GIFs in this category",
     "configureGiphy": "Configure Giphy API Key",
     "configureTenor": "Configure Tenor API Key",
-    "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)"
+    "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)",
+    "clearSearch": "Wyczyść wyszukiwanie naklejek",
+    "clearGifSearch": "Wyczyść wyszukiwanie GIF-ów"
   },
   "poll": {
     "title": "Ankieta",
