@@ -24,6 +24,7 @@ import {
   setBotEnabled,
   setPeerFingerprint,
   uninstallBot,
+  updateBotPermissions,
 } from './runtime';
 import {
   isValidBotUsername,
@@ -349,6 +350,18 @@ export class BotSession {
     this.runtimes = this.buildRuntimes();
     await this.loadRuntimes();
     return installed;
+  }
+
+  /** Replace a bot's grants with the exact set the user just confirmed. */
+  public async updateBotPermissions(
+    botId: string,
+    granted: readonly BotPermission[],
+  ): Promise<InstalledBot> {
+    await this.ensureReady();
+    const updated = await updateBotPermissions(botId, granted, this.storage);
+    this.registry = await this.storage.load();
+    await this.rebuildRuntime(botId);
+    return updated;
   }
 
   public async setBotEnabled(botId: string, enabled: boolean): Promise<void> {
