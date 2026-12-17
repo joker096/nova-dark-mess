@@ -162,7 +162,10 @@ export async function installBot(
   if (registry.bots.some((b) => b.manifest.username === manifest.username)) {
     throw new BotInstallError(`Username already taken: ${manifest.username}`);
   }
-  const grantedSet = new Set(granted.filter((p) => (ALL_BOT_PERMISSIONS as readonly string[]).includes(p)));
+  const requestedSet = new Set(manifest.requestedPermissions);
+  const grantedSet = new Set(granted.filter((p) =>
+    (ALL_BOT_PERMISSIONS as readonly string[]).includes(p) && requestedSet.has(p),
+  ));
   const installed: InstalledBot = {
     manifest,
     grantedPermissions: [...grantedSet],
@@ -183,6 +186,11 @@ export async function grantAdditionalPermissions(
   const registry = await storage.load();
   const bot = registry.bots.find((b) => b.manifest.id === botId);
   if (!bot) throw new BotInstallError(`Bot not installed: ${botId}`);
+  const requested = new Set(bot.manifest.requestedPermissions);
+  const invalid = newPermissions.find((permission) =>
+    !(ALL_BOT_PERMISSIONS as readonly string[]).includes(permission) || !requested.has(permission),
+  );
+  if (invalid) throw new BotInstallError(`Permission was not requested by this bot: ${invalid}`);
   bot.grantedPermissions = [...new Set([...bot.grantedPermissions, ...newPermissions])];
   await storage.save(registry);
   return bot;
