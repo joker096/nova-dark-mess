@@ -624,7 +624,19 @@
     "driveRefreshBackups": "Back-ups vernieuwen",
     "driveBackups": "Back-ups",
     "driveRestore": "Back-up herstellen",
-    "driveNoBackups": "Nog geen back-ups"
+    "driveNoBackups": "Nog geen back-ups",
+    "driveConnectSuccess": "Google Drive is verbonden",
+    "driveConnectError": "Verbinding mislukt: {{error}}",
+    "driveDisconnectSuccess": "Google Drive is losgekoppeld",
+    "driveDisconnectError": "Loskoppelen mislukt: {{error}}",
+    "driveBackupSuccess": "Back-up succesvol geüpload",
+    "driveBackupError": "Back-up mislukt: {{error}}",
+    "driveRefreshSuccess": "Back-uplijst vernieuwd",
+    "driveRefreshError": "Vernieuwen mislukt: {{error}}",
+    "driveRestoreSuccess": "Back-up hersteld",
+    "driveRestoreError": "Herstellen mislukt: {{error}}",
+    "driveDeleteSuccess": "Back-up verwijderd",
+    "driveDeleteError": "Verwijderen mislukt: {{error}}"
   },
   "profile": {
     "title": "Profiel",
