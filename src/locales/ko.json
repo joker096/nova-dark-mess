@@ -194,7 +194,8 @@
     "howStep2": "중재자가 이를 검토합니다. 긴급한 경우가 우선적으로 처리됩니다.",
     "howStep3": "이메일 없이 앱에서 제재에 대해 한 번만 이의를 제기할 수 있습니다.",
     "noIdentityNote": "Mess&Anger는 중재를 위해 전화, 이메일 또는 ID를 절대 요구하지 않습니다. 제재는 법적 신원이 아닌 가명 키에 적용됩니다.",
-    "footer": "종단 간 암호화된 채팅은 검사되지 않습니다."
+    "footer": "종단 간 암호화된 채팅은 검사되지 않습니다.",
+    "appealClosedBody": "이 사례의 이의 제기 기간이 종료되었습니다."
   },
   "ads": {
     "label": "광고",
@@ -1057,7 +1058,10 @@
     "sendNow": "지금 보내기",
     "sentScheduledNow": "예약된 메시지를 지금 보냈습니다",
     "scheduledMessagesCancelled": "예약된 메시지가 취소되었습니다",
-    "replyCancelled": "답장이 취소되었습니다"
+    "replyCancelled": "답장이 취소되었습니다",
+    "noThreadMessages": "이 스레드에는 아직 메시지가 없습니다",
+    "noThreadMessagesDesc": "메시지 답글이 여기에 표시됩니다",
+    "threadMessages": "스레드 메시지"
   },
   "analytics": {
     "title": "분석 대시보드",
@@ -1347,7 +1351,14 @@
     "demote": "Demote",
     "addAdmin": "Add",
     "addAdminPlaceholder": "User ID or @username",
-    "subscribersCompact": "구독자 {{value}}명"
+    "subscribersCompact": "구독자 {{value}}명",
+    "postPinned": "게시물이 고정되었습니다",
+    "postUnpinned": "게시물 고정이 해제되었습니다",
+    "replyPreviewTitle": "게시물에 답글",
+    "replyingTo": "답글 대상",
+    "post": "게시물",
+    "adminDemoted": "채널 관리자가 제거되었습니다",
+    "adminAdded": "채널 관리자가 추가되었습니다"
   },
   "schedule": {
     "title": "게시 시간",
@@ -1553,7 +1564,9 @@
     "quickActions": "빠른 작업",
     "spam": "스팸",
     "harassment": "괴롭힘",
-    "illegalContent": "불법 콘텐츠"
+    "illegalContent": "불법 콘텐츠",
+    "messages": "메시지",
+    "sticker": "스티커"
   },
   "meshMap": {
     "title": "메쉬 맵",
