@@ -1056,7 +1056,8 @@
     "conversationStream": "Dans le fil de discussion",
     "sendNow": "Envoyer maintenant",
     "sentScheduledNow": "Message programmé envoyé maintenant",
-    "scheduledMessagesCancelled": "Messages programmés annulés"
+    "scheduledMessagesCancelled": "Messages programmés annulés",
+    "replyCancelled": "Réponse annulée"
   },
   "analytics": {
     "title": "Tableau de bord d'analyse",
