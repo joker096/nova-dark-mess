@@ -964,7 +964,19 @@
     "driveRefreshBackups": "Refresh backups",
     "driveBackups": "Backups",
     "driveRestore": "Restore backup",
-    "driveNoBackups": "No backups yet"
+    "driveNoBackups": "No backups yet",
+    "driveConnectSuccess": "Google Drive connected successfully",
+    "driveConnectError": "Failed to connect: {{error}}",
+    "driveDisconnectSuccess": "Google Drive disconnected",
+    "driveDisconnectError": "Failed to disconnect: {{error}}",
+    "driveBackupSuccess": "Backup uploaded successfully",
+    "driveBackupError": "Backup failed: {{error}}",
+    "driveRefreshSuccess": "Backup list refreshed",
+    "driveRefreshError": "Refresh failed: {{error}}",
+    "driveRestoreSuccess": "Backup restored successfully",
+    "driveRestoreError": "Restore failed: {{error}}",
+    "driveDeleteSuccess": "Backup deleted",
+    "driveDeleteError": "Delete failed: {{error}}"
   },
   "wallpaper": {
     "title": "Chat Wallpaper",
