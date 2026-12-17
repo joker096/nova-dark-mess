@@ -695,7 +695,15 @@
     "notificationNone": "Tidak ada",
     "fontSmall": "Kecil",
     "fontMedium": "Sedang",
-    "fontLarge": "Besar"
+    "fontLarge": "Besar",
+    "driveConnect": "Hubungkan Google Drive",
+    "driveConnecting": "Menghubungkan…",
+    "driveConnected": "Terhubung",
+    "drivePassphraseMin": "Frasa sandi (minimal 8 karakter)",
+    "driveRefreshBackups": "Segarkan cadangan",
+    "driveBackups": "Cadangan",
+    "driveRestore": "Pulihkan cadangan",
+    "driveNoBackups": "Belum ada cadangan"
   },
   "profile": {
     "title": "Profil",
