@@ -1798,7 +1798,16 @@ async function main() {
         return true;
       })()`,
     );
-    adbQuiet(['shell', 'input', 'keyevent', '4']);
+    const imeStateBeforeBotNavigation = adbQuiet(['shell', 'dumpsys', 'input_method']);
+    if (/mInputShown=true|mIsInputViewShown=true/.test(imeStateBeforeBotNavigation)) {
+      adbQuiet(['shell', 'input', 'keyevent', '4']);
+      await waitFor(
+        () => !/mInputShown=true|mIsInputViewShown=true/.test(adbQuiet(['shell', 'dumpsys', 'input_method'])),
+        'Android keyboard dismissal before opening the Bot Registry',
+        5000,
+        250,
+      );
+    }
     await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
