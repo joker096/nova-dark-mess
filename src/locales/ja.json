@@ -25,7 +25,8 @@
       "siteId": "サイト ID",
       "pubkey": "公開キー",
       "snippet": "スニペットの埋め込み",
-      "dnd": "邪魔しないでください"
+      "dnd": "邪魔しないでください",
+      "defaultGreeting": "こんにちは！どのようにお手伝いできますか？"
     },
     "actionCloseThread": "スレッドを閉じる",
     "actionBlockGuest": "ゲストをブロック",
