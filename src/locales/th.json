@@ -1159,7 +1159,8 @@
     "conversationStream": "ในรายการสนทนา",
     "sendNow": "ส่งตอนนี้",
     "sentScheduledNow": "ส่งข้อความที่ตั้งเวลาไว้แล้ว",
-    "scheduledMessagesCancelled": "ยกเลิกข้อความที่ตั้งเวลาไว้แล้ว"
+    "scheduledMessagesCancelled": "ยกเลิกข้อความที่ตั้งเวลาไว้แล้ว",
+    "replyCancelled": "ยกเลิกการตอบกลับแล้ว"
   },
   "analytics": {
     "title": "แดชบอร์ดวิเคราะห์ข้อมูล",
