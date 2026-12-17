@@ -151,7 +151,11 @@
       },
       "echo": {
         "name": "Yankı Botu",
-        "description": "Her mesajı geri gönderir. /start klavyeyi gösterir."
+        "description": "Her mesajı geri gönderir. /start klavyeyi gösterir.",
+        "commands": {
+          "start": "Echo klavyesini göster",
+          "help": "Bu bot neler yapabilir?"
+        }
       }
     }
   },
