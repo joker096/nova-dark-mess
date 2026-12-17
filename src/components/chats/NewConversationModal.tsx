@@ -12,6 +12,7 @@ interface NewConversationModalProps {
   directChatLabel: string;
   directChatPlaceholder: string;
   directChatSubmitLabel: string;
+  directChatErrorFallback: string;
   onClose: () => void;
   onOpenAnonymous?: () => void;
   onCreateGroup: () => void;
@@ -31,6 +32,7 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
   directChatLabel,
   directChatPlaceholder,
   directChatSubmitLabel,
+  directChatErrorFallback,
   onClose,
   onOpenAnonymous,
   onCreateGroup,
@@ -63,7 +65,7 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
       setDirectChatInput('');
       onClose();
     } catch (error) {
-      setDirectChatError(error instanceof Error ? error.message : 'Could not add this P2P contact.');
+      setDirectChatError(error instanceof Error ? error.message : directChatErrorFallback);
     } finally {
       setSavingDirectChat(false);
     }
