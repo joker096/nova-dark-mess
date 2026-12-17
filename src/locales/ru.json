@@ -113,7 +113,8 @@
     "continueInstall": "Продолжить установку",
     "localDefaultName": "Локальный бот",
     "commands": "Команды бота",
-    "savePermissions": "Сохранить разрешения"
+    "savePermissions": "Сохранить разрешения",
+    "callbackAction": "Отправляет: {{action}}"
   },
   "moderation": {
     "title": "Модерация и апелляции",
