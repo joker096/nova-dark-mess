@@ -23,53 +23,36 @@ abstract class BuildTask : DefaultTask() {
 
     @TaskAction
     fun assemble() {
-        val executable = """npm""";
-        try {
-            runTauriCli(executable)
-        } catch (e: Exception) {
-            if (Os.isFamily(Os.FAMILY_WINDOWS)) {
-                // Try different Windows-specific extensions
-                val fallbacks = listOf(
-                    "$executable.exe",
-                    "$executable.cmd",
-                    "$executable.bat",
-                )
-
-                var lastException: Exception = e
-                for (fallback in fallbacks) {
-                    try {
-                        runTauriCli(fallback)
-                        return
-                    } catch (fallbackException: Exception) {
-                        lastException = fallbackException
-                    }
-                }
-                throw lastException
-            } else {
-                throw e;
-            }
-        }
+        runTauriCli()
     }
 
-    fun runTauriCli(executable: String) {
+    private fun runTauriCli() {
         val rootDirRel = rootDirRel ?: throw GradleException("rootDirRel cannot be null")
         val target = target ?: throw GradleException("target cannot be null")
         val release = release ?: throw GradleException("release cannot be null")
-        val args = listOf("run", "--", "tauri", "android", "android-studio-script");
+        val npmArgs = mutableListOf("run", "--", "tauri", "android", "android-studio-script")
+
+        if (logger.isEnabled(LogLevel.DEBUG)) {
+            npmArgs.add("-vv")
+        } else if (logger.isEnabled(LogLevel.INFO)) {
+            npmArgs.add("-v")
+        }
+        if (release) {
+            npmArgs.add("--release")
+        }
+        npmArgs.addAll(listOf("--target", target))
 
         execOperations.exec {
             workingDir(File(projectDir, rootDirRel))
-            executable(executable)
-            args(args)
-            if (logger.isEnabled(LogLevel.DEBUG)) {
-                args("-vv")
-            } else if (logger.isEnabled(LogLevel.INFO)) {
-                args("-v")
+            if (Os.isFamily(Os.FAMILY_WINDOWS)) {
+                // npm is a .cmd shim on Windows; Java ProcessBuilder cannot execute it directly.
+                // Run it through cmd.exe instead of trying npm.exe/npm.cmd/npm.bat fallbacks.
+                executable("cmd.exe")
+                args(listOf("/d", "/c", "npm") + npmArgs)
+            } else {
+                executable("npm")
+                args(npmArgs)
             }
-            if (release) {
-                args("--release")
-            }
-            args(listOf("--target", target))
         }.assertNormalExitValue()
     }
 }
