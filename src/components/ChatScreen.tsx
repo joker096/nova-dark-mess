@@ -126,6 +126,7 @@ import { processPendingChatDeletionCleanups, withReceivedAttachmentCleanupIntent
 import { cleanupOrphanedAttachmentChunks, createAttachmentObjectUrlFromChunks, attachmentStorageKey, createReceivedAttachmentMessageId, createReceivedAttachmentObjectUrl, deleteReceivedAttachment, persistReceivedAttachmentChunks } from './chat/attachmentPersistence';
 
 import {
+  DEFAULT_WALLPAPER_ID,
   WALLPAPER_OPTIONS,
   WALLPAPER_STORAGE_KEY,
   WALLPAPER_INTENSITY_KEY,
@@ -1561,7 +1562,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     } catch {
       void 0;
     }
-    return 'minimal-noir';
+    return DEFAULT_WALLPAPER_ID;
   });
   const [wallpaperIntensity, setWallpaperIntensity] = useState<number>(() => {
     try {
