@@ -1688,7 +1688,8 @@
     "illegalContent": "Nội dung bất hợp pháp",
     "messages": "tin nhắn",
     "sticker": "nhãn dán",
-    "unknown": "Không rõ"
+    "unknown": "Không rõ",
+    "chat": "Trò chuyện"
   },
   "meshMap": {
     "title": "Bản đồ Mesh",
