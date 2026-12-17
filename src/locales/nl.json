@@ -379,7 +379,8 @@
     "stopAndPreview": "Stop and preview",
     "sendNow": "Send now",
     "recordingFailed": "Voice recording failed",
-    "microphoneUnavailable": "Microphone unavailable"
+    "microphoneUnavailable": "Microphone unavailable",
+    "reRecord": "Spraakbericht opnieuw opnemen"
   },
   "videoCall": {
     "title": "Videogesprek",
@@ -402,7 +403,9 @@
     "addParticipant": "Deelnemer toevoegen",
     "screenShare": "Scherm delen",
     "record": "Opnemen",
-    "stopRecording": "Stop met opnemen"
+    "stopRecording": "Stop met opnemen",
+    "connectionFailed": "Verbinding mislukt",
+    "cameraPreview": "Voorbeeld van je camera"
   },
   "wallpaper": {
     "title": "Chat-achtergrond",
