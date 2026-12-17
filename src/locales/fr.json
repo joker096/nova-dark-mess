@@ -194,7 +194,8 @@
     "howStep2": "Un modérateur l'examine ; les cas urgents sont prioritaires.",
     "howStep3": "Vous pouvez faire appel d'une sanction une seule fois, dans l'application, sans email.",
     "noIdentityNote": "Mess&Anger ne demande jamais de téléphone, d'e-mail ou de pièce d'identité pour la modération. Les sanctions s'appliquent à une clé pseudonyme et non à une identité légale.",
-    "footer": "Les discussions cryptées de bout en bout ne sont jamais analysées."
+    "footer": "Les discussions cryptées de bout en bout ne sont jamais analysées.",
+    "appealClosedBody": "La période d’appel pour ce dossier est terminée."
   },
   "ads": {
     "label": "Annonce",
@@ -1057,7 +1058,10 @@
     "sendNow": "Envoyer maintenant",
     "sentScheduledNow": "Message programmé envoyé maintenant",
     "scheduledMessagesCancelled": "Messages programmés annulés",
-    "replyCancelled": "Réponse annulée"
+    "replyCancelled": "Réponse annulée",
+    "noThreadMessages": "Aucun message dans ce fil pour le moment",
+    "noThreadMessagesDesc": "Les réponses aux messages apparaîtront ici",
+    "threadMessages": "Messages du fil"
   },
   "analytics": {
     "title": "Tableau de bord d'analyse",
@@ -1347,7 +1351,14 @@
     "demote": "Demote",
     "addAdmin": "Add",
     "addAdminPlaceholder": "User ID or @username",
-    "subscribersCompact": "{{value}} abonnés"
+    "subscribersCompact": "{{value}} abonnés",
+    "postPinned": "Publication épinglée",
+    "postUnpinned": "Publication désépinglée",
+    "replyPreviewTitle": "Réponse à la publication",
+    "replyingTo": "Réponse à",
+    "post": "publication",
+    "adminDemoted": "Administrateur de chaîne supprimé",
+    "adminAdded": "Administrateur de chaîne ajouté"
   },
   "schedule": {
     "title": "Heure de publication",
@@ -1553,7 +1564,9 @@
     "quickActions": "Actions rapides",
     "spam": "Spam",
     "harassment": "Harcèlement",
-    "illegalContent": "Contenu illégal"
+    "illegalContent": "Contenu illégal",
+    "messages": "messages",
+    "sticker": "autocollant"
   },
   "meshMap": {
     "title": "Carte de maillage",
