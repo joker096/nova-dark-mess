@@ -887,7 +887,9 @@
     "deviceLinkCopyReplyManually": "Kopiera svarskoden manuellt",
     "deviceLinkCopyReply": "Kopiera svarskod",
     "deviceLinkSyncHistory": "Synkronisera historik",
-    "compareSafetyNumber": "Jämför det här säkerhetsnumret med din kontakts nummer:"
+    "compareSafetyNumber": "Jämför det här säkerhetsnumret med din kontakts nummer:",
+    "safetyMatch": "Matchar",
+    "safetyMismatch": "Matchar inte"
   },
   "stories": {
     "title": "Berättelser",
