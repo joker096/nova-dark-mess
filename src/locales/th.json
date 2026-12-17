@@ -1688,7 +1688,8 @@
     "illegalContent": "เนื้อหาผิดกฎหมาย",
     "messages": "ข้อความ",
     "sticker": "สติกเกอร์",
-    "unknown": "ไม่ทราบ"
+    "unknown": "ไม่ทราบ",
+    "chat": "แชท"
   },
   "meshMap": {
     "title": "แผนที่เมช",
