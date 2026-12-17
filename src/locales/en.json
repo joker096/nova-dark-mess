@@ -1721,7 +1721,21 @@
     "localDefaultName": "Local Bot",
     "commands": "Bot commands",
     "savePermissions": "Save permissions",
-    "callbackAction": "Sends: {{action}}"
+    "callbackAction": "Sends: {{action}}",
+    "catalog": {
+      "movieCatalog": {
+        "name": "Movie Catalog 🎬",
+        "description": "Free movie catalog with streaming links. Search, browse genres, and watch movies online."
+      },
+      "novaFather": {
+        "name": "NovaFather 🤖",
+        "description": "Official bot for creating and managing Nova bots."
+      },
+      "echo": {
+        "name": "Echo Bot",
+        "description": "Echoes every message back. /start shows the keyboard."
+      }
+    }
   },
   "sites": {
     "title": "Sites",
