@@ -1234,7 +1234,8 @@
     "reactionAdded": "Se añadió la reacción {{emoji}}",
     "messageScheduled": "Mensaje programado ({{time}})",
     "translatedTo": "Traducido al {{language}}",
-    "downloadStarted": "Descarga iniciada"
+    "downloadStarted": "Descarga iniciada",
+    "threadMessageFrom": "Mensaje del hilo de {{name}}"
   },
   "analytics": {
     "title": "Panel de analítica",
@@ -1689,7 +1690,8 @@
     "harassment": "Acoso",
     "illegalContent": "Contenido ilegal",
     "messages": "mensajes",
-    "sticker": "pegatina"
+    "sticker": "pegatina",
+    "unknown": "Desconocido"
   },
   "meshMap": {
     "title": "Mapa mesh",
