@@ -25,7 +25,8 @@
       "siteId": "รหัสไซต์",
       "pubkey": "กุญแจสาธารณะ",
       "snippet": "ฝังข้อมูลโค้ด",
-      "dnd": "อย่ารบกวน"
+      "dnd": "อย่ารบกวน",
+      "defaultGreeting": "สวัสดี! ฉันช่วยอะไรคุณได้บ้าง"
     },
     "actionCloseThread": "ปิดกระทู้",
     "actionBlockGuest": "บล็อกแขก",
