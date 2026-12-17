@@ -25,7 +25,8 @@
       "siteId": "Site-ID",
       "pubkey": "Öffentlicher Schlüssel",
       "snippet": "Snippet einbetten",
-      "dnd": "Nicht stören"
+      "dnd": "Nicht stören",
+      "defaultGreeting": "Hallo! Wie kann ich helfen?"
     },
     "actionCloseThread": "Thread schließen",
     "actionBlockGuest": "Gast blockieren",
