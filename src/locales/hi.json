@@ -1688,7 +1688,8 @@
     "illegalContent": "अवैध सामग्री",
     "messages": "संदेश",
     "sticker": "स्टिकर",
-    "unknown": "अज्ञात"
+    "unknown": "अज्ञात",
+    "chat": "चैट"
   },
   "meshMap": {
     "title": "जाल मानचित्र",
