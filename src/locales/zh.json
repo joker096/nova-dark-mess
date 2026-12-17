@@ -445,7 +445,8 @@
     "stopScreenShare": "停止屏幕共享",
     "videoFilterCurrent": "视频滤镜（当前：{{filter}}）",
     "ipHiddenViaRelay": "通过 TURN 中继隐藏 IP",
-    "directP2pIpVisible": "直接 P2P（IP 可见）"
+    "directP2pIpVisible": "直接 P2P（IP 可见）",
+    "screenSharing": "屏幕共享"
   },
   "wallpaper": {
     "title": "聊天壁纸",
