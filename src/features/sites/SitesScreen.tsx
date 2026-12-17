@@ -180,7 +180,7 @@ export default function SitesScreen({
         const list = await cachedFetch('sites:list', fetchSites, { ttl: 60_000 });
         if (!cancelled) setSites(list);
       } catch (err: any) {
-        if (!cancelled) setError(err.message || 'Failed to load sites');
+        if (!cancelled) setError(err.message || t('errors.loadFailed'));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -321,7 +321,7 @@ export default function SitesScreen({
       invalidateCachePrefix(`threads:${selectedSite!.id}`);
       setInput('');
     } catch (err: any) {
-      setError(err.message || 'Send failed');
+      setError(err.message || t('errors.sendFailed'));
     } finally {
       setSending(false);
     }
@@ -354,7 +354,7 @@ export default function SitesScreen({
       setWizardSite(created);
       setWizardStep(2);
     } catch (err: any) {
-      setError(err.message || 'Failed to create site');
+      setError(err.message || t('errors.serverError'));
     }
   }
 
@@ -370,7 +370,7 @@ export default function SitesScreen({
       setSelectedThread(null);
       setView('threads');
     } catch (err: any) {
-      setError(err.message || 'Failed to close thread');
+      setError(err.message || t('errors.serverError'));
     } finally {
       setMutating(false);
     }
@@ -388,7 +388,7 @@ export default function SitesScreen({
       setSelectedThread(null);
       setView('threads');
     } catch (err: any) {
-      setError(err.message || 'Failed to block guest');
+      setError(err.message || t('errors.serverError'));
     } finally {
       setMutating(false);
     }
@@ -419,7 +419,7 @@ export default function SitesScreen({
       await updateSiteSettings(botSiteId, { bot_webhook_url: botWebhookUrl, bot_secret: botSecret });
       setBotPanelOpen(false);
     } catch (err: any) {
-      setError(err.message || 'Failed to save bot config');
+      setError(err.message || t('errors.serverError'));
     }
   }
 
@@ -748,7 +748,7 @@ export default function SitesScreen({
               disabled={!online}
             />
             <button type="submit" disabled={!input.trim() || sending || !online} className="px-4 py-2.5 rounded-xl bg-[var(--nova-accent-color,#ff4e18)] text-[var(--text-on-accent)] text-xs font-semibold disabled:opacity-50 disabled:cursor-not-allowed hover:opacity-90">
-              {t('common.send') || 'Send'}
+              {t('common.send')}
             </button>
           </div>
         </form>
