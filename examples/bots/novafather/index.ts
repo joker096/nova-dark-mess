@@ -68,11 +68,35 @@ function createMainKeyboard(lang: string = 'en'): any[][] {
   ];
 }
 
+function getLocalizedBotName(bot: InstalledBot, lang: string): string {
+  const { id, name } = bot.manifest;
+  if (id === 'novafather' && name === 'NovaFather 🤖') return ui('botNovaFatherName', lang);
+  if (id === 'echo' && name === 'Echo Bot') return ui('botEchoName', lang);
+  if (id === 'movie_catalog' && name === 'Movie Catalog 🎬') return ui('botMovieCatalogName', lang);
+  return name;
+}
+
+function getLocalizedBotDescription(bot: InstalledBot, lang: string): string {
+  const { id, description } = bot.manifest;
+  if (
+    id === 'novafather' &&
+    description === 'Official bot for creating and managing Nova bots. Use /newbot to create a bot, /token to manage API tokens, /setwebhook to configure webhooks, /setgateway to attach an L2/L3 gateway.'
+  ) return ui('botNovaFatherDescription', lang);
+  if (id === 'echo' && description === 'Echoes every message back. /start shows the keyboard.') {
+    return ui('botEchoDescription', lang);
+  }
+  if (
+    id === 'movie_catalog' &&
+    description === 'Free movie catalog with streaming links. Search, browse genres, and watch movies online.'
+  ) return ui('botMovieCatalogDescription', lang);
+  return description || ui('noDescription', lang);
+}
+
 function createBotListKeyboard(bots: InstalledBot[], action: string, lang: string = 'en'): any[][] {
   const keyboard: any[][] = [];
   bots.forEach(bot => {
     keyboard.push([{ 
-      text: `${bot.enabled ? '✅' : '❌'} ${bot.manifest.name} (@${bot.manifest.username})`, 
+      text: `${bot.enabled ? '✅' : '❌'} ${getLocalizedBotName(bot, lang)} (@${bot.manifest.username})`, 
       callback_data: `${action}:${bot.manifest.id}` 
     }]);
   });
@@ -102,11 +126,11 @@ function getPermissionLabel(permission: BotPermissionName, lang: string): string
 
 function formatBotInfo(bot: InstalledBot, lang: string = 'en'): string {
   const perms = bot.grantedPermissions.map(permission => getPermissionLabel(permission, lang)).join(', ') || '—';
-  return `🤖 <b>${bot.manifest.name}</b> (@${bot.manifest.username})
+  return `🤖 <b>${getLocalizedBotName(bot, lang)}</b> (@${bot.manifest.username})
 <b>${ui('infoId', lang)}:</b> ${bot.manifest.id}
 <b>${ui('infoStatus', lang)}:</b> ${bot.enabled ? `✅ ${ui('enabled', lang)}` : `❌ ${ui('disabled', lang)}`}
 <b>${ui('infoPermissions', lang)}:</b> ${perms}
-<b>${ui('infoDescription', lang)}:</b> ${bot.manifest.description || ui('noDescription', lang)}
+<b>${ui('infoDescription', lang)}:</b> ${getLocalizedBotDescription(bot, lang)}
 <b>${ui('infoCreated', lang)}:</b> ${new Date(bot.installedAt).toLocaleString(lang)}`;
 }
 
@@ -461,7 +485,7 @@ const novafatherBot: BotModule = {
           state.pendingAction = { type: 'gateway_bot', data: { botId } };
           await saveUserState(ctx, userId, state);
           await ctx.editMessage(chat.id, messageId,
-            ui('gatewayPrompt', lang, { botName: bot.manifest.name }),
+            ui('gatewayPrompt', lang, { botName: getLocalizedBotName(bot, lang) }),
             { keyboard: [[{ text: `❌ ${ui('cancel', lang)}`, callback_data: `manage:${botId}` }]] }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -472,7 +496,7 @@ const novafatherBot: BotModule = {
           state.pendingAction = { type: 'peer_bot', data: { botId } };
           await saveUserState(ctx, userId, state);
           await ctx.editMessage(chat.id, messageId,
-            ui('peerPrompt', lang, { botName: bot.manifest.name }),
+            ui('peerPrompt', lang, { botName: getLocalizedBotName(bot, lang) }),
             { keyboard: [[{ text: `❌ ${ui('cancel', lang)}`, callback_data: `manage:${botId}` }]] }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -483,7 +507,7 @@ const novafatherBot: BotModule = {
           state.pendingAction = { type: 'commands_bot', data: { botId } };
           await saveUserState(ctx, userId, state);
           await ctx.editMessage(chat.id, messageId,
-            ui('commandsPrompt', lang, { botName: bot.manifest.name }),
+            ui('commandsPrompt', lang, { botName: getLocalizedBotName(bot, lang) }),
             { keyboard: [[{ text: `❌ ${ui('cancel', lang)}`, callback_data: `manage:${botId}` }]] }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -494,7 +518,7 @@ const novafatherBot: BotModule = {
           state.pendingAction = { type: 'desc_bot', data: { botId } };
           await saveUserState(ctx, userId, state);
           await ctx.editMessage(chat.id, messageId,
-            ui('descriptionEditPrompt', lang, { botName: bot.manifest.name }),
+            ui('descriptionEditPrompt', lang, { botName: getLocalizedBotName(bot, lang) }),
             { keyboard: [[{ text: `❌ ${ui('cancel', lang)}`, callback_data: `manage:${botId}` }]] }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -503,7 +527,7 @@ const novafatherBot: BotModule = {
 
         if (action === 'delete') {
           await ctx.editMessage(chat.id, messageId,
-            ui('deleteConfirm', lang, { botName: bot.manifest.name }),
+            ui('deleteConfirm', lang, { botName: getLocalizedBotName(bot, lang) }),
             { keyboard: [
               [{ text: `🗑 ${ui('delete', lang)}`, callback_data: `delete_confirm:${botId}` }],
               [{ text: `❌ ${ui('cancel', lang)}`, callback_data: `manage:${botId}` }],
