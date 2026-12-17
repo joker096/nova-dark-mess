@@ -20,6 +20,24 @@ function messageUpdate(): BotUpdate {
 }
 
 describe('BotSession — blocked and disabled bots', () => {
+  it('persists an exact permission update and rebuilds the bot runtime', async () => {
+    const storage = new InMemoryBotStorage();
+    const session = new BotSession(storage);
+    await session.ensureReady();
+
+    const updated = await session.updateBotPermissions('echo', ['read_messages']);
+    expect(updated.grantedPermissions).toEqual(['read_messages']);
+    expect(session.listBots().find((bot) => bot.manifest.id === 'echo')?.grantedPermissions).toEqual([
+      'read_messages',
+    ]);
+
+    const restored = new BotSession(storage);
+    await restored.ensureReady();
+    expect(restored.listBots().find((bot) => bot.manifest.id === 'echo')?.grantedPermissions).toEqual([
+      'read_messages',
+    ]);
+  });
+
   it('issues a stable per-bot secret for Mini App initData', async () => {
     const session = new BotSession(new InMemoryBotStorage());
     await session.ensureReady();
