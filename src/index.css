@@ -782,10 +782,8 @@ html[data-theme='dark'] body {
   background-attachment: fixed;
 }
 
-html[data-theme='dark'] :where(.nova-chat-surface, [data-theme-wallpaper]) {
-  --nova-accent-color: #318bb9;
-  --nova-accent-text: #9bdcff;
-}
+/* Chat surfaces inherit the user's selected accent preset from the root.
+   Keep the navy default in :root; do not hard-code it over saved choices. */
 
 html[data-theme='dark'] :where(button:not(:disabled), [role='button']:not([aria-disabled='true'])):focus-visible {
   outline-color: #98dcfa;
