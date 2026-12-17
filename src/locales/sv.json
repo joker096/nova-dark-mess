@@ -1127,7 +1127,8 @@
     "reactionAdded": "Reaktionen {{emoji}} lades till",
     "messageScheduled": "Meddelande schemalagt ({{time}})",
     "translatedTo": "Översatt till {{language}}",
-    "downloadStarted": "Nedladdning startad"
+    "downloadStarted": "Nedladdning startad",
+    "threadMessageFrom": "Trådmeddelande från {{name}}"
   },
   "analytics": {
     "title": "Analysinstrumentpanel",
@@ -1686,7 +1687,8 @@
     "harassment": "Trakasserier",
     "illegalContent": "Olagligt innehåll",
     "messages": "meddelanden",
-    "sticker": "klistermärke"
+    "sticker": "klistermärke",
+    "unknown": "Okänd"
   },
   "meshMap": {
     "title": "Nätkarta",
