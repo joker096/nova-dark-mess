@@ -1086,7 +1086,7 @@ export default function App() {
         return (
           <ChatsScreen
             showGettingStartedOnMount={!isDesktopLayout}
-            onSelectChat={(id) => {}
+            onSelectChat={(id) => {
               navigate('chat-katie', { chatId: id });
             }}
             onOpenChannel={openChannel}
