@@ -362,7 +362,8 @@
     "errorSelectCorrectOption": "Elige la respuesta correcta del cuestionario",
     "votesCount_one": "{{count}} voto",
     "votesCount_many": "{{count}} votos",
-    "votesCount_other": "{{count}} votos"
+    "votesCount_other": "{{count}} votos",
+    "dismissError": "Descartar error"
   },
   "premium": {
     "title": "De primera calidad",
@@ -394,7 +395,28 @@
     "now": "Ahora",
     "later": "Horario",
     "time": "Hora",
-    "futureTime": "Elige una hora en el futuro"
+    "futureTime": "Elige una hora en el futuro",
+    "description": "Enviar automáticamente a la hora elegida",
+    "messagePreview": "Vista previa del mensaje",
+    "voiceMessage": "Mensaje de voz",
+    "chooseDeliveryTime": "Elige la hora de entrega",
+    "in5Seconds": "En 5 segundos",
+    "demo": "Demostración",
+    "quickDeliveryTest": "Prueba de entrega rápida",
+    "in15Minutes": "En 15 minutos",
+    "shortDelay": "Retraso breve",
+    "tonightAt": "Esta noche a las 21:00",
+    "eveningReminder": "Recordatorio vespertino",
+    "tomorrowAt": "Mañana a las 09:00",
+    "morningFollowUp": "Recordatorio matutino",
+    "customDateTime": "Fecha y hora personalizadas",
+    "date": "Fecha",
+    "scheduleMessage": "Programar mensaje",
+    "in5SecondsLabel": "en 5 segundos",
+    "in15MinutesLabel": "en 15 minutos",
+    "tonightLabel": "Esta noche a las 21:00",
+    "tomorrowLabel": "Mañana a las 09:00",
+    "atTime": "{{date}} a las {{time}}"
   },
   "channels": "Canales",
   "accessibility": {
@@ -1693,5 +1715,12 @@
   },
   "linkPreview": {
     "remove": "Quitar vista previa del enlace"
+  },
+  "navigation": {
+    "primary": "Navegación principal"
+  },
+  "video": {
+    "packetLoss": "Pérdida de paquetes: {{value}} %",
+    "filter": "Filtro: {{value}}"
   }
 }
