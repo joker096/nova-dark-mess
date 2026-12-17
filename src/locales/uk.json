@@ -918,7 +918,15 @@
     "notificationNone": "Вимкнено",
     "fontSmall": "Малий",
     "fontMedium": "Середній",
-    "fontLarge": "Великий"
+    "fontLarge": "Великий",
+    "driveConnect": "Підключити Google Диск",
+    "driveConnecting": "Підключення…",
+    "driveConnected": "Підключено",
+    "drivePassphraseMin": "Парольна фраза (щонайменше 8 символів)",
+    "driveRefreshBackups": "Оновити резервні копії",
+    "driveBackups": "Резервні копії",
+    "driveRestore": "Відновити копію",
+    "driveNoBackups": "Резервних копій поки немає"
   },
   "profile": {
     "title": "Профіль",
