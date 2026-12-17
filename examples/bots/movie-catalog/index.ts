@@ -1074,6 +1074,13 @@ export function getMovieCatalogHelpText(language: string): string {
   return t('help', language);
 }
 
+export function getMovieCatalogFaqEntryText(index: number, kind: 'q' | 'a', language: string): string {
+  const entry = FAQ_DATA[index];
+  if (!entry) return '';
+  const fallback = kind === 'q' ? entry.question : entry.answer;
+  return getMovieCatalogFaqText(index, kind, language, fallback);
+}
+
 function getFAQCategoryLabel(categoryId: string, lang: string): string {
   const key = `faq_${categoryId}`;
   return t(key, lang);
@@ -1093,7 +1100,7 @@ function createTranslatedFAQKeyboard(categoryId?: string, lang: string = 'en'): 
   const questions = FAQ_DATA.filter(f => f.category === categoryId);
 
   questions.forEach((faq, index) => {
-    const questionText = getMovieCatalogFaqText(FAQ_DATA.indexOf(faq), 'q', lang, faq.question);
+    const questionText = getMovieCatalogFaqEntryText(FAQ_DATA.indexOf(faq), 'q', lang);
     const shortQ = questionText.length > 40 ? questionText.slice(0, 37) + '…' : questionText;
     keyboard.push([{ text: `❓ ${shortQ}`, callback_data: `faq_q:${categoryId}:${index}` }]);
   });
@@ -1106,8 +1113,8 @@ function createTranslatedFAQKeyboard(categoryId?: string, lang: string = 'en'): 
 function formatTranslatedFAQAnswer(faq: FAQEntry, categoryId: string, index: number, lang: string): string {
   const total = FAQ_DATA.filter(f => f.category === categoryId).length;
   const faqIndex = FAQ_DATA.indexOf(faq);
-  const question = getMovieCatalogFaqText(faqIndex, 'q', lang, faq.question);
-  const answer = getMovieCatalogFaqText(faqIndex, 'a', lang, faq.answer);
+  const question = getMovieCatalogFaqEntryText(faqIndex, 'q', lang);
+  const answer = getMovieCatalogFaqEntryText(faqIndex, 'a', lang);
   return `❓ <b>${question}</b>\n\n${answer}\n\n` +
     `<i>${ui('categoryLabel', lang, { category: getFAQCategoryLabel(categoryId, lang) })} · ${ui('questionCounter', lang, { index: String(index + 1), total: String(total) })}</i>`;
 }
