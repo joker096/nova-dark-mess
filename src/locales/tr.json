@@ -1557,7 +1557,9 @@
     "blocked": "{{count}} engellendi",
     "e2eeRouting": "E2EE mesh yönlendirme",
     "dhtDiscoveryActive": "DHT keşfi etkin",
-    "online": "MESH ÇEVRİMİÇİ"
+    "online": "MESH ÇEVRİMİÇİ",
+    "relaying": "Aktarıyor",
+    "connecting": "Bağlanıyor"
   },
   "app": {
     "name": "Mess&Anger",
