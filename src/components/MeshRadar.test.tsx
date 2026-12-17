@@ -4,6 +4,9 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MeshRadar, type MeshNode } from './MeshRadar';
+import { LanguageProvider } from '../context/LanguageContext';
+
+const renderWithLanguage = (ui: JSX.Element) => renderWithLanguage(<LanguageProvider>{ui}</LanguageProvider>);
 
 describe('MeshRadar', () => {
   it('renders mesh radar with default nodes and links', () => {
