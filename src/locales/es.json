@@ -1153,7 +1153,14 @@
     "insertEmoji": "Insertar {{emoji}}",
     "selectionActions": "Acciones de selección de texto",
     "messagesSelected": "{{count}} mensajes seleccionados",
-    "tapMessagesToSelect": "Toca los mensajes para seleccionarlos o deseleccionarlos"
+    "tapMessagesToSelect": "Toca los mensajes para seleccionarlos o deseleccionarlos",
+    "searchWord": "Palabra:",
+    "matchPosition": "Coincidencia {{current}} de {{total}}",
+    "filteredView": "Vista filtrada",
+    "conversationStream": "En el flujo de la conversación",
+    "sendNow": "Enviar ahora",
+    "sentScheduledNow": "Mensaje programado enviado ahora",
+    "scheduledMessagesCancelled": "Mensajes programados cancelados"
   },
   "analytics": {
     "title": "Panel de analítica",
