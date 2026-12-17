@@ -558,7 +558,11 @@
     "vivid": "Vivido",
     "savedBrowser": "Salvato tra le sessioni del browser",
     "resetDefault": "Ripristina predefinito",
-    "locked": "Bloccato"
+    "locked": "Bloccato",
+    "livePreview": "Anteprima dal vivo",
+    "active": "Attivo",
+    "sampleIncoming": "Va benissimo, incontriamoci alle 19:00!",
+    "sampleOutgoing": "D'accordo! A presto 🙌"
   },
   "settings": {
     "biometricUnlock": "Sblocco con impronta",
