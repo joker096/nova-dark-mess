@@ -1623,9 +1623,9 @@
     "tagline": "安全且美观的消息传递"
   },
   "botReports": {
-    "empty": "You have not reported any bots yet",
-    "submitted": "Thanks, your report was saved on this device",
-    "oneDay": "Last 24 hours"
+    "empty": "你尚未举报任何机器人",
+    "submitted": "感谢，举报已保存在此设备上",
+    "oneDay": "过去 24 小时"
   },
   "foldersObj": {
     "title": "聊天文件夹",
