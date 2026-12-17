@@ -1649,7 +1649,19 @@
     "testMessage": "测试消息",
     "dataCopied": "群组数据已复制到剪贴板！",
     "imported": "群组已导入！",
-    "invalidData": "群组数据无效"
+    "invalidData": "群组数据无效",
+    "minMembersAndName": "添加群组名称并至少添加两名成员。",
+    "created": "群组“{{name}}”已创建。",
+    "keysDistributionFailed": "无法向 {{count}} 名成员分发密钥。",
+    "createdAndDistributed": "群组已创建；密钥已发送给 {{count}} 名成员。",
+    "createFailed": "无法创建群组，请重试。",
+    "memberRemovedAndKeyRotated": "成员已移除，密钥已轮换。",
+    "removeMemberFailed": "无法移除成员，请重试。",
+    "messageSent": "消息已发送。",
+    "sendFailed": "无法发送消息，请重试。",
+    "keyRotated": "密钥已轮换并分发给 {{count}} 名成员。",
+    "rotateFailed": "无法轮换群组密钥，请重试。",
+    "newMember": "新成员"
   },
   "miniApp": {
     "label": "迷你应用",
