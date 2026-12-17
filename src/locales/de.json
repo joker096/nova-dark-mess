@@ -992,7 +992,8 @@
     "deviceLinkReplyCopied": "Antwortcode kopiert",
     "deviceLinkCopyReplyManually": "Kopiere den Antwortcode manuell",
     "deviceLinkCopyReply": "Antwortcode kopieren",
-    "deviceLinkSyncHistory": "Verlauf synchronisieren"
+    "deviceLinkSyncHistory": "Verlauf synchronisieren",
+    "compareSafetyNumber": "Vergleiche diese Sicherheitsnummer mit der deines Kontakts:"
   },
   "stories": {
     "title": "Geschichten",
@@ -1252,7 +1253,9 @@
     "messageScheduled": "Nachricht geplant ({{time}})",
     "translatedTo": "Übersetzt in {{language}}",
     "downloadStarted": "Download gestartet",
-    "threadMessageFrom": "Thread-Nachricht von {{name}}"
+    "threadMessageFrom": "Thread-Nachricht von {{name}}",
+    "noPinnedMessages": "Noch keine angehefteten Nachrichten. Halte eine Nachricht gedrückt, um sie anzuheften.",
+    "trySearchExample": "Beispielsuche ausprobieren"
   },
   "analytics": {
     "title": "Analysten-Dashboard",
