@@ -1176,7 +1176,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                     {t('profile.safetyNumber')}
                     {!p2pManager && (
                       <span className="text-[11px] font-bold text-[var(--nova-accent-color)] bg-[var(--nova-accent-color)]/10 px-2 py-0.5 rounded">
-                        DEMO
+                        {t('chat.e2eeDemo')}
                       </span>
                     )}
                   </p>
@@ -1789,7 +1789,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               )}
             </div>
             <p className="text-xs text-[var(--nova-text-muted)]">
-              Compare this safety number with your contact: {safetyEmoji}
+              {t('profile.compareSafetyNumber')} {safetyEmoji}
             </p>
             <div className="space-y-2">
               <input
