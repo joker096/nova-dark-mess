@@ -1383,7 +1383,8 @@
     "conversationStream": "У стрічці розмови",
     "sendNow": "Надіслати зараз",
     "sentScheduledNow": "Заплановане повідомлення надіслано",
-    "scheduledMessagesCancelled": "Заплановані повідомлення скасовано"
+    "scheduledMessagesCancelled": "Заплановані повідомлення скасовано",
+    "replyCancelled": "Відповідь скасовано"
   },
   "chats": {
     "joinRequestNotice": "{{who}} просить долучитися",
