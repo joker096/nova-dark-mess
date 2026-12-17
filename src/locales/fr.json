@@ -1439,7 +1439,10 @@
     "photos": "Photos",
     "videos": "Vidéos",
     "noResults": "Aucun résultat trouvé",
-    "quickActions": "Actions rapides"
+    "quickActions": "Actions rapides",
+    "spam": "Spam",
+    "harassment": "Harcèlement",
+    "illegalContent": "Contenu illégal"
   },
   "meshMap": {
     "title": "Carte de maillage",
