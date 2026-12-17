@@ -111,7 +111,8 @@
     "installFileDesc": "Wybierz plik JSON manifestu bota do zainstalowania.",
     "chooseFile": "Wybierz plik manifestu",
     "continueInstall": "Kontynuuj instalację",
-    "localDefaultName": "Lokalny bot"
+    "localDefaultName": "Lokalny bot",
+    "commands": "Polecenia bota"
   },
   "moderation": {
     "title": "Moderacja i odwołania",
@@ -794,7 +795,15 @@
     "thisDevice": "This device",
     "newDevice": "New device",
     "scanQrWithCamera": "Scan QR with camera",
-    "stopCameraScan": "Stop camera scan"
+    "stopCameraScan": "Stop camera scan",
+    "avatarSaveFailed": "Nie udało się zapisać zdjęcia.",
+    "avatarChooseImage": "Wybierz plik obrazu.",
+    "avatarProcessing": "Przygotowywanie zdjęcia…",
+    "saveFailed": "Nie udało się zapisać zmian.",
+    "viewAvatar": "Zobacz zdjęcie profilowe",
+    "noFiles": "Brak udostępnionych plików",
+    "noLinks": "Brak udostępnionych linków",
+    "noVoice": "Brak wiadomości głosowych"
   },
   "stories": {
     "title": "Historie",
@@ -1011,7 +1020,14 @@
     "mediaItemCount": "Łącznie: {{count}}",
     "openMedia": "Otwórz {{type}} {{index}}: {{caption}}",
     "realTimeMatch": "Dopasowanie w czasie rzeczywistym",
-    "foundInMessage": "Znaleziono w wiadomości:"
+    "foundInMessage": "Znaleziono w wiadomości:",
+    "draft": "Wersja robocza",
+    "addByFingerprint": "Dodaj według odcisku lub linku",
+    "fingerprintOrLink": "Wklej odcisk Nova lub link zaproszenia",
+    "openDirectChat": "Otwórz czat prywatny",
+    "fileUnavailableOnDevice": "Plik jest niedostępny na tym urządzeniu",
+    "jumpToLatest": "Przejdź do najnowszej wiadomości",
+    "clickToJump": "Kliknij, aby przejść"
   },
   "analytics": {
     "title": "Panel analityczny",
@@ -1298,7 +1314,8 @@
     "adminRole": "Administrator",
     "demote": "Demote",
     "addAdmin": "Add",
-    "addAdminPlaceholder": "User ID or @username"
+    "addAdminPlaceholder": "User ID or @username",
+    "subscribersCompact": "{{value}} subskrybentów"
   },
   "schedule": {
     "title": "Czas publikacji",
@@ -1357,7 +1374,8 @@
     "swipeHintDismiss": "Got it",
     "folderEmpty": "Brak rozmów w tym folderze",
     "folderEmptySubtitle": "Przenieś tu czat lub rozpocznij nową rozmowę.",
-    "manageFolderChats": "Zarządzaj czatami folderu"
+    "manageFolderChats": "Zarządzaj czatami folderu",
+    "newAction": "Nowa akcja"
   },
   "channels": "Kanały",
   "common": {
@@ -1567,5 +1585,44 @@
     "notificationLevel": "Level: {{level}}",
     "noCustomFolders": "No custom folders yet",
     "createFolderFirst": "Create a folder first to configure its notifications"
+  },
+  "actions": {
+    "unarchive": "Przywróć czat z archiwum",
+    "archive": "Archiwizuj czat",
+    "unpin": "Odepnij czat",
+    "pin": "Przypnij czat"
+  },
+  "contacts": {
+    "import": "Importuj VCF"
+  },
+  "voiceMessage": "Wiadomość głosowa · {{duration}} s",
+  "group": {
+    "settings": "Ustawienia grupy",
+    "create": "Utwórz grupę",
+    "members": "Członkowie",
+    "manage": "Zarządzaj",
+    "name": "Nazwa grupy",
+    "relayUrl": "URL przekaźnika",
+    "addMember": "Dodaj członka",
+    "you": "Ty",
+    "admin": "Administrator",
+    "removeMember": "Usuń członka",
+    "session": "Sesja grupy",
+    "rotateKey": "Zmień klucz",
+    "sendTestMessage": "Wyślij wiadomość testową",
+    "dangerZone": "Strefa niebezpieczna",
+    "confirmDelete": "Usunąć tę grupę? Tej operacji nie można cofnąć.",
+    "deleteGroup": "Usuń grupę",
+    "exportImport": "Eksport / Import",
+    "exportKey": "Kopiuj dane grupy",
+    "importPrompt": "Wklej dane grupy do zaimportowania",
+    "importKey": "Importuj dane grupy",
+    "p2pNote": "Wiadomości grupowe są szyfrowane i dostarczane członkom przez skonfigurowany przekaźnik.",
+    "creating": "Tworzenie…",
+    "rotating": "Zmienianie…",
+    "testMessage": "Wiadomość testowa",
+    "dataCopied": "Dane grupy skopiowano do schowka!",
+    "imported": "Grupa została zaimportowana!",
+    "invalidData": "Nieprawidłowe dane grupy"
   }
 }
