@@ -789,7 +789,8 @@
     "cloudUrlProtocolRequired": "Moln-URL:en måste börja med http:// eller https://",
     "coverTrafficActive": "Täcktrafik aktiv (batteri {{battery}}%{{charging}}).",
     "coverTrafficPaused": "Täcktrafik pausad för att spara batteri ({{battery}}%).",
-    "chargingSuffix": ", laddar"
+    "chargingSuffix": ", laddar",
+    "backupNow": "Säkerhetskopiera nu"
   },
   "profile": {
     "title": "Profil",
@@ -869,7 +870,23 @@
     "scanToAdd": "Skanna för att lägga till {{nickname}} i dina kontakter",
     "qrHeading": "QR-kod för {{name}}",
     "phoneRevealHint": "Dubbelklicka för att visa numret",
-    "phoneHideHint": "Dubbelklicka för att dölja numret"
+    "phoneHideHint": "Dubbelklicka för att dölja numret",
+    "deviceLinkScanHint": "Skanna den här QR-koden på din nya enhet eller ange koden:",
+    "deviceLinkSendLink": "Eller skicka den här länken till den nya enheten:",
+    "deviceLinkPasteReply": "Klistra sedan in svarskoden som visas på den nya enheten.",
+    "deviceLinkComplete": "Slutför parkoppling",
+    "deviceLinkHandshakeCompleteOne": "Handskakning klar — 1 enhet parkopplad.",
+    "deviceLinkHandshakeCompleteMany": "Handskakning klar — {{count}} enheter parkopplade.",
+    "deviceLinkTransferringHistory": "Överför krypterad historik…",
+    "deviceLinkHistorySynced": "Historiken synkroniserad ({{chats}} chattar, {{messages}} meddelanden)",
+    "deviceLinkCaptureQr": "Fånga QR-kod",
+    "deviceLinkPastePrimaryLink": "Eller klistra in länken som visas på din primära enhet:",
+    "deviceLinkCreateReply": "Skapa svarskod",
+    "deviceLinkPasteReplyPrimary": "Klistra in den här svarskoden på den primära enheten för att slutföra parkopplingen:",
+    "deviceLinkReplyCopied": "Svarskoden har kopierats",
+    "deviceLinkCopyReplyManually": "Kopiera svarskoden manuellt",
+    "deviceLinkCopyReply": "Kopiera svarskod",
+    "deviceLinkSyncHistory": "Synkronisera historik"
   },
   "stories": {
     "title": "Berättelser",
@@ -1874,6 +1891,7 @@
   },
   "video": {
     "packetLoss": "Paketförlust: {{value}}%",
-    "filter": "Filter: {{value}}"
+    "filter": "Filter: {{value}}",
+    "sharing": "Delar skärm"
   }
 }
