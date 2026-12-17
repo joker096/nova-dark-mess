@@ -1439,7 +1439,10 @@
     "photos": "Foto",
     "videos": "Video",
     "noResults": "Tidak ada hasil",
-    "quickActions": "Tindakan cepat"
+    "quickActions": "Tindakan cepat",
+    "spam": "Spam",
+    "harassment": "Pelecehan",
+    "illegalContent": "Konten ilegal"
   },
   "meshMap": {
     "title": "Peta Mesh",
