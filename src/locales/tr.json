@@ -1649,7 +1649,19 @@
     "testMessage": "Test mesajı",
     "dataCopied": "Grup verileri panoya kopyalandı!",
     "imported": "Grup içe aktarıldı!",
-    "invalidData": "Geçersiz grup verileri"
+    "invalidData": "Geçersiz grup verileri",
+    "minMembersAndName": "Bir grup adı girin ve en az iki üye ekleyin.",
+    "created": "“{{name}}” grubu oluşturuldu.",
+    "keysDistributionFailed": "Anahtarlar {{count}} üyeye dağıtılamadı.",
+    "createdAndDistributed": "Grup oluşturuldu; anahtarlar {{count}} üyeye teslim edildi.",
+    "createFailed": "Grup oluşturulamadı. Lütfen tekrar deneyin.",
+    "memberRemovedAndKeyRotated": "Üye kaldırıldı ve anahtar yenilendi.",
+    "removeMemberFailed": "Üye kaldırılamadı. Lütfen tekrar deneyin.",
+    "messageSent": "Mesaj gönderildi.",
+    "sendFailed": "Mesaj gönderilemedi. Lütfen tekrar deneyin.",
+    "keyRotated": "Anahtar yenilendi ve {{count}} üyeye dağıtıldı.",
+    "rotateFailed": "Grup anahtarı yenilenemedi. Lütfen tekrar deneyin.",
+    "newMember": "Yeni üye"
   },
   "miniApp": {
     "label": "Mini Uygulama",
