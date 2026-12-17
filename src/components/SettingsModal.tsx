@@ -1729,7 +1729,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </button>
               </div>
               <p className="text-[10px] text-[var(--nova-text-muted)]">
-                Queues rotate between relays weekly so no single operator sees a contact's full history.
+                {t('settings.multiRelayHint')}
               </p>
             </div>
           )}
