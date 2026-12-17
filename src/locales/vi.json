@@ -1152,7 +1152,14 @@
     "insertEmoji": "Chèn {{emoji}}",
     "selectionActions": "Thao tác chọn văn bản",
     "messagesSelected": "Đã chọn {{count}} tin nhắn",
-    "tapMessagesToSelect": "Chạm vào tin nhắn để chọn hoặc bỏ chọn"
+    "tapMessagesToSelect": "Chạm vào tin nhắn để chọn hoặc bỏ chọn",
+    "searchWord": "Từ:",
+    "matchPosition": "Kết quả {{current}} trên {{total}}",
+    "filteredView": "Chế độ xem đã lọc",
+    "conversationStream": "Trong luồng trò chuyện",
+    "sendNow": "Gửi ngay",
+    "sentScheduledNow": "Đã gửi tin nhắn theo lịch ngay bây giờ",
+    "scheduledMessagesCancelled": "Đã hủy các tin nhắn đã lên lịch"
   },
   "analytics": {
     "title": "Bảng điều khiển phân tích",
