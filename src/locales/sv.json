@@ -616,7 +616,15 @@
     "notificationNone": "Inga",
     "fontSmall": "Liten",
     "fontMedium": "Medel",
-    "fontLarge": "Stor"
+    "fontLarge": "Stor",
+    "driveConnect": "Anslut Google Drive",
+    "driveConnecting": "Ansluter…",
+    "driveConnected": "Ansluten",
+    "drivePassphraseMin": "Lösenfras (minst 8 tecken)",
+    "driveRefreshBackups": "Uppdatera säkerhetskopior",
+    "driveBackups": "Säkerhetskopior",
+    "driveRestore": "Återställ säkerhetskopia",
+    "driveNoBackups": "Inga säkerhetskopior ännu"
   },
   "profile": {
     "title": "Profil",
