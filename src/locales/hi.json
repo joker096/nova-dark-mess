@@ -790,7 +790,8 @@
     "coverTrafficActive": "कवर ट्रैफ़िक सक्रिय (बैटरी {{battery}}%{{charging}})।",
     "coverTrafficPaused": "बैटरी बचाने के लिए कवर ट्रैफ़िक रुका हुआ है ({{battery}}%)।",
     "chargingSuffix": ", चार्ज हो रहा है",
-    "backupNow": "अभी बैकअप लें"
+    "backupNow": "अभी बैकअप लें",
+    "relayQueueRotationHint": "कतारें हर सप्ताह रिले के बीच बदलती रहती हैं, ताकि कोई एक ऑपरेटर किसी संपर्क का पूरा इतिहास न देख सके。"
   },
   "profile": {
     "title": "प्रोफाइल",
