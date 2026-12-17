@@ -510,7 +510,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
                 type="button"
                 onClick={() => setStickerSearch('')}
                 className="text-[var(--fixed-white-40)] hover:text-[var(--fixed-white-100)] text-xs cursor-pointer"
-                aria-label="Clear sticker search"
+                aria-label={t('stickers.clearSearch')}
               >
                 ✕
               </button>
@@ -799,7 +799,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
                   type="button"
                   onClick={() => setGifSearch('')}
                   className="text-[var(--fixed-white-40)] hover:text-[var(--fixed-white-100)] text-xs"
-                  aria-label="Clear GIF search"
+                  aria-label={t('stickers.clearGifSearch')}
                 >
                   ✕
                 </button>
