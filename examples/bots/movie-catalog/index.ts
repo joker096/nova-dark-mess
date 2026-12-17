@@ -545,7 +545,7 @@ const FAQ_DATA: FAQEntry[] = [
   {
     category: 'legal_safety',
     question: 'Is my data private?',
-    answer: 'Yes. Your watchlist and history are stored in the app\'s encrypted local storage (never sent to any server). No analytics, tracking, or ads in the bot itself.'
+    answer: 'Your watchlist and history are stored in this device's local app storage. The bot does not encrypt this data. Clearing app or browser storage may remove it, so do not store sensitive information here. The bot itself does not use analytics, tracking, or ads.'
   },
   {
     category: 'legal_safety',
