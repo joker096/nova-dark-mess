@@ -379,7 +379,8 @@
     "stopAndPreview": "Stop and preview",
     "sendNow": "Send now",
     "recordingFailed": "Voice recording failed",
-    "microphoneUnavailable": "Microphone unavailable"
+    "microphoneUnavailable": "Microphone unavailable",
+    "reRecord": "重新录制语音消息"
   },
   "videoCall": {
     "title": "视频通话",
@@ -402,7 +403,9 @@
     "addParticipant": "添加参与者",
     "screenShare": "屏幕共享",
     "record": "记录",
-    "stopRecording": "停止录音"
+    "stopRecording": "停止录音",
+    "connectionFailed": "连接失败",
+    "cameraPreview": "你的摄像头预览"
   },
   "wallpaper": {
     "title": "聊天壁纸",
