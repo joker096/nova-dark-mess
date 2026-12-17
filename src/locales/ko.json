@@ -1185,7 +1185,8 @@
     "errorOptionsRequired": "옵션을 2개 이상 입력하세요.",
     "errorSelectCorrectOption": "퀴즈의 정답을 선택해주세요",
     "votesCount_one": "{{count}} 투표",
-    "votesCount_other": "{{count}}표"
+    "votesCount_other": "{{count}}표",
+    "dismissError": "오류 숨기기"
   },
   "location": {
     "shareTitle": "위치 공유",
@@ -1365,7 +1366,28 @@
     "now": "지금",
     "later": "일정",
     "time": "시간",
-    "futureTime": "미래의 시간을 선택하세요"
+    "futureTime": "미래의 시간을 선택하세요",
+    "description": "선택한 시간에 자동으로 전송",
+    "messagePreview": "메시지 미리보기",
+    "voiceMessage": "음성 메시지",
+    "chooseDeliveryTime": "전송 시간 선택",
+    "in5Seconds": "5초 후",
+    "demo": "데모",
+    "quickDeliveryTest": "빠른 전송 테스트",
+    "in15Minutes": "15분 후",
+    "shortDelay": "잠시 후",
+    "tonightAt": "오늘 밤 21:00",
+    "eveningReminder": "저녁 알림",
+    "tomorrowAt": "내일 09:00",
+    "morningFollowUp": "아침 후속 알림",
+    "customDateTime": "날짜 및 시간 직접 설정",
+    "date": "날짜",
+    "scheduleMessage": "메시지 예약",
+    "in5SecondsLabel": "5초 후",
+    "in15MinutesLabel": "15분 후",
+    "tonightLabel": "오늘 밤 21:00",
+    "tomorrowLabel": "내일 09:00",
+    "atTime": "{{date}} {{time}}"
   },
   "chats": {
     "joinRequestNotice": "{{who}}가 가입을 원합니다.",
@@ -1733,5 +1755,12 @@
     "previous": "이전 미디어",
     "next": "다음 미디어",
     "viewInChat": "채팅에서 보기"
+  },
+  "navigation": {
+    "primary": "기본 탐색"
+  },
+  "video": {
+    "packetLoss": "패킷 손실: {{value}}%",
+    "filter": "필터: {{value}}"
   }
 }
