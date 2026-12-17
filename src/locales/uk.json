@@ -25,7 +25,8 @@
       "siteId": "ID сайту",
       "pubkey": "Відкритий ключ",
       "snippet": "Вставити фрагмент",
-      "dnd": "Не турбувати"
+      "dnd": "Не турбувати",
+      "defaultGreeting": "Вітаю! Чим можу допомогти?"
     },
     "actionCloseThread": "Закрити потік",
     "actionBlockGuest": "Заблокувати гостя",
