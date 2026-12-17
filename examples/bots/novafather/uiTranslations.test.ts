@@ -11,11 +11,36 @@ describe('NovaFather UI translations', () => {
       }
     }
   });
-  it('interpolates dynamic bot management values', () => {
-    expect(getNovaFatherUiText('deleteConfirm', 'ru', { botName: 'Demo' })).toContain('Demo');
-    expect(getNovaFatherUiText('gatewaySet', 'ru', { gatewayUrl: 'https://example.test' })).toContain('https://example.test');
-    expect(getNovaFatherUiText('gatewayPrompt', 'ru', { botName: 'Demo' })).toContain('Demo');
-    expect(getNovaFatherUiText('commandsUpdated', 'ru', { count: '3' })).toContain('3');
-    expect(getNovaFatherUiText('descriptionError', 'ru', { message: 'invalid' })).toContain('invalid');
+
+  it('interpolates every dynamic placeholder in all supported languages', () => {
+    const values = {
+      action: 'publish',
+      name: 'Demo',
+      username: 'demo_bot',
+      module: 'example.ts',
+      message: 'Test error',
+      botName: 'Demo',
+      fingerprint: 'abc123',
+      gatewayUrl: 'https://example.test',
+      count: '3',
+      description: 'Demo description',
+    };
+
+    for (const language of getNovaFatherUiLanguages()) {
+      for (const key of NOVAFATHER_UI_KEYS) {
+        expect(
+          getNovaFatherUiText(key, language, values),
+          `unresolved placeholder in ${key} (${language})`,
+        ).not.toMatch(/{{[^{}]+}}/);
+      }
+
+      expect(getNovaFatherUiText('deleteConfirm', language, values)).toContain('Demo');
+      expect(getNovaFatherUiText('gatewaySet', language, values)).toContain('https://example.test');
+      expect(getNovaFatherUiText('commandsUpdated', language, values)).toContain('3');
+    }
+  });
+
+  it('falls back to the base language for regional locale tags', () => {
+    expect(getNovaFatherUiText('deleteConfirm', 'ru-RU', { botName: 'Demo' })).toContain('Demo');
   });
 });
