@@ -1688,7 +1688,8 @@
     "illegalContent": "Nielegalne treści",
     "messages": "wiadomości",
     "sticker": "naklejka",
-    "unknown": "Nieznany"
+    "unknown": "Nieznany",
+    "chat": "Czat"
   },
   "meshMap": {
     "title": "Mapa siatki",
