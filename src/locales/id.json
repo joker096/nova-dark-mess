@@ -1688,7 +1688,8 @@
     "illegalContent": "Konten ilegal",
     "messages": "pesan",
     "sticker": "stiker",
-    "unknown": "Tidak diketahui"
+    "unknown": "Tidak diketahui",
+    "chat": "Obrolan"
   },
   "meshMap": {
     "title": "Peta Mesh",
