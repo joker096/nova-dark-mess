@@ -1635,9 +1635,9 @@
     "tagline": "مessaging آمن وجميل"
   },
   "botReports": {
-    "empty": "You have not reported any bots yet",
-    "submitted": "Thanks, your report was saved on this device",
-    "oneDay": "Last 24 hours"
+    "empty": "لم تبلغ عن أي روبوتات بعد",
+    "submitted": "شكرًا، تم حفظ بلاغك على هذا الجهاز",
+    "oneDay": "آخر 24 ساعة"
   },
   "foldersObj": {
     "title": "مجلدات الدردشة",
