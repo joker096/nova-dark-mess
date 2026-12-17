@@ -1439,7 +1439,10 @@
     "photos": "Zdjęcia",
     "videos": "Filmy",
     "noResults": "Nie znaleziono wyników",
-    "quickActions": "Szybkie działania"
+    "quickActions": "Szybkie działania",
+    "spam": "Spam",
+    "harassment": "Nękanie",
+    "illegalContent": "Nielegalne treści"
   },
   "meshMap": {
     "title": "Mapa siatki",
