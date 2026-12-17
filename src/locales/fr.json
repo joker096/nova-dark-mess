@@ -1280,7 +1280,7 @@
     "insertModeHint": "Touchez un autocollant pour l’insérer dans le champ de texte au lieu de l’envoyer",
     "packs": "Packs d’autocollants",
     "gifResults": "Résultats de recherche GIF",
-    "noGifsFound": "No GIFs found for \"{query}\"",
+    "noGifsFound": "Aucun GIF trouvé pour « {query} »",
     "noGifsCategory": "Aucun GIF dans cette catégorie",
     "configureGiphy": "Configure Giphy API Key",
     "configureTenor": "Configure Tenor API Key",
@@ -1289,7 +1289,28 @@
     "clearGifSearch": "Effacer la recherche de GIF",
     "sizeSmall": "Petits autocollants",
     "sizeMedium": "Autocollants moyens",
-    "sizeLarge": "Grands autocollants"
+    "sizeLarge": "Grands autocollants",
+    "new": "Nouveau",
+    "insertEmoji": "Insérer {emoji}",
+    "importedStickerCount": "Nombre d’autocollants : {count}",
+    "gifCategories": {
+      "trending": "Tendances",
+      "reactions": "Réactions",
+      "celebrate": "Célébrations",
+      "love": "Amour",
+      "funny": "Drôle",
+      "animals": "Animaux",
+      "gaming": "Jeux vidéo",
+      "anime": "Anime",
+      "memes": "Mèmes"
+    },
+    "categories": {
+      "animals": "Animaux",
+      "emotions": "Émotions",
+      "holidays": "Fêtes",
+      "reactions": "Réactions",
+      "work": "Travail"
+    }
   },
   "poll": {
     "title": "Sondage",
