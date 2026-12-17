@@ -539,7 +539,19 @@
     "intensity": "Yoğunluk",
     "blur": "Netlik",
     "brightness": "Parlaklık",
-    "preview": "Önizleme"
+    "preview": "Önizleme",
+    "description": "Koyu soyut gradyanlar ve geometrik desenler",
+    "cycleTitle": "Sonraki duvar kâğıdına geç",
+    "cycle": "Değiştir",
+    "close": "Menüyü kapat",
+    "all": "Tümü ({{count}})",
+    "abstractGradients": "Soyut gradyanlar",
+    "geometric": "Geometrik",
+    "subtle": "Hafif",
+    "vivid": "Canlı",
+    "savedBrowser": "Tarayıcı oturumları arasında saklanır",
+    "resetDefault": "Varsayılana sıfırla",
+    "locked": "Kilitli"
   },
   "settings": {
     "biometricUnlock": "Parmak iziyle kilit açma",
@@ -1534,7 +1546,18 @@
     "noPeers": "Henüz çevrimiçi eş yok. Çevrimiçi biriyle sohbet aç veya konumunu paylaş.",
     "locationPermissionDenied": "Mess&Anger konumunuza erişemiyor. Android ayarlarından konum erişimine izin verip tekrar deneyin.",
     "locationError": "Konumunuz belirlenemedi. Konumun açık ve Mess&Anger'ın izinli olduğunu kontrol edip tekrar deneyin.",
-    "subtitle": "Yakındaki aktarma düğümlerinin görsel radarı"
+    "subtitle": "Yakındaki aktarma düğümlerinin görsel radarı",
+    "radarTitle": "Mesh Ağ Radarı",
+    "zoomOut": "Uzaklaştır",
+    "fitView": "Yakınlaştırmayı sıfırla",
+    "zoomIn": "Yakınlaştır",
+    "throughput": "Veri aktarımı: {{value}} KB/sn",
+    "nodes": "{{count}} mesh düğümü",
+    "activeRoutes": "{{count}} etkin rota",
+    "blocked": "{{count}} engellendi",
+    "e2eeRouting": "E2EE mesh yönlendirme",
+    "dhtDiscoveryActive": "DHT keşfi etkin",
+    "online": "MESH ÇEVRİMİÇİ"
   },
   "app": {
     "name": "Mess&Anger",
@@ -1625,5 +1648,32 @@
     "dataCopied": "Grup verileri panoya kopyalandı!",
     "imported": "Grup içe aktarıldı!",
     "invalidData": "Geçersiz grup verileri"
+  },
+  "miniApp": {
+    "label": "Mini Uygulama",
+    "hideMainButton": "Ana düğmeyi gizle",
+    "close": "Kapat",
+    "loading": "Mini Uygulama yükleniyor…",
+    "mainButton": "Ana Düğme"
+  },
+  "fileSelection": {
+    "title": "Medya veya belge ekle",
+    "subtitle": "Sohbette paylaşmak için dosyaları seç",
+    "close": "Kapat",
+    "photos": "Fotoğraflar ({{count}})",
+    "documents": "Belgeler ({{count}})",
+    "browseDeviceTitle": "Bu cihazdan dosya seç",
+    "browseDevice": "Cihaza göz at",
+    "modified": "Değiştirilme: {{date}}",
+    "captionPlaceholder": "İsteğe bağlı bir mesaj veya açıklama ekle…",
+    "photoSelected": "{{count}} fotoğraf seçildi",
+    "photosSelected": "{{count}} fotoğraf seçildi",
+    "documentSelected": "{{count}} belge seçildi",
+    "noFilesSelected": "Dosya seçilmedi",
+    "attach": "Ekle",
+    "send": "Gönder"
+  },
+  "linkPreview": {
+    "remove": "Bağlantı önizlemesini kaldır"
   }
 }
