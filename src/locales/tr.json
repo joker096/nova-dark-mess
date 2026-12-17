@@ -1159,7 +1159,8 @@
     "conversationStream": "Sohbet akışında",
     "sendNow": "Şimdi gönder",
     "sentScheduledNow": "Planlanan mesaj şimdi gönderildi",
-    "scheduledMessagesCancelled": "Planlanan mesajlar iptal edildi"
+    "scheduledMessagesCancelled": "Planlanan mesajlar iptal edildi",
+    "replyCancelled": "Yanıt iptal edildi"
   },
   "analytics": {
     "title": "Analitik Paneli",
