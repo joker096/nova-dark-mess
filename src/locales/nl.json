@@ -1049,7 +1049,14 @@
     "insertEmoji": "{{emoji}} invoegen",
     "selectionActions": "Acties voor tekstselectie",
     "messagesSelected": "{{count}} berichten geselecteerd",
-    "tapMessagesToSelect": "Tik op berichten om ze te selecteren of deselecteren"
+    "tapMessagesToSelect": "Tik op berichten om ze te selecteren of deselecteren",
+    "searchWord": "Woord:",
+    "matchPosition": "Treffer {{current}} van {{total}}",
+    "filteredView": "Gefilterde weergave",
+    "conversationStream": "In gespreksstroom",
+    "sendNow": "Nu verzenden",
+    "sentScheduledNow": "Gepland bericht nu verzonden",
+    "scheduledMessagesCancelled": "Geplande berichten geannuleerd"
   },
   "analytics": {
     "title": "Analytics-dashboard",
