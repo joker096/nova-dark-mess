@@ -1055,7 +1055,12 @@ async function sendMovieAsPhoto(ctx: BotContext, chatId: string, movie: Movie, l
 function t(key: string, lang: string): string {
   const translation = TRANSLATIONS[key];
   if (!translation) return key;
-  return translation[lang as SupportedLang] || translation.en || key;
+  const locale = (lang || 'en').split('-')[0].toLowerCase() as SupportedLang;
+  return translation[locale] || translation.en || key;
+}
+
+export function getMovieCatalogHelpText(language: string): string {
+  return t('help', language);
 }
 
 function getFAQCategoryLabel(categoryId: string, lang: string): string {
