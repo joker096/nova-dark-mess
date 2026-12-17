@@ -194,7 +194,8 @@
     "howStep2": "Moderator to przegląda; pilne sprawy traktowane są priorytetowo.",
     "howStep3": "Możesz jednorazowo odwołać się od sankcji, w aplikacji, bez e-maila.",
     "noIdentityNote": "Mess&Anger nigdy nie prosi o telefon, e-mail ani dokument tożsamości w celu moderacji. Sankcje dotyczą klucza pseudonimowego, a nie tożsamości prawnej.",
-    "footer": "Całościowo zaszyfrowane czaty nigdy nie są skanowane."
+    "footer": "Całościowo zaszyfrowane czaty nigdy nie są skanowane.",
+    "appealClosedBody": "Termin odwołania w tej sprawie upłynął."
   },
   "ads": {
     "label": "Reklama",
@@ -1057,7 +1058,10 @@
     "sendNow": "Wyślij teraz",
     "sentScheduledNow": "Zaplanowana wiadomość wysłana teraz",
     "scheduledMessagesCancelled": "Zaplanowane wiadomości anulowane",
-    "replyCancelled": "Odpowiedź anulowana"
+    "replyCancelled": "Odpowiedź anulowana",
+    "noThreadMessages": "W tym wątku nie ma jeszcze wiadomości",
+    "noThreadMessagesDesc": "Odpowiedzi na wiadomości pojawią się tutaj",
+    "threadMessages": "Wiadomości wątku"
   },
   "analytics": {
     "title": "Panel analityczny",
@@ -1347,7 +1351,14 @@
     "demote": "Demote",
     "addAdmin": "Add",
     "addAdminPlaceholder": "User ID or @username",
-    "subscribersCompact": "{{value}} subskrybentów"
+    "subscribersCompact": "{{value}} subskrybentów",
+    "postPinned": "Przypięto wpis",
+    "postUnpinned": "Odpięto wpis",
+    "replyPreviewTitle": "Odpowiedź na wpis",
+    "replyingTo": "Odpowiedź na",
+    "post": "wpis",
+    "adminDemoted": "Usunięto administratora kanału",
+    "adminAdded": "Dodano administratora kanału"
   },
   "schedule": {
     "title": "Czas publikacji",
@@ -1553,7 +1564,9 @@
     "quickActions": "Szybkie działania",
     "spam": "Spam",
     "harassment": "Nękanie",
-    "illegalContent": "Nielegalne treści"
+    "illegalContent": "Nielegalne treści",
+    "messages": "wiadomości",
+    "sticker": "naklejka"
   },
   "meshMap": {
     "title": "Mapa siatki",
