@@ -524,7 +524,8 @@
     "stopScreenShare": "Hentikan berbagi layar",
     "videoFilterCurrent": "Filter video (saat ini: {{filter}})",
     "ipHiddenViaRelay": "IP disembunyikan melalui relay TURN",
-    "directP2pIpVisible": "P2P langsung (IP terlihat)"
+    "directP2pIpVisible": "P2P langsung (IP terlihat)",
+    "screenSharing": "Berbagi layar"
   },
   "wallpaper": {
     "title": "Wallpaper obrolan",
