@@ -115,7 +115,21 @@
     "localDefaultName": "本地机器人",
     "commands": "机器人命令",
     "savePermissions": "保存权限",
-    "callbackAction": "发送：{{action}}"
+    "callbackAction": "发送：{{action}}",
+    "catalog": {
+      "movieCatalog": {
+        "name": "电影目录 🎬",
+        "description": "提供在线播放链接的免费电影目录。搜索电影、浏览类型并在线观看。"
+      },
+      "novaFather": {
+        "name": "NovaFather 🤖",
+        "description": "用于创建和管理 Nova 机器人的官方机器人。"
+      },
+      "echo": {
+        "name": "回声机器人",
+        "description": "回显每条消息。/start 显示键盘。"
+      }
+    }
   },
   "moderation": {
     "title": "审核和上诉",
