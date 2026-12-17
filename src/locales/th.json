@@ -1152,7 +1152,14 @@
     "insertEmoji": "แทรก {{emoji}}",
     "selectionActions": "การดำเนินการเลือกข้อความ",
     "messagesSelected": "เลือกข้อความแล้ว {{count}} รายการ",
-    "tapMessagesToSelect": "แตะข้อความเพื่อเลือกหรือยกเลิกการเลือก"
+    "tapMessagesToSelect": "แตะข้อความเพื่อเลือกหรือยกเลิกการเลือก",
+    "searchWord": "คำ:",
+    "matchPosition": "รายการที่ {{current}} จาก {{total}}",
+    "filteredView": "มุมมองที่กรองแล้ว",
+    "conversationStream": "ในรายการสนทนา",
+    "sendNow": "ส่งตอนนี้",
+    "sentScheduledNow": "ส่งข้อความที่ตั้งเวลาไว้แล้ว",
+    "scheduledMessagesCancelled": "ยกเลิกข้อความที่ตั้งเวลาไว้แล้ว"
   },
   "analytics": {
     "title": "แดชบอร์ดวิเคราะห์ข้อมูล",
