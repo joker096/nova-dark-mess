@@ -1377,7 +1377,15 @@
     "pinResetNotAllowed": "PIN reset not yet allowed. Wait 7 days.",
     "pinResetFailed": "PIN reset failed. Try again.",
     "dismiss": "Dismiss",
-    "clearSearch": "Wyczyść wyszukiwanie"
+    "clearSearch": "Wyczyść wyszukiwanie",
+    "dialog": "Okno dialogowe",
+    "download": "Pobierz",
+    "zoomOut": "Pomniejsz",
+    "zoomIn": "Powiększ",
+    "navigate": "← → nawiguj",
+    "scrollToZoom": "Przewiń, aby powiększyć",
+    "doubleClickReset": "Kliknij dwukrotnie, aby zresetować",
+    "escapeClose": "Esc, aby zamknąć"
   },
   "meshMap": {
     "title": "Mapa siatki",
