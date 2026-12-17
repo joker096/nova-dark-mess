@@ -1388,7 +1388,9 @@
     "replyingTo": "Membalas",
     "post": "postingan",
     "adminDemoted": "Admin kanal dihapus",
-    "adminAdded": "Admin kanal ditambahkan"
+    "adminAdded": "Admin kanal ditambahkan",
+    "notificationsEnabled": "Notifikasi kanal diaktifkan",
+    "notificationsDisabled": "Notifikasi kanal dinonaktifkan"
   },
   "chats": {
     "joinRequestNotice": "{{who}} ingin bergabung",
