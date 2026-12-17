@@ -112,7 +112,8 @@
     "chooseFile": "เลือกไฟล์ manifest",
     "continueInstall": "ดำเนินการติดตั้งต่อ",
     "localDefaultName": "บอตในเครื่อง",
-    "commands": "คำสั่งบอต"
+    "commands": "คำสั่งบอต",
+    "savePermissions": "บันทึกสิทธิ์"
   },
   "moderation": {
     "title": "การกลั่นกรองและการอุทธรณ์",
