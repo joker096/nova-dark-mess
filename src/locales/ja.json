@@ -938,7 +938,14 @@
     "userTyping": "{{name}}が入力中です",
     "selectDeselectHint": "メッセージをタップして選択または選択解除します",
     "attachmentReadyToSend": "メッセージと一緒に送信できます",
-    "thread": "スレッド"
+    "thread": "スレッド",
+    "sharedMediaSummary": "{{name}}との共有写真・動画 {{count}} 件",
+    "filterMediaPlaceholder": "キャプションまたはメッセージで絞り込む…",
+    "noMediaFound": "メディアが見つかりません",
+    "noMediaMatches": "「{{query}}」に一致する結果はありません",
+    "sharedMediaEmptyHint": "この会話で共有された写真や動画がここに表示されます",
+    "mediaItemCount": "合計：{{count}}",
+    "openMedia": "{{type}} {{index}} を開く：{{caption}}"
   },
   "analytics": {
     "title": "分析ダッシュボード",
@@ -1423,7 +1430,9 @@
     "navigate": "← → ナビゲーション",
     "scrollToZoom": "スクロールしてズーム",
     "doubleClickReset": "ダブルクリックでリセット",
-    "escapeClose": "Esc で閉じる"
+    "escapeClose": "Esc で閉じる",
+    "photos": "写真",
+    "videos": "動画"
   },
   "meshMap": {
     "title": "メッシュマップ",
