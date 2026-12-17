@@ -113,7 +113,8 @@
     "continueInstall": "Installatie voortzetten",
     "localDefaultName": "Lokale bot",
     "commands": "Botopdrachten",
-    "savePermissions": "Machtigingen opslaan"
+    "savePermissions": "Machtigingen opslaan",
+    "callbackAction": "Verstuurt: {{action}}"
   },
   "moderation": {
     "title": "Moderatie en bezwaar",
