@@ -412,7 +412,7 @@ function createPopularKeyboard(page = 0, filters: { year?: string; rating?: numb
 
   const keyboard: any[][] = [];
   pageMovies.forEach(movie => {
-    keyboard.push([{ text: `🎬 ${movie.title} (${movie.year}) ⭐${movie.rating}`, callback_data: `movie:${movie.id}` }]);
+    keyboard.push([{ text: `🎬 ${getLocalizedMovie(movie, lang as SupportedLang).title} (${movie.year}) ⭐${movie.rating}`, callback_data: `movie:${movie.id}` }]);
   });
 
   const nav: any[] = [];
@@ -446,7 +446,7 @@ function createSearchResultsKeyboard(movies: Movie[], query: string, page = 0, f
 
   const keyboard: any[][] = [];
   pageMovies.forEach(movie => {
-    keyboard.push([{ text: `🎬 ${movie.title} (${movie.year}) ⭐${movie.rating}`, callback_data: `movie:${movie.id}` }]);
+    keyboard.push([{ text: `🎬 ${getLocalizedMovie(movie, lang as SupportedLang).title} (${movie.year}) ⭐${movie.rating}`, callback_data: `movie:${movie.id}` }]);
   });
 
   const nav: any[] = [];
@@ -993,13 +993,26 @@ function getLocalizedMovie(movie: Movie, lang: SupportedLang): { title: string; 
 function formatLocalizedMovieCard(movie: Movie, lang: SupportedLang): string {
   const localized = getLocalizedMovie(movie, lang);
   const genres = localized.genre.join(', ');
-  const sources = movie.streamUrls.filter(s => s.verified).map(s => `✅ ${s.name}`).join('\n');
+  const sources = sanitizeStreamSources(movie.streamUrls).map(s => `✅ ${getLocalizedStreamSourceName(s)}`).join('\n');
   const posterLine = movie.posterUrl ? `🖼 <a href="${movie.posterUrl}">${t('poster', lang)}</a>\n` : '';
   return `🎬 <b>${localized.title}</b> (${movie.year})\n` +
     `⭐ ${movie.rating}/10 | ${genres}\n` +
     `📖 ${localized.description}\n` +
     posterLine +
     `🔗 <b>${t('legalSources', lang)}</b>\n${sources}`;
+}
+
+function getLocalizedStreamSourceName(source: StreamSource): string {
+  // Keep platform/brand names recognizable while removing English-only qualifiers.
+  switch (source.source) {
+    case 'youtube': return 'YouTube Movies';
+    case 'archive':
+    case 'public_domain': return 'Internet Archive';
+    case 'tubi': return 'Tubi';
+    case 'pluto': return 'Pluto TV';
+    case 'crackle': return 'Crackle';
+    case 'plex': return 'Plex';
+  }
 }
 
 function createLocalizedMovieKeyboard(movie: Movie, lang: SupportedLang): any[][] {
@@ -1010,7 +1023,7 @@ function createLocalizedMovieKeyboard(movie: Movie, lang: SupportedLang): any[][
     const icon = source.source === 'youtube' ? '▶️' :
                  source.source === 'archive' ? '📚' :
                  source.source === 'public_domain' ? '🆓' : '📺';
-    keyboard.push([{ text: `${icon} ${source.name}`, url: source.url }]);
+    keyboard.push([{ text: `${icon} ${getLocalizedStreamSourceName(source)}`, url: source.url }]);
   });
 
   keyboard.push([
@@ -1028,7 +1041,7 @@ function createLocalizedMovieKeyboard(movie: Movie, lang: SupportedLang): any[][
 function formatMovieCaption(movie: Movie, lang: SupportedLang): string {
   const localized = getLocalizedMovie(movie, lang);
   const genres = localized.genre.join(', ');
-  const sources = movie.streamUrls.filter(s => s.verified).map(s => `✅ ${s.name}`).join('\n');
+  const sources = sanitizeStreamSources(movie.streamUrls).map(s => `✅ ${getLocalizedStreamSourceName(s)}`).join('\n');
   return `🎬 <b>${localized.title}</b> (${movie.year})\n` +
     `⭐ ${movie.rating}/10 | ${genres}\n` +
     `📖 ${localized.description}\n\n` +
@@ -1112,7 +1125,7 @@ function createTranslatedWatchlistKeyboard(watchlist: string[], lang: string): a
   watchlist.slice(0, 10).forEach(id => {
     const movie = MOVIES.find(m => m.id === id);
     if (movie) {
-      keyboard.push([{ text: `⭐ ${movie.title} (${movie.year})`, callback_data: `movie:${movie.id}` }]);
+      keyboard.push([{ text: `⭐ ${getLocalizedMovie(movie, lang as SupportedLang).title} (${movie.year})`, callback_data: `movie:${movie.id}` }]);
     }
   });
   keyboard.push([{ text: t('clear_watchlist', lang), callback_data: 'watchlist_clear' }]);
@@ -1129,7 +1142,7 @@ function createTranslatedHistoryKeyboard(history: HistoryEntry[], lang: string):
     const movie = MOVIES.find(m => m.id === entry.movieId);
     if (movie) {
       const date = new Date(entry.timestamp).toLocaleDateString(lang);
-      keyboard.push([{ text: `📜 ${movie.title} (${movie.year}) — ${date}`, callback_data: `movie:${movie.id}` }]);
+      keyboard.push([{ text: `📜 ${getLocalizedMovie(movie, lang as SupportedLang).title} (${movie.year}) — ${date}`, callback_data: `movie:${movie.id}` }]);
     }
   });
   keyboard.push([{ text: t('clear_history', lang), callback_data: 'history_clear' }]);
@@ -1144,7 +1157,7 @@ function createTranslatedPopularKeyboard(page = 0, lang: string = 'en'): any[][]
 
   const keyboard: any[][] = [];
   movies.forEach(movie => {
-    keyboard.push([{ text: `🎬 ${movie.title} (${movie.year}) ⭐${movie.rating}`, callback_data: `movie:${movie.id}` }]);
+    keyboard.push([{ text: `🎬 ${getLocalizedMovie(movie, lang as SupportedLang).title} (${movie.year}) ⭐${movie.rating}`, callback_data: `movie:${movie.id}` }]);
   });
 
   const nav: any[] = [];
@@ -1187,7 +1200,7 @@ function createTranslatedSearchResultsKeyboard(movies: Movie[], query: string, p
 
   const keyboard: any[][] = [];
   pageMovies.forEach(movie => {
-    keyboard.push([{ text: `🎬 ${movie.title} (${movie.year}) ⭐${movie.rating}`, callback_data: `movie:${movie.id}` }]);
+    keyboard.push([{ text: `🎬 ${getLocalizedMovie(movie, lang as SupportedLang).title} (${movie.year}) ⭐${movie.rating}`, callback_data: `movie:${movie.id}` }]);
   });
 
   const nav: any[] = [];
@@ -1534,7 +1547,7 @@ const movieCatalogBot: BotModule = {
           const added = await addToWatchlist(ctx, userId, movieId);
           const movie = MOVIES.find(m => m.id === movieId);
           await ctx.answerCallbackQuery(queryId, {
-            text: added ? `${t('added_watchlist', lang)}: ${movie?.title}` : t('already_watchlist', lang),
+            text: added ? `${t('added_watchlist', lang)}: ${movie ? getLocalizedMovie(movie, lang as SupportedLang).title : ''}` : t('already_watchlist', lang),
             showAlert: false,
           });
           return;
@@ -1622,7 +1635,7 @@ const movieCatalogBot: BotModule = {
             return;
           }
           const keyboard: any[][] = movies.map(m => [
-            { text: `🎬 ${m.title} (${m.year}) ⭐${m.rating}`, callback_data: `movie:${m.id}` }
+            { text: `🎬 ${getLocalizedMovie(m, lang as SupportedLang).title} (${m.year}) ⭐${m.rating}`, callback_data: `movie:${m.id}` }
           ]);
           keyboard.push([{ text: t('main_menu', lang), callback_data: 'main_menu' }]);
           await ctx.editMessage(chat.id, messageId,
