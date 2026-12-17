@@ -428,7 +428,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
               <>
                 <span className="text-amber-300">{Math.round(qualityStats.rttMs)} ms RTT</span>
                 {(qualityStats.sendPacketLoss > 0.05 || qualityStats.receivePacketLoss > 0.05) && (
-                  <span className="text-red-400">Loss: {Math.max(qualityStats.sendPacketLoss, qualityStats.receivePacketLoss) * 100}%</span>
+                  <span className="text-red-400">{t('video.packetLoss', { value: Math.max(qualityStats.sendPacketLoss, qualityStats.receivePacketLoss) * 100 })}</span>
                 )}
               </>
             )}
@@ -519,7 +519,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
       {activeFilter !== 'none' && (
         <div className="absolute top-20 left-4 z-30 bg-black/50 backdrop-blur-md border border-[var(--nova-accent-color)]/40 px-2.5 py-1 rounded-full text-[10px] font-semibold text-[var(--nova-accent-color)] flex items-center gap-1.5 animate-in fade-in">
           <Sparkles className="w-3 h-3" />
-          <span>Filter: {activeFilter.toUpperCase()}</span>
+          <span>{t('video.filter', { value: activeFilter.toUpperCase() })}</span>
         </div>
       )}
 
