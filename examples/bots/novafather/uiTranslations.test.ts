@@ -41,6 +41,18 @@ describe('NovaFather UI translations', () => {
     }
   });
 
+  it('provides built-in bot names and descriptions in every locale', () => {
+    for (const language of getNovaFatherUiLanguages()) {
+      for (const key of [
+        'botNovaFatherName', 'botNovaFatherDescription',
+        'botEchoName', 'botEchoDescription',
+        'botMovieCatalogName', 'botMovieCatalogDescription',
+      ] as const) {
+        expect(getNovaFatherUiText(key, language)).not.toBe('');
+      }
+    }
+  });
+
   it('falls back to the base language for regional locale tags', () => {
     expect(getNovaFatherUiText('deleteConfirm', 'ru-RU', { botName: 'Demo' })).toContain('Demo');
   });
