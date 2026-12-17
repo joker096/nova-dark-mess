@@ -96,16 +96,19 @@ vi.mock('./components/SettingsModal', () => ({
     ({
       isOpen,
       getBotSession,
+      openBotsOnOpen,
       onOpenMeshMap,
     }: {
       isOpen: boolean;
       getBotSession?: unknown;
+      openBotsOnOpen?: boolean;
       onOpenMeshMap?: () => void;
     }) => (
       <div
         data-testid="settings-modal"
         data-isopen={String(isOpen)}
         data-has-bot-session={String(Boolean(getBotSession))}
+        data-open-bots={String(Boolean(openBotsOnOpen))}
       >
         {/* The real modal exposes the mesh map entry; keep that reachable. */}
         {isOpen && onOpenMeshMap && (
@@ -155,6 +158,15 @@ describe('App - desktop navigation rail', () => {
     expect(await screen.findByTestId('onboarding-wizard')).toBeTruthy();
     expect(await screen.findByText('onboarding.createOption')).toBeTruthy();
     expect(screen.queryByTestId('chats-screen')).toBeNull();
+  });
+
+  it('opens the bot registry from the desktop primary navigation', () => {
+    render(<App />);
+
+    fireEvent.click(screen.getByTestId('desktop-open-bots'));
+
+    expect(screen.getByTestId('settings-modal')).toHaveAttribute('data-isopen', 'true');
+    expect(screen.getByTestId('settings-modal')).toHaveAttribute('data-open-bots', 'true');
   });
 
   it('does not start background join relays while the PIN lock screen is active', () => {
