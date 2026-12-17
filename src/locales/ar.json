@@ -1569,7 +1569,9 @@
     "blocked": "{{count}} محظور",
     "e2eeRouting": "توجيه Mesh بتشفير E2EE",
     "dhtDiscoveryActive": "اكتشاف DHT نشط",
-    "online": "شبكة MESH متصلة"
+    "online": "شبكة MESH متصلة",
+    "relaying": "يعيد الترحيل",
+    "connecting": "جارٍ الاتصال"
   },
   "app": {
     "name": "Mess&Anger",
