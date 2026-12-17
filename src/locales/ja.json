@@ -134,7 +134,20 @@
       },
       "novaFather": {
         "name": "NovaFather 🤖",
-        "description": "Novaボットを作成・管理する公式ボットです。"
+        "description": "Novaボットを作成・管理する公式ボットです。",
+        "commands": {
+          "start": "メインメニューとコマンドを表示",
+          "newbot": "新しいローカルボットを作成（L1）",
+          "mybots": "自分のボット一覧を表示",
+          "token": "ボットトークンを管理（L3）",
+          "revoke": "トークンを無効化",
+          "setwebhook": "ボットのWebhook URLを設定（L3）",
+          "deletewebhook": "ボットのWebhookを削除",
+          "setgateway": "ボットにL2/L3ゲートウェイURLを接続",
+          "setcommands": "ボットのコマンド一覧を設定",
+          "setdescription": "ボットの説明を設定",
+          "help": "ヘルプとコマンド一覧を表示"
+        }
       },
       "echo": {
         "name": "エコーボット",
