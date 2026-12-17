@@ -1649,7 +1649,19 @@
     "testMessage": "Pesan uji",
     "dataCopied": "Data grup disalin ke papan klip!",
     "imported": "Grup berhasil diimpor!",
-    "invalidData": "Data grup tidak valid"
+    "invalidData": "Data grup tidak valid",
+    "minMembersAndName": "Tambahkan nama grup dan setidaknya dua anggota.",
+    "created": "Grup “{{name}}” dibuat.",
+    "keysDistributionFailed": "Kunci tidak dapat dibagikan ke {{count}} anggota.",
+    "createdAndDistributed": "Grup dibuat; kunci dikirim ke {{count}} anggota.",
+    "createFailed": "Grup tidak dapat dibuat. Silakan coba lagi.",
+    "memberRemovedAndKeyRotated": "Anggota dihapus dan kunci diperbarui.",
+    "removeMemberFailed": "Anggota tidak dapat dihapus. Silakan coba lagi.",
+    "messageSent": "Pesan terkirim.",
+    "sendFailed": "Pesan tidak dapat dikirim. Silakan coba lagi.",
+    "keyRotated": "Kunci diperbarui dan dibagikan ke {{count}} anggota.",
+    "rotateFailed": "Kunci grup tidak dapat diperbarui. Silakan coba lagi.",
+    "newMember": "Anggota baru"
   },
   "miniApp": {
     "label": "Mini App",
