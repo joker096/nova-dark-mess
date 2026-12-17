@@ -653,7 +653,18 @@
     "backupImportFailed": "备份导入失败",
     "totpSecretMissing": "TOTP 密钥不可用",
     "twoFactorActivated": "双重身份验证已启用",
-    "invalidTotpCode": "身份验证代码无效"
+    "invalidTotpCode": "身份验证代码无效",
+    "exportPassphraseHint": "输入密码短语以加密备份文件。",
+    "importPassphraseHint": "选择 .nova-backup 文件并输入恢复密码短语。",
+    "cloudBlobReady": "云端备份已就绪（{{size}} KB）",
+    "cloudEndpointOptional": "云端地址（可选）",
+    "bearerTokenOptional": "Bearer 令牌（可选，仅保存在内存中）",
+    "bearerToken": "Bearer 令牌",
+    "cloudBackupPrivacyNote": "仅上传加密的 .nova-backup 文件。密钥保留在此设备上。",
+    "downloading": "正在下载…",
+    "downloadFromCloud": "从云端下载",
+    "backupUploadedInstead": "备份将上传到云端，而不是保存在本地。",
+    "processing": "正在处理…"
   },
   "profile": {
     "title": "公司简介",
