@@ -458,7 +458,8 @@
     "stopAndPreview": "Stop and preview",
     "sendNow": "Send now",
     "recordingFailed": "Voice recording failed",
-    "microphoneUnavailable": "Microphone unavailable"
+    "microphoneUnavailable": "Microphone unavailable",
+    "reRecord": "Ghi âm lại tin nhắn thoại"
   },
   "videoCall": {
     "title": "Gọi video",
@@ -481,7 +482,9 @@
     "addParticipant": "Thêm người tham gia",
     "screenShare": "Chia sẻ màn hình",
     "record": "Ghi hình",
-    "stopRecording": "Dừng ghi hình"
+    "stopRecording": "Dừng ghi hình",
+    "connectionFailed": "Kết nối thất bại",
+    "cameraPreview": "Bản xem trước camera của bạn"
   },
   "wallpaper": {
     "title": "Nền trò chuyện",
