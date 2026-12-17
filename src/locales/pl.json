@@ -624,7 +624,19 @@
     "driveRefreshBackups": "Odśwież kopie zapasowe",
     "driveBackups": "Kopie zapasowe",
     "driveRestore": "Przywróć kopię",
-    "driveNoBackups": "Brak kopii zapasowych"
+    "driveNoBackups": "Brak kopii zapasowych",
+    "driveConnectSuccess": "Pomyślnie połączono z Dyskiem Google",
+    "driveConnectError": "Nie udało się połączyć: {{error}}",
+    "driveDisconnectSuccess": "Odłączono Dysk Google",
+    "driveDisconnectError": "Nie udało się odłączyć: {{error}}",
+    "driveBackupSuccess": "Kopia zapasowa została przesłana",
+    "driveBackupError": "Tworzenie kopii nie powiodło się: {{error}}",
+    "driveRefreshSuccess": "Lista kopii zapasowych została odświeżona",
+    "driveRefreshError": "Odświeżanie nie powiodło się: {{error}}",
+    "driveRestoreSuccess": "Przywrócono kopię zapasową",
+    "driveRestoreError": "Przywracanie nie powiodło się: {{error}}",
+    "driveDeleteSuccess": "Usunięto kopię zapasową",
+    "driveDeleteError": "Usuwanie nie powiodło się: {{error}}"
   },
   "profile": {
     "title": "Profil",
