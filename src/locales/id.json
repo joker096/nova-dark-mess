@@ -267,7 +267,15 @@
     "phraseCheckPrompt": "Pilih kata #{{position}}",
     "phraseCheckWrong": "Kata salah. Periksa frasa yang Anda tulis dan coba lagi.",
     "backupReminder": "Anda belum menyimpan cadangan. Tanpa cadangan, chat yang tersimpan di perangkat ini tidak dapat dipulihkan jika ponsel hilang.",
-    "backupNow": "Buat cadangan"
+    "backupNow": "Buat cadangan",
+    "recoveryPhraseTitle": "Mess&Anger — frasa pemulihan",
+    "recoveryPhraseOfflineWarning": "Siapa pun yang memiliki kata-kata ini dapat memulihkan akun ini. Simpan file ini secara offline.",
+    "phraseCopiedToClipboard": " Frasa juga disalin ke papan klip.",
+    "phraseSaveSaved": "File disimpan.{{clipboardNote}}",
+    "phraseSaveShared": "Menu berbagi sistem terbuka. Pilih File atau penyimpanan cloud untuk menyimpan frasa.{{clipboardNote}}",
+    "phraseSaveDownloaded": "Pengunduhan diminta. Jika file tidak muncul, salin frasa dengan tombol di atas — kata-katanya juga ditampilkan di layar.{{clipboardNote}}",
+    "phraseSaveCancelled": "Penyimpanan dibatalkan. Frasa tetap tampil di layar — salin dengan tombol di atas.{{clipboardNote}}",
+    "phraseSaveFailed": "File gagal disimpan. Salin frasa dengan tombol di atas — frasa juga ditampilkan di layar.{{clipboardNote}}"
   },
   "legal": {
     "lastUpdated": "Diperbarui",
