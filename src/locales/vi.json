@@ -25,7 +25,8 @@
       "siteId": "ID trang web",
       "pubkey": "Khóa công khai",
       "snippet": "Nhúng đoạn mã",
-      "dnd": "Не беспокоить"
+      "dnd": "Не беспокоить",
+      "defaultGreeting": "Xin chào! Tôi có thể giúp gì cho bạn?"
     },
     "actionCloseThread": "Đóng chủ đề",
     "actionBlockGuest": "Chặn khách",
