@@ -19,10 +19,10 @@ interface MediaLightboxProps {
 }
 
 export const MediaLightbox: React.FC<MediaLightboxProps> = ({
-  const { t } = useLanguage();
   item: activeLightboxItem, index: lightboxIndex, count, onClose,
   onPrevious: handlePrev, onNext: handleNext, onCloseGallery, onJumpToMessage, showToast,
 }) => {
+  const { t } = useLanguage();
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const downloadAbortRef = useRef<AbortController | null>(null);
   const {
@@ -278,7 +278,7 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
                 className="px-4 py-2 rounded-xl bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color)] text-[var(--fixed-white-100)] text-xs font-semibold flex items-center gap-2 shadow-lg shadow-[var(--nova-accent-color)]/30 transition active:scale-95 cursor-pointer shrink-0 self-start sm:self-auto"
               >
                 <MessageSquare className="w-3.5 h-3.5" />
-                <span>View in Chat</span>
+                <span>{t('media.viewInChat')}</span>
               </button>
             )}
           </div>
