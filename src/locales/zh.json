@@ -463,7 +463,22 @@
     "turnCameraOn": "开启摄像头",
     "muteMicrophone": "静音麦克风",
     "unmuteMicrophone": "取消麦克风静音",
-    "hd1080p60fps": "高清 1080p · 60 fps"
+    "hd1080p60fps": "高清 1080p · 60 fps",
+    "signalingServerNotConfigured": "信令服务器尚未配置",
+    "turnRequiredForRelayOnly": "仅通过中继进行通话需要 TURN；请在设置 → 隐私中配置。",
+    "connectedCallType": "已连接：{{type}}",
+    "declinedToast": "通话已拒绝",
+    "verifiedPeerRequired": "通话需要具有已验证密钥的真实对端",
+    "callingContact": "正在呼叫 {{name}}…",
+    "contactUnavailable": "{{name}} 当前不可用",
+    "groupMinimumParticipants": "群组通话至少需要 2 位参与者",
+    "groupCallError": "群组通话错误：{{message}}",
+    "groupCallStartFailed": "无法开始群组通话：{{message}}",
+    "groupCallStarting": "正在开始群组通话（{{type}}）…",
+    "voiceCallEndedDuration": "语音通话已结束 · {{duration}}",
+    "videoCallEndedDuration": "视频通话已结束 · {{duration}}",
+    "groupVoiceCallEndedDuration": "群组语音通话已结束 · {{duration}}",
+    "groupVideoCallEndedDuration": "群组视频通话已结束 · {{duration}}"
   },
   "wallpaper": {
     "title": "聊天壁纸",
@@ -759,7 +774,10 @@
     "twoFactorActivate": "启用",
     "driveDisconnect": "断开连接",
     "relayUrlProtocolRequired": "中继 URL 必须以 http:// 或 https:// 开头",
-    "cloudUrlProtocolRequired": "云端 URL 必须以 http:// 或 https:// 开头"
+    "cloudUrlProtocolRequired": "云端 URL 必须以 http:// 或 https:// 开头",
+    "coverTrafficActive": "掩护流量已启用（电池 {{battery}}%{{charging}}）。",
+    "coverTrafficPaused": "为节省电量，掩护流量已暂停（{{battery}}%）。",
+    "chargingSuffix": "，正在充电"
   },
   "profile": {
     "title": "公司简介",

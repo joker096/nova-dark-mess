@@ -1955,9 +1955,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               {t('settings.metadataMinimizationHint')}
               {battery.level !== null &&
                 ' ' +
-                  (coverTrafficActive
-                    ? `Cover traffic active (battery ${Math.round(battery.level * 100)}%${battery.charging ? ', charging' : ''}).`
-                    : `Cover traffic paused to save battery (${Math.round(battery.level * 100)}%).`)}
+                t(coverTrafficActive ? 'settings.coverTrafficActive' : 'settings.coverTrafficPaused', {
+                  battery: Math.round(battery.level * 100),
+                  charging: battery.charging ? t('settings.chargingSuffix') : '',
+                })}
             </p>
           )}
           <SettingsToggleRow
@@ -2178,12 +2179,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             {biometricSupported && (
               <>
                 <SettingsToggleRow
-                  label={t('settings.biometricUnlock') ?? t('settings.biometricUnlockWithPin') ?? 'Fingerprint/Face unlock'}
+                  label={t('settings.biometricUnlockWithPin')}
                   enabled={biometricEnabled}
                   onToggle={() => void handleToggleBiometric()}
                 />
                 <p className="px-1 text-[10.5px] leading-relaxed text-[var(--nova-text-muted)]">
-                  {t('settings.biometricHintWithPin') ?? 'Use fingerprint or face to unlock. PIN is always required as fallback.'}
+                  {t('settings.biometricHintWithPin')}
                 </p>
               </>
             )}
@@ -2224,7 +2225,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   }}
                   className="w-full py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[11px] font-medium text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:scale-[0.98]"
                 >
-                  {t('settings.changePin') ?? 'Change PIN'}
+                  {t('settings.changePin')}
                 </button>
               </div>
                 </>

@@ -566,7 +566,22 @@
     "turnCameraOn": "เปิดกล้อง",
     "muteMicrophone": "ปิดเสียงไมโครโฟน",
     "unmuteMicrophone": "เปิดเสียงไมโครโฟน",
-    "hd1080p60fps": "HD 1080p · 60 fps"
+    "hd1080p60fps": "HD 1080p · 60 fps",
+    "signalingServerNotConfigured": "ยังไม่ได้กำหนดค่าเซิร์ฟเวอร์สัญญาณ",
+    "turnRequiredForRelayOnly": "ต้องใช้ TURN สำหรับการโทรที่ผ่านรีเลย์เท่านั้น ตั้งค่าได้ที่ การตั้งค่า → ความเป็นส่วนตัว",
+    "connectedCallType": "เชื่อมต่อแล้ว: {{type}}",
+    "declinedToast": "ปฏิเสธสายแล้ว",
+    "verifiedPeerRequired": "การโทรต้องใช้คู่สนทนาจริงที่มีคีย์ผ่านการตรวจสอบ",
+    "callingContact": "กำลังโทรหา {{name}}…",
+    "contactUnavailable": "ไม่สามารถติดต่อ {{name}} ได้",
+    "groupMinimumParticipants": "การโทรกลุ่มต้องมีผู้เข้าร่วมอย่างน้อย 2 คน",
+    "groupCallError": "เกิดข้อผิดพลาดในการโทรกลุ่ม: {{message}}",
+    "groupCallStartFailed": "เริ่มการโทรกลุ่มไม่สำเร็จ: {{message}}",
+    "groupCallStarting": "กำลังเริ่มการโทรกลุ่ม ({{type}})…",
+    "voiceCallEndedDuration": "สิ้นสุดการโทรด้วยเสียง · {{duration}}",
+    "videoCallEndedDuration": "สิ้นสุดการโทรวิดีโอ · {{duration}}",
+    "groupVoiceCallEndedDuration": "สิ้นสุดการโทรด้วยเสียงแบบกลุ่ม · {{duration}}",
+    "groupVideoCallEndedDuration": "สิ้นสุดการโทรวิดีโอแบบกลุ่ม · {{duration}}"
   },
   "wallpaper": {
     "title": "ภาพพื้นหลังการสนทนา",
@@ -862,7 +877,10 @@
     "twoFactorActivate": "เปิดใช้",
     "driveDisconnect": "ยกเลิกการเชื่อมต่อ",
     "relayUrlProtocolRequired": "URL รีเลย์ต้องขึ้นต้นด้วย http:// หรือ https://",
-    "cloudUrlProtocolRequired": "URL คลาวด์ต้องขึ้นต้นด้วย http:// หรือ https://"
+    "cloudUrlProtocolRequired": "URL คลาวด์ต้องขึ้นต้นด้วย http:// หรือ https://",
+    "coverTrafficActive": "ทราฟฟิกพรางตัวทำงานอยู่ (แบตเตอรี่ {{battery}}%{{charging}})",
+    "coverTrafficPaused": "หยุดทราฟฟิกพรางตัวเพื่อประหยัดแบตเตอรี่ชั่วคราว ({{battery}}%)",
+    "chargingSuffix": ", กำลังชาร์จ"
   },
   "profile": {
     "title": "โปรไฟล์",

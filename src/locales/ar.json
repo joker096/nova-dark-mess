@@ -570,7 +570,22 @@
     "turnCameraOn": "تشغيل الكاميرا",
     "muteMicrophone": "كتم الميكروفون",
     "unmuteMicrophone": "إلغاء كتم الميكروفون",
-    "hd1080p60fps": "HD 1080p · 60 إطار/ث"
+    "hd1080p60fps": "HD 1080p · 60 إطار/ث",
+    "signalingServerNotConfigured": "لم يتم إعداد خادم الإشارات",
+    "turnRequiredForRelayOnly": "يلزم إعداد TURN للمكالمات عبر الترحيل فقط؛ اضبطه في الإعدادات ← الخصوصية.",
+    "connectedCallType": "متصل: {{type}}",
+    "declinedToast": "تم رفض المكالمة",
+    "verifiedPeerRequired": "تتطلب المكالمات جهة اتصال حقيقية بمفتاح تم التحقق منه",
+    "callingContact": "جارٍ الاتصال بـ {{name}}…",
+    "contactUnavailable": "{{name}} غير متاح",
+    "groupMinimumParticipants": "تحتاج المكالمة الجماعية إلى مشاركين اثنين على الأقل",
+    "groupCallError": "خطأ في المكالمة الجماعية: {{message}}",
+    "groupCallStartFailed": "تعذّر بدء المكالمة الجماعية: {{message}}",
+    "groupCallStarting": "جارٍ بدء مكالمة جماعية ({{type}})…",
+    "voiceCallEndedDuration": "انتهى الاتصال الصوتي · {{duration}}",
+    "videoCallEndedDuration": "انتهى الاتصال المرئي · {{duration}}",
+    "groupVoiceCallEndedDuration": "انتهت المكالمة الصوتية الجماعية · {{duration}}",
+    "groupVideoCallEndedDuration": "انتهت مكالمة الفيديو الجماعية · {{duration}}"
   },
   "wallpaper": {
     "title": "خلفية المحادثة",
@@ -866,7 +881,10 @@
     "twoFactorActivate": "تفعيل",
     "driveDisconnect": "قطع الاتصال",
     "relayUrlProtocolRequired": "يجب أن يبدأ عنوان الترحيل بـ http:// أو https://",
-    "cloudUrlProtocolRequired": "يجب أن يبدأ عنوان السحابة بـ http:// أو https://"
+    "cloudUrlProtocolRequired": "يجب أن يبدأ عنوان السحابة بـ http:// أو https://",
+    "coverTrafficActive": "حركة مرور التمويه نشطة (البطارية {{battery}}%{{charging}}).",
+    "coverTrafficPaused": "أُوقفت حركة مرور التمويه لتوفير البطارية ({{battery}}%).",
+    "chargingSuffix": "، جارٍ الشحن"
   },
   "profile": {
     "title": "الملف الشخصي",

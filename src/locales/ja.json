@@ -463,7 +463,22 @@
     "turnCameraOn": "カメラをオンにする",
     "muteMicrophone": "マイクをミュート",
     "unmuteMicrophone": "マイクのミュートを解除",
-    "hd1080p60fps": "HD 1080p・60 fps"
+    "hd1080p60fps": "HD 1080p・60 fps",
+    "signalingServerNotConfigured": "シグナリングサーバーが設定されていません",
+    "turnRequiredForRelayOnly": "リレー専用通話にはTURNが必要です。設定 → プライバシーで設定してください。",
+    "connectedCallType": "接続済み：{{type}}",
+    "declinedToast": "通話が拒否されました",
+    "verifiedPeerRequired": "通話には検証済みキーを持つ実際の相手が必要です",
+    "callingContact": "{{name}}に発信中…",
+    "contactUnavailable": "{{name}}は現在利用できません",
+    "groupMinimumParticipants": "グループ通話には2人以上の参加者が必要です",
+    "groupCallError": "グループ通話エラー：{{message}}",
+    "groupCallStartFailed": "グループ通話を開始できませんでした：{{message}}",
+    "groupCallStarting": "グループ通話（{{type}}）を開始しています…",
+    "voiceCallEndedDuration": "音声通話終了 · {{duration}}",
+    "videoCallEndedDuration": "ビデオ通話終了 · {{duration}}",
+    "groupVoiceCallEndedDuration": "グループ音声通話終了 · {{duration}}",
+    "groupVideoCallEndedDuration": "グループビデオ通話終了 · {{duration}}"
   },
   "wallpaper": {
     "title": "チャット壁紙",
@@ -759,7 +774,10 @@
     "twoFactorActivate": "有効にする",
     "driveDisconnect": "接続を解除",
     "relayUrlProtocolRequired": "リレー URL は http:// または https:// で始まる必要があります",
-    "cloudUrlProtocolRequired": "クラウド URL は http:// または https:// で始まる必要があります"
+    "cloudUrlProtocolRequired": "クラウド URL は http:// または https:// で始まる必要があります",
+    "coverTrafficActive": "カバートラフィック有効（バッテリー {{battery}}%{{charging}}）。",
+    "coverTrafficPaused": "バッテリー節約のためカバートラフィックを一時停止中（{{battery}}%）。",
+    "chargingSuffix": "、充電中"
   },
   "profile": {
     "title": "プロフィール",

@@ -566,7 +566,22 @@
     "turnCameraOn": "Bật camera",
     "muteMicrophone": "Tắt tiếng mic",
     "unmuteMicrophone": "Bật tiếng mic",
-    "hd1080p60fps": "HD 1080p · 60 khung hình/giây"
+    "hd1080p60fps": "HD 1080p · 60 khung hình/giây",
+    "signalingServerNotConfigured": "Máy chủ báo hiệu chưa được cấu hình",
+    "turnRequiredForRelayOnly": "Cần TURN cho cuộc gọi chỉ qua máy chủ chuyển tiếp; hãy cấu hình trong Cài đặt → Quyền riêng tư.",
+    "connectedCallType": "Đã kết nối: {{type}}",
+    "declinedToast": "Cuộc gọi đã bị từ chối",
+    "verifiedPeerRequired": "Cuộc gọi yêu cầu một đối tác thực có khóa đã xác minh",
+    "callingContact": "Đang gọi {{name}}…",
+    "contactUnavailable": "{{name}} hiện không khả dụng",
+    "groupMinimumParticipants": "Cuộc gọi nhóm cần ít nhất 2 người tham gia",
+    "groupCallError": "Lỗi cuộc gọi nhóm: {{message}}",
+    "groupCallStartFailed": "Không thể bắt đầu cuộc gọi nhóm: {{message}}",
+    "groupCallStarting": "Đang bắt đầu cuộc gọi nhóm ({{type}})…",
+    "voiceCallEndedDuration": "Cuộc gọi thoại đã kết thúc · {{duration}}",
+    "videoCallEndedDuration": "Cuộc gọi video đã kết thúc · {{duration}}",
+    "groupVoiceCallEndedDuration": "Cuộc gọi thoại nhóm đã kết thúc · {{duration}}",
+    "groupVideoCallEndedDuration": "Cuộc gọi video nhóm đã kết thúc · {{duration}}"
   },
   "wallpaper": {
     "title": "Nền trò chuyện",
@@ -862,7 +877,10 @@
     "twoFactorActivate": "Kích hoạt",
     "driveDisconnect": "Ngắt kết nối",
     "relayUrlProtocolRequired": "URL relay phải bắt đầu bằng http:// hoặc https://",
-    "cloudUrlProtocolRequired": "URL đám mây phải bắt đầu bằng http:// hoặc https://"
+    "cloudUrlProtocolRequired": "URL đám mây phải bắt đầu bằng http:// hoặc https://",
+    "coverTrafficActive": "Lưu lượng ngụy trang đang hoạt động (pin {{battery}}%{{charging}}).",
+    "coverTrafficPaused": "Lưu lượng ngụy trang tạm dừng để tiết kiệm pin ({{battery}}%).",
+    "chargingSuffix": ", đang sạc"
   },
   "profile": {
     "title": "Hồ sơ",

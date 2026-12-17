@@ -463,7 +463,22 @@
     "turnCameraOn": "카메라 켜기",
     "muteMicrophone": "마이크 음소거",
     "unmuteMicrophone": "마이크 음소거 해제",
-    "hd1080p60fps": "HD 1080p · 60fps"
+    "hd1080p60fps": "HD 1080p · 60fps",
+    "signalingServerNotConfigured": "시그널링 서버가 구성되지 않았습니다",
+    "turnRequiredForRelayOnly": "릴레이 전용 통화에는 TURN이 필요합니다. 설정 → 개인정보에서 구성하세요.",
+    "connectedCallType": "연결됨: {{type}}",
+    "declinedToast": "통화가 거절되었습니다",
+    "verifiedPeerRequired": "통화에는 검증된 키가 있는 실제 상대가 필요합니다",
+    "callingContact": "{{name}}에게 전화 거는 중…",
+    "contactUnavailable": "{{name}}님은 현재 사용할 수 없습니다",
+    "groupMinimumParticipants": "그룹 통화에는 최소 2명의 참가자가 필요합니다",
+    "groupCallError": "그룹 통화 오류: {{message}}",
+    "groupCallStartFailed": "그룹 통화를 시작하지 못했습니다: {{message}}",
+    "groupCallStarting": "그룹 통화 시작 중 ({{type}})…",
+    "voiceCallEndedDuration": "음성 통화 종료 · {{duration}}",
+    "videoCallEndedDuration": "영상 통화 종료 · {{duration}}",
+    "groupVoiceCallEndedDuration": "그룹 음성 통화 종료 · {{duration}}",
+    "groupVideoCallEndedDuration": "그룹 영상 통화 종료 · {{duration}}"
   },
   "wallpaper": {
     "title": "채팅 배경화면",
@@ -759,7 +774,10 @@
     "twoFactorActivate": "활성화",
     "driveDisconnect": "연결 해제",
     "relayUrlProtocolRequired": "릴레이 URL은 http:// 또는 https://로 시작해야 합니다",
-    "cloudUrlProtocolRequired": "클라우드 URL은 http:// 또는 https://로 시작해야 합니다"
+    "cloudUrlProtocolRequired": "클라우드 URL은 http:// 또는 https://로 시작해야 합니다",
+    "coverTrafficActive": "커버 트래픽 활성화 (배터리 {{battery}}%{{charging}}).",
+    "coverTrafficPaused": "배터리 절약을 위해 커버 트래픽 일시 중지 ({{battery}}%).",
+    "chargingSuffix": ", 충전 중"
   },
   "profile": {
     "title": "프로필",

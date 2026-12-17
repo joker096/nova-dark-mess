@@ -2177,7 +2177,7 @@ const longPressTimerRef = useRef<number | null>(null);
       const signaling = callSignalingRef.current;
       if (!localFingerprint || !signaling) {
         setCallConnectionStatus('failed');
-        triggerPinnedToast('Signaling server is not configured');
+        triggerPinnedToast(t('videoCall.signalingServerNotConfigured'));
         return false;
       }
 
@@ -2186,7 +2186,7 @@ const longPressTimerRef = useRef<number | null>(null);
         privacyPrefs.turnServers.length > 0 ? privacyPrefs.turnServers : resolveTurnServers();
       if (privacyPrefs.webrtcRelayOnly && turnServers.length === 0) {
         setCallConnectionStatus('failed');
-        triggerPinnedToast('TURN is required for relay-only calls; configure it in Settings → Privacy');
+        triggerPinnedToast(t('videoCall.turnRequiredForRelayOnly'));
         return false;
       }
 
@@ -2212,7 +2212,7 @@ const longPressTimerRef = useRef<number | null>(null);
           setCallConnectionStatus(status);
         }
         if (status === 'connected') {
-          triggerPinnedToast(`${mode === 'voice' ? 'Voice' : 'Video'} call connected`);
+          triggerPinnedToast(t('videoCall.connectedCallType', { type: t(mode === 'voice' ? 'chat.voiceCall' : 'chat.videoCall') }));
         }
       });
       call.onError(() => setCallConnectionStatus('failed'));
@@ -2293,7 +2293,7 @@ const longPressTimerRef = useRef<number | null>(null);
         outgoingCallRef.current = null;
         setOutgoingCall(null);
         setIsVideoCallOpen(false);
-        triggerPinnedToast('Call declined');
+        triggerPinnedToast(t('videoCall.declinedToast'));
         return;
       }
 
@@ -2301,7 +2301,7 @@ const longPressTimerRef = useRef<number | null>(null);
         if (incomingCallRef.current?.callId === callId) {
           incomingCallRef.current = null;
           setIncomingCall(null);
-          triggerPinnedToast('Call ended');
+          triggerPinnedToast(t('videoCall.ended'));
           return;
         }
         if (outgoingCallRef.current?.callId !== callId) return;
@@ -2379,8 +2379,8 @@ const longPressTimerRef = useRef<number | null>(null);
     if (!canUseRealMedia || !targetFingerprint || !localFingerprint || !signaling) {
       triggerPinnedToast(
         isDemo === false && !signaling
-          ? 'Signaling server is not configured'
-          : 'A real peer with a verified key is required for calls',
+          ? t('videoCall.signalingServerNotConfigured')
+          : t('videoCall.verifiedPeerRequired'),
       );
       setCallConnectionStatus('failed');
       setIsVideoCallOpen(true);
@@ -2397,7 +2397,7 @@ const longPressTimerRef = useRef<number | null>(null);
     setCallMode(mode);
     setIsVideoCallOpen(true);
     setCallConnectionStatus('connecting');
-    triggerPinnedToast(`Calling ${profile.name}...`);
+    triggerPinnedToast(t('videoCall.callingContact', { name: profile.name }));
 
     void signaling.sendSignal({
       type: 'call_invite',
@@ -2419,7 +2419,7 @@ const longPressTimerRef = useRef<number | null>(null);
       setOutgoingCall(null);
       setIsVideoCallOpen(false);
       setCallConnectionStatus('failed');
-      triggerPinnedToast(`${profile.name} is unavailable`);
+      triggerPinnedToast(t('videoCall.contactUnavailable', { name: profile.name }));
     }, 30_000);
   };
 
@@ -2440,7 +2440,7 @@ const longPressTimerRef = useRef<number | null>(null);
     const participantFingerprints = [identity?.fingerprint, ...groupMembers].filter(Boolean) as string[];
 
     if (participantFingerprints.length < 2) {
-      triggerPinnedToast('Need at least 2 participants for a group call');
+      triggerPinnedToast(t('videoCall.groupMinimumParticipants'));
       return;
     }
 
@@ -2461,7 +2461,7 @@ const longPressTimerRef = useRef<number | null>(null);
       onParticipantsChange: () => {}, // State updates via manager ref
       onLocalStream: (stream) => setLocalCallStream(stream),
       onLocalScreenStream: (stream) => {}, // handled by manager
-      onError: (err) => triggerPinnedToast(`Group call error: ${err.message}`),
+      onError: (err) => triggerPinnedToast(t('videoCall.groupCallError', { message: err.message })),
     });
 
     groupCallManagerRef.current = manager;
@@ -2469,14 +2469,14 @@ const longPressTimerRef = useRef<number | null>(null);
 
     // Start the group call
     manager.start(participantFingerprints).catch((err) => {
-      triggerPinnedToast(`Failed to start group call: ${err.message}`);
+      triggerPinnedToast(t('videoCall.groupCallStartFailed', { message: err.message }));
       setGroupCallManager(null);
       groupCallManagerRef.current = null;
     });
 
     setCallMode(mode);
     setIsGroupCallOpen(true);
-    triggerPinnedToast(`Starting group ${mode} call...`);
+    triggerPinnedToast(t('videoCall.groupCallStarting', { type: t(mode === 'voice' ? 'chat.voiceCall' : 'chat.videoCall') }));
   };
 
   const handleAcceptIncomingCall = () => {
@@ -2551,7 +2551,7 @@ const longPressTimerRef = useRef<number | null>(null);
     stopActiveMediaCall();
     setIsVideoCallOpen(false);
     setIsVideoCallMinimized(false);
-    triggerPinnedToast(`${mode === 'voice' ? 'Voice' : 'Video'} call ended • ${durationFormatted}`);
+    triggerPinnedToast(t(mode === 'voice' ? 'videoCall.voiceCallEndedDuration' : 'videoCall.videoCallEndedDuration', { duration: durationFormatted }));
 
     // Add a record to chat history
     const callRecordMsg: ChatMessage = {
@@ -2571,7 +2571,7 @@ const longPressTimerRef = useRef<number | null>(null);
     groupCallManagerRef.current = null;
     setGroupCallManager(null);
     setIsGroupCallOpen(false);
-    triggerPinnedToast(`Group ${mode === 'voice' ? 'voice' : 'video'} call ended • ${durationFormatted}`);
+    triggerPinnedToast(t(mode === 'voice' ? 'videoCall.groupVoiceCallEndedDuration' : 'videoCall.groupVideoCallEndedDuration', { duration: durationFormatted }));
 
     // Add a record to chat history
     const callRecordMsg: ChatMessage = {

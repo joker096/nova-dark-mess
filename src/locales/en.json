@@ -1144,7 +1144,10 @@
     "twoFactorActivate": "Activate",
     "driveDisconnect": "Disconnect",
     "relayUrlProtocolRequired": "Relay URL must start with http:// or https://",
-    "cloudUrlProtocolRequired": "Cloud URL must start with http:// or https://"
+    "cloudUrlProtocolRequired": "Cloud URL must start with http:// or https://",
+    "coverTrafficActive": "Cover traffic active (battery {{battery}}%{{charging}}).",
+    "coverTrafficPaused": "Cover traffic paused to save battery ({{battery}}%).",
+    "chargingSuffix": ", charging"
   },
   "wallpaper": {
     "title": "Chat Wallpaper",
@@ -1230,7 +1233,22 @@
     "turnCameraOn": "Turn camera on",
     "muteMicrophone": "Mute microphone",
     "unmuteMicrophone": "Unmute microphone",
-    "hd1080p60fps": "HD 1080p · 60 fps"
+    "hd1080p60fps": "HD 1080p · 60 fps",
+    "signalingServerNotConfigured": "Signaling server is not configured",
+    "turnRequiredForRelayOnly": "TURN is required for relay-only calls; configure it in Settings → Privacy.",
+    "connectedCallType": "Connected: {{type}}",
+    "declinedToast": "Call declined",
+    "verifiedPeerRequired": "Calls require a real peer with a verified key",
+    "callingContact": "Calling {{name}}…",
+    "contactUnavailable": "{{name}} is unavailable",
+    "groupMinimumParticipants": "A group call needs at least 2 participants",
+    "groupCallError": "Group call error: {{message}}",
+    "groupCallStartFailed": "Could not start group call: {{message}}",
+    "groupCallStarting": "Starting a group call ({{type}})…",
+    "voiceCallEndedDuration": "Voice call ended · {{duration}}",
+    "videoCallEndedDuration": "Video call ended · {{duration}}",
+    "groupVoiceCallEndedDuration": "Group voice call ended · {{duration}}",
+    "groupVideoCallEndedDuration": "Group video call ended · {{duration}}"
   },
   "voiceMemo": {
     "tapToRecord": "Tap to record",

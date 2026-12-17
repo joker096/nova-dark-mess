@@ -797,7 +797,22 @@
     "turnCameraOn": "Увімкнути камеру",
     "muteMicrophone": "Вимкнути мікрофон",
     "unmuteMicrophone": "Увімкнути мікрофон",
-    "hd1080p60fps": "HD 1080p · 60 кадр/с"
+    "hd1080p60fps": "HD 1080p · 60 кадр/с",
+    "signalingServerNotConfigured": "Сервер сигналізації не налаштовано",
+    "turnRequiredForRelayOnly": "Для дзвінків лише через ретранслятор потрібен TURN; налаштуйте його в Налаштування → Приватність.",
+    "connectedCallType": "Підключено: {{type}}",
+    "declinedToast": "Виклик відхилено",
+    "verifiedPeerRequired": "Для дзвінка потрібен реальний співрозмовник із перевіреним ключем",
+    "callingContact": "Виклик {{name}}…",
+    "contactUnavailable": "{{name}} недоступний",
+    "groupMinimumParticipants": "Для групового дзвінка потрібно щонайменше двоє учасників",
+    "groupCallError": "Помилка групового дзвінка: {{message}}",
+    "groupCallStartFailed": "Не вдалося почати груповий дзвінок: {{message}}",
+    "groupCallStarting": "Починаємо груповий дзвінок ({{type}})…",
+    "voiceCallEndedDuration": "Голосовий дзвінок завершено · {{duration}}",
+    "videoCallEndedDuration": "Відеодзвінок завершено · {{duration}}",
+    "groupVoiceCallEndedDuration": "Груповий голосовий дзвінок завершено · {{duration}}",
+    "groupVideoCallEndedDuration": "Груповий відеодзвінок завершено · {{duration}}"
   },
   "wallpaper": {
     "title": "Облiйки чату",
@@ -1093,7 +1108,10 @@
     "twoFactorActivate": "Активувати",
     "driveDisconnect": "Від’єднати",
     "relayUrlProtocolRequired": "Адреса ретранслятора має починатися з http:// або https://",
-    "cloudUrlProtocolRequired": "Адреса хмари має починатися з http:// або https://"
+    "cloudUrlProtocolRequired": "Адреса хмари має починатися з http:// або https://",
+    "coverTrafficActive": "Маскувальний трафік активний (заряд батареї {{battery}}%{{charging}}).",
+    "coverTrafficPaused": "Маскувальний трафік призупинено для заощадження заряду ({{battery}}%).",
+    "chargingSuffix": ", триває заряджання"
   },
   "profile": {
     "title": "Профіль",

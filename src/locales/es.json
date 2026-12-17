@@ -567,7 +567,22 @@
     "turnCameraOn": "Encender la cámara",
     "muteMicrophone": "Silenciar el micrófono",
     "unmuteMicrophone": "Activar el micrófono",
-    "hd1080p60fps": "HD 1080p · 60 fps"
+    "hd1080p60fps": "HD 1080p · 60 fps",
+    "signalingServerNotConfigured": "El servidor de señalización no está configurado",
+    "turnRequiredForRelayOnly": "Se necesita TURN para las llamadas solo mediante retransmisión; configúralo en Ajustes → Privacidad.",
+    "connectedCallType": "Conectado: {{type}}",
+    "declinedToast": "Llamada rechazada",
+    "verifiedPeerRequired": "Las llamadas requieren un interlocutor real con una clave verificada",
+    "callingContact": "Llamando a {{name}}…",
+    "contactUnavailable": "{{name}} no está disponible",
+    "groupMinimumParticipants": "Una llamada grupal necesita al menos 2 participantes",
+    "groupCallError": "Error en la llamada grupal: {{message}}",
+    "groupCallStartFailed": "No se pudo iniciar la llamada grupal: {{message}}",
+    "groupCallStarting": "Iniciando una llamada grupal ({{type}})…",
+    "voiceCallEndedDuration": "Llamada de voz finalizada · {{duration}}",
+    "videoCallEndedDuration": "Videollamada finalizada · {{duration}}",
+    "groupVoiceCallEndedDuration": "Llamada grupal de voz finalizada · {{duration}}",
+    "groupVideoCallEndedDuration": "Videollamada grupal finalizada · {{duration}}"
   },
   "wallpaper": {
     "title": "Fondo de chat",
@@ -863,7 +878,10 @@
     "twoFactorActivate": "Activar",
     "driveDisconnect": "Desconectar",
     "relayUrlProtocolRequired": "La URL del relay debe comenzar con http:// o https://",
-    "cloudUrlProtocolRequired": "La URL de la nube debe comenzar con http:// o https://"
+    "cloudUrlProtocolRequired": "La URL de la nube debe comenzar con http:// o https://",
+    "coverTrafficActive": "El tráfico de cobertura está activo (batería {{battery}}%{{charging}}).",
+    "coverTrafficPaused": "El tráfico de cobertura está en pausa para ahorrar batería ({{battery}}%).",
+    "chargingSuffix": ", cargando"
   },
   "profile": {
     "title": "Perfil",

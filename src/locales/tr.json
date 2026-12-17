@@ -566,7 +566,22 @@
     "turnCameraOn": "Kamerayı aç",
     "muteMicrophone": "Mikrofonu sessize al",
     "unmuteMicrophone": "Mikrofonun sesini aç",
-    "hd1080p60fps": "HD 1080p · 60 fps"
+    "hd1080p60fps": "HD 1080p · 60 fps",
+    "signalingServerNotConfigured": "Sinyalleşme sunucusu yapılandırılmamış",
+    "turnRequiredForRelayOnly": "Yalnızca aktarıcı üzerinden yapılan aramalar için TURN gerekir; Ayarlar → Gizlilik bölümünden yapılandırın.",
+    "connectedCallType": "Bağlandı: {{type}}",
+    "declinedToast": "Arama reddedildi",
+    "verifiedPeerRequired": "Aramalar, doğrulanmış anahtara sahip gerçek bir eş gerektirir",
+    "callingContact": "{{name}} aranıyor…",
+    "contactUnavailable": "{{name}} şu anda kullanılamıyor",
+    "groupMinimumParticipants": "Grup araması için en az 2 katılımcı gerekir",
+    "groupCallError": "Grup araması hatası: {{message}}",
+    "groupCallStartFailed": "Grup araması başlatılamadı: {{message}}",
+    "groupCallStarting": "Grup araması başlatılıyor ({{type}})…",
+    "voiceCallEndedDuration": "Sesli arama sona erdi · {{duration}}",
+    "videoCallEndedDuration": "Görüntülü arama sona erdi · {{duration}}",
+    "groupVoiceCallEndedDuration": "Grup sesli araması sona erdi · {{duration}}",
+    "groupVideoCallEndedDuration": "Grup görüntülü araması sona erdi · {{duration}}"
   },
   "wallpaper": {
     "title": "Sohbet duvar kağıdı",
@@ -862,7 +877,10 @@
     "twoFactorActivate": "Etkinleştir",
     "driveDisconnect": "Bağlantıyı kes",
     "relayUrlProtocolRequired": "Aktarma URL'si http:// veya https:// ile başlamalıdır",
-    "cloudUrlProtocolRequired": "Bulut URL'si http:// veya https:// ile başlamalıdır"
+    "cloudUrlProtocolRequired": "Bulut URL'si http:// veya https:// ile başlamalıdır",
+    "coverTrafficActive": "Örtü trafiği etkin (pil {{battery}}%{{charging}}).",
+    "coverTrafficPaused": "Pil tasarrufu için örtü trafiği duraklatıldı ({{battery}}%).",
+    "chargingSuffix": ", şarj oluyor"
   },
   "profile": {
     "title": "Profil",

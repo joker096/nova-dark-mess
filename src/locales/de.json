@@ -566,7 +566,22 @@
     "turnCameraOn": "Kamera einschalten",
     "muteMicrophone": "Mikrofon stummschalten",
     "unmuteMicrophone": "Mikrofon-Stummschaltung aufheben",
-    "hd1080p60fps": "HD 1080p · 60 fps"
+    "hd1080p60fps": "HD 1080p · 60 fps",
+    "signalingServerNotConfigured": "Signalisierungsserver ist nicht konfiguriert",
+    "turnRequiredForRelayOnly": "Für reine Relay-Anrufe ist TURN erforderlich; richte es unter Einstellungen → Datenschutz ein.",
+    "connectedCallType": "Verbunden: {{type}}",
+    "declinedToast": "Anruf abgelehnt",
+    "verifiedPeerRequired": "Für Anrufe ist ein echter Gesprächspartner mit verifiziertem Schlüssel erforderlich",
+    "callingContact": "Rufe {{name}} an…",
+    "contactUnavailable": "{{name}} ist nicht erreichbar",
+    "groupMinimumParticipants": "Ein Gruppenanruf benötigt mindestens 2 Teilnehmende",
+    "groupCallError": "Fehler beim Gruppenanruf: {{message}}",
+    "groupCallStartFailed": "Gruppenanruf konnte nicht gestartet werden: {{message}}",
+    "groupCallStarting": "Gruppenanruf wird gestartet ({{type}})…",
+    "voiceCallEndedDuration": "Sprachanruf beendet · {{duration}}",
+    "videoCallEndedDuration": "Videoanruf beendet · {{duration}}",
+    "groupVoiceCallEndedDuration": "Gruppen-Sprachanruf beendet · {{duration}}",
+    "groupVideoCallEndedDuration": "Gruppen-Videoanruf beendet · {{duration}}"
   },
   "wallpaper": {
     "title": "Chat-Hintergrund",
@@ -862,7 +877,10 @@
     "twoFactorActivate": "Aktivieren",
     "driveDisconnect": "Trennen",
     "relayUrlProtocolRequired": "Die Relay-URL muss mit http:// oder https:// beginnen",
-    "cloudUrlProtocolRequired": "Die Cloud-URL muss mit http:// oder https:// beginnen"
+    "cloudUrlProtocolRequired": "Die Cloud-URL muss mit http:// oder https:// beginnen",
+    "coverTrafficActive": "Tarnverkehr aktiv (Akku {{battery}}%{{charging}}).",
+    "coverTrafficPaused": "Tarnverkehr pausiert, um Akku zu sparen ({{battery}}%).",
+    "chargingSuffix": ", wird geladen"
   },
   "profile": {
     "title": "Profil",

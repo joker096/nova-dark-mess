@@ -566,7 +566,22 @@
     "turnCameraOn": "Nyalakan kamera",
     "muteMicrophone": "Bisukan mikrofon",
     "unmuteMicrophone": "Aktifkan suara mikrofon",
-    "hd1080p60fps": "HD 1080p · 60 fps"
+    "hd1080p60fps": "HD 1080p · 60 fps",
+    "signalingServerNotConfigured": "Server pensinyalan belum dikonfigurasi",
+    "turnRequiredForRelayOnly": "TURN diperlukan untuk panggilan yang hanya menggunakan relay; atur di Pengaturan → Privasi.",
+    "connectedCallType": "Terhubung: {{type}}",
+    "declinedToast": "Panggilan ditolak",
+    "verifiedPeerRequired": "Panggilan memerlukan peer nyata dengan kunci terverifikasi",
+    "callingContact": "Menelepon {{name}}…",
+    "contactUnavailable": "{{name}} tidak tersedia",
+    "groupMinimumParticipants": "Panggilan grup memerlukan setidaknya 2 peserta",
+    "groupCallError": "Kesalahan panggilan grup: {{message}}",
+    "groupCallStartFailed": "Panggilan grup gagal dimulai: {{message}}",
+    "groupCallStarting": "Memulai panggilan grup ({{type}})…",
+    "voiceCallEndedDuration": "Panggilan suara berakhir · {{duration}}",
+    "videoCallEndedDuration": "Panggilan video berakhir · {{duration}}",
+    "groupVoiceCallEndedDuration": "Panggilan suara grup berakhir · {{duration}}",
+    "groupVideoCallEndedDuration": "Panggilan video grup berakhir · {{duration}}"
   },
   "wallpaper": {
     "title": "Wallpaper obrolan",
@@ -862,7 +877,10 @@
     "twoFactorActivate": "Aktifkan",
     "driveDisconnect": "Putuskan koneksi",
     "relayUrlProtocolRequired": "URL relay harus diawali http:// atau https://",
-    "cloudUrlProtocolRequired": "URL cloud harus diawali http:// atau https://"
+    "cloudUrlProtocolRequired": "URL cloud harus diawali http:// atau https://",
+    "coverTrafficActive": "Lalu lintas penyamaran aktif (baterai {{battery}}%{{charging}}).",
+    "coverTrafficPaused": "Lalu lintas penyamaran dijeda untuk menghemat baterai ({{battery}}%).",
+    "chargingSuffix": ", mengisi daya"
   },
   "profile": {
     "title": "Profil",

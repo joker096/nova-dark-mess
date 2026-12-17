@@ -463,7 +463,22 @@
     "turnCameraOn": "Accendi la fotocamera",
     "muteMicrophone": "Disattiva il microfono",
     "unmuteMicrophone": "Riattiva il microfono",
-    "hd1080p60fps": "HD 1080p · 60 fps"
+    "hd1080p60fps": "HD 1080p · 60 fps",
+    "signalingServerNotConfigured": "Il server di segnalazione non è configurato",
+    "turnRequiredForRelayOnly": "TURN è necessario per le chiamate solo tramite relay; configuralo in Impostazioni → Privacy.",
+    "connectedCallType": "Connesso: {{type}}",
+    "declinedToast": "Chiamata rifiutata",
+    "verifiedPeerRequired": "Per le chiamate è necessario un peer reale con una chiave verificata",
+    "callingContact": "Chiamata a {{name}}…",
+    "contactUnavailable": "{{name}} non è disponibile",
+    "groupMinimumParticipants": "Una chiamata di gruppo richiede almeno 2 partecipanti",
+    "groupCallError": "Errore nella chiamata di gruppo: {{message}}",
+    "groupCallStartFailed": "Impossibile avviare la chiamata di gruppo: {{message}}",
+    "groupCallStarting": "Avvio di una chiamata di gruppo ({{type}})…",
+    "voiceCallEndedDuration": "Chiamata vocale terminata · {{duration}}",
+    "videoCallEndedDuration": "Videochiamata terminata · {{duration}}",
+    "groupVoiceCallEndedDuration": "Chiamata vocale di gruppo terminata · {{duration}}",
+    "groupVideoCallEndedDuration": "Videochiamata di gruppo terminata · {{duration}}"
   },
   "wallpaper": {
     "title": "Sfondo della chat",
@@ -759,7 +774,10 @@
     "twoFactorActivate": "Attiva",
     "driveDisconnect": "Disconnetti",
     "relayUrlProtocolRequired": "L'URL del relay deve iniziare con http:// o https://",
-    "cloudUrlProtocolRequired": "L'URL cloud deve iniziare con http:// o https://"
+    "cloudUrlProtocolRequired": "L'URL cloud deve iniziare con http:// o https://",
+    "coverTrafficActive": "Il traffico di copertura è attivo (batteria {{battery}}%{{charging}}).",
+    "coverTrafficPaused": "Il traffico di copertura è in pausa per risparmiare batteria ({{battery}}%).",
+    "chargingSuffix": ", in carica"
   },
   "profile": {
     "title": "Profilo",

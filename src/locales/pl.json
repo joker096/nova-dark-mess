@@ -463,7 +463,22 @@
     "turnCameraOn": "Włącz kamerę",
     "muteMicrophone": "Wycisz mikrofon",
     "unmuteMicrophone": "Włącz mikrofon",
-    "hd1080p60fps": "HD 1080p · 60 kl./s"
+    "hd1080p60fps": "HD 1080p · 60 kl./s",
+    "signalingServerNotConfigured": "Serwer sygnalizacyjny nie jest skonfigurowany",
+    "turnRequiredForRelayOnly": "Połączenia wyłącznie przez relay wymagają TURN; skonfiguruj go w Ustawienia → Prywatność.",
+    "connectedCallType": "Połączono: {{type}}",
+    "declinedToast": "Odrzucono połączenie",
+    "verifiedPeerRequired": "Połączenia wymagają rzeczywistego peera ze zweryfikowanym kluczem",
+    "callingContact": "Dzwonienie do {{name}}…",
+    "contactUnavailable": "{{name}} jest niedostępny",
+    "groupMinimumParticipants": "Połączenie grupowe wymaga co najmniej 2 uczestników",
+    "groupCallError": "Błąd połączenia grupowego: {{message}}",
+    "groupCallStartFailed": "Nie udało się rozpocząć połączenia grupowego: {{message}}",
+    "groupCallStarting": "Rozpoczynanie połączenia grupowego ({{type}})…",
+    "voiceCallEndedDuration": "Połączenie głosowe zakończone · {{duration}}",
+    "videoCallEndedDuration": "Połączenie wideo zakończone · {{duration}}",
+    "groupVoiceCallEndedDuration": "Grupowe połączenie głosowe zakończone · {{duration}}",
+    "groupVideoCallEndedDuration": "Grupowe połączenie wideo zakończone · {{duration}}"
   },
   "wallpaper": {
     "title": "Tapeta czatu",
@@ -759,7 +774,10 @@
     "twoFactorActivate": "Aktywuj",
     "driveDisconnect": "Rozłącz",
     "relayUrlProtocolRequired": "Adres URL przekaźnika musi zaczynać się od http:// lub https://",
-    "cloudUrlProtocolRequired": "Adres URL chmury musi zaczynać się od http:// lub https://"
+    "cloudUrlProtocolRequired": "Adres URL chmury musi zaczynać się od http:// lub https://",
+    "coverTrafficActive": "Ruch maskujący aktywny (bateria {{battery}}%{{charging}}).",
+    "coverTrafficPaused": "Ruch maskujący wstrzymany, aby oszczędzać baterię ({{battery}}%).",
+    "chargingSuffix": ", ładowanie"
   },
   "profile": {
     "title": "Profil",

@@ -463,7 +463,22 @@
     "turnCameraOn": "कैमरा चालू करें",
     "muteMicrophone": "माइक्रोफ़ोन म्यूट करें",
     "unmuteMicrophone": "माइक्रोफ़ोन अनम्यूट करें",
-    "hd1080p60fps": "HD 1080p · 60 fps"
+    "hd1080p60fps": "HD 1080p · 60 fps",
+    "signalingServerNotConfigured": "सिग्नलिंग सर्वर कॉन्फ़िगर नहीं है",
+    "turnRequiredForRelayOnly": "केवल रिले वाले कॉल के लिए TURN ज़रूरी है; इसे सेटिंग्स → गोपनीयता में कॉन्फ़िगर करें।",
+    "connectedCallType": "कनेक्टेड: {{type}}",
+    "declinedToast": "कॉल अस्वीकार की गई",
+    "verifiedPeerRequired": "कॉल के लिए सत्यापित कुंजी वाला वास्तविक पीयर आवश्यक है",
+    "callingContact": "{{name}} को कॉल किया जा रहा है…",
+    "contactUnavailable": "{{name}} उपलब्ध नहीं हैं",
+    "groupMinimumParticipants": "ग्रुप कॉल के लिए कम-से-कम 2 प्रतिभागी चाहिए",
+    "groupCallError": "ग्रुप कॉल में त्रुटि: {{message}}",
+    "groupCallStartFailed": "ग्रुप कॉल शुरू नहीं हो सकी: {{message}}",
+    "groupCallStarting": "ग्रुप कॉल शुरू हो रही है ({{type}})…",
+    "voiceCallEndedDuration": "वॉइस कॉल समाप्त · {{duration}}",
+    "videoCallEndedDuration": "वीडियो कॉल समाप्त · {{duration}}",
+    "groupVoiceCallEndedDuration": "ग्रुप वॉइस कॉल समाप्त · {{duration}}",
+    "groupVideoCallEndedDuration": "ग्रुप वीडियो कॉल समाप्त · {{duration}}"
   },
   "wallpaper": {
     "title": "चैट वॉलपेपर",
@@ -759,7 +774,10 @@
     "twoFactorActivate": "सक्रिय करें",
     "driveDisconnect": "डिस्कनेक्ट करें",
     "relayUrlProtocolRequired": "रिले URL http:// या https:// से शुरू होना चाहिए",
-    "cloudUrlProtocolRequired": "क्लाउड URL http:// या https:// से शुरू होना चाहिए"
+    "cloudUrlProtocolRequired": "क्लाउड URL http:// या https:// से शुरू होना चाहिए",
+    "coverTrafficActive": "कवर ट्रैफ़िक सक्रिय (बैटरी {{battery}}%{{charging}})।",
+    "coverTrafficPaused": "बैटरी बचाने के लिए कवर ट्रैफ़िक रुका हुआ है ({{battery}}%)।",
+    "chargingSuffix": ", चार्ज हो रहा है"
   },
   "profile": {
     "title": "प्रोफाइल",

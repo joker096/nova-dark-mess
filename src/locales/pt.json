@@ -463,7 +463,22 @@
     "turnCameraOn": "Ligar câmera",
     "muteMicrophone": "Silenciar microfone",
     "unmuteMicrophone": "Ativar microfone",
-    "hd1080p60fps": "HD 1080p · 60 fps"
+    "hd1080p60fps": "HD 1080p · 60 fps",
+    "signalingServerNotConfigured": "O servidor de sinalização não está configurado",
+    "turnRequiredForRelayOnly": "TURN é necessário para chamadas apenas por retransmissão; configure em Configurações → Privacidade.",
+    "connectedCallType": "Conectado: {{type}}",
+    "declinedToast": "Chamada recusada",
+    "verifiedPeerRequired": "As chamadas exigem um contato real com uma chave verificada",
+    "callingContact": "Chamando {{name}}…",
+    "contactUnavailable": "{{name}} está indisponível",
+    "groupMinimumParticipants": "Uma chamada em grupo precisa de pelo menos 2 participantes",
+    "groupCallError": "Erro na chamada em grupo: {{message}}",
+    "groupCallStartFailed": "Não foi possível iniciar a chamada em grupo: {{message}}",
+    "groupCallStarting": "Iniciando uma chamada em grupo ({{type}})…",
+    "voiceCallEndedDuration": "Chamada de voz encerrada · {{duration}}",
+    "videoCallEndedDuration": "Chamada de vídeo encerrada · {{duration}}",
+    "groupVoiceCallEndedDuration": "Chamada de voz em grupo encerrada · {{duration}}",
+    "groupVideoCallEndedDuration": "Chamada de vídeo em grupo encerrada · {{duration}}"
   },
   "wallpaper": {
     "title": "Papel de parede de bate-papo",
@@ -759,7 +774,10 @@
     "twoFactorActivate": "Ativar",
     "driveDisconnect": "Desconectar",
     "relayUrlProtocolRequired": "A URL do relay deve começar com http:// ou https://",
-    "cloudUrlProtocolRequired": "A URL da nuvem deve começar com http:// ou https://"
+    "cloudUrlProtocolRequired": "A URL da nuvem deve começar com http:// ou https://",
+    "coverTrafficActive": "Tráfego de cobertura ativo (bateria {{battery}}%{{charging}}).",
+    "coverTrafficPaused": "Tráfego de cobertura pausado para poupar bateria ({{battery}}%).",
+    "chargingSuffix": ", carregando"
   },
   "profile": {
     "title": "Perfil",

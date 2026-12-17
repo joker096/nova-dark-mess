@@ -839,7 +839,22 @@
     "turnCameraOn": "Включить камеру",
     "muteMicrophone": "Выключить микрофон",
     "unmuteMicrophone": "Включить микрофон",
-    "hd1080p60fps": "HD 1080p · 60 кадр/с"
+    "hd1080p60fps": "HD 1080p · 60 кадр/с",
+    "signalingServerNotConfigured": "Сигнальный сервер не настроен",
+    "turnRequiredForRelayOnly": "Для звонков только через ретранслятор требуется TURN; настройте его в Настройки → Приватность.",
+    "connectedCallType": "Подключено: {{type}}",
+    "declinedToast": "Звонок отклонён",
+    "verifiedPeerRequired": "Для звонка нужен реальный собеседник с проверенным ключом",
+    "callingContact": "Вызов {{name}}…",
+    "contactUnavailable": "{{name}} недоступен",
+    "groupMinimumParticipants": "Для группового звонка нужно не менее двух участников",
+    "groupCallError": "Ошибка группового звонка: {{message}}",
+    "groupCallStartFailed": "Не удалось начать групповой звонок: {{message}}",
+    "groupCallStarting": "Запуск группового звонка ({{type}})…",
+    "voiceCallEndedDuration": "Голосовой звонок завершён · {{duration}}",
+    "videoCallEndedDuration": "Видеозвонок завершён · {{duration}}",
+    "groupVoiceCallEndedDuration": "Групповой голосовой звонок завершён · {{duration}}",
+    "groupVideoCallEndedDuration": "Групповой видеозвонок завершён · {{duration}}"
   },
   "wallpaper": {
     "title": "Обои чата",
@@ -1135,7 +1150,10 @@
     "twoFactorActivate": "Активировать",
     "driveDisconnect": "Отключить",
     "relayUrlProtocolRequired": "Адрес ретранслятора должен начинаться с http:// или https://",
-    "cloudUrlProtocolRequired": "Адрес облака должен начинаться с http:// или https://"
+    "cloudUrlProtocolRequired": "Адрес облака должен начинаться с http:// или https://",
+    "coverTrafficActive": "Маскирующий трафик активен (заряд батареи {{battery}}%{{charging}}).",
+    "coverTrafficPaused": "Маскирующий трафик приостановлен для экономии заряда ({{battery}}%).",
+    "chargingSuffix": ", идёт зарядка"
   },
   "profile": {
     "title": "Профиль",

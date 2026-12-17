@@ -463,7 +463,22 @@
     "turnCameraOn": "Camera inschakelen",
     "muteMicrophone": "Microfoon dempen",
     "unmuteMicrophone": "Microfoon dempen opheffen",
-    "hd1080p60fps": "HD 1080p · 60 fps"
+    "hd1080p60fps": "HD 1080p · 60 fps",
+    "signalingServerNotConfigured": "De signaleringsserver is niet ingesteld",
+    "turnRequiredForRelayOnly": "TURN is vereist voor oproepen die alleen via een relay lopen; stel dit in via Instellingen → Privacy.",
+    "connectedCallType": "Verbonden: {{type}}",
+    "declinedToast": "Oproep geweigerd",
+    "verifiedPeerRequired": "Oproepen vereisen een echte peer met een geverifieerde sleutel",
+    "callingContact": "{{name}} bellen…",
+    "contactUnavailable": "{{name}} is niet beschikbaar",
+    "groupMinimumParticipants": "Een groepsoproep vereist minimaal 2 deelnemers",
+    "groupCallError": "Fout bij groepsoproep: {{message}}",
+    "groupCallStartFailed": "Groepsoproep starten mislukt: {{message}}",
+    "groupCallStarting": "Groepsoproep starten ({{type}})…",
+    "voiceCallEndedDuration": "Spraakoproep beëindigd · {{duration}}",
+    "videoCallEndedDuration": "Video-oproep beëindigd · {{duration}}",
+    "groupVoiceCallEndedDuration": "Groepsspraakoproep beëindigd · {{duration}}",
+    "groupVideoCallEndedDuration": "Groepsvideo-oproep beëindigd · {{duration}}"
   },
   "wallpaper": {
     "title": "Chat-achtergrond",
@@ -759,7 +774,10 @@
     "twoFactorActivate": "Activeren",
     "driveDisconnect": "Verbinding verbreken",
     "relayUrlProtocolRequired": "De relay-URL moet beginnen met http:// of https://",
-    "cloudUrlProtocolRequired": "De cloud-URL moet beginnen met http:// of https://"
+    "cloudUrlProtocolRequired": "De cloud-URL moet beginnen met http:// of https://",
+    "coverTrafficActive": "Coververkeer actief (batterij {{battery}}%{{charging}}).",
+    "coverTrafficPaused": "Coververkeer gepauzeerd om batterij te besparen ({{battery}}%).",
+    "chargingSuffix": ", wordt opgeladen"
   },
   "profile": {
     "title": "Profiel",

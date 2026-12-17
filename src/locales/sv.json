@@ -463,7 +463,22 @@
     "turnCameraOn": "Sätt på kameran",
     "muteMicrophone": "Stäng av mikrofonen",
     "unmuteMicrophone": "Sätt på mikrofonen",
-    "hd1080p60fps": "HD 1080p · 60 fps"
+    "hd1080p60fps": "HD 1080p · 60 fps",
+    "signalingServerNotConfigured": "Signaleringsservern är inte konfigurerad",
+    "turnRequiredForRelayOnly": "TURN krävs för samtal som endast går via relä; konfigurera det under Inställningar → Sekretess.",
+    "connectedCallType": "Ansluten: {{type}}",
+    "declinedToast": "Samtalet avböjdes",
+    "verifiedPeerRequired": "Samtal kräver en riktig motpart med en verifierad nyckel",
+    "callingContact": "Ringer {{name}}…",
+    "contactUnavailable": "{{name}} är inte tillgänglig",
+    "groupMinimumParticipants": "Ett gruppsamtal kräver minst 2 deltagare",
+    "groupCallError": "Fel i gruppsamtal: {{message}}",
+    "groupCallStartFailed": "Det gick inte att starta gruppsamtalet: {{message}}",
+    "groupCallStarting": "Startar ett gruppsamtal ({{type}})…",
+    "voiceCallEndedDuration": "Röstsamtalet avslutades · {{duration}}",
+    "videoCallEndedDuration": "Videosamtalet avslutades · {{duration}}",
+    "groupVoiceCallEndedDuration": "Gruppens röstsamtal avslutades · {{duration}}",
+    "groupVideoCallEndedDuration": "Gruppens videosamtal avslutades · {{duration}}"
   },
   "wallpaper": {
     "title": "Chattbakgrund",
@@ -759,7 +774,10 @@
     "twoFactorActivate": "Aktivera",
     "driveDisconnect": "Koppla från",
     "relayUrlProtocolRequired": "Relay-URL:en måste börja med http:// eller https://",
-    "cloudUrlProtocolRequired": "Moln-URL:en måste börja med http:// eller https://"
+    "cloudUrlProtocolRequired": "Moln-URL:en måste börja med http:// eller https://",
+    "coverTrafficActive": "Täcktrafik aktiv (batteri {{battery}}%{{charging}}).",
+    "coverTrafficPaused": "Täcktrafik pausad för att spara batteri ({{battery}}%).",
+    "chargingSuffix": ", laddar"
   },
   "profile": {
     "title": "Profil",
