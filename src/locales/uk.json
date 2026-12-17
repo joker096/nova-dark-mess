@@ -1565,7 +1565,9 @@
     "blocked": "Заблоковано: {{count}}",
     "e2eeRouting": "Маршрутизація mesh з E2EE",
     "dhtDiscoveryActive": "Виявлення вузлів DHT активне",
-    "online": "MESH У МЕРЕЖІ"
+    "online": "MESH У МЕРЕЖІ",
+    "relaying": "Ретрансляція",
+    "connecting": "Підключення"
   },
   "app": {
     "name": "Mess&Anger",
