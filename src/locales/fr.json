@@ -1278,7 +1278,28 @@
     },
     "insertMode": "Insert, don't send",
     "insertModeHint": "Touchez un autocollant pour l’insérer dans le champ de texte au lieu de l’envoyer",
-    "packs": "Packs d’autocollants",
+    "packs": {
+      "animalsMemes": {
+        "name": "Animaux et mèmes",
+        "description": "Animaux mignons et visages de mèmes"
+      },
+      "basicEmotions": {
+        "name": "Émotions de base",
+        "description": "Expressions faciales essentielles"
+      },
+      "holidays": {
+        "name": "Fêtes",
+        "description": "Thèmes festifs et saisonniers"
+      },
+      "reactions": {
+        "name": "Réactions",
+        "description": "Réactions avec gestes de la main"
+      },
+      "workIt": {
+        "name": "Travail et informatique",
+        "description": "Technologie, bureau et productivité"
+      }
+    },
     "gifResults": "Résultats de recherche GIF",
     "noGifsFound": "Aucun GIF trouvé pour « {query} »",
     "noGifsCategory": "Aucun GIF dans cette catégorie",
