@@ -25,7 +25,8 @@
       "siteId": "Site-ID",
       "pubkey": "Openbare sleutel",
       "snippet": "Fragment insluiten",
-      "dnd": "Niet storen"
+      "dnd": "Niet storen",
+      "defaultGreeting": "Hallo! Waarmee kan ik je helpen?"
     },
     "actionCloseThread": "Discussie sluiten",
     "actionBlockGuest": "Gast blokkeren",
