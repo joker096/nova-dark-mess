@@ -1557,7 +1557,9 @@
     "blocked": "{{count}} blockiert",
     "e2eeRouting": "E2EE-Mesh-Routing",
     "dhtDiscoveryActive": "DHT-Erkennung aktiv",
-    "online": "MESH ONLINE"
+    "online": "MESH ONLINE",
+    "relaying": "Leitet weiter",
+    "connecting": "Verbindet"
   },
   "app": {
     "name": "Mess&Anger",
