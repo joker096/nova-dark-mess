@@ -151,7 +151,11 @@
       },
       "echo": {
         "name": "Eko-bot",
-        "description": "Skickar tillbaka varje meddelande. /start visar tangentbordet."
+        "description": "Skickar tillbaka varje meddelande. /start visar tangentbordet.",
+        "commands": {
+          "start": "Visa Echo-tangentbordet",
+          "help": "Vad kan den här boten göra?"
+        }
       }
     }
   },
