@@ -329,7 +329,9 @@
     "noGifsCategory": "No GIFs in this category",
     "configureGiphy": "Configure Giphy API Key",
     "configureTenor": "Configure Tenor API Key",
-    "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)"
+    "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)",
+    "clearSearch": "Sticker-Suche leeren",
+    "clearGifSearch": "GIF-Suche leeren"
   },
   "poll": {
     "title": "Umfrage",
@@ -918,7 +920,11 @@
     "viewAvatar": "Profilfoto ansehen",
     "noFiles": "Keine geteilten Dateien",
     "noLinks": "Keine geteilten Links",
-    "noVoice": "Keine Sprachnachrichten"
+    "noVoice": "Keine Sprachnachrichten",
+    "qrCode": "QR-Code",
+    "qrUnavailable": "QR-Code nicht verfügbar. Schließen und erneut versuchen.",
+    "scanToAdd": "Scanne den Code, um {{nickname}} zu deinen Kontakten hinzuzufügen",
+    "qrHeading": "QR-Code für {{name}}"
   },
   "stories": {
     "title": "Geschichten",
@@ -1142,7 +1148,11 @@
     "openDirectChat": "Persönlichen Chat öffnen",
     "fileUnavailableOnDevice": "Datei ist auf diesem Gerät nicht verfügbar",
     "jumpToLatest": "Zur neuesten Nachricht springen",
-    "clickToJump": "Zum Springen klicken"
+    "clickToJump": "Zum Springen klicken",
+    "insertEmoji": "{{emoji}} einfügen",
+    "selectionActions": "Aktionen zur Textauswahl",
+    "messagesSelected": "{{count}} Nachrichten ausgewählt",
+    "tapMessagesToSelect": "Tippe auf Nachrichten, um sie auszuwählen oder abzuwählen"
   },
   "analytics": {
     "title": "Analysten-Dashboard",
