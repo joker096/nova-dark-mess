@@ -946,7 +946,9 @@
     "deviceLinkCopyReplyManually": "Copy the reply code manually",
     "deviceLinkCopyReply": "Copy reply code",
     "deviceLinkSyncHistory": "Sync history stream",
-    "compareSafetyNumber": "Compare this safety number with your contact:"
+    "compareSafetyNumber": "Compare this safety number with your contact:",
+    "safetyMatch": "Match",
+    "safetyMismatch": "Mismatch"
   },
   "settings": {
     "biometricUnlock": "Fingerprint unlock",
