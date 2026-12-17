@@ -1439,7 +1439,10 @@
     "photos": "Fotos",
     "videos": "Vídeos",
     "noResults": "Nenhum resultado encontrado",
-    "quickActions": "Ações rápidas"
+    "quickActions": "Ações rápidas",
+    "spam": "Spam",
+    "harassment": "Assédio",
+    "illegalContent": "Conteúdo ilegal"
   },
   "meshMap": {
     "title": "Mapa de malha",
