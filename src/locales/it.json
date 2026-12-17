@@ -445,7 +445,8 @@
     "stopScreenShare": "Interrompi condivisione schermo",
     "videoFilterCurrent": "Filtro video (attuale: {{filter}})",
     "ipHiddenViaRelay": "IP nascosto tramite relay TURN",
-    "directP2pIpVisible": "P2P diretto (IP visibile)"
+    "directP2pIpVisible": "P2P diretto (IP visibile)",
+    "screenSharing": "Condivisione schermo"
   },
   "wallpaper": {
     "title": "Sfondo della chat",
