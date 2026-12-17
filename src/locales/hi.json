@@ -624,7 +624,19 @@
     "driveRefreshBackups": "बैकअप रीफ़्रेश करें",
     "driveBackups": "बैकअप",
     "driveRestore": "बैकअप पुनर्स्थापित करें",
-    "driveNoBackups": "अभी तक कोई बैकअप नहीं है"
+    "driveNoBackups": "अभी तक कोई बैकअप नहीं है",
+    "driveConnectSuccess": "Google Drive सफलतापूर्वक कनेक्ट हुआ",
+    "driveConnectError": "कनेक्ट करने में विफल: {{error}}",
+    "driveDisconnectSuccess": "Google Drive डिस्कनेक्ट हुआ",
+    "driveDisconnectError": "डिस्कनेक्ट करने में विफल: {{error}}",
+    "driveBackupSuccess": "बैकअप सफलतापूर्वक अपलोड हुआ",
+    "driveBackupError": "बैकअप विफल: {{error}}",
+    "driveRefreshSuccess": "बैकअप सूची रीफ़्रेश हुई",
+    "driveRefreshError": "रीफ़्रेश विफल: {{error}}",
+    "driveRestoreSuccess": "बैकअप पुनर्स्थापित हुआ",
+    "driveRestoreError": "पुनर्स्थापना विफल: {{error}}",
+    "driveDeleteSuccess": "बैकअप हटाया गया",
+    "driveDeleteError": "हटाने में विफल: {{error}}"
   },
   "profile": {
     "title": "प्रोफाइल",
