@@ -557,6 +557,8 @@ export default function App() {
     setOpenBotsOnSettings(true);
     setIsSettingsOpen(true);
   }, []);
+  const handleBotsOpenHandled = useCallback(() => setOpenBotsOnSettings(false), []);
+  const handleBotInstallHandled = useCallback(() => setPendingBotInstall(null), []);
   const [pendingInvite, setPendingInvite] = useState<{ chatId: string; groupName: string } | null>(
     null,
   );
@@ -1072,7 +1074,7 @@ export default function App() {
             onOpenProfile={() => openProfile(account.id)}
             onOpenAnonymous={() => navigate('anonymous')}
             onOpenSettings={() => setIsSettingsOpen(true)}
-            onOpenBots={openBotDirectory}
+            onOpenBots={botsEnabled ? openBotDirectory : undefined}
             pinEnabled={pinEnabled}
             onVerifyPin={verifyPin}
             activeChatId={activeChatId}
@@ -1295,18 +1297,20 @@ export default function App() {
           </NovaTooltip>
 
           {/* Bots entry */}
-          <NovaTooltip label={t('bot.title')}>
-            <button
-              type="button"
-              data-testid="desktop-open-bots"
-              aria-label={t('bot.title')}
-              onClick={openBotDirectory}
-              className="w-11 h-11 rounded-2xl text-[var(--text-secondary)] hover:text-[var(--nova-accent-color)] hover:bg-[var(--bg-surface-2)] flex items-center justify-center transition cursor-pointer"
-              title={t('bot.title')}
-            >
-              <Bot className="w-5 h-5" />
-            </button>
-          </NovaTooltip>
+          {botsEnabled && (
+            <NovaTooltip label={t('bot.title')}>
+              <button
+                type="button"
+                data-testid="desktop-open-bots"
+                aria-label={t('bot.title')}
+                onClick={openBotDirectory}
+                className="w-11 h-11 rounded-2xl text-[var(--text-secondary)] hover:text-[var(--nova-accent-color)] hover:bg-[var(--bg-surface-2)] flex items-center justify-center transition cursor-pointer"
+                title={t('bot.title')}
+              >
+                <Bot className="w-5 h-5" />
+              </button>
+            </NovaTooltip>
+          )}
 
           {/* Folders tab */}
           <button
@@ -1378,7 +1382,7 @@ export default function App() {
           onOpenProfile={() => openProfile(account.id)}
           onOpenAnonymous={() => navigate('anonymous')}
           onOpenSettings={() => setIsSettingsOpen(true)}
-          onOpenBots={openBotDirectory}
+          onOpenBots={botsEnabled ? openBotDirectory : undefined}
           pinEnabled={pinEnabled}
           onVerifyPin={verifyPin}
           activeChatId={activeChatId}
@@ -1511,9 +1515,9 @@ export default function App() {
           onOpenSites={openSites}
           getBotSession={botsEnabled ? getBotSession : undefined}
           openBotsOnOpen={openBotsOnSettings}
-          onBotsOpenHandled={() => setOpenBotsOnSettings(false)}
+          onBotsOpenHandled={handleBotsOpenHandled}
           pendingBotInstall={pendingBotInstall}
-          onBotInstallHandled={() => setPendingBotInstall(null)}
+          onBotInstallHandled={handleBotInstallHandled}
           onOpenBotChat={(botId) => {
             setIsSettingsOpen(false);
             setOpenBotsOnSettings(false);
