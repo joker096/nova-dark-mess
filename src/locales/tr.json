@@ -1017,7 +1017,14 @@
     "userTyping": "{{name}} yazıyor",
     "selectDeselectHint": "Seçmek veya seçimi kaldırmak için mesajlara dokunun",
     "attachmentReadyToSend": "Mesajınızla birlikte gönderilmeye hazır",
-    "thread": "Konu dizisi"
+    "thread": "Konu dizisi",
+    "sharedMediaSummary": "{{name}} ile {{count}} fotoğraf ve video",
+    "filterMediaPlaceholder": "Açıklama veya mesaja göre filtrele…",
+    "noMediaFound": "Medya bulunamadı",
+    "noMediaMatches": "“{{query}}” için eşleşme bulunamadı",
+    "sharedMediaEmptyHint": "Bu konuşmada paylaşılan fotoğraf ve videolar burada görünecek",
+    "mediaItemCount": "Toplam: {{count}}",
+    "openMedia": "{{type}} {{index}} öğesini aç: {{caption}}"
   },
   "analytics": {
     "title": "Analitik Paneli",
@@ -1423,7 +1430,9 @@
     "navigate": "← → gezin",
     "scrollToZoom": "Yakınlaştırmak için kaydırın",
     "doubleClickReset": "Sıfırlamak için çift tıklayın",
-    "escapeClose": "Esc ile kapat"
+    "escapeClose": "Esc ile kapat",
+    "photos": "Fotoğraflar",
+    "videos": "Videolar"
   },
   "meshMap": {
     "title": "Mesh Haritası",
