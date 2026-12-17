@@ -1278,7 +1278,28 @@
     },
     "insertMode": "Invoegen, niet verzenden",
     "insertModeHint": "Tik op een sticker om deze in het tekstveld te plaatsen in plaats van te verzenden",
-    "packs": "Stickerpakketten",
+    "packs": {
+      "animalsMemes": {
+        "name": "Dieren & memes",
+        "description": "Schattige dieren en memegezichten"
+      },
+      "basicEmotions": {
+        "name": "Basisemoties",
+        "description": "Belangrijke gezichtsuitdrukkingen"
+      },
+      "holidays": {
+        "name": "Feestdagen",
+        "description": "Feestelijke en seizoensgebonden thema's"
+      },
+      "reactions": {
+        "name": "Reacties",
+        "description": "Reacties met handgebaren"
+      },
+      "workIt": {
+        "name": "Werk & IT",
+        "description": "Technologie, kantoor en productiviteit"
+      }
+    },
     "gifResults": "GIF-zoekresultaten",
     "noGifsFound": "Geen GIF's gevonden voor \"{query}\"",
     "noGifsCategory": "Geen GIF's in deze categorie",
