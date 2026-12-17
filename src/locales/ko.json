@@ -379,7 +379,8 @@
     "stopAndPreview": "Stop and preview",
     "sendNow": "Send now",
     "recordingFailed": "Voice recording failed",
-    "microphoneUnavailable": "Microphone unavailable"
+    "microphoneUnavailable": "Microphone unavailable",
+    "reRecord": "음성 메시지 다시 녹음"
   },
   "videoCall": {
     "title": "영상통화",
@@ -402,7 +403,9 @@
     "addParticipant": "참가자 추가",
     "screenShare": "화면 공유",
     "record": "기록",
-    "stopRecording": "녹음 중지"
+    "stopRecording": "녹음 중지",
+    "connectionFailed": "연결 실패",
+    "cameraPreview": "카메라 미리보기"
   },
   "wallpaper": {
     "title": "채팅 배경화면",
