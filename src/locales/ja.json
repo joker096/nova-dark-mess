@@ -1049,7 +1049,14 @@
     "insertEmoji": "{{emoji}} を挿入",
     "selectionActions": "テキスト選択の操作",
     "messagesSelected": "{{count}} 件のメッセージを選択",
-    "tapMessagesToSelect": "メッセージをタップして選択または選択解除"
+    "tapMessagesToSelect": "メッセージをタップして選択または選択解除",
+    "searchWord": "単語：",
+    "matchPosition": "{{total}} 件中 {{current}} 件目",
+    "filteredView": "フィルター表示",
+    "conversationStream": "会話のストリーム内",
+    "sendNow": "今すぐ送信",
+    "sentScheduledNow": "予約メッセージを今すぐ送信しました",
+    "scheduledMessagesCancelled": "予約メッセージをキャンセルしました"
   },
   "analytics": {
     "title": "分析ダッシュボード",
