@@ -113,7 +113,8 @@
     "continueInstall": "इंस्टॉलेशन जारी रखें",
     "localDefaultName": "स्थानीय बॉट",
     "commands": "बॉट कमांड",
-    "savePermissions": "अनुमतियाँ सहेजें"
+    "savePermissions": "अनुमतियाँ सहेजें",
+    "callbackAction": "भेजता है: {{action}}"
   },
   "moderation": {
     "title": "मॉडरेशन और अपील",
