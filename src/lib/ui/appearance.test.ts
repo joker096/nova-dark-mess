@@ -3,6 +3,12 @@ import {
   ACCENT_COLORS,
   applyAccentColor,
   APP_THEME_KEY,
+  applyFontSize,
+  DEFAULT_FONT_SCALE,
+  FONT_SCALE_KEY,
+  normalizeFontScale,
+  readFontScale,
+  saveFontScale,
   FAB_SIDE_EVENT,
   FAB_SIDE_KEY,
   isFabSide,
@@ -88,5 +94,31 @@ describe('one-handed FAB side preference', () => {
     expect(isFabSide('right')).toBe(true);
     expect(isFabSide('centre')).toBe(false);
     expect(isFabSide(undefined)).toBe(false);
+  });
+});
+
+
+describe('adjustable text scale preference', () => {
+  afterEach(() => {
+    localStorage.clear();
+    document.documentElement.style.fontSize = '';
+    document.documentElement.style.removeProperty('--nova-font-scale');
+  });
+
+  it('defaults to 100%, rounds to 5% steps, and clamps the supported range', () => {
+    expect(DEFAULT_FONT_SCALE).toBe(100);
+    expect(readFontScale()).toBe(100);
+    saveFontScale(128);
+    expect(localStorage.getItem(FONT_SCALE_KEY)).toBe('130');
+    expect(readFontScale()).toBe(130);
+    expect(normalizeFontScale(40)).toBe(100);
+    expect(normalizeFontScale(220)).toBe(150);
+    expect(normalizeFontScale(Number.NaN)).toBe(100);
+  });
+
+  it('applies the text scale on top of the legacy font-size preset', () => {
+    applyFontSize('medium', 125);
+    expect(document.documentElement.style.fontSize).toBe('20px');
+    expect(document.documentElement.style.getPropertyValue('--nova-font-scale')).toBe('1.25');
   });
 });
