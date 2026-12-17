@@ -995,7 +995,18 @@
     "backupImportFailed": "Не удалось импортировать резервную копию",
     "totpSecretMissing": "Секрет TOTP недоступен",
     "twoFactorActivated": "Двухфакторная аутентификация включена",
-    "invalidTotpCode": "Неверный код аутентификации"
+    "invalidTotpCode": "Неверный код аутентификации",
+    "exportPassphraseHint": "Введите парольную фразу для шифрования резервной копии.",
+    "importPassphraseHint": "Выберите файл .nova-backup и введите парольную фразу для восстановления.",
+    "cloudBlobReady": "Облачная копия готова ({{size}} КБ)",
+    "cloudEndpointOptional": "Адрес облачного хранилища (необязательно)",
+    "bearerTokenOptional": "Токен Bearer (необязательно, хранится только в памяти)",
+    "bearerToken": "Токен Bearer",
+    "cloudBackupPrivacyNote": "В облако загружается только зашифрованный файл .nova-backup. Ключи остаются на этом устройстве.",
+    "downloading": "Загрузка…",
+    "downloadFromCloud": "Скачать из облака",
+    "backupUploadedInstead": "Резервная копия будет загружена в облако, а не сохранена локально.",
+    "processing": "Обработка…"
   },
   "profile": {
     "title": "Профиль",
