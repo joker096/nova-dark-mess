@@ -1175,7 +1175,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                               onClick={(e) => { e.stopPropagation(); handleArchiveToggle(chat.id); resetSwipe(); }}
                               className="w-10 h-10 rounded-full bg-blue-500/20 hover:bg-blue-500/30 flex items-center justify-center text-blue-400 transition cursor-pointer"
                               aria-label={archivedChatIds.has(chat.id) ? t('actions.unarchive') : t('actions.archive')}
-                              title={archivedChatIds.has(chat.id) ? 'Unarchive' : 'Archive'}
+                              title={archivedChatIds.has(chat.id) ? t('actions.unarchive') : t('actions.archive')}
                             >
                               <Archive className={`w-4 h-4 ${archivedChatIds.has(chat.id) ? 'rotate-180' : ''}`} />
                             </button>
