@@ -329,7 +329,9 @@
     "noGifsCategory": "No GIFs in this category",
     "configureGiphy": "Configure Giphy API Key",
     "configureTenor": "Configure Tenor API Key",
-    "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)"
+    "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)",
+    "clearSearch": "مسح البحث عن الملصقات",
+    "clearGifSearch": "مسح البحث عن صور GIF"
   },
   "poll": {
     "title": "استطلاع",
@@ -922,7 +924,11 @@
     "viewAvatar": "عرض صورة الملف الشخصي",
     "noFiles": "لا توجد ملفات مشتركة",
     "noLinks": "لا توجد روابط مشتركة",
-    "noVoice": "لا توجد رسائل صوتية"
+    "noVoice": "لا توجد رسائل صوتية",
+    "qrCode": "رمز QR",
+    "qrUnavailable": "رمز QR غير متاح. أغلق وحاول مرة أخرى.",
+    "scanToAdd": "امسح لإضافة {{nickname}} إلى قائمة جهات الاتصال",
+    "qrHeading": "رمز QR الخاص بـ {{name}}"
   },
   "stories": {
     "title": "القصص",
@@ -1146,7 +1152,11 @@
     "openDirectChat": "فتح محادثة شخصية",
     "fileUnavailableOnDevice": "الملف غير متاح على هذا الجهاز",
     "jumpToLatest": "الانتقال إلى أحدث رسالة",
-    "clickToJump": "انقر للانتقال"
+    "clickToJump": "انقر للانتقال",
+    "insertEmoji": "إدراج {{emoji}}",
+    "selectionActions": "إجراءات تحديد النص",
+    "messagesSelected": "تم تحديد {{count}} رسالة",
+    "tapMessagesToSelect": "اضغط على الرسائل لتحديدها أو إلغاء تحديدها"
   },
   "analytics": {
     "title": "لوحة التحليلات",
