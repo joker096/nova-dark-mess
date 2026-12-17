@@ -558,7 +558,11 @@
     "vivid": "鲜艳",
     "savedBrowser": "在浏览器会话间保存",
     "resetDefault": "恢复默认设置",
-    "locked": "已锁定"
+    "locked": "已锁定",
+    "livePreview": "实时预览",
+    "active": "已启用",
+    "sampleIncoming": "听起来不错，我们晚上七点见！",
+    "sampleOutgoing": "说定了！到时见 🙌"
   },
   "settings": {
     "biometricUnlock": "指纹解锁",
