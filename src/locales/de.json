@@ -1688,7 +1688,8 @@
     "illegalContent": "Illegale Inhalte",
     "messages": "Nachrichten",
     "sticker": "Sticker",
-    "unknown": "Unbekannt"
+    "unknown": "Unbekannt",
+    "chat": "Chat"
   },
   "meshMap": {
     "title": "Mesh-Karte",
