@@ -1721,5 +1721,17 @@
   },
   "linkPreview": {
     "remove": "लिंक पूर्वावलोकन हटाएँ"
+  },
+  "audio": {
+    "clickToSeek": "आगे बढ़ने के लिए क्लिक करें",
+    "playbackSpeed": "प्लेबैक गति"
+  },
+  "media": {
+    "download": "मीडिया डाउनलोड करें",
+    "copyUrl": "मीडिया URL कॉपी करें",
+    "closeViewer": "व्यूअर बंद करें",
+    "previous": "पिछला मीडिया",
+    "next": "अगला मीडिया",
+    "viewInChat": "चैट में देखें"
   }
 }
