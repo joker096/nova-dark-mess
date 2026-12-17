@@ -624,7 +624,19 @@
     "driveRefreshBackups": "バックアップを更新",
     "driveBackups": "バックアップ",
     "driveRestore": "バックアップを復元",
-    "driveNoBackups": "バックアップはまだありません"
+    "driveNoBackups": "バックアップはまだありません",
+    "driveConnectSuccess": "Google ドライブに接続しました",
+    "driveConnectError": "接続に失敗しました：{{error}}",
+    "driveDisconnectSuccess": "Google ドライブを切断しました",
+    "driveDisconnectError": "切断に失敗しました：{{error}}",
+    "driveBackupSuccess": "バックアップをアップロードしました",
+    "driveBackupError": "バックアップに失敗しました：{{error}}",
+    "driveRefreshSuccess": "バックアップ一覧を更新しました",
+    "driveRefreshError": "更新に失敗しました：{{error}}",
+    "driveRestoreSuccess": "バックアップを復元しました",
+    "driveRestoreError": "復元に失敗しました：{{error}}",
+    "driveDeleteSuccess": "バックアップを削除しました",
+    "driveDeleteError": "削除に失敗しました：{{error}}"
   },
   "profile": {
     "title": "プロフィール",
