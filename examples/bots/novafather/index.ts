@@ -18,9 +18,32 @@
 
 import type { BotContext, BotModule, InstalledBot } from '../../../src/lib/bots/runtime';
 import { novafatherManifest } from './manifest';
-import { getNovaFatherOperationErrorText, getNovaFatherUiText as ui } from './uiTranslations';
+import { getNovaFatherOperationErrorText, getNovaFatherUiText } from './uiTranslations';
+
 
 export const manifest = novafatherManifest;
+
+function escapeHtmlText(value: string): string {
+  const replacements: Record<string, string> = {
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  };
+  return value.replace(/[&<>"']/g, character => replacements[character]);
+}
+
+function ui(
+  key: Parameters<typeof getNovaFatherUiText>[0],
+  language: string,
+  values: Record<string, string> = {},
+): string {
+  const safeValues = Object.fromEntries(
+    Object.entries(values).map(([name, value]) => [name, escapeHtmlText(String(value))]),
+  );
+  return getNovaFatherUiText(key, language, safeValues);
+}
 
 interface BotConfig {
   name: string;
@@ -124,14 +147,19 @@ function getPermissionLabel(permission: BotPermissionName, lang: string): string
   return ui(keys[permission], lang);
 }
 
-function formatBotInfo(bot: InstalledBot, lang: string = 'en'): string {
+export function formatBotInfo(bot: InstalledBot, lang: string = 'en'): string {
   const perms = bot.grantedPermissions.map(permission => getPermissionLabel(permission, lang)).join(', ') || '—';
-  return `🤖 <b>${getLocalizedBotName(bot, lang)}</b> (@${bot.manifest.username})
-<b>${ui('infoId', lang)}:</b> ${bot.manifest.id}
+  const name = escapeHtmlText(getLocalizedBotName(bot, lang));
+  const username = escapeHtmlText(bot.manifest.username);
+  const id = escapeHtmlText(bot.manifest.id);
+  const description = escapeHtmlText(getLocalizedBotDescription(bot, lang));
+  const created = escapeHtmlText(new Date(bot.installedAt).toLocaleString(lang));
+  return `🤖 <b>${name}</b> (@${username})
+<b>${ui('infoId', lang)}:</b> ${id}
 <b>${ui('infoStatus', lang)}:</b> ${bot.enabled ? `✅ ${ui('enabled', lang)}` : `❌ ${ui('disabled', lang)}`}
 <b>${ui('infoPermissions', lang)}:</b> ${perms}
-<b>${ui('infoDescription', lang)}:</b> ${getLocalizedBotDescription(bot, lang)}
-<b>${ui('infoCreated', lang)}:</b> ${new Date(bot.installedAt).toLocaleString(lang)}`;
+<b>${ui('infoDescription', lang)}:</b> ${description}
+<b>${ui('infoCreated', lang)}:</b> ${created}`;
 }
 
 function formatHelp(lang: string = 'en'): string { return ui('helpText', lang); }
