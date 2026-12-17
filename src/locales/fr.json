@@ -1359,7 +1359,9 @@
     "replyingTo": "Réponse à",
     "post": "publication",
     "adminDemoted": "Administrateur de chaîne supprimé",
-    "adminAdded": "Administrateur de chaîne ajouté"
+    "adminAdded": "Administrateur de chaîne ajouté",
+    "notificationsEnabled": "Notifications de la chaîne activées",
+    "notificationsDisabled": "Notifications de la chaîne désactivées"
   },
   "schedule": {
     "title": "Heure de publication",
