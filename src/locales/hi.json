@@ -887,7 +887,9 @@
     "deviceLinkCopyReplyManually": "जवाबी कोड मैन्युअल रूप से कॉपी करें",
     "deviceLinkCopyReply": "जवाबी कोड कॉपी करें",
     "deviceLinkSyncHistory": "इतिहास सिंक करें",
-    "compareSafetyNumber": "इस सुरक्षा नंबर की तुलना अपने संपर्क के नंबर से करें:"
+    "compareSafetyNumber": "इस सुरक्षा नंबर की तुलना अपने संपर्क के नंबर से करें:",
+    "safetyMatch": "मेल खाता है",
+    "safetyMismatch": "मेल नहीं खाता"
   },
   "stories": {
     "title": "कहानियां",
