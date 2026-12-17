@@ -1778,7 +1778,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-6 animate-in fade-in"
         >
           <div className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-3xl p-6 text-center max-w-xs w-full shadow-2xl space-y-4">
-            <h3 className="font-bold text-lg text-[var(--nova-text-primary)]">Safety number</h3>
+            <h3 className="font-bold text-lg text-[var(--nova-text-primary)]">{t('profile.safetyNumber')}</h3>
             <div className="bg-[var(--nova-on-accent)] p-4 rounded-2xl inline-block shadow-inner flex items-center justify-center">
               {safetyQrUrl ? (
                 <img src={safetyQrUrl} alt="Safety QR" className="w-44 h-44 rounded-lg" />
@@ -1796,7 +1796,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 data-testid="safety-compare-input"
                 value={peerSafetyInput}
                 onChange={(e) => setPeerSafetyInput(e.target.value)}
-                placeholder="Paste contact safety number"
+                placeholder={t('profile.safetyNumber')}
                 className="w-full rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] px-3 py-2 text-xs text-[var(--nova-text-primary)] placeholder-[var(--fixed-white-30)] focus:border-[var(--nova-accent-color)]/60 focus:outline-none"
               />
               {peerSafetyInput.trim() && (
@@ -1896,7 +1896,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   value={deviceLinkReplyInput}
                   onChange={(e) => setDeviceLinkReplyInput(e.target.value)}
                   placeholder="nova://device-link-response?…"
-                  aria-label="Device link reply"
+                  aria-label={t('profile.linkDevice')}
                   className="w-full px-3 py-2 bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl text-[12px] text-[var(--nova-text-primary)] placeholder:text-[var(--nova-text-muted)] outline-none focus:border-[var(--nova-accent-color)]/60"
                 />
                 <button
@@ -1972,7 +1972,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   value={deviceLinkOfferInput}
                   onChange={(e) => setDeviceLinkOfferInput(e.target.value)}
                   placeholder="nova://device-link?…"
-                  aria-label="Device link offer"
+                  aria-label={t('profile.linkDevice')}
                   rows={3}
                   className="w-full px-3 py-2 bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl text-[12px] text-[var(--nova-text-primary)] placeholder:text-[var(--nova-text-muted)] outline-none focus:border-[var(--nova-accent-color)]/60 resize-none"
                 />
