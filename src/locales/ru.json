@@ -825,7 +825,20 @@
     "videoFilterCurrent": "Видеоэффект (сейчас: {{filter}})",
     "ipHiddenViaRelay": "IP скрыт через TURN-ретранслятор",
     "directP2pIpVisible": "Прямое P2P-соединение (IP виден)",
-    "screenSharing": "Демонстрация экрана"
+    "screenSharing": "Демонстрация экрана",
+    "hdAudio": "HD-аудио",
+    "hd1080p": "HD-видео 1080p",
+    "micOn": "Микрофон включён",
+    "micMuted": "Микрофон выключен",
+    "voiceUnavailable": "Голосовой звонок недоступен",
+    "videoUnavailable": "Видеозвонок недоступен",
+    "ringing": "Вызов…",
+    "connectedHdAudio": "Подключено · HD-аудио",
+    "connectedHdAudioVideo": "Подключено · HD-аудио и видео",
+    "turnCameraOff": "Выключить камеру",
+    "turnCameraOn": "Включить камеру",
+    "muteMicrophone": "Выключить микрофон",
+    "unmuteMicrophone": "Включить микрофон"
   },
   "wallpaper": {
     "title": "Обои чата",
@@ -1764,7 +1777,9 @@
   },
   "audio": {
     "clickToSeek": "Нажмите, чтобы перейти к фрагменту",
-    "playbackSpeed": "Скорость воспроизведения"
+    "playbackSpeed": "Скорость воспроизведения",
+    "pauseVoiceMessage": "Приостановить голосовое сообщение",
+    "playVoiceMessage": "Воспроизвести голосовое сообщение"
   },
   "media": {
     "download": "Скачать медиафайл",

@@ -552,7 +552,20 @@
     "videoFilterCurrent": "Filter video (saat ini: {{filter}})",
     "ipHiddenViaRelay": "IP disembunyikan melalui relay TURN",
     "directP2pIpVisible": "P2P langsung (IP terlihat)",
-    "screenSharing": "Berbagi layar"
+    "screenSharing": "Berbagi layar",
+    "hdAudio": "Audio HD",
+    "hd1080p": "Video HD 1080p",
+    "micOn": "Mikrofon aktif",
+    "micMuted": "Mikrofon dibisukan",
+    "voiceUnavailable": "Panggilan suara tidak tersedia",
+    "videoUnavailable": "Panggilan video tidak tersedia",
+    "ringing": "Memanggil…",
+    "connectedHdAudio": "Terhubung · audio HD",
+    "connectedHdAudioVideo": "Terhubung · audio dan video HD",
+    "turnCameraOff": "Matikan kamera",
+    "turnCameraOn": "Nyalakan kamera",
+    "muteMicrophone": "Bisukan mikrofon",
+    "unmuteMicrophone": "Aktifkan suara mikrofon"
   },
   "wallpaper": {
     "title": "Wallpaper obrolan",
@@ -1758,7 +1771,9 @@
   },
   "audio": {
     "clickToSeek": "Klik untuk mencari",
-    "playbackSpeed": "Kecepatan pemutaran"
+    "playbackSpeed": "Kecepatan pemutaran",
+    "pauseVoiceMessage": "Jeda pesan suara",
+    "playVoiceMessage": "Putar pesan suara"
   },
   "media": {
     "download": "Unduh media",

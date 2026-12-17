@@ -289,7 +289,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
               {name.split(' ')[0]}
             </p>
             <p className="text-[8px] text-[var(--nova-text-primary)]/60 leading-none">
-              {isVoiceCall ? 'HD Audio' : 'HD 1080p'}
+              {isVoiceCall ? t('videoCall.hdAudio') : t('videoCall.hd1080p')}
             </p>
           </div>
 
@@ -465,7 +465,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
               ) : account.avatar ? (
                 <LazyMedia
                   src={account.avatar}
-                  alt="You"
+                  alt={t('common.you')}
                   eager
                   className={`w-full h-full object-cover transition-transform duration-300 ${
                     cameraFacing === 'back' ? 'scale-x-[-1]' : ''
@@ -485,7 +485,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
 
               {/* Camera facing label */}
               <div className="absolute bottom-1 left-1.5 bg-[var(--nova-canvas)]/60 px-1 py-0.5 rounded text-[8px] font-mono text-[var(--nova-text-primary)]/80">
-                {cameraFacing === 'front' ? 'Front' : 'Back 0.5x'}
+                {cameraFacing === 'front' ? t('videoCall.frontCamera') : `${t('videoCall.rearCamera')} · 0.5×`}
               </div>
 
               {/* Quick Flip button on hover/tap */}
@@ -508,7 +508,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
               </div>
               <span className="text-[10px] font-semibold text-[var(--nova-text-primary)]/70">{t('videoCall.cameraOff')}</span>
               <span className="text-[8px] text-[var(--nova-text-primary)]/40 mt-0.5">
-                {isMicOn ? 'Mic on' : 'Mic muted'}
+                {isMicOn ? t('videoCall.micOn') : t('videoCall.micMuted')}
               </span>
             </div>
           )}
@@ -537,13 +537,13 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
           <p className="text-xs text-[var(--nova-text-primary)]/70 font-medium drop-shadow-sm">
             {callStatus === 'failed'
               ? isVoiceCall
-                ? 'Voice call unavailable'
-                : 'Video call unavailable'
+                ? t('videoCall.voiceUnavailable')
+                : t('videoCall.videoUnavailable')
               : callStatus === 'connecting'
-                ? 'Ringing...'
+                ? t('videoCall.ringing')
                 : isVoiceCall
-                  ? 'Connected • HD Audio'
-                  : 'Connected • HD Audio & Video'}
+                  ? t('videoCall.connectedHdAudio')
+                  : t('videoCall.connectedHdAudioVideo')}
           </p>
         </div>
 
@@ -561,7 +561,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
                   ? 'bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)]'
                   : 'bg-red-500/25 border border-red-500/50 text-red-400 hover:bg-red-500/35'
               }`}
-              title={isCameraOn ? 'Turn camera off' : 'Turn camera on'}
+              title={isCameraOn ? t('videoCall.turnCameraOff') : t('videoCall.turnCameraOn')}
             >
               {isCameraOn ? (
                 <Video className="w-5 h-5" />
@@ -582,7 +582,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
                 ? 'bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)]'
                 : 'bg-red-500/25 border border-red-500/50 text-red-400 hover:bg-red-500/35'
             }`}
-            title={isMicOn ? 'Mute microphone' : 'Unmute microphone'}
+            title={isMicOn ? t('videoCall.muteMicrophone') : t('videoCall.unmuteMicrophone')}
           >
             {isMicOn ? (
               <Mic className="w-5 h-5" />
@@ -621,7 +621,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
                 ? 'bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)]'
                 : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-muted)]/40'
             }`}
-            title={isSpeakerOn ? 'Mute speaker' : 'Enable speaker'}
+            title={isSpeakerOn ? t('videoCall.muteSpeaker') : t('videoCall.enableSpeaker')}
           >
             {isSpeakerOn ? (
               <Volume2 className="w-5 h-5" />
@@ -642,7 +642,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
                   ? 'bg-[var(--nova-accent-color)] text-[var(--nova-text-primary)] shadow-md shadow-[var(--nova-accent-color)]/40'
                   : 'bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)]'
               }`}
-              title={`Video Filter (Current: ${activeFilter})`}
+              title={t('videoCall.videoFilterCurrent', { filter: activeFilter })}
             >
               <Sparkles className="w-5 h-5" />
             </button>
@@ -655,7 +655,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
               handleHangUp();
             }}
             className="w-13 h-13 rounded-full bg-gradient-to-tr from-[var(--danger)] to-[#98653f] hover:from-[#dc2626] hover:to-[#b77a4b] text-[var(--nova-text-primary)] flex items-center justify-center shadow-xl shadow-red-600/40 active:scale-90 transition-all cursor-pointer ml-1"
-            title={isVoiceCall ? 'End Voice Call' : 'End Video Call'}
+            title={t('videoCall.endCall')}
           >
             <PhoneOff className="w-6 h-6 stroke-[2.4]" />
           </button>

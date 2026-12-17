@@ -556,7 +556,20 @@
     "videoFilterCurrent": "مرشح الفيديو (الحالي: {{filter}})",
     "ipHiddenViaRelay": "عنوان IP مخفي عبر مرحّل TURN",
     "directP2pIpVisible": "اتصال P2P مباشر (عنوان IP ظاهر)",
-    "screenSharing": "مشاركة الشاشة"
+    "screenSharing": "مشاركة الشاشة",
+    "hdAudio": "صوت عالي الدقة",
+    "hd1080p": "فيديو عالي الدقة 1080p",
+    "micOn": "الميكروفون يعمل",
+    "micMuted": "الميكروفون مكتوم",
+    "voiceUnavailable": "المكالمة الصوتية غير متاحة",
+    "videoUnavailable": "مكالمة الفيديو غير متاحة",
+    "ringing": "جارٍ الاتصال…",
+    "connectedHdAudio": "متصل · صوت عالي الدقة",
+    "connectedHdAudioVideo": "متصل · صوت وفيديو عاليَا الدقة",
+    "turnCameraOff": "إيقاف الكاميرا",
+    "turnCameraOn": "تشغيل الكاميرا",
+    "muteMicrophone": "كتم الميكروفون",
+    "unmuteMicrophone": "إلغاء كتم الميكروفون"
   },
   "wallpaper": {
     "title": "خلفية المحادثة",
@@ -1770,7 +1783,9 @@
   },
   "audio": {
     "clickToSeek": "انقر للانتقال",
-    "playbackSpeed": "سرعة التشغيل"
+    "playbackSpeed": "سرعة التشغيل",
+    "pauseVoiceMessage": "إيقاف الرسالة الصوتية مؤقتًا",
+    "playVoiceMessage": "تشغيل الرسالة الصوتية"
   },
   "media": {
     "download": "تنزيل الوسائط",

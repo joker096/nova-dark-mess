@@ -449,7 +449,20 @@
     "videoFilterCurrent": "वीडियो फ़िल्टर (वर्तमान: {{filter}})",
     "ipHiddenViaRelay": "TURN रिले के माध्यम से IP छिपा है",
     "directP2pIpVisible": "सीधा P2P (IP दिखाई देता है)",
-    "screenSharing": "स्क्रीन शेयरिंग"
+    "screenSharing": "स्क्रीन शेयरिंग",
+    "hdAudio": "HD ऑडियो",
+    "hd1080p": "HD 1080p वीडियो",
+    "micOn": "माइक चालू",
+    "micMuted": "माइक म्यूट है",
+    "voiceUnavailable": "वॉइस कॉल उपलब्ध नहीं है",
+    "videoUnavailable": "वीडियो कॉल उपलब्ध नहीं है",
+    "ringing": "कॉल हो रही है…",
+    "connectedHdAudio": "कनेक्टेड · HD ऑडियो",
+    "connectedHdAudioVideo": "कनेक्टेड · HD ऑडियो और वीडियो",
+    "turnCameraOff": "कैमरा बंद करें",
+    "turnCameraOn": "कैमरा चालू करें",
+    "muteMicrophone": "माइक्रोफ़ोन म्यूट करें",
+    "unmuteMicrophone": "माइक्रोफ़ोन अनम्यूट करें"
   },
   "wallpaper": {
     "title": "चैट वॉलपेपर",
@@ -1751,7 +1764,9 @@
   },
   "audio": {
     "clickToSeek": "आगे बढ़ने के लिए क्लिक करें",
-    "playbackSpeed": "प्लेबैक गति"
+    "playbackSpeed": "प्लेबैक गति",
+    "pauseVoiceMessage": "वॉइस संदेश रोकें",
+    "playVoiceMessage": "वॉइस संदेश चलाएँ"
   },
   "media": {
     "download": "मीडिया डाउनलोड करें",

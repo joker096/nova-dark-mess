@@ -553,7 +553,20 @@
     "videoFilterCurrent": "Filtro de vídeo (actual: {{filter}})",
     "ipHiddenViaRelay": "IP oculta mediante retransmisión TURN",
     "directP2pIpVisible": "P2P directo (IP visible)",
-    "screenSharing": "Compartir pantalla"
+    "screenSharing": "Compartir pantalla",
+    "hdAudio": "Audio HD",
+    "hd1080p": "Vídeo HD 1080p",
+    "micOn": "Micrófono activado",
+    "micMuted": "Micrófono silenciado",
+    "voiceUnavailable": "Llamada de voz no disponible",
+    "videoUnavailable": "Videollamada no disponible",
+    "ringing": "Llamando…",
+    "connectedHdAudio": "Conectado · audio HD",
+    "connectedHdAudioVideo": "Conectado · audio y vídeo HD",
+    "turnCameraOff": "Apagar la cámara",
+    "turnCameraOn": "Encender la cámara",
+    "muteMicrophone": "Silenciar el micrófono",
+    "unmuteMicrophone": "Activar el micrófono"
   },
   "wallpaper": {
     "title": "Fondo de chat",
@@ -1761,7 +1774,9 @@
   },
   "audio": {
     "clickToSeek": "Haz clic para buscar",
-    "playbackSpeed": "Velocidad de reproducción"
+    "playbackSpeed": "Velocidad de reproducción",
+    "pauseVoiceMessage": "Pausar mensaje de voz",
+    "playVoiceMessage": "Reproducir mensaje de voz"
   },
   "media": {
     "download": "Descargar contenido",

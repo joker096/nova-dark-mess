@@ -449,7 +449,20 @@
     "videoFilterCurrent": "Filtre vidéo (actuel : {{filter}})",
     "ipHiddenViaRelay": "IP masquée via relais TURN",
     "directP2pIpVisible": "P2P direct (IP visible)",
-    "screenSharing": "Partage d’écran"
+    "screenSharing": "Partage d’écran",
+    "hdAudio": "Audio HD",
+    "hd1080p": "Vidéo HD 1080p",
+    "micOn": "Micro activé",
+    "micMuted": "Micro coupé",
+    "voiceUnavailable": "Appel audio indisponible",
+    "videoUnavailable": "Appel vidéo indisponible",
+    "ringing": "Appel en cours…",
+    "connectedHdAudio": "Connecté · audio HD",
+    "connectedHdAudioVideo": "Connecté · audio et vidéo HD",
+    "turnCameraOff": "Désactiver la caméra",
+    "turnCameraOn": "Activer la caméra",
+    "muteMicrophone": "Couper le micro",
+    "unmuteMicrophone": "Réactiver le micro"
   },
   "wallpaper": {
     "title": "Fond d'écran de discussion",
@@ -1751,7 +1764,9 @@
   },
   "audio": {
     "clickToSeek": "Cliquer pour avancer",
-    "playbackSpeed": "Vitesse de lecture"
+    "playbackSpeed": "Vitesse de lecture",
+    "pauseVoiceMessage": "Mettre en pause le message vocal",
+    "playVoiceMessage": "Lire le message vocal"
   },
   "media": {
     "download": "Télécharger le média",

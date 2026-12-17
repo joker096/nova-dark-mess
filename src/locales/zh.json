@@ -449,7 +449,20 @@
     "videoFilterCurrent": "视频滤镜（当前：{{filter}}）",
     "ipHiddenViaRelay": "通过 TURN 中继隐藏 IP",
     "directP2pIpVisible": "直接 P2P（IP 可见）",
-    "screenSharing": "屏幕共享"
+    "screenSharing": "屏幕共享",
+    "hdAudio": "高清音频",
+    "hd1080p": "高清视频 1080p",
+    "micOn": "麦克风已开启",
+    "micMuted": "麦克风已静音",
+    "voiceUnavailable": "语音通话不可用",
+    "videoUnavailable": "视频通话不可用",
+    "ringing": "正在呼叫…",
+    "connectedHdAudio": "已连接 · 高清音频",
+    "connectedHdAudioVideo": "已连接 · 高清音频和视频",
+    "turnCameraOff": "关闭摄像头",
+    "turnCameraOn": "开启摄像头",
+    "muteMicrophone": "静音麦克风",
+    "unmuteMicrophone": "取消麦克风静音"
   },
   "wallpaper": {
     "title": "聊天壁纸",
@@ -1751,7 +1764,9 @@
   },
   "audio": {
     "clickToSeek": "点击跳转",
-    "playbackSpeed": "播放速度"
+    "playbackSpeed": "播放速度",
+    "pauseVoiceMessage": "暂停语音消息",
+    "playVoiceMessage": "播放语音消息"
   },
   "media": {
     "download": "下载媒体",

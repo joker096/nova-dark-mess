@@ -552,7 +552,20 @@
     "videoFilterCurrent": "Video filtresi (şu an: {{filter}})",
     "ipHiddenViaRelay": "IP TURN aktarımıyla gizleniyor",
     "directP2pIpVisible": "Doğrudan P2P (IP görünür)",
-    "screenSharing": "Ekran paylaşımı"
+    "screenSharing": "Ekran paylaşımı",
+    "hdAudio": "HD ses",
+    "hd1080p": "HD 1080p video",
+    "micOn": "Mikrofon açık",
+    "micMuted": "Mikrofon sessizde",
+    "voiceUnavailable": "Sesli arama kullanılamıyor",
+    "videoUnavailable": "Görüntülü arama kullanılamıyor",
+    "ringing": "Aranıyor…",
+    "connectedHdAudio": "Bağlandı · HD ses",
+    "connectedHdAudioVideo": "Bağlandı · HD ses ve görüntü",
+    "turnCameraOff": "Kamerayı kapat",
+    "turnCameraOn": "Kamerayı aç",
+    "muteMicrophone": "Mikrofonu sessize al",
+    "unmuteMicrophone": "Mikrofonun sesini aç"
   },
   "wallpaper": {
     "title": "Sohbet duvar kağıdı",
@@ -1758,7 +1771,9 @@
   },
   "audio": {
     "clickToSeek": "Atlamak için tıklayın",
-    "playbackSpeed": "Oynatma hızı"
+    "playbackSpeed": "Oynatma hızı",
+    "pauseVoiceMessage": "Sesli mesajı duraklat",
+    "playVoiceMessage": "Sesli mesajı oynat"
   },
   "media": {
     "download": "Medyayı indir",

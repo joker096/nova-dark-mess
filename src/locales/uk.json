@@ -783,7 +783,20 @@
     "videoFilterCurrent": "Відеофільтр (поточний: {{filter}})",
     "ipHiddenViaRelay": "IP приховано через TURN-ретранслятор",
     "directP2pIpVisible": "Пряме P2P-з’єднання (IP видимий)",
-    "screenSharing": "Демонстрація екрана"
+    "screenSharing": "Демонстрація екрана",
+    "hdAudio": "HD-аудіо",
+    "hd1080p": "HD-відео 1080p",
+    "micOn": "Мікрофон увімкнено",
+    "micMuted": "Мікрофон вимкнено",
+    "voiceUnavailable": "Голосовий дзвінок недоступний",
+    "videoUnavailable": "Відеодзвінок недоступний",
+    "ringing": "Виклик…",
+    "connectedHdAudio": "Підключено · HD-аудіо",
+    "connectedHdAudioVideo": "Підключено · HD-аудіо й відео",
+    "turnCameraOff": "Вимкнути камеру",
+    "turnCameraOn": "Увімкнути камеру",
+    "muteMicrophone": "Вимкнути мікрофон",
+    "unmuteMicrophone": "Увімкнути мікрофон"
   },
   "wallpaper": {
     "title": "Облiйки чату",
@@ -1764,7 +1777,9 @@
   },
   "audio": {
     "clickToSeek": "Натисніть, щоб перейти до фрагмента",
-    "playbackSpeed": "Швидкість відтворення"
+    "playbackSpeed": "Швидкість відтворення",
+    "pauseVoiceMessage": "Призупинити голосове повідомлення",
+    "playVoiceMessage": "Відтворити голосове повідомлення"
   },
   "media": {
     "download": "Завантажити медіафайл",

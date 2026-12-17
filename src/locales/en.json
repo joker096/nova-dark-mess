@@ -1216,7 +1216,20 @@
     "videoFilterCurrent": "Video filter (current: {{filter}})",
     "ipHiddenViaRelay": "IP hidden via TURN relay",
     "directP2pIpVisible": "Direct P2P (IP visible)",
-    "screenSharing": "Screen sharing"
+    "screenSharing": "Screen sharing",
+    "hdAudio": "HD audio",
+    "hd1080p": "HD 1080p video",
+    "micOn": "Mic on",
+    "micMuted": "Mic muted",
+    "voiceUnavailable": "Voice call unavailable",
+    "videoUnavailable": "Video call unavailable",
+    "ringing": "Ringing…",
+    "connectedHdAudio": "Connected · HD audio",
+    "connectedHdAudioVideo": "Connected · HD audio & video",
+    "turnCameraOff": "Turn camera off",
+    "turnCameraOn": "Turn camera on",
+    "muteMicrophone": "Mute microphone",
+    "unmuteMicrophone": "Unmute microphone"
   },
   "voiceMemo": {
     "tapToRecord": "Tap to record",
@@ -1758,7 +1771,9 @@
   },
   "audio": {
     "clickToSeek": "Click to seek",
-    "playbackSpeed": "Playback speed"
+    "playbackSpeed": "Playback speed",
+    "pauseVoiceMessage": "Pause voice message",
+    "playVoiceMessage": "Play voice message"
   },
   "media": {
     "download": "Download media",

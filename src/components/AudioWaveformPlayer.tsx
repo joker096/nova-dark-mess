@@ -241,7 +241,7 @@ export const AudioWaveformPlayer: React.FC<AudioWaveformPlayerProps> = ({
             ? 'bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color, ff5f2b)] text-[var(--fixed-white-100)] shadow-[var(--nova-accent-color)]/25'
             : 'bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color, ff5f2b)] text-[var(--fixed-white-100)] shadow-black/40'
         }`}
-        aria-label={isPlaying ? 'Pause voice message' : 'Play voice message'}
+        aria-label={isPlaying ? t('audio.pauseVoiceMessage') : t('audio.playVoiceMessage')}
       >
         {isPlaying ? (
           <Pause className="w-4 h-4 fill-[var(--fixed-white-100)]" />

@@ -449,7 +449,20 @@
     "videoFilterCurrent": "Filtro de vídeo (atual: {{filter}})",
     "ipHiddenViaRelay": "IP oculto pelo retransmissor TURN",
     "directP2pIpVisible": "P2P direto (IP visível)",
-    "screenSharing": "Compartilhamento de tela"
+    "screenSharing": "Compartilhamento de tela",
+    "hdAudio": "Áudio HD",
+    "hd1080p": "Vídeo HD 1080p",
+    "micOn": "Microfone ligado",
+    "micMuted": "Microfone silenciado",
+    "voiceUnavailable": "Chamada de voz indisponível",
+    "videoUnavailable": "Chamada de vídeo indisponível",
+    "ringing": "Chamando…",
+    "connectedHdAudio": "Conectado · áudio HD",
+    "connectedHdAudioVideo": "Conectado · áudio e vídeo HD",
+    "turnCameraOff": "Desligar câmera",
+    "turnCameraOn": "Ligar câmera",
+    "muteMicrophone": "Silenciar microfone",
+    "unmuteMicrophone": "Ativar microfone"
   },
   "wallpaper": {
     "title": "Papel de parede de bate-papo",
@@ -1751,7 +1764,9 @@
   },
   "audio": {
     "clickToSeek": "Clique para avançar",
-    "playbackSpeed": "Velocidade de reprodução"
+    "playbackSpeed": "Velocidade de reprodução",
+    "pauseVoiceMessage": "Pausar mensagem de voz",
+    "playVoiceMessage": "Reproduzir mensagem de voz"
   },
   "media": {
     "download": "Baixar mídia",

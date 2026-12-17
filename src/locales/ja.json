@@ -449,7 +449,20 @@
     "videoFilterCurrent": "ビデオフィルター（現在：{{filter}}）",
     "ipHiddenViaRelay": "TURN リレー経由で IP を非表示",
     "directP2pIpVisible": "直接 P2P（IP が表示されます）",
-    "screenSharing": "画面共有"
+    "screenSharing": "画面共有",
+    "hdAudio": "HDオーディオ",
+    "hd1080p": "HD 1080pビデオ",
+    "micOn": "マイクオン",
+    "micMuted": "マイクミュート中",
+    "voiceUnavailable": "音声通話を利用できません",
+    "videoUnavailable": "ビデオ通話を利用できません",
+    "ringing": "呼び出し中…",
+    "connectedHdAudio": "接続済み · HDオーディオ",
+    "connectedHdAudioVideo": "接続済み · HDオーディオ／ビデオ",
+    "turnCameraOff": "カメラをオフにする",
+    "turnCameraOn": "カメラをオンにする",
+    "muteMicrophone": "マイクをミュート",
+    "unmuteMicrophone": "マイクのミュートを解除"
   },
   "wallpaper": {
     "title": "チャット壁紙",
@@ -1751,7 +1764,9 @@
   },
   "audio": {
     "clickToSeek": "クリックしてシーク",
-    "playbackSpeed": "再生速度"
+    "playbackSpeed": "再生速度",
+    "pauseVoiceMessage": "音声メッセージを一時停止",
+    "playVoiceMessage": "音声メッセージを再生"
   },
   "media": {
     "download": "メディアをダウンロード",

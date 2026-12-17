@@ -552,7 +552,20 @@
     "videoFilterCurrent": "Bộ lọc video (hiện tại: {{filter}})",
     "ipHiddenViaRelay": "IP được ẩn qua bộ chuyển tiếp TURN",
     "directP2pIpVisible": "P2P trực tiếp (IP hiển thị)",
-    "screenSharing": "Chia sẻ màn hình"
+    "screenSharing": "Chia sẻ màn hình",
+    "hdAudio": "Âm thanh HD",
+    "hd1080p": "Video HD 1080p",
+    "micOn": "Mic đang bật",
+    "micMuted": "Mic đã tắt tiếng",
+    "voiceUnavailable": "Cuộc gọi thoại không khả dụng",
+    "videoUnavailable": "Cuộc gọi video không khả dụng",
+    "ringing": "Đang gọi…",
+    "connectedHdAudio": "Đã kết nối · âm thanh HD",
+    "connectedHdAudioVideo": "Đã kết nối · âm thanh và video HD",
+    "turnCameraOff": "Tắt camera",
+    "turnCameraOn": "Bật camera",
+    "muteMicrophone": "Tắt tiếng mic",
+    "unmuteMicrophone": "Bật tiếng mic"
   },
   "wallpaper": {
     "title": "Nền trò chuyện",
@@ -1758,7 +1771,9 @@
   },
   "audio": {
     "clickToSeek": "Nhấp để tua đến vị trí",
-    "playbackSpeed": "Tốc độ phát"
+    "playbackSpeed": "Tốc độ phát",
+    "pauseVoiceMessage": "Tạm dừng tin nhắn thoại",
+    "playVoiceMessage": "Phát tin nhắn thoại"
   },
   "media": {
     "download": "Tải phương tiện",

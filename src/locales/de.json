@@ -552,7 +552,20 @@
     "videoFilterCurrent": "Videofilter (aktuell: {{filter}})",
     "ipHiddenViaRelay": "IP über TURN-Relay verborgen",
     "directP2pIpVisible": "Direkte P2P-Verbindung (IP sichtbar)",
-    "screenSharing": "Bildschirmfreigabe"
+    "screenSharing": "Bildschirmfreigabe",
+    "hdAudio": "HD-Audio",
+    "hd1080p": "HD-Video 1080p",
+    "micOn": "Mikrofon an",
+    "micMuted": "Mikrofon stummgeschaltet",
+    "voiceUnavailable": "Sprachanruf nicht verfügbar",
+    "videoUnavailable": "Videoanruf nicht verfügbar",
+    "ringing": "Ruft an…",
+    "connectedHdAudio": "Verbunden · HD-Audio",
+    "connectedHdAudioVideo": "Verbunden · HD-Audio und -Video",
+    "turnCameraOff": "Kamera ausschalten",
+    "turnCameraOn": "Kamera einschalten",
+    "muteMicrophone": "Mikrofon stummschalten",
+    "unmuteMicrophone": "Mikrofon-Stummschaltung aufheben"
   },
   "wallpaper": {
     "title": "Chat-Hintergrund",
@@ -1758,7 +1771,9 @@
   },
   "audio": {
     "clickToSeek": "Klicken, um zu springen",
-    "playbackSpeed": "Wiedergabegeschwindigkeit"
+    "playbackSpeed": "Wiedergabegeschwindigkeit",
+    "pauseVoiceMessage": "Sprachnachricht pausieren",
+    "playVoiceMessage": "Sprachnachricht abspielen"
   },
   "media": {
     "download": "Medien herunterladen",

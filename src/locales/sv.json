@@ -449,7 +449,20 @@
     "videoFilterCurrent": "Videofilter (aktuellt: {{filter}})",
     "ipHiddenViaRelay": "IP dold via TURN-relä",
     "directP2pIpVisible": "Direkt P2P (IP synlig)",
-    "screenSharing": "Skärmdelning"
+    "screenSharing": "Skärmdelning",
+    "hdAudio": "HD-ljud",
+    "hd1080p": "HD-video 1080p",
+    "micOn": "Mikrofon på",
+    "micMuted": "Mikrofon av",
+    "voiceUnavailable": "Röstsamtal är inte tillgängligt",
+    "videoUnavailable": "Videosamtal är inte tillgängligt",
+    "ringing": "Ringer…",
+    "connectedHdAudio": "Ansluten · HD-ljud",
+    "connectedHdAudioVideo": "Ansluten · HD-ljud och video",
+    "turnCameraOff": "Stäng av kameran",
+    "turnCameraOn": "Sätt på kameran",
+    "muteMicrophone": "Stäng av mikrofonen",
+    "unmuteMicrophone": "Sätt på mikrofonen"
   },
   "wallpaper": {
     "title": "Chattbakgrund",
@@ -1751,7 +1764,9 @@
   },
   "audio": {
     "clickToSeek": "Klicka för att söka",
-    "playbackSpeed": "Uppspelningshastighet"
+    "playbackSpeed": "Uppspelningshastighet",
+    "pauseVoiceMessage": "Pausa röstmeddelandet",
+    "playVoiceMessage": "Spela upp röstmeddelandet"
   },
   "media": {
     "download": "Ladda ned media",

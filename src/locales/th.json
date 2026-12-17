@@ -552,7 +552,20 @@
     "videoFilterCurrent": "ฟิลเตอร์วิดีโอ (ปัจจุบัน: {{filter}})",
     "ipHiddenViaRelay": "ซ่อน IP ผ่าน TURN relay",
     "directP2pIpVisible": "P2P โดยตรง (มองเห็น IP)",
-    "screenSharing": "การแชร์หน้าจอ"
+    "screenSharing": "การแชร์หน้าจอ",
+    "hdAudio": "เสียง HD",
+    "hd1080p": "วิดีโอ HD 1080p",
+    "micOn": "เปิดไมค์",
+    "micMuted": "ปิดเสียงไมค์",
+    "voiceUnavailable": "ไม่สามารถใช้การโทรด้วยเสียงได้",
+    "videoUnavailable": "ไม่สามารถใช้การโทรวิดีโอได้",
+    "ringing": "กำลังโทร…",
+    "connectedHdAudio": "เชื่อมต่อแล้ว · เสียง HD",
+    "connectedHdAudioVideo": "เชื่อมต่อแล้ว · เสียงและวิดีโอ HD",
+    "turnCameraOff": "ปิดกล้อง",
+    "turnCameraOn": "เปิดกล้อง",
+    "muteMicrophone": "ปิดเสียงไมโครโฟน",
+    "unmuteMicrophone": "เปิดเสียงไมโครโฟน"
   },
   "wallpaper": {
     "title": "ภาพพื้นหลังการสนทนา",
@@ -1758,7 +1771,9 @@
   },
   "audio": {
     "clickToSeek": "คลิกเพื่อเลื่อนไปยังตำแหน่ง",
-    "playbackSpeed": "ความเร็วในการเล่น"
+    "playbackSpeed": "ความเร็วในการเล่น",
+    "pauseVoiceMessage": "หยุดข้อความเสียงชั่วคราว",
+    "playVoiceMessage": "เล่นข้อความเสียง"
   },
   "media": {
     "download": "ดาวน์โหลดสื่อ",

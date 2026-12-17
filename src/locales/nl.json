@@ -449,7 +449,20 @@
     "videoFilterCurrent": "Videofilter (huidig: {{filter}})",
     "ipHiddenViaRelay": "IP verborgen via TURN-relay",
     "directP2pIpVisible": "Directe P2P (IP zichtbaar)",
-    "screenSharing": "Scherm delen"
+    "screenSharing": "Scherm delen",
+    "hdAudio": "HD-audio",
+    "hd1080p": "HD-video 1080p",
+    "micOn": "Microfoon aan",
+    "micMuted": "Microfoon gedempt",
+    "voiceUnavailable": "Spraakoproep niet beschikbaar",
+    "videoUnavailable": "Video-oproep niet beschikbaar",
+    "ringing": "Bellen…",
+    "connectedHdAudio": "Verbonden · HD-audio",
+    "connectedHdAudioVideo": "Verbonden · HD-audio en video",
+    "turnCameraOff": "Camera uitschakelen",
+    "turnCameraOn": "Camera inschakelen",
+    "muteMicrophone": "Microfoon dempen",
+    "unmuteMicrophone": "Microfoon dempen opheffen"
   },
   "wallpaper": {
     "title": "Chat-achtergrond",
@@ -1751,7 +1764,9 @@
   },
   "audio": {
     "clickToSeek": "Klik om te zoeken",
-    "playbackSpeed": "Afspeelsnelheid"
+    "playbackSpeed": "Afspeelsnelheid",
+    "pauseVoiceMessage": "Spraakbericht pauzeren",
+    "playVoiceMessage": "Spraakbericht afspelen"
   },
   "media": {
     "download": "Media downloaden",

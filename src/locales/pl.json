@@ -449,7 +449,20 @@
     "videoFilterCurrent": "Filtr wideo (obecnie: {{filter}})",
     "ipHiddenViaRelay": "IP ukryte przez przekaźnik TURN",
     "directP2pIpVisible": "Bezpośrednie P2P (IP widoczny)",
-    "screenSharing": "Udostępnianie ekranu"
+    "screenSharing": "Udostępnianie ekranu",
+    "hdAudio": "Dźwięk HD",
+    "hd1080p": "Wideo HD 1080p",
+    "micOn": "Mikrofon włączony",
+    "micMuted": "Mikrofon wyciszony",
+    "voiceUnavailable": "Połączenie głosowe niedostępne",
+    "videoUnavailable": "Połączenie wideo niedostępne",
+    "ringing": "Dzwonienie…",
+    "connectedHdAudio": "Połączono · dźwięk HD",
+    "connectedHdAudioVideo": "Połączono · dźwięk i obraz HD",
+    "turnCameraOff": "Wyłącz kamerę",
+    "turnCameraOn": "Włącz kamerę",
+    "muteMicrophone": "Wycisz mikrofon",
+    "unmuteMicrophone": "Włącz mikrofon"
   },
   "wallpaper": {
     "title": "Tapeta czatu",
@@ -1751,7 +1764,9 @@
   },
   "audio": {
     "clickToSeek": "Kliknij, aby przewinąć",
-    "playbackSpeed": "Szybkość odtwarzania"
+    "playbackSpeed": "Szybkość odtwarzania",
+    "pauseVoiceMessage": "Wstrzymaj wiadomość głosową",
+    "playVoiceMessage": "Odtwórz wiadomość głosową"
   },
   "media": {
     "download": "Pobierz multimedia",
