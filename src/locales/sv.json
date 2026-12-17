@@ -115,7 +115,21 @@
     "localDefaultName": "Lokal bot",
     "commands": "Botkommandon",
     "savePermissions": "Spara behörigheter",
-    "callbackAction": "Skickar: {{action}}"
+    "callbackAction": "Skickar: {{action}}",
+    "catalog": {
+      "movieCatalog": {
+        "name": "Filmkatalog 🎬",
+        "description": "Gratis filmkatalog med streaminglänkar. Sök filmer, bläddra bland genrer och titta online."
+      },
+      "novaFather": {
+        "name": "NovaFather 🤖",
+        "description": "Officiell bot för att skapa och hantera Nova-botar."
+      },
+      "echo": {
+        "name": "Eko-bot",
+        "description": "Skickar tillbaka varje meddelande. /start visar tangentbordet."
+      }
+    }
   },
   "moderation": {
     "title": "Måttlighet & överklaganden",
