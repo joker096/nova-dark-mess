@@ -928,7 +928,17 @@
     "translation": "Translation",
     "translateFailed": "Translation failed",
     "dismiss": "Dismiss",
-    "newConversation": "Nouvelle conversation"
+    "newConversation": "Nouvelle conversation",
+    "offlineSendPending": "Vous êtes hors ligne. Les messages seront envoyés dès que la connexion sera rétablie.",
+    "suggested": "Suggestions :",
+    "noWordsFound": "Aucun mot trouvé dans cette discussion",
+    "noSearchMatches": "Aucun message ne correspond à « {{query}} ». Essayez une autre recherche.",
+    "releaseToCancel": "Relâchez pour annuler",
+    "userRecordingAudio": "{{name}} enregistre un message vocal",
+    "userTyping": "{{name}} écrit",
+    "selectDeselectHint": "Touchez les messages pour les sélectionner ou désélectionner",
+    "attachmentReadyToSend": "Prêt à être envoyé avec votre message",
+    "thread": "Fil de discussion"
   },
   "analytics": {
     "title": "Tableau de bord d'analyse",
