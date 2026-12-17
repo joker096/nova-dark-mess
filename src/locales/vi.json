@@ -119,7 +119,18 @@
     "catalog": {
       "movieCatalog": {
         "name": "Danh mục phim 🎬",
-        "description": "Danh mục phim miễn phí có liên kết xem trực tuyến. Tìm phim, duyệt thể loại và xem online."
+        "description": "Danh mục phim miễn phí có liên kết xem trực tuyến. Tìm phim, duyệt thể loại và xem online.",
+        "commands": {
+          "start": "Mở menu chính theo danh mục",
+          "popular": "Hiển thị phim phổ biến",
+          "genres": "Duyệt phim theo thể loại",
+          "search": "Tìm phim theo tiêu đề",
+          "random": "Nhận đề xuất phim ngẫu nhiên",
+          "watchlist": "Hiển thị phim đã lưu",
+          "history": "Hiển thị phim đã xem gần đây",
+          "faq": "Mở trợ giúp và câu hỏi thường gặp của danh mục phim",
+          "help": "Hiển thị trợ giúp và lệnh"
+        }
       },
       "novaFather": {
         "name": "NovaFather 🤖",
