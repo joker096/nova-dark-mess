@@ -379,7 +379,8 @@
     "stopAndPreview": "Stop and preview",
     "sendNow": "Send now",
     "recordingFailed": "Voice recording failed",
-    "microphoneUnavailable": "Microphone unavailable"
+    "microphoneUnavailable": "Microphone unavailable",
+    "reRecord": "ボイスメッセージを再録音"
   },
   "videoCall": {
     "title": "ビデオ通話",
@@ -402,7 +403,9 @@
     "addParticipant": "参加者を追加",
     "screenShare": "画面共有",
     "record": "記録",
-    "stopRecording": "録音を停止する"
+    "stopRecording": "録音を停止する",
+    "connectionFailed": "接続に失敗しました",
+    "cameraPreview": "カメラのプレビュー"
   },
   "wallpaper": {
     "title": "チャット壁紙",
