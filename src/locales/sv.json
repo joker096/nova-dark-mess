@@ -1278,7 +1278,28 @@
     },
     "insertMode": "Infoga, skicka inte",
     "insertModeHint": "Tryck på ett klistermärke för att lägga det i textfältet i stället för att skicka det",
-    "packs": "Klistermärkespaket",
+    "packs": {
+      "animalsMemes": {
+        "name": "Djur & memes",
+        "description": "Söta djur och memansikten"
+      },
+      "basicEmotions": {
+        "name": "Grundläggande känslor",
+        "description": "Viktiga ansiktsuttryck"
+      },
+      "holidays": {
+        "name": "Högtider",
+        "description": "Festliga motiv och säsongsteman"
+      },
+      "reactions": {
+        "name": "Reaktioner",
+        "description": "Reaktioner med handgester"
+      },
+      "workIt": {
+        "name": "Arbete & IT",
+        "description": "Teknik, kontor och produktivitet"
+      }
+    },
     "gifResults": "GIF-sökresultat",
     "noGifsFound": "Inga GIF-bilder hittades för \"{query}\"",
     "noGifsCategory": "Inga GIF-bilder i den här kategorin",
