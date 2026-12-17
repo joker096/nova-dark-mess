@@ -20,6 +20,7 @@ import {
   NOVA_BOTS,
   generateBotSecret,
   installBot,
+  grantAdditionalPermissions,
   setBotBlocked,
   setBotEnabled,
   setPeerFingerprint,
@@ -349,6 +350,15 @@ export class BotSession {
     this.runtimes = this.buildRuntimes();
     await this.loadRuntimes();
     return installed;
+  }
+
+  /** Persist additional permissions only after the user explicitly consents. */
+  public async grantAdditionalPermissions(botId: string, permissions: readonly BotPermission[]): Promise<InstalledBot> {
+    await this.ensureReady();
+    const updated = await grantAdditionalPermissions(botId, permissions, this.storage);
+    this.registry = await this.storage.load();
+    await this.rebuildRuntime(botId);
+    return updated;
   }
 
   public async setBotEnabled(botId: string, enabled: boolean): Promise<void> {
