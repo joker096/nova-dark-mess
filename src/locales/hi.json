@@ -1623,9 +1623,9 @@
     "tagline": "सुरक्षित एवं सुन्दर संदेश सेवा"
   },
   "botReports": {
-    "empty": "You have not reported any bots yet",
-    "submitted": "Thanks, your report was saved on this device",
-    "oneDay": "Last 24 hours"
+    "empty": "आपने अभी तक किसी बॉट की रिपोर्ट नहीं की है",
+    "submitted": "धन्यवाद, आपकी रिपोर्ट इस डिवाइस पर सहेजी गई",
+    "oneDay": "पिछले 24 घंटे"
   },
   "foldersObj": {
     "title": "चैट फ़ोल्डर",
