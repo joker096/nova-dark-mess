@@ -938,7 +938,14 @@
     "userTyping": "{{name}} skriver",
     "selectDeselectHint": "Tryck på meddelanden för att välja eller avmarkera dem",
     "attachmentReadyToSend": "Redo att skickas med ditt meddelande",
-    "thread": "Tråd"
+    "thread": "Tråd",
+    "sharedMediaSummary": "{{count}} foton och videor med {{name}}",
+    "filterMediaPlaceholder": "Filtrera efter bildtext eller meddelande…",
+    "noMediaFound": "Inga medier hittades",
+    "noMediaMatches": "Inga träffar för ”{{query}}”",
+    "sharedMediaEmptyHint": "Foton och videor som delas i den här chatten visas här",
+    "mediaItemCount": "Totalt: {{count}}",
+    "openMedia": "Öppna {{type}} {{index}}: {{caption}}"
   },
   "analytics": {
     "title": "Analysinstrumentpanel",
@@ -1423,7 +1430,9 @@
     "navigate": "← → navigera",
     "scrollToZoom": "Rulla för att zooma",
     "doubleClickReset": "Dubbelklicka för att återställa",
-    "escapeClose": "Esc för att stänga"
+    "escapeClose": "Esc för att stänga",
+    "photos": "Foton",
+    "videos": "Videor"
   },
   "meshMap": {
     "title": "Nätkarta",
