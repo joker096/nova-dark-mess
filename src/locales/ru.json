@@ -1266,7 +1266,9 @@
     "deviceLinkCopyReplyManually": "Скопируйте код ответа вручную",
     "deviceLinkCopyReply": "Скопировать код ответа",
     "deviceLinkSyncHistory": "Синхронизировать историю",
-    "compareSafetyNumber": "Сравните этот номер безопасности с номером собеседника:"
+    "compareSafetyNumber": "Сравните этот номер безопасности с номером собеседника:",
+    "safetyMatch": "Совпадает",
+    "safetyMismatch": "Не совпадает"
   },
   "stories": {
     "title": "Истории",
