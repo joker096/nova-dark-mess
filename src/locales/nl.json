@@ -790,7 +790,8 @@
     "coverTrafficActive": "Coververkeer actief (batterij {{battery}}%{{charging}}).",
     "coverTrafficPaused": "Coververkeer gepauzeerd om batterij te besparen ({{battery}}%).",
     "chargingSuffix": ", wordt opgeladen",
-    "backupNow": "Nu back-uppen"
+    "backupNow": "Nu back-uppen",
+    "relayQueueRotationHint": "Wachtrijen wisselen wekelijks tussen relays, zodat geen enkele beheerder de volledige geschiedenis van een contact ziet."
   },
   "profile": {
     "title": "Profiel",
