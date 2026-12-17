@@ -703,7 +703,19 @@
     "driveRefreshBackups": "Yedekleri yenile",
     "driveBackups": "Yedekler",
     "driveRestore": "Yedeği geri yükle",
-    "driveNoBackups": "Henüz yedek yok"
+    "driveNoBackups": "Henüz yedek yok",
+    "driveConnectSuccess": "Google Drive başarıyla bağlandı",
+    "driveConnectError": "Bağlantı başarısız: {{error}}",
+    "driveDisconnectSuccess": "Google Drive bağlantısı kesildi",
+    "driveDisconnectError": "Bağlantı kesilemedi: {{error}}",
+    "driveBackupSuccess": "Yedek başarıyla yüklendi",
+    "driveBackupError": "Yedekleme başarısız: {{error}}",
+    "driveRefreshSuccess": "Yedek listesi yenilendi",
+    "driveRefreshError": "Yenileme başarısız: {{error}}",
+    "driveRestoreSuccess": "Yedek geri yüklendi",
+    "driveRestoreError": "Geri yükleme başarısız: {{error}}",
+    "driveDeleteSuccess": "Yedek silindi",
+    "driveDeleteError": "Silme başarısız: {{error}}"
   },
   "profile": {
     "title": "Profil",
