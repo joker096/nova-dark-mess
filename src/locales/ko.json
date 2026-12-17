@@ -1557,7 +1557,9 @@
     "blocked": "차단 {{count}}개",
     "e2eeRouting": "E2EE Mesh 라우팅",
     "dhtDiscoveryActive": "DHT 검색 활성화됨",
-    "online": "MESH 온라인"
+    "online": "MESH 온라인",
+    "relaying": "중계 중",
+    "connecting": "연결 중"
   },
   "app": {
     "name": "Mess&Anger",
