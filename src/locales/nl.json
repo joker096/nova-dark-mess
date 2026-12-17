@@ -558,7 +558,11 @@
     "vivid": "Levendig",
     "savedBrowser": "Opgeslagen tussen browsersessies",
     "resetDefault": "Standaard herstellen",
-    "locked": "Vergrendeld"
+    "locked": "Vergrendeld",
+    "livePreview": "Livevoorbeeld",
+    "active": "Actief",
+    "sampleIncoming": "Klinkt goed, laten we om 19.00 uur afspreken!",
+    "sampleOutgoing": "Afgesproken! Tot snel 🙌"
   },
   "settings": {
     "biometricUnlock": "Ontgrendelen met vingerafdruk",
