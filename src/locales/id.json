@@ -194,7 +194,8 @@
     "howStep2": "Seorang moderator mengulasnya; kasus-kasus mendesak diprioritaskan.",
     "howStep3": "Anda dapat mengajukan banding atas sanksi satu kali, di aplikasi, tanpa email.",
     "noIdentityNote": "Mess&Anger tidak pernah meminta telepon, email atau ID untuk moderasi. Sanksi berlaku untuk kunci nama samaran, bukan identitas hukum.",
-    "footer": "Obrolan terenkripsi ujung ke ujung tidak pernah dipindai."
+    "footer": "Obrolan terenkripsi ujung ke ujung tidak pernah dipindai.",
+    "appealClosedBody": "Masa pengajuan banding untuk kasus ini telah berakhir."
   },
   "ads": {
     "label": "Iklan",
@@ -1160,7 +1161,10 @@
     "sendNow": "Kirim Sekarang",
     "sentScheduledNow": "Pesan terjadwal dikirim sekarang",
     "scheduledMessagesCancelled": "Pesan terjadwal dibatalkan",
-    "replyCancelled": "Balasan dibatalkan"
+    "replyCancelled": "Balasan dibatalkan",
+    "noThreadMessages": "Belum ada pesan di utas ini",
+    "noThreadMessagesDesc": "Pesan yang dikirim sebagai balasan akan muncul di sini",
+    "threadMessages": "Pesan utas"
   },
   "analytics": {
     "title": "Dasbor Analitik",
@@ -1377,7 +1381,14 @@
     "demote": "Demote",
     "addAdmin": "Add",
     "addAdminPlaceholder": "User ID or @username",
-    "subscribersCompact": "{{value}} pelanggan"
+    "subscribersCompact": "{{value}} pelanggan",
+    "postPinned": "Postingan disematkan",
+    "postUnpinned": "Sematan postingan dilepas",
+    "replyPreviewTitle": "Membalas postingan",
+    "replyingTo": "Membalas",
+    "post": "postingan",
+    "adminDemoted": "Admin kanal dihapus",
+    "adminAdded": "Admin kanal ditambahkan"
   },
   "chats": {
     "joinRequestNotice": "{{who}} ingin bergabung",
@@ -1575,7 +1586,9 @@
     "quickActions": "Tindakan cepat",
     "spam": "Spam",
     "harassment": "Pelecehan",
-    "illegalContent": "Konten ilegal"
+    "illegalContent": "Konten ilegal",
+    "messages": "pesan",
+    "sticker": "stiker"
   },
   "meshMap": {
     "title": "Peta Mesh",
