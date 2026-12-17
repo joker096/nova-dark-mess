@@ -1649,7 +1649,19 @@
     "testMessage": "Test message",
     "dataCopied": "Group data copied to clipboard!",
     "imported": "Group imported!",
-    "invalidData": "Invalid group data"
+    "invalidData": "Invalid group data",
+    "minMembersAndName": "Add a group name and at least two members.",
+    "created": "Group “{{name}}” created.",
+    "keysDistributionFailed": "Could not distribute keys to {{count}} members.",
+    "createdAndDistributed": "Group created; keys delivered to {{count}} members.",
+    "createFailed": "Could not create the group. Please try again.",
+    "memberRemovedAndKeyRotated": "Member removed and key rotated.",
+    "removeMemberFailed": "Could not remove the member. Please try again.",
+    "messageSent": "Message sent.",
+    "sendFailed": "Could not send the message. Please try again.",
+    "keyRotated": "Key rotated; distributed to {{count}} members.",
+    "rotateFailed": "Could not rotate the group key. Please try again.",
+    "newMember": "New member"
   },
   "miniApp": {
     "label": "Mini App",
