@@ -1289,7 +1289,28 @@
     "clearGifSearch": "Limpar busca de GIF",
     "sizeSmall": "Figurinhas pequenas",
     "sizeMedium": "Figurinhas médias",
-    "sizeLarge": "Figurinhas grandes"
+    "sizeLarge": "Figurinhas grandes",
+    "new": "Novo",
+    "insertEmoji": "Inserir {emoji}",
+    "importedStickerCount": "Quantidade de figurinhas: {count}",
+    "gifCategories": {
+      "trending": "Em alta",
+      "reactions": "Reações",
+      "celebrate": "Comemorar",
+      "love": "Amor",
+      "funny": "Engraçado",
+      "animals": "Animais",
+      "gaming": "Jogos",
+      "anime": "Anime",
+      "memes": "Memes"
+    },
+    "categories": {
+      "animals": "Animais",
+      "emotions": "Emoções",
+      "holidays": "Feriados",
+      "reactions": "Reações",
+      "work": "Trabalho"
+    }
   },
   "poll": {
     "title": "Enquete",
