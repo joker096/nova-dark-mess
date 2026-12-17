@@ -607,7 +607,16 @@
     "pasteNetworkProfile": "Paste JSON",
     "networkProfileCopied": "Network profile link copied",
     "networkProfileImported": "Network profile imported",
-    "networkProfileInvalid": "Invalid profile format"
+    "networkProfileInvalid": "Invalid profile format",
+    "privacyEveryone": "Todos",
+    "privacyContacts": "Meus contatos",
+    "privacyNobody": "Ninguém",
+    "notificationAll": "Todas as mensagens",
+    "notificationMentions": "Somente menções",
+    "notificationNone": "Nenhum",
+    "fontSmall": "Pequeno",
+    "fontMedium": "Médio",
+    "fontLarge": "Grande"
   },
   "profile": {
     "title": "Perfil",
