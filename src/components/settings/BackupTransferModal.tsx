@@ -50,6 +50,13 @@ export const BackupTransferModal: React.FC<BackupTransferModalProps> = ({
   if (!mode) return null;
   const isImport = mode === 'import';
   const isExport = mode === 'export';
+  const successfulMessages = [
+    t('settings.backupCloudUploaded'),
+    t('settings.backupExported'),
+    t('settings.cloudBackupDownloaded', { size: Math.max(1, Math.round((importCloudBlob?.size ?? 0) / 1024)) }),
+    t('settings.backupImported'),
+  ];
+  const backupMsgIsError = backupMsg !== null && !successfulMessages.includes(backupMsg);
   const canSubmit =
     !backupBusy &&
     (!isImport || (Boolean(importFile || importCloudBlob) && importPassphrase.length >= 8)) &&
@@ -160,7 +167,7 @@ export const BackupTransferModal: React.FC<BackupTransferModalProps> = ({
           )}
           {backupMsg && (
             <div className={`rounded-xl px-3 py-2 text-[11px] text-[var(--nova-text-primary)] ${
-              backupMsg.includes('failed') || backupMsg.includes('not ready')
+              backupMsgIsError
                 ? 'bg-red-500/10 border border-red-500/20 text-red-400'
                 : 'bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)]'
             }`}>
