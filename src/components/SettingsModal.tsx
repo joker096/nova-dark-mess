@@ -2879,7 +2879,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                   inline_keyboard: 'bot.inlineKeyboard',
                                   media: 'bot.media',
                                   mention_only: 'bot.mentionOnly',
-                                  manage_bots: 'bot.manageBots',
+                                  manage_bots: 'bot.permission',
                                 };
                                 return (
                                   <span key={permission} className="inline-flex items-center gap-1 rounded-md bg-[var(--nova-overlay-weak)] px-1.5 py-0.5 text-[9px] text-[var(--nova-text-muted)]">
