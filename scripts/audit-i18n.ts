@@ -98,11 +98,12 @@ function auditKeyUsage(locales: Record<string, Record<string, string>>): boolean
 
 
 
-type InlineCandidate = { file: string; line: number; text: string; kind: 'jsx-text' | 'attribute' | 'toast' };
+type InlineCandidate = { file: string; line: number; text: string; kind: 'jsx-text' | 'attribute' | 'toast' | 'translation-fallback' };
 
 const UI_ATTR_PATTERNS = [
   /\b(?:placeholder|title|aria-label|alt|label|tooltip|description)=["']([^"']*[A-Za-z][^"']*)["']/g,
   /\b(?:toast\.(?:success|error|info|warning)|alert|confirm)\(\s*["']([^"']*[A-Za-z][^"']*)["']/g,
+  /\\bt\\(\\s*['\"][^'\"]+['\"]\\s*,\\s*['\"]([^'\"]*[A-Za-z][^'\"]*)['\"]\\s*\\)/g,
   />([^<>{}\n]*[A-Za-z][^<>{}\n]*)</g,
 ];
 
@@ -129,7 +130,7 @@ function auditInlineUiText(): void {
         if (!isLikelyUiText(value)) continue;
         const offset = match.index ?? 0;
         const line = source.slice(0, offset).split(/\r?\n/).length;
-        const kind = patternIndex === 0 ? 'attribute' : patternIndex === 1 ? 'toast' : 'jsx-text';
+        const kind = patternIndex === 0 ? 'attribute' : patternIndex === 1 ? 'toast' : patternIndex === 2 ? 'translation-fallback' : 'jsx-text';
         const identity = [relative(process.cwd(), file), line, kind, value].join(':');
         if (seen.has(identity)) continue;
         seen.add(identity);

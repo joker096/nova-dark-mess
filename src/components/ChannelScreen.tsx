@@ -276,15 +276,13 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
   const forwardsTrend = { value: '+5.7%', positive: true };
 
   // Mock growth data for chart
-  const growthData = [
-    { label: 'Mon', value: Math.floor(Math.random() * 100) + 50 },
-    { label: 'Tue', value: Math.floor(Math.random() * 100) + 60 },
-    { label: 'Wed', value: Math.floor(Math.random() * 100) + 70 },
-    { label: 'Thu', value: Math.floor(Math.random() * 100) + 65 },
-    { label: 'Fri', value: Math.floor(Math.random() * 100) + 80 },
-    { label: 'Sat', value: Math.floor(Math.random() * 100) + 75 },
-    { label: 'Sun', value: Math.floor(Math.random() * 100) + 90 },
-  ];
+  const weekdayFormatter = new Intl.DateTimeFormat(language, { weekday: 'short', timeZone: 'UTC' });
+  const growthData = Array.from({ length: 7 }, (_, index) => ({
+    // 1 January 2024 was a Monday; fixed UTC dates keep the chart order stable
+    // while Intl formats each weekday in the active application language.
+    label: weekdayFormatter.format(new Date(Date.UTC(2024, 0, index + 1))),
+    value: Math.floor(Math.random() * 100) + 50 + index * 5,
+  }));
 
   // Top posts by engagement
   const topPosts = channelPosts

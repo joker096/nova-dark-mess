@@ -63,8 +63,8 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
     try {
       if (typeof navigator !== 'undefined' && navigator.share) {
         await navigator.share({
-          title: t('contact.shareTitle', 'Share contact'),
-          text: `${t('contact.name', 'Contact')}: ${contactName}`,
+          title: t('contact.shareTitle'),
+          text: `${t('contact.name')}: ${contactName}`,
           url: link,
         });
       } else {
@@ -81,16 +81,16 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
     <NovaModal
       isOpen={isOpen}
       onClose={onClose}
-      title={t('contact.shareTitle', 'Share contact')}
+      title={t('contact.shareTitle')}
       maxWidth="sm"
     >
       <div className="space-y-4">
         <div className="flex items-center gap-3 p-3 rounded-xl border border-[var(--fixed-white-10)] bg-[var(--fixed-white-5)]">
           <ShieldCheck className="w-5 h-5 text-[var(--nova-accent-color)] shrink-0" />
           <div>
-            <p className="text-xs font-semibold text-[var(--fixed-white-100)]">{t('contact.idOnly', 'ID only')}</p>
+            <p className="text-xs font-semibold text-[var(--fixed-white-100)]">{t('contact.idOnly')}</p>
             <p className="text-[11px] text-[#868b98]">
-              {t('contact.idOnlyDesc', 'Only the contact ID is shared. No phone, email, or other personal data is revealed.')}
+              {t('contact.idOnlyDesc')}
             </p>
           </div>
         </div>
@@ -98,7 +98,7 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
         <div className="bg-[#171820]/90 border border-[var(--fixed-white-5)] rounded-xl p-3 space-y-3">
           <div>
             <p className="text-[11px] font-semibold text-[#6a6f7b] uppercase tracking-wider mb-1">
-              {t('contact.contactId', 'Contact ID')}
+              {t('contact.contactId')}
             </p>
             <div className="flex items-center gap-2">
               <span className="flex-1 truncate text-xs text-[var(--fixed-white-100)] font-mono bg-[#101118] px-2.5 py-1.5 rounded border border-[var(--fixed-white-10)]">
@@ -122,7 +122,7 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
 
           <div>
             <p className="text-[11px] font-semibold text-[#6a6f7b] uppercase tracking-wider mb-1">
-              {t('contact.appLink', 'App Link')}
+              {t('contact.appLink')}
             </p>
             <div className="flex items-center gap-2">
               <span className="flex-1 truncate text-xs text-[var(--fixed-white-100)] font-mono bg-[#101118] px-2.5 py-1.5 rounded border border-[var(--fixed-white-10)]">
@@ -157,7 +157,7 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
             className="w-5 h-5 rounded border border-[var(--fixed-white-10)] bg-[#101118] text-[var(--nova-accent-color)] focus:ring-0 cursor-pointer accent-[var(--nova-accent-color)]"
           />
           <span className="text-[11px] text-[var(--fixed-white-80)]">
-            {t('contact.consent', 'I agree to share only this contact ID')}
+            {t('contact.consent')}
           </span>
         </label>
 
@@ -176,7 +176,7 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
             className="flex-1 min-h-[44px] px-4 py-2 rounded-xl bg-[var(--nova-accent-color)] text-xs font-semibold text-[var(--fixed-white-100)] disabled:opacity-40 disabled:pointer-events-none transition hover:brightness-110 active:scale-95 cursor-pointer"
           >
             <Share2 className="w-4 h-4 mr-1" />
-            {t('contact.share', 'Share')}
+            {t('contact.share')}
           </button>
         </div>
       </div>
