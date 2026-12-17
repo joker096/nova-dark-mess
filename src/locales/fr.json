@@ -88,7 +88,11 @@
     "enable": "Activer",
     "notInstalled": "Bot non installé. Veuillez d'abord l'installer.",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "installFailed": "Échec de l’installation du bot",
+    "createFailed": "Impossible de créer le bot local",
+    "invalidManifest": "Fichier manifeste du bot invalide",
+    "readFileFailed": "Impossible de lire le fichier"
   },
   "moderation": {
     "title": "Modération et appels",
@@ -636,7 +640,20 @@
     "driveRestoreSuccess": "Sauvegarde restaurée",
     "driveRestoreError": "Échec de la restauration : {{error}}",
     "driveDeleteSuccess": "Sauvegarde supprimée",
-    "driveDeleteError": "Échec de la suppression : {{error}}"
+    "driveDeleteError": "Échec de la suppression : {{error}}",
+    "cloudUrlInvalid": "L’URL cloud doit commencer par http:// ou https://",
+    "backupCloudUploaded": "Sauvegarde chiffrée envoyée vers le cloud",
+    "backupExported": "Sauvegarde exportée",
+    "cloudBackupUrlRequired": "Saisissez d’abord l’URL de sauvegarde cloud",
+    "cloudBackupDownloaded": "{{size}} Ko téléchargés depuis le cloud",
+    "backupDownloadFailed": "Échec du téléchargement de la sauvegarde",
+    "backupFileRequired": "Choisissez un fichier .nova-backup",
+    "invalidBackupFile": "Ce fichier n’est pas un .nova-backup",
+    "backupImported": "Sauvegarde importée",
+    "backupImportFailed": "Échec de l’importation de la sauvegarde",
+    "totpSecretMissing": "Secret TOTP indisponible",
+    "twoFactorActivated": "Authentification à deux facteurs activée",
+    "invalidTotpCode": "Code d’authentification invalide"
   },
   "profile": {
     "title": "Profil",
