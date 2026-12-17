@@ -790,7 +790,8 @@
     "coverTrafficActive": "掩护流量已启用（电池 {{battery}}%{{charging}}）。",
     "coverTrafficPaused": "为节省电量，掩护流量已暂停（{{battery}}%）。",
     "chargingSuffix": "，正在充电",
-    "backupNow": "立即备份"
+    "backupNow": "立即备份",
+    "relayQueueRotationHint": "队列每周在不同中继之间轮换，确保任何单一运营方都无法查看联系人的完整历史记录。"
   },
   "profile": {
     "title": "公司简介",
