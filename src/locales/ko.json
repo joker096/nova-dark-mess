@@ -134,7 +134,20 @@
       },
       "novaFather": {
         "name": "NovaFather 🤖",
-        "description": "Nova 봇을 만들고 관리하는 공식 봇입니다."
+        "description": "Nova 봇을 만들고 관리하는 공식 봇입니다.",
+        "commands": {
+          "start": "기본 메뉴 및 명령 표시",
+          "newbot": "새 로컬 봇 만들기(L1)",
+          "mybots": "내 봇 목록 표시",
+          "token": "봇 토큰 관리(L3)",
+          "revoke": "토큰 폐기",
+          "setwebhook": "봇의 웹훅 URL 설정(L3)",
+          "deletewebhook": "봇 웹훅 삭제",
+          "setgateway": "봇에 L2/L3 게이트웨이 URL 연결",
+          "setcommands": "봇 명령 목록 설정",
+          "setdescription": "봇 설명 설정",
+          "help": "도움말 및 명령 참조 표시"
+        }
       },
       "echo": {
         "name": "에코 봇",
