@@ -1389,7 +1389,15 @@
     "pinResetNotAllowed": "PIN reset not yet allowed. Wait 7 days.",
     "pinResetFailed": "PIN reset failed. Try again.",
     "dismiss": "Dismiss",
-    "clearSearch": "مسح البحث"
+    "clearSearch": "مسح البحث",
+    "dialog": "مربع حوار",
+    "download": "تنزيل",
+    "zoomOut": "تصغير",
+    "zoomIn": "تكبير",
+    "navigate": "← → للتنقل",
+    "scrollToZoom": "مرّر للتكبير",
+    "doubleClickReset": "انقر مرتين لإعادة الضبط",
+    "escapeClose": "Esc للإغلاق"
   },
   "meshMap": {
     "title": "خريطة مِش",
