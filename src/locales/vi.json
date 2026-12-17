@@ -895,7 +895,8 @@
     "cloudUrlProtocolRequired": "URL đám mây phải bắt đầu bằng http:// hoặc https://",
     "coverTrafficActive": "Lưu lượng ngụy trang đang hoạt động (pin {{battery}}%{{charging}}).",
     "coverTrafficPaused": "Lưu lượng ngụy trang tạm dừng để tiết kiệm pin ({{battery}}%).",
-    "chargingSuffix": ", đang sạc"
+    "chargingSuffix": ", đang sạc",
+    "backupNow": "Sao lưu ngay"
   },
   "profile": {
     "title": "Hồ sơ",
@@ -975,7 +976,23 @@
     "scanToAdd": "Quét để thêm {{nickname}} vào danh bạ",
     "qrHeading": "Mã QR của {{name}}",
     "phoneRevealHint": "Nhấp đúp để hiện số",
-    "phoneHideHint": "Nhấp đúp để ẩn số"
+    "phoneHideHint": "Nhấp đúp để ẩn số",
+    "deviceLinkScanHint": "Quét mã QR này trên thiết bị mới hoặc nhập mã:",
+    "deviceLinkSendLink": "Hoặc gửi liên kết này đến thiết bị mới:",
+    "deviceLinkPasteReply": "Sau đó dán mã phản hồi hiển thị trên thiết bị mới.",
+    "deviceLinkComplete": "Hoàn tất liên kết",
+    "deviceLinkHandshakeCompleteOne": "Bắt tay hoàn tất — đã liên kết 1 thiết bị.",
+    "deviceLinkHandshakeCompleteMany": "Bắt tay hoàn tất — đã liên kết {{count}} thiết bị.",
+    "deviceLinkTransferringHistory": "Đang truyền lịch sử được mã hóa…",
+    "deviceLinkHistorySynced": "Đã đồng bộ lịch sử ({{chats}} cuộc trò chuyện, {{messages}} tin nhắn)",
+    "deviceLinkCaptureQr": "Chụp mã QR",
+    "deviceLinkPastePrimaryLink": "Hoặc dán liên kết hiển thị trên thiết bị chính:",
+    "deviceLinkCreateReply": "Tạo mã phản hồi",
+    "deviceLinkPasteReplyPrimary": "Dán mã phản hồi này trên thiết bị chính để hoàn tất liên kết:",
+    "deviceLinkReplyCopied": "Đã sao chép mã phản hồi",
+    "deviceLinkCopyReplyManually": "Sao chép mã phản hồi thủ công",
+    "deviceLinkCopyReply": "Sao chép mã phản hồi",
+    "deviceLinkSyncHistory": "Đồng bộ luồng lịch sử"
   },
   "stories": {
     "title": "Truyện",
@@ -1860,7 +1877,8 @@
   },
   "video": {
     "packetLoss": "Mất gói: {{value}}%",
-    "filter": "Bộ lọc: {{value}}"
+    "filter": "Bộ lọc: {{value}}",
+    "sharing": "Đang chia sẻ màn hình"
   },
   "audio": {
     "clickToSeek": "Nhấp để tua đến vị trí",
