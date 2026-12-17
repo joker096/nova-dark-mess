@@ -1007,7 +1007,17 @@
     "translation": "Translation",
     "translateFailed": "Translation failed",
     "dismiss": "Dismiss",
-    "newConversation": "Yeni sohbet"
+    "newConversation": "Yeni sohbet",
+    "offlineSendPending": "Çevrimdışısınız. Mesajlar yeniden bağlandığınızda gönderilecek.",
+    "suggested": "Önerilen:",
+    "noWordsFound": "Bu sohbette kelime bulunamadı",
+    "noSearchMatches": "“{{query}}” ile eşleşen mesaj yok. Başka bir arama deneyin.",
+    "releaseToCancel": "İptal etmek için bırakın",
+    "userRecordingAudio": "{{name}} ses kaydediyor",
+    "userTyping": "{{name}} yazıyor",
+    "selectDeselectHint": "Seçmek veya seçimi kaldırmak için mesajlara dokunun",
+    "attachmentReadyToSend": "Mesajınızla birlikte gönderilmeye hazır",
+    "thread": "Konu dizisi"
   },
   "analytics": {
     "title": "Analitik Paneli",
