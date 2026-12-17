@@ -329,7 +329,9 @@
     "noGifsCategory": "No GIFs in this category",
     "configureGiphy": "Configure Giphy API Key",
     "configureTenor": "Configure Tenor API Key",
-    "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)"
+    "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)",
+    "clearSearch": "Çıkartma aramasını temizle",
+    "clearGifSearch": "GIF aramasını temizle"
   },
   "poll": {
     "title": "Anket",
@@ -918,7 +920,11 @@
     "viewAvatar": "Profil fotoğrafını görüntüle",
     "noFiles": "Paylaşılan dosya yok",
     "noLinks": "Paylaşılan bağlantı yok",
-    "noVoice": "Sesli mesaj yok"
+    "noVoice": "Sesli mesaj yok",
+    "qrCode": "QR kodu",
+    "qrUnavailable": "QR kodu kullanılamıyor. Kapatıp tekrar deneyin.",
+    "scanToAdd": "{{nickname}} kişisini kişilerinize eklemek için tarayın",
+    "qrHeading": "{{name}} için QR kodu"
   },
   "stories": {
     "title": "Hikayeler",
@@ -1142,7 +1148,11 @@
     "openDirectChat": "Kişisel sohbeti aç",
     "fileUnavailableOnDevice": "Dosya bu cihazda mevcut değil",
     "jumpToLatest": "En son mesaja git",
-    "clickToJump": "Gitmek için tıkla"
+    "clickToJump": "Gitmek için tıkla",
+    "insertEmoji": "{{emoji}} ekle",
+    "selectionActions": "Metin seçimi işlemleri",
+    "messagesSelected": "{{count}} mesaj seçildi",
+    "tapMessagesToSelect": "Seçmek veya seçimi kaldırmak için mesajlara dokunun"
   },
   "analytics": {
     "title": "Analitik Paneli",
