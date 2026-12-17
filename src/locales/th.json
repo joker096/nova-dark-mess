@@ -1750,5 +1750,17 @@
   "video": {
     "packetLoss": "แพ็กเก็ตสูญหาย: {{value}}%",
     "filter": "ตัวกรอง: {{value}}"
+  },
+  "audio": {
+    "clickToSeek": "คลิกเพื่อเลื่อนไปยังตำแหน่ง",
+    "playbackSpeed": "ความเร็วในการเล่น"
+  },
+  "media": {
+    "download": "ดาวน์โหลดสื่อ",
+    "copyUrl": "คัดลอก URL สื่อ",
+    "closeViewer": "ปิดตัวแสดง",
+    "previous": "สื่อก่อนหน้า",
+    "next": "สื่อถัดไป",
+    "viewInChat": "ดูในแชต"
   }
 }
