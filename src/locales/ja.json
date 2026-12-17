@@ -445,7 +445,8 @@
     "stopScreenShare": "画面共有を停止",
     "videoFilterCurrent": "ビデオフィルター（現在：{{filter}}）",
     "ipHiddenViaRelay": "TURN リレー経由で IP を非表示",
-    "directP2pIpVisible": "直接 P2P（IP が表示されます）"
+    "directP2pIpVisible": "直接 P2P（IP が表示されます）",
+    "screenSharing": "画面共有"
   },
   "wallpaper": {
     "title": "チャット壁紙",
