@@ -111,7 +111,8 @@
     "installFileDesc": "Wähle eine JSON-Manifestdatei des Bots zur Installation aus.",
     "chooseFile": "Manifestdatei auswählen",
     "continueInstall": "Installation fortsetzen",
-    "localDefaultName": "Lokaler Bot"
+    "localDefaultName": "Lokaler Bot",
+    "commands": "Bot-Befehle"
   },
   "moderation": {
     "title": "Moderation und Einsprüche",
@@ -873,7 +874,15 @@
     "thisDevice": "This device",
     "newDevice": "New device",
     "scanQrWithCamera": "Scan QR with camera",
-    "stopCameraScan": "Stop camera scan"
+    "stopCameraScan": "Stop camera scan",
+    "avatarSaveFailed": "Foto konnte nicht gespeichert werden.",
+    "avatarChooseImage": "Wähle eine Bilddatei aus.",
+    "avatarProcessing": "Foto wird vorbereitet…",
+    "saveFailed": "Änderungen konnten nicht gespeichert werden.",
+    "viewAvatar": "Profilfoto ansehen",
+    "noFiles": "Keine geteilten Dateien",
+    "noLinks": "Keine geteilten Links",
+    "noVoice": "Keine Sprachnachrichten"
   },
   "stories": {
     "title": "Geschichten",
@@ -1090,7 +1099,14 @@
     "mediaItemCount": "Gesamt: {{count}}",
     "openMedia": "{{type}} {{index}} öffnen: {{caption}}",
     "realTimeMatch": "Echtzeit-Treffer",
-    "foundInMessage": "In Nachricht gefunden:"
+    "foundInMessage": "In Nachricht gefunden:",
+    "draft": "Entwurf",
+    "addByFingerprint": "Per Fingerabdruck oder Link hinzufügen",
+    "fingerprintOrLink": "Nova-Fingerabdruck oder Einladungslink einfügen",
+    "openDirectChat": "Persönlichen Chat öffnen",
+    "fileUnavailableOnDevice": "Datei ist auf diesem Gerät nicht verfügbar",
+    "jumpToLatest": "Zur neuesten Nachricht springen",
+    "clickToJump": "Zum Springen klicken"
   },
   "analytics": {
     "title": "Analysten-Dashboard",
@@ -1306,7 +1322,8 @@
     "adminRole": "Administrator",
     "demote": "Demote",
     "addAdmin": "Add",
-    "addAdminPlaceholder": "User ID or @username"
+    "addAdminPlaceholder": "User ID or @username",
+    "subscribersCompact": "{{value}} Abonnenten"
   },
   "chats": {
     "joinRequestNotice": "{{who}} möchte beitreten",
@@ -1358,7 +1375,8 @@
     "swipeHintDismiss": "Got it",
     "folderEmpty": "Keine Unterhaltungen in diesem Ordner",
     "folderEmptySubtitle": "Verschiebe einen Chat hierher oder beginne eine neue Unterhaltung.",
-    "manageFolderChats": "Ordner-Chats verwalten"
+    "manageFolderChats": "Ordner-Chats verwalten",
+    "newAction": "Neue Aktion"
   },
   "common": {
     "unlockWithBiometric": "Mit Fingerabdruck entsperren",
@@ -1567,5 +1585,44 @@
     "notificationLevel": "Level: {{level}}",
     "noCustomFolders": "No custom folders yet",
     "createFolderFirst": "Create a folder first to configure its notifications"
+  },
+  "actions": {
+    "unarchive": "Chat aus Archiv holen",
+    "archive": "Chat archivieren",
+    "unpin": "Chat lösen",
+    "pin": "Chat anheften"
+  },
+  "contacts": {
+    "import": "VCF importieren"
+  },
+  "voiceMessage": "Sprachnachricht · {{duration}} s",
+  "group": {
+    "settings": "Gruppeneinstellungen",
+    "create": "Gruppe erstellen",
+    "members": "Mitglieder",
+    "manage": "Verwalten",
+    "name": "Gruppenname",
+    "relayUrl": "Relay-URL",
+    "addMember": "Mitglied hinzufügen",
+    "you": "Du",
+    "admin": "Admin",
+    "removeMember": "Mitglied entfernen",
+    "session": "Gruppensitzung",
+    "rotateKey": "Schlüssel wechseln",
+    "sendTestMessage": "Testnachricht senden",
+    "dangerZone": "Gefahrenbereich",
+    "confirmDelete": "Diese Gruppe löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
+    "deleteGroup": "Gruppe löschen",
+    "exportImport": "Export / Import",
+    "exportKey": "Gruppendaten kopieren",
+    "importPrompt": "Gruppendaten zum Import einfügen",
+    "importKey": "Gruppendaten importieren",
+    "p2pNote": "Gruppennachrichten werden verschlüsselt und über das konfigurierte Relay an die Mitglieder zugestellt.",
+    "creating": "Wird erstellt…",
+    "rotating": "Schlüssel wird gewechselt…",
+    "testMessage": "Testnachricht",
+    "dataCopied": "Gruppendaten in die Zwischenablage kopiert!",
+    "imported": "Gruppe importiert!",
+    "invalidData": "Ungültige Gruppendaten"
   }
 }
