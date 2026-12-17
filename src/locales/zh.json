@@ -789,7 +789,8 @@
     "cloudUrlProtocolRequired": "云端 URL 必须以 http:// 或 https:// 开头",
     "coverTrafficActive": "掩护流量已启用（电池 {{battery}}%{{charging}}）。",
     "coverTrafficPaused": "为节省电量，掩护流量已暂停（{{battery}}%）。",
-    "chargingSuffix": "，正在充电"
+    "chargingSuffix": "，正在充电",
+    "backupNow": "立即备份"
   },
   "profile": {
     "title": "公司简介",
@@ -869,7 +870,23 @@
     "scanToAdd": "扫描以将 {{nickname}} 添加到联系人",
     "qrHeading": "{{name}} 的二维码",
     "phoneRevealHint": "双击以显示号码",
-    "phoneHideHint": "双击以隐藏号码"
+    "phoneHideHint": "双击以隐藏号码",
+    "deviceLinkScanHint": "在新设备上扫描此二维码，或输入代码：",
+    "deviceLinkSendLink": "或者将此链接发送到新设备：",
+    "deviceLinkPasteReply": "然后粘贴新设备上显示的回复代码。",
+    "deviceLinkComplete": "完成设备关联",
+    "deviceLinkHandshakeCompleteOne": "握手完成 — 已关联 1 台设备。",
+    "deviceLinkHandshakeCompleteMany": "握手完成 — 已关联 {{count}} 台设备。",
+    "deviceLinkTransferringHistory": "正在传输加密历史记录…",
+    "deviceLinkHistorySynced": "历史记录已同步（{{chats}} 个聊天，{{messages}} 条消息）",
+    "deviceLinkCaptureQr": "捕获二维码",
+    "deviceLinkPastePrimaryLink": "或者粘贴主设备上显示的链接：",
+    "deviceLinkCreateReply": "创建回复代码",
+    "deviceLinkPasteReplyPrimary": "在主设备上粘贴此回复代码以完成关联：",
+    "deviceLinkReplyCopied": "回复代码已复制",
+    "deviceLinkCopyReplyManually": "请手动复制回复代码",
+    "deviceLinkCopyReply": "复制回复代码",
+    "deviceLinkSyncHistory": "同步历史记录"
   },
   "stories": {
     "title": "故事",
@@ -1876,6 +1893,7 @@
   },
   "video": {
     "packetLoss": "丢包率：{{value}}%",
-    "filter": "滤镜：{{value}}"
+    "filter": "滤镜：{{value}}",
+    "sharing": "正在共享屏幕"
   }
 }
