@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filterMovies, parseMovieFilters } from './movieFilters';
+import { createSearchFilterCallback, filterMovies, parseMovieFilters, parseSearchFilterCallback } from './movieFilters';
 
 const catalog = [
   { id: 'a', year: 1994, rating: 9.3 },
