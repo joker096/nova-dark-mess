@@ -1359,7 +1359,9 @@
     "replyingTo": "Svar på",
     "post": "inlägg",
     "adminDemoted": "Kanaladministratör borttagen",
-    "adminAdded": "Kanaladministratör tillagd"
+    "adminAdded": "Kanaladministratör tillagd",
+    "notificationsEnabled": "Kanalaviseringar aktiverade",
+    "notificationsDisabled": "Kanalaviseringar inaktiverade"
   },
   "schedule": {
     "title": "Publicera tid",
