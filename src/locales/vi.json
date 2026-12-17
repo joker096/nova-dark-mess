@@ -677,7 +677,7 @@
     "webrtcRelayOnlyHint": "Định tuyến phương tiện cuộc gọi qua rơ-le để người kia không bao giờ thấy địa chỉ IP của bạn. Cần máy chủ TURN riêng; không có thì cuộc gọi có thể không kết nối được.",
     "anonymity": "Tính ẩn danh",
     "multiRelay": "Multi-relay",
-    "multiRelayHint": "Use multiple relays for better privacy",
+    "multiRelayHint": "Chia lưu lượng qua nhiều máy chủ chuyển tiếp để tăng cường quyền riêng tư.",
     "relayEndpoints": "Điểm chuyển tiếp",
     "addRelay": "Thêm relay",
     "removeRelay": "Remove relay",
@@ -896,7 +896,8 @@
     "coverTrafficActive": "Lưu lượng ngụy trang đang hoạt động (pin {{battery}}%{{charging}}).",
     "coverTrafficPaused": "Lưu lượng ngụy trang tạm dừng để tiết kiệm pin ({{battery}}%).",
     "chargingSuffix": ", đang sạc",
-    "backupNow": "Sao lưu ngay"
+    "backupNow": "Sao lưu ngay",
+    "relayQueueRotationHint": "Hàng đợi luân phiên giữa các máy chủ chuyển tiếp hằng tuần để không một nhà vận hành nào xem được toàn bộ lịch sử của một liên hệ."
   },
   "profile": {
     "title": "Hồ sơ",
