@@ -1377,7 +1377,15 @@
     "pinResetNotAllowed": "PIN reset not yet allowed. Wait 7 days.",
     "pinResetFailed": "PIN reset failed. Try again.",
     "dismiss": "Dismiss",
-    "clearSearch": "検索をクリア"
+    "clearSearch": "検索をクリア",
+    "dialog": "ダイアログ",
+    "download": "ダウンロード",
+    "zoomOut": "縮小",
+    "zoomIn": "拡大",
+    "navigate": "← → ナビゲーション",
+    "scrollToZoom": "スクロールしてズーム",
+    "doubleClickReset": "ダブルクリックでリセット",
+    "escapeClose": "Esc で閉じる"
   },
   "meshMap": {
     "title": "メッシュマップ",
