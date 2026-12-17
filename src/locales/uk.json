@@ -422,7 +422,28 @@
     "clearGifSearch": "Очистити пошук GIF",
     "sizeSmall": "Малі наліпки",
     "sizeMedium": "Середні наліпки",
-    "sizeLarge": "Великі наліпки"
+    "sizeLarge": "Великі наліпки",
+    "new": "Нове",
+    "insertEmoji": "Вставити {emoji}",
+    "importedStickerCount": "Кількість стікерів: {count}",
+    "gifCategories": {
+      "trending": "Популярне",
+      "reactions": "Реакції",
+      "celebrate": "Святкування",
+      "love": "Кохання",
+      "funny": "Кумедне",
+      "animals": "Тварини",
+      "gaming": "Ігри",
+      "anime": "Аніме",
+      "memes": "Меми"
+    },
+    "categories": {
+      "animals": "Тварини",
+      "emotions": "Емоції",
+      "holidays": "Свята",
+      "reactions": "Реакції",
+      "work": "Робота"
+    }
   },
   "poll": {
     "title": "Опитування",
