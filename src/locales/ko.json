@@ -119,7 +119,18 @@
     "catalog": {
       "movieCatalog": {
         "name": "영화 카탈로그 🎬",
-        "description": "스트리밍 링크가 포함된 무료 영화 카탈로그입니다. 영화를 검색하고 장르를 둘러보며 온라인으로 시청하세요."
+        "description": "스트리밍 링크가 포함된 무료 영화 카탈로그입니다. 영화를 검색하고 장르를 둘러보며 온라인으로 시청하세요.",
+        "commands": {
+          "start": "카테고리가 있는 기본 메뉴 열기",
+          "popular": "인기 영화 표시",
+          "genres": "장르별 영화 둘러보기",
+          "search": "제목으로 영화 검색",
+          "random": "무작위 영화 추천 받기",
+          "watchlist": "저장한 영화 표시",
+          "history": "최근 본 영화 표시",
+          "faq": "영화 카탈로그 도움말 및 FAQ 열기",
+          "help": "도움말 및 명령 표시"
+        }
       },
       "novaFather": {
         "name": "NovaFather 🤖",
