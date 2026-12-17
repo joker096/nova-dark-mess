@@ -111,7 +111,8 @@
     "installFileDesc": "Виберіть JSON-файл маніфесту бота для встановлення.",
     "chooseFile": "Вибрати файл маніфесту",
     "continueInstall": "Продовжити встановлення",
-    "localDefaultName": "Локальний бот"
+    "localDefaultName": "Локальний бот",
+    "commands": "Команди бота"
   },
   "moderation": {
     "title": "Модерація та звернення",
@@ -567,7 +568,8 @@
     "adminRole": "Administrator",
     "demote": "Demote",
     "addAdmin": "Add",
-    "addAdminPlaceholder": "User ID or @username"
+    "addAdminPlaceholder": "User ID or @username",
+    "subscribersCompact": "Підписників: {{value}}"
   },
   "schedule": {
     "title": "Час публікації",
@@ -1096,7 +1098,15 @@
     "thisDevice": "This device",
     "newDevice": "New device",
     "scanQrWithCamera": "Scan QR with camera",
-    "stopCameraScan": "Stop camera scan"
+    "stopCameraScan": "Stop camera scan",
+    "avatarSaveFailed": "Не вдалося зберегти фото.",
+    "avatarChooseImage": "Виберіть файл зображення.",
+    "avatarProcessing": "Підготовка фото…",
+    "saveFailed": "Не вдалося зберегти зміни.",
+    "viewAvatar": "Переглянути фото профілю",
+    "noFiles": "Немає спільних файлів",
+    "noLinks": "Немає спільних посилань",
+    "noVoice": "Немає голосових повідомлень"
   },
   "stories": {
     "title": "Сторіз",
@@ -1313,7 +1323,14 @@
     "mediaItemCount": "Усього: {{count}}",
     "openMedia": "Відкрити: {{type}} {{index}} — {{caption}}",
     "realTimeMatch": "Збіг у реальному часі",
-    "foundInMessage": "Знайдено в повідомленні:"
+    "foundInMessage": "Знайдено в повідомленні:",
+    "draft": "Чернетка",
+    "addByFingerprint": "Додати за відбитком або посиланням",
+    "fingerprintOrLink": "Вставте відбиток Nova або посилання-запрошення",
+    "openDirectChat": "Відкрити особистий чат",
+    "fileUnavailableOnDevice": "Файл недоступний на цьому пристрої",
+    "jumpToLatest": "Перейти до останнього повідомлення",
+    "clickToJump": "Натисніть, щоб перейти"
   },
   "chats": {
     "joinRequestNotice": "{{who}} просить долучитися",
@@ -1365,7 +1382,8 @@
     "swipeHintDismiss": "Got it",
     "folderEmpty": "У цій папці поки немає чатів",
     "folderEmptySubtitle": "Перемістіть сюди чат або почніть нову розмову.",
-    "manageFolderChats": "Керувати чатами папки"
+    "manageFolderChats": "Керувати чатами папки",
+    "newAction": "Нова дія"
   },
   "channels": "Канали",
   "common": {
@@ -1575,5 +1593,44 @@
     "notificationLevel": "Level: {{level}}",
     "noCustomFolders": "No custom folders yet",
     "createFolderFirst": "Create a folder first to configure its notifications"
+  },
+  "actions": {
+    "unarchive": "Повернути чат з архіву",
+    "archive": "Архівувати чат",
+    "unpin": "Відкріпити чат",
+    "pin": "Закріпити чат"
+  },
+  "contacts": {
+    "import": "Імпортувати VCF"
+  },
+  "voiceMessage": "Голосове повідомлення · {{duration}} с",
+  "group": {
+    "settings": "Налаштування групи",
+    "create": "Створити групу",
+    "members": "Учасники",
+    "manage": "Керування",
+    "name": "Назва групи",
+    "relayUrl": "URL ретранслятора",
+    "addMember": "Додати учасника",
+    "you": "Ви",
+    "admin": "Адміністратор",
+    "removeMember": "Видалити учасника",
+    "session": "Сеанс групи",
+    "rotateKey": "Змінити ключ",
+    "sendTestMessage": "Надіслати тестове повідомлення",
+    "dangerZone": "Небезпечна зона",
+    "confirmDelete": "Видалити цю групу? Цю дію не можна скасувати.",
+    "deleteGroup": "Видалити групу",
+    "exportImport": "Експорт / імпорт",
+    "exportKey": "Скопіювати дані групи",
+    "importPrompt": "Вставте дані групи для імпорту",
+    "importKey": "Імпортувати дані групи",
+    "p2pNote": "Повідомлення групи шифруються та доставляються учасникам через налаштований ретранслятор.",
+    "creating": "Створення…",
+    "rotating": "Зміна ключа…",
+    "testMessage": "Тестове повідомлення",
+    "dataCopied": "Дані групи скопійовано до буфера обміну!",
+    "imported": "Групу імпортовано!",
+    "invalidData": "Некоректні дані групи"
   }
 }
