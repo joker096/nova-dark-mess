@@ -928,7 +928,17 @@
     "translation": "Translation",
     "translateFailed": "Translation failed",
     "dismiss": "Dismiss",
-    "newConversation": "नई बातचीत"
+    "newConversation": "नई बातचीत",
+    "offlineSendPending": "आप ऑफ़लाइन हैं। दोबारा कनेक्ट होने पर संदेश भेजे जाएँगे।",
+    "suggested": "सुझाए गए:",
+    "noWordsFound": "इस चैट में कोई शब्द नहीं मिला",
+    "noSearchMatches": "“{{query}}” से मेल खाने वाला कोई संदेश नहीं है। कोई और खोज आज़माएँ।",
+    "releaseToCancel": "रद्द करने के लिए छोड़ें",
+    "userRecordingAudio": "{{name}} ऑडियो रिकॉर्ड कर रहे हैं",
+    "userTyping": "{{name}} टाइप कर रहे हैं",
+    "selectDeselectHint": "चुनने या चयन हटाने के लिए संदेशों पर टैप करें",
+    "attachmentReadyToSend": "आपके संदेश के साथ भेजने के लिए तैयार",
+    "thread": "थ्रेड"
   },
   "analytics": {
     "title": "एनालिटिक्स डैशबोर्ड",
