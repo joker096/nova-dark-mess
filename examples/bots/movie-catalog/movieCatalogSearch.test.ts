@@ -79,7 +79,7 @@ describe('Movie Catalog translated copy quality', () => {
 describe('Movie Catalog help localization', () => {
   it('does not advertise unsupported inline search', () => {
     const english = getMovieCatalogHelpText('en');
-    expect(english).toContain('/search <title>');
+    expect(english).toContain('/search [title]');
     expect(english).not.toContain('@moviecatalog_bot');
     expect(english).not.toContain('Inline mode');
   });
@@ -125,7 +125,7 @@ describe('Movie Catalog English FAQ fallback', () => {
     const answer = getMovieCatalogFaqEntryText(10, 'a', 'en');
     expect(question).toBe('Does Movie Catalog support inline search?');
     expect(answer).toContain('not supported');
-    expect(answer).toContain('/search <title>');
+    expect(answer).toContain('/search [title]');
     expect(answer).not.toContain('@moviecatalog_bot');
   });
 });
