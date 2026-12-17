@@ -407,11 +407,11 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
   const downloadPhrase = async () => {
     if (!identity?.mnemonic) return;
     const body = [
-      'Mess&Anger — recovery phrase',
+      t('onboarding.recoveryPhraseTitle'),
       '',
       identity.mnemonic,
       '',
-      'Anyone with these words can restore this account. Keep this file offline.',
+      t('onboarding.recoveryPhraseOfflineWarning'),
     ].join('\n');
     // Copy first, while the click's user activation is still fresh; the picker
     // then consumes the same activation to open its save dialog. Only claim the
@@ -429,36 +429,18 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
   const phraseSaveMessage = (() => {
     if (!phraseSaveNotice) return '';
     const { outcome, copied } = phraseSaveNotice;
-    const clipboardNote = copied
-      ? language === 'ru'
-        ? ' Фраза также скопирована в буфер обмена.'
-        : ' The phrase is also copied to your clipboard.'
-      : '';
-    if (language === 'ru') {
-      switch (outcome) {
-        case 'saved':
-          return `Файл сохранён.${clipboardNote}`;
-        case 'shared':
-          return `Открыто системное меню «Поделиться». Выберите «Файлы» или облако, чтобы сохранить фразу.${clipboardNote}`;
-        case 'downloaded':
-          return `Скачивание запрошено. Если файл не появился, нажмите «Скопировать фразу» выше — слова также показаны на экране.${clipboardNote}`;
-        case 'cancelled':
-          return `Сохранение отменено. Фраза осталась на экране — скопируйте её кнопкой выше.${clipboardNote}`;
-        default:
-          return `Не удалось сохранить файл. Скопируйте фразу кнопкой выше — она также показана на экране.${clipboardNote}`;
-      }
-    }
+    const clipboardNote = copied ? t('onboarding.phraseCopiedToClipboard') : '';
     switch (outcome) {
       case 'saved':
-        return `File saved.${clipboardNote}`;
+        return t('onboarding.phraseSaveSaved', { clipboardNote });
       case 'shared':
-        return `The system share sheet is open. Choose Files or cloud storage to keep the phrase.${clipboardNote}`;
+        return t('onboarding.phraseSaveShared', { clipboardNote });
       case 'downloaded':
-        return `Download requested. If no file appeared, use "Copy phrase" above — the words are also shown on screen.${clipboardNote}`;
+        return t('onboarding.phraseSaveDownloaded', { clipboardNote });
       case 'cancelled':
-        return `Save cancelled. The phrase is still on screen — copy it with the button above.${clipboardNote}`;
+        return t('onboarding.phraseSaveCancelled', { clipboardNote });
       default:
-        return `Could not save the file. Copy the phrase with the button above — the words are also shown on screen.${clipboardNote}`;
+        return t('onboarding.phraseSaveFailed', { clipboardNote });
     }
   })();
 
