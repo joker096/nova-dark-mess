@@ -793,6 +793,7 @@ async function main() {
     // Only the currently visible responsive ChatsScreen may consume the queued
     // guide. Verify it is visible, dismissible, and replayable on real Android.
     await waitForTestId('getting-started-dialog', 'first-run getting-started guide', 15000);
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-getting-started-guide.png', 'First-run getting-started guide');
     await clickTestId('getting-started-skip');
     await waitFor(
       () => cdpEvaluate(
