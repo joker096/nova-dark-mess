@@ -460,7 +460,19 @@
     "intensity": "तीव्रता",
     "blur": "धुंधला",
     "brightness": "चमक",
-    "preview": "पूर्वावलोकन"
+    "preview": "पूर्वावलोकन",
+    "description": "गहरे अमूर्त ग्रेडिएंट और ज्यामितीय पैटर्न",
+    "cycleTitle": "अगली पृष्ठभूमि पर जाएँ",
+    "cycle": "बदलें",
+    "close": "मेनू बंद करें",
+    "all": "सभी ({{count}})",
+    "abstractGradients": "अमूर्त ग्रेडिएंट",
+    "geometric": "ज्यामितीय",
+    "subtle": "हल्का",
+    "vivid": "चमकीला",
+    "savedBrowser": "ब्राउज़र सत्रों के बीच सहेजा गया",
+    "resetDefault": "डिफ़ॉल्ट रीसेट करें",
+    "locked": "लॉक किया गया"
   },
   "settings": {
     "biometricUnlock": "फ़िंगरप्रिंट अनलॉक",
@@ -1534,7 +1546,18 @@
     "noPeers": "अभी तक कोई जीवित साथी नहीं. किसी ऑनलाइन सहकर्मी के साथ चैट खोलें, या लाइव स्थान साझा करें।",
     "locationPermissionDenied": "Mess&Anger आपकी लोकेशन नहीं देख सकता। Android सेटिंग में लोकेशन की अनुमति दें और फिर कोशिश करें।",
     "locationError": "आपकी लोकेशन नहीं मिल सकी। जाँचें कि लोकेशन चालू है और Mess&Anger को अनुमति मिली है, फिर दोबारा कोशिश करें।",
-    "subtitle": "आस-पास के रिले नोड का दृश्य रडार"
+    "subtitle": "आस-पास के रिले नोड का दृश्य रडार",
+    "radarTitle": "मेश नेटवर्क रडार",
+    "zoomOut": "ज़ूम आउट",
+    "fitView": "ज़ूम रीसेट करें",
+    "zoomIn": "ज़ूम इन",
+    "throughput": "थ्रूपुट: {{value}} KB/s",
+    "nodes": "{{count}} मेश नोड",
+    "activeRoutes": "{{count}} सक्रिय मार्ग",
+    "blocked": "{{count}} अवरुद्ध",
+    "e2eeRouting": "E2EE मेश रूटिंग",
+    "dhtDiscoveryActive": "DHT खोज सक्रिय",
+    "online": "MESH ऑनलाइन"
   },
   "app": {
     "name": "Mess&Anger",
@@ -1625,5 +1648,32 @@
     "dataCopied": "समूह डेटा क्लिपबोर्ड पर कॉपी किया गया!",
     "imported": "समूह आयात किया गया!",
     "invalidData": "समूह डेटा अमान्य है"
+  },
+  "miniApp": {
+    "label": "मिनी ऐप",
+    "hideMainButton": "मुख्य बटन छिपाएँ",
+    "close": "बंद करें",
+    "loading": "मिनी ऐप लोड हो रहा है…",
+    "mainButton": "मुख्य बटन"
+  },
+  "fileSelection": {
+    "title": "मीडिया या दस्तावेज़ संलग्न करें",
+    "subtitle": "चैट में साझा करने के लिए फ़ाइलें चुनें",
+    "close": "बंद करें",
+    "photos": "फ़ोटो ({{count}})",
+    "documents": "दस्तावेज़ ({{count}})",
+    "browseDeviceTitle": "इस डिवाइस से फ़ाइल चुनें",
+    "browseDevice": "डिवाइस ब्राउज़ करें",
+    "modified": "बदला गया {{date}}",
+    "captionPlaceholder": "वैकल्पिक संदेश या कैप्शन जोड़ें…",
+    "photoSelected": "{{count}} फ़ोटो चुनी गई",
+    "photosSelected": "{{count}} फ़ोटो चुनी गईं",
+    "documentSelected": "{{count}} दस्तावेज़ चुना गया",
+    "noFilesSelected": "कोई फ़ाइल नहीं चुनी गई",
+    "attach": "संलग्न करें",
+    "send": "भेजें"
+  },
+  "linkPreview": {
+    "remove": "लिंक पूर्वावलोकन हटाएँ"
   }
 }
