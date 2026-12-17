@@ -689,7 +689,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
                     ? 'bg-red-400'
                     : isLocked
                       ? 'bg-emerald-400 shadow-[0_0_4px_rgba(52,211,153,0.5)]'
-                      : 'bg-[var(--nova-accent-color)] shadow-[0_0_4px_rgba(255,78,24,0.5)]'
+                      : 'bg-[var(--nova-accent-color)] shadow-[0_0_4px_rgba(49,139,185,0.5)]'
                 }`}
               />
             ))}

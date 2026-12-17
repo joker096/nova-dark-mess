@@ -4635,9 +4635,9 @@ const longPressTimerRef = useRef<number | null>(null);
                   }}
                   className={`relative group touch-manipulation cursor-pointer transition-all duration-150 active:scale-[0.99] ${
                     isCurrentSearchMatch
-                      ? 'ring-2 ring-[var(--nova-accent-color,#ff4e18)] shadow-[0_0_24px_rgba(255,78,24,0.6)] rounded-[24px]'
+                      ? 'ring-2 ring-[var(--nova-accent-color,#ff4e18)] shadow-[0_0_24px_rgba(49,139,185,0.55)] rounded-[24px]'
                       : isHighlighted
-                      ? 'shadow-[0_0_18px_rgba(255,78,24,0.28)] rounded-[24px]'
+                      ? 'shadow-[0_0_18px_rgba(49,139,185,0.24)] rounded-[24px]'
                       : hasWordMatch
                       ? 'ring-1 ring-[var(--nova-accent-color,#ff4e18)]/40 rounded-[24px]'
                       : ''
