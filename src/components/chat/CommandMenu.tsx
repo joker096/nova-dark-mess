@@ -3,6 +3,8 @@ import type { BotCommand } from '../../lib/bots/types';
 import { useLanguage } from '../../context/LanguageContext';
 
 interface CommandMenuProps {
+  /** Stable id of a built-in bot; custom bots keep their manifest descriptions. */
+  botId?: string;
   /** Commands advertised by the bot in this chat. */
   commands: BotCommand[];
   /** Whether the menu is currently open. */
@@ -21,6 +23,7 @@ interface CommandMenuProps {
  * anywhere else (see docs/bots-roadmap.md §B2).
  */
 export const CommandMenu: React.FC<CommandMenuProps> = ({
+  botId,
   commands,
   isOpen,
   onSelect,
@@ -28,6 +31,17 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
 }) => {
   const { t } = useLanguage();
   const menuRef = useRef<HTMLDivElement>(null);
+  const botTranslationIds: Record<string, string> = {
+    movie_catalog: 'movieCatalog',
+    novafather: 'novaFather',
+    echo: 'echo',
+  };
+  const commandDescription = (cmd: BotCommand) => {
+    const botKey = botId ? botTranslationIds[botId] : undefined;
+    return botKey
+      ? t(`bot.catalog.${botKey}.commands.${cmd.command}`, { defaultValue: cmd.description })
+      : cmd.description;
+  };
 
   useEffect(() => {
     if (!isOpen) return;
@@ -59,7 +73,7 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
           className="flex w-full items-center gap-2 px-3 py-2 text-sm text-[var(--fixed-white-90)] rounded-xl border border-transparent hover:bg-[var(--fixed-white-10)] hover:border-[var(--fixed-white-10)] transition cursor-pointer active:scale-95"
         >
           <span className="shrink-0 text-[var(--nova-accent-color,#ff4e18)] font-mono text-xs">{`/${cmd.command}`}</span>
-          <span className="flex-1 truncate text-xs text-[var(--fixed-white-70)]">{cmd.description}</span>
+          <span className="flex-1 truncate text-xs text-[var(--fixed-white-70)]">{commandDescription(cmd)}</span>
         </button>
       ))}
     </div>
