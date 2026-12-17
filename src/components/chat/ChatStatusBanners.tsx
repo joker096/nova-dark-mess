@@ -106,9 +106,9 @@ export const ChatStatusBanners: React.FC<ChatStatusBannersProps> = ({
           </div>
           <div className="min-w-0">
             <span className="text-xs font-semibold text-[var(--fixed-white-100)]">
-              {forwardSelectedIds.size} message{forwardSelectedIds.size > 1 ? 's' : ''} selected
+              {t('chat.messagesSelected', { count: forwardSelectedIds.size })}
             </span>
-            <p className="text-[10px] text-[#868b98]">Tap messages to select or deselect</p>
+            <p className="text-[10px] text-[#868b98]">{t('chat.tapMessagesToSelect')}</p>
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
@@ -117,7 +117,7 @@ export const ChatStatusBanners: React.FC<ChatStatusBannersProps> = ({
             className="px-3 py-1.5 rounded-full bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] text-[var(--fixed-white-100)] text-xs font-semibold transition cursor-pointer shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/30 active:scale-95 flex items-center gap-1.5"
           >
             <Forward className="w-3.5 h-3.5" />
-            <span>Forward</span>
+            <span>{t('common.forward')}</span>
           </button>
           <button
             onClick={handleCancelForward}
@@ -125,7 +125,7 @@ export const ChatStatusBanners: React.FC<ChatStatusBannersProps> = ({
             title={t('common.cancel')}
           >
             <X className="w-3.5 h-3.5 text-[var(--fixed-white-60)]" />
-            <span>Cancel</span>
+            <span>{t('common.cancel')}</span>
           </button>
         </div>
       </div>
@@ -147,7 +147,7 @@ export const ChatStatusBanners: React.FC<ChatStatusBannersProps> = ({
               <span className="text-[var(--nova-accent-color,#ff4e18)] font-bold text-[11px] group-hover:underline">
                 Replying to {replyingTo.senderId === 'me' ? t('chat.yourself') : profile.name}
               </span>
-              <span className="text-[10px] text-[var(--fixed-white-40)]">· Click to jump</span>
+              <span className="text-[10px] text-[var(--fixed-white-40)]">· {t('chat.clickToJump')}</span>
             </div>
             <p className="text-[#868b98] truncate text-[11px] mt-0.5 font-normal">
               {replyingTo.text || (replyingTo.voiceNote ? t('voiceMessage', { duration: replyingTo.voiceNote.duration }) : t('chat.photoAttachment'))}
