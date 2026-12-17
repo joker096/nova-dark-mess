@@ -1688,7 +1688,8 @@
     "illegalContent": "Illegale inhoud",
     "messages": "berichten",
     "sticker": "sticker",
-    "unknown": "Onbekend"
+    "unknown": "Onbekend",
+    "chat": "Chat"
   },
   "meshMap": {
     "title": "Mesh-kaart",
