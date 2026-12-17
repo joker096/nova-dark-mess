@@ -707,7 +707,11 @@
     "vivid": "Vivo",
     "savedBrowser": "Guardado entre sesiones del navegador",
     "resetDefault": "Restablecer valores predeterminados",
-    "locked": "Bloqueado"
+    "locked": "Bloqueado",
+    "livePreview": "Vista previa en vivo",
+    "active": "Activo",
+    "sampleIncoming": "¡Perfecto, quedamos a las 19:00!",
+    "sampleOutgoing": "¡Hecho! ¡Nos vemos! 🙌"
   },
   "settings": {
     "biometricUnlock": "Desbloqueo con huella",
