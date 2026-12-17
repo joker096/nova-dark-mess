@@ -445,7 +445,8 @@
     "stopScreenShare": "Scherm delen stoppen",
     "videoFilterCurrent": "Videofilter (huidig: {{filter}})",
     "ipHiddenViaRelay": "IP verborgen via TURN-relay",
-    "directP2pIpVisible": "Directe P2P (IP zichtbaar)"
+    "directP2pIpVisible": "Directe P2P (IP zichtbaar)",
+    "screenSharing": "Scherm delen"
   },
   "wallpaper": {
     "title": "Chat-achtergrond",
