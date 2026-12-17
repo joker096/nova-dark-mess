@@ -111,7 +111,8 @@
     "installFileDesc": "Sélectionnez un fichier JSON de manifeste de bot à installer.",
     "chooseFile": "Choisir le fichier manifeste",
     "continueInstall": "Continuer l’installation",
-    "localDefaultName": "Bot local"
+    "localDefaultName": "Bot local",
+    "commands": "Commandes du bot"
   },
   "moderation": {
     "title": "Modération et appels",
@@ -794,7 +795,15 @@
     "thisDevice": "This device",
     "newDevice": "New device",
     "scanQrWithCamera": "Scan QR with camera",
-    "stopCameraScan": "Stop camera scan"
+    "stopCameraScan": "Stop camera scan",
+    "avatarSaveFailed": "Impossible d’enregistrer la photo.",
+    "avatarChooseImage": "Choisissez un fichier image.",
+    "avatarProcessing": "Préparation de la photo…",
+    "saveFailed": "Impossible d’enregistrer les modifications.",
+    "viewAvatar": "Voir la photo de profil",
+    "noFiles": "Aucun fichier partagé",
+    "noLinks": "Aucun lien partagé",
+    "noVoice": "Aucun message vocal"
   },
   "stories": {
     "title": "Histoires",
@@ -1011,7 +1020,14 @@
     "mediaItemCount": "Total : {{count}}",
     "openMedia": "Ouvrir {{type}} {{index}} : {{caption}}",
     "realTimeMatch": "Correspondance en temps réel",
-    "foundInMessage": "Trouvé dans le message :"
+    "foundInMessage": "Trouvé dans le message :",
+    "draft": "Brouillon",
+    "addByFingerprint": "Ajouter par empreinte ou lien",
+    "fingerprintOrLink": "Collez une empreinte Nova ou un lien d’invitation",
+    "openDirectChat": "Ouvrir une discussion privée",
+    "fileUnavailableOnDevice": "Le fichier n’est pas disponible sur cet appareil",
+    "jumpToLatest": "Aller au dernier message",
+    "clickToJump": "Cliquer pour accéder"
   },
   "analytics": {
     "title": "Tableau de bord d'analyse",
@@ -1298,7 +1314,8 @@
     "adminRole": "Administrator",
     "demote": "Demote",
     "addAdmin": "Add",
-    "addAdminPlaceholder": "User ID or @username"
+    "addAdminPlaceholder": "User ID or @username",
+    "subscribersCompact": "{{value}} abonnés"
   },
   "schedule": {
     "title": "Heure de publication",
@@ -1357,7 +1374,8 @@
     "swipeHintDismiss": "Got it",
     "folderEmpty": "Aucune conversation dans ce dossier",
     "folderEmptySubtitle": "Déplacez une conversation ici ou démarrez-en une nouvelle.",
-    "manageFolderChats": "Gérer les conversations du dossier"
+    "manageFolderChats": "Gérer les conversations du dossier",
+    "newAction": "Nouvelle action"
   },
   "channels": "Canaux",
   "common": {
@@ -1567,5 +1585,44 @@
     "notificationLevel": "Level: {{level}}",
     "noCustomFolders": "No custom folders yet",
     "createFolderFirst": "Create a folder first to configure its notifications"
+  },
+  "actions": {
+    "unarchive": "Désarchiver le chat",
+    "archive": "Archiver le chat",
+    "unpin": "Détacher le chat",
+    "pin": "Épingler le chat"
+  },
+  "contacts": {
+    "import": "Importer un VCF"
+  },
+  "voiceMessage": "Message vocal · {{duration}} s",
+  "group": {
+    "settings": "Paramètres du groupe",
+    "create": "Créer un groupe",
+    "members": "Membres",
+    "manage": "Gérer",
+    "name": "Nom du groupe",
+    "relayUrl": "URL du relais",
+    "addMember": "Ajouter un membre",
+    "you": "Vous",
+    "admin": "Administrateur",
+    "removeMember": "Supprimer le membre",
+    "session": "Session du groupe",
+    "rotateKey": "Renouveler la clé",
+    "sendTestMessage": "Envoyer un message test",
+    "dangerZone": "Zone de danger",
+    "confirmDelete": "Supprimer ce groupe ? Cette action est irréversible.",
+    "deleteGroup": "Supprimer le groupe",
+    "exportImport": "Exporter / Importer",
+    "exportKey": "Copier les données du groupe",
+    "importPrompt": "Collez les données du groupe à importer",
+    "importKey": "Importer les données du groupe",
+    "p2pNote": "Les messages du groupe sont chiffrés et transmis aux membres via le relais configuré.",
+    "creating": "Création…",
+    "rotating": "Renouvellement…",
+    "testMessage": "Message de test",
+    "dataCopied": "Données du groupe copiées dans le presse-papiers !",
+    "imported": "Groupe importé !",
+    "invalidData": "Données du groupe invalides"
   }
 }
