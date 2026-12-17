@@ -119,7 +119,18 @@
     "catalog": {
       "movieCatalog": {
         "name": "Katalog Film 🎬",
-        "description": "Katalog film gratis dengan tautan streaming. Cari film, jelajahi genre, dan tonton secara online."
+        "description": "Katalog film gratis dengan tautan streaming. Cari film, jelajahi genre, dan tonton secara online.",
+        "commands": {
+          "start": "Buka menu utama dengan kategori",
+          "popular": "Tampilkan film populer",
+          "genres": "Jelajahi film berdasarkan genre",
+          "search": "Cari film berdasarkan judul",
+          "random": "Dapatkan rekomendasi film acak",
+          "watchlist": "Tampilkan film tersimpan",
+          "history": "Tampilkan film yang baru ditonton",
+          "faq": "Buka bantuan dan FAQ katalog film",
+          "help": "Tampilkan bantuan dan perintah"
+        }
       },
       "novaFather": {
         "name": "NovaFather 🤖",
