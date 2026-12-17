@@ -993,7 +993,9 @@
     "deviceLinkCopyReplyManually": "Salin kode balasan secara manual",
     "deviceLinkCopyReply": "Salin kode balasan",
     "deviceLinkSyncHistory": "Sinkronkan riwayat",
-    "compareSafetyNumber": "Bandingkan nomor keamanan ini dengan nomor kontak Anda:"
+    "compareSafetyNumber": "Bandingkan nomor keamanan ini dengan nomor kontak Anda:",
+    "safetyMatch": "Cocok",
+    "safetyMismatch": "Tidak cocok"
   },
   "stories": {
     "title": "Cerita",
