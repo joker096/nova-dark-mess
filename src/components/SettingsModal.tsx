@@ -3100,7 +3100,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   disabled={Boolean(installingBot.existingBotId) && installingBot.granted.length === 0}
                   onClick={confirmInstall}
                   className={`flex-1 py-2 rounded-xl text-[11px] font-medium text-[var(--nova-text-primary)] transition cursor-pointer ${
-                    installingBot.granted.length === 0
+                    installingBot.existingBotId && installingBot.granted.length === 0
                       ? 'bg-[var(--nova-overlay-weak)] border-[var(--nova-border-subtle)] text-[var(--nova-text-muted)] cursor-not-allowed'
                       : 'bg-[var(--nova-accent-color)] border border-[var(--nova-accent-color)]/30 hover:bg-[var(--nova-accent-color)]/20 active:scale-95'
                   }`}
