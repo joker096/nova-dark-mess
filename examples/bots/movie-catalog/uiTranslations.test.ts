@@ -12,6 +12,15 @@ describe('Movie Catalog UI translations', () => {
     }
   });
 
+  it('keeps inline search success and empty states localized in every non-English locale', () => {
+    for (const language of getMovieCatalogUiLanguages().filter((locale) => locale !== 'en')) {
+      for (const key of ['searchResults', 'searchNoResults', 'tryDifferent'] as const) {
+        expect(getMovieCatalogUiText(key, language, { query: 'Matrix', count: '2' }))
+          .not.toBe(getMovieCatalogUiText(key, 'en', { query: 'Matrix', count: '2' }));
+      }
+    }
+  });
+
   it('interpolates values without changing command IDs', () => {
     expect(getMovieCatalogUiText('searchResults', 'ru', { query: 'Матрица', count: '3' }))
       .toBe('Результаты поиска «Матрица» (найдено: 3):');
