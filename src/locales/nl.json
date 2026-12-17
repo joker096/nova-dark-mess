@@ -928,7 +928,17 @@
     "translation": "Translation",
     "translateFailed": "Translation failed",
     "dismiss": "Dismiss",
-    "newConversation": "Nieuw gesprek"
+    "newConversation": "Nieuw gesprek",
+    "offlineSendPending": "Je bent offline. Berichten worden verzonden zodra je weer verbonden bent.",
+    "suggested": "Voorgesteld:",
+    "noWordsFound": "Geen woorden gevonden in deze chat",
+    "noSearchMatches": "Geen berichten komen overeen met “{{query}}”. Probeer een andere zoekopdracht.",
+    "releaseToCancel": "Loslaten om te annuleren",
+    "userRecordingAudio": "{{name}} neemt audio op",
+    "userTyping": "{{name}} is aan het typen",
+    "selectDeselectHint": "Tik op berichten om ze te selecteren of de selectie op te heffen",
+    "attachmentReadyToSend": "Klaar om met je bericht te verzenden",
+    "thread": "Thread"
   },
   "analytics": {
     "title": "Analytics-dashboard",
