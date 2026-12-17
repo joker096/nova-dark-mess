@@ -194,7 +194,8 @@
     "howStep2": "Een moderator beoordeelt het; dringende gevallen krijgen voorrang.",
     "howStep3": "U kunt eenmalig in beroep gaan tegen een sanctie, in de app, zonder e-mail.",
     "noIdentityNote": "Mess&Anger vraagt ​​nooit om een ​​telefoon, e-mail of ID voor moderatie. Sancties zijn van toepassing op een pseudonieme sleutel, niet op een juridische identiteit.",
-    "footer": "End-to-end gecodeerde chats worden nooit gescand."
+    "footer": "End-to-end gecodeerde chats worden nooit gescand.",
+    "appealClosedBody": "De beroepstermijn voor deze zaak is verstreken."
   },
   "ads": {
     "label": "Advertentie",
@@ -1057,7 +1058,10 @@
     "sendNow": "Nu verzenden",
     "sentScheduledNow": "Gepland bericht nu verzonden",
     "scheduledMessagesCancelled": "Geplande berichten geannuleerd",
-    "replyCancelled": "Antwoord geannuleerd"
+    "replyCancelled": "Antwoord geannuleerd",
+    "noThreadMessages": "Er zijn nog geen berichten in deze thread",
+    "noThreadMessagesDesc": "Antwoorden op berichten verschijnen hier",
+    "threadMessages": "Threadberichten"
   },
   "analytics": {
     "title": "Analytics-dashboard",
@@ -1347,7 +1351,14 @@
     "demote": "Demote",
     "addAdmin": "Add",
     "addAdminPlaceholder": "User ID or @username",
-    "subscribersCompact": "{{value}} abonnees"
+    "subscribersCompact": "{{value}} abonnees",
+    "postPinned": "Bericht vastgezet",
+    "postUnpinned": "Bericht losgemaakt",
+    "replyPreviewTitle": "Reageren op bericht",
+    "replyingTo": "Reageren op",
+    "post": "bericht",
+    "adminDemoted": "Kanaalbeheerder verwijderd",
+    "adminAdded": "Kanaalbeheerder toegevoegd"
   },
   "schedule": {
     "title": "Publiceer tijd",
@@ -1553,7 +1564,9 @@
     "quickActions": "Snelle acties",
     "spam": "Spam",
     "harassment": "Intimidatie",
-    "illegalContent": "Illegale inhoud"
+    "illegalContent": "Illegale inhoud",
+    "messages": "berichten",
+    "sticker": "sticker"
   },
   "meshMap": {
     "title": "Mesh-kaart",
