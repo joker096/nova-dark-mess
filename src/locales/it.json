@@ -267,7 +267,15 @@
     "phraseCheckPrompt": "Scegli la parola n. {{position}}",
     "phraseCheckWrong": "Parola errata. Controlla la frase annotata e riprova.",
     "backupReminder": "Non hai ancora salvato un backup. Senza di esso, le chat memorizzate su questo dispositivo non potranno essere ripristinate se perdi il telefono.",
-    "backupNow": "Crea backup"
+    "backupNow": "Crea backup",
+    "recoveryPhraseTitle": "Mess&Anger — frase di recupero",
+    "recoveryPhraseOfflineWarning": "Chiunque possieda queste parole può ripristinare questo account. Conserva questo file offline.",
+    "phraseCopiedToClipboard": " La frase è stata copiata anche negli appunti.",
+    "phraseSaveSaved": "File salvato.{{clipboardNote}}",
+    "phraseSaveShared": "È aperto il menu di condivisione del sistema. Scegli File o un archivio cloud per conservare la frase.{{clipboardNote}}",
+    "phraseSaveDownloaded": "Download richiesto. Se il file non compare, copia la frase con il pulsante qui sopra: le parole sono visibili anche sullo schermo.{{clipboardNote}}",
+    "phraseSaveCancelled": "Salvataggio annullato. La frase è ancora sullo schermo: copiala con il pulsante qui sopra.{{clipboardNote}}",
+    "phraseSaveFailed": "Impossibile salvare il file. Copia la frase con il pulsante qui sopra: è visibile anche sullo schermo.{{clipboardNote}}"
   },
   "legal": {
     "lastUpdated": "Ultimo aggiornamento",
