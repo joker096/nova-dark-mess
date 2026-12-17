@@ -1677,7 +1677,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           {privacyPrefs.relayEndpoints.length > 0 && (
             <div className="px-1 pb-2 space-y-2">
               <p className="text-[11px] leading-relaxed text-[var(--nova-text-muted)]">
-                {t('settings.multiRelayHint')}
+                {t('settings.relayQueueRotationHint')}
               </p>
               <div className="space-y-1.5">
                 {privacyPrefs.relayEndpoints.map((relay) => (
