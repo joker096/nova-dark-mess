@@ -1185,7 +1185,8 @@
     "errorOptionsRequired": "कृपया कम से कम 2 विकल्प प्रदान करें",
     "errorSelectCorrectOption": "कृपया प्रश्नोत्तरी के लिए सही उत्तर चुनें",
     "votesCount_one": "{{count}} वोट",
-    "votesCount_other": "{{count}} वोट"
+    "votesCount_other": "{{count}} वोट",
+    "dismissError": "त्रुटि हटाएँ"
   },
   "location": {
     "shareTitle": "स्थान साझा करें",
@@ -1365,7 +1366,28 @@
     "now": "अभी",
     "later": "अनुसूची",
     "time": "समय",
-    "futureTime": "भविष्य में कोई समय चुनें"
+    "futureTime": "भविष्य में कोई समय चुनें",
+    "description": "चुने गए समय पर अपने-आप भेजें",
+    "messagePreview": "संदेश का पूर्वावलोकन",
+    "voiceMessage": "वॉइस संदेश",
+    "chooseDeliveryTime": "भेजने का समय चुनें",
+    "in5Seconds": "5 सेकंड में",
+    "demo": "डेमो",
+    "quickDeliveryTest": "त्वरित डिलीवरी परीक्षण",
+    "in15Minutes": "15 मिनट में",
+    "shortDelay": "थोड़ी देर बाद",
+    "tonightAt": "आज रात 21:00 बजे",
+    "eveningReminder": "शाम का रिमाइंडर",
+    "tomorrowAt": "कल 09:00 बजे",
+    "morningFollowUp": "सुबह का फ़ॉलो-अप",
+    "customDateTime": "कस्टम तारीख और समय",
+    "date": "तारीख",
+    "scheduleMessage": "संदेश शेड्यूल करें",
+    "in5SecondsLabel": "5 सेकंड में",
+    "in15MinutesLabel": "15 मिनट में",
+    "tonightLabel": "आज रात 21:00 बजे",
+    "tomorrowLabel": "कल 09:00 बजे",
+    "atTime": "{{date}} को {{time}} बजे"
   },
   "chats": {
     "joinRequestNotice": "{{who}} शामिल होना चाहता है",
@@ -1733,5 +1755,12 @@
     "previous": "पिछला मीडिया",
     "next": "अगला मीडिया",
     "viewInChat": "चैट में देखें"
+  },
+  "navigation": {
+    "primary": "मुख्य नेविगेशन"
+  },
+  "video": {
+    "packetLoss": "पैकेट हानि: {{value}}%",
+    "filter": "फ़िल्टर: {{value}}"
   }
 }
