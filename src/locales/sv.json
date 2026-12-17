@@ -1649,7 +1649,19 @@
     "testMessage": "Testmeddelande",
     "dataCopied": "Gruppdata har kopierats till urklipp!",
     "imported": "Gruppen har importerats!",
-    "invalidData": "Ogiltiga gruppdata"
+    "invalidData": "Ogiltiga gruppdata",
+    "minMembersAndName": "Lägg till ett gruppnamn och minst två medlemmar.",
+    "created": "Gruppen ”{{name}}” skapades.",
+    "keysDistributionFailed": "Det gick inte att distribuera nycklar till {{count}} medlemmar.",
+    "createdAndDistributed": "Gruppen skapades; nycklar levererades till {{count}} medlemmar.",
+    "createFailed": "Det gick inte att skapa gruppen. Försök igen.",
+    "memberRemovedAndKeyRotated": "Medlem borttagen och nyckeln roterad.",
+    "removeMemberFailed": "Det gick inte att ta bort medlemmen. Försök igen.",
+    "messageSent": "Meddelandet har skickats.",
+    "sendFailed": "Det gick inte att skicka meddelandet. Försök igen.",
+    "keyRotated": "Nyckeln roterades och distribuerades till {{count}} medlemmar.",
+    "rotateFailed": "Det gick inte att rotera gruppnyckeln. Försök igen.",
+    "newMember": "Ny medlem"
   },
   "miniApp": {
     "label": "Miniapp",
