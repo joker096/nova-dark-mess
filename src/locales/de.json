@@ -896,7 +896,8 @@
     "coverTrafficActive": "Tarnverkehr aktiv (Akku {{battery}}%{{charging}}).",
     "coverTrafficPaused": "Tarnverkehr pausiert, um Akku zu sparen ({{battery}}%).",
     "chargingSuffix": ", wird geladen",
-    "backupNow": "Jetzt sichern"
+    "backupNow": "Jetzt sichern",
+    "relayQueueRotationHint": "Die Warteschlangen wechseln wöchentlich zwischen Relays, damit kein einzelner Betreiber den gesamten Verlauf eines Kontakts sieht."
   },
   "profile": {
     "title": "Profil",
