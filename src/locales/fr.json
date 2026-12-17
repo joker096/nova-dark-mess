@@ -558,7 +558,11 @@
     "vivid": "Vif",
     "savedBrowser": "Enregistré entre les sessions du navigateur",
     "resetDefault": "Rétablir les valeurs par défaut",
-    "locked": "Verrouillé"
+    "locked": "Verrouillé",
+    "livePreview": "Aperçu en direct",
+    "active": "Actif",
+    "sampleIncoming": "Parfait, retrouvons-nous à 19 h !",
+    "sampleOutgoing": "Ça marche ! À bientôt 🙌"
   },
   "settings": {
     "biometricUnlock": "Déverrouillage par empreinte",
