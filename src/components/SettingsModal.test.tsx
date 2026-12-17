@@ -183,9 +183,21 @@ describe('SettingsModal', () => {
     expect(screen.getByRole('dialog', { name: 'bot.install' })).toHaveAttribute('aria-modal', 'true');
     expect(screen.getByTestId('bot-install-confirm')).toBeEnabled();
     expect(screen.getByRole('switch', { name: 'read_messages' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'bot.grantAll' })).toBeEnabled();
-    fireEvent.click(screen.getByRole('button', { name: 'bot.grantAll' }));
+    const grantAllButton = screen.getByRole('button', { name: 'bot.grantAll' });
+    expect(grantAllButton).toBeEnabled();
+    fireEvent.click(grantAllButton);
+
+    for (const permission of ['read_messages', 'send_messages', 'inline_keyboard', 'media']) {
+      expect(screen.getByRole('switch', { name: permission })).toHaveAttribute('aria-checked', 'true');
+    }
+    expect(session.installBot).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByTestId('bot-install-confirm'));
     await waitFor(() => expect(session.installBot).toHaveBeenCalledTimes(1));
+    expect(session.installBot).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'movie_catalog' }),
+      ['read_messages', 'send_messages', 'inline_keyboard', 'media'],
+    );
     expect(onBotInstallHandled).toHaveBeenCalledTimes(1);
   });
 
