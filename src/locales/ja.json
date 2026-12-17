@@ -460,7 +460,19 @@
     "intensity": "強度",
     "blur": "ぼかし",
     "brightness": "明るさ",
-    "preview": "プレビュー"
+    "preview": "プレビュー",
+    "description": "暗い抽象的なグラデーションと幾何学模様",
+    "cycleTitle": "次の壁紙に切り替え",
+    "cycle": "切り替え",
+    "close": "メニューを閉じる",
+    "all": "すべて ({{count}})",
+    "abstractGradients": "抽象的なグラデーション",
+    "geometric": "幾何学模様",
+    "subtle": "控えめ",
+    "vivid": "鮮やか",
+    "savedBrowser": "ブラウザーのセッション間で保存",
+    "resetDefault": "デフォルトに戻す",
+    "locked": "ロック中"
   },
   "settings": {
     "biometricUnlock": "指紋ロック解除",
@@ -1534,7 +1546,18 @@
     "noPeers": "ライブピアはまだありません。オンラインのピアとチャットを開いたり、ライブ位置を共有したりできます。",
     "locationPermissionDenied": "Mess&Angerは位置情報にアクセスできません。Androidの設定で位置情報へのアクセスを許可して、もう一度お試しください。",
     "locationError": "位置情報を取得できませんでした。位置情報が有効で、Mess&Angerに許可されていることを確認して、もう一度お試しください。",
-    "subtitle": "近くのリレーノードを表示するレーダー"
+    "subtitle": "近くのリレーノードを表示するレーダー",
+    "radarTitle": "メッシュネットワークレーダー",
+    "zoomOut": "縮小",
+    "fitView": "ズームをリセット",
+    "zoomIn": "拡大",
+    "throughput": "スループット：{{value}} KB/s",
+    "nodes": "メッシュノード {{count}} 個",
+    "activeRoutes": "アクティブルート {{count}} 件",
+    "blocked": "ブロック {{count}} 件",
+    "e2eeRouting": "E2EE メッシュルーティング",
+    "dhtDiscoveryActive": "DHT 検出が有効",
+    "online": "MESH ONLINE"
   },
   "app": {
     "name": "Mess&Anger",
@@ -1625,5 +1648,32 @@
     "dataCopied": "グループデータをクリップボードにコピーしました！",
     "imported": "グループをインポートしました！",
     "invalidData": "グループデータが無効です"
+  },
+  "miniApp": {
+    "label": "ミニアプリ",
+    "hideMainButton": "メインボタンを非表示",
+    "close": "閉じる",
+    "loading": "ミニアプリを読み込み中…",
+    "mainButton": "メインボタン"
+  },
+  "fileSelection": {
+    "title": "メディアまたはドキュメントを添付",
+    "subtitle": "チャットで共有するファイルを選択",
+    "close": "閉じる",
+    "photos": "写真 ({{count}})",
+    "documents": "ドキュメント ({{count}})",
+    "browseDeviceTitle": "このデバイスからファイルを選択",
+    "browseDevice": "デバイスを参照",
+    "modified": "更新日 {{date}}",
+    "captionPlaceholder": "任意のメッセージまたはキャプションを追加…",
+    "photoSelected": "写真を {{count}} 件選択",
+    "photosSelected": "写真を {{count}} 件選択",
+    "documentSelected": "ドキュメントを {{count}} 件選択",
+    "noFilesSelected": "ファイルが選択されていません",
+    "attach": "添付",
+    "send": "送信"
+  },
+  "linkPreview": {
+    "remove": "リンクプレビューを削除"
   }
 }
