@@ -1448,18 +1448,40 @@ async function main() {
     const requestedPermissions = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `Array.from(document.querySelectorAll('[data-testid="bot-install-consent-dialog"] [role="switch"]'))
-        .map((item) => ({ name: item.getAttribute('aria-label'), checked: item.getAttribute('aria-checked') === 'true' }))`,
+        .map((item) => ({ name: (item.textContent || '').trim(), checked: item.getAttribute('aria-checked') === 'true' }))`,
     );
-    if (requestedPermissions.length !== 4 || requestedPermissions.some((permission) => !permission.checked)) {
-      fail(`Movie Catalog permission review did not expose the four requested grants: ${JSON.stringify(requestedPermissions)}`);
+    if (requestedPermissions.length !== 4 || requestedPermissions.some((permission) => permission.checked)) {
+      fail(`Movie Catalog permissions must start unselected: ${JSON.stringify(requestedPermissions)}`);
     }
-    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movie-catalog-consent.png', 'Movie Catalog per-permission consent');
+    const confirmDisabledWithNoSelection = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `Boolean(document.querySelector('[data-testid="bot-install-confirm"]')?.disabled)`,
+    );
+    if (!confirmDisabledWithNoSelection) fail('Empty bot permission consent must not be confirmable');
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movie-catalog-consent.png', 'Movie Catalog with no permissions preselected');
 
     const installedBeforeConsent = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `Boolean(document.querySelector('[data-testid="bots-registry-dialog"] [data-testid="installed-bot-movie_catalog"]'))`,
     );
     if (installedBeforeConsent) fail('Movie Catalog was installed before the user confirmed permissions');
+
+    // Grant only read_messages and verify that every other requested permission stays off.
+    await clickTestId('bot-permission-read_messages');
+    const selectedPermissions = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `Array.from(document.querySelectorAll('[data-testid="bot-install-consent-dialog"] [role="switch"]'))
+        .map((item) => ({ name: (item.textContent || '').trim(), checked: item.getAttribute('aria-checked') === 'true' }))`,
+    );
+    const selectedNames = selectedPermissions.filter((permission) => permission.checked).map((permission) => permission.name);
+    if (selectedPermissions.length !== 4 || selectedNames.length !== 1 || selectedNames[0] !== 'read_messages') {
+      fail(`Movie Catalog did not preserve selective consent: ${JSON.stringify(selectedPermissions)}`);
+    }
+    const confirmEnabledAfterSelection = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `!Boolean(document.querySelector('[data-testid="bot-install-confirm"]')?.disabled)`,
+    );
+    if (!confirmEnabledAfterSelection) fail('Bot install confirmation should enable after selecting a permission');
 
     await clickTestId('bot-install-confirm');
     await waitForTestId('installed-bot-movie_catalog', 'Movie Catalog installed row after consent', 15000);
