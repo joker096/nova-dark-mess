@@ -151,7 +151,11 @@
       },
       "echo": {
         "name": "Bot Vọng âm",
-        "description": "Gửi lại mọi tin nhắn. /start hiển thị bàn phím."
+        "description": "Gửi lại mọi tin nhắn. /start hiển thị bàn phím.",
+        "commands": {
+          "start": "Hiển thị bàn phím Echo",
+          "help": "Bot này có thể làm gì?"
+        }
       }
     }
   },
