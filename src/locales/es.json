@@ -1391,7 +1391,9 @@
     "replyingTo": "Responder a",
     "post": "publicación",
     "adminDemoted": "Administrador del canal eliminado",
-    "adminAdded": "Administrador del canal añadido"
+    "adminAdded": "Administrador del canal añadido",
+    "notificationsEnabled": "Notificaciones del canal activadas",
+    "notificationsDisabled": "Notificaciones del canal desactivadas"
   },
   "chats": {
     "joinRequestNotice": "{{who}} quiere unirse",
