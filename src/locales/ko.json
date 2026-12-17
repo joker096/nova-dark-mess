@@ -653,7 +653,18 @@
     "backupImportFailed": "백업 가져오기 실패",
     "totpSecretMissing": "사용 가능한 TOTP 비밀 키가 없습니다",
     "twoFactorActivated": "2단계 인증이 활성화되었습니다",
-    "invalidTotpCode": "인증 코드가 올바르지 않습니다"
+    "invalidTotpCode": "인증 코드가 올바르지 않습니다",
+    "exportPassphraseHint": "백업 파일을 암호화할 암호 문구를 입력하세요.",
+    "importPassphraseHint": ".nova-backup 파일을 선택하고 복원 암호 문구를 입력하세요.",
+    "cloudBlobReady": "클라우드 백업 준비 완료 ({{size}} KB)",
+    "cloudEndpointOptional": "클라우드 엔드포인트(선택 사항)",
+    "bearerTokenOptional": "Bearer 토큰(선택 사항, 메모리에 보관)",
+    "bearerToken": "Bearer 토큰",
+    "cloudBackupPrivacyNote": "암호화된 .nova-backup 파일만 업로드됩니다. 키는 이 기기에 보관됩니다.",
+    "downloading": "다운로드 중…",
+    "downloadFromCloud": "클라우드에서 다운로드",
+    "backupUploadedInstead": "백업이 로컬에 저장되지 않고 클라우드에 업로드됩니다.",
+    "processing": "처리 중…"
   },
   "profile": {
     "title": "프로필",
