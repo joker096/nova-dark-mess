@@ -119,7 +119,18 @@
     "catalog": {
       "movieCatalog": {
         "name": "Filmkatalog 🎬",
-        "description": "Kostenloser Filmkatalog mit Streaming-Links. Filme suchen, Genres durchsuchen und online ansehen."
+        "description": "Kostenloser Filmkatalog mit Streaming-Links. Filme suchen, Genres durchsuchen und online ansehen.",
+        "commands": {
+          "start": "Hauptmenü mit Kategorien öffnen",
+          "popular": "Beliebte Filme anzeigen",
+          "genres": "Filme nach Genre durchsuchen",
+          "search": "Filme nach Titel suchen",
+          "random": "Eine zufällige Filmempfehlung erhalten",
+          "watchlist": "Gespeicherte Filme anzeigen",
+          "history": "Zuletzt angesehene Filme anzeigen",
+          "faq": "Hilfe und FAQ zum Filmkatalog öffnen",
+          "help": "Hilfe und Befehle anzeigen"
+        }
       },
       "novaFather": {
         "name": "NovaFather 🤖",
