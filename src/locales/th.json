@@ -1557,7 +1557,9 @@
     "blocked": "ถูกบล็อก {{count}} รายการ",
     "e2eeRouting": "การกำหนดเส้นทาง mesh แบบ E2EE",
     "dhtDiscoveryActive": "เปิดใช้งานการค้นหา DHT",
-    "online": "MESH ออนไลน์"
+    "online": "MESH ออนไลน์",
+    "relaying": "กำลังส่งต่อ",
+    "connecting": "กำลังเชื่อมต่อ"
   },
   "app": {
     "name": "Mess&Anger",
