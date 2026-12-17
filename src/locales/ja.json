@@ -1721,5 +1721,17 @@
   },
   "linkPreview": {
     "remove": "リンクプレビューを削除"
+  },
+  "audio": {
+    "clickToSeek": "クリックしてシーク",
+    "playbackSpeed": "再生速度"
+  },
+  "media": {
+    "download": "メディアをダウンロード",
+    "copyUrl": "メディア URL をコピー",
+    "closeViewer": "ビューアを閉じる",
+    "previous": "前のメディア",
+    "next": "次のメディア",
+    "viewInChat": "チャットで表示"
   }
 }
