@@ -134,7 +134,20 @@
       },
       "novaFather": {
         "name": "NovaFather 🤖",
-        "description": "Nova botları oluşturmak ve yönetmek için resmî bot."
+        "description": "Nova botları oluşturmak ve yönetmek için resmî bot.",
+        "commands": {
+          "start": "Ana menüyü ve komutları göster",
+          "newbot": "Yeni bir yerel bot oluştur (L1)",
+          "mybots": "Botlarını listele",
+          "token": "Bot belirteçlerini yönet (L3)",
+          "revoke": "Bir belirteci iptal et",
+          "setwebhook": "Bot için webhook URL'si ayarla (L3)",
+          "deletewebhook": "Botun webhook'unu sil",
+          "setgateway": "Bot'a L2/L3 ağ geçidi URL'si bağla",
+          "setcommands": "Bot komut listesini ayarla",
+          "setdescription": "Bot açıklamasını ayarla",
+          "help": "Yardımı ve komut başvurusunu göster"
+        }
       },
       "echo": {
         "name": "Yankı Botu",
