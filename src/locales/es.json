@@ -376,7 +376,28 @@
     },
     "insertMode": "Insertar, no enviar",
     "insertModeHint": "Toca un sticker para insertarlo en el campo de texto en lugar de enviarlo",
-    "packs": "Paquetes de stickers",
+    "packs": {
+      "animalsMemes": {
+        "name": "Animales y memes",
+        "description": "Animales adorables y caras de memes"
+      },
+      "basicEmotions": {
+        "name": "Emociones básicas",
+        "description": "Expresiones faciales esenciales"
+      },
+      "holidays": {
+        "name": "Festividades",
+        "description": "Motivos festivos y de temporada"
+      },
+      "reactions": {
+        "name": "Reacciones",
+        "description": "Reacciones con gestos de manos"
+      },
+      "workIt": {
+        "name": "Trabajo e informática",
+        "description": "Tecnología, oficina y productividad"
+      }
+    },
     "gifResults": "Resultados de búsqueda de GIF",
     "noGifsFound": "No GIFs found for \"{query}\"",
     "noGifsCategory": "No hay GIF en esta categoría",
