@@ -539,7 +539,19 @@
     "intensity": "Intensitas",
     "blur": "Buram",
     "brightness": "Kecerahan",
-    "preview": "Pratinjau"
+    "preview": "Pratinjau",
+    "description": "Gradien abstrak gelap dan pola geometris",
+    "cycleTitle": "Ganti ke wallpaper berikutnya",
+    "cycle": "Ganti",
+    "close": "Tutup menu",
+    "all": "Semua ({{count}})",
+    "abstractGradients": "Gradien abstrak",
+    "geometric": "Geometris",
+    "subtle": "Lembut",
+    "vivid": "Terang",
+    "savedBrowser": "Disimpan di antara sesi browser",
+    "resetDefault": "Atur ulang ke default",
+    "locked": "Terkunci"
   },
   "settings": {
     "biometricUnlock": "Buka kunci dengan sidik jari",
@@ -1534,7 +1546,18 @@
     "noPeers": "Belum ada peer online. Buka chat dengan peer online atau bagikan lokasi langsung.",
     "locationPermissionDenied": "Mess&Anger tidak dapat mengakses lokasi Anda. Izinkan akses lokasi di setelan Android, lalu coba lagi.",
     "locationError": "Lokasi Anda tidak dapat ditentukan. Pastikan lokasi aktif dan Mess&Anger memiliki izin, lalu coba lagi.",
-    "subtitle": "Radar visual node relay terdekat"
+    "subtitle": "Radar visual node relay terdekat",
+    "radarTitle": "Radar Jaringan Mesh",
+    "zoomOut": "Perkecil",
+    "fitView": "Atur ulang zoom",
+    "zoomIn": "Perbesar",
+    "throughput": "Kecepatan transfer: {{value}} KB/dtk",
+    "nodes": "{{count}} node mesh",
+    "activeRoutes": "{{count}} rute aktif",
+    "blocked": "{{count}} diblokir",
+    "e2eeRouting": "Perutean mesh E2EE",
+    "dhtDiscoveryActive": "Penemuan DHT aktif",
+    "online": "MESH ONLINE"
   },
   "app": {
     "name": "Mess&Anger",
@@ -1625,5 +1648,32 @@
     "dataCopied": "Data grup disalin ke papan klip!",
     "imported": "Grup berhasil diimpor!",
     "invalidData": "Data grup tidak valid"
+  },
+  "miniApp": {
+    "label": "Mini App",
+    "hideMainButton": "Sembunyikan tombol utama",
+    "close": "Tutup",
+    "loading": "Memuat Mini App…",
+    "mainButton": "Tombol Utama"
+  },
+  "fileSelection": {
+    "title": "Lampirkan media atau dokumen",
+    "subtitle": "Pilih file untuk dibagikan di chat",
+    "close": "Tutup",
+    "photos": "Foto ({{count}})",
+    "documents": "Dokumen ({{count}})",
+    "browseDeviceTitle": "Pilih file dari perangkat ini",
+    "browseDevice": "Jelajahi perangkat",
+    "modified": "Diubah {{date}}",
+    "captionPlaceholder": "Tambahkan pesan atau keterangan opsional…",
+    "photoSelected": "{{count}} foto dipilih",
+    "photosSelected": "{{count}} foto dipilih",
+    "documentSelected": "{{count}} dokumen dipilih",
+    "noFilesSelected": "Belum ada file yang dipilih",
+    "attach": "Lampirkan",
+    "send": "Kirim"
+  },
+  "linkPreview": {
+    "remove": "Hapus pratinjau tautan"
   }
 }
