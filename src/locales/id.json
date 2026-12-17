@@ -926,7 +926,9 @@
     "qrCode": "Kode QR",
     "qrUnavailable": "Kode QR tidak tersedia. Tutup dan coba lagi.",
     "scanToAdd": "Pindai untuk menambahkan {{nickname}} ke kontak Anda",
-    "qrHeading": "Kode QR untuk {{name}}"
+    "qrHeading": "Kode QR untuk {{name}}",
+    "phoneRevealHint": "Klik dua kali untuk menampilkan nomor",
+    "phoneHideHint": "Klik dua kali untuk menyembunyikan nomor"
   },
   "stories": {
     "title": "Cerita",
