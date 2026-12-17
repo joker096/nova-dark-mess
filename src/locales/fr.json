@@ -112,7 +112,8 @@
     "chooseFile": "Choisir le fichier manifeste",
     "continueInstall": "Continuer l’installation",
     "localDefaultName": "Bot local",
-    "commands": "Commandes du bot"
+    "commands": "Commandes du bot",
+    "savePermissions": "Enregistrer les autorisations"
   },
   "moderation": {
     "title": "Modération et appels",
