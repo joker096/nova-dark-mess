@@ -1623,9 +1623,9 @@
     "tagline": "Messaggi sicuri e belli"
   },
   "botReports": {
-    "empty": "You have not reported any bots yet",
-    "submitted": "Thanks, your report was saved on this device",
-    "oneDay": "Last 24 hours"
+    "empty": "Non hai ancora segnalato alcun bot",
+    "submitted": "Grazie, la segnalazione è stata salvata su questo dispositivo",
+    "oneDay": "Ultime 24 ore"
   },
   "foldersObj": {
     "title": "Cartelle chat",
