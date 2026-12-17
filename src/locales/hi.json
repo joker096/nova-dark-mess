@@ -886,7 +886,8 @@
     "deviceLinkReplyCopied": "जवाबी कोड कॉपी किया गया",
     "deviceLinkCopyReplyManually": "जवाबी कोड मैन्युअल रूप से कॉपी करें",
     "deviceLinkCopyReply": "जवाबी कोड कॉपी करें",
-    "deviceLinkSyncHistory": "इतिहास सिंक करें"
+    "deviceLinkSyncHistory": "इतिहास सिंक करें",
+    "compareSafetyNumber": "इस सुरक्षा नंबर की तुलना अपने संपर्क के नंबर से करें:"
   },
   "stories": {
     "title": "कहानियां",
@@ -1146,7 +1147,9 @@
     "messageScheduled": "संदेश निर्धारित किया गया ({{time}})",
     "translatedTo": "{{language}} में अनुवादित",
     "downloadStarted": "डाउनलोड शुरू हुआ",
-    "threadMessageFrom": "{{name}} की थ्रेड में संदेश"
+    "threadMessageFrom": "{{name}} की थ्रेड में संदेश",
+    "noPinnedMessages": "अभी कोई पिन किया गया संदेश नहीं है। किसी संदेश को पिन करने के लिए उसे देर तक दबाएँ।",
+    "trySearchExample": "उदाहरण खोज आज़माएँ"
   },
   "analytics": {
     "title": "एनालिटिक्स डैशबोर्ड",
