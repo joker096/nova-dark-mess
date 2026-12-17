@@ -1258,9 +1258,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <div className="py-1">
             <div className="mb-1.5 flex items-center justify-between px-1">
               <label htmlFor="settings-font-scale" className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.fontSize')}</label>
-              <output data-testid="settings-font-scale-value" htmlFor="settings-font-scale" className="text-[11px] font-semibold tabular-nums text-[var(--nova-accent-color)]">{fontScale}%</output>
+              <span data-testid="settings-font-scale-value" className="text-[11px] font-semibold tabular-nums text-[var(--nova-accent-color)]">{fontScale}%</span>
             </div>
-            <div className="flex gap-1.5">
+            <div data-testid="settings-font-size-presets" className="flex gap-1.5">
               {fontSizeOptions.map((opt) => (
                 <button
                   key={opt.value}
