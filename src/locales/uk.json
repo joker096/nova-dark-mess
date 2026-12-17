@@ -112,7 +112,8 @@
     "chooseFile": "Вибрати файл маніфесту",
     "continueInstall": "Продовжити встановлення",
     "localDefaultName": "Локальний бот",
-    "commands": "Команди бота"
+    "commands": "Команди бота",
+    "savePermissions": "Зберегти дозволи"
   },
   "moderation": {
     "title": "Модерація та звернення",
