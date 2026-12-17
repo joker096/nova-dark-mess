@@ -1721,5 +1721,17 @@
   },
   "linkPreview": {
     "remove": "Linkvoorbeeld verwijderen"
+  },
+  "audio": {
+    "clickToSeek": "Klik om te zoeken",
+    "playbackSpeed": "Afspeelsnelheid"
+  },
+  "media": {
+    "download": "Media downloaden",
+    "copyUrl": "Media-URL kopiëren",
+    "closeViewer": "Viewer sluiten",
+    "previous": "Vorige media",
+    "next": "Volgende media",
+    "viewInChat": "In chat bekijken"
   }
 }
