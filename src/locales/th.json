@@ -732,7 +732,18 @@
     "backupImportFailed": "นำเข้าข้อมูลสำรองไม่สำเร็จ",
     "totpSecretMissing": "ไม่มีรหัสลับ TOTP",
     "twoFactorActivated": "เปิดใช้การยืนยันตัวตนสองขั้นตอนแล้ว",
-    "invalidTotpCode": "รหัสยืนยันตัวตนไม่ถูกต้อง"
+    "invalidTotpCode": "รหัสยืนยันตัวตนไม่ถูกต้อง",
+    "exportPassphraseHint": "ป้อนข้อความรหัสผ่านเพื่อเข้ารหัสไฟล์ข้อมูลสำรอง",
+    "importPassphraseHint": "เลือกไฟล์ .nova-backup และป้อนข้อความรหัสผ่านเพื่อกู้คืน",
+    "cloudBlobReady": "ข้อมูลสำรองบนคลาวด์พร้อมแล้ว ({{size}} KB)",
+    "cloudEndpointOptional": "ปลายทางคลาวด์ (ไม่บังคับ)",
+    "bearerTokenOptional": "โทเค็น Bearer (ไม่บังคับ เก็บไว้ในหน่วยความจำ)",
+    "bearerToken": "โทเค็น Bearer",
+    "cloudBackupPrivacyNote": "อัปโหลดเฉพาะไฟล์ .nova-backup ที่เข้ารหัสแล้วเท่านั้น คีย์จะยังอยู่ในอุปกรณ์นี้",
+    "downloading": "กำลังดาวน์โหลด…",
+    "downloadFromCloud": "ดาวน์โหลดจากคลาวด์",
+    "backupUploadedInstead": "ข้อมูลสำรองจะถูกอัปโหลดแทนการบันทึกไว้ในเครื่อง",
+    "processing": "กำลังประมวลผล…"
   },
   "profile": {
     "title": "โปรไฟล์",
