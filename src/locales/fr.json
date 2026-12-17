@@ -938,7 +938,14 @@
     "userTyping": "{{name}} écrit",
     "selectDeselectHint": "Touchez les messages pour les sélectionner ou désélectionner",
     "attachmentReadyToSend": "Prêt à être envoyé avec votre message",
-    "thread": "Fil de discussion"
+    "thread": "Fil de discussion",
+    "sharedMediaSummary": "{{count}} photos et vidéos avec {{name}}",
+    "filterMediaPlaceholder": "Filtrer par légende ou message…",
+    "noMediaFound": "Aucun média trouvé",
+    "noMediaMatches": "Aucun résultat pour « {{query}} »",
+    "sharedMediaEmptyHint": "Les photos et vidéos partagées dans cette conversation apparaîtront ici",
+    "mediaItemCount": "Total : {{count}}",
+    "openMedia": "Ouvrir {{type}} {{index}} : {{caption}}"
   },
   "analytics": {
     "title": "Tableau de bord d'analyse",
@@ -1423,7 +1430,9 @@
     "navigate": "← → naviguer",
     "scrollToZoom": "Faire défiler pour zoomer",
     "doubleClickReset": "Double-cliquer pour réinitialiser",
-    "escapeClose": "Esc pour fermer"
+    "escapeClose": "Esc pour fermer",
+    "photos": "Photos",
+    "videos": "Vidéos"
   },
   "meshMap": {
     "title": "Carte de maillage",
