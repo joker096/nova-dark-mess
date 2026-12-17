@@ -949,7 +949,16 @@
     "addTurnServerBtn": "Add",
     "turnServerSaved": "TURN server saved",
     "turnServerRemoved": "TURN server removed",
-    "turnServerInvalid": "Invalid TURN server URL format"
+    "turnServerInvalid": "Invalid TURN server URL format",
+    "privacyEveryone": "Все",
+    "privacyContacts": "Мои контакты",
+    "privacyNobody": "Никто",
+    "notificationAll": "Все сообщения",
+    "notificationMentions": "Только упоминания",
+    "notificationNone": "Отключены",
+    "fontSmall": "Маленький",
+    "fontMedium": "Средний",
+    "fontLarge": "Большой"
   },
   "profile": {
     "title": "Профиль",
