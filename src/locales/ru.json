@@ -112,7 +112,8 @@
     "chooseFile": "Выбрать файл манифеста",
     "continueInstall": "Продолжить установку",
     "localDefaultName": "Локальный бот",
-    "commands": "Команды бота"
+    "commands": "Команды бота",
+    "savePermissions": "Сохранить разрешения"
   },
   "moderation": {
     "title": "Модерация и апелляции",
