@@ -2136,7 +2136,7 @@ const longPressTimerRef = useRef<number | null>(null);
       void 0;
     }
     const item = WALLPAPER_OPTIONS.find((o) => o.id === id);
-    triggerPinnedToast(`Wallpaper: ${item?.name || id}`);
+    triggerPinnedToast(t('chat.wallpaperApplied', { name: item?.name || id }));
   };
 
   const handleIntensityChange = (intensity: number) => {
@@ -2632,7 +2632,7 @@ const longPressTimerRef = useRef<number | null>(null);
       prev.map((m) => {
         if (m.id === msgId) {
           const nextState = !m.isPinned;
-          triggerPinnedToast(nextState ? 'Message pinned to header' : 'Message unpinned');
+          triggerPinnedToast(nextState ? t('chat.messagePinnedToHeader') : t('chat.messageUnpinnedToast'));
           return { ...m, isPinned: nextState };
         }
         return m;
@@ -2646,7 +2646,7 @@ const longPressTimerRef = useRef<number | null>(null);
     setMessages((prev) =>
       prev.map((m) => (m.id === msgId ? { ...m, isPinned: false } : m))
     );
-    triggerPinnedToast('Message unpinned');
+    triggerPinnedToast(t('chat.messageUnpinnedToast'));
   };
 
   const handlePrevPin = (e: React.MouseEvent) => {
@@ -2910,7 +2910,7 @@ const longPressTimerRef = useRef<number | null>(null);
       const shouldReply = finalOffset >= 42 && !isForwardSelecting && !fromInteractiveChild;
       if (shouldReply) {
         handleReplyMessage(msg);
-        triggerPinnedToast(`Replying to ${msg.senderId === 'me' ? 'myself' : profile.name}`);
+        triggerPinnedToast(t('chat.replyingToName', { name: msg.senderId === 'me' ? t('common.you') : profile.name }));
         scheduleTimeout(() => {
           mainInputRef.current?.focus();
         }, 80);
@@ -2985,9 +2985,9 @@ const longPressTimerRef = useRef<number | null>(null);
         }
 
         if (existingReaction && existingReaction.fromMe) {
-          triggerPinnedToast(`Removed reaction ${emoji}`);
+          triggerPinnedToast(t('chat.reactionRemoved', { emoji }));
         } else {
-          triggerPinnedToast(`Reacted ${emoji}`);
+          triggerPinnedToast(t('chat.reactionAdded', { emoji }));
         }
 
         return { ...msg, reactions: updatedReactions };
@@ -3052,7 +3052,7 @@ const longPressTimerRef = useRef<number | null>(null);
     setIsEmojiPickerOpen(false);
     const preview = msg.text || (msg.voiceNote ? t('voiceMessage', { duration: msg.voiceNote.duration }) : t('chat.photoAttachment'));
     const sender = msg.senderId === 'me' ? 'myself' : profile.name;
-    triggerPinnedToast(`Replying to ${sender}: "${preview.slice(0, 26)}${preview.length > 26 ? '...' : ''}"`);
+    triggerPinnedToast(t('chat.replyingToName', { name: sender }));
     setHighlightedMsgId(msg.id);
     scheduleTimeout(() => {
       mainInputRef.current?.focus();
@@ -3066,7 +3066,7 @@ const longPressTimerRef = useRef<number | null>(null);
     setActiveReactionMsgId(null);
     setIsForwardSelecting(true);
     setForwardSelectedIds(new Set([msgId]));
-    triggerPinnedToast('Selecting messages to forward');
+    triggerPinnedToast(t('chat.selectingMessagesToForward'));
   };
 
   // Edit / delete handlers
@@ -3194,9 +3194,9 @@ const longPressTimerRef = useRef<number | null>(null);
                 console.error('Previous deleted message cleanup failed:', error);
                 if (!tombstoneCommitted) {
                   await restoreMessageAfterFailedDelete(previous, deletedUndo?.index ?? 0);
-                  triggerPinnedToast('Previous deletion was rolled back because secure storage is unavailable.');
+                  triggerPinnedToast(t('chat.previousDeletionRolledBack'));
                 } else {
-                  triggerPinnedToast('Previous deletion is recorded; attachment cleanup will retry after the next vault unlock.');
+                  triggerPinnedToast(t('chat.previousDeletionRecorded'));
                 }
               }
             };
@@ -3238,9 +3238,9 @@ const longPressTimerRef = useRef<number | null>(null);
               console.error('Deleted message cleanup failed:', error);
               if (!tombstoneCommitted) {
                 await restoreMessageAfterFailedDelete(removed!, index);
-                triggerPinnedToast('Deletion was rolled back because secure storage is unavailable.');
+                triggerPinnedToast(t('chat.deletionRolledBack'));
               } else {
-                triggerPinnedToast('Deletion is recorded; attachment cleanup will retry when the chat opens.');
+                triggerPinnedToast(t('chat.deletionRecorded'));
               }
             }
           };
@@ -3321,7 +3321,7 @@ const longPressTimerRef = useRef<number | null>(null);
   const handleCancelForward = () => {
     setIsForwardSelecting(false);
     setForwardSelectedIds(new Set());
-    triggerPinnedToast('Forward selection cancelled');
+    triggerPinnedToast(t('chat.forwardSelectionCancelled'));
   };
 
   const handleOpenForwardModal = () => {
@@ -3337,7 +3337,7 @@ const longPressTimerRef = useRef<number | null>(null);
       setIsForwardModalOpen(false);
       setIsForwardSelecting(false);
       setForwardSelectedIds(new Set());
-      triggerPinnedToast('No messages to forward');
+      triggerPinnedToast(t('chat.noMessagesToForward'));
       return;
     }
 
@@ -3365,7 +3365,7 @@ const longPressTimerRef = useRef<number | null>(null);
       setMessages((prev) => [...prev, ...newMsgs]);
     }
 
-    triggerPinnedToast(`Forwarded ${newMsgs.length} message${newMsgs.length > 1 ? 's' : ''} to ${targetName}`);
+    triggerPinnedToast(t('chat.forwardedMessagesTo', { count: newMsgs.length, name: targetName }));
 
     setIsForwardModalOpen(false);
     setIsForwardSelecting(false);
@@ -3413,7 +3413,7 @@ const longPressTimerRef = useRef<number | null>(null);
           }
         : undefined,
     };
-    triggerPinnedToast('Document attached');
+    triggerPinnedToast(t('chat.documentAttachedToast'));
 
     setMessages((prev) => [...prev, newMsg]);
     setReplyingTo(null);
@@ -3638,7 +3638,7 @@ const longPressTimerRef = useRef<number | null>(null);
     };
     setMessages((prev) => [...prev, newMsg]);
     setReplyingTo(null);
-    triggerPinnedToast(location.isLive ? 'Live location shared' : 'Location sent');
+    triggerPinnedToast(location.isLive ? t('chat.liveLocationSharedToast') : t('chat.locationSentToast'));
 
     if (isGroupChat) {
       scheduleTimeout(() => {
@@ -4947,7 +4947,7 @@ const longPressTimerRef = useRef<number | null>(null);
                                     type="button"
                                     onClick={() => {
                                       setTranslationResult(null);
-                                      triggerPinnedToast('Translation dismissed');
+                                      triggerPinnedToast(t('chat.translationDismissed'));
                                     }}
                                     className="ml-auto p-0.5 text-[var(--nova-text-secondary)] hover:text-[var(--fixed-white-100)] rounded transition cursor-pointer"
                                     title={t('common.dismiss', 'Dismiss')}
@@ -5330,7 +5330,7 @@ const longPressTimerRef = useRef<number | null>(null);
           <button
             onClick={() => {
               setReplyingTo(null);
-              triggerPinnedToast('Reply cancelled');
+              triggerPinnedToast(t('chat.replyCancelled'));
             }}
             className="px-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition flex items-center gap-1 text-[12px] font-semibold cursor-pointer shrink-0 active:scale-95"
             title={t('common.cancel')}
@@ -5369,7 +5369,7 @@ const longPressTimerRef = useRef<number | null>(null);
                   isRead: true,
                 };
                 setMessages((msgs) => [...msgs, newMsg]);
-                triggerPinnedToast('Sent scheduled message now');
+                triggerPinnedToast(t('chat.sentScheduledNow'));
               }}
               className="text-[11px] text-[var(--nova-accent-color,#ff4e18)] hover:text-[var(--nova-accent-text)] font-semibold hover:underline cursor-pointer"
             >
@@ -5378,7 +5378,7 @@ const longPressTimerRef = useRef<number | null>(null);
             <button
               onClick={() => {
                 setScheduledMessages([]);
-                triggerPinnedToast('Scheduled messages cancelled');
+                triggerPinnedToast(t('chat.scheduledMessagesCancelled'));
               }}
               className="text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] p-0.5 cursor-pointer text-xs"
               title={t('common.cancel')}
