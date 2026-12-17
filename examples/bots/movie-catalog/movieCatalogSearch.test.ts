@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getLocalizedMovie, resolveMovieGenre, searchMovies } from './index';
+import { getLocalizedMovie, getMovieCatalogHelpText, resolveMovieGenre, searchMovies } from './index';
 
 describe('Movie Catalog localized search', () => {
   it('finds movies by their translated titles and keeps original-title search', () => {
@@ -72,5 +72,28 @@ describe('Movie Catalog translated copy quality', () => {
     }
     expect(getCopy(6, 'vi').genre).toEqual(['Khoa học viễn tưởng', 'Chính kịch']);
     expect(getCopy(10, 'vi').genre).toEqual(['Hài hước', 'Chính kịch', 'Gia đình']);
+  });
+});
+
+describe('Movie Catalog help localization', () => {
+  it('does not advertise unsupported inline search', () => {
+    const english = getMovieCatalogHelpText('en');
+    expect(english).toContain('/search <title>');
+    expect(english).not.toContain('@moviecatalog_bot');
+    expect(english).not.toContain('Inline mode');
+  });
+
+  it('keeps Thai and Hindi help text in their own writing systems', () => {
+    const thai = getMovieCatalogHelpText('th');
+    const hindi = getMovieCatalogHelpText('hi');
+    expect(thai).not.toMatch(/[\\u4e00-\\u9fff]/);
+    expect(thai).toContain('ถูกกฎหมาย');
+    expect(hindi).not.toContain('。');
+    expect(hindi).toContain('।');
+  });
+
+  it('normalizes regional language tags for help copy', () => {
+    expect(getMovieCatalogHelpText('th-TH')).toBe(getMovieCatalogHelpText('th'));
+    expect(getMovieCatalogHelpText('hi-IN')).toBe(getMovieCatalogHelpText('hi'));
   });
 });
