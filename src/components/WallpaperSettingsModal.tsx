@@ -233,7 +233,7 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
                     </span>
                   ) : (
                     <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-muted)] font-medium">
-                      {item.category === 'gradients' ? 'Gradient' : 'Geometric'}
+                      {item.category === 'gradients' ? t('wallpaper.gradients') : t('wallpaper.geometric')}
                     </span>
                   )}
 
