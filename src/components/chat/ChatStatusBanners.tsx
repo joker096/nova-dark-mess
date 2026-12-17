@@ -145,7 +145,7 @@ export const ChatStatusBanners: React.FC<ChatStatusBannersProps> = ({
           <div className="truncate flex-1">
             <div className="flex items-center gap-1.5">
               <span className="text-[var(--nova-accent-color,#ff4e18)] font-bold text-[11px] group-hover:underline">
-                Replying to {replyingTo.senderId === 'me' ? t('chat.yourself') : profile.name}
+                {t('chat.replyingTo')} {replyingTo.senderId === 'me' ? t('chat.yourself') : profile.name}
               </span>
               <span className="text-[10px] text-[var(--fixed-white-40)]">· {t('chat.clickToJump')}</span>
             </div>
@@ -163,7 +163,7 @@ export const ChatStatusBanners: React.FC<ChatStatusBannersProps> = ({
           title={t('common.cancel')}
         >
           <X className="w-3.5 h-3.5 text-[var(--fixed-white-60)]" />
-          <span>Cancel</span>
+          <span>{t('common.cancel')}</span>
         </button>
       </div>
     )}
