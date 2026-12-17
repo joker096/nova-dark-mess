@@ -686,7 +686,16 @@
     "pasteNetworkProfile": "Paste JSON",
     "networkProfileCopied": "Network profile link copied",
     "networkProfileImported": "Network profile imported",
-    "networkProfileInvalid": "Invalid profile format"
+    "networkProfileInvalid": "Invalid profile format",
+    "privacyEveryone": "Mọi người",
+    "privacyContacts": "Danh bạ của tôi",
+    "privacyNobody": "Không ai",
+    "notificationAll": "Tất cả tin nhắn",
+    "notificationMentions": "Chỉ lượt nhắc đến",
+    "notificationNone": "Không",
+    "fontSmall": "Nhỏ",
+    "fontMedium": "Vừa",
+    "fontLarge": "Lớn"
   },
   "profile": {
     "title": "Hồ sơ",
