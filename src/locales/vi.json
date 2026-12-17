@@ -1017,7 +1017,14 @@
     "userTyping": "{{name}} đang nhập",
     "selectDeselectHint": "Chạm vào tin nhắn để chọn hoặc bỏ chọn",
     "attachmentReadyToSend": "Sẵn sàng gửi cùng tin nhắn của bạn",
-    "thread": "Chuỗi thảo luận"
+    "thread": "Chuỗi thảo luận",
+    "sharedMediaSummary": "{{count}} ảnh và video với {{name}}",
+    "filterMediaPlaceholder": "Lọc theo chú thích hoặc tin nhắn…",
+    "noMediaFound": "Không tìm thấy nội dung đa phương tiện",
+    "noMediaMatches": "Không có kết quả cho “{{query}}”",
+    "sharedMediaEmptyHint": "Ảnh và video được chia sẻ trong cuộc trò chuyện này sẽ xuất hiện tại đây",
+    "mediaItemCount": "Tổng: {{count}}",
+    "openMedia": "Mở {{type}} {{index}}: {{caption}}"
   },
   "analytics": {
     "title": "Bảng điều khiển phân tích",
@@ -1423,7 +1430,9 @@
     "navigate": "← → điều hướng",
     "scrollToZoom": "Cuộn để thu phóng",
     "doubleClickReset": "Nhấp đúp để đặt lại",
-    "escapeClose": "Nhấn Esc để đóng"
+    "escapeClose": "Nhấn Esc để đóng",
+    "photos": "Ảnh",
+    "videos": "Video"
   },
   "meshMap": {
     "title": "Bản đồ Mesh",
