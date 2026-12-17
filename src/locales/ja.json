@@ -1116,7 +1116,10 @@
     "locationSentToast": "位置情報を送信しました",
     "translationDismissed": "翻訳を閉じました",
     "reactionRemoved": "リアクション{{emoji}}を削除しました",
-    "reactionAdded": "リアクション{{emoji}}を追加しました"
+    "reactionAdded": "リアクション{{emoji}}を追加しました",
+    "messageScheduled": "メッセージを予約しました（{{time}}）",
+    "translatedTo": "{{language}}に翻訳しました",
+    "downloadStarted": "ダウンロードを開始しました"
   },
   "analytics": {
     "title": "分析ダッシュボード",
@@ -1478,7 +1481,9 @@
       "personal": "個人的な",
       "work": "仕事",
       "family": "家族",
-      "friends": "友達"
+      "friends": "友達",
+      "favorites": "お気に入り",
+      "archive": "アーカイブ"
     },
     "actions": {
       "pin": "チャットをピン留めする",
@@ -1500,7 +1505,32 @@
     "folderEmpty": "このフォルダーには会話がありません",
     "folderEmptySubtitle": "チャットをここに移動するか、新しい会話を始めてください。",
     "manageFolderChats": "フォルダー内のチャットを管理",
-    "newAction": "新しいアクション"
+    "newAction": "新しいアクション",
+    "folderSaved": "フォルダー「{{name}}」を保存しました",
+    "folderDeleted": "フォルダーを削除しました",
+    "chatUnmuted": "チャットのミュートを解除しました",
+    "chatMutedForHour": "チャットを1時間ミュートしました",
+    "chatDeletedAndArchived": "チャットを削除してアーカイブしました",
+    "chatDeleteFailed": "チャットを削除できませんでした。暗号化された保管庫をロック解除して、もう一度お試しください。",
+    "bulkChatsArchived": "{{count}}件のチャットをアーカイブしました",
+    "bulkChatsDeletedAndArchived": "{{count}}件のチャットを削除してアーカイブしました",
+    "bulkChatsDeleteFailed": "すべてのチャットを削除できませんでした。暗号化された保管庫をロック解除して、もう一度お試しください。",
+    "bulkChatsMutedForHour": "{{count}}件のチャットを1時間ミュートしました",
+    "bulkChatsPinned": "{{count}}件のチャットを固定しました",
+    "contactsImported": "新しい連絡先を{{count}}件インポートしました",
+    "noNewContacts": "インポートする新しい連絡先はありません",
+    "vcfErrorsSkipped": "VCF：{{count}}件のエラーをスキップしました",
+    "selectedCount": "{{count}}件を選択中",
+    "searchResultsCount": "検索結果：{{count}}件",
+    "filterAll": "すべて（{{count}}）",
+    "filterChats": "チャット（{{count}}）",
+    "filterMessages": "メッセージ（{{count}}）",
+    "matchesCount": "一致：{{count}}件",
+    "foundInMessages": "メッセージ内で見つかりました（{{count}}件）",
+    "chatWithName": "{{name}}とのチャット",
+    "messageFromChatBySender": "{{chat}}の{{sender}}からのメッセージ",
+    "storyFromName": "{{name}}のストーリー",
+    "folderLabel": "フォルダー{{name}}"
   },
   "channels": "チャンネル",
   "common": {

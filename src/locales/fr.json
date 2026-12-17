@@ -1116,7 +1116,10 @@
     "locationSentToast": "Position envoyée",
     "translationDismissed": "Traduction fermée",
     "reactionRemoved": "Réaction {{emoji}} supprimée",
-    "reactionAdded": "Réaction {{emoji}} ajoutée"
+    "reactionAdded": "Réaction {{emoji}} ajoutée",
+    "messageScheduled": "Message programmé ({{time}})",
+    "translatedTo": "Traduit en {{language}}",
+    "downloadStarted": "Téléchargement démarré"
   },
   "analytics": {
     "title": "Tableau de bord d'analyse",
@@ -1478,7 +1481,9 @@
       "personal": "Personnel",
       "work": "Travail",
       "family": "Famille",
-      "friends": "Amis"
+      "friends": "Amis",
+      "favorites": "Favoris",
+      "archive": "Archives"
     },
     "actions": {
       "pin": "Épingler le chat",
@@ -1500,7 +1505,32 @@
     "folderEmpty": "Aucune conversation dans ce dossier",
     "folderEmptySubtitle": "Déplacez une conversation ici ou démarrez-en une nouvelle.",
     "manageFolderChats": "Gérer les conversations du dossier",
-    "newAction": "Nouvelle action"
+    "newAction": "Nouvelle action",
+    "folderSaved": "Dossier « {{name}} » enregistré",
+    "folderDeleted": "Dossier supprimé",
+    "chatUnmuted": "Notifications du chat réactivées",
+    "chatMutedForHour": "Chat mis en sourdine pendant 1 heure",
+    "chatDeletedAndArchived": "Chat supprimé et archivé",
+    "chatDeleteFailed": "Impossible de supprimer le chat. Déverrouillez le coffre chiffré et réessayez.",
+    "bulkChatsArchived": "{{count}} chats archivés",
+    "bulkChatsDeletedAndArchived": "{{count}} chats supprimés et archivés",
+    "bulkChatsDeleteFailed": "Impossible de supprimer tous les chats. Déverrouillez le coffre chiffré et réessayez.",
+    "bulkChatsMutedForHour": "{{count}} chats mis en sourdine pendant 1 heure",
+    "bulkChatsPinned": "{{count}} chats épinglés",
+    "contactsImported": "{{count}} nouveaux contacts importés",
+    "noNewContacts": "Aucun nouveau contact à importer",
+    "vcfErrorsSkipped": "VCF : {{count}} erreur(s) ignorée(s)",
+    "selectedCount": "{{count}} sélectionné(s)",
+    "searchResultsCount": "{{count}} résultats de recherche",
+    "filterAll": "Tout ({{count}})",
+    "filterChats": "Chats ({{count}})",
+    "filterMessages": "Messages ({{count}})",
+    "matchesCount": "{{count}} correspondances",
+    "foundInMessages": "Trouvé dans les messages ({{count}})",
+    "chatWithName": "Discussion avec {{name}}",
+    "messageFromChatBySender": "Message de {{sender}} dans {{chat}}",
+    "storyFromName": "Story de {{name}}",
+    "folderLabel": "Dossier {{name}}"
   },
   "channels": "Canaux",
   "common": {

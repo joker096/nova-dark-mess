@@ -1495,7 +1495,10 @@
     "locationSentToast": "Геопозиция отправлена",
     "translationDismissed": "Перевод закрыт",
     "reactionRemoved": "Реакция {{emoji}} удалена",
-    "reactionAdded": "Добавлена реакция {{emoji}}"
+    "reactionAdded": "Добавлена реакция {{emoji}}",
+    "messageScheduled": "Сообщение запланировано на {{time}}",
+    "translatedTo": "Переведено на {{language}}",
+    "downloadStarted": "Загрузка началась"
   },
   "chats": {
     "joinRequestNotice": "{{who}} просит вступить",
@@ -1526,7 +1529,9 @@
       "personal": "Личные",
       "work": "Работа",
       "family": "Семья",
-      "friends": "Друзья"
+      "friends": "Друзья",
+      "favorites": "Избранное",
+      "archive": "Архив"
     },
     "actions": {
       "pin": "Закрепить чат",
@@ -1548,7 +1553,32 @@
     "folderEmpty": "В этой папке пока нет чатов",
     "folderEmptySubtitle": "Переместите сюда чат или начните новый разговор.",
     "manageFolderChats": "Управление чатами папки",
-    "newAction": "Новое действие"
+    "newAction": "Новое действие",
+    "folderSaved": "Папка «{{name}}» сохранена",
+    "folderDeleted": "Папка удалена",
+    "chatUnmuted": "Уведомления чата включены",
+    "chatMutedForHour": "Уведомления чата отключены на 1 час",
+    "chatDeletedAndArchived": "Чат удалён и архивирован",
+    "chatDeleteFailed": "Не удалось удалить чат. Разблокируйте зашифрованное хранилище и повторите попытку.",
+    "bulkChatsArchived": "Архивировано чатов: {{count}}",
+    "bulkChatsDeletedAndArchived": "Удалено и архивировано чатов: {{count}}",
+    "bulkChatsDeleteFailed": "Не удалось удалить все чаты. Разблокируйте зашифрованное хранилище и повторите попытку.",
+    "bulkChatsMutedForHour": "Уведомления отключены для чатов: {{count}} (1 час)",
+    "bulkChatsPinned": "Закреплено чатов: {{count}}",
+    "contactsImported": "Импортировано новых контактов: {{count}}",
+    "noNewContacts": "Нет новых контактов для импорта",
+    "vcfErrorsSkipped": "VCF: пропущено ошибок — {{count}}",
+    "selectedCount": "Выбрано: {{count}}",
+    "searchResultsCount": "Результатов поиска: {{count}}",
+    "filterAll": "Все ({{count}})",
+    "filterChats": "Чаты ({{count}})",
+    "filterMessages": "Сообщения ({{count}})",
+    "matchesCount": "Совпадений: {{count}}",
+    "foundInMessages": "Найдено в сообщениях: {{count}}",
+    "chatWithName": "Чат с {{name}}",
+    "messageFromChatBySender": "Сообщение от {{sender}} в чате «{{chat}}»",
+    "storyFromName": "История {{name}}",
+    "folderLabel": "Папка {{name}}"
   },
   "channels": "Каналы",
   "common": {

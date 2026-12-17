@@ -1222,7 +1222,10 @@
     "locationSentToast": "Standort gesendet",
     "translationDismissed": "Übersetzung geschlossen",
     "reactionRemoved": "Reaktion {{emoji}} entfernt",
-    "reactionAdded": "Reaktion {{emoji}} hinzugefügt"
+    "reactionAdded": "Reaktion {{emoji}} hinzugefügt",
+    "messageScheduled": "Nachricht geplant ({{time}})",
+    "translatedTo": "Übersetzt in {{language}}",
+    "downloadStarted": "Download gestartet"
   },
   "analytics": {
     "title": "Analysten-Dashboard",
@@ -1479,7 +1482,9 @@
       "personal": "Privat",
       "work": "Arbeit",
       "family": "Familie",
-      "friends": "Freunde"
+      "friends": "Freunde",
+      "favorites": "Favoriten",
+      "archive": "Archiv"
     },
     "actions": {
       "pin": "Chat anpinnen",
@@ -1501,7 +1506,32 @@
     "folderEmpty": "Keine Unterhaltungen in diesem Ordner",
     "folderEmptySubtitle": "Verschiebe einen Chat hierher oder beginne eine neue Unterhaltung.",
     "manageFolderChats": "Ordner-Chats verwalten",
-    "newAction": "Neue Aktion"
+    "newAction": "Neue Aktion",
+    "folderSaved": "Ordner „{{name}}“ gespeichert",
+    "folderDeleted": "Ordner gelöscht",
+    "chatUnmuted": "Chat-Stummschaltung aufgehoben",
+    "chatMutedForHour": "Chat für 1 Stunde stummgeschaltet",
+    "chatDeletedAndArchived": "Chat gelöscht und archiviert",
+    "chatDeleteFailed": "Chat konnte nicht gelöscht werden. Entsperre den verschlüsselten Tresor und versuche es erneut.",
+    "bulkChatsArchived": "{{count}} Chats archiviert",
+    "bulkChatsDeletedAndArchived": "{{count}} Chats gelöscht und archiviert",
+    "bulkChatsDeleteFailed": "Chats konnten nicht gelöscht werden. Entsperre den verschlüsselten Tresor und versuche es erneut.",
+    "bulkChatsMutedForHour": "{{count}} Chats für 1 Stunde stummgeschaltet",
+    "bulkChatsPinned": "{{count}} Chats angeheftet",
+    "contactsImported": "{{count}} neue Kontakte importiert",
+    "noNewContacts": "Keine neuen Kontakte zum Importieren",
+    "vcfErrorsSkipped": "VCF: {{count}} Fehler übersprungen",
+    "selectedCount": "{{count}} ausgewählt",
+    "searchResultsCount": "{{count}} Suchergebnisse",
+    "filterAll": "Alle ({{count}})",
+    "filterChats": "Chats ({{count}})",
+    "filterMessages": "Nachrichten ({{count}})",
+    "matchesCount": "{{count}} Treffer",
+    "foundInMessages": "In Nachrichten gefunden ({{count}})",
+    "chatWithName": "Chat mit {{name}}",
+    "messageFromChatBySender": "Nachricht von {{sender}} in {{chat}}",
+    "storyFromName": "Story von {{name}}",
+    "folderLabel": "Ordner {{name}}"
   },
   "common": {
     "unlockWithBiometric": "Mit Fingerabdruck entsperren",

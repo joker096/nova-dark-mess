@@ -1453,7 +1453,10 @@
     "locationSentToast": "Геопозицію надіслано",
     "translationDismissed": "Переклад закрито",
     "reactionRemoved": "Реакцію {{emoji}} видалено",
-    "reactionAdded": "Додано реакцію {{emoji}}"
+    "reactionAdded": "Додано реакцію {{emoji}}",
+    "messageScheduled": "Повідомлення заплановано на {{time}}",
+    "translatedTo": "Перекладено мовою {{language}}",
+    "downloadStarted": "Завантаження розпочато"
   },
   "chats": {
     "joinRequestNotice": "{{who}} просить долучитися",
@@ -1484,7 +1487,9 @@
       "personal": "Особисті",
       "work": "Робота",
       "family": "Сім'я",
-      "friends": "Друзі"
+      "friends": "Друзі",
+      "favorites": "Обране",
+      "archive": "Архів"
     },
     "actions": {
       "pin": "Закріпити чат",
@@ -1506,7 +1511,32 @@
     "folderEmpty": "У цій папці поки немає чатів",
     "folderEmptySubtitle": "Перемістіть сюди чат або почніть нову розмову.",
     "manageFolderChats": "Керувати чатами папки",
-    "newAction": "Нова дія"
+    "newAction": "Нова дія",
+    "folderSaved": "Папку «{{name}}» збережено",
+    "folderDeleted": "Папку видалено",
+    "chatUnmuted": "Сповіщення чату ввімкнено",
+    "chatMutedForHour": "Сповіщення чату вимкнено на 1 годину",
+    "chatDeletedAndArchived": "Чат видалено й заархівовано",
+    "chatDeleteFailed": "Не вдалося видалити чат. Розблокуйте зашифроване сховище й повторіть спробу.",
+    "bulkChatsArchived": "Заархівовано чатів: {{count}}",
+    "bulkChatsDeletedAndArchived": "Видалено й заархівовано чатів: {{count}}",
+    "bulkChatsDeleteFailed": "Не вдалося видалити всі чати. Розблокуйте зашифроване сховище й повторіть спробу.",
+    "bulkChatsMutedForHour": "Сповіщення вимкнено для чатів: {{count}} (1 година)",
+    "bulkChatsPinned": "Закріплено чатів: {{count}}",
+    "contactsImported": "Імпортовано нових контактів: {{count}}",
+    "noNewContacts": "Немає нових контактів для імпорту",
+    "vcfErrorsSkipped": "VCF: пропущено помилок — {{count}}",
+    "selectedCount": "Вибрано: {{count}}",
+    "searchResultsCount": "Результатів пошуку: {{count}}",
+    "filterAll": "Усі ({{count}})",
+    "filterChats": "Чати ({{count}})",
+    "filterMessages": "Повідомлення ({{count}})",
+    "matchesCount": "Збігів: {{count}}",
+    "foundInMessages": "Знайдено в повідомленнях: {{count}}",
+    "chatWithName": "Чат із {{name}}",
+    "messageFromChatBySender": "Повідомлення від {{sender}} у чаті «{{chat}}»",
+    "storyFromName": "Історія {{name}}",
+    "folderLabel": "Папка {{name}}"
   },
   "channels": "Канали",
   "common": {

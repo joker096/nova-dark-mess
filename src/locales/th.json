@@ -1222,7 +1222,10 @@
     "locationSentToast": "ส่งตำแหน่งแล้ว",
     "translationDismissed": "ปิดคำแปลแล้ว",
     "reactionRemoved": "ลบรีแอ็กชัน {{emoji}} แล้ว",
-    "reactionAdded": "เพิ่มรีแอ็กชัน {{emoji}} แล้ว"
+    "reactionAdded": "เพิ่มรีแอ็กชัน {{emoji}} แล้ว",
+    "messageScheduled": "ตั้งเวลาส่งข้อความแล้ว ({{time}})",
+    "translatedTo": "แปลเป็น {{language}} แล้ว",
+    "downloadStarted": "เริ่มดาวน์โหลดแล้ว"
   },
   "analytics": {
     "title": "แดชบอร์ดวิเคราะห์ข้อมูล",
@@ -1479,7 +1482,9 @@
       "personal": "ส่วนตัว",
       "work": "การทำงาน",
       "family": "ครอบครัว",
-      "friends": "เพื่อน"
+      "friends": "เพื่อน",
+      "favorites": "รายการโปรด",
+      "archive": "คลังเก็บ"
     },
     "actions": {
       "pin": "ตรึงการสนทนา",
@@ -1501,7 +1506,32 @@
     "folderEmpty": "ยังไม่มีบทสนทนาในโฟลเดอร์นี้",
     "folderEmptySubtitle": "ย้ายแชตมาที่นี่หรือเริ่มบทสนทนาใหม่",
     "manageFolderChats": "จัดการแชตในโฟลเดอร์",
-    "newAction": "การดำเนินการใหม่"
+    "newAction": "การดำเนินการใหม่",
+    "folderSaved": "บันทึกโฟลเดอร์ “{{name}}” แล้ว",
+    "folderDeleted": "ลบโฟลเดอร์แล้ว",
+    "chatUnmuted": "เปิดเสียงแจ้งเตือนแชตแล้ว",
+    "chatMutedForHour": "ปิดเสียงแชตเป็นเวลา 1 ชั่วโมง",
+    "chatDeletedAndArchived": "ลบและเก็บแชตเข้าคลังแล้ว",
+    "chatDeleteFailed": "ลบแชตไม่ได้ ปลดล็อกตู้นิรภัยที่เข้ารหัสแล้วลองอีกครั้ง",
+    "bulkChatsArchived": "เก็บ {{count}} แชตเข้าคลังแล้ว",
+    "bulkChatsDeletedAndArchived": "ลบและเก็บ {{count}} แชตเข้าคลังแล้ว",
+    "bulkChatsDeleteFailed": "ลบแชตทั้งหมดไม่ได้ ปลดล็อกตู้นิรภัยที่เข้ารหัสแล้วลองอีกครั้ง",
+    "bulkChatsMutedForHour": "ปิดเสียง {{count}} แชตเป็นเวลา 1 ชั่วโมง",
+    "bulkChatsPinned": "ปักหมุด {{count}} แชตแล้ว",
+    "contactsImported": "นำเข้ารายชื่อติดต่อใหม่ {{count}} รายการแล้ว",
+    "noNewContacts": "ไม่มีรายชื่อติดต่อใหม่ให้นำเข้า",
+    "vcfErrorsSkipped": "VCF: ข้ามข้อผิดพลาด {{count}} รายการ",
+    "selectedCount": "เลือกแล้ว {{count}} รายการ",
+    "searchResultsCount": "ผลการค้นหา {{count}} รายการ",
+    "filterAll": "ทั้งหมด ({{count}})",
+    "filterChats": "แชต ({{count}})",
+    "filterMessages": "ข้อความ ({{count}})",
+    "matchesCount": "ตรงกัน {{count}} รายการ",
+    "foundInMessages": "พบในข้อความ ({{count}})",
+    "chatWithName": "แชตกับ {{name}}",
+    "messageFromChatBySender": "ข้อความจาก {{sender}} ใน {{chat}}",
+    "storyFromName": "สตอรี่จาก {{name}}",
+    "folderLabel": "โฟลเดอร์ {{name}}"
   },
   "common": {
     "unlockWithBiometric": "ปลดล็อกด้วยลายนิ้วมือ",

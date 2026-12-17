@@ -1116,7 +1116,10 @@
     "locationSentToast": "Locatie verzonden",
     "translationDismissed": "Vertaling gesloten",
     "reactionRemoved": "Reactie {{emoji}} verwijderd",
-    "reactionAdded": "Reactie {{emoji}} toegevoegd"
+    "reactionAdded": "Reactie {{emoji}} toegevoegd",
+    "messageScheduled": "Bericht gepland ({{time}})",
+    "translatedTo": "Vertaald naar {{language}}",
+    "downloadStarted": "Download gestart"
   },
   "analytics": {
     "title": "Analytics-dashboard",
@@ -1478,7 +1481,9 @@
       "personal": "Persoonlijk",
       "work": "Werk",
       "family": "Familie",
-      "friends": "Vrienden"
+      "friends": "Vrienden",
+      "favorites": "Favorieten",
+      "archive": "Archief"
     },
     "actions": {
       "pin": "Pinchat",
@@ -1500,7 +1505,32 @@
     "folderEmpty": "Geen gesprekken in deze map",
     "folderEmptySubtitle": "Verplaats een chat hierheen of start een nieuw gesprek.",
     "manageFolderChats": "Mapgesprekken beheren",
-    "newAction": "Nieuwe actie"
+    "newAction": "Nieuwe actie",
+    "folderSaved": "Map “{{name}}” opgeslagen",
+    "folderDeleted": "Map verwijderd",
+    "chatUnmuted": "Chatmeldingen weer ingeschakeld",
+    "chatMutedForHour": "Chat 1 uur gedempt",
+    "chatDeletedAndArchived": "Chat verwijderd en gearchiveerd",
+    "chatDeleteFailed": "Chat kan niet worden verwijderd. Ontgrendel de versleutelde kluis en probeer het opnieuw.",
+    "bulkChatsArchived": "{{count}} chats gearchiveerd",
+    "bulkChatsDeletedAndArchived": "{{count}} chats verwijderd en gearchiveerd",
+    "bulkChatsDeleteFailed": "Alle chats kunnen niet worden verwijderd. Ontgrendel de versleutelde kluis en probeer het opnieuw.",
+    "bulkChatsMutedForHour": "{{count}} chats 1 uur gedempt",
+    "bulkChatsPinned": "{{count}} chats vastgezet",
+    "contactsImported": "{{count}} nieuwe contacten geïmporteerd",
+    "noNewContacts": "Geen nieuwe contacten om te importeren",
+    "vcfErrorsSkipped": "VCF: {{count}} fout(en) overgeslagen",
+    "selectedCount": "{{count}} geselecteerd",
+    "searchResultsCount": "{{count}} zoekresultaten",
+    "filterAll": "Alles ({{count}})",
+    "filterChats": "Chats ({{count}})",
+    "filterMessages": "Berichten ({{count}})",
+    "matchesCount": "{{count}} overeenkomsten",
+    "foundInMessages": "Gevonden in berichten ({{count}})",
+    "chatWithName": "Chat met {{name}}",
+    "messageFromChatBySender": "Bericht van {{sender}} in {{chat}}",
+    "storyFromName": "Verhaal van {{name}}",
+    "folderLabel": "Map {{name}}"
   },
   "channels": "Kanalen",
   "common": {

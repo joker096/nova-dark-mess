@@ -1116,7 +1116,10 @@
     "locationSentToast": "लोकेशन भेजी गई",
     "translationDismissed": "अनुवाद बंद किया गया",
     "reactionRemoved": "{{emoji}} प्रतिक्रिया हटाई गई",
-    "reactionAdded": "{{emoji}} प्रतिक्रिया जोड़ी गई"
+    "reactionAdded": "{{emoji}} प्रतिक्रिया जोड़ी गई",
+    "messageScheduled": "संदेश निर्धारित किया गया ({{time}})",
+    "translatedTo": "{{language}} में अनुवादित",
+    "downloadStarted": "डाउनलोड शुरू हुआ"
   },
   "analytics": {
     "title": "एनालिटिक्स डैशबोर्ड",
@@ -1478,7 +1481,9 @@
       "personal": "निजी",
       "work": "काम",
       "family": "परिवार",
-      "friends": "मित्रो"
+      "friends": "मित्रो",
+      "favorites": "पसंदीदा",
+      "archive": "आर्काइव"
     },
     "actions": {
       "pin": "चैट पिन करें",
@@ -1500,7 +1505,32 @@
     "folderEmpty": "इस फ़ोल्डर में कोई बातचीत नहीं है",
     "folderEmptySubtitle": "यहाँ कोई चैट ले जाएँ या नई बातचीत शुरू करें।",
     "manageFolderChats": "फ़ोल्डर चैट प्रबंधित करें",
-    "newAction": "नई कार्रवाई"
+    "newAction": "नई कार्रवाई",
+    "folderSaved": "फ़ोल्डर “{{name}}” सहेजा गया",
+    "folderDeleted": "फ़ोल्डर हटाया गया",
+    "chatUnmuted": "चैट अनम्यूट किया गया",
+    "chatMutedForHour": "चैट 1 घंटे के लिए म्यूट किया गया",
+    "chatDeletedAndArchived": "चैट हटाकर आर्काइव की गई",
+    "chatDeleteFailed": "चैट हटाई नहीं जा सकी। एन्क्रिप्टेड वॉल्ट अनलॉक करें और फिर कोशिश करें।",
+    "bulkChatsArchived": "{{count}} चैट आर्काइव की गईं",
+    "bulkChatsDeletedAndArchived": "{{count}} चैट हटाकर आर्काइव की गईं",
+    "bulkChatsDeleteFailed": "सभी चैट हटाई नहीं जा सकीं। एन्क्रिप्टेड वॉल्ट अनलॉक करें और फिर कोशिश करें।",
+    "bulkChatsMutedForHour": "{{count}} चैट 1 घंटे के लिए म्यूट की गईं",
+    "bulkChatsPinned": "{{count}} चैट पिन की गईं",
+    "contactsImported": "{{count}} नए संपर्क इंपोर्ट किए गए",
+    "noNewContacts": "इंपोर्ट करने के लिए कोई नया संपर्क नहीं है",
+    "vcfErrorsSkipped": "VCF: {{count}} त्रुटियाँ छोड़ी गईं",
+    "selectedCount": "{{count}} चुने गए",
+    "searchResultsCount": "{{count}} खोज परिणाम",
+    "filterAll": "सभी ({{count}})",
+    "filterChats": "चैट ({{count}})",
+    "filterMessages": "संदेश ({{count}})",
+    "matchesCount": "{{count}} मेल",
+    "foundInMessages": "संदेशों में मिला ({{count}})",
+    "chatWithName": "{{name}} के साथ चैट",
+    "messageFromChatBySender": "{{chat}} में {{sender}} का संदेश",
+    "storyFromName": "{{name}} की स्टोरी",
+    "folderLabel": "फ़ोल्डर {{name}}"
   },
   "channels": "चैनल",
   "common": {

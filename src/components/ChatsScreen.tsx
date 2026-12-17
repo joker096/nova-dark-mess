@@ -433,7 +433,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
       return updated;
     });
     setActiveFolderId(folderToSave.id);
-    triggerFolderToast(`Folder "${folderToSave.name}" saved`);
+    triggerFolderToast(t('chats.folderSaved', { name: folderToSave.name }));
   };
 
   const handleDeleteFolder = (folderId: string) => {
@@ -449,7 +449,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
     if (activeFolderId === folderId) {
       setActiveFolderId('all');
     }
-    triggerFolderToast('Folder deleted');
+    triggerFolderToast(t('chats.folderDeleted'));
   };
 
   // Join requests show up in the list, so an admin sees a pending request
@@ -715,11 +715,11 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
     if (isMuted) {
       // Unmute
       muteContact(chatId, 0);
-      triggerFolderToast('Chat unmuted');
+      triggerFolderToast(t('chats.chatUnmuted'));
     } else {
       // Mute for 1 hour (default), could show a modal for duration selection
       muteContact(chatId, 60 * 60 * 1000);
-      triggerFolderToast('Chat muted for 1 hour');
+      triggerFolderToast(t('chats.chatMutedForHour'));
     }
   };
 
@@ -734,9 +734,9 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
         next.add(chatId);
         return next;
       });
-      triggerFolderToast('Chat deleted and archived');
+      triggerFolderToast(t('chats.chatDeletedAndArchived'));
     } catch {
-      triggerFolderToast('Could not delete chat. Unlock the encrypted vault and try again.');
+      triggerFolderToast(t('chats.chatDeleteFailed'));
     }
   };
 
@@ -782,7 +782,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
     });
     setSelectMode(false);
     setSelectedChatIds(new Set());
-    triggerFolderToast(`${selectedChatIds.size} chats archived`);
+    triggerFolderToast(t('chats.bulkChatsArchived', { count: selectedChatIds.size }));
   };
 
   const bulkDelete = async () => {
@@ -801,9 +801,9 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
       });
       setSelectMode(false);
       setSelectedChatIds(new Set());
-      triggerFolderToast(`${chatIds.length} chats deleted and archived`);
+      triggerFolderToast(t('chats.bulkChatsDeletedAndArchived', { count: chatIds.length }));
     } catch {
-      triggerFolderToast('Could not delete all chats. Unlock the encrypted vault and try again.');
+      triggerFolderToast(t('chats.bulkChatsDeleteFailed'));
     }
   };
 
@@ -813,7 +813,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
     });
     setSelectMode(false);
     setSelectedChatIds(new Set());
-    triggerFolderToast(`${selectedChatIds.size} chats muted for 1 hour`);
+    triggerFolderToast(t('chats.bulkChatsMutedForHour', { count: selectedChatIds.size }));
   };
 
   const bulkPin = () => {
@@ -826,7 +826,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
     });
     setSelectMode(false);
     setSelectedChatIds(new Set());
-    triggerFolderToast(`${selectedChatIds.size} chats pinned`);
+    triggerFolderToast(t('chats.bulkChatsPinned', { count: selectedChatIds.size }));
   };
 
   const handleImportVCF = (file: File) => {
@@ -839,13 +839,13 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
         const addedCount = mergedContacts.length - userContacts.length;
         if (addedCount > 0) setUserContacts(mergedContacts);
         if (addedCount > 0) {
-          triggerFolderToast(`Imported ${addedCount} new contact(s)`);
+          triggerFolderToast(t('chats.contactsImported', { count: addedCount }));
         } else {
-          triggerFolderToast('No new contacts to import');
+          triggerFolderToast(t('chats.noNewContacts'));
         }
       }
       if (errors.length > 0) {
-        triggerFolderToast(`VCF: ${errors.length} error(s) skipped`);
+        triggerFolderToast(t('chats.vcfErrorsSkipped', { count: errors.length }));
       }
     };
     reader.readAsText(file);
@@ -925,7 +925,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
           <div className="flex items-center gap-1">
 
               <span className="text-[12px] font-medium text-[var(--text-secondary)] px-2">
-                {selectedChatIds.size} {selectedChatIds.size === 1 ? 'selected' : 'selected'}
+                {t('chats.selectedCount', { count: selectedChatIds.size })}
               </span>
               <button
                 onClick={bulkPin}
@@ -1017,7 +1017,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
             <span
               role="status"
               aria-live="polite"
-              aria-label={`${totalResults} search results`}
+              aria-label={t('chats.searchResultsCount', { count: totalResults })}
               className="hidden shrink-0 items-center rounded-lg border border-[var(--nova-accent-color)]/25 bg-[var(--nova-accent-color)]/10 px-2.5 py-1.5 text-xs font-semibold tabular-nums text-[var(--nova-accent-color)] sm:inline-flex"
             >
               {totalResults}
@@ -1078,9 +1078,9 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                     ? 'bg-[var(--bg-surface-2)] text-[var(--text-primary)] shadow-sm'
                     : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]'
                 }`}
-                aria-label={`All filter, ${totalResults} results`}
+                aria-label={t('chats.filterAll', { count: totalResults })}
               >
-                All ({totalResults})
+                {t('chats.filterAll', { count: totalResults })}
               </button>
               <button
                 onClick={() => setSearchFilter('chats')}
@@ -1089,9 +1089,9 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                     ? 'bg-[var(--bg-surface-2)] text-[var(--text-primary)] shadow-sm'
                     : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]'
                 }`}
-                aria-label={`Chats filter, ${matchedChats.length} results`}
+                aria-label={t('chats.filterChats', { count: matchedChats.length })}
               >
-                Chats ({matchedChats.length})
+                {t('chats.filterChats', { count: matchedChats.length })}
               </button>
               <button
                 onClick={() => setSearchFilter('messages')}
@@ -1100,12 +1100,12 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                     ? 'bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] shadow-sm'
                     : 'text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)]'
                 }`}
-                aria-label={`Messages filter, ${matchedMessages.length} results`}
+                aria-label={t('chats.filterMessages', { count: matchedMessages.length })}
               >
-                Messages ({matchedMessages.length})
+                {t('chats.filterMessages', { count: matchedMessages.length })}
               </button>
             </div>
-            <span className="text-xs text-[#636875]">{totalResults} matches</span>
+            <span className="text-xs text-[#636875]">{t('chats.matchesCount', { count: totalResults })}</span>
           </div>
 
           {/* Results Lists */}
@@ -1166,7 +1166,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                               onClick={(e) => { e.stopPropagation(); handlePinToggle(chat.id); resetSwipe(); }}
                               className="w-10 h-10 rounded-full bg-amber-500/20 hover:bg-amber-500/30 flex items-center justify-center text-amber-400 transition cursor-pointer"
                               aria-label={pinnedChatIds.has(chat.id) ? t('common.unpin') : t('common.pin')}
-                              title={pinnedChatIds.has(chat.id) ? 'Unpin' : 'Pin'}
+                              title={t(pinnedChatIds.has(chat.id) ? 'chats.actions.unpin' : 'chats.actions.pin')}
                             >
                               <Pin className={`w-4 h-4 ${pinnedChatIds.has(chat.id) ? 'fill-current' : ''}`} />
                             </button>
@@ -1202,7 +1202,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                           <div
                             onClick={() => handleChatClick(chat.id, chat.isChannel)}
                             role="button"
-                            aria-label={`Chat with ${chat.name}`}
+                            aria-label={t('chats.chatWithName', { name: chat.name })}
                             tabIndex={0}
                             className={`nova-chat-list-row group relative z-10 overflow-hidden border rounded-[20px] p-3.5 transition-all duration-200 cursor-pointer flex items-center gap-3.5 shadow-[0_8px_24px_rgba(0,0,0,0.12)] hover:-translate-y-px ${
                               isSelected
@@ -1310,14 +1310,14 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                 {(searchFilter === 'all' || searchFilter === 'messages') && matchedMessages.length > 0 && (
                   <div className="space-y-2 pt-1">
                     <div className="text-[12px] font-bold text-[var(--nova-text-muted)] uppercase tracking-wider px-1">
-                      Found in Messages ({matchedMessages.length})
+                      {t('chats.foundInMessages', { count: matchedMessages.length })}
                     </div>
                     {matchedMessages.map((match) => (
                       <div
                         key={match.messageId}
                         onClick={() => handleChatClick(match.chatId, match.isChannel)}
                         role="button"
-                        aria-label={`Message from ${match.chatName} by ${match.senderName}`}
+                        aria-label={t('chats.messageFromChatBySender', { chat: match.chatName, sender: match.senderName })}
                         tabIndex={0}
                         className="group bg-[var(--nova-surface-raised)]/90 hover:bg-[var(--nova-surface-raised)] active:bg-[var(--nova-surface-high)] border border-[var(--nova-border-color)] rounded-2xl p-3 transition cursor-pointer flex items-start gap-3 shadow-sm"
                       >
@@ -1386,7 +1386,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                   data-testid={`story-item-${story.id}`}
                   onClick={() => setStoryViewerIndex(index)}
                   className="w-[76px] h-[96px] shrink-0 flex flex-col items-center gap-1.5 group focus:outline-none active:scale-95 transition cursor-pointer"
-                  aria-label={`Story from ${story.name}`}
+                  aria-label={t('chats.storyFromName', { name: story.name })}
                 >
                   <span className="relative block w-[68px] h-[68px] rounded-full p-[2px] bg-gradient-to-br from-[#f59e0b] via-[#e11d48] to-[#881337] shadow-[0_3px_14px_rgba(136,19,55,0.28)]">
                     <span className="relative block w-full h-full rounded-full overflow-hidden border-2 border-[var(--nova-canvas)] bg-[var(--nova-surface-high)]">
@@ -1413,6 +1413,9 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
           <div ref={folderTabsRef} className="px-5 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0 max-w-full" data-testid="folder-tabs">
             {folders.map((folder) => {
               const isActive = activeFolderId === folder.id;
+              const folderName = folder.isDefault
+                ? t(`chats.folders.${folder.id}`, { defaultValue: folder.name })
+                : folder.name;
               const badge = getFolderBadge(folder);
 
               return (
@@ -1424,9 +1427,9 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                         ? 'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] shadow-md shadow-[var(--nova-accent-color)]/25'
                         : 'bg-[var(--bg-surface-2)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] border border-[var(--border-strong)]'
                     }`}
-                    aria-label={`Folder ${folder.name}${isActive ? ', active' : ''}`}
+                    aria-label={t('chats.folderLabel', { name: folderName })}
                   >
-                    <span>{folder.name}</span>
+                    <span>{folderName}</span>
                     {badge && (
                       <span
                         className={`text-[11px] px-1.5 py-0.2 rounded-full ${

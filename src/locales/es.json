@@ -1223,7 +1223,10 @@
     "locationSentToast": "Ubicación enviada",
     "translationDismissed": "Traducción cerrada",
     "reactionRemoved": "Se eliminó la reacción {{emoji}}",
-    "reactionAdded": "Se añadió la reacción {{emoji}}"
+    "reactionAdded": "Se añadió la reacción {{emoji}}",
+    "messageScheduled": "Mensaje programado ({{time}})",
+    "translatedTo": "Traducido al {{language}}",
+    "downloadStarted": "Descarga iniciada"
   },
   "analytics": {
     "title": "Panel de analítica",
@@ -1482,7 +1485,9 @@
       "personal": "Personal",
       "work": "Trabajo",
       "family": "Familia",
-      "friends": "Amigos"
+      "friends": "Amigos",
+      "favorites": "Favoritos",
+      "archive": "Archivo"
     },
     "actions": {
       "pin": "Fijar chat",
@@ -1504,7 +1509,32 @@
     "folderEmpty": "No hay conversaciones en esta carpeta",
     "folderEmptySubtitle": "Mueve un chat aquí o inicia una nueva conversación.",
     "manageFolderChats": "Administrar chats de la carpeta",
-    "newAction": "Nueva acción"
+    "newAction": "Nueva acción",
+    "folderSaved": "Carpeta «{{name}}» guardada",
+    "folderDeleted": "Carpeta eliminada",
+    "chatUnmuted": "Notificaciones del chat activadas",
+    "chatMutedForHour": "Chat silenciado durante 1 hora",
+    "chatDeletedAndArchived": "Chat eliminado y archivado",
+    "chatDeleteFailed": "No se pudo eliminar el chat. Desbloquea la bóveda cifrada e inténtalo de nuevo.",
+    "bulkChatsArchived": "{{count}} chats archivados",
+    "bulkChatsDeletedAndArchived": "{{count}} chats eliminados y archivados",
+    "bulkChatsDeleteFailed": "No se pudieron eliminar todos los chats. Desbloquea la bóveda cifrada e inténtalo de nuevo.",
+    "bulkChatsMutedForHour": "{{count}} chats silenciados durante 1 hora",
+    "bulkChatsPinned": "{{count}} chats fijados",
+    "contactsImported": "Se importaron {{count}} contactos nuevos",
+    "noNewContacts": "No hay contactos nuevos para importar",
+    "vcfErrorsSkipped": "VCF: se omitieron {{count}} errores",
+    "selectedCount": "{{count}} seleccionados",
+    "searchResultsCount": "{{count}} resultados de búsqueda",
+    "filterAll": "Todos ({{count}})",
+    "filterChats": "Chats ({{count}})",
+    "filterMessages": "Mensajes ({{count}})",
+    "matchesCount": "{{count}} coincidencias",
+    "foundInMessages": "Encontrado en mensajes ({{count}})",
+    "chatWithName": "Chat con {{name}}",
+    "messageFromChatBySender": "Mensaje de {{sender}} en {{chat}}",
+    "storyFromName": "Historia de {{name}}",
+    "folderLabel": "Carpeta {{name}}"
   },
   "common": {
     "unlockWithBiometric": "Desbloquear con huella",

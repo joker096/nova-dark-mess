@@ -2311,7 +2311,7 @@ const longPressTimerRef = useRef<number | null>(null);
         setOutgoingCall(null);
         setIsVideoCallOpen(false);
         setIsVideoCallMinimized(false);
-        triggerPinnedToast('Call ended');
+        triggerPinnedToast(t('videoCall.ended'));
       }
     });
 
@@ -2727,7 +2727,7 @@ const longPressTimerRef = useRef<number | null>(null);
     setScheduledMessages((prev) => [...prev, newItem]);
     setInputText('');
     setRecordedVoiceNote(null);
-    triggerPinnedToast(`Message scheduled (${formattedTime})`);
+    triggerPinnedToast(t('chat.messageScheduled', { time: formattedTime }));
   };
 
   // Voice Recording Handlers
@@ -3034,7 +3034,7 @@ const longPressTimerRef = useRef<number | null>(null);
         msgId: msg.id,
         translatedText: result.translatedText,
       });
-      triggerPinnedToast(`Translated to ${targetLang.toUpperCase()}`);
+      triggerPinnedToast(t('chat.translatedTo', { language: targetLang.toUpperCase() }));
     } catch (error) {
       console.error('Translation failed:', error);
       triggerPinnedToast(t('chat.translateFailed', 'Translation failed'));
@@ -6520,10 +6520,10 @@ const longPressTimerRef = useRef<number | null>(null);
                 onClick={async () => {
                   const url = mediaLightbox.urls[mediaLightbox.index];
                   if (navigator.share) {
-                    await navigator.share({ title: 'Media', url });
+                    await navigator.share({ title: t('common.media'), url });
                   } else {
                     await navigator.clipboard.writeText(url);
-                    triggerPinnedToast('Link copied');
+                    triggerPinnedToast(t('common.copied'));
                   }
                 }}
                 className="p-2 bg-black/70 backdrop-blur-sm rounded-full text-[var(--nova-text-primary)] hover:text-[var(--nova-accent-color)] cursor-pointer"
@@ -6542,7 +6542,7 @@ const longPressTimerRef = useRef<number | null>(null);
                   document.body.appendChild(a);
                   a.click();
                   a.remove();
-                  triggerPinnedToast('Download started');
+                  triggerPinnedToast(t('chat.downloadStarted'));
                 }}
                 className="p-2 bg-black/70 backdrop-blur-sm rounded-full text-[var(--nova-text-primary)] hover:text-[var(--nova-accent-color)] cursor-pointer"
               >
@@ -6560,7 +6560,7 @@ const longPressTimerRef = useRef<number | null>(null);
             onCopy={() => {
               void navigator.clipboard.writeText(textSelection.text);
               setTextSelection(null);
-              triggerPinnedToast('Copied');
+              triggerPinnedToast(t('common.copied'));
             }}
             onTranslate={() => setTextSelection(null)}
           />

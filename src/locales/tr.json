@@ -1222,7 +1222,10 @@
     "locationSentToast": "Konum gönderildi",
     "translationDismissed": "Çeviri kapatıldı",
     "reactionRemoved": "{{emoji}} tepkisi kaldırıldı",
-    "reactionAdded": "{{emoji}} tepkisi eklendi"
+    "reactionAdded": "{{emoji}} tepkisi eklendi",
+    "messageScheduled": "Mesaj planlandı ({{time}})",
+    "translatedTo": "{{language}} diline çevrildi",
+    "downloadStarted": "İndirme başlatıldı"
   },
   "analytics": {
     "title": "Analitik Paneli",
@@ -1479,7 +1482,9 @@
       "personal": "Kişisel",
       "work": "İş",
       "family": "Aile",
-      "friends": "Arkadaşlar"
+      "friends": "Arkadaşlar",
+      "favorites": "Favoriler",
+      "archive": "Arşiv"
     },
     "actions": {
       "pin": "Sohbeti sabitle",
@@ -1501,7 +1506,32 @@
     "folderEmpty": "Bu klasörde henüz sohbet yok",
     "folderEmptySubtitle": "Buraya bir sohbet taşıyın veya yeni bir sohbet başlatın.",
     "manageFolderChats": "Klasör sohbetlerini yönet",
-    "newAction": "Yeni işlem"
+    "newAction": "Yeni işlem",
+    "folderSaved": "“{{name}}” klasörü kaydedildi",
+    "folderDeleted": "Klasör silindi",
+    "chatUnmuted": "Sohbetin sesi açıldı",
+    "chatMutedForHour": "Sohbet 1 saatliğine sessize alındı",
+    "chatDeletedAndArchived": "Sohbet silindi ve arşivlendi",
+    "chatDeleteFailed": "Sohbet silinemedi. Şifreli kasanın kilidini açıp yeniden deneyin.",
+    "bulkChatsArchived": "{{count}} sohbet arşivlendi",
+    "bulkChatsDeletedAndArchived": "{{count}} sohbet silindi ve arşivlendi",
+    "bulkChatsDeleteFailed": "Tüm sohbetler silinemedi. Şifreli kasanın kilidini açıp yeniden deneyin.",
+    "bulkChatsMutedForHour": "{{count}} sohbet 1 saatliğine sessize alındı",
+    "bulkChatsPinned": "{{count}} sohbet sabitlendi",
+    "contactsImported": "{{count}} yeni kişi içe aktarıldı",
+    "noNewContacts": "İçe aktarılacak yeni kişi yok",
+    "vcfErrorsSkipped": "VCF: {{count}} hata atlandı",
+    "selectedCount": "{{count}} seçildi",
+    "searchResultsCount": "{{count}} arama sonucu",
+    "filterAll": "Tümü ({{count}})",
+    "filterChats": "Sohbetler ({{count}})",
+    "filterMessages": "Mesajlar ({{count}})",
+    "matchesCount": "{{count}} eşleşme",
+    "foundInMessages": "Mesajlarda bulundu ({{count}})",
+    "chatWithName": "{{name}} ile sohbet",
+    "messageFromChatBySender": "{{chat}} içinde {{sender}} tarafından gönderilen mesaj",
+    "storyFromName": "{{name}} adlı kişinin hikâyesi",
+    "folderLabel": "{{name}} klasörü"
   },
   "common": {
     "unlockWithBiometric": "Parmak iziyle aç",

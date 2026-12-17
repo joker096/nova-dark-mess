@@ -205,7 +205,9 @@
       "personal": "Personal",
       "work": "Work",
       "family": "Family",
-      "friends": "Friends"
+      "friends": "Friends",
+      "favorites": "Favorites",
+      "archive": "Archive"
     },
     "actions": {
       "pin": "Pin chat",
@@ -227,7 +229,32 @@
     "folderEmpty": "No conversations in this folder",
     "folderEmptySubtitle": "Move a chat here or start a new conversation.",
     "manageFolderChats": "Manage folder chats",
-    "newAction": "New Action"
+    "newAction": "New Action",
+    "folderSaved": "Folder “{{name}}” saved",
+    "folderDeleted": "Folder deleted",
+    "chatUnmuted": "Chat unmuted",
+    "chatMutedForHour": "Chat muted for 1 hour",
+    "chatDeletedAndArchived": "Chat deleted and archived",
+    "chatDeleteFailed": "Could not delete chat. Unlock the encrypted vault and try again.",
+    "bulkChatsArchived": "{{count}} chats archived",
+    "bulkChatsDeletedAndArchived": "{{count}} chats deleted and archived",
+    "bulkChatsDeleteFailed": "Could not delete all chats. Unlock the encrypted vault and try again.",
+    "bulkChatsMutedForHour": "{{count}} chats muted for 1 hour",
+    "bulkChatsPinned": "{{count}} chats pinned",
+    "contactsImported": "Imported {{count}} new contacts",
+    "noNewContacts": "No new contacts to import",
+    "vcfErrorsSkipped": "VCF: {{count}} error(s) skipped",
+    "selectedCount": "{{count}} selected",
+    "searchResultsCount": "{{count}} search results",
+    "filterAll": "All ({{count}})",
+    "filterChats": "Chats ({{count}})",
+    "filterMessages": "Messages ({{count}})",
+    "matchesCount": "{{count}} matches",
+    "foundInMessages": "Found in messages ({{count}})",
+    "chatWithName": "Chat with {{name}}",
+    "messageFromChatBySender": "Message from {{sender}} in {{chat}}",
+    "storyFromName": "Story from {{name}}",
+    "folderLabel": "Folder {{name}}"
   },
   "schedule": {
     "title": "Publish time",
@@ -791,7 +818,10 @@
     "locationSentToast": "Location sent",
     "translationDismissed": "Translation dismissed",
     "reactionRemoved": "Removed reaction {{emoji}}",
-    "reactionAdded": "Reacted {{emoji}}"
+    "reactionAdded": "Reacted {{emoji}}",
+    "messageScheduled": "Message scheduled ({{time}})",
+    "translatedTo": "Translated to {{language}}",
+    "downloadStarted": "Download started"
   },
   "stories": {
     "title": "Stories",

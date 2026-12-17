@@ -1222,7 +1222,10 @@
     "locationSentToast": "Lokasi dikirim",
     "translationDismissed": "Terjemahan ditutup",
     "reactionRemoved": "Reaksi {{emoji}} dihapus",
-    "reactionAdded": "Reaksi {{emoji}} ditambahkan"
+    "reactionAdded": "Reaksi {{emoji}} ditambahkan",
+    "messageScheduled": "Pesan dijadwalkan ({{time}})",
+    "translatedTo": "Diterjemahkan ke {{language}}",
+    "downloadStarted": "Unduhan dimulai"
   },
   "analytics": {
     "title": "Dasbor Analitik",
@@ -1479,7 +1482,9 @@
       "personal": "Pribadi",
       "work": "Pekerjaan",
       "family": "Keluarga",
-      "friends": "Teman"
+      "friends": "Teman",
+      "favorites": "Favorit",
+      "archive": "Arsip"
     },
     "actions": {
       "pin": "Sematkan obrolan",
@@ -1501,7 +1506,32 @@
     "folderEmpty": "Belum ada percakapan di folder ini",
     "folderEmptySubtitle": "Pindahkan chat ke sini atau mulai percakapan baru.",
     "manageFolderChats": "Kelola chat folder",
-    "newAction": "Aksi baru"
+    "newAction": "Aksi baru",
+    "folderSaved": "Folder “{{name}}” disimpan",
+    "folderDeleted": "Folder dihapus",
+    "chatUnmuted": "Chat dibunyikan",
+    "chatMutedForHour": "Chat dibisukan selama 1 jam",
+    "chatDeletedAndArchived": "Chat dihapus dan diarsipkan",
+    "chatDeleteFailed": "Chat tidak dapat dihapus. Buka brankas terenkripsi lalu coba lagi.",
+    "bulkChatsArchived": "{{count}} chat diarsipkan",
+    "bulkChatsDeletedAndArchived": "{{count}} chat dihapus dan diarsipkan",
+    "bulkChatsDeleteFailed": "Semua chat tidak dapat dihapus. Buka brankas terenkripsi lalu coba lagi.",
+    "bulkChatsMutedForHour": "{{count}} chat dibisukan selama 1 jam",
+    "bulkChatsPinned": "{{count}} chat disematkan",
+    "contactsImported": "{{count}} kontak baru diimpor",
+    "noNewContacts": "Tidak ada kontak baru untuk diimpor",
+    "vcfErrorsSkipped": "VCF: {{count}} kesalahan dilewati",
+    "selectedCount": "{{count}} dipilih",
+    "searchResultsCount": "{{count}} hasil pencarian",
+    "filterAll": "Semua ({{count}})",
+    "filterChats": "Chat ({{count}})",
+    "filterMessages": "Pesan ({{count}})",
+    "matchesCount": "{{count}} kecocokan",
+    "foundInMessages": "Ditemukan dalam pesan ({{count}})",
+    "chatWithName": "Chat dengan {{name}}",
+    "messageFromChatBySender": "Pesan dari {{sender}} di {{chat}}",
+    "storyFromName": "Cerita dari {{name}}",
+    "folderLabel": "Folder {{name}}"
   },
   "common": {
     "unlockWithBiometric": "Buka dengan sidik jari",

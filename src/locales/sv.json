@@ -1116,7 +1116,10 @@
     "locationSentToast": "Position skickad",
     "translationDismissed": "Översättningen stängdes",
     "reactionRemoved": "Reaktionen {{emoji}} togs bort",
-    "reactionAdded": "Reaktionen {{emoji}} lades till"
+    "reactionAdded": "Reaktionen {{emoji}} lades till",
+    "messageScheduled": "Meddelande schemalagt ({{time}})",
+    "translatedTo": "Översatt till {{language}}",
+    "downloadStarted": "Nedladdning startad"
   },
   "analytics": {
     "title": "Analysinstrumentpanel",
@@ -1478,7 +1481,9 @@
       "personal": "Personligt",
       "work": "Arbete",
       "family": "Familj",
-      "friends": "Vänner"
+      "friends": "Vänner",
+      "favorites": "Favoriter",
+      "archive": "Arkiv"
     },
     "actions": {
       "pin": "Fäst chatt",
@@ -1500,7 +1505,32 @@
     "folderEmpty": "Inga konversationer i den här mappen",
     "folderEmptySubtitle": "Flytta en chatt hit eller starta en ny konversation.",
     "manageFolderChats": "Hantera mappens chattar",
-    "newAction": "Ny åtgärd"
+    "newAction": "Ny åtgärd",
+    "folderSaved": "Mappen ”{{name}}” har sparats",
+    "folderDeleted": "Mappen har tagits bort",
+    "chatUnmuted": "Chattaviseringar aktiverade",
+    "chatMutedForHour": "Chatten är tystad i 1 timme",
+    "chatDeletedAndArchived": "Chatten har tagits bort och arkiverats",
+    "chatDeleteFailed": "Det gick inte att ta bort chatten. Lås upp det krypterade valvet och försök igen.",
+    "bulkChatsArchived": "{{count}} chattar arkiverade",
+    "bulkChatsDeletedAndArchived": "{{count}} chattar borttagna och arkiverade",
+    "bulkChatsDeleteFailed": "Det gick inte att ta bort alla chattar. Lås upp det krypterade valvet och försök igen.",
+    "bulkChatsMutedForHour": "{{count}} chattar tystade i 1 timme",
+    "bulkChatsPinned": "{{count}} chattar fästa",
+    "contactsImported": "{{count}} nya kontakter importerade",
+    "noNewContacts": "Inga nya kontakter att importera",
+    "vcfErrorsSkipped": "VCF: {{count}} fel ignorerades",
+    "selectedCount": "{{count}} markerade",
+    "searchResultsCount": "{{count}} sökresultat",
+    "filterAll": "Alla ({{count}})",
+    "filterChats": "Chattar ({{count}})",
+    "filterMessages": "Meddelanden ({{count}})",
+    "matchesCount": "{{count}} träffar",
+    "foundInMessages": "Hittades i meddelanden ({{count}})",
+    "chatWithName": "Chatt med {{name}}",
+    "messageFromChatBySender": "Meddelande från {{sender}} i {{chat}}",
+    "storyFromName": "Story från {{name}}",
+    "folderLabel": "Mapp {{name}}"
   },
   "channels": "Kanaler",
   "common": {

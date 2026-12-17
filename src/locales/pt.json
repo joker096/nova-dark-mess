@@ -1116,7 +1116,10 @@
     "locationSentToast": "Localização enviada",
     "translationDismissed": "Tradução fechada",
     "reactionRemoved": "Reação {{emoji}} removida",
-    "reactionAdded": "Reação {{emoji}} adicionada"
+    "reactionAdded": "Reação {{emoji}} adicionada",
+    "messageScheduled": "Mensagem agendada ({{time}})",
+    "translatedTo": "Traduzido para {{language}}",
+    "downloadStarted": "Download iniciado"
   },
   "analytics": {
     "title": "Painel analítico",
@@ -1478,7 +1481,9 @@
       "personal": "Pessoal",
       "work": "Trabalho",
       "family": "Família",
-      "friends": "Amigos"
+      "friends": "Amigos",
+      "favorites": "Favoritos",
+      "archive": "Arquivo"
     },
     "actions": {
       "pin": "Fixar bate-papo",
@@ -1500,7 +1505,32 @@
     "folderEmpty": "Não há conversas nesta pasta",
     "folderEmptySubtitle": "Mova uma conversa para cá ou inicie uma nova.",
     "manageFolderChats": "Gerenciar conversas da pasta",
-    "newAction": "Nova ação"
+    "newAction": "Nova ação",
+    "folderSaved": "Pasta “{{name}}” salva",
+    "folderDeleted": "Pasta excluída",
+    "chatUnmuted": "Notificações do chat reativadas",
+    "chatMutedForHour": "Chat silenciado por 1 hora",
+    "chatDeletedAndArchived": "Chat excluído e arquivado",
+    "chatDeleteFailed": "Não foi possível excluir o chat. Desbloqueie o cofre criptografado e tente novamente.",
+    "bulkChatsArchived": "{{count}} chats arquivados",
+    "bulkChatsDeletedAndArchived": "{{count}} chats excluídos e arquivados",
+    "bulkChatsDeleteFailed": "Não foi possível excluir todos os chats. Desbloqueie o cofre criptografado e tente novamente.",
+    "bulkChatsMutedForHour": "{{count}} chats silenciados por 1 hora",
+    "bulkChatsPinned": "{{count}} chats fixados",
+    "contactsImported": "{{count}} novos contatos importados",
+    "noNewContacts": "Não há novos contatos para importar",
+    "vcfErrorsSkipped": "VCF: {{count}} erro(s) ignorado(s)",
+    "selectedCount": "{{count}} selecionados",
+    "searchResultsCount": "{{count}} resultados da pesquisa",
+    "filterAll": "Todos ({{count}})",
+    "filterChats": "Chats ({{count}})",
+    "filterMessages": "Mensagens ({{count}})",
+    "matchesCount": "{{count}} correspondências",
+    "foundInMessages": "Encontrado nas mensagens ({{count}})",
+    "chatWithName": "Chat com {{name}}",
+    "messageFromChatBySender": "Mensagem de {{sender}} em {{chat}}",
+    "storyFromName": "Story de {{name}}",
+    "folderLabel": "Pasta {{name}}"
   },
   "channels": "Canais",
   "common": {

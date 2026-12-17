@@ -1226,7 +1226,10 @@
     "locationSentToast": "تم إرسال الموقع",
     "translationDismissed": "تم إغلاق الترجمة",
     "reactionRemoved": "تمت إزالة التفاعل {{emoji}}",
-    "reactionAdded": "تمت إضافة التفاعل {{emoji}}"
+    "reactionAdded": "تمت إضافة التفاعل {{emoji}}",
+    "messageScheduled": "تمت جدولة الرسالة ({{time}})",
+    "translatedTo": "تمت الترجمة إلى {{language}}",
+    "downloadStarted": "بدأ التنزيل"
   },
   "analytics": {
     "title": "لوحة التحليلات",
@@ -1491,7 +1494,9 @@
       "personal": "شخصي",
       "work": "عمل",
       "family": "عائلة",
-      "friends": "أصدقاء"
+      "friends": "أصدقاء",
+      "favorites": "المفضلة",
+      "archive": "الأرشيف"
     },
     "actions": {
       "pin": "تثبيت المحادثة",
@@ -1513,7 +1518,32 @@
     "folderEmpty": "لا توجد محادثات في هذا المجلد",
     "folderEmptySubtitle": "انقل محادثة إلى هنا أو ابدأ محادثة جديدة.",
     "manageFolderChats": "إدارة محادثات المجلد",
-    "newAction": "إجراء جديد"
+    "newAction": "إجراء جديد",
+    "folderSaved": "تم حفظ المجلد «{{name}}»",
+    "folderDeleted": "تم حذف المجلد",
+    "chatUnmuted": "تم إلغاء كتم المحادثة",
+    "chatMutedForHour": "تم كتم المحادثة لمدة ساعة",
+    "chatDeletedAndArchived": "تم حذف المحادثة وأرشفتها",
+    "chatDeleteFailed": "تعذّر حذف المحادثة. افتح الخزنة المشفّرة وحاول مجددًا.",
+    "bulkChatsArchived": "أُرشفت {{count}} محادثة",
+    "bulkChatsDeletedAndArchived": "تم حذف {{count}} محادثة وأرشفتها",
+    "bulkChatsDeleteFailed": "تعذّر حذف جميع المحادثات. افتح الخزنة المشفّرة وحاول مجددًا.",
+    "bulkChatsMutedForHour": "تم كتم {{count}} محادثة لمدة ساعة",
+    "bulkChatsPinned": "تم تثبيت {{count}} محادثة",
+    "contactsImported": "تم استيراد {{count}} جهة اتصال جديدة",
+    "noNewContacts": "لا توجد جهات اتصال جديدة لاستيرادها",
+    "vcfErrorsSkipped": "VCF: تم تخطي {{count}} خطأ",
+    "selectedCount": "تم التحديد: {{count}}",
+    "searchResultsCount": "نتائج البحث: {{count}}",
+    "filterAll": "الكل ({{count}})",
+    "filterChats": "المحادثات ({{count}})",
+    "filterMessages": "الرسائل ({{count}})",
+    "matchesCount": "عدد النتائج: {{count}}",
+    "foundInMessages": "العثور في الرسائل ({{count}})",
+    "chatWithName": "محادثة مع {{name}}",
+    "messageFromChatBySender": "رسالة من {{sender}} في {{chat}}",
+    "storyFromName": "قصة من {{name}}",
+    "folderLabel": "المجلد {{name}}"
   },
   "common": {
     "unlockWithBiometric": "فتح ببصمة الإصبع",

@@ -1116,7 +1116,10 @@
     "locationSentToast": "已发送位置",
     "translationDismissed": "已关闭翻译",
     "reactionRemoved": "已移除反应 {{emoji}}",
-    "reactionAdded": "已添加反应 {{emoji}}"
+    "reactionAdded": "已添加反应 {{emoji}}",
+    "messageScheduled": "已安排消息发送时间（{{time}}）",
+    "translatedTo": "已翻译为 {{language}}",
+    "downloadStarted": "已开始下载"
   },
   "analytics": {
     "title": "分析仪表板",
@@ -1478,7 +1481,9 @@
       "personal": "个人",
       "work": "工作",
       "family": "家庭",
-      "friends": "朋友"
+      "friends": "朋友",
+      "favorites": "收藏",
+      "archive": "归档"
     },
     "actions": {
       "pin": "固定聊天",
@@ -1500,7 +1505,32 @@
     "folderEmpty": "此文件夹中没有对话",
     "folderEmptySubtitle": "将聊天移到此处，或开始新对话。",
     "manageFolderChats": "管理文件夹聊天",
-    "newAction": "新操作"
+    "newAction": "新操作",
+    "folderSaved": "已保存文件夹“{{name}}”",
+    "folderDeleted": "已删除文件夹",
+    "chatUnmuted": "已取消聊天静音",
+    "chatMutedForHour": "已将聊天静音 1 小时",
+    "chatDeletedAndArchived": "已删除并归档聊天",
+    "chatDeleteFailed": "无法删除聊天。请解锁加密保险库后重试。",
+    "bulkChatsArchived": "已归档 {{count}} 个聊天",
+    "bulkChatsDeletedAndArchived": "已删除并归档 {{count}} 个聊天",
+    "bulkChatsDeleteFailed": "无法删除所有聊天。请解锁加密保险库后重试。",
+    "bulkChatsMutedForHour": "已将 {{count}} 个聊天静音 1 小时",
+    "bulkChatsPinned": "已置顶 {{count}} 个聊天",
+    "contactsImported": "已导入 {{count}} 个新联系人",
+    "noNewContacts": "没有可导入的新联系人",
+    "vcfErrorsSkipped": "VCF：已跳过 {{count}} 个错误",
+    "selectedCount": "已选择 {{count}} 项",
+    "searchResultsCount": "{{count}} 条搜索结果",
+    "filterAll": "全部 ({{count}})",
+    "filterChats": "聊天 ({{count}})",
+    "filterMessages": "消息 ({{count}})",
+    "matchesCount": "{{count}} 个匹配项",
+    "foundInMessages": "在消息中找到 ({{count}})",
+    "chatWithName": "与 {{name}} 的聊天",
+    "messageFromChatBySender": "{{chat}} 中来自 {{sender}} 的消息",
+    "storyFromName": "来自 {{name}} 的动态",
+    "folderLabel": "文件夹 {{name}}"
   },
   "channels": "渠道",
   "common": {

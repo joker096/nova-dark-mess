@@ -1222,7 +1222,10 @@
     "locationSentToast": "Đã gửi vị trí",
     "translationDismissed": "Đã đóng bản dịch",
     "reactionRemoved": "Đã xóa biểu cảm {{emoji}}",
-    "reactionAdded": "Đã thêm biểu cảm {{emoji}}"
+    "reactionAdded": "Đã thêm biểu cảm {{emoji}}",
+    "messageScheduled": "Đã lên lịch gửi tin nhắn ({{time}})",
+    "translatedTo": "Đã dịch sang {{language}}",
+    "downloadStarted": "Đã bắt đầu tải xuống"
   },
   "analytics": {
     "title": "Bảng điều khiển phân tích",
@@ -1479,7 +1482,9 @@
       "personal": "Cá nhân",
       "work": "Công việc",
       "family": "Gia đình",
-      "friends": "Bạn bè"
+      "friends": "Bạn bè",
+      "favorites": "Yêu thích",
+      "archive": "Lưu trữ"
     },
     "actions": {
       "pin": "Ghim trò chuyện",
@@ -1501,7 +1506,32 @@
     "folderEmpty": "Chưa có cuộc trò chuyện nào trong thư mục này",
     "folderEmptySubtitle": "Chuyển một cuộc trò chuyện vào đây hoặc bắt đầu cuộc trò chuyện mới.",
     "manageFolderChats": "Quản lý cuộc trò chuyện trong thư mục",
-    "newAction": "Tác vụ mới"
+    "newAction": "Tác vụ mới",
+    "folderSaved": "Đã lưu thư mục “{{name}}”",
+    "folderDeleted": "Đã xóa thư mục",
+    "chatUnmuted": "Đã bật tiếng thông báo trò chuyện",
+    "chatMutedForHour": "Đã tắt tiếng trò chuyện trong 1 giờ",
+    "chatDeletedAndArchived": "Đã xóa và lưu trữ cuộc trò chuyện",
+    "chatDeleteFailed": "Không thể xóa cuộc trò chuyện. Hãy mở khóa kho bảo mật rồi thử lại.",
+    "bulkChatsArchived": "Đã lưu trữ {{count}} cuộc trò chuyện",
+    "bulkChatsDeletedAndArchived": "Đã xóa và lưu trữ {{count}} cuộc trò chuyện",
+    "bulkChatsDeleteFailed": "Không thể xóa tất cả cuộc trò chuyện. Hãy mở khóa kho bảo mật rồi thử lại.",
+    "bulkChatsMutedForHour": "Đã tắt tiếng {{count}} cuộc trò chuyện trong 1 giờ",
+    "bulkChatsPinned": "Đã ghim {{count}} cuộc trò chuyện",
+    "contactsImported": "Đã nhập {{count}} liên hệ mới",
+    "noNewContacts": "Không có liên hệ mới để nhập",
+    "vcfErrorsSkipped": "VCF: đã bỏ qua {{count}} lỗi",
+    "selectedCount": "Đã chọn {{count}}",
+    "searchResultsCount": "{{count}} kết quả tìm kiếm",
+    "filterAll": "Tất cả ({{count}})",
+    "filterChats": "Trò chuyện ({{count}})",
+    "filterMessages": "Tin nhắn ({{count}})",
+    "matchesCount": "{{count}} kết quả khớp",
+    "foundInMessages": "Tìm thấy trong tin nhắn ({{count}})",
+    "chatWithName": "Trò chuyện với {{name}}",
+    "messageFromChatBySender": "Tin nhắn từ {{sender}} trong {{chat}}",
+    "storyFromName": "Tin của {{name}}",
+    "folderLabel": "Thư mục {{name}}"
   },
   "common": {
     "unlockWithBiometric": "Mở khóa bằng vân tay",
