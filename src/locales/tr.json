@@ -1027,7 +1027,9 @@
     "noMediaMatches": "“{{query}}” için eşleşme bulunamadı",
     "sharedMediaEmptyHint": "Bu konuşmada paylaşılan fotoğraf ve videolar burada görünecek",
     "mediaItemCount": "Toplam: {{count}}",
-    "openMedia": "{{type}} {{index}} öğesini aç: {{caption}}"
+    "openMedia": "{{type}} {{index}} öğesini aç: {{caption}}",
+    "realTimeMatch": "Gerçek zamanlı eşleşme",
+    "foundInMessage": "Mesajda bulundu:"
   },
   "analytics": {
     "title": "Analitik Paneli",
@@ -1435,7 +1437,9 @@
     "doubleClickReset": "Sıfırlamak için çift tıklayın",
     "escapeClose": "Esc ile kapat",
     "photos": "Fotoğraflar",
-    "videos": "Videolar"
+    "videos": "Videolar",
+    "noResults": "Sonuç bulunamadı",
+    "quickActions": "Hızlı işlemler"
   },
   "meshMap": {
     "title": "Mesh Haritası",
