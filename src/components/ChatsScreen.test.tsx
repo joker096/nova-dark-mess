@@ -305,6 +305,9 @@ describe('ChatsScreen - default folders render', () => {
     expect(screen.getByText('Favorites')).toBeTruthy();
     // Channels have their own section; the list keeps them under "All".
     expect(screen.queryByText('Channels')).toBeNull();
+    for (const label of [/Folder All/, /Folder Personal/, /Folder Work/, /Folder Favorites/, /Folder Archive/]) {
+      expect(screen.getByRole('button', { name: label }).className).toContain('min-h-11');
+    }
   });
 });
 

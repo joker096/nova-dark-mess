@@ -108,10 +108,10 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
             <button
               type="button"
               onClick={() => { setAddingDirectChat(false); setDirectChatError(null); }}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)]"
+              className="flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)]"
               aria-label={cancelLabel}
             >
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              <ArrowLeft className="h-5 w-5" aria-hidden="true" />
             </button>
           )}
           <h3 id="new-conversation-title" className="text-base font-bold text-[var(--nova-text-primary)]">

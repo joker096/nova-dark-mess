@@ -78,6 +78,14 @@ describe('NewConversationModal', () => {
     expect(onCreateGroup).toHaveBeenCalledOnce();
   });
 
+  it('keeps the direct-entry back button at the standard touch size', () => {
+    render(<NewConversationModal {...baseProps} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Add by fingerprint or link' }));
+    const back = screen.getByRole('button', { name: 'Cancel' });
+    expect(back.className).toContain('min-h-11');
+    expect(back.className).toContain('min-w-11');
+  });
+
   it('does not render while closed', () => {
     render(<NewConversationModal {...baseProps} isOpen={false} />);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

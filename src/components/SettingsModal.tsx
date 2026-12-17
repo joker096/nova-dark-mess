@@ -1224,7 +1224,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <button
                   key={opt.value}
                   onClick={() => setAppTheme(opt.value)}
-                  className={`flex-1 flex items-center gap-2 py-2 px-2.5 rounded-xl border transition cursor-pointer ${
+                  className={`flex-1 min-h-11 flex items-center justify-center gap-2 py-2 px-2.5 rounded-xl border transition cursor-pointer ${
                     appTheme === opt.value
                       ? 'bg-[var(--nova-accent-color)]/15 border-[var(--nova-accent-color)]/60 text-[var(--nova-accent-color)] font-semibold shadow-sm'
                       : 'bg-[var(--nova-overlay-weak)] border-transparent text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)]'
@@ -1249,7 +1249,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <button
                   key={opt.value}
                   onClick={() => updatePref('fontSize', opt.value)}
-                  className={`flex-1 flex flex-col items-center py-2 rounded-xl border transition cursor-pointer ${
+                  className={`flex-1 min-h-11 flex flex-col items-center justify-center py-2 rounded-xl border transition cursor-pointer ${
                     prefs.fontSize === opt.value
                       ? 'bg-[var(--nova-accent-color)]/15 border-[var(--nova-accent-color)]/60 text-[var(--nova-accent-color)] font-semibold shadow-sm'
                       : 'bg-[var(--nova-overlay-weak)] border-transparent text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)]'
@@ -1288,7 +1288,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   role="radio"
                   aria-checked={fabSide === opt.value}
                   onClick={() => updateFabSide(opt.value)}
-                  className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl border transition cursor-pointer text-[12px] ${
+                  className={`flex-1 min-h-11 flex items-center justify-center gap-1.5 py-2 rounded-xl border transition cursor-pointer text-[12px] ${
                     fabSide === opt.value
                       ? 'bg-[var(--nova-accent-color)]/15 border-[var(--nova-accent-color)]/60 text-[var(--nova-accent-color)] font-semibold shadow-sm'
                       : 'bg-[var(--nova-overlay-weak)] border-transparent text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)]'
@@ -1322,7 +1322,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         localStorage.setItem(CHAT_THEME_KEY, opt.value);
                       } catch { void 0; }
                     }}
-                    className={`flex-1 flex flex-col items-center gap-1 py-2 px-2 rounded-xl border transition cursor-pointer relative overflow-hidden ${
+                    className={`flex-1 min-h-11 flex flex-col items-center justify-center gap-1 py-2 px-2 rounded-xl border transition cursor-pointer relative overflow-hidden ${
                       chatColorTheme === opt.value
                         ? 'bg-[var(--nova-overlay-weak)] border shadow-sm'
                         : 'bg-[var(--nova-overlay-weak)] border-transparent hover:bg-[var(--nova-overlay-weak)]'
@@ -1382,7 +1382,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               type="button"
               onClick={() => void handleActivatePremiumLicense()}
               disabled={premiumLicenseBusy || !premiumLicenseInput.trim()}
-              className="w-full rounded-xl border border-[var(--nova-border-subtle)] px-3 py-2 text-xs font-medium text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] disabled:cursor-not-allowed disabled:opacity-40"
+              className="min-h-11 w-full rounded-xl border border-[var(--nova-border-subtle)] px-3 py-2 text-xs font-medium text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] disabled:cursor-not-allowed disabled:opacity-40"
             >
               {premiumLicenseBusy ? t('premium.checking') : t('premium.activate')}
             </button>

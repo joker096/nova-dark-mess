@@ -1441,7 +1441,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                 <div key={folder.id} className="relative group shrink-0">
                   <button
                     onClick={() => setActiveFolderId(folder.id)}
-                    className={`px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer flex items-center gap-1.5 active:scale-95 ${
+                    className={`min-h-11 px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer flex items-center gap-1.5 active:scale-95 ${
                       isActive
                         ? 'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] shadow-md shadow-[var(--nova-accent-color)]/25'
                         : 'bg-[var(--bg-surface-2)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] border border-[var(--border-strong)]'
@@ -1468,7 +1468,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                         setEditingFolder(folder);
                         setIsFolderModalOpen(true);
                       }}
-                      className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] text-[var(--text-secondary)] hover:text-[var(--text-on-accent)] flex items-center justify-center opacity-0 group-hover:opacity-100 transition shadow-sm border border-[var(--border)] cursor-pointer"
+                      className="absolute -top-1 -right-1 flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] text-[var(--text-secondary)] hover:text-[var(--text-on-accent)] opacity-100 transition shadow-sm border border-[var(--border)] cursor-pointer sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0 sm:opacity-0 sm:group-hover:opacity-100"
                       aria-label={t('common.editFolder') ?? `Edit folder ${folder.name}`}
                       title={t('common.edit')}
                     >

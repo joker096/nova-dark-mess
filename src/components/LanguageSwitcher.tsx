@@ -87,7 +87,7 @@ export const LanguageSwitcher: React.FC<{ compact?: boolean }> = ({ compact = fa
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         aria-expanded={isOpen}
-        className={`flex items-center gap-2 rounded-xl transition-all duration-200 border border-[var(--fixed-white-10)] bg-[#1a1b26] hover:bg-[#22242f] text-[var(--fixed-white-90)] hover:text-[var(--fixed-white-100)] shadow-md backdrop-blur-sm cursor-pointer ${
+        className={`flex min-h-11 items-center gap-2 rounded-xl transition-all duration-200 border border-[var(--fixed-white-10)] bg-[#1a1b26] hover:bg-[#22242f] text-[var(--fixed-white-90)] hover:text-[var(--fixed-white-100)] shadow-md backdrop-blur-sm cursor-pointer ${
           compact ? 'px-2.5 py-1.5 text-xs' : 'px-3.5 py-2 text-sm'
         }`}
         title="Change Language / Змінити мову / Сменить язык"
@@ -117,7 +117,7 @@ export const LanguageSwitcher: React.FC<{ compact?: boolean }> = ({ compact = fa
                   changeLanguage(lang.code as Language);
                   setIsOpen(false);
                 }}
-                className={`w-full shrink-0 text-left px-3.5 py-2.5 text-sm flex items-center justify-between hover:bg-[var(--fixed-white-6)] transition-colors cursor-pointer ${
+                className={`min-h-11 w-full shrink-0 text-left px-3.5 py-2.5 text-sm flex items-center justify-between hover:bg-[var(--fixed-white-6)] transition-colors cursor-pointer ${
                   language === lang.code
                     ? 'text-[var(--nova-accent-color)] font-semibold bg-[var(--nova-accent-color)]/10'
                     : 'text-[var(--fixed-white-80)] hover:text-[var(--fixed-white-100)]'

@@ -25,6 +25,19 @@ describe('GettingStartedModal', () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
+  it('keeps guide controls at consistent touch sizes', () => {
+    render(<GettingStartedModal isOpen onClose={vi.fn()} onAddContact={vi.fn()} />);
+    const close = screen.getByRole('button', { name: 'common.close' });
+    const skip = screen.getByTestId('getting-started-skip');
+    const next = screen.getByRole('button', { name: /gettingStarted.next/ });
+    expect(close.className).toContain('min-h-11');
+    expect(close.className).toContain('min-w-11');
+    expect(skip.className).toContain('min-h-11');
+    expect(skip.className).toContain('flex-1');
+    expect(next.className).toContain('min-h-11');
+    expect(next.className).toContain('flex-1');
+  });
+
   it('opens the add-contact flow from the contact step', () => {
     const onAddContact = vi.fn();
     render(<GettingStartedModal isOpen onClose={vi.fn()} onAddContact={onAddContact} />);

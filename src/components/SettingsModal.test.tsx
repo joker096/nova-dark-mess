@@ -124,6 +124,23 @@ describe('SettingsModal', () => {
     expect(closeButton.className).toContain('min-h-11');
   });
 
+  it('keeps compact appearance and language controls at the standard touch height', () => {
+    renderSettings();
+    const themeButtons = screen.getByText('settings.theme').parentElement?.querySelectorAll('button') ?? [];
+    expect(themeButtons.length).toBe(3);
+    themeButtons.forEach((button) => expect(button.className).toContain('min-h-11'));
+    const fontButtons = screen.getByText('settings.fontSize').parentElement?.querySelectorAll('button') ?? [];
+    expect(fontButtons.length).toBeGreaterThan(0);
+    fontButtons.forEach((button) => expect(button.className).toContain('min-h-11'));
+    const handButtons = screen.getByRole('radiogroup', { name: 'settings.fabSide' }).querySelectorAll('button');
+    expect(handButtons).toHaveLength(2);
+    handButtons.forEach((button) => expect(button.className).toContain('min-h-11'));
+    const languageButton = screen.getByTitle('Change Language / Змінити мову / Сменить язык');
+    expect(languageButton.className).toContain('min-h-11');
+    const activationButton = screen.getByTestId('premium-license-activation').querySelector('button');
+    expect(activationButton?.className).toContain('min-h-11');
+  });
+
   it('can open after mounting closed without changing the hook order', () => {
     const onClose = vi.fn();
     const { rerender } = render(<SettingsModal isOpen={false} onClose={onClose} />);

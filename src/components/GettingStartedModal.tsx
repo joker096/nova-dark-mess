@@ -58,9 +58,9 @@ export const GettingStartedModal: React.FC<GettingStartedModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label={t('common.close')}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)]"
+            className="flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)]"
           >
-            <X className="h-4 w-4" />
+            <X className="h-5 w-5" />
           </button>
         </div>
 
@@ -104,7 +104,7 @@ export const GettingStartedModal: React.FC<GettingStartedModalProps> = ({
             type="button"
             data-testid="getting-started-skip"
             onClick={() => step === 0 ? onClose() : setStep((current) => current - 1)}
-            className="flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-sm font-medium text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-weak)]"
+            className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] px-3 text-sm font-medium text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)]"
           >
             <ArrowLeft className="h-4 w-4" />
             {step === 0 ? t('gettingStarted.skip') : t('gettingStarted.back')}
@@ -112,7 +112,7 @@ export const GettingStartedModal: React.FC<GettingStartedModalProps> = ({
           <button
             type="button"
             onClick={() => isLast ? onClose() : setStep((current) => current + 1)}
-            className="flex min-h-11 items-center gap-1.5 rounded-xl bg-[var(--nova-overlay-medium)] px-4 text-sm font-semibold text-[var(--nova-text-primary)] transition hover:bg-[var(--nova-overlay-strong)]"
+            className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[var(--nova-overlay-medium)] px-4 text-sm font-semibold text-[var(--nova-text-primary)] transition hover:bg-[var(--nova-overlay-strong)]"
           >
             {isLast ? t('gettingStarted.finish') : t('gettingStarted.next')}
             {!isLast && <ArrowRight className="h-4 w-4" />}
