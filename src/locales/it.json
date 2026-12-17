@@ -624,7 +624,19 @@
     "driveRefreshBackups": "Aggiorna backup",
     "driveBackups": "Backup",
     "driveRestore": "Ripristina backup",
-    "driveNoBackups": "Nessun backup disponibile"
+    "driveNoBackups": "Nessun backup disponibile",
+    "driveConnectSuccess": "Google Drive connesso correttamente",
+    "driveConnectError": "Connessione non riuscita: {{error}}",
+    "driveDisconnectSuccess": "Google Drive disconnesso",
+    "driveDisconnectError": "Disconnessione non riuscita: {{error}}",
+    "driveBackupSuccess": "Backup caricato correttamente",
+    "driveBackupError": "Backup non riuscito: {{error}}",
+    "driveRefreshSuccess": "Elenco dei backup aggiornato",
+    "driveRefreshError": "Aggiornamento non riuscito: {{error}}",
+    "driveRestoreSuccess": "Backup ripristinato",
+    "driveRestoreError": "Ripristino non riuscito: {{error}}",
+    "driveDeleteSuccess": "Backup eliminato",
+    "driveDeleteError": "Eliminazione non riuscita: {{error}}"
   },
   "profile": {
     "title": "Profilo",
