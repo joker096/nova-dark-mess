@@ -119,7 +119,18 @@
     "catalog": {
       "movieCatalog": {
         "name": "Film Kataloğu 🎬",
-        "description": "Yayın bağlantıları içeren ücretsiz film kataloğu. Film arayın, türlere göz atın ve çevrimiçi izleyin."
+        "description": "Yayın bağlantıları içeren ücretsiz film kataloğu. Film arayın, türlere göz atın ve çevrimiçi izleyin.",
+        "commands": {
+          "start": "Kategorilerle ana menüyü aç",
+          "popular": "Popüler filmleri göster",
+          "genres": "Türe göre filmlere göz at",
+          "search": "Filmleri başlığa göre ara",
+          "random": "Rastgele film önerisi al",
+          "watchlist": "Kaydedilen filmleri göster",
+          "history": "Son izlenen filmleri göster",
+          "faq": "Film kataloğu yardımını ve SSS bölümünü aç",
+          "help": "Yardımı ve komutları göster"
+        }
       },
       "novaFather": {
         "name": "NovaFather 🤖",
