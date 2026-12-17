@@ -1156,7 +1156,14 @@
     "insertEmoji": "إدراج {{emoji}}",
     "selectionActions": "إجراءات تحديد النص",
     "messagesSelected": "تم تحديد {{count}} رسالة",
-    "tapMessagesToSelect": "اضغط على الرسائل لتحديدها أو إلغاء تحديدها"
+    "tapMessagesToSelect": "اضغط على الرسائل لتحديدها أو إلغاء تحديدها",
+    "searchWord": "الكلمة:",
+    "matchPosition": "المطابقة {{current}} من {{total}}",
+    "filteredView": "عرض مُصفّى",
+    "conversationStream": "في مجرى المحادثة",
+    "sendNow": "إرسال الآن",
+    "sentScheduledNow": "تم إرسال الرسالة المجدولة الآن",
+    "scheduledMessagesCancelled": "تم إلغاء الرسائل المجدولة"
   },
   "analytics": {
     "title": "لوحة التحليلات",
