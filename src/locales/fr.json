@@ -789,7 +789,8 @@
     "cloudUrlProtocolRequired": "L’URL du cloud doit commencer par http:// ou https://",
     "coverTrafficActive": "Le trafic de couverture est actif (batterie {{battery}}%{{charging}}).",
     "coverTrafficPaused": "Le trafic de couverture est suspendu pour économiser la batterie ({{battery}}%).",
-    "chargingSuffix": ", en charge"
+    "chargingSuffix": ", en charge",
+    "backupNow": "Sauvegarder maintenant"
   },
   "profile": {
     "title": "Profil",
@@ -869,7 +870,23 @@
     "scanToAdd": "Scannez pour ajouter {{nickname}} à vos contacts",
     "qrHeading": "Code QR de {{name}}",
     "phoneRevealHint": "Double-cliquez pour afficher le numéro",
-    "phoneHideHint": "Double-cliquez pour masquer le numéro"
+    "phoneHideHint": "Double-cliquez pour masquer le numéro",
+    "deviceLinkScanHint": "Scannez ce QR code sur votre nouvel appareil ou saisissez le code :",
+    "deviceLinkSendLink": "Ou envoyez ce lien au nouvel appareil :",
+    "deviceLinkPasteReply": "Collez ensuite le code de réponse affiché sur le nouvel appareil.",
+    "deviceLinkComplete": "Terminer l’association",
+    "deviceLinkHandshakeCompleteOne": "Connexion établie — 1 appareil associé.",
+    "deviceLinkHandshakeCompleteMany": "Connexion établie — {{count}} appareils associés.",
+    "deviceLinkTransferringHistory": "Transfert de l’historique chiffré…",
+    "deviceLinkHistorySynced": "Historique synchronisé ({{chats}} discussions, {{messages}} messages)",
+    "deviceLinkCaptureQr": "Capturer le QR code",
+    "deviceLinkPastePrimaryLink": "Ou collez le lien affiché sur votre appareil principal :",
+    "deviceLinkCreateReply": "Créer un code de réponse",
+    "deviceLinkPasteReplyPrimary": "Collez ce code de réponse sur l’appareil principal pour terminer l’association :",
+    "deviceLinkReplyCopied": "Code de réponse copié",
+    "deviceLinkCopyReplyManually": "Copiez le code de réponse manuellement",
+    "deviceLinkCopyReply": "Copier le code de réponse",
+    "deviceLinkSyncHistory": "Synchroniser l’historique"
   },
   "stories": {
     "title": "Histoires",
@@ -1874,6 +1891,7 @@
   },
   "video": {
     "packetLoss": "Perte de paquets : {{value}} %",
-    "filter": "Filtre : {{value}}"
+    "filter": "Filtre : {{value}}",
+    "sharing": "Partage de l’écran"
   }
 }
