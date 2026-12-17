@@ -1233,7 +1233,8 @@
     "reactionAdded": "Reaksi {{emoji}} ditambahkan",
     "messageScheduled": "Pesan dijadwalkan ({{time}})",
     "translatedTo": "Diterjemahkan ke {{language}}",
-    "downloadStarted": "Unduhan dimulai"
+    "downloadStarted": "Unduhan dimulai",
+    "threadMessageFrom": "Pesan utas dari {{name}}"
   },
   "analytics": {
     "title": "Dasbor Analitik",
@@ -1686,7 +1687,8 @@
     "harassment": "Pelecehan",
     "illegalContent": "Konten ilegal",
     "messages": "pesan",
-    "sticker": "stiker"
+    "sticker": "stiker",
+    "unknown": "Tidak diketahui"
   },
   "meshMap": {
     "title": "Peta Mesh",
