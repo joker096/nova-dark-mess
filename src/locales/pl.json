@@ -1289,7 +1289,28 @@
     "clearGifSearch": "Wyczyść wyszukiwanie GIF-ów",
     "sizeSmall": "Małe naklejki",
     "sizeMedium": "Średnie naklejki",
-    "sizeLarge": "Duże naklejki"
+    "sizeLarge": "Duże naklejki",
+    "new": "Nowe",
+    "insertEmoji": "Wstaw {emoji}",
+    "importedStickerCount": "Liczba naklejek: {count}",
+    "gifCategories": {
+      "trending": "Na czasie",
+      "reactions": "Reakcje",
+      "celebrate": "Świętowanie",
+      "love": "Miłość",
+      "funny": "Zabawne",
+      "animals": "Zwierzęta",
+      "gaming": "Gry",
+      "anime": "Anime",
+      "memes": "Memy"
+    },
+    "categories": {
+      "animals": "Zwierzęta",
+      "emotions": "Emocje",
+      "holidays": "Święta",
+      "reactions": "Reakcje",
+      "work": "Praca"
+    }
   },
   "poll": {
     "title": "Ankieta",
