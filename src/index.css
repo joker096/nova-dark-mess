@@ -987,15 +987,14 @@ html[data-theme='dark'] {
   filter: saturate(0.45);
 }
 
-/* Unified input system: quiet graphite surfaces, clear hierarchy and a warm,
-   restrained focus state. Search/composer controls keep their own shell. */
+/* Unified input system: navy surfaces, quiet blue borders and a clear focus state. */
 :root {
   --nova-field-bg: rgba(255, 255, 255, 0.035);
   --nova-field-bg-hover: rgba(255, 255, 255, 0.055);
-  --nova-field-border: rgba(174, 135, 128, 0.2);
-  --nova-field-border-focus: rgba(194, 165, 143, 0.68);
+  --nova-field-border: rgba(105, 174, 216, 0.2);
+  --nova-field-border-focus: rgba(119, 198, 238, 0.68);
   --nova-field-placeholder: var(--nova-text-muted, #8796a3);
-  --nova-field-focus-ring: rgba(127, 38, 63, 0.14);
+  --nova-field-focus-ring: rgba(49, 139, 185, 0.14);
 }
 html[data-theme='light'] {
   --nova-field-bg: rgba(255, 255, 255, 0.72);
