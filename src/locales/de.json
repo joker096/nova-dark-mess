@@ -112,7 +112,8 @@
     "chooseFile": "Manifestdatei auswählen",
     "continueInstall": "Installation fortsetzen",
     "localDefaultName": "Lokaler Bot",
-    "commands": "Bot-Befehle"
+    "commands": "Bot-Befehle",
+    "savePermissions": "Berechtigungen speichern"
   },
   "moderation": {
     "title": "Moderation und Einsprüche",
