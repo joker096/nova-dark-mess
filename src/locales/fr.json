@@ -267,7 +267,15 @@
     "phraseCheckPrompt": "Choisissez le mot n° {{position}}",
     "phraseCheckWrong": "Mot incorrect. Vérifiez la phrase que vous avez notée et réessayez.",
     "backupReminder": "Vous n'avez pas encore enregistré de sauvegarde. Sans elle, les discussions stockées sur cet appareil seront perdues en cas de perte du téléphone.",
-    "backupNow": "Créer une sauvegarde"
+    "backupNow": "Créer une sauvegarde",
+    "recoveryPhraseTitle": "Mess&Anger — phrase de récupération",
+    "recoveryPhraseOfflineWarning": "Toute personne possédant ces mots peut restaurer ce compte. Conservez ce fichier hors ligne.",
+    "phraseCopiedToClipboard": " La phrase a également été copiée dans le presse-papiers.",
+    "phraseSaveSaved": "Fichier enregistré.{{clipboardNote}}",
+    "phraseSaveShared": "Le menu de partage du système est ouvert. Choisissez Fichiers ou un espace de stockage cloud pour conserver la phrase.{{clipboardNote}}",
+    "phraseSaveDownloaded": "Téléchargement demandé. Si aucun fichier n’apparaît, copiez la phrase avec le bouton ci-dessus — les mots sont également affichés à l’écran.{{clipboardNote}}",
+    "phraseSaveCancelled": "Enregistrement annulé. La phrase reste affichée à l’écran — copiez-la avec le bouton ci-dessus.{{clipboardNote}}",
+    "phraseSaveFailed": "Impossible d’enregistrer le fichier. Copiez la phrase avec le bouton ci-dessus — elle reste également affichée à l’écran.{{clipboardNote}}"
   },
   "legal": {
     "lastUpdated": "Dernière mise à jour",
