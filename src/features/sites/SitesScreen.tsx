@@ -124,7 +124,7 @@ export default function SitesScreen({
   siteHandoff?: SiteHandoff | null;
   onHandoffDone?: () => void;
 }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { account } = useAccount();
 
   const [view, setView] = useState<View>('sites');
@@ -142,7 +142,7 @@ export default function SitesScreen({
   const [wizardOpen, setWizardOpen] = useState(false);
   const [wizardStep, setWizardStep] = useState<1 | 2>(1);
   const [wizardForm, setWizardForm] = useState({
-    name: '', domains: '', greeting: t('sites.wizard.defaultGreeting'), color: '#007aff', language: 'en', position: 'bottom-right',  // nova-color-ok: default widget color is user data
+    name: '', domains: '', greeting: t('sites.wizard.defaultGreeting'), color: '#007aff', language, position: 'bottom-right',  // nova-color-ok: default widget color is user data
     dnd: false, dndStart: '22:00', dndEnd: '08:00',
   });
   const [wizardSite, setWizardSite] = useState<{ site_id: string; site_pubkey: string; snippet: string } | null>(null);
