@@ -329,7 +329,9 @@
     "noGifsCategory": "No GIFs in this category",
     "configureGiphy": "Configure Giphy API Key",
     "configureTenor": "Configure Tenor API Key",
-    "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)"
+    "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)",
+    "clearSearch": "Hapus pencarian stiker",
+    "clearGifSearch": "Hapus pencarian GIF"
   },
   "poll": {
     "title": "Polling",
@@ -918,7 +920,11 @@
     "viewAvatar": "Lihat foto profil",
     "noFiles": "Tidak ada file yang dibagikan",
     "noLinks": "Tidak ada tautan yang dibagikan",
-    "noVoice": "Tidak ada pesan suara"
+    "noVoice": "Tidak ada pesan suara",
+    "qrCode": "Kode QR",
+    "qrUnavailable": "Kode QR tidak tersedia. Tutup dan coba lagi.",
+    "scanToAdd": "Pindai untuk menambahkan {{nickname}} ke kontak Anda",
+    "qrHeading": "Kode QR untuk {{name}}"
   },
   "stories": {
     "title": "Cerita",
@@ -1142,7 +1148,11 @@
     "openDirectChat": "Buka chat pribadi",
     "fileUnavailableOnDevice": "File tidak tersedia di perangkat ini",
     "jumpToLatest": "Lompat ke pesan terbaru",
-    "clickToJump": "Klik untuk melompat"
+    "clickToJump": "Klik untuk melompat",
+    "insertEmoji": "Sisipkan {{emoji}}",
+    "selectionActions": "Tindakan pemilihan teks",
+    "messagesSelected": "{{count}} pesan dipilih",
+    "tapMessagesToSelect": "Ketuk pesan untuk memilih atau membatalkan pilihan"
   },
   "analytics": {
     "title": "Dasbor Analitik",
