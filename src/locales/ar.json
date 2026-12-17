@@ -462,7 +462,8 @@
     "stopAndPreview": "Stop and preview",
     "sendNow": "Send now",
     "recordingFailed": "Voice recording failed",
-    "microphoneUnavailable": "Microphone unavailable"
+    "microphoneUnavailable": "Microphone unavailable",
+    "reRecord": "إعادة تسجيل الرسالة الصوتية"
   },
   "videoCall": {
     "title": "مكالمة فيديو",
@@ -485,7 +486,9 @@
     "addParticipant": "إضافة مشارك",
     "screenShare": "مشاركة الشاشة",
     "record": "تسجيل",
-    "stopRecording": "إيقاف التسجيل"
+    "stopRecording": "إيقاف التسجيل",
+    "connectionFailed": "فشل الاتصال",
+    "cameraPreview": "معاينة الكاميرا"
   },
   "wallpaper": {
     "title": "خلفية المحادثة",
