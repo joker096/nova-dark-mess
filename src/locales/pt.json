@@ -789,7 +789,8 @@
     "cloudUrlProtocolRequired": "A URL da nuvem deve começar com http:// ou https://",
     "coverTrafficActive": "Tráfego de cobertura ativo (bateria {{battery}}%{{charging}}).",
     "coverTrafficPaused": "Tráfego de cobertura pausado para poupar bateria ({{battery}}%).",
-    "chargingSuffix": ", carregando"
+    "chargingSuffix": ", carregando",
+    "backupNow": "Fazer backup agora"
   },
   "profile": {
     "title": "Perfil",
@@ -869,7 +870,23 @@
     "scanToAdd": "Digitalize para adicionar {{nickname}} aos seus contatos",
     "qrHeading": "Código QR de {{name}}",
     "phoneRevealHint": "Clique duas vezes para revelar o número",
-    "phoneHideHint": "Clique duas vezes para ocultar o número"
+    "phoneHideHint": "Clique duas vezes para ocultar o número",
+    "deviceLinkScanHint": "Leia este QR no novo dispositivo ou insira o código:",
+    "deviceLinkSendLink": "Ou envie este link para o novo dispositivo:",
+    "deviceLinkPasteReply": "Depois cole o código de resposta exibido no novo dispositivo.",
+    "deviceLinkComplete": "Concluir vinculação",
+    "deviceLinkHandshakeCompleteOne": "Conexão concluída — 1 dispositivo vinculado.",
+    "deviceLinkHandshakeCompleteMany": "Conexão concluída — {{count}} dispositivos vinculados.",
+    "deviceLinkTransferringHistory": "Transferindo histórico criptografado…",
+    "deviceLinkHistorySynced": "Histórico sincronizado ({{chats}} conversas, {{messages}} mensagens)",
+    "deviceLinkCaptureQr": "Capturar QR",
+    "deviceLinkPastePrimaryLink": "Ou cole o link exibido no dispositivo principal:",
+    "deviceLinkCreateReply": "Criar código de resposta",
+    "deviceLinkPasteReplyPrimary": "Cole este código de resposta no dispositivo principal para concluir a vinculação:",
+    "deviceLinkReplyCopied": "Código de resposta copiado",
+    "deviceLinkCopyReplyManually": "Copie o código de resposta manualmente",
+    "deviceLinkCopyReply": "Copiar código de resposta",
+    "deviceLinkSyncHistory": "Sincronizar histórico"
   },
   "stories": {
     "title": "Histórias",
@@ -1874,6 +1891,7 @@
   },
   "video": {
     "packetLoss": "Perda de pacotes: {{value}}%",
-    "filter": "Filtro: {{value}}"
+    "filter": "Filtro: {{value}}",
+    "sharing": "Compartilhando tela"
   }
 }
