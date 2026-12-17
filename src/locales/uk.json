@@ -1230,7 +1230,17 @@
     "translation": "Translation",
     "translateFailed": "Translation failed",
     "dismiss": "Dismiss",
-    "newConversation": "Нова розмова"
+    "newConversation": "Нова розмова",
+    "offlineSendPending": "Ви не в мережі. Повідомлення надішлються після відновлення з’єднання.",
+    "suggested": "Рекомендовано:",
+    "noWordsFound": "У цьому чаті нічого не знайдено",
+    "noSearchMatches": "Немає повідомлень за запитом «{{query}}». Спробуйте інший запит.",
+    "releaseToCancel": "Відпустіть, щоб скасувати",
+    "userRecordingAudio": "{{name}} записує голосове повідомлення",
+    "userTyping": "{{name}} друкує",
+    "selectDeselectHint": "Торкніться повідомлень, щоб вибрати або скасувати вибір",
+    "attachmentReadyToSend": "Готово до надсилання разом із повідомленням",
+    "thread": "Гілка обговорення"
   },
   "chats": {
     "joinRequestNotice": "{{who}} просить долучитися",
