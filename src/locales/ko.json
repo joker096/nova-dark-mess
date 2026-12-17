@@ -1289,7 +1289,28 @@
     "clearGifSearch": "GIF 검색 지우기",
     "sizeSmall": "작은 스티커",
     "sizeMedium": "중간 스티커",
-    "sizeLarge": "큰 스티커"
+    "sizeLarge": "큰 스티커",
+    "new": "새 항목",
+    "insertEmoji": "{emoji} 삽입",
+    "importedStickerCount": "스티커 수: {count}",
+    "gifCategories": {
+      "trending": "인기",
+      "reactions": "리액션",
+      "celebrate": "축하",
+      "love": "사랑",
+      "funny": "웃긴",
+      "animals": "동물",
+      "gaming": "게임",
+      "anime": "애니메이션",
+      "memes": "밈"
+    },
+    "categories": {
+      "animals": "동물",
+      "emotions": "감정",
+      "holidays": "휴일",
+      "reactions": "리액션",
+      "work": "업무"
+    }
   },
   "poll": {
     "title": "설문조사",
