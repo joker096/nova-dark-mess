@@ -1688,7 +1688,8 @@
     "illegalContent": "Conteúdo ilegal",
     "messages": "mensagens",
     "sticker": "figurinha",
-    "unknown": "Desconhecido"
+    "unknown": "Desconhecido",
+    "chat": "Conversa"
   },
   "meshMap": {
     "title": "Mapa de malha",
