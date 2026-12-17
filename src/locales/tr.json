@@ -895,7 +895,8 @@
     "cloudUrlProtocolRequired": "Bulut URL'si http:// veya https:// ile başlamalıdır",
     "coverTrafficActive": "Örtü trafiği etkin (pil {{battery}}%{{charging}}).",
     "coverTrafficPaused": "Pil tasarrufu için örtü trafiği duraklatıldı ({{battery}}%).",
-    "chargingSuffix": ", şarj oluyor"
+    "chargingSuffix": ", şarj oluyor",
+    "backupNow": "Şimdi yedekle"
   },
   "profile": {
     "title": "Profil",
@@ -975,7 +976,23 @@
     "scanToAdd": "{{nickname}} kişisini kişilerinize eklemek için tarayın",
     "qrHeading": "{{name}} için QR kodu",
     "phoneRevealHint": "Numarayı göstermek için çift tıklayın",
-    "phoneHideHint": "Numarayı gizlemek için çift tıklayın"
+    "phoneHideHint": "Numarayı gizlemek için çift tıklayın",
+    "deviceLinkScanHint": "Bu QR kodunu yeni cihazınızda tarayın veya kodu girin:",
+    "deviceLinkSendLink": "Ya da bu bağlantıyı yeni cihaza gönderin:",
+    "deviceLinkPasteReply": "Ardından yeni cihazda gösterilen yanıt kodunu yapıştırın.",
+    "deviceLinkComplete": "Bağlantıyı tamamla",
+    "deviceLinkHandshakeCompleteOne": "El sıkışma tamamlandı — 1 cihaz bağlandı.",
+    "deviceLinkHandshakeCompleteMany": "El sıkışma tamamlandı — {{count}} cihaz bağlandı.",
+    "deviceLinkTransferringHistory": "Şifrelenmiş geçmiş aktarılıyor…",
+    "deviceLinkHistorySynced": "Geçmiş eşitlendi ({{chats}} sohbet, {{messages}} mesaj)",
+    "deviceLinkCaptureQr": "QR'ı yakala",
+    "deviceLinkPastePrimaryLink": "Ya da ana cihazınızda gösterilen bağlantıyı yapıştırın:",
+    "deviceLinkCreateReply": "Yanıt kodu oluştur",
+    "deviceLinkPasteReplyPrimary": "Bağlantıyı tamamlamak için bu yanıt kodunu ana cihaza yapıştırın:",
+    "deviceLinkReplyCopied": "Yanıt kodu kopyalandı",
+    "deviceLinkCopyReplyManually": "Yanıt kodunu elle kopyalayın",
+    "deviceLinkCopyReply": "Yanıt kodunu kopyala",
+    "deviceLinkSyncHistory": "Geçmiş akışını eşitle"
   },
   "stories": {
     "title": "Hikayeler",
@@ -1860,7 +1877,8 @@
   },
   "video": {
     "packetLoss": "Paket kaybı: %{{value}}",
-    "filter": "Filtre: {{value}}"
+    "filter": "Filtre: {{value}}",
+    "sharing": "Ekran paylaşılıyor"
   },
   "audio": {
     "clickToSeek": "Atlamak için tıklayın",
