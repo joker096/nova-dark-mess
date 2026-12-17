@@ -1,18 +1,21 @@
 # Nova Dark Messenger — Bots Roadmap
 
-Last updated: 2026-11-19
+Last updated: 2026-12-17 (Movie Catalog product follow-up added)
 
 This roadmap turns the bot-integration plan (derived from the audit of the old
 `neumorphic-ui` messenger) into an implementable plan for **this** codebase.
 Like `docs/anonymity-roadmap.md`, it is incremental: every phase ships with
 tests and must not break the existing secure-messaging baseline.
 
-**Implementation status:** B0–B8 are **implemented**. B6 has real bot
-management (including `/newbot`) and honest gateway/token/webhook boundaries;
-B4 now has a live gateway-in-a-group E2E. B7 has an operator-controlled
-Mini App origin allowlist wired into CSP and runtime. B8's security/release
-checks passed on 2026-11-21 (full unit suite, i18n audit, security self-tests,
-secret scan, production build and the bots E2E).
+**Implementation status:** the bot platform milestones B0–B8 are implemented
+(with B5's Telegram-shaped API surface still marked partial below). This does
+not mean every bundled bot is a finished product. Movie Catalog is present as
+an L1 local bot and is listed among available built-ins, but it is not seeded
+into the installed registry by default. The current catalog is a small
+hard-coded sample and its dedicated Mini App has not been built. The bot
+runtime, encrypted registry, permission checks, chat UI, gateway and generic
+Mini App bridge are existing foundations; the follow-up product work is tracked
+in B9–B13 below.
 
 ## 0. Scope and non-goals
 
@@ -39,15 +42,25 @@ Non-goals for v1:
 - a hosted bot directory / bot store with a central registry;
 - server-side bot token verification on `mess.cvr.name` (that server stays
   stateless relay + PaymentO only);
-- Mini Apps in the first release (see Phase 5 — deliberately deferred).
+- weakening the sandbox or CSP allowlist to make a Mini App easier to deploy.
+
+The generic Mini App bridge and origin allowlist are already implemented in
+B7. A Movie Catalog-specific Mini App remains future work (B12).
 
 ## 1. Baseline: what exists today
 
-- **No bot code at all.** A search for bot-related symbols across `src/`
-  returns nothing: no `BotConfig`, no `BotService`, no bot UI. The bots track
-  starts from zero here (unlike the old `neumorphic-ui` repo, which had UI
-  stubs and client-side key generation — the parts we deliberately do **not**
-  port; see §7).
+- **Bot platform exists.** `src/lib/bots/runtime.ts` and `session.ts`
+  implement the L1 runtime and encrypted registry; `SettingsModal` exposes
+  install/consent/enable/block/revoke; `ChatScreen` renders bot conversations,
+  commands and inline keyboards. `packages/bot-gateway/` is the optional
+  self-hosted L2/L3 path. The built-in `movie-catalog` bot is bundled but must
+  be explicitly installed from Settings → Bots; it is not added by the default
+  dev-fixture seed.
+- **Movie Catalog baseline needs product work.** At the 2026-12-17 source
+  snapshot it contains 15 hard-coded movie records with only 4 distinct poster
+  URL values (several records share a placeholder). Its current tests verify
+  module load, `/start` and one FAQ callback, not the full search/filter,
+  watchlist, history and provider-link journeys. See B9–B13.
 - E2EE 1:1 with hybrid PQ X3DH (`src/lib/crypto/ratchet.ts`,
   `src/lib/crypto/postQuantum.ts`) and Sender Keys groups
   (`src/lib/crypto/senderKeys.ts`, `src/lib/p2p/groupManager.ts`).
@@ -324,14 +337,90 @@ the bot's private key):
       46 existing warnings), `npm run build`, and the bots E2E (1/1).
       `tests/bots-group.e2e.ts` now closes B4's live gateway-in-a-group gap.
 
+### Phase B9 — Movie Catalog discovery and install UX — ⬜ Planned
+
+- [ ] Add a primary-navigation Bots / Services entry so built-in bots are not
+      discoverable only through Settings.
+- [ ] Feature Movie Catalog with its own icon, summary, supported languages,
+      permission explanation and Install / Open states.
+- [ ] Offer an optional first-run/home recommendation without silently
+      installing it or granting permissions.
+- [ ] Keep Settings → Bots as the place to manage permissions, disable, block
+      and uninstall.
+- [ ] Ensure install state, encrypted bot storage and the chat survive app
+      restart and storage initialization.
+- [ ] Align the manifest command list with the commands the bot actually
+      handles (`faq`, `watchlist`, `history` as well as the currently
+      advertised commands).
+- [ ] Add Playwright coverage for discover → consent → install → open →
+      `/start` → restart → revoke, plus an Android emulator launch flow.
+
+### Phase B10 — Movie Catalog data and search correctness — ⬜ Planned
+
+- [ ] Move the 15-entry inline sample dataset behind a typed catalog-provider
+      interface. Provider selection and API credentials must be configurable;
+      do not hard-code a secret in the client bundle.
+- [ ] Audit all metadata, translations, image URLs and attributions. Remove
+      placeholder/reused posters and detect duplicate images in tests.
+- [ ] Keep ratings source-labelled. Separate metadata from regional watch
+      availability and store when a provider result was last checked.
+- [ ] Keep only official/legal provider links. Do not host, proxy, scrape or
+      distribute film streams. If current availability is unknown, omit the
+      Watch action rather than claiming the link is verified.
+- [ ] Fix localized/alternate-title search, transliteration and common typos.
+- [ ] Fix combined filters so they are applied to the current result set and
+      persist across pagination; add sort, clear-filters and empty/error states.
+- [ ] Add unit tests for search operators, filter intersections, pagination,
+      malformed/expired links, missing posters and localized content.
+
+### Phase B11 — Movie Catalog bot behavior and personal library — ⬜ Planned
+
+- [ ] Add consistent movie detail cards: poster, canonical/localized title,
+      year, genres, overview, cast, director, runtime and source-labelled rating.
+- [ ] Add personal states: watchlist, watched, favorites, not interested and
+      custom collections, all stored in encrypted bot-scoped storage.
+- [ ] Add mood-based/random picks, explainable recommendations and curated
+      collections; preferences remain local by default.
+- [ ] Ensure callback handlers validate movie IDs, page numbers, filter values
+      and URLs; malformed callbacks must fail safely.
+- [ ] Add share-to-chat actions and group shortlist voting without granting
+      the bot access to unrelated group messages.
+- [ ] Localize every user-visible bot string and keyboard in all supported
+      locales.
+
+### Phase B12 — Movie Catalog Mini App — ⬜ Planned
+
+- [ ] Build on the existing B7 `MiniAppIframe` bridge and signed initData.
+      Do not add `allow-same-origin` or relax the operator origin allowlist.
+- [ ] Create a responsive cinematic catalog with home, trending, new releases,
+      genres, search, filters and detailed movie pages.
+- [ ] Wire watchlist, watched state, recommendations and share-to-chat to the
+      encrypted bot APIs.
+- [ ] Add loading, pagination, offline/stale-data, missing-image and provider
+      error states; keep browsing usable when one data source is unavailable.
+- [ ] Verify keyboard navigation, screen-reader labels, RTL layouts, small
+      screens and Android WebView performance.
+
+### Phase B13 — Movie Catalog end-to-end and release gate — ⬜ Planned
+
+- [ ] Cover the main user journeys: install, search, filter, open details,
+      add/remove watchlist, history, share, restart and uninstall.
+- [ ] Test actual provider links and poster failures using deterministic
+      fixtures; never depend on a live provider for unit-test stability.
+- [ ] Add Android emulator screenshot artifacts for bot directory, chat
+      conversation and Mini App detail page.
+- [ ] Confirm no unauthorized network request, permission escalation,
+      unrelated-message access or plaintext server-side storage.
+- [ ] Record performance and bundle-size impact before enabling the feature
+      by default.
+
 ## 4. Ordering and dependencies
 
 ```text
-B0 → B1 → B2 → B3            (L1 complete: local bots, ~3 weeks)
-B1 → B4                      (gateway transport)
-B4 → B5 → B6                 (L2/L3 complete, +2.5 weeks)
-B7 any time after B2         (deferred)
-B8 after each tier it gates
+B0 → B1 → B2 → B3 → B8      (existing local-bot foundation)
+B1 → B4 → B5 → B6 → B8      (existing optional gateway path)
+B7 after B2                  (generic Mini App bridge already done)
+B9 → B10 → B11 → B12 → B13  (Movie Catalog product work)
 ```
 
 B0–B3 are pure client work with no new servers and no new network calls —
@@ -356,8 +445,17 @@ depends on stable `P2PManager` bundle/transport APIs. B5 depends on B4 only.
   layer: same ratchet, same key journal, same sender-key rotation.
 - An L3 bot written with grammY runs unmodified against a self-hosted Nova
   gateway except for the base URL.
-- With `NOVA_BOTS` compiled out, the app makes no bot-related calls and no
-  bot code paths execute.
+- With `VITE_NOVA_BOTS=false`, the app creates no bot session work and does
+  not route bot updates.
+- A new user can discover and install Movie Catalog without hunting through
+  Settings, while still explicitly consenting to each requested permission.
+- Movie Catalog search, filters and pagination compose correctly and are
+  covered by deterministic tests.
+- Every visible movie poster and Watch action has valid, attributed metadata
+  or a verified official/legal provider result; stale availability is labelled.
+- Watchlist, watched state and collections remain encrypted and survive restart.
+- The Movie Catalog Mini App passes Android WebView and desktop E2E with CSP
+  and iframe sandboxing intact.
 
 ## 7. Explicitly out of scope
 
