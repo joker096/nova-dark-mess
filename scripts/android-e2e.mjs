@@ -256,6 +256,69 @@ function cdpCommand(wsUrl, method, params = {}, timeoutMs = 15000) {
   });
 }
 
+async function verifyReducedMotionPreference(wsUrl) {
+  const readMotionState = () => cdpEvaluate(wsUrl, `(() => {
+    const probe = document.createElement('div');
+    probe.style.transitionDuration = '500ms';
+    probe.style.animationDuration = '2000ms';
+    probe.style.animationIterationCount = 'infinite';
+    probe.style.scrollBehavior = 'smooth';
+    document.documentElement.append(probe);
+
+    const computed = getComputedStyle(probe);
+    const state = {
+      matches: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+      transitionDuration: computed.transitionDuration,
+      animationDuration: computed.animationDuration,
+      animationIterationCount: computed.animationIterationCount,
+      scrollBehavior: computed.scrollBehavior,
+    };
+    probe.remove();
+    return state;
+  })()`);
+
+  await cdpCommand(wsUrl, 'Emulation.setEmulatedMedia', {
+    features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }],
+  });
+  const normal = await readMotionState();
+  if (
+    normal.matches ||
+    Number.parseFloat(normal.transitionDuration) < 0.1 ||
+    Number.parseFloat(normal.animationDuration) < 1 ||
+    normal.animationIterationCount !== 'infinite' ||
+    normal.scrollBehavior !== 'smooth'
+  ) {
+    fail(`WebView no-preference motion baseline is unexpected: ${JSON.stringify(normal)}`);
+  }
+
+  let reduced;
+  try {
+    await cdpCommand(wsUrl, 'Emulation.setEmulatedMedia', {
+      features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
+    });
+    reduced = await readMotionState();
+    const transitionSeconds = Number.parseFloat(reduced.transitionDuration);
+    const animationSeconds = Number.parseFloat(reduced.animationDuration);
+    if (
+      !reduced.matches ||
+      !Number.isFinite(transitionSeconds) ||
+      transitionSeconds > 0.001 ||
+      !Number.isFinite(animationSeconds) ||
+      animationSeconds > 0.001 ||
+      reduced.animationIterationCount !== '1' ||
+      reduced.scrollBehavior !== 'auto'
+    ) {
+      fail(`WebView did not suppress motion for prefers-reduced-motion: reduce: ${JSON.stringify(reduced)}`);
+    }
+  } finally {
+    await cdpCommand(wsUrl, 'Emulation.setEmulatedMedia', {
+      features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }],
+    });
+  }
+
+  log(`prefers-reduced-motion verified in Android WebView: normal=${JSON.stringify(normal)}, reduce=${JSON.stringify(reduced)}`);
+}
+
 async function cdpTouchTap(wsUrl, x, y) {
   return new Promise((resolve, reject) => {
     const socket = new WebSocket(wsUrl);
@@ -542,6 +605,10 @@ async function main() {
     );
 
     log(`attached to ${targets.url}`);
+
+    // Verify the OS-level accessibility preference before exercising the UI.
+    // Restore no-preference immediately so the rest of the visual E2E is stable.
+    await verifyReducedMotionPreference(targets.webSocketDebuggerUrl);
 
     // A fresh install must render the actual first-launch screen, not merely
     // keep MainActivity alive behind a blank WebView or an endless spinner.
