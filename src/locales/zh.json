@@ -460,7 +460,19 @@
     "intensity": "强度",
     "blur": "模糊",
     "brightness": "亮度",
-    "preview": "预览"
+    "preview": "预览",
+    "description": "深色抽象渐变与几何图案",
+    "cycleTitle": "切换到下一个壁纸",
+    "cycle": "切换",
+    "close": "关闭菜单",
+    "all": "全部 ({{count}})",
+    "abstractGradients": "抽象渐变",
+    "geometric": "几何图案",
+    "subtle": "柔和",
+    "vivid": "鲜艳",
+    "savedBrowser": "在浏览器会话间保存",
+    "resetDefault": "恢复默认设置",
+    "locked": "已锁定"
   },
   "settings": {
     "biometricUnlock": "指纹解锁",
@@ -1534,7 +1546,18 @@
     "noPeers": "还没有实时同行。与在线同伴聊天，或共享实时位置。",
     "locationPermissionDenied": "Mess&Anger 无法访问您的位置。请在 Android 设置中允许位置访问，然后重试。",
     "locationError": "无法确定您的位置。请检查定位是否已开启且 Mess&Anger 已获授权，然后重试。",
-    "subtitle": "附近中继节点的可视化雷达"
+    "subtitle": "附近中继节点的可视化雷达",
+    "radarTitle": "Mesh 网络雷达",
+    "zoomOut": "缩小",
+    "fitView": "重置缩放",
+    "zoomIn": "放大",
+    "throughput": "吞吐量：{{value}} KB/s",
+    "nodes": "{{count}} 个 mesh 节点",
+    "activeRoutes": "{{count}} 条活动路由",
+    "blocked": "{{count}} 个已阻止",
+    "e2eeRouting": "E2EE mesh 路由",
+    "dhtDiscoveryActive": "DHT 发现已启用",
+    "online": "MESH 在线"
   },
   "app": {
     "name": "Mess&Anger",
@@ -1625,5 +1648,32 @@
     "dataCopied": "群组数据已复制到剪贴板！",
     "imported": "群组已导入！",
     "invalidData": "群组数据无效"
+  },
+  "miniApp": {
+    "label": "迷你应用",
+    "hideMainButton": "隐藏主按钮",
+    "close": "关闭",
+    "loading": "正在加载迷你应用…",
+    "mainButton": "主按钮"
+  },
+  "fileSelection": {
+    "title": "附加媒体或文档",
+    "subtitle": "选择要在聊天中分享的文件",
+    "close": "关闭",
+    "photos": "照片 ({{count}})",
+    "documents": "文档 ({{count}})",
+    "browseDeviceTitle": "浏览此设备中的文件",
+    "browseDevice": "浏览设备",
+    "modified": "修改时间：{{date}}",
+    "captionPlaceholder": "添加可选消息或说明…",
+    "photoSelected": "已选择 {{count}} 张照片",
+    "photosSelected": "已选择 {{count}} 张照片",
+    "documentSelected": "已选择 {{count}} 个文档",
+    "noFilesSelected": "未选择文件",
+    "attach": "附加",
+    "send": "发送"
+  },
+  "linkPreview": {
+    "remove": "移除链接预览"
   }
 }
