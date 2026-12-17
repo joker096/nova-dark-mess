@@ -209,6 +209,59 @@ describe('SettingsModal', () => {
     expect(onBotInstallHandled).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps chat access for partially consented bots and allows later permission changes', async () => {
+    const installedBot = {
+      manifest: {
+        id: 'movie_catalog',
+        name: 'Movie Catalog',
+        username: 'moviecatalog_bot',
+        version: '1.0.0',
+        commands: [],
+        requestedPermissions: ['read_messages', 'send_messages', 'inline_keyboard', 'media'],
+        entryPoint: '/examples/bots/movie-catalog/index.ts',
+      },
+      grantedPermissions: ['read_messages'],
+      installedAt: Date.now(),
+      enabled: true,
+    };
+    const session = {
+      ensureReady: vi.fn(async () => {}),
+      listBots: vi.fn(() => [installedBot]),
+      updateBotPermissions: vi.fn(async () => ({ ...installedBot, grantedPermissions: ['read_messages', 'send_messages'] })),
+    };
+    const onOpenBotChat = vi.fn();
+
+    render(
+      <SettingsModal
+        isOpen
+        onClose={vi.fn()}
+        getBotSession={() => session as never}
+        openBotsOnOpen
+        onOpenBotChat={onOpenBotChat}
+      />,
+    );
+
+    await waitFor(() => expect(screen.getByTestId('installed-bot-movie_catalog')).toBeTruthy());
+    expect(screen.getByTestId('open-bot-chat-movie_catalog')).toBeTruthy();
+
+    fireEvent.click(screen.getByTestId('bot-permissions-required-movie_catalog'));
+    expect(screen.getByRole('switch', { name: 'read_messages' })).toHaveAttribute('aria-checked', 'true');
+    for (const permission of ['send_messages', 'inline_keyboard', 'media']) {
+      expect(screen.getByRole('switch', { name: permission })).toHaveAttribute('aria-checked', 'false');
+    }
+
+    const saveButton = screen.getByTestId('bot-install-confirm');
+    expect(saveButton).toBeDisabled();
+    fireEvent.click(screen.getByRole('switch', { name: 'send_messages' }));
+    expect(saveButton).toBeEnabled();
+    fireEvent.click(saveButton);
+
+    await waitFor(() => expect(session.updateBotPermissions).toHaveBeenCalledWith(
+      'movie_catalog',
+      ['read_messages', 'send_messages'],
+    ));
+  });
+
   it('hides the Bots section when no bot session is supplied', () => {
     const { unmount } = renderSettings();
     expect(screen.queryByText('bot.title')).toBeNull();
