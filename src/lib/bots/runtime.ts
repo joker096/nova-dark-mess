@@ -196,6 +196,20 @@ export async function grantAdditionalPermissions(
   return bot;
 }
 
+/** Revoke one previously granted permission without changing other grants. */
+export async function revokeBotPermission(
+  botId: string,
+  permission: BotPermission,
+  storage: BotStorage,
+): Promise<InstalledBot> {
+  const registry = await storage.load();
+  const bot = registry.bots.find((b) => b.manifest.id === botId);
+  if (!bot) throw new BotInstallError(`Bot not installed: ${botId}`);
+  bot.grantedPermissions = bot.grantedPermissions.filter((granted) => granted !== permission);
+  await storage.save(registry);
+  return bot;
+}
+
 export async function uninstallBot(botId: string, storage: BotStorage): Promise<void> {
   const registry = await storage.load();
   await storage.save({ bots: registry.bots.filter((b) => b.manifest.id !== botId) });
