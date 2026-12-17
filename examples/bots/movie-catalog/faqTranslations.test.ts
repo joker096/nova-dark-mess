@@ -7,8 +7,16 @@ describe('Movie Catalog FAQ translations', () => {
     expect(MOVIE_CATALOG_FAQ_COUNT).toBe(19);
     for (const language of getMovieCatalogFaqLanguages()) {
       for (let index = 0; index < MOVIE_CATALOG_FAQ_COUNT; index += 1) {
-        expect(getMovieCatalogFaqText(index, 'q', language, `Question ${index + 1}`)).not.toBe('');
-        expect(getMovieCatalogFaqText(index, 'a', language, `Answer ${index + 1}`)).not.toBe('');
+        const questionFallback = `Question ${index + 1}`;
+        const answerFallback = `Answer ${index + 1}`;
+        const question = getMovieCatalogFaqText(index, 'q', language, questionFallback);
+        const answer = getMovieCatalogFaqText(index, 'a', language, answerFallback);
+        expect(question).not.toBe('');
+        expect(answer).not.toBe('');
+        if (language !== 'en') {
+          expect(question).not.toBe(questionFallback);
+          expect(answer).not.toBe(answerFallback);
+        }
       }
     }
   });
@@ -25,5 +33,7 @@ describe('Movie Catalog FAQ translations', () => {
   it('keeps English fallback content and indexes question/answer pairs consistently', () => {
     expect(getMovieCatalogFaqText(0, 'q', 'en', 'How do I start?')).toBe('How do I start?');
     expect(getMovieCatalogFaqText(0, 'q', 'ru', 'fallback')).toBe('Как начать пользоваться ботом?');
+    expect(getMovieCatalogFaqText(0, 'a', 'ru-RU', 'fallback')).toContain('/start');
+    expect(getMovieCatalogFaqText(0, 'q', 'unknown', 'English fallback')).toBe('English fallback');
   });
 });
