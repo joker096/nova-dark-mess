@@ -1809,8 +1809,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   }`}
                 >
                   {peerSafetyInput.replace(/\s+/g, '') === safetyEmoji.replace(/\s+/g, '')
-                    ? 'Match'
-                    : 'Mismatch'}
+                    ? t('profile.safetyMatch')
+                    : t('profile.safetyMismatch')}
                 </p>
               )}
             </div>
@@ -1818,7 +1818,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               onClick={() => setShowSafetyModal(false)}
               className="w-full py-2.5 bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-semibold text-xs rounded-xl hover:bg-[var(--nova-accent-color, ff5f2e)] transition cursor-pointer"
             >
-              Close
+              {t('common.close')}
             </button>
           </div>
         </div>
@@ -2042,7 +2042,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               }}
               className="w-full py-2.5 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] font-semibold text-xs rounded-xl hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
             >
-              Close
+              {t('common.close')}
             </button>
           </div>
         </div>
