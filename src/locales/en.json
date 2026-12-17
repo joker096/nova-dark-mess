@@ -171,7 +171,9 @@
     "quickActions": "Quick actions",
     "spam": "Spam",
     "harassment": "Harassment",
-    "illegalContent": "Illegal content"
+    "illegalContent": "Illegal content",
+    "messages": "messages",
+    "sticker": "sticker"
   },
   "channels": "Channels",
   "chats": {
@@ -400,7 +402,14 @@
     "demote": "Demote",
     "addAdmin": "Add",
     "addAdminPlaceholder": "User ID or @username",
-    "subscribersCompact": "{{value}} subscribers"
+    "subscribersCompact": "{{value}} subscribers",
+    "postPinned": "Post pinned",
+    "postUnpinned": "Post unpinned",
+    "replyPreviewTitle": "Replying to post",
+    "replyingTo": "Replying to",
+    "post": "post",
+    "adminDemoted": "Channel admin removed",
+    "adminAdded": "Channel admin added"
   },
   "location": {
     "shareTitle": "Share Location",
@@ -757,7 +766,10 @@
     "sendNow": "Send Now",
     "sentScheduledNow": "Sent scheduled message now",
     "scheduledMessagesCancelled": "Scheduled messages cancelled",
-    "replyCancelled": "Reply cancelled"
+    "replyCancelled": "Reply cancelled",
+    "noThreadMessages": "No messages in this thread yet",
+    "noThreadMessagesDesc": "Messages sent as replies will appear here",
+    "threadMessages": "Thread messages"
   },
   "stories": {
     "title": "Stories",
@@ -1530,7 +1542,8 @@
     "howStep2": "A moderator reviews it; urgent cases are prioritised.",
     "howStep3": "You can appeal a sanction once, in the app, without email.",
     "noIdentityNote": "Mess&Anger never asks for a phone, email or ID for moderation. Sanctions apply to a pseudonymous key, not a legal identity.",
-    "footer": "End-to-end encrypted chats are never scanned."
+    "footer": "End-to-end encrypted chats are never scanned.",
+    "appealClosedBody": "The appeal period for this case has closed."
   },
   "bot": {
     "title": "Bots",
