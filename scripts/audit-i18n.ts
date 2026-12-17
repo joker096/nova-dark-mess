@@ -25,8 +25,9 @@ function flatten(obj: Locale, prefix = ''): Record<string, string> {
 }
 
 function placeholderSignature(value: string): string {
-  return [...value.matchAll(/\{\{\s*([^{}]+?)\s*\}\}/g)]
-    .map((match) => match[1].trim())
+  // Support both react-i18next {{name}} and lightweight {name} interpolation.
+  return [...value.matchAll(/\{\{\s*([^{}]+?)\s*\}\}|\{([A-Za-z_][\w.]*)\}/g)]
+    .map((match) => (match[1] ?? match[2] ?? '').trim())
     .sort()
     .join('|');
 }
