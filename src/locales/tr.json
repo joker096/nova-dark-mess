@@ -361,7 +361,8 @@
     "errorOptionsRequired": "Lütfen en az 2 seçenek gir",
     "errorSelectCorrectOption": "Lütfen quiz için doğru yanıtı seç",
     "votesCount_one": "{{count}} oy",
-    "votesCount_other": "{{count}} oy"
+    "votesCount_other": "{{count}} oy",
+    "dismissError": "Hatayı kapat"
   },
   "premium": {
     "title": "prim",
@@ -393,7 +394,28 @@
     "now": "Şimdi",
     "later": "Takvim",
     "time": "Zaman",
-    "futureTime": "Gelecekte bir zaman seçin"
+    "futureTime": "Gelecekte bir zaman seçin",
+    "description": "Seçilen saatte otomatik gönder",
+    "messagePreview": "Mesaj önizlemesi",
+    "voiceMessage": "Sesli mesaj",
+    "chooseDeliveryTime": "Gönderim zamanını seç",
+    "in5Seconds": "5 saniye içinde",
+    "demo": "Demo",
+    "quickDeliveryTest": "Hızlı teslimat testi",
+    "in15Minutes": "15 dakika içinde",
+    "shortDelay": "Kısa gecikme",
+    "tonightAt": "Bu akşam 21:00",
+    "eveningReminder": "Akşam hatırlatıcısı",
+    "tomorrowAt": "Yarın 09:00",
+    "morningFollowUp": "Sabah hatırlatıcısı",
+    "customDateTime": "Özel Tarih ve Saat",
+    "date": "Tarih",
+    "scheduleMessage": "Mesajı zamanla",
+    "in5SecondsLabel": "5 saniye içinde",
+    "in15MinutesLabel": "15 dakika içinde",
+    "tonightLabel": "Bu akşam 21:00",
+    "tomorrowLabel": "Yarın 09:00",
+    "atTime": "{{date}} saat {{time}}"
   },
   "channels": "Kanallar",
   "accessibility": {
@@ -1690,5 +1712,12 @@
   },
   "linkPreview": {
     "remove": "Bağlantı önizlemesini kaldır"
+  },
+  "navigation": {
+    "primary": "Ana gezinme"
+  },
+  "video": {
+    "packetLoss": "Paket kaybı: %{{value}}",
+    "filter": "Filtre: {{value}}"
   }
 }
