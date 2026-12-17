@@ -2,7 +2,7 @@
 /// <reference types="@testing-library/jest-dom" />
 
 import React, { createRef } from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { NewConversationModal } from './NewConversationModal';
 
@@ -17,6 +17,7 @@ const baseProps = {
   directChatLabel: 'Add by fingerprint or link',
   directChatPlaceholder: 'Paste a Nova fingerprint or invite link',
   directChatSubmitLabel: 'Open personal chat',
+  directChatErrorFallback: 'An unknown error occurred',
   onClose: vi.fn(),
   onCreateGroup: vi.fn(),
   onImportVCF: vi.fn(),
@@ -67,6 +68,15 @@ describe('NewConversationModal', () => {
     fireEvent.click(screen.getByRole('button', { name: 'New group' }));
     expect(onClose).toHaveBeenCalledOnce();
     expect(onCreateGroup).toHaveBeenCalledOnce();
+  });
+
+  it('uses the localized fallback when adding a direct chat rejects with a non-Error value', async () => {
+    const onAddDirectChat = vi.fn().mockRejectedValue('unexpected failure');
+    render(<NewConversationModal {...baseProps} onAddDirectChat={onAddDirectChat} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Add by fingerprint or link' }));
+    fireEvent.change(screen.getByTestId('direct-chat-invite-input'), { target: { value: 'nova://invite?fp=test' } });
+    fireEvent.click(screen.getByTestId('direct-chat-invite-submit'));
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('An unknown error occurred'));
   });
 
   it('does not render while closed', () => {
