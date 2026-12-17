@@ -88,7 +88,11 @@
     "enable": "할 수 있게 하다",
     "notInstalled": "봇이 설치되지 않았습니다. 먼저 설치하세요.",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "installFailed": "봇 설치 실패",
+    "createFailed": "로컬 봇을 만들 수 없습니다",
+    "invalidManifest": "잘못된 봇 매니페스트 파일",
+    "readFileFailed": "파일을 읽을 수 없습니다"
   },
   "moderation": {
     "title": "검토 및 항소",
@@ -636,7 +640,20 @@
     "driveRestoreSuccess": "백업을 복원했습니다",
     "driveRestoreError": "복원 실패: {{error}}",
     "driveDeleteSuccess": "백업을 삭제했습니다",
-    "driveDeleteError": "삭제 실패: {{error}}"
+    "driveDeleteError": "삭제 실패: {{error}}",
+    "cloudUrlInvalid": "클라우드 URL은 http:// 또는 https://로 시작해야 합니다",
+    "backupCloudUploaded": "암호화된 백업을 클라우드에 업로드했습니다",
+    "backupExported": "백업을 내보냈습니다",
+    "cloudBackupUrlRequired": "먼저 클라우드 백업 URL을 입력하세요",
+    "cloudBackupDownloaded": "클라우드에서 {{size}}KB를 다운로드했습니다",
+    "backupDownloadFailed": "백업 다운로드 실패",
+    "backupFileRequired": ".nova-backup 파일을 선택하세요",
+    "invalidBackupFile": "이 파일은 .nova-backup 파일이 아닙니다",
+    "backupImported": "백업을 가져왔습니다",
+    "backupImportFailed": "백업 가져오기 실패",
+    "totpSecretMissing": "사용 가능한 TOTP 비밀 키가 없습니다",
+    "twoFactorActivated": "2단계 인증이 활성화되었습니다",
+    "invalidTotpCode": "인증 코드가 올바르지 않습니다"
   },
   "profile": {
     "title": "프로필",
