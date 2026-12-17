@@ -956,7 +956,15 @@
     "notificationNone": "None",
     "fontSmall": "Small",
     "fontMedium": "Medium",
-    "fontLarge": "Large"
+    "fontLarge": "Large",
+    "driveConnect": "Connect Google Drive",
+    "driveConnecting": "Connecting…",
+    "driveConnected": "Connected",
+    "drivePassphraseMin": "Passphrase (minimum 8 characters)",
+    "driveRefreshBackups": "Refresh backups",
+    "driveBackups": "Backups",
+    "driveRestore": "Restore backup",
+    "driveNoBackups": "No backups yet"
   },
   "wallpaper": {
     "title": "Chat Wallpaper",
