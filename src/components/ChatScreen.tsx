@@ -192,7 +192,7 @@ interface ChatScreenProps {
    * Bot callback dispatcher wired by App.tsx (bots Phase B2/B4). Returns
    * true when the update was dispatched to an installed bot runtime.
    */
-  onBotCallback?: (botId: string, chatId: string, messageId: string, callbackData: string) => boolean;
+  onBotCallback?: (botId: string, chatId: string, messageId: string, callbackData: string, language?: string) => boolean;
   /**
    * Accessor to the app-wide BotSession, so the chat can deliver incoming
    * messages to the bot runtime (docs/bots-roadmap.md §B1/B4).
@@ -452,6 +452,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                 mentionsBot: false,
                 from: 'other',
                 timestamp: Date.now(),
+                language,
               },
             });
           }
@@ -1260,6 +1261,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             mentionsBot: false,
             from: 'other',
             timestamp: message.createdAt ?? Date.now(),
+            language,
           },
         });
       }
@@ -3004,7 +3006,7 @@ const longPressTimerRef = useRef<number | null>(null);
    * one installed, the press is a no-op with a hint toast.
    */
   const handleBotCallback = (botId: string, messageId: string, callbackData: string) => {
-    const dispatched = onBotCallback?.(botId, chatId, messageId, callbackData);
+    const dispatched = onBotCallback?.(botId, chatId, messageId, callbackData, language);
     if (!dispatched) {
       triggerPinnedToast(t('chat.callbackToast', { text: callbackData }));
     }
@@ -3825,6 +3827,7 @@ const longPressTimerRef = useRef<number | null>(null);
           mentionsBot: false,
           from: 'me',
           timestamp: Date.now(),
+          language,
         },
       });
     }

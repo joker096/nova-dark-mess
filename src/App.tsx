@@ -592,9 +592,9 @@ export default function App() {
     return () => { cancelled = true; };
   }, [botsEnabled, getBotSession, onboardingDone, dbAvailable, secureStorage, isLocked]);
   const handleBotCallback = useCallback(
-    (botId: string, chatId: string, messageId: string, callbackData: string) => {
+    (botId: string, chatId: string, messageId: string, callbackData: string, language?: string) => {
       if (!botsEnabled) return false;
-      return getBotSession().dispatchCallback(botId, chatId, messageId, callbackData);
+      return getBotSession().dispatchCallback(botId, chatId, messageId, callbackData, language);
     },
     [botsEnabled, getBotSession],
   );

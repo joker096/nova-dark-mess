@@ -3,41 +3,48 @@
  *
  * An L1 bot is a plain JS/TS module with a default export of `init(ctx)`.
  * It receives a permission-gated BotContext and has no network access.
- * Run it through the test fixture in src/lib/bots/runtime.test.ts or install
- * it from a manifest file at runtime (Phase B3 UI).
  */
 import type { BotContext, BotModule } from '../../../src/lib/bots/runtime';
 import { echoBotManifest } from './manifest';
+import { getEchoCopy } from './translations';
 
 export const manifest = echoBotManifest;
 
 const echoBot: BotModule = {
   init(ctx: BotContext): void {
     ctx.onUpdate((update) => {
+      // Capture the locale before any asynchronous work so simultaneous
+      // updates for different chats cannot change this reply's language.
+      const language = ctx.language || 'en';
+
       if (update.type === 'message' && update.payload.isCommand) {
         if (update.payload.command === 'start') {
-          void ctx.sendMessage(update.payload.chat.id, 'Press a button — I will echo it back.', {
+          void ctx.sendMessage(update.payload.chat.id, getEchoCopy('welcome', language), {
             keyboard: [
-              [{ text: 'Ping', callback_data: 'echo:ping' }],
-              [{ text: 'Nova docs', url: 'https://mess.cvr.name/' }],
+              [{ text: getEchoCopy('ping', language), callback_data: 'echo:ping' }],
+              [{ text: getEchoCopy('docs', language), url: 'https://mess.cvr.name/' }],
             ],
           });
         } else {
-          void ctx.sendMessage(update.payload.chat.id, 'I echo messages and answer buttons. Try /start.');
+          void ctx.sendMessage(update.payload.chat.id, getEchoCopy('help', language));
         }
         return;
       }
       if (update.type === 'message') {
+        // Echoed user text is content, not bot UI, so it stays unchanged.
         void ctx.sendMessage(update.payload.chat.id, update.payload.text);
         return;
       }
       if (update.type === 'callback_query') {
-        void ctx.answerCallbackQuery(update.payload.id, { text: `You pressed: ${update.payload.data}` });
+        const value = update.payload.data;
+        void ctx.answerCallbackQuery(update.payload.id, {
+          text: getEchoCopy('pressed', language, { value }),
+        });
         void ctx.editMessage(
           update.payload.chat.id,
           update.payload.messageId,
-          `Last pressed: ${update.payload.data}`,
-          { keyboard: [[{ text: 'Ping', callback_data: 'echo:ping' }]] },
+          getEchoCopy('lastPressed', language, { value }),
+          { keyboard: [[{ text: getEchoCopy('ping', language), callback_data: 'echo:ping' }]] },
         );
       }
     });

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { InMemoryBotStorage, type MessageSink } from './runtime';
 import { BotSession } from './session';
 import { createInitData, serializeInitData, verifyInitData } from './miniApp';
-import type { BotOutgoingMessage, BotUpdate } from './types';
+import type { BotMessageEdit, BotOutgoingMessage, BotUpdate } from './types';
 
 function messageUpdate(): BotUpdate {
   return {
@@ -62,6 +62,52 @@ describe('BotSession — blocked and disabled bots', () => {
     expect(session.deliverUpdate('echo', messageUpdate())).toBe(true);
     await vi.waitFor(() => {
       expect(sent.map((message) => message.text)).toContain('hello');
+    });
+  });
+
+  it('uses the chat locale for Echo Bot messages and inline callbacks', async () => {
+    const sent: BotOutgoingMessage[] = [];
+    const edited: BotMessageEdit[] = [];
+    const callbackAnswers: string[] = [];
+    const sink: MessageSink = {
+      send: async (message) => { sent.push(message); },
+      edit: async (message) => { edited.push(message); return true; },
+      del: async () => false,
+      answerCallback: async (_queryId, options) => {
+        if (options?.text) callbackAnswers.push(options.text);
+      },
+      sendTyping: async () => undefined,
+    };
+    const session = new BotSession(new InMemoryBotStorage(), sink);
+    await session.ensureReady();
+
+    expect(session.deliverUpdate('echo', {
+      type: 'message',
+      payload: {
+        messageId: 'ru-start',
+        chat: { id: 'chat-ru', kind: 'direct' },
+        text: '/start',
+        isCommand: true,
+        command: 'start',
+        mentionsBot: false,
+        from: 'me',
+        timestamp: Date.now(),
+        language: 'ru',
+      },
+    })).toBe(true);
+
+    await vi.waitFor(() => {
+      expect(sent).toHaveLength(1);
+      expect(sent[0].text).toContain('Нажмите кнопку');
+    });
+    expect(sent[0].keyboard?.[0][0].text).toBe('Пинг');
+    expect(sent[0].keyboard?.[1][0].text).toBe('Документация Nova');
+
+    expect(session.dispatchCallback('echo', 'chat-ru', sent[0].messageId, 'echo:ping', 'ru')).toBe(true);
+    await vi.waitFor(() => {
+      expect(edited).toHaveLength(1);
+      expect(edited[0].text).toBe('Последнее нажатие: echo:ping');
+      expect(callbackAnswers).toContain('Вы нажали: echo:ping');
     });
   });
 

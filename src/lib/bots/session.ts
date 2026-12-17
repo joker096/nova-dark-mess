@@ -294,7 +294,7 @@ export class BotSession {
    * Dispatch a callback_query from ChatScreen. Returns true when a bot
    * runtime accepted the update.
    */
-  public dispatchCallback(botId: string, chatId: string, messageId: string, callbackData: string): boolean {
+  public dispatchCallback(botId: string, chatId: string, messageId: string, callbackData: string, language = 'en'): boolean {
     if (!this.acceptsUpdates(botId)) return false;
     const runtime = this.runtimes.get(botId);
     if (!runtime) return false;
@@ -307,6 +307,7 @@ export class BotSession {
         data: callbackData,
         from: 'me',
         timestamp: Date.now(),
+        language,
       },
     });
     return true;
