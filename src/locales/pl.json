@@ -1056,7 +1056,8 @@
     "conversationStream": "W strumieniu rozmowy",
     "sendNow": "Wyślij teraz",
     "sentScheduledNow": "Zaplanowana wiadomość wysłana teraz",
-    "scheduledMessagesCancelled": "Zaplanowane wiadomości anulowane"
+    "scheduledMessagesCancelled": "Zaplanowane wiadomości anulowane",
+    "replyCancelled": "Odpowiedź anulowana"
   },
   "analytics": {
     "title": "Panel analityczny",
