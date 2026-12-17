@@ -113,7 +113,8 @@
     "continueInstall": "Lanjutkan instalasi",
     "localDefaultName": "Bot Lokal",
     "commands": "Perintah bot",
-    "savePermissions": "Simpan izin"
+    "savePermissions": "Simpan izin",
+    "callbackAction": "Mengirim: {{action}}"
   },
   "moderation": {
     "title": "Moderasi & banding",
