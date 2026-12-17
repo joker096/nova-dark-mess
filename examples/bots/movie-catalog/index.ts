@@ -7,7 +7,7 @@ import type { BotContext, BotModule } from '../../../src/lib/bots/runtime';
 import { movieCatalogBotManifest } from './manifest';
 import { getMovieCatalogUiText as ui } from './uiTranslations';
 import { getMovieCatalogFaqText, getMovieCatalogGenreLabel } from './faqTranslations';
-import { filterMovies, parseMovieFilters, type MovieFilters } from './movieFilters';
+import { createSearchFilterCallback, filterMovies, parseMovieFilters, parseSearchFilterCallback, type MovieFilters } from './movieFilters';
 
 export const manifest = movieCatalogBotManifest;
 
@@ -382,7 +382,7 @@ function addFilterButtons(
   const currentRating = filters.rating === undefined ? 'all' : String(filters.rating);
   const callback = (year: string, rating: string): string => scope === 'popular'
     ? `popular_filter:0:${year}:${rating}`
-    : `search_filter:${encodeURIComponent(query)}:0:${year}:${rating}`;
+    : createSearchFilterCallback(query, { year: year === 'all' ? undefined : year as MovieFilters['year'], rating: rating === 'all' ? undefined : Number(rating) });
 
   keyboard.push([
     { text: `📅 ${ui('yearAll', lang)}`, callback_data: callback('all', currentRating) },
@@ -1574,21 +1574,13 @@ const movieCatalogBot: BotModule = {
         }
 
         if (data.startsWith('search_filter:')) {
-          const parts = data.split(':');
-          let query: string;
-          let filters: MovieFilters;
-
-          // Accept callbacks from the previous callback-data layout during rollout.
-          if (parts[3] === 'year' || parts[3] === 'rating') {
-            query = decodeURIComponent(parts[2] || '');
-            filters = parts[3] === 'year'
-              ? parseMovieFilters(parts[4])
-              : parseMovieFilters(undefined, parts[4]);
-          } else {
-            query = decodeURIComponent(parts[1] || '');
-            filters = parseMovieFilters(parts[3], parts[4]);
+          const filterAction = parseSearchFilterCallback(data);
+          if (!filterAction) {
+            await ctx.answerCallbackQuery(queryId, { text: ui('unknownAction', lang) });
+            return;
           }
 
+          const { query, filters } = filterAction;
           const results = searchMovies(query, lang);
           const filteredCount = filterMovies(results, filters).length;
           await ctx.editMessage(chat.id, messageId,
