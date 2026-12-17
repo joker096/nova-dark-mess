@@ -501,7 +501,7 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
         {activeFilter !== 'none' && (
           <div className="absolute top-20 left-4 z-30 bg-black/50 backdrop-blur-md border border-[var(--nova-accent-color)]/40 px-2.5 py-1 rounded-full text-[10px] font-semibold text-[var(--nova-accent-color)] flex items-center gap-1.5 animate-in fade-in">
             <Sparkles className="w-3 h-3" />
-            <span>Filter: {activeFilter.toUpperCase()}</span>
+            <span>{t('videoCall.videoFilterCurrent', { filter: activeFilter.toUpperCase() })}</span>
           </div>
         )}
       </div>
@@ -516,7 +516,7 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
           <p className="text-xs text-[var(--fixed-white-70)] font-medium drop-shadow-sm flex items-center justify-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
             <span>{participants.size} {t('videoCall.participants').toLowerCase()}</span>
-            {mainParticipant?.isScreenSharing && <span className="text-amber-400 flex items-center gap-1"><Monitor className="w-3 h-3" /> Screen sharing</span>}
+            {mainParticipant?.isScreenSharing && <span className="text-amber-400 flex items-center gap-1"><Monitor className="w-3 h-3" /> {t('videoCall.screenSharing')}</span>}
           </p>
         </div>
 
@@ -596,8 +596,8 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
                   <p className="text-[11px] text-[var(--fixed-white-50)] flex items-center gap-1">
                     {p.isMuted && <MicOff className="w-3 h-3 text-amber-400" />}
                     {p.isCameraOff && !p.isScreenSharing && <VideoOff className="w-3 h-3 text-[var(--fixed-white-50)]" />}
-                    {p.connectionStatus !== 'connected' && <span className="text-red-400">{p.connectionStatus}</span>}
-                    {p.isScreenSharing && <span className="text-amber-400 flex items-center gap-1"><Monitor className="w-3 h-3" /> Sharing screen</span>}
+                    {p.connectionStatus !== 'connected' && <span className="text-red-400">{t(p.connectionStatus === 'connecting' ? 'videoCall.connecting' : 'videoCall.connectionFailed')}</span>}
+                    {p.isScreenSharing && <span className="text-amber-400 flex items-center gap-1"><Monitor className="w-3 h-3" /> {t('videoCall.screenSharing')}</span>}
                   </p>
                 </div>
                 <div className="flex items-center gap-1">
