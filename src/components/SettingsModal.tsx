@@ -371,13 +371,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       const installed = session.listBots().find((b) => b.manifest.id === manifest.id);
       if (installed) {
         const pending = pendingConsent(installed);
-        if (pending.length === 0) {
+        const hasDeniedPermissions = (installed.deniedPermissions?.length ?? 0) > 0;
+        if (pending.length === 0 && !hasDeniedPermissions) {
           setInstallingBot(null);
           return;
         }
+        // Show the complete requested set so a user can explicitly restore a
+        // previously revoked permission as well as grant newly requested ones.
         setInstallingBot({
-          manifest: { ...installed.manifest, requestedPermissions: pending },
-          granted: [],
+          manifest: installed.manifest,
+          granted: [...installed.grantedPermissions],
           existingBotId: installed.manifest.id,
         });
         setInstallOpen(true);
@@ -398,7 +401,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     setInstallError(null);
     try {
       if (installingBot.existingBotId) {
-        await session.grantAdditionalPermissions(installingBot.existingBotId, installingBot.granted);
+        await session.updateBotPermissions(installingBot.existingBotId, installingBot.granted);
       } else {
         await session.installBot(installingBot.manifest, installingBot.granted);
       }
@@ -2892,7 +2895,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           </div>
                         </div>
                         <div className="flex items-center gap-1">
-                          {pending.length > 0 ? (
+                          {pending.length > 0 || (bot.deniedPermissions?.length ?? 0) > 0 ? (
                             <button
                               type="button"
                               onClick={() => requestInstall(bot.manifest)}
@@ -3109,13 +3112,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <button
                   type="button"
                   data-testid="bot-install-confirm"
-                  disabled={Boolean(installingBot.existingBotId) && installingBot.granted.length === 0}
                   onClick={confirmInstall}
-                  className={`flex-1 py-2 rounded-xl text-[11px] font-medium text-[var(--nova-text-primary)] transition cursor-pointer ${
-                    installingBot.existingBotId && installingBot.granted.length === 0
-                      ? 'bg-[var(--nova-overlay-weak)] border-[var(--nova-border-subtle)] text-[var(--nova-text-muted)] cursor-not-allowed'
-                      : 'bg-[var(--nova-accent-color)] border border-[var(--nova-accent-color)]/30 hover:bg-[var(--nova-accent-color)]/20 active:scale-95'
-                  }`}
+                  className="flex-1 py-2 rounded-xl text-[11px] font-medium text-[var(--nova-text-primary)] transition cursor-pointer bg-[var(--nova-accent-color)] border border-[var(--nova-accent-color)]/30 hover:bg-[var(--nova-accent-color)]/20 active:scale-95"
                 >
                   {installingBot.existingBotId ? t('bot.savePermissions') : t('bot.install')}
                 </button>
