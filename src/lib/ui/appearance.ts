@@ -1,9 +1,15 @@
 export type AppTheme = 'light' | 'dark' | 'system';
 export type FontSize = 'small' | 'medium' | 'large';
+export type FontScale = number;
 
 export const APP_THEME_KEY = 'nova_app_theme';
 export const ACCENT_COLOR_KEY = 'nova_accent_color';
 export const FONT_SIZE_KEY = 'nova_font_size';
+export const FONT_SCALE_KEY = 'nova_font_scale';
+export const FONT_SCALE_MIN = 100;
+export const FONT_SCALE_MAX = 150;
+export const FONT_SCALE_STEP = 5;
+export const DEFAULT_FONT_SCALE = 100;
 /** Which side the floating action button sits on (one-handed/left-handed use). */
 export const FAB_SIDE_KEY = 'nova_fab_side';
 
@@ -89,6 +95,30 @@ export function isFontSize(value: unknown): value is FontSize {
   return value === 'small' || value === 'medium' || value === 'large';
 }
 
+export function normalizeFontScale(value: unknown): FontScale {
+  const parsed = typeof value === 'number' ? value : Number(value);
+  if (!Number.isFinite(parsed)) return DEFAULT_FONT_SCALE;
+  const stepped = Math.round(parsed / FONT_SCALE_STEP) * FONT_SCALE_STEP;
+  return Math.min(FONT_SCALE_MAX, Math.max(FONT_SCALE_MIN, stepped));
+}
+
+export function readFontScale(): FontScale {
+  try {
+    return normalizeFontScale(localStorage.getItem(FONT_SCALE_KEY));
+  } catch {
+    return DEFAULT_FONT_SCALE;
+  }
+}
+
+export function saveFontScale(value: number): void {
+  const normalized = normalizeFontScale(value);
+  try {
+    localStorage.setItem(FONT_SCALE_KEY, String(normalized));
+  } catch {
+    void 0;
+  }
+}
+
 export function readAppTheme(): AppTheme {
   try {
     const saved = localStorage.getItem(APP_THEME_KEY);
@@ -155,8 +185,13 @@ export function applyAppTheme(theme: AppTheme): void {
   }
 }
 
-export function applyFontSize(fontSize: FontSize): void {
-  document.documentElement.style.fontSize = FONT_SIZE_PX[fontSize];
+export function applyFontSize(fontSize: FontSize, fontScale: number = readFontScale()): void {
+  const basePx = Number.parseFloat(FONT_SIZE_PX[fontSize]);
+  const scale = normalizeFontScale(fontScale);
+  const scaledPx = Number(((basePx * scale) / 100).toFixed(2));
+  const root = document.documentElement;
+  root.style.fontSize = `${scaledPx}px`;
+  root.style.setProperty('--nova-font-scale', String(scale / 100));
 }
 
 export function applyAccentColor(color: string): void {
