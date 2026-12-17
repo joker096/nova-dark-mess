@@ -1439,7 +1439,10 @@
     "photos": "Foto",
     "videos": "Video",
     "noResults": "Nessun risultato trovato",
-    "quickActions": "Azioni rapide"
+    "quickActions": "Azioni rapide",
+    "spam": "Spam",
+    "harassment": "Molestie",
+    "illegalContent": "Contenuto illegale"
   },
   "meshMap": {
     "title": "Mappa a maglie",
