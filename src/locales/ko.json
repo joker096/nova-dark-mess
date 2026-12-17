@@ -928,7 +928,17 @@
     "translation": "Translation",
     "translateFailed": "Translation failed",
     "dismiss": "Dismiss",
-    "newConversation": "새 대화"
+    "newConversation": "새 대화",
+    "offlineSendPending": "오프라인 상태입니다. 다시 연결되면 메시지가 전송됩니다.",
+    "suggested": "추천:",
+    "noWordsFound": "이 채팅에서 단어를 찾을 수 없습니다",
+    "noSearchMatches": "“{{query}}”와 일치하는 메시지가 없습니다. 다른 검색어를 사용해 보세요.",
+    "releaseToCancel": "놓으면 취소됩니다",
+    "userRecordingAudio": "{{name}}님이 음성을 녹음하고 있습니다",
+    "userTyping": "{{name}}님이 입력 중입니다",
+    "selectDeselectHint": "메시지를 탭하여 선택하거나 선택을 해제하세요",
+    "attachmentReadyToSend": "메시지와 함께 보낼 준비가 되었습니다",
+    "thread": "스레드"
   },
   "analytics": {
     "title": "분석 대시보드",
