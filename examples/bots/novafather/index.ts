@@ -647,7 +647,7 @@ async function handlePendingAction(
         await ctx.setPeerFingerprint(action.data.botId, peerFingerprint);
       } catch (error) {
         const message = error instanceof Error ? error.message : 'Invalid fingerprint';
-        await ctx.sendMessage(chatId, `❌ ${message}\n\nSend the gateway fingerprint or "none" to clear.`);
+        await ctx.sendMessage(chatId, ui('fingerprintError', lang, { message }));
         return;
       }
       state.bots = await ctx.listBots();
@@ -660,7 +660,7 @@ async function handlePendingAction(
         await ctx.setGatewayUrl(action.data.botId, gatewayUrl);
       } catch (error) {
         const message = error instanceof Error ? error.message : 'Invalid gateway URL';
-        await ctx.sendMessage(chatId, `❌ ${message}\n\nSend a valid https:// URL or "none" to clear.`);
+        await ctx.sendMessage(chatId, ui('gatewayError', lang, { message }));
         return;
       }
       state.bots = await ctx.listBots();
@@ -685,7 +685,7 @@ async function handlePendingAction(
         await ctx.sendMessage(chatId, ui('descriptionUpdated', lang, { description: text }));
       } catch (error) {
         const message = error instanceof Error ? error.message : 'Could not update description';
-        await ctx.sendMessage(chatId, `❌ ${message}`);
+        await ctx.sendMessage(chatId, ui('descriptionError', lang, { message }));
         return;
       }
     }

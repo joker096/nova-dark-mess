@@ -1,4 +1,4 @@
-export const NOVAFATHER_UI_KEYS = ["menuMyBots","menuTokens","menuWebhook","menuGateway","menuCommands","menuDescription","menuHelp","back","done","cancel","skip","welcome","chooseAction","myBotsTitle","noBotsInstalled","addFromSettings","tapToManageBot","noBotsAvailable","unknownCommand","helpText","infoId","infoStatus","infoPermissions","infoDescription","infoCreated","noDescription","enabled","disabled","actions","enable","disable","token","peerId","delete","selectBotToUpdate","tokenInfo","webhookInfo","notFound","newBotNamePrompt","nameRequired","usernamePrompt","usernameInvalid","descriptionPrompt","permissionsPrompt","entryPointPrompt","entryPointRequired","installSuccess","installError","permSendMessages","permReadMessages","permInlineKeyboard","permMedia","permMentionOnly","cannotDisableSelf","cannotDeleteSelf","gatewayPrompt","peerPrompt","commandsPrompt","descriptionEditPrompt","deleteConfirm","botDeleted","peerSet","peerCleared","fingerprintError","gatewaySet","gatewayCleared","gatewayError","commandsUpdated","commandsError","descriptionUpdated","descriptionError","doneText","unknownState"] as const;
+export const NOVAFATHER_UI_KEYS = ["menuMyBots","menuTokens","menuWebhook","menuGateway","menuCommands","menuDescription","menuHelp","back","done","cancel","skip","welcome","chooseAction","myBotsTitle","noBotsInstalled","addFromSettings","tapToManageBot","noBotsAvailable","unknownCommand","helpText","infoId","infoStatus","infoPermissions","infoDescription","infoCreated","noDescription","enabled","disabled","actions","enable","disable","token","peerId","delete","selectBotToUpdate","tokenInfo","webhookInfo","notFound","newBotNamePrompt","nameRequired","usernamePrompt","usernameInvalid","descriptionPrompt","permissionsPrompt","entryPointPrompt","entryPointRequired","installSuccess","installError","permSendMessages","permReadMessages","permInlineKeyboard","permMedia","permMentionOnly","cannotDisableSelf","cannotDeleteSelf","gatewayPrompt","peerPrompt","commandsPrompt","descriptionEditPrompt","deleteConfirm","botDeleted","peerSet","peerCleared","fingerprintError","gatewaySet","gatewayCleared","gatewayError","commandsUpdated","commandsError","descriptionUpdated","descriptionError","doneText","unknownState","mainMenu"] as const;
 type UiKey = typeof NOVAFATHER_UI_KEYS[number];
 const UI_COPY: Record<string, readonly string[]> = {
   "en": [
@@ -74,7 +74,8 @@ const UI_COPY: Record<string, readonly string[]> = {
     "✅ Description updated: {{description}}",
     "❌ Could not update the description: {{message}}",
     "Done!",
-    "Unknown state. The operation was cancelled."
+    "Unknown state. The operation was cancelled.",
+    "Main Menu"
   ],
   "ru": [
     "Мои боты",
@@ -149,7 +150,8 @@ const UI_COPY: Record<string, readonly string[]> = {
     "✅ Описание обновлено: {{description}}",
     "❌ Не удалось обновить описание: {{message}}",
     "Готово!",
-    "Неизвестное состояние. Операция отменена."
+    "Неизвестное состояние. Операция отменена.",
+    "Главное меню"
   ],
   "uk": [
     "Мої боти",
@@ -224,7 +226,8 @@ const UI_COPY: Record<string, readonly string[]> = {
     "✅ Опис оновлено: {{description}}",
     "❌ Не вдалося оновити опис: {{message}}",
     "Готово!",
-    "Невідомий стан. Операцію скасовано."
+    "Невідомий стан. Операцію скасовано.",
+    "Головне меню"
   ],
   "de": [
     "Meine Bots",
@@ -299,7 +302,8 @@ const UI_COPY: Record<string, readonly string[]> = {
     "✅ Beschreibung aktualisiert: {{description}}",
     "❌ Beschreibung konnte nicht aktualisiert werden: {{message}}",
     "Fertig!",
-    "Unbekannter Zustand. Der Vorgang wurde abgebrochen."
+    "Unbekannter Zustand. Der Vorgang wurde abgebrochen.",
+    "Hauptmenü"
   ],
   "es": [
     "Mis bots",
@@ -374,7 +378,8 @@ const UI_COPY: Record<string, readonly string[]> = {
     "✅ Descripción actualizada: {{description}}",
     "❌ No se pudo actualizar la descripción: {{message}}",
     "¡Listo!",
-    "Estado desconocido. Se canceló la operación."
+    "Estado desconocido. Se canceló la operación.",
+    "Menú principal"
   ],
   "tr": [
     "Botlarım",
@@ -449,7 +454,8 @@ const UI_COPY: Record<string, readonly string[]> = {
     "✅ Açıklama güncellendi: {{description}}",
     "❌ Açıklama güncellenemedi: {{message}}",
     "Tamamlandı!",
-    "Bilinmeyen durum. İşlem iptal edildi."
+    "Bilinmeyen durum. İşlem iptal edildi.",
+    "Ana Menü"
   ],
   "id": [
     "Bot Saya",
@@ -524,7 +530,8 @@ const UI_COPY: Record<string, readonly string[]> = {
     "✅ Deskripsi diperbarui: {{description}}",
     "❌ Deskripsi tidak dapat diperbarui: {{message}}",
     "Selesai!",
-    "Status tidak dikenal. Operasi dibatalkan."
+    "Status tidak dikenal. Operasi dibatalkan.",
+    "Menu Utama"
   ],
   "vi": [
     "Bot của tôi",
@@ -599,7 +606,8 @@ const UI_COPY: Record<string, readonly string[]> = {
     "✅ Đã cập nhật mô tả: {{description}}",
     "❌ Không thể cập nhật mô tả: {{message}}",
     "Hoàn tất!",
-    "Trạng thái không xác định. Thao tác đã bị hủy."
+    "Trạng thái không xác định. Thao tác đã bị hủy.",
+    "Menu chính"
   ],
   "ar": [
     "روبوتاتي",
@@ -674,7 +682,8 @@ const UI_COPY: Record<string, readonly string[]> = {
     "✅ تم تحديث الوصف: {{description}}",
     "❌ تعذر تحديث الوصف: {{message}}",
     "تم!",
-    "حالة غير معروفة. تم إلغاء العملية."
+    "حالة غير معروفة. تم إلغاء العملية.",
+    "القائمة الرئيسية"
   ],
   "th": [
     "บอตของฉัน",
@@ -749,7 +758,8 @@ const UI_COPY: Record<string, readonly string[]> = {
     "✅ อัปเดตคำอธิบายแล้ว: {{description}}",
     "❌ อัปเดตคำอธิบายไม่ได้: {{message}}",
     "เสร็จสิ้น!",
-    "ไม่รู้จักสถานะ ยกเลิกการดำเนินการแล้ว"
+    "ไม่รู้จักสถานะ ยกเลิกการดำเนินการแล้ว",
+    "เมนูหลัก"
   ],
   "fr": [
     "Mes bots",
@@ -824,7 +834,8 @@ const UI_COPY: Record<string, readonly string[]> = {
     "✅ Description mise à jour : {{description}}",
     "❌ Impossible de mettre à jour la description : {{message}}",
     "Terminé !",
-    "État inconnu. L’opération a été annulée."
+    "État inconnu. L’opération a été annulée.",
+    "Menu principal"
   ],
   "pt": [
     "Meus bots",
@@ -899,7 +910,8 @@ const UI_COPY: Record<string, readonly string[]> = {
     "✅ Descrição atualizada: {{description}}",
     "❌ Não foi possível atualizar a descrição: {{message}}",
     "Concluído!",
-    "Estado desconhecido. A operação foi cancelada."
+    "Estado desconhecido. A operação foi cancelada.",
+    "Menu principal"
   ],
   "it": [
     "I miei bot",
@@ -974,7 +986,8 @@ const UI_COPY: Record<string, readonly string[]> = {
     "✅ Descrizione aggiornata: {{description}}",
     "❌ Impossibile aggiornare la descrizione: {{message}}",
     "Fatto!",
-    "Stato sconosciuto. Operazione annullata."
+    "Stato sconosciuto. Operazione annullata.",
+    "Menu principale"
   ],
   "pl": [
     "Moje boty",
@@ -1049,7 +1062,8 @@ const UI_COPY: Record<string, readonly string[]> = {
     "✅ Zaktualizowano opis: {{description}}",
     "❌ Nie udało się zaktualizować opisu: {{message}}",
     "Gotowe!",
-    "Nieznany stan. Operacja została anulowana."
+    "Nieznany stan. Operacja została anulowana.",
+    "Menu główne"
   ],
   "nl": [
     "Mijn bots",
@@ -1124,7 +1138,8 @@ const UI_COPY: Record<string, readonly string[]> = {
     "✅ Beschrijving bijgewerkt: {{description}}",
     "❌ Beschrijving kon niet worden bijgewerkt: {{message}}",
     "Gereed!",
-    "Onbekende status. De bewerking is geannuleerd."
+    "Onbekende status. De bewerking is geannuleerd.",
+    "Hoofdmenu"
   ],
   "sv": [
     "Mina bottar",
@@ -1199,7 +1214,8 @@ const UI_COPY: Record<string, readonly string[]> = {
     "✅ Beskrivningen har uppdaterats: {{description}}",
     "❌ Det gick inte att uppdatera beskrivningen: {{message}}",
     "Klart!",
-    "Okänt tillstånd. Åtgärden avbröts."
+    "Okänt tillstånd. Åtgärden avbröts.",
+    "Huvudmeny"
   ],
   "zh": [
     "我的机器人",
@@ -1274,7 +1290,8 @@ const UI_COPY: Record<string, readonly string[]> = {
     "✅ 已更新描述：{{description}}",
     "❌ 无法更新描述：{{message}}",
     "完成！",
-    "状态未知。操作已取消。"
+    "状态未知。操作已取消。",
+    "主菜单"
   ],
   "ja": [
     "マイボット",
@@ -1349,7 +1366,8 @@ const UI_COPY: Record<string, readonly string[]> = {
     "✅ 説明を更新しました：{{description}}",
     "❌ 説明を更新できませんでした：{{message}}",
     "完了！",
-    "状態が不明です。操作をキャンセルしました。"
+    "状態が不明です。操作をキャンセルしました。",
+    "メインメニュー"
   ],
   "ko": [
     "내 봇",
@@ -1424,7 +1442,8 @@ const UI_COPY: Record<string, readonly string[]> = {
     "✅ 설명이 업데이트되었습니다: {{description}}",
     "❌ 설명을 업데이트하지 못했습니다: {{message}}",
     "완료!",
-    "알 수 없는 상태입니다. 작업이 취소되었습니다."
+    "알 수 없는 상태입니다. 작업이 취소되었습니다.",
+    "메인 메뉴"
   ],
   "hi": [
     "मेरे बॉट",
@@ -1499,7 +1518,8 @@ const UI_COPY: Record<string, readonly string[]> = {
     "✅ विवरण अपडेट किया गया: {{description}}",
     "❌ विवरण अपडेट नहीं हो सका: {{message}}",
     "हो गया!",
-    "अज्ञात स्थिति। कार्रवाई रद्द कर दी गई।"
+    "अज्ञात स्थिति। कार्रवाई रद्द कर दी गई।",
+    "मुख्य मेनू"
   ]
 };
 
