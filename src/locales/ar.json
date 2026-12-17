@@ -115,7 +115,21 @@
     "localDefaultName": "روبوت محلي",
     "commands": "أوامر الروبوت",
     "savePermissions": "حفظ الأذونات",
-    "callbackAction": "يرسل: {{action}}"
+    "callbackAction": "يرسل: {{action}}",
+    "catalog": {
+      "movieCatalog": {
+        "name": "كتالوج الأفلام 🎬",
+        "description": "كتالوج أفلام مجاني مع روابط للمشاهدة. ابحث عن الأفلام واستعرض الأنواع وشاهد عبر الإنترنت."
+      },
+      "novaFather": {
+        "name": "NovaFather 🤖",
+        "description": "البوت الرسمي لإنشاء وإدارة بوتات Nova."
+      },
+      "echo": {
+        "name": "بوت الصدى",
+        "description": "يعيد إرسال كل رسالة. يعرض /start لوحة المفاتيح."
+      }
+    }
   },
   "moderation": {
     "title": "الإشراف والاستئناف",
