@@ -100,7 +100,7 @@ describe('Movie Catalog help localization', () => {
 describe('Movie Catalog shared genre labels', () => {
   it('uses the canonical localized genre dictionary for every genre and locale', () => {
     const sampleMovie = {
-      id: 'unknown',
+      id: '2',
       title: 'Sample',
       description: 'Sample description',
       genre: [...MOVIE_CATALOG_GENRE_IDS],
