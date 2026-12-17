@@ -267,7 +267,15 @@
     "phraseCheckPrompt": "Välj ord nr {{position}}",
     "phraseCheckWrong": "Fel ord. Kontrollera den nedskrivna frasen och försök igen.",
     "backupReminder": "Du har inte sparat någon säkerhetskopia än. Utan den kan chattar som bara finns på den här enheten inte återställas om telefonen tappas bort.",
-    "backupNow": "Skapa säkerhetskopia"
+    "backupNow": "Skapa säkerhetskopia",
+    "recoveryPhraseTitle": "Mess&Anger — återställningsfras",
+    "recoveryPhraseOfflineWarning": "Alla som har dessa ord kan återställa kontot. Förvara filen offline.",
+    "phraseCopiedToClipboard": " Frasen har också kopierats till urklipp.",
+    "phraseSaveSaved": "Filen har sparats.{{clipboardNote}}",
+    "phraseSaveShared": "Systemets delningsmeny är öppen. Välj Filer eller molnlagring för att spara frasen.{{clipboardNote}}",
+    "phraseSaveDownloaded": "Nedladdning begärd. Om ingen fil visas kan du kopiera frasen med knappen ovan — orden visas också på skärmen.{{clipboardNote}}",
+    "phraseSaveCancelled": "Sparandet avbröts. Frasen finns kvar på skärmen — kopiera den med knappen ovan.{{clipboardNote}}",
+    "phraseSaveFailed": "Det gick inte att spara filen. Kopiera frasen med knappen ovan — den visas också på skärmen.{{clipboardNote}}"
   },
   "legal": {
     "lastUpdated": "Senast uppdaterad",
