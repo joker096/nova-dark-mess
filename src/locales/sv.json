@@ -1721,5 +1721,17 @@
   },
   "linkPreview": {
     "remove": "Ta bort länkförhandsvisning"
+  },
+  "audio": {
+    "clickToSeek": "Klicka för att söka",
+    "playbackSpeed": "Uppspelningshastighet"
+  },
+  "media": {
+    "download": "Ladda ned media",
+    "copyUrl": "Kopiera medie-URL",
+    "closeViewer": "Stäng visaren",
+    "previous": "Föregående media",
+    "next": "Nästa media",
+    "viewInChat": "Visa i chatten"
   }
 }
