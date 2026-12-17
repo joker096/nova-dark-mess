@@ -1185,7 +1185,8 @@
     "errorOptionsRequired": "Ange minst två alternativ",
     "errorSelectCorrectOption": "Välj rätt svar för frågesporten",
     "votesCount_one": "{{count}} röst",
-    "votesCount_other": "{{count}} röster"
+    "votesCount_other": "{{count}} röster",
+    "dismissError": "Dölj fel"
   },
   "location": {
     "shareTitle": "Dela plats",
@@ -1365,7 +1366,28 @@
     "now": "Nu",
     "later": "Schema",
     "time": "Tid",
-    "futureTime": "Välj en tid i framtiden"
+    "futureTime": "Välj en tid i framtiden",
+    "description": "Skicka automatiskt vid vald tid",
+    "messagePreview": "Förhandsvisning av meddelande",
+    "voiceMessage": "Röstmeddelande",
+    "chooseDeliveryTime": "Välj leveranstid",
+    "in5Seconds": "Om 5 sekunder",
+    "demo": "Demo",
+    "quickDeliveryTest": "Snabbt leveranstest",
+    "in15Minutes": "Om 15 minuter",
+    "shortDelay": "Kort fördröjning",
+    "tonightAt": "I kväll kl. 21:00",
+    "eveningReminder": "Kvällspåminnelse",
+    "tomorrowAt": "I morgon kl. 09:00",
+    "morningFollowUp": "Morgonpåminnelse",
+    "customDateTime": "Anpassat datum och tid",
+    "date": "Datum",
+    "scheduleMessage": "Schemalägg meddelande",
+    "in5SecondsLabel": "om 5 sekunder",
+    "in15MinutesLabel": "om 15 minuter",
+    "tonightLabel": "I kväll kl. 21:00",
+    "tomorrowLabel": "I morgon kl. 09:00",
+    "atTime": "{{date}} kl. {{time}}"
   },
   "chats": {
     "joinRequestNotice": "{{who}} vill gå med",
@@ -1733,5 +1755,12 @@
     "previous": "Föregående media",
     "next": "Nästa media",
     "viewInChat": "Visa i chatten"
+  },
+  "navigation": {
+    "primary": "Primär navigering"
+  },
+  "video": {
+    "packetLoss": "Paketförlust: {{value}}%",
+    "filter": "Filter: {{value}}"
   }
 }
