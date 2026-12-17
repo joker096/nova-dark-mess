@@ -4467,7 +4467,8 @@ const longPressTimerRef = useRef<number | null>(null);
         ) : (
           <VirtualizedList
             items={renderedMessages}
-          itemHeight={72}
+            ariaLabel={t('chat.messageList')}
+            itemHeight={72}
           height={messagesViewportHeight}
           containerRef={messagesScrollRef}
           onScroll={(event) => {
