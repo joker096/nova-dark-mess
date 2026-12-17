@@ -194,7 +194,8 @@
     "howStep2": "主持人对其进行审核；紧急案件优先处理。",
     "howStep3": "您可以在应用程序中对制裁提出一次申诉，无需发送电子邮件。",
     "noIdentityNote": "Mess&Anger 从不要求提供电话、电子邮件或 ID 来进行审核。制裁适用于假名密钥，而不是合法身份。",
-    "footer": "端到端加密聊天永远不会被扫描。"
+    "footer": "端到端加密聊天永远不会被扫描。",
+    "appealClosedBody": "此案件的申诉期限已结束。"
   },
   "ads": {
     "label": "广告",
@@ -1057,7 +1058,10 @@
     "sendNow": "立即发送",
     "sentScheduledNow": "已立即发送计划消息",
     "scheduledMessagesCancelled": "已取消计划消息",
-    "replyCancelled": "已取消回复"
+    "replyCancelled": "已取消回复",
+    "noThreadMessages": "此话题中还没有消息",
+    "noThreadMessagesDesc": "对消息的回复会显示在这里",
+    "threadMessages": "话题消息"
   },
   "analytics": {
     "title": "分析仪表板",
@@ -1347,7 +1351,14 @@
     "demote": "Demote",
     "addAdmin": "Add",
     "addAdminPlaceholder": "User ID or @username",
-    "subscribersCompact": "{{value}} 位订阅者"
+    "subscribersCompact": "{{value}} 位订阅者",
+    "postPinned": "帖子已置顶",
+    "postUnpinned": "帖子已取消置顶",
+    "replyPreviewTitle": "回复帖子",
+    "replyingTo": "回复",
+    "post": "帖子",
+    "adminDemoted": "已移除频道管理员",
+    "adminAdded": "已添加频道管理员"
   },
   "schedule": {
     "title": "发布时间",
@@ -1553,7 +1564,9 @@
     "quickActions": "快捷操作",
     "spam": "垃圾信息",
     "harassment": "骚扰",
-    "illegalContent": "非法内容"
+    "illegalContent": "非法内容",
+    "messages": "条消息",
+    "sticker": "贴纸"
   },
   "meshMap": {
     "title": "网格图",
