@@ -5,6 +5,7 @@
  */
 import type { BotContext, BotModule } from '../../../src/lib/bots/runtime';
 import { movieCatalogBotManifest } from './manifest';
+import { getMovieCatalogUiText as ui } from './uiTranslations';
 
 export const manifest = movieCatalogBotManifest;
 
@@ -370,22 +371,22 @@ function getMoviesByRating(minRating?: number): Movie[] {
 
 
 
-function addFilterButtons(keyboard: any[][], baseCallback: string, _lang: string = 'en'): void {
+function addFilterButtons(keyboard: any[][], baseCallback: string, lang: string = 'en'): void {
   keyboard.push([
-    { text: '📅 Year: All', callback_data: `${baseCallback}_filter:year:all` },
-    { text: '⭐ Rating: All', callback_data: `${baseCallback}_filter:rating:all` },
+    { text: `📅 ${ui('yearAll', lang)}`, callback_data: `${baseCallback}_filter:year:all` },
+    { text: `⭐ ${ui('ratingAll', lang)}`, callback_data: `${baseCallback}_filter:rating:all` },
   ]);
   keyboard.push([
-    { text: '📅 2020+', callback_data: `${baseCallback}_filter:year:2020` },
-    { text: '📅 2010-2019', callback_data: `${baseCallback}_filter:year:2010-2019` },
-    { text: '📅 2000-2009', callback_data: `${baseCallback}_filter:year:2000-2009` },
-    { text: '📅 <2000', callback_data: `${baseCallback}_filter:year:pre2000` },
+    { text: `📅 ${ui('year', lang)}: 2020+`, callback_data: `${baseCallback}_filter:year:2020` },
+    { text: `📅 ${ui('year', lang)}: 2010–2019`, callback_data: `${baseCallback}_filter:year:2010-2019` },
+    { text: `📅 ${ui('year', lang)}: 2000–2009`, callback_data: `${baseCallback}_filter:year:2000-2009` },
+    { text: `📅 ${ui('year', lang)}: <2000`, callback_data: `${baseCallback}_filter:year:pre2000` },
   ]);
   keyboard.push([
-    { text: '⭐ 8.5+', callback_data: `${baseCallback}_filter:rating:8.5` },
-    { text: '⭐ 8.0+', callback_data: `${baseCallback}_filter:rating:8.0` },
-    { text: '⭐ 7.5+', callback_data: `${baseCallback}_filter:rating:7.5` },
-    { text: '⭐ 7.0+', callback_data: `${baseCallback}_filter:rating:7.0` },
+    { text: `⭐ ${ui('rating', lang)}: 8.5+`, callback_data: `${baseCallback}_filter:rating:8.5` },
+    { text: `⭐ ${ui('rating', lang)}: 8.0+`, callback_data: `${baseCallback}_filter:rating:8.0` },
+    { text: `⭐ ${ui('rating', lang)}: 7.5+`, callback_data: `${baseCallback}_filter:rating:7.5` },
+    { text: `⭐ ${ui('rating', lang)}: 7.0+`, callback_data: `${baseCallback}_filter:rating:7.0` },
   ]);
 }
 
@@ -414,12 +415,12 @@ function createPopularKeyboard(page = 0, filters: { year?: string; rating?: numb
   });
 
   const nav: any[] = [];
-  if (page > 0) nav.push({ text: '⬅️ Prev', callback_data: `popular_page:${page - 1}` });
-  if (start + perPage < movies.length) nav.push({ text: 'Next ➡️', callback_data: `popular_page:${page + 1}` });
+  if (page > 0) nav.push({ text: `⬅️ ${ui('previous', lang)}`, callback_data: `popular_page:${page - 1}` });
+  if (start + perPage < movies.length) nav.push({ text: `${ui('next', lang)} ➡️`, callback_data: `popular_page:${page + 1}` });
   if (nav.length > 0) keyboard.push(nav);
 
   addFilterButtons(keyboard, 'popular', lang);
-  keyboard.push([{ text: '🏠 Main Menu', callback_data: 'main_menu' }]);
+  keyboard.push([{ text: `🏠 ${ui('mainMenu', lang)}`, callback_data: 'main_menu' }]);
   return keyboard;
 }
 
@@ -448,12 +449,12 @@ function createSearchResultsKeyboard(movies: Movie[], query: string, page = 0, f
   });
 
   const nav: any[] = [];
-  if (page > 0) nav.push({ text: '⬅️ Prev', callback_data: `search_page:${page - 1}:${encodeURIComponent(query)}` });
-  if (start + perPage < filteredMovies.length) nav.push({ text: 'Next ➡️', callback_data: `search_page:${page + 1}:${encodeURIComponent(query)}` });
+  if (page > 0) nav.push({ text: `⬅️ ${ui('previous', lang)}`, callback_data: `search_page:${page - 1}:${encodeURIComponent(query)}` });
+  if (start + perPage < filteredMovies.length) nav.push({ text: `${ui('next', lang)} ➡️`, callback_data: `search_page:${page + 1}:${encodeURIComponent(query)}` });
   if (nav.length > 0) keyboard.push(nav);
 
   addFilterButtons(keyboard, `search:${encodeURIComponent(query)}`, lang);
-  keyboard.push([{ text: '🔍 New Search', callback_data: 'search' }, { text: '🏠 Main Menu', callback_data: 'main_menu' }]);
+  keyboard.push([{ text: `🔍 ${ui('searchAgain', lang)}`, callback_data: 'search' }, { text: `🏠 ${ui('mainMenu', lang)}`, callback_data: 'main_menu' }]);
   return keyboard;
 }
 
@@ -1082,7 +1083,7 @@ function createTranslatedFAQKeyboard(categoryId?: string, lang: string = 'en'): 
 function formatTranslatedFAQAnswer(faq: FAQEntry, categoryId: string, index: number, lang: string): string {
   const total = FAQ_DATA.filter(f => f.category === categoryId).length;
   return `❓ <b>${faq.question}</b>\n\n${faq.answer}\n\n` +
-    `<i>Category: ${getFAQCategoryLabel(categoryId, lang)} | Question ${index + 1}/${total}</i>`;
+    `<i>${ui('categoryLabel', lang, { category: getFAQCategoryLabel(categoryId, lang) })} · ${ui('questionCounter', lang, { index: String(index + 1), total: String(total) })}</i>`;
 }
 
 function createTranslatedMainKeyboard(lang: string): any[][] {
@@ -1142,8 +1143,8 @@ function createTranslatedPopularKeyboard(page = 0, lang: string = 'en'): any[][]
   });
 
   const nav: any[] = [];
-  if (page > 0) nav.push({ text: '⬅️ Prev', callback_data: `popular_page:${page - 1}` });
-  if (start + perPage < MOVIES.length) nav.push({ text: 'Next ➡️', callback_data: `popular_page:${page + 1}` });
+  if (page > 0) nav.push({ text: `⬅️ ${ui('previous', lang)}`, callback_data: `popular_page:${page - 1}` });
+  if (start + perPage < MOVIES.length) nav.push({ text: `${ui('next', lang)} ➡️`, callback_data: `popular_page:${page + 1}` });
   if (nav.length > 0) keyboard.push(nav);
 
   keyboard.push([{ text: t('main_menu', lang), callback_data: 'main_menu' }]);
@@ -1166,8 +1167,8 @@ function createTranslatedGenresKeyboard(page = 0, lang: string = 'en'): any[][] 
   }
 
   const nav: any[] = [];
-  if (page > 0) nav.push({ text: '⬅️ Prev', callback_data: `genres_page:${page - 1}` });
-  if (end < GENRES.length) nav.push({ text: 'Next ➡️', callback_data: `genres_page:${page + 1}` });
+  if (page > 0) nav.push({ text: `⬅️ ${ui('previous', lang)}`, callback_data: `genres_page:${page - 1}` });
+  if (end < GENRES.length) nav.push({ text: `${ui('next', lang)} ➡️`, callback_data: `genres_page:${page + 1}` });
   if (nav.length > 0) keyboard.push(nav);
 
   keyboard.push([{ text: t('main_menu', lang), callback_data: 'main_menu' }]);
@@ -1185,8 +1186,8 @@ function createTranslatedSearchResultsKeyboard(movies: Movie[], query: string, p
   });
 
   const nav: any[] = [];
-  if (page > 0) nav.push({ text: '⬅️ Prev', callback_data: `search_page:${page - 1}:${encodeURIComponent(query)}` });
-  if (start + perPage < movies.length) nav.push({ text: 'Next ➡️', callback_data: `search_page:${page + 1}:${encodeURIComponent(query)}` });
+  if (page > 0) nav.push({ text: `⬅️ ${ui('previous', lang)}`, callback_data: `search_page:${page - 1}:${encodeURIComponent(query)}` });
+  if (start + perPage < movies.length) nav.push({ text: `${ui('next', lang)} ➡️`, callback_data: `search_page:${page + 1}:${encodeURIComponent(query)}` });
   if (nav.length > 0) keyboard.push(nav);
 
   keyboard.push([{ text: t('search_btn', lang), callback_data: 'search' }, { text: t('main_menu', lang), callback_data: 'main_menu' }]);
@@ -1284,7 +1285,7 @@ const movieCatalogBot: BotModule = {
 
         if (cmd === 'faq') {
           await ctx.sendMessage(chatId,
-            `❓ <b>FAQ & Help</b>\n\nSelect a category to browse common questions:`,
+            `❓ <b>${ui('faqTitle', lang)}</b>\n\n${ui('faqIntro', lang)}`,
             { keyboard: createTranslatedFAQKeyboard(undefined, lang) }
           );
           return;
@@ -1292,7 +1293,7 @@ const movieCatalogBot: BotModule = {
 
         if (cmd === 'popular') {
           await ctx.sendMessage(chatId,
-            `${t('popular_btn', lang)} <b>Movies</b>\n\nTop rated free movies:`,
+            `🎬 <b>${ui('popularTitle', lang)}</b>\n\n${ui('popularIntro', lang)}`,
             { keyboard: createTranslatedPopularKeyboard(0, lang) }
           );
           return;
@@ -1300,7 +1301,7 @@ const movieCatalogBot: BotModule = {
 
         if (cmd === 'genres') {
           await ctx.sendMessage(chatId,
-            `${t('genres_btn', lang)} <b>Browse by Genre</b>\n\nSelect a genre:`,
+            `🎭 <b>${ui('genresTitle', lang)}</b>\n\n${ui('selectGenre', lang)}`,
             { keyboard: createTranslatedGenresKeyboard(0, lang) }
           );
           return;
@@ -1310,7 +1311,7 @@ const movieCatalogBot: BotModule = {
           const query = update.payload.text.split(' ').slice(1).join(' ').trim();
           if (!query) {
             await ctx.sendMessage(chatId,
-              `🔍 <b>Search Movies</b>\n\nUse: <code>/search <title></code>\n\nOr click the button below:`,
+              `🔍 <b>${ui('searchTitle', lang)}</b>\n\n${ui('searchPrompt', lang)}`,
               { keyboard: [[{ text: t('main_menu', lang), callback_data: 'main_menu' }]] }
             );
             return;
@@ -1318,14 +1319,14 @@ const movieCatalogBot: BotModule = {
           const results = searchMovies(query);
           if (results.length === 0) {
             await ctx.sendMessage(chatId,
-              `🔍 No results for "<b>${query}</b>"\n\nTry a different search term.`,
-              { keyboard: [[{ text: '🔍 Search Again', callback_data: 'search' }, { text: '🏠 Main Menu', callback_data: 'main_menu' }]] }
+              `🔍 <b>${ui('searchNoResults', lang, { query })}</b>\n\n${ui('tryDifferent', lang)}`,
+              { keyboard: [[{ text: `🔍 ${ui('searchAgain', lang)}`, callback_data: 'search' }, { text: '🏠 Main Menu', callback_data: 'main_menu' }]] }
             );
             return;
           }
           await ctx.sendMessage(chatId,
-            `🔍 <b>Search Results for "${query}"</b> (${results.length} found):`,
-            { keyboard: createSearchResultsKeyboard(results, query, 0) }
+            `🔍 <b>${ui('searchResults', lang, { query, count: String(results.length) })}</b>`,
+            { keyboard: createTranslatedSearchResultsKeyboard(results, query, 0, lang) }
           );
           return;
         }
@@ -1337,7 +1338,7 @@ const movieCatalogBot: BotModule = {
             const genre = args.replace('genre:', '').trim();
             const genreMovies = getMoviesByGenre(genre);
             if (genreMovies.length === 0) {
-              await ctx.sendMessage(chatId, `No movies found for genre "${genre}".`);
+              await ctx.sendMessage(chatId, ui('noMoviesForGenre', lang, { genre }));
               return;
             }
             movie = genreMovies[Math.floor(Math.random() * genreMovies.length)];
@@ -1346,7 +1347,7 @@ const movieCatalogBot: BotModule = {
           }
           await addToHistory(ctx, userId, movie.id);
           await sendMovieAsPhoto(ctx, chatId, movie, lang);
-          await ctx.sendMessage(chatId, '🎲 <b>Random pick!</b>', { keyboard: createLocalizedMovieKeyboard(movie, lang) });
+          await ctx.sendMessage(chatId, `🎲 <b>${ui('randomPick', lang)}</b>`, { keyboard: createLocalizedMovieKeyboard(movie, lang) });
           return;
         }
 
@@ -1354,8 +1355,8 @@ const movieCatalogBot: BotModule = {
           const data = await getUserData(ctx, userId);
           await ctx.sendMessage(chatId,
             data.watchlist.length > 0
-              ? `⭐ <b>Your Watchlist</b> (${data.watchlist.length} movies):`
-              : `⭐ <b>Your Watchlist</b>\n\nEmpty. Add movies with the ${t('watchlist_btn', lang)} button.`,
+              ? `⭐ <b>${ui('watchlistTitle', lang)}</b> (${data.watchlist.length}):`
+              : `⭐ <b>${ui('watchlistTitle', lang)}</b>\n\n${ui('watchlistEmpty', lang)}`,
             { keyboard: createTranslatedWatchlistKeyboard(data.watchlist, lang) }
           );
           return;
@@ -1365,14 +1366,14 @@ const movieCatalogBot: BotModule = {
           const data = await getUserData(ctx, userId);
           await ctx.sendMessage(chatId,
             data.history.length > 0
-              ? `📜 <b>Viewing History</b> (${data.history.length} entries):`
-              : '📜 <b>Viewing History</b>\n\nEmpty.',
+              ? `📜 <b>${ui('historyTitle', lang)}</b> (${data.history.length}):`
+              : `📜 <b>${ui('historyTitle', lang)}</b>\n\n${ui('historyEmpty', lang)}`,
             { keyboard: createTranslatedHistoryKeyboard(data.history, lang) }
           );
           return;
         }
 
-        await ctx.sendMessage(chatId, `Unknown command. Use /help to see available commands.`);
+        await ctx.sendMessage(chatId, ui('unknownCommand', lang));
         return;
       }
 
@@ -1387,7 +1388,7 @@ const movieCatalogBot: BotModule = {
             );
           } else {
             await ctx.sendMessage(chatId,
-              `No movies found for "<b>${text}</b>". Try /popular or /genres.`,
+              ui('noMoviesForGenre', lang, { genre: text }),
               { keyboard: createTranslatedMainKeyboard(lang) }
             );
           }
@@ -1402,7 +1403,7 @@ const movieCatalogBot: BotModule = {
 
         if (data === 'main_menu') {
           await ctx.editMessage(chat.id, messageId,
-            '🎬 <b>Movie Catalog Bot</b>\n\nBrowse free & legal movies:',
+            `🎬 <b>${ui('movieCatalogTitle', lang)}</b>\n\n${ui('movieCatalogIntro', lang)}`,
             { keyboard: createTranslatedMainKeyboard(lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1411,7 +1412,7 @@ const movieCatalogBot: BotModule = {
 
         if (data === 'popular') {
           await ctx.editMessage(chat.id, messageId,
-            `${t('popular_btn', lang)} <b>Movies</b>\n\nTop rated free movies:`,
+            `🎬 <b>${ui('popularTitle', lang)}</b>\n\n${ui('popularIntro', lang)}`,
             { keyboard: createTranslatedPopularKeyboard(0, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1420,7 +1421,7 @@ const movieCatalogBot: BotModule = {
 
         if (data === 'genres') {
           await ctx.editMessage(chat.id, messageId,
-            `${t('genres_btn', lang)} <b>Browse by Genre</b>\n\nSelect a genre:`,
+            `🎭 <b>${ui('genresTitle', lang)}</b>\n\n${ui('selectGenre', lang)}`,
             { keyboard: createTranslatedGenresKeyboard(0, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1429,7 +1430,7 @@ const movieCatalogBot: BotModule = {
 
         if (data === 'search') {
           await ctx.editMessage(chat.id, messageId,
-            '🔍 <b>Search Movies</b>\n\nType a movie title or use /search <query>',
+            `🔍 <b>${ui('searchTitle', lang)}</b>\n\n${ui('searchPrompt', lang)}`,
             { keyboard: [[{ text: t('main_menu', lang), callback_data: 'main_menu' }]] }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1440,7 +1441,7 @@ const movieCatalogBot: BotModule = {
           const movie = getRandomMovie();
           await addToHistory(ctx, userId, movie.id);
           await sendMovieAsPhoto(ctx, chat.id, movie, lang);
-          await ctx.sendMessage(chat.id, '🎲 <b>Random pick!</b>', { keyboard: createLocalizedMovieKeyboard(movie, lang) });
+          await ctx.sendMessage(chat.id, `🎲 <b>${ui('randomPick', lang)}</b>`, { keyboard: createLocalizedMovieKeyboard(movie, lang) });
           await ctx.answerCallbackQuery(queryId);
           return;
         }
@@ -1449,8 +1450,8 @@ const movieCatalogBot: BotModule = {
           const userData = await getUserData(ctx, userId);
           await ctx.editMessage(chat.id, messageId,
             userData.watchlist.length > 0
-              ? `⭐ <b>Your Watchlist</b> (${userData.watchlist.length} movies):`
-              : '⭐ <b>Your Watchlist</b>\n\nEmpty.',
+              ? `⭐ <b>${ui('watchlistTitle', lang)}</b> (${userData.watchlist.length}):`
+              : `⭐ <b>${ui('watchlistTitle', lang)}</b>\n\n${ui('watchlistEmpty', lang)}`,
             { keyboard: createTranslatedWatchlistKeyboard(userData.watchlist, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1461,8 +1462,8 @@ const movieCatalogBot: BotModule = {
           const userData = await getUserData(ctx, userId);
           await ctx.editMessage(chat.id, messageId,
             userData.history.length > 0
-              ? `📜 <b>Viewing History</b> (${userData.history.length} entries):`
-              : '📜 <b>Viewing History</b>\n\nEmpty.',
+              ? `📜 <b>${ui('historyTitle', lang)}</b> (${userData.history.length}):`
+              : `📜 <b>${ui('historyTitle', lang)}</b>\n\n${ui('historyEmpty', lang)}`,
             { keyboard: createTranslatedHistoryKeyboard(userData.history, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1471,7 +1472,7 @@ const movieCatalogBot: BotModule = {
 
         if (data === 'faq') {
           await ctx.editMessage(chat.id, messageId,
-            '❓ <b>FAQ & Help</b>\n\nSelect a category to browse common questions:',
+            `❓ <b>${ui('faqTitle', lang)}</b>\n\n${ui('faqIntro', lang)}`,
             { keyboard: createTranslatedFAQKeyboard(undefined, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1481,7 +1482,7 @@ const movieCatalogBot: BotModule = {
         if (data.startsWith('faq_cat:')) {
           const categoryId = data.split(':')[1];
           await ctx.editMessage(chat.id, messageId,
-            `❓ <b>${getFAQCategoryLabel(categoryId, lang)}</b>\n\nSelect a question:`,
+            `❓ <b>${getFAQCategoryLabel(categoryId, lang)}</b>\n\n${ui('selectQuestion', lang)}`,
             { keyboard: createTranslatedFAQKeyboard(categoryId, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1543,7 +1544,7 @@ const movieCatalogBot: BotModule = {
             if (parts[3] === 'rating' && parts[4] !== 'all') filters.rating = parseFloat(parts[4]);
           }
           await ctx.editMessage(chat.id, messageId,
-            `${t('popular_btn', lang)} <b>Movies</b>\n\nTop rated free movies:`,
+            `🎬 <b>${ui('popularTitle', lang)}</b>\n\n${ui('popularIntro', lang)}`,
             { keyboard: createPopularKeyboard(page, filters, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1557,7 +1558,7 @@ const movieCatalogBot: BotModule = {
           if (parts[2] === 'year' && parts[3] !== 'all') filters.year = parts[3];
           if (parts[2] === 'rating' && parts[3] !== 'all') filters.rating = parseFloat(parts[3]);
           await ctx.editMessage(chat.id, messageId,
-            `${t('popular_btn', lang)} <b>Movies</b>\n\nTop rated free movies:`,
+            `🎬 <b>${ui('popularTitle', lang)}</b>\n\n${ui('popularIntro', lang)}`,
             { keyboard: createPopularKeyboard(page, filters, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1567,7 +1568,7 @@ const movieCatalogBot: BotModule = {
         if (data.startsWith('genres_page:')) {
           const page = parseInt(data.split(':')[1], 10);
           await ctx.editMessage(chat.id, messageId,
-            `${t('genres_btn', lang)} <b>Browse by Genre</b>\n\nSelect a genre:`,
+            `🎭 <b>${ui('genresTitle', lang)}</b>\n\n${ui('selectGenre', lang)}`,
             { keyboard: createTranslatedGenresKeyboard(page, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1585,7 +1586,7 @@ const movieCatalogBot: BotModule = {
           }
           const results = searchMovies(query);
           await ctx.editMessage(chat.id, messageId,
-            `🔍 <b>Search Results for "${query}"</b> (${results.length} found):`,
+            `🔍 <b>${ui('searchResults', lang, { query, count: String(results.length) })}</b>`,
             { keyboard: createSearchResultsKeyboard(results, query, page, filters, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1601,7 +1602,7 @@ const movieCatalogBot: BotModule = {
           if (parts[3] === 'rating' && parts[4] !== 'all') filters.rating = parseFloat(parts[4]);
           const results = searchMovies(query);
           await ctx.editMessage(chat.id, messageId,
-            `🔍 <b>Search Results for "${query}"</b> (${results.length} found):`,
+            `🔍 <b>${ui('searchResults', lang, { query, count: String(results.length) })}</b>`,
             { keyboard: createSearchResultsKeyboard(results, query, page, filters, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1620,7 +1621,7 @@ const movieCatalogBot: BotModule = {
           ]);
           keyboard.push([{ text: t('main_menu', lang), callback_data: 'main_menu' }]);
           await ctx.editMessage(chat.id, messageId,
-            `🎭 <b>${genre.charAt(0).toUpperCase() + genre.slice(1)} Movies</b> (${movies.length} found):`,
+            `🎭 <b>${ui('moviesByGenre', lang, { genre, count: String(movies.length) })}</b>`,
             { keyboard }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1633,14 +1634,14 @@ const movieCatalogBot: BotModule = {
           if (movie) {
             await addToHistory(ctx, userId, movie.id);
             await sendMovieAsPhoto(ctx, chat.id, movie, lang);
-            await ctx.sendMessage(chat.id, '▶️ <b>Select a legal source to watch:</b>', { keyboard: createLocalizedMovieKeyboard(movie, lang) });
+            await ctx.sendMessage(chat.id, `▶️ <b>${ui('selectSource', lang)}</b>`, { keyboard: createLocalizedMovieKeyboard(movie, lang) });
           } else {
-            await ctx.answerCallbackQuery(queryId, { text: 'Movie not found', showAlert: true });
+            await ctx.answerCallbackQuery(queryId, { text: ui('movieNotFound', lang), showAlert: true });
           }
           return;
         }
 
-        await ctx.answerCallbackQuery(queryId, { text: 'Unknown action' });
+        await ctx.answerCallbackQuery(queryId, { text: ui('unknownAction', lang) });
         return;
       }
 
