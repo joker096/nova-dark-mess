@@ -309,7 +309,7 @@ function getRandomMovie(): Movie {
   return MOVIES[Math.floor(Math.random() * MOVIES.length)];
 }
 
-function searchMovies(query: string, language: string = 'en'): Movie[] {
+export function searchMovies(query: string, language: string = 'en'): Movie[] {
   const q = query.toLowerCase().trim();
   if (!q) return [];
 
@@ -356,7 +356,7 @@ function getMoviesByGenre(genre: string): Movie[] {
   return MOVIES.filter(movie => movie.genre.some(item => item.toLowerCase() === genre.toLowerCase()));
 }
 
-function resolveMovieGenre(genreInput: string, language: string): string | undefined {
+export function resolveMovieGenre(genreInput: string, language: string): string | undefined {
   const normalizedInput = genreInput.trim().toLowerCase();
   return GENRES.find(genre =>
     genre.toLowerCase() === normalizedInput ||
