@@ -267,7 +267,15 @@
     "phraseCheckPrompt": "选择第 {{position}} 个词",
     "phraseCheckWrong": "词语错误。请检查你记下的助记词并重试。",
     "backupReminder": "你还没有保存备份。若手机丢失，仅存储在本设备上的聊天记录将无法恢复。",
-    "backupNow": "创建备份"
+    "backupNow": "创建备份",
+    "recoveryPhraseTitle": "Mess&Anger — 恢复短语",
+    "recoveryPhraseOfflineWarning": "任何拥有这些单词的人都可以恢复此账户。请将此文件离线保存。",
+    "phraseCopiedToClipboard": " 恢复短语也已复制到剪贴板。",
+    "phraseSaveSaved": "文件已保存。{{clipboardNote}}",
+    "phraseSaveShared": "系统分享菜单已打开。请选择“文件”或云存储来保存恢复短语。{{clipboardNote}}",
+    "phraseSaveDownloaded": "已请求下载。如果没有出现文件，请点击上方按钮复制恢复短语 — 这些单词也会显示在屏幕上。{{clipboardNote}}",
+    "phraseSaveCancelled": "已取消保存。恢复短语仍显示在屏幕上 — 请点击上方按钮复制。{{clipboardNote}}",
+    "phraseSaveFailed": "无法保存文件。请点击上方按钮复制恢复短语 — 它也会显示在屏幕上。{{clipboardNote}}"
   },
   "legal": {
     "lastUpdated": "最后更新",
