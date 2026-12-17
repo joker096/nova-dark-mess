@@ -1049,7 +1049,14 @@
     "insertEmoji": "Wstaw {{emoji}}",
     "selectionActions": "Działania zaznaczania tekstu",
     "messagesSelected": "Wybrano {{count}} wiadomości",
-    "tapMessagesToSelect": "Dotknij wiadomości, aby zaznaczyć lub odznaczyć"
+    "tapMessagesToSelect": "Dotknij wiadomości, aby zaznaczyć lub odznaczyć",
+    "searchWord": "Słowo:",
+    "matchPosition": "Dopasowanie {{current}} z {{total}}",
+    "filteredView": "Widok filtrowany",
+    "conversationStream": "W strumieniu rozmowy",
+    "sendNow": "Wyślij teraz",
+    "sentScheduledNow": "Zaplanowana wiadomość wysłana teraz",
+    "scheduledMessagesCancelled": "Zaplanowane wiadomości anulowane"
   },
   "analytics": {
     "title": "Panel analityczny",
