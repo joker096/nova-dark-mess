@@ -1557,7 +1557,9 @@
     "blocked": "{{count}} diblokir",
     "e2eeRouting": "Perutean mesh E2EE",
     "dhtDiscoveryActive": "Penemuan DHT aktif",
-    "online": "MESH ONLINE"
+    "online": "MESH ONLINE",
+    "relaying": "Meneruskan",
+    "connecting": "Menghubungkan"
   },
   "app": {
     "name": "Mess&Anger",
