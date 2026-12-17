@@ -1623,9 +1623,9 @@
     "tagline": "Säkra och vackra meddelanden"
   },
   "botReports": {
-    "empty": "You have not reported any bots yet",
-    "submitted": "Thanks, your report was saved on this device",
-    "oneDay": "Last 24 hours"
+    "empty": "Du har inte rapporterat några bottar ännu",
+    "submitted": "Tack, din rapport har sparats på den här enheten",
+    "oneDay": "Senaste 24 timmarna"
   },
   "foldersObj": {
     "title": "Chattmappar",
