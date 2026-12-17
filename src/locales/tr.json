@@ -387,7 +387,28 @@
     "clearGifSearch": "GIF aramasını temizle",
     "sizeSmall": "Küçük çıkartmalar",
     "sizeMedium": "Orta boy çıkartmalar",
-    "sizeLarge": "Büyük çıkartmalar"
+    "sizeLarge": "Büyük çıkartmalar",
+    "new": "Yeni",
+    "insertEmoji": "{emoji} ekle",
+    "importedStickerCount": "Çıkartma sayısı: {count}",
+    "gifCategories": {
+      "trending": "Trendler",
+      "reactions": "Tepkiler",
+      "celebrate": "Kutlama",
+      "love": "Aşk",
+      "funny": "Komik",
+      "animals": "Hayvanlar",
+      "gaming": "Oyun",
+      "anime": "Anime",
+      "memes": "Mizahlar"
+    },
+    "categories": {
+      "animals": "Hayvanlar",
+      "emotions": "Duygular",
+      "holidays": "Tatiller",
+      "reactions": "Tepkiler",
+      "work": "İş"
+    }
   },
   "poll": {
     "title": "Anket",
