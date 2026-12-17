@@ -138,4 +138,42 @@ describe('Movie Catalog English FAQ fallback', () => {
     expect(answer).toContain('/search [title]');
     expect(answer).not.toContain('@moviecatalog_bot');
   });
+
+describe('Movie Catalog storage privacy FAQ', () => {
+  it('accurately explains local storage and the lack of bot-level encryption in every locale', () => {
+    const expectedPhrases: Record<string, string> = {
+      ru: 'Сам бот не шифрует',
+      uk: 'Сам бот не шифрує',
+      de: 'Der Bot verschlüsselt diese Daten nicht',
+      es: 'El bot no cifra estos datos',
+      tr: 'Bot bu verileri şifrelemez',
+      id: 'Bot tidak mengenkripsi',
+      vi: 'Bot không mã hóa',
+      ar: 'لا يقوم الروبوت بتشفير',
+      th: 'บอตไม่ได้เข้ารหัส',
+      fr: 'Le bot ne chiffre pas ces données',
+      pt: 'O bot não criptografa',
+      it: 'Il bot non cripta questi dati',
+      pl: 'Bot nie szyfruje tych danych',
+      nl: 'De bot versleutelt deze gegevens niet',
+      sv: 'Boten krypterar inte dessa uppgifter',
+      zh: '机器人不会加密这些数据',
+      ja: 'ボットはこれらのデータを暗号化しません',
+      ko: '봇은 이 데이터를 암호화하지 않습니다',
+      hi: 'बॉट इस डेटा को एन्क्रिप्ट नहीं करता',
+    };
+
+    expect(getMovieCatalogFaqEntryText(14, 'a', 'en'))
+      .toContain('The bot does not encrypt this data.');
+    expect(getMovieCatalogFaqEntryText(14, 'a', 'en'))
+      .toContain('Clearing app or browser storage may remove it');
+
+    for (const [language, expectedPhrase] of Object.entries(expectedPhrases)) {
+      const answer = getMovieCatalogFaqEntryText(14, 'a', language);
+      expect(answer, `privacy FAQ for ${language}`).toContain(expectedPhrase);
+      expect(answer).toMatch(/app|storage|local|хранилище|сховище|almacen|speicher|memori|bộ nhớ|التخزين|พื้นที่จัดเก็บ|stockage|armazenamento|memoria|pamięć|opslag|lagring|存储|ストレージ|저장소|स्टोरेज/i);
+    }
+  });
+});
+
 });
