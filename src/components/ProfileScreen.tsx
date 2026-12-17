@@ -1874,12 +1874,12 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   )}
                 </div>
                 <p className="text-xs text-[var(--nova-text-muted)]">
-                  Scan this QR on your new device, or enter code: {deviceLinkCode}
+                  {t('profile.deviceLinkScanHint')} {deviceLinkCode}
                 </p>
                 {deviceLinkUrl && (
                   <div className="space-y-1 text-left">
                     <p className="text-[12px] text-[var(--nova-text-muted)]">
-                      Or send this link to the new device:
+                      {t('profile.deviceLinkSendLink')}
                     </p>
                     <p
                       className="text-[11px] text-[var(--nova-text-secondary)] break-all font-mono"
@@ -1890,7 +1890,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   </div>
                 )}
                 <p className="text-[12px] text-[var(--nova-text-muted)]">
-                  Then paste the reply code shown on the new device.
+                  {t('profile.deviceLinkPasteReply')}
                 </p>
                 <input
                   value={deviceLinkReplyInput}
@@ -1903,22 +1903,23 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   onClick={handleDeviceLinkReply}
                   className="w-full py-2.5 bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-semibold text-xs rounded-xl hover:bg-[var(--nova-accent-color, ff5f2e)] transition cursor-pointer"
                 >
-                  Complete linking
+                  {t('profile.deviceLinkComplete')}
                 </button>
                 {linkedDeviceCount > 0 && (
                   <div className="space-y-1">
                     <p className="text-[12px] text-emerald-400">
-                      Handshake complete — {linkedDeviceCount} device
-                      {linkedDeviceCount === 1 ? '' : 's'} linked.
+                      {linkedDeviceCount === 1
+                        ? t('profile.deviceLinkHandshakeCompleteOne')
+                        : t('profile.deviceLinkHandshakeCompleteMany', { count: linkedDeviceCount })}
                     </p>
                     {historySyncStatus === 'syncing' && (
                       <p className="text-[11px] text-[var(--nova-text-muted)] animate-pulse">
-                        Transferring encrypted history...
+                        {t('profile.deviceLinkTransferringHistory')}
                       </p>
                     )}
                     {historySyncStatus === 'synced' && historySyncCount && (
                       <p className="text-[11px] text-emerald-400/90 font-medium">
-                        ✓ History synced ({historySyncCount.chats} chats, {historySyncCount.messages} messages)
+                        ✓ {t('profile.deviceLinkHistorySynced', { chats: historySyncCount.chats, messages: historySyncCount.messages })}
                       </p>
                     )}
                   </div>
@@ -1959,14 +1960,14 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                         className="absolute bottom-2 px-3 py-1 bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] text-[12px] font-semibold rounded-lg shadow-md cursor-pointer"
                         data-testid="capture-qr-button"
                       >
-                        Capture QR
+                        {t('profile.deviceLinkCaptureQr')}
                       </button>
                     </div>
                   )}
                 </div>
 
                 <p className="text-xs text-[var(--nova-text-muted)]">
-                  Or paste the link shown on your primary device:
+                  {t('profile.deviceLinkPastePrimaryLink')}
                 </p>
                 <textarea
                   value={deviceLinkOfferInput}
@@ -1980,12 +1981,12 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   onClick={handleJoinDeviceLink}
                   className="w-full py-2.5 bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-semibold text-xs rounded-xl hover:bg-[var(--nova-accent-color, ff5f2e)] transition cursor-pointer"
                 >
-                  Create reply code
+                  {t('profile.deviceLinkCreateReply')}
                 </button>
                 {deviceLinkReply && (
                   <div className="space-y-2 text-left bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl p-3">
                     <p className="text-[12px] text-[var(--nova-text-muted)]">
-                      Paste this reply code on the primary device to finish linking:
+                      {t('profile.deviceLinkPasteReplyPrimary')}
                     </p>
                     <p className="text-[11px] text-[var(--nova-text-primary)] break-all font-mono" data-testid="device-link-reply">
                       {deviceLinkReply}
@@ -1994,14 +1995,14 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                       onClick={() => {
                         try {
                           void navigator.clipboard?.writeText(deviceLinkReply);
-                          triggerToast('Reply code copied');
+                          triggerToast(t('profile.deviceLinkReplyCopied'));
                         } catch {
-                          triggerToast('Copy the reply code manually');
+                          triggerToast(t('profile.deviceLinkCopyReplyManually'));
                         }
                       }}
                       className="w-full py-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-primary)] text-[12px] font-semibold rounded-lg hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
                     >
-                      Copy reply code
+                      {t('profile.deviceLinkCopyReply')}
                     </button>
                     <button
                       type="button"
@@ -2014,7 +2015,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                       className="w-full py-2 bg-[var(--nova-accent-color,#ff4e18)]/20 hover:bg-[var(--nova-accent-color,#ff4e18)]/30 text-[var(--nova-text-primary)] text-[12px] font-semibold rounded-lg transition cursor-pointer border border-[var(--nova-accent-color,#ff4e18)]/40"
                       data-testid="sync-history-secondary"
                     >
-                      Sync history stream
+                      {t('profile.deviceLinkSyncHistory')}
                     </button>
                     {historySyncStatus === 'synced' && historySyncCount && (
                       <p className="text-[11px] text-emerald-400 font-medium text-center">
