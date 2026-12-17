@@ -365,7 +365,8 @@
     "votesCount_two": "صوتان",
     "votesCount_few": "{{count}} أصوات",
     "votesCount_many": "{{count}} صوتًا",
-    "votesCount_other": "{{count}} صوت"
+    "votesCount_other": "{{count}} صوت",
+    "dismissError": "إخفاء الخطأ"
   },
   "premium": {
     "title": "إعلان Premium",
@@ -397,7 +398,28 @@
     "now": "الآن",
     "later": "الجدول الزمني",
     "time": "الوقت",
-    "futureTime": "اختر وقتًا في المستقبل"
+    "futureTime": "اختر وقتًا في المستقبل",
+    "description": "الإرسال تلقائيًا في الوقت المحدد",
+    "messagePreview": "معاينة الرسالة",
+    "voiceMessage": "رسالة صوتية",
+    "chooseDeliveryTime": "اختر وقت التسليم",
+    "in5Seconds": "بعد 5 ثوانٍ",
+    "demo": "تجريبي",
+    "quickDeliveryTest": "اختبار التسليم السريع",
+    "in15Minutes": "بعد 15 دقيقة",
+    "shortDelay": "تأخير قصير",
+    "tonightAt": "الليلة 21:00",
+    "eveningReminder": "تذكير مسائي",
+    "tomorrowAt": "غدًا 09:00",
+    "morningFollowUp": "متابعة صباحية",
+    "customDateTime": "تاريخ ووقت مخصصان",
+    "date": "التاريخ",
+    "scheduleMessage": "جدولة الرسالة",
+    "in5SecondsLabel": "بعد 5 ثوانٍ",
+    "in15MinutesLabel": "بعد 15 دقيقة",
+    "tonightLabel": "الليلة 21:00",
+    "tomorrowLabel": "غدًا 09:00",
+    "atTime": "{{date}} الساعة {{time}}"
   },
   "channels": "القنوات",
   "accessibility": {
@@ -1702,5 +1724,12 @@
   },
   "linkPreview": {
     "remove": "إزالة معاينة الرابط"
+  },
+  "navigation": {
+    "primary": "التنقل الرئيسي"
+  },
+  "video": {
+    "packetLoss": "فقدان الحزم: {{value}}٪",
+    "filter": "تصفية: {{value}}"
   }
 }
