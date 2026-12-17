@@ -1377,7 +1377,15 @@
     "pinResetNotAllowed": "PIN reset not yet allowed. Wait 7 days.",
     "pinResetFailed": "PIN reset failed. Try again.",
     "dismiss": "Dismiss",
-    "clearSearch": "Xóa tìm kiếm"
+    "clearSearch": "Xóa tìm kiếm",
+    "dialog": "Hộp thoại",
+    "download": "Tải xuống",
+    "zoomOut": "Thu nhỏ",
+    "zoomIn": "Phóng to",
+    "navigate": "← → điều hướng",
+    "scrollToZoom": "Cuộn để thu phóng",
+    "doubleClickReset": "Nhấp đúp để đặt lại",
+    "escapeClose": "Nhấn Esc để đóng"
   },
   "meshMap": {
     "title": "Bản đồ Mesh",
