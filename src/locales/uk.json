@@ -1447,7 +1447,10 @@
     "photos": "Фото",
     "videos": "Відео",
     "noResults": "Нічого не знайдено",
-    "quickActions": "Швидкі дії"
+    "quickActions": "Швидкі дії",
+    "spam": "Спам",
+    "harassment": "Домагання та цькування",
+    "illegalContent": "Незаконний вміст"
   },
   "meshMap": {
     "title": "Меш-карта",
