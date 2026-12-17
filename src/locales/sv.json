@@ -379,7 +379,8 @@
     "stopAndPreview": "Stop and preview",
     "sendNow": "Send now",
     "recordingFailed": "Voice recording failed",
-    "microphoneUnavailable": "Microphone unavailable"
+    "microphoneUnavailable": "Microphone unavailable",
+    "reRecord": "Spela in röstmeddelandet igen"
   },
   "videoCall": {
     "title": "Videosamtal",
@@ -402,7 +403,9 @@
     "addParticipant": "Lägg till deltagare",
     "screenShare": "Skärmdelning",
     "record": "Spela in",
-    "stopRecording": "Stoppa inspelning"
+    "stopRecording": "Stoppa inspelning",
+    "connectionFailed": "Anslutningen misslyckades",
+    "cameraPreview": "Förhandsvisning av din kamera"
   },
   "wallpaper": {
     "title": "Chattbakgrund",
