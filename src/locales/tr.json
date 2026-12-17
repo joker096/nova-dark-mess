@@ -677,7 +677,7 @@
     "webrtcRelayOnlyHint": "Arama ortamını bir aktarıcı üzerinden iletir, böylece karşı taraf IP adresinizi asla görmez. Kendi TURN sunucunuzu gerektirir; olmadan aramalar bağlanmayabilir.",
     "anonymity": "Anonimlik",
     "multiRelay": "Multi-relay",
-    "multiRelayHint": "Use multiple relays for better privacy",
+    "multiRelayHint": "Gizliliği artırmak için trafiği birden fazla aktarıcı üzerinden yönlendirin.",
     "relayEndpoints": "Aktarma uç noktaları",
     "addRelay": "Aktarma ekle",
     "removeRelay": "Remove relay",
@@ -896,7 +896,8 @@
     "coverTrafficActive": "Örtü trafiği etkin (pil {{battery}}%{{charging}}).",
     "coverTrafficPaused": "Pil tasarrufu için örtü trafiği duraklatıldı ({{battery}}%).",
     "chargingSuffix": ", şarj oluyor",
-    "backupNow": "Şimdi yedekle"
+    "backupNow": "Şimdi yedekle",
+    "relayQueueRotationHint": "Kuyruklar her hafta aktarıcılar arasında değiştirilir; böylece hiçbir operatör bir kişinin tüm geçmişini göremez."
   },
   "profile": {
     "title": "Profil",
