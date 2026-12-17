@@ -150,7 +150,9 @@
     "navigate": "← → navigate",
     "scrollToZoom": "Scroll to zoom",
     "doubleClickReset": "Double-click reset",
-    "escapeClose": "Esc close"
+    "escapeClose": "Esc close",
+    "photos": "Photos",
+    "videos": "Videos"
   },
   "channels": "Channels",
   "chats": {
@@ -682,7 +684,14 @@
     "userTyping": "{{name}} is typing",
     "selectDeselectHint": "Tap messages to select or deselect",
     "attachmentReadyToSend": "Ready to send with your message",
-    "thread": "Thread"
+    "thread": "Thread",
+    "sharedMediaSummary": "{{count}} photos and videos with {{name}}",
+    "filterMediaPlaceholder": "Filter by caption or message…",
+    "noMediaFound": "No media found",
+    "noMediaMatches": "No matches found for “{{query}}”",
+    "sharedMediaEmptyHint": "Photos and videos shared in this conversation will appear here",
+    "mediaItemCount": "Total: {{count}}",
+    "openMedia": "Open {{type}} {{index}}: {{caption}}"
   },
   "stories": {
     "title": "Stories",
