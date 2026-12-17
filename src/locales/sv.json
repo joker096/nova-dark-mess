@@ -1439,7 +1439,10 @@
     "photos": "Foton",
     "videos": "Videor",
     "noResults": "Inga resultat hittades",
-    "quickActions": "Snabbåtgärder"
+    "quickActions": "Snabbåtgärder",
+    "spam": "Skräppost",
+    "harassment": "Trakasserier",
+    "illegalContent": "Olagligt innehåll"
   },
   "meshMap": {
     "title": "Nätkarta",
