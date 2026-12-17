@@ -136,6 +136,29 @@ describe('SettingsModal', () => {
     expect(screen.getByText('settings.title')).toBeTruthy();
   });
 
+  it('opens the bot registry when requested from primary navigation', async () => {
+    const session = {
+      ensureReady: vi.fn(async () => {}),
+      listBots: vi.fn(() => []),
+    };
+    const onBotsOpenHandled = vi.fn();
+
+    render(
+      <SettingsModal
+        isOpen
+        onClose={vi.fn()}
+        getBotSession={() => session as never}
+        openBotsOnOpen
+        onBotsOpenHandled={onBotsOpenHandled}
+      />,
+    );
+
+    await waitFor(() => expect(screen.getByText('bot.availableTitle')).toBeTruthy());
+    expect(session.ensureReady).toHaveBeenCalledTimes(1);
+    expect(onBotsOpenHandled).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Movie Catalog 🎬')).toBeTruthy();
+  });
+
   it('hides the Bots section when no bot session is supplied', () => {
     const { unmount } = renderSettings();
     expect(screen.queryByText('bot.title')).toBeNull();
