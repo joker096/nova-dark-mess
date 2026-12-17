@@ -250,7 +250,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
 }) => {
   const { scheduleTimeout, cancelScheduledTimeout } = useManagedTimeouts();
 
-  const { t } = useLanguage();
+  const { t, language = 'en' } = useLanguage();
   const { encryptAndSendMessage, checkPeerKey, identity, isDemoPeer, p2pManager, setPeerFingerprint, dbAvailable, isInitialized } = useSecurity();
   const { canUse } = usePremium();
   const { account } = useAccount();
@@ -1653,7 +1653,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const [groupCallStatus, setGroupCallStatus] = useState<GroupCallStatus>('idle');
   const groupCallManagerRef = useRef<GroupCallManager | null>(null);
 
-  // Pinned Messages Carousel State
+  // {t('chat.pinnedMessages')} Carousel State
   const [isPinnedCarouselOpen, setIsPinnedCarouselOpen] = useState(false);
   const [isProtectionOpen, setIsProtectionOpen] = useState(false);
   const messagesScrollRef = useRef<HTMLDivElement | null>(null);
@@ -4347,13 +4347,13 @@ const longPressTimerRef = useRef<number | null>(null);
                     <PinOff className="w-3.5 h-3.5" />
                   </button>
                   <span className="text-[11px] text-[var(--nova-accent-color,#ff4e18)] font-medium group-hover:underline flex items-center gap-0.5">
-                    Jump
+                    {t('chat.clickToJump')}
                   </span>
                 </div>
               </div>
             ) : (
               <div className="py-3 text-center text-xs text-[var(--nova-text-muted)]">
-                No pinned messages yet. Long-press any message to pin it.
+                {t('chat.noPinnedMessages')}
               </div>
             )}
 
@@ -4381,7 +4381,7 @@ const longPressTimerRef = useRef<number | null>(null);
       {/* Date Pill Divider */}
       <div className="sticky top-0 z-20 flex justify-center my-1 shrink-0 bg-[var(--nova-canvas)]/70 backdrop-blur-sm py-1">
         <span className="text-[12px] font-medium text-[var(--nova-text-muted)] bg-[var(--nova-surface)]/80 backdrop-blur-md px-3.5 py-1 rounded-full border border-[var(--nova-border-subtle)] shadow-inner">
-          Today, 24 June
+          {t('chat.dateToday')}, {new Intl.DateTimeFormat(language, { day: 'numeric', month: 'long' }).format(new Date())}
         </span>
       </div>
 
@@ -4402,13 +4402,13 @@ const longPressTimerRef = useRef<number | null>(null);
                 onClick={() => setSearchQuery('')}
                 className="px-3.5 py-1.5 rounded-full bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] text-xs font-semibold transition cursor-pointer"
               >
-                Clear Search
+                {t('common.clearSearch')}
               </button>
               <button
                 onClick={() => handleSelectSearchQuery("Harry's")}
                 className="px-3.5 py-1.5 rounded-full bg-[var(--nova-accent-color,#ff4e18)]/20 border border-[var(--nova-accent-color,#ff4e18)]/40 text-[var(--nova-accent-color,#ff4e18)] text-xs font-semibold hover:bg-[var(--nova-accent-color,#ff4e18)]/30 transition cursor-pointer"
               >
-                Try &quot;Harry&apos;s&quot;
+                {t('chat.trySearchExample')}
               </button>
             </div>
           </div>
@@ -5240,11 +5240,11 @@ const longPressTimerRef = useRef<number | null>(null);
             </div>
             <div className="flex min-w-0 flex-1 flex-col">
               <span className="truncate text-xs font-semibold text-[var(--nova-text-primary)]">
-                Word: <span className="text-[var(--nova-accent-color,#ff4e18)]">&quot;{searchQuery}&quot;</span>
+                {t('chat.searchWord')} <span className="text-[var(--nova-accent-color,#ff4e18)]">&quot;{searchQuery}&quot;</span>
               </span>
               <span className="truncate text-[11px] text-[var(--nova-text-muted)]">
-                Match {activeMatchIndex + 1} of {matchingMessages.length} •{' '}
-                {searchFilterMode === 'filtered' ? 'Filtered view' : 'In conversation stream'}
+                {t('chat.matchPosition', { current: activeMatchIndex + 1, total: matchingMessages.length })} •{' '}
+                {searchFilterMode === 'filtered' ? t('chat.filteredView') : t('chat.conversationStream')}
               </span>
             </div>
           </div>
@@ -5373,7 +5373,7 @@ const longPressTimerRef = useRef<number | null>(null);
               }}
               className="text-[11px] text-[var(--nova-accent-color,#ff4e18)] hover:text-[var(--nova-accent-text)] font-semibold hover:underline cursor-pointer"
             >
-              Send Now
+              {t('chat.sendNow')}
             </button>
             <button
               onClick={() => {
