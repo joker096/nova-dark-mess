@@ -958,7 +958,15 @@
     "notificationNone": "Отключены",
     "fontSmall": "Маленький",
     "fontMedium": "Средний",
-    "fontLarge": "Большой"
+    "fontLarge": "Большой",
+    "driveConnect": "Подключить Google Диск",
+    "driveConnecting": "Подключение…",
+    "driveConnected": "Подключено",
+    "drivePassphraseMin": "Парольная фраза (не менее 8 символов)",
+    "driveRefreshBackups": "Обновить список копий",
+    "driveBackups": "Резервные копии",
+    "driveRestore": "Восстановить копию",
+    "driveNoBackups": "Пока нет резервных копий"
   },
   "profile": {
     "title": "Профиль",
