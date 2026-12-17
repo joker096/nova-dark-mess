@@ -159,6 +159,32 @@ describe('SettingsModal', () => {
     expect(screen.getByText('Movie Catalog 🎬')).toBeTruthy();
   });
 
+  it('opens the built-in bot permission consent from a Movie Catalog deep link', async () => {
+    const session = {
+      ensureReady: vi.fn(async () => {}),
+      listBots: vi.fn(() => []),
+      installBot: vi.fn(async () => ({})),
+    };
+    const onBotInstallHandled = vi.fn();
+
+    render(
+      <SettingsModal
+        isOpen
+        onClose={vi.fn()}
+        getBotSession={() => session as never}
+        pendingBotInstall={{ id: 'movie_catalog' }}
+        onBotInstallHandled={onBotInstallHandled}
+      />,
+    );
+
+    await waitFor(() => expect(screen.getByText('Movie Catalog 🎬')).toBeTruthy());
+    expect(screen.getByRole('switch', { name: 'read_messages' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'bot.grantAll' })).toBeEnabled();
+    fireEvent.click(screen.getByRole('button', { name: 'bot.grantAll' }));
+    await waitFor(() => expect(session.installBot).toHaveBeenCalledTimes(1));
+    expect(onBotInstallHandled).toHaveBeenCalledTimes(1);
+  });
+
   it('hides the Bots section when no bot session is supplied', () => {
     const { unmount } = renderSettings();
     expect(screen.queryByText('bot.title')).toBeNull();
