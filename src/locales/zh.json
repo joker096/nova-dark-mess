@@ -1127,7 +1127,8 @@
     "reactionAdded": "已添加反应 {{emoji}}",
     "messageScheduled": "已安排消息发送时间（{{time}}）",
     "translatedTo": "已翻译为 {{language}}",
-    "downloadStarted": "已开始下载"
+    "downloadStarted": "已开始下载",
+    "threadMessageFrom": "来自 {{name}} 的串聊消息"
   },
   "analytics": {
     "title": "分析仪表板",
@@ -1686,7 +1687,8 @@
     "harassment": "骚扰",
     "illegalContent": "非法内容",
     "messages": "条消息",
-    "sticker": "贴纸"
+    "sticker": "贴纸",
+    "unknown": "未知"
   },
   "meshMap": {
     "title": "网格图",
