@@ -361,7 +361,8 @@
     "errorOptionsRequired": "Berikan minimal 2 opsi",
     "errorSelectCorrectOption": "Pilih jawaban yang benar untuk kuis",
     "votesCount_one": "{{count}} suara",
-    "votesCount_other": "{{count}} suara"
+    "votesCount_other": "{{count}} suara",
+    "dismissError": "Tutup kesalahan"
   },
   "premium": {
     "title": "Premi",
@@ -393,7 +394,28 @@
     "now": "Sekarang",
     "later": "Jadwal",
     "time": "Waktu",
-    "futureTime": "Pilih waktu di masa mendatang"
+    "futureTime": "Pilih waktu di masa mendatang",
+    "description": "Kirim otomatis pada waktu yang dipilih",
+    "messagePreview": "Pratinjau pesan",
+    "voiceMessage": "Pesan suara",
+    "chooseDeliveryTime": "Pilih waktu pengiriman",
+    "in5Seconds": "Dalam 5 detik",
+    "demo": "Demo",
+    "quickDeliveryTest": "Uji pengiriman cepat",
+    "in15Minutes": "Dalam 15 menit",
+    "shortDelay": "Penundaan singkat",
+    "tonightAt": "Malam ini pukul 21.00",
+    "eveningReminder": "Pengingat malam",
+    "tomorrowAt": "Besok pukul 09.00",
+    "morningFollowUp": "Tindak lanjut pagi",
+    "customDateTime": "Tanggal & Waktu Kustom",
+    "date": "Tanggal",
+    "scheduleMessage": "Jadwalkan Pesan",
+    "in5SecondsLabel": "dalam 5 detik",
+    "in15MinutesLabel": "dalam 15 menit",
+    "tonightLabel": "Malam ini pukul 21.00",
+    "tomorrowLabel": "Besok pukul 09.00",
+    "atTime": "{{date}} pukul {{time}}"
   },
   "channels": "Lainnya",
   "accessibility": {
@@ -1690,5 +1712,12 @@
   },
   "linkPreview": {
     "remove": "Hapus pratinjau tautan"
+  },
+  "navigation": {
+    "primary": "Navigasi utama"
+  },
+  "video": {
+    "packetLoss": "Kehilangan paket: {{value}}%",
+    "filter": "Filter: {{value}}"
   }
 }
