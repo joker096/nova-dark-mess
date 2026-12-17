@@ -1557,7 +1557,9 @@
     "blocked": "{{count}} अवरुद्ध",
     "e2eeRouting": "E2EE मेश रूटिंग",
     "dhtDiscoveryActive": "DHT खोज सक्रिय",
-    "online": "MESH ऑनलाइन"
+    "online": "MESH ऑनलाइन",
+    "relaying": "रिले कर रहा है",
+    "connecting": "कनेक्ट हो रहा है"
   },
   "app": {
     "name": "Mess&Anger",
