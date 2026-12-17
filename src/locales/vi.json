@@ -111,7 +111,8 @@
     "installFileDesc": "Chọn tệp JSON manifest của bot để cài đặt.",
     "chooseFile": "Chọn tệp manifest",
     "continueInstall": "Tiếp tục cài đặt",
-    "localDefaultName": "Bot cục bộ"
+    "localDefaultName": "Bot cục bộ",
+    "commands": "Lệnh bot"
   },
   "moderation": {
     "title": "Kiểm duyệt và khiếu nại",
@@ -873,7 +874,15 @@
     "thisDevice": "This device",
     "newDevice": "New device",
     "scanQrWithCamera": "Scan QR with camera",
-    "stopCameraScan": "Stop camera scan"
+    "stopCameraScan": "Stop camera scan",
+    "avatarSaveFailed": "Không thể lưu ảnh.",
+    "avatarChooseImage": "Chọn một tệp hình ảnh.",
+    "avatarProcessing": "Đang chuẩn bị ảnh…",
+    "saveFailed": "Không thể lưu thay đổi.",
+    "viewAvatar": "Xem ảnh hồ sơ",
+    "noFiles": "Chưa chia sẻ tệp nào",
+    "noLinks": "Chưa chia sẻ liên kết nào",
+    "noVoice": "Chưa có tin nhắn thoại"
   },
   "stories": {
     "title": "Truyện",
@@ -1090,7 +1099,14 @@
     "mediaItemCount": "Tổng: {{count}}",
     "openMedia": "Mở {{type}} {{index}}: {{caption}}",
     "realTimeMatch": "Kết quả khớp theo thời gian thực",
-    "foundInMessage": "Tìm thấy trong tin nhắn:"
+    "foundInMessage": "Tìm thấy trong tin nhắn:",
+    "draft": "Bản nháp",
+    "addByFingerprint": "Thêm bằng dấu vân tay hoặc liên kết",
+    "fingerprintOrLink": "Dán dấu vân tay Nova hoặc liên kết lời mời",
+    "openDirectChat": "Mở trò chuyện cá nhân",
+    "fileUnavailableOnDevice": "Tệp không có trên thiết bị này",
+    "jumpToLatest": "Chuyển đến tin nhắn mới nhất",
+    "clickToJump": "Nhấn để chuyển đến"
   },
   "analytics": {
     "title": "Bảng điều khiển phân tích",
@@ -1306,7 +1322,8 @@
     "adminRole": "Administrator",
     "demote": "Demote",
     "addAdmin": "Add",
-    "addAdminPlaceholder": "User ID or @username"
+    "addAdminPlaceholder": "User ID or @username",
+    "subscribersCompact": "{{value}} người đăng ký"
   },
   "chats": {
     "joinRequestNotice": "{{who}} muốn tham gia",
@@ -1358,7 +1375,8 @@
     "swipeHintDismiss": "Got it",
     "folderEmpty": "Chưa có cuộc trò chuyện nào trong thư mục này",
     "folderEmptySubtitle": "Chuyển một cuộc trò chuyện vào đây hoặc bắt đầu cuộc trò chuyện mới.",
-    "manageFolderChats": "Quản lý cuộc trò chuyện trong thư mục"
+    "manageFolderChats": "Quản lý cuộc trò chuyện trong thư mục",
+    "newAction": "Tác vụ mới"
   },
   "common": {
     "unlockWithBiometric": "Mở khóa bằng vân tay",
@@ -1567,5 +1585,44 @@
     "notificationLevel": "Level: {{level}}",
     "noCustomFolders": "No custom folders yet",
     "createFolderFirst": "Create a folder first to configure its notifications"
+  },
+  "actions": {
+    "unarchive": "Bỏ lưu trữ trò chuyện",
+    "archive": "Lưu trữ trò chuyện",
+    "unpin": "Bỏ ghim trò chuyện",
+    "pin": "Ghim trò chuyện"
+  },
+  "contacts": {
+    "import": "Nhập VCF"
+  },
+  "voiceMessage": "Tin nhắn thoại · {{duration}} giây",
+  "group": {
+    "settings": "Cài đặt nhóm",
+    "create": "Tạo nhóm",
+    "members": "Thành viên",
+    "manage": "Quản lý",
+    "name": "Tên nhóm",
+    "relayUrl": "URL relay",
+    "addMember": "Thêm thành viên",
+    "you": "Bạn",
+    "admin": "Quản trị viên",
+    "removeMember": "Xóa thành viên",
+    "session": "Phiên nhóm",
+    "rotateKey": "Xoay vòng khóa",
+    "sendTestMessage": "Gửi tin nhắn thử",
+    "dangerZone": "Khu vực nguy hiểm",
+    "confirmDelete": "Xóa nhóm này? Bạn không thể hoàn tác thao tác này.",
+    "deleteGroup": "Xóa nhóm",
+    "exportImport": "Xuất / Nhập",
+    "exportKey": "Sao chép dữ liệu nhóm",
+    "importPrompt": "Dán dữ liệu nhóm để nhập",
+    "importKey": "Nhập dữ liệu nhóm",
+    "p2pNote": "Tin nhắn nhóm được mã hóa và gửi đến thành viên qua relay đã cấu hình.",
+    "creating": "Đang tạo…",
+    "rotating": "Đang xoay…",
+    "testMessage": "Tin nhắn thử",
+    "dataCopied": "Đã sao chép dữ liệu nhóm vào bảng tạm!",
+    "imported": "Đã nhập nhóm!",
+    "invalidData": "Dữ liệu nhóm không hợp lệ"
   }
 }
