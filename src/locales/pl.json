@@ -25,7 +25,8 @@
       "siteId": "Identyfikator witryny",
       "pubkey": "Klucz publiczny",
       "snippet": "Umieść fragment kodu",
-      "dnd": "Nie przeszkadzać"
+      "dnd": "Nie przeszkadzać",
+      "defaultGreeting": "Cześć! W czym mogę pomóc?"
     },
     "actionCloseThread": "Zamknij wątek",
     "actionBlockGuest": "Zablokuj gościa",
