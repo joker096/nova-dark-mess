@@ -948,7 +948,9 @@
     "noMediaMatches": "「{{query}}」に一致する結果はありません",
     "sharedMediaEmptyHint": "この会話で共有された写真や動画がここに表示されます",
     "mediaItemCount": "合計：{{count}}",
-    "openMedia": "{{type}} {{index}} を開く：{{caption}}"
+    "openMedia": "{{type}} {{index}} を開く：{{caption}}",
+    "realTimeMatch": "リアルタイム一致",
+    "foundInMessage": "メッセージ内で見つかりました："
   },
   "analytics": {
     "title": "分析ダッシュボード",
@@ -1435,7 +1437,9 @@
     "doubleClickReset": "ダブルクリックでリセット",
     "escapeClose": "Esc で閉じる",
     "photos": "写真",
-    "videos": "動画"
+    "videos": "動画",
+    "noResults": "結果が見つかりません",
+    "quickActions": "クイックアクション"
   },
   "meshMap": {
     "title": "メッシュマップ",
