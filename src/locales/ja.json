@@ -111,7 +111,8 @@
     "installFileDesc": "インストールするボットの JSON マニフェストファイルを選択してください。",
     "chooseFile": "マニフェストファイルを選択",
     "continueInstall": "インストールを続行",
-    "localDefaultName": "ローカルボット"
+    "localDefaultName": "ローカルボット",
+    "commands": "ボットコマンド"
   },
   "moderation": {
     "title": "モデレーションと異議申し立て",
@@ -794,7 +795,15 @@
     "thisDevice": "This device",
     "newDevice": "New device",
     "scanQrWithCamera": "Scan QR with camera",
-    "stopCameraScan": "Stop camera scan"
+    "stopCameraScan": "Stop camera scan",
+    "avatarSaveFailed": "写真を保存できませんでした。",
+    "avatarChooseImage": "画像ファイルを選択してください。",
+    "avatarProcessing": "写真を準備中…",
+    "saveFailed": "変更を保存できませんでした。",
+    "viewAvatar": "プロフィール写真を表示",
+    "noFiles": "共有ファイルはありません",
+    "noLinks": "共有リンクはありません",
+    "noVoice": "音声メッセージはありません"
   },
   "stories": {
     "title": "ストーリー",
@@ -1011,7 +1020,14 @@
     "mediaItemCount": "合計：{{count}}",
     "openMedia": "{{type}} {{index}} を開く：{{caption}}",
     "realTimeMatch": "リアルタイム一致",
-    "foundInMessage": "メッセージ内で見つかりました："
+    "foundInMessage": "メッセージ内で見つかりました：",
+    "draft": "下書き",
+    "addByFingerprint": "フィンガープリントまたはリンクで追加",
+    "fingerprintOrLink": "Nova のフィンガープリントまたは招待リンクを貼り付け",
+    "openDirectChat": "個人チャットを開く",
+    "fileUnavailableOnDevice": "このデバイスではファイルを利用できません",
+    "jumpToLatest": "最新メッセージへ移動",
+    "clickToJump": "クリックして移動"
   },
   "analytics": {
     "title": "分析ダッシュボード",
@@ -1298,7 +1314,8 @@
     "adminRole": "Administrator",
     "demote": "Demote",
     "addAdmin": "Add",
-    "addAdminPlaceholder": "User ID or @username"
+    "addAdminPlaceholder": "User ID or @username",
+    "subscribersCompact": "{{value}} 人の登録者"
   },
   "schedule": {
     "title": "公開時間",
@@ -1357,7 +1374,8 @@
     "swipeHintDismiss": "Got it",
     "folderEmpty": "このフォルダーには会話がありません",
     "folderEmptySubtitle": "チャットをここに移動するか、新しい会話を始めてください。",
-    "manageFolderChats": "フォルダー内のチャットを管理"
+    "manageFolderChats": "フォルダー内のチャットを管理",
+    "newAction": "新しいアクション"
   },
   "channels": "チャンネル",
   "common": {
@@ -1567,5 +1585,44 @@
     "notificationLevel": "Level: {{level}}",
     "noCustomFolders": "No custom folders yet",
     "createFolderFirst": "Create a folder first to configure its notifications"
+  },
+  "actions": {
+    "unarchive": "チャットをアーカイブから戻す",
+    "archive": "チャットをアーカイブ",
+    "unpin": "チャットの固定を解除",
+    "pin": "チャットを固定"
+  },
+  "contacts": {
+    "import": "VCF をインポート"
+  },
+  "voiceMessage": "音声メッセージ · {{duration}} 秒",
+  "group": {
+    "settings": "グループ設定",
+    "create": "グループを作成",
+    "members": "メンバー",
+    "manage": "管理",
+    "name": "グループ名",
+    "relayUrl": "リレー URL",
+    "addMember": "メンバーを追加",
+    "you": "あなた",
+    "admin": "管理者",
+    "removeMember": "メンバーを削除",
+    "session": "グループセッション",
+    "rotateKey": "鍵をローテーション",
+    "sendTestMessage": "テストメッセージを送信",
+    "dangerZone": "危険な操作",
+    "confirmDelete": "このグループを削除しますか？この操作は元に戻せません。",
+    "deleteGroup": "グループを削除",
+    "exportImport": "エクスポート / インポート",
+    "exportKey": "グループデータをコピー",
+    "importPrompt": "インポートするグループデータを貼り付け",
+    "importKey": "グループデータをインポート",
+    "p2pNote": "グループメッセージは暗号化され、設定されたリレー経由でメンバーに配信されます。",
+    "creating": "作成中…",
+    "rotating": "ローテーション中…",
+    "testMessage": "テストメッセージ",
+    "dataCopied": "グループデータをクリップボードにコピーしました！",
+    "imported": "グループをインポートしました！",
+    "invalidData": "グループデータが無効です"
   }
 }
