@@ -1127,7 +1127,8 @@
     "reactionAdded": "Reactie {{emoji}} toegevoegd",
     "messageScheduled": "Bericht gepland ({{time}})",
     "translatedTo": "Vertaald naar {{language}}",
-    "downloadStarted": "Download gestart"
+    "downloadStarted": "Download gestart",
+    "threadMessageFrom": "Threadbericht van {{name}}"
   },
   "analytics": {
     "title": "Analytics-dashboard",
@@ -1686,7 +1687,8 @@
     "harassment": "Intimidatie",
     "illegalContent": "Illegale inhoud",
     "messages": "berichten",
-    "sticker": "sticker"
+    "sticker": "sticker",
+    "unknown": "Onbekend"
   },
   "meshMap": {
     "title": "Mesh-kaart",
