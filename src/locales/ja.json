@@ -616,7 +616,15 @@
     "notificationNone": "なし",
     "fontSmall": "小",
     "fontMedium": "中",
-    "fontLarge": "大"
+    "fontLarge": "大",
+    "driveConnect": "Google ドライブに接続",
+    "driveConnecting": "接続中…",
+    "driveConnected": "接続済み",
+    "drivePassphraseMin": "パスフレーズ（8文字以上）",
+    "driveRefreshBackups": "バックアップを更新",
+    "driveBackups": "バックアップ",
+    "driveRestore": "バックアップを復元",
+    "driveNoBackups": "バックアップはまだありません"
   },
   "profile": {
     "title": "プロフィール",
