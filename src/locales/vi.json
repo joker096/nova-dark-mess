@@ -112,7 +112,8 @@
     "chooseFile": "Chọn tệp manifest",
     "continueInstall": "Tiếp tục cài đặt",
     "localDefaultName": "Bot cục bộ",
-    "commands": "Lệnh bot"
+    "commands": "Lệnh bot",
+    "savePermissions": "Lưu quyền"
   },
   "moderation": {
     "title": "Kiểm duyệt và khiếu nại",
