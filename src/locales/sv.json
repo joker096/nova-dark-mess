@@ -817,7 +817,11 @@
     "viewAvatar": "Visa profilbild",
     "noFiles": "Inga delade filer",
     "noLinks": "Inga delade länkar",
-    "noVoice": "Inga röstmeddelanden"
+    "noVoice": "Inga röstmeddelanden",
+    "qrCode": "QR-kod",
+    "qrUnavailable": "QR-koden är inte tillgänglig. Stäng och försök igen.",
+    "scanToAdd": "Skanna för att lägga till {{nickname}} i dina kontakter",
+    "qrHeading": "QR-kod för {{name}}"
   },
   "stories": {
     "title": "Berättelser",
@@ -1041,7 +1045,11 @@
     "openDirectChat": "Öppna privat chatt",
     "fileUnavailableOnDevice": "Filen är inte tillgänglig på den här enheten",
     "jumpToLatest": "Hoppa till senaste meddelandet",
-    "clickToJump": "Klicka för att hoppa"
+    "clickToJump": "Klicka för att hoppa",
+    "insertEmoji": "Infoga {{emoji}}",
+    "selectionActions": "Åtgärder för textmarkering",
+    "messagesSelected": "{{count}} meddelanden markerade",
+    "tapMessagesToSelect": "Tryck på meddelanden för att markera eller avmarkera"
   },
   "analytics": {
     "title": "Analysinstrumentpanel",
@@ -1131,7 +1139,9 @@
     "noGifsCategory": "No GIFs in this category",
     "configureGiphy": "Configure Giphy API Key",
     "configureTenor": "Configure Tenor API Key",
-    "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)"
+    "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)",
+    "clearSearch": "Rensa sökning efter klistermärken",
+    "clearGifSearch": "Rensa GIF-sökning"
   },
   "poll": {
     "title": "Omröstning",
