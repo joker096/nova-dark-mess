@@ -1031,7 +1031,9 @@
     "noMediaMatches": "لا توجد نتائج لـ «{{query}}»",
     "sharedMediaEmptyHint": "ستظهر هنا الصور والفيديوهات التي تمت مشاركتها في هذه المحادثة",
     "mediaItemCount": "الإجمالي: {{count}}",
-    "openMedia": "افتح {{type}} {{index}}: {{caption}}"
+    "openMedia": "افتح {{type}} {{index}}: {{caption}}",
+    "realTimeMatch": "تطابق مباشر",
+    "foundInMessage": "تم العثور عليه في الرسالة:"
   },
   "analytics": {
     "title": "لوحة التحليلات",
@@ -1447,7 +1449,9 @@
     "doubleClickReset": "انقر مرتين لإعادة الضبط",
     "escapeClose": "Esc للإغلاق",
     "photos": "الصور",
-    "videos": "الفيديوهات"
+    "videos": "الفيديوهات",
+    "noResults": "لم يتم العثور على نتائج",
+    "quickActions": "إجراءات سريعة"
   },
   "meshMap": {
     "title": "خريطة مِش",
