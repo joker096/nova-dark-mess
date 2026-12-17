@@ -409,7 +409,9 @@
     "replyingTo": "Replying to",
     "post": "post",
     "adminDemoted": "Channel admin removed",
-    "adminAdded": "Channel admin added"
+    "adminAdded": "Channel admin added",
+    "notificationsEnabled": "Channel notifications enabled",
+    "notificationsDisabled": "Channel notifications disabled"
   },
   "location": {
     "shareTitle": "Share Location",
