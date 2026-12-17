@@ -1694,7 +1694,8 @@
     "illegalContent": "Незаконний вміст",
     "messages": "повідомлення",
     "sticker": "стікер",
-    "unknown": "Невідомо"
+    "unknown": "Невідомо",
+    "chat": "Чат"
   },
   "meshMap": {
     "title": "Меш-карта",
