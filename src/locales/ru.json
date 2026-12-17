@@ -1290,7 +1290,9 @@
     "noMediaMatches": "По запросу «{{query}}» ничего не найдено",
     "sharedMediaEmptyHint": "Здесь появятся фото и видео, которыми вы поделились в этом чате",
     "mediaItemCount": "Всего: {{count}}",
-    "openMedia": "Открыть: {{type}} {{index}} — {{caption}}"
+    "openMedia": "Открыть: {{type}} {{index}} — {{caption}}",
+    "realTimeMatch": "Совпадение в реальном времени",
+    "foundInMessage": "Найдено в сообщении:"
   },
   "chats": {
     "joinRequestNotice": "{{who}} просит вступить",
@@ -1483,7 +1485,9 @@
     "doubleClickReset": "Двойной щелчок — сбросить масштаб",
     "escapeClose": "Esc — закрыть",
     "photos": "Фото",
-    "videos": "Видео"
+    "videos": "Видео",
+    "noResults": "Ничего не найдено",
+    "quickActions": "Быстрые действия"
   },
   "meshMap": {
     "title": "Меш-карта",
