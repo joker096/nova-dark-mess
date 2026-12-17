@@ -94,6 +94,11 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     expect(screen.queryByRole('button', { name: 'meshMap.title' })).toBeNull();
   });
 
+  it('hides the Bots navigation entry when the feature is unavailable', () => {
+    renderChats({ onOpenBots: undefined });
+    expect(screen.queryByRole('button', { name: 'bot.title' })).toBeNull();
+  });
+
   it('opens bot management from the primary mobile navigation', () => {
     renderChats();
     fireEvent.click(screen.getByRole('button', { name: 'bot.title' }));
