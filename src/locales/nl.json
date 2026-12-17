@@ -460,7 +460,19 @@
     "intensity": "Intensiteit",
     "blur": "Vervagen",
     "brightness": "Helderheid",
-    "preview": "Voorbeeld"
+    "preview": "Voorbeeld",
+    "description": "Donkere abstracte kleurovergangen en geometrische patronen",
+    "cycleTitle": "Naar volgende achtergrond gaan",
+    "cycle": "Wisselen",
+    "close": "Menu sluiten",
+    "all": "Alle ({{count}})",
+    "abstractGradients": "Abstracte kleurovergangen",
+    "geometric": "Geometrisch",
+    "subtle": "Subtiel",
+    "vivid": "Levendig",
+    "savedBrowser": "Opgeslagen tussen browsersessies",
+    "resetDefault": "Standaard herstellen",
+    "locked": "Vergrendeld"
   },
   "settings": {
     "biometricUnlock": "Ontgrendelen met vingerafdruk",
@@ -1534,7 +1546,18 @@
     "noPeers": "Nog geen live peers. Open een chat met een online peer of deel een live locatie.",
     "locationPermissionDenied": "Mess&Anger heeft geen toegang tot je locatie. Sta locatietoegang toe in de Android-instellingen en probeer het opnieuw.",
     "locationError": "Je locatie kon niet worden bepaald. Controleer of locatie is ingeschakeld en Mess&Anger toestemming heeft, en probeer het opnieuw.",
-    "subtitle": "Visuele radar van nabijgelegen relayknooppunten"
+    "subtitle": "Visuele radar van nabijgelegen relayknooppunten",
+    "radarTitle": "Mesh-netwerkradar",
+    "zoomOut": "Uitzoomen",
+    "fitView": "Zoom resetten",
+    "zoomIn": "Inzoomen",
+    "throughput": "Doorvoer: {{value}} KB/s",
+    "nodes": "{{count}} meshknooppunten",
+    "activeRoutes": "{{count}} actieve routes",
+    "blocked": "{{count}} geblokkeerd",
+    "e2eeRouting": "E2EE-meshroutering",
+    "dhtDiscoveryActive": "DHT-detectie actief",
+    "online": "MESH ONLINE"
   },
   "app": {
     "name": "Mess&Anger",
@@ -1625,5 +1648,32 @@
     "dataCopied": "Groepsgegevens gekopieerd naar klembord!",
     "imported": "Groep geïmporteerd!",
     "invalidData": "Ongeldige groepsgegevens"
+  },
+  "miniApp": {
+    "label": "Mini-app",
+    "hideMainButton": "Hoofdknop verbergen",
+    "close": "Sluiten",
+    "loading": "Mini-app laden…",
+    "mainButton": "Hoofdknop"
+  },
+  "fileSelection": {
+    "title": "Media of document bijvoegen",
+    "subtitle": "Selecteer bestanden om in de chat te delen",
+    "close": "Sluiten",
+    "photos": "Foto's ({{count}})",
+    "documents": "Documenten ({{count}})",
+    "browseDeviceTitle": "Bestand op dit apparaat zoeken",
+    "browseDevice": "Apparaat doorzoeken",
+    "modified": "Gewijzigd {{date}}",
+    "captionPlaceholder": "Voeg een optioneel bericht of bijschrift toe…",
+    "photoSelected": "{{count}} foto geselecteerd",
+    "photosSelected": "{{count}} foto's geselecteerd",
+    "documentSelected": "{{count}} document geselecteerd",
+    "noFilesSelected": "Geen bestanden geselecteerd",
+    "attach": "Bijvoegen",
+    "send": "Verzenden"
+  },
+  "linkPreview": {
+    "remove": "Linkvoorbeeld verwijderen"
   }
 }
