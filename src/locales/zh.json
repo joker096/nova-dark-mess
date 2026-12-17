@@ -119,7 +119,18 @@
     "catalog": {
       "movieCatalog": {
         "name": "电影目录 🎬",
-        "description": "提供在线播放链接的免费电影目录。搜索电影、浏览类型并在线观看。"
+        "description": "提供在线播放链接的免费电影目录。搜索电影、浏览类型并在线观看。",
+        "commands": {
+          "start": "打开包含分类的主菜单",
+          "popular": "显示热门电影",
+          "genres": "按类型浏览电影",
+          "search": "按片名搜索电影",
+          "random": "获取随机电影推荐",
+          "watchlist": "显示已收藏的电影",
+          "history": "显示最近观看的电影",
+          "faq": "查看电影目录帮助和常见问题",
+          "help": "显示帮助和命令"
+        }
       },
       "novaFather": {
         "name": "NovaFather 🤖",
