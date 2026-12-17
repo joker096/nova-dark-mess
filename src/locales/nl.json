@@ -115,7 +115,21 @@
     "localDefaultName": "Lokale bot",
     "commands": "Botopdrachten",
     "savePermissions": "Machtigingen opslaan",
-    "callbackAction": "Verstuurt: {{action}}"
+    "callbackAction": "Verstuurt: {{action}}",
+    "catalog": {
+      "movieCatalog": {
+        "name": "Filmcatalogus 🎬",
+        "description": "Gratis filmcatalogus met streaminglinks. Zoek films, blader door genres en kijk online."
+      },
+      "novaFather": {
+        "name": "NovaFather 🤖",
+        "description": "Officiële bot voor het maken en beheren van Nova-bots."
+      },
+      "echo": {
+        "name": "Echo Bot",
+        "description": "Stuurt elk bericht terug. /start toont het toetsenbord."
+      }
+    }
   },
   "moderation": {
     "title": "Moderatie en bezwaar",
