@@ -823,7 +823,9 @@
     "qrCode": "Código QR",
     "qrUnavailable": "Código QR indisponível. Feche e tente novamente.",
     "scanToAdd": "Digitalize para adicionar {{nickname}} aos seus contatos",
-    "qrHeading": "Código QR de {{name}}"
+    "qrHeading": "Código QR de {{name}}",
+    "phoneRevealHint": "Clique duas vezes para revelar o número",
+    "phoneHideHint": "Clique duas vezes para ocultar o número"
   },
   "stories": {
     "title": "Histórias",
