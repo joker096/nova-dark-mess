@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { getMovieCatalogUiLanguages, getMovieCatalogUiText, MOVIE_CATALOG_UI_KEYS } from './uiTranslations';
+import { getMovieCatalogUiLanguages, getMovieCatalogUiText, getMovieCatalogUiTranslationCount, MOVIE_CATALOG_UI_KEYS } from './uiTranslations';
 
 describe('Movie Catalog UI translations', () => {
   it('provides every UI string for all 20 supported languages', () => {
     expect(getMovieCatalogUiLanguages()).toHaveLength(20);
     for (const language of getMovieCatalogUiLanguages()) {
+      expect(getMovieCatalogUiTranslationCount(language)).toBe(MOVIE_CATALOG_UI_KEYS.length);
       for (const key of MOVIE_CATALOG_UI_KEYS) {
         expect(getMovieCatalogUiText(key, language)).not.toBe('');
         expect(getMovieCatalogUiText(key, language)).not.toBe(key);
