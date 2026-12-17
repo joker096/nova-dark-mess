@@ -1649,7 +1649,19 @@
     "testMessage": "테스트 메시지",
     "dataCopied": "그룹 데이터가 클립보드에 복사되었습니다!",
     "imported": "그룹을 가져왔습니다!",
-    "invalidData": "잘못된 그룹 데이터"
+    "invalidData": "잘못된 그룹 데이터",
+    "minMembersAndName": "그룹 이름을 입력하고 구성원을 두 명 이상 추가하세요.",
+    "created": "그룹 “{{name}}”을(를) 만들었습니다.",
+    "keysDistributionFailed": "{{count}}명의 구성원에게 키를 배포하지 못했습니다.",
+    "createdAndDistributed": "그룹을 만들었고 {{count}}명의 구성원에게 키를 전달했습니다.",
+    "createFailed": "그룹을 만들 수 없습니다. 다시 시도하세요.",
+    "memberRemovedAndKeyRotated": "구성원을 제거하고 키를 교체했습니다.",
+    "removeMemberFailed": "구성원을 제거할 수 없습니다. 다시 시도하세요.",
+    "messageSent": "메시지를 보냈습니다.",
+    "sendFailed": "메시지를 보낼 수 없습니다. 다시 시도하세요.",
+    "keyRotated": "키를 교체하고 {{count}}명의 구성원에게 배포했습니다.",
+    "rotateFailed": "그룹 키를 교체할 수 없습니다. 다시 시도하세요.",
+    "newMember": "새 구성원"
   },
   "miniApp": {
     "label": "미니 앱",
