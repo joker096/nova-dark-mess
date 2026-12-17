@@ -445,7 +445,8 @@
     "stopScreenShare": "Parar compartilhamento de tela",
     "videoFilterCurrent": "Filtro de vídeo (atual: {{filter}})",
     "ipHiddenViaRelay": "IP oculto pelo retransmissor TURN",
-    "directP2pIpVisible": "P2P direto (IP visível)"
+    "directP2pIpVisible": "P2P direto (IP visível)",
+    "screenSharing": "Compartilhamento de tela"
   },
   "wallpaper": {
     "title": "Papel de parede de bate-papo",
