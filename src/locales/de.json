@@ -695,7 +695,15 @@
     "notificationNone": "Keine",
     "fontSmall": "Klein",
     "fontMedium": "Mittel",
-    "fontLarge": "Groß"
+    "fontLarge": "Groß",
+    "driveConnect": "Google Drive verbinden",
+    "driveConnecting": "Verbindung wird hergestellt…",
+    "driveConnected": "Verbunden",
+    "drivePassphraseMin": "Passphrase (mindestens 8 Zeichen)",
+    "driveRefreshBackups": "Backups aktualisieren",
+    "driveBackups": "Backups",
+    "driveRestore": "Backup wiederherstellen",
+    "driveNoBackups": "Noch keine Backups"
   },
   "profile": {
     "title": "Profil",
