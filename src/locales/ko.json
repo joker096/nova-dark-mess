@@ -25,7 +25,8 @@
       "siteId": "사이트 ID",
       "pubkey": "공개 키",
       "snippet": "스니펫 포함",
-      "dnd": "방해 금지"
+      "dnd": "방해 금지",
+      "defaultGreeting": "안녕하세요! 무엇을 도와드릴까요?"
     },
     "actionCloseThread": "스레드 닫기",
     "actionBlockGuest": "게스트 차단",
