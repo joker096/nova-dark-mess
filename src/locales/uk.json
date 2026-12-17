@@ -398,7 +398,8 @@
     "votesCount_one": "{{count}} голос",
     "votesCount_few": "{{count}} голоси",
     "votesCount_many": "{{count}} голосів",
-    "votesCount_other": "{{count}} голосу"
+    "votesCount_other": "{{count}} голосу",
+    "dismissError": "Приховати помилку"
   },
   "location": {
     "shareTitle": "Поділитися місцезнаходженням",
@@ -577,7 +578,28 @@
     "now": "Зараз",
     "later": "Запланувати",
     "time": "Час",
-    "futureTime": "Оберіть час у майбутньому"
+    "futureTime": "Оберіть час у майбутньому",
+    "description": "Надіслати автоматично у вибраний час",
+    "messagePreview": "Попередній перегляд повідомлення",
+    "voiceMessage": "Голосове повідомлення",
+    "chooseDeliveryTime": "Виберіть час надсилання",
+    "in5Seconds": "За 5 секунд",
+    "demo": "Демо",
+    "quickDeliveryTest": "Перевірка швидкого надсилання",
+    "in15Minutes": "За 15 хвилин",
+    "shortDelay": "Невелика затримка",
+    "tonightAt": "Сьогодні о 21:00",
+    "eveningReminder": "Вечірнє нагадування",
+    "tomorrowAt": "Завтра о 09:00",
+    "morningFollowUp": "Ранкове нагадування",
+    "customDateTime": "Власні дата й час",
+    "date": "Дата",
+    "scheduleMessage": "Запланувати повідомлення",
+    "in5SecondsLabel": "за 5 секунд",
+    "in15MinutesLabel": "за 15 хвилин",
+    "tonightLabel": "Сьогодні о 21:00",
+    "tomorrowLabel": "Завтра о 09:00",
+    "atTime": "{{date}} о {{time}}"
   },
   "analytics": {
     "title": "Аналітична панель",
@@ -1698,5 +1720,12 @@
   },
   "linkPreview": {
     "remove": "Видалити попередній перегляд посилання"
+  },
+  "navigation": {
+    "primary": "Основна навігація"
+  },
+  "video": {
+    "packetLoss": "Втрата пакетів: {{value}}%",
+    "filter": "Фільтр: {{value}}"
   }
 }
