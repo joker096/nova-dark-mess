@@ -1425,7 +1425,15 @@
     "pinResetFailed": "Сброс PIN не удался. Попробуйте снова.",
     "copyFailed": "Could not copy",
     "dismiss": "Dismiss",
-    "clearSearch": "Очистить поиск"
+    "clearSearch": "Очистить поиск",
+    "dialog": "Диалог",
+    "download": "Скачать",
+    "zoomOut": "Уменьшить",
+    "zoomIn": "Увеличить",
+    "navigate": "← → навигация",
+    "scrollToZoom": "Прокрутите, чтобы изменить масштаб",
+    "doubleClickReset": "Двойной щелчок — сбросить масштаб",
+    "escapeClose": "Esc — закрыть"
   },
   "meshMap": {
     "title": "Меш-карта",
