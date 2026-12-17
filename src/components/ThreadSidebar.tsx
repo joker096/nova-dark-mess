@@ -72,7 +72,7 @@ export const ThreadSidebar: React.FC<ThreadSidebarProps> = ({
       };
     }
     return {
-      name: 'Unknown',
+      name: t('common.unknown'),
       avatar: '',
       initials: '??',
     };
@@ -122,13 +122,13 @@ export const ThreadSidebar: React.FC<ThreadSidebarProps> = ({
               onClick={() => onScrollToMessage(msg.id)}
               role="button"
               tabIndex={0}
-              aria-label={`Thread message from ${senderInfo.name}`}
+              aria-label={t('chat.threadMessageFrom', { name: senderInfo.name })}
             >
               {/* Avatar */}
               <div className="relative shrink-0">
                 <div className="w-10 h-10 rounded-full overflow-hidden border border-[var(--border-strong)] bg-[var(--bg-surface-2)]">
                   {msg.senderId === 'me' ? (
-                    <div className="w-full h-full bg-[var(--nova-accent-color)] flex items-center justify-center text-[var(--fixed-white-100)] text-xs font-bold">You</div>
+                    <div className="w-full h-full bg-[var(--nova-accent-color)] flex items-center justify-center text-[var(--fixed-white-100)] text-xs font-bold">{t('common.you')}</div>
                   ) : senderInfo.avatar ? (
                     <LazyMedia src={senderInfo.avatar} alt="" className="w-full h-full object-cover" />
                   ) : (
@@ -154,7 +154,9 @@ export const ThreadSidebar: React.FC<ThreadSidebarProps> = ({
 
                 {msg.replyTo && (
                   <div className="mt-1.5 pt-1.5 border-t border-[var(--nova-border-color)] text-[11px] text-[var(--nova-text-secondary)]">
-                    Replying to {msg.replyTo.senderName || 'Unknown'}
+                    {msg.replyTo.senderName
+                      ? t('chat.replyingToName', { name: msg.replyTo.senderName })
+                      : t('chat.replyingTo')}
                   </div>
                 )}
               </div>
