@@ -886,7 +886,8 @@
     "deviceLinkReplyCopied": "Codice di risposta copiato",
     "deviceLinkCopyReplyManually": "Copia manualmente il codice di risposta",
     "deviceLinkCopyReply": "Copia codice di risposta",
-    "deviceLinkSyncHistory": "Sincronizza cronologia"
+    "deviceLinkSyncHistory": "Sincronizza cronologia",
+    "compareSafetyNumber": "Confronta questo numero di sicurezza con quello del tuo contatto:"
   },
   "stories": {
     "title": "Storie",
@@ -1146,7 +1147,9 @@
     "messageScheduled": "Messaggio programmato ({{time}})",
     "translatedTo": "Tradotto in {{language}}",
     "downloadStarted": "Download avviato",
-    "threadMessageFrom": "Messaggio nel thread di {{name}}"
+    "threadMessageFrom": "Messaggio nel thread di {{name}}",
+    "noPinnedMessages": "Nessun messaggio fissato. Tieni premuto un messaggio per fissarlo.",
+    "trySearchExample": "Prova una ricerca di esempio"
   },
   "analytics": {
     "title": "Pannello di analisi",
