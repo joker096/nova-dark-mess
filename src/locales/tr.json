@@ -115,7 +115,21 @@
     "localDefaultName": "Yerel Bot",
     "commands": "Bot komutları",
     "savePermissions": "İzinleri kaydet",
-    "callbackAction": "Gönderir: {{action}}"
+    "callbackAction": "Gönderir: {{action}}",
+    "catalog": {
+      "movieCatalog": {
+        "name": "Film Kataloğu 🎬",
+        "description": "Yayın bağlantıları içeren ücretsiz film kataloğu. Film arayın, türlere göz atın ve çevrimiçi izleyin."
+      },
+      "novaFather": {
+        "name": "NovaFather 🤖",
+        "description": "Nova botları oluşturmak ve yönetmek için resmî bot."
+      },
+      "echo": {
+        "name": "Yankı Botu",
+        "description": "Her mesajı geri gönderir. /start klavyeyi gösterir."
+      }
+    }
   },
   "moderation": {
     "title": "Moderasyon ve itirazlar",
