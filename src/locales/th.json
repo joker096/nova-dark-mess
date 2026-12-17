@@ -539,7 +539,19 @@
     "intensity": "ความเข้ม",
     "blur": "เบลอ",
     "brightness": "ความสว่าง",
-    "preview": "ตัวอย่าง"
+    "preview": "ตัวอย่าง",
+    "description": "การไล่ระดับสีแบบนามธรรมโทนมืดและลวดลายเรขาคณิต",
+    "cycleTitle": "เปลี่ยนไปยังพื้นหลังถัดไป",
+    "cycle": "เปลี่ยน",
+    "close": "ปิดเมนู",
+    "all": "ทั้งหมด ({{count}})",
+    "abstractGradients": "การไล่ระดับสีแบบนามธรรม",
+    "geometric": "เรขาคณิต",
+    "subtle": "อ่อน",
+    "vivid": "สดใส",
+    "savedBrowser": "บันทึกไว้ระหว่างเซสชันของเบราว์เซอร์",
+    "resetDefault": "รีเซ็ตเป็นค่าเริ่มต้น",
+    "locked": "ล็อกอยู่"
   },
   "settings": {
     "biometricUnlock": "ปลดล็อกด้วยลายนิ้วมือ",
@@ -1534,7 +1546,18 @@
     "noPeers": "ยังไม่มีเพียร์ออนไลน์ เปิดแชทกับคนที่ออนไลน์หรือแชร์ตำแหน่งของคุณ",
     "locationPermissionDenied": "Mess&Anger ไม่สามารถเข้าถึงตำแหน่งของคุณได้ โปรดอนุญาตการเข้าถึงตำแหน่งในการตั้งค่า Android แล้วลองอีกครั้ง",
     "locationError": "ไม่สามารถระบุตำแหน่งของคุณได้ ตรวจสอบว่าเปิดตำแหน่งและอนุญาตให้ Mess&Anger แล้วลองอีกครั้ง",
-    "subtitle": "เรดาร์แสดงโหนดรีเลย์ใกล้เคียง"
+    "subtitle": "เรดาร์แสดงโหนดรีเลย์ใกล้เคียง",
+    "radarTitle": "เรดาร์เครือข่าย Mesh",
+    "zoomOut": "ซูมออก",
+    "fitView": "รีเซ็ตการซูม",
+    "zoomIn": "ซูมเข้า",
+    "throughput": "อัตราการรับส่งข้อมูล: {{value}} KB/s",
+    "nodes": "โหนด mesh {{count}} รายการ",
+    "activeRoutes": "เส้นทางที่ใช้งาน {{count}} รายการ",
+    "blocked": "ถูกบล็อก {{count}} รายการ",
+    "e2eeRouting": "การกำหนดเส้นทาง mesh แบบ E2EE",
+    "dhtDiscoveryActive": "เปิดใช้งานการค้นหา DHT",
+    "online": "MESH ออนไลน์"
   },
   "app": {
     "name": "Mess&Anger",
@@ -1625,5 +1648,32 @@
     "dataCopied": "คัดลอกข้อมูลกลุ่มไปยังคลิปบอร์ดแล้ว!",
     "imported": "นำเข้ากลุ่มแล้ว!",
     "invalidData": "ข้อมูลกลุ่มไม่ถูกต้อง"
+  },
+  "miniApp": {
+    "label": "Mini App",
+    "hideMainButton": "ซ่อนปุ่มหลัก",
+    "close": "ปิด",
+    "loading": "กำลังโหลด Mini App…",
+    "mainButton": "ปุ่มหลัก"
+  },
+  "fileSelection": {
+    "title": "แนบสื่อหรือเอกสาร",
+    "subtitle": "เลือกไฟล์เพื่อแชร์ในแชต",
+    "close": "ปิด",
+    "photos": "รูปภาพ ({{count}})",
+    "documents": "เอกสาร ({{count}})",
+    "browseDeviceTitle": "เลือกไฟล์จากอุปกรณ์นี้",
+    "browseDevice": "เรียกดูอุปกรณ์",
+    "modified": "แก้ไขเมื่อ {{date}}",
+    "captionPlaceholder": "เพิ่มข้อความหรือคำบรรยาย (ไม่บังคับ)…",
+    "photoSelected": "เลือกรูปภาพแล้ว {{count}} รูป",
+    "photosSelected": "เลือกรูปภาพแล้ว {{count}} รูป",
+    "documentSelected": "เลือกเอกสารแล้ว {{count}} รายการ",
+    "noFilesSelected": "ยังไม่ได้เลือกไฟล์",
+    "attach": "แนบ",
+    "send": "ส่ง"
+  },
+  "linkPreview": {
+    "remove": "นำตัวอย่างลิงก์ออก"
   }
 }
