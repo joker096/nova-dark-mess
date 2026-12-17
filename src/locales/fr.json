@@ -151,7 +151,11 @@
       },
       "echo": {
         "name": "Bot Écho",
-        "description": "Répète chaque message. /start affiche le clavier."
+        "description": "Répète chaque message. /start affiche le clavier.",
+        "commands": {
+          "start": "Afficher le clavier Echo",
+          "help": "Que peut faire ce bot ?"
+        }
       }
     }
   },
