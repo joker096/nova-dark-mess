@@ -695,7 +695,15 @@
     "notificationNone": "Hiçbiri",
     "fontSmall": "Küçük",
     "fontMedium": "Orta",
-    "fontLarge": "Büyük"
+    "fontLarge": "Büyük",
+    "driveConnect": "Google Drive'a bağlan",
+    "driveConnecting": "Bağlanıyor…",
+    "driveConnected": "Bağlandı",
+    "drivePassphraseMin": "Parola ifadesi (en az 8 karakter)",
+    "driveRefreshBackups": "Yedekleri yenile",
+    "driveBackups": "Yedekler",
+    "driveRestore": "Yedeği geri yükle",
+    "driveNoBackups": "Henüz yedek yok"
   },
   "profile": {
     "title": "Profil",
