@@ -787,7 +787,7 @@ const MOVIE_TRANSLATIONS: Record<string, Partial<Record<SupportedLang, { title: 
     id: { title: 'Nosferatu', description: 'Vampir menakuti-nakuti awak kapal layar. Klasik horor film bisu, domain publik.', genre: ['Horor', 'Fantasi'] },
     vi: { title: 'Nosferatu', description: 'Ma cà rồng khủng bố phi hành đoàn tàu buồm. Kinh điển kinh dị phim câm, miền công cộng.', genre: ['Kinh dị', 'Giả tưởng'] },
     ar: { title: 'نوسفراتو', description: 'مصاص دماء يروع طاقم سفينة شراعية. كلاسيكي رعب صامت، ملكية عامة.', genre: ['رعب', 'فانتازيا'] },
-    th: { title: 'นอสเฟอราตู', description: 'แวมไพร์ตนหนึ่งสร้างความหวาดกลัวให้แก่ลูกเรือบนเรือใบ ภาพยนตร์สยองขวัญเงียบระดับ经典ที่เป็นสาธารณสมบัติ', genre: ['สยองขวัญ', 'แฟนตาซี'] },
+    th: { title: 'นอสเฟอราตู', description: 'แวมไพร์ตนหนึ่งสร้างความหวาดกลัวให้แก่ลูกเรือบนเรือใบ ภาพยนตร์สยองขวัญเงียบระดับคลาสสิกที่เป็นสาธารณสมบัติ', genre: ['สยองขวัญ', 'แฟนตาซี'] },
     fr: { title: 'Nosferatu', description: 'Un vampire terrorise l\'équipage d\'un voilier. Classique de l\'horreur muet, domaine public.', genre: ['Horreur', 'Fantastique'] },
     pt: { title: 'Nosferatu', description: 'Um vampiro aterroriza a tripulação de um veleiro. Clássico do terror mudo, domínio público.', genre: ['Terror', 'Fantasia'] },
     it: { title: 'Nosferatu', description: 'Un vampiro terrorizza l\'equipaggio di un veliero. Classico dell\'orrore muto, pubblico dominio.', genre: ['Orrore', 'Fantasy'] },
