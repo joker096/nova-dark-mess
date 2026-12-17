@@ -1448,7 +1448,7 @@
     "pinPost": "Sematkan postingan",
     "unpinPost": "Lepas sematan postingan",
     "adminsDesc": "Tambahkan atau hapus administrator kanal.",
-    "adminRole": "Administrator",
+    "adminRole": "Admin",
     "demote": "Turunkan peran",
     "addAdmin": "Tambah",
     "addAdminPlaceholder": "ID pengguna atau @nama pengguna",
