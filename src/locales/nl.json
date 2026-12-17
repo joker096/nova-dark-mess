@@ -887,7 +887,9 @@
     "deviceLinkCopyReplyManually": "Kopieer de antwoordcode handmatig",
     "deviceLinkCopyReply": "Antwoordcode kopiëren",
     "deviceLinkSyncHistory": "Geschiedenis synchroniseren",
-    "compareSafetyNumber": "Vergelijk dit veiligheidsnummer met dat van je contact:"
+    "compareSafetyNumber": "Vergelijk dit veiligheidsnummer met dat van je contact:",
+    "safetyMatch": "Komt overeen",
+    "safetyMismatch": "Komt niet overeen"
   },
   "stories": {
     "title": "Verhalen",
