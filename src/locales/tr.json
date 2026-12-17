@@ -512,9 +512,9 @@
     "slideToCancelShort": "‹ iptal · kilitle ↑",
     "oneHandHint": "Kaydetmek için dokunun · kilitlemek için basılı tutup yukarı kaydırın · iptal etmek için sola kaydırın",
     "slideUpToLock": "Kilitlemek için yukarı kaydırın",
-    "locked": "Locked",
+    "locked": "Kilitli",
     "stopAndPreview": "Durdur ve önizle",
-    "sendNow": "Send now",
+    "sendNow": "Şimdi gönder",
     "recordingFailed": "Ses kaydı başarısız oldu",
     "microphoneUnavailable": "Mikrofon kullanılamıyor",
     "reRecord": "Sesli notu yeniden kaydet"
