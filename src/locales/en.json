@@ -1536,7 +1536,15 @@
     "phraseCheckPrompt": "Choose word #{{position}}",
     "phraseCheckWrong": "Wrong word. Check your written phrase and try again.",
     "backupReminder": "You haven't saved a backup yet. Without one, chats stored on this device can't be restored if the phone is lost.",
-    "backupNow": "Create backup"
+    "backupNow": "Create backup",
+    "recoveryPhraseTitle": "Mess&Anger — recovery phrase",
+    "recoveryPhraseOfflineWarning": "Anyone with these words can restore this account. Keep this file offline.",
+    "phraseCopiedToClipboard": " The phrase is also copied to your clipboard.",
+    "phraseSaveSaved": "File saved.{{clipboardNote}}",
+    "phraseSaveShared": "The system share menu is open. Choose Files or cloud storage to keep the phrase.{{clipboardNote}}",
+    "phraseSaveDownloaded": "Download requested. If no file appeared, copy the phrase using the button above — the words are also shown on screen.{{clipboardNote}}",
+    "phraseSaveCancelled": "Save cancelled. The phrase is still on screen — copy it using the button above.{{clipboardNote}}",
+    "phraseSaveFailed": "Could not save the file. Copy the phrase using the button above — it is also shown on screen.{{clipboardNote}}"
   },
   "ads": {
     "label": "Ad",
