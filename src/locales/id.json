@@ -111,7 +111,8 @@
     "installFileDesc": "Pilih file JSON manifest bot untuk diinstal.",
     "chooseFile": "Pilih file manifest",
     "continueInstall": "Lanjutkan instalasi",
-    "localDefaultName": "Bot Lokal"
+    "localDefaultName": "Bot Lokal",
+    "commands": "Perintah bot"
   },
   "moderation": {
     "title": "Moderasi & banding",
@@ -873,7 +874,15 @@
     "thisDevice": "This device",
     "newDevice": "New device",
     "scanQrWithCamera": "Scan QR with camera",
-    "stopCameraScan": "Stop camera scan"
+    "stopCameraScan": "Stop camera scan",
+    "avatarSaveFailed": "Foto tidak dapat disimpan.",
+    "avatarChooseImage": "Pilih file gambar.",
+    "avatarProcessing": "Menyiapkan foto…",
+    "saveFailed": "Perubahan tidak dapat disimpan.",
+    "viewAvatar": "Lihat foto profil",
+    "noFiles": "Tidak ada file yang dibagikan",
+    "noLinks": "Tidak ada tautan yang dibagikan",
+    "noVoice": "Tidak ada pesan suara"
   },
   "stories": {
     "title": "Cerita",
@@ -1090,7 +1099,14 @@
     "mediaItemCount": "Total: {{count}}",
     "openMedia": "Buka {{type}} {{index}}: {{caption}}",
     "realTimeMatch": "Cocok secara real-time",
-    "foundInMessage": "Ditemukan dalam pesan:"
+    "foundInMessage": "Ditemukan dalam pesan:",
+    "draft": "Draf",
+    "addByFingerprint": "Tambahkan dengan sidik jari atau tautan",
+    "fingerprintOrLink": "Tempel sidik jari Nova atau tautan undangan",
+    "openDirectChat": "Buka chat pribadi",
+    "fileUnavailableOnDevice": "File tidak tersedia di perangkat ini",
+    "jumpToLatest": "Lompat ke pesan terbaru",
+    "clickToJump": "Klik untuk melompat"
   },
   "analytics": {
     "title": "Dasbor Analitik",
@@ -1306,7 +1322,8 @@
     "adminRole": "Administrator",
     "demote": "Demote",
     "addAdmin": "Add",
-    "addAdminPlaceholder": "User ID or @username"
+    "addAdminPlaceholder": "User ID or @username",
+    "subscribersCompact": "{{value}} pelanggan"
   },
   "chats": {
     "joinRequestNotice": "{{who}} ingin bergabung",
@@ -1358,7 +1375,8 @@
     "swipeHintDismiss": "Got it",
     "folderEmpty": "Belum ada percakapan di folder ini",
     "folderEmptySubtitle": "Pindahkan chat ke sini atau mulai percakapan baru.",
-    "manageFolderChats": "Kelola chat folder"
+    "manageFolderChats": "Kelola chat folder",
+    "newAction": "Aksi baru"
   },
   "common": {
     "unlockWithBiometric": "Buka dengan sidik jari",
@@ -1567,5 +1585,44 @@
     "notificationLevel": "Level: {{level}}",
     "noCustomFolders": "No custom folders yet",
     "createFolderFirst": "Create a folder first to configure its notifications"
+  },
+  "actions": {
+    "unarchive": "Keluarkan dari arsip",
+    "archive": "Arsipkan chat",
+    "unpin": "Lepas pin chat",
+    "pin": "Sematkan chat"
+  },
+  "contacts": {
+    "import": "Impor VCF"
+  },
+  "voiceMessage": "Pesan suara · {{duration}} dtk",
+  "group": {
+    "settings": "Pengaturan grup",
+    "create": "Buat grup",
+    "members": "Anggota",
+    "manage": "Kelola",
+    "name": "Nama grup",
+    "relayUrl": "URL relay",
+    "addMember": "Tambah anggota",
+    "you": "Anda",
+    "admin": "Admin",
+    "removeMember": "Hapus anggota",
+    "session": "Sesi grup",
+    "rotateKey": "Putar kunci",
+    "sendTestMessage": "Kirim pesan uji",
+    "dangerZone": "Zona berbahaya",
+    "confirmDelete": "Hapus grup ini? Tindakan ini tidak dapat dibatalkan.",
+    "deleteGroup": "Hapus grup",
+    "exportImport": "Ekspor / Impor",
+    "exportKey": "Salin data grup",
+    "importPrompt": "Tempel data grup untuk diimpor",
+    "importKey": "Impor data grup",
+    "p2pNote": "Pesan grup dienkripsi dan dikirim kepada anggota melalui relay yang dikonfigurasi.",
+    "creating": "Membuat…",
+    "rotating": "Memutar…",
+    "testMessage": "Pesan uji",
+    "dataCopied": "Data grup disalin ke papan klip!",
+    "imported": "Grup berhasil diimpor!",
+    "invalidData": "Data grup tidak valid"
   }
 }
