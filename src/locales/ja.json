@@ -194,7 +194,8 @@
     "howStep2": "モデレーターがレビューします。緊急の案件が優先されます。",
     "howStep3": "制裁に対する異議申し立ては、電子メールを使用せずにアプリ内で 1 回だけ行うことができます。",
     "noIdentityNote": "Mess&Anger はモデレーションのために電話、電子メール、ID を要求することはありません。制裁は、法的アイデンティティではなく、仮名キーに適用されます。",
-    "footer": "エンドツーエンドで暗号化されたチャットはスキャンされません。"
+    "footer": "エンドツーエンドで暗号化されたチャットはスキャンされません。",
+    "appealClosedBody": "この案件の異議申し立て期間は終了しました。"
   },
   "ads": {
     "label": "広告",
@@ -1057,7 +1058,10 @@
     "sendNow": "今すぐ送信",
     "sentScheduledNow": "予約メッセージを今すぐ送信しました",
     "scheduledMessagesCancelled": "予約メッセージをキャンセルしました",
-    "replyCancelled": "返信をキャンセルしました"
+    "replyCancelled": "返信をキャンセルしました",
+    "noThreadMessages": "このスレッドにはまだメッセージがありません",
+    "noThreadMessagesDesc": "メッセージへの返信はここに表示されます",
+    "threadMessages": "スレッドのメッセージ"
   },
   "analytics": {
     "title": "分析ダッシュボード",
@@ -1347,7 +1351,14 @@
     "demote": "Demote",
     "addAdmin": "Add",
     "addAdminPlaceholder": "User ID or @username",
-    "subscribersCompact": "{{value}} 人の登録者"
+    "subscribersCompact": "{{value}} 人の登録者",
+    "postPinned": "投稿を固定しました",
+    "postUnpinned": "投稿の固定を解除しました",
+    "replyPreviewTitle": "投稿への返信",
+    "replyingTo": "返信先",
+    "post": "投稿",
+    "adminDemoted": "チャンネル管理者を削除しました",
+    "adminAdded": "チャンネル管理者を追加しました"
   },
   "schedule": {
     "title": "公開時間",
@@ -1553,7 +1564,9 @@
     "quickActions": "クイックアクション",
     "spam": "スパム",
     "harassment": "嫌がらせ",
-    "illegalContent": "違法なコンテンツ"
+    "illegalContent": "違法なコンテンツ",
+    "messages": "メッセージ",
+    "sticker": "ステッカー"
   },
   "meshMap": {
     "title": "メッシュマップ",
