@@ -653,7 +653,18 @@
     "backupImportFailed": "Det gick inte att importera säkerhetskopian",
     "totpSecretMissing": "TOTP-hemlighet saknas",
     "twoFactorActivated": "Tvåfaktorsautentisering aktiverad",
-    "invalidTotpCode": "Ogiltig autentiseringskod"
+    "invalidTotpCode": "Ogiltig autentiseringskod",
+    "exportPassphraseHint": "Ange en lösenfras för att kryptera säkerhetskopian.",
+    "importPassphraseHint": "Välj en .nova-backup-fil och ange lösenfrasen för återställning.",
+    "cloudBlobReady": "Molnsäkerhetskopia klar ({{size}} KB)",
+    "cloudEndpointOptional": "Molnslutpunkt (valfritt)",
+    "bearerTokenOptional": "Bearer-token (valfritt, sparas i minnet)",
+    "bearerToken": "Bearer-token",
+    "cloudBackupPrivacyNote": "Endast den krypterade .nova-backup-filen laddas upp. Nycklarna stannar på den här enheten.",
+    "downloading": "Hämtar…",
+    "downloadFromCloud": "Hämta från molnet",
+    "backupUploadedInstead": "Säkerhetskopian laddas upp i stället för att sparas lokalt.",
+    "processing": "Bearbetar…"
   },
   "profile": {
     "title": "Profil",
