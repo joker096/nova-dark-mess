@@ -1649,7 +1649,19 @@
     "testMessage": "Testnachricht",
     "dataCopied": "Gruppendaten in die Zwischenablage kopiert!",
     "imported": "Gruppe importiert!",
-    "invalidData": "Ungültige Gruppendaten"
+    "invalidData": "Ungültige Gruppendaten",
+    "minMembersAndName": "Gib einen Gruppennamen ein und füge mindestens zwei Mitglieder hinzu.",
+    "created": "Gruppe „{{name}}“ erstellt.",
+    "keysDistributionFailed": "Schlüssel konnten nicht an {{count}} Mitglieder verteilt werden.",
+    "createdAndDistributed": "Gruppe erstellt; Schlüssel an {{count}} Mitglieder zugestellt.",
+    "createFailed": "Gruppe konnte nicht erstellt werden. Bitte versuche es erneut.",
+    "memberRemovedAndKeyRotated": "Mitglied entfernt und Schlüssel rotiert.",
+    "removeMemberFailed": "Mitglied konnte nicht entfernt werden. Bitte versuche es erneut.",
+    "messageSent": "Nachricht gesendet.",
+    "sendFailed": "Nachricht konnte nicht gesendet werden. Bitte versuche es erneut.",
+    "keyRotated": "Schlüssel rotiert; an {{count}} Mitglieder verteilt.",
+    "rotateFailed": "Gruppenschlüssel konnte nicht rotiert werden. Bitte versuche es erneut.",
+    "newMember": "Neues Mitglied"
   },
   "miniApp": {
     "label": "Mini-App",
