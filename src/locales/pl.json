@@ -151,7 +151,11 @@
       },
       "echo": {
         "name": "Bot Echo",
-        "description": "Odsyła każdą wiadomość. /start wyświetla klawiaturę."
+        "description": "Odsyła każdą wiadomość. /start wyświetla klawiaturę.",
+        "commands": {
+          "start": "Pokaż klawiaturę Echo",
+          "help": "Co potrafi ten bot?"
+        }
       }
     }
   },
