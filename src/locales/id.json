@@ -1027,7 +1027,9 @@
     "noMediaMatches": "Tidak ada hasil untuk “{{query}}”",
     "sharedMediaEmptyHint": "Foto dan video yang dibagikan dalam percakapan ini akan muncul di sini",
     "mediaItemCount": "Total: {{count}}",
-    "openMedia": "Buka {{type}} {{index}}: {{caption}}"
+    "openMedia": "Buka {{type}} {{index}}: {{caption}}",
+    "realTimeMatch": "Cocok secara real-time",
+    "foundInMessage": "Ditemukan dalam pesan:"
   },
   "analytics": {
     "title": "Dasbor Analitik",
@@ -1435,7 +1437,9 @@
     "doubleClickReset": "Klik dua kali untuk mengatur ulang",
     "escapeClose": "Esc untuk menutup",
     "photos": "Foto",
-    "videos": "Video"
+    "videos": "Video",
+    "noResults": "Tidak ada hasil",
+    "quickActions": "Tindakan cepat"
   },
   "meshMap": {
     "title": "Peta Mesh",
