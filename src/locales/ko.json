@@ -112,7 +112,8 @@
     "chooseFile": "매니페스트 파일 선택",
     "continueInstall": "설치 계속",
     "localDefaultName": "로컬 봇",
-    "commands": "봇 명령어"
+    "commands": "봇 명령어",
+    "savePermissions": "권한 저장"
   },
   "moderation": {
     "title": "검토 및 항소",
