@@ -361,7 +361,8 @@
     "errorOptionsRequired": "Vui lòng cung cấp ít nhất 2 lựa chọn",
     "errorSelectCorrectOption": "Vui lòng chọn đáp án đúng cho trắc nghiệm",
     "votesCount_one": "{{count}} phiếu",
-    "votesCount_other": "{{count}} phiếu"
+    "votesCount_other": "{{count}} phiếu",
+    "dismissError": "Ẩn lỗi"
   },
   "premium": {
     "title": "Phần thưởng",
@@ -393,7 +394,28 @@
     "now": "Hiện nay",
     "later": "Lịch trình",
     "time": "Thời gian",
-    "futureTime": "Chọn một thời điểm trong tương lai"
+    "futureTime": "Chọn một thời điểm trong tương lai",
+    "description": "Tự động gửi vào thời gian đã chọn",
+    "messagePreview": "Xem trước tin nhắn",
+    "voiceMessage": "Tin nhắn thoại",
+    "chooseDeliveryTime": "Chọn thời gian gửi",
+    "in5Seconds": "Sau 5 giây",
+    "demo": "Bản dùng thử",
+    "quickDeliveryTest": "Kiểm tra gửi nhanh",
+    "in15Minutes": "Sau 15 phút",
+    "shortDelay": "Độ trễ ngắn",
+    "tonightAt": "Tối nay lúc 21:00",
+    "eveningReminder": "Nhắc nhở buổi tối",
+    "tomorrowAt": "Ngày mai lúc 09:00",
+    "morningFollowUp": "Nhắc nhở buổi sáng",
+    "customDateTime": "Ngày và giờ tùy chỉnh",
+    "date": "Ngày",
+    "scheduleMessage": "Lên lịch tin nhắn",
+    "in5SecondsLabel": "sau 5 giây",
+    "in15MinutesLabel": "sau 15 phút",
+    "tonightLabel": "Tối nay lúc 21:00",
+    "tomorrowLabel": "Ngày mai lúc 09:00",
+    "atTime": "{{date}} lúc {{time}}"
   },
   "channels": "Kênh",
   "accessibility": {
@@ -1690,5 +1712,12 @@
   },
   "linkPreview": {
     "remove": "Xóa bản xem trước liên kết"
+  },
+  "navigation": {
+    "primary": "Điều hướng chính"
+  },
+  "video": {
+    "packetLoss": "Mất gói: {{value}}%",
+    "filter": "Bộ lọc: {{value}}"
   }
 }
