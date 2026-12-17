@@ -653,7 +653,18 @@
     "backupImportFailed": "बैकअप आयात विफल",
     "totpSecretMissing": "TOTP सीक्रेट उपलब्ध नहीं है",
     "twoFactorActivated": "दो-कारक प्रमाणीकरण सक्षम किया गया",
-    "invalidTotpCode": "अमान्य प्रमाणीकरण कोड"
+    "invalidTotpCode": "अमान्य प्रमाणीकरण कोड",
+    "exportPassphraseHint": "बैकअप फ़ाइल एन्क्रिप्ट करने के लिए पासफ़्रेज़ दर्ज करें।",
+    "importPassphraseHint": ".nova-backup फ़ाइल चुनें और पुनर्स्थापना पासफ़्रेज़ दर्ज करें।",
+    "cloudBlobReady": "क्लाउड बैकअप तैयार ({{size}} KB)",
+    "cloudEndpointOptional": "क्लाउड एंडपॉइंट (वैकल्पिक)",
+    "bearerTokenOptional": "Bearer टोकन (वैकल्पिक, मेमोरी में रखा जाता है)",
+    "bearerToken": "Bearer टोकन",
+    "cloudBackupPrivacyNote": "केवल एन्क्रिप्टेड .nova-backup फ़ाइल अपलोड होती है। कुंजियाँ इसी डिवाइस पर रहती हैं।",
+    "downloading": "डाउनलोड हो रहा है…",
+    "downloadFromCloud": "क्लाउड से डाउनलोड करें",
+    "backupUploadedInstead": "बैकअप स्थानीय रूप से सहेजने के बजाय क्लाउड पर अपलोड होगा।",
+    "processing": "प्रोसेस हो रहा है…"
   },
   "profile": {
     "title": "प्रोफाइल",
