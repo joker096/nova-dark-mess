@@ -260,11 +260,14 @@
 | **Keyboard navigation** | 🟡 Focus traps ok | ❌ Web only | ❌ Web only | ❌ Web only | ✅ Excellent | ❌ Web only | ❌ Native |
 | **Focus indicators** | ✅ Visible | ✅ Visible | ✅ Visible | ✅ Visible | ✅ Visible | ✅ Visible | ✅ Visible |
 | **ARIA labels** | 🟡 Buttons fixed recently | ✅ Good | ✅ Good | ✅ Good | ✅ Good | 🟡 Basic | ✅ Excellent |
-| **Reduced motion** | ❌ Missing | ✅ Respects | ✅ Respects | ✅ Respects | ✅ Respects | ❌ Missing | ✅ Respects |
+| **Reduced motion** | ✅ Honors system preference | ✅ Respects | ✅ Respects | ✅ Respects | ✅ Respects | ❌ Missing | ✅ Respects |
 | **RTL support** | ✅ Arabic locale | ✅ Full | ✅ Full | ✅ Full | ✅ Full | ❌ None | ✅ Full |
 
+Implemented 2026-12-17: `prefers-reduced-motion: reduce` shortens transitions, limits animations to one iteration, and changes smooth scrolling to immediate scrolling. `scripts/android-e2e.mjs` emulates both motion preferences in the Android WebView and checks the resulting computed styles.
+
 **🔴 Gaps in Nova:**
-- **No reduced motion** — animations can trigger vestibular disorders
+- **VoiceOver gaps** — VirtualizedList messages not navigable
+- **No dynamic type** — only 4 fixed sizes, not system slider
 - **VoiceOver gaps** — VirtualizedList messages not navigable
 - **No dynamic type** — only 4 fixed sizes, not system slider
 
@@ -341,7 +344,7 @@
 | 16 | Video compression | Send success rate | 1 week |
 | 17 | Group @mentions | Group usability | 1 week |
 | 18 | Channel discovery | Growth | 2 weeks |
-| 19 | Reduced motion support | Accessibility | 2 days |
+| 19 | ~~Reduced motion support~~ — OS preference + Android WebView regression | Accessibility | Done (2026-12-17) |
 | 20 | Data export (GDPR) | Compliance | 1 week |
 | 21 | Screenshot blocking | Security | 3 days |
 | 22 | Incognito keyboard | Privacy | 2 days |
