@@ -788,7 +788,8 @@
     "stopScreenShare": "Остановить демонстрацию экрана",
     "videoFilterCurrent": "Видеоэффект (сейчас: {{filter}})",
     "ipHiddenViaRelay": "IP скрыт через TURN-ретранслятор",
-    "directP2pIpVisible": "Прямое P2P-соединение (IP виден)"
+    "directP2pIpVisible": "Прямое P2P-соединение (IP виден)",
+    "screenSharing": "Демонстрация экрана"
   },
   "wallpaper": {
     "title": "Обои чата",
