@@ -376,7 +376,28 @@
     },
     "insertMode": "إدراج، دون إرسال",
     "insertModeHint": "اضغط على ملصق لإضافته إلى حقل النص بدلًا من إرساله",
-    "packs": "حزم الملصقات",
+    "packs": {
+      "animalsMemes": {
+        "name": "الحيوانات والميمات",
+        "description": "حيوانات لطيفة ووجوه الميمات"
+      },
+      "basicEmotions": {
+        "name": "المشاعر الأساسية",
+        "description": "تعابير الوجه الأساسية"
+      },
+      "holidays": {
+        "name": "الأعياد",
+        "description": "ملصقات احتفالية وموسمية"
+      },
+      "reactions": {
+        "name": "التفاعلات",
+        "description": "تفاعلات بإيماءات اليد"
+      },
+      "workIt": {
+        "name": "العمل وتقنية المعلومات",
+        "description": "التقنية والمكتب والإنتاجية"
+      }
+    },
     "gifResults": "نتائج بحث GIF",
     "noGifsFound": "لم يتم العثور على صور GIF لـ \"{query}\"",
     "noGifsCategory": "لا توجد صور GIF في هذه الفئة",
