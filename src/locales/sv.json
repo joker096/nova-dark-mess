@@ -624,7 +624,19 @@
     "driveRefreshBackups": "Uppdatera säkerhetskopior",
     "driveBackups": "Säkerhetskopior",
     "driveRestore": "Återställ säkerhetskopia",
-    "driveNoBackups": "Inga säkerhetskopior ännu"
+    "driveNoBackups": "Inga säkerhetskopior ännu",
+    "driveConnectSuccess": "Google Drive har anslutits",
+    "driveConnectError": "Det gick inte att ansluta: {{error}}",
+    "driveDisconnectSuccess": "Google Drive har kopplats från",
+    "driveDisconnectError": "Det gick inte att koppla från: {{error}}",
+    "driveBackupSuccess": "Säkerhetskopian har laddats upp",
+    "driveBackupError": "Säkerhetskopieringen misslyckades: {{error}}",
+    "driveRefreshSuccess": "Listan över säkerhetskopior har uppdaterats",
+    "driveRefreshError": "Uppdateringen misslyckades: {{error}}",
+    "driveRestoreSuccess": "Säkerhetskopian har återställts",
+    "driveRestoreError": "Återställningen misslyckades: {{error}}",
+    "driveDeleteSuccess": "Säkerhetskopian har tagits bort",
+    "driveDeleteError": "Borttagningen misslyckades: {{error}}"
   },
   "profile": {
     "title": "Profil",
