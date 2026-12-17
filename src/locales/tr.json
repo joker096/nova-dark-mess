@@ -1377,7 +1377,15 @@
     "pinResetNotAllowed": "PIN reset not yet allowed. Wait 7 days.",
     "pinResetFailed": "PIN reset failed. Try again.",
     "dismiss": "Dismiss",
-    "clearSearch": "Aramayı temizle"
+    "clearSearch": "Aramayı temizle",
+    "dialog": "İleti kutusu",
+    "download": "İndir",
+    "zoomOut": "Uzaklaştır",
+    "zoomIn": "Yakınlaştır",
+    "navigate": "← → gezin",
+    "scrollToZoom": "Yakınlaştırmak için kaydırın",
+    "doubleClickReset": "Sıfırlamak için çift tıklayın",
+    "escapeClose": "Esc ile kapat"
   },
   "meshMap": {
     "title": "Mesh Haritası",
