@@ -895,7 +895,8 @@
     "cloudUrlProtocolRequired": "URL คลาวด์ต้องขึ้นต้นด้วย http:// หรือ https://",
     "coverTrafficActive": "ทราฟฟิกพรางตัวทำงานอยู่ (แบตเตอรี่ {{battery}}%{{charging}})",
     "coverTrafficPaused": "หยุดทราฟฟิกพรางตัวเพื่อประหยัดแบตเตอรี่ชั่วคราว ({{battery}}%)",
-    "chargingSuffix": ", กำลังชาร์จ"
+    "chargingSuffix": ", กำลังชาร์จ",
+    "backupNow": "สำรองข้อมูลตอนนี้"
   },
   "profile": {
     "title": "โปรไฟล์",
@@ -975,7 +976,23 @@
     "scanToAdd": "สแกนเพื่อเพิ่ม {{nickname}} ในรายชื่อติดต่อ",
     "qrHeading": "QR code ของ {{name}}",
     "phoneRevealHint": "ดับเบิลคลิกเพื่อแสดงหมายเลข",
-    "phoneHideHint": "ดับเบิลคลิกเพื่อซ่อนหมายเลข"
+    "phoneHideHint": "ดับเบิลคลิกเพื่อซ่อนหมายเลข",
+    "deviceLinkScanHint": "สแกน QR นี้บนอุปกรณ์ใหม่หรือป้อนรหัส:",
+    "deviceLinkSendLink": "หรือส่งลิงก์นี้ไปยังอุปกรณ์ใหม่:",
+    "deviceLinkPasteReply": "จากนั้นวางรหัสตอบกลับที่แสดงบนอุปกรณ์ใหม่",
+    "deviceLinkComplete": "เสร็จสิ้นการเชื่อมต่อ",
+    "deviceLinkHandshakeCompleteOne": "จับคู่สำเร็จ — เชื่อมต่อแล้ว 1 อุปกรณ์",
+    "deviceLinkHandshakeCompleteMany": "จับคู่สำเร็จ — เชื่อมต่อแล้ว {{count}} อุปกรณ์",
+    "deviceLinkTransferringHistory": "กำลังถ่ายโอนประวัติที่เข้ารหัส…",
+    "deviceLinkHistorySynced": "ซิงค์ประวัติแล้ว ({{chats}} แชต, {{messages}} ข้อความ)",
+    "deviceLinkCaptureQr": "จับภาพ QR",
+    "deviceLinkPastePrimaryLink": "หรือวางลิงก์ที่แสดงบนอุปกรณ์หลักของคุณ:",
+    "deviceLinkCreateReply": "สร้างรหัสตอบกลับ",
+    "deviceLinkPasteReplyPrimary": "วางรหัสตอบกลับนี้บนอุปกรณ์หลักเพื่อสิ้นสุดการเชื่อมต่อ:",
+    "deviceLinkReplyCopied": "คัดลอกรหัสตอบกลับแล้ว",
+    "deviceLinkCopyReplyManually": "คัดลอกรหัสตอบกลับด้วยตนเอง",
+    "deviceLinkCopyReply": "คัดลอกรหัสตอบกลับ",
+    "deviceLinkSyncHistory": "ซิงค์ประวัติการสนทนา"
   },
   "stories": {
     "title": "สตอรี่",
@@ -1860,7 +1877,8 @@
   },
   "video": {
     "packetLoss": "แพ็กเก็ตสูญหาย: {{value}}%",
-    "filter": "ตัวกรอง: {{value}}"
+    "filter": "ตัวกรอง: {{value}}",
+    "sharing": "กำลังแชร์หน้าจอ"
   },
   "audio": {
     "clickToSeek": "คลิกเพื่อเลื่อนไปยังตำแหน่ง",
