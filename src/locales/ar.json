@@ -1237,7 +1237,8 @@
     "reactionAdded": "تمت إضافة التفاعل {{emoji}}",
     "messageScheduled": "تمت جدولة الرسالة ({{time}})",
     "translatedTo": "تمت الترجمة إلى {{language}}",
-    "downloadStarted": "بدأ التنزيل"
+    "downloadStarted": "بدأ التنزيل",
+    "threadMessageFrom": "رسالة في سلسلة المحادثة من {{name}}"
   },
   "analytics": {
     "title": "لوحة التحليلات",
@@ -1698,7 +1699,8 @@
     "harassment": "مضايقة",
     "illegalContent": "محتوى غير قانوني",
     "messages": "رسائل",
-    "sticker": "ملصق"
+    "sticker": "ملصق",
+    "unknown": "غير معروف"
   },
   "meshMap": {
     "title": "خريطة مِش",
