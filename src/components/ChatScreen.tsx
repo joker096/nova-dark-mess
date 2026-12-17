@@ -1653,7 +1653,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const [groupCallStatus, setGroupCallStatus] = useState<GroupCallStatus>('idle');
   const groupCallManagerRef = useRef<GroupCallManager | null>(null);
 
-  // {t('chat.pinnedMessages')} Carousel State
+  // Pinned Messages Carousel State
   const [isPinnedCarouselOpen, setIsPinnedCarouselOpen] = useState(false);
   const [isProtectionOpen, setIsProtectionOpen] = useState(false);
   const messagesScrollRef = useRef<HTMLDivElement | null>(null);
@@ -4251,7 +4251,7 @@ const longPressTimerRef = useRef<number | null>(null);
                   <Pin className="w-3 h-3 fill-current" />
                 </div>
                 <span className="text-xs font-bold text-[var(--nova-text-primary)] tracking-wide">
-                  Pinned Messages
+                  {t('chat.pinnedMessages')}
                 </span>
                 {pinnedMessages.length > 0 && (
                   <span className="text-[11px] text-[var(--nova-text-muted)] px-1.5 py-0.2 rounded-full bg-[var(--nova-overlay-weak)] font-mono">
