@@ -364,7 +364,9 @@
     "noGifsCategory": "No GIFs in this category",
     "configureGiphy": "Configure Giphy API Key",
     "configureTenor": "Configure Tenor API Key",
-    "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)"
+    "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)",
+    "clearSearch": "Очистити пошук стікерів",
+    "clearGifSearch": "Очистити пошук GIF"
   },
   "poll": {
     "title": "Опитування",
@@ -1142,7 +1144,11 @@
     "viewAvatar": "Переглянути фото профілю",
     "noFiles": "Немає спільних файлів",
     "noLinks": "Немає спільних посилань",
-    "noVoice": "Немає голосових повідомлень"
+    "noVoice": "Немає голосових повідомлень",
+    "qrCode": "QR-код",
+    "qrUnavailable": "QR-код недоступний. Закрийте вікно й спробуйте ще раз.",
+    "scanToAdd": "Скануйте код, щоб додати {{nickname}} до контактів",
+    "qrHeading": "QR-код користувача {{name}}"
   },
   "stories": {
     "title": "Сторіз",
@@ -1366,7 +1372,11 @@
     "openDirectChat": "Відкрити особистий чат",
     "fileUnavailableOnDevice": "Файл недоступний на цьому пристрої",
     "jumpToLatest": "Перейти до останнього повідомлення",
-    "clickToJump": "Натисніть, щоб перейти"
+    "clickToJump": "Натисніть, щоб перейти",
+    "insertEmoji": "Вставити {{emoji}}",
+    "selectionActions": "Дії з виділеним текстом",
+    "messagesSelected": "Вибрано повідомлень: {{count}}",
+    "tapMessagesToSelect": "Натисніть повідомлення, щоб вибрати або скасувати вибір"
   },
   "chats": {
     "joinRequestNotice": "{{who}} просить долучитися",
