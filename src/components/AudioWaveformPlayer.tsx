@@ -14,7 +14,6 @@ interface AudioWaveformPlayerProps {
 }
 
 export const AudioWaveformPlayer: React.FC<AudioWaveformPlayerProps> = ({
-  const { t } = useLanguage();
   voiceNote,
   isMe = false,
   compact = false,
@@ -23,6 +22,7 @@ export const AudioWaveformPlayer: React.FC<AudioWaveformPlayerProps> = ({
   accentColor = '#ff4e18',
   showSpeedButton = true,
 }) => {
+  const { t } = useLanguage();
   const [isPlaying, setIsPlaying] = useState(autoPlayOnMount);
   const [currentTime, setCurrentTime] = useState(0);
   const [playbackSpeed, setPlaybackSpeed] = useState<1 | 1.5 | 2>(1);
