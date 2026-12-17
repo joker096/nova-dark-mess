@@ -29,7 +29,7 @@ describe('Movie Catalog translated copy quality', () => {
   it('does not contain mixed Chinese characters or unrelated Thai words in translated cards', () => {
     for (let id = 1; id <= 15; id += 1) {
       const thai = getCopy(id, 'th');
-      expect(`${thai.title} ${thai.description} ${thai.genre.join(' ')}`).not.toMatch(/[\\u4e00-\\u9fff]|หนังโป๊/);
+      expect(`${thai.title} ${thai.description} ${thai.genre.join(' ')}`).not.toMatch(/[\u4e00-\u9fff]|หนังโป๊/);
     }
   });
 
@@ -37,15 +37,15 @@ describe('Movie Catalog translated copy quality', () => {
     for (let id = 1; id <= 15; id += 1) {
       const vietnamese = getCopy(id, 'vi');
       const arabic = getCopy(id, 'ar');
-      expect(`${vietnamese.title} ${vietnamese.description} ${vietnamese.genre.join(' ')}`).not.toMatch(/[\\u4e00-\\u9fff]/);
-      expect(`${arabic.title} ${arabic.description} ${arabic.genre.join(' ')}`).not.toMatch(/[\\u4e00-\\u9fff]/);
+      expect(`${vietnamese.title} ${vietnamese.description} ${vietnamese.genre.join(' ')}`).not.toMatch(/[\u4e00-\u9fff]/);
+      expect(`${arabic.title} ${arabic.description} ${arabic.genre.join(' ')}`).not.toMatch(/[\u4e00-\u9fff]/);
     }
   });
 
   it('keeps Turkish movie copy free of Cyrillic fragments and uses the correct Vietnamese drama genre', () => {
     for (let id = 1; id <= 15; id += 1) {
       const turkish = getCopy(id, 'tr');
-      expect(`${turkish.title} ${turkish.description} ${turkish.genre.join(' ')}`).not.toMatch(/[\\u0400-\\u04ff]/);
+      expect(`${turkish.title} ${turkish.description} ${turkish.genre.join(' ')}`).not.toMatch(/[\u0400-\u04ff]/);
     }
     expect(getCopy(6, 'vi').genre).toEqual(['Khoa học viễn tưởng', 'Chính kịch']);
     expect(getCopy(10, 'vi').genre).toEqual(['Hài hước', 'Chính kịch', 'Gia đình']);
