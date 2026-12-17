@@ -112,7 +112,8 @@
     "chooseFile": "Escolher arquivo de manifesto",
     "continueInstall": "Continuar instalação",
     "localDefaultName": "Bot local",
-    "commands": "Comandos do bot"
+    "commands": "Comandos do bot",
+    "savePermissions": "Salvar permissões"
   },
   "moderation": {
     "title": "Moderação e apelações",
