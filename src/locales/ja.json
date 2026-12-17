@@ -1185,7 +1185,8 @@
     "errorOptionsRequired": "少なくとも 2 つのオプションを入力してください",
     "errorSelectCorrectOption": "クイズの正しい答えを選択してください",
     "votesCount_one": "{{count}}票",
-    "votesCount_other": "{{count}} 票"
+    "votesCount_other": "{{count}} 票",
+    "dismissError": "エラーを閉じる"
   },
   "location": {
     "shareTitle": "位置情報を共有する",
@@ -1365,7 +1366,28 @@
     "now": "今",
     "later": "スケジュール",
     "time": "時間",
-    "futureTime": "将来の時間を選択してください"
+    "futureTime": "将来の時間を選択してください",
+    "description": "選択した時刻に自動送信します",
+    "messagePreview": "メッセージのプレビュー",
+    "voiceMessage": "ボイスメッセージ",
+    "chooseDeliveryTime": "送信時刻を選択",
+    "in5Seconds": "5秒後",
+    "demo": "デモ",
+    "quickDeliveryTest": "クイック送信テスト",
+    "in15Minutes": "15分後",
+    "shortDelay": "短い遅延",
+    "tonightAt": "今夜 21:00",
+    "eveningReminder": "夜のリマインダー",
+    "tomorrowAt": "明日 09:00",
+    "morningFollowUp": "朝のフォローアップ",
+    "customDateTime": "日時を指定",
+    "date": "日付",
+    "scheduleMessage": "メッセージを予約",
+    "in5SecondsLabel": "5秒後",
+    "in15MinutesLabel": "15分後",
+    "tonightLabel": "今夜 21:00",
+    "tomorrowLabel": "明日 09:00",
+    "atTime": "{{date}} {{time}}"
   },
   "chats": {
     "joinRequestNotice": "{{who}} が参加したいです",
@@ -1733,5 +1755,12 @@
     "previous": "前のメディア",
     "next": "次のメディア",
     "viewInChat": "チャットで表示"
+  },
+  "navigation": {
+    "primary": "メインナビゲーション"
+  },
+  "video": {
+    "packetLoss": "パケット損失: {{value}}%",
+    "filter": "フィルター: {{value}}"
   }
 }
