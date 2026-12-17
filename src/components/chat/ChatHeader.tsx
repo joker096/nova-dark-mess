@@ -277,13 +277,13 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                   type="button"
                   data-testid="chat-search-compact-options"
                   onClick={() => setIsCompactSearchMenuOpen((open) => !open)}
-                  className="h-11 w-11 min-h-11 min-w-11 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] md:h-9 md:w-9 md:min-h-0 md:min-w-0 text-[var(--nova-text-secondary)] flex items-center justify-center transition hover:text-[var(--nova-text-primary)] active:scale-95"
+                  className="group inline-flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-xl bg-transparent md:h-9 md:w-9 md:min-h-0 md:min-w-0"
                   aria-label={t('common.more')}
                   aria-haspopup="true"
                   aria-expanded={isCompactSearchMenuOpen}
                   title={t('common.more')}
                 >
-                  <MoreHorizontal className="w-4 h-4" />
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] text-[var(--nova-text-secondary)] transition group-hover:text-[var(--nova-text-primary)]"><MoreHorizontal className="w-4 h-4" /></span>
                 </button>
                 {isCompactSearchMenuOpen && (
                   <div

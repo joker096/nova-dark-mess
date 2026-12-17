@@ -1679,10 +1679,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <button
                       type="button"
                       onClick={() => removeRelay(relay.id)}
-                      className="flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full border border-[var(--nova-border-subtle)] text-[var(--nova-text-muted)] sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0 hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-weak)] transition"
+                      className="group flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
                       aria-label={t('settings.removeRelay')}
                     >
-                      <X className="w-3 h-3" />
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[var(--nova-border-subtle)] text-[var(--nova-text-muted)] transition group-hover:text-[var(--nova-text-primary)] group-hover:bg-[var(--nova-overlay-weak)]"><X className="w-3 h-3" /></span>
                     </button>
                   </div>
                 ))}
@@ -1750,10 +1750,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <button
                       type="button"
                       onClick={() => removeTurnServer(index)}
-                      className="flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full border border-[var(--nova-border-subtle)] text-[var(--nova-text-muted)] sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0 hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-weak)] transition"
+                      className="group flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
                       aria-label={t('settings.removeTurnServer')}
                     >
-                      <X className="w-3 h-3" />
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[var(--nova-border-subtle)] text-[var(--nova-text-muted)] transition group-hover:text-[var(--nova-text-primary)] group-hover:bg-[var(--nova-overlay-weak)]"><X className="w-3 h-3" /></span>
                     </button>
                   </div>
                 ))}
@@ -2187,13 +2187,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         type="button"
                         onClick={() => setPinLength(length)}
                         aria-pressed={pinLength === length}
-                        className={`h-11 w-11 min-h-11 min-w-11 sm:h-8 sm:w-10 sm:min-h-0 sm:min-w-0 rounded-lg text-[11px] font-semibold transition cursor-pointer ${
+                        className="inline-flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-lg bg-transparent sm:h-6 sm:w-8 sm:min-h-0 sm:min-w-0 cursor-pointer"
+                      >
+                        <span className={`flex h-6 w-8 items-center justify-center rounded-lg text-[11px] font-semibold transition ${
                           pinLength === length
                             ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)]'
                             : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
-                        }`}
-                      >
-                        {length}
+                        }`}>{length}</span>
                       </button>
                     ))}
                   </div>
@@ -2916,18 +2916,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                               <button
                                 type="button"
                                 onClick={() => toggleBot(bot.manifest.id, !bot.enabled)}
-                                className="flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full border border-[var(--nova-border-subtle)] transition cursor-pointer active:scale-95 sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
+                                className="group flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer active:scale-95 sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
                                 title={bot.enabled ? t('bot.disable') : t('bot.enable')}
                               >
-                                {bot.enabled ? <Ban className="w-3 h-3 text-red-400" /> : <Check className="w-3 h-3 text-emerald-400" />}
+                                <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[var(--nova-border-subtle)] transition group-hover:bg-[var(--nova-overlay-weak)]">{bot.enabled ? <Ban className="w-3 h-3 text-red-400" /> : <Check className="w-3 h-3 text-emerald-400" />}</span>
                               </button>
                               <button
                                 type="button"
                                 onClick={() => uninstallBot(bot.manifest.id)}
-                                className="flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full border border-[var(--nova-border-subtle)] transition cursor-pointer active:scale-95 text-red-400 hover:text-red-300 sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
+                                className="group flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer active:scale-95 text-red-400 hover:text-red-300 sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
                                 title={t('bot.revoke')}
                               >
-                                <X className="w-3 h-3" />
+                                <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[var(--nova-border-subtle)] transition group-hover:bg-[var(--nova-overlay-weak)]"><X className="w-3 h-3" /></span>
                               </button>
                             </>
                           )}

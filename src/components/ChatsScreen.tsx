@@ -1186,38 +1186,38 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                             <button
                               type="button"
                               onClick={(e) => { e.stopPropagation(); handlePinToggle(chat.id); resetSwipe(); }}
-                              className="w-10 h-10 min-w-[44px] min-h-[44px] rounded-full bg-amber-500/20 hover:bg-amber-500/30 flex items-center justify-center text-amber-400 transition cursor-pointer"
+                              className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer"
                               aria-label={pinnedChatIds.has(chat.id) ? t('common.unpin') : t('common.pin')}
                               title={pinnedChatIds.has(chat.id) ? 'Unpin' : 'Pin'}
                             >
-                              <Pin className={`w-4 h-4 ${pinnedChatIds.has(chat.id) ? 'fill-current' : ''}`} />
+                              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-500/20 text-amber-400 transition group-hover:bg-amber-500/30"><Pin className={`w-4 h-4 ${pinnedChatIds.has(chat.id) ? 'fill-current' : ''}`} /></span>
                             </button>
                             <button
                               type="button"
                               onClick={(e) => { e.stopPropagation(); handleArchiveToggle(chat.id); resetSwipe(); }}
-                              className="w-10 h-10 min-w-[44px] min-h-[44px] rounded-full bg-blue-500/20 hover:bg-blue-500/30 flex items-center justify-center text-blue-400 transition cursor-pointer"
+                              className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer"
                               aria-label={archivedChatIds.has(chat.id) ? t('actions.unarchive') : t('actions.archive')}
                               title={archivedChatIds.has(chat.id) ? 'Unarchive' : 'Archive'}
                             >
-                              <Archive className={`w-4 h-4 ${archivedChatIds.has(chat.id) ? 'rotate-180' : ''}`} />
+                              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-500/20 text-blue-400 transition group-hover:bg-blue-500/30"><Archive className={`w-4 h-4 ${archivedChatIds.has(chat.id) ? 'rotate-180' : ''}`} /></span>
                             </button>
                             <button
                               type="button"
                               onClick={(e) => { e.stopPropagation(); handleDeleteChat(chat.id); resetSwipe(); }}
-                              className="w-10 h-10 min-w-[44px] min-h-[44px] rounded-full bg-red-500/20 hover:bg-red-500/30 flex items-center justify-center text-red-400 transition cursor-pointer"
+                              className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer"
                               aria-label={t('common.delete', { defaultValue: 'Delete' })}
                               title="Delete"
                             >
-                              <Trash2 className="w-4 h-4" />
+                              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-red-500/20 text-red-400 transition group-hover:bg-red-500/30"><Trash2 className="w-4 h-4" /></span>
                             </button>
                             <button
                               type="button"
                               onClick={(e) => { e.stopPropagation(); handleMuteToggle(chat.id); resetSwipe(); }}
-                              className="w-10 h-10 min-w-[44px] min-h-[44px] rounded-full bg-gray-500/20 hover:bg-gray-500/30 flex items-center justify-center text-gray-400 transition cursor-pointer"
+                              className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer"
                               aria-label={t('common.mute', { defaultValue: 'Mute' })}
                               title="Mute"
                             >
-                              <VolumeX className="w-4 h-4" />
+                              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-500/20 text-gray-400 transition group-hover:bg-gray-500/30"><VolumeX className="w-4 h-4" /></span>
                             </button>
                           </div>
 
@@ -1468,11 +1468,11 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                         setEditingFolder(folder);
                         setIsFolderModalOpen(true);
                       }}
-                      className="absolute -top-1 -right-1 flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] text-[var(--text-secondary)] hover:text-[var(--text-on-accent)] opacity-100 transition shadow-sm border border-[var(--border)] cursor-pointer sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0 sm:opacity-0 sm:group-hover:opacity-100"
+                      className="absolute -top-3 -right-3 z-10 group flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent border-0 shadow-none opacity-100 transition cursor-pointer sm:-top-1 sm:-right-1 sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0 sm:opacity-0 sm:group-hover:opacity-100"
                       aria-label={t('common.editFolder') ?? `Edit folder ${folder.name}`}
                       title={t('common.edit')}
                     >
-                      <Settings className="w-2.5 h-2.5" />
+                      <span className="flex h-4 w-4 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg-surface-2)] text-[var(--text-secondary)] transition group-hover:bg-[var(--nova-accent-color)] group-hover:text-[var(--text-on-accent)]"><Settings className="w-2.5 h-2.5" /></span>
                     </button>
                   )}
                 </div>
@@ -1630,38 +1630,38 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); handlePinToggle(chat.id); resetSwipe(); }}
-                      className="w-10 h-10 min-w-[44px] min-h-[44px] rounded-full bg-amber-500/20 hover:bg-amber-500/30 flex items-center justify-center text-amber-400 transition cursor-pointer"
+                      className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer"
                       aria-label={pinnedChatIds.has(chat.id) ? t('common.unpin') : t('common.pin')}
                       title={pinnedChatIds.has(chat.id) ? 'Unpin' : 'Pin'}
                     >
-                      <Pin className={`w-4 h-4 ${pinnedChatIds.has(chat.id) ? 'fill-current' : ''}`} />
+                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-500/20 text-amber-400 transition group-hover:bg-amber-500/30"><Pin className={`w-4 h-4 ${pinnedChatIds.has(chat.id) ? 'fill-current' : ''}`} /></span>
                     </button>
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); handleArchiveToggle(chat.id); resetSwipe(); }}
-                      className="w-10 h-10 min-w-[44px] min-h-[44px] rounded-full bg-blue-500/20 hover:bg-blue-500/30 flex items-center justify-center text-blue-400 transition cursor-pointer"
+                      className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer"
                       aria-label={archivedChatIds.has(chat.id) ? t('actions.unarchive') : t('actions.archive')}
                       title={archivedChatIds.has(chat.id) ? 'Unarchive' : 'Archive'}
                     >
-                      <Archive className={`w-4 h-4 ${archivedChatIds.has(chat.id) ? 'rotate-180' : ''}`} />
+                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-500/20 text-blue-400 transition group-hover:bg-blue-500/30"><Archive className={`w-4 h-4 ${archivedChatIds.has(chat.id) ? 'rotate-180' : ''}`} /></span>
                     </button>
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); resetSwipe(); }}
-                      className="w-10 h-10 min-w-[44px] min-h-[44px] rounded-full bg-red-500/20 hover:bg-red-500/30 flex items-center justify-center text-red-400 transition cursor-pointer"
+                      className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer"
                       aria-label={t('common.delete', { defaultValue: 'Delete' })}
                       title="Delete"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-red-500/20 text-red-400 transition group-hover:bg-red-500/30"><Trash2 className="w-4 h-4" /></span>
                     </button>
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); resetSwipe(); }}
-                      className="w-10 h-10 min-w-[44px] min-h-[44px] rounded-full bg-gray-500/20 hover:bg-gray-500/30 flex items-center justify-center text-gray-400 transition cursor-pointer"
+                      className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer"
                       aria-label={t('common.mute', { defaultValue: 'Mute' })}
                       title="Mute"
                     >
-                      <VolumeX className="w-4 h-4" />
+                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-500/20 text-gray-400 transition group-hover:bg-gray-500/30"><VolumeX className="w-4 h-4" /></span>
                     </button>
                   </div>
 
@@ -1793,7 +1793,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                             e.stopPropagation();
                             handleArchiveToggle(chat.id);
                           }}
-                          className="flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0 text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] cursor-pointer"
+                          className="group flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full bg-transparent cursor-pointer sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
                           aria-label={
                             archivedChatIds.has(chat.id)
                               ? t('actions.unarchive', { defaultValue: 'Unarchive chat' })
@@ -1805,11 +1805,13 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                               : t('actions.archive', { defaultValue: 'Archive chat' })
                           }
                         >
-                          {archivedChatIds.has(chat.id) ? (
-                            <Archive className="w-3 h-3" />
-                          ) : (
-                            <Archive className="w-3 h-3 rotate-180" />
-                          )}
+                          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] transition group-hover:bg-[var(--nova-overlay-medium)] group-hover:text-[var(--nova-text-primary)]">
+                            {archivedChatIds.has(chat.id) ? (
+                              <Archive className="w-3 h-3" />
+                            ) : (
+                              <Archive className="w-3 h-3 rotate-180" />
+                            )}
+                          </span>
                         </button>
                         <button
                           type="button"
@@ -1817,7 +1819,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                             e.stopPropagation();
                             handlePinToggle(chat.id);
                           }}
-                          className="flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] sm:h-7 sm:w-7 sm:min-h-0 sm:min-w-0 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer shrink-0"
+                          className="group flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full bg-transparent cursor-pointer sm:h-7 sm:w-7 sm:min-h-0 sm:min-w-0"
                           aria-label={
                             pinnedChatIds.has(chat.id)
                               ? t('common.unpin', { defaultValue: 'Unpin' })
@@ -1829,7 +1831,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                               : t('actions.pin', { defaultValue: 'Pin chat' })
                           }
                         >
-                          <Pin className={`w-3 h-3 ${pinnedChatIds.has(chat.id) ? 'fill-[var(--nova-accent-color,#ff4e18)]' : ''}`} />
+                          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] transition group-hover:bg-[var(--nova-overlay-medium)] group-hover:text-[var(--nova-text-primary)]"><Pin className={`w-3 h-3 ${pinnedChatIds.has(chat.id) ? 'fill-[var(--nova-accent-color,#ff4e18)]' : ''}`} /></span>
                         </button>
                       </div>
                     </div>

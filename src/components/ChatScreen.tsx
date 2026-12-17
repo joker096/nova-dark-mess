@@ -4266,26 +4266,26 @@ const longPressTimerRef = useRef<number | null>(null);
                   <>
                     <button
                       onClick={handlePrevPin}
-                      className="h-11 w-11 min-h-11 min-w-11 sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                      className="group flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
                       title={t('common.previous')}
                     >
-                      <ChevronLeft className="w-3.5 h-3.5" />
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] transition group-hover:bg-[var(--nova-overlay-medium)] group-hover:text-[var(--nova-text-primary)]"><ChevronLeft className="w-3.5 h-3.5" /></span>
                     </button>
                     <button
                       onClick={handleNextPin}
-                      className="h-11 w-11 min-h-11 min-w-11 sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                      className="group flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
                       title={t('common.next')}
                     >
-                      <ChevronRight className="w-3.5 h-3.5" />
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] transition group-hover:bg-[var(--nova-overlay-medium)] group-hover:text-[var(--nova-text-primary)]"><ChevronRight className="w-3.5 h-3.5" /></span>
                     </button>
                   </>
                 )}
                 <button
                   onClick={() => setIsPinnedCarouselOpen(false)}
-                  className="h-11 w-11 min-h-11 min-w-11 sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer ml-1"
+                  className="group ml-1 flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
                   title={t('common.close')}
                 >
-                  <X className="w-3.5 h-3.5" />
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] transition group-hover:bg-[var(--nova-overlay-medium)] group-hover:text-[var(--nova-text-primary)]"><X className="w-3.5 h-3.5" /></span>
                 </button>
               </div>
             </div>
