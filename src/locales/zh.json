@@ -1439,7 +1439,10 @@
     "photos": "照片",
     "videos": "视频",
     "noResults": "未找到结果",
-    "quickActions": "快捷操作"
+    "quickActions": "快捷操作",
+    "spam": "垃圾信息",
+    "harassment": "骚扰",
+    "illegalContent": "非法内容"
   },
   "meshMap": {
     "title": "网格图",
