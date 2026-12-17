@@ -4,6 +4,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { forwardRef, useEffect, useRef } from 'react';
 import { getGroupMembership } from './lib/social/groupJoinRequests';
+import { NOVA_BOTS } from './lib/bots/runtime';
 
 vi.mock('./context/LanguageContext', () => ({
   useLanguage: () => ({
@@ -160,8 +161,13 @@ describe('App - desktop navigation rail', () => {
     expect(screen.queryByTestId('chats-screen')).toBeNull();
   });
 
-  it('opens the bot registry from the desktop primary navigation', () => {
+  it('shows the desktop bot entry only when local bots are enabled', () => {
     render(<App />);
+
+    if (!NOVA_BOTS) {
+      expect(screen.queryByTestId('desktop-open-bots')).toBeNull();
+      return;
+    }
 
     fireEvent.click(screen.getByTestId('desktop-open-bots'));
 

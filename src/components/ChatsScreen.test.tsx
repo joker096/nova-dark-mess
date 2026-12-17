@@ -154,7 +154,8 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
 
     const actions = screen.getByTestId('chats-header-actions');
     const buttons = actions.querySelectorAll('button');
-    expect(buttons).toHaveLength(1);
+    expect(buttons).toHaveLength(2);
+    expect(screen.getByTestId('chats-help-button')).toBeTruthy();
     expect(screen.getByTestId('chats-new-chat-button')).toBeTruthy();
     expect(screen.queryByTestId('open-premium')).toBeNull();
     expect(screen.queryByRole('button', { name: 'common.contacts' })).toBeNull();
@@ -201,25 +202,30 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     expect(onOpenFolders).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps the contacts action inside the new conversation flow, not the header', () => {
+  it('keeps contact creation inside the new conversation flow, not the header', () => {
     const onOpenAnonymous = vi.fn();
     renderChats({ onOpenAnonymous });
 
     expect(screen.queryByRole('button', { name: 'common.contacts' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'chats.newChat' }));
-    fireEvent.click(screen.getByRole('button', { name: 'contact.shareTitle' }));
-    expect(onOpenAnonymous).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('dialog', { name: 'chat.newConversation' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'gettingStarted.addContact' }));
+
+    expect(screen.getByTestId('direct-chat-invite-input')).toBeTruthy();
+    expect(onOpenAnonymous).not.toHaveBeenCalled();
   });
 
-  it('offers an invite-based add-contact action in the new conversation dialog', () => {
+  it('offers a Nova ID or invite-link entry in the new conversation dialog', () => {
     const onOpenAnonymous = vi.fn();
     renderChats({ onOpenAnonymous });
 
     fireEvent.click(screen.getByRole('button', { name: 'chats.newChat' }));
     expect(screen.getByRole('dialog', { name: 'chat.newConversation' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'contact.shareTitle' }));
+    fireEvent.click(screen.getByRole('button', { name: 'gettingStarted.addContact' }));
 
-    expect(onOpenAnonymous).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('direct-chat-invite-input')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'gettingStarted.openPersonalChat' })).toBeDisabled();
+    expect(onOpenAnonymous).not.toHaveBeenCalled();
   });
 
   it('closes the new conversation dialog on Escape', () => {
@@ -537,10 +543,10 @@ describe('ChatsScreen - personal P2P invite entry', () => {
     renderChats({ onOpenAnonymous });
 
     fireEvent.click(screen.getByRole('button', { name: 'chats.newChat' }));
-    fireEvent.click(screen.getByRole('button', { name: 'chat.addByFingerprint' }));
+    fireEvent.click(screen.getByTestId('new-conversation-add-direct'));
 
     expect(screen.getByTestId('direct-chat-invite-input')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'contact.shareTitle' })).toBeNull();
+    expect(screen.queryByTestId('new-conversation-add-direct')).toBeNull();
     expect(onOpenAnonymous).not.toHaveBeenCalled();
   });
 });

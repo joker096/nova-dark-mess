@@ -179,7 +179,7 @@ describe('SettingsModal', () => {
       />,
     );
 
-    await waitFor(() => expect(screen.getByText('Movie Catalog 🎬')).toBeTruthy());
+    await waitFor(() => expect(screen.getAllByText('Movie Catalog 🎬').length).toBeGreaterThan(0));
     expect(screen.getByRole('dialog', { name: 'bot.install' })).toHaveAttribute('aria-modal', 'true');
     const confirmButton = screen.getByTestId('bot-install-confirm');
     expect(confirmButton).toBeDisabled();

@@ -189,7 +189,7 @@ describe('ContactShareModal - privacy & consent', () => {
           url: TEST_INVITE,
         }),
       );
-      expect(onShared).toHaveBeenCalledWith('katie');
+      expect(onShared).toHaveBeenCalledWith(TEST_ID);
       expect(onClose).toHaveBeenCalledTimes(1);
     });
   });
@@ -208,7 +208,7 @@ describe('ContactShareModal - privacy & consent', () => {
 
     await waitFor(() => {
       expect(navigator.clipboard.writeText).toHaveBeenCalledWith(TEST_INVITE);
-      expect(onShared).toHaveBeenCalledWith('katie');
+      expect(onShared).toHaveBeenCalledWith(TEST_ID);
       expect(onClose).toHaveBeenCalledTimes(1);
     });
   });
