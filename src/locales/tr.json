@@ -194,7 +194,8 @@
     "howStep2": "Bir moderatör bunu inceler; acil vakalara öncelik verilmektedir.",
     "howStep3": "Bir yaptırıma, e-posta olmadan, uygulamada bir kez itiraz edebilirsiniz.",
     "noIdentityNote": "Mess&Anger, denetleme için asla telefon, e-posta veya kimlik istemez. Yaptırımlar, tüzel kimliğe değil, takma adlı anahtara uygulanır.",
-    "footer": "Uçtan uca şifrelenmiş sohbetler asla taranmaz."
+    "footer": "Uçtan uca şifrelenmiş sohbetler asla taranmaz.",
+    "appealClosedBody": "Bu durum için itiraz süresi sona erdi."
   },
   "ads": {
     "label": "Reklam",
@@ -1160,7 +1161,10 @@
     "sendNow": "Şimdi gönder",
     "sentScheduledNow": "Planlanan mesaj şimdi gönderildi",
     "scheduledMessagesCancelled": "Planlanan mesajlar iptal edildi",
-    "replyCancelled": "Yanıt iptal edildi"
+    "replyCancelled": "Yanıt iptal edildi",
+    "noThreadMessages": "Bu başlıkta henüz mesaj yok",
+    "noThreadMessagesDesc": "Yanıt olarak gönderilen mesajlar burada görünür",
+    "threadMessages": "Konu mesajları"
   },
   "analytics": {
     "title": "Analitik Paneli",
@@ -1377,7 +1381,14 @@
     "demote": "Demote",
     "addAdmin": "Add",
     "addAdminPlaceholder": "User ID or @username",
-    "subscribersCompact": "{{value}} abone"
+    "subscribersCompact": "{{value}} abone",
+    "postPinned": "Gönderi sabitlendi",
+    "postUnpinned": "Gönderinin sabitlemesi kaldırıldı",
+    "replyPreviewTitle": "Gönderiye yanıt",
+    "replyingTo": "Şuna yanıt:",
+    "post": "gönderi",
+    "adminDemoted": "Kanal yöneticisi kaldırıldı",
+    "adminAdded": "Kanal yöneticisi eklendi"
   },
   "chats": {
     "joinRequestNotice": "{{who}} katılmak istiyor",
@@ -1575,7 +1586,9 @@
     "quickActions": "Hızlı işlemler",
     "spam": "Spam",
     "harassment": "Taciz",
-    "illegalContent": "Yasa dışı içerik"
+    "illegalContent": "Yasa dışı içerik",
+    "messages": "mesajlar",
+    "sticker": "çıkartma"
   },
   "meshMap": {
     "title": "Mesh Haritası",
