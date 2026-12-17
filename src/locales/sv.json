@@ -1208,7 +1208,10 @@
     "configureTenor": "Konfigurera Tenor API-nyckel",
     "apiKeyPlaceholder": "Ange API-nyckel (hämta från developers.giphy.com)",
     "clearSearch": "Rensa sökning efter klistermärken",
-    "clearGifSearch": "Rensa GIF-sökning"
+    "clearGifSearch": "Rensa GIF-sökning",
+    "sizeSmall": "Små klistermärken",
+    "sizeMedium": "Medelstora klistermärken",
+    "sizeLarge": "Stora klistermärken"
   },
   "poll": {
     "title": "Omröstning",
@@ -1796,7 +1799,16 @@
     "documentSelected": "{{count}} dokument valt",
     "noFilesSelected": "Inga filer valda",
     "attach": "Bifoga",
-    "send": "Skicka"
+    "send": "Skicka",
+    "videoPrepareFailed": "Det gick inte att förbereda videon. Försök med en annan fil.",
+    "imageReadFailed": "Det gick inte att läsa bilden. Försök med en annan fil.",
+    "uploadedImage": "Uppladdad bild",
+    "justNow": "Just nu",
+    "sampleDateToday": "I dag, {{time}}",
+    "sampleDateYesterday": "I går, {{time}}",
+    "sampleDateOct28": "28 okt",
+    "sampleDateOct24": "24 okt",
+    "sampleDateOct20": "20 okt"
   },
   "linkPreview": {
     "remove": "Ta bort länkförhandsvisning"

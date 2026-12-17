@@ -356,7 +356,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
               onClick={() => updatePrefs({ stickerSize: option.value })}
               className={segButtonClass(stickerSize === option.value)}
               aria-pressed={stickerSize === option.value}
-              title={t(`stickers.size.${option.value}`, `Sticker size ${option.label}`)}
+              title={t(option.value === 'sm' ? 'stickers.sizeSmall' : option.value === 'md' ? 'stickers.sizeMedium' : 'stickers.sizeLarge')}
             >
               {option.label}
             </button>

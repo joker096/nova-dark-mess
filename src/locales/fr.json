@@ -1208,7 +1208,10 @@
     "configureTenor": "Configure Tenor API Key",
     "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)",
     "clearSearch": "Effacer la recherche de stickers",
-    "clearGifSearch": "Effacer la recherche de GIF"
+    "clearGifSearch": "Effacer la recherche de GIF",
+    "sizeSmall": "Petits autocollants",
+    "sizeMedium": "Autocollants moyens",
+    "sizeLarge": "Grands autocollants"
   },
   "poll": {
     "title": "Sondage",
@@ -1796,7 +1799,16 @@
     "documentSelected": "{{count}} document sélectionné",
     "noFilesSelected": "Aucun fichier sélectionné",
     "attach": "Joindre",
-    "send": "Envoyer"
+    "send": "Envoyer",
+    "videoPrepareFailed": "Impossible de préparer la vidéo. Essayez un autre fichier.",
+    "imageReadFailed": "Impossible de lire l’image. Essayez un autre fichier.",
+    "uploadedImage": "Image importée",
+    "justNow": "À l’instant",
+    "sampleDateToday": "Aujourd’hui, {{time}}",
+    "sampleDateYesterday": "Hier, {{time}}",
+    "sampleDateOct28": "28 oct.",
+    "sampleDateOct24": "24 oct.",
+    "sampleDateOct20": "20 oct."
   },
   "linkPreview": {
     "remove": "Supprimer l’aperçu du lien"

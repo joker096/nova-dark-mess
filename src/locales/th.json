@@ -333,7 +333,10 @@
     "configureTenor": "ตั้งค่าคีย์ API ของ Tenor",
     "apiKeyPlaceholder": "ป้อนคีย์ API (รับได้จาก developers.giphy.com)",
     "clearSearch": "ล้างการค้นหาสติกเกอร์",
-    "clearGifSearch": "ล้างการค้นหา GIF"
+    "clearGifSearch": "ล้างการค้นหา GIF",
+    "sizeSmall": "สติกเกอร์ขนาดเล็ก",
+    "sizeMedium": "สติกเกอร์ขนาดกลาง",
+    "sizeLarge": "สติกเกอร์ขนาดใหญ่"
   },
   "poll": {
     "title": "โพล",
@@ -1796,7 +1799,16 @@
     "documentSelected": "เลือกเอกสารแล้ว {{count}} รายการ",
     "noFilesSelected": "ยังไม่ได้เลือกไฟล์",
     "attach": "แนบ",
-    "send": "ส่ง"
+    "send": "ส่ง",
+    "videoPrepareFailed": "เตรียมวิดีโอไม่ได้ โปรดลองใช้ไฟล์อื่น",
+    "imageReadFailed": "อ่านรูปภาพไม่ได้ โปรดลองใช้ไฟล์อื่น",
+    "uploadedImage": "รูปภาพที่อัปโหลด",
+    "justNow": "เมื่อสักครู่",
+    "sampleDateToday": "วันนี้ {{time}}",
+    "sampleDateYesterday": "เมื่อวาน {{time}}",
+    "sampleDateOct28": "28 ต.ค.",
+    "sampleDateOct24": "24 ต.ค.",
+    "sampleDateOct20": "20 ต.ค."
   },
   "linkPreview": {
     "remove": "นำตัวอย่างลิงก์ออก"

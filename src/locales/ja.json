@@ -1208,7 +1208,10 @@
     "configureTenor": "Configure Tenor API Key",
     "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)",
     "clearSearch": "ステッカー検索をクリア",
-    "clearGifSearch": "GIF検索をクリア"
+    "clearGifSearch": "GIF検索をクリア",
+    "sizeSmall": "小さいステッカー",
+    "sizeMedium": "中サイズのステッカー",
+    "sizeLarge": "大きいステッカー"
   },
   "poll": {
     "title": "投票",
@@ -1796,7 +1799,16 @@
     "documentSelected": "ドキュメントを {{count}} 件選択",
     "noFilesSelected": "ファイルが選択されていません",
     "attach": "添付",
-    "send": "送信"
+    "send": "送信",
+    "videoPrepareFailed": "動画を準備できませんでした。別のファイルをお試しください。",
+    "imageReadFailed": "画像を読み込めませんでした。別のファイルをお試しください。",
+    "uploadedImage": "アップロードした画像",
+    "justNow": "たった今",
+    "sampleDateToday": "今日 {{time}}",
+    "sampleDateYesterday": "昨日 {{time}}",
+    "sampleDateOct28": "10月28日",
+    "sampleDateOct24": "10月24日",
+    "sampleDateOct20": "10月20日"
   },
   "linkPreview": {
     "remove": "リンクプレビューを削除"

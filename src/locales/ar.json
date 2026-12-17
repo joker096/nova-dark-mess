@@ -333,7 +333,10 @@
     "configureTenor": "Configure Tenor API Key",
     "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)",
     "clearSearch": "مسح البحث عن الملصقات",
-    "clearGifSearch": "مسح البحث عن صور GIF"
+    "clearGifSearch": "مسح البحث عن صور GIF",
+    "sizeSmall": "ملصقات صغيرة",
+    "sizeMedium": "ملصقات متوسطة",
+    "sizeLarge": "ملصقات كبيرة"
   },
   "poll": {
     "title": "استطلاع",
@@ -1808,7 +1811,16 @@
     "documentSelected": "تم اختيار {{count}} مستند",
     "noFilesSelected": "لم يتم اختيار ملفات",
     "attach": "إرفاق",
-    "send": "إرسال"
+    "send": "إرسال",
+    "videoPrepareFailed": "تعذّر تجهيز الفيديو. جرّب ملفًا آخر.",
+    "imageReadFailed": "تعذّرت قراءة الصورة. جرّب ملفًا آخر.",
+    "uploadedImage": "صورة تم تحميلها",
+    "justNow": "الآن",
+    "sampleDateToday": "اليوم، {{time}}",
+    "sampleDateYesterday": "أمس، {{time}}",
+    "sampleDateOct28": "28 أكتوبر",
+    "sampleDateOct24": "24 أكتوبر",
+    "sampleDateOct20": "20 أكتوبر"
   },
   "linkPreview": {
     "remove": "إزالة معاينة الرابط"

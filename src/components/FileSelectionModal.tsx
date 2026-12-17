@@ -49,7 +49,8 @@ interface SimulatedDoc {
   name: string;
   size: string;
   type: 'pdf' | 'doc' | 'sheet' | 'zip' | 'other';
-  date: string;
+  dateKey: string;
+  dateParams?: Record<string, string>;
   file?: File;
 }
 
@@ -104,35 +105,37 @@ const SIMULATED_DOCS: SimulatedDoc[] = [
     name: 'Harrys_Bar_Reservation_Sunday.pdf',
     size: '1.2 MB',
     type: 'pdf',
-    date: 'Today, 14:20',
+    dateKey: 'fileSelection.sampleDateToday',
+    dateParams: { time: '14:20' },
   },
   {
     id: 'doc2',
     name: 'Summer_Trip_Schedule.pdf',
     size: '2.4 MB',
     type: 'pdf',
-    date: 'Yesterday, 19:45',
+    dateKey: 'fileSelection.sampleDateYesterday',
+    dateParams: { time: '19:45' },
   },
   {
     id: 'doc3',
     name: 'Kyiv_Sightseeing_Guide.docx',
     size: '860 KB',
     type: 'doc',
-    date: 'Oct 28',
+    dateKey: 'fileSelection.sampleDateOct28',
   },
   {
     id: 'doc4',
     name: 'Friends_Reunion_Budget.xlsx',
     size: '420 KB',
     type: 'sheet',
-    date: 'Oct 24',
+    dateKey: 'fileSelection.sampleDateOct24',
   },
   {
     id: 'doc5',
     name: 'Party_Playlist_Archive.zip',
     size: '18.5 MB',
     type: 'zip',
-    date: 'Oct 20',
+    dateKey: 'fileSelection.sampleDateOct20',
   },
 ];
 
@@ -183,7 +186,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
       // through unchanged.
       fileToUpload = file.type.startsWith('video/') ? await compressVideo(file) : file;
     } catch {
-      setUploadError('Не удалось подготовить видео. Попробуйте другой файл.');
+      setUploadError(t('fileSelection.videoPrepareFailed'));
       e.target.value = '';
       return;
     }
@@ -193,7 +196,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
       try {
         blobUrl = await readImageFile(fileToUpload);
       } catch {
-        setUploadError('Не удалось прочитать изображение. Попробуйте другой файл.');
+        setUploadError(t('fileSelection.imageReadFailed'));
         e.target.value = '';
         return;
       }
@@ -203,7 +206,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
         title: file.name,
         url: blobUrl,
         size: `${(fileToUpload.size / (1024 * 1024)).toFixed(1)} MB`,
-        dimensions: 'Uploaded Image',
+        dimensions: t('fileSelection.uploadedImage'),
         file: fileToUpload,
       });
       setActiveTab('images');
@@ -223,7 +226,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
         name: file.name,
         size: `${(file.size / (1024 * 1024)).toFixed(1)} MB`,
         type: docType,
-        date: 'Just now',
+        dateKey: 'fileSelection.justNow',
         file: fileToUpload,
       });
       setActiveTab('documents');
@@ -528,7 +531,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
                           {getDocTypeBadge(doc.type)}
                         </div>
                         <p className="text-[10.5px] text-[#868b98] mt-0.5">
-                          {doc.size} • {t('fileSelection.modified', { date: doc.date })}
+                          {doc.size} • {t('fileSelection.modified', { date: t(doc.dateKey, doc.dateParams) })}
                         </p>
                       </div>
                     </div>

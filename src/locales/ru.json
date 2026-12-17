@@ -368,7 +368,10 @@
     "configureTenor": "Настроить Tenor API Key",
     "apiKeyPlaceholder": "Введите API ключ (получить на developers.giphy.com)",
     "clearSearch": "Очистить поиск стикеров",
-    "clearGifSearch": "Очистить поиск GIF"
+    "clearGifSearch": "Очистить поиск GIF",
+    "sizeSmall": "Маленькие стикеры",
+    "sizeMedium": "Средние стикеры",
+    "sizeLarge": "Большие стикеры"
   },
   "poll": {
     "title": "Опрос",
@@ -1802,7 +1805,16 @@
     "documentSelected": "Выбран документ: {{count}}",
     "noFilesSelected": "Файлы не выбраны",
     "attach": "Прикрепить",
-    "send": "Отправить"
+    "send": "Отправить",
+    "videoPrepareFailed": "Не удалось подготовить видео. Попробуйте другой файл.",
+    "imageReadFailed": "Не удалось прочитать изображение. Попробуйте другой файл.",
+    "uploadedImage": "Загруженное изображение",
+    "justNow": "Только что",
+    "sampleDateToday": "Сегодня, {{time}}",
+    "sampleDateYesterday": "Вчера, {{time}}",
+    "sampleDateOct28": "28 окт.",
+    "sampleDateOct24": "24 окт.",
+    "sampleDateOct20": "20 окт."
   },
   "linkPreview": {
     "remove": "Удалить предпросмотр ссылки"

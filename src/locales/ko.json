@@ -1208,7 +1208,10 @@
     "configureTenor": "Tenor API 키 설정",
     "apiKeyPlaceholder": "API 키 입력 (developers.giphy.com에서 발급)",
     "clearSearch": "스티커 검색 지우기",
-    "clearGifSearch": "GIF 검색 지우기"
+    "clearGifSearch": "GIF 검색 지우기",
+    "sizeSmall": "작은 스티커",
+    "sizeMedium": "중간 스티커",
+    "sizeLarge": "큰 스티커"
   },
   "poll": {
     "title": "설문조사",
@@ -1796,7 +1799,16 @@
     "documentSelected": "문서 {{count}}개 선택됨",
     "noFilesSelected": "선택된 파일 없음",
     "attach": "첨부",
-    "send": "보내기"
+    "send": "보내기",
+    "videoPrepareFailed": "동영상을 준비할 수 없습니다. 다른 파일을 시도하세요.",
+    "imageReadFailed": "이미지를 읽을 수 없습니다. 다른 파일을 시도하세요.",
+    "uploadedImage": "업로드된 이미지",
+    "justNow": "방금 전",
+    "sampleDateToday": "오늘 {{time}}",
+    "sampleDateYesterday": "어제 {{time}}",
+    "sampleDateOct28": "10월 28일",
+    "sampleDateOct24": "10월 24일",
+    "sampleDateOct20": "10월 20일"
   },
   "linkPreview": {
     "remove": "링크 미리보기 제거"

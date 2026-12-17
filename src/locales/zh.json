@@ -1208,7 +1208,10 @@
     "configureTenor": "Configure Tenor API Key",
     "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)",
     "clearSearch": "清除贴纸搜索",
-    "clearGifSearch": "清除 GIF 搜索"
+    "clearGifSearch": "清除 GIF 搜索",
+    "sizeSmall": "小号贴纸",
+    "sizeMedium": "中号贴纸",
+    "sizeLarge": "大号贴纸"
   },
   "poll": {
     "title": "民意调查",
@@ -1796,7 +1799,16 @@
     "documentSelected": "已选择 {{count}} 个文档",
     "noFilesSelected": "未选择文件",
     "attach": "附加",
-    "send": "发送"
+    "send": "发送",
+    "videoPrepareFailed": "无法准备视频，请尝试其他文件。",
+    "imageReadFailed": "无法读取图片，请尝试其他文件。",
+    "uploadedImage": "已上传的图片",
+    "justNow": "刚刚",
+    "sampleDateToday": "今天 {{time}}",
+    "sampleDateYesterday": "昨天 {{time}}",
+    "sampleDateOct28": "10月28日",
+    "sampleDateOct24": "10月24日",
+    "sampleDateOct20": "10月20日"
   },
   "linkPreview": {
     "remove": "移除链接预览"

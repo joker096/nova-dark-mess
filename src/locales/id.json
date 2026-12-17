@@ -333,7 +333,10 @@
     "configureTenor": "Atur Kunci API Tenor",
     "apiKeyPlaceholder": "Masukkan kunci API (dapatkan dari developers.giphy.com)",
     "clearSearch": "Hapus pencarian stiker",
-    "clearGifSearch": "Hapus pencarian GIF"
+    "clearGifSearch": "Hapus pencarian GIF",
+    "sizeSmall": "Stiker kecil",
+    "sizeMedium": "Stiker sedang",
+    "sizeLarge": "Stiker besar"
   },
   "poll": {
     "title": "Polling",
@@ -1796,7 +1799,16 @@
     "documentSelected": "{{count}} dokumen dipilih",
     "noFilesSelected": "Belum ada file yang dipilih",
     "attach": "Lampirkan",
-    "send": "Kirim"
+    "send": "Kirim",
+    "videoPrepareFailed": "Video tidak dapat disiapkan. Coba file lain.",
+    "imageReadFailed": "Gambar tidak dapat dibaca. Coba file lain.",
+    "uploadedImage": "Gambar yang diunggah",
+    "justNow": "Baru saja",
+    "sampleDateToday": "Hari ini, {{time}}",
+    "sampleDateYesterday": "Kemarin, {{time}}",
+    "sampleDateOct28": "28 Okt",
+    "sampleDateOct24": "24 Okt",
+    "sampleDateOct20": "20 Okt"
   },
   "linkPreview": {
     "remove": "Hapus pratinjau tautan"

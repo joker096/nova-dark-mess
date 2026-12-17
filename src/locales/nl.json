@@ -1208,7 +1208,10 @@
     "configureTenor": "Tenor API-sleutel instellen",
     "apiKeyPlaceholder": "Voer API-sleutel in (verkrijgbaar via developers.giphy.com)",
     "clearSearch": "Stickerzoekopdracht wissen",
-    "clearGifSearch": "GIF-zoekopdracht wissen"
+    "clearGifSearch": "GIF-zoekopdracht wissen",
+    "sizeSmall": "Kleine stickers",
+    "sizeMedium": "Middelgrote stickers",
+    "sizeLarge": "Grote stickers"
   },
   "poll": {
     "title": "Opiniepeiling",
@@ -1796,7 +1799,16 @@
     "documentSelected": "{{count}} document geselecteerd",
     "noFilesSelected": "Geen bestanden geselecteerd",
     "attach": "Bijvoegen",
-    "send": "Verzenden"
+    "send": "Verzenden",
+    "videoPrepareFailed": "Video kan niet worden voorbereid. Probeer een ander bestand.",
+    "imageReadFailed": "Afbeelding kan niet worden gelezen. Probeer een ander bestand.",
+    "uploadedImage": "Geüploade afbeelding",
+    "justNow": "Zojuist",
+    "sampleDateToday": "Vandaag, {{time}}",
+    "sampleDateYesterday": "Gisteren, {{time}}",
+    "sampleDateOct28": "28 okt",
+    "sampleDateOct24": "24 okt",
+    "sampleDateOct20": "20 okt"
   },
   "linkPreview": {
     "remove": "Linkvoorbeeld verwijderen"

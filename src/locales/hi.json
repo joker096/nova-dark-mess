@@ -1208,7 +1208,10 @@
     "configureTenor": "Tenor API कुंजी सेट करें",
     "apiKeyPlaceholder": "API कुंजी दर्ज करें (developers.giphy.com से प्राप्त करें)",
     "clearSearch": "स्टिकर खोज साफ़ करें",
-    "clearGifSearch": "GIF खोज साफ़ करें"
+    "clearGifSearch": "GIF खोज साफ़ करें",
+    "sizeSmall": "छोटे स्टिकर",
+    "sizeMedium": "मध्यम स्टिकर",
+    "sizeLarge": "बड़े स्टिकर"
   },
   "poll": {
     "title": "मतदान",
@@ -1796,7 +1799,16 @@
     "documentSelected": "{{count}} दस्तावेज़ चुना गया",
     "noFilesSelected": "कोई फ़ाइल नहीं चुनी गई",
     "attach": "संलग्न करें",
-    "send": "भेजें"
+    "send": "भेजें",
+    "videoPrepareFailed": "वीडियो तैयार नहीं हो सका। कोई दूसरी फ़ाइल आज़माएँ।",
+    "imageReadFailed": "तस्वीर पढ़ी नहीं जा सकी। कोई दूसरी फ़ाइल आज़माएँ।",
+    "uploadedImage": "अपलोड की गई तस्वीर",
+    "justNow": "अभी-अभी",
+    "sampleDateToday": "आज, {{time}}",
+    "sampleDateYesterday": "कल, {{time}}",
+    "sampleDateOct28": "28 अक्टूबर",
+    "sampleDateOct24": "24 अक्टूबर",
+    "sampleDateOct20": "20 अक्टूबर"
   },
   "linkPreview": {
     "remove": "लिंक पूर्वावलोकन हटाएँ"

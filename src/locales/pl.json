@@ -1208,7 +1208,10 @@
     "configureTenor": "Skonfiguruj klucz API Tenor",
     "apiKeyPlaceholder": "Wpisz klucz API (uzyskaj go na developers.giphy.com)",
     "clearSearch": "Wyczyść wyszukiwanie naklejek",
-    "clearGifSearch": "Wyczyść wyszukiwanie GIF-ów"
+    "clearGifSearch": "Wyczyść wyszukiwanie GIF-ów",
+    "sizeSmall": "Małe naklejki",
+    "sizeMedium": "Średnie naklejki",
+    "sizeLarge": "Duże naklejki"
   },
   "poll": {
     "title": "Ankieta",
@@ -1796,7 +1799,16 @@
     "documentSelected": "Wybrano {{count}} dokument",
     "noFilesSelected": "Nie wybrano plików",
     "attach": "Dołącz",
-    "send": "Wyślij"
+    "send": "Wyślij",
+    "videoPrepareFailed": "Nie udało się przygotować wideo. Spróbuj innego pliku.",
+    "imageReadFailed": "Nie udało się odczytać obrazu. Spróbuj innego pliku.",
+    "uploadedImage": "Przesłany obraz",
+    "justNow": "Przed chwilą",
+    "sampleDateToday": "Dzisiaj, {{time}}",
+    "sampleDateYesterday": "Wczoraj, {{time}}",
+    "sampleDateOct28": "28 paź",
+    "sampleDateOct24": "24 paź",
+    "sampleDateOct20": "20 paź"
   },
   "linkPreview": {
     "remove": "Usuń podgląd linku"

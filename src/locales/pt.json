@@ -1208,7 +1208,10 @@
     "configureTenor": "Configurar chave de API do Tenor",
     "apiKeyPlaceholder": "Insira a chave de API (obtenha em developers.giphy.com)",
     "clearSearch": "Limpar busca de figurinhas",
-    "clearGifSearch": "Limpar busca de GIF"
+    "clearGifSearch": "Limpar busca de GIF",
+    "sizeSmall": "Figurinhas pequenas",
+    "sizeMedium": "Figurinhas médias",
+    "sizeLarge": "Figurinhas grandes"
   },
   "poll": {
     "title": "Enquete",
@@ -1796,7 +1799,16 @@
     "documentSelected": "{{count}} documento selecionado",
     "noFilesSelected": "Nenhum arquivo selecionado",
     "attach": "Anexar",
-    "send": "Enviar"
+    "send": "Enviar",
+    "videoPrepareFailed": "Não foi possível preparar o vídeo. Tente outro arquivo.",
+    "imageReadFailed": "Não foi possível ler a imagem. Tente outro arquivo.",
+    "uploadedImage": "Imagem enviada",
+    "justNow": "Agora mesmo",
+    "sampleDateToday": "Hoje, {{time}}",
+    "sampleDateYesterday": "Ontem, {{time}}",
+    "sampleDateOct28": "28 de out.",
+    "sampleDateOct24": "24 de out.",
+    "sampleDateOct20": "20 de out."
   },
   "linkPreview": {
     "remove": "Remover prévia do link"

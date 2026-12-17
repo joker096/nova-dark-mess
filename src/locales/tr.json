@@ -333,7 +333,10 @@
     "configureTenor": "Tenor API Anahtarını Yapılandır",
     "apiKeyPlaceholder": "API anahtarını girin (developers.giphy.com adresinden alın)",
     "clearSearch": "Çıkartma aramasını temizle",
-    "clearGifSearch": "GIF aramasını temizle"
+    "clearGifSearch": "GIF aramasını temizle",
+    "sizeSmall": "Küçük çıkartmalar",
+    "sizeMedium": "Orta boy çıkartmalar",
+    "sizeLarge": "Büyük çıkartmalar"
   },
   "poll": {
     "title": "Anket",
@@ -1796,7 +1799,16 @@
     "documentSelected": "{{count}} belge seçildi",
     "noFilesSelected": "Dosya seçilmedi",
     "attach": "Ekle",
-    "send": "Gönder"
+    "send": "Gönder",
+    "videoPrepareFailed": "Video hazırlanamadı. Başka bir dosya deneyin.",
+    "imageReadFailed": "Görsel okunamadı. Başka bir dosya deneyin.",
+    "uploadedImage": "Yüklenen görsel",
+    "justNow": "Az önce",
+    "sampleDateToday": "Bugün, {{time}}",
+    "sampleDateYesterday": "Dün, {{time}}",
+    "sampleDateOct28": "28 Eki",
+    "sampleDateOct24": "24 Eki",
+    "sampleDateOct20": "20 Eki"
   },
   "linkPreview": {
     "remove": "Bağlantı önizlemesini kaldır"

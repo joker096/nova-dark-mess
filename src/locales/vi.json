@@ -333,7 +333,10 @@
     "configureTenor": "Thiết lập khóa API Tenor",
     "apiKeyPlaceholder": "Nhập khóa API (lấy tại developers.giphy.com)",
     "clearSearch": "Xóa tìm kiếm nhãn dán",
-    "clearGifSearch": "Xóa tìm kiếm GIF"
+    "clearGifSearch": "Xóa tìm kiếm GIF",
+    "sizeSmall": "Nhãn dán nhỏ",
+    "sizeMedium": "Nhãn dán vừa",
+    "sizeLarge": "Nhãn dán lớn"
   },
   "poll": {
     "title": "Bình chọn",
@@ -1796,7 +1799,16 @@
     "documentSelected": "Đã chọn {{count}} tài liệu",
     "noFilesSelected": "Chưa chọn tệp nào",
     "attach": "Đính kèm",
-    "send": "Gửi"
+    "send": "Gửi",
+    "videoPrepareFailed": "Không thể chuẩn bị video. Hãy thử tệp khác.",
+    "imageReadFailed": "Không thể đọc hình ảnh. Hãy thử tệp khác.",
+    "uploadedImage": "Hình ảnh đã tải lên",
+    "justNow": "Vừa xong",
+    "sampleDateToday": "Hôm nay, {{time}}",
+    "sampleDateYesterday": "Hôm qua, {{time}}",
+    "sampleDateOct28": "28 thg 10",
+    "sampleDateOct24": "24 thg 10",
+    "sampleDateOct20": "20 thg 10"
   },
   "linkPreview": {
     "remove": "Xóa bản xem trước liên kết"

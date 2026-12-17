@@ -368,7 +368,10 @@
     "configureTenor": "Налаштувати ключ API Tenor",
     "apiKeyPlaceholder": "Введіть ключ API (отримайте на developers.giphy.com)",
     "clearSearch": "Очистити пошук стікерів",
-    "clearGifSearch": "Очистити пошук GIF"
+    "clearGifSearch": "Очистити пошук GIF",
+    "sizeSmall": "Малі наліпки",
+    "sizeMedium": "Середні наліпки",
+    "sizeLarge": "Великі наліпки"
   },
   "poll": {
     "title": "Опитування",
@@ -1802,7 +1805,16 @@
     "documentSelected": "Вибрано документ: {{count}}",
     "noFilesSelected": "Файли не вибрано",
     "attach": "Додати",
-    "send": "Надіслати"
+    "send": "Надіслати",
+    "videoPrepareFailed": "Не вдалося підготувати відео. Спробуйте інший файл.",
+    "imageReadFailed": "Не вдалося прочитати зображення. Спробуйте інший файл.",
+    "uploadedImage": "Завантажене зображення",
+    "justNow": "Щойно",
+    "sampleDateToday": "Сьогодні, {{time}}",
+    "sampleDateYesterday": "Учора, {{time}}",
+    "sampleDateOct28": "28 жовт.",
+    "sampleDateOct24": "24 жовт.",
+    "sampleDateOct20": "20 жовт."
   },
   "linkPreview": {
     "remove": "Видалити попередній перегляд посилання"

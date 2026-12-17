@@ -504,7 +504,10 @@
     "configureTenor": "Configure Tenor API Key",
     "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)",
     "clearSearch": "Clear sticker search",
-    "clearGifSearch": "Clear GIF search"
+    "clearGifSearch": "Clear GIF search",
+    "sizeSmall": "Small stickers",
+    "sizeMedium": "Medium stickers",
+    "sizeLarge": "Large stickers"
   },
   "contact": {
     "shareTitle": "Share contact",
@@ -1796,7 +1799,16 @@
     "documentSelected": "{{count}} document selected",
     "noFilesSelected": "No files selected",
     "attach": "Attach",
-    "send": "Send"
+    "send": "Send",
+    "videoPrepareFailed": "Could not prepare video. Try another file.",
+    "imageReadFailed": "Could not read image. Try another file.",
+    "uploadedImage": "Uploaded Image",
+    "justNow": "Just now",
+    "sampleDateToday": "Today, {{time}}",
+    "sampleDateYesterday": "Yesterday, {{time}}",
+    "sampleDateOct28": "Oct 28",
+    "sampleDateOct24": "Oct 24",
+    "sampleDateOct20": "Oct 20"
   },
   "linkPreview": {
     "remove": "Remove link preview"
