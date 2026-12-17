@@ -630,6 +630,14 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
 
   const totalResults = matchedChats.length + matchedMessages.length;
 
+  const botNavItem: ChatsMobileNavigationItem | null = onOpenBots ? {
+    key: 'bots',
+    label: t('bot.title'),
+    icon: Bot,
+    active: activeNavTab === 'bots',
+    onClick: onOpenBots,
+  } : null;
+
   const mobileNavItems: ChatsMobileNavigationItem[] = [
     {
       key: 'chats',
@@ -645,13 +653,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
       active: activeNavTab === 'channel',
       onClick: () => onOpenChannel?.(),
     },
-    {
-      key: 'bots',
-      label: t('bot.title'),
-      icon: Bot,
-      active: activeNavTab === 'bots',
-      onClick: onOpenBots,
-    },
+    ...(botNavItem ? [botNavItem] : []),
     {
       key: 'folders',
       label: t('folders'),
