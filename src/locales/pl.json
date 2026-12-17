@@ -558,7 +558,11 @@
     "vivid": "Żywy",
     "savedBrowser": "Zapisywane między sesjami przeglądarki",
     "resetDefault": "Przywróć domyślne",
-    "locked": "Zablokowane"
+    "locked": "Zablokowane",
+    "livePreview": "Podgląd na żywo",
+    "active": "Aktywna",
+    "sampleIncoming": "Świetnie, spotkajmy się o 19:00!",
+    "sampleOutgoing": "Umowa stoi! Do zobaczenia 🙌"
   },
   "settings": {
     "biometricUnlock": "Odblokowanie odciskiem palca",
