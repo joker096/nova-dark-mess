@@ -154,6 +154,8 @@ describe('SettingsModal', () => {
     );
 
     await waitFor(() => expect(screen.getByText('bot.availableTitle')).toBeTruthy());
+    expect(screen.getByRole('dialog', { name: 'bot.title' })).toHaveAttribute('aria-modal', 'true');
+    expect(screen.getByTestId('available-bot-movie_catalog')).toBeTruthy();
     expect(session.ensureReady).toHaveBeenCalledTimes(1);
     expect(onBotsOpenHandled).toHaveBeenCalledTimes(1);
     expect(screen.getByText('Movie Catalog 🎬')).toBeTruthy();
@@ -178,6 +180,8 @@ describe('SettingsModal', () => {
     );
 
     await waitFor(() => expect(screen.getByText('Movie Catalog 🎬')).toBeTruthy());
+    expect(screen.getByRole('dialog', { name: 'bot.install' })).toHaveAttribute('aria-modal', 'true');
+    expect(screen.getByTestId('bot-install-confirm')).toBeEnabled();
     expect(screen.getByRole('switch', { name: 'read_messages' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'bot.grantAll' })).toBeEnabled();
     fireEvent.click(screen.getByRole('button', { name: 'bot.grantAll' }));
