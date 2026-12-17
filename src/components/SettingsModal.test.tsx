@@ -181,22 +181,30 @@ describe('SettingsModal', () => {
 
     await waitFor(() => expect(screen.getByText('Movie Catalog 🎬')).toBeTruthy());
     expect(screen.getByRole('dialog', { name: 'bot.install' })).toHaveAttribute('aria-modal', 'true');
-    expect(screen.getByTestId('bot-install-confirm')).toBeEnabled();
+    const confirmButton = screen.getByTestId('bot-install-confirm');
+    expect(confirmButton).toBeDisabled();
     expect(screen.getByRole('switch', { name: 'read_messages' })).toBeTruthy();
-    const grantAllButton = screen.getByRole('button', { name: 'bot.grantAll' });
-    expect(grantAllButton).toBeEnabled();
-    fireEvent.click(grantAllButton);
 
     for (const permission of ['read_messages', 'send_messages', 'inline_keyboard', 'media']) {
-      expect(screen.getByRole('switch', { name: permission })).toHaveAttribute('aria-checked', 'true');
+      expect(screen.getByRole('switch', { name: permission })).toHaveAttribute('aria-checked', 'false');
     }
+    // An empty consent set cannot be confirmed or installed.
+    fireEvent.click(confirmButton);
     expect(session.installBot).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByTestId('bot-install-confirm'));
+    // Explicitly grant one permission; the other requested permissions remain off.
+    fireEvent.click(screen.getByRole('switch', { name: 'read_messages' }));
+    expect(screen.getByRole('switch', { name: 'read_messages' })).toHaveAttribute('aria-checked', 'true');
+    for (const permission of ['send_messages', 'inline_keyboard', 'media']) {
+      expect(screen.getByRole('switch', { name: permission })).toHaveAttribute('aria-checked', 'false');
+    }
+    expect(confirmButton).toBeEnabled();
+
+    fireEvent.click(confirmButton);
     await waitFor(() => expect(session.installBot).toHaveBeenCalledTimes(1));
     expect(session.installBot).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'movie_catalog' }),
-      ['read_messages', 'send_messages', 'inline_keyboard', 'media'],
+      ['read_messages'],
     );
     expect(onBotInstallHandled).toHaveBeenCalledTimes(1);
   });
