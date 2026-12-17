@@ -460,7 +460,19 @@
     "intensity": "Intensità",
     "blur": "Sfocatura",
     "brightness": "Luminosità",
-    "preview": "Anteprima"
+    "preview": "Anteprima",
+    "description": "Sfumature astratte scure e motivi geometrici",
+    "cycleTitle": "Passa allo sfondo successivo",
+    "cycle": "Cambia",
+    "close": "Chiudi menu",
+    "all": "Tutti ({{count}})",
+    "abstractGradients": "Sfumature astratte",
+    "geometric": "Geometrico",
+    "subtle": "Tenue",
+    "vivid": "Vivido",
+    "savedBrowser": "Salvato tra le sessioni del browser",
+    "resetDefault": "Ripristina predefinito",
+    "locked": "Bloccato"
   },
   "settings": {
     "biometricUnlock": "Sblocco con impronta",
@@ -1534,7 +1546,18 @@
     "noPeers": "Nessun peer live ancora. Apri una chat con un collega online o condividi la posizione dal vivo.",
     "locationPermissionDenied": "Mess&Anger non può accedere alla tua posizione. Consenti l’accesso alla posizione nelle impostazioni Android e riprova.",
     "locationError": "Impossibile determinare la posizione. Verifica che la posizione sia attiva e che Mess&Anger abbia l’autorizzazione, poi riprova.",
-    "subtitle": "Radar visivo dei nodi relay vicini"
+    "subtitle": "Radar visivo dei nodi relay vicini",
+    "radarTitle": "Radar della rete mesh",
+    "zoomOut": "Riduci zoom",
+    "fitView": "Reimposta zoom",
+    "zoomIn": "Aumenta zoom",
+    "throughput": "Velocità di trasferimento: {{value}} KB/s",
+    "nodes": "{{count}} nodi mesh",
+    "activeRoutes": "{{count}} percorsi attivi",
+    "blocked": "{{count}} bloccati",
+    "e2eeRouting": "Instradamento mesh E2EE",
+    "dhtDiscoveryActive": "Rilevamento DHT attivo",
+    "online": "MESH ONLINE"
   },
   "app": {
     "name": "Mess&Anger",
@@ -1625,5 +1648,32 @@
     "dataCopied": "Dati del gruppo copiati negli appunti!",
     "imported": "Gruppo importato!",
     "invalidData": "Dati del gruppo non validi"
+  },
+  "miniApp": {
+    "label": "Mini app",
+    "hideMainButton": "Nascondi pulsante principale",
+    "close": "Chiudi",
+    "loading": "Caricamento mini app…",
+    "mainButton": "Pulsante principale"
+  },
+  "fileSelection": {
+    "title": "Allega contenuti o documento",
+    "subtitle": "Seleziona i file da condividere nella chat",
+    "close": "Chiudi",
+    "photos": "Foto ({{count}})",
+    "documents": "Documenti ({{count}})",
+    "browseDeviceTitle": "Sfoglia un file da questo dispositivo",
+    "browseDevice": "Sfoglia dispositivo",
+    "modified": "Modificato {{date}}",
+    "captionPlaceholder": "Aggiungi un messaggio o una didascalia facoltativi…",
+    "photoSelected": "{{count}} foto selezionata",
+    "photosSelected": "{{count}} foto selezionate",
+    "documentSelected": "{{count}} documento selezionato",
+    "noFilesSelected": "Nessun file selezionato",
+    "attach": "Allega",
+    "send": "Invia"
+  },
+  "linkPreview": {
+    "remove": "Rimuovi anteprima link"
   }
 }
