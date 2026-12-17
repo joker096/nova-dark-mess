@@ -280,7 +280,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           setBotsOpen(true);
           const manifest = AVAILABLE_BUILTIN_BOTS.find((item) => item.id === pendingBotInstall.id);
           if (manifest) {
-            setInstallingBot({ manifest, granted: [...manifest.requestedPermissions] });
+            setInstallingBot({ manifest, granted: [] });
             setInstallOpen(true);
             setInstallError(null);
           } else {
@@ -362,18 +362,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         setInstallingBot(null);
         return;
       }
-      const requested = manifest.requestedPermissions.slice();
+      // Permission grants are opt-in: the user must select each permission.
       setInstallingBot({ manifest, granted: [] });
       setInstallOpen(true);
       setInstallError(null);
-      // Pre-select all requested permissions; user can toggle below.
-      setInstallingBot((prev) => (prev ? { ...prev, granted: requested } : null));
     },
     [getBotSession],
   );
 
   const confirmInstall = useCallback(async () => {
-    if (!installingBot) return;
+    // Never install a bot with an empty consent set, even if the UI is bypassed.
+    if (!installingBot || installingBot.granted.length === 0) return;
     const session = getBotSession?.();
     if (!session) return;
     setInstallError(null);
@@ -430,7 +429,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         setFileManifest(manifest);
         setInstallFromFile(false);
         // Open the same consent flow used for links.
-        setInstallingBot({ manifest, granted: [...manifest.requestedPermissions] });
+        setInstallingBot({ manifest, granted: [] });
         setInstallOpen(true);
       } catch (err) {
         setFileError(err instanceof Error ? err.message : 'Invalid manifest file');
@@ -3019,6 +3018,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <button
                     key={perm}
                     type="button"
+                    data-testid={`bot-permission-${perm}`}
                     role="switch"
                     aria-checked={installingBot.granted.includes(perm)}
                     onClick={() => {
@@ -3064,7 +3064,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       : 'bg-[var(--nova-accent-color)] border border-[var(--nova-accent-color)]/30 hover:bg-[var(--nova-accent-color)]/20 active:scale-95'
                   }`}
                 >
-                  {t('bot.grantAll')}
+                  {t('bot.install')}
                 </button>
               </div>
             </div>
