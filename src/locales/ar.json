@@ -1011,7 +1011,17 @@
     "translation": "Translation",
     "translateFailed": "Translation failed",
     "dismiss": "Dismiss",
-    "newConversation": "محادثة جديدة"
+    "newConversation": "محادثة جديدة",
+    "offlineSendPending": "أنت غير متصل. سيتم إرسال الرسائل عند عودة الاتصال.",
+    "suggested": "مقترح:",
+    "noWordsFound": "لم يتم العثور على كلمات في هذه المحادثة",
+    "noSearchMatches": "لا توجد رسائل تطابق «{{query}}». جرّب بحثاً آخر.",
+    "releaseToCancel": "اترك للإلغاء",
+    "userRecordingAudio": "{{name}} يسجل رسالة صوتية",
+    "userTyping": "{{name}} يكتب",
+    "selectDeselectHint": "اضغط على الرسائل لتحديدها أو إلغاء تحديدها",
+    "attachmentReadyToSend": "جاهز للإرسال مع رسالتك",
+    "thread": "سلسلة المحادثة"
   },
   "analytics": {
     "title": "لوحة التحليلات",
