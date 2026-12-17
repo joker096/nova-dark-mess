@@ -756,7 +756,8 @@
     "conversationStream": "In conversation stream",
     "sendNow": "Send Now",
     "sentScheduledNow": "Sent scheduled message now",
-    "scheduledMessagesCancelled": "Scheduled messages cancelled"
+    "scheduledMessagesCancelled": "Scheduled messages cancelled",
+    "replyCancelled": "Reply cancelled"
   },
   "stories": {
     "title": "Stories",
