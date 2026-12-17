@@ -1377,7 +1377,15 @@
     "pinResetNotAllowed": "PIN reset not yet allowed. Wait 7 days.",
     "pinResetFailed": "PIN reset failed. Try again.",
     "dismiss": "Dismiss",
-    "clearSearch": "Hapus pencarian"
+    "clearSearch": "Hapus pencarian",
+    "dialog": "Dialog",
+    "download": "Unduh",
+    "zoomOut": "Perkecil",
+    "zoomIn": "Perbesar",
+    "navigate": "← → navigasi",
+    "scrollToZoom": "Gulir untuk memperbesar",
+    "doubleClickReset": "Klik dua kali untuk mengatur ulang",
+    "escapeClose": "Esc untuk menutup"
   },
   "meshMap": {
     "title": "Peta Mesh",
