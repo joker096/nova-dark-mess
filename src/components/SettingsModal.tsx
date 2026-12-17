@@ -1788,7 +1788,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </button>
               </div>
               <p className="text-[10px] text-[var(--nova-text-muted)]">
-                When 'Hide my IP in calls' is enabled, media flows through these TURN relays so peers cannot see your IP address.
+                {t('settings.turnServersHint')}
               </p>
             </div>
           )}
@@ -2441,7 +2441,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                               onClick={() => handleGDriveDelete(backup.id)}
                               disabled={gdriveLoading}
                               className="p-1.5 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-red-500/20 text-[var(--nova-text-muted)] hover:text-red-400 transition disabled:opacity-50"
-                              title="Delete"
+                              title={t('common.delete')}
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
