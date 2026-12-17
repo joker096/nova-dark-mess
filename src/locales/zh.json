@@ -1278,7 +1278,28 @@
     },
     "insertMode": "插入而不发送",
     "insertModeHint": "点击贴纸可将其插入文本框，而不是直接发送",
-    "packs": "贴纸包",
+    "packs": {
+      "animalsMemes": {
+        "name": "动物与梗图",
+        "description": "可爱的动物和梗图表情"
+      },
+      "basicEmotions": {
+        "name": "基本情绪",
+        "description": "常见面部表情"
+      },
+      "holidays": {
+        "name": "节日",
+        "description": "节庆与季节主题"
+      },
+      "reactions": {
+        "name": "反应",
+        "description": "手势反应"
+      },
+      "workIt": {
+        "name": "工作与 IT",
+        "description": "技术、办公与效率"
+      }
+    },
     "gifResults": "GIF 搜索结果",
     "noGifsFound": "未找到与“{query}”相关的 GIF",
     "noGifsCategory": "此分类中没有 GIF",
