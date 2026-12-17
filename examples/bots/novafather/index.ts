@@ -18,6 +18,7 @@
 
 import type { BotContext, BotModule, InstalledBot } from '../../../src/lib/bots/runtime';
 import { novafatherManifest } from './manifest';
+import { getNovaFatherUiText as ui } from './uiTranslations';
 
 export const manifest = novafatherManifest;
 
@@ -55,19 +56,19 @@ function saveUserState(ctx: BotContext, userId: string, state: UserState): Promi
   return ctx.storage.set(`novafather_${userId}`, JSON.stringify(state));
 }
 
-function createMainKeyboard(): any[][] {
+function createMainKeyboard(lang: string = 'en'): any[][] {
   return [
-    [{ text: '📋 My Bots', callback_data: 'mybots' }],
-    [{ text: '🔑 Manage Tokens', callback_data: 'tokens' }],
-    [{ text: '🔗 Webhook', callback_data: 'webhook' }],
-    [{ text: '🌐 Gateway', callback_data: 'gateway' }],
-    [{ text: '📝 Commands', callback_data: 'commands' }],
-    [{ text: '📄 Description', callback_data: 'description' }],
-    [{ text: '❓ Help', callback_data: 'help' }],
+    [{ text: `📋 ${ui('menuMyBots', lang)}`, callback_data: 'mybots' }],
+    [{ text: `🔑 ${ui('menuTokens', lang)}`, callback_data: 'tokens' }],
+    [{ text: `🔗 ${ui('menuWebhook', lang)}`, callback_data: 'webhook' }],
+    [{ text: `🌐 ${ui('menuGateway', lang)}`, callback_data: 'gateway' }],
+    [{ text: `📝 ${ui('menuCommands', lang)}`, callback_data: 'commands' }],
+    [{ text: `📄 ${ui('menuDescription', lang)}`, callback_data: 'description' }],
+    [{ text: `❓ ${ui('menuHelp', lang)}`, callback_data: 'help' }],
   ];
 }
 
-function createBotListKeyboard(bots: InstalledBot[], action: string): any[][] {
+function createBotListKeyboard(bots: InstalledBot[], action: string, lang: string = 'en'): any[][] {
   const keyboard: any[][] = [];
   bots.forEach(bot => {
     keyboard.push([{ 
@@ -75,11 +76,11 @@ function createBotListKeyboard(bots: InstalledBot[], action: string): any[][] {
       callback_data: `${action}:${bot.manifest.id}` 
     }]);
   });
-  keyboard.push([{ text: '⬅️ Back', callback_data: 'main_menu' }]);
+  keyboard.push([{ text: `⬅️ ${ui('back', lang)}`, callback_data: 'main_menu' }]);
   return keyboard;
 }
 
-function createPermissionsKeyboard(selected: BotPermissionName[] = []): any[][] {
+function createPermissionsKeyboard(selected: BotPermissionName[] = [], lang: string = 'en'): any[][] {
   const keyboard: any[][] = [];
   ALL_PERMISSIONS.forEach(perm => {
     const isSelected = selected.includes(perm);
@@ -88,57 +89,30 @@ function createPermissionsKeyboard(selected: BotPermissionName[] = []): any[][] 
       callback_data: `perm_toggle:${perm}` 
     }]);
   });
-  keyboard.push([{ text: '✅ Done', callback_data: 'perm_done' }]);
+  keyboard.push([{ text: `✅ ${ui('done', lang)}`, callback_data: 'perm_done' }]);
   // `perm_done` installs the drafted manifest (see the newbot flow).
-  keyboard.push([{ text: '⬅️ Back', callback_data: 'newbot_cancel' }]);
+  keyboard.push([{ text: `⬅️ ${ui('back', lang)}`, callback_data: 'newbot_cancel' }]);
   return keyboard;
 }
 
-function formatBotInfo(bot: InstalledBot): string {
-  const perms = bot.grantedPermissions.join(', ') || 'none';
+function formatBotInfo(bot: InstalledBot, lang: string = 'en'): string {
+  const perms = bot.grantedPermissions.join(', ') || '—';
   return `🤖 <b>${bot.manifest.name}</b> (@${bot.manifest.username})
-<b>ID:</b> ${bot.manifest.id}
-<b>Status:</b> ${bot.enabled ? '✅ Enabled' : '❌ Disabled'}
-<b>Permissions:</b> ${perms}
-<b>Description:</b> ${bot.manifest.description || 'No description'}
-<b>Created:</b> ${new Date(bot.installedAt).toLocaleString()}`;
+<b>${ui('infoId', lang)}:</b> ${bot.manifest.id}
+<b>${ui('infoStatus', lang)}:</b> ${bot.enabled ? `✅ ${ui('enabled', lang)}` : `❌ ${ui('disabled', lang)}`}
+<b>${ui('infoPermissions', lang)}:</b> ${perms}
+<b>${ui('infoDescription', lang)}:</b> ${bot.manifest.description || ui('noDescription', lang)}
+<b>${ui('infoCreated', lang)}:</b> ${new Date(bot.installedAt).toLocaleString(lang)}`;
 }
 
-function formatHelp(): string {
-  return `🤖 <b>NovaFather — Bot Management</b>
-
-<b>Bot Creation:</b>
-/newbot — Install a new local bot (manifest)
-/mybots — List and manage your bots
-
-<b>L3 (Telegram API) Tokens:</b>
-/token — Generate/revoke tokens for a bot
-/revoke — Revoke a specific token
-
-<b>Webhooks (L3):</b>
-/setwebhook — Set webhook URL for a bot
-/deletewebhook — Remove webhook
-
-<b>Gateway (L2/L3):</b>
-/setgateway — Attach a gateway URL to a bot
-/setpeer — Set the bot's mesh fingerprint (for groups)
-
-<b>Bot Settings:</b>
-/setcommands — Set bot command list
-/setdescription — Set bot description
-
-<b>General:</b>
-/help — This help message
-/start — Main menu
-
-<i>Note: L1 bots run locally in your app. L2/L3 bots require a self-hosted gateway.</i>`;
-}
+function formatHelp(lang: string = 'en'): string { return ui('helpText', lang); }
 
 const novafatherBot: BotModule = {
   init(ctx: BotContext): void {
     ctx.onUpdate(async (update) => {
       // Membership events carry no message/command payload to answer.
       if (update.type === 'my_chat_member') return;
+      const lang = ctx.language || 'en';
       const chatId = update.payload.chat.id;
       const userId = update.payload.from;
       const state = await getUserState(ctx, userId);
@@ -152,34 +126,34 @@ const novafatherBot: BotModule = {
 
         if (cmd === 'start') {
           await ctx.sendMessage(chatId,
-            `🤖 <b>Welcome to NovaFather!</b>\n\nI help you create and manage Nova bots.\n\nChoose an action below:`,
-            { keyboard: createMainKeyboard() }
+            ui('welcome', lang),
+            { keyboard: createMainKeyboard(lang) }
           );
           return;
         }
 
         if (cmd === 'help') {
-          await ctx.sendMessage(chatId, formatHelp(), { keyboard: createMainKeyboard() });
+          await ctx.sendMessage(chatId, formatHelp(lang), { keyboard: createMainKeyboard(lang) });
           return;
         }
 
         if (cmd === 'mybots') {
           if (state.bots.length === 0) {
             await ctx.sendMessage(chatId,
-              '📋 <b>My Bots</b>\n\nNo bots are installed. Add one from <b>Settings → Bots</b>.',
+              `📋 <b>${ui('myBotsTitle', lang)}</b>\n\n${ui('noBotsInstalled', lang)} ${ui('addFromSettings', lang)}`,
               { keyboard: [[{ text: '🏠 Main Menu', callback_data: 'main_menu' }]] }
             );
             return;
           }
           await ctx.sendMessage(chatId,
-            `📋 <b>My Bots</b> (${state.bots.length}):\n\nTap a bot to manage it:`,
-            { keyboard: createBotListKeyboard(state.bots, 'manage') }
+            `📋 <b>${ui('myBotsTitle', lang)}</b> (${state.bots.length}):\n\n${ui('tapToManageBot', lang)}`,
+            { keyboard: createBotListKeyboard(state.bots, 'manage', lang) }
           );
           return;
         }
 
         if (cmd === 'newbot') {
-          await startNewBot(ctx, chatId, userId, state);
+          await startNewBot(ctx, chatId, userId, state, lang);
           return;
         }
 
@@ -201,7 +175,7 @@ const novafatherBot: BotModule = {
           }
           await ctx.sendMessage(chatId,
             '🔗 <b>Set Webhook</b>\n\nSelect a bot to configure its webhook:',
-            { keyboard: createBotListKeyboard(state.bots, 'webhook') }
+            { keyboard: createBotListKeyboard(state.bots, 'webhook', lang) }
           );
           return;
         }
@@ -213,7 +187,7 @@ const novafatherBot: BotModule = {
           }
           await ctx.sendMessage(chatId,
             '🗑 <b>Delete Webhook</b>\n\nSelect a bot to remove its webhook:',
-            { keyboard: createBotListKeyboard(state.bots, 'deletewebhook') }
+            { keyboard: createBotListKeyboard(state.bots, 'deletewebhook', lang) }
           );
           return;
         }
@@ -225,7 +199,7 @@ const novafatherBot: BotModule = {
           }
           await ctx.sendMessage(chatId,
             '🌐 <b>Set Gateway</b>\n\nSelect a bot to attach an L2/L3 gateway URL:',
-            { keyboard: createBotListKeyboard(state.bots, 'gateway') }
+            { keyboard: createBotListKeyboard(state.bots, 'gateway', lang) }
           );
           return;
         }
@@ -237,7 +211,7 @@ const novafatherBot: BotModule = {
           }
           await ctx.sendMessage(chatId,
             '🆔 <b>Set Peer Fingerprint</b>\n\nSelect a bot to attach its mesh fingerprint (printed by the gateway CLI or returned by getMe):',
-            { keyboard: createBotListKeyboard(state.bots, 'peer') }
+            { keyboard: createBotListKeyboard(state.bots, 'peer', lang) }
           );
           return;
         }
@@ -249,7 +223,7 @@ const novafatherBot: BotModule = {
           }
           await ctx.sendMessage(chatId,
             '📝 <b>Set Commands</b>\n\nSelect a bot to update its command list:',
-            { keyboard: createBotListKeyboard(state.bots, 'commands') }
+            { keyboard: createBotListKeyboard(state.bots, 'commands', lang) }
           );
           return;
         }
@@ -261,23 +235,23 @@ const novafatherBot: BotModule = {
           }
           await ctx.sendMessage(chatId,
             '📄 <b>Set Description</b>\n\nSelect a bot to update its description:',
-            { keyboard: createBotListKeyboard(state.bots, 'description') }
+            { keyboard: createBotListKeyboard(state.bots, 'description', lang) }
           );
           return;
         }
 
         // Handle text input for pending actions
         if (state.pendingAction) {
-          await handlePendingAction(ctx, chatId, userId, state, update.payload.text.trim());
+          await handlePendingAction(ctx, chatId, userId, state, update.payload.text.trim(), lang);
           return;
         }
 
-        await ctx.sendMessage(chatId, 'Unknown command. Use /help for available commands.');
+        await ctx.sendMessage(chatId, ui('unknownCommand', lang));
         return;
       }
 
       if (update.type === 'message' && state.pendingAction) {
-        await handlePendingAction(ctx, chatId, userId, state, update.payload.text.trim());
+        await handlePendingAction(ctx, chatId, userId, state, update.payload.text.trim(), lang);
         return;
       }
 
@@ -289,8 +263,8 @@ const novafatherBot: BotModule = {
           state.pendingAction = undefined;
           await saveUserState(ctx, userId, state);
           await ctx.editMessage(chat.id, messageId,
-            '🤖 <b>NovaFather</b>\n\nChoose an action:',
-            { keyboard: createMainKeyboard() }
+            `🤖 <b>NovaFather</b>\n\n${ui('chooseAction', lang)}`,
+            { keyboard: createMainKeyboard(lang) }
           );
           await ctx.answerCallbackQuery(queryId);
           return;
@@ -298,7 +272,7 @@ const novafatherBot: BotModule = {
 
         if (data === 'newbot') {
           await ctx.answerCallbackQuery(queryId);
-          await startNewBot(ctx, chat.id, userId, state);
+          await startNewBot(ctx, chat.id, userId, state, lang);
           return;
         }
 
@@ -306,8 +280,8 @@ const novafatherBot: BotModule = {
           state.pendingAction = undefined;
           await saveUserState(ctx, userId, state);
           await ctx.editMessage(chat.id, messageId,
-            '❌ <b>Cancelled</b>\n\nBot creation cancelled.',
-            { keyboard: createMainKeyboard() }
+            `❌ <b>${ui('cancel', lang)}</b>\n\n${ui('cancel', lang)}`,
+            { keyboard: createMainKeyboard(lang) }
           );
           await ctx.answerCallbackQuery(queryId);
           return;
@@ -322,7 +296,7 @@ const novafatherBot: BotModule = {
           await saveUserState(ctx, userId, state);
           await ctx.editMessage(chat.id, messageId,
             '➕ <b>Create New Bot</b>\n\nSelect <b>permissions</b>, then tap Done:\n\n<i>Tap to toggle</i>',
-            { keyboard: createPermissionsKeyboard(state.pendingAction.data.permissions) }
+            { keyboard: createPermissionsKeyboard(state.pendingAction.data.permissions, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
           return;
@@ -331,9 +305,9 @@ const novafatherBot: BotModule = {
         if (data === 'mybots') {
           await ctx.editMessage(chat.id, messageId,
             state.bots.length > 0
-              ? `📋 <b>My Bots</b> (${state.bots.length}):\n\nTap a bot to manage it:`
-              : '📋 <b>My Bots</b>\n\nNo bots are installed. Add one from <b>Settings → Bots</b>.',
-            { keyboard: state.bots.length > 0 ? createBotListKeyboard(state.bots, 'manage') : createMainKeyboard() }
+              ? `📋 <b>${ui('myBotsTitle', lang)}</b> (${state.bots.length}):\n\n${ui('tapToManageBot', lang)}`
+              : `📋 <b>${ui('myBotsTitle', lang)}</b>\n\n${ui('noBotsInstalled', lang)} ${ui('addFromSettings', lang)}`,
+            { keyboard: state.bots.length > 0 ? createBotListKeyboard(state.bots, 'manage', lang) : createMainKeyboard(lang) }
           );
           await ctx.answerCallbackQuery(queryId);
           return;
@@ -341,8 +315,8 @@ const novafatherBot: BotModule = {
 
         if (data === 'tokens') {
           await ctx.editMessage(chat.id, messageId,
-            '🔑 <b>L3 tokens are issued by the gateway</b>\n\nThe app never creates or stores bot tokens; the gateway does, in its <code>botToken</code> option. Restart it with a new token to revoke the old one.',
-            { keyboard: createMainKeyboard() }
+            ui('tokenInfo', lang),
+            { keyboard: createMainKeyboard(lang) }
           );
           await ctx.answerCallbackQuery(queryId);
           return;
@@ -350,8 +324,8 @@ const novafatherBot: BotModule = {
 
         if (data === 'webhook') {
           await ctx.editMessage(chat.id, messageId,
-            '🔗 <b>Webhooks are gateway-side</b>\n\nCall <code>setWebhook</code> on the bot gateway (or use the gateway API). The local app only attaches the gateway URL to a bot with 🌐 Gateway.',
-            { keyboard: createMainKeyboard() }
+            ui('webhookInfo', lang),
+            { keyboard: createMainKeyboard(lang) }
           );
           await ctx.answerCallbackQuery(queryId);
           return;
@@ -360,16 +334,16 @@ const novafatherBot: BotModule = {
         if (data === 'gateway' || data === 'commands' || data === 'description') {
           await ctx.editMessage(chat.id, messageId,
             state.bots.length > 0
-              ? `Select a bot to update its ${data}:`
-              : 'No bots are installed.',
-            { keyboard: state.bots.length > 0 ? createBotListKeyboard(state.bots, data) : createMainKeyboard() }
+              ? ui('selectBotToUpdate', lang, { action: data })
+              : ui('noBotsInstalled', lang),
+            { keyboard: state.bots.length > 0 ? createBotListKeyboard(state.bots, data, lang) : createMainKeyboard(lang) }
           );
           await ctx.answerCallbackQuery(queryId);
           return;
         }
 
         if (data === 'help') {
-          await ctx.editMessage(chat.id, messageId, formatHelp(), { keyboard: createMainKeyboard() });
+          await ctx.editMessage(chat.id, messageId, formatHelp(lang), { keyboard: createMainKeyboard(lang) });
           await ctx.answerCallbackQuery(queryId);
           return;
         }
@@ -385,7 +359,7 @@ const novafatherBot: BotModule = {
             await saveUserState(ctx, userId, state);
             await ctx.editMessage(chat.id, messageId,
               '➕ <b>Create New Bot</b>\n\nSelect <b>permissions</b>, then tap Done:\n\n<i>Tap to toggle</i>',
-              { keyboard: createPermissionsKeyboard(perms) }
+              { keyboard: createPermissionsKeyboard(perms, lang) }
             );
           }
           await ctx.answerCallbackQuery(queryId);
@@ -412,7 +386,7 @@ const novafatherBot: BotModule = {
             await saveUserState(ctx, userId, state);
             await ctx.editMessage(chat.id, messageId,
               `✅ <b>Bot installed</b>\n\n<b>${installed.manifest.name}</b> (@${installed.manifest.username})\n<b>Module:</b> <code>${installed.manifest.entryPoint}</code>\n\nThe module runs locally after the app reloads. Manage it with /mybots.`,
-              { keyboard: createMainKeyboard() }
+              { keyboard: createMainKeyboard(lang) }
             );
             await ctx.answerCallbackQuery(queryId, { text: 'Bot installed' });
           } catch (error) {
@@ -420,7 +394,7 @@ const novafatherBot: BotModule = {
             await saveUserState(ctx, userId, state);
             await ctx.editMessage(chat.id, messageId,
               `❌ <b>Not installed</b>\n\n${message}`,
-              { keyboard: createMainKeyboard() }
+              { keyboard: createMainKeyboard(lang) }
             );
             await ctx.answerCallbackQuery(queryId, { text: 'Install failed', showAlert: true });
           }
@@ -432,23 +406,23 @@ const novafatherBot: BotModule = {
         const bot = state.bots.find(b => b.manifest.id === botId);
 
         if (!bot) {
-          await ctx.answerCallbackQuery(queryId, { text: 'Bot not found', showAlert: true });
+          await ctx.answerCallbackQuery(queryId, { text: ui('notFound', lang), showAlert: true });
           return;
         }
 
         if (action === 'manage') {
           await ctx.editMessage(chat.id, messageId,
-            `${formatBotInfo(bot)}\n\n<b>Actions:</b>`,
+            `${formatBotInfo(bot, lang)}\n\n<b>Actions:</b>`,
             { keyboard: [
-              [{ text: bot.enabled ? '❌ Disable' : '✅ Enable', callback_data: `toggle:${botId}` }],
-              [{ text: '🔑 Token', callback_data: `token:${botId}` }],
-              [{ text: '🔗 Webhook', callback_data: `webhook:${botId}` }],
-              [{ text: '🌐 Gateway', callback_data: `gateway:${botId}` }],
-              [{ text: '🆔 Peer ID', callback_data: `peer:${botId}` }],
-              [{ text: '📝 Commands', callback_data: `commands:${botId}` }],
-              [{ text: '📄 Description', callback_data: `description:${botId}` }],
-              [{ text: '🗑 Delete', callback_data: `delete:${botId}` }],
-              [{ text: '⬅️ Back', callback_data: 'mybots' }],
+              [{ text: bot.enabled ? `❌ ${ui('disable', lang)}` : `✅ ${ui('enable', lang)}`, callback_data: `toggle:${botId}` }],
+              [{ text: `🔑 ${ui('token', lang)}`, callback_data: `token:${botId}` }],
+              [{ text: `🔗 ${ui('menuWebhook', lang)}`, callback_data: `webhook:${botId}` }],
+              [{ text: `🌐 ${ui('menuGateway', lang)}`, callback_data: `gateway:${botId}` }],
+              [{ text: `🆔 ${ui('peerId', lang)}`, callback_data: `peer:${botId}` }],
+              [{ text: `📝 ${ui('menuCommands', lang)}`, callback_data: `commands:${botId}` }],
+              [{ text: `📄 ${ui('menuDescription', lang)}`, callback_data: `description:${botId}` }],
+              [{ text: `🗑 ${ui('delete', lang)}`, callback_data: `delete:${botId}` }],
+              [{ text: `⬅️ ${ui('back', lang)}`, callback_data: 'mybots' }],
             ]}
           );
           await ctx.answerCallbackQuery(queryId);
@@ -464,20 +438,20 @@ const novafatherBot: BotModule = {
           const newEnabled = !bot.enabled;
           state.bots = await ctx.listBots();
           await ctx.editMessage(chat.id, messageId,
-            `${formatBotInfo(bot)}\n\n<b>Actions:</b>`,
+            `${formatBotInfo(bot, lang)}\n\n<b>Actions:</b>`,
             { keyboard: [
-              [{ text: newEnabled ? '❌ Disable' : '✅ Enable', callback_data: `toggle:${botId}` }],
-              [{ text: '🔑 Token', callback_data: `token:${botId}` }],
-              [{ text: '🔗 Webhook', callback_data: `webhook:${botId}` }],
-              [{ text: '🌐 Gateway', callback_data: `gateway:${botId}` }],
-              [{ text: '🆔 Peer ID', callback_data: `peer:${botId}` }],
-              [{ text: '📝 Commands', callback_data: `commands:${botId}` }],
-              [{ text: '📄 Description', callback_data: `description:${botId}` }],
-              [{ text: '🗑 Delete', callback_data: `delete:${botId}` }],
-              [{ text: '⬅️ Back', callback_data: 'mybots' }],
+              [{ text: newEnabled ? `❌ ${ui('disable', lang)}` : `✅ ${ui('enable', lang)}`, callback_data: `toggle:${botId}` }],
+              [{ text: `🔑 ${ui('token', lang)}`, callback_data: `token:${botId}` }],
+              [{ text: `🔗 ${ui('menuWebhook', lang)}`, callback_data: `webhook:${botId}` }],
+              [{ text: `🌐 ${ui('menuGateway', lang)}`, callback_data: `gateway:${botId}` }],
+              [{ text: `🆔 ${ui('peerId', lang)}`, callback_data: `peer:${botId}` }],
+              [{ text: `📝 ${ui('menuCommands', lang)}`, callback_data: `commands:${botId}` }],
+              [{ text: `📄 ${ui('menuDescription', lang)}`, callback_data: `description:${botId}` }],
+              [{ text: `🗑 ${ui('delete', lang)}`, callback_data: `delete:${botId}` }],
+              [{ text: `⬅️ ${ui('back', lang)}`, callback_data: 'mybots' }],
             ]}
           );
-          await ctx.answerCallbackQuery(queryId, { text: newEnabled ? 'Bot enabled' : 'Bot disabled' });
+          await ctx.answerCallbackQuery(queryId, { text: newEnabled ? ui('enabled', lang) : ui('disabled', lang) });
           return;
         }
 
@@ -502,7 +476,7 @@ const novafatherBot: BotModule = {
           await saveUserState(ctx, userId, state);
           await ctx.editMessage(chat.id, messageId,
             `🌐 <b>Gateway for ${bot.manifest.name}</b>\n\nEnter the L2/L3 gateway URL, or "none" to clear it:\n\n<i>Example: https://gateway.your-domain.com</i>\n\n<i>The bot will use this gateway for L2/L3 transport instead of local L1 mode.</i>`,
-            { keyboard: [[{ text: '❌ Cancel', callback_data: `manage:${botId}` }]] }
+            { keyboard: [[{ text: `❌ ${ui('cancel', lang)}`, callback_data: `manage:${botId}` }]] }
           );
           await ctx.answerCallbackQuery(queryId);
           return;
@@ -513,7 +487,7 @@ const novafatherBot: BotModule = {
           await saveUserState(ctx, userId, state);
           await ctx.editMessage(chat.id, messageId,
             `🆔 <b>Peer fingerprint for ${bot.manifest.name}</b>\n\nEnter the fingerprint printed by the gateway CLI (or <code>getMe</code>), or "none" to clear it:\n\n<i>Group frames will be delivered to this fingerprint over an encrypted 1:1 session.</i>`,
-            { keyboard: [[{ text: '❌ Cancel', callback_data: `manage:${botId}` }]] }
+            { keyboard: [[{ text: `❌ ${ui('cancel', lang)}`, callback_data: `manage:${botId}` }]] }
           );
           await ctx.answerCallbackQuery(queryId);
           return;
@@ -524,7 +498,7 @@ const novafatherBot: BotModule = {
           await saveUserState(ctx, userId, state);
           await ctx.editMessage(chat.id, messageId,
             `📝 <b>Set Commands for ${bot.manifest.name}</b>\n\nEnter commands as JSON array:\n\n<code>[\n  {"command": "start", "description": "Start bot"},\n  {"command": "help", "description": "Show help"}\n]</code>`,
-            { keyboard: [[{ text: '❌ Cancel', callback_data: `manage:${botId}` }]] }
+            { keyboard: [[{ text: `❌ ${ui('cancel', lang)}`, callback_data: `manage:${botId}` }]] }
           );
           await ctx.answerCallbackQuery(queryId);
           return;
@@ -535,7 +509,7 @@ const novafatherBot: BotModule = {
           await saveUserState(ctx, userId, state);
           await ctx.editMessage(chat.id, messageId,
             `📄 <b>Set Description for ${bot.manifest.name}</b>\n\nEnter new description:`,
-            { keyboard: [[{ text: '❌ Cancel', callback_data: `manage:${botId}` }]] }
+            { keyboard: [[{ text: `❌ ${ui('cancel', lang)}`, callback_data: `manage:${botId}` }]] }
           );
           await ctx.answerCallbackQuery(queryId);
           return;
@@ -546,7 +520,7 @@ const novafatherBot: BotModule = {
             `⚠️ <b>Delete ${bot.manifest.name}?</b>\n\nThis action cannot be undone. All data will be lost.`,
             { keyboard: [
               [{ text: '🗑 Confirm Delete', callback_data: `delete_confirm:${botId}` }],
-              [{ text: '❌ Cancel', callback_data: `manage:${botId}` }],
+              [{ text: `❌ ${ui('cancel', lang)}`, callback_data: `manage:${botId}` }],
             ]}
           );
           await ctx.answerCallbackQuery(queryId);
@@ -562,7 +536,7 @@ const novafatherBot: BotModule = {
           state.bots = await ctx.listBots();
           await ctx.editMessage(chat.id, messageId,
             '🗑 <b>Bot deleted</b>',
-            { keyboard: createMainKeyboard() }
+            { keyboard: createMainKeyboard(lang) }
           );
           await ctx.answerCallbackQuery(queryId);
           return;
@@ -580,12 +554,13 @@ async function startNewBot(
   chatId: string,
   userId: string,
   state: UserState,
+  lang: string,
 ): Promise<void> {
   state.pendingAction = { type: 'newbot_name', data: { permissions: [] } };
   await saveUserState(ctx, userId, state);
   await ctx.sendMessage(chatId,
     '➕ <b>Create New Bot</b>\n\nEnter the bot\'s <b>name</b>.\n\n<i>The bot is installed as a manifest: its code module must already be bundled in the app or arrive with the manifest. Nothing is downloaded and no key is created here.</i>',
-    { keyboard: [[{ text: '❌ Cancel', callback_data: 'newbot_cancel' }]] }
+    { keyboard: [[{ text: `❌ ${ui('cancel', lang)}`, callback_data: 'newbot_cancel' }]] }
   );
 }
 
@@ -594,7 +569,8 @@ async function handlePendingAction(
   chatId: string,
   userId: string,
   state: UserState,
-  text: string
+  text: string,
+  lang: string,
 ): Promise<void> {
   if (!state.pendingAction) return;
 
@@ -610,7 +586,7 @@ async function handlePendingAction(
     await saveUserState(ctx, userId, state);
     await ctx.sendMessage(chatId,
       `➕ <b>Create New Bot</b>\n\nEnter the bot's <b>username</b> (a-z, 0-9, _, must end with "bot"):\n\n<i>Example: movie_catalog_bot</i>`,
-      { keyboard: [[{ text: '❌ Cancel', callback_data: 'newbot_cancel' }]] }
+      { keyboard: [[{ text: `❌ ${ui('cancel', lang)}`, callback_data: 'newbot_cancel' }]] }
     );
     return;
   }
@@ -620,7 +596,7 @@ async function handlePendingAction(
     if (!/^[a-z][a-z0-9_]{2,31}bot$/.test(text.toLowerCase())) {
       await ctx.sendMessage(chatId,
         '❌ Invalid username. 5-32 chars, a-z/0-9/_, must end with "bot".',
-        { keyboard: [[{ text: '❌ Cancel', callback_data: 'newbot_cancel' }]] }
+        { keyboard: [[{ text: `❌ ${ui('cancel', lang)}`, callback_data: 'newbot_cancel' }]] }
       );
       return;
     }
@@ -631,7 +607,7 @@ async function handlePendingAction(
       `➕ <b>Create New Bot</b>\n\nEnter a <b>description</b> (optional), or skip:`,
       { keyboard: [
         [{ text: 'Skip', callback_data: 'newbot_skip_desc' }],
-        [{ text: '❌ Cancel', callback_data: 'newbot_cancel' }],
+        [{ text: `❌ ${ui('cancel', lang)}`, callback_data: 'newbot_cancel' }],
       ]}
     );
     return;
@@ -643,7 +619,7 @@ async function handlePendingAction(
     await saveUserState(ctx, userId, state);
     await ctx.sendMessage(chatId,
       `➕ <b>Create New Bot</b>\n\nSelect <b>permissions</b>, then tap Done:\n\n<i>Tap to toggle</i>`,
-      { keyboard: createPermissionsKeyboard(action.data.permissions) }
+      { keyboard: createPermissionsKeyboard(action.data.permissions, lang) }
     );
     return;
   }
@@ -672,13 +648,13 @@ async function handlePendingAction(
       await saveUserState(ctx, userId, state);
       await ctx.sendMessage(chatId,
         `✅ <b>Bot installed</b>\n\n<b>${installed.manifest.name}</b> (@${installed.manifest.username})\n<b>Module:</b> <code>${installed.manifest.entryPoint}</code>\n\nManage it with /mybots.`,
-        { keyboard: createMainKeyboard() }
+        { keyboard: createMainKeyboard(lang) }
       );
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Could not install the bot';
       await saveUserState(ctx, userId, state);
       await ctx.sendMessage(chatId, `❌ <b>Not installed</b>\n\n${message}`, {
-        keyboard: createMainKeyboard(),
+        keyboard: createMainKeyboard(lang),
       });
     }
     return;
@@ -737,11 +713,11 @@ async function handlePendingAction(
     }
     state.pendingAction = undefined;
     await saveUserState(ctx, userId, state);
-    await ctx.sendMessage(chatId, 'Done!', { keyboard: createMainKeyboard() });
+    await ctx.sendMessage(chatId, 'Done!', { keyboard: createMainKeyboard(lang) });
     return;
   }
 
-  await ctx.sendMessage(chatId, 'Unknown state. Cancelled.', { keyboard: createMainKeyboard() });
+  await ctx.sendMessage(chatId, 'Unknown state. Cancelled.', { keyboard: createMainKeyboard(lang) });
   state.pendingAction = undefined;
   await saveUserState(ctx, userId, state);
 }

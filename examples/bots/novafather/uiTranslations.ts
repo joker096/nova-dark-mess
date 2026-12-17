@@ -807,7 +807,7 @@ export function getNovaFatherUiText(key: UiKey, language: string, values: Record
   const locale = (language || 'en').split('-')[0].toLowerCase();
   const index = NOVAFATHER_UI_KEYS.indexOf(key);
   const template = (UI_COPY[locale] ?? UI_COPY.en)[index] ?? UI_COPY.en[index];
-  return template.replace(/{{(\\w+)}}/g, (_match, name: string) => values[name] ?? '');
+  return template.replace(/{{(\w+)}}/g, (_match, name: string) => values[name] ?? '');
 }
 
 export function getNovaFatherUiLanguages(): string[] { return Object.keys(UI_COPY); }
