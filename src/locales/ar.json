@@ -88,7 +88,11 @@
     "enable": "تمكين",
     "notInstalled": "البوت غير مثبت. يرجى تثبيته أولاً.",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "installFailed": "فشل تثبيت الروبوت",
+    "createFailed": "تعذر إنشاء روبوت محلي",
+    "invalidManifest": "ملف بيان الروبوت غير صالح",
+    "readFileFailed": "تعذرت قراءة الملف"
   },
   "moderation": {
     "title": "الإشراف والاستئناف",
@@ -719,7 +723,20 @@
     "driveRestoreSuccess": "تمت استعادة النسخة الاحتياطية",
     "driveRestoreError": "فشلت الاستعادة: {{error}}",
     "driveDeleteSuccess": "تم حذف النسخة الاحتياطية",
-    "driveDeleteError": "فشل الحذف: {{error}}"
+    "driveDeleteError": "فشل الحذف: {{error}}",
+    "cloudUrlInvalid": "يجب أن يبدأ عنوان السحابة بـ http:// أو https://",
+    "backupCloudUploaded": "تم تحميل النسخة الاحتياطية المشفرة إلى السحابة",
+    "backupExported": "تم تصدير النسخة الاحتياطية",
+    "cloudBackupUrlRequired": "أدخل عنوان النسخة الاحتياطية السحابية أولاً",
+    "cloudBackupDownloaded": "تم تنزيل {{size}} كيلوبايت من السحابة",
+    "backupDownloadFailed": "فشل تنزيل النسخة الاحتياطية",
+    "backupFileRequired": "اختر ملف .nova-backup",
+    "invalidBackupFile": "هذا ليس ملف .nova-backup",
+    "backupImported": "تم استيراد النسخة الاحتياطية",
+    "backupImportFailed": "فشل استيراد النسخة الاحتياطية",
+    "totpSecretMissing": "سر TOTP غير متاح",
+    "twoFactorActivated": "تم تفعيل المصادقة الثنائية",
+    "invalidTotpCode": "رمز المصادقة غير صالح"
   },
   "profile": {
     "title": "الملف الشخصي",
