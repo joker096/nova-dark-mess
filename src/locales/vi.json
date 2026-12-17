@@ -512,9 +512,9 @@
     "slideToCancelShort": "‹ hủy · khóa ↑",
     "oneHandHint": "Chạm để ghi âm · nhấn giữ và vuốt lên để khóa · vuốt sang trái để hủy",
     "slideUpToLock": "Vuốt lên để khóa",
-    "locked": "Locked",
+    "locked": "Đã khóa",
     "stopAndPreview": "Dừng và nghe thử",
-    "sendNow": "Send now",
+    "sendNow": "Gửi ngay",
     "recordingFailed": "Không thể ghi âm giọng nói",
     "microphoneUnavailable": "Không có micrô",
     "reRecord": "Ghi âm lại tin nhắn thoại"
