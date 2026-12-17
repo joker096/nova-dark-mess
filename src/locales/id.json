@@ -112,7 +112,8 @@
     "chooseFile": "Pilih file manifest",
     "continueInstall": "Lanjutkan instalasi",
     "localDefaultName": "Bot Lokal",
-    "commands": "Perintah bot"
+    "commands": "Perintah bot",
+    "savePermissions": "Simpan izin"
   },
   "moderation": {
     "title": "Moderasi & banding",
