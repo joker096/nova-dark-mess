@@ -653,7 +653,18 @@
     "backupImportFailed": "Back-up importeren mislukt",
     "totpSecretMissing": "TOTP-geheim niet beschikbaar",
     "twoFactorActivated": "Twee-factor-authenticatie ingeschakeld",
-    "invalidTotpCode": "Ongeldige verificatiecode"
+    "invalidTotpCode": "Ongeldige verificatiecode",
+    "exportPassphraseHint": "Voer een wachtwoordzin in om het back-upbestand te versleutelen.",
+    "importPassphraseHint": "Selecteer een .nova-backup-bestand en voer de herstelwachtwoordzin in.",
+    "cloudBlobReady": "Cloudback-up gereed ({{size}} KB)",
+    "cloudEndpointOptional": "Cloud-eindpunt (optioneel)",
+    "bearerTokenOptional": "Bearer-token (optioneel, blijft in geheugen)",
+    "bearerToken": "Bearer-token",
+    "cloudBackupPrivacyNote": "Alleen het versleutelde .nova-backup-bestand wordt geüpload. Sleutels blijven op dit apparaat.",
+    "downloading": "Downloaden…",
+    "downloadFromCloud": "Downloaden uit de cloud",
+    "backupUploadedInstead": "De back-up wordt geüpload in plaats van lokaal opgeslagen.",
+    "processing": "Verwerken…"
   },
   "profile": {
     "title": "Profiel",
