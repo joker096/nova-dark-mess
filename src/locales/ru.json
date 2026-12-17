@@ -1736,7 +1736,8 @@
     "illegalContent": "Незаконный контент",
     "messages": "сообщения",
     "sticker": "стикер",
-    "unknown": "Неизвестно"
+    "unknown": "Неизвестно",
+    "chat": "Чат"
   },
   "meshMap": {
     "title": "Меш-карта",
