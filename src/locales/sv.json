@@ -790,7 +790,8 @@
     "coverTrafficActive": "Täcktrafik aktiv (batteri {{battery}}%{{charging}}).",
     "coverTrafficPaused": "Täcktrafik pausad för att spara batteri ({{battery}}%).",
     "chargingSuffix": ", laddar",
-    "backupNow": "Säkerhetskopiera nu"
+    "backupNow": "Säkerhetskopiera nu",
+    "relayQueueRotationHint": "Köerna växlar mellan reläer varje vecka så att ingen enskild operatör ser en kontakts hela historik."
   },
   "profile": {
     "title": "Profil",
