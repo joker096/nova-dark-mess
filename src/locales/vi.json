@@ -115,7 +115,21 @@
     "localDefaultName": "Bot cục bộ",
     "commands": "Lệnh bot",
     "savePermissions": "Lưu quyền",
-    "callbackAction": "Gửi: {{action}}"
+    "callbackAction": "Gửi: {{action}}",
+    "catalog": {
+      "movieCatalog": {
+        "name": "Danh mục phim 🎬",
+        "description": "Danh mục phim miễn phí có liên kết xem trực tuyến. Tìm phim, duyệt thể loại và xem online."
+      },
+      "novaFather": {
+        "name": "NovaFather 🤖",
+        "description": "Bot chính thức để tạo và quản lý bot Nova."
+      },
+      "echo": {
+        "name": "Bot Vọng âm",
+        "description": "Gửi lại mọi tin nhắn. /start hiển thị bàn phím."
+      }
+    }
   },
   "moderation": {
     "title": "Kiểm duyệt và khiếu nại",
