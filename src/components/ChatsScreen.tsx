@@ -18,6 +18,7 @@ import {
   Users,
   MessageSquare,
   Settings,
+  Bot,
   Pin,
   X,
   FolderPlus,
@@ -95,10 +96,11 @@ interface ChatsScreenProps {
   onOpenCalls?: () => void;
   onOpenProfile?: () => void;
   onOpenSettings?: () => void;
+  onOpenBots?: () => void;
   onOpenAnonymous?: () => void;
   onOpenFolders?: () => void;
   activeChatId?: string;
-  activeNavTab?: 'chats' | 'channel' | 'folders' | 'settings';
+  activeNavTab?: 'chats' | 'channel' | 'folders' | 'bots' | 'settings';
   stories?: Story[];
   channels?: ChannelInfo[];
   localFingerprint?: string;
@@ -168,6 +170,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
 
     onOpenProfile,
     onOpenSettings,
+    onOpenBots,
     onOpenAnonymous,
     onOpenFolders,
     activeChatId,
@@ -641,6 +644,13 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
       icon: NovaChannelGlyph,
       active: activeNavTab === 'channel',
       onClick: () => onOpenChannel?.(),
+    },
+    {
+      key: 'bots',
+      label: t('bot.title'),
+      icon: Bot,
+      active: activeNavTab === 'bots',
+      onClick: onOpenBots,
     },
     {
       key: 'folders',
