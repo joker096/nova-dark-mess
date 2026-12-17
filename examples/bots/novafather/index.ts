@@ -112,6 +112,14 @@ function formatBotInfo(bot: InstalledBot, lang: string = 'en'): string {
 
 function formatHelp(lang: string = 'en'): string { return ui('helpText', lang); }
 
+function getLocalizedOperationError(error: unknown, lang: string): string {
+  const rawMessage = error instanceof Error ? error.message : '';
+  if (rawMessage.startsWith('Username must')) return ui('usernameInvalid', lang);
+  if (rawMessage === 'A bot needs an entry module') return ui('entryPointRequired', lang);
+  if (rawMessage.startsWith('Bot not installed:')) return ui('notFound', lang);
+  return ui('operationFailed', lang);
+}
+
 const novafatherBot: BotModule = {
   init(ctx: BotContext): void {
     ctx.onUpdate(async (update) => {
@@ -629,7 +637,7 @@ async function handlePendingAction(
         { keyboard: createMainKeyboard(lang) }
       );
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Could not install the bot';
+      const message = getLocalizedOperationError(error, lang);
       await saveUserState(ctx, userId, state);
       await ctx.sendMessage(chatId, ui('installError', lang, { message }), {
         keyboard: createMainKeyboard(lang),
@@ -646,7 +654,7 @@ async function handlePendingAction(
       try {
         await ctx.setPeerFingerprint(action.data.botId, peerFingerprint);
       } catch (error) {
-        const message = error instanceof Error ? error.message : 'Invalid fingerprint';
+        const message = getLocalizedOperationError(error, lang);
         await ctx.sendMessage(chatId, ui('fingerprintError', lang, { message }));
         return;
       }
@@ -659,7 +667,7 @@ async function handlePendingAction(
       try {
         await ctx.setGatewayUrl(action.data.botId, gatewayUrl);
       } catch (error) {
-        const message = error instanceof Error ? error.message : 'Invalid gateway URL';
+        const message = getLocalizedOperationError(error, lang);
         await ctx.sendMessage(chatId, ui('gatewayError', lang, { message }));
         return;
       }
@@ -683,7 +691,7 @@ async function handlePendingAction(
         state.bots = await ctx.listBots();
         await ctx.sendMessage(chatId, ui('commandsUpdated', lang, { count: String(commands.length) }));
       } catch (error) {
-        const message = error instanceof Error ? error.message : ui('commandsJsonInvalid', lang);
+        const message = getLocalizedOperationError(error, lang);
         await ctx.sendMessage(chatId, ui('commandsError', lang, { message }));
         return;
       }
@@ -693,7 +701,7 @@ async function handlePendingAction(
         state.bots = await ctx.listBots();
         await ctx.sendMessage(chatId, ui('descriptionUpdated', lang, { description: text }));
       } catch (error) {
-        const message = error instanceof Error ? error.message : 'Could not update description';
+        const message = getLocalizedOperationError(error, lang);
         await ctx.sendMessage(chatId, ui('descriptionError', lang, { message }));
         return;
       }
