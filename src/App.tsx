@@ -558,7 +558,6 @@ export default function App() {
     setIsSettingsOpen(true);
   }, []);
   const handleBotsOpenHandled = useCallback(() => setOpenBotsOnSettings(false), []);
-  const handleBotInstallHandled = useCallback(() => setPendingBotInstall(null), []);
   const [pendingInvite, setPendingInvite] = useState<{ chatId: string; groupName: string } | null>(
     null,
   );
@@ -566,6 +565,7 @@ export default function App() {
   const [pendingSiteHandoff, setPendingSiteHandoff] = useState<SiteHandoff | null>(null);
   const [pendingBotStart, setPendingBotStart] = useState<{ chatId: string; payload: string } | null>(null);
   const [pendingBotInstall, setPendingBotInstall] = useState<{ id: string; startPayload?: string } | null>(null);
+  const handleBotInstallHandled = useCallback(() => setPendingBotInstall(null), []);
   const [activeThreadRootId, setActiveThreadRootId] = useState<string | null>(null);
 
   useEffect(() => {
