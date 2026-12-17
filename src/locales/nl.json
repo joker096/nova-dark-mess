@@ -111,7 +111,8 @@
     "installFileDesc": "Selecteer een JSON-manifestbestand van een bot om te installeren.",
     "chooseFile": "Manifestbestand kiezen",
     "continueInstall": "Installatie voortzetten",
-    "localDefaultName": "Lokale bot"
+    "localDefaultName": "Lokale bot",
+    "commands": "Botopdrachten"
   },
   "moderation": {
     "title": "Moderatie en bezwaar",
@@ -794,7 +795,15 @@
     "thisDevice": "This device",
     "newDevice": "New device",
     "scanQrWithCamera": "Scan QR with camera",
-    "stopCameraScan": "Stop camera scan"
+    "stopCameraScan": "Stop camera scan",
+    "avatarSaveFailed": "Foto kon niet worden opgeslagen.",
+    "avatarChooseImage": "Kies een afbeeldingsbestand.",
+    "avatarProcessing": "Foto voorbereiden…",
+    "saveFailed": "Wijzigingen konden niet worden opgeslagen.",
+    "viewAvatar": "Profielfoto bekijken",
+    "noFiles": "Geen gedeelde bestanden",
+    "noLinks": "Geen gedeelde links",
+    "noVoice": "Geen spraakberichten"
   },
   "stories": {
     "title": "Verhalen",
@@ -1011,7 +1020,14 @@
     "mediaItemCount": "Totaal: {{count}}",
     "openMedia": "Open {{type}} {{index}}: {{caption}}",
     "realTimeMatch": "Realtime overeenkomst",
-    "foundInMessage": "Gevonden in bericht:"
+    "foundInMessage": "Gevonden in bericht:",
+    "draft": "Concept",
+    "addByFingerprint": "Toevoegen via vingerafdruk of link",
+    "fingerprintOrLink": "Plak een Nova-vingerafdruk of uitnodigingslink",
+    "openDirectChat": "Persoonlijke chat openen",
+    "fileUnavailableOnDevice": "Bestand is niet beschikbaar op dit apparaat",
+    "jumpToLatest": "Naar het nieuwste bericht springen",
+    "clickToJump": "Klik om te springen"
   },
   "analytics": {
     "title": "Analytics-dashboard",
@@ -1298,7 +1314,8 @@
     "adminRole": "Administrator",
     "demote": "Demote",
     "addAdmin": "Add",
-    "addAdminPlaceholder": "User ID or @username"
+    "addAdminPlaceholder": "User ID or @username",
+    "subscribersCompact": "{{value}} abonnees"
   },
   "schedule": {
     "title": "Publiceer tijd",
@@ -1357,7 +1374,8 @@
     "swipeHintDismiss": "Got it",
     "folderEmpty": "Geen gesprekken in deze map",
     "folderEmptySubtitle": "Verplaats een chat hierheen of start een nieuw gesprek.",
-    "manageFolderChats": "Mapgesprekken beheren"
+    "manageFolderChats": "Mapgesprekken beheren",
+    "newAction": "Nieuwe actie"
   },
   "channels": "Kanalen",
   "common": {
@@ -1567,5 +1585,44 @@
     "notificationLevel": "Level: {{level}}",
     "noCustomFolders": "No custom folders yet",
     "createFolderFirst": "Create a folder first to configure its notifications"
+  },
+  "actions": {
+    "unarchive": "Chat uit archief halen",
+    "archive": "Chat archiveren",
+    "unpin": "Chat losmaken",
+    "pin": "Chat vastmaken"
+  },
+  "contacts": {
+    "import": "VCF importeren"
+  },
+  "voiceMessage": "Spraakbericht · {{duration}} sec",
+  "group": {
+    "settings": "Groepsinstellingen",
+    "create": "Groep maken",
+    "members": "Leden",
+    "manage": "Beheren",
+    "name": "Groepsnaam",
+    "relayUrl": "Relay-URL",
+    "addMember": "Lid toevoegen",
+    "you": "Jij",
+    "admin": "Beheerder",
+    "removeMember": "Lid verwijderen",
+    "session": "Groepssessie",
+    "rotateKey": "Sleutel roteren",
+    "sendTestMessage": "Testbericht verzenden",
+    "dangerZone": "Gevarenzone",
+    "confirmDelete": "Deze groep verwijderen? Dit kan niet ongedaan worden gemaakt.",
+    "deleteGroup": "Groep verwijderen",
+    "exportImport": "Exporteren / Importeren",
+    "exportKey": "Groepsgegevens kopiëren",
+    "importPrompt": "Plak de groepsgegevens om te importeren",
+    "importKey": "Groepsgegevens importeren",
+    "p2pNote": "Groepsberichten worden versleuteld en via de ingestelde relay bij leden afgeleverd.",
+    "creating": "Bezig met maken…",
+    "rotating": "Bezig met roteren…",
+    "testMessage": "Testbericht",
+    "dataCopied": "Groepsgegevens gekopieerd naar klembord!",
+    "imported": "Groep geïmporteerd!",
+    "invalidData": "Ongeldige groepsgegevens"
   }
 }
