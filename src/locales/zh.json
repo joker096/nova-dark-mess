@@ -1276,11 +1276,11 @@
       "comfortable": "Large stickers, fewer per row",
       "compact": "Small stickers, more per row"
     },
-    "insertMode": "Insert, don't send",
+    "insertMode": "插入而不发送",
     "insertModeHint": "点击贴纸可将其插入文本框，而不是直接发送",
     "packs": "贴纸包",
     "gifResults": "GIF 搜索结果",
-    "noGifsFound": "No GIFs found for \"{query}\"",
+    "noGifsFound": "未找到与“{query}”相关的 GIF",
     "noGifsCategory": "此分类中没有 GIF",
     "configureGiphy": "Configure Giphy API Key",
     "configureTenor": "Configure Tenor API Key",
@@ -1291,7 +1291,28 @@
     "sizeMedium": "中号贴纸",
     "sizeLarge": "大号贴纸",
     "density.comfortable": "大贴纸，每行较少",
-    "density.compact": "小贴纸，每行较多"
+    "density.compact": "小贴纸，每行较多",
+    "new": "新",
+    "insertEmoji": "插入 {emoji}",
+    "importedStickerCount": "贴纸数量：{count}",
+    "gifCategories": {
+      "trending": "热门",
+      "reactions": "反应",
+      "celebrate": "庆祝",
+      "love": "爱",
+      "funny": "搞笑",
+      "animals": "动物",
+      "gaming": "游戏",
+      "anime": "动漫",
+      "memes": "梗图"
+    },
+    "categories": {
+      "animals": "动物",
+      "emotions": "情绪",
+      "holidays": "节日",
+      "reactions": "反应",
+      "work": "工作"
+    }
   },
   "poll": {
     "title": "民意调查",
