@@ -790,7 +790,8 @@
     "coverTrafficActive": "Le trafic de couverture est actif (batterie {{battery}}%{{charging}}).",
     "coverTrafficPaused": "Le trafic de couverture est suspendu pour économiser la batterie ({{battery}}%).",
     "chargingSuffix": ", en charge",
-    "backupNow": "Sauvegarder maintenant"
+    "backupNow": "Sauvegarder maintenant",
+    "relayQueueRotationHint": "Les files d’attente changent de relais chaque semaine afin qu’aucun opérateur ne voie l’historique complet d’un contact."
   },
   "profile": {
     "title": "Profil",
