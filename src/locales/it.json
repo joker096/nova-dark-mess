@@ -1721,5 +1721,17 @@
   },
   "linkPreview": {
     "remove": "Rimuovi anteprima link"
+  },
+  "audio": {
+    "clickToSeek": "Fai clic per spostarti",
+    "playbackSpeed": "Velocità di riproduzione"
+  },
+  "media": {
+    "download": "Scarica contenuto",
+    "copyUrl": "Copia URL del contenuto",
+    "closeViewer": "Chiudi visualizzatore",
+    "previous": "Contenuto precedente",
+    "next": "Contenuto successivo",
+    "viewInChat": "Visualizza nella chat"
   }
 }
