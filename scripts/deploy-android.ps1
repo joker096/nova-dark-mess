@@ -232,6 +232,36 @@ $env:CC_i686_linux_android = Join-Path $ndkBin 'i686-linux-android24-clang.cmd'
 $env:CC_x86_64_linux_android = Join-Path $ndkBin 'x86_64-linux-android24-clang.cmd'
 Write-Host "   NDK: $env:ANDROID_NDK_HOME" -ForegroundColor Green
 
+# The Tauri Gradle plugin starts one Rust build task per Android ABI in parallel.
+# Install every target serially here so concurrent tasks never mutate rustup's
+# shared toolchain/components metadata at the same time.
+$rustupCommand = Get-Command rustup -ErrorAction SilentlyContinue
+if (-not $rustupCommand) {
+  throw "rustup не найден в PATH. Установите Rust toolchain перед Android-сборкой."
+}
+$androidRustTargets = @(
+  'aarch64-linux-android',
+  'armv7-linux-androideabi',
+  'i686-linux-android',
+  'x86_64-linux-android'
+)
+$installedRustTargets = @(& $rustupCommand.Source target list --installed)
+if ($LASTEXITCODE -ne 0) {
+  throw "Не удалось получить список установленных Rust targets."
+}
+foreach ($rustTarget in $androidRustTargets) {
+  if ($installedRustTargets -contains $rustTarget) {
+    Write-Host "   Rust target уже установлен: $rustTarget" -ForegroundColor Green
+    continue
+  }
+  Write-Host "   Последовательная установка Rust target: $rustTarget" -ForegroundColor Yellow
+  & $rustupCommand.Source target add $rustTarget
+  if ($LASTEXITCODE -ne 0) {
+    throw "Не удалось установить Rust target $rustTarget."
+  }
+}
+Write-Host "   Все Android Rust targets готовы." -ForegroundColor Green
+
 if ($Channel -eq 'release') {
   Write-Host "   Upload key: $resolvedKeystorePath (alias: $resolvedKeyAlias)" -ForegroundColor Green
   if (-not (Test-Path -LiteralPath $resolvedKeystorePath)) {
@@ -288,9 +318,20 @@ if ($updatedPackageContent -eq $packageContent) {
 }
 Set-Content -LiteralPath $PACKAGE_JSON -Value $updatedPackageContent -NoNewline
 
-$cargo = Get-Content $CARGO_TOML -Raw
-$cargo -replace '^version = ".*"$', "version = `"$Version`"" | Set-Content $CARGO_TOML
-Write-Host "   Версия установлена: $Version" -ForegroundColor Green
+$cargo = Get-Content -LiteralPath $CARGO_TOML -Raw
+$cargoVersionPattern = [regex]::new('(?m)^(?<prefix>version[ \t]*=[ \t]*")[^"\r\n]+(?<suffix>")(?=\r?$)')
+$cargoVersionMatches = $cargoVersionPattern.Matches($cargo)
+if ($cargoVersionMatches.Count -ne 1) {
+  throw "Ожидалась ровно одна строка package version в Cargo.toml; найдено: $($cargoVersionMatches.Count)."
+}
+$cargo = $cargoVersionPattern.Replace($cargo, ('${prefix}' + $Version + '${suffix}'), 1)
+$writtenCargoVersionPattern = [regex]::new('(?m)^version[ \t]*=[ \t]*"([^"\r\n]+)"(?=\r?$)')
+$writtenCargoVersion = $writtenCargoVersionPattern.Match($cargo)
+if (-not $writtenCargoVersion.Success -or $writtenCargoVersion.Groups[1].Value -ne $Version) {
+  throw "Не удалось подтвердить запись версии $Version в Cargo.toml."
+}
+[IO.File]::WriteAllText($CARGO_TOML, $cargo, [Text.UTF8Encoding]::new($false))
+Write-Host "   Версия установлена и проверена: $Version" -ForegroundColor Green
 
 # ── 4. Проверка кода ───────────────────────────────────────────────
 if (-not $SkipLint) {
