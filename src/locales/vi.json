@@ -1557,7 +1557,9 @@
     "blocked": "{{count}} bị chặn",
     "e2eeRouting": "Định tuyến mesh E2EE",
     "dhtDiscoveryActive": "Khám phá DHT đang hoạt động",
-    "online": "MESH TRỰC TUYẾN"
+    "online": "MESH TRỰC TUYẾN",
+    "relaying": "Đang chuyển tiếp",
+    "connecting": "Đang kết nối"
   },
   "app": {
     "name": "Mess&Anger",
