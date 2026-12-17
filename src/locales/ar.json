@@ -899,7 +899,8 @@
     "cloudUrlProtocolRequired": "يجب أن يبدأ عنوان السحابة بـ http:// أو https://",
     "coverTrafficActive": "حركة مرور التمويه نشطة (البطارية {{battery}}%{{charging}}).",
     "coverTrafficPaused": "أُوقفت حركة مرور التمويه لتوفير البطارية ({{battery}}%).",
-    "chargingSuffix": "، جارٍ الشحن"
+    "chargingSuffix": "، جارٍ الشحن",
+    "backupNow": "نسخ احتياطي الآن"
   },
   "profile": {
     "title": "الملف الشخصي",
@@ -979,7 +980,23 @@
     "scanToAdd": "امسح لإضافة {{nickname}} إلى قائمة جهات الاتصال",
     "qrHeading": "رمز QR الخاص بـ {{name}}",
     "phoneRevealHint": "انقر نقرًا مزدوجًا لإظهار الرقم",
-    "phoneHideHint": "انقر نقرًا مزدوجًا لإخفاء الرقم"
+    "phoneHideHint": "انقر نقرًا مزدوجًا لإخفاء الرقم",
+    "deviceLinkScanHint": "امسح رمز QR هذا على جهازك الجديد أو أدخل الرمز:",
+    "deviceLinkSendLink": "أو أرسل هذا الرابط إلى الجهاز الجديد:",
+    "deviceLinkPasteReply": "ثم الصق رمز الرد الظاهر على الجهاز الجديد.",
+    "deviceLinkComplete": "إكمال الربط",
+    "deviceLinkHandshakeCompleteOne": "اكتمل الاتصال — تم ربط جهاز واحد.",
+    "deviceLinkHandshakeCompleteMany": "اكتمل الاتصال — تم ربط {{count}} أجهزة.",
+    "deviceLinkTransferringHistory": "جارٍ نقل السجل المشفر…",
+    "deviceLinkHistorySynced": "تمت مزامنة السجل ({{chats}} محادثات، {{messages}} رسائل)",
+    "deviceLinkCaptureQr": "التقاط رمز QR",
+    "deviceLinkPastePrimaryLink": "أو الصق الرابط الظاهر على جهازك الأساسي:",
+    "deviceLinkCreateReply": "إنشاء رمز الرد",
+    "deviceLinkPasteReplyPrimary": "الصق رمز الرد هذا على الجهاز الأساسي لإكمال الربط:",
+    "deviceLinkReplyCopied": "تم نسخ رمز الرد",
+    "deviceLinkCopyReplyManually": "انسخ رمز الرد يدويًا",
+    "deviceLinkCopyReply": "نسخ رمز الرد",
+    "deviceLinkSyncHistory": "مزامنة سجل المحادثات"
   },
   "stories": {
     "title": "القصص",
@@ -1872,7 +1889,8 @@
   },
   "video": {
     "packetLoss": "فقدان الحزم: {{value}}٪",
-    "filter": "تصفية: {{value}}"
+    "filter": "تصفية: {{value}}",
+    "sharing": "جارٍ مشاركة الشاشة"
   },
   "audio": {
     "clickToSeek": "انقر للانتقال",
