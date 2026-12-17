@@ -1466,15 +1466,19 @@ async function main() {
     );
     if (installedBeforeConsent) fail('Movie Catalog was installed before the user confirmed permissions');
 
-    // Grant only read_messages and verify that every other requested permission stays off.
+    // Grant only the permissions needed for text replies and inline menus.
+    // Media remains denied to prove the installed bot keeps a selective grant set.
     await clickTestId('bot-permission-read_messages');
+    await clickTestId('bot-permission-send_messages');
+    await clickTestId('bot-permission-inline_keyboard');
     const selectedPermissions = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `Array.from(document.querySelectorAll('[data-testid="bot-install-consent-dialog"] [role="switch"]'))
         .map((item) => ({ name: (item.textContent || '').trim(), checked: item.getAttribute('aria-checked') === 'true' }))`,
     );
-    const selectedNames = selectedPermissions.filter((permission) => permission.checked).map((permission) => permission.name);
-    if (selectedPermissions.length !== 4 || selectedNames.length !== 1 || selectedNames[0] !== 'read_messages') {
+    const selectedNames = selectedPermissions.filter((permission) => permission.checked).map((permission) => permission.name).sort();
+    const expectedSelectedNames = ['inline_keyboard', 'read_messages', 'send_messages'];
+    if (selectedPermissions.length !== 4 || JSON.stringify(selectedNames) !== JSON.stringify(expectedSelectedNames)) {
       fail(`Movie Catalog did not preserve selective consent: ${JSON.stringify(selectedPermissions)}`);
     }
     const confirmEnabledAfterSelection = await cdpEvaluate(
@@ -1485,7 +1489,17 @@ async function main() {
 
     await clickTestId('bot-install-confirm');
     await waitForTestId('installed-bot-movie_catalog', 'Movie Catalog installed row after consent', 15000);
-    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movie-catalog-installed.png', 'Movie Catalog installed in Bot Registry');
+    const partialConsentActions = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `({
+        openChat: Boolean(document.querySelector('[data-testid="open-bot-chat-movie_catalog"]')),
+        requestMorePermissions: Boolean(document.querySelector('[data-testid="bot-permissions-required-movie_catalog"]'))
+      })`,
+    );
+    if (!partialConsentActions.openChat || !partialConsentActions.requestMorePermissions) {
+      fail(`A partially consented bot must remain chat-accessible and offer optional re-consent: ${JSON.stringify(partialConsentActions)}`);
+    }
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movie-catalog-installed.png', 'Movie Catalog installed with selective permissions');
     await clickTestId('open-bot-chat-movie_catalog');
     await waitForVisibleTestId('chat-screen', 'Movie Catalog chat after installation', 20000);
     await setInputTestId('chat-message-input', '/start');
