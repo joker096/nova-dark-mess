@@ -1056,7 +1056,8 @@
     "conversationStream": "在对话流中",
     "sendNow": "立即发送",
     "sentScheduledNow": "已立即发送计划消息",
-    "scheduledMessagesCancelled": "已取消计划消息"
+    "scheduledMessagesCancelled": "已取消计划消息",
+    "replyCancelled": "已取消回复"
   },
   "analytics": {
     "title": "分析仪表板",
