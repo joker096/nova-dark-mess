@@ -1439,7 +1439,10 @@
     "photos": "Fotos",
     "videos": "Videos",
     "noResults": "Keine Ergebnisse gefunden",
-    "quickActions": "Schnellaktionen"
+    "quickActions": "Schnellaktionen",
+    "spam": "Spam",
+    "harassment": "Belästigung",
+    "illegalContent": "Illegale Inhalte"
   },
   "meshMap": {
     "title": "Mesh-Karte",
