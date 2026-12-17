@@ -5,7 +5,7 @@
  */
 
 import React, { useState, useEffect, useRef } from 'react';
-import { useLanguage } from '../../context/LanguageContext';
+import { SUPPORTED_LANGUAGES, useLanguage } from '../../context/LanguageContext';
 import { useAccount } from '../../hooks/useAccount';
 import { ArrowLeft, Plus, Lock, ShieldAlert, CheckCheck, Clock, MessageSquare, MoreVertical, X, Ban, Bell, BarChart3, Bot, Link2 } from 'lucide-react';
 import {
@@ -72,8 +72,9 @@ const wizardModal = (
               <div>
                 <label className="text-[11px] text-[var(--nova-text-muted)] block mb-1">{t('sites.wizard.language')}</label>
                 <select value={wizardForm.language} onChange={(e) => setWizardForm({ ...wizardForm, language: e.target.value })} className="w-full px-3 py-2 rounded-lg bg-[var(--nova-surface)] border border-[var(--nova-border-color)] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color,#ff4e18)] text-sm">
-                  <option value="en">English</option>
-                  <option value="ru">Русский</option>
+                  {SUPPORTED_LANGUAGES.map(({ code, nativeName }) => (
+                    <option key={code} value={code}>{nativeName}</option>
+                  ))}
                 </select>
               </div>
             </div>
@@ -141,7 +142,7 @@ export default function SitesScreen({
   const [wizardOpen, setWizardOpen] = useState(false);
   const [wizardStep, setWizardStep] = useState<1 | 2>(1);
   const [wizardForm, setWizardForm] = useState({
-    name: '', domains: '', greeting: 'Hello! How can I help?', color: '#007aff', language: 'en', position: 'bottom-right',  // nova-color-ok: default widget color is user data
+    name: '', domains: '', greeting: t('sites.wizard.defaultGreeting'), color: '#007aff', language: 'en', position: 'bottom-right',  // nova-color-ok: default widget color is user data
     dnd: false, dndStart: '22:00', dndEnd: '08:00',
   });
   const [wizardSite, setWizardSite] = useState<{ site_id: string; site_pubkey: string; snippet: string } | null>(null);
