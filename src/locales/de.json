@@ -376,7 +376,28 @@
     },
     "insertMode": "Einfügen, nicht senden",
     "insertModeHint": "Tippe auf einen Sticker, um ihn in das Textfeld einzufügen, statt ihn zu senden",
-    "packs": "Stickerpakete",
+    "packs": {
+      "animalsMemes": {
+        "name": "Tiere & Memes",
+        "description": "Niedliche Tiere und Meme-Gesichter"
+      },
+      "basicEmotions": {
+        "name": "Grundgefühle",
+        "description": "Wichtige Gesichtsausdrücke"
+      },
+      "holidays": {
+        "name": "Feiertage",
+        "description": "Festliche und saisonale Motive"
+      },
+      "reactions": {
+        "name": "Reaktionen",
+        "description": "Handgesten-Reaktionen"
+      },
+      "workIt": {
+        "name": "Arbeit & IT",
+        "description": "Technik, Büro und Produktivität"
+      }
+    },
     "gifResults": "GIF-Suchergebnisse",
     "noGifsFound": "No GIFs found for \"{query}\"",
     "noGifsCategory": "Keine GIFs in dieser Kategorie",
