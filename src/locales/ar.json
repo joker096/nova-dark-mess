@@ -374,11 +374,11 @@
       "comfortable": "ملصقات كبيرة، عدد أقل في كل صف",
       "compact": "ملصقات صغيرة، عدد أكبر في كل صف"
     },
-    "insertMode": "Insert, don't send",
+    "insertMode": "إدراج، دون إرسال",
     "insertModeHint": "اضغط على ملصق لإضافته إلى حقل النص بدلًا من إرساله",
     "packs": "حزم الملصقات",
     "gifResults": "نتائج بحث GIF",
-    "noGifsFound": "No GIFs found for \"{query}\"",
+    "noGifsFound": "لم يتم العثور على صور GIF لـ \"{query}\"",
     "noGifsCategory": "لا توجد صور GIF في هذه الفئة",
     "configureGiphy": "Configure Giphy API Key",
     "configureTenor": "Configure Tenor API Key",
@@ -387,7 +387,28 @@
     "clearGifSearch": "مسح البحث عن صور GIF",
     "sizeSmall": "ملصقات صغيرة",
     "sizeMedium": "ملصقات متوسطة",
-    "sizeLarge": "ملصقات كبيرة"
+    "sizeLarge": "ملصقات كبيرة",
+    "new": "جديد",
+    "insertEmoji": "إدراج {emoji}",
+    "importedStickerCount": "عدد الملصقات: {count}",
+    "gifCategories": {
+      "trending": "رائج",
+      "reactions": "تفاعلات",
+      "celebrate": "احتفال",
+      "love": "حب",
+      "funny": "مضحك",
+      "animals": "حيوانات",
+      "gaming": "ألعاب",
+      "anime": "أنمي",
+      "memes": "ميمات"
+    },
+    "categories": {
+      "animals": "حيوانات",
+      "emotions": "مشاعر",
+      "holidays": "عطلات",
+      "reactions": "تفاعلات",
+      "work": "عمل"
+    }
   },
   "poll": {
     "title": "استطلاع",
