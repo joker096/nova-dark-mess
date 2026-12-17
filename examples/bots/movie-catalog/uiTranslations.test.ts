@@ -28,4 +28,27 @@ describe('Movie Catalog UI translations', () => {
     expect(getMovieCatalogUiText('questionCounter', 'ja', { index: '2', total: '5' }))
       .toBe('全5問中2問目');
   });
+  it('preserves every placeholder from the English template in all locales', () => {
+    const values = {
+      query: '__QUERY__',
+      count: '__COUNT__',
+      genre: '__GENRE__',
+      category: '__CATEGORY__',
+      index: '__INDEX__',
+      total: '__TOTAL__',
+    };
+
+    for (const language of getMovieCatalogUiLanguages()) {
+      for (const key of MOVIE_CATALOG_UI_KEYS) {
+        const english = getMovieCatalogUiText(key, 'en', values);
+        const translated = getMovieCatalogUiText(key, language, values);
+        for (const token of Object.values(values)) {
+          if (english.includes(token)) {
+            expect(translated, `${language}.${key} must preserve ${token}`).toContain(token);
+          }
+        }
+      }
+    }
+  });
+
 });
