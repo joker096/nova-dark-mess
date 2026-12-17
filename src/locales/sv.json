@@ -1688,7 +1688,8 @@
     "illegalContent": "Olagligt innehåll",
     "messages": "meddelanden",
     "sticker": "klistermärke",
-    "unknown": "Okänd"
+    "unknown": "Okänd",
+    "chat": "Chatt"
   },
   "meshMap": {
     "title": "Nätkarta",
