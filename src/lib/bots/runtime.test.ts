@@ -137,6 +137,12 @@ describe('bot registry storage', () => {
     await revokeBotPermission('echo', 'send_messages', storage);
     const afterRevoke = (await storage.load()).bots[0];
     expect(afterRevoke.grantedPermissions).toEqual(['inline_keyboard']);
+    expect(afterRevoke.deniedPermissions).toEqual(['send_messages']);
+    expect(pendingConsent(afterRevoke)).toEqual(['read_messages']);
+    await grantAdditionalPermissions('echo', ['send_messages'], storage);
+    const reconsented = (await storage.load()).bots[0];
+    expect(reconsented.grantedPermissions).toContain('send_messages');
+    expect(reconsented.deniedPermissions).toEqual([]);
     await expect(grantAdditionalPermissions('echo', ['manage_bots' as never], storage)).rejects.toThrow(BotInstallError);
   });
 });
