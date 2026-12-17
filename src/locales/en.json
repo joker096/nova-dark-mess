@@ -824,7 +824,9 @@
     "messageScheduled": "Message scheduled ({{time}})",
     "translatedTo": "Translated to {{language}}",
     "downloadStarted": "Download started",
-    "threadMessageFrom": "Thread message from {{name}}"
+    "threadMessageFrom": "Thread message from {{name}}",
+    "noPinnedMessages": "No pinned messages yet. Long-press any message to pin it.",
+    "trySearchExample": "Try a sample search"
   },
   "stories": {
     "title": "Stories",
@@ -943,7 +945,8 @@
     "deviceLinkReplyCopied": "Reply code copied",
     "deviceLinkCopyReplyManually": "Copy the reply code manually",
     "deviceLinkCopyReply": "Copy reply code",
-    "deviceLinkSyncHistory": "Sync history stream"
+    "deviceLinkSyncHistory": "Sync history stream",
+    "compareSafetyNumber": "Compare this safety number with your contact:"
   },
   "settings": {
     "biometricUnlock": "Fingerprint unlock",
