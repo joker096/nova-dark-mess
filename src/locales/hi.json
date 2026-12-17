@@ -789,7 +789,8 @@
     "cloudUrlProtocolRequired": "क्लाउड URL http:// या https:// से शुरू होना चाहिए",
     "coverTrafficActive": "कवर ट्रैफ़िक सक्रिय (बैटरी {{battery}}%{{charging}})।",
     "coverTrafficPaused": "बैटरी बचाने के लिए कवर ट्रैफ़िक रुका हुआ है ({{battery}}%)।",
-    "chargingSuffix": ", चार्ज हो रहा है"
+    "chargingSuffix": ", चार्ज हो रहा है",
+    "backupNow": "अभी बैकअप लें"
   },
   "profile": {
     "title": "प्रोफाइल",
@@ -869,7 +870,23 @@
     "scanToAdd": "{{nickname}} को संपर्क सूची में जोड़ने के लिए स्कैन करें",
     "qrHeading": "{{name}} का QR कोड",
     "phoneRevealHint": "नंबर दिखाने के लिए डबल-क्लिक करें",
-    "phoneHideHint": "नंबर छिपाने के लिए डबल-क्लिक करें"
+    "phoneHideHint": "नंबर छिपाने के लिए डबल-क्लिक करें",
+    "deviceLinkScanHint": "अपने नए डिवाइस पर इस QR को स्कैन करें या कोड दर्ज करें:",
+    "deviceLinkSendLink": "या यह लिंक नए डिवाइस पर भेजें:",
+    "deviceLinkPasteReply": "फिर नए डिवाइस पर दिखाया गया जवाबी कोड पेस्ट करें।",
+    "deviceLinkComplete": "लिंकिंग पूरी करें",
+    "deviceLinkHandshakeCompleteOne": "हैंडशेक पूरा — 1 डिवाइस लिंक हुआ।",
+    "deviceLinkHandshakeCompleteMany": "हैंडशेक पूरा — {{count}} डिवाइस लिंक हुए।",
+    "deviceLinkTransferringHistory": "एन्क्रिप्टेड इतिहास स्थानांतरित हो रहा है…",
+    "deviceLinkHistorySynced": "इतिहास सिंक हुआ ({{chats}} चैट, {{messages}} संदेश)",
+    "deviceLinkCaptureQr": "QR कैप्चर करें",
+    "deviceLinkPastePrimaryLink": "या अपने मुख्य डिवाइस पर दिखाया गया लिंक पेस्ट करें:",
+    "deviceLinkCreateReply": "जवाबी कोड बनाएँ",
+    "deviceLinkPasteReplyPrimary": "लिंकिंग पूरी करने के लिए यह जवाबी कोड मुख्य डिवाइस पर पेस्ट करें:",
+    "deviceLinkReplyCopied": "जवाबी कोड कॉपी किया गया",
+    "deviceLinkCopyReplyManually": "जवाबी कोड मैन्युअल रूप से कॉपी करें",
+    "deviceLinkCopyReply": "जवाबी कोड कॉपी करें",
+    "deviceLinkSyncHistory": "इतिहास सिंक करें"
   },
   "stories": {
     "title": "कहानियां",
@@ -1874,6 +1891,7 @@
   },
   "video": {
     "packetLoss": "पैकेट हानि: {{value}}%",
-    "filter": "फ़िल्टर: {{value}}"
+    "filter": "फ़िल्टर: {{value}}",
+    "sharing": "स्क्रीन साझा की जा रही है"
   }
 }
