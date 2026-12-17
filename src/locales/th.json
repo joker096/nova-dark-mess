@@ -88,7 +88,11 @@
     "enable": "เปิดใช้งาน",
     "notInstalled": "ยังไม่ได้ติดตั้งบอท กรุณาติดตั้งก่อน",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "installFailed": "ติดตั้งบอตไม่สำเร็จ",
+    "createFailed": "สร้างบอตในเครื่องไม่สำเร็จ",
+    "invalidManifest": "ไฟล์ manifest ของบอตไม่ถูกต้อง",
+    "readFileFailed": "อ่านไฟล์ไม่สำเร็จ"
   },
   "moderation": {
     "title": "การกลั่นกรองและการอุทธรณ์",
@@ -715,7 +719,20 @@
     "driveRestoreSuccess": "กู้คืนข้อมูลสำรองสำเร็จ",
     "driveRestoreError": "กู้คืนไม่สำเร็จ: {{error}}",
     "driveDeleteSuccess": "ลบข้อมูลสำรองแล้ว",
-    "driveDeleteError": "ลบไม่สำเร็จ: {{error}}"
+    "driveDeleteError": "ลบไม่สำเร็จ: {{error}}",
+    "cloudUrlInvalid": "URL คลาวด์ต้องขึ้นต้นด้วย http:// หรือ https://",
+    "backupCloudUploaded": "อัปโหลดข้อมูลสำรองที่เข้ารหัสไปยังคลาวด์แล้ว",
+    "backupExported": "ส่งออกข้อมูลสำรองแล้ว",
+    "cloudBackupUrlRequired": "โปรดป้อน URL ข้อมูลสำรองบนคลาวด์ก่อน",
+    "cloudBackupDownloaded": "ดาวน์โหลด {{size}} KB จากคลาวด์แล้ว",
+    "backupDownloadFailed": "ดาวน์โหลดข้อมูลสำรองไม่สำเร็จ",
+    "backupFileRequired": "เลือกไฟล์ .nova-backup",
+    "invalidBackupFile": "ไฟล์นี้ไม่ใช่ .nova-backup",
+    "backupImported": "นำเข้าข้อมูลสำรองแล้ว",
+    "backupImportFailed": "นำเข้าข้อมูลสำรองไม่สำเร็จ",
+    "totpSecretMissing": "ไม่มีรหัสลับ TOTP",
+    "twoFactorActivated": "เปิดใช้การยืนยันตัวตนสองขั้นตอนแล้ว",
+    "invalidTotpCode": "รหัสยืนยันตัวตนไม่ถูกต้อง"
   },
   "profile": {
     "title": "โปรไฟล์",
