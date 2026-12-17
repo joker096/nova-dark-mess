@@ -710,7 +710,11 @@
     "vivid": "زاهي",
     "savedBrowser": "يُحفظ بين جلسات المتصفح",
     "resetDefault": "إعادة ضبط الافتراضي",
-    "locked": "مقفل"
+    "locked": "مقفل",
+    "livePreview": "معاينة مباشرة",
+    "active": "نشط",
+    "sampleIncoming": "هذا رائع، لنلتقِ الساعة 19:00!",
+    "sampleOutgoing": "اتفقنا! أراك لاحقًا 🙌"
   },
   "settings": {
     "biometricUnlock": "فتح القفل ببصمة الإصبع",
