@@ -625,7 +625,7 @@ async function handlePendingAction(
       state.bots = await ctx.listBots();
       await saveUserState(ctx, userId, state);
       await ctx.sendMessage(chatId,
-        ui('installSuccess', lang, { name: installed.manifest.name, username: installed.manifest.username, module: installed.manifest.entryPoint })`,
+        ui('installSuccess', lang, { name: installed.manifest.name, username: installed.manifest.username, module: installed.manifest.entryPoint }),
         { keyboard: createMainKeyboard(lang) }
       );
     } catch (error) {
