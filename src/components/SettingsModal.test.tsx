@@ -129,7 +129,7 @@ describe('SettingsModal', () => {
     const themeButtons = screen.getByText('settings.theme').parentElement?.querySelectorAll('button') ?? [];
     expect(themeButtons.length).toBe(3);
     themeButtons.forEach((button) => expect(button.className).toContain('min-h-11'));
-    const fontButtons = screen.getByText('settings.fontSize').parentElement?.querySelectorAll('button') ?? [];
+    const fontButtons = screen.getByTestId('settings-font-size-presets').querySelectorAll('button');
     expect(fontButtons.length).toBeGreaterThan(0);
     fontButtons.forEach((button) => expect(button.className).toContain('min-h-11'));
     const handButtons = screen.getByRole('radiogroup', { name: 'settings.fabSide' }).querySelectorAll('button');
