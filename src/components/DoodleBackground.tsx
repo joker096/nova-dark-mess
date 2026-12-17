@@ -1,5 +1,5 @@
 import React from 'react';
-import { WallpaperId, WALLPAPER_OPTIONS } from '../data/wallpapers';
+import { DEFAULT_WALLPAPER_ID, WallpaperId, WALLPAPER_OPTIONS } from '../data/wallpapers';
 
 interface DoodleBackgroundProps {
   className?: string;
@@ -9,7 +9,7 @@ interface DoodleBackgroundProps {
 
 export const DoodleBackground: React.FC<DoodleBackgroundProps> = ({
   className = '',
-  wallpaperId = 'minimal-noir',
+  wallpaperId = DEFAULT_WALLPAPER_ID,
   intensity = 70,
 }) => {
   const selectedConfig =
@@ -547,7 +547,7 @@ export const DoodleBackground: React.FC<DoodleBackgroundProps> = ({
       )}
 
       {/* 4. Protective Edge Vignette & Top/Bottom Gradient Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-b from-[#0b0c10]/35 via-transparent to-[#0b0c10]/60 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[var(--nova-canvas)]/35 via-transparent to-[var(--nova-canvas)]/65 pointer-events-none" />
     </div>
   );
 };
