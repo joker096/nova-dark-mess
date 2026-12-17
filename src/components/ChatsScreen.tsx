@@ -930,48 +930,48 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
               <button
                 onClick={bulkPin}
                 className="w-8 h-8 min-w-[44px] min-h-[44px] rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-90 shadow-md"
-                aria-label="Pin selected"
-                title="Pin selected"
+                aria-label={t('common.pin')}
+                title={t('common.pin')}
               >
                 <Pin className="w-3.5 h-3.5" />
               </button>
               <button
                 onClick={bulkMute}
                 className="w-8 h-8 min-w-[44px] min-h-[44px] rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-90 shadow-md"
-                aria-label="Mute selected"
-                title="Mute selected"
+                aria-label={t('common.mute')}
+                title={t('common.mute')}
               >
                 <BellOff className="w-3.5 h-3.5" />
               </button>
               <button
                 onClick={bulkArchive}
                 className="w-8 h-8 min-w-[44px] min-h-[44px] rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-90 shadow-md"
-                aria-label="Archive selected"
-                title="Archive selected"
+                aria-label={t('common.archive')}
+                title={t('common.archive')}
               >
                 <Archive className="w-3.5 h-3.5" />
               </button>
               <button
                 onClick={bulkDelete}
                 className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 flex items-center justify-center text-red-400 transition cursor-pointer active:scale-90 shadow-md"
-                aria-label="Delete selected"
-                title="Delete selected"
+                aria-label={t('common.delete')}
+                title={t('common.delete')}
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
               <button
                 onClick={clearSelection}
                 className="w-8 h-8 min-w-[44px] min-h-[44px] rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-90 shadow-md"
-                aria-label="Clear selection"
-                title="Clear selection"
+                aria-label={t('common.cancel')}
+                title={t('common.cancel')}
               >
                 <X className="w-3.5 h-3.5" />
               </button>
               <button
                 onClick={toggleSelectMode}
                 className="w-9 h-9 min-w-[44px] min-h-[44px] rounded-full bg-[var(--nova-accent-color)] hover:opacity-90 text-[var(--fixed-white-100)] flex items-center justify-center transition cursor-pointer active:scale-90 shadow-md"
-                aria-label="Exit select mode"
-                title="Exit select mode"
+                aria-label={t('common.cancel')}
+                title={t('common.cancel')}
               >
                 <Check className="w-4 h-4 fill-current" />
               </button>
@@ -1115,7 +1115,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                 <div className="w-12 h-12 rounded-full bg-[var(--bg-surface-2)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-tertiary)] mb-3">
                   <Search className="w-5 h-5" />
                 </div>
-                <p className="text-sm font-semibold text-[var(--text-primary)]">No results found</p>
+                <p className="text-sm font-semibold text-[var(--text-primary)]">{t('common.noResults')}</p>
                 <p className="text-sm leading-5 text-[var(--text-tertiary)] mt-1 max-w-[260px]">
                   No chats or messages match &quot;{searchQuery}&quot;
                 </p>
@@ -1129,7 +1129,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                       <span className="text-[12px] font-bold text-[var(--text-tertiary)] uppercase tracking-wider">
                         Matching Chats ({matchedChats.length})
                       </span>
-                      <span className="text-[11px] text-[var(--nova-accent-color)] font-medium">Real-time match</span>
+                      <span className="text-[11px] text-[var(--nova-accent-color)] font-medium">{t('chat.realTimeMatch')}</span>
                     </div>
                     {matchedChats.map((chat) => {
                       const isSelected = activeChatId === chat.id;
@@ -1184,7 +1184,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                               onClick={(e) => { e.stopPropagation(); handleDeleteChat(chat.id); resetSwipe(); }}
                               className="w-10 h-10 rounded-full bg-red-500/20 hover:bg-red-500/30 flex items-center justify-center text-red-400 transition cursor-pointer"
                               aria-label={t('common.delete', { defaultValue: 'Delete' })}
-                              title="Delete"
+                              title={t('common.delete')}
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
@@ -1193,7 +1193,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                               onClick={(e) => { e.stopPropagation(); handleMuteToggle(chat.id); resetSwipe(); }}
                               className="w-10 h-10 rounded-full bg-gray-500/20 hover:bg-gray-500/30 flex items-center justify-center text-gray-400 transition cursor-pointer"
                               aria-label={t('common.mute', { defaultValue: 'Mute' })}
-                              title="Mute"
+                              title={t('common.mute')}
                             >
                               <VolumeX className="w-4 h-4" />
                             </button>
@@ -1277,7 +1277,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                                   highlightMatch(chat.snippet, searchQuery)
                                 ) : matchingHistMsg ? (
                                   <span>
-                                    <span className="text-[var(--nova-accent-color)] font-medium">Found in message: </span>
+                                    <span className="text-[var(--nova-accent-color)] font-medium">{t('chat.foundInMessage')}</span>
                                     {highlightMatch(matchingHistMsg.text || '', searchQuery)}
                                   </span>
                                 ) : (
@@ -1642,7 +1642,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                         onChange={(e) => { e.stopPropagation(); toggleChatSelection(chat.id); }}
                         onClick={(e) => e.stopPropagation()}
                         className="w-5 h-5 rounded border-2 border-[var(--nova-accent-color)] bg-transparent appearance-none cursor-pointer checked:bg-[var(--nova-accent-color)] checked:border-[var(--nova-accent-color)] checked:after:content-['✓'] checked:after:text-[var(--fixed-white-100)] checked:after:flex checked:after:items-center checked:after:justify-center transition-all duration-150"
-                        aria-label="Select chat"
+                        aria-label={t('common.select')}
                       />
                     </div>
                   )}
@@ -1863,7 +1863,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
             />
             <div
               role="dialog"
-              aria-label="Quick Actions"
+              aria-label={t('common.quickActions')}
               className="relative z-50 mb-3 w-56 rounded-3xl border border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)]/98 p-2 shadow-2xl backdrop-blur-2xl animate-in slide-in-from-bottom-5 zoom-in-95 duration-200 space-y-1"
             >
               <button
