@@ -1506,7 +1506,8 @@
     "reactionAdded": "Добавлена реакция {{emoji}}",
     "messageScheduled": "Сообщение запланировано на {{time}}",
     "translatedTo": "Переведено на {{language}}",
-    "downloadStarted": "Загрузка началась"
+    "downloadStarted": "Загрузка началась",
+    "threadMessageFrom": "Сообщение в ветке от {{name}}"
   },
   "chats": {
     "joinRequestNotice": "{{who}} просит вступить",
@@ -1734,7 +1735,8 @@
     "harassment": "Домогательства и травля",
     "illegalContent": "Незаконный контент",
     "messages": "сообщения",
-    "sticker": "стикер"
+    "sticker": "стикер",
+    "unknown": "Неизвестно"
   },
   "meshMap": {
     "title": "Меш-карта",
