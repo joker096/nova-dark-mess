@@ -1056,7 +1056,8 @@
     "conversationStream": "会話のストリーム内",
     "sendNow": "今すぐ送信",
     "sentScheduledNow": "予約メッセージを今すぐ送信しました",
-    "scheduledMessagesCancelled": "予約メッセージをキャンセルしました"
+    "scheduledMessagesCancelled": "予約メッセージをキャンセルしました",
+    "replyCancelled": "返信をキャンセルしました"
   },
   "analytics": {
     "title": "分析ダッシュボード",
