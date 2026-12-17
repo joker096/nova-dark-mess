@@ -1626,9 +1626,9 @@
     "tagline": "Mensajería segura y bella"
   },
   "botReports": {
-    "empty": "You have not reported any bots yet",
-    "submitted": "Thanks, your report was saved on this device",
-    "oneDay": "Last 24 hours"
+    "empty": "Aún no has denunciado ningún bot",
+    "submitted": "Gracias, tu denuncia se guardó en este dispositivo",
+    "oneDay": "Últimas 24 horas"
   },
   "foldersObj": {
     "title": "Carpetas de chats",
