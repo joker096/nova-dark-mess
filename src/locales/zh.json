@@ -134,7 +134,20 @@
       },
       "novaFather": {
         "name": "NovaFather 🤖",
-        "description": "用于创建和管理 Nova 机器人的官方机器人。"
+        "description": "用于创建和管理 Nova 机器人的官方机器人。",
+        "commands": {
+          "start": "显示主菜单和命令",
+          "newbot": "创建新的本地机器人（L1）",
+          "mybots": "列出你的机器人",
+          "token": "管理机器人令牌（L3）",
+          "revoke": "撤销令牌",
+          "setwebhook": "设置机器人的 Webhook URL（L3）",
+          "deletewebhook": "删除机器人的 Webhook",
+          "setgateway": "为机器人连接 L2/L3 网关 URL",
+          "setcommands": "设置机器人命令列表",
+          "setdescription": "设置机器人描述",
+          "help": "显示帮助和命令说明"
+        }
       },
       "echo": {
         "name": "回声机器人",
