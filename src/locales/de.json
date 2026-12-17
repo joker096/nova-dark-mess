@@ -524,7 +524,8 @@
     "stopScreenShare": "Bildschirmfreigabe beenden",
     "videoFilterCurrent": "Videofilter (aktuell: {{filter}})",
     "ipHiddenViaRelay": "IP über TURN-Relay verborgen",
-    "directP2pIpVisible": "Direkte P2P-Verbindung (IP sichtbar)"
+    "directP2pIpVisible": "Direkte P2P-Verbindung (IP sichtbar)",
+    "screenSharing": "Bildschirmfreigabe"
   },
   "wallpaper": {
     "title": "Chat-Hintergrund",
