@@ -528,7 +528,8 @@
     "stopScreenShare": "إيقاف مشاركة الشاشة",
     "videoFilterCurrent": "مرشح الفيديو (الحالي: {{filter}})",
     "ipHiddenViaRelay": "عنوان IP مخفي عبر مرحّل TURN",
-    "directP2pIpVisible": "اتصال P2P مباشر (عنوان IP ظاهر)"
+    "directP2pIpVisible": "اتصال P2P مباشر (عنوان IP ظاهر)",
+    "screenSharing": "مشاركة الشاشة"
   },
   "wallpaper": {
     "title": "خلفية المحادثة",
