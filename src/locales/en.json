@@ -998,7 +998,18 @@
     "backupImportFailed": "Backup import failed",
     "totpSecretMissing": "No TOTP secret available",
     "twoFactorActivated": "Two-factor authentication enabled",
-    "invalidTotpCode": "Invalid authentication code"
+    "invalidTotpCode": "Invalid authentication code",
+    "exportPassphraseHint": "Enter a passphrase to encrypt the backup file.",
+    "importPassphraseHint": "Select a .nova-backup file and enter the restore passphrase.",
+    "cloudBlobReady": "Cloud backup ready ({{size}} KB)",
+    "cloudEndpointOptional": "Cloud endpoint (optional)",
+    "bearerTokenOptional": "Bearer token (optional, kept in memory)",
+    "bearerToken": "Bearer token",
+    "cloudBackupPrivacyNote": "Only the encrypted .nova-backup file is uploaded. Keys stay on this device.",
+    "downloading": "Downloading…",
+    "downloadFromCloud": "Download from cloud",
+    "backupUploadedInstead": "The backup will be uploaded instead of saved locally.",
+    "processing": "Processing…"
   },
   "wallpaper": {
     "title": "Chat Wallpaper",
