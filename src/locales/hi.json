@@ -379,7 +379,8 @@
     "stopAndPreview": "Stop and preview",
     "sendNow": "Send now",
     "recordingFailed": "Voice recording failed",
-    "microphoneUnavailable": "Microphone unavailable"
+    "microphoneUnavailable": "Microphone unavailable",
+    "reRecord": "वॉइस नोट फिर से रिकॉर्ड करें"
   },
   "videoCall": {
     "title": "वीडियो कॉल",
@@ -402,7 +403,9 @@
     "addParticipant": "प्रतिभागी जोड़ें",
     "screenShare": "स्क्रीन शेयर",
     "record": "अभिलेख",
-    "stopRecording": "रिकॉर्डिंग बंद करो"
+    "stopRecording": "रिकॉर्डिंग बंद करो",
+    "connectionFailed": "कनेक्शन विफल",
+    "cameraPreview": "आपके कैमरे का पूर्वावलोकन"
   },
   "wallpaper": {
     "title": "चैट वॉलपेपर",
