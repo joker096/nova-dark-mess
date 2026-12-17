@@ -1127,7 +1127,8 @@
     "reactionAdded": "Dodano reakcję {{emoji}}",
     "messageScheduled": "Wiadomość zaplanowana ({{time}})",
     "translatedTo": "Przetłumaczono na {{language}}",
-    "downloadStarted": "Rozpoczęto pobieranie"
+    "downloadStarted": "Rozpoczęto pobieranie",
+    "threadMessageFrom": "Wiadomość w wątku od {{name}}"
   },
   "analytics": {
     "title": "Panel analityczny",
@@ -1686,7 +1687,8 @@
     "harassment": "Nękanie",
     "illegalContent": "Nielegalne treści",
     "messages": "wiadomości",
-    "sticker": "naklejka"
+    "sticker": "naklejka",
+    "unknown": "Nieznany"
   },
   "meshMap": {
     "title": "Mapa siatki",
