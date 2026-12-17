@@ -1017,7 +1017,14 @@
     "userTyping": "{{name}} sedang mengetik",
     "selectDeselectHint": "Ketuk pesan untuk memilih atau membatalkan pilihan",
     "attachmentReadyToSend": "Siap dikirim bersama pesan Anda",
-    "thread": "Utas"
+    "thread": "Utas",
+    "sharedMediaSummary": "{{count}} foto dan video bersama {{name}}",
+    "filterMediaPlaceholder": "Filter berdasarkan keterangan atau pesan…",
+    "noMediaFound": "Media tidak ditemukan",
+    "noMediaMatches": "Tidak ada hasil untuk “{{query}}”",
+    "sharedMediaEmptyHint": "Foto dan video yang dibagikan dalam percakapan ini akan muncul di sini",
+    "mediaItemCount": "Total: {{count}}",
+    "openMedia": "Buka {{type}} {{index}}: {{caption}}"
   },
   "analytics": {
     "title": "Dasbor Analitik",
@@ -1423,7 +1430,9 @@
     "navigate": "← → navigasi",
     "scrollToZoom": "Gulir untuk memperbesar",
     "doubleClickReset": "Klik dua kali untuk mengatur ulang",
-    "escapeClose": "Esc untuk menutup"
+    "escapeClose": "Esc untuk menutup",
+    "photos": "Foto",
+    "videos": "Video"
   },
   "meshMap": {
     "title": "Peta Mesh",
