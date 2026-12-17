@@ -151,7 +151,11 @@
       },
       "echo": {
         "name": "Bot Eco",
-        "description": "Repete cada mensagem. /start exibe o teclado."
+        "description": "Repete cada mensagem. /start exibe o teclado.",
+        "commands": {
+          "start": "Mostrar o teclado Echo",
+          "help": "O que este bot pode fazer?"
+        }
       }
     }
   },
