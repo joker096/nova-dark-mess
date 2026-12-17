@@ -1168,7 +1168,8 @@
     "cloudUrlProtocolRequired": "Адрес облака должен начинаться с http:// или https://",
     "coverTrafficActive": "Маскирующий трафик активен (заряд батареи {{battery}}%{{charging}}).",
     "coverTrafficPaused": "Маскирующий трафик приостановлен для экономии заряда ({{battery}}%).",
-    "chargingSuffix": ", идёт зарядка"
+    "chargingSuffix": ", идёт зарядка",
+    "backupNow": "Создать резервную копию"
   },
   "profile": {
     "title": "Профиль",
@@ -1248,7 +1249,23 @@
     "scanToAdd": "Отсканируйте код, чтобы добавить {{nickname}} в контакты",
     "qrHeading": "QR-код пользователя {{name}}",
     "phoneRevealHint": "Дважды щёлкните, чтобы показать номер",
-    "phoneHideHint": "Дважды щёлкните, чтобы скрыть номер"
+    "phoneHideHint": "Дважды щёлкните, чтобы скрыть номер",
+    "deviceLinkScanHint": "Отсканируйте этот QR-код на новом устройстве или введите код:",
+    "deviceLinkSendLink": "Или отправьте эту ссылку на новое устройство:",
+    "deviceLinkPasteReply": "Затем вставьте код ответа, показанный на новом устройстве.",
+    "deviceLinkComplete": "Завершить подключение",
+    "deviceLinkHandshakeCompleteOne": "Подключение завершено — 1 устройство связано.",
+    "deviceLinkHandshakeCompleteMany": "Подключение завершено — устройств связано: {{count}}.",
+    "deviceLinkTransferringHistory": "Передача зашифрованной истории…",
+    "deviceLinkHistorySynced": "История синхронизирована (чатов: {{chats}}, сообщений: {{messages}})",
+    "deviceLinkCaptureQr": "Снять QR-код",
+    "deviceLinkPastePrimaryLink": "Или вставьте ссылку с основного устройства:",
+    "deviceLinkCreateReply": "Создать код ответа",
+    "deviceLinkPasteReplyPrimary": "Вставьте этот код ответа на основном устройстве, чтобы завершить подключение:",
+    "deviceLinkReplyCopied": "Код ответа скопирован",
+    "deviceLinkCopyReplyManually": "Скопируйте код ответа вручную",
+    "deviceLinkCopyReply": "Скопировать код ответа",
+    "deviceLinkSyncHistory": "Синхронизировать историю"
   },
   "stories": {
     "title": "Истории",
@@ -1866,7 +1883,8 @@
   },
   "video": {
     "packetLoss": "Потеря пакетов: {{value}}%",
-    "filter": "Фильтр: {{value}}"
+    "filter": "Фильтр: {{value}}",
+    "sharing": "Демонстрация экрана"
   },
   "audio": {
     "clickToSeek": "Нажмите, чтобы перейти к фрагменту",
