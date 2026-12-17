@@ -25,7 +25,8 @@
       "siteId": "站点ID",
       "pubkey": "公钥",
       "snippet": "嵌入代码片段",
-      "dnd": "请勿打扰"
+      "dnd": "请勿打扰",
+      "defaultGreeting": "你好！有什么可以帮您？"
     },
     "actionCloseThread": "关闭线程",
     "actionBlockGuest": "阻止客人",
