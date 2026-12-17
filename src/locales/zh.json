@@ -88,7 +88,16 @@
     "enable": "使能够",
     "notInstalled": "未安装机器人。请先安装。",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "featured": "精选服务",
+    "availableTitle": "发现内置服务",
+    "catalogPrivacy": "电影目录在 Mess&Anger 本地运行，不托管电影，也不会读取无关聊天。",
+    "directoryPermissionsHint": "安装前请选择要授予的权限。之后可在设置中修改或撤销。",
+    "manageBots": "管理",
+    "openChat": "打开聊天",
+    "disabled": "已停用",
+    "builtin": "内置",
+    "movieCatalogDescription": "按片名和类型浏览电影，保存待看清单，并探索合法观看方式。"
   },
   "moderation": {
     "title": "审核和上诉",

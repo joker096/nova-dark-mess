@@ -42,8 +42,11 @@ test('gateway bot receives a group message through the encrypted peer session', 
   // Attach the live fingerprint to Echo through the product path NovaFather
   // uses, so the app's own bot session (not only this test's import) is updated.
   await screen.getByRole('button', { name: 'Settings' }).click();
-  await screen.getByRole('button', { name: /^Bots/ }).click();
+  await screen.getByTestId('settings-bots-open').click();
   await expect(screen.getByText('Echo Bot')).toBeVisible();
+  await screen.getByRole('button', { name: 'Install bot' }).nth(1).click();
+  await screen.getByRole('button', { name: 'Grant all' }).click();
+  await expect(screen.getByText('Echo Bot').first()).toBeVisible();
   await screen.getByRole('button', { name: 'Open chat' }).first().click();
   const botInput = screen.getByRole('textbox', 'Type a message...');
   await botInput.fill('/setpeer');

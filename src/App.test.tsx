@@ -68,6 +68,9 @@ function MockChatsScreen(
   return <div data-testid="chats-screen" />;
 }
 vi.mock('./components/ChatsScreen', () => ({ ChatsScreen: forwardRef(MockChatsScreen) }));
+vi.mock('./components/BotsDirectoryScreen', () => ({
+  BotsDirectoryScreen: vi.fn(() => <div data-testid="bots-directory-screen" />),
+}));
 vi.mock('./components/ChatScreen', () => ({
   ChatScreen: vi.fn(({ getBotSession }: { getBotSession?: unknown }) => (
     <div data-testid="chat-screen" data-has-bot-session={String(Boolean(getBotSession))} />
@@ -210,6 +213,12 @@ describe('App - desktop navigation rail', () => {
     render(<App />);
     const foldersBtns = await screen.findAllByRole('button', { name: 'folders' });
     expect(foldersBtns.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('opens the Bots directory from the desktop navigation rail', async () => {
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: 'bot.title' }));
+    expect((await screen.findAllByTestId('bots-directory-screen')).length).toBeGreaterThan(0);
   });
 
   it('desktop Folders button opens folder modal via ref, not settings', async () => {

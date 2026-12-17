@@ -88,7 +88,16 @@
     "enable": "Olanak vermek",
     "notInstalled": "Bot yüklü değil. Lütfen önce yükleyin.",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "featured": "Öne çıkan hizmet",
+    "availableTitle": "Yerleşik hizmetleri keşfet",
+    "catalogPrivacy": "Film Kataloğu Mess&Anger içinde yerel olarak çalışır. Film barındırmaz ve diğer sohbetleri okumaz.",
+    "directoryPermissionsHint": "Yüklemeden önce verilecek izinleri seçin. Bunları daha sonra Ayarlar'dan değiştirebilir veya iptal edebilirsiniz.",
+    "manageBots": "Yönet",
+    "openChat": "Sohbeti aç",
+    "disabled": "Devre dışı",
+    "builtin": "Yerleşik",
+    "movieCatalogDescription": "Filmleri başlığa ve türe göre keşfedin, izleme listenizi kaydedin ve yasal izleme seçeneklerini bulun."
   },
   "moderation": {
     "title": "Moderasyon ve itirazlar",

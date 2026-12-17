@@ -88,7 +88,16 @@
     "enable": "Włącz",
     "notInstalled": "Bot nie jest zainstalowany. Najpierw go zainstaluj.",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "featured": "Polecana usługa",
+    "availableTitle": "Odkryj wbudowane usługi",
+    "catalogPrivacy": "Katalog filmów działa lokalnie w Mess&Anger. Nie hostuje filmów ani nie odczytuje innych czatów.",
+    "directoryPermissionsHint": "Wybierz uprawnienia przed instalacją. Później możesz je zmienić lub cofnąć w Ustawieniach.",
+    "manageBots": "Zarządzaj",
+    "openChat": "Otwórz czat",
+    "disabled": "Wyłączono",
+    "builtin": "Wbudowany",
+    "movieCatalogDescription": "Wyszukuj filmy według tytułu i gatunku, zapisuj listę do obejrzenia i poznawaj legalne opcje oglądania."
   },
   "moderation": {
     "title": "Moderacja i odwołania",

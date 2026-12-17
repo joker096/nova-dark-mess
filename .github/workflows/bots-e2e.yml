@@ -1,0 +1,76 @@
+name: Bots E2E
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - '.github/workflows/bots-e2e.yml'
+      - 'e2e.config.ts'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'src/App.tsx'
+      - 'src/components/BotsDirectoryScreen.tsx'
+      - 'src/components/SettingsModal.tsx'
+      - 'src/components/ChatsScreen.tsx'
+      - 'src/components/ChatsMobileNavigation.tsx'
+      - 'src/lib/bots/**'
+      - 'examples/bots/**'
+      - 'src/locales/**'
+      - 'tests/bots*.e2e.ts'
+      - 'tests/movie-catalog.e2e.ts'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bots-e2e-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  bots-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout exact PR HEAD
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium and system dependencies
+        run: npx @e2e-dev/web install chromium --with-deps
+
+      - name: Run bot and Movie Catalog browser E2E
+        env:
+          CI: '1'
+        run: >-
+          npx e2e run
+          tests/bots.e2e.ts
+          tests/bots-group.e2e.ts
+          tests/movie-catalog.e2e.ts
+          --workers 1
+          --retries 0
+          --reporter list,junit
+
+      - name: Upload browser E2E report and screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bots-e2e-review
+          path: |
+            .e2e/report.json
+            .e2e/junit.xml
+            .e2e/summary.md
+            .e2e/artifacts/**
+          if-no-files-found: ignore
+          retention-days: 14

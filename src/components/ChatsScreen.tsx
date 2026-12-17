@@ -36,6 +36,7 @@ import {
   Eye,
   EyeOff,
   Lock,
+  Bot,
 } from 'lucide-react';
 import { getAllDrafts, subscribeDraftChanges } from '../lib/messaging/drafts';
 import { readFabSide, saveFabSide, FAB_SIDE_EVENT, isFabSide, type FabSide } from '../lib/ui/appearance';
@@ -97,8 +98,9 @@ interface ChatsScreenProps {
   onOpenSettings?: () => void;
   onOpenAnonymous?: () => void;
   onOpenFolders?: () => void;
+  onOpenBots?: () => void;
   activeChatId?: string;
-  activeNavTab?: 'chats' | 'channel' | 'folders' | 'settings';
+  activeNavTab?: 'chats' | 'channel' | 'folders' | 'bots' | 'settings';
   stories?: Story[];
   channels?: ChannelInfo[];
   localFingerprint?: string;
@@ -170,6 +172,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
     onOpenSettings,
     onOpenAnonymous,
     onOpenFolders,
+    onOpenBots,
     activeChatId,
     activeNavTab,
     stories = MOCK_STORIES,
@@ -654,6 +657,13 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
             setIsFolderModalOpen(true);
           },
     },
+    ...(getBotSession && onOpenBots ? [{
+      key: 'bots' as const,
+      label: t('bot.title'),
+      icon: Bot,
+      active: activeNavTab === 'bots',
+      onClick: onOpenBots,
+    }] : []),
     {
       key: 'settings',
       label: t('settings.title'),

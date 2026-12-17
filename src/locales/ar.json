@@ -88,7 +88,16 @@
     "enable": "تمكين",
     "notInstalled": "البوت غير مثبت. يرجى تثبيته أولاً.",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "featured": "خدمة مميزة",
+    "availableTitle": "اكتشف الخدمات المضمنة",
+    "catalogPrivacy": "يعمل دليل الأفلام محليًا داخل Mess&Anger. لا يستضيف الأفلام ولا يقرأ المحادثات الأخرى.",
+    "directoryPermissionsHint": "اختر الأذونات قبل التثبيت. يمكنك تغييرها أو إلغاؤها لاحقًا من الإعدادات.",
+    "manageBots": "إدارة",
+    "openChat": "فتح المحادثة",
+    "disabled": "معطّل",
+    "builtin": "مضمن",
+    "movieCatalogDescription": "تصفّح الأفلام حسب العنوان والنوع، واحفظ قائمة المشاهدة، واستكشف خيارات المشاهدة القانونية."
   },
   "moderation": {
     "title": "الإشراف والاستئناف",

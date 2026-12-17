@@ -1,8 +1,16 @@
 import { describe, expect, it, vi } from 'vitest';
 import { InMemoryBotStorage, type MessageSink } from './runtime';
 import { BotSession } from './session';
+import { echoBotManifest } from '../../../examples/bots/echo/manifest';
 import { createInitData, serializeInitData, verifyInitData } from './miniApp';
 import type { BotOutgoingMessage, BotUpdate } from './types';
+
+async function installEcho(session: BotSession): Promise<void> {
+  await session.ensureReady();
+  if (!session.isBot('echo')) {
+    await session.installBot(echoBotManifest, [...echoBotManifest.requestedPermissions]);
+  }
+}
 
 function messageUpdate(): BotUpdate {
   return {
@@ -20,9 +28,17 @@ function messageUpdate(): BotUpdate {
 }
 
 describe('BotSession — blocked and disabled bots', () => {
-  it('issues a stable per-bot secret for Mini App initData', async () => {
+  it('does not auto-install the Echo sample bot or grant its permissions', async () => {
     const session = new BotSession(new InMemoryBotStorage());
     await session.ensureReady();
+
+    expect(session.isBot('novafather')).toBe(true);
+    expect(session.isBot('echo')).toBe(false);
+  });
+
+  it('issues a stable per-bot secret for Mini App initData', async () => {
+    const session = new BotSession(new InMemoryBotStorage());
+    await installEcho(session);
 
     const secret = await session.getWebAppSecret('echo');
     expect(secret).toMatch(/^[0-9a-f]{64}$/);
@@ -43,7 +59,7 @@ describe('BotSession — blocked and disabled bots', () => {
       sendTyping: async () => undefined,
     };
     const session = new BotSession(new InMemoryBotStorage(), sink);
-    await session.ensureReady();
+    await installEcho(session);
 
     expect(session.deliverUpdate('echo', messageUpdate())).toBe(true);
     await vi.waitFor(() => {
@@ -53,7 +69,7 @@ describe('BotSession — blocked and disabled bots', () => {
 
   it('stops delivering updates and callbacks while blocked', async () => {
     const session = new BotSession(new InMemoryBotStorage());
-    await session.ensureReady();
+    await installEcho(session);
 
     expect(session.deliverUpdate('echo', messageUpdate())).toBe(true);
 
@@ -81,7 +97,7 @@ describe('BotSession — blocked and disabled bots', () => {
   it('stores a gateway bot peer fingerprint and persists it across sessions', async () => {
     const storage = new InMemoryBotStorage();
     const first = new BotSession(storage);
-    await first.ensureReady();
+    await installEcho(first);
 
     await first.setPeerFingerprint('echo', 'gateway_fp_0001');
     expect(first.listBots().find((bot) => bot.manifest.id === 'echo')?.peerFingerprint).toBe(
@@ -101,7 +117,7 @@ describe('BotSession — blocked and disabled bots', () => {
 
   it('drops updates for a disabled bot until it is enabled again', async () => {
     const session = new BotSession(new InMemoryBotStorage());
-    await session.ensureReady();
+    await installEcho(session);
 
     await session.setBotEnabled('echo', false);
     expect(session.deliverUpdate('echo', messageUpdate())).toBe(false);

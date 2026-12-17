@@ -17,7 +17,10 @@ export const movieCatalogBotManifest: BotManifest = {
     { command: 'search', description: 'Search movies by title' },
     { command: 'random', description: 'Get a random movie recommendation' },
     { command: 'help', description: 'Show help and commands' },
+    { command: 'faq', description: 'Browse frequently asked questions' },
+    { command: 'watchlist', description: 'Open your saved movie watchlist' },
+    { command: 'history', description: 'Open your recently viewed movies' },
   ],
-  requestedPermissions: ['read_messages', 'send_messages', 'inline_keyboard', 'media'],
+  requestedPermissions: ['read_messages', 'send_messages', 'inline_keyboard', 'media', 'mention_only'],
   entryPoint: '/examples/bots/movie-catalog/index.ts',
 };

@@ -91,6 +91,15 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     expect(screen.queryByRole('button', { name: 'meshMap.title' })).toBeNull();
   });
 
+  it('adds a Bots tab when the bot runtime is available', () => {
+    const onOpenBots = vi.fn();
+    renderChats({ getBotSession: () => ({ isBot: () => false }), onOpenBots });
+    const botsButton = screen.getByRole('button', { name: 'bot.title' });
+    expect(botsButton).toBeTruthy();
+    fireEvent.click(botsButton);
+    expect(onOpenBots).toHaveBeenCalledTimes(1);
+  });
+
   it('renders the mobile bottom navigation as icons only while keeping accessible names', () => {
     renderChats();
     for (const label of ['chats.title', 'channels', 'folders', 'settings.title']) {

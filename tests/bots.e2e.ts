@@ -12,10 +12,13 @@ test('install echo bot, send /start, keyboard renders, callback round-trip, revo
 
   // Open Settings → Bots.
   await screen.getByRole('button', { name: 'Settings' }).click();
-  await screen.getByRole('button', { name: /^Bots/ }).click();
+  await screen.getByTestId('settings-bots-open').click();
 
-  // Echo bot should be pre-installed (dev fixture).
+  // Echo is a sample bot: explicitly install it and grant its requested permissions.
   await expect(screen.getByText('Echo Bot')).toBeVisible();
+  await screen.getByRole('button', { name: 'Install bot' }).nth(1).click();
+  await screen.getByRole('button', { name: 'Grant all' }).click();
+  await expect(screen.getByText('Echo Bot').first()).toBeVisible();
 
   // Open the Echo bot chat from its registry row and send /start.
   // NovaFather is listed first, so Echo's "Open chat" is the second one.
@@ -35,7 +38,7 @@ test('install echo bot, send /start, keyboard renders, callback round-trip, revo
 
   // Revoke bot from Settings → Bots.
   await screen.getByRole('button', { name: 'Settings' }).click();
-  await screen.getByRole('button', { name: /^Bots/ }).click();
+  await screen.getByTestId('settings-bots-open').click();
   await screen.getByRole('button', { name: 'Revoke' }).nth(1).click();
   await expect(screen.getByText('@echo_bot · Granted')).not.toBeVisible();
 });

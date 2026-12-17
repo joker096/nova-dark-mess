@@ -88,7 +88,16 @@
     "enable": "Aktivieren",
     "notInstalled": "Bot nicht installiert. Bitte installieren Sie ihn zuerst.",
     "blocked": "Blockiert",
-    "unblock": "Entsperren"
+    "unblock": "Entsperren",
+    "featured": "Empfohlener Dienst",
+    "availableTitle": "Integrierte Dienste entdecken",
+    "catalogPrivacy": "Der Filmkatalog läuft lokal in Mess&Anger. Er hostet keine Filme und liest keine fremden Chats.",
+    "directoryPermissionsHint": "Wähle vor der Installation die Berechtigungen aus. Du kannst sie später in den Einstellungen ändern oder widerrufen.",
+    "manageBots": "Verwalten",
+    "openChat": "Chat öffnen",
+    "disabled": "Deaktiviert",
+    "builtin": "Integriert",
+    "movieCatalogDescription": "Finde Filme nach Titel und Genre, speichere deine Merkliste und entdecke legale Wiedergabeoptionen."
   },
   "moderation": {
     "title": "Moderation und Einsprüche",

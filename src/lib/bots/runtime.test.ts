@@ -257,7 +257,7 @@ describe('update delivery', () => {
     expect(await runtime.deliverUpdate(makeMessageUpdate())).toBe(false);
   });
 
-  it('mention-only bots receive only commands and mentions', async () => {
+  it('mention-only bots keep direct search usable and filter unrelated group messages', async () => {
     const runtime = new BotRuntime(
       makeInstalledBot({ grantedPermissions: ['read_messages', 'mention_only'] }),
       makeSink(),
@@ -270,16 +270,19 @@ describe('update delivery', () => {
       return Promise.resolve();
     });
 
-    expect(await runtime.deliverUpdate(makeMessageUpdate({ text: 'plain chat' }))).toBe(false);
-    expect(await runtime.deliverUpdate(makeMessageUpdate({ text: '/start', isCommand: true }))).toBe(true);
-    expect(await runtime.deliverUpdate(makeMessageUpdate({ text: 'hey @echo_bot', mentionsBot: true }))).toBe(true);
+    // Direct bot chats remain fully usable, including plain-text movie searches.
+    expect(await runtime.deliverUpdate(makeMessageUpdate({ text: 'The Matrix' }))).toBe(true);
+    // Group privacy limits the bot to explicit commands and mentions.
+    expect(await runtime.deliverUpdate(makeMessageUpdate({ text: 'plain group chat', chat: { id: 'group1', kind: 'group' } }))).toBe(false);
+    expect(await runtime.deliverUpdate(makeMessageUpdate({ text: '/start', isCommand: true, chat: { id: 'group1', kind: 'group' } }))).toBe(true);
+    expect(await runtime.deliverUpdate(makeMessageUpdate({ text: 'hey @echo_bot', mentionsBot: true, chat: { id: 'group1', kind: 'group' } }))).toBe(true);
     expect(
       await runtime.deliverUpdate({
         type: 'callback_query',
-        payload: { id: 'q1', chat: { id: 'chat1', kind: 'direct' }, messageId: 'm1', data: 'x', from: 'fp', timestamp: 0 },
+        payload: { id: 'q1', chat: { id: 'group1', kind: 'group' }, messageId: 'm1', data: 'x', from: 'fp', timestamp: 0 },
       }),
     ).toBe(true);
-    expect(received).toHaveLength(3);
+    expect(received).toHaveLength(4);
   });
 
   it('dispatchUpdate routes to the right bot', async () => {

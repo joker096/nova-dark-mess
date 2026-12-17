@@ -88,7 +88,16 @@
     "enable": "Aktifkan",
     "notInstalled": "Bot belum dipasang. Pasang dulu.",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "featured": "Layanan unggulan",
+    "availableTitle": "Temukan layanan bawaan",
+    "catalogPrivacy": "Katalog Film berjalan secara lokal di Mess&Anger. Layanan ini tidak meng-host film atau membaca chat lain.",
+    "directoryPermissionsHint": "Pilih izin sebelum memasang. Anda dapat mengubah atau mencabutnya nanti di Pengaturan.",
+    "manageBots": "Kelola",
+    "openChat": "Buka chat",
+    "disabled": "Dinonaktifkan",
+    "builtin": "Bawaan",
+    "movieCatalogDescription": "Jelajahi film berdasarkan judul dan genre, simpan daftar tontonan, dan temukan pilihan menonton yang legal."
   },
   "moderation": {
     "title": "Moderasi & banding",

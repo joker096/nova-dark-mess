@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense } from 'react';
 import {
   MessageSquare,
+  Bot,
   Radio,
   BarChart3,
   Settings,
@@ -33,6 +34,9 @@ const ChatScreen = lazy(() =>
 );
 const ChatsScreen = lazy(() =>
   import('./components/ChatsScreen').then((m) => ({ default: m.ChatsScreen })),
+);
+const BotsDirectoryScreen = lazy(() =>
+  import('./components/BotsDirectoryScreen').then((m) => ({ default: m.BotsDirectoryScreen })),
 );
 const ChannelScreen = lazy(() =>
   import('./components/ChannelScreen').then((m) => ({ default: m.ChannelScreen })),
@@ -114,7 +118,7 @@ const OnboardingWizard = lazy(() =>
   import('./components/OnboardingWizard').then((m) => ({ default: m.OnboardingWizard })),
 );
 
-type ScreenId = 'chats' | 'chat-katie' | 'channel-kyiv' | 'profile-katie' | 'analytics' | 'mesh-map' | 'anonymous' | 'sites';
+type ScreenId = 'chats' | 'chat-katie' | 'channel-kyiv' | 'profile-katie' | 'analytics' | 'mesh-map' | 'anonymous' | 'sites' | 'bots';
 
 export default function App() {
   const { t, language } = useLanguage();
@@ -596,6 +600,7 @@ export default function App() {
   );
 
   const foldersRef = useRef<{ openFolderModal: () => void } | null>(null);
+  const mobileFoldersRef = useRef<{ openFolderModal: () => void } | null>(null);
   const handledDeepLinkRef = useRef<string | null>(null);
 
   const [joinNotice, setJoinNotice] = useState<JoinRequestNoticeData | null>(null);
@@ -958,9 +963,34 @@ export default function App() {
     onInitialCommentsHandled: () => setPendingCommentsPostId(null),
   };
 
+  const openFoldersFromBots = () => {
+    setCurrentScreen('chats');
+    window.setTimeout(() => {
+      foldersRef.current?.openFolderModal();
+      mobileFoldersRef.current?.openFolderModal();
+    }, 0);
+  };
+
+  const renderBotsDirectory = () => (
+    <BotsDirectoryScreen
+      onBack={goBack}
+      getBotSession={getBotSession}
+      onOpenChats={() => navigate('chats')}
+      onOpenChannel={() => openChannel()}
+      onOpenFolders={openFoldersFromBots}
+      onOpenSettings={() => setIsSettingsOpen(true)}
+      onOpenBotChat={(botId) => {
+        setPendingBotStart({ chatId: botId, payload: '' });
+        navigate('chat-katie', { chatId: botId });
+      }}
+    />
+  );
+
   // Desktop Main Panel renderer
   const renderDesktopMainScreen = () => {
     switch (currentScreen) {
+      case 'bots':
+        return renderBotsDirectory();
       case 'channel-kyiv':
         return (
           <ChannelScreen
@@ -1034,6 +1064,8 @@ export default function App() {
   // Mobile Single-Pane Screen renderer
   const renderMobileScreen = () => {
     switch (currentScreen) {
+      case 'bots':
+        return renderBotsDirectory();
       case 'channel-kyiv':
         if (!activeChannelId) {
           return (
@@ -1059,6 +1091,7 @@ export default function App() {
       case 'chats':
         return (
           <ChatsScreen
+            ref={mobileFoldersRef}
             onSelectChat={(id) => {
               navigate('chat-katie', { chatId: id });
             }}
@@ -1066,6 +1099,7 @@ export default function App() {
             onOpenProfile={() => openProfile(account.id)}
             onOpenAnonymous={() => navigate('anonymous')}
             onOpenSettings={() => setIsSettingsOpen(true)}
+            onOpenBots={botsEnabled ? () => navigate('bots') : undefined}
             pinEnabled={pinEnabled}
             onVerifyPin={verifyPin}
             activeChatId={activeChatId}
@@ -1155,6 +1189,7 @@ export default function App() {
     }
   };   const isDesktopChatActive = currentScreen === 'chats' || currentScreen === 'chat-katie' || currentScreen === 'anonymous';
    const isDesktopChannelActive = currentScreen === 'channel-kyiv';
+   const isDesktopBotsActive = currentScreen === 'bots';
    const totalUnreadChats = chatRepository.listChats().reduce((acc, chat) => acc + (isChatHidden(chat.id) ? 0 : chat.unreadCount || 0), 0);
    const totalUnreadChannels = channels.reduce((acc, channel) => acc + (channel.unreadCount || 0), 0);
 
@@ -1287,6 +1322,25 @@ export default function App() {
           </button>
           </NovaTooltip>
 
+          {botsEnabled && (
+            <NovaTooltip label={t('bot.title')}>
+              <button
+                type="button"
+                onClick={() => navigate('bots')}
+                aria-label={t('bot.title')}
+                className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group ${
+                  isDesktopBotsActive
+                    ? 'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-2)]'
+                }`}
+                title={t('bot.title')}
+              >
+                <Bot className="w-5 h-5" />
+                {isDesktopBotsActive && <span className="absolute -left-2 w-1 h-5 rounded-r-full bg-[var(--nova-accent-color)]" />}
+              </button>
+            </NovaTooltip>
+          )}
+
           {/* Folders tab */}
           <button
             onClick={() => foldersRef.current?.openFolderModal()}
@@ -1357,6 +1411,7 @@ export default function App() {
           onOpenProfile={() => openProfile(account.id)}
           onOpenAnonymous={() => navigate('anonymous')}
           onOpenSettings={() => setIsSettingsOpen(true)}
+          onOpenBots={botsEnabled ? () => navigate('bots') : undefined}
           pinEnabled={pinEnabled}
           onVerifyPin={verifyPin}
           activeChatId={activeChatId}

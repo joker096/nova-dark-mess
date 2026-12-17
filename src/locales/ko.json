@@ -88,7 +88,16 @@
     "enable": "할 수 있게 하다",
     "notInstalled": "봇이 설치되지 않았습니다. 먼저 설치하세요.",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "featured": "추천 서비스",
+    "availableTitle": "기본 제공 서비스 찾기",
+    "catalogPrivacy": "영화 카탈로그는 Mess&Anger에서 로컬로 실행됩니다. 영화를 호스팅하거나 관련 없는 채팅을 읽지 않습니다.",
+    "directoryPermissionsHint": "설치 전에 권한을 선택하세요. 나중에 설정에서 변경하거나 철회할 수 있습니다.",
+    "manageBots": "관리",
+    "openChat": "채팅 열기",
+    "disabled": "사용 중지됨",
+    "builtin": "기본 제공",
+    "movieCatalogDescription": "제목과 장르로 영화를 찾고, 관심 목록을 저장하고, 합법적인 시청 옵션을 확인하세요。"
   },
   "moderation": {
     "title": "검토 및 항소",

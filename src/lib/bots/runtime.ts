@@ -534,7 +534,7 @@ export class BotRuntime {
     if (!this.bot.enabled) return false;
     // Mention-only (group privacy) mode: only commands, mentions and
     // callback queries get through.
-    if (hasPermission(this.bot.grantedPermissions, 'mention_only')) {
+    if (update.payload.chat.kind !== 'direct' && hasPermission(this.bot.grantedPermissions, 'mention_only')) {
       const payload = update.type === 'message' || update.type === 'edited_message' ? update.payload : null;
       const allowed =
         update.type === 'callback_query' ||

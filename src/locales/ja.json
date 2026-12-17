@@ -88,7 +88,16 @@
     "enable": "を無効にする",
     "notInstalled": "ボットがインストールされていません。先にインストールしてください。",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "featured": "おすすめサービス",
+    "availableTitle": "組み込みサービスを探す",
+    "catalogPrivacy": "映画カタログはMess&Anger内でローカルに動作します。映画をホストしたり、関係のないチャットを読んだりしません。",
+    "directoryPermissionsHint": "インストール前に権限を選択してください。後から設定で変更または取り消せます。",
+    "manageBots": "管理",
+    "openChat": "チャットを開く",
+    "disabled": "無効",
+    "builtin": "組み込み",
+    "movieCatalogDescription": "タイトルやジャンルで映画を探し、ウォッチリストに保存して、合法的な視聴方法を見つけましょう。"
   },
   "moderation": {
     "title": "モデレーションと異議申し立て",
