@@ -1359,7 +1359,9 @@
     "replyingTo": "返信先",
     "post": "投稿",
     "adminDemoted": "チャンネル管理者を削除しました",
-    "adminAdded": "チャンネル管理者を追加しました"
+    "adminAdded": "チャンネル管理者を追加しました",
+    "notificationsEnabled": "チャンネル通知を有効にしました",
+    "notificationsDisabled": "チャンネル通知を無効にしました"
   },
   "schedule": {
     "title": "公開時間",
