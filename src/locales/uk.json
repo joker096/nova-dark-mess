@@ -88,7 +88,11 @@
     "enable": "Увімкнути",
     "notInstalled": "Бот не встановлено. Спочатку встановіть його.",
     "blocked": "Заблоковано",
-    "unblock": "Розблокувати"
+    "unblock": "Розблокувати",
+    "installFailed": "Не вдалося встановити бота",
+    "createFailed": "Не вдалося створити локального бота",
+    "invalidManifest": "Некоректний файл маніфесту бота",
+    "readFileFailed": "Не вдалося прочитати файл"
   },
   "moderation": {
     "title": "Модерація та звернення",
@@ -938,7 +942,20 @@
     "driveRestoreSuccess": "Резервну копію відновлено",
     "driveRestoreError": "Не вдалося відновити копію: {{error}}",
     "driveDeleteSuccess": "Резервну копію видалено",
-    "driveDeleteError": "Не вдалося видалити копію: {{error}}"
+    "driveDeleteError": "Не вдалося видалити копію: {{error}}",
+    "cloudUrlInvalid": "Адреса хмари має починатися з http:// або https://",
+    "backupCloudUploaded": "Зашифровану резервну копію завантажено в хмару",
+    "backupExported": "Резервну копію експортовано",
+    "cloudBackupUrlRequired": "Спочатку вкажіть адресу хмарної резервної копії",
+    "cloudBackupDownloaded": "З хмари завантажено {{size}} КБ",
+    "backupDownloadFailed": "Не вдалося завантажити резервну копію",
+    "backupFileRequired": "Виберіть файл .nova-backup",
+    "invalidBackupFile": "Це не файл .nova-backup",
+    "backupImported": "Резервну копію імпортовано",
+    "backupImportFailed": "Не вдалося імпортувати резервну копію",
+    "totpSecretMissing": "Секрет TOTP недоступний",
+    "twoFactorActivated": "Двофакторну автентифікацію ввімкнено",
+    "invalidTotpCode": "Неправильний код автентифікації"
   },
   "profile": {
     "title": "Профіль",
