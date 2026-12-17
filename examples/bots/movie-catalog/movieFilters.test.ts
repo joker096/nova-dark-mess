@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createSearchFilterCallback, filterMovies, parseMovieFilters, parseSearchFilterCallback } from './movieFilters';
+import { createSearchFilterCallback, createSearchPageCallback, filterMovies, parseMovieFilters, parseSearchFilterCallback, parseSearchPageCallback } from './movieFilters';
 
 const catalog = [
   { id: 'a', year: 1994, rating: 9.3 },
@@ -37,7 +37,7 @@ describe('Movie Catalog filters', () => {
   it('round-trips a versioned search filter callback without losing the original query', () => {
     const query = 'director:Frank Darabont';
     const callback = createSearchFilterCallback(query, { year: '2010-2019', rating: 8.5 });
-    expect(callback).toBe('search_filter:v2:director%3AFrank%20Darabont:2010-2019:8.5');
+    expect(callback).toBe('sf:director%3AFrank Darabont:10:85');
     expect(parseSearchFilterCallback(callback)).toEqual({
       query,
       filters: { year: '2010-2019', rating: 8.5 },
@@ -58,6 +58,32 @@ describe('Movie Catalog filters', () => {
   it('rejects malformed and unrelated search filter callbacks', () => {
     expect(parseSearchFilterCallback('popular_filter:0:2020:8.5')).toBeNull();
     expect(parseSearchFilterCallback('search_filter:v2:%E0%A4%A:2020:all')).toBeNull();
+  });
+
+
+  it('keeps Cyrillic and CJK search callbacks compact and within the 64-byte limit', () => {
+    const query = 'Матрица: режиссер';
+    const filters = { year: '2010-2019' as const, rating: 8.5 };
+    const filterCallback = createSearchFilterCallback(query, filters);
+    const pageCallback = createSearchPageCallback(2, query, filters);
+
+    expect(parseSearchFilterCallback(filterCallback)).toEqual({ query, filters });
+    expect(parseSearchPageCallback(pageCallback)).toEqual({ page: 2, query, filters });
+    expect(new TextEncoder().encode(filterCallback).length).toBeLessThanOrEqual(64);
+    expect(new TextEncoder().encode(pageCallback).length).toBeLessThanOrEqual(64);
+  });
+
+  it('continues to parse search pagination callbacks produced by older builds', () => {
+    expect(parseSearchPageCallback('search_page:2:Matrix:2010-2019:8.5')).toEqual({
+      page: 2,
+      query: 'Matrix',
+      filters: { year: '2010-2019', rating: 8.5 },
+    });
+    expect(parseSearchPageCallback('search_page:1:Matrix')).toEqual({
+      page: 1,
+      query: 'Matrix',
+      filters: {},
+    });
   });
 
 });
