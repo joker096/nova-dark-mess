@@ -923,7 +923,7 @@ const MOVIE_TRANSLATIONS: Record<string, Partial<Record<SupportedLang, { title: 
     zh: { title: '摩登时代', description: '流浪汉在现代工业社会中挣扎。卓别林。', genre: ['喜剧', '剧情'] },
     ja: { title: 'モダン・タイムス', description: '放浪者が近代工業社会で闘う。チャップリン。', genre: ['コメディ', 'ドラマ'] },
     ko: { title: '모던 타임즈', description: '방랑자가 현대 산업 사회에서 투쟁한다. 채플린.', genre: ['코미디', '드라마'] },
-    hi: { title: 'मॉडर्न टाइम्स', description: '一个流浪者在现代工业社会中挣扎。查普林。', genre: ['कॉमेडी', 'ड्रामा'] },
+    hi: { title: 'मॉडर्न टाइम्स', description: 'एक आवारा आधुनिक औद्योगिक समाज में संघर्ष करता है। चार्ली चैप्लिन।', genre: ['कॉमेडी', 'ड्रामा'] },
   },
   '14': { // City Lights
     ru: { title: 'Огни большого города', description: 'Бродяга влюбляется в слепую девушку-продавца цветов. Шедевр Чарли Чаплина.', genre: ['Комедия', 'Романтика', 'Драма'] },
