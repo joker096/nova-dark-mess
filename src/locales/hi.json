@@ -111,7 +111,8 @@
     "installFileDesc": "इंस्टॉल करने के लिए बॉट की JSON manifest फ़ाइल चुनें।",
     "chooseFile": "मैनिफ़ेस्ट फ़ाइल चुनें",
     "continueInstall": "इंस्टॉलेशन जारी रखें",
-    "localDefaultName": "स्थानीय बॉट"
+    "localDefaultName": "स्थानीय बॉट",
+    "commands": "बॉट कमांड"
   },
   "moderation": {
     "title": "मॉडरेशन और अपील",
@@ -794,7 +795,15 @@
     "thisDevice": "This device",
     "newDevice": "New device",
     "scanQrWithCamera": "Scan QR with camera",
-    "stopCameraScan": "Stop camera scan"
+    "stopCameraScan": "Stop camera scan",
+    "avatarSaveFailed": "फ़ोटो सहेजी नहीं जा सकी।",
+    "avatarChooseImage": "छवि फ़ाइल चुनें।",
+    "avatarProcessing": "फ़ोटो तैयार की जा रही है…",
+    "saveFailed": "बदलाव सहेजे नहीं जा सके।",
+    "viewAvatar": "प्रोफ़ाइल फ़ोटो देखें",
+    "noFiles": "साझा की गई कोई फ़ाइल नहीं",
+    "noLinks": "साझा किया गया कोई लिंक नहीं",
+    "noVoice": "कोई वॉइस संदेश नहीं"
   },
   "stories": {
     "title": "कहानियां",
@@ -1011,7 +1020,14 @@
     "mediaItemCount": "कुल: {{count}}",
     "openMedia": "{{type}} {{index}} खोलें: {{caption}}",
     "realTimeMatch": "रीयल-टाइम मिलान",
-    "foundInMessage": "संदेश में मिला:"
+    "foundInMessage": "संदेश में मिला:",
+    "draft": "ड्राफ़्ट",
+    "addByFingerprint": "फ़िंगरप्रिंट या लिंक से जोड़ें",
+    "fingerprintOrLink": "Nova फ़िंगरप्रिंट या आमंत्रण लिंक पेस्ट करें",
+    "openDirectChat": "निजी चैट खोलें",
+    "fileUnavailableOnDevice": "यह फ़ाइल इस डिवाइस पर उपलब्ध नहीं है",
+    "jumpToLatest": "नवीनतम संदेश पर जाएँ",
+    "clickToJump": "जाने के लिए क्लिक करें"
   },
   "analytics": {
     "title": "एनालिटिक्स डैशबोर्ड",
@@ -1298,7 +1314,8 @@
     "adminRole": "Administrator",
     "demote": "Demote",
     "addAdmin": "Add",
-    "addAdminPlaceholder": "User ID or @username"
+    "addAdminPlaceholder": "User ID or @username",
+    "subscribersCompact": "{{value}} सब्सक्राइबर"
   },
   "schedule": {
     "title": "प्रकाशित करने का समय",
@@ -1357,7 +1374,8 @@
     "swipeHintDismiss": "Got it",
     "folderEmpty": "इस फ़ोल्डर में कोई बातचीत नहीं है",
     "folderEmptySubtitle": "यहाँ कोई चैट ले जाएँ या नई बातचीत शुरू करें।",
-    "manageFolderChats": "फ़ोल्डर चैट प्रबंधित करें"
+    "manageFolderChats": "फ़ोल्डर चैट प्रबंधित करें",
+    "newAction": "नई कार्रवाई"
   },
   "channels": "चैनल",
   "common": {
@@ -1567,5 +1585,44 @@
     "notificationLevel": "Level: {{level}}",
     "noCustomFolders": "No custom folders yet",
     "createFolderFirst": "Create a folder first to configure its notifications"
+  },
+  "actions": {
+    "unarchive": "चैट को संग्रह से निकालें",
+    "archive": "चैट संग्रहित करें",
+    "unpin": "चैट अनपिन करें",
+    "pin": "चैट पिन करें"
+  },
+  "contacts": {
+    "import": "VCF आयात करें"
+  },
+  "voiceMessage": "वॉइस संदेश · {{duration}} सेकंड",
+  "group": {
+    "settings": "समूह सेटिंग",
+    "create": "समूह बनाएँ",
+    "members": "सदस्य",
+    "manage": "प्रबंधित करें",
+    "name": "समूह का नाम",
+    "relayUrl": "रिले URL",
+    "addMember": "सदस्य जोड़ें",
+    "you": "आप",
+    "admin": "व्यवस्थापक",
+    "removeMember": "सदस्य हटाएँ",
+    "session": "समूह सत्र",
+    "rotateKey": "कुंजी बदलें",
+    "sendTestMessage": "परीक्षण संदेश भेजें",
+    "dangerZone": "खतरे वाला क्षेत्र",
+    "confirmDelete": "क्या यह समूह हटाना है? यह कार्रवाई वापस नहीं की जा सकती।",
+    "deleteGroup": "समूह हटाएँ",
+    "exportImport": "निर्यात / आयात",
+    "exportKey": "समूह डेटा कॉपी करें",
+    "importPrompt": "आयात करने के लिए समूह डेटा पेस्ट करें",
+    "importKey": "समूह डेटा आयात करें",
+    "p2pNote": "समूह संदेश एन्क्रिप्ट किए जाते हैं और कॉन्फ़िगर किए गए रिले के माध्यम से सदस्यों तक पहुँचाए जाते हैं।",
+    "creating": "बनाया जा रहा है…",
+    "rotating": "बदला जा रहा है…",
+    "testMessage": "परीक्षण संदेश",
+    "dataCopied": "समूह डेटा क्लिपबोर्ड पर कॉपी किया गया!",
+    "imported": "समूह आयात किया गया!",
+    "invalidData": "समूह डेटा अमान्य है"
   }
 }
