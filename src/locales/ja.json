@@ -653,7 +653,18 @@
     "backupImportFailed": "バックアップのインポートに失敗しました",
     "totpSecretMissing": "TOTP シークレットがありません",
     "twoFactorActivated": "二要素認証を有効にしました",
-    "invalidTotpCode": "認証コードが無効です"
+    "invalidTotpCode": "認証コードが無効です",
+    "exportPassphraseHint": "バックアップファイルを暗号化するパスフレーズを入力してください。",
+    "importPassphraseHint": ".nova-backup ファイルを選択し、復元用パスフレーズを入力してください。",
+    "cloudBlobReady": "クラウドバックアップの準備完了（{{size}} KB）",
+    "cloudEndpointOptional": "クラウドエンドポイント（任意）",
+    "bearerTokenOptional": "Bearer トークン（任意、メモリ内に保持）",
+    "bearerToken": "Bearer トークン",
+    "cloudBackupPrivacyNote": "暗号化された .nova-backup ファイルのみをアップロードします。鍵はこのデバイスに残ります。",
+    "downloading": "ダウンロード中…",
+    "downloadFromCloud": "クラウドからダウンロード",
+    "backupUploadedInstead": "バックアップはローカル保存ではなくクラウドにアップロードされます。",
+    "processing": "処理中…"
   },
   "profile": {
     "title": "プロフィール",
