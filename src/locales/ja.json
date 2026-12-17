@@ -886,7 +886,8 @@
     "deviceLinkReplyCopied": "返信コードをコピーしました",
     "deviceLinkCopyReplyManually": "返信コードを手動でコピーしてください",
     "deviceLinkCopyReply": "返信コードをコピー",
-    "deviceLinkSyncHistory": "履歴を同期"
+    "deviceLinkSyncHistory": "履歴を同期",
+    "compareSafetyNumber": "この安全番号を連絡先の番号と照合してください："
   },
   "stories": {
     "title": "ストーリー",
@@ -1146,7 +1147,9 @@
     "messageScheduled": "メッセージを予約しました（{{time}}）",
     "translatedTo": "{{language}}に翻訳しました",
     "downloadStarted": "ダウンロードを開始しました",
-    "threadMessageFrom": "{{name}}さんからのスレッドメッセージ"
+    "threadMessageFrom": "{{name}}さんからのスレッドメッセージ",
+    "noPinnedMessages": "ピン留めされたメッセージはありません。メッセージを長押しするとピン留めできます。",
+    "trySearchExample": "検索例を試す"
   },
   "analytics": {
     "title": "分析ダッシュボード",
