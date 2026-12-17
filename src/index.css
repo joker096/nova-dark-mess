@@ -8,9 +8,9 @@
 @import "./lib/accessibility/a11y.css";
 
 :root {
-  --nova-accent-color: #7f263f;
-  --nova-canvas: #0e0b10;
-  --nova-text-primary: #f3f4f6;
+  --nova-accent-color: #318bb9;
+  --nova-canvas: #071321;
+  --nova-text-primary: #edf6fd;
   --nova-warning-text: #fcd34d;
   --nova-safe-top: env(safe-area-inset-top, 0px);
   --nova-safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -24,10 +24,11 @@
   --nova-overlay-medium: rgba(255, 255, 255, 0.1);
   --nova-overlay-strong: rgba(255, 255, 255, 0.15);
   --nova-border-subtle: rgba(255, 255, 255, 0.06);
-  --nova-accent-gradient-from: #9b465b;
-  --nova-accent-gradient-to: #4b1b2b;
-  --nova-danger-gradient-from: #8b5140;
-  --nova-danger-gradient-to: #b77a4b;
+  --nova-accent-gradient-from: #58b7df;
+  --nova-accent-gradient-to: #174b6d;
+  --nova-danger-gradient-from: #e39a5b;
+  --nova-danger-gradient-to: #9e542f;
+  --nova-action-color: #d98246;
 
   /* Shared design scale: wine = brand/active, mineral = surfaces. Components
      pick from these instead of ad-hoc radii, shadows and glass colours. */
@@ -741,47 +742,51 @@ select:disabled {
 }
 
 
-/* Premium dark art direction: graphite, deep burgundy and restrained warm metal. */
+/* Navy / blue-glass art direction: compact surfaces, cool borders and restrained orange actions. */
 html[data-theme='dark'] {
-  --nova-accent-color: #76263f;
-  --nova-accent-text: #d4b69f;
-  --nova-on-accent: #fff8f3;
-  --nova-overlay-weak: rgba(220, 205, 198, 0.045);
-  --nova-overlay-medium: rgba(220, 205, 198, 0.085);
-  --nova-overlay-strong: rgba(220, 205, 198, 0.13);
-  --nova-border-subtle: rgba(188, 145, 140, 0.17);
-  --nova-accent-gradient-from: #9a4b5d;
-  --nova-accent-gradient-to: #421725;
-  --nova-danger-gradient-from: #8d5345;
-  --nova-danger-gradient-to: #b77c55;
-  --nova-surface: #141216;
-  --nova-surface-raised: #1d191f;
-  --nova-surface-high: #292128;
-  --nova-text-primary: #f3efeb;
-  --nova-text-secondary: #c5bdbb;
-  --nova-text-muted: #94898b;
-  --nova-border-color: rgba(188, 145, 140, 0.18);
-  --nova-glass-nav-bg: linear-gradient(145deg, rgba(36, 28, 32, 0.94), rgba(12, 11, 14, 0.96));
-  --nova-glass-nav-border: rgba(188, 145, 140, 0.22);
-  --nova-glass-nav-highlight: rgba(238, 222, 211, 0.075);
+  --nova-accent-color: #318bb9;
+  --nova-accent-text: #9bdcff;
+  --nova-on-accent: #f6fbff;
+  --nova-canvas: #071321;
+  --nova-overlay-weak: rgba(163, 210, 242, 0.055);
+  --nova-overlay-medium: rgba(163, 210, 242, 0.095);
+  --nova-overlay-strong: rgba(163, 210, 242, 0.145);
+  --nova-border-subtle: rgba(113, 181, 224, 0.19);
+  --nova-accent-gradient-from: #58b7df;
+  --nova-accent-gradient-to: #174b6d;
+  --nova-danger-gradient-from: #e39a5b;
+  --nova-danger-gradient-to: #9e542f;
+  --nova-action-color: #d98246;
+  --nova-action-color-hover: #e99a5d;
+  --nova-surface: #0c1e32;
+  --nova-surface-raised: #102840;
+  --nova-surface-high: #183551;
+  --nova-text-primary: #edf6fd;
+  --nova-text-secondary: #b8cadb;
+  --nova-text-muted: #829bb2;
+  --nova-border-color: rgba(111, 171, 212, 0.22);
+  --nova-glass-nav-bg: linear-gradient(145deg, rgba(19, 49, 74, 0.94), rgba(7, 21, 37, 0.97));
+  --nova-glass-nav-border: rgba(111, 186, 229, 0.24);
+  --nova-glass-nav-highlight: rgba(225, 243, 255, 0.09);
 }
 
 html[data-theme='dark'] body {
   background-color: var(--nova-canvas);
   background-image:
-    radial-gradient(ellipse at 12% 0%, rgba(91, 27, 49, 0.22), transparent 42%),
-    radial-gradient(ellipse at 100% 38%, rgba(174, 139, 91, 0.07), transparent 38%);
+    radial-gradient(ellipse at 12% -8%, rgba(38, 124, 174, 0.23), transparent 42%),
+    radial-gradient(ellipse at 98% 34%, rgba(33, 91, 132, 0.12), transparent 38%),
+    linear-gradient(180deg, #081a2d 0%, #071524 56%, #06111f 100%);
   background-attachment: fixed;
 }
 
 html[data-theme='dark'] :where(.nova-chat-surface, [data-theme-wallpaper]) {
-  --nova-accent-color: #7f263f;
-  --nova-accent-text: #d2a6a0;
+  --nova-accent-color: #318bb9;
+  --nova-accent-text: #9bdcff;
 }
 
 html[data-theme='dark'] :where(button:not(:disabled), [role='button']:not([aria-disabled='true'])):focus-visible {
-  outline-color: #d2a6a0;
-  box-shadow: 0 0 0 4px rgba(127, 38, 63, 0.22);
+  outline-color: #98dcfa;
+  box-shadow: 0 0 0 4px rgba(70, 161, 210, 0.2);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -790,76 +795,35 @@ html[data-theme='dark'] :where(button:not(:disabled), [role='button']:not([aria-
   }
 }
 
-
-/* Keep the existing light appearance intact; the premium burgundy treatment
-   is intentionally scoped to the dark theme. */
 html[data-theme='light'] {
   --nova-accent-color: #326c70;
   --nova-accent-text: #28585b;
   --nova-accent-gradient-from: #244e58;
   --nova-accent-gradient-to: #4f8580;
+  --nova-action-color: #c66b34;
 }
 
-/* Premium graphite / burgundy conversation finish */
-.nova-message-bubble-in {
-  background: linear-gradient(145deg, rgba(37, 29, 37, 0.98), rgba(25, 21, 28, 0.98));
-  border-color: rgba(151, 78, 99, 0.24);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.035);
-}
-.nova-message-bubble-out {
-  box-shadow: 0 9px 26px rgba(74, 25, 43, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-}
-.nova-chat-composer {
-  background: linear-gradient(180deg, rgba(19, 15, 21, 0.72), rgba(13, 10, 15, 0.96));
-  border-top: 1px solid rgba(151, 78, 99, 0.16);
-  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
-}
-.nova-chat-input {
-  background: linear-gradient(145deg, rgba(39, 31, 40, 0.96), rgba(25, 21, 29, 0.98));
-  border-color: rgba(151, 78, 99, 0.24);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 5px 18px rgba(0, 0, 0, 0.18);
-}
-.nova-chat-input:focus-within {
-  border-color: rgba(178, 91, 117, 0.72);
-  box-shadow: 0 0 0 3px rgba(127, 38, 63, 0.12), 0 7px 22px rgba(0, 0, 0, 0.22);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .nova-message-bubble-in, .nova-message-bubble-out, .nova-chat-input {
-    transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
-  }
-}
-
-/* Floating bottom navigation: same glass language as the header, themed
-   through tokens so light mode and focus rings no longer need literals. */
-.nova-glass-nav {
+html[data-theme='dark'] .nova-glass-nav {
   background: var(--nova-glass-nav-bg);
-  border: 1px solid var(--nova-glass-nav-border);
-  border-radius: var(--nova-radius-lg);
-  box-shadow: var(--nova-elev-3), inset 0 1px 0 var(--nova-glass-nav-highlight);
-  -webkit-backdrop-filter: blur(22px) saturate(125%);
-  backdrop-filter: blur(22px) saturate(125%);
-}
-@media (prefers-reduced-transparency: reduce) {
-  .nova-glass-nav,
-  .nova-glass-surface {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
+  border-color: var(--nova-glass-nav-border);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42), inset 0 1px 0 var(--nova-glass-nav-highlight);
+  -webkit-backdrop-filter: blur(22px) saturate(132%);
+  backdrop-filter: blur(22px) saturate(132%);
 }
 
-/* Shared glass language, matching the floating conversation header. */
 .nova-glass-surface {
   background:
-    linear-gradient(118deg, rgba(255, 255, 255, 0.052), transparent 52%),
-    linear-gradient(155deg, rgba(34, 29, 32, 0.96), rgba(15, 13, 16, 0.97));
-  border: 1px solid rgba(174, 135, 128, 0.21);
+    linear-gradient(118deg, rgba(132, 199, 235, 0.075), transparent 52%),
+    linear-gradient(155deg, rgba(18, 45, 69, 0.96), rgba(7, 22, 39, 0.97));
+  border: 1px solid rgba(105, 174, 216, 0.23);
   box-shadow:
-    0 12px 32px rgba(0, 0, 0, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    inset 0 -1px 0 rgba(104, 43, 58, 0.15);
-  -webkit-backdrop-filter: blur(24px) saturate(118%);
-  backdrop-filter: blur(24px) saturate(118%);
+    0 12px 32px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(225, 243, 255, 0.075),
+    inset 0 -1px 0 rgba(45, 112, 157, 0.13);
+  -webkit-backdrop-filter: blur(24px) saturate(124%);
+  backdrop-filter: blur(24px) saturate(124%);
 }
+
 html[data-theme='light'] .nova-glass-surface {
   background:
     linear-gradient(118deg, rgba(255, 255, 255, 0.72), transparent 58%),
@@ -870,92 +834,95 @@ html[data-theme='light'] .nova-glass-surface {
     inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
-
-/* Premium graphite finish: sharper hierarchy, warmer highlights and restrained
-   burgundy depth across the real Android/WebView surfaces. */
-html[data-theme='dark'] body {
-  background-image:
-    radial-gradient(ellipse at 9% -8%, rgba(70, 28, 40, 0.13), transparent 42%),
-    radial-gradient(ellipse at 96% 28%, rgba(130, 91, 65, 0.055), transparent 36%),
-    linear-gradient(180deg, #0a090c 0%, #0d0b0e 58%, #09080a 100%);
-}
-
 html[data-theme='dark'] .nova-glass-surface {
-  border-color: rgba(174, 135, 128, 0.22);
+  border-color: rgba(105, 174, 216, 0.25);
   box-shadow:
-    0 12px 32px rgba(0, 0, 0, 0.32),
-    inset 0 1px 0 rgba(255, 255, 255, 0.065),
-    inset 0 -1px 0 rgba(104, 43, 58, 0.16);
+    0 12px 34px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(225, 243, 255, 0.08),
+    inset 0 -1px 0 rgba(45, 112, 157, 0.13);
 }
 
 html[data-theme='dark'] [data-testid='chats-search-bar'] {
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.045),
-    0 8px 24px rgba(0, 0, 0, 0.2) !important;
+    inset 0 1px 0 rgba(225, 243, 255, 0.055),
+    0 8px 24px rgba(0, 0, 0, 0.22) !important;
 }
 
 html[data-theme='dark'] .nova-chat-list-row {
-  border-color: rgba(174, 135, 128, 0.17);
+  border-color: rgba(105, 174, 216, 0.19);
   box-shadow:
-    0 8px 24px rgba(0, 0, 0, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.025);
+    0 8px 24px rgba(0, 0, 0, 0.21),
+    inset 0 1px 0 rgba(225, 243, 255, 0.03);
 }
 
 html[data-theme='dark'] .nova-chat-list-row:hover {
-  border-color: rgba(174, 135, 128, 0.34);
+  border-color: rgba(105, 183, 226, 0.36);
   box-shadow:
-    0 12px 30px rgba(0, 0, 0, 0.26),
-    0 0 0 1px rgba(118, 38, 63, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    0 12px 30px rgba(0, 0, 0, 0.27),
+    0 0 0 1px rgba(48, 133, 183, 0.13),
+    inset 0 1px 0 rgba(225, 243, 255, 0.055);
 }
 
 html[data-theme='dark'] .nova-message-bubble-in {
   background:
-    linear-gradient(120deg, rgba(255, 255, 255, 0.035), transparent 58%),
-    linear-gradient(145deg, #211d22, #171419);
-  border-color: rgba(174, 135, 128, 0.2);
+    linear-gradient(120deg, rgba(139, 204, 238, 0.045), transparent 58%),
+    linear-gradient(145deg, #142e46, #0e2237);
+  border: 1px solid rgba(105, 174, 216, 0.2);
   box-shadow:
-    0 8px 24px rgba(0, 0, 0, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    0 8px 24px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(225, 243, 255, 0.045);
 }
 
 html[data-theme='dark'] .nova-message-bubble-out {
+  background: linear-gradient(145deg, #287da8, #174c70);
+  border: 1px solid rgba(135, 207, 244, 0.23);
   box-shadow:
-    0 10px 26px rgba(65, 20, 36, 0.34),
-    inset 0 1px 0 rgba(255, 255, 255, 0.13),
-    inset 0 -1px 0 rgba(35, 10, 19, 0.18);
+    0 10px 26px rgba(12, 76, 114, 0.32),
+    inset 0 1px 0 rgba(235, 249, 255, 0.15),
+    inset 0 -1px 0 rgba(6, 38, 61, 0.2);
 }
 
 html[data-theme='dark'] .nova-chat-composer {
-  background:
-    linear-gradient(180deg, rgba(20, 17, 21, 0.88), rgba(10, 9, 12, 0.98));
-  border-top-color: rgba(174, 135, 128, 0.19);
-  box-shadow: 0 -12px 30px rgba(0, 0, 0, 0.16);
+  background: linear-gradient(180deg, rgba(13, 31, 50, 0.88), rgba(6, 17, 31, 0.98));
+  border-top-color: rgba(105, 174, 216, 0.2);
+  box-shadow: 0 -12px 30px rgba(0, 0, 0, 0.2);
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  padding-left: max(0.75rem, env(safe-area-inset-left));
+  padding-right: max(0.75rem, env(safe-area-inset-right));
 }
 
 html[data-theme='dark'] .nova-chat-input {
-  background:
-    linear-gradient(145deg, rgba(39, 33, 38, 0.98), rgba(25, 21, 27, 0.99));
-  border-color: rgba(174, 135, 128, 0.23);
+  background: linear-gradient(145deg, rgba(19, 43, 66, 0.98), rgba(11, 29, 47, 0.99));
+  border-color: rgba(105, 174, 216, 0.23);
+  box-shadow: inset 0 1px 0 rgba(225, 243, 255, 0.045), 0 5px 18px rgba(0, 0, 0, 0.2);
+  min-height: 46px;
 }
 
 html[data-theme='dark'] .nova-chat-input:focus-within {
-  border-color: rgba(195, 157, 143, 0.64);
+  border-color: rgba(119, 198, 238, 0.68);
   box-shadow:
-    0 0 0 3px rgba(118, 38, 63, 0.16),
+    0 0 0 3px rgba(49, 139, 185, 0.17),
     0 8px 24px rgba(0, 0, 0, 0.24),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    inset 0 1px 0 rgba(225, 243, 255, 0.05);
+}
+
+html[data-theme='dark'] .nova-message-bubble-in,
+html[data-theme='dark'] .nova-message-bubble-out {
+  border-radius: 20px;
 }
 
 html[data-theme='dark'] :where(button:not(:disabled), [role='button']:not([aria-disabled='true'])):focus-visible {
-  outline-color: #c2a58f;
-  box-shadow: 0 0 0 4px rgba(118, 38, 63, 0.24);
+  outline-color: #98dcfa;
+  box-shadow: 0 0 0 4px rgba(49, 139, 185, 0.22);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html[data-theme='dark'] .nova-chat-list-row {
+  html[data-theme='dark'] .nova-chat-list-row,
+  .nova-message-bubble-in,
+  .nova-message-bubble-out,
+  .nova-chat-input {
     transition:
       background-color 180ms var(--nova-ease-out),
       border-color 180ms var(--nova-ease-out),
@@ -964,31 +931,61 @@ html[data-theme='dark'] :where(button:not(:disabled), [role='button']:not([aria-
   }
 }
 
-
-/* Android conversation refinement: tighter rhythm and a quieter premium finish. */
-html[data-theme='dark'] .nova-chat-composer {
-  padding-left: max(0.75rem, env(safe-area-inset-left));
-  padding-right: max(0.75rem, env(safe-area-inset-right));
-}
-html[data-theme='dark'] .nova-message-bubble-in,
-html[data-theme='dark'] .nova-message-bubble-out {
-  border-radius: 20px;
-}
-html[data-theme='dark'] .nova-message-bubble-in {
-  border: 1px solid rgba(174, 135, 128, 0.2);
-}
-html[data-theme='dark'] .nova-message-bubble-out {
-  border: 1px solid rgba(224, 167, 174, 0.16);
-}
 html[data-theme='dark'] .nova-chat-input {
   min-height: 46px;
 }
+
 @media (max-width: 420px) {
   html[data-theme='dark'] .nova-chat-composer {
     padding-top: 0.45rem;
   }
 }
 
+:root {
+  --nova-field-bg: rgba(255, 255, 255, 0.035);
+  --nova-field-bg-hover: rgba(255, 255, 255, 0.055);
+  --nova-field-border: rgba(105, 174, 216, 0.2);
+  --nova-field-border-focus: rgba(119, 198, 238, 0.68);
+  --nova-field-placeholder: var(--nova-text-muted, #8796a3);
+  --nova-field-focus-ring: rgba(49, 139, 185, 0.14);
+}
+html[data-theme='light'] {
+  --nova-field-bg: rgba(255, 255, 255, 0.72);
+  --nova-field-bg-hover: #ffffff;
+  --nova-field-border: rgba(83, 67, 62, 0.17);
+  --nova-field-border-focus: rgba(127, 38, 63, 0.58);
+  --nova-field-placeholder: rgba(15, 23, 42, 0.48);
+  --nova-field-focus-ring: rgba(127, 38, 63, 0.1);
+}
+html[data-theme='dark'] {
+  --nova-field-bg: rgba(11, 29, 47, 0.9);
+  --nova-field-bg-hover: rgba(19, 43, 66, 0.96);
+  --nova-field-border: rgba(105, 174, 216, 0.2);
+  --nova-field-border-focus: rgba(119, 198, 238, 0.68);
+  --nova-field-placeholder: #88a3ba;
+  --nova-field-focus-ring: rgba(49, 139, 185, 0.16);
+}
+
+.nova-action-cta {
+  background: linear-gradient(122deg, #e99a5d, #d98246 54%, #aa5d33) !important;
+  border: 1px solid rgba(255, 194, 143, 0.42) !important;
+  color: #fffaf5 !important;
+  box-shadow:
+    0 8px 20px rgba(190, 99, 48, 0.24),
+    inset 0 1px 0 rgba(255, 238, 219, 0.23) !important;
+}
+.nova-action-cta:hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow:
+    0 10px 24px rgba(190, 99, 48, 0.3),
+    inset 0 1px 0 rgba(255, 238, 219, 0.25) !important;
+}
+.nova-action-cta:active:not(:disabled) {
+  filter: brightness(0.96);
+}
+.nova-action-cta:disabled {
+  filter: saturate(0.45);
+}
 
 /* Unified input system: quiet graphite surfaces, clear hierarchy and a warm,
    restrained focus state. Search/composer controls keep their own shell. */

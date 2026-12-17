@@ -5698,7 +5698,7 @@ const longPressTimerRef = useRef<number | null>(null);
                   if (e.detail === 0) handleSendMessage();
                 }}
                 style={{ touchAction: 'manipulation' }}
-                className="w-11 h-11 rounded-full bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] active:scale-90 text-[var(--nova-text-primary)] flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/30 transition cursor-pointer relative group select-none animate-in zoom-in-75 fade-in duration-150"
+                className="nova-action-cta w-11 h-11 rounded-full active:scale-90 flex items-center justify-center shadow-lg transition cursor-pointer relative group select-none animate-in zoom-in-75 fade-in duration-150"
                 title={t('common.send')}
                 aria-haspopup="menu"
                 aria-expanded={isSendOptionsOpen}

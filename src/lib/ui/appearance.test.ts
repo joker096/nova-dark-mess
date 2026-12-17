@@ -16,20 +16,27 @@ describe('default app theme', () => {
     localStorage.clear();
   });
 
-  it('uses graphite / burgundy as the first-launch brand accent', () => {
-    expect(ACCENT_COLORS.default).toBe('#76263f');
-    expect(ACCENT_COLORS.amethyst).toBe('#b77a4b');
+  it('uses navy blue with a restrained orange action accent on first launch', () => {
+    expect(ACCENT_COLORS.default).toBe('#3d9ccf');
+    expect(ACCENT_COLORS.sapphire).toBe('#286f98');
+    expect(ACCENT_COLORS.amethyst).toBe('#d98246');
   });
 
-  it('migrates the retired teal default and rose presets to the burgundy palette', () => {
+  it('migrates saved burgundy, teal and rose accents to the navy-glass palette', () => {
     document.documentElement.setAttribute('data-theme', 'dark');
+    applyAccentColor('#76263f');
+    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#3d9ccf');
     applyAccentColor('#326c70');
-    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#76263f');
+    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#3d9ccf');
     applyAccentColor('#c13d62');
-    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#76263f');
+    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#3d9ccf');
+    applyAccentColor('#668da0');
+    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#286f98');
+    applyAccentColor('#b77a4b');
+    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#d98246');
+    expect(document.documentElement.style.getPropertyValue('--nova-accent-text')).toBe('#f1b07d');
     applyAccentColor('#f472b6');
-    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#b77a4b');
-    expect(document.documentElement.style.getPropertyValue('--nova-accent-text')).toBe('#e0a46b');
+    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#d98246');
     document.documentElement.removeAttribute('data-theme');
     document.documentElement.style.removeProperty('--nova-accent-color');
     document.documentElement.style.removeProperty('--nova-accent-text');

@@ -492,11 +492,11 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
   const primaryBtn =
     // `text-[#ffffff]`, not `text-[var(--fixed-white-100)]`: the light theme remaps white text to
     // dark ink, which would disappear on this accent fill.
-    'w-full min-h-12 py-3 rounded-2xl bg-[var(--nova-accent-color,#ff4e18)] hover:brightness-110 text-[#ffffff] text-sm font-semibold transition active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center gap-2 cursor-pointer';
+    'nova-action-cta w-full min-h-12 py-3 rounded-2xl bg-[var(--nova-accent-color,#ff4e18)] hover:brightness-110 text-[#ffffff] text-sm font-semibold transition active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center gap-2 cursor-pointer';
   const ghostBtn =
     'w-full min-h-11 py-3 rounded-2xl bg-[var(--fixed-white-4)] hover:bg-[var(--fixed-white-8)] border border-[var(--fixed-white-10)] text-[var(--fixed-white-75)] text-sm font-semibold transition cursor-pointer flex items-center justify-center gap-2';
   const inputCls =
-    'w-full min-h-11 bg-[#171821] border border-[var(--fixed-white-10)] focus:border-[var(--nova-accent-color,#ff4e18)] rounded-2xl px-4 py-3 text-base text-[var(--fixed-white-100)] placeholder-[var(--fixed-white-30)] outline-none transition';
+    'w-full min-h-11 bg-[#10263c] border border-[#6aaed8]/25 focus:border-[#78c9ef] rounded-2xl px-4 py-3 text-base text-[var(--fixed-white-100)] placeholder-[var(--fixed-white-30)] outline-none transition';
   const optionCard =
     'w-full text-left p-4 rounded-2xl bg-[var(--fixed-white-4)] hover:bg-[var(--fixed-white-7)] border border-[var(--fixed-white-10)] transition cursor-pointer flex gap-3 items-start';
 
@@ -506,7 +506,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
       role="dialog"
       aria-modal="true"
       aria-label={t('app.name')}
-      className="fixed inset-0 z-[100] bg-[#0b0c10] text-[var(--fixed-white-100)] flex flex-col overflow-y-auto no-scrollbar safe-area-screen"
+      className="fixed inset-0 z-[100] bg-[#071321] text-[var(--fixed-white-100)] flex flex-col overflow-y-auto no-scrollbar safe-area-screen"
       data-testid="onboarding-wizard"
       data-theme-preserve="dark"
     >

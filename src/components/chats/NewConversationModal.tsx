@@ -150,7 +150,7 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
               type="submit"
               data-testid="direct-chat-invite-submit"
               disabled={savingDirectChat || !directChatInput.trim()}
-              className="min-h-11 w-full rounded-xl bg-[var(--nova-accent-color)] px-4 py-2 text-sm font-semibold text-[var(--nova-on-accent)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+              className="nova-action-cta min-h-11 w-full rounded-xl bg-[var(--nova-accent-color)] px-4 py-2 text-sm font-semibold transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {savingDirectChat ? '…' : directChatSubmitLabel}
             </button>

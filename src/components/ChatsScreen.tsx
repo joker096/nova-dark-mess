@@ -1576,7 +1576,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                   type="button"
                   data-testid="chats-empty-new-chat"
                   onClick={() => setNewChatModalOpen(true)}
-                  className="mt-4 min-h-11 px-4 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-sm font-semibold hover:brightness-110 active:scale-[0.98] transition shadow-md shadow-[var(--nova-accent-color)]/25 cursor-pointer"
+                  className="nova-action-cta mt-4 min-h-11 px-4 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-sm font-semibold hover:brightness-110 active:scale-[0.98] transition cursor-pointer"
                 >
                   {t('chats.newChat')}
                 </button>
@@ -1970,7 +1970,7 @@ onClick={() => {
           className={`w-14 h-14 rounded-full flex items-center justify-center shadow-2xl transition-all duration-200 active:scale-90 cursor-pointer ${
             isFabMenuOpen
               ? 'bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] rotate-45'
-              : 'bg-gradient-to-tr from-[var(--nova-accent-color,#ff4e18)] to-[var(--nova-danger-gradient-to)] text-[var(--nova-text-primary)] shadow-[var(--nova-accent-color,#ff4e18)]/50 hover:scale-105'
+              : 'nova-action-cta hover:scale-105'
           }`}
           aria-label={t('chats.newAction', { defaultValue: 'New Action' })}
           title={t('chats.newAction', { defaultValue: 'New Action' })}

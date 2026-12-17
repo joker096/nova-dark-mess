@@ -38,34 +38,38 @@ export function saveFabSide(side: FabSide): void {
 }
 
 export const ACCENT_COLORS: Record<'default' | 'sapphire' | 'amethyst' | 'emerald', string> = {
-  default: '#76263f',
-  sapphire: '#668da0',
-  amethyst: '#b77a4b',
-  emerald: '#54836d',
+  default: '#3d9ccf',
+  sapphire: '#286f98',
+  amethyst: '#d98246',
+  emerald: '#4f9472',
 };
 
 const LIGHT_ACCENT_COLORS: Record<string, string> = {
-  '#76263f': '#682238',
-  '#668da0': '#416e82',
-  '#b77a4b': '#98653f',
-  '#54836d': '#3d6c55',
+  '#3d9ccf': '#246e95',
+  '#286f98': '#205b7d',
+  '#d98246': '#a85c2c',
+  '#4f9472': '#367252',
 };
 
 const DARK_ACCENT_TEXT_COLORS: Record<string, string> = {
-  '#76263f': '#d4b69f',
-  '#668da0': '#a0c5d0',
-  '#b77a4b': '#e0a46b',
-  '#54836d': '#8fbd9e',
+  '#3d9ccf': '#9bdcff',
+  '#286f98': '#8ac9e9',
+  '#d98246': '#f1b07d',
+  '#4f9472': '#9bd2b0',
 };
 
-// Migrate the retired teal default and old rose presets to the new burgundy
-// brand accent. Other deliberate palette choices remain available.
+// Map the previous default and saved named presets onto their new navy-glass
+// equivalents. Existing user choices keep their semantic hue.
 const LEGACY_ACCENT_COLORS: Record<string, string> = {
   '#326c70': ACCENT_COLORS.default,
+  '#76263f': ACCENT_COLORS.default,
   '#c13d62': ACCENT_COLORS.default,
-  '#f472b6': ACCENT_COLORS.amethyst,
   '#a52e50': ACCENT_COLORS.default,
   '#db2777': ACCENT_COLORS.default,
+  '#668da0': ACCENT_COLORS.sapphire,
+  '#b77a4b': ACCENT_COLORS.amethyst,
+  '#54836d': ACCENT_COLORS.emerald,
+  '#f472b6': ACCENT_COLORS.amethyst,
 };
 
 let selectedTheme: AppTheme = 'dark';

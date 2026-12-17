@@ -92,7 +92,7 @@ export const GettingStartedModal: React.FC<GettingStartedModalProps> = ({
           <button
             type="button"
             onClick={onAddContact}
-            className="mb-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--nova-accent-color)] px-4 py-2 text-sm font-semibold text-[var(--nova-on-accent)] transition hover:brightness-110"
+            className="nova-action-cta mb-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--nova-accent-color)] px-4 py-2 text-sm font-semibold transition hover:brightness-110"
           >
             <Fingerprint className="h-4 w-4" />
             {t('gettingStarted.addFirstContact')}
