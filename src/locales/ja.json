@@ -1127,7 +1127,8 @@
     "reactionAdded": "リアクション{{emoji}}を追加しました",
     "messageScheduled": "メッセージを予約しました（{{time}}）",
     "translatedTo": "{{language}}に翻訳しました",
-    "downloadStarted": "ダウンロードを開始しました"
+    "downloadStarted": "ダウンロードを開始しました",
+    "threadMessageFrom": "{{name}}さんからのスレッドメッセージ"
   },
   "analytics": {
     "title": "分析ダッシュボード",
@@ -1686,7 +1687,8 @@
     "harassment": "嫌がらせ",
     "illegalContent": "違法なコンテンツ",
     "messages": "メッセージ",
-    "sticker": "ステッカー"
+    "sticker": "ステッカー",
+    "unknown": "不明"
   },
   "meshMap": {
     "title": "メッシュマップ",
