@@ -1185,7 +1185,8 @@
     "errorOptionsRequired": "Geef minimaal 2 opties op",
     "errorSelectCorrectOption": "Kies het juiste antwoord voor de quiz",
     "votesCount_one": "{{count}} stem",
-    "votesCount_other": "{{count}} stemmen"
+    "votesCount_other": "{{count}} stemmen",
+    "dismissError": "Fout verbergen"
   },
   "location": {
     "shareTitle": "Deel locatie",
@@ -1365,7 +1366,28 @@
     "now": "Nu",
     "later": "Schema",
     "time": "Tijd",
-    "futureTime": "Kies een tijdstip in de toekomst"
+    "futureTime": "Kies een tijdstip in de toekomst",
+    "description": "Automatisch verzenden op het gekozen tijdstip",
+    "messagePreview": "Berichtvoorbeeld",
+    "voiceMessage": "Spraakbericht",
+    "chooseDeliveryTime": "Verzendtijd kiezen",
+    "in5Seconds": "Over 5 seconden",
+    "demo": "Demo",
+    "quickDeliveryTest": "Snelle verzendtest",
+    "in15Minutes": "Over 15 minuten",
+    "shortDelay": "Korte vertraging",
+    "tonightAt": "Vanavond om 21:00",
+    "eveningReminder": "Avondherinnering",
+    "tomorrowAt": "Morgen om 09:00",
+    "morningFollowUp": "Ochtendherinnering",
+    "customDateTime": "Aangepaste datum en tijd",
+    "date": "Datum",
+    "scheduleMessage": "Bericht inplannen",
+    "in5SecondsLabel": "over 5 seconden",
+    "in15MinutesLabel": "over 15 minuten",
+    "tonightLabel": "Vanavond om 21:00",
+    "tomorrowLabel": "Morgen om 09:00",
+    "atTime": "{{date}} om {{time}}"
   },
   "chats": {
     "joinRequestNotice": "{{who}} wil meedoen",
@@ -1733,5 +1755,12 @@
     "previous": "Vorige media",
     "next": "Volgende media",
     "viewInChat": "In chat bekijken"
+  },
+  "navigation": {
+    "primary": "Primaire navigatie"
+  },
+  "video": {
+    "packetLoss": "Pakketverlies: {{value}}%",
+    "filter": "Filter: {{value}}"
   }
 }
