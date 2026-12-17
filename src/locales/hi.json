@@ -194,7 +194,8 @@
     "howStep2": "एक मॉडरेटर इसकी समीक्षा करता है; अत्यावश्यक मामलों को प्राथमिकता दी जाती है।",
     "howStep3": "आप बिना ईमेल के, ऐप में एक बार मंजूरी के खिलाफ अपील कर सकते हैं।",
     "noIdentityNote": "नोवा कभी भी मॉडरेशन के लिए फ़ोन, ईमेल या आईडी नहीं मांगता। प्रतिबंध छद्म नाम वाली कुंजी पर लागू होते हैं, कानूनी पहचान पर नहीं।",
-    "footer": "एंड-टू-एंड एन्क्रिप्टेड चैट कभी स्कैन नहीं की जातीं।"
+    "footer": "एंड-टू-एंड एन्क्रिप्टेड चैट कभी स्कैन नहीं की जातीं।",
+    "appealClosedBody": "इस मामले के लिए अपील की अवधि समाप्त हो गई है।"
   },
   "ads": {
     "label": "विज्ञापन",
@@ -1057,7 +1058,10 @@
     "sendNow": "अभी भेजें",
     "sentScheduledNow": "शेड्यूल किया गया संदेश अभी भेजा गया",
     "scheduledMessagesCancelled": "शेड्यूल किए गए संदेश रद्द किए गए",
-    "replyCancelled": "जवाब रद्द किया गया"
+    "replyCancelled": "जवाब रद्द किया गया",
+    "noThreadMessages": "इस थ्रेड में अभी कोई संदेश नहीं है",
+    "noThreadMessagesDesc": "संदेशों के जवाब यहाँ दिखाई देंगे",
+    "threadMessages": "थ्रेड संदेश"
   },
   "analytics": {
     "title": "एनालिटिक्स डैशबोर्ड",
@@ -1347,7 +1351,14 @@
     "demote": "Demote",
     "addAdmin": "Add",
     "addAdminPlaceholder": "User ID or @username",
-    "subscribersCompact": "{{value}} सब्सक्राइबर"
+    "subscribersCompact": "{{value}} सब्सक्राइबर",
+    "postPinned": "पोस्ट पिन की गई",
+    "postUnpinned": "पोस्ट अनपिन की गई",
+    "replyPreviewTitle": "पोस्ट का जवाब",
+    "replyingTo": "जवाब दे रहे हैं",
+    "post": "पोस्ट",
+    "adminDemoted": "चैनल एडमिन हटाया गया",
+    "adminAdded": "चैनल एडमिन जोड़ा गया"
   },
   "schedule": {
     "title": "प्रकाशित करने का समय",
@@ -1553,7 +1564,9 @@
     "quickActions": "त्वरित कार्रवाइयाँ",
     "spam": "स्पैम",
     "harassment": "उत्पीड़न",
-    "illegalContent": "अवैध सामग्री"
+    "illegalContent": "अवैध सामग्री",
+    "messages": "संदेश",
+    "sticker": "स्टिकर"
   },
   "meshMap": {
     "title": "जाल मानचित्र",
