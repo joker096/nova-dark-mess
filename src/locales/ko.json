@@ -616,7 +616,15 @@
     "notificationNone": "없음",
     "fontSmall": "작게",
     "fontMedium": "보통",
-    "fontLarge": "크게"
+    "fontLarge": "크게",
+    "driveConnect": "Google Drive 연결",
+    "driveConnecting": "연결 중…",
+    "driveConnected": "연결됨",
+    "drivePassphraseMin": "암호 문구(8자 이상)",
+    "driveRefreshBackups": "백업 새로고침",
+    "driveBackups": "백업",
+    "driveRestore": "백업 복원",
+    "driveNoBackups": "아직 백업이 없습니다"
   },
   "profile": {
     "title": "프로필",
