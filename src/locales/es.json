@@ -374,7 +374,7 @@
       "comfortable": "Stickers grandes, menos por fila",
       "compact": "Stickers pequeños, más por fila"
     },
-    "insertMode": "Insert, don't send",
+    "insertMode": "Insertar, no enviar",
     "insertModeHint": "Toca un sticker para insertarlo en el campo de texto en lugar de enviarlo",
     "packs": "Paquetes de stickers",
     "gifResults": "Resultados de búsqueda de GIF",
@@ -387,7 +387,28 @@
     "clearGifSearch": "Borrar búsqueda de GIF",
     "sizeSmall": "Pegatinas pequeñas",
     "sizeMedium": "Pegatinas medianas",
-    "sizeLarge": "Pegatinas grandes"
+    "sizeLarge": "Pegatinas grandes",
+    "new": "Nuevo",
+    "insertEmoji": "Insertar {emoji}",
+    "importedStickerCount": "Cantidad de stickers: {count}",
+    "gifCategories": {
+      "trending": "Tendencias",
+      "reactions": "Reacciones",
+      "celebrate": "Celebrar",
+      "love": "Amor",
+      "funny": "Divertido",
+      "animals": "Animales",
+      "gaming": "Videojuegos",
+      "anime": "Anime",
+      "memes": "Memes"
+    },
+    "categories": {
+      "animals": "Animales",
+      "emotions": "Emociones",
+      "holidays": "Festividades",
+      "reactions": "Reacciones",
+      "work": "Trabajo"
+    }
   },
   "poll": {
     "title": "Encuesta",
