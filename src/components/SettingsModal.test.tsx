@@ -391,6 +391,10 @@ describe('SettingsModal', () => {
   it('wraps chat color option labels inside each color button on narrow layouts', () => {
     renderSettings();
 
+    const optionsGrid = screen.getByTestId('settings-chat-color-options');
+    expect(optionsGrid.className).toContain('grid-cols-2');
+    expect(optionsGrid.className).toContain('sm:grid-cols-4');
+
     const options = screen.getAllByTestId('settings-chat-color-option');
     expect(options).toHaveLength(4);
     options.forEach((option) => {

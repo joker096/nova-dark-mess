@@ -1467,6 +1467,17 @@ async function main() {
               : [],
             viewportClientWidth: document.documentElement.clientWidth,
             viewportScrollWidth: document.documentElement.scrollWidth,
+            chatColorGrid: (() => {
+              const grid = document.querySelector('[data-testid="settings-chat-color-options"]');
+              if (!(grid instanceof HTMLElement)) return null;
+              const buttons = Array.from(grid.querySelectorAll('[data-testid="settings-chat-color-option"]'));
+              const rowTops = Array.from(new Set(buttons.map((button) => Math.round(button.getBoundingClientRect().top))));
+              return {
+                columnCount: getComputedStyle(grid).gridTemplateColumns.split(/\\s+/).filter(Boolean).length,
+                rowTops,
+                itemsPerRow: rowTops.map((top) => buttons.filter((button) => Math.abs(button.getBoundingClientRect().top - top) <= 1).length),
+              };
+            })(),
             chatColorOptions: Array.from(document.querySelectorAll('[data-testid="settings-chat-color-option"]')).map((button) => {
               const label = button.querySelector('[data-testid="settings-chat-color-option-label"]');
               const buttonRect = button.getBoundingClientRect();
@@ -1520,6 +1531,10 @@ async function main() {
           ));
         }) ||
         nativeFontScaleResult?.viewportScrollWidth > nativeFontScaleResult?.viewportClientWidth + 1 ||
+        nativeFontScaleResult?.chatColorGrid?.columnCount !== 2 ||
+        nativeFontScaleResult?.chatColorGrid?.rowTops?.length !== 2 ||
+        nativeFontScaleResult?.chatColorGrid?.itemsPerRow?.length !== 2 ||
+        nativeFontScaleResult.chatColorGrid.itemsPerRow.some((count) => count !== 2) ||
         nativeFontScaleResult?.chatColorOptions?.length !== 4 ||
         nativeFontScaleResult.chatColorOptions.some((option) =>
           !option.name ||

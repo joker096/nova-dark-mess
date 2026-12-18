@@ -1339,7 +1339,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <div className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.chatColors')}</div>
               <span className="min-w-0 whitespace-normal break-words text-[10px] text-[var(--nova-text-muted)]">{t('settings.chatColorsDesc')}</span>
             </div>
-            <div className="flex min-w-0 flex-wrap gap-1">
+            <div data-testid="settings-chat-color-options" className="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-4">
               {CHAT_COLOR_OPTIONS.map((opt) => {
                 const label = opt.value === 'default' ? t('settings.chatColorDefault') : opt.value === 'sapphire' ? t('settings.chatColorSapphire') : opt.value === 'amethyst' ? t('settings.chatColorCopper', { defaultValue: 'Copper' }) : t('settings.chatColorEmerald');
                 return (
@@ -1357,7 +1357,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         localStorage.setItem(CHAT_THEME_KEY, opt.value);
                       } catch { void 0; }
                     }}
-                    className={`min-w-0 flex-[1_1_22%] min-h-11 flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl border transition cursor-pointer relative overflow-hidden ${
+                    className={`w-full min-w-0 min-h-11 flex flex-col items-center justify-center gap-1 py-2 px-2 rounded-xl border transition cursor-pointer relative overflow-hidden ${
                       chatColorTheme === opt.value
                         ? 'bg-[var(--nova-overlay-weak)] border shadow-sm'
                         : 'bg-[var(--nova-overlay-weak)] border-transparent hover:bg-[var(--nova-overlay-weak)]'
