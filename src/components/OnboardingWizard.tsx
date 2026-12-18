@@ -505,7 +505,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
       role="dialog"
       aria-modal="true"
       aria-label={t('app.name')}
-      className="nova-onboarding-wizard fixed inset-0 z-[100] bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] flex flex-col overflow-y-auto overscroll-contain no-scrollbar safe-area-screen"
+      className="nova-onboarding-wizard fixed inset-0 z-[100] flex flex-col overflow-y-auto overscroll-contain no-scrollbar safe-area-screen"
       data-testid="onboarding-wizard"
     >
       <div className="w-full max-w-md min-w-0 mx-auto flex-1 flex flex-col px-[20px] pt-[24px] pb-[32px]">
