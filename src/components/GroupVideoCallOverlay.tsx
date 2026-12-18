@@ -85,7 +85,19 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
   const controlsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const audioLevelIntervalsRef = useRef<Map<string, NodeJS.Timeout>>(new Map());
   const [audioLevels, setAudioLevels] = useState<Map<string, number>>(new Map());
-  const callDialogRef = useFocusTrap<HTMLDivElement>(isOpen && !isMinimized);
+  const handleCallEscape = () => {
+    if (showSettings) {
+      setShowSettings(false);
+      return;
+    }
+    if (showParticipantList) {
+      setShowParticipantList(false);
+      return;
+    }
+    // Escape must never end a live call. Collapse it to PiP instead.
+    onMinimize?.();
+  };
+  const callDialogRef = useFocusTrap<HTMLDivElement>(isOpen && !isMinimized, handleCallEscape);
   const expandedParticipantDialogRef = useFocusTrap<HTMLDivElement>(
     isOpen && !isMinimized && Boolean(expandedParticipant),
     () => setExpandedParticipant(null),
