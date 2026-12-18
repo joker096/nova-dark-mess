@@ -391,8 +391,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
-      if (selectedMediaIndex !== null) setSelectedMediaIndex(null);
-      else if (showQrModal) setShowQrModal(false);
+      if (showQrModal) setShowQrModal(false);
       else if (showSafetyModal) setShowSafetyModal(false);
       else if (showDeviceLinkModal) {
         stopCameraScan();
@@ -402,7 +401,6 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [
-    selectedMediaIndex,
     showQrModal,
     showSafetyModal,
     showDeviceLinkModal,
@@ -630,6 +628,10 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 
   const activeMediaItem =
     selectedMediaIndex !== null ? filteredMedia[selectedMediaIndex] : null;
+  const mediaLightboxDialogRef = useFocusTrap<HTMLDivElement>(
+    selectedMediaIndex !== null && Boolean(activeMediaItem),
+    () => setSelectedMediaIndex(null),
+  );
 
   const handlePrevMedia = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -1568,6 +1570,11 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       {/* FULL-FEATURED MEDIA LIGHTBOX (PHOTOS & VIDEOS) */}
       {activeMediaItem && (
         <div
+          ref={mediaLightboxDialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label={t('profile.mediaViewer', { defaultValue: 'Profile media viewer' })}
+          tabIndex={-1}
           data-testid="media-lightbox"
           onClick={() => setSelectedMediaIndex(null)}
           onTouchStart={handleMediaTouchStart}
