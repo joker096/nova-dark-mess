@@ -16,7 +16,7 @@ const BASE =
   'flex flex-col items-center gap-1 py-2 px-2 rounded-xl border border-[var(--border-strong)] transition cursor-pointer relative overflow-hidden disabled:opacity-60 disabled:pointer-events-none';
 
 const VARIANT_CONFIG: Record<string, string> = {
-  selected: 'bg-[var(--nova-accent-color,#ff4e18)]/10 border-[var(--nova-accent-color,#ff4e18)]/40 shadow-sm shadow-[var(--nova-accent-color,#ff4e18)]/25',
+  selected: 'bg-[var(--nova-accent-color,#318bb9)]/10 border-[var(--nova-accent-color,#318bb9)]/40 shadow-sm shadow-[var(--nova-accent-color,#318bb9)]/25',
   unselected: 'bg-[var(--bg-surface-2)] border-transparent hover:bg-[var(--bg-hover)]',
   disabled: 'opacity-60 pointer-events-none',
 };
@@ -66,7 +66,7 @@ export const NovaColorChip = forwardRef<HTMLButtonElement, NovaColorChipProps>(
         </span>
         {locked && (
           <span
-            className="absolute top-1 right-1 w-4 h-4 rounded-full bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-accent-color,#ff4e18)] flex items-center justify-center text-[10px] font-bold"
+            className="absolute top-1 right-1 w-4 h-4 rounded-full bg-[var(--nova-accent-color,#318bb9)] text-[var(--nova-accent-color,#318bb9)] flex items-center justify-center text-[10px] font-bold"
           >
             <Lock className="w-2 h-2 fill-white" />
           </span>

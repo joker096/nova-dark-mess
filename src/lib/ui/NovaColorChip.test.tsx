@@ -25,7 +25,7 @@ describe('NovaColorChip', () => {
     render(<NovaColorChip selected label="Selected" onClick={vi.fn()}>Selected</NovaColorChip>);
     const btn = screen.getByRole('button');
     expect(btn).toHaveAttribute('aria-pressed', 'true');
-    expect(btn.className).toContain('bg-[var(--nova-accent-color,#ff4e18)]/10');
+    expect(btn.className).toContain('bg-[var(--nova-accent-color,#318bb9)]/10');
   });
 
   it('applies locked state with grey text', () => {
