@@ -67,8 +67,8 @@ const DARK_ACCENT_TEXT_COLORS: Record<string, string> = {
   '#4f9472': '#9bd2b0',
 };
 
-// Map the previous default and saved named presets onto their new navy-glass
-// equivalents. Existing user choices keep their semantic hue.
+// Map retired default accents onto the graphite-crimson palette while
+// preserving the named sapphire, amethyst and emerald choices.
 const LEGACY_ACCENT_COLORS: Record<string, string> = {
   '#3d9ccf': ACCENT_COLORS.default,
   '#326c70': ACCENT_COLORS.default,

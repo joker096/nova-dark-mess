@@ -109,7 +109,7 @@ export const NovaComposer = forwardRef<NovaComposerHandle, NovaComposerProps>(
 
     return (
       <div
-        className={`nova-vow-composer-shell relative flex flex-col items-stretch gap-2 px-[var(--space-screen)] py-3 bg-[var(--bg-screen)] border-t border-[var(--border-divider)] ${className ?? ''}`} 
+        className={`nova-vow-composer-shell relative flex flex-col items-stretch gap-2 px-[var(--space-screen)] py-3 bg-[var(--bg-screen)] border-t border-[var(--border-divider)] ${className ?? ''}`}
         style={style}
         {...props}
       >

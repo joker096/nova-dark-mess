@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   ACCENT_COLORS,
   applyAccentColor,
+  applyAppTheme,
   APP_THEME_KEY,
   applyFontSize,
   DEFAULT_FONT_SCALE,
@@ -34,7 +35,7 @@ describe('default app theme', () => {
     applyAccentColor('#76263f');
     expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#c81e45');
     applyAccentColor('#326c70');
-    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#3d9ccf');
+    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#c81e45');
     applyAccentColor('#c13d62');
     expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#3d9ccf');
     applyAccentColor('#668da0');
@@ -47,6 +48,19 @@ describe('default app theme', () => {
     document.documentElement.removeAttribute('data-theme');
     document.documentElement.style.removeProperty('--nova-accent-color');
     document.documentElement.style.removeProperty('--nova-accent-text');
+  });
+
+  it('updates the browser theme colour with the selected app theme', () => {
+    const meta = document.createElement('meta');
+    meta.name = 'theme-color';
+    document.head.append(meta);
+
+    applyAppTheme('dark');
+    expect(meta.content).toBe('#0a0909');
+    applyAppTheme('light');
+    expect(meta.content).toBe('#f8f7f6');
+
+    meta.remove();
   });
 
   it('defaults to dark for a consistent first-launch experience', () => {
