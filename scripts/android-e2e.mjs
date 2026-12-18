@@ -1746,20 +1746,26 @@ async function main() {
       targets.webSocketDebuggerUrl,
       'Accessibility.getFullAXTree',
     );
-    const messageTimelineAxNodes = Array.isArray(messageTimelineAccessibility.nodes)
-      ? messageTimelineAccessibility.nodes.filter((node) => !node.ignored)
+    const messageTimelineAllAxNodes = Array.isArray(messageTimelineAccessibility.nodes)
+      ? messageTimelineAccessibility.nodes
       : [];
+    const messageTimelineAxNodes = messageTimelineAllAxNodes.filter((node) => !node.ignored);
+    const messageListLabel = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `document.querySelector('[data-testid="chat-screen"] [role="list"][aria-label]')?.getAttribute('aria-label') ?? ''`,
+    );
     const messageListNode = messageTimelineAxNodes.find((node) =>
-      node.role?.value === 'list' && node.name?.value === 'Message list',
+      node.role?.value === 'list' && node.name?.value === messageListLabel,
     );
     const messageListDescendantIds = new Set();
+    const axNodeById = new Map(messageTimelineAllAxNodes.map((node) => [node.nodeId, node]));
     if (messageListNode) {
       const pendingNodeIds = [...(messageListNode.childIds ?? [])];
       while (pendingNodeIds.length > 0) {
         const nodeId = pendingNodeIds.pop();
         if (!nodeId || messageListDescendantIds.has(nodeId)) continue;
         messageListDescendantIds.add(nodeId);
-        const node = messageTimelineAxNodes.find((candidate) => candidate.nodeId === nodeId);
+        const node = axNodeById.get(nodeId);
         pendingNodeIds.push(...(node?.childIds ?? []));
       }
     }
@@ -1768,8 +1774,9 @@ async function main() {
           node.role?.value === 'listitem' && messageListDescendantIds.has(node.nodeId),
         )
       : [];
-    if (!messageListNode || exposedMessageRows.length === 0) {
+    if (!messageListLabel || !messageListNode || exposedMessageRows.length === 0) {
       fail(`Android WebView accessibility tree did not expose a labelled message list with navigable rows: ${JSON.stringify({
+        messageListLabel,
         messageListFound: Boolean(messageListNode),
         messageRowCount: exposedMessageRows.length,
         exposedRoles: messageTimelineAxNodes
@@ -1777,7 +1784,7 @@ async function main() {
           .map((node) => ({ role: node.role?.value, name: node.name?.value })),
       })}`);
     }
-    log(`Android WebView accessibility tree exposes the labelled Message list and ${exposedMessageRows.length} message timeline row(s)`);
+    log(`Android WebView accessibility tree exposes the localized message list and ${exposedMessageRows.length} navigable timeline row(s)`);
 
     // The earlier responsive screenshot loop leaves a CDP metrics override
     // for 412px active. Android WebView can ignore a second CDP width change,
