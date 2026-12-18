@@ -101,7 +101,7 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
         data-testid="new-conversation-dialog"
         tabIndex={-1}
         onClick={(event) => event.stopPropagation()}
-        className="w-full max-w-xs space-y-4 rounded-3xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] p-5 shadow-2xl outline-none"
+        className="max-h-[calc(100dvh-2rem)] w-full max-w-xs space-y-4 overflow-y-auto overscroll-contain rounded-3xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] p-5 shadow-2xl outline-none"
       >
         <div className="flex items-center gap-2">
           {addingDirectChat && (
