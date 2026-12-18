@@ -108,6 +108,10 @@ describe('adjustable text scale preference', () => {
   it('defaults to 100%, rounds to 5% steps, and clamps the supported range', () => {
     expect(DEFAULT_FONT_SCALE).toBe(100);
     expect(readFontScale()).toBe(100);
+    expect(normalizeFontScale(null)).toBe(100);
+    expect(normalizeFontScale(undefined)).toBe(100);
+    expect(normalizeFontScale('')).toBe(100);
+    expect(normalizeFontScale('   ')).toBe(100);
     saveFontScale(128);
     expect(localStorage.getItem(FONT_SCALE_KEY)).toBe('130');
     expect(readFontScale()).toBe(130);

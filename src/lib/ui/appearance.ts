@@ -96,7 +96,14 @@ export function isFontSize(value: unknown): value is FontSize {
 }
 
 export function normalizeFontScale(value: unknown): FontScale {
-  const parsed = typeof value === 'number' ? value : Number(value);
+  // localStorage.getItem returns null for a missing preference. Converting
+  // null or an empty string with Number() yields 0, which would incorrectly
+  // force a fresh install to the minimum scale instead of the 100% default.
+  const parsed = typeof value === 'number'
+    ? value
+    : typeof value === 'string' && value.trim() !== ''
+      ? Number(value)
+      : Number.NaN;
   if (!Number.isFinite(parsed)) return DEFAULT_FONT_SCALE;
   const stepped = Math.round(parsed / FONT_SCALE_STEP) * FONT_SCALE_STEP;
   return Math.min(FONT_SCALE_MAX, Math.max(FONT_SCALE_MIN, stepped));
