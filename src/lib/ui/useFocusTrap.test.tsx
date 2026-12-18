@@ -65,6 +65,49 @@ describe('useFocusTrap', () => {
     expect(latestEscape).toHaveBeenCalledTimes(1);
   });
 
+  it('wraps Tab from the final action to the first action', () => {
+    render(<FocusTrapHarness />);
+    const firstAction = screen.getByRole('button', { name: 'First action Test dialog' });
+    const secondAction = screen.getByRole('button', { name: 'Second action Test dialog' });
+
+    secondAction.focus();
+    fireEvent.keyDown(document, { key: 'Tab' });
+
+    expect(document.activeElement).toBe(firstAction);
+  });
+
+  it('wraps Shift+Tab from the first action to the final action', () => {
+    render(<FocusTrapHarness />);
+    const firstAction = screen.getByRole('button', { name: 'First action Test dialog' });
+    const secondAction = screen.getByRole('button', { name: 'Second action Test dialog' });
+
+    firstAction.focus();
+    fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
+
+    expect(document.activeElement).toBe(secondAction);
+  });
+
+  it('restores focus to the previously focused control after the final dialog closes', () => {
+    const view = render(
+      <>
+        <button type="button">Outside action</button>
+        <FocusTrapHarness active={false} />
+      </>,
+    );
+    screen.getByRole('button', { name: 'Outside action' }).focus();
+
+    view.rerender(
+      <>
+        <button type="button">Outside action</button>
+        <FocusTrapHarness />
+      </>,
+    );
+    expect(screen.getByRole('button', { name: 'First action Test dialog' })).toHaveFocus();
+
+    view.rerender(<button type="button">Outside action</button>);
+    expect(screen.getByRole('button', { name: 'Outside action' })).toHaveFocus();
+  });
+
   it('returns focus to the dialog if focus escapes before Tab navigation', () => {
     render(
       <>
