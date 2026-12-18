@@ -1870,3 +1870,29 @@ html.native-safe-insets .nova-icon-btn {
 html.native-safe-insets body {
   background-attachment: scroll;
 }
+
+/* Final CTA contrast pass: keep the theme token authoritative after legacy
+   component rules, including the late surface layer above. */
+.nova-action-cta {
+  background: linear-gradient(122deg, var(--nova-action-color-hover), var(--nova-action-color)) !important;
+  background-image: none !important;
+  border: 1px solid color-mix(in srgb, var(--nova-action-color) 72%, white) !important;
+  color: var(--nova-on-action, #071321) !important;
+  box-shadow:
+    0 8px 20px color-mix(in srgb, var(--nova-action-color) 30%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--nova-on-action, #071321) 18%, transparent) !important;
+  transition: filter 160ms ease, box-shadow 160ms ease, transform 160ms var(--nova-design-ease);
+}
+.nova-action-cta:hover:not(:disabled) {
+  filter: brightness(1.07);
+  box-shadow:
+    0 10px 24px color-mix(in srgb, var(--nova-action-color) 36%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--nova-on-action, #071321) 22%, transparent) !important;
+}
+.nova-action-cta:active:not(:disabled) {
+  filter: brightness(0.96);
+}
+.nova-action-cta:disabled {
+  filter: saturate(0.45);
+  box-shadow: none !important;
+}
