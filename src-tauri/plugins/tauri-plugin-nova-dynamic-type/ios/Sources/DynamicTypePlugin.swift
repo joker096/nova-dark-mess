@@ -88,6 +88,16 @@ final class DynamicTypePlugin: Plugin {
         if (!root) return;
         root.style.setProperty('--nova-system-font-scale', '\(cssNumber)');
         window.dispatchEvent(new Event('nova:system-font-scale-change'));
+        const body = document.body;
+        const viewportWidth = root.clientWidth;
+        const contentWidth = Math.max(root.scrollWidth, body?.scrollWidth ?? 0);
+        return JSON.stringify({
+          systemScale: root.style.getPropertyValue('--nova-system-font-scale'),
+          rootFontSize: getComputedStyle(root).fontSize,
+          viewportWidth,
+          contentWidth,
+          horizontalOverflow: contentWidth > viewportWidth + 1
+        });
       })();
       """
 
@@ -99,10 +109,12 @@ final class DynamicTypePlugin: Plugin {
           return
         }
         #if DEBUG
+        let metrics = result as? String ?? "{}"
         NSLog(
-          "[Nova Dynamic Type] applied category=%@ factor=%.4f",
+          "[Nova Dynamic Type] applied category=%@ factor=%.4f metrics=%@",
           category.rawValue,
-          Double(factor)
+          Double(factor),
+          metrics
         )
         #endif
       }
