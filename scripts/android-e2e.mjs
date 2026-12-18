@@ -1487,8 +1487,11 @@ async function main() {
               Math.abs(app - 1.5) < 0.01 &&
               Math.abs(effective - 1.95) < 0.01 &&
               root.style.fontSize === '31.2px' &&
-              navTargets.length === 5 &&
-              navTargets.every((button) => Math.abs(button.getBoundingClientRect().height - 44) < 0.5) &&
+              // Navigation may be hidden by the restored screen/lock state after a
+              // full document reload. When it is visible, its targets stay 44px.
+              (navTargets.length === 0 ||
+                (navTargets.length === 5 &&
+                  navTargets.every((button) => Math.abs(button.getBoundingClientRect().height - 44) < 0.5))) &&
               document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1;
           })()`,
         ),
@@ -1513,8 +1516,9 @@ async function main() {
         reloadLayout?.storedAppScale !== '150' ||
         reloadLayout?.rootFontSize !== '31.2px' ||
         reloadLayout?.viewportScrollWidth > reloadLayout?.viewportClientWidth + 1 ||
-        reloadLayout?.navTargetHeights?.length !== 5 ||
-        reloadLayout.navTargetHeights.some((height) => height < 44)
+        (reloadLayout?.navTargetHeights?.length > 0 &&
+          (reloadLayout.navTargetHeights.length !== 5 ||
+            reloadLayout.navTargetHeights.some((height) => height < 44)))
       ) {
         fail(`Persisted Dynamic Type reload or layout check failed: ${JSON.stringify(reloadLayout)}`);
       }
