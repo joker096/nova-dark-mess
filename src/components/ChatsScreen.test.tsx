@@ -604,6 +604,7 @@ describe('ChatsScreen - hidden chats behind PIN', () => {
       expect(screen.queryByRole('button', { name: new RegExp(`Chat with ${target.name}`) })).toBeNull();
 
       const openHiddenChats = screen.getByTestId('hidden-chats-open');
+      openHiddenChats.focus();
       fireEvent.click(openHiddenChats);
       expect(screen.getByRole('dialog', { name: 'chats.hidden_hiddenOpen' })).toHaveAttribute('aria-describedby', 'hidden-chats-pin-prompt');
       const pinInput = screen.getByLabelText('chats.hidden_pinLabel');
