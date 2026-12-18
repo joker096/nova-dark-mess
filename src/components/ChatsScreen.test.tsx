@@ -144,7 +144,15 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     expect(activeTab.style.color).toBe('var(--nova-accent-text, var(--nova-accent-color))');
     expect(activeTab.querySelector('span')?.getAttribute('style')).toContain('background-color: var(--nova-accent-color)');
     expect(screen.getByTestId('chats-mobile-nav').className).toContain('nova-glass-nav');
-    expect(screen.getByRole('button', { name: 'chats.title' }).className).toContain('h-11');
+    const navigationButtons = screen.getAllByRole('button').filter((button) =>
+      button.getAttribute('data-testid')?.startsWith('chats-mobile-nav-'),
+    );
+    expect(navigationButtons).toHaveLength(5);
+    for (const button of navigationButtons) {
+      expect(button.className).toContain('h-[44px]');
+      expect(button.className).toContain('min-h-[44px]');
+      expect(button.className).toContain('min-w-[44px]');
+    }
   });
 
   it('keeps the chat header compact with no account login or nickname text', () => {
