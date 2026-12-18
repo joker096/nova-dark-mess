@@ -26,13 +26,31 @@ class MainActivity : TauriActivity() {
   override fun onWebViewCreate(webView: WebView) {
     super.onWebViewCreate(webView)
     appWebView = webView
-    applySystemFontScale(webView, resources.configuration.fontScale)
+    retrySystemFontScaleUntilAppPageReady(webView, attemptsRemaining = 40)
   }
 
-  override fun onWebViewHistoryChanged(webView: WebView) {
-    super.onWebViewHistoryChanged(webView)
-    appWebView = webView
-    applySystemFontScale(webView, resources.configuration.fontScale)
+  private fun retrySystemFontScaleUntilAppPageReady(
+    webView: WebView,
+    attemptsRemaining: Int,
+  ) {
+    webView.post {
+      val url = webView.url
+      val uri = url?.let(Uri::parse)
+      val host = uri?.host?.lowercase(Locale.ROOT)
+      val isTrustedAppPage =
+        (uri?.scheme == "http" || uri?.scheme == "https") &&
+          host in trustedAppWebViewHosts
+
+      if (isTrustedAppPage) {
+        // Read the current configuration at the time the trusted page becomes ready.
+        applySystemFontScale(webView, resources.configuration.fontScale)
+      } else if (attemptsRemaining > 0) {
+        webView.postDelayed(
+          { retrySystemFontScaleUntilAppPageReady(webView, attemptsRemaining - 1) },
+          100L,
+        )
+      }
+    }
   }
 
   override fun onConfigurationChanged(newConfig: Configuration) {
