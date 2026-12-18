@@ -1650,6 +1650,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
 
   // Group Video Call State
   const [isGroupCallOpen, setIsGroupCallOpen] = useState(false);
+  const [isGroupCallMinimized, setIsGroupCallMinimized] = useState(false);
   const [groupCallManager, setGroupCallManager] = useState<GroupCallManager | null>(null);
   const [groupCallStatus, setGroupCallStatus] = useState<GroupCallStatus>('idle');
   const groupCallManagerRef = useRef<GroupCallManager | null>(null);
@@ -2478,6 +2479,7 @@ const longPressTimerRef = useRef<number | null>(null);
 
     setCallMode(mode);
     setIsGroupCallOpen(true);
+    setIsGroupCallMinimized(false);
     triggerPinnedToast(`Starting group ${mode} call...`);
   };
 
@@ -2573,6 +2575,7 @@ const longPressTimerRef = useRef<number | null>(null);
     groupCallManagerRef.current = null;
     setGroupCallManager(null);
     setIsGroupCallOpen(false);
+    setIsGroupCallMinimized(false);
     triggerPinnedToast(`Group ${mode === 'voice' ? 'voice' : 'video'} call ended • ${durationFormatted}`);
 
     // Add a record to chat history
@@ -6127,7 +6130,9 @@ const longPressTimerRef = useRef<number | null>(null);
       <GroupVideoCallOverlay
         isOpen={isGroupCallOpen}
         onEndCall={handleEndGroupCall}
-        onMinimize={() => {}} // Group calls don't minimize for now
+        isMinimized={isGroupCallMinimized}
+        onMinimize={() => setIsGroupCallMinimized(true)}
+        onMaximize={() => setIsGroupCallMinimized(false)}
         callManager={groupCallManager}
         mode={callMode}
         hidesIp={loadPrivacyPrefs().webrtcRelayOnly}
