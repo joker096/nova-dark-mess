@@ -45,30 +45,28 @@ export function saveFabSide(side: FabSide): void {
 }
 
 export const ACCENT_COLORS: Record<'default' | 'sapphire' | 'amethyst' | 'emerald', string> = {
-  default: '#c81e45',
+  default: '#318bb9',
   sapphire: '#286f98',
   amethyst: '#d98246',
   emerald: '#4f9472',
 };
 
 const LIGHT_ACCENT_COLORS: Record<string, string> = {
-  '#c81e45': '#b91c3b',
-  '#3d9ccf': '#b91c3b',
+  '#318bb9': '#205b7d',
   '#286f98': '#205b7d',
   '#d98246': '#a85c2c',
   '#4f9472': '#367252',
 };
 
 const DARK_ACCENT_TEXT_COLORS: Record<string, string> = {
-  '#c81e45': '#fb7185',
-  '#3d9ccf': '#fb7185',
+  '#318bb9': '#9bdcff',
   '#286f98': '#8ac9e9',
   '#d98246': '#f1b07d',
   '#4f9472': '#9bd2b0',
 };
 
-// Map retired default accents onto the graphite-crimson palette while
-// preserving the named sapphire, amethyst and emerald choices.
+// Migrate retired burgundy, rose and teal defaults to Mess&Anger's navy-blue
+// identity while preserving the saved Sapphire, Amethyst and Emerald choices.
 const LEGACY_ACCENT_COLORS: Record<string, string> = {
   '#3d9ccf': ACCENT_COLORS.default,
   '#326c70': ACCENT_COLORS.default,
@@ -76,6 +74,7 @@ const LEGACY_ACCENT_COLORS: Record<string, string> = {
   '#c13d62': ACCENT_COLORS.default,
   '#a52e50': ACCENT_COLORS.default,
   '#db2777': ACCENT_COLORS.default,
+  '#c81e45': ACCENT_COLORS.default,
   '#668da0': ACCENT_COLORS.sapphire,
   '#b77a4b': ACCENT_COLORS.amethyst,
   '#54836d': ACCENT_COLORS.emerald,
@@ -184,15 +183,20 @@ export function applyAppTheme(theme: AppTheme): void {
   root.setAttribute('data-theme', effectiveTheme);
   root.style.colorScheme = effectiveTheme;
   const themeColorMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-  themeColorMeta?.setAttribute('content', effectiveTheme === 'light' ? '#f8f7f6' : '#0a0909');
+  themeColorMeta?.setAttribute('content', effectiveTheme === 'light' ? '#f1f6fa' : '#071321');
   body.className =
     'antialiased selection:bg-[var(--nova-accent-color)]/30 selection:text-[var(--fixed-white-100)]';
   body.style.backgroundColor = 'var(--nova-canvas)';
   body.style.color = 'var(--nova-text-primary)';
   try {
-    setAccentColorVariable(
-      localStorage.getItem(ACCENT_COLOR_KEY) ?? ACCENT_COLORS.default,
-    );
+    const savedAccent = localStorage.getItem(ACCENT_COLOR_KEY);
+    const migratedAccent = savedAccent
+      ? LEGACY_ACCENT_COLORS[savedAccent.toLowerCase()] ?? savedAccent
+      : ACCENT_COLORS.default;
+    setAccentColorVariable(migratedAccent);
+    if (savedAccent && migratedAccent !== savedAccent) {
+      localStorage.setItem(ACCENT_COLOR_KEY, migratedAccent);
+    }
   } catch {
     setAccentColorVariable(ACCENT_COLORS.default);
   }
@@ -218,9 +222,10 @@ export function applyFontSize(fontSize: FontSize, fontScale: number = readFontSc
 }
 
 export function applyAccentColor(color: string): void {
-  setAccentColorVariable(color);
+  const migratedColor = LEGACY_ACCENT_COLORS[color.toLowerCase()] ?? color;
+  setAccentColorVariable(migratedColor);
   try {
-    localStorage.setItem(ACCENT_COLOR_KEY, color);
+    localStorage.setItem(ACCENT_COLOR_KEY, migratedColor);
   } catch {
     void 0;
   }
