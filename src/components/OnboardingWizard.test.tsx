@@ -104,10 +104,15 @@ describe('OnboardingWizard', () => {
   it('starts with a welcome screen and opens the language picker on demand', () => {
     render(<OnboardingWizard onDone={() => {}} />);
     expect(screen.getByTestId('onboarding-welcome')).toBeTruthy();
+    const wizard = screen.getByTestId('onboarding-wizard');
+    expect(wizard).not.toHaveAttribute('data-theme-preserve', 'dark');
+    expect(wizard.className).toContain('bg-[var(--nova-canvas)]');
+    expect(wizard.className).toContain('text-[var(--nova-text-primary)]');
     const brandIcons = screen.getAllByLabelText('Mess&Anger icon');
     expect(brandIcons).toHaveLength(2);
     for (const icon of brandIcons) {
       expect(icon.querySelector('path')).toHaveAttribute('fill', '#FFFFFF');
+      expect(icon.querySelector('rect')).toHaveAttribute('fill', '#881337');
     }
     expect(screen.getByTestId('onboarding-create')).toBeTruthy();
     expect(screen.getByText('onboarding.createOption')).toBeTruthy();

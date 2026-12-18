@@ -490,13 +490,12 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
   };
 
   const primaryBtn =
-    // `text-[#ffffff]`, not `text-[var(--fixed-white-100)]`: the light theme remaps white text to
-    // dark ink, which would disappear on this accent fill.
+    // Keep the label explicitly white on the filled burgundy action surface.
     'nova-action-cta w-full min-h-12 py-3 rounded-2xl bg-[var(--nova-accent-color,#318bb9)] hover:brightness-110 text-[#ffffff] text-sm font-semibold whitespace-normal break-words text-center transition active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none flex flex-wrap items-center justify-center gap-2 cursor-pointer';
   const ghostBtn =
     'w-full min-h-11 py-3 rounded-2xl bg-[var(--fixed-white-4)] hover:bg-[var(--fixed-white-8)] border border-[var(--fixed-white-10)] text-[var(--fixed-white-75)] text-sm font-semibold transition cursor-pointer flex items-center justify-center gap-2';
   const inputCls =
-    'w-full min-h-11 bg-[#10263c] border border-[#6aaed8]/25 focus:border-[#78c9ef] rounded-2xl px-4 py-3 text-base text-[var(--fixed-white-100)] placeholder-[var(--fixed-white-30)] outline-none transition';
+    'w-full min-h-11 bg-[var(--nova-field-bg)] border border-[var(--nova-field-border)] focus:border-[var(--nova-field-border-focus)] rounded-2xl px-4 py-3 text-base text-[var(--nova-text-primary)] placeholder-[var(--nova-field-placeholder)] outline-none transition';
   const optionCard =
     'w-full text-left p-4 rounded-2xl bg-[var(--fixed-white-4)] hover:bg-[var(--fixed-white-7)] border border-[var(--fixed-white-10)] transition cursor-pointer flex gap-3 items-start';
 
@@ -506,9 +505,8 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
       role="dialog"
       aria-modal="true"
       aria-label={t('app.name')}
-      className="fixed inset-0 z-[100] bg-[#071321] text-[var(--fixed-white-100)] flex flex-col overflow-y-auto overscroll-contain no-scrollbar safe-area-screen"
+      className="nova-onboarding-wizard fixed inset-0 z-[100] bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] flex flex-col overflow-y-auto overscroll-contain no-scrollbar safe-area-screen"
       data-testid="onboarding-wizard"
-      data-theme-preserve="dark"
     >
       <div className="w-full max-w-md min-w-0 mx-auto flex-1 flex flex-col px-[20px] pt-[24px] pb-[32px]">
         {/* Progress */}
@@ -536,7 +534,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
             </>
           ) : (
             <div data-testid="onboarding-brand-lockup" className="min-w-0 flex-[1_1_140px] flex items-center gap-2.5">
-              <span aria-hidden="true" className="shrink-0"><AppIcon size={22} variant="light" /></span>
+              <span aria-hidden="true" className="shrink-0"><AppIcon size={22} variant="light" surface="brand" /></span>
               <span className="min-w-0 max-w-[180px] whitespace-normal break-words font-bold tracking-normal text-[var(--fixed-white-85)]" style={{ fontSize: "clamp(12px, calc(12px * min(var(--nova-effective-font-scale, 1), 1.35)), 16px)", lineHeight: 1.25 }}>Mess&amp;Anger</span>
             </div>
           )}
@@ -564,7 +562,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 aria-hidden="true"
                 className="mx-auto flex h-[96px] w-[96px] shrink-0 items-center justify-center rounded-[28px] border border-[var(--nova-accent-color,#318bb9)]/25 bg-[var(--nova-accent-color,#318bb9)]/[0.08]"
               >
-                <AppIcon size={62} variant="light" />
+                <AppIcon size={62} variant="light" surface="brand" />
               </div>
               <div className="space-y-2">
                 <h1 className="font-bold tracking-tight break-words" style={{ fontSize: "clamp(22px, calc(6vw * min(var(--nova-effective-font-scale, 1), 1.35)), 28px)", lineHeight: 1.15 }}>{t('onboarding.welcomeTitle')}</h1>

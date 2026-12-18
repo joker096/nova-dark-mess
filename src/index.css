@@ -1248,7 +1248,7 @@ html [class*="text-[20px]"] {
   --nova-design-shadow-accent: 0 12px 32px -22px rgb(217 130 70 / 42%);
 }
 
-/* Dark theme — deep navy, cool blue highlights and copper action states. */
+/* Dark theme — warm obsidian, graphite surfaces and restrained burgundy action states. */
 html[data-theme='dark'] {
   color-scheme: dark;
   --nova-canvas: #071321;
@@ -1913,10 +1913,10 @@ html.native-safe-insets body {
   --nova-accent-color: #881337;
   --nova-accent-text: #ff8a72;
   --nova-on-accent: #ffffff;
-  --nova-accent-gradient-from: #e11d48;
+  --nova-accent-gradient-from: #b61b45;
   --nova-accent-gradient-to: #881337;
-  --nova-action-color: #be123c;
-  --nova-action-color-hover: #e11d48;
+  --nova-action-color: #9f1239;
+  --nova-action-color-hover: #b61b45;
   --nova-on-action: #ffffff;
   --nova-danger-gradient-from: #ef4444;
   --nova-danger-gradient-to: #991b1b;
@@ -2280,4 +2280,31 @@ html[data-theme='light'] .nova-modal-surface {
 :where(button, [role='button'], a, input, select, textarea, summary):focus-visible {
   outline: 2px solid var(--nova-accent-text, var(--nova-accent-color));
   outline-offset: 3px;
+}
+
+/* Onboarding uses the same app theme as every other screen.
+   Rebind its historical fixed-white utility scale locally, preserving existing
+   component markup while making its surfaces, labels and borders theme-aware. */
+.nova-onboarding-wizard {
+  --fixed-white-3: var(--nova-overlay-weak);
+  --fixed-white-4: var(--nova-overlay-weak);
+  --fixed-white-5: var(--nova-overlay-weak);
+  --fixed-white-7: var(--nova-overlay-medium);
+  --fixed-white-8: var(--nova-overlay-medium);
+  --fixed-white-10: var(--nova-border-color);
+  --fixed-white-30: var(--nova-field-placeholder);
+  --fixed-white-40: var(--nova-text-muted);
+  --fixed-white-55: var(--nova-text-muted);
+  --fixed-white-60: var(--nova-text-muted);
+  --fixed-white-65: var(--nova-text-secondary);
+  --fixed-white-70: var(--nova-text-secondary);
+  --fixed-white-75: var(--nova-text-secondary);
+  --fixed-white-80: var(--nova-text-secondary);
+  --fixed-white-85: var(--nova-text-primary);
+  --fixed-white-100: var(--nova-text-primary);
+}
+
+/* The primary action is deliberately wine-toned, not neon pink. */
+.nova-action-cta {
+  background: linear-gradient(135deg, var(--nova-action-color-hover), var(--nova-action-color)) !important;
 }
