@@ -260,11 +260,75 @@ jobs:
             sleep 1
           done
           printf '%s\n' "$APPLIED_LOG" | tee artifacts/ios-simulator/dynamic-type/native-application.log
-          APPLIED_COUNT="$(printf '%s\n' "$APPLIED_LOG" | grep -c '\[Nova Dynamic Type\] applied' || true)"
-          if [[ "$APPLIED_COUNT" -lt 3 ]]; then
-            echo "Native Dynamic Type did not report successful WebView updates for all categories (found $APPLIED_COUNT)." >&2
-            exit 1
-          fi
+          APPLIED_LOG="$APPLIED_LOG" python3 - <<'PY'
+          import json
+          import os
+          import re
+          import sys
+
+          pattern = re.compile(
+              r'\[Nova Dynamic Type\] applied category=([^\s]+) factor=([0-9.]+) metrics=(\{.*\})'
+          )
+          applied = {}
+          for line in os.environ.get("APPLIED_LOG", "").splitlines():
+              match = pattern.search(line)
+              if not match:
+                  continue
+              category, factor_text, metrics_text = match.groups()
+              try:
+                  applied[category] = {
+                      "factor": float(factor_text),
+                      "metrics": json.loads(metrics_text),
+                  }
+              except (ValueError, json.JSONDecodeError):
+                  print(f"Invalid Dynamic Type diagnostic: {line}", file=sys.stderr)
+                  sys.exit(1)
+
+          expected = (
+              "large",
+              "extra-extra-extra-large",
+              "accessibility-extra-extra-extra-large",
+          )
+          missing = [category for category in expected if category not in applied]
+          if missing:
+              print(f"Missing native Dynamic Type categories: {missing}; found={sorted(applied)}", file=sys.stderr)
+              sys.exit(1)
+
+          baseline = applied["large"]
+          standard = applied["extra-extra-extra-large"]
+          accessibility = applied["accessibility-extra-extra-extra-large"]
+          if abs(baseline["factor"] - 1.0) > 0.01:
+              print(f"iOS large category is not the 100% baseline: {baseline}", file=sys.stderr)
+              sys.exit(1)
+          if not (standard["factor"] > baseline["factor"] and accessibility["factor"] > standard["factor"]):
+              print(f"iOS Dynamic Type factors did not increase across categories: {applied}", file=sys.stderr)
+              sys.exit(1)
+
+          for category in expected:
+              record = applied[category]
+              metrics = record["metrics"]
+              try:
+                  root_size = float(str(metrics["rootFontSize"]).removesuffix("px"))
+                  viewport_width = float(metrics["viewportWidth"])
+                  content_width = float(metrics["contentWidth"])
+                  system_scale = float(metrics["systemScale"])
+              except (KeyError, TypeError, ValueError):
+                  print(f"Incomplete layout metrics for {category}: {metrics}", file=sys.stderr)
+                  sys.exit(1)
+              if abs(system_scale - record["factor"]) > 0.002:
+                  print(f"CSS system scale differs from UIKit factor for {category}: {record}", file=sys.stderr)
+                  sys.exit(1)
+              if root_size <= 0 or viewport_width <= 0:
+                  print(f"Invalid WebView dimensions for {category}: {metrics}", file=sys.stderr)
+                  sys.exit(1)
+              if metrics.get("horizontalOverflow") is not False or content_width > viewport_width + 1:
+                  print(f"Horizontal overflow at iOS Dynamic Type category {category}: {metrics}", file=sys.stderr)
+                  sys.exit(1)
+              print(
+                  f"Verified {category}: factor={record['factor']:.4f}, "
+                  f"root={root_size}px, viewport={viewport_width}px, content={content_width}px"
+              )
+          PY
 
           # Return to the standard size for the primary launch preview. The EXIT
           # trap below restores the simulator's original environment afterwards.
