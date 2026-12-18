@@ -927,6 +927,77 @@ async function main() {
     }
     log(`Android WebView accessibility tree exposes Primary navigation and five uniquely named buttons: ${JSON.stringify(accessibleButtons)}`);
 
+    const navigationTabStops = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const nav = Array.from(document.querySelectorAll('[data-testid="chats-mobile-nav"]')).find((node) => {
+          if (!(node instanceof HTMLElement)) return false;
+          const rect = node.getBoundingClientRect();
+          const style = getComputedStyle(node);
+          return rect.width > 0 && rect.height > 0 &&
+            style.display !== 'none' && style.visibility !== 'hidden' && Number(style.opacity) > 0;
+        });
+        return nav
+          ? Array.from(nav.querySelectorAll('button')).map((button) => ({
+              label: button.getAttribute('aria-label')?.trim() || '',
+              tabIndex: button.tabIndex,
+            }))
+          : [];
+      })()`,
+    );
+    if (
+      navigationTabStops.length !== 5 ||
+      navigationTabStops.some((button) => !button.label || button.tabIndex < 0)
+    ) {
+      fail(`Android mobile navigation does not expose five keyboard-focusable buttons: ${JSON.stringify(navigationTabStops)}`);
+    }
+    const firstNavButtonFocused = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const nav = Array.from(document.querySelectorAll('[data-testid="chats-mobile-nav"]')).find((node) => {
+          if (!(node instanceof HTMLElement)) return false;
+          const rect = node.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0 && getComputedStyle(node).display !== 'none';
+        });
+        const first = nav?.querySelector('button');
+        if (!(first instanceof HTMLButtonElement)) return false;
+        first.focus();
+        return document.activeElement === first;
+      })()`,
+    );
+    if (!firstNavButtonFocused) fail('first Android mobile navigation button could not receive keyboard focus');
+    await cdpCommand(targets.webSocketDebuggerUrl, 'Input.dispatchKeyEvent', {
+      type: 'keyDown',
+      key: 'Tab',
+      code: 'Tab',
+      windowsVirtualKeyCode: 9,
+      nativeVirtualKeyCode: 9,
+    });
+    await cdpCommand(targets.webSocketDebuggerUrl, 'Input.dispatchKeyEvent', {
+      type: 'keyUp',
+      key: 'Tab',
+      code: 'Tab',
+      windowsVirtualKeyCode: 9,
+      nativeVirtualKeyCode: 9,
+    });
+    const tabAdvancedToNextButton = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const nav = Array.from(document.querySelectorAll('[data-testid="chats-mobile-nav"]')).find((node) => {
+          if (!(node instanceof HTMLElement)) return false;
+          const rect = node.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0 && getComputedStyle(node).display !== 'none';
+        });
+        const buttons = nav ? Array.from(nav.querySelectorAll('button')) : [];
+        return buttons.length === 5 && document.activeElement === buttons[1];
+      })()`,
+    );
+    if (!tabAdvancedToNextButton) {
+      fail(`Tab did not advance from the first to the second mobile navigation button: ${JSON.stringify(await cdpEvaluate(targets.webSocketDebuggerUrl, `({activeLabel: document.activeElement?.getAttribute('aria-label'), tag: document.activeElement?.tagName})`))}`);
+    }
+    await cdpEvaluate(targets.webSocketDebuggerUrl, `document.activeElement instanceof HTMLElement && document.activeElement.blur()`);
+    log(`Android WebView mobile navigation supports keyboard focus and sequential Tab navigation: ${JSON.stringify(navigationTabStops)}`);
+
     const visibleChatScreen = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).some((element) => {
