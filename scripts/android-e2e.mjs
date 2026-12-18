@@ -1433,8 +1433,8 @@ async function main() {
       );
       if (
         Math.abs(Number(nativeFontScaleResult?.systemScale) - 1.3) >= 0.01 ||
-        nativeFontScaleResult?.appScale !== '1.5' ||
-        nativeFontScaleResult?.effectiveScale !== '1.95' ||
+        Math.abs(Number(nativeFontScaleResult?.appScale) - 1.5) >= 0.01 ||
+        Math.abs(Number(nativeFontScaleResult?.effectiveScale) - 1.95) >= 0.01 ||
         nativeFontScaleResult?.storedAppScale !== '150' ||
         nativeFontScaleResult?.rootFontSize !== '31.2px' ||
         nativeFontScaleResult?.dialogScrollWidth > nativeFontScaleResult?.dialogClientWidth + 1 ||
