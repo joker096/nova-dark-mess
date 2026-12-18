@@ -1657,6 +1657,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   // Pinned Messages Carousel State
   const [isPinnedCarouselOpen, setIsPinnedCarouselOpen] = useState(false);
   const [isProtectionOpen, setIsProtectionOpen] = useState(false);
+  const protectionDialogRef = useFocusTrap<HTMLDivElement>(isProtectionOpen, () => setIsProtectionOpen(false));
   const messagesScrollRef = useRef<HTMLDivElement | null>(null);
   const messagesListWrapperRef = useRef<HTMLDivElement | null>(null);
   const [showScrollToBottom, setShowScrollToBottom] = useState(false);
@@ -4097,9 +4098,11 @@ const longPressTimerRef = useRef<number | null>(null);
       {/* DISMISSIBLE PINNED MESSAGES CAROUSEL */}
       {isProtectionOpen && (
         <div
+          ref={protectionDialogRef}
           data-testid="protection-card"
           className="fixed inset-0 z-40 flex items-end justify-center sm:items-center px-0 sm:px-4 pb-0 sm:pb-0"
           role="dialog"
+          aria-modal="true"
           aria-label={t('chat.e2eeCardTitle')}
           onClick={() => setIsProtectionOpen(false)}
         >
