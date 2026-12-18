@@ -410,6 +410,11 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
   const [lightbox, setLightbox] = useState<{ images: string[]; index: number } | null>(null);
   const [mediaScale, setMediaScale] = useState(1);
   const [mediaPosition, setMediaPosition] = useState({ x: 0, y: 0 });
+  const lightboxDialogRef = useFocusTrap<HTMLDivElement>(Boolean(lightbox), () => {
+    setLightbox(null);
+    setMediaScale(1);
+    setMediaPosition({ x: 0, y: 0 });
+  });
   const toastTimer = useRef<number | null>(null);
   const postsScrollRef = useRef<HTMLDivElement | null>(null);
   const dayHeaderRefs = useRef<Map<number, HTMLDivElement>>(new Map());
@@ -435,7 +440,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
   useEffect(() => {
     if (!lightbox) return undefined;
     const handleKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setLightbox(null);
+      // Escape is handled by the lightbox focus trap.
       if (event.key === 'ArrowRight') {
         setLightbox((current) =>
           current && current.index < current.images.length - 1
@@ -1957,6 +1962,11 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
       {/* Toast Notification */}
       {lightbox && (
         <div
+          ref={lightboxDialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label={t('channel.mediaViewer', { defaultValue: 'Channel media viewer' })}
+          tabIndex={-1}
           data-testid="media-lightbox"
           onClick={() => { setLightbox(null); setMediaScale(1); setMediaPosition({ x: 0, y: 0 }); }}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-4 text-[var(--nova-on-accent)] backdrop-blur-md"
