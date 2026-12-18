@@ -5605,6 +5605,7 @@ const longPressTimerRef = useRef<number | null>(null);
           <div className="nova-chat-input flex-1 bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] focus-within:border-[var(--nova-accent-color,#ff4e18)]/60 rounded-2xl pl-4 pr-1.5 max-[360px]:pl-2 max-[360px]:pr-1 py-2 flex items-center transition shadow-md min-w-0">
             <textarea
               ref={mainInputRef}
+              dir="auto"
               rows={1}
               value={inputText}
               onChange={(e) => {
@@ -5618,6 +5619,8 @@ const longPressTimerRef = useRef<number | null>(null);
                 }
               }}
               onKeyDown={(e) => {
+                const nativeEvent = e.nativeEvent;
+                if (nativeEvent.isComposing || nativeEvent.keyCode === 229) return;
                 if (e.key === 'Enter' && !e.shiftKey) {
                   e.preventDefault();
                   if (commandMenuOpen) return;

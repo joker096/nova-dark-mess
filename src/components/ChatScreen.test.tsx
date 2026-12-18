@@ -467,6 +467,46 @@ describe('ChatScreen - send button interactions', () => {
     expect(input.value).toBe('');
   });
 
+  it('does not send while an IME composition is being confirmed', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
+    renderChat();
+    const input = screen.getByPlaceholderText('chat.typeMessage') as HTMLTextAreaElement;
+    const initialBubbleCount = document.querySelectorAll('[data-testid^="bubble-"]').length;
+
+    fireEvent.change(input, { target: { value: 'IME composition draft' } });
+    expect(input.getAttribute('dir')).toBe('auto');
+
+    const compositionEvent = new KeyboardEvent('keydown', {
+      key: 'Enter',
+      keyCode: 229,
+      isComposing: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    input.dispatchEvent(compositionEvent);
+
+    expect(compositionEvent.defaultPrevented).toBe(false);
+    expect(input.value).toBe('IME composition draft');
+    expect(document.querySelectorAll('[data-testid^="bubble-"]')).toHaveLength(initialBubbleCount);
+
+    const submitEvent = new KeyboardEvent('keydown', {
+      key: 'Enter',
+      keyCode: 13,
+      isComposing: false,
+      bubbles: true,
+      cancelable: true,
+    });
+    await act(async () => {
+      input.dispatchEvent(submitEvent);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(submitEvent.defaultPrevented).toBe(true);
+    expect(screen.getByText('IME composition draft')).toBeTruthy();
+    expect(input.value).toBe('');
+  });
+
   it('keeps Shift+Enter available for a multiline draft without sending', () => {
     renderChat();
     const input = screen.getByPlaceholderText('chat.typeMessage') as HTMLTextAreaElement;
