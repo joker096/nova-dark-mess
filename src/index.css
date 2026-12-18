@@ -1129,18 +1129,18 @@ html[data-theme='light'] .nova-chat-input {
 }
 
 
-/* Keep the composer placeholder fully visible on very narrow Android screens.
-   The textarea can wrap its localized placeholder to two lines at 320px; give
-   it enough vertical room instead of clipping the second line in the input shell. */
+/* Keep a two-line localized placeholder fully visible on narrow Android screens.
+   The textarea's one-row scrollHeight does not account for placeholder wrapping,
+   so give the field enough height for both visual lines. */
 @media (max-width: 360px) {
   html[data-theme='dark'] .nova-chat-input {
-    min-height: 58px;
+    min-height: 70px;
     align-items: center;
   }
 
   html[data-theme='dark'] .nova-chat-input textarea {
-    min-height: 44px;
-    line-height: 1.25;
+    min-height: 52px;
+    line-height: 1.2;
   }
 }
 
