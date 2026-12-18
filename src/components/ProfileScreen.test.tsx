@@ -549,10 +549,14 @@ describe('ProfileScreen - media tabs and lightbox', () => {
     expect(screen.getByRole('button', { name: firstVideo.caption })).toBeTruthy();
   });
 
-  it('opens the lightbox, navigates with buttons and closes with Escape', () => {
+  it('opens the accessible lightbox, traps focus, navigates and restores focus on Escape', () => {
     renderProfile('katie');
-    fireEvent.click(screen.getByRole('button', { name: firstMedia.caption }));
-    const lightbox = screen.getByTestId('media-lightbox');
+    const trigger = screen.getByRole('button', { name: firstMedia.caption });
+    trigger.focus();
+    fireEvent.click(trigger);
+    const lightbox = screen.getByRole('dialog', { name: 'profile.mediaViewer' });
+    expect(lightbox.getAttribute('aria-modal')).toBe('true');
+    expect(lightbox.contains(document.activeElement)).toBe(true);
     expect(within(lightbox).getByText(/^1 of \d+$/)).toBeTruthy();
 
     fireEvent.click(within(lightbox).getByRole('button', { name: 'common.next' }));
@@ -562,7 +566,8 @@ describe('ProfileScreen - media tabs and lightbox', () => {
     expect(within(lightbox).getByText(/^1 of \d+$/)).toBeTruthy();
 
     fireEvent.keyDown(document.documentElement, { key: 'Escape' });
-    expect(screen.queryByTestId('media-lightbox')).toBeNull();
+    expect(screen.queryByRole('dialog', { name: 'profile.mediaViewer' })).toBeNull();
+    expect(document.activeElement).toBe(trigger);
   });
 
   it('swipes between media items on touch devices', () => {
