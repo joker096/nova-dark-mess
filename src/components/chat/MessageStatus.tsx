@@ -42,7 +42,7 @@ export function MessageStatus({ message, translate, onRetry }: MessageStatusProp
             event.stopPropagation();
             onRetry(message.id);
           }}
-          className="flex items-center gap-1 text-[var(--nova-accent-color,#ff4e18)] hover:text-[var(--nova-accent-color,#ff5d2b)] transition cursor-pointer"
+          className="flex items-center gap-1 text-[var(--nova-accent-color,#318bb9)] hover:text-[var(--nova-accent-text)] transition cursor-pointer"
           title={translate('common.retry')}
           aria-label={`${translate('common.retry')}: ${message.text ?? ''}`}
         >

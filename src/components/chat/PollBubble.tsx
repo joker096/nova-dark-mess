@@ -33,7 +33,7 @@ export const PollBubble: React.FC<PollBubbleProps> = ({
     <div className="w-full min-w-[270px] max-w-md select-none">
       {/* Header Badges */}
       <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-[var(--fixed-white-10)] text-[11px]">
-        <div className="flex items-center gap-1.5 font-semibold text-[var(--nova-accent-color,#ff4e18)]">
+        <div className="flex items-center gap-1.5 font-semibold text-[var(--nova-accent-color,#318bb9)]">
           {poll.isQuiz ? (
             <HelpCircle className="w-3.5 h-3.5 text-amber-400" />
           ) : (
@@ -85,8 +85,8 @@ export const PollBubble: React.FC<PollBubbleProps> = ({
               }
             } else if (isSelected) {
               optionStyle =
-                'border-[var(--nova-accent-color,#ff4e18)]/80 bg-[var(--nova-accent-color,#ff4e18)]/15 text-[var(--fixed-white-100)] ring-1 ring-[var(--nova-accent-color,#ff4e18)]/40';
-              fillStyle = 'bg-[var(--nova-accent-color,#ff4e18)]/35';
+                'border-[var(--nova-accent-color,#318bb9)]/80 bg-[var(--nova-accent-color,#318bb9)]/15 text-[var(--fixed-white-100)] ring-1 ring-[var(--nova-accent-color,#318bb9)]/40';
+              fillStyle = 'bg-[var(--nova-accent-color,#318bb9)]/35';
             }
           }
 
@@ -120,7 +120,7 @@ export const PollBubble: React.FC<PollBubbleProps> = ({
                           ? 'border-rose-400 bg-rose-500 text-[var(--fixed-white-100)]'
                           : 'border-[var(--fixed-white-20)]'
                         : isSelected
-                        ? 'border-[var(--nova-accent-color,#ff4e18)] bg-[var(--nova-accent-color,#ff4e18)] text-[var(--fixed-white-100)]'
+                        ? 'border-[var(--nova-accent-color,#318bb9)] bg-[var(--nova-accent-color,#318bb9)] text-[var(--fixed-white-100)]'
                         : 'border-[var(--fixed-white-30)] group-hover:border-[var(--fixed-white-60)]'
                     }`}
                   >
@@ -176,7 +176,7 @@ export const PollBubble: React.FC<PollBubbleProps> = ({
               e.stopPropagation();
               onRetractVote(poll.id);
             }}
-            className="flex min-h-6 items-center gap-1 text-[var(--nova-accent-color,#ff4e18)] hover:underline cursor-pointer active:scale-95"
+            className="flex min-h-6 items-center gap-1 text-[var(--nova-accent-color,#318bb9)] hover:underline cursor-pointer active:scale-95"
           >
             <RotateCcw className="w-3 h-3" />
             <span>{t('poll.retractVote', 'Retract vote')}</span>
