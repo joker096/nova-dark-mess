@@ -30,6 +30,7 @@
   --nova-danger-gradient-from: #e39a5b;
   --nova-danger-gradient-to: #9e542f;
   --nova-action-color: #d98246;
+  --nova-on-action: #071321;
 
   /* Shared design scale: navy glass surfaces, cool blue identity and copper actions. */
   --nova-radius-sm: 12px;
@@ -765,6 +766,7 @@ html[data-theme='dark'] {
   --nova-danger-gradient-to: #9e542f;
   --nova-action-color: #d98246;
   --nova-action-color-hover: #e99a5d;
+  --nova-on-action: #071321;
   --nova-surface: #0c1e32;
   --nova-surface-raised: #102840;
   --nova-surface-high: #183551;
@@ -971,12 +973,12 @@ html[data-theme='dark'] {
 }
 
 .nova-action-cta {
-  background: linear-gradient(122deg, #e99a5d, #d98246 54%, #aa5d33) !important;
-  border: 1px solid rgba(255, 194, 143, 0.42) !important;
-  color: #fffaf5 !important;
+  background: linear-gradient(122deg, var(--nova-action-color-hover), var(--nova-action-color)) !important;
+  border: 1px solid color-mix(in srgb, var(--nova-action-color) 72%, white) !important;
+  color: var(--nova-on-action, #071321) !important;
   box-shadow:
-    0 8px 20px rgba(190, 99, 48, 0.24),
-    inset 0 1px 0 rgba(255, 238, 219, 0.23) !important;
+    0 8px 20px color-mix(in srgb, var(--nova-action-color) 30%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--nova-on-action) 18%, transparent) !important;
 }
 .nova-action-cta:hover:not(:disabled) {
   filter: brightness(1.08);
@@ -1343,6 +1345,7 @@ html[data-theme='light'] {
   --nova-accent-gradient-to: #174b6e;
   --nova-action-color: #a85c2c;
   --nova-action-color-hover: #934d25;
+  --nova-on-action: #ffffff;
   --nova-field-bg: rgb(255 255 255 / 88%);
   --nova-field-bg-hover: #ffffff;
   --nova-field-border: rgb(44 77 104 / 18%);

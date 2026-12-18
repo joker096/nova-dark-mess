@@ -193,7 +193,7 @@ export const MiniAppIframe: React.FC<MiniAppIframeProps> = ({
             onMainButtonClick?.();
             post({ type: 'mini_app.main_button', action: 'hide' });
           }}
-          className="w-full flex items-center justify-center gap-2 bg-[var(--nova-action-color)] text-[var(--fixed-white-100)] font-semibold px-4 py-2.5 rounded-none hover:bg-[var(--nova-action-color-hover)] active:scale-[0.98] transition"
+          className="w-full flex items-center justify-center gap-2 bg-[var(--nova-action-color)] text-[var(--nova-on-action)] font-semibold px-4 py-2.5 rounded-none hover:bg-[var(--nova-action-color-hover)] active:scale-[0.98] transition"
           disabled={!readyRef.current}
         >
           <Send size={16} strokeWidth={2} />
