@@ -1851,15 +1851,16 @@ html[data-theme='light'] .nova-chat-list-row {
 
 
 /* Android WebView compositor fallback:
-   Keep the glass look through translucent graphite fills, highlights and
-   borders, but avoid GPU backdrop readbacks on the native Tauri surface. */
+   Keep the navy-glass look through translucent fills, highlights and borders,
+   but avoid GPU backdrop readbacks on the native Tauri surface. */
 html.native-safe-insets .nova-glass-surface,
 html.native-safe-insets .nova-glass-nav,
 html.native-safe-insets .nova-chat-composer,
 html.native-safe-insets .chat-composer,
 html.native-safe-insets .nova-composer-shell,
 html.native-safe-insets .nova-modal-backdrop,
-html.native-safe-insets .nova-modal-surface {
+html.native-safe-insets .nova-modal-surface,
+html.native-safe-insets .nova-icon-btn {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
