@@ -1778,7 +1778,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           aria-label={t('profile.safetyNumber')}
           className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-6 animate-in fade-in"
         >
-          <div className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-3xl p-6 text-center max-w-xs w-full shadow-2xl space-y-4">
+          <div className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-3xl p-6 text-center max-w-xs w-full max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain shadow-2xl space-y-4">
             <h3 className="font-bold text-lg text-[var(--nova-text-primary)]">Safety number</h3>
             <div className="bg-[var(--nova-on-accent)] p-4 rounded-2xl inline-block shadow-inner flex items-center justify-center">
               {safetyQrUrl ? (
@@ -1817,7 +1817,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             </div>
             <button
               onClick={() => setShowSafetyModal(false)}
-              className="w-full py-2.5 bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-semibold text-xs rounded-xl hover:bg-[var(--nova-accent-color, ff5f2e)] transition cursor-pointer"
+              className="w-full min-h-11 py-2.5 bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-semibold text-xs rounded-xl hover:bg-[var(--nova-accent-color, ff5f2e)] transition cursor-pointer"
             >
               Close
             </button>
@@ -1832,7 +1832,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           aria-label={t('profile.linkDevice')}
           className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-6 animate-in fade-in"
         >
-          <div className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-3xl p-6 text-center max-w-xs w-full shadow-2xl space-y-4">
+          <div className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-3xl p-6 text-center max-w-xs w-full max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain shadow-2xl space-y-4">
             <h3 className="font-bold text-lg text-[var(--nova-text-primary)]">{t('profile.linkNewDevice')}</h3>
             <div className="flex gap-1 p-1 bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl">
               <button
@@ -1840,7 +1840,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   setDeviceLinkMode('primary');
                   setDeviceLinkError(null);
                 }}
-                className={`flex-1 py-1.5 text-[12px] font-semibold rounded-lg transition cursor-pointer ${
+                className={`flex-1 min-h-11 py-1.5 text-[12px] font-semibold rounded-lg transition cursor-pointer ${
                   deviceLinkMode === 'primary'
                     ? 'bg-[var(--nova-accent-color)]/20 text-[var(--nova-text-primary)]'
                     : 'text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)]'
