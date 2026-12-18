@@ -697,8 +697,7 @@ async function main() {
               const style = getComputedStyle(node);
               if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
             }
-            const rect = element.getBoundingClientRect();
-            return rect.width > 0 && rect.height > 0;
+            const rect = element.getBoundingClientRect();            return rect.width > 0 && rect.height > 0;
           };
           const input = Array.from(document.querySelectorAll('[data-testid="${testId}"]')).find(isVisible);
           if (!(input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement)) return false;
@@ -1397,8 +1396,7 @@ async function main() {
               localStorage.getItem('nova_font_scale') === '150';
           })()`,
         ),
-        'Android system fontScale propagation to the trusted WebView',
-        20000,
+        'Android system fontScale propagation to the trusted WebView',        20000,
         500,
       );
       nativeFontScaleResult = await cdpEvaluate(
@@ -1569,6 +1567,34 @@ async function main() {
       500,
     );
     log(`Android system fontScale restored to ${restoredSystemFontScale}; app scale reset to 100%; emulator and app settings left clean`);
+
+    // SecurityProvider restores the native PIN verifier asynchronously after a
+    // WebView document reload. The scale CSS variables can be ready before the
+    // app has finished initialization, so do not inspect the lock gate yet.
+    // Wait for one of the two terminal UI states: the visible PIN screen or the
+    // actual Chats screen (the temporary ScreenFallback matches neither).
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const isVisible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          return ['pin-lock-screen', 'chats-screen'].some((testId) =>
+            Array.from(document.querySelectorAll('[data-testid="' + testId + '"]')).some(isVisible)
+          );
+        })()`,
+      ),
+      'initialized PIN gate or Chats screen after Dynamic Type reload',
+      45000,
+      300,
+    );
 
     // A full WebView document reload re-enters the persisted PIN gate. Unlock
     // with the same ephemeral test PIN before continuing navigation checks;
@@ -2097,8 +2123,7 @@ async function main() {
       `({
         openChat: Boolean(document.querySelector('[data-testid="open-bot-chat-movie_catalog"]')),
         requestMorePermissions: Boolean(document.querySelector('[data-testid="bot-permissions-required-movie_catalog"]'))
-      })`,
-    );
+      })`,    );
     if (!partialConsentActions.openChat || !partialConsentActions.requestMorePermissions) {
       fail(`A partially consented bot must remain chat-accessible and offer optional re-consent: ${JSON.stringify(partialConsentActions)}`);
     }
