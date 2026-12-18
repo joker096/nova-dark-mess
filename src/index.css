@@ -1133,6 +1133,17 @@ html[data-theme='light'] .nova-chat-input {
    The textarea's one-row scrollHeight does not account for placeholder wrapping,
    so give the field enough height for both visual lines. */
 @media (max-width: 360px) {
+  /* Recover room for the localized placeholder without shrinking type: keep
+     every composer action, but reduce row gaps and outer side padding. */
+  .nova-chat-composer {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+
+  .nova-chat-composer [data-testid='chat-composer-row'] {
+    gap: 4px;
+  }
+
   html[data-theme='dark'] .nova-chat-input {
     min-height: 70px;
     align-items: center;
