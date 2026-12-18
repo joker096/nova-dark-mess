@@ -205,6 +205,23 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     expect(onSelectChat).toHaveBeenCalledWith('katie');
   });
 
+  it('activates chat rows with Enter and Space without firing Space twice', () => {
+    const onSelectChat = vi.fn();
+    renderChats({ onSelectChat });
+    const row = screen.getByTestId('chat-row-katie');
+
+    fireEvent.keyDown(row, { key: 'Enter' });
+    expect(onSelectChat).toHaveBeenCalledTimes(1);
+    expect(onSelectChat).toHaveBeenLastCalledWith('katie');
+
+    onSelectChat.mockClear();
+    fireEvent.keyDown(row, { key: ' ' });
+    expect(onSelectChat).not.toHaveBeenCalled();
+    fireEvent.keyUp(row, { key: ' ' });
+    expect(onSelectChat).toHaveBeenCalledTimes(1);
+    expect(onSelectChat).toHaveBeenCalledWith('katie');
+  });
+
   it('calls onOpenSettings when Settings tab clicked', () => {
     const onOpenSettings = vi.fn();
     renderChats({ onOpenSettings });
