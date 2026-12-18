@@ -81,7 +81,7 @@ export function MessageReactionActions({
               event.stopPropagation();
               onReply(message);
             }}
-            className="px-2 py-1 rounded-full bg-[var(--nova-accent-color,#318bb9)] hover:bg-[var(--nova-accent-color,#205b7d)] text-[var(--nova-text-primary)] flex items-center gap-1 text-[11px] font-semibold transition cursor-pointer shadow-md shadow-[var(--nova-accent-color,#318bb9)]/40 active:scale-95"
+            className="px-2 py-1 rounded-full bg-[var(--nova-accent-color,#318bb9)] hover:bg-[var(--nova-accent-color,#205b7d)] text-[var(--nova-on-accent)] flex items-center gap-1 text-[11px] font-semibold transition cursor-pointer shadow-md shadow-[var(--nova-accent-color,#318bb9)]/40 active:scale-95"
             title={translate('common.reply')}
           >
             <Reply className="w-3.5 h-3.5" />

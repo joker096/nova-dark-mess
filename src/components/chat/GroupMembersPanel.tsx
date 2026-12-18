@@ -222,7 +222,7 @@ export function GroupMembersPanel({
                 type="button"
                 onClick={onAddGroupMember}
                 disabled={!newMemberFingerprint.trim()}
-                className="px-3 py-2 rounded-xl bg-[var(--nova-accent-color,#318bb9)] text-[var(--nova-text-primary)] text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[var(--nova-accent-color,#205b7d)] transition cursor-pointer shrink-0"
+                className="px-3 py-2 rounded-xl bg-[var(--nova-accent-color,#318bb9)] text-[var(--nova-on-accent)] text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[var(--nova-accent-color,#205b7d)] transition cursor-pointer shrink-0"
               >
                 {t('chat.addMember')}
               </button>

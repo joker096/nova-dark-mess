@@ -3978,7 +3978,7 @@ const longPressTimerRef = useRef<number | null>(null);
       {edgeSwipeOffset > 10 && (
         <div
           style={{ opacity: Math.min(1, edgeSwipeOffset / 50) }}
-          className="fixed left-3 top-1/2 -translate-y-1/2 z-50 w-11 h-11 rounded-full bg-[var(--nova-accent-color,#318bb9)] text-[var(--nova-text-primary)] shadow-2xl flex items-center justify-center pointer-events-none transition-opacity"
+          className="fixed left-3 top-1/2 -translate-y-1/2 z-50 w-11 h-11 rounded-full bg-[var(--nova-accent-color,#318bb9)] text-[var(--nova-on-accent)] shadow-2xl flex items-center justify-center pointer-events-none transition-opacity"
         >
           <ArrowLeft className="w-5 h-5 stroke-[2.5]" />
         </div>
@@ -4093,7 +4093,7 @@ const longPressTimerRef = useRef<number | null>(null);
               onClick={() => setSearchQuery(chip)}
               className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium transition cursor-pointer shrink-0 ${
                 searchQuery.toLowerCase() === chip.toLowerCase()
-                  ? 'bg-[var(--nova-accent-color,#318bb9)] text-[var(--nova-text-primary)]'
+                  ? 'bg-[var(--nova-accent-color,#318bb9)] text-[var(--nova-on-accent)]'
                   : 'bg-[var(--nova-surface-raised)] text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] border border-[var(--nova-border-subtle)]'
               }`}
             >
@@ -4558,7 +4558,7 @@ const longPressTimerRef = useRef<number | null>(null);
                   }}
                   className={`absolute left-0 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center transition-colors pointer-events-none z-0 ${
                     isThresholdReached
-                      ? 'bg-[var(--nova-accent-color,#318bb9)] text-[var(--nova-text-primary)] shadow-lg shadow-[var(--nova-accent-color,#318bb9)]/50 ring-2 ring-[var(--nova-border-color)]'
+                      ? 'bg-[var(--nova-accent-color,#318bb9)] text-[var(--nova-on-accent)] shadow-lg shadow-[var(--nova-accent-color,#318bb9)]/50 ring-2 ring-[var(--nova-border-color)]'
                       : 'bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)]'
                   }`}
                 >
@@ -4616,7 +4616,7 @@ const longPressTimerRef = useRef<number | null>(null);
                     isMine ? 'justify-end' : 'justify-start'
                   }`}
                 >
-                  <span className="bg-[var(--nova-accent-color,#318bb9)] text-[var(--nova-text-primary)] px-2 py-0.5 rounded-full shadow-md shadow-[var(--nova-accent-color,#318bb9)]/40 flex items-center gap-1 tracking-tight font-sans">
+                  <span className="bg-[var(--nova-accent-color,#318bb9)] text-[var(--nova-on-accent)] px-2 py-0.5 rounded-full shadow-md shadow-[var(--nova-accent-color,#318bb9)]/40 flex items-center gap-1 tracking-tight font-sans">
                     <Search className="w-2.5 h-2.5" />
                     Match {activeMatchIndex + 1} of {matchingMessages.length}
                   </span>
@@ -5236,7 +5236,7 @@ const longPressTimerRef = useRef<number | null>(null);
             const node = messagesScrollRef.current;
             if (node) node.scrollTo({ top: node.scrollHeight, behavior: 'smooth' });
           }}
-          className="absolute bottom-20 right-4 z-30 flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-[var(--nova-accent-color,#318bb9)] text-[var(--nova-text-primary)] shadow-lg shadow-[var(--nova-accent-color,#318bb9)]/30 transition hover:brightness-110 active:scale-95"
+          className="absolute bottom-20 right-4 z-30 flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-[var(--nova-accent-color,#318bb9)] text-[var(--nova-on-accent)] shadow-lg shadow-[var(--nova-accent-color,#318bb9)]/30 transition hover:brightness-110 active:scale-95"
           aria-label={`Scroll to ${unreadCount} new message${unreadCount === 1 ? '' : 's'}`}
           title="Scroll to latest messages"
         >
@@ -5309,7 +5309,7 @@ const longPressTimerRef = useRef<number | null>(null);
           <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={handleOpenForwardModal}
-              className="px-3 py-1.5 rounded-full bg-[var(--nova-accent-color,#318bb9)] hover:bg-[var(--nova-accent-color,#205b7d)] text-[var(--nova-text-primary)] text-xs font-semibold transition cursor-pointer shadow-md shadow-[var(--nova-accent-color,#318bb9)]/30 active:scale-95 flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-full bg-[var(--nova-accent-color,#318bb9)] hover:bg-[var(--nova-accent-color,#205b7d)] text-[var(--nova-on-accent)] text-xs font-semibold transition cursor-pointer shadow-md shadow-[var(--nova-accent-color,#318bb9)]/30 active:scale-95 flex items-center gap-1.5"
             >
               <Forward className="w-3.5 h-3.5" />
               <span>{t('common.forward')}</span>
@@ -5365,7 +5365,7 @@ const longPressTimerRef = useRef<number | null>(null);
 
       {/* SCHEDULED MESSAGES QUEUE BANNER */}
       {scheduledMessages.length > 0 && (
-        <div className="px-4 py-1.5 bg-[#181926]/95 backdrop-blur-md border-t border-[var(--nova-accent-color,#318bb9)]/30 flex items-center justify-between text-xs z-20 animate-in fade-in slide-in-from-bottom-1">
+        <div className="px-4 py-1.5 bg-[var(--nova-surface)]/95 backdrop-blur-md border-t border-[var(--nova-accent-color,#318bb9)]/30 flex items-center justify-between text-xs z-20 animate-in fade-in slide-in-from-bottom-1">
           <div className="flex items-center gap-2 truncate">
             <Clock className="w-3.5 h-3.5 text-[var(--nova-accent-color,#318bb9)] shrink-0 animate-pulse" />
             <span className="text-[var(--nova-text-secondary)] truncate text-[12px]">
@@ -5538,7 +5538,7 @@ const longPressTimerRef = useRef<number | null>(null);
             }}
             className={`w-11 h-11 rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
               isFileModalOpen || stagedAttachment
-                ? 'bg-[var(--nova-accent-color,#318bb9)] text-[var(--nova-text-primary)] border-[var(--nova-accent-color,#318bb9)] shadow-[var(--nova-accent-color,#318bb9)]/30'
+                ? 'bg-[var(--nova-accent-color,#318bb9)] text-[var(--nova-on-accent)] border-[var(--nova-accent-color,#318bb9)] shadow-[var(--nova-accent-color,#318bb9)]/30'
                 : 'bg-[var(--nova-surface-raised)]/95 hover:bg-[var(--nova-surface-high)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
             }`}
             title={t('common.attach')}
@@ -5554,7 +5554,7 @@ const longPressTimerRef = useRef<number | null>(null);
             onClick={() => wrapSelection('**', '**')}
             className={`hidden xl:flex w-9 h-9 rounded-full border items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
               formatState.bold
-                ? 'bg-[var(--nova-accent-color,#318bb9)] text-[var(--nova-text-primary)] border-[var(--nova-accent-color,#318bb9)]'
+                ? 'bg-[var(--nova-accent-color,#318bb9)] text-[var(--nova-on-accent)] border-[var(--nova-accent-color,#318bb9)]'
                 : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
             }`}
             title={t('chat.format.bold', 'Bold')}
@@ -5567,7 +5567,7 @@ const longPressTimerRef = useRef<number | null>(null);
             onClick={() => wrapSelection('*', '*')}
             className={`hidden xl:flex w-9 h-9 rounded-full border items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
               formatState.italic
-                ? 'bg-[var(--nova-accent-color,#318bb9)] text-[var(--nova-text-primary)] border-[var(--nova-accent-color,#318bb9)]'
+                ? 'bg-[var(--nova-accent-color,#318bb9)] text-[var(--nova-on-accent)] border-[var(--nova-accent-color,#318bb9)]'
                 : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
             }`}
             title={t('chat.format.italic', 'Italic')}
@@ -5580,7 +5580,7 @@ const longPressTimerRef = useRef<number | null>(null);
             onClick={() => wrapSelection('`', '`')}
             className={`hidden xl:flex w-9 h-9 rounded-full border items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
               formatState.code
-                ? 'bg-[var(--nova-accent-color,#318bb9)] text-[var(--nova-text-primary)] border-[var(--nova-accent-color,#318bb9)]'
+                ? 'bg-[var(--nova-accent-color,#318bb9)] text-[var(--nova-on-accent)] border-[var(--nova-accent-color,#318bb9)]'
                 : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
             }`}
             title={t('chat.format.code', 'Code')}
@@ -5593,7 +5593,7 @@ const longPressTimerRef = useRef<number | null>(null);
             onClick={() => wrapSelection('~~', '~~')}
             className={`hidden xl:flex w-9 h-9 rounded-full border items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
               formatState.strike
-                ? 'bg-[var(--nova-accent-color,#318bb9)] text-[var(--nova-text-primary)] border-[var(--nova-accent-color,#318bb9)]'
+                ? 'bg-[var(--nova-accent-color,#318bb9)] text-[var(--nova-on-accent)] border-[var(--nova-accent-color,#318bb9)]'
                 : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
             }`}
             title={t('chat.format.strike', 'Strikethrough')}
@@ -5705,7 +5705,7 @@ const longPressTimerRef = useRef<number | null>(null);
             <div className="relative shrink-0">
               {scheduledMessages.length > 0 && (
                 <span
-                  className="absolute -top-1.5 -left-1 z-10 w-4 h-4 rounded-full bg-[var(--nova-accent-color,#318bb9)] text-[var(--nova-text-primary)] text-[10px] font-bold flex items-center justify-center shadow-md"
+                  className="absolute -top-1.5 -left-1 z-10 w-4 h-4 rounded-full bg-[var(--nova-accent-color,#318bb9)] text-[var(--nova-on-accent)] text-[10px] font-bold flex items-center justify-center shadow-md"
                   title={`${scheduledMessages.length} scheduled`}
                 >
                   {scheduledMessages.length}
