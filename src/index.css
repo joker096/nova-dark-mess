@@ -2499,3 +2499,15 @@ html[data-theme='dark'] body .nova-onboarding-wizard {
   .nova-chat-mobile-nav { padding: 0.25rem; }
   .nova-chat-mobile-nav button { border-radius: 0.875rem; }
 }
+
+/* Keep the onboarding root paint above utility-class background declarations.
+   The wizard is mounted as a full-screen layer, so its canvas must switch
+   with the document theme even when utility CSS is emitted later. */
+html[data-theme='light'] body .nova-onboarding-wizard {
+  background-color: var(--nova-canvas) !important;
+  color: var(--nova-text-primary) !important;
+}
+html[data-theme='dark'] body .nova-onboarding-wizard {
+  background-color: var(--nova-canvas) !important;
+  color: var(--nova-text-primary) !important;
+}
