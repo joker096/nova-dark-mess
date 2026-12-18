@@ -1468,12 +1468,28 @@ async function main() {
             const system = Number(root.style.getPropertyValue('--nova-system-font-scale'));
             const app = Number(root.style.getPropertyValue('--nova-font-scale'));
             const effective = Number(root.style.getPropertyValue('--nova-effective-font-scale'));
+            const navTargets = Array.from(document.querySelectorAll('[data-testid="chats-mobile-nav"] button'))
+              .filter((button) => {
+                if (!(button instanceof HTMLElement)) return false;
+                const rect = button.getBoundingClientRect();
+                const style = getComputedStyle(button);
+                const nav = button.closest('[data-testid="chats-mobile-nav"]');
+                const navRect = nav?.getBoundingClientRect();
+                const navStyle = nav ? getComputedStyle(nav) : null;
+                return rect.width > 0 && rect.height > 0 &&
+                  style.display !== 'none' && style.visibility !== 'hidden' && Number(style.opacity) > 0 &&
+                  Boolean(navRect && navRect.width > 0 && navRect.height > 0) &&
+                  Boolean(navStyle && navStyle.display !== 'none' && navStyle.visibility !== 'hidden' && Number(navStyle.opacity) > 0);
+              });
             return document.readyState === 'complete' &&
               localStorage.getItem('nova_font_scale') === '150' &&
               Math.abs(system - 1.3) < 0.01 &&
               Math.abs(app - 1.5) < 0.01 &&
               Math.abs(effective - 1.95) < 0.01 &&
-              root.style.fontSize === '31.2px';
+              root.style.fontSize === '31.2px' &&
+              navTargets.length === 5 &&
+              navTargets.every((button) => Math.abs(button.getBoundingClientRect().height - 44) < 0.5) &&
+              document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1;
           })()`,
         ),
         'persisted app scale and native system scale after WebView reload',
