@@ -1752,7 +1752,21 @@ async function main() {
     const messageTimelineAxNodes = messageTimelineAllAxNodes.filter((node) => !node.ignored);
     const messageListLabel = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
-      `document.querySelector('[data-testid="chat-screen"] [role="list"][aria-label]')?.getAttribute('aria-label') ?? ''`,
+      `(() => {
+        const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
+          if (!(element instanceof HTMLElement)) return false;
+          for (let node = element; node; node = node.parentElement) {
+            const style = getComputedStyle(node);
+            if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+          }
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        });
+        const list = screen?.querySelector('[role="list"][aria-label]');
+        if (!(list instanceof HTMLElement)) return '';
+        const rect = list.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0 ? list.getAttribute('aria-label') ?? '' : '';
+      })()`,
     );
     const messageListNode = messageTimelineAxNodes.find((node) =>
       node.role?.value === 'list' && node.name?.value === messageListLabel,
