@@ -20,7 +20,7 @@ const MAX_WIDTH_CONFIG: Record<string, string> = {
 };
 
 const MODAL_CONTENT =
-  'bg-[var(--bg-surface)]/[0.95] backdrop-blur-xl border border-[var(--border)] rounded-2xl shadow-[var(--shadow-2)] flex flex-col max-h-[90vh] overflow-hidden animate-in zoom-in-95 duration-200';
+  'bg-[var(--bg-surface)]/[0.95] backdrop-blur-xl border border-[var(--border)] rounded-2xl shadow-[var(--shadow-2)] flex flex-col max-h-[90vh] max-h-[calc(100dvh-2rem)] overflow-hidden animate-in zoom-in-95 duration-200';
 
 const MODAL_HEADER =
   'flex items-center justify-between px-6 py-4 border-b border-[var(--border-strong)]';
@@ -31,7 +31,7 @@ const MODAL_TITLE =
 const MODAL_CLOSE =
   'w-8 h-8 min-w-11 min-h-11 rounded-full bg-[var(--bg-surface-2)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]';
 
-const MODAL_BODY = 'flex-1 overflow-y-auto p-6';
+const MODAL_BODY = 'min-h-0 flex-1 overflow-y-auto overscroll-contain p-6';
 
 export const NovaModal = forwardRef<HTMLDivElement, NovaModalProps>(
   ({
