@@ -874,6 +874,59 @@ async function main() {
     );
     log('first-run guide is visible on Android, dismissible, and replayable from the Chats help button');
 
+    // Inspect Chromium's real accessibility tree in the Android WebView. This is
+    // stronger than checking only DOM attributes: it verifies computed roles and
+    // names that are exposed to Android accessibility services.
+    const accessibleMobileNavLabels = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const nav = Array.from(document.querySelectorAll('[data-testid="chats-mobile-nav"]')).find((node) => {
+          if (!(node instanceof HTMLElement)) return false;
+          const style = getComputedStyle(node);
+          const rect = node.getBoundingClientRect();
+          return style.display !== 'none' && style.visibility !== 'hidden' &&
+            Number(style.opacity) > 0 && rect.width > 0 && rect.height > 0;
+        });
+        if (!nav) return [];
+        return Array.from(nav.querySelectorAll('button')).filter((button) => {
+          if (!(button instanceof HTMLElement)) return false;
+          const style = getComputedStyle(button);
+          const rect = button.getBoundingClientRect();
+          return style.display !== 'none' && style.visibility !== 'hidden' &&
+            Number(style.opacity) > 0 && rect.width > 0 && rect.height > 0;
+        }).map((button) => button.getAttribute('aria-label')?.trim() || '');
+      })()`,
+    );
+    const accessibilitySnapshot = await cdpCommand(
+      targets.webSocketDebuggerUrl,
+      'Accessibility.getFullAXTree',
+    );
+    const axNodes = Array.isArray(accessibilitySnapshot.nodes) ? accessibilitySnapshot.nodes : [];
+    const exposedAxNodes = axNodes.filter((node) => !node.ignored);
+    const primaryNavigationNodes = exposedAxNodes.filter((node) =>
+      node.role?.value === 'navigation' && node.name?.value === 'Primary navigation',
+    );
+    const accessibleButtons = accessibleMobileNavLabels.map((label) => ({
+      label,
+      matches: exposedAxNodes.filter((node) =>
+        node.role?.value === 'button' && node.name?.value === label,
+      ).length,
+    }));
+    if (
+      primaryNavigationNodes.length !== 1 ||
+      accessibleMobileNavLabels.length !== 5 ||
+      accessibleMobileNavLabels.some((label) => !label) ||
+      accessibleButtons.some((button) => button.matches !== 1)
+    ) {
+      fail(`Android WebView accessibility tree did not expose one labelled navigation landmark and five named buttons: ${JSON.stringify({
+        navLandmarkCount: primaryNavigationNodes.length,
+        navLabels: accessibleMobileNavLabels,
+        buttonMatches: accessibleButtons,
+        exposedNodeCount: exposedAxNodes.length,
+      })}`);
+    }
+    log(`Android WebView accessibility tree exposes Primary navigation and five uniquely named buttons: ${JSON.stringify(accessibleButtons)}`);
+
     const visibleChatScreen = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).some((element) => {
