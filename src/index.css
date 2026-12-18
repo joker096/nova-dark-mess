@@ -1801,3 +1801,31 @@ html[data-theme='light'] .nova-chat-input input::placeholder {
     padding-right: max(0.75rem, env(safe-area-inset-right));
   }
 }
+
+
+/* Shared message primitive: keep all inline text legible on both sides of
+   the conversation, including the light theme's white outgoing bubble. */
+.nova-message-bubble {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.nova-message-bubble-out :where(p, span, strong, em, code, a) {
+  color: var(--bubble-out-text, #ffffff);
+}
+.nova-message-bubble-in :where(p, span, strong, em, code, a) {
+  color: var(--bubble-in-text, var(--nova-text-primary));
+}
+.nova-message-bubble-out a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.nova-message-bubble-in a {
+  color: var(--nova-accent-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+@media (min-width: 640px) {
+  .nova-message-bubble { padding: 0.75rem 1.125rem; line-height: 1.52; }
+}
