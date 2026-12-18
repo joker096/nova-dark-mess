@@ -317,6 +317,24 @@ describe('ChatScreen - message rendering', () => {
     expect(within(bubble).getByTitle('Forward message')).toBeTruthy();
   });
 
+  it('traps focus in the forward recipient dialog and restores focus to the action', () => {
+    renderChat();
+    fireEvent.click(within(getBubble()).getByTitle('Forward message'));
+
+    const openForward = screen.getByRole('button', { name: 'common.forward' });
+    openForward.focus();
+    fireEvent.click(openForward);
+
+    const dialog = screen.getByRole('dialog', { name: 'Forward to' });
+    expect(dialog.getAttribute('aria-modal')).toBe('true');
+    expect(dialog.contains(document.activeElement)).toBe(true);
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    expect(screen.queryByRole('dialog', { name: 'Forward to' })).toBeNull();
+    expect(document.activeElement).toBe(openForward);
+  });
+
   it('uses a subtle highlight instead of an outer frame when replying to a message', () => {
     renderChat();
     const bubble = getBubble();
