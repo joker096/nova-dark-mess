@@ -108,7 +108,7 @@ describe('VideoCallOverlay visual snapshot', () => {
     const text = screen.getByText('Connecting...');
     expect(text).toBeTruthy();
     const row = text.parentElement!;
-    const dot = dotWithColor(row, 'bg-[var(--nova-accent-color,#ff4e18)]')!;
+    const dot = dotWithColor(row, 'bg-[var(--nova-accent-color,#318bb9)]')!;
     expect(dot.className).toContain('animate-ping');
   });
 

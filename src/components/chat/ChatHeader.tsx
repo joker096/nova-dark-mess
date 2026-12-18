@@ -147,7 +147,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
       .join('')
       .toUpperCase() || 'N';
   const avatarPlaceholder = (
-    <span className="flex h-full w-full items-center justify-center rounded-full bg-[var(--nova-accent-color,#ff4e18)]/15 text-[var(--nova-accent-color,#ff4e18)] text-[10px] font-bold tracking-wide">
+    <span className="flex h-full w-full items-center justify-center rounded-full bg-[var(--nova-accent-color,#318bb9)]/15 text-[var(--nova-accent-color,#318bb9)] text-[10px] font-bold tracking-wide">
       {avatarInitials}
     </span>
   );
@@ -170,8 +170,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               <ArrowLeft className="w-4 h-4" />
             </button>
 
-            <div className="flex-1 min-w-0 bg-[var(--nova-surface-raised)] border border-[var(--nova-accent-color,#ff4e18)]/50 focus-within:border-[var(--nova-accent-color,#ff4e18)] rounded-xl px-2 py-1.5 flex items-center gap-1 shadow-inner">
-              <Search className="w-4 h-4 text-[var(--nova-accent-color,#ff4e18)] shrink-0" />
+            <div className="flex-1 min-w-0 bg-[var(--nova-surface-raised)] border border-[var(--nova-accent-color,#318bb9)]/50 focus-within:border-[var(--nova-accent-color,#318bb9)] rounded-xl px-2 py-1.5 flex items-center gap-1 shadow-inner">
+              <Search className="w-4 h-4 text-[var(--nova-accent-color,#318bb9)] shrink-0" />
               <input
                 ref={searchInputRef}
                 data-testid="chat-search-input"
@@ -214,7 +214,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
 
               {/* Match counter badge */}
               {searchQuery.trim() && (
-                <span className="hidden min-[380px]:inline-flex text-xs font-mono px-1.5 py-1 rounded-full bg-[var(--nova-accent-color,#ff4e18)]/20 text-[var(--nova-accent-color,#ff4e18)] shrink-0 border border-[var(--nova-accent-color,#ff4e18)]/30 font-semibold whitespace-nowrap">
+                <span className="hidden min-[380px]:inline-flex text-xs font-mono px-1.5 py-1 rounded-full bg-[var(--nova-accent-color,#318bb9)]/20 text-[var(--nova-accent-color,#318bb9)] shrink-0 border border-[var(--nova-accent-color,#318bb9)]/30 font-semibold whitespace-nowrap">
                   {matchingMessages.length > 0
                     ? `${activeMatchIndex + 1}/${matchingMessages.length}`
                     : '0/0'}
@@ -228,7 +228,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                 className="hidden min-[380px]:flex items-center gap-0.5 bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-xl p-0.5 shrink-0">
                 <button
                   onClick={handlePrevMatch}
-                  className="h-11 w-11 rounded-lg hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color,#ff4e18)] transition cursor-pointer active:scale-95"
+                  className="h-11 w-11 rounded-lg hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color,#318bb9)] transition cursor-pointer active:scale-95"
                   title={t('common.previous')}
                   aria-label={t('common.previous')}
                 >
@@ -236,7 +236,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                 </button>
                 <button
                   onClick={handleNextMatch}
-                  className="h-11 w-11 rounded-lg hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color,#ff4e18)] transition cursor-pointer active:scale-95"
+                  className="h-11 w-11 rounded-lg hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color,#318bb9)] transition cursor-pointer active:scale-95"
                   title={t('common.next')}
                   aria-label={t('common.next')}
                 >
@@ -256,7 +256,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                 data-testid="chat-search-wide-filter"
                 className={`hidden min-[380px]:flex h-11 w-11 rounded-xl items-center justify-center transition cursor-pointer active:scale-95 shrink-0 ${
                   searchFilterMode === 'filtered'
-                    ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/30 border border-[var(--nova-accent-color,#ff4e18)]'
+                    ? 'bg-[var(--nova-accent-color,#318bb9)] text-[var(--nova-text-primary)] shadow-md shadow-[var(--nova-accent-color,#318bb9)]/30 border border-[var(--nova-accent-color,#318bb9)]'
                     : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] border border-[var(--nova-border-subtle)]'
                 }`}
                 aria-label={t('common.filter')}
@@ -308,7 +308,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                         setIsCompactSearchMenuOpen(false);
                       }}
                       disabled={matchingMessages.length === 0}
-                      className="h-11 w-11 rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-overlay-medium)] disabled:opacity-40 disabled:pointer-events-none transition"
+                      className="h-11 w-11 rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color,#318bb9)] hover:bg-[var(--nova-overlay-medium)] disabled:opacity-40 disabled:pointer-events-none transition"
                       aria-label={t('common.previous')}
                       title={t('common.previous')}
                     >
@@ -322,7 +322,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                         setIsCompactSearchMenuOpen(false);
                       }}
                       disabled={matchingMessages.length === 0}
-                      className="h-11 w-11 rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-overlay-medium)] disabled:opacity-40 disabled:pointer-events-none transition"
+                      className="h-11 w-11 rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color,#318bb9)] hover:bg-[var(--nova-overlay-medium)] disabled:opacity-40 disabled:pointer-events-none transition"
                       aria-label={t('common.next')}
                       title={t('common.next')}
                     >
@@ -339,7 +339,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                       }}
                       className={`h-11 w-11 rounded-lg flex items-center justify-center transition ${
                         searchFilterMode === 'filtered'
-                          ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)]'
+                          ? 'bg-[var(--nova-accent-color,#318bb9)] text-[var(--nova-text-primary)]'
                           : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)]'
                       }`}
                       aria-label={t('common.filter')}
@@ -392,7 +392,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                     placeholder={avatarPlaceholder}
                   />
                   {isTyping ? (
-                    <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-[var(--nova-accent-color,#ff4e18)] border-2 border-[var(--nova-border-color)] flex items-center justify-center animate-pulse shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/50">
+                    <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-[var(--nova-accent-color,#318bb9)] border-2 border-[var(--nova-border-color)] flex items-center justify-center animate-pulse shadow-md shadow-[var(--nova-accent-color,#318bb9)]/50">
                       <span className="w-1.5 h-1.5 rounded-full bg-[var(--nova-on-accent)] animate-ping" />
                     </span>
                   ) : isOnline ? (
@@ -431,28 +431,28 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
 
                   {/* Typing/Recording indicator */}
                   {isTyping ? (
-                    <div className="flex items-center gap-1 mt-0.5 px-1.5 py-px rounded-full bg-[var(--nova-accent-color,#ff4e18)]/15 border border-[var(--nova-accent-color,#ff4e18)]/30 animate-in fade-in zoom-in-95 duration-200 shadow-sm shadow-[var(--nova-accent-color,#ff4e18)]/20 select-none">
+                    <div className="flex items-center gap-1 mt-0.5 px-1.5 py-px rounded-full bg-[var(--nova-accent-color,#318bb9)]/15 border border-[var(--nova-accent-color,#318bb9)]/30 animate-in fade-in zoom-in-95 duration-200 shadow-sm shadow-[var(--nova-accent-color,#318bb9)]/20 select-none">
                       <span className="relative flex h-1.5 w-1.5">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--nova-accent-color,#ff4e18)] opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-[var(--nova-accent-color,#ff4e18)]"></span>
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--nova-accent-color,#318bb9)] opacity-75"></span>
+                        <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-[var(--nova-accent-color,#318bb9)]"></span>
                       </span>
                       {typingActivity === 'recording' ? (
                         <>
-                          <Mic className="w-2 h-2 text-[var(--nova-accent-color,#ff4e18)] animate-pulse" />
-                          <span className="text-xs font-semibold text-[var(--nova-accent-color,#ff4e18)] tracking-tight">recording</span>
+                          <Mic className="w-2 h-2 text-[var(--nova-accent-color,#318bb9)] animate-pulse" />
+                          <span className="text-xs font-semibold text-[var(--nova-accent-color,#318bb9)] tracking-tight">recording</span>
                           <div className="flex items-center gap-0.5 h-1.5">
-                            <span className="w-0.5 bg-[var(--nova-accent-color,#ff4e18)] rounded-full animate-[pulse_0.8s_ease-in-out_infinite] h-0.5" />
-                            <span className="w-0.5 bg-[var(--nova-accent-color,#ff4e18)] rounded-full animate-[pulse_0.8s_ease-in-out_infinite_0.2s] h-1" />
-                            <span className="w-0.5 bg-[var(--nova-accent-color,#ff4e18)] rounded-full animate-[pulse_0.8s_ease-in-out_infinite_0.4s] h-1" />
+                            <span className="w-0.5 bg-[var(--nova-accent-color,#318bb9)] rounded-full animate-[pulse_0.8s_ease-in-out_infinite] h-0.5" />
+                            <span className="w-0.5 bg-[var(--nova-accent-color,#318bb9)] rounded-full animate-[pulse_0.8s_ease-in-out_infinite_0.2s] h-1" />
+                            <span className="w-0.5 bg-[var(--nova-accent-color,#318bb9)] rounded-full animate-[pulse_0.8s_ease-in-out_infinite_0.4s] h-1" />
                           </div>
                         </>
                       ) : (
                         <>
-                          <span className="text-[10px] font-semibold text-[var(--nova-accent-color,#ff4e18)] tracking-tight">typing</span>
+                          <span className="text-[10px] font-semibold text-[var(--nova-accent-color,#318bb9)] tracking-tight">typing</span>
                           <div className="flex items-center gap-0.5 pt-px">
-                            <span className="w-1 h-1 rounded-full bg-[var(--nova-accent-color,#ff4e18)] animate-bounce [animation-delay:-0.32s]" />
-                            <span className="w-1 h-1 rounded-full bg-[var(--nova-accent-color,#ff4e18)] animate-bounce [animation-delay:-0.16s]" />
-                            <span className="w-1 h-1 rounded-full bg-[var(--nova-accent-color,#ff4e18)] animate-bounce" />
+                            <span className="w-1 h-1 rounded-full bg-[var(--nova-accent-color,#318bb9)] animate-bounce [animation-delay:-0.32s]" />
+                            <span className="w-1 h-1 rounded-full bg-[var(--nova-accent-color,#318bb9)] animate-bounce [animation-delay:-0.16s]" />
+                            <span className="w-1 h-1 rounded-full bg-[var(--nova-accent-color,#318bb9)] animate-bounce" />
                           </div>
                         </>
                       )}
@@ -514,8 +514,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                   onClick={onOpenProfile}
                   className={`relative h-11 w-11 min-h-11 min-w-11 rounded-full overflow-hidden border transition-all duration-300 cursor-pointer active:scale-95 shrink-0 ${
                     isTyping
-                      ? 'border-[var(--nova-accent-color,#ff4e18)] ring-2 ring-[var(--nova-accent-color,#ff4e18)]/60 shadow-[0_0_16px_rgba(49,139,185,0.5)]'
-                      : 'border-[var(--nova-border-color)] ring-2 ring-[var(--nova-accent-color,#ff4e18)]/20'
+                      ? 'border-[var(--nova-accent-color,#318bb9)] ring-2 ring-[var(--nova-accent-color,#318bb9)]/60 shadow-[0_0_16px_rgba(49,139,185,0.5)]'
+                      : 'border-[var(--nova-border-color)] ring-2 ring-[var(--nova-accent-color,#318bb9)]/20'
                   }`}
                   title={t('common.profile')}
                 >
@@ -528,7 +528,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                   />
                   {/* Real-time live status beacon on avatar */}
                   {isTyping ? (
-                    <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-[var(--nova-accent-color,#ff4e18)] border-2 border-[var(--nova-border-color)] flex items-center justify-center animate-pulse shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/50">
+                    <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-[var(--nova-accent-color,#318bb9)] border-2 border-[var(--nova-border-color)] flex items-center justify-center animate-pulse shadow-md shadow-[var(--nova-accent-color,#318bb9)]/50">
                       <span className="w-1.5 h-1.5 rounded-full bg-[var(--nova-on-accent)] animate-ping" />
                     </span>
                   ) : isOnline ? (
@@ -545,7 +545,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                 <button
                   type="button"
                   onClick={() => handleSimulateTypingActivity?.('typing')}
-                  className="h-11 w-11 rounded-full bg-[var(--nova-accent-color,#ff4e18)]/10 hover:bg-[var(--nova-accent-color,#ff4e18)]/20 border border-[var(--nova-accent-color,#ff4e18)]/30 text-[var(--nova-accent-color,#ff4e18)] flex items-center justify-center transition cursor-pointer active:scale-95"
+                  className="h-11 w-11 rounded-full bg-[var(--nova-accent-color,#318bb9)]/10 hover:bg-[var(--nova-accent-color,#318bb9)]/20 border border-[var(--nova-accent-color,#318bb9)]/30 text-[var(--nova-accent-color,#318bb9)] flex items-center justify-center transition cursor-pointer active:scale-95"
                   title={t('bot.start')}
                   aria-label={t('bot.start')}
                 >
@@ -574,8 +574,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                   onClick={handleStartVoiceCall}
                   className={`max-[360px]:hidden h-11 w-11 rounded-full border transition cursor-pointer active:scale-95 flex items-center justify-center ${
                     isVideoCallOpen && callMode === 'voice'
-                      ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] border-[var(--nova-accent-color,#ff4e18)] shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/30 animate-pulse'
-                      : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#ff4e18)]/20 border-[var(--nova-border-subtle)] hover:border-[var(--nova-accent-color,#ff4e18)]/40 text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color,#ff4e18)]'
+                      ? 'bg-[var(--nova-accent-color,#318bb9)] text-[var(--nova-text-primary)] border-[var(--nova-accent-color,#318bb9)] shadow-md shadow-[var(--nova-accent-color,#318bb9)]/30 animate-pulse'
+                      : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#318bb9)]/20 border-[var(--nova-border-subtle)] hover:border-[var(--nova-accent-color,#318bb9)]/40 text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color,#318bb9)]'
                   }`}
                   title={
                     isVideoCallOpen && callMode === 'voice'
@@ -594,8 +594,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                 onClick={handleStartVideoCall}
                 className={`h-11 w-11 rounded-full border transition cursor-pointer active:scale-95 flex items-center justify-center ${
                   isVideoCallOpen && callMode === 'video'
-                    ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] border-[var(--nova-accent-color,#ff4e18)] shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/30 animate-pulse'
-                    : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#ff4e18)]/20 border-[var(--nova-border-subtle)] hover:border-[var(--nova-accent-color,#ff4e18)]/40 text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color,#ff4e18)]'
+                    ? 'bg-[var(--nova-accent-color,#318bb9)] text-[var(--nova-text-primary)] border-[var(--nova-accent-color,#318bb9)] shadow-md shadow-[var(--nova-accent-color,#318bb9)]/30 animate-pulse'
+                    : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#318bb9)]/20 border-[var(--nova-border-subtle)] hover:border-[var(--nova-accent-color,#318bb9)]/40 text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color,#318bb9)]'
                 }`}
                 title={
                   isVideoCallOpen && callMode === 'video'
@@ -615,8 +615,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                     onClick={() => handleStartGroupCall('voice')}
                     className={`h-11 w-11 rounded-full border transition cursor-pointer active:scale-95 flex items-center justify-center ml-1 ${
                       isGroupCallOpen && callMode === 'voice'
-                        ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] border-[var(--nova-accent-color,#ff4e18)] shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/30 animate-pulse'
-                        : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#ff4e18)]/20 border-[var(--nova-border-subtle)] hover:border-[var(--nova-accent-color,#ff4e18)]/40 text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color,#ff4e18)]'
+                        ? 'bg-[var(--nova-accent-color,#318bb9)] text-[var(--nova-text-primary)] border-[var(--nova-accent-color,#318bb9)] shadow-md shadow-[var(--nova-accent-color,#318bb9)]/30 animate-pulse'
+                        : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#318bb9)]/20 border-[var(--nova-border-subtle)] hover:border-[var(--nova-accent-color,#318bb9)]/40 text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color,#318bb9)]'
                     }`}
                     title={isGroupCallOpen && callMode === 'voice' ? 'Group voice call in progress' : `Start group voice call (${groupMembers.length + 1} participants)`}
                   >
@@ -630,8 +630,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                     onClick={() => handleStartGroupCall('video')}
                     className={`h-11 w-11 rounded-full border transition cursor-pointer active:scale-95 flex items-center justify-center ml-1 ${
                       isGroupCallOpen && callMode === 'video'
-                        ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] border-[var(--nova-accent-color,#ff4e18)] shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/30 animate-pulse'
-                        : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#ff4e18)]/20 border-[var(--nova-border-subtle)] hover:border-[var(--nova-accent-color,#ff4e18)]/40 text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color,#ff4e18)]'
+                        ? 'bg-[var(--nova-accent-color,#318bb9)] text-[var(--nova-text-primary)] border-[var(--nova-accent-color,#318bb9)] shadow-md shadow-[var(--nova-accent-color,#318bb9)]/30 animate-pulse'
+                        : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#318bb9)]/20 border-[var(--nova-border-subtle)] hover:border-[var(--nova-accent-color,#318bb9)]/40 text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color,#318bb9)]'
                     }`}
                     title={isGroupCallOpen && callMode === 'video' ? 'Group video call in progress' : `Start group video call (${groupMembers.length + 1} participants)`}
                   >
@@ -645,7 +645,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               <button
                 onClick={() => setIsSearchOpen(true)}
                 data-testid="chat-search-open"
-                className="h-11 w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#ff4e18)]/20 border border-[var(--nova-border-subtle)] hover:border-[var(--nova-accent-color,#ff4e18)]/40 text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color,#ff4e18)] flex items-center justify-center transition cursor-pointer active:scale-95"
+                className="h-11 w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#318bb9)]/20 border border-[var(--nova-border-subtle)] hover:border-[var(--nova-accent-color,#318bb9)]/40 text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color,#318bb9)] flex items-center justify-center transition cursor-pointer active:scale-95"
                 title={t('common.search')}
                 aria-label={t('common.search')}
               >
@@ -658,8 +658,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                   onClick={() => setIsPinnedCarouselOpen((prev) => !prev)}
                   className={`relative h-11 w-11 rounded-full flex items-center justify-center transition cursor-pointer active:scale-95 ${
                     isPinnedCarouselOpen
-                      ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/30'
-                      : 'bg-[var(--nova-accent-color,#ff4e18)]/20 border border-[var(--nova-accent-color,#ff4e18)]/50 text-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff4e18)]/30'
+                      ? 'bg-[var(--nova-accent-color,#318bb9)] text-[var(--nova-text-primary)] shadow-md shadow-[var(--nova-accent-color,#318bb9)]/30'
+                      : 'bg-[var(--nova-accent-color,#318bb9)]/20 border border-[var(--nova-accent-color,#318bb9)]/50 text-[var(--nova-accent-color,#318bb9)] hover:bg-[var(--nova-accent-color,#318bb9)]/30'
                   }`}
                   title={isPinnedCarouselOpen ? 'Close pinned messages' : 'View pinned messages'}
                   aria-label={isPinnedCarouselOpen ? 'Close pinned messages' : 'View pinned messages'}
@@ -668,8 +668,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                   <span
                     className={`absolute -top-1 -right-1 w-4 h-4 rounded-full text-[11px] font-bold flex items-center justify-center ${
                       isPinnedCarouselOpen
-                        ? 'bg-[var(--nova-on-accent)] text-[var(--nova-accent-color,#ff4e18)]'
-                        : 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] shadow-sm'
+                        ? 'bg-[var(--nova-on-accent)] text-[var(--nova-accent-color,#318bb9)]'
+                        : 'bg-[var(--nova-accent-color,#318bb9)] text-[var(--nova-text-primary)] shadow-sm'
                     }`}
                   >
                     {pinnedMessages.length}
@@ -693,15 +693,15 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                     data-pending-requests={pendingJoinRequests.length || undefined}
                     className={`h-11 w-11 rounded-full border transition cursor-pointer active:scale-95 flex items-center justify-center ${
                       isMoreMenuOpen
-                        ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] border-[var(--nova-accent-color,#ff4e18)] shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/30'
-                        : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#ff4e18)]/20 border-[var(--nova-border-subtle)] hover:border-[var(--nova-accent-color,#ff4e18)]/40 text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color,#ff4e18)]'
+                        ? 'bg-[var(--nova-accent-color,#318bb9)] text-[var(--nova-text-primary)] border-[var(--nova-accent-color,#318bb9)] shadow-md shadow-[var(--nova-accent-color,#318bb9)]/30'
+                        : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#318bb9)]/20 border-[var(--nova-border-subtle)] hover:border-[var(--nova-accent-color,#318bb9)]/40 text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color,#318bb9)]'
                     }`}
                   >
                     <MoreHorizontal className="w-5 h-5" aria-hidden="true" />
                     {isGroupChat && currentUserIsGroupAdmin && pendingJoinRequests.length > 0 && (
                       <span
                         data-testid="join-request-badge"
-                        className="absolute -top-1 -right-1 min-w-[14px] h-[14px] px-0.5 rounded-full bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] text-[8px] font-bold flex items-center justify-center"
+                        className="absolute -top-1 -right-1 min-w-[14px] h-[14px] px-0.5 rounded-full bg-[var(--nova-accent-color,#318bb9)] text-[var(--nova-text-primary)] text-[8px] font-bold flex items-center justify-center"
                       >
                         {pendingJoinRequests.length}
                       </span>

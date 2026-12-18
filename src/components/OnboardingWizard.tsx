@@ -492,7 +492,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
   const primaryBtn =
     // `text-[#ffffff]`, not `text-[var(--fixed-white-100)]`: the light theme remaps white text to
     // dark ink, which would disappear on this accent fill.
-    'nova-action-cta w-full min-h-12 py-3 rounded-2xl bg-[var(--nova-accent-color,#ff4e18)] hover:brightness-110 text-[#ffffff] text-sm font-semibold whitespace-normal break-words text-center transition active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none flex flex-wrap items-center justify-center gap-2 cursor-pointer';
+    'nova-action-cta w-full min-h-12 py-3 rounded-2xl bg-[var(--nova-accent-color,#318bb9)] hover:brightness-110 text-[#ffffff] text-sm font-semibold whitespace-normal break-words text-center transition active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none flex flex-wrap items-center justify-center gap-2 cursor-pointer';
   const ghostBtn =
     'w-full min-h-11 py-3 rounded-2xl bg-[var(--fixed-white-4)] hover:bg-[var(--fixed-white-8)] border border-[var(--fixed-white-10)] text-[var(--fixed-white-75)] text-sm font-semibold transition cursor-pointer flex items-center justify-center gap-2';
   const inputCls =
@@ -562,7 +562,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
               <div
                 data-testid="onboarding-brand-mark"
                 aria-hidden="true"
-                className="mx-auto flex h-[96px] w-[96px] shrink-0 items-center justify-center rounded-[28px] border border-[var(--nova-accent-color,#ff4e18)]/25 bg-[var(--nova-accent-color,#ff4e18)]/[0.08]"
+                className="mx-auto flex h-[96px] w-[96px] shrink-0 items-center justify-center rounded-[28px] border border-[var(--nova-accent-color,#318bb9)]/25 bg-[var(--nova-accent-color,#318bb9)]/[0.08]"
               >
                 <AppIcon size={62} variant="light" />
               </div>
@@ -629,7 +629,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                     onClick={() => changeLanguage(item.code)}
                     className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border text-left transition active:scale-95 ${
                       language === item.code
-                        ? 'bg-[var(--nova-accent-color,#ff4e18)]/15 border-[var(--nova-accent-color,#ff4e18)]/60 text-[var(--fixed-white-100)]'
+                        ? 'bg-[var(--nova-accent-color,#318bb9)]/15 border-[var(--nova-accent-color,#318bb9)]/60 text-[var(--fixed-white-100)]'
                         : 'bg-[var(--fixed-white-4)] border-[var(--fixed-white-10)] text-[var(--fixed-white-80)] hover:bg-[var(--fixed-white-8)]'
                     }`}
                     aria-pressed={language === item.code}
@@ -661,7 +661,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 }}
                 className={optionCard}
               >
-                <KeyRound className="w-5 h-5 mt-0.5 text-[var(--nova-accent-color,#ff4e18)] shrink-0" />
+                <KeyRound className="w-5 h-5 mt-0.5 text-[var(--nova-accent-color,#318bb9)] shrink-0" />
                 <span>
                   <span className="block text-sm font-semibold text-[var(--fixed-white-100)]">
                     {t('onboarding.restoreTitle')}
@@ -682,7 +682,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 }}
                 className={optionCard}
               >
-                <Upload className="w-5 h-5 mt-0.5 text-[var(--nova-accent-color,#ff4e18)] shrink-0" />
+                <Upload className="w-5 h-5 mt-0.5 text-[var(--nova-accent-color,#318bb9)] shrink-0" />
                 <span>
                   <span className="block text-sm font-semibold text-[var(--fixed-white-100)]">
                     {t('settings.importBackup')}
@@ -857,7 +857,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                   <span
                     key={question.index}
                     className={`h-1 flex-1 rounded-full transition ${
-                      index < quizRound ? 'bg-[var(--nova-accent-color,#ff4e18)]' : 'bg-[var(--fixed-white-10)]'
+                      index < quizRound ? 'bg-[var(--nova-accent-color,#318bb9)]' : 'bg-[var(--fixed-white-10)]'
                     }`}
                   />
                 ))}
