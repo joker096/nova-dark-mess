@@ -750,63 +750,45 @@ select:disabled {
 }
 
 
-/* Obsidian / burgundy art direction: compact surfaces, cool borders and restrained orange actions. */
+/* Obsidian / burgundy art direction: warm graphite surfaces and restrained glass. */
 html[data-theme='dark'] {
-  --nova-accent-color: #881337;
-  --nova-accent-text: #9bdcff;
-  --nova-on-accent: #f6fbff;
+  --nova-accent-color: var(--nova-accent-color, #881337);
+  --nova-accent-text: #fda4af;
+  --nova-on-accent: #ffffff;
   --nova-canvas: #0c0a09;
-  --nova-overlay-weak: rgba(163, 210, 242, 0.055);
-  --nova-overlay-medium: rgba(163, 210, 242, 0.095);
-  --nova-overlay-strong: rgba(163, 210, 242, 0.145);
-  --nova-border-subtle: rgba(113, 181, 224, 0.19);
-  --nova-accent-gradient-from: #b61b45;
-  --nova-accent-gradient-to: #881337;
-  --nova-danger-gradient-from: #be123c;
-  --nova-danger-gradient-to: #881337;
-  --nova-action-color: #9f1239;
-  --nova-action-color-hover: #e99a5d;
-  --nova-on-action: #ffffff;
+  --nova-overlay-weak: rgba(245, 245, 244, 0.045);
+  --nova-overlay-medium: rgba(245, 245, 244, 0.075);
+  --nova-overlay-strong: rgba(245, 245, 244, 0.12);
+  --nova-border-subtle: rgba(245, 245, 244, 0.08);
+  --nova-border-color: rgba(245, 245, 244, 0.12);
   --nova-surface: #1c1917;
-  --nova-surface-raised: #102840;
-  --nova-surface-high: #183551;
+  --nova-surface-raised: #292524;
+  --nova-surface-high: #3f3f46;
   --nova-text-primary: #f5f5f4;
   --nova-text-secondary: #d6d3d1;
-  --nova-text-muted: #829bb2;
-  --nova-border-color: rgba(111, 171, 212, 0.22);
-  --nova-glass-nav-bg: linear-gradient(145deg, rgba(19, 49, 74, 0.94), rgba(7, 21, 37, 0.97));
-  --nova-glass-nav-border: rgba(111, 186, 229, 0.24);
-  --nova-glass-nav-highlight: rgba(225, 243, 255, 0.09);
+  --nova-text-muted: #a8a29e;
+  --nova-glass-nav-bg: linear-gradient(145deg, rgba(41, 37, 36, 0.94), rgba(12, 10, 9, 0.97));
+  --nova-glass-nav-border: rgba(225, 29, 72, 0.22);
+  --nova-glass-nav-highlight: rgba(255, 255, 255, 0.06);
 }
 
 html[data-theme='dark'] body {
   background-color: var(--nova-canvas);
   background-image:
-    radial-gradient(ellipse at 12% -8%, rgba(38, 124, 174, 0.23), transparent 42%),
-    radial-gradient(ellipse at 98% 34%, rgba(33, 91, 132, 0.12), transparent 38%),
+    radial-gradient(ellipse at 12% -8%, rgba(136, 19, 55, 0.12), transparent 42%),
+    radial-gradient(ellipse at 98% 34%, rgba(120, 53, 65, 0.07), transparent 38%),
     linear-gradient(180deg, #1c1917 0%, #0c0a09 56%, #090706 100%);
 }
 
-/* Chat surfaces inherit the user's selected accent preset from the root.
-   Keep the navy default in :root; do not hard-code it over saved choices. */
-
 html[data-theme='dark'] :where(button:not(:disabled), [role='button']:not([aria-disabled='true'])):focus-visible {
-  outline-color: #fb7185;
-  box-shadow: 0 0 0 4px rgba(70, 161, 210, 0.2);
+  outline-color: #fda4af;
+  box-shadow: 0 0 0 4px rgba(136, 19, 55, 0.22);
 }
 
 @media (prefers-reduced-motion: no-preference) {
   html[data-theme='dark'] :where(button:not(:disabled), [role='button']:not([aria-disabled='true'])):not([data-no-press]) {
     transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease, filter 180ms ease, scale 150ms var(--nova-ease-out);
   }
-}
-
-html[data-theme='light'] {
-  --nova-accent-color: #326c70;
-  --nova-accent-text: #28585b;
-  --nova-accent-gradient-from: #244e58;
-  --nova-accent-gradient-to: #4f8580;
-  --nova-action-color: #c66b34;
 }
 
 html[data-theme='dark'] .nova-glass-nav {
@@ -819,78 +801,45 @@ html[data-theme='dark'] .nova-glass-nav {
 
 .nova-glass-surface {
   background:
-    linear-gradient(118deg, rgba(132, 199, 235, 0.075), transparent 52%),
-    linear-gradient(155deg, rgba(18, 45, 69, 0.96), rgba(7, 22, 39, 0.97));
-  border: 1px solid rgba(105, 174, 216, 0.23);
-  box-shadow:
-    0 12px 32px rgba(0, 0, 0, 0.32),
-    inset 0 1px 0 rgba(225, 243, 255, 0.075),
-    inset 0 -1px 0 rgba(45, 112, 157, 0.13);
+    linear-gradient(118deg, rgba(255, 255, 255, 0.035), transparent 52%),
+    linear-gradient(155deg, rgba(41, 37, 36, 0.96), rgba(28, 25, 23, 0.97));
+  border: 1px solid rgba(245, 245, 244, 0.1);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.055);
   -webkit-backdrop-filter: blur(24px) saturate(124%);
   backdrop-filter: blur(24px) saturate(124%);
 }
 
 html[data-theme='light'] .nova-glass-surface {
-  background:
-    linear-gradient(118deg, rgba(255, 255, 255, 0.72), transparent 58%),
-    rgba(250, 248, 242, 0.94);
-  border-color: rgba(115, 73, 86, 0.13);
-  box-shadow:
-    0 8px 22px rgba(36, 28, 32, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.8);
-}
-
-html[data-theme='dark'] .nova-glass-surface {
-  border-color: rgba(105, 174, 216, 0.25);
-  box-shadow:
-    0 12px 34px rgba(0, 0, 0, 0.35),
-    inset 0 1px 0 rgba(225, 243, 255, 0.08),
-    inset 0 -1px 0 rgba(45, 112, 157, 0.13);
-}
-
-html[data-theme='dark'] [data-testid='chats-search-bar'] {
-  box-shadow:
-    inset 0 1px 0 rgba(225, 243, 255, 0.055),
-    0 8px 24px rgba(0, 0, 0, 0.22) !important;
+  background: linear-gradient(118deg, rgba(255, 255, 255, 0.78), transparent 58%), rgba(250, 250, 249, 0.96);
+  border-color: rgba(68, 64, 60, 0.12);
+  box-shadow: 0 8px 22px rgba(36, 28, 32, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.88);
 }
 
 html[data-theme='dark'] .nova-chat-list-row {
-  border-color: rgba(105, 174, 216, 0.19);
-  box-shadow:
-    0 8px 24px rgba(0, 0, 0, 0.21),
-    inset 0 1px 0 rgba(225, 243, 255, 0.03);
+  border-color: rgba(245, 245, 244, 0.1);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.21), inset 0 1px 0 rgba(255, 255, 255, 0.025);
 }
 
 html[data-theme='dark'] .nova-chat-list-row:hover {
-  border-color: rgba(105, 183, 226, 0.36);
-  box-shadow:
-    0 12px 30px rgba(0, 0, 0, 0.27),
-    0 0 0 1px rgba(48, 133, 183, 0.13),
-    inset 0 1px 0 rgba(225, 243, 255, 0.055);
+  border-color: rgba(190, 24, 93, 0.34);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.27), 0 0 0 1px rgba(136, 19, 55, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.045);
 }
 
 html[data-theme='dark'] .nova-message-bubble-in {
-  background:
-    linear-gradient(120deg, rgba(139, 204, 238, 0.045), transparent 58%),
-    linear-gradient(145deg, #142e46, #0e2237);
-  border: 1px solid rgba(105, 174, 216, 0.2);
-  box-shadow:
-    0 8px 24px rgba(0, 0, 0, 0.22),
-    inset 0 1px 0 rgba(225, 243, 255, 0.045);
+  background: linear-gradient(120deg, rgba(255, 255, 255, 0.025), transparent 58%), linear-gradient(145deg, #292524, #1c1917);
+  border: 1px solid rgba(245, 245, 244, 0.1);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.035);
 }
 
 html[data-theme='dark'] .nova-message-bubble-out {
-  background: linear-gradient(145deg, #287da8, #174c70);
-  border: 1px solid rgba(135, 207, 244, 0.23);
-  box-shadow:
-    0 10px 26px rgba(12, 76, 114, 0.32),
-    inset 0 1px 0 rgba(235, 249, 255, 0.15),
-    inset 0 -1px 0 rgba(6, 38, 61, 0.2);
+  background: linear-gradient(145deg, #9f1239, #881337);
+  border: 1px solid rgba(253, 164, 175, 0.2);
+  box-shadow: 0 10px 26px rgba(76, 5, 25, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
 html[data-theme='dark'] .nova-chat-composer {
-  background: linear-gradient(180deg, rgba(13, 31, 50, 0.88), rgba(6, 17, 31, 0.98));
-  border-top-color: rgba(105, 174, 216, 0.2);
+  background: linear-gradient(180deg, rgba(28, 25, 23, 0.9), rgba(12, 10, 9, 0.98));
+  border-top-color: rgba(245, 245, 244, 0.1);
   box-shadow: 0 -12px 30px rgba(0, 0, 0, 0.2);
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
@@ -900,18 +849,15 @@ html[data-theme='dark'] .nova-chat-composer {
 }
 
 html[data-theme='dark'] .nova-chat-input {
-  background: linear-gradient(145deg, rgba(19, 43, 66, 0.98), rgba(11, 29, 47, 0.99));
-  border-color: rgba(105, 174, 216, 0.23);
-  box-shadow: inset 0 1px 0 rgba(225, 243, 255, 0.045), 0 5px 18px rgba(0, 0, 0, 0.2);
+  background: linear-gradient(145deg, rgba(41, 37, 36, 0.98), rgba(28, 25, 23, 0.99));
+  border-color: rgba(245, 245, 244, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 5px 18px rgba(0, 0, 0, 0.2);
   min-height: 46px;
 }
 
 html[data-theme='dark'] .nova-chat-input:focus-within {
-  border-color: rgba(119, 198, 238, 0.68);
-  box-shadow:
-    0 0 0 3px rgba(136, 19, 55, 0.17),
-    0 8px 24px rgba(0, 0, 0, 0.24),
-    inset 0 1px 0 rgba(225, 243, 255, 0.05);
+  border-color: rgba(190, 24, 93, 0.68);
+  box-shadow: 0 0 0 3px rgba(136, 19, 55, 0.17), 0 8px 24px rgba(0, 0, 0, 0.24);
 }
 
 html[data-theme='dark'] .nova-message-bubble-in,
@@ -919,56 +865,43 @@ html[data-theme='dark'] .nova-message-bubble-out {
   border-radius: 20px;
 }
 
-html[data-theme='dark'] :where(button:not(:disabled), [role='button']:not([aria-disabled='true'])):focus-visible {
-  outline-color: #fb7185;
-  box-shadow: 0 0 0 4px rgba(136, 19, 55, 0.22);
-}
-
 @media (prefers-reduced-motion: no-preference) {
   html[data-theme='dark'] .nova-chat-list-row,
   .nova-message-bubble-in,
   .nova-message-bubble-out,
   .nova-chat-input {
-    transition:
-      background-color 180ms var(--nova-ease-out),
-      border-color 180ms var(--nova-ease-out),
-      box-shadow 180ms var(--nova-ease-out),
-      transform 180ms var(--nova-ease-out);
+    transition: background-color 180ms var(--nova-ease-out), border-color 180ms var(--nova-ease-out), box-shadow 180ms var(--nova-ease-out), transform 180ms var(--nova-ease-out);
   }
 }
 
-html[data-theme='dark'] .nova-chat-input {
-  min-height: 46px;
-}
+html[data-theme='dark'] .nova-chat-input { min-height: 46px; }
 
 @media (max-width: 420px) {
-  html[data-theme='dark'] .nova-chat-composer {
-    padding-top: 0.45rem;
-  }
+  html[data-theme='dark'] .nova-chat-composer { padding-top: 0.45rem; }
 }
 
 :root {
   --nova-field-bg: rgba(255, 255, 255, 0.035);
   --nova-field-bg-hover: rgba(255, 255, 255, 0.055);
-  --nova-field-border: rgba(105, 174, 216, 0.2);
-  --nova-field-border-focus: rgba(119, 198, 238, 0.68);
-  --nova-field-placeholder: var(--nova-text-muted, #8796a3);
+  --nova-field-border: rgba(245, 245, 244, 0.14);
+  --nova-field-border-focus: rgba(190, 24, 93, 0.68);
+  --nova-field-placeholder: var(--nova-text-muted, #a8a29e);
   --nova-field-focus-ring: rgba(136, 19, 55, 0.14);
 }
 html[data-theme='light'] {
   --nova-field-bg: rgba(255, 255, 255, 0.72);
   --nova-field-bg-hover: #ffffff;
-  --nova-field-border: rgba(44, 77, 104, 0.18);
-  --nova-field-border-focus: rgba(32, 91, 125, 0.58);
+  --nova-field-border: rgba(68, 64, 60, 0.16);
+  --nova-field-border-focus: rgba(136, 19, 55, 0.58);
   --nova-field-placeholder: rgba(15, 23, 42, 0.48);
-  --nova-field-focus-ring: rgba(32, 91, 125, 0.1);
+  --nova-field-focus-ring: rgba(136, 19, 55, 0.1);
 }
 html[data-theme='dark'] {
-  --nova-field-bg: rgba(11, 29, 47, 0.9);
-  --nova-field-bg-hover: rgba(19, 43, 66, 0.96);
-  --nova-field-border: rgba(105, 174, 216, 0.2);
-  --nova-field-border-focus: rgba(119, 198, 238, 0.68);
-  --nova-field-placeholder: #88a3ba;
+  --nova-field-bg: rgba(41, 37, 36, 0.92);
+  --nova-field-bg-hover: #3f3f46;
+  --nova-field-border: rgba(245, 245, 244, 0.14);
+  --nova-field-border-focus: rgba(190, 24, 93, 0.68);
+  --nova-field-placeholder: #a8a29e;
   --nova-field-focus-ring: rgba(136, 19, 55, 0.16);
 }
 
@@ -993,29 +926,29 @@ html[data-theme='dark'] {
   filter: saturate(0.45);
 }
 
-/* Unified input system: navy surfaces, quiet blue borders and a clear focus state. */
+/* Unified input system: warm graphite surfaces and burgundy focus state. */
 :root {
   --nova-field-bg: rgba(255, 255, 255, 0.035);
   --nova-field-bg-hover: rgba(255, 255, 255, 0.055);
-  --nova-field-border: rgba(105, 174, 216, 0.2);
-  --nova-field-border-focus: rgba(119, 198, 238, 0.68);
-  --nova-field-placeholder: var(--nova-text-muted, #8796a3);
+  --nova-field-border: rgba(245, 245, 244, 0.14);
+  --nova-field-border-focus: rgba(190, 24, 93, 0.68);
+  --nova-field-placeholder: var(--nova-text-muted, #a8a29e);
   --nova-field-focus-ring: rgba(136, 19, 55, 0.14);
 }
 html[data-theme='light'] {
   --nova-field-bg: rgba(255, 255, 255, 0.72);
   --nova-field-bg-hover: #ffffff;
-  --nova-field-border: rgba(44, 77, 104, 0.18);
-  --nova-field-border-focus: rgba(32, 91, 125, 0.58);
+  --nova-field-border: rgba(68, 64, 60, 0.16);
+  --nova-field-border-focus: rgba(136, 19, 55, 0.58);
   --nova-field-placeholder: rgba(15, 23, 42, 0.48);
-  --nova-field-focus-ring: rgba(32, 91, 125, 0.1);
+  --nova-field-focus-ring: rgba(136, 19, 55, 0.1);
 }
 html[data-theme='dark'] {
-  --nova-field-bg: rgba(11, 29, 47, 0.9);
-  --nova-field-bg-hover: rgba(19, 43, 66, 0.96);
-  --nova-field-border: rgba(105, 174, 216, 0.2);
-  --nova-field-border-focus: rgba(119, 198, 238, 0.68);
-  --nova-field-placeholder: #88a3ba;
+  --nova-field-bg: rgba(41, 37, 36, 0.92);
+  --nova-field-bg-hover: #3f3f46;
+  --nova-field-border: rgba(245, 245, 244, 0.14);
+  --nova-field-border-focus: rgba(190, 24, 93, 0.68);
+  --nova-field-placeholder: #a8a29e;
   --nova-field-focus-ring: rgba(136, 19, 55, 0.16);
 }
 input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='search']):not([data-inline-focus]),
