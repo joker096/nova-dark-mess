@@ -3,6 +3,7 @@ import { POST_REACTIONS, MONTHS, HEADER_AUTO_COLLAPSE_OFFSET, HEADER_SCROLL_DELT
 import { StatCard } from './channel/StatCard';
 import { ChannelDateScrubber } from './channel/ChannelDateScrubber';
 import { ChannelToast } from './channel/ChannelToast';
+import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import {
   ArrowLeft,
   Search,
@@ -378,6 +379,8 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
   const [showJumpToLatest, setShowJumpToLatest] = useState(false);
   const [statsPanelOpen, setStatsPanelOpen] = useState(false);
   const [adminsPanelOpen, setAdminsPanelOpen] = useState(false);
+  const statsDialogRef = useFocusTrap<HTMLDivElement>(statsPanelOpen, () => setStatsPanelOpen(false));
+  const adminsDialogRef = useFocusTrap<HTMLDivElement>(adminsPanelOpen, () => setAdminsPanelOpen(false));
   const [statsPeriod, setStatsPeriod] = useState<'7d' | '30d' | 'all'>('30d');
 
   // A deep link can point at one post's comments; jump to its day and open it.
@@ -2226,7 +2229,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
       {/* Channel Statistics Panel */}
       {statsPanelOpen && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => setStatsPanelOpen(false)}>
-          <div role="dialog" aria-modal="true" aria-labelledby="channel-statistics-title" className="w-full max-w-3xl max-h-[85vh] max-h-[calc(100dvh-2rem)] min-h-0 overflow-y-auto overscroll-contain bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded-3xl shadow-[var(--shadow-2)] p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
+          <div ref={statsDialogRef} role="dialog" aria-modal="true" aria-labelledby="channel-statistics-title" className="w-full max-w-3xl max-h-[85vh] max-h-[calc(100dvh-2rem)] min-h-0 overflow-y-auto overscroll-contain bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded-3xl shadow-[var(--shadow-2)] p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <h2 id="channel-statistics-title" className="font-semibold text-[var(--text-primary)] text-lg">{t('channel.statistics', 'Statistics')}</h2>
               <button onClick={() => setStatsPanelOpen(false)} aria-label={t('common.close')} className="w-11 h-11 shrink-0 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition">
@@ -2400,7 +2403,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
       {/* Admin Management Panel */}
       {adminsPanelOpen && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => setAdminsPanelOpen(false)}>
-          <div role="dialog" aria-modal="true" aria-labelledby="channel-admins-title" className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded-3xl shadow-[var(--shadow-2)] p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
+          <div ref={adminsDialogRef} role="dialog" aria-modal="true" aria-labelledby="channel-admins-title" className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded-3xl shadow-[var(--shadow-2)] p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <h2 id="channel-admins-title" className="font-semibold text-[var(--text-primary)] text-lg">{t('channel.manageAdmins', 'Manage admins')}</h2>
               <button onClick={() => setAdminsPanelOpen(false)} aria-label={t('common.close')} className="w-11 h-11 shrink-0 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition">
