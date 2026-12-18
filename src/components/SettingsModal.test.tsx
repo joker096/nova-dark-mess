@@ -336,6 +336,9 @@ describe('SettingsModal', () => {
     const slider = screen.getByRole('slider', { name: 'settings.fontSize' });
 
     expect(slider).toHaveValue('100');
+    expect(slider).toHaveAttribute('min', '85');
+    expect(slider).toHaveAttribute('max', '150');
+    expect(slider).toHaveAttribute('step', '5');
     fireEvent.change(slider, { target: { value: '125' } });
 
     expect(localStorage.getItem('nova_font_scale')).toBe('125');

@@ -255,7 +255,7 @@
 | Criterion | Nova Dark | Telegram | WhatsApp | Signal | Discord | Threema | iMessage |
 |-----------|-----------|----------|----------|--------|---------|---------|----------|
 | **Color contrast (AA)** | ✅ Audit passes | ✅ Good | ✅ Good | ✅ Good | ✅ Good | ✅ Good | ✅ Excellent |
-| **Text scaling** | ✅ 4 sizes + system | ✅ System + app | ✅ System + app | ✅ System + app | ✅ System + app | ✅ System + app | ✅ System |
+| **Text scaling** | ✅ 3 presets + adjustable 85–150% app scale | ✅ System + app | ✅ System + app | ✅ System + app | ✅ System + app | ✅ System + app | ✅ System |
 | **VoiceOver/TalkBack** | 🟡 Partial — web chat list landmarks; device testing pending | ✅ Excellent | ✅ Excellent | ✅ Excellent | ✅ Good | 🟡 Basic | ✅ Excellent |
 | **Keyboard navigation** | 🟡 Focus traps + focusable message list | ❌ Web only | ❌ Web only | ❌ Web only | ✅ Excellent | ❌ Web only | ❌ Native |
 | **Focus indicators** | ✅ Visible | ✅ Visible | ✅ Visible | ✅ Visible | ✅ Visible | ✅ Visible | ✅ Visible |
@@ -267,9 +267,11 @@ Implemented 2026-12-17: `prefers-reduced-motion: reduce` shortens transitions, l
 
 Implemented 2026-12-17: `VirtualizedList` exposes a localized `role="list"` landmark, a keyboard-focusable scroll container, and `role="listitem"` rows with `aria-posinset` / `aria-setsize`. This preserves windowing without adding noisy live announcements on scroll. Component accessibility tests and Android E2E pass; real TalkBack / VoiceOver device verification remains open.
 
+Implemented 2026-12-17: Settings provides three named font presets plus a persistent app-level text scale from 85% to 150% in 5% steps. The scale is applied to the root font size and fixed-pixel utility classes. This is an in-app control, not proof of native Android font-scale or iOS Dynamic Type propagation.
+
 **🔴 Gaps in Nova:**
 - **VoiceOver/TalkBack device verification** — web chat timeline now exposes a labelled, focusable list with logical row positions; verify actual navigation and message announcements with screen readers before closing this gap
-- **No dynamic type** — only 4 fixed sizes, not system slider
+- **OS text-size integration** — verify Android system font scaling and iOS Dynamic Type propagation through their WebViews, including layout and control clipping.
 
 ---
 
