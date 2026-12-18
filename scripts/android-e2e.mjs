@@ -2353,6 +2353,62 @@ async function main() {
         );
       }
       log(`narrow in-chat search uses real Android display viewport: ${JSON.stringify(actualSearchViewport)}`);
+
+      // Verify the empty composer placeholder itself at the real 320dp display
+      // width. Earlier coverage only checked the composer at the default width.
+      const narrowComposer = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const visible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find(visible);
+          const input = screen && Array.from(screen.querySelectorAll('[data-testid="chat-message-input"]')).find(visible);
+          if (!(input instanceof HTMLTextAreaElement) || input.value !== '') return null;
+          const style = getComputedStyle(input);
+          const canvas = document.createElement('canvas');
+          const context = canvas.getContext('2d');
+          if (!context) return null;
+          context.font = style.font;
+          const placeholder = input.getAttribute('placeholder') || '';
+          const textWidth = context.measureText(placeholder).width;
+          const padding = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+          const rect = input.getBoundingClientRect();
+          return {
+            placeholder,
+            viewportWidth: document.documentElement.clientWidth,
+            inputWidth: Math.round(rect.width * 100) / 100,
+            clientWidth: input.clientWidth,
+            scrollWidth: input.scrollWidth,
+            textWidth: Math.round(textWidth * 100) / 100,
+            horizontalPadding: Math.round(padding * 100) / 100,
+            availableTextWidth: Math.round((input.clientWidth - padding) * 100) / 100,
+            font: style.font,
+          };
+        })()`,
+      );
+      if (
+        !narrowComposer ||
+        !narrowComposer.placeholder ||
+        narrowComposer.viewportWidth !== narrowSearchDisplay.expectedCssWidth ||
+        narrowComposer.availableTextWidth + 1 < narrowComposer.textWidth ||
+        narrowComposer.scrollWidth > narrowComposer.clientWidth + 1
+      ) {
+        fail(`Empty message composer placeholder is clipped at 320dp: ${JSON.stringify(narrowComposer)}`);
+      }
+      await captureScreen(
+        targets.webSocketDebuggerUrl,
+        'android-e2e-composer-placeholder-320.png',
+        'Empty message composer placeholder at 320dp',
+      );
+      log(`320dp empty composer placeholder fully fits without reducing font size: ${JSON.stringify(narrowComposer)}`);
+
       await cdpCommand(targets.webSocketDebuggerUrl, 'Emulation.setTouchEmulationEnabled', { enabled: true });
     await clickTestId('chat-search-open');
     await waitForTestId('chat-search-input', 'in-chat search input at 320px');
