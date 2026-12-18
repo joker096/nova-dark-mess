@@ -96,7 +96,15 @@ final class DynamicTypePlugin: Plugin {
       webview.evaluateJavaScript(script) { _, error in
         if let error {
           NSLog("[Nova Dynamic Type] Could not update the trusted WebView: %@", error.localizedDescription)
+          return
         }
+        #if DEBUG
+        NSLog(
+          "[Nova Dynamic Type] applied category=%@ factor=%.4f",
+          category.rawValue,
+          Double(factor)
+        )
+        #endif
       }
     }
   }

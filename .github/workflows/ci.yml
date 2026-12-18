@@ -219,8 +219,53 @@ jobs:
           xcrun simctl boot "$DEVICE_UDID" 2>/dev/null || true
           xcrun simctl bootstatus "$DEVICE_UDID" -b
           xcrun simctl install "$DEVICE_UDID" "$APP_PATH"
-          xcrun simctl launch "$DEVICE_UDID" "$BUNDLE_ID"
-          mkdir -p artifacts/ios-simulator
+          mkdir -p artifacts/ios-simulator/dynamic-type
+
+          # Keep the runner's initial text size and always restore it, even if
+          # the app launch, screenshot, or assertion below fails.
+          ORIGINAL_CONTENT_SIZE="$(xcrun simctl ui "$DEVICE_UDID" content_size)"
+          case "$ORIGINAL_CONTENT_SIZE" in
+            extra-small|small|medium|large|extra-large|extra-extra-large|extra-extra-extra-large|accessibility-medium|accessibility-large|accessibility-extra-large|accessibility-extra-extra-large|accessibility-extra-extra-extra-large) ;;
+            *)
+              echo "Unexpected original Simulator content size: $ORIGINAL_CONTENT_SIZE" >&2
+              exit 1
+              ;;
+          esac
+          restore_content_size() {
+            xcrun simctl ui "$DEVICE_UDID" content_size "$ORIGINAL_CONTENT_SIZE" || true
+          }
+          trap restore_content_size EXIT
+
+          # Exercise a normal size, a large standard size, and the largest
+          # Accessibility size against the real app WebView.
+          for CATEGORY in large extra-extra-extra-large accessibility-extra-extra-extra-large; do
+            echo "Testing iOS Dynamic Type category: $CATEGORY"
+            xcrun simctl ui "$DEVICE_UDID" content_size "$CATEGORY"
+            xcrun simctl terminate "$DEVICE_UDID" "$BUNDLE_ID" >/dev/null 2>&1 || true
+            xcrun simctl launch "$DEVICE_UDID" "$BUNDLE_ID"
+            sleep 5
+            xcrun simctl io "$DEVICE_UDID" screenshot "artifacts/ios-simulator/dynamic-type/$CATEGORY.png"
+          done
+
+          # Confirm the native plugin successfully evaluated its CSS update
+          # for all three launched categories, rather than merely taking photos.
+          APPLIED_LOG=""
+          for ATTEMPT in $(seq 1 20); do
+            APPLIED_LOG="$(xcrun simctl spawn "$DEVICE_UDID" log show --last 5m --style compact --predicate 'eventMessage CONTAINS "[Nova Dynamic Type] applied"' 2>/dev/null || true)"
+            APPLIED_COUNT="$(printf '%s\n' "$APPLIED_LOG" | grep -c '\[Nova Dynamic Type\] applied' || true)"
+            if [[ "$APPLIED_COUNT" -ge 3 ]]; then
+              break
+            fi
+            sleep 1
+          done
+          printf '%s\n' "$APPLIED_LOG" | tee artifacts/ios-simulator/dynamic-type/native-application.log
+          APPLIED_COUNT="$(printf '%s\n' "$APPLIED_LOG" | grep -c '\[Nova Dynamic Type\] applied' || true)"
+          if [[ "$APPLIED_COUNT" -lt 3 ]]; then
+            echo "Native Dynamic Type did not report successful WebView updates for all categories (found $APPLIED_COUNT)." >&2
+            exit 1
+          fi
+
+          # Leave a launch screenshot at the top level as the primary preview.
           xcrun simctl io "$DEVICE_UDID" screenshot artifacts/ios-simulator/launch.png
           ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" artifacts/ios-simulator/unsigned-simulator-app.zip
           shasum -a 256 artifacts/ios-simulator/unsigned-simulator-app.zip
