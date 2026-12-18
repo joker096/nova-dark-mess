@@ -540,6 +540,26 @@ describe('ChatsScreen - one-handed FAB side', () => {
   });
 });
 
+describe('ChatsScreen - mobile quick actions accessibility', () => {
+  it('traps focus in Quick Actions and returns focus to the FAB on Escape', () => {
+    renderChats();
+    const fabButton = screen.getByRole('button', { name: 'chats.newAction' });
+    fabButton.focus();
+    fireEvent.click(fabButton);
+
+    const dialog = screen.getByRole('dialog', { name: 'Quick Actions' });
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(fabButton).toHaveAttribute('aria-expanded', 'true');
+    expect(dialog.contains(document.activeElement)).toBe(true);
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    expect(screen.queryByRole('dialog', { name: 'Quick Actions' })).toBeNull();
+    expect(fabButton).toHaveAttribute('aria-expanded', 'false');
+    expect(fabButton).toHaveFocus();
+  });
+});
+
 describe('ChatsScreen - accessible mobile touch targets', () => {
   it('keeps header actions at least 44px and exposes the search keyboard shortcut', () => {
     renderChats();
