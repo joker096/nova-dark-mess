@@ -93,6 +93,9 @@ describe('VideoCallOverlay visual snapshot', () => {
       />,
     );
     const img = await findAvatar('Katie Rogers');
+    const callDialog = screen.getByRole('dialog');
+    expect(callDialog.getAttribute('aria-modal')).toBe('true');
+    expect(callDialog.contains(document.activeElement)).toBe(true);
     const overlay = findAncestor(img, ['bg-[var(--nova-canvas)]']);
     expect(overlay).toBeTruthy();
     expect(overlay!.className).toContain('animate-in');
