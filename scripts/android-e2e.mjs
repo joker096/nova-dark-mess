@@ -687,6 +687,9 @@ async function main() {
           };
           const control = Array.from(document.querySelectorAll('[data-testid="${testId}"]')).find(isVisible);
           if (!control || control.disabled) return null;
+          // Mobile dialogs may place primary actions below the fold. Scroll the
+          // nearest scrollable ancestor before checking the actual touch point.
+          control.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
           const rect = control.getBoundingClientRect();
           const x = rect.left + rect.width / 2;
           const y = rect.top + rect.height / 2;
