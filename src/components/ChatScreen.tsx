@@ -5640,7 +5640,7 @@ const longPressTimerRef = useRef<number | null>(null);
               placeholder={replyingTo ? t('chat.replyingToName', { name: replyingTo.senderId === 'me' ? t('common.you') : profile.name }) : t('chat.typeMessage')}
               data-testid="chat-message-input"
               data-inline-focus
-              className="w-full max-h-36 resize-none overflow-y-hidden bg-transparent text-sm leading-5 text-[color:var(--nova-text-primary)] placeholder-[color:var(--nova-text-muted)] focus:outline-none py-1 min-w-0"
+              className="flex-1 w-0 max-h-36 resize-none overflow-y-hidden bg-transparent text-sm leading-5 text-[color:var(--nova-text-primary)] placeholder-[color:var(--nova-text-muted)] focus:outline-none py-1 min-w-0"
             />
             {commandMenuOpen && botCommands?.length && (
               <CommandMenu
