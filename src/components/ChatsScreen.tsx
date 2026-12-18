@@ -424,6 +424,11 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
   }, [showGettingStartedOnMount]);
   const closeNewChatModal = useCallback(() => setNewChatModalOpen(false), []);
   const newChatDialogRef = useFocusTrap<HTMLDivElement>(newChatModalOpen, closeNewChatModal);
+  const closeHiddenPinPrompt = useCallback(() => {
+    setPinPromptOpen(false);
+    setPinValue('');
+  }, []);
+  const hiddenPinDialogRef = useFocusTrap<HTMLDivElement>(pinPromptOpen, closeHiddenPinPrompt);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const folderTabsRef = useWheelScroll();
   const quickSearchChipsRef = useWheelScroll();
@@ -2084,12 +2089,12 @@ onClick={() => {
       />
 
       {pinPromptOpen && (
-        <div role="dialog" aria-modal="true" aria-label={t('chats.hidden_hiddenOpen', { defaultValue: 'Hidden chats' })} className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-4">
+        <div ref={hiddenPinDialogRef} role="dialog" aria-modal="true" aria-label={t('chats.hidden_hiddenOpen', { defaultValue: 'Hidden chats' })} aria-describedby="hidden-chats-pin-prompt" className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-4">
           <form
             onSubmit={(e) => { e.preventDefault(); void submitHiddenPin(); }}
             className="w-full max-w-xs rounded-3xl border border-[var(--border)] bg-[var(--bg-app)] p-5"
           >
-            <p className="mb-3 text-sm text-[var(--text-primary)]">{t('chats.hidden_pinPrompt', { defaultValue: 'Enter your PIN to show hidden chats' })}</p>
+            <p id="hidden-chats-pin-prompt" className="mb-3 text-sm text-[var(--text-primary)]">{t('chats.hidden_pinPrompt', { defaultValue: 'Enter your PIN to show hidden chats' })}</p>
             <input
               autoFocus
               type="password"
@@ -2102,7 +2107,7 @@ onClick={() => {
             />
             {pinError && <p role="alert" className="mt-2 text-xs text-red-400">{t('chats.hidden_pinWrong', { defaultValue: 'Wrong PIN' })}</p>}
             <div className="mt-4 flex justify-end gap-2">
-              <button type="button" onClick={() => { setPinPromptOpen(false); setPinValue(''); }} className="px-3 py-2 text-sm text-[var(--text-secondary)]">{t('chats.hidden_cancel', { defaultValue: 'Cancel' })}</button>
+              <button type="button" onClick={closeHiddenPinPrompt} className="px-3 py-2 text-sm text-[var(--text-secondary)]">{t('chats.hidden_cancel', { defaultValue: 'Cancel' })}</button>
               <button type="submit" disabled={pinChecking || !pinValue} className="min-h-11 rounded-xl bg-[var(--nova-accent-color)] px-4 py-2 text-sm text-white disabled:opacity-50">{t('chats.hidden_show', { defaultValue: 'Show' })}</button>
             </div>
           </form>
