@@ -1354,7 +1354,7 @@ async function main() {
     try {
       const maxAppScaleResult = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
-        `(() => {
+        `(async () => {
           const slider = document.querySelector('[data-testid="settings-font-scale"]');
           if (!(slider instanceof HTMLInputElement)) return { error: 'font scale slider not found' };
           const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
@@ -1362,6 +1362,7 @@ async function main() {
           setter.call(slider, '150');
           slider.dispatchEvent(new Event('input', { bubbles: true }));
           slider.dispatchEvent(new Event('change', { bubbles: true }));
+          await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
           return {
             sliderValue: slider.value,
             stored: localStorage.getItem('nova_font_scale'),
