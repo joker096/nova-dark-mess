@@ -1435,6 +1435,36 @@ async function main() {
             dialogScrollWidth: dialog?.scrollWidth,
             settingsContentClientWidth: settingsContent?.clientWidth,
             settingsContentScrollWidth: settingsContent?.scrollWidth,
+            settingsContentRect: (() => {
+              const rect = settingsContent?.getBoundingClientRect();
+              return rect ? { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom } : null;
+            })(),
+            overflowCandidates: settingsContent instanceof HTMLElement
+              ? Array.from(settingsContent.querySelectorAll('*')).filter((element) => element instanceof HTMLElement).map((element) => {
+                  const rect = element.getBoundingClientRect();
+                  const parentRect = settingsContent.getBoundingClientRect();
+                  const style = getComputedStyle(element);
+                  return {
+                    tag: element.tagName.toLowerCase(),
+                    id: element.id || null,
+                    testId: element.getAttribute('data-testid'),
+                    className: String(element.className || '').slice(0, 180),
+                    text: (element.textContent || '').replace(/\\s+/g, ' ').trim().slice(0, 72),
+                    clientWidth: element.clientWidth,
+                    scrollWidth: element.scrollWidth,
+                    left: Math.round(rect.left * 10) / 10,
+                    right: Math.round(rect.right * 10) / 10,
+                    parentRight: Math.round(parentRect.right * 10) / 10,
+                    overflowX: style.overflowX,
+                    whiteSpace: style.whiteSpace,
+                    minWidth: style.minWidth,
+                  };
+                }).filter((item) => item.clientWidth > 0 && (
+                  item.scrollWidth > item.clientWidth + 2 ||
+                  item.right > (settingsContent.getBoundingClientRect().right + 2) ||
+                  item.left < (settingsContent.getBoundingClientRect().left - 2)
+                )).sort((a, b) => Math.max(b.scrollWidth - b.clientWidth, b.right - b.parentRight) - Math.max(a.scrollWidth - a.clientWidth, a.right - a.parentRight)).slice(0, 25)
+              : [],
             viewportClientWidth: document.documentElement.clientWidth,
             viewportScrollWidth: document.documentElement.scrollWidth,
             visibleNavTargetHeights: Array.from(document.querySelectorAll('[data-testid="chats-mobile-nav"] button'))
@@ -1452,6 +1482,11 @@ async function main() {
               }).map((button) => button.getBoundingClientRect().height),
           };
         })()`,
+      );
+      await captureScreen(
+        targets.webSocketDebuggerUrl,
+        'android-e2e-system-font-scale-overflow.png',
+        'Settings with Android system font scale 130% and app scale 150%',
       );
       if (
         Math.abs(Number(nativeFontScaleResult?.systemScale) - 1.3) >= 0.01 ||
