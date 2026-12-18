@@ -253,6 +253,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [fileManifest, setFileManifest] = useState<BotManifest | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const seedPhraseDialogRef = useFocusTrap<HTMLDivElement>(
+    showSeedPhraseModal && Boolean(identity),
+    () => setShowSeedPhraseModal(false),
+  );
+  const blockedUsersDialogRef = useFocusTrap<HTMLDivElement>(blockedUsersOpen, () => setBlockedUsersOpen(false));
+  const devRegistryDialogRef = useFocusTrap<HTMLDivElement>(devRegistryOpen, () => setDevRegistryOpen(false));
+  const installFromFileDialogRef = useFocusTrap<HTMLDivElement>(installFromFile, () => setInstallFromFile(false));
   const toastTimer = useRef<number | null>(null);
 
   const showToast = useCallback((message: string) => {
@@ -2713,9 +2720,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           onClick={(e) => e.stopPropagation()}
           className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
         >
-          <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md max-h-[calc(100dvh-2rem)] min-h-0 shadow-2xl flex flex-col overflow-hidden">
+          <div
+            ref={seedPhraseDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="settings-seed-phrase-title"
+            tabIndex={-1}
+            className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md max-h-[calc(100dvh-2rem)] min-h-0 shadow-2xl flex flex-col overflow-hidden"
+          >
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
-              <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('settings.showSeedPhrase')}</h3>
+              <h3 id="settings-seed-phrase-title" className="font-bold text-sm text-[var(--nova-text-primary)]">{t('settings.showSeedPhrase')}</h3>
               <button
                 onClick={() => setShowSeedPhraseModal(false)}
                 className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
@@ -2767,9 +2781,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           onClick={(e) => e.stopPropagation()}
           className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
         >
-          <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md max-h-[calc(100dvh-2rem)] min-h-0 shadow-2xl flex flex-col overflow-hidden">
+          <div
+            ref={blockedUsersDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="settings-blocked-users-title"
+            tabIndex={-1}
+            className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md max-h-[calc(100dvh-2rem)] min-h-0 shadow-2xl flex flex-col overflow-hidden"
+          >
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
-              <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('settings.blockedUsers')}</h3>
+              <h3 id="settings-blocked-users-title" className="font-bold text-sm text-[var(--nova-text-primary)]">{t('settings.blockedUsers')}</h3>
               <button
                 onClick={() => setBlockedUsersOpen(false)}
                 className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
@@ -3159,9 +3180,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           onClick={(e) => e.stopPropagation()}
           className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
         >
-          <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md max-h-[calc(100dvh-2rem)] min-h-0 shadow-2xl flex flex-col overflow-hidden">
+          <div
+            ref={devRegistryDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="settings-bot-developer-title"
+            tabIndex={-1}
+            className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md max-h-[calc(100dvh-2rem)] min-h-0 shadow-2xl flex flex-col overflow-hidden"
+          >
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
-              <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('bot.devRegistryTitle', { defaultValue: 'Developer registry' })}</h3>
+              <h3 id="settings-bot-developer-title" className="font-bold text-sm text-[var(--nova-text-primary)]">{t('bot.devRegistryTitle', { defaultValue: 'Developer registry' })}</h3>
               <button
                 onClick={() => setDevRegistryOpen(false)}
                 className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
@@ -3236,9 +3264,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           onClick={(e) => e.stopPropagation()}
           className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
         >
-          <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md max-h-[calc(100dvh-2rem)] min-h-0 shadow-2xl flex flex-col overflow-hidden">
+          <div
+            ref={installFromFileDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="settings-bot-import-title"
+            tabIndex={-1}
+            className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md max-h-[calc(100dvh-2rem)] min-h-0 shadow-2xl flex flex-col overflow-hidden"
+          >
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
-              <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('bot.installFileTitle', { defaultValue: 'Install from file' })}</h3>
+              <h3 id="settings-bot-import-title" className="font-bold text-sm text-[var(--nova-text-primary)]">{t('bot.installFileTitle', { defaultValue: 'Install from file' })}</h3>
               <button
                 onClick={() => setInstallFromFile(false)}
                 className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
