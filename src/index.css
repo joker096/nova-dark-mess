@@ -1227,3 +1227,459 @@ html [class*="text-[18px]"] {
 html [class*="text-[20px]"] {
   font-size: calc(20px * var(--nova-effective-font-scale, 1)) !important;
 }
+
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Mess&Anger messenger design system
+   Adapted from the Vow migration guide: warm graphite / stone surfaces,
+   paired Dark + Light themes, restrained crimson actions, compact glass chrome
+   and responsive chat primitives.
+   ────────────────────────────────────────────────────────────────────────── */
+
+:root {
+  --nova-design-card-radius: 1.5rem;
+  --nova-design-control-radius: 0.95rem;
+  --nova-design-motion-fast: 140ms;
+  --nova-design-motion-standard: 220ms;
+  --nova-design-motion-emphasis: 360ms;
+  --nova-design-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --nova-design-shadow-card: 0 18px 48px -34px rgb(0 0 0 / 72%);
+  --nova-design-shadow-accent: 0 12px 32px -22px rgb(200 30 69 / 48%);
+}
+
+/* Dark theme — graphite / stone with a deep crimson identity. */
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --nova-canvas: #0a0909;
+  --nova-surface: #171414;
+  --nova-surface-raised: #221e1d;
+  --nova-surface-high: #2b2625;
+  --nova-text-primary: #f5f5f4;
+  --nova-text-secondary: #e7e5e4;
+  --nova-text-subtle: #d6d3d1;
+  --nova-text-muted: #a8a29e;
+  --nova-border-color: rgb(255 255 255 / 11%);
+  --nova-border-subtle: rgb(255 255 255 / 9%);
+  --nova-overlay-weak: rgb(255 255 255 / 4%);
+  --nova-overlay-medium: rgb(255 255 255 / 7%);
+  --nova-overlay-strong: rgb(255 255 255 / 11%);
+  --nova-accent-color: #c81e45;
+  --nova-accent-text: #fb7185;
+  --nova-on-accent: #ffffff;
+  --nova-accent-gradient-from: #d42645;
+  --nova-accent-gradient-to: #b8183b;
+  --nova-action-color: #c81e45;
+  --nova-action-color-hover: #e94057;
+  --nova-field-bg: #221e1d;
+  --nova-field-bg-hover: #2b2625;
+  --nova-field-border: rgb(255 255 255 / 20%);
+  --nova-field-border-focus: rgb(233 64 87 / 78%);
+  --nova-field-placeholder: #bdb7b2;
+  --nova-field-focus-ring: rgb(233 64 87 / 16%);
+  --nova-glass-nav-bg: linear-gradient(145deg, rgb(39 33 32 / 94%), rgb(18 15 14 / 97%));
+  --nova-glass-nav-border: rgb(255 255 255 / 14%);
+  --nova-glass-nav-highlight: rgb(255 255 255 / 9%);
+
+  --bg-app: #0a0909;
+  --bg-surface: #171414;
+  --bg-surface-2: #221e1d;
+  --bg-hover: #2b2625;
+  --bg-pressed: #352e2d;
+  --bg-overlay: rgb(12 10 9 / 78%);
+  --bg-screen: #12100f;
+  --bg-card: #171414;
+  --bg-field: #221e1d;
+  --bg-quote: #1c1918;
+  --text-primary: #f5f5f4;
+  --text-secondary: #a8a29e;
+  --text-tertiary: #d6d3d1;
+  --text-disabled: #78716c;
+  --text-on-accent: #ffffff;
+  --text-link: #fb7185;
+  --border: rgb(255 255 255 / 11%);
+  --border-divider: rgb(255 255 255 / 9%);
+  --border-strong: rgb(255 255 255 / 16%);
+  --focus-ring: #fb7185;
+  --accent: #c81e45;
+  --accent-hover: #e94057;
+  --accent-soft: rgb(251 113 133 / 12%);
+  --c-primary: #c81e45;
+  --c-primary-soft: #3a1822;
+  --c-on-primary: #ffffff;
+  --c-forward: #d98246;
+  --bubble-in-bg: #262322;
+  --bubble-in-text: #f5f5f4;
+  --bubble-out-bg: #c81e45;
+  --bubble-out-text: #ffffff;
+  --bubble-meta: #ffe4e6;
+  --nova-chat-shell-bg: #1b1817;
+  --nova-chat-sidebar-bg: #151312;
+  --nova-chat-header-bg: #1c1917;
+  --nova-chat-subbar-bg: #161413;
+  --nova-chat-canvas-bg: #12100f;
+  --nova-chat-footer-bg: #191615;
+  --nova-chat-sender-shadow: 0 8px 20px -10px rgb(212 38 69 / 46%);
+}
+
+/* Light theme — warm white and stone surfaces, with readable ink. */
+html[data-theme='light'] {
+  color-scheme: light;
+  --nova-canvas: #f8f7f6;
+  --nova-surface: #ffffff;
+  --nova-surface-raised: #f1efed;
+  --nova-surface-high: #ebe7e4;
+  --nova-text-primary: #1c1917;
+  --nova-text-secondary: #292524;
+  --nova-text-subtle: #44403c;
+  --nova-text-muted: #57534e;
+  --nova-border-color: rgb(41 37 36 / 12%);
+  --nova-border-subtle: rgb(68 44 52 / 12%);
+  --nova-overlay-weak: rgb(28 25 23 / 4%);
+  --nova-overlay-medium: rgb(28 25 23 / 6%);
+  --nova-overlay-strong: rgb(28 25 23 / 9%);
+  --nova-accent-color: #c81e45;
+  --nova-accent-text: #b91c3b;
+  --nova-on-accent: #ffffff;
+  --nova-accent-gradient-from: #c81e45;
+  --nova-accent-gradient-to: #a81538;
+  --nova-action-color: #c81e45;
+  --nova-action-color-hover: #dc2d4b;
+  --nova-field-bg: #ffffff;
+  --nova-field-bg-hover: #fdfcfb;
+  --nova-field-border: rgb(41 37 36 / 24%);
+  --nova-field-border-focus: rgb(200 30 69 / 58%);
+  --nova-field-placeholder: #57534e;
+  --nova-field-focus-ring: rgb(200 30 69 / 10%);
+  --nova-glass-nav-bg: linear-gradient(145deg, rgb(255 255 255 / 92%), rgb(247 245 243 / 96%));
+  --nova-glass-nav-border: rgb(68 44 52 / 14%);
+  --nova-glass-nav-highlight: #ffffff;
+
+  --bg-app: #f8f7f6;
+  --bg-surface: #ffffff;
+  --bg-surface-2: #f1efed;
+  --bg-hover: #ebe7e4;
+  --bg-pressed: #e2ddda;
+  --bg-overlay: rgb(28 25 23 / 42%);
+  --bg-screen: #faf9f8;
+  --bg-card: #ffffff;
+  --bg-field: #ffffff;
+  --bg-quote: #f3f1ef;
+  --text-primary: #1c1917;
+  --text-secondary: #57534e;
+  --text-tertiary: #44403c;
+  --text-disabled: #a8a29e;
+  --text-on-accent: #ffffff;
+  --text-link: #b91c3b;
+  --border: rgb(41 37 36 / 13%);
+  --border-divider: rgb(68 44 52 / 12%);
+  --border-strong: rgb(41 37 36 / 18%);
+  --focus-ring: #be123c;
+  --accent: #c81e45;
+  --accent-hover: #dc2d4b;
+  --accent-soft: rgb(217 54 97 / 9%);
+  --c-primary: #c81e45;
+  --c-primary-soft: #fff1f3;
+  --c-on-primary: #ffffff;
+  --c-forward: #b77a4b;
+  --bubble-in-bg: #ffffff;
+  --bubble-in-text: #1c1917;
+  --bubble-out-bg: #c81e45;
+  --bubble-out-text: #ffffff;
+  --bubble-meta: #ffe4e6;
+  --nova-chat-shell-bg: #ffffff;
+  --nova-chat-sidebar-bg: #faf9f7;
+  --nova-chat-header-bg: #ffffff;
+  --nova-chat-subbar-bg: #f7f5f3;
+  --nova-chat-canvas-bg: #f3f1ef;
+  --nova-chat-footer-bg: #faf9f8;
+  --nova-chat-sender-shadow: 0 6px 16px -8px rgb(200 30 69 / 28%);
+}
+
+/* Container, typography and safe-area guardrails. Clip preserves sticky. */
+html {
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: clip;
+  scroll-padding-top: 5rem;
+  scrollbar-gutter: stable;
+}
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: clip;
+  overflow-y: visible;
+  overscroll-behavior-x: none;
+}
+#root {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 85% 48% at 50% -12%, rgb(233 64 87 / 7%), transparent 62%),
+    radial-gradient(ellipse 65% 42% at 88% 14%, rgb(139 92 246 / 5%), transparent 56%),
+    var(--nova-canvas);
+}
+html[data-theme='dark'] body {
+  background-color: var(--nova-canvas);
+  background-image:
+    radial-gradient(ellipse 85% 48% at 50% -12%, rgb(233 64 87 / 8%), transparent 62%),
+    radial-gradient(ellipse 65% 42% at 88% 14%, rgb(139 92 246 / 6%), transparent 56%),
+    linear-gradient(180deg, #0d0b0b 0%, #0a0909 58%, #080707 100%);
+  background-attachment: fixed;
+}
+html[data-theme='light'] #root {
+  background:
+    radial-gradient(ellipse 85% 46% at 50% -10%, rgb(225 29 72 / 5.5%), transparent 62%),
+    radial-gradient(ellipse 60% 38% at 88% 12%, rgb(124 58 237 / 4%), transparent 56%),
+    var(--nova-canvas);
+}
+
+@layer base {
+  body {
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    color: var(--nova-text-primary);
+    word-spacing: 0.015em;
+  }
+  h1, h2, h3, .font-heading {
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    letter-spacing: -0.01em;
+    text-wrap: pretty;
+  }
+  h1 { font-weight: 800; }
+  h2, h3 { font-weight: 750; }
+  button, input, select, textarea { font: inherit; }
+  button, [role='button'], select { border-radius: var(--nova-design-control-radius); }
+  button, [role='button'], a, select, input[type='checkbox'], input[type='radio'] {
+    touch-action: manipulation;
+  }
+  button, [role='button'] {
+    overflow-wrap: break-word;
+    word-break: normal;
+    text-wrap: pretty;
+    line-height: 1.25;
+  }
+  @media (max-width: 639px) {
+    :where(button:not([role='switch']), [role='button']:not([role='switch'])) {
+      min-height: 36px;
+    }
+    :where(input, select) { min-height: 42px; }
+    input, select, textarea { font-size: max(16px, 1em); }
+  }
+}
+
+:where(button, [role='button'], a, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--nova-accent-text, var(--nova-accent-color));
+  outline-offset: 3px;
+}
+
+/* Frosted graphite chrome. */
+.nova-glass-surface,
+.nova-glass-nav {
+  position: relative;
+  background:
+    linear-gradient(118deg, rgb(255 255 255 / 5%), transparent 54%),
+    linear-gradient(155deg, color-mix(in srgb, var(--nova-surface-raised) 92%, transparent), color-mix(in srgb, var(--nova-surface) 96%, transparent));
+  border: 1px solid var(--nova-border-subtle);
+  box-shadow: var(--nova-design-shadow-card), inset 0 1px 0 rgb(255 255 255 / 8%);
+  -webkit-backdrop-filter: blur(22px) saturate(135%);
+  backdrop-filter: blur(22px) saturate(135%);
+}
+.nova-glass-surface { border-radius: var(--nova-design-card-radius); }
+.nova-glass-nav {
+  border-color: var(--nova-glass-nav-border);
+  background: var(--nova-glass-nav-bg);
+  border-radius: 1.25rem;
+  box-shadow: var(--nova-design-shadow-card), inset 0 1px 0 var(--nova-glass-nav-highlight);
+}
+html[data-theme='light'] .nova-glass-surface,
+html[data-theme='light'] .nova-glass-nav {
+  background: linear-gradient(118deg, rgb(255 255 255 / 76%), transparent 58%), color-mix(in srgb, var(--nova-surface) 96%, transparent);
+  box-shadow: 0 12px 32px rgb(41 37 36 / 8%), inset 0 1px 0 #ffffff;
+}
+
+.nova-chat-list-row {
+  border-color: var(--nova-border-subtle);
+  border-radius: 1.25rem;
+  background: color-mix(in srgb, var(--nova-surface-raised) 78%, transparent);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 12%), inset 0 1px 0 rgb(255 255 255 / 3%);
+  transition: background-color var(--nova-design-motion-fast) ease, border-color var(--nova-design-motion-fast) ease, box-shadow var(--nova-design-motion-fast) ease;
+}
+.nova-chat-list-row:hover {
+  border-color: color-mix(in srgb, var(--nova-accent-color) 32%, var(--nova-border-subtle));
+  background: color-mix(in srgb, var(--nova-surface-high) 82%, transparent);
+}
+.nova-chat-list-row[aria-selected='true'],
+.nova-chat-list-row[data-active='true'] {
+  border-color: color-mix(in srgb, var(--nova-accent-color) 46%, transparent);
+  background: color-mix(in srgb, var(--nova-accent-color) 10%, var(--nova-surface-raised));
+  box-shadow: 0 8px 24px rgb(0 0 0 / 14%), inset 0 1px 0 rgb(255 255 255 / 6%);
+}
+html[data-theme='light'] .nova-chat-list-row {
+  box-shadow: 0 8px 22px rgb(41 37 36 / 6%), inset 0 1px 0 #ffffff;
+}
+html[data-theme='light'] .nova-chat-list-row:hover {
+  background: #ffffff;
+  border-color: color-mix(in srgb, var(--nova-accent-color) 26%, var(--nova-border-subtle));
+}
+
+/* Message bubbles and the pinned composer. */
+.nova-message-bubble-in {
+  background: linear-gradient(120deg, rgb(255 255 255 / 3%), transparent 58%), var(--bubble-in-bg, #262322);
+  color: var(--bubble-in-text, var(--nova-text-primary));
+  border: 1px solid var(--nova-border-color);
+  border-radius: 1.25rem;
+  border-end-start-radius: 0.375rem;
+  box-shadow: 0 4px 14px -8px rgb(0 0 0 / 52%), inset 0 1px 0 rgb(255 255 255 / 3%);
+}
+.nova-message-bubble-out {
+  background: linear-gradient(135deg, var(--nova-accent-gradient-from), var(--nova-accent-gradient-to));
+  color: #ffffff;
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: 1.25rem;
+  border-end-end-radius: 0.375rem;
+  box-shadow: var(--nova-chat-sender-shadow), inset 0 1px 0 rgb(255 255 255 / 18%);
+}
+.nova-chat-composer,
+.chat-composer {
+  background: var(--nova-chat-footer-bg);
+  border-top: 1px solid var(--nova-border-subtle);
+  box-shadow: 0 -12px 30px rgb(0 0 0 / 12%);
+  -webkit-backdrop-filter: blur(18px) saturate(120%);
+  backdrop-filter: blur(18px) saturate(120%);
+  padding-bottom: calc(0.75rem + var(--nova-safe-bottom));
+}
+.nova-chat-input {
+  background: var(--nova-field-bg);
+  border: 1px solid var(--nova-field-border);
+  border-radius: 1.125rem;
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 18%);
+  transition: border-color 160ms var(--nova-design-ease), box-shadow 160ms var(--nova-design-ease), background-color 160ms ease;
+}
+.nova-chat-input:focus-within {
+  border-color: var(--nova-field-border-focus);
+  box-shadow: 0 0 0 3px var(--nova-field-focus-ring), inset 0 1px 2px rgb(0 0 0 / 16%);
+}
+.nova-chat-input textarea,
+.nova-chat-input input,
+.nova-vow-composer-input {
+  min-width: 0;
+  max-width: 100%;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--nova-text-primary) !important;
+  caret-color: var(--nova-accent-color);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.nova-chat-input textarea::placeholder,
+.nova-chat-input input::placeholder,
+.nova-vow-composer-input::placeholder {
+  color: var(--nova-field-placeholder) !important;
+  opacity: 1;
+}
+
+.nova-action-cta {
+  background-image: linear-gradient(180deg, #e94057 0%, #c81e45 56%, #a81538 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid rgb(255 255 255 / 18%) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 28%), 0 10px 24px -10px rgb(200 30 69 / 50%);
+  transition: filter 160ms ease, box-shadow 160ms ease, transform 160ms var(--nova-design-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .nova-action-cta:hover:not(:disabled) {
+    filter: brightness(1.07);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 34%), 0 14px 30px -10px rgb(200 30 69 / 58%);
+  }
+}
+.nova-action-cta:disabled { filter: saturate(0.35); box-shadow: none; }
+
+.nova-vow-modal-backdrop {
+  background: rgb(12 10 9 / 78%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(115%);
+  backdrop-filter: blur(14px) saturate(115%);
+}
+.nova-vow-modal {
+  background: color-mix(in srgb, var(--nova-surface) 96%, transparent);
+  border: 1px solid var(--nova-border-color);
+  border-radius: 1.5rem;
+  box-shadow: 0 24px 64px rgb(0 0 0 / 42%), inset 0 1px 0 rgb(255 255 255 / 6%);
+  overscroll-behavior: contain;
+}
+html[data-theme='light'] .nova-vow-modal-backdrop { background: rgb(28 25 23 / 42%) !important; }
+html[data-theme='light'] .nova-vow-modal { box-shadow: 0 20px 50px rgb(41 37 36 / 16%), inset 0 1px 0 #ffffff; }
+
+.nova-icon-btn,
+.vow-icon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.875rem;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--nova-surface-high) 92%, transparent), var(--nova-surface));
+  border: 1px solid var(--nova-border-subtle);
+  color: var(--nova-text-secondary);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 9%), 0 5px 14px -6px rgb(0 0 0 / 36%);
+}
+
+@keyframes nova-vow-message-enter {
+  0% { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.975); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+.nova-vow-message-enter { animation: nova-vow-message-enter 200ms var(--nova-design-ease) both; }
+@keyframes nova-vow-typing-wave {
+  0%, 60%, 100% { transform: translate3d(0, 0, 0); opacity: 0.42; }
+  30% { transform: translate3d(0, -3px, 0); opacity: 1; }
+}
+.nova-vow-typing-dot { animation: nova-vow-typing-wave 1.15s cubic-bezier(0.32, 0.72, 0, 1) infinite; }
+.nova-vow-typing-dot:nth-child(2) { animation-delay: 150ms; }
+.nova-vow-typing-dot:nth-child(3) { animation-delay: 300ms; }
+
+.nova-chat-surface,
+.nova-chat-surface * { min-width: 0; }
+.nova-chat-surface :where(button, [role='button'], svg) { flex-shrink: 0; }
+.nova-chat-surface :where(p, h1, h2, h3, label, span) { overflow-wrap: anywhere; }
+.nova-chat-surface :where(input, textarea, select) { max-width: 100%; }
+@media (max-width: 380px) {
+  .nova-chat-surface .grid.grid-cols-2 { grid-template-columns: minmax(0, 1fr); }
+  .nova-chat-surface :where(button, input, select, textarea) { min-width: 0; max-width: 100%; }
+  .nova-chat-surface [role='log'] { padding: 0.75rem; }
+}
+@media (max-width: 640px) {
+  .nova-vow-modal-backdrop { align-items: flex-end !important; padding: 0 !important; }
+  .nova-vow-modal-backdrop > div {
+    width: 100%; max-width: 100%; max-height: 100dvh; height: auto; min-height: 0;
+    align-items: flex-end; padding: 0;
+  }
+  .nova-vow-modal {
+    width: 100%; max-width: 100%; max-height: calc(100dvh - 0.75rem);
+    border-radius: 1.5rem 1.5rem 0 0;
+    padding-bottom: calc(env(safe-area-inset-bottom) + 0.75rem);
+  }
+  .nova-chat-composer, .chat-composer {
+    padding-left: max(0.75rem, env(safe-area-inset-left));
+    padding-right: max(0.75rem, env(safe-area-inset-right));
+  }
+}
+@media (max-width: 380px) {
+  .nova-glass-surface { border-radius: 1rem; }
+  .nova-chat-list-row { border-radius: 1rem; }
+}
+@media (min-width: 640px) {
+  .nova-chat-input textarea,
+  .nova-chat-input input,
+  .nova-vow-composer-input { font-size: 0.9375rem; line-height: 1.5; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nova-vow-message-enter, .nova-vow-typing-dot { animation: none !important; }
+  .nova-glass-surface, .nova-glass-nav, .nova-chat-list-row,
+  .nova-message-bubble-in, .nova-message-bubble-out, .nova-chat-input, .nova-vow-modal {
+    transition: none !important;
+  }
+}
