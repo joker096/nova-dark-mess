@@ -256,6 +256,7 @@ jobs:
             if [[ "$APPLIED_COUNT" -ge 3 ]]; then
               break
             fi
+            echo "Waiting for native Dynamic Type WebView updates (attempt $ATTEMPT/20)."
             sleep 1
           done
           printf '%s\n' "$APPLIED_LOG" | tee artifacts/ios-simulator/dynamic-type/native-application.log
