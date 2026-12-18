@@ -8,6 +8,7 @@ import {
   FONT_SCALE_KEY,
   normalizeFontScale,
   readFontScale,
+  readSystemFontScale,
   saveFontScale,
   FAB_SIDE_EVENT,
   FAB_SIDE_KEY,
@@ -103,6 +104,8 @@ describe('adjustable text scale preference', () => {
     localStorage.clear();
     document.documentElement.style.fontSize = '';
     document.documentElement.style.removeProperty('--nova-font-scale');
+    document.documentElement.style.removeProperty('--nova-system-font-scale');
+    document.documentElement.style.removeProperty('--nova-effective-font-scale');
   });
 
   it('defaults to 100%, rounds to 5% steps, and clamps the supported range', () => {
@@ -121,9 +124,28 @@ describe('adjustable text scale preference', () => {
     expect(normalizeFontScale(Number.NaN)).toBe(100);
   });
 
+  it('defaults the Android system scale to 1 when no valid native value is supplied', () => {
+    expect(readSystemFontScale()).toBe(1);
+    document.documentElement.style.setProperty('--nova-system-font-scale', 'invalid');
+    expect(readSystemFontScale()).toBe(1);
+    document.documentElement.style.setProperty('--nova-system-font-scale', '0');
+    expect(readSystemFontScale()).toBe(1);
+    document.documentElement.style.setProperty('--nova-system-font-scale', '1.25');
+    expect(readSystemFontScale()).toBe(1.25);
+  });
+
+  it('combines the app scale and Android system font scale without double-applying either', () => {
+    document.documentElement.style.setProperty('--nova-system-font-scale', '1.25');
+    applyFontSize('medium', 125);
+    expect(document.documentElement.style.fontSize).toBe('25px');
+    expect(document.documentElement.style.getPropertyValue('--nova-font-scale')).toBe('1.25');
+    expect(document.documentElement.style.getPropertyValue('--nova-effective-font-scale')).toBe('1.5625');
+  });
+
   it('applies the text scale on top of the legacy font-size preset', () => {
     applyFontSize('medium', 125);
     expect(document.documentElement.style.fontSize).toBe('20px');
     expect(document.documentElement.style.getPropertyValue('--nova-font-scale')).toBe('1.25');
+    expect(document.documentElement.style.getPropertyValue('--nova-effective-font-scale')).toBe('1.25');
   });
 });

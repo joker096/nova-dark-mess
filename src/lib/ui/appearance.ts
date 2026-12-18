@@ -10,6 +10,7 @@ export const FONT_SCALE_MIN = 85;
 export const FONT_SCALE_MAX = 150;
 export const FONT_SCALE_STEP = 5;
 export const DEFAULT_FONT_SCALE = 100;
+export const SYSTEM_FONT_SCALE_EVENT = 'nova:system-font-scale-change';
 /** Which side the floating action button sits on (one-handed/left-handed use). */
 export const FAB_SIDE_KEY = 'nova_fab_side';
 
@@ -192,13 +193,23 @@ export function applyAppTheme(theme: AppTheme): void {
   }
 }
 
+export function readSystemFontScale(): number {
+  const parsed = Number.parseFloat(
+    document.documentElement.style.getPropertyValue('--nova-system-font-scale'),
+  );
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
+}
+
 export function applyFontSize(fontSize: FontSize, fontScale: number = readFontScale()): void {
   const basePx = Number.parseFloat(FONT_SIZE_PX[fontSize]);
-  const scale = normalizeFontScale(fontScale);
-  const scaledPx = Number(((basePx * scale) / 100).toFixed(2));
+  const appScale = normalizeFontScale(fontScale) / 100;
+  const systemScale = readSystemFontScale();
+  const effectiveScale = appScale * systemScale;
+  const scaledPx = Number((basePx * effectiveScale).toFixed(2));
   const root = document.documentElement;
   root.style.fontSize = `${scaledPx}px`;
-  root.style.setProperty('--nova-font-scale', String(scale / 100));
+  root.style.setProperty('--nova-font-scale', String(appScale));
+  root.style.setProperty('--nova-effective-font-scale', String(effectiveScale));
 }
 
 export function applyAccentColor(color: string): void {

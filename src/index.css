@@ -1148,69 +1148,69 @@ html[data-theme='light'] .nova-chat-input {
 /* Apply the selected text scale to Tailwind's arbitrary pixel-size utilities.
    Standard Tailwind text sizes already follow the scaled root rem size. */
 html [class*="text-[8px]"] {
-  font-size: calc(8px * var(--nova-font-scale, 1)) !important;
+  font-size: calc(8px * var(--nova-effective-font-scale, 1)) !important;
 }
 
 html [class*="text-[9px]"] {
-  font-size: calc(9px * var(--nova-font-scale, 1)) !important;
+  font-size: calc(9px * var(--nova-effective-font-scale, 1)) !important;
 }
 
 html [class*="text-[9.5px]"] {
-  font-size: calc(9.5px * var(--nova-font-scale, 1)) !important;
+  font-size: calc(9.5px * var(--nova-effective-font-scale, 1)) !important;
 }
 
 html [class*="text-[10px]"] {
-  font-size: calc(10px * var(--nova-font-scale, 1)) !important;
+  font-size: calc(10px * var(--nova-effective-font-scale, 1)) !important;
 }
 
 html [class*="text-[10.5px]"] {
-  font-size: calc(10.5px * var(--nova-font-scale, 1)) !important;
+  font-size: calc(10.5px * var(--nova-effective-font-scale, 1)) !important;
 }
 
 html [class*="text-[11px]"] {
-  font-size: calc(11px * var(--nova-font-scale, 1)) !important;
+  font-size: calc(11px * var(--nova-effective-font-scale, 1)) !important;
 }
 
 html [class*="text-[11.5px]"] {
-  font-size: calc(11.5px * var(--nova-font-scale, 1)) !important;
+  font-size: calc(11.5px * var(--nova-effective-font-scale, 1)) !important;
 }
 
 html [class*="text-[12px]"] {
-  font-size: calc(12px * var(--nova-font-scale, 1)) !important;
+  font-size: calc(12px * var(--nova-effective-font-scale, 1)) !important;
 }
 
 html [class*="text-[12.5px]"] {
-  font-size: calc(12.5px * var(--nova-font-scale, 1)) !important;
+  font-size: calc(12.5px * var(--nova-effective-font-scale, 1)) !important;
 }
 
 html [class*="text-[13px]"] {
-  font-size: calc(13px * var(--nova-font-scale, 1)) !important;
+  font-size: calc(13px * var(--nova-effective-font-scale, 1)) !important;
 }
 
 html [class*="text-[14px]"] {
-  font-size: calc(14px * var(--nova-font-scale, 1)) !important;
+  font-size: calc(14px * var(--nova-effective-font-scale, 1)) !important;
 }
 
 html [class*="text-[14.5px]"] {
-  font-size: calc(14.5px * var(--nova-font-scale, 1)) !important;
+  font-size: calc(14.5px * var(--nova-effective-font-scale, 1)) !important;
 }
 
 html [class*="text-[15px]"] {
-  font-size: calc(15px * var(--nova-font-scale, 1)) !important;
+  font-size: calc(15px * var(--nova-effective-font-scale, 1)) !important;
 }
 
 html [class*="text-[16px]"] {
-  font-size: calc(16px * var(--nova-font-scale, 1)) !important;
+  font-size: calc(16px * var(--nova-effective-font-scale, 1)) !important;
 }
 
 html [class*="text-[17px]"] {
-  font-size: calc(17px * var(--nova-font-scale, 1)) !important;
+  font-size: calc(17px * var(--nova-effective-font-scale, 1)) !important;
 }
 
 html [class*="text-[18px]"] {
-  font-size: calc(18px * var(--nova-font-scale, 1)) !important;
+  font-size: calc(18px * var(--nova-effective-font-scale, 1)) !important;
 }
 
 html [class*="text-[20px]"] {
-  font-size: calc(20px * var(--nova-font-scale, 1)) !important;
+  font-size: calc(20px * var(--nova-effective-font-scale, 1)) !important;
 }

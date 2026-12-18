@@ -1220,6 +1220,96 @@ async function main() {
     log(`Android WebView text scaling verified at 85%, 100% and 150% with 44px navigation targets: ${JSON.stringify(textScaleChecks.values)}`);
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-settings-tab.png', 'Settings dialog with validated text scale');
 
+    // Exercise Android's real Configuration.fontScale, then restore the runner.
+    const originalSystemFontScale = adb(['shell', 'settings', 'get', 'system', 'font_scale']).trim();
+    const originalSystemFontScaleNumber = Number(originalSystemFontScale);
+    const restoredSystemFontScale = Number.isFinite(originalSystemFontScaleNumber) && originalSystemFontScaleNumber > 0
+      ? originalSystemFontScaleNumber
+      : 1;
+    let nativeFontScaleResult;
+    try {
+      adb(['shell', 'settings', 'put', 'system', 'font_scale', '1.3']);
+      await waitFor(
+        () => cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          `(() => {
+            const root = document.documentElement;
+            const system = Number(root.style.getPropertyValue('--nova-system-font-scale'));
+            const app = Number(root.style.getPropertyValue('--nova-font-scale'));
+            const effective = Number(root.style.getPropertyValue('--nova-effective-font-scale'));
+            return Math.abs(system - 1.3) < 0.01 &&
+              Math.abs(app - 1) < 0.01 &&
+              Math.abs(effective - 1.3) < 0.01 &&
+              root.style.fontSize === '20.8px';
+          })()`,
+        ),
+        'Android system fontScale propagation to the trusted WebView',
+        20000,
+        500,
+      );
+      nativeFontScaleResult = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const dialog = document.querySelector('[data-testid="settings-dialog"]');
+          return {
+            systemScale: document.documentElement.style.getPropertyValue('--nova-system-font-scale'),
+            appScale: document.documentElement.style.getPropertyValue('--nova-font-scale'),
+            effectiveScale: document.documentElement.style.getPropertyValue('--nova-effective-font-scale'),
+            rootFontSize: document.documentElement.style.fontSize,
+            dialogClientWidth: dialog?.clientWidth,
+            dialogScrollWidth: dialog?.scrollWidth,
+            viewportClientWidth: document.documentElement.clientWidth,
+            viewportScrollWidth: document.documentElement.scrollWidth,
+            visibleNavTargetHeights: Array.from(document.querySelectorAll('[data-testid="chats-mobile-nav"] button'))
+              .filter((button) => {
+                if (!(button instanceof HTMLElement)) return false;
+                const rect = button.getBoundingClientRect();
+                const style = getComputedStyle(button);
+                const nav = button.closest('[data-testid="chats-mobile-nav"]');
+                const navRect = nav?.getBoundingClientRect();
+                const navStyle = nav ? getComputedStyle(nav) : null;
+                return rect.width > 0 && rect.height > 0 &&
+                  style.display !== 'none' && style.visibility !== 'hidden' && Number(style.opacity) > 0 &&
+                  Boolean(navRect && navRect.width > 0 && navRect.height > 0) &&
+                  Boolean(navStyle && navStyle.display !== 'none' && navStyle.visibility !== 'hidden' && Number(navStyle.opacity) > 0);
+              }).map((button) => button.getBoundingClientRect().height),
+          };
+        })()`,
+      );
+      if (
+        Math.abs(Number(nativeFontScaleResult?.systemScale) - 1.3) >= 0.01 ||
+        nativeFontScaleResult?.appScale !== '1' ||
+        nativeFontScaleResult?.effectiveScale !== '1.3' ||
+        nativeFontScaleResult?.rootFontSize !== '20.8px' ||
+        nativeFontScaleResult?.dialogScrollWidth > nativeFontScaleResult?.dialogClientWidth + 1 ||
+        nativeFontScaleResult?.viewportScrollWidth > nativeFontScaleResult?.viewportClientWidth + 1 ||
+        nativeFontScaleResult?.visibleNavTargetHeights?.length !== 5 ||
+        nativeFontScaleResult.visibleNavTargetHeights.some((height) => height < 44)
+      ) {
+        fail(`Android system fontScale layout check failed: ${JSON.stringify(nativeFontScaleResult)}`);
+      }
+      log(`Android system fontScale 1.3 reached WebView and combined with the app preference without clipping: ${JSON.stringify(nativeFontScaleResult)}`);
+      await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-system-font-scale.png', 'Settings dialog with Android system font scale 130%');
+    } finally {
+      if (Number.isFinite(originalSystemFontScaleNumber) && originalSystemFontScaleNumber > 0) {
+        adb(['shell', 'settings', 'put', 'system', 'font_scale', originalSystemFontScale]);
+      } else {
+        adb(['shell', 'settings', 'delete', 'system', 'font_scale']);
+      }
+      await waitFor(
+        () => cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          `Math.abs(Number(document.documentElement.style.getPropertyValue('--nova-system-font-scale')) - ${restoredSystemFontScale}) < 0.01 &&
+            Math.abs(Number(document.documentElement.style.getPropertyValue('--nova-effective-font-scale')) - ${restoredSystemFontScale}) < 0.01 &&
+            document.documentElement.style.fontSize === '${Number((16 * restoredSystemFontScale).toFixed(2))}px'`,
+        ),
+        'restoration of Android system fontScale',
+        20000,
+        500,
+      );
+    }
+    log(`Android system fontScale restored to ${restoredSystemFontScale}; emulator settings were not left modified`);
+
     await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`,

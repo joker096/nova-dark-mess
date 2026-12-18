@@ -87,6 +87,7 @@ import {
   applyAccentColor,
   applyAppTheme,
   applyFontSize,
+  SYSTEM_FONT_SCALE_EVENT,
   readAppTheme,
   readFontSize,
 } from './lib/ui/appearance';
@@ -769,6 +770,12 @@ export default function App() {
       applyAccentColor(ACCENT_COLORS.default);
     }
     applyContactOverrides();
+  }, []);
+
+  useEffect(() => {
+    const applySystemFontScale = () => applyFontSize(readFontSize());
+    window.addEventListener(SYSTEM_FONT_SCALE_EVENT, applySystemFontScale);
+    return () => window.removeEventListener(SYSTEM_FONT_SCALE_EVENT, applySystemFontScale);
   }, []);
 
   const openProfile = (profileId: string) => {
