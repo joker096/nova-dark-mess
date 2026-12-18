@@ -270,6 +270,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const [avatarLoadFailed, setAvatarLoadFailed] = useState(false);
   const [avatarMessage, setAvatarMessage] = useState('');
   const [avatarLightboxOpen, setAvatarLightboxOpen] = useState(false);
+  const avatarLightboxRef = useFocusTrap<HTMLDivElement>(avatarLightboxOpen && Boolean(avatar), () => setAvatarLightboxOpen(false));
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const touchStartXRef = useRef<number | null>(null);
 
@@ -2115,6 +2116,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       {/* Avatar Lightbox */}
       {avatarLightboxOpen && avatar && (
         <div
+          ref={avatarLightboxRef}
           className="fixed inset-0 z-50 bg-black/95 backdrop-blur-xl flex items-center justify-center p-4 animate-in fade-in"
           onClick={() => setAvatarLightboxOpen(false)}
           role="dialog"
