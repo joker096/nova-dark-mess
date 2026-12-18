@@ -2101,7 +2101,6 @@ onClick={() => {
           >
             <p id="hidden-chats-pin-prompt" className="mb-3 text-sm text-[var(--text-primary)]">{t('chats.hidden_pinPrompt', { defaultValue: 'Enter your PIN to show hidden chats' })}</p>
             <input
-              autoFocus
               type="password"
               inputMode="numeric"
               autoComplete="off"
