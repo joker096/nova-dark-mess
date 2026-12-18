@@ -783,7 +783,6 @@ html[data-theme='dark'] body {
     radial-gradient(ellipse at 12% -8%, rgba(38, 124, 174, 0.23), transparent 42%),
     radial-gradient(ellipse at 98% 34%, rgba(33, 91, 132, 0.12), transparent 38%),
     linear-gradient(180deg, #081a2d 0%, #071524 56%, #06111f 100%);
-  background-attachment: fixed;
 }
 
 /* Chat surfaces inherit the user's selected accent preset from the root.
@@ -1430,7 +1429,6 @@ html[data-theme='dark'] body {
     radial-gradient(ellipse 85% 48% at 50% -12%, rgb(233 64 87 / 8%), transparent 62%),
     radial-gradient(ellipse 65% 42% at 88% 14%, rgb(139 92 246 / 6%), transparent 56%),
     linear-gradient(180deg, #0d0b0b 0%, #0a0909 58%, #080707 100%);
-  background-attachment: fixed;
 }
 html[data-theme='light'] #root {
   background:
@@ -1832,4 +1830,22 @@ html[data-theme='light'] .nova-chat-input input::placeholder {
 }
 @media (min-width: 640px) {
   .nova-message-bubble { padding: 0.75rem 1.125rem; line-height: 1.52; }
+}
+
+
+/* Android WebView compositor fallback:
+   Keep the glass look through translucent graphite fills, highlights and
+   borders, but avoid GPU backdrop readbacks on the native Tauri surface. */
+html.native-safe-insets .nova-glass-surface,
+html.native-safe-insets .nova-glass-nav,
+html.native-safe-insets .nova-chat-composer,
+html.native-safe-insets .chat-composer,
+html.native-safe-insets .nova-composer-shell,
+html.native-safe-insets .nova-modal-backdrop,
+html.native-safe-insets .nova-modal-surface {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html.native-safe-insets body {
+  background-attachment: scroll;
 }
