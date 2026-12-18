@@ -5507,7 +5507,7 @@ const longPressTimerRef = useRef<number | null>(null);
           </div>
         )}
 
-        <div className="relative flex items-center gap-2">
+        <div className="relative flex items-center gap-2" data-testid="chat-composer-row">
           {/* The row keeps a single left control: attachments. Disappearing
               messages and view-once live in the send options menu. */}
           <button
