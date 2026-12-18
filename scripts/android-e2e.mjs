@@ -1738,6 +1738,46 @@ async function main() {
     );
     log('Android composer Enter submitted a real message for the narrow search results scenario');
 
+    // Inspect the message timeline in Chromium's computed accessibility tree,
+    // not only the source DOM. This is the WebView accessibility surface used
+    // by Android services such as TalkBack; it is automated coverage, not a
+    // claim that a human completed a TalkBack session on a physical device.
+    const messageTimelineAccessibility = await cdpCommand(
+      targets.webSocketDebuggerUrl,
+      'Accessibility.getFullAXTree',
+    );
+    const messageTimelineAxNodes = Array.isArray(messageTimelineAccessibility.nodes)
+      ? messageTimelineAccessibility.nodes.filter((node) => !node.ignored)
+      : [];
+    const messageListNode = messageTimelineAxNodes.find((node) =>
+      node.role?.value === 'list' && node.name?.value === 'Message list',
+    );
+    const isDescendantOfMessageList = (node) => {
+      let parentId = node.parentId;
+      const visited = new Set();
+      while (parentId && !visited.has(parentId)) {
+        if (parentId === messageListNode?.nodeId) return true;
+        visited.add(parentId);
+        parentId = messageTimelineAxNodes.find((candidate) => candidate.nodeId === parentId)?.parentId;
+      }
+      return false;
+    };
+    const exposedMessageRows = messageListNode
+      ? messageTimelineAxNodes.filter((node) =>
+          node.role?.value === 'listitem' && isDescendantOfMessageList(node),
+        )
+      : [];
+    if (!messageListNode || exposedMessageRows.length === 0) {
+      fail(`Android WebView accessibility tree did not expose a labelled message list with navigable rows: ${JSON.stringify({
+        messageListFound: Boolean(messageListNode),
+        messageRowCount: exposedMessageRows.length,
+        exposedRoles: messageTimelineAxNodes
+          .filter((node) => ['list', 'listitem'].includes(node.role?.value))
+          .map((node) => ({ role: node.role?.value, name: node.name?.value })),
+      })}`);
+    }
+    log(`Android WebView accessibility tree exposes the labelled Message list and ${exposedMessageRows.length} message timeline row(s)`);
+
     // The earlier responsive screenshot loop leaves a CDP metrics override
     // for 412px active. Android WebView can ignore a second CDP width change,
     // so narrow-search coverage must resize the real virtual display as above.
