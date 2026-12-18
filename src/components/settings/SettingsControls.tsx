@@ -49,13 +49,13 @@ export const PrivacyScopeSelector: React.FC<{ value: PrivacyScope; onChange: (v:
   ];
 
   return (
-    <div className="grid w-full min-w-0 grid-cols-3 gap-1 sm:flex sm:w-auto sm:shrink-0">
+    <div data-testid="privacy-scope-selector" className="grid w-full min-w-0 grid-cols-3 gap-1 sm:flex sm:w-auto sm:shrink-0">
       {scopes.map((scope) => (
         <button
           key={scope.value}
           type="button"
           onClick={() => onChange(scope.value)}
-          className={`min-h-11 min-w-0 px-1.5 py-2 text-[10px] sm:px-3 sm:text-xs rounded-xl font-medium whitespace-nowrap transition cursor-pointer ${
+          className={`min-h-11 min-w-0 px-1 py-2 text-[10px] sm:px-3 sm:text-xs rounded-xl font-medium whitespace-normal break-words text-center leading-tight transition cursor-pointer ${
             value === scope.value
               ? 'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] shadow-sm'
               : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]'
@@ -79,13 +79,13 @@ export const NotificationLevelSelector: React.FC<{ value: NotificationLevel; onC
   ];
 
   return (
-    <div className="grid w-full min-w-0 grid-cols-3 gap-1 sm:flex sm:w-auto sm:shrink-0">
+    <div data-testid="notification-level-selector" className="grid w-full min-w-0 grid-cols-3 gap-1 sm:flex sm:w-auto sm:shrink-0">
       {levels.map((level) => (
         <button
           key={level.value}
           type="button"
           onClick={() => onChange(level.value)}
-          className={`min-h-11 min-w-0 px-1.5 py-2 text-[10px] sm:px-3 sm:text-xs rounded-xl font-medium whitespace-nowrap transition cursor-pointer ${
+          className={`min-h-11 min-w-0 px-1 py-2 text-[10px] sm:px-3 sm:text-xs rounded-xl font-medium whitespace-normal break-words text-center leading-tight transition cursor-pointer ${
             value === level.value
               ? 'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] shadow-sm'
               : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]'
