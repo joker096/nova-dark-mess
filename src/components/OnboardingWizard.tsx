@@ -567,7 +567,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 <AppIcon size={62} variant="light" />
               </div>
               <div className="space-y-2">
-                <h1 className="text-2xl font-bold tracking-tight break-words">{t('onboarding.welcomeTitle')}</h1>
+                <h1 className="text-[min(1.5rem,10vw)] leading-tight font-bold tracking-tight break-words">{t('onboarding.welcomeTitle')}</h1>
                 <p className="text-[13px] leading-relaxed text-[var(--fixed-white-65)] break-words">{t('onboarding.welcomeBody')}</p>
               </div>
               <div className="space-y-[8px]">
