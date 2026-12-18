@@ -2286,6 +2286,10 @@ html[data-theme='light'] .nova-modal-surface {
    Rebind its historical fixed-white utility scale locally, preserving existing
    component markup while making its surfaces, labels and borders theme-aware. */
 .nova-onboarding-wizard {
+  /* The wizard is a full-screen theme surface; keep these explicit so legacy
+     utilities and portal-level neutral remaps cannot pin it to dark. */
+  background-color: var(--nova-canvas) !important;
+  color: var(--nova-text-primary) !important;
   --fixed-white-3: var(--nova-overlay-weak);
   --fixed-white-4: var(--nova-overlay-weak);
   --fixed-white-5: var(--nova-overlay-weak);
@@ -2302,6 +2306,20 @@ html[data-theme='light'] .nova-modal-surface {
   --fixed-white-80: var(--nova-text-secondary);
   --fixed-white-85: var(--nova-text-primary);
   --fixed-white-100: var(--nova-text-primary);
+}
+
+.nova-onboarding-wizard :is(input:not([type='checkbox']):not([type='radio']), textarea, select) {
+  background-color: var(--nova-field-bg) !important;
+  color: var(--nova-text-primary) !important;
+  border-color: var(--nova-field-border) !important;
+}
+.nova-onboarding-wizard :is(input:not([type='checkbox']):not([type='radio']), textarea, select):focus {
+  border-color: var(--nova-field-border-focus) !important;
+  box-shadow: 0 0 0 3px var(--nova-field-focus-ring);
+}
+.nova-onboarding-wizard :is(input, textarea, select)::placeholder {
+  color: var(--nova-field-placeholder);
+  opacity: 1;
 }
 
 /* The primary action is deliberately wine-toned, not neon pink. */
