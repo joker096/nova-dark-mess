@@ -76,6 +76,6 @@ describe('DEFAULT_THEME_PARAMS', () => {
     expect(DEFAULT_THEME_PARAMS.bg_color).toBe('#071321');
     expect(DEFAULT_THEME_PARAMS.text_color).toBe('#f1f2f6');
     expect(DEFAULT_THEME_PARAMS.link_color).toBe('#318bb9');
-    expect(DEFAULT_THEME_PARAMS.button_color).toBe('#318bb9');
+    expect(DEFAULT_THEME_PARAMS.button_color).toBe('#d98246');
   });
 });

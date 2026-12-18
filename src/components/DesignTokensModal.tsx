@@ -34,7 +34,7 @@ export const DesignTokensModal: React.FC<{ isOpen: boolean; onClose: () => void 
 
   // Specific replacement for joker096/neumorphic-ui/src/styles/messenger.css
   const repoMessengerCssReplacement = `/* ==========================================================================
-   Mess&Anger Dark & Neon Orange Theme Override for joker096/neumorphic-ui
+   Mess&Anger Navy Glass & Copper Theme Override for joker096/neumorphic-ui
    File: src/styles/messenger.css
    ========================================================================== */
 
