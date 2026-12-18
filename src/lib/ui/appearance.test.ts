@@ -39,8 +39,11 @@ describe('default app theme', () => {
       expect(localStorage.getItem('nova_accent_color')).toBe('#318bb9');
     }
 
-    applyAccentColor('#f472b6');
-    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#d98246');
+    for (const legacyOrange of ['#f472b6', '#ff4e18', '#ff3b00', '#ff521a', '#e64a16']) {
+      applyAccentColor(legacyOrange);
+      expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#d98246');
+      expect(localStorage.getItem('nova_accent_color')).toBe('#d98246');
+    }
 
     applyAccentColor('#668da0');
     expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#286f98');
@@ -53,11 +56,16 @@ describe('default app theme', () => {
     document.documentElement.style.removeProperty('--nova-accent-text');
   });
 
-  it('migrates a saved legacy accent when the app theme is applied', () => {
+  it('migrates saved legacy blue and orange accents when the app theme is applied', () => {
     localStorage.setItem('nova_accent_color', '#c81e45');
     applyAppTheme('dark');
     expect(localStorage.getItem('nova_accent_color')).toBe('#318bb9');
     expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#318bb9');
+
+    localStorage.setItem('nova_accent_color', '#ff4e18');
+    applyAppTheme('dark');
+    expect(localStorage.getItem('nova_accent_color')).toBe('#d98246');
+    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#d98246');
   });
 
   it('updates the browser theme colour with the selected app theme', () => {

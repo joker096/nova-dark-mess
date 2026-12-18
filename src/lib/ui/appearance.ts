@@ -65,8 +65,9 @@ const DARK_ACCENT_TEXT_COLORS: Record<string, string> = {
   '#4f9472': '#9bd2b0',
 };
 
-// Migrate retired burgundy, rose and teal defaults to Mess&Anger's navy-blue
-// identity while preserving the saved Sapphire, Amethyst and Emerald choices.
+// Migrate retired burgundy, rose, teal and neon-orange defaults to
+// Mess&Anger's navy-blue identity while preserving named presets. Legacy
+// orange is mapped to the new copper accent rather than the default blue.
 const LEGACY_ACCENT_COLORS: Record<string, string> = {
   '#3d9ccf': ACCENT_COLORS.default,
   '#326c70': ACCENT_COLORS.default,
@@ -75,6 +76,10 @@ const LEGACY_ACCENT_COLORS: Record<string, string> = {
   '#a52e50': ACCENT_COLORS.default,
   '#db2777': ACCENT_COLORS.default,
   '#c81e45': ACCENT_COLORS.default,
+  '#ff4e18': ACCENT_COLORS.amethyst,
+  '#ff3b00': ACCENT_COLORS.amethyst,
+  '#ff521a': ACCENT_COLORS.amethyst,
+  '#e64a16': ACCENT_COLORS.amethyst,
   '#668da0': ACCENT_COLORS.sapphire,
   '#b77a4b': ACCENT_COLORS.amethyst,
   '#54836d': ACCENT_COLORS.emerald,
