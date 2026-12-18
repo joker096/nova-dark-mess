@@ -1582,7 +1582,12 @@ async function main() {
       'Settings dialog dismissal with Escape',
       10000,
     );
-    await waitForVisibleTestId('chats-screen', 'Chats screen after closing mobile navigation dialogs', 10000);
+    // Returning from Settings is an explicit navigation action. Closing its
+    // modal alone does not guarantee the Chats destination is selected after
+    // a full WebView reload, so exercise the visible Chats tab before asserting
+    // that the main list is restored.
+    await clickTestId('chats-mobile-nav-chats');
+    await waitForVisibleTestId('chats-screen', 'Chats screen after returning from Settings', 10000);
     log('four existing mobile navigation destinations open correctly; repeated Chats activation is idempotent; Channels returns; Folders and Settings dialogs close cleanly with Escape');
     log('onboarding completed and rendered the expected main chats list');
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-chats.png', 'main chats list after onboarding', 2_500);
