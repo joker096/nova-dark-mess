@@ -46,6 +46,26 @@ const E2E_PIN = process.env.ANDROID_E2E_PIN || String(randomInt(1000, 10000));
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+function normalizeThemeColor(value) {
+  const color = String(value ?? '').trim().toLowerCase();
+  const shorthand = /^#([0-9a-f])([0-9a-f])([0-9a-f])$/i.exec(color);
+  return shorthand
+    ? `#${shorthand[1].repeat(2)}${shorthand[2].repeat(2)}${shorthand[3].repeat(2)}`
+    : color;
+}
+
+function normalizeThemeTokens(state) {
+  if (!state || state.error) return state;
+  return {
+    ...state,
+    canvas: normalizeThemeColor(state.canvas),
+    surface: normalizeThemeColor(state.surface),
+    text: normalizeThemeColor(state.text),
+    action: normalizeThemeColor(state.action),
+    onAction: normalizeThemeColor(state.onAction),
+  };
+}
+
 function adb(args, options = {}) {
   return execFileSync(ADB, args, {
     encoding: 'utf8',
@@ -1387,6 +1407,7 @@ async function main() {
         };
       })()`,
     );
+    const normalizedLightThemeState = normalizeThemeTokens(lightThemeState);
     const expectedLightTheme = {
       theme: 'light',
       stored: 'light',
@@ -1397,12 +1418,12 @@ async function main() {
       onAction: '#ffffff',
     };
     if (
-      lightThemeState?.error ||
-      Object.entries(expectedLightTheme).some(([key, value]) => lightThemeState?.[key] !== value)
+      normalizedLightThemeState?.error ||
+      Object.entries(expectedLightTheme).some(([key, value]) => normalizedLightThemeState?.[key] !== value)
     ) {
-      fail(`Android WebView Light theme tokens or persistence failed: ${JSON.stringify(lightThemeState)}`);
+      fail(`Android WebView Light theme tokens or persistence failed: ${JSON.stringify(normalizedLightThemeState)}`);
     }
-    log(`Android WebView Light theme semantic tokens verified: ${JSON.stringify(lightThemeState)}`);
+    log(`Android WebView Light theme semantic tokens verified: ${JSON.stringify(normalizedLightThemeState)}`);
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-settings-light.png', 'Settings dialog in Light porcelain theme');
 
     const darkThemeState = await cdpEvaluate(
@@ -1424,6 +1445,7 @@ async function main() {
         };
       })()`,
     );
+    const normalizedDarkThemeState = normalizeThemeTokens(darkThemeState);
     const expectedDarkTheme = {
       theme: 'dark',
       stored: 'dark',
@@ -1434,12 +1456,12 @@ async function main() {
       onAction: '#071321',
     };
     if (
-      darkThemeState?.error ||
-      Object.entries(expectedDarkTheme).some(([key, value]) => darkThemeState?.[key] !== value)
+      normalizedDarkThemeState?.error ||
+      Object.entries(expectedDarkTheme).some(([key, value]) => normalizedDarkThemeState?.[key] !== value)
     ) {
-      fail(`Android WebView Dark theme tokens or persistence failed: ${JSON.stringify(darkThemeState)}`);
+      fail(`Android WebView Dark theme tokens or persistence failed: ${JSON.stringify(normalizedDarkThemeState)}`);
     }
-    log(`Android WebView Dark theme semantic tokens verified: ${JSON.stringify(darkThemeState)}`);
+    log(`Android WebView Dark theme semantic tokens verified: ${JSON.stringify(normalizedDarkThemeState)}`);
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-settings-dark.png', 'Settings dialog in Dark navy-glass theme');
 
     // Exercise Android's real Configuration.fontScale, then restore the runner.
