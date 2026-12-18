@@ -952,7 +952,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
   if (!hasChannel) {
     return (
-      <div className="relative flex h-full flex-col overflow-hidden bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] select-none" data-theme-preserve="dark">
+      <div data-testid="channel-screen" className="relative flex h-full flex-col overflow-hidden bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] select-none" data-theme-preserve="dark">
         <button
           type="button"
           onClick={onBack}
@@ -975,7 +975,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
           <button
             type="button"
             onClick={() => setCreateChannelOpen(true)}
-            className="mt-4 flex items-center gap-1.5 rounded-full bg-[var(--nova-accent-color)] px-4 py-2 text-xs font-semibold text-[var(--nova-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/25 transition hover:brightness-110 active:scale-95"
+            data-testid="channel-create-first-button" className="mt-4 flex min-h-11 items-center gap-1.5 rounded-full bg-[var(--nova-accent-color)] px-4 py-2 text-xs font-semibold text-[var(--nova-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/25 transition hover:brightness-110 active:scale-95"
           >
             <Plus className="h-3.5 w-3.5" />
             {t('channel.createChannel')}
@@ -997,7 +997,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
   }).format(channel.subscribers);
 
   return (
-    <div className="relative flex h-full flex-col overflow-hidden bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] select-none" data-theme-preserve="dark">
+    <div data-testid="channel-screen" className="relative flex h-full flex-col overflow-hidden bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] select-none" data-theme-preserve="dark">
       {/* Floating Header Card with Date Scrubber */}
       <div className="relative z-20 shrink-0 p-3">
           <div
@@ -1041,7 +1041,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                     <button
                       type="button"
                       onClick={() => setSearchQuery('')}
-                      className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
+                      className="flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
                       aria-label={t('common.reset')}
                       title={t('common.reset')}
                     >
@@ -1268,11 +1268,11 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
           {/* Date Scrubber / Timeline Ruler */}
           {!headerCollapsed && !searchOpen && (
-            <div id="channel-date-scrubber" className="w-full px-1">
+            <div id="channel-date-scrubber" data-testid="channel-date-scrubber" className="w-full px-1">
               <div className="mb-1 flex items-center justify-between px-1">
                 <button
                   type="button"                    onClick={() => shiftMonth(-1)}
-                  className="flex h-6 w-6 items-center justify-center rounded-full text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)]"
+                  className="flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)]"
                   aria-label={t('channel.previousMonth')}
                 >
                   <ChevronLeft className="h-3.5 w-3.5" />
@@ -1282,7 +1282,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                   <button
                     type="button"
                     onClick={handleJumpToMonth}
-                    className="flex min-h-10 items-center gap-1 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--nova-text-muted)] transition hover:text-[var(--nova-text-primary)]"
+                    className="flex min-h-11 items-center gap-1 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--nova-text-muted)] transition hover:text-[var(--nova-text-primary)]"
                     aria-label={t('channel.jumpToMonth')}
                     disabled={!canUse('date_picker')}
                   >
@@ -1294,7 +1294,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                   <button
                     type="button"
                     onClick={goToday}
-                    className={`min-h-10 rounded-full border px-3 py-1.5 text-[10px] font-semibold transition ${
+                    className={`min-h-11 rounded-full border px-3 py-1.5 text-[10px] font-semibold transition ${
                       selectedDay !== dayKey(now)
                         ? 'border-[var(--nova-accent-color)]/40 bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)]'
                         : 'border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] text-[var(--nova-text-muted)] hover:border-[var(--nova-accent-color)]/40 hover:text-[var(--nova-text-primary)]'
@@ -1306,7 +1306,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
                 <button
                   type="button"                    onClick={() => shiftMonth(1)}
-                  className="flex h-6 w-6 items-center justify-center rounded-full text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)]"
+                  className="flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)]"
                   aria-label={t('channel.nextMonth')}
                 >
                   <ChevronRight className="h-3.5 w-3.5" />
@@ -1319,7 +1319,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                     <button
                       type="button"
                       onClick={() => setFocusYear(focusYear - 1)}
-                      className="flex h-6 w-6 items-center justify-center rounded-full text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
+                      className="flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
                       aria-label={t('channel.previousYear', 'Previous year')}
                     >
                       <ChevronLeft className="h-3.5 w-3.5" />
@@ -1328,7 +1328,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                     <button
                       type="button"
                       onClick={() => setFocusYear(focusYear + 1)}
-                      className="flex h-6 w-6 items-center justify-center rounded-full text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
+                      className="flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
                       aria-label={t('channel.nextYear', 'Next year')}
                     >
                       <ChevronRight className="h-3.5 w-3.5" />
@@ -1348,7 +1348,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                             setSelectedDay(dayKey(new Date(focusYear, month.value, 1)));
                             setIsMonthPickerOpen(false);
                           }}
-                          className={`rounded-lg px-1 py-1.5 text-[11px] font-semibold transition hover:bg-[var(--nova-overlay-medium)] ${
+                          className={`min-h-11 min-w-11 rounded-lg px-1 py-1.5 text-[11px] font-semibold transition hover:bg-[var(--nova-overlay-medium)] ${
                             focusMonth === month.value && focusYear === focus.getFullYear()
                               ? 'text-[var(--nova-text-primary)]'
                               : 'text-[var(--nova-text-secondary)]'

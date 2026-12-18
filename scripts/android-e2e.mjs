@@ -1648,6 +1648,206 @@ async function main() {
     log('onboarding completed and rendered the expected main chats list');
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-chats.png', 'main chats list after onboarding', 2_500);
 
+    // Audit secondary mobile screens with a real Android system fontScale increase.
+    // Keep the user's in-app preference at 100% so this isolates native scaling.
+    const originalScreenAuditScale = adb(['shell', 'settings', 'get', 'system', 'font_scale']).trim();
+    const originalScreenAuditScaleNumber = Number(originalScreenAuditScale);
+    const restoredScreenAuditScale = Number.isFinite(originalScreenAuditScaleNumber) && originalScreenAuditScaleNumber > 0
+      ? originalScreenAuditScaleNumber
+      : 1;
+    try {
+      adb(['shell', 'settings', 'put', 'system', 'font_scale', '1.3']);
+      await waitFor(
+        () => cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          `Math.abs(Number(document.documentElement.style.getPropertyValue('--nova-system-font-scale')) - 1.3) < 0.01 &&
+            Math.abs(Number(document.documentElement.style.getPropertyValue('--nova-effective-font-scale')) - 1.3) < 0.01 &&
+            document.documentElement.style.fontSize === '20.8px'`,
+        ),
+        'Android system fontScale 130% before secondary-screen audit',
+        20000,
+        500,
+      );
+
+      await clickTestId('chats-account-avatar');
+      await waitForVisibleTestId('profile-header', 'Profile screen at Android system fontScale 130%', 15000);
+      const profileScaleAudit = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const root = document.querySelector('[data-testid="profile-screen"]');
+          const header = root?.querySelector('[data-testid="profile-header"]');
+          const actions = root?.querySelector('[data-testid="profile-quick-actions"]');
+          const visible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const targets = [
+            ...Array.from(header?.querySelectorAll('button') ?? []),
+            ...Array.from(actions?.querySelectorAll('button') ?? []),
+          ].filter(visible).map((button) => {
+            const rect = button.getBoundingClientRect();
+            return { label: button.getAttribute('aria-label') || button.innerText.trim(), width: rect.width, height: rect.height };
+          });
+          return {
+            rootFound: Boolean(root),
+            headerFound: Boolean(header),
+            actionsFound: Boolean(actions),
+            viewportClientWidth: document.documentElement.clientWidth,
+            viewportScrollWidth: document.documentElement.scrollWidth,
+            rootClientWidth: root?.clientWidth ?? 0,
+            rootScrollWidth: root?.scrollWidth ?? 0,
+            targets,
+            smallTargets: targets.filter((target) => target.width < 44 || target.height < 44),
+          };
+        })()`,
+      );
+      if (
+        !profileScaleAudit?.rootFound ||
+        !profileScaleAudit?.headerFound ||
+        !profileScaleAudit?.actionsFound ||
+        profileScaleAudit.viewportScrollWidth > profileScaleAudit.viewportClientWidth + 1 ||
+        profileScaleAudit.rootScrollWidth > profileScaleAudit.rootClientWidth + 1 ||
+        !profileScaleAudit.targets.length ||
+        profileScaleAudit.smallTargets.length
+      ) {
+        fail(`Profile screen failed the 130% system text-scale layout/touch audit: ${JSON.stringify(profileScaleAudit)}`);
+      }
+      log(`Profile screen passes Android system fontScale 130% layout and primary touch-target audit: ${JSON.stringify(profileScaleAudit)}`);
+      await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-profile-system-font-scale.png', 'Profile screen at Android system fontScale 130%');
+
+      await clickTestId('profile-back-button');
+      await waitForVisibleTestId('chats-screen', 'Chats screen after Profile accessibility audit', 10000);
+      await clickTestId('chats-mobile-nav-channel');
+      await waitForVisibleTestId('channel-screen', 'Channels screen at Android system fontScale 130%', 20000);
+      const channelScaleAudit = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const root = document.querySelector('[data-testid="channel-screen"]');
+          const visible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const scrubber = root?.querySelector('[data-testid="channel-date-scrubber"]');
+          const create = root?.querySelector('[data-testid="channel-create-first-button"]');
+          const measuredRoot = scrubber && visible(scrubber) ? scrubber : create?.parentElement;
+          const controls = Array.from(measuredRoot?.querySelectorAll('button') ?? []).filter(visible).map((button) => {
+            const rect = button.getBoundingClientRect();
+            return { label: button.getAttribute('aria-label') || button.innerText.trim(), width: rect.width, height: rect.height };
+          });
+          return {
+            rootFound: Boolean(root),
+            hasDateScrubber: Boolean(scrubber && visible(scrubber)),
+            hasEmptyStateAction: Boolean(create && visible(create)),
+            viewportClientWidth: document.documentElement.clientWidth,
+            viewportScrollWidth: document.documentElement.scrollWidth,
+            rootClientWidth: root?.clientWidth ?? 0,
+            rootScrollWidth: root?.scrollWidth ?? 0,
+            controls,
+            smallTargets: controls.filter((target) => target.width < 44 || target.height < 44),
+          };
+        })()`,
+      );
+      if (
+        !channelScaleAudit?.rootFound ||
+        (!channelScaleAudit.hasDateScrubber && !channelScaleAudit.hasEmptyStateAction) ||
+        channelScaleAudit.viewportScrollWidth > channelScaleAudit.viewportClientWidth + 1 ||
+        channelScaleAudit.rootScrollWidth > channelScaleAudit.rootClientWidth + 1 ||
+        !channelScaleAudit.controls.length ||
+        channelScaleAudit.smallTargets.length
+      ) {
+        fail(`Channels screen failed the 130% system text-scale layout/touch audit: ${JSON.stringify(channelScaleAudit)}`);
+      }
+      log(`Channels screen passes Android system fontScale 130% layout and primary touch-target audit: ${JSON.stringify(channelScaleAudit)}`);
+      await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-channel-system-font-scale.png', 'Channels screen at Android system fontScale 130%');
+
+      await clickTestId('channel-back-button');
+      await waitForVisibleTestId('chats-screen', 'Chats screen after Channels accessibility audit', 10000);
+      await clickTestId('chats-new-chat-button');
+      await waitForVisibleTestId('new-conversation-dialog', 'New Conversation dialog at Android system fontScale 130%', 10000);
+      const newConversationScaleAudit = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const dialog = document.querySelector('[data-testid="new-conversation-dialog"]');
+          if (!(dialog instanceof HTMLElement)) return null;
+          const visible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const controls = Array.from(dialog.querySelectorAll('button')).filter(visible).map((button) => {
+            const rect = button.getBoundingClientRect();
+            return { label: button.getAttribute('aria-label') || button.innerText.trim(), width: rect.width, height: rect.height };
+          });
+          return {
+            modal: dialog.getAttribute('aria-modal'),
+            labelledBy: dialog.getAttribute('aria-labelledby'),
+            dialogClientWidth: dialog.clientWidth,
+            dialogScrollWidth: dialog.scrollWidth,
+            viewportClientWidth: document.documentElement.clientWidth,
+            viewportScrollWidth: document.documentElement.scrollWidth,
+            controls,
+            smallTargets: controls.filter((target) => target.width < 44 || target.height < 44),
+          };
+        })()`,
+      );
+      if (
+        !newConversationScaleAudit ||
+        newConversationScaleAudit.modal !== 'true' ||
+        newConversationScaleAudit.labelledBy !== 'new-conversation-title' ||
+        newConversationScaleAudit.dialogScrollWidth > newConversationScaleAudit.dialogClientWidth + 1 ||
+        newConversationScaleAudit.viewportScrollWidth > newConversationScaleAudit.viewportClientWidth + 1 ||
+        !newConversationScaleAudit.controls.length ||
+        newConversationScaleAudit.smallTargets.length
+      ) {
+        fail(`New Conversation dialog failed the 130% system text-scale layout/touch audit: ${JSON.stringify(newConversationScaleAudit)}`);
+      }
+      log(`New Conversation dialog passes Android system fontScale 130% layout/touch audit: ${JSON.stringify(newConversationScaleAudit)}`);
+      await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-new-conversation-system-font-scale.png', 'New Conversation dialog at Android system fontScale 130%');
+
+      await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`,
+      );
+      await waitFor(
+        () => cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          `!document.querySelector('[data-testid="new-conversation-dialog"]')`,
+        ),
+        'New Conversation dialog dismissal after scaled-font audit',
+        10000,
+      );
+      log('Secondary mobile accessibility sweep completed at Android system fontScale 130%: Profile, Channels and New Conversation.');
+    } finally {
+      if (Number.isFinite(originalScreenAuditScaleNumber) && originalScreenAuditScaleNumber > 0) {
+        adb(['shell', 'settings', 'put', 'system', 'font_scale', originalScreenAuditScale]);
+      } else {
+        adb(['shell', 'settings', 'delete', 'system', 'font_scale']);
+      }
+      await waitFor(
+        () => cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          `Math.abs(Number(document.documentElement.style.getPropertyValue('--nova-system-font-scale')) - ${restoredScreenAuditScale}) < 0.01`,
+        ),
+        'restoration of Android system fontScale after secondary-screen audit',
+        20000,
+        500,
+      );
+    }
+
     // A brand-new account must be guided to start a conversation, not manage an empty folder.
     await clickTestId('chats-empty-new-chat');
     // Exercise the primary New Chat entry point and capture its real Android UI.

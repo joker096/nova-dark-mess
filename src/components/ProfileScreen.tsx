@@ -715,7 +715,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   };
 
   return (
-    <div className="flex flex-col h-full bg-[radial-gradient(ellipse_at_top,rgba(127,38,63,0.13),transparent_46%),var(--nova-canvas)] text-[var(--nova-text-primary)] relative select-none overflow-y-auto no-scrollbar pb-10">
+    <div data-testid="profile-screen" className="flex flex-col h-full bg-[radial-gradient(ellipse_at_top,rgba(127,38,63,0.13),transparent_46%),var(--nova-canvas)] text-[var(--nova-text-primary)] relative select-none overflow-y-auto no-scrollbar pb-10">
       {/* Toast Notification */}
       {mediaToast && (
         <div className="pointer-events-none fixed top-12 left-1/2 -translate-x-1/2 z-50 bg-[var(--nova-surface-high)]/95 border border-[var(--nova-accent-color)]/40 text-[var(--nova-text-primary)] text-xs px-4 py-2 rounded-full shadow-2xl backdrop-blur-md flex items-center gap-2 animate-in fade-in slide-in-from-top-3">
@@ -734,6 +734,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           className="w-11 h-11 rounded-full bg-[var(--nova-surface-raised)]/90 hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-primary)] active:scale-90 transition cursor-pointer"
           title={t('common.back')}
           aria-label={t('common.back')}
+          data-testid="profile-back-button"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
@@ -892,7 +893,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         </p>
 
         {/* Quick Action Buttons */}
-        <div className={`grid ${isOwnProfile ? 'grid-cols-1' : 'grid-cols-4'} gap-2.5 mt-5 w-full max-w-[360px]`}>
+        <div data-testid="profile-quick-actions" className={`grid ${isOwnProfile ? 'grid-cols-1' : 'grid-cols-4'} gap-2.5 mt-5 w-full max-w-[360px]`}>
           {!isOwnProfile && (
           <button
             onClick={onOpenChat}
