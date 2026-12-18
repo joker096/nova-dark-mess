@@ -325,6 +325,25 @@ jobs:
               if metrics.get("horizontalOverflow") is not False or content_width > viewport_width + 1:
                   print(f"Horizontal overflow at iOS Dynamic Type category {category}: {metrics}", file=sys.stderr)
                   sys.exit(1)
+
+              if category == "UICTContentSizeCategoryAccessibilityXXXL":
+                  welcome = metrics.get("onboardingWelcome")
+                  if not isinstance(welcome, dict):
+                      print(f"Missing Welcome scroll diagnostics at maximum Accessibility Dynamic Type: {metrics}", file=sys.stderr)
+                      sys.exit(1)
+                  if not welcome.get("canScrollVertically"):
+                      print(f"Welcome does not expose vertical scrolling at maximum Accessibility Dynamic Type: {welcome}", file=sys.stderr)
+                      sys.exit(1)
+                  if not welcome.get("createReachableAtEnd") or not welcome.get("restoreReachableAtEnd"):
+                      print(f"Welcome actions are not both reachable after scrolling to the end: {welcome}", file=sys.stderr)
+                      sys.exit(1)
+                  print(
+                      "Verified maximum Accessibility Welcome scrolling: "
+                      f"scrollHeight={welcome.get('scrollHeight')}, "
+                      f"clientHeight={welcome.get('clientHeight')}, "
+                      "Create and Restore actions reachable"
+                  )
+
               print(
                   f"Verified {category}: factor={record['factor']:.4f}, "
                   f"root={root_size}px, viewport={viewport_width}px, content={content_width}px"
