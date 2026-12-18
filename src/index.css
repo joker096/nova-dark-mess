@@ -956,7 +956,7 @@ html[data-theme='dark'] .nova-chat-input {
 html[data-theme='light'] {
   --nova-field-bg: rgba(255, 255, 255, 0.72);
   --nova-field-bg-hover: #ffffff;
-  --nova-field-border: rgba(83, 67, 62, 0.17);
+  --nova-field-border: rgba(44, 77, 104, 0.18);
   --nova-field-border-focus: rgba(32, 91, 125, 0.58);
   --nova-field-placeholder: rgba(15, 23, 42, 0.48);
   --nova-field-focus-ring: rgba(32, 91, 125, 0.1);
@@ -1003,10 +1003,10 @@ html[data-theme='dark'] {
 html[data-theme='light'] {
   --nova-field-bg: rgba(255, 255, 255, 0.72);
   --nova-field-bg-hover: #ffffff;
-  --nova-field-border: rgba(83, 67, 62, 0.17);
-  --nova-field-border-focus: rgba(127, 38, 63, 0.58);
+  --nova-field-border: rgba(44, 77, 104, 0.18);
+  --nova-field-border-focus: rgba(32, 91, 125, 0.58);
   --nova-field-placeholder: rgba(15, 23, 42, 0.48);
-  --nova-field-focus-ring: rgba(127, 38, 63, 0.1);
+  --nova-field-focus-ring: rgba(32, 91, 125, 0.1);
 }
 html[data-theme='dark'] {
   --nova-field-bg: rgba(11, 29, 47, 0.9);

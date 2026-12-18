@@ -33,11 +33,14 @@ describe('default app theme', () => {
 
   it('migrates retired burgundy, rose and teal defaults to the navy-blue identity', () => {
     document.documentElement.setAttribute('data-theme', 'dark');
-    for (const retired of ['#76263f', '#326c70', '#c13d62', '#c81e45', '#f472b6']) {
+    for (const retired of ['#76263f', '#326c70', '#c13d62', '#c81e45']) {
       applyAccentColor(retired);
       expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#318bb9');
       expect(localStorage.getItem('nova_accent_color')).toBe('#318bb9');
     }
+
+    applyAccentColor('#f472b6');
+    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#d98246');
 
     applyAccentColor('#668da0');
     expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#286f98');

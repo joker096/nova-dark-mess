@@ -52,7 +52,7 @@
   /* Semantic role aliases (section 12) */
   --c-primary: var(--color-primary);
   --c-primary-soft: #e0edf5;
-  --c-on-primary: #faf8f2;
+  --c-on-primary: #ffffff;
 
   --bg-card: var(--bg-white);
   --bg-field: var(--bg-weak);
@@ -152,7 +152,7 @@
   --bubble-out-text: #ffffff;
   --bubble-meta:     #e6f3fa;
   --unread-badge-bg: var(--c-primary);
-  --unread-badge-text:#faf8f2;
+  --unread-badge-text:#ffffff;
   --online:          var(--c-online);
 
   /* Chat theme colors (light theme) */
