@@ -1570,6 +1570,23 @@ async function main() {
     );
     log(`Android system fontScale restored to ${restoredSystemFontScale}; app scale reset to 100%; emulator and app settings left clean`);
 
+    // A full WebView document reload re-enters the persisted PIN gate. Unlock
+    // with the same ephemeral test PIN before continuing navigation checks;
+    // otherwise the hidden ChatsScreen is mistaken for a navigation regression.
+    const pinLockAfterScaleReload = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      visibleTestIdExpression('pin-lock-screen'),
+    );
+    if (pinLockAfterScaleReload) {
+      await waitForVisibleTestId('pin-digit-1', 'PIN keypad after Dynamic Type reload', 15000);
+      for (const digit of E2E_PIN) {
+        await clickTestId(`pin-digit-${digit}`);
+        await sleep(120);
+      }
+      await waitForVisibleTestId('chats-screen', 'Chats screen after Dynamic Type reload PIN unlock', 45000);
+      log('persisted PIN gate was correctly re-entered after Dynamic Type reload and unlocked with the test PIN');
+    }
+
     await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`,
