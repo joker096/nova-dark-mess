@@ -237,6 +237,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   // --- Bots (Phase B3) ---
   const [botsOpen, setBotsOpen] = useState(false);
   const [installOpen, setInstallOpen] = useState(false);
+  const botsDialogRef = useFocusTrap<HTMLDivElement>(botsOpen, () => setBotsOpen(false));
+  const botInstallDialogRef = useFocusTrap<HTMLDivElement>(installOpen && Boolean(installingBot), () => setInstallOpen(false));
   const [installingBot, setInstallingBot] = useState<{ manifest: InstalledBot['manifest']; granted: BotPermission[]; existingGrants?: BotPermission[] } | null>(null);
   const [installError, setInstallError] = useState<string | null>(null);
   /** Developer registry: create a local L1 bot manifest + keypair in the vault. */
@@ -2847,6 +2849,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
         >
           <div
+            ref={botsDialogRef}
             role="dialog"
             aria-modal="true"
             aria-label={t('bot.title')}
@@ -3054,6 +3057,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
         >
           <div
+            ref={botInstallDialogRef}
             role="dialog"
             aria-modal="true"
             aria-label={t('bot.install')}
