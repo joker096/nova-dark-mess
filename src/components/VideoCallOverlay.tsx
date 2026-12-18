@@ -18,6 +18,7 @@ import {
 import { useAccount } from '../hooks/useAccount';
 import { useLanguage } from '../context/LanguageContext';
 import { LazyMedia } from './LazyMedia';
+import { useFocusTrap } from '../lib/ui/useFocusTrap';
 
 interface VideoCallOverlayProps {
   isOpen: boolean;
@@ -93,6 +94,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
   const remoteVideoRef = useRef<HTMLVideoElement | null>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const controlsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const callDialogRef = useFocusTrap<HTMLDivElement>(isOpen && !isMinimized);
 
   // Bind real media streams (when a P2P call is active).
   useEffect(() => {
@@ -311,6 +313,11 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
   // 2. FULL-SCREEN VIDEO CALL OVERLAY
   return (
     <div
+      ref={callDialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label={t('videoCall.activeCall', { defaultValue: `${isVoiceCall ? 'Voice' : 'Video'} call with ${name}` })}
+      tabIndex={-1}
       onClick={resetControlsTimeout}
       data-theme-preserve="dark"
       className="absolute inset-0 z-50 bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] flex flex-col justify-between overflow-hidden select-none animate-in fade-in zoom-in-95 duration-300"
