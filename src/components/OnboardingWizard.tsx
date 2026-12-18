@@ -577,6 +577,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 </button>
                 <button
                   type="button"
+                  data-testid="onboarding-welcome-restore"
                   disabled={!canStartOnboarding}
                   className="w-full min-h-12 py-3 rounded-2xl border border-[var(--fixed-white-10)] bg-[var(--fixed-white-3)] hover:bg-[var(--fixed-white-7)] text-[var(--fixed-white-80)] text-sm font-semibold whitespace-normal break-words text-center transition cursor-pointer flex flex-wrap items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-wait"
                   onClick={startRestore}
