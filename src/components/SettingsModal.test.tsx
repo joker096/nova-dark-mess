@@ -128,7 +128,11 @@ describe('SettingsModal', () => {
     renderSettings();
     const themeButtons = screen.getByText('settings.theme').parentElement?.querySelectorAll('button') ?? [];
     expect(themeButtons.length).toBe(3);
-    themeButtons.forEach((button) => expect(button.className).toContain('min-h-11'));
+    themeButtons.forEach((button) => {
+      expect(button.className).toContain('min-h-11');
+      expect(button.className).toContain('flex-col');
+      expect(button.className).toContain('min-w-0');
+    });
     const fontButtons = screen.getByTestId('settings-font-size-presets').querySelectorAll('button');
     expect(fontButtons.length).toBeGreaterThan(0);
     fontButtons.forEach((button) => expect(button.className).toContain('min-h-11'));
