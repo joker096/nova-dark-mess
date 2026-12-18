@@ -347,6 +347,19 @@ describe('SettingsModal', () => {
     expect(screen.getByTestId('settings-font-scale-value')).toHaveTextContent('125%');
   });
 
+  it('keeps appearance controls within the settings scroll width', () => {
+    renderSettings();
+
+    const scrollContent = screen.getByTestId('settings-scroll-content');
+    expect(scrollContent.className).toContain('min-w-0');
+    expect(scrollContent.className).toContain('overflow-x-hidden');
+
+    const themeOptions = screen.getByTestId('settings-theme-options');
+    const themeButtons = themeOptions.querySelectorAll('button');
+    expect(themeButtons).toHaveLength(3);
+    themeButtons.forEach((button) => expect(button.className).toContain('min-w-0'));
+  });
+
   it('restores the saved adjustable text scale when Settings opens', () => {
     localStorage.setItem('nova_font_scale', '140');
     renderSettings();
