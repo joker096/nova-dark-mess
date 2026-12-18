@@ -1135,6 +1135,73 @@ async function main() {
     ) {
       fail(`Settings dialog accessibility contract failed: ${JSON.stringify(settingsDialog)}`);
     }
+    // Exercise the actual in-app font scale at both ends and the default.
+    // This catches React state/persistence regressions and horizontal clipping
+    // in the Android WebView, not just the static slider attributes.
+    const textScaleChecks = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(async () => {
+        const slider = document.querySelector('[data-testid="settings-font-scale"]');
+        const dialog = document.querySelector('[data-testid="settings-dialog"]');
+        if (!(slider instanceof HTMLInputElement) || !(dialog instanceof HTMLElement)) {
+          return { error: 'font scale slider or Settings dialog not found' };
+        }
+        const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+        if (!setter) return { error: 'native input value setter unavailable' };
+        const values = [];
+        for (const scale of [85, 100, 150]) {
+          setter.call(slider, String(scale));
+          slider.dispatchEvent(new Event('input', { bubbles: true }));
+          slider.dispatchEvent(new Event('change', { bubbles: true }));
+          await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          values.push({
+            requested: scale,
+            sliderValue: slider.value,
+            valueLabel: document.querySelector('[data-testid="settings-font-scale-value"]')?.textContent?.trim(),
+            stored: localStorage.getItem('nova_font_scale'),
+            rootFontSize: document.documentElement.style.fontSize,
+            scaleVariable: document.documentElement.style.getPropertyValue('--nova-font-scale'),
+            min: slider.min,
+            max: slider.max,
+            step: slider.step,
+            ariaValueText: slider.getAttribute('aria-valuetext'),
+            dialogClientWidth: dialog.clientWidth,
+            dialogScrollWidth: dialog.scrollWidth,
+            viewportClientWidth: document.documentElement.clientWidth,
+            viewportScrollWidth: document.documentElement.scrollWidth,
+          });
+        }
+        // Leave the test device at the user's normal/default scale.
+        setter.call(slider, '100');
+        slider.dispatchEvent(new Event('input', { bubbles: true }));
+        slider.dispatchEvent(new Event('change', { bubbles: true }));
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        return { values };
+      })()`,
+    );
+    const expectedFontSizes = { 85: '13.6px', 100: '16px', 150: '24px' };
+    if (
+      textScaleChecks?.error ||
+      !Array.isArray(textScaleChecks?.values) ||
+      textScaleChecks.values.length !== 3 ||
+      textScaleChecks.values.some((entry) =>
+        entry.sliderValue !== String(entry.requested) ||
+        entry.valueLabel !== `${entry.requested}%` ||
+        entry.stored !== String(entry.requested) ||
+        entry.rootFontSize !== expectedFontSizes[entry.requested] ||
+        entry.scaleVariable !== String(entry.requested / 100) ||
+        entry.min !== '85' ||
+        entry.max !== '150' ||
+        entry.step !== '5' ||
+        entry.ariaValueText !== `${entry.requested}%` ||
+        entry.dialogScrollWidth > entry.dialogClientWidth + 1 ||
+        entry.viewportScrollWidth > entry.viewportClientWidth + 1
+      )
+    ) {
+      fail(`Android WebView text-scale or horizontal-overflow check failed: ${JSON.stringify(textScaleChecks)}`);
+    }
+    log(`Android WebView text scaling verified at 85%, 100% and 150% without horizontal overflow: ${JSON.stringify(textScaleChecks.values)}`);
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-settings-tab.png', 'Settings dialog with validated text scale');
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-settings-tab.png', 'Settings dialog from mobile navigation');
     await cdpEvaluate(
       targets.webSocketDebuggerUrl,
