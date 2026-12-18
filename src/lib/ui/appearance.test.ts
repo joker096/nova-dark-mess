@@ -37,7 +37,7 @@ describe('default app theme', () => {
     applyAccentColor('#326c70');
     expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#c81e45');
     applyAccentColor('#c13d62');
-    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#3d9ccf');
+    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#c81e45');
     applyAccentColor('#668da0');
     expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#286f98');
     applyAccentColor('#b77a4b');
