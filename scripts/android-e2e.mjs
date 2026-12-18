@@ -1772,7 +1772,151 @@ async function main() {
         fail(`Channels screen failed the 130% system text-scale layout/touch audit: ${JSON.stringify(channelScaleAudit)}`);
       }
       log(`Channels screen passes Android system fontScale 130% layout and primary touch-target audit: ${JSON.stringify(channelScaleAudit)}`);
-      await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-channel-system-font-scale.png', 'Channels screen at Android system fontScale 130%');
+      await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-channel-system-font-scale.png', 'Channels empty state at Android system fontScale 130%');
+
+      // Create a local-only test channel so the actual calendar/date scrubber
+      // and month picker are rendered, not just the empty-channel fallback.
+      await clickTestId('channel-create-first-button');
+      await waitForTestId('channel-create-name', 'Channel creation form at Android system fontScale 130%', 10000);
+      const channelCreateFormAudit = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const visible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const ids = ['channel-create-name', 'channel-create-description', 'channel-create-public', 'channel-create-private', 'channel-create-submit', 'channel-create-cancel'];
+          const controls = ids.map((id) => Array.from(document.querySelectorAll('[data-testid="' + id + '"]')).find(visible)).filter(Boolean).map((element) => {
+            const rect = element.getBoundingClientRect();
+            return { id: element.getAttribute('data-testid'), width: rect.width, height: rect.height };
+          });
+          return {
+            controls,
+            missingCount: ids.length - controls.length,
+            smallTargets: controls.filter((target) => target.width < 44 || target.height < 44),
+            viewportClientWidth: document.documentElement.clientWidth,
+            viewportScrollWidth: document.documentElement.scrollWidth,
+          };
+        })()`,
+      );
+      if (
+        !channelCreateFormAudit ||
+        channelCreateFormAudit.missingCount ||
+        channelCreateFormAudit.smallTargets.length ||
+        channelCreateFormAudit.viewportScrollWidth > channelCreateFormAudit.viewportClientWidth + 1
+      ) {
+        fail(`Channel creation form failed the 130% system text-scale input/touch audit: ${JSON.stringify(channelCreateFormAudit)}`);
+      }
+      log(`Channel creation form passes Android system fontScale 130% input/touch audit: ${JSON.stringify(channelCreateFormAudit)}`);
+      await setInputTestId('channel-create-name', 'Accessibility test channel');
+      await clickTestId('channel-create-submit');
+      await waitForVisibleTestId('channel-date-scrubber', 'Channel date scrubber at Android system fontScale 130%', 15000);
+
+      const calendarScaleAudit = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const isVisible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const root = Array.from(document.querySelectorAll('[data-testid="channel-screen"]')).find(isVisible);
+          const scrubber = root?.querySelector('[data-testid="channel-date-scrubber"]');
+          if (!(root instanceof HTMLElement) || !(scrubber instanceof HTMLElement)) return null;
+          const controlIds = ['channel-previous-month', 'channel-jump-month', 'channel-jump-today', 'channel-next-month'];
+          const controls = controlIds.map((id) => Array.from(root.querySelectorAll('[data-testid="' + id + '"]')).find(isVisible)).filter(Boolean).map((button) => {
+            const rect = button.getBoundingClientRect();
+            return { id: button.getAttribute('data-testid'), width: rect.width, height: rect.height };
+          });
+          const days = Array.from(scrubber.querySelectorAll('[data-testid="channel-date-day"]')).filter(isVisible).map((button) => {
+            const rect = button.getBoundingClientRect();
+            return { width: rect.width, height: rect.height, selected: button.getAttribute('aria-selected') === 'true' };
+          });
+          return {
+            controls,
+            days,
+            smallTargets: [...controls, ...days].filter((target) => target.width < 44 || target.height < 44),
+            viewportClientWidth: document.documentElement.clientWidth,
+            viewportScrollWidth: document.documentElement.scrollWidth,
+            rootClientWidth: root.clientWidth,
+            rootScrollWidth: root.scrollWidth,
+          };
+        })()`,
+      );
+      if (
+        !calendarScaleAudit ||
+        calendarScaleAudit.controls.length !== 4 ||
+        calendarScaleAudit.days.length < 5 ||
+        !calendarScaleAudit.days.some((day) => day.selected) ||
+        calendarScaleAudit.smallTargets.length ||
+        calendarScaleAudit.viewportScrollWidth > calendarScaleAudit.viewportClientWidth + 1 ||
+        calendarScaleAudit.rootScrollWidth > calendarScaleAudit.rootClientWidth + 1
+      ) {
+        fail(`Channel calendar failed the 130% system text-scale layout/touch audit: ${JSON.stringify(calendarScaleAudit)}`);
+      }
+      log(`Channel calendar passes Android system fontScale 130% day/month/today touch audit: ${JSON.stringify(calendarScaleAudit)}`);
+      await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-channel-calendar-system-font-scale.png', 'Channel calendar at Android system fontScale 130%');
+
+      await clickTestId('channel-jump-month');
+      await waitForTestId('channel-month-picker', 'Channel month picker at Android system fontScale 130%', 10000);
+      const monthPickerAudit = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const picker = document.querySelector('[data-testid="channel-month-picker"]');
+          if (!(picker instanceof HTMLElement)) return null;
+          const visible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const ids = ['channel-previous-year', 'channel-next-year'];
+          const controls = ids.map((id) => Array.from(picker.querySelectorAll('[data-testid="' + id + '"]')).find(visible)).filter(Boolean).map((button) => {
+            const rect = button.getBoundingClientRect();
+            return { id: button.getAttribute('data-testid'), width: rect.width, height: rect.height };
+          });
+          const options = Array.from(picker.querySelectorAll('[data-testid="channel-month-option"]')).filter(visible).map((button) => {
+            const rect = button.getBoundingClientRect();
+            return { width: rect.width, height: rect.height };
+          });
+          return {
+            controls,
+            options,
+            smallTargets: [...controls, ...options].filter((target) => target.width < 44 || target.height < 44),
+            pickerClientWidth: picker.clientWidth,
+            pickerScrollWidth: picker.scrollWidth,
+          };
+        })()`,
+      );
+      if (
+        !monthPickerAudit ||
+        monthPickerAudit.controls.length !== 2 ||
+        monthPickerAudit.options.length !== 12 ||
+        monthPickerAudit.smallTargets.length ||
+        monthPickerAudit.pickerScrollWidth > monthPickerAudit.pickerClientWidth + 1
+      ) {
+        fail(`Channel month picker failed the 130% system text-scale touch audit: ${JSON.stringify(monthPickerAudit)}`);
+      }
+      log(`Channel month picker passes Android system fontScale 130% year/month touch audit: ${JSON.stringify(monthPickerAudit)}`);
+      await clickTestId('channel-month-option');
+      await waitFor(
+        () => cdpEvaluate(targets.webSocketDebuggerUrl, `!document.querySelector('[data-testid="channel-month-picker"]')`),
+        'Channel month picker dismissal after selecting a month',
+        10000,
+      );
+
 
       await clickTestId('channel-back-button');
       await waitForVisibleTestId('chats-screen', 'Chats screen after Channels accessibility audit', 10000);

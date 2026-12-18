@@ -1272,6 +1272,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
               <div className="mb-1 flex items-center justify-between px-1">
                 <button
                   type="button"                    onClick={() => shiftMonth(-1)}
+                  data-testid="channel-previous-month"
                   className="flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)]"
                   aria-label={t('channel.previousMonth')}
                 >
@@ -1282,6 +1283,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                   <button
                     type="button"
                     onClick={handleJumpToMonth}
+                    data-testid="channel-jump-month"
                     className="flex min-h-11 items-center gap-1 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--nova-text-muted)] transition hover:text-[var(--nova-text-primary)]"
                     aria-label={t('channel.jumpToMonth')}
                     disabled={!canUse('date_picker')}
@@ -1294,6 +1296,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                   <button
                     type="button"
                     onClick={goToday}
+                    data-testid="channel-jump-today"
                     className={`min-h-11 rounded-full border px-3 py-1.5 text-[10px] font-semibold transition ${
                       selectedDay !== dayKey(now)
                         ? 'border-[var(--nova-accent-color)]/40 bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)]'
@@ -1306,6 +1309,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
                 <button
                   type="button"                    onClick={() => shiftMonth(1)}
+                  data-testid="channel-next-month"
                   className="flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)]"
                   aria-label={t('channel.nextMonth')}
                 >
@@ -1314,11 +1318,12 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
               </div>
 
               {canUse('date_picker') && isMonthPickerOpen && (
-                <div className="mt-1 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)] p-2 shadow-2xl shadow-black/60">
+                <div data-testid="channel-month-picker" className="mt-1 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)] p-2 shadow-2xl shadow-black/60">
                   <div className="mb-2 flex items-center justify-between">
                     <button
                       type="button"
                       onClick={() => setFocusYear(focusYear - 1)}
+                      data-testid="channel-previous-year"
                       className="flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
                       aria-label={t('channel.previousYear', 'Previous year')}
                     >
@@ -1328,6 +1333,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                     <button
                       type="button"
                       onClick={() => setFocusYear(focusYear + 1)}
+                      data-testid="channel-next-year"
                       className="flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
                       aria-label={t('channel.nextYear', 'Next year')}
                     >
@@ -1343,6 +1349,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                         <button
                           key={month.value}
                           type="button"
+                          data-testid="channel-month-option"
                           onClick={() => {
                             setFocusDate(dayKey(new Date(focusYear, month.value, 1)));
                             setSelectedDay(dayKey(new Date(focusYear, month.value, 1)));

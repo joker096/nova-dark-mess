@@ -45,6 +45,7 @@ export const ChannelDateScrubber = forwardRef<HTMLDivElement, ChannelDateScrubbe
               key={key}
               type="button"
               role="gridcell"
+              data-testid="channel-date-day"
               aria-label={new Intl.DateTimeFormat(language, { dateStyle: 'full' }).format(date)}
               aria-current={isToday ? 'date' : undefined}
               aria-selected={isSelected}
@@ -65,7 +66,7 @@ export const ChannelDateScrubber = forwardRef<HTMLDivElement, ChannelDateScrubbe
                   if (!isFuture) onSelectDay(key);
                 }
               }}
-              className={`shrink-0 min-w-[52px] group relative z-10 flex flex-col items-center rounded-lg px-2 py-1.5 transition active:scale-95 ${
+              className={`shrink-0 min-h-11 min-w-[52px] group relative z-10 flex flex-col items-center rounded-lg px-2 py-1.5 transition active:scale-95 ${
                 isFuture ? 'cursor-not-allowed opacity-35' : 'hover:bg-[var(--nova-overlay-weak)]'
               } ${isSelected ? 'bg-[var(--nova-accent-color)]/20 ring-1 ring-[var(--nova-accent-color)]' : ''} ${isToday && !isSelected ? 'ring-1 ring-inset ring-[var(--nova-accent-color)]/50' : ''}`}
             >
