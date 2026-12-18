@@ -2612,6 +2612,11 @@ const longPressTimerRef = useRef<number | null>(null);
     setMessages((prev) => [...prev, callRecordMsg]);
   };
 
+  const reportBotDialogRef = useFocusTrap<HTMLDivElement>(isReportBotOpen, () => setIsReportBotOpen(false));
+  const blockBotConfirmDialogRef = useFocusTrap<HTMLDivElement>(isBlockBotConfirm, () => setIsBlockBotConfirm(false));
+  const incomingCallDialogRef = useFocusTrap<HTMLDivElement>(Boolean(incomingCall), handleDeclineIncomingGroupCall);
+  const forwardDialogRef = useFocusTrap<HTMLDivElement>(isForwardModalOpen, () => setIsForwardModalOpen(false));
+
   useEffect(() => {
     return () => {
       mediaCallRef.current?.end();
@@ -5934,9 +5939,16 @@ const longPressTimerRef = useRef<number | null>(null);
           onClick={(e) => e.stopPropagation()}
           className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
         >
-          <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
+          <div
+            ref={reportBotDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="chat-report-bot-title"
+            tabIndex={-1}
+            className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden"
+          >
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
-              <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('chat.reportBot', { defaultValue: 'Report bot' })}</h3>
+              <h3 id="chat-report-bot-title" className="font-bold text-sm text-[var(--nova-text-primary)]">{t('chat.reportBot', { defaultValue: 'Report bot' })}</h3>
               <button
                 onClick={() => setIsReportBotOpen(false)}
                 className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
@@ -5985,9 +5997,16 @@ const longPressTimerRef = useRef<number | null>(null);
           onClick={(e) => e.stopPropagation()}
           className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
         >
-          <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
+          <div
+            ref={blockBotConfirmDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="chat-block-bot-title"
+            tabIndex={-1}
+            className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden"
+          >
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
-              <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('chat.blockBot', { defaultValue: 'Block bot' })}</h3>
+              <h3 id="chat-block-bot-title" className="font-bold text-sm text-[var(--nova-text-primary)]">{t('chat.blockBot', { defaultValue: 'Block bot' })}</h3>
               <button
                 onClick={() => setIsBlockBotConfirm(false)}
                 className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
@@ -6036,14 +6055,21 @@ const longPressTimerRef = useRef<number | null>(null);
 
       {incomingCall && (
         <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/70 backdrop-blur-sm p-6">
-          <div className="w-full max-w-sm rounded-3xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] p-6 text-center shadow-2xl">
+          <div
+            ref={incomingCallDialogRef}
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="chat-incoming-call-title"
+            tabIndex={-1}
+            className="w-full max-w-sm rounded-3xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] p-6 text-center shadow-2xl"
+          >
             <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[var(--nova-accent-color,#ff4e18)]/15 text-[var(--nova-accent-color,#ff4e18)]">
               {incomingCall.mode === 'video' ? <Video className="h-7 w-7" /> : <Phone className="h-7 w-7" />}
             </div>
             <p className="text-xs uppercase tracking-widest text-[var(--nova-text-muted)]">
               {t('videoCall.incomingCall')}
             </p>
-            <h3 className="mt-1 text-lg font-semibold text-[var(--nova-text-primary)]">{profile.name}</h3>
+            <h3 id="chat-incoming-call-title" className="mt-1 text-lg font-semibold text-[var(--nova-text-primary)]">{profile.name}</h3>
             <p className="mt-1 text-xs text-[var(--nova-text-muted)]">
               {incomingCall.mode === 'video' ? 'Video call' : 'Voice call'}
             </p>
@@ -6144,11 +6170,16 @@ const longPressTimerRef = useRef<number | null>(null);
       {isForwardModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={() => setIsForwardModalOpen(false)}>
           <div
+            ref={forwardDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="chat-forward-title"
+            tabIndex={-1}
             className="w-full max-w-sm mx-4 bg-[var(--nova-surface)]/98 border border-[var(--nova-border-color)] rounded-3xl shadow-2xl shadow-black/80 overflow-hidden animate-in zoom-in-95 fade-in duration-200"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="p-4 border-b border-[var(--nova-border-subtle)] flex items-center justify-between">
-              <h3 className="font-bold text-lg text-[var(--nova-text-primary)]">Forward to</h3>
+              <h3 id="chat-forward-title" className="font-bold text-lg text-[var(--nova-text-primary)]">Forward to</h3>
               <button
                 onClick={() => setIsForwardModalOpen(false)}
                 className="p-1.5 rounded-full text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
