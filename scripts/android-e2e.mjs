@@ -1451,6 +1451,15 @@ async function main() {
       // the in-app preference survives a document reload and the native
       // Activity re-applies the OS setting to the new trusted document.
       await cdpEvaluate(targets.webSocketDebuggerUrl, 'location.reload(); true');
+      // A full WebView navigation invalidates the previous CDP WebSocket.
+      // Re-discover the foreground app page before probing the new document.
+      targets = await waitFor(
+        async () => (await findTarget()) ?? '',
+        'foreground WebView target after scale-preserving reload',
+        30000,
+        500,
+      );
+      log(`reattached to ${targets.url} after scale-preserving reload`);
       const persistedScaleAfterReload = await waitFor(
         () => cdpEvaluate(
           targets.webSocketDebuggerUrl,
@@ -1519,6 +1528,12 @@ async function main() {
     await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `localStorage.setItem('nova_font_scale', '100'); location.reload(); true`,
+    );
+    targets = await waitFor(
+      async () => (await findTarget()) ?? '',
+      'foreground WebView target after default-scale reset',
+      30000,
+      500,
     );
     await waitFor(
       () => cdpEvaluate(
