@@ -752,7 +752,6 @@ select:disabled {
 
 /* Obsidian / burgundy art direction: warm graphite surfaces and restrained glass. */
 html[data-theme='dark'] {
-  --nova-accent-color: var(--nova-accent-color, #881337);
   --nova-accent-text: #fda4af;
   --nova-on-accent: #ffffff;
   --nova-canvas: #0c0a09;
