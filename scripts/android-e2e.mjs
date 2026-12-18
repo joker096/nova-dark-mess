@@ -1752,19 +1752,20 @@ async function main() {
     const messageListNode = messageTimelineAxNodes.find((node) =>
       node.role?.value === 'list' && node.name?.value === 'Message list',
     );
-    const isDescendantOfMessageList = (node) => {
-      let parentId = node.parentId;
-      const visited = new Set();
-      while (parentId && !visited.has(parentId)) {
-        if (parentId === messageListNode?.nodeId) return true;
-        visited.add(parentId);
-        parentId = messageTimelineAxNodes.find((candidate) => candidate.nodeId === parentId)?.parentId;
+    const messageListDescendantIds = new Set();
+    if (messageListNode) {
+      const pendingNodeIds = [...(messageListNode.childIds ?? [])];
+      while (pendingNodeIds.length > 0) {
+        const nodeId = pendingNodeIds.pop();
+        if (!nodeId || messageListDescendantIds.has(nodeId)) continue;
+        messageListDescendantIds.add(nodeId);
+        const node = messageTimelineAxNodes.find((candidate) => candidate.nodeId === nodeId);
+        pendingNodeIds.push(...(node?.childIds ?? []));
       }
-      return false;
-    };
+    }
     const exposedMessageRows = messageListNode
       ? messageTimelineAxNodes.filter((node) =>
-          node.role?.value === 'listitem' && isDescendantOfMessageList(node),
+          node.role?.value === 'listitem' && messageListDescendantIds.has(node.nodeId),
         )
       : [];
     if (!messageListNode || exposedMessageRows.length === 0) {
