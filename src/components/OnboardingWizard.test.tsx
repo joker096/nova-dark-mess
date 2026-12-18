@@ -127,6 +127,15 @@ describe('OnboardingWizard', () => {
     const brandLockup = screen.getByTestId('onboarding-brand-lockup');
     const languageButton = screen.getByTestId('onboarding-language-button');
     const brandMark = screen.getByTestId('onboarding-brand-mark');
+    const brandName = brandLockup.querySelector('span:last-child');
+    const welcomeTitle = screen.getByTestId('onboarding-welcome').querySelector('h1');
+
+    // Dynamic Type remains active, but the welcome brand and hero copy are capped
+    // so the highest accessibility category does not overwhelm the first screen.
+    expect(brandName?.getAttribute('style')).toContain('1.35');
+    expect(languageButton.getAttribute('style')).toContain('1.35');
+    expect(welcomeTitle?.getAttribute('style')).toContain('1.35');
+    expect(screen.getByTestId('onboarding-create').getAttribute('style')).toContain('1.5');
 
     // The outer wizard must remain the scroll container while its content
     // keeps its intrinsic height; otherwise maximum accessibility text is clipped.

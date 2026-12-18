@@ -537,7 +537,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
           ) : (
             <div data-testid="onboarding-brand-lockup" className="min-w-0 flex-[1_1_140px] flex items-center gap-2.5">
               <span aria-hidden="true" className="shrink-0"><AppIcon size={22} variant="light" /></span>
-              <span className="min-w-0 max-w-[180px] whitespace-normal break-words text-[12px] font-bold tracking-normal text-[var(--fixed-white-85)]">Mess&amp;Anger</span>
+              <span className="min-w-0 max-w-[180px] whitespace-normal break-words font-bold tracking-normal text-[var(--fixed-white-85)]" style={{ fontSize: "clamp(12px, calc(12px * min(var(--nova-effective-font-scale, 1), 1.35)), 16px)", lineHeight: 1.25 }}>Mess&amp;Anger</span>
             </div>
           )}
           {step === 'welcome' && (
@@ -545,7 +545,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
               type="button"
               data-testid="onboarding-language-button"
               onClick={() => setStep('language')}
-              className="min-w-0 max-w-full flex-[0_1_auto] flex items-center gap-1.5 rounded-full border border-[var(--fixed-white-10)] bg-[var(--fixed-white-4)] px-[12px] py-[8px] text-xs font-medium text-[var(--fixed-white-80)] whitespace-normal break-words transition hover:bg-[var(--fixed-white-8)]"
+              className="min-w-0 max-w-full flex-[0_1_auto] flex items-center gap-1.5 rounded-full border border-[var(--fixed-white-10)] bg-[var(--fixed-white-4)] px-[12px] py-[8px] font-medium text-[var(--fixed-white-80)] whitespace-normal break-words transition hover:bg-[var(--fixed-white-8)]" style={{ fontSize: "clamp(12px, calc(12px * min(var(--nova-effective-font-scale, 1), 1.35)), 16px)", lineHeight: 1.25 }}
             >
               <Globe className="w-[14px] h-[14px] shrink-0" />
               {currentLanguage?.nativeName ?? language.toUpperCase()}
@@ -567,11 +567,11 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 <AppIcon size={62} variant="light" />
               </div>
               <div className="space-y-2">
-                <h1 className="text-[min(1.5rem,10vw)] leading-tight font-bold tracking-tight break-words">{t('onboarding.welcomeTitle')}</h1>
-                <p className="text-[13px] leading-relaxed text-[var(--fixed-white-65)] break-words">{t('onboarding.welcomeBody')}</p>
+                <h1 className="font-bold tracking-tight break-words" style={{ fontSize: "clamp(22px, calc(6vw * min(var(--nova-effective-font-scale, 1), 1.35)), 28px)", lineHeight: 1.15 }}>{t('onboarding.welcomeTitle')}</h1>
+                <p className="leading-relaxed text-[var(--fixed-white-65)] break-words" style={{ fontSize: "clamp(13px, calc(13px * min(var(--nova-effective-font-scale, 1), 1.5)), 19.5px)", lineHeight: 1.5 }}>{t('onboarding.welcomeBody')}</p>
               </div>
               <div className="space-y-[8px]">
-                <button type="button" data-testid="onboarding-create" disabled={!canCreateIdentity} className={`${primaryBtn} disabled:opacity-50 disabled:cursor-wait`} onClick={startCreate}>
+                <button type="button" data-testid="onboarding-create" disabled={!canCreateIdentity} className={`${primaryBtn} disabled:opacity-50 disabled:cursor-wait`} style={{ fontSize: "clamp(14px, calc(14px * min(var(--nova-effective-font-scale, 1), 1.5)), 21px)", lineHeight: 1.35 }} onClick={startCreate}>
                   <UserRound className="w-4 h-4" />
                   {t('onboarding.createOption')}
                 </button>
@@ -580,6 +580,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                   data-testid="onboarding-welcome-restore"
                   disabled={!canStartOnboarding}
                   className="w-full min-h-12 py-3 rounded-2xl border border-[var(--fixed-white-10)] bg-[var(--fixed-white-3)] hover:bg-[var(--fixed-white-7)] text-[var(--fixed-white-80)] text-sm font-semibold whitespace-normal break-words text-center transition cursor-pointer flex flex-wrap items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-wait"
+                  style={{ fontSize: "clamp(14px, calc(14px * min(var(--nova-effective-font-scale, 1), 1.5)), 21px)", lineHeight: 1.35 }}
                   onClick={startRestore}
                 >
                   <KeyRound className="w-4 h-4" />
@@ -608,7 +609,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                   {t('onboarding.restoreBody')}
                 </p>
               )}
-              <p className="text-[12px] leading-relaxed text-[var(--fixed-white-55)]">
+              <p className="leading-relaxed text-[var(--fixed-white-55)]" style={{ fontSize: "clamp(13px, calc(13px * min(var(--nova-effective-font-scale, 1), 1.5)), 19.5px)", lineHeight: 1.5 }}>
                 {t('settings.lockLocalNote')}
               </p>
             </div>
