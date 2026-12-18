@@ -1,3 +1,6 @@
+#[cfg(target_os = "ios")]
+tauri::ios_plugin_binding!(init_plugin_nova_dynamic_type);
+
 use tauri::{
   plugin::{Builder, TauriPlugin},
   Runtime,

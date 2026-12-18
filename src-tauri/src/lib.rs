@@ -1,8 +1,6 @@
 mod anon_net;
 mod keychain;
 
-#[cfg(target_os = "ios")]
-tauri::ios_plugin_binding!(init_plugin_nova_dynamic_type);
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
