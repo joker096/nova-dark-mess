@@ -270,6 +270,12 @@ jobs:
           pattern = re.compile(
               r'\[Nova Dynamic Type\] applied category=([^\s]+) factor=([0-9.]+) metrics=(\{.*\})'
           )
+          def diagnostic_quality(metrics):
+              quality = 1 if float(metrics.get("viewportWidth", 0) or 0) > 0 else 0
+              if isinstance(metrics.get("onboardingWelcome"), dict):
+                  quality += 2
+              return quality
+
           applied = {}
           for line in os.environ.get("APPLIED_LOG", "").splitlines():
               match = pattern.search(line)
@@ -277,10 +283,16 @@ jobs:
                   continue
               category, factor_text, metrics_text = match.groups()
               try:
-                  applied[category] = {
+                  candidate = {
                       "factor": float(factor_text),
                       "metrics": json.loads(metrics_text),
                   }
+                  previous = applied.get(category)
+                  # A WebView can emit an early document-start diagnostic and
+                  # later emit another record after React has mounted. Keep the
+                  # most complete record, not a newer but partial null snapshot.
+                  if previous is None or diagnostic_quality(candidate["metrics"]) >= diagnostic_quality(previous["metrics"]):
+                      applied[category] = candidate
               except (ValueError, json.JSONDecodeError):
                   print(f"Invalid Dynamic Type diagnostic: {line}", file=sys.stderr)
                   sys.exit(1)
