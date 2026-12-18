@@ -124,6 +124,8 @@ describe('OnboardingWizard', () => {
     const wizard = screen.getByTestId('onboarding-wizard');
     const header = screen.getByTestId('onboarding-header');
     const content = screen.getByTestId('onboarding-content');
+    const brandLockup = screen.getByTestId('onboarding-brand-lockup');
+    const languageButton = screen.getByTestId('onboarding-language-button');
     const brandMark = screen.getByTestId('onboarding-brand-mark');
 
     // The outer wizard must remain the scroll container while its content
@@ -131,7 +133,9 @@ describe('OnboardingWizard', () => {
     expect(wizard.className).toContain('overflow-y-auto');
     expect(wizard.className).toContain('overscroll-contain');
     expect(header.className).toContain('flex-wrap');
-    expect(header.className).toContain('min-w-0');
+    expect(brandLockup.className).toContain('min-w-0');
+    expect(languageButton.className).toContain('min-w-0');
+    expect(languageButton.className).toContain('max-w-full');
     expect(content.className).toContain('min-h-max');
     expect(brandMark.className).toContain('h-[96px]');
     expect(brandMark.className).toContain('w-[96px]');

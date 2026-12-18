@@ -535,7 +535,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
               />
             </>
           ) : (
-            <div className="min-w-0 flex-[1_1_140px] flex items-center gap-2.5">
+            <div data-testid="onboarding-brand-lockup" className="min-w-0 flex-[1_1_140px] flex items-center gap-2.5">
               <span aria-hidden="true" className="shrink-0"><AppIcon size={22} variant="light" /></span>
               <span className="min-w-0 max-w-[180px] truncate text-[12px] font-bold tracking-normal text-[var(--fixed-white-85)]">Mess&amp;Anger</span>
             </div>
@@ -543,6 +543,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
           {step === 'welcome' && (
             <button
               type="button"
+              data-testid="onboarding-language-button"
               onClick={() => setStep('language')}
               className="min-w-0 max-w-full flex-[0_1_auto] flex items-center gap-1.5 rounded-full border border-[var(--fixed-white-10)] bg-[var(--fixed-white-4)] px-[12px] py-[8px] text-xs font-medium text-[var(--fixed-white-80)] whitespace-normal break-words transition hover:bg-[var(--fixed-white-8)]"
             >
