@@ -1244,11 +1244,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                             role="button"
                             onKeyDown={activateButtonLikeRowOnKeyDown}
                             onKeyUp={activateButtonLikeRowOnKeyUp}
-                            onKeyDown={activateButtonLikeRowOnKeyDown}
-                        onKeyUp={activateButtonLikeRowOnKeyUp}
-                        onKeyDown={activateButtonLikeRowOnKeyDown}
-                    onKeyUp={activateButtonLikeRowOnKeyUp}
-                    aria-label={`Chat with ${chat.name}`}
+                            aria-label={`Chat with ${chat.name}`}
                             tabIndex={0}
                             className={`nova-chat-list-row group relative z-10 overflow-hidden border rounded-[20px] p-3.5 transition-all duration-200 cursor-pointer flex items-center gap-3.5 shadow-[0_8px_24px_rgba(0,0,0,0.12)] hover:-translate-y-px ${
                               isSelected
@@ -1365,9 +1361,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                         role="button"
                         onKeyDown={activateButtonLikeRowOnKeyDown}
                         onKeyUp={activateButtonLikeRowOnKeyUp}
-                        onKeyDown={activateButtonLikeRowOnKeyDown}
-                    onKeyUp={activateButtonLikeRowOnKeyUp}
-                    aria-label={`Message from ${match.chatName} by ${match.senderName}`}
+                        aria-label={`Message from ${match.chatName} by ${match.senderName}`}
                         tabIndex={0}
                         className="group bg-[var(--nova-surface-raised)]/90 hover:bg-[var(--nova-surface-raised)] active:bg-[var(--nova-surface-high)] border border-[var(--nova-border-color)] rounded-2xl p-3 transition cursor-pointer flex items-start gap-3 shadow-sm"
                       >
