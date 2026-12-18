@@ -1169,7 +1169,21 @@ async function main() {
             viewportClientWidth: document.documentElement.clientWidth,
             viewportScrollWidth: document.documentElement.scrollWidth,
             navTargetHeights: Array.from(document.querySelectorAll('[data-testid="chats-mobile-nav"] button'))
-              .filter((button) => button instanceof HTMLElement && getComputedStyle(button).display !== 'none')
+              .filter((button) => {
+                if (!(button instanceof HTMLElement)) return false;
+                const rect = button.getBoundingClientRect();
+                const style = getComputedStyle(button);
+                const nav = button.closest('[data-testid="chats-mobile-nav"]');
+                const navRect = nav?.getBoundingClientRect();
+                const navStyle = nav ? getComputedStyle(nav) : null;
+                return rect.width > 0 &&
+                  rect.height > 0 &&
+                  style.display !== 'none' &&
+                  style.visibility !== 'hidden' &&
+                  Number(style.opacity) > 0 &&
+                  Boolean(navRect && navRect.width > 0 && navRect.height > 0) &&
+                  Boolean(navStyle && navStyle.display !== 'none' && navStyle.visibility !== 'hidden' && Number(navStyle.opacity) > 0);
+              })
               .map((button) => button.getBoundingClientRect().height),
           });
         }
