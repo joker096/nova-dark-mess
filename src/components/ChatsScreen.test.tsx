@@ -144,6 +144,7 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     expect(activeTab.style.color).toBe('var(--nova-accent-text, var(--nova-accent-color))');
     expect(activeTab.querySelector('span')?.getAttribute('style')).toContain('background-color: var(--nova-accent-color)');
     expect(screen.getByTestId('chats-mobile-nav').className).toContain('nova-glass-nav');
+    expect(screen.getByTestId('chats-mobile-nav').className).toContain('nova-chat-mobile-nav');
     const navigationButtons = screen.getAllByRole('button').filter((button) =>
       button.getAttribute('data-testid')?.startsWith('chats-mobile-nav-'),
     );
