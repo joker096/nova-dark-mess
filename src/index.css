@@ -2324,8 +2324,6 @@ html[data-theme='light'] body .nova-onboarding-wizard {
   --nova-field-border-focus: rgb(159 18 57 / 58%);
   --nova-field-placeholder: #78716c;
   --nova-field-focus-ring: rgb(159 18 57 / 14%);
-  background-color: #fafaf9 !important;
-  color: #1c1917 !important;
 }
 html[data-theme='dark'] body .nova-onboarding-wizard {
   --nova-canvas: #0c0a09;
@@ -2339,8 +2337,6 @@ html[data-theme='dark'] body .nova-onboarding-wizard {
   --nova-field-border-focus: rgb(190 18 60 / 64%);
   --nova-field-placeholder: #a8a29e;
   --nova-field-focus-ring: rgb(159 18 57 / 18%);
-  background-color: #0c0a09 !important;
-  color: #f5f5f4 !important;
 }
 }
 
