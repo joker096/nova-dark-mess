@@ -1200,7 +1200,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         className="nova-glass-surface bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md text-[var(--nova-text-primary)] shadow-2xl max-h-[calc(100dvh-2rem-var(--nova-safe-top)-var(--nova-safe-bottom))] sm:max-h-[88vh] flex flex-col animate-in slide-in-from-bottom-4 duration-300 overflow-hidden"
       >
         <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-[var(--nova-border-subtle)] shrink-0">
-          <div className="flex items-center gap-2.5">
+          <div className="flex min-w-0 items-center gap-2.5">
             <div className="w-9 h-9 rounded-2xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)]">
               <Palette className="w-4 h-4" />
             </div>
@@ -1232,19 +1232,19 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           />
           <div className="py-1">
             <div className="text-[13px] text-[var(--nova-text-primary)] mb-1.5 px-1">{t('settings.theme')}</div>
-            <div data-testid="settings-theme-options" className="flex min-w-0 gap-1">
+            <div data-testid="settings-theme-options" className="grid min-w-0 grid-cols-3 gap-1">
               {THEME_OPTIONS.map((opt) => (
                 <button
                   key={opt.value}
                   onClick={() => setAppTheme(opt.value)}
-                  className={`min-w-0 flex-1 min-h-11 flex items-center justify-center gap-2 py-2 px-1.5 rounded-xl border transition cursor-pointer ${
+                  className={`min-w-0 flex-1 min-h-11 flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl border transition cursor-pointer ${
                     appTheme === opt.value
                       ? 'bg-[var(--nova-accent-color)]/15 border-[var(--nova-accent-color)]/60 text-[var(--nova-accent-color)] font-semibold shadow-sm'
                       : 'bg-[var(--nova-overlay-weak)] border-transparent text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)]'
                   }`}
                 >
                   {opt.icon}
-                  <span className="min-w-0 whitespace-normal break-words text-center text-[12px] font-medium">
+                  <span className="min-w-0 whitespace-normal break-words text-center text-[12px] font-medium leading-tight">
                     {opt.value === 'light'
                       ? t('settings.themeLight')
                       : opt.value === 'dark'
@@ -1256,8 +1256,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
           </div>
           <div className="py-1">
-            <div className="mb-1.5 flex items-center justify-between px-1">
-              <label htmlFor="settings-font-scale" className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.fontSize')}</label>
+            <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-2 px-1">
+              <label htmlFor="settings-font-scale" className="min-w-0 text-[13px] text-[var(--nova-text-primary)]">{t('settings.fontSize')}</label>
               <span data-testid="settings-font-scale-value" className="text-[11px] font-semibold tabular-nums text-[var(--nova-accent-color)]">{fontScale}%</span>
             </div>
             <div data-testid="settings-font-size-presets" className="flex min-w-0 gap-1.5">
@@ -1529,11 +1529,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 { key: 'bots', label: t('settings.bots'), icon: <Bot className="w-3.5 h-3.5" /> },
               ].map((item) => (
                 <div key={item.key} className="w-full min-w-0 flex flex-col items-stretch gap-2 py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition group cursor-pointer sm:flex-row sm:items-center sm:justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <div className="w-7 h-7 shrink-0 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]">
                       {item.icon}
                     </div>
-                    <span className="text-[13px] text-[var(--nova-text-primary)] group-hover:text-[var(--nova-text-primary)] transition">{item.label}</span>
+                    <span className="min-w-0 whitespace-normal break-words leading-tight text-[13px] text-[var(--nova-text-primary)] group-hover:text-[var(--nova-text-primary)] transition">{item.label}</span>
                   </div>
                   <NotificationLevelSelector
                     value={notificationPrefs[item.key as keyof NotificationPrefs] as NotificationLevel}
@@ -1548,12 +1548,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
             {/* Muted Contacts */}
             <div className="pt-2 border-t border-[var(--nova-border-subtle)]">
-              <div className="flex items-center justify-between py-2 px-1">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-500/25 flex items-center justify-center text-amber-400">
+              <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 py-2 px-1">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <div className="w-7 h-7 shrink-0 rounded-lg bg-amber-500/15 border border-amber-500/25 flex items-center justify-center text-amber-400">
                     <VolumeX className="w-3.5 h-3.5" />
                   </div>
-                  <span className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.mutedContacts')}</span>
+                  <span className="min-w-0 whitespace-normal break-words leading-tight text-[13px] text-[var(--nova-text-primary)]">{t('settings.mutedContacts')}</span>
                 </div>
                 <ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" />
               </div>
@@ -1561,12 +1561,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
             {/* Priority Contacts */}
             <div className="pt-2 border-t border-[var(--nova-border-subtle)]">
-              <div className="flex items-center justify-between py-2 px-1">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-lg bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-400">
+              <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 py-2 px-1">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <div className="w-7 h-7 shrink-0 rounded-lg bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-400">
                     <Star className="w-3.5 h-3.5" />
                   </div>
-                  <span className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.priorityContacts')}</span>
+                  <span className="min-w-0 whitespace-normal break-words leading-tight text-[13px] text-[var(--nova-text-primary)]">{t('settings.priorityContacts')}</span>
                 </div>
                 <ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" />
               </div>
@@ -1604,11 +1604,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               { key: 'phoneNumber', label: t('settings.phoneNumber'), icon: <Phone className="w-3.5 h-3.5" /> },
             ].map((item) => (
               <div key={item.key} className="w-full min-w-0 flex flex-col items-stretch gap-2 py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition group cursor-pointer sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <div className="w-7 h-7 shrink-0 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]">
                     {item.icon}
                   </div>
-                  <span className="text-[13px] text-[var(--nova-text-primary)] group-hover:text-[var(--nova-text-primary)] transition">{item.label}</span>
+                  <span className="min-w-0 whitespace-normal break-words leading-tight text-[13px] text-[var(--nova-text-primary)] group-hover:text-[var(--nova-text-primary)] transition">{item.label}</span>
                 </div>
                 <PrivacyScopeSelector
                   value={socialPrivacy[item.key as keyof SocialPrivacySettings] as PrivacyScope}
@@ -1623,13 +1623,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <button
                 type="button"
                 onClick={() => setBlockedUsersOpen(true)}
-                className="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
+                className="w-full min-w-0 flex flex-wrap items-center justify-between gap-2 py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
               >
-                <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-lg bg-red-500/15 border border-red-500/25 flex items-center justify-center text-red-400">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <div className="w-7 h-7 shrink-0 rounded-lg bg-red-500/15 border border-red-500/25 flex items-center justify-center text-red-400">
                     <Ban className="w-3.5 h-3.5" />
                   </div>
-                  <span className="text-[13px] text-[var(--nova-text-primary)] hover:text-[var(--nova-text-primary)] transition">{t('settings.blockedUsers')}</span>
+                  <span className="min-w-0 whitespace-normal break-words leading-tight text-[13px] text-[var(--nova-text-primary)] hover:text-[var(--nova-text-primary)] transition">{t('settings.blockedUsers')}</span>
                 </div>
                 <ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" />
               </button>
@@ -2302,14 +2302,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           />
           <button
             onClick={() => setAccountSwitcherOpen(true)}
-            className="w-full flex items-center justify-between py-2 px-3 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-subtle)] transition cursor-pointer active:scale-[0.99]"
+            className="w-full min-w-0 flex items-center justify-between gap-2 py-2 px-3 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-subtle)] transition cursor-pointer active:scale-[0.99]"
           >
-            <div className="flex items-center gap-3">
+            <div className="flex min-w-0 flex-1 items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
                 <UserRound className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <p className="text-[13px] font-semibold text-[var(--nova-text-primary)]">{t('settings.accounts.manage')}</p>
+                <p className="min-w-0 whitespace-normal break-words leading-tight text-[13px] font-semibold text-[var(--nova-text-primary)]">{t('settings.accounts.manage')}</p>
                 <p className="text-[10.5px] text-[var(--nova-text-muted)] truncate">{t('settings.accounts.manageDesc')}</p>
               </div>
             </div>
