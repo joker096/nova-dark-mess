@@ -82,6 +82,8 @@ async function verifyOnboardingTheme(wsUrl, theme) {
       wizardBackground: wizardStyles.backgroundColor,
       wizardText: wizardStyles.color,
       titleText: title ? getComputedStyle(title).color : null,
+      wizardCanvas: getComputedStyle(wizard).getPropertyValue('--nova-canvas').trim().toLowerCase(),
+      wizardPrimaryText: getComputedStyle(wizard).getPropertyValue('--nova-text-primary').trim().toLowerCase(),
       preserve: wizard.getAttribute('data-theme-preserve'),
     };
   })()`);
