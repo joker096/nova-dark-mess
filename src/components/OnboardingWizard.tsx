@@ -506,6 +506,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
       aria-modal="true"
       aria-label={t('app.name')}
       className="nova-onboarding-wizard fixed inset-0 z-[100] flex flex-col overflow-y-auto overscroll-contain no-scrollbar safe-area-screen"
+      style={{ backgroundColor: 'var(--nova-canvas)', color: 'var(--nova-text-primary)' }}
       data-testid="onboarding-wizard"
     >
       <div className="w-full max-w-md min-w-0 mx-auto flex-1 flex flex-col px-[20px] pt-[24px] pb-[32px]">
@@ -565,7 +566,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 <AppIcon size={62} variant="light" surface="brand" />
               </div>
               <div className="space-y-2">
-                <h1 className="font-bold tracking-tight break-words" style={{ fontSize: "clamp(22px, calc(6vw * min(var(--nova-effective-font-scale, 1), 1.35)), 28px)", lineHeight: 1.15 }}>{t('onboarding.welcomeTitle')}</h1>
+                <h1 className="font-bold tracking-tight break-words" style={{ color: 'var(--nova-text-primary)', fontSize: "clamp(22px, calc(6vw * min(var(--nova-effective-font-scale, 1), 1.35)), 28px)", lineHeight: 1.15 }}>{t('onboarding.welcomeTitle')}</h1>
                 <p className="leading-relaxed text-[var(--fixed-white-65)] break-words" style={{ fontSize: "clamp(13px, calc(13px * min(var(--nova-effective-font-scale, 1), 1.5)), 19.5px)", lineHeight: 1.5 }}>{t('onboarding.welcomeBody')}</p>
               </div>
               <div className="space-y-[8px]">
