@@ -2311,6 +2311,7 @@ html[data-theme='light'] .nova-modal-surface {
 /* The wizard is mounted above the app shell. Bind its semantic tokens directly
    to the document theme so an app-shell theme-preservation scope cannot leave
    this full-screen surface in the previous palette during a live theme switch. */
+@layer theme {
 html[data-theme='light'] body .nova-onboarding-wizard {
   --nova-canvas: #fafaf9;
   --nova-surface: #ffffff;
@@ -2340,6 +2341,7 @@ html[data-theme='dark'] body .nova-onboarding-wizard {
   --nova-field-focus-ring: rgb(159 18 57 / 18%);
   background-color: #0c0a09 !important;
   color: #f5f5f4 !important;
+}
 }
 
 .nova-onboarding-wizard :is(input:not([type='checkbox']):not([type='radio']), textarea, select) {
