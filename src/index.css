@@ -1875,7 +1875,6 @@ html.native-safe-insets body {
    component rules, including the late surface layer above. */
 .nova-action-cta {
   background: linear-gradient(122deg, var(--nova-action-color-hover), var(--nova-action-color)) !important;
-  background-image: none !important;
   border: 1px solid color-mix(in srgb, var(--nova-action-color) 72%, white) !important;
   color: var(--nova-on-action, #071321) !important;
   box-shadow:
