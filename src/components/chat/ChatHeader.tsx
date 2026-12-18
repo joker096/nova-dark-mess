@@ -572,7 +572,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                   type="button"
                   aria-label={isVideoCallOpen && callMode === 'voice' ? 'View voice call' : `Start voice call with ${profile.name}`}
                   onClick={handleStartVoiceCall}
-                  className={`h-11 w-11 rounded-full border transition cursor-pointer active:scale-95 flex items-center justify-center ${
+                  className={`max-[360px]:hidden h-11 w-11 rounded-full border transition cursor-pointer active:scale-95 flex items-center justify-center ${
                     isVideoCallOpen && callMode === 'voice'
                       ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] border-[var(--nova-accent-color,#ff4e18)] shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/30 animate-pulse'
                       : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#ff4e18)]/20 border-[var(--nova-border-subtle)] hover:border-[var(--nova-accent-color,#ff4e18)]/40 text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color,#ff4e18)]'
