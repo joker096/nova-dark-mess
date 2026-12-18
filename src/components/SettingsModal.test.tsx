@@ -206,6 +206,58 @@ describe('SettingsModal', () => {
     expect(screen.getByText('Movie Catalog 🎬')).toBeTruthy();
   });
 
+  it('traps focus in the bot registry and closes only the nested dialog on Escape', async () => {
+    const session = {
+      ensureReady: vi.fn(async () => {}),
+      listBots: vi.fn(() => []),
+    };
+
+    render(
+      <SettingsModal
+        isOpen
+        onClose={vi.fn()}
+        getBotSession={() => session as never}
+        openBotsOnOpen
+      />,
+    );
+
+    await waitFor(() => expect(screen.getByRole('dialog', { name: 'bot.title' })).toBeTruthy());
+    const registry = screen.getByRole('dialog', { name: 'bot.title' });
+    expect(registry.contains(document.activeElement)).toBe(true);
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    expect(screen.queryByRole('dialog', { name: 'bot.title' })).toBeNull();
+    expect(screen.getByTestId('settings-dialog')).toBeTruthy();
+    expect(screen.getByTestId('settings-dialog').contains(document.activeElement)).toBe(true);
+  });
+
+  it('closes the nested bot consent dialog on Escape and returns focus to the registry', async () => {
+    const session = {
+      ensureReady: vi.fn(async () => {}),
+      listBots: vi.fn(() => []),
+    };
+
+    render(
+      <SettingsModal
+        isOpen
+        onClose={vi.fn()}
+        getBotSession={() => session as never}
+        pendingBotInstall={{ id: 'movie_catalog' }}
+      />,
+    );
+
+    await waitFor(() => expect(screen.getByRole('dialog', { name: 'bot.install' })).toBeTruthy());
+    const consent = screen.getByRole('dialog', { name: 'bot.install' });
+    expect(consent.contains(document.activeElement)).toBe(true);
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    expect(screen.queryByRole('dialog', { name: 'bot.install' })).toBeNull();
+    const registry = screen.getByRole('dialog', { name: 'bot.title' });
+    expect(registry.contains(document.activeElement)).toBe(true);
+  });
+
   it('opens the built-in bot permission consent from a Movie Catalog deep link', async () => {
     const session = {
       ensureReady: vi.fn(async () => {}),
