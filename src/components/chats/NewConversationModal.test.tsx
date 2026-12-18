@@ -86,6 +86,14 @@ describe('NewConversationModal', () => {
     expect(back.className).toContain('min-w-11');
   });
 
+  it('keeps the dialog scrollable within short or zoomed viewports', () => {
+    render(<NewConversationModal {...baseProps} />);
+    const dialog = screen.getByRole('dialog', { name: 'New conversation' });
+    expect(dialog.className).toContain('max-h-[calc(100dvh-2rem)]');
+    expect(dialog.className).toContain('overflow-y-auto');
+    expect(dialog.className).toContain('overscroll-contain');
+  });
+
   it('does not render while closed', () => {
     render(<NewConversationModal {...baseProps} isOpen={false} />);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
