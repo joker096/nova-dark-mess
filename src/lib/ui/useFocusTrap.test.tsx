@@ -2,8 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useFocusTrap } from './useFocusTrap';
 
-function FocusTrapHarness({ onEscape, label = 'Test dialog' }: { onEscape?: () => void; label?: string }) {
-  const ref = useFocusTrap<HTMLDivElement>(true, onEscape);
+function FocusTrapHarness({ onEscape, label = 'Test dialog', active = true }: { onEscape?: () => void; label?: string; active?: boolean }) {
+  const ref = useFocusTrap<HTMLDivElement>(active, onEscape);
   return (
     <div ref={ref} tabIndex={-1} role="dialog" aria-label={label}>
       <button type="button">First action {label}</button>
