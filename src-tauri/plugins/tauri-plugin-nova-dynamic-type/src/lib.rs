@@ -2,9 +2,13 @@
 tauri::ios_plugin_binding!(init_plugin_nova_dynamic_type);
 
 use tauri::{
-  plugin::{Builder, TauriPlugin},
-  Runtime,
+  plugin::{Builder, PluginHandle, TauriPlugin},
+  Manager, Runtime,
 };
+
+/// Keep the native Swift plugin handle alive for the lifetime of the app.
+#[cfg(target_os = "ios")]
+struct NativeDynamicTypeHandle<R: Runtime>(PluginHandle<R>);
 
 /// Registers the native iOS Dynamic Type observer.
 ///
@@ -12,13 +16,16 @@ use tauri::{
 /// using its existing Configuration.fontScale integration in MainActivity.
 pub fn init<R: Runtime>() -> TauriPlugin<R> {
   Builder::new("nova-dynamic-type")
-    .setup(|_app, api| {
+    .setup(|app, api| {
       #[cfg(target_os = "ios")]
       {
-        // The native Swift plugin attaches directly to Tauri's trusted WKWebView.
-        // It does not expose any JavaScript-callable native methods.
-        let _plugin = api.register_ios_plugin(init_plugin_nova_dynamic_type)?;
+        // Keep the handle managed by Tauri, matching the standard mobile-plugin
+        // lifecycle. The Swift observer attaches directly to the trusted WKWebView.
+        let handle = api.register_ios_plugin(init_plugin_nova_dynamic_type)?;
+        app.manage(NativeDynamicTypeHandle(handle));
       }
+      #[cfg(not(target_os = "ios"))]
+      let _ = (app, api);
       Ok(())
     })
     .build()
