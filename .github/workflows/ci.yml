@@ -265,7 +265,12 @@ jobs:
             exit 1
           fi
 
-          # Leave a launch screenshot at the top level as the primary preview.
+          # Return to the standard size for the primary launch preview. The EXIT
+          # trap below restores the simulator's original environment afterwards.
+          xcrun simctl ui "$DEVICE_UDID" content_size large
+          xcrun simctl terminate "$DEVICE_UDID" "$BUNDLE_ID" >/dev/null 2>&1 || true
+          xcrun simctl launch "$DEVICE_UDID" "$BUNDLE_ID"
+          sleep 5
           xcrun simctl io "$DEVICE_UDID" screenshot artifacts/ios-simulator/launch.png
           ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" artifacts/ios-simulator/unsigned-simulator-app.zip
           shasum -a 256 artifacts/ios-simulator/unsigned-simulator-app.zip
