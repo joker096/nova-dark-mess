@@ -20,7 +20,7 @@
     <script>
       (function () {
         try {
-          var mode = localStorage.getItem('nova_app_theme') || 'system';
+          var mode = localStorage.getItem('nova_app_theme') || 'dark';
           var dark = mode === 'dark' || (mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
           var t = dark ? 'dark' : 'light';
           document.documentElement.dataset.theme = t;
