@@ -157,9 +157,22 @@ function processDiagnostics() {
   ].join('\n\n');
 }
 
-function assertProcessAlive(expectedPid, stage) {
-  const pid = adbQuiet(['shell', 'pidof', PACKAGE]).trim().split(/\s+/)[0];
-  if (!pid) fail(PACKAGE + ' is not running after ' + stage + '\n' + processDiagnostics());
+async function assertProcessAlive(expectedPid, stage) {
+  // Android can briefly return an empty pidof result while ActivityManager is
+  // reconciling a resumed activity after an intent/deep-link transition.
+  // Confirm process death over a short grace window before failing; a real
+  // restart still fails once a different PID is observed.
+  let pid = '';
+  try {
+    pid = await waitFor(
+      () => adbQuiet(['shell', 'pidof', PACKAGE]).trim().split(/\s+/)[0],
+      PACKAGE + ' process after ' + stage,
+      10000,
+      500,
+    );
+  } catch {
+    fail(PACKAGE + ' is not running after ' + stage + '\n' + processDiagnostics());
+  }
   if (expectedPid && pid !== expectedPid) {
     fail(PACKAGE + ' restarted during ' + stage + ' (pid ' + expectedPid + ' -> ' + pid + ')\n' + processDiagnostics());
   }
@@ -519,7 +532,7 @@ async function main() {
   );
   await sleep(3000);
   assertNoCrashes('deep link startup');
-  assertProcessAlive(pid, 'deep link startup');
+  await assertProcessAlive(pid, 'deep link startup');
 
   const devtoolsPort = 9222;
   adbQuiet(['forward', '--remove', `tcp:${devtoolsPort}`]);
@@ -2167,9 +2180,9 @@ async function main() {
     log('Movie Catalog install/consent/chat flow passes on Android emulator');
 
     assertNoCrashes('onboarding, P2P and Movie Catalog flows');
-    assertProcessAlive(pid, 'onboarding, P2P and Movie Catalog flows');
+    await assertProcessAlive(pid, 'onboarding, P2P and Movie Catalog flows');
     assertNoCrashes('onboarding and main chat UI');
-    assertProcessAlive(pid, 'onboarding and main chat UI');
+    await assertProcessAlive(pid, 'onboarding and main chat UI');
 
     // Verify that the PIN survives a real Android process death and is checked
     // by the secure-storage-backed lock screen on the next cold launch.
@@ -2529,9 +2542,9 @@ async function main() {
     log('incorrect PIN was rejected and the persisted correct PIN unlocked the app');
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-chats-after-pin.png', 'chats list after successful PIN unlock', 3_000);
     assertNoCrashes('PIN restore and unlock');
-    assertProcessAlive(pid, 'PIN restore and unlock');
+    await assertProcessAlive(pid, 'PIN restore and unlock');
 
-    assertProcessAlive(pid, 'onboarding and main chat UI');
+    await assertProcessAlive(pid, 'onboarding and main chat UI');
 
     const probe = `(async () => {
         const results = {};
@@ -2582,7 +2595,7 @@ async function main() {
     log('camera and microphone streams acquired inside the WebView');
 
     assertNoCrashes('camera/microphone probe');
-    assertProcessAlive(pid, 'camera/microphone probe');
+    await assertProcessAlive(pid, 'camera/microphone probe');
   } finally {
     adbQuiet(['forward', '--remove', `tcp:${devtoolsPort}`]);
   }
