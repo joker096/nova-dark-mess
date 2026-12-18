@@ -1634,11 +1634,11 @@ html[data-theme='light'] .nova-modal-surface { box-shadow: 0 20px 50px rgb(41 37
   100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 .nova-message-enter { animation: nova-message-enter 200ms var(--nova-design-ease) both; }
-@keyframes nova-vow-typing-wave {
+@keyframes nova-typing-wave {
   0%, 60%, 100% { transform: translate3d(0, 0, 0); opacity: 0.42; }
   30% { transform: translate3d(0, -3px, 0); opacity: 1; }
 }
-.nova-typing-dot { animation: nova-vow-typing-wave 1.15s cubic-bezier(0.32, 0.72, 0, 1) infinite; }
+.nova-typing-dot { animation: nova-typing-wave 1.15s cubic-bezier(0.32, 0.72, 0, 1) infinite; }
 .nova-typing-dot:nth-child(2) { animation-delay: 150ms; }
 .nova-typing-dot:nth-child(3) { animation-delay: 300ms; }
 
