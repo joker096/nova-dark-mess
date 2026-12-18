@@ -289,7 +289,7 @@ html[data-theme='light']
 }
 html[data-theme='light']
   :is([class*='text-sky-'], [class*='text-blue-'], [class*='text-cyan-'], [class*='text-indigo-']):not([data-theme-preserve='dark']):not([data-theme-preserve='dark'] *) {
-  color: #1d4ed8 !important;
+  color: #881337 !important;
 }
 html[data-theme='light']
   :is([class*='text-violet-'], [class*='text-purple-'], [class*='text-fuchsia-']):not([data-theme-preserve='dark']):not([data-theme-preserve='dark'] *) {
