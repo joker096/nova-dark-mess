@@ -1497,6 +1497,13 @@ async function main() {
         nativeFontScaleResult?.dialogScrollWidth > nativeFontScaleResult?.dialogClientWidth + 1 ||
         !(Number(nativeFontScaleResult?.settingsContentClientWidth) > 0) ||
         nativeFontScaleResult?.settingsContentScrollWidth > nativeFontScaleResult?.settingsContentClientWidth + 1 ||
+        nativeFontScaleResult?.overflowCandidates?.some((candidate) => {
+          const bounds = nativeFontScaleResult?.settingsContentRect;
+          return Boolean(bounds && (
+            candidate.right > bounds.right + 2 ||
+            candidate.left < bounds.left - 2
+          ));
+        }) ||
         nativeFontScaleResult?.viewportScrollWidth > nativeFontScaleResult?.viewportClientWidth + 1 ||
         nativeFontScaleResult?.visibleNavTargetHeights?.length !== 5 ||
         nativeFontScaleResult.visibleNavTargetHeights.some((height) => height < 44)
