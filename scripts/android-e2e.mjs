@@ -1414,7 +1414,7 @@ async function main() {
       canvas: '#fafaf9',
       surface: '#ffffff',
       text: '#1c1917',
-      action: '#be123c',
+      action: '#9f1239',
       onAction: '#ffffff',
     };
     if (
@@ -1452,7 +1452,7 @@ async function main() {
       canvas: '#0c0a09',
       surface: '#1c1917',
       text: '#f5f5f4',
-      action: '#be123c',
+      action: '#9f1239',
       onAction: '#ffffff',
     };
     if (

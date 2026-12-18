@@ -32,8 +32,8 @@
 
   /* Mess&Anger brand accents: wine/crimson with warm amber utility states. */
   --color-primary: #9f1239;
-  --color-accent: #be123c;
-  --color-info: #be123c;
+  --color-accent: #9f1239;
+  --color-info: #9f1239;
   --color-info-dark: #881337;
 
   /* Light-theme text and surfaces. */
@@ -71,7 +71,7 @@
   --c-name-2: #b45309;
   --c-name-3: #047857;
   --c-name-4: #7c3aed;
-  --c-name-5: #be123c;
+  --c-name-5: #9f1239;
   --c-name-6: #92400e;
   --c-name-7: #475569;
   --c-name-8: #64748b;
@@ -128,7 +128,7 @@
 
   --border: var(--stroke-soft);
   --border-strong: rgb(41 37 36 / 24%);
-  --focus-ring: #e11d48;
+  --focus-ring: #9f1239;
 
   --accent: var(--nova-accent-color);
   --accent-hover: #881337;
@@ -142,7 +142,7 @@
 
   --bubble-in-bg: #f5f5f4;
   --bubble-in-text: #1c1917;
-  --bubble-out-bg: #be123c;
+  --bubble-out-bg: #9f1239;
   --bubble-out-text: #ffffff;
   --bubble-meta: #ffe4e6;
   --unread-badge-bg: #9f1239;
@@ -150,7 +150,7 @@
   --online: var(--c-online);
 
   /* Chat theme colors — default is Mess&Anger's crimson; user presets remain available. */
-  --chat-theme-default-from: #e11d48;
+  --chat-theme-default-from: #b61b45;
   --chat-theme-default-to: #881337;
   --chat-theme-sapphire-from: #16344f;
   --chat-theme-sapphire-to: #286e96;
@@ -162,8 +162,8 @@
 
 [data-theme="dark"] {
   --color-primary: #ff8a72;
-  --color-accent: #e11d48;
-  --color-info: #e11d48;
+  --color-accent: #b61b45;
+  --color-info: #b61b45;
   --color-info-dark: #881337;
 
   --text-strong: #f5f5f4;
@@ -192,7 +192,7 @@
   --border-divider: var(--stroke-soft);
   --c-forward: #f59e0b;
   --c-online: #4ade80;
-  --c-badge: #be123c;
+  --c-badge: #9f1239;
   --c-badge-muted: #a8a29e;
   --c-bubble-own: #9f1239;
   --c-danger: #f87171;
@@ -233,7 +233,7 @@
   --focus-ring: #ff8a72;
 
   --accent: var(--nova-accent-color);
-  --accent-hover: #fb7185;
+  --accent-hover: #b61b45;
   --accent-soft: rgb(225 29 72 / 18%);
   --danger: #f87171;
   --danger-soft: #3b171d;
@@ -246,12 +246,12 @@
   --bubble-in-text: #f5f5f4;
   --bubble-out-bg: #9f1239;
   --bubble-out-text: #ffffff;
-  --bubble-meta: #fecdd3;
-  --unread-badge-bg: #be123c;
+  --bubble-meta: #f3c1c9;
+  --unread-badge-bg: #9f1239;
   --unread-badge-text: #ffffff;
   --online: var(--c-online);
 
-  --chat-theme-default-from: #e11d48;
+  --chat-theme-default-from: #b61b45;
   --chat-theme-default-to: #881337;
   --chat-theme-sapphire-from: #16344f;
   --chat-theme-sapphire-to: #286e96;

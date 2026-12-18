@@ -1939,9 +1939,9 @@ html.native-safe-insets body {
   --nova-field-bg: rgb(41 37 36 / 90%);
   --nova-field-bg-hover: rgb(63 63 70 / 92%);
   --nova-field-border: rgb(255 255 255 / 10%);
-  --nova-field-border-focus: rgb(251 113 133 / 64%);
+  --nova-field-border-focus: rgb(190 18 60 / 64%);
   --nova-field-placeholder: #a8a29e;
-  --nova-field-focus-ring: rgb(225 29 72 / 18%);
+  --nova-field-focus-ring: rgb(159 18 57 / 18%);
 
   --nova-glass-nav-bg: linear-gradient(145deg, rgb(41 37 36 / 96%), rgb(12 10 9 / 97%));
   --nova-glass-nav-border: rgb(255 255 255 / 10%);
@@ -1976,8 +1976,8 @@ html.native-safe-insets body {
   --border-strong: rgb(255 255 255 / 18%);
   --focus-ring: #ff8a72;
   --accent: var(--nova-accent-color);
-  --accent-hover: #e11d48;
-  --accent-soft: rgb(225 29 72 / 18%);
+  --accent-hover: #b61b45;
+  --accent-soft: rgb(159 18 57 / 18%);
   --c-primary: #881337;
   --c-primary-soft: #4c0519;
   --c-on-primary: #ffffff;
@@ -1986,7 +1986,7 @@ html.native-safe-insets body {
   --bubble-in-text: #f5f5f4;
   --bubble-out-bg: #9f1239;
   --bubble-out-text: #ffffff;
-  --bubble-meta: #fecdd3;
+  --bubble-meta: #f3c1c9;
 }
 
 html[data-theme='dark'] {
@@ -2006,17 +2006,17 @@ html[data-theme='dark'] {
   --nova-overlay-weak: rgb(255 255 255 / 3%);
   --nova-overlay-medium: rgb(255 255 255 / 6%);
   --nova-overlay-strong: rgb(255 255 255 / 10%);
-  --nova-accent-gradient-from: #e11d48;
+  --nova-accent-gradient-from: #b61b45;
   --nova-accent-gradient-to: #881337;
-  --nova-action-color: #be123c;
-  --nova-action-color-hover: #e11d48;
+  --nova-action-color: #9f1239;
+  --nova-action-color-hover: #b61b45;
   --nova-on-action: #ffffff;
   --nova-field-bg: rgb(41 37 36 / 90%);
   --nova-field-bg-hover: rgb(63 63 70 / 92%);
   --nova-field-border: rgb(255 255 255 / 10%);
-  --nova-field-border-focus: rgb(251 113 133 / 64%);
+  --nova-field-border-focus: rgb(190 18 60 / 64%);
   --nova-field-placeholder: #a8a29e;
-  --nova-field-focus-ring: rgb(225 29 72 / 18%);
+  --nova-field-focus-ring: rgb(159 18 57 / 18%);
   --nova-glass-nav-bg: linear-gradient(145deg, rgb(41 37 36 / 96%), rgb(12 10 9 / 97%));
   --nova-glass-nav-border: rgb(255 255 255 / 10%);
   --nova-glass-nav-highlight: rgb(255 255 255 / 6%);
@@ -2046,17 +2046,17 @@ html[data-theme='light'] {
   --nova-overlay-weak: rgb(41 37 36 / 4%);
   --nova-overlay-medium: rgb(41 37 36 / 7%);
   --nova-overlay-strong: rgb(41 37 36 / 10%);
-  --nova-accent-gradient-from: #e11d48;
+  --nova-accent-gradient-from: #b61b45;
   --nova-accent-gradient-to: #881337;
-  --nova-action-color: #be123c;
-  --nova-action-color-hover: #9f1239;
+  --nova-action-color: #9f1239;
+  --nova-action-color-hover: #b61b45;
   --nova-on-action: #ffffff;
   --nova-field-bg: rgb(255 255 255 / 92%);
   --nova-field-bg-hover: #ffffff;
   --nova-field-border: rgb(41 37 36 / 14%);
-  --nova-field-border-focus: rgb(190 18 60 / 58%);
+  --nova-field-border-focus: rgb(159 18 57 / 58%);
   --nova-field-placeholder: #78716c;
-  --nova-field-focus-ring: rgb(225 29 72 / 14%);
+  --nova-field-focus-ring: rgb(159 18 57 / 14%);
   --nova-glass-nav-bg: linear-gradient(145deg, rgb(255 255 255 / 97%), rgb(245 245 244 / 96%));
   --nova-glass-nav-border: rgb(41 37 36 / 12%);
   --nova-glass-nav-highlight: rgb(255 255 255 / 92%);
@@ -2097,7 +2097,7 @@ html[data-theme='light'] {
   --c-forward: #b45309;
   --bubble-in-bg: #f5f5f4;
   --bubble-in-text: #1c1917;
-  --bubble-out-bg: #be123c;
+  --bubble-out-bg: #9f1239;
   --bubble-out-text: #ffffff;
   --bubble-meta: #ffe4e6;
 }
