@@ -349,7 +349,7 @@ export const NovaMessage = forwardRef<HTMLDivElement, NovaMessageProps>(
             </div>
           )}
 
-          <div className={grouped ? 'pl-2' : ''}>
+          <div className={`nova-message-bubble inline-block max-w-full p-[0.6875rem_1rem] ${isOwn ? 'nova-message-bubble-out' : 'nova-message-bubble-in'} ${grouped ? 'pl-2' : ''}`}>
             {messageContent}
           </div>
 
