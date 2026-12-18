@@ -2226,7 +2226,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
       {/* Channel Statistics Panel */}
       {statsPanelOpen && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => setStatsPanelOpen(false)}>
-          <div role="dialog" aria-modal="true" aria-labelledby="channel-statistics-title" className="w-full max-w-3xl bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded-3xl shadow-[var(--shadow-2)] p-6 space-y-4 max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+          <div role="dialog" aria-modal="true" aria-labelledby="channel-statistics-title" className="w-full max-w-3xl max-h-[85vh] max-h-[calc(100dvh-2rem)] min-h-0 overflow-y-auto overscroll-contain bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded-3xl shadow-[var(--shadow-2)] p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <h2 id="channel-statistics-title" className="font-semibold text-[var(--text-primary)] text-lg">{t('channel.statistics', 'Statistics')}</h2>
               <button onClick={() => setStatsPanelOpen(false)} aria-label={t('common.close')} className="w-11 h-11 shrink-0 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition">
@@ -2240,7 +2240,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
               {(['7d', '30d', 'all'] as const).map((period) => (
                 <button
                   key={period}
-                  className={`px-3 py-1 rounded-lg text-[12px] font-medium transition ${
+                  className={`min-h-11 min-w-11 px-3 py-1 rounded-lg text-[12px] font-medium transition ${
                     statsPeriod === period
                       ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)]'
                       : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)]'
@@ -2380,11 +2380,11 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
             </div>
 
             <div className="flex gap-2 pt-2">
-              <button onClick={() => setStatsPanelOpen(false)} className="flex-1 px-4 py-2 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border)] text-[var(--text-secondary)] text-xs font-semibold hover:bg-[var(--bg-hover)]">
+              <button onClick={() => setStatsPanelOpen(false)} className="min-h-11 flex-1 px-4 py-2 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border)] text-[var(--text-secondary)] text-xs font-semibold hover:bg-[var(--bg-hover)]">
                 {t('common.close')}
               </button>
               <button
-                className="flex-1 px-4 py-2 rounded-lg bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-xs font-semibold hover:opacity-90"
+                className="min-h-11 flex-1 px-4 py-2 rounded-lg bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-xs font-semibold hover:opacity-90"
                 onClick={() => {
                   // Export stats
                   showToast(t('channel.statsExported', 'Statistics exported'));
