@@ -132,21 +132,29 @@ describe('SettingsModal', () => {
     const fontButtons = screen.getByTestId('settings-font-size-presets').querySelectorAll('button');
     expect(fontButtons.length).toBeGreaterThan(0);
     fontButtons.forEach((button) => expect(button.className).toContain('min-h-11'));
-    const privacyButtons = screen.getByTestId('privacy-scope-selector').querySelectorAll('button');
-    expect(privacyButtons).toHaveLength(3);
-    privacyButtons.forEach((button) => {
-      expect(button.className).toContain('whitespace-normal');
-      expect(button.className).toContain('break-words');
-      expect(button.className).toContain('min-w-0');
-      expect(button.className).toContain('min-h-11');
+    const privacySelectors = screen.getAllByTestId('privacy-scope-selector');
+    expect(privacySelectors).toHaveLength(5);
+    privacySelectors.forEach((selector) => {
+      const buttons = selector.querySelectorAll('button');
+      expect(buttons).toHaveLength(3);
+      buttons.forEach((button) => {
+        expect(button.className).toContain('whitespace-normal');
+        expect(button.className).toContain('break-words');
+        expect(button.className).toContain('min-w-0');
+        expect(button.className).toContain('min-h-11');
+      });
     });
-    const notificationButtons = screen.getByTestId('notification-level-selector').querySelectorAll('button');
-    expect(notificationButtons).toHaveLength(3);
-    notificationButtons.forEach((button) => {
-      expect(button.className).toContain('whitespace-normal');
-      expect(button.className).toContain('break-words');
-      expect(button.className).toContain('min-w-0');
-      expect(button.className).toContain('min-h-11');
+    const notificationSelectors = screen.getAllByTestId('notification-level-selector');
+    expect(notificationSelectors).toHaveLength(4);
+    notificationSelectors.forEach((selector) => {
+      const buttons = selector.querySelectorAll('button');
+      expect(buttons).toHaveLength(3);
+      buttons.forEach((button) => {
+        expect(button.className).toContain('whitespace-normal');
+        expect(button.className).toContain('break-words');
+        expect(button.className).toContain('min-w-0');
+        expect(button.className).toContain('min-h-11');
+      });
     });
     const handButtons = screen.getByRole('radiogroup', { name: 'settings.fabSide' }).querySelectorAll('button');
     expect(handButtons).toHaveLength(2);
