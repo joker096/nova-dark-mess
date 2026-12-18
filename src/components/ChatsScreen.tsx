@@ -232,6 +232,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
   // Message drafts auto-synced across views for one-handed convenience
   const [drafts, setDrafts] = useState<Record<string, string>>(() => getAllDrafts());
   const [isFabMenuOpen, setIsFabMenuOpen] = useState(false);
+  const fabMenuDialogRef = useFocusTrap<HTMLDivElement>(isFabMenuOpen, () => setIsFabMenuOpen(false));
   // One-handed use: left-handed users reach the thumb zone on the left edge.
   const [fabSide, setFabSide] = useState<FabSide>(() => readFabSide());
   const toggleFabSide = () => {
@@ -1925,7 +1926,9 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
               onClick={() => setIsFabMenuOpen(false)}
             />
             <div
+              ref={fabMenuDialogRef}
               role="dialog"
+              aria-modal="true"
               aria-label="Quick Actions"
               className="relative z-50 mb-3 w-56 rounded-3xl border border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)]/98 p-2 shadow-2xl backdrop-blur-2xl animate-in slide-in-from-bottom-5 zoom-in-95 duration-200 space-y-1"
             >
@@ -2004,6 +2007,8 @@ onClick={() => {
               : 'nova-action-cta hover:scale-105'
           }`}
           aria-label={t('chats.newAction', { defaultValue: 'New Action' })}
+          aria-haspopup="dialog"
+          aria-expanded={isFabMenuOpen}
           title={t('chats.newAction', { defaultValue: 'New Action' })}
         >
           <Plus className="w-6 h-6 stroke-[2.5]" />
