@@ -169,6 +169,29 @@ jobs:
       - name: Build unsigned iOS Simulator app
         run: npx tauri ios build --debug --target aarch64-sim
 
+      - name: Test native Dynamic Type scaling on iOS Simulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          DEVICE_UDID="$(python3 - <<'PY'
+          import json, subprocess
+          data = json.loads(subprocess.check_output(
+              ["xcrun", "simctl", "list", "devices", "available", "-j"], text=True
+          ))
+          for runtime_devices in data["devices"].values():
+              for device in runtime_devices:
+                  if device["name"].startswith("iPhone") and device["isAvailable"]:
+                      print(device["udid"])
+                      raise SystemExit(0)
+          raise SystemExit("No available iPhone Simulator runtime is installed")
+          PY
+          )"
+          cd src-tauri/plugins/tauri-plugin-nova-dynamic-type/ios
+          xcodebuild test \
+            -scheme tauri-plugin-nova-dynamic-type \
+            -destination "platform=iOS Simulator,id=$DEVICE_UDID" \
+            -derivedDataPath "$RUNNER_TEMP/nova-dynamic-type-tests"
+
       - name: Install and launch on an iOS Simulator
         shell: bash
         run: |

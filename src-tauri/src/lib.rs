@@ -1,6 +1,9 @@
 mod anon_net;
 mod keychain;
 
+#[cfg(target_os = "ios")]
+tauri::ios_plugin_binding!(init_plugin_nova_dynamic_type);
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
   tauri::Builder::default()
@@ -22,6 +25,7 @@ pub fn run() {
       }
       _ => tauri::webview::PermissionResponse::Default,
     })
+    .plugin(tauri_plugin_nova_dynamic_type::init())
     .plugin(tauri_plugin_deep_link::init())
     .plugin(tauri_plugin_notification::init())
     .setup(|app| {
