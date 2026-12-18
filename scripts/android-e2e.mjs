@@ -963,6 +963,37 @@ async function main() {
     }
     await waitForVisibleTestId('chats-screen', 'visible main chats list after onboarding', 15000);
     await waitForVisibleTestId('chats-empty-state', 'new account has no seeded demo conversations', 15000);
+    const persistedNickname = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        try {
+          const accounts = JSON.parse(localStorage.getItem('nova_multi_accounts_v1') || '[]');
+          const activeId = localStorage.getItem('nova_active_account_id');
+          const active = accounts.find((account) => account.id === activeId) || null;
+          return active ? {
+            id: active.id,
+            nickname: active.nickname,
+            displayName: active.displayName,
+            phone: active.phone,
+            activeId,
+            accountCount: accounts.length,
+          } : { activeId, accountCount: accounts.length, error: 'active account not found' };
+        } catch (error) {
+          return { error: String(error) };
+        }
+      })()`,
+    );
+    if (
+      persistedNickname?.error ||
+      persistedNickname?.nickname !== '@Android CI' ||
+      persistedNickname?.displayName !== 'Android CI' ||
+      persistedNickname?.phone !== '' ||
+      !persistedNickname?.id ||
+      persistedNickname?.activeId !== persistedNickname?.id
+    ) {
+      fail(`Android onboarding did not persist and activate the chosen nickname: ${JSON.stringify(persistedNickname)}`);
+    }
+    log(`Android onboarding nickname persisted and active: ${JSON.stringify(persistedNickname)}`);
     const onboardingStillVisible = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       visibleTestIdExpression('onboarding-wizard'),
