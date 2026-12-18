@@ -1281,8 +1281,9 @@ async function main() {
       `(async () => {
         const slider = document.querySelector('[data-testid="settings-font-scale"]');
         const dialog = document.querySelector('[data-testid="settings-dialog"]');
-        if (!(slider instanceof HTMLInputElement) || !(dialog instanceof HTMLElement)) {
-          return { error: 'font scale slider or Settings dialog not found' };
+        const settingsContent = document.querySelector('[data-testid="settings-scroll-content"]');
+        if (!(slider instanceof HTMLInputElement) || !(dialog instanceof HTMLElement) || !(settingsContent instanceof HTMLElement)) {
+          return { error: 'font scale slider, Settings dialog or inner scroll content not found' };
         }
         const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
         if (!setter) return { error: 'native input value setter unavailable' };
@@ -1305,6 +1306,8 @@ async function main() {
             ariaValueText: slider.getAttribute('aria-valuetext'),
             dialogClientWidth: dialog.clientWidth,
             dialogScrollWidth: dialog.scrollWidth,
+            settingsContentClientWidth: settingsContent.clientWidth,
+            settingsContentScrollWidth: settingsContent.scrollWidth,
             viewportClientWidth: document.documentElement.clientWidth,
             viewportScrollWidth: document.documentElement.scrollWidth,
             navTargetHeights: Array.from(document.querySelectorAll('[data-testid="chats-mobile-nav"] button'))
@@ -1349,6 +1352,8 @@ async function main() {
         entry.step !== '5' ||
         entry.ariaValueText !== `${entry.requested}%` ||
         entry.dialogScrollWidth > entry.dialogClientWidth + 1 ||
+        entry.settingsContentClientWidth <= 0 ||
+        entry.settingsContentScrollWidth > entry.settingsContentClientWidth + 1 ||
         entry.viewportScrollWidth > entry.viewportClientWidth + 1 ||
         entry.navTargetHeights.length !== 5 ||
         entry.navTargetHeights.some((height) => height < 44)
@@ -1419,6 +1424,7 @@ async function main() {
         targets.webSocketDebuggerUrl,
         `(() => {
           const dialog = document.querySelector('[data-testid="settings-dialog"]');
+          const settingsContent = document.querySelector('[data-testid="settings-scroll-content"]');
           return {
             systemScale: document.documentElement.style.getPropertyValue('--nova-system-font-scale'),
             appScale: document.documentElement.style.getPropertyValue('--nova-font-scale'),
@@ -1427,6 +1433,8 @@ async function main() {
             rootFontSize: document.documentElement.style.fontSize,
             dialogClientWidth: dialog?.clientWidth,
             dialogScrollWidth: dialog?.scrollWidth,
+            settingsContentClientWidth: settingsContent?.clientWidth,
+            settingsContentScrollWidth: settingsContent?.scrollWidth,
             viewportClientWidth: document.documentElement.clientWidth,
             viewportScrollWidth: document.documentElement.scrollWidth,
             visibleNavTargetHeights: Array.from(document.querySelectorAll('[data-testid="chats-mobile-nav"] button'))
@@ -1452,6 +1460,8 @@ async function main() {
         nativeFontScaleResult?.storedAppScale !== '150' ||
         nativeFontScaleResult?.rootFontSize !== '31.2px' ||
         nativeFontScaleResult?.dialogScrollWidth > nativeFontScaleResult?.dialogClientWidth + 1 ||
+        !(Number(nativeFontScaleResult?.settingsContentClientWidth) > 0) ||
+        nativeFontScaleResult?.settingsContentScrollWidth > nativeFontScaleResult?.settingsContentClientWidth + 1 ||
         nativeFontScaleResult?.viewportScrollWidth > nativeFontScaleResult?.viewportClientWidth + 1 ||
         nativeFontScaleResult?.visibleNavTargetHeights?.length !== 5 ||
         nativeFontScaleResult.visibleNavTargetHeights.some((height) => height < 44)
