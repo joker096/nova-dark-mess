@@ -106,8 +106,10 @@ describe('OnboardingWizard', () => {
     expect(screen.getByTestId('onboarding-welcome')).toBeTruthy();
     const wizard = screen.getByTestId('onboarding-wizard');
     expect(wizard).not.toHaveAttribute('data-theme-preserve', 'dark');
-    expect(wizard.className).toContain('bg-[var(--nova-canvas)]');
-    expect(wizard.className).toContain('text-[var(--nova-text-primary)]');
+    expect(wizard).toHaveClass('nova-onboarding-wizard');
+    // Root paint is owned by the scoped theme CSS, not competing Tailwind utilities.
+    expect(wizard.className).not.toContain('bg-[var(--nova-canvas)]');
+    expect(wizard.className).not.toContain('text-[var(--nova-text-primary)]');
     const brandIcons = screen.getAllByLabelText('Mess&Anger icon');
     expect(brandIcons).toHaveLength(2);
     for (const icon of brandIcons) {
