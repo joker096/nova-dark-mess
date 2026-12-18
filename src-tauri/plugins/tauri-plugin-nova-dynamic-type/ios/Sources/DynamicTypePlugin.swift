@@ -91,12 +91,46 @@ final class DynamicTypePlugin: Plugin {
         const body = document.body;
         const viewportWidth = root.clientWidth;
         const contentWidth = Math.max(root.scrollWidth, body?.scrollWidth ?? 0);
+        const onboarding = document.querySelector('[data-testid="onboarding-wizard"]');
+        let onboardingWelcome = null;
+        if (onboarding instanceof HTMLElement) {
+          const onboardingStyle = getComputedStyle(onboarding);
+          const scrollHeight = onboarding.scrollHeight;
+          const clientHeight = onboarding.clientHeight;
+          const maxScrollTop = Math.max(0, scrollHeight - clientHeight);
+          const originalScrollTop = onboarding.scrollTop;
+          if (maxScrollTop > 1) onboarding.scrollTop = maxScrollTop;
+          const viewport = onboarding.getBoundingClientRect();
+          const actionReachable = (testId) => {
+            const control = onboarding.querySelector('[data-testid="' + testId + '"]');
+            if (!(control instanceof HTMLElement)) return false;
+            const rect = control.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 &&
+              rect.top >= viewport.top - 1 && rect.bottom <= viewport.bottom + 1;
+          };
+          const reachedScrollEnd = maxScrollTop <= 1 || onboarding.scrollTop >= maxScrollTop - 1;
+          const createReachableAtEnd = actionReachable('onboarding-create');
+          const restoreReachableAtEnd = actionReachable('onboarding-welcome-restore');
+          onboarding.scrollTop = originalScrollTop;
+          onboardingWelcome = {
+            overflowY: onboardingStyle.overflowY,
+            scrollHeight,
+            clientHeight,
+            maxScrollTop,
+            canScrollVertically: maxScrollTop > 1 &&
+              (onboardingStyle.overflowY === 'auto' || onboardingStyle.overflowY === 'scroll') &&
+              reachedScrollEnd,
+            createReachableAtEnd,
+            restoreReachableAtEnd
+          };
+        }
         return JSON.stringify({
           systemScale: root.style.getPropertyValue('--nova-system-font-scale'),
           rootFontSize: getComputedStyle(root).fontSize,
           viewportWidth,
           contentWidth,
-          horizontalOverflow: contentWidth > viewportWidth + 1
+          horizontalOverflow: contentWidth > viewportWidth + 1,
+          onboardingWelcome
         });
       })();
       """
