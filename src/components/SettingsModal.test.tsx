@@ -388,6 +388,20 @@ describe('SettingsModal', () => {
     themeButtons.forEach((button) => expect(button.className).toContain('min-w-0'));
   });
 
+  it('wraps chat color option labels inside each color button on narrow layouts', () => {
+    renderSettings();
+
+    const options = screen.getAllByTestId('settings-chat-color-option');
+    expect(options).toHaveLength(4);
+    options.forEach((option) => {
+      const label = option.querySelector('[data-testid="settings-chat-color-option-label"]');
+      expect(label).not.toBeNull();
+      expect(label?.className).toContain('w-full');
+      expect(label?.className).toContain('whitespace-normal');
+      expect(label?.className).toContain('break-words');
+    });
+  });
+
   it('restores the saved adjustable text scale when Settings opens', () => {
     localStorage.setItem('nova_font_scale', '140');
     renderSettings();

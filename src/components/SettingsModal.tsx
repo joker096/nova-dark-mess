@@ -1349,6 +1349,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     disabled={opt.value !== 'default' && !canUse('chat_themes')}
                     aria-disabled={opt.value !== 'default' && !canUse('chat_themes')}
                     aria-label={label}
+                    data-testid="settings-chat-color-option"
                     onClick={() => {
                       if (opt.value !== 'default' && !canUse('chat_themes')) return;
                       setChatColorTheme(opt.value);
@@ -1373,7 +1374,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         </div>
                       )}
                     </div>
-                    <span className={`min-w-0 whitespace-normal break-words text-center text-[11px] font-medium ${opt.value !== 'default' && !canUse('chat_themes') ? 'text-[var(--nova-text-muted)]' : ''}`}>{label}</span>
+                    <span data-testid="settings-chat-color-option-label" className={`block w-full min-w-0 whitespace-normal break-words text-center text-[11px] font-medium ${opt.value !== 'default' && !canUse('chat_themes') ? 'text-[var(--nova-text-muted)]' : ''}`}>{label}</span>
                     {opt.value !== 'default' && !canUse('chat_themes') && (
                       <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-accent-color)] flex items-center justify-center text-[10px] font-bold">
                         <Lock className="w-2 h-2 fill-[var(--nova-text-primary)]" />
