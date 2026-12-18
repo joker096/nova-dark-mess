@@ -1545,7 +1545,7 @@ html[data-theme='light'] .nova-chat-list-row:hover {
 }
 .nova-chat-composer,
 .chat-composer,
-.nova-vow-composer-shell {
+.nova-composer-shell {
   background: var(--nova-chat-footer-bg);
   border-top: 1px solid var(--nova-border-subtle);
   box-shadow: 0 -12px 30px rgb(0 0 0 / 12%);
@@ -1566,7 +1566,7 @@ html[data-theme='light'] .nova-chat-list-row:hover {
 }
 .nova-chat-input textarea,
 .nova-chat-input input,
-.nova-vow-composer-input {
+.nova-composer-input {
   min-width: 0;
   max-width: 100%;
   background: transparent !important;
@@ -1579,7 +1579,7 @@ html[data-theme='light'] .nova-chat-list-row:hover {
 }
 .nova-chat-input textarea::placeholder,
 .nova-chat-input input::placeholder,
-.nova-vow-composer-input::placeholder {
+.nova-composer-input::placeholder {
   color: var(--nova-field-placeholder) !important;
   opacity: 1;
 }
@@ -1599,20 +1599,20 @@ html[data-theme='light'] .nova-chat-list-row:hover {
 }
 .nova-action-cta:disabled { filter: saturate(0.35); box-shadow: none; }
 
-.nova-vow-modal-backdrop {
+.nova-modal-backdrop {
   background: rgb(12 10 9 / 78%) !important;
   -webkit-backdrop-filter: blur(14px) saturate(115%);
   backdrop-filter: blur(14px) saturate(115%);
 }
-.nova-vow-modal {
+.nova-modal-surface {
   background: color-mix(in srgb, var(--nova-surface) 96%, transparent);
   border: 1px solid var(--nova-border-color);
   border-radius: 1.5rem;
   box-shadow: 0 24px 64px rgb(0 0 0 / 42%), inset 0 1px 0 rgb(255 255 255 / 6%);
   overscroll-behavior: contain;
 }
-html[data-theme='light'] .nova-vow-modal-backdrop { background: rgb(28 25 23 / 42%) !important; }
-html[data-theme='light'] .nova-vow-modal { box-shadow: 0 20px 50px rgb(41 37 36 / 16%), inset 0 1px 0 #ffffff; }
+html[data-theme='light'] .nova-modal-backdrop { background: rgb(28 25 23 / 42%) !important; }
+html[data-theme='light'] .nova-modal-surface { box-shadow: 0 20px 50px rgb(41 37 36 / 16%), inset 0 1px 0 #ffffff; }
 
 .nova-icon-btn,
 .vow-icon-btn {
@@ -1629,18 +1629,18 @@ html[data-theme='light'] .nova-vow-modal { box-shadow: 0 20px 50px rgb(41 37 36 
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 9%), 0 5px 14px -6px rgb(0 0 0 / 36%);
 }
 
-@keyframes nova-vow-message-enter {
+@keyframes nova-message-enter {
   0% { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.975); }
   100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
-.nova-vow-message-enter { animation: nova-vow-message-enter 200ms var(--nova-design-ease) both; }
+.nova-message-enter { animation: nova-message-enter 200ms var(--nova-design-ease) both; }
 @keyframes nova-vow-typing-wave {
   0%, 60%, 100% { transform: translate3d(0, 0, 0); opacity: 0.42; }
   30% { transform: translate3d(0, -3px, 0); opacity: 1; }
 }
-.nova-vow-typing-dot { animation: nova-vow-typing-wave 1.15s cubic-bezier(0.32, 0.72, 0, 1) infinite; }
-.nova-vow-typing-dot:nth-child(2) { animation-delay: 150ms; }
-.nova-vow-typing-dot:nth-child(3) { animation-delay: 300ms; }
+.nova-typing-dot { animation: nova-vow-typing-wave 1.15s cubic-bezier(0.32, 0.72, 0, 1) infinite; }
+.nova-typing-dot:nth-child(2) { animation-delay: 150ms; }
+.nova-typing-dot:nth-child(3) { animation-delay: 300ms; }
 
 .nova-chat-surface,
 .nova-chat-surface * { min-width: 0; }
@@ -1653,12 +1653,12 @@ html[data-theme='light'] .nova-vow-modal { box-shadow: 0 20px 50px rgb(41 37 36 
   .nova-chat-surface [role='log'] { padding: 0.75rem; }
 }
 @media (max-width: 640px) {
-  .nova-vow-modal-backdrop { align-items: flex-end !important; padding: 0 !important; }
-  .nova-vow-modal-backdrop > div {
+  .nova-modal-backdrop { align-items: flex-end !important; padding: 0 !important; }
+  .nova-modal-backdrop > div {
     width: 100%; max-width: 100%; max-height: 100dvh; height: auto; min-height: 0;
     align-items: flex-end; padding: 0;
   }
-  .nova-vow-modal {
+  .nova-modal-surface {
     width: 100%; max-width: 100%; max-height: calc(100dvh - 0.75rem);
     border-radius: 1.5rem 1.5rem 0 0;
     padding-bottom: calc(env(safe-area-inset-bottom) + 0.75rem);
@@ -1675,12 +1675,12 @@ html[data-theme='light'] .nova-vow-modal { box-shadow: 0 20px 50px rgb(41 37 36 
 @media (min-width: 640px) {
   .nova-chat-input textarea,
   .nova-chat-input input,
-  .nova-vow-composer-input { font-size: 0.9375rem; line-height: 1.5; }
+  .nova-composer-input { font-size: 0.9375rem; line-height: 1.5; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .nova-vow-message-enter, .nova-vow-typing-dot { animation: none !important; }
+  .nova-message-enter, .nova-typing-dot { animation: none !important; }
   .nova-glass-surface, .nova-glass-nav, .nova-chat-list-row,
-  .nova-message-bubble-in, .nova-message-bubble-out, .nova-chat-input, .nova-vow-modal {
+  .nova-message-bubble-in, .nova-message-bubble-out, .nova-chat-input, .nova-modal-surface {
     transition: none !important;
   }
 }
@@ -1740,7 +1740,7 @@ html[data-theme='light'] .nova-message-bubble-out {
 
 html[data-theme='dark'] .nova-chat-composer,
 html[data-theme='dark'] .chat-composer,
-html[data-theme='dark'] .nova-vow-composer-shell {
+html[data-theme='dark'] .nova-composer-shell {
   background: linear-gradient(180deg, rgb(28 24 23 / 94%), rgb(19 16 15 / 98%));
   border-top-color: var(--nova-border-subtle);
   box-shadow: 0 -12px 30px rgb(0 0 0 / 18%);
@@ -1749,7 +1749,7 @@ html[data-theme='dark'] .nova-vow-composer-shell {
 }
 html[data-theme='light'] .nova-chat-composer,
 html[data-theme='light'] .chat-composer,
-html[data-theme='light'] .nova-vow-composer-shell {
+html[data-theme='light'] .nova-composer-shell {
   background: rgb(250 249 248 / 96%);
   border-top-color: var(--nova-border-subtle);
   box-shadow: 0 -10px 26px rgb(41 37 36 / 6%);
@@ -1796,7 +1796,7 @@ html[data-theme='light'] .nova-chat-input input::placeholder {
 @media (max-width: 640px) {
   .nova-chat-composer,
   .chat-composer,
-  .nova-vow-composer-shell {
+  .nova-composer-shell {
     padding-left: max(0.75rem, env(safe-area-inset-left));
     padding-right: max(0.75rem, env(safe-area-inset-right));
   }
