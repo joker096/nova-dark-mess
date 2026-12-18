@@ -68,7 +68,29 @@ final class DynamicTypePlugin: Plugin {
     }
   }
 
+  /// The WKWebView is inset above the iOS home-indicator area. Its parent
+  /// UIKit view remains visible below the WebView, so give the native view
+  /// hierarchy the same canvas color as the web app instead of UIKit's white
+  /// default. This does not alter safe-area sizing or touch handling.
+  private func applyNativeCanvasBackground(to webview: WKWebView) {
+    let canvas = UIColor(
+      red: 7.0 / 255.0,
+      green: 19.0 / 255.0,
+      blue: 33.0 / 255.0,
+      alpha: 1
+    )
+    webview.backgroundColor = canvas
+    webview.scrollView.backgroundColor = canvas
+
+    var ancestor = webview.superview
+    while let view = ancestor {
+      view.backgroundColor = canvas
+      ancestor = view.superview
+    }
+  }
+
   private func applySystemFontScale(to webview: WKWebView) {
+    applyNativeCanvasBackground(to: webview)
     guard Self.isTrustedAppDocument(webview.url) else { return }
 
     let category = UIApplication.shared.preferredContentSizeCategory
