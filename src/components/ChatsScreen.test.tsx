@@ -669,3 +669,13 @@ describe('ChatsScreen - hidden chats behind PIN', () => {
     }
   });
 });
+
+
+describe('ChatsScreen - messenger composition system', () => {
+  it('uses the dedicated responsive messenger composition scope', () => {
+    renderChats();
+    expect(screen.getByTestId('chats-screen').className).toContain('nova-chat-list-screen');
+    expect(screen.getByTestId('chats-search-bar')).toBeTruthy();
+    expect(screen.getByTestId('chats-mobile-nav').className).toContain('nova-glass-nav');
+  });
+});
