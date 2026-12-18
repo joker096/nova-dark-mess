@@ -118,6 +118,27 @@ describe('OnboardingWizard', () => {
     expect(screen.getByText('Русский')).toBeTruthy();
   });
 
+  it('keeps the welcome actions reachable when Dynamic Type expands the onboarding content', () => {
+    render(<OnboardingWizard onDone={() => {}} />);
+
+    const wizard = screen.getByTestId('onboarding-wizard');
+    const header = screen.getByTestId('onboarding-header');
+    const content = screen.getByTestId('onboarding-content');
+    const brandMark = screen.getByTestId('onboarding-brand-mark');
+
+    // The outer wizard must remain the scroll container while its content
+    // keeps its intrinsic height; otherwise maximum accessibility text is clipped.
+    expect(wizard.className).toContain('overflow-y-auto');
+    expect(wizard.className).toContain('overscroll-contain');
+    expect(header.className).toContain('flex-wrap');
+    expect(header.className).toContain('min-w-0');
+    expect(content.className).toContain('min-h-max');
+    expect(brandMark.className).toContain('h-[96px]');
+    expect(brandMark.className).toContain('w-[96px]');
+    expect(screen.getByTestId('onboarding-create')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'onboarding.restoreOption' })).toBeTruthy();
+  });
+
   it('blocks account creation and restore when the native secure store is unavailable', () => {
     securityMocks.secureStorage = false;
     render(<OnboardingWizard onDone={() => {}} />);

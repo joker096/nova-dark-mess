@@ -492,7 +492,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
   const primaryBtn =
     // `text-[#ffffff]`, not `text-[var(--fixed-white-100)]`: the light theme remaps white text to
     // dark ink, which would disappear on this accent fill.
-    'nova-action-cta w-full min-h-12 py-3 rounded-2xl bg-[var(--nova-accent-color,#ff4e18)] hover:brightness-110 text-[#ffffff] text-sm font-semibold transition active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center gap-2 cursor-pointer';
+    'nova-action-cta w-full min-h-12 py-3 rounded-2xl bg-[var(--nova-accent-color,#ff4e18)] hover:brightness-110 text-[#ffffff] text-sm font-semibold whitespace-normal break-words text-center transition active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none flex flex-wrap items-center justify-center gap-2 cursor-pointer';
   const ghostBtn =
     'w-full min-h-11 py-3 rounded-2xl bg-[var(--fixed-white-4)] hover:bg-[var(--fixed-white-8)] border border-[var(--fixed-white-10)] text-[var(--fixed-white-75)] text-sm font-semibold transition cursor-pointer flex items-center justify-center gap-2';
   const inputCls =
@@ -506,13 +506,16 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
       role="dialog"
       aria-modal="true"
       aria-label={t('app.name')}
-      className="fixed inset-0 z-[100] bg-[#071321] text-[var(--fixed-white-100)] flex flex-col overflow-y-auto no-scrollbar safe-area-screen"
+      className="fixed inset-0 z-[100] bg-[#071321] text-[var(--fixed-white-100)] flex flex-col overflow-y-auto overscroll-contain no-scrollbar safe-area-screen"
       data-testid="onboarding-wizard"
       data-theme-preserve="dark"
     >
-      <div className="w-full max-w-md mx-auto flex-1 flex flex-col px-5 pt-6 pb-8">
+      <div className="w-full max-w-md min-w-0 mx-auto flex-1 flex flex-col px-[20px] pt-[24px] pb-[32px]">
         {/* Progress */}
-        <div className="flex items-center gap-2 mb-6 min-h-8">
+        <div
+          data-testid="onboarding-header"
+          className="flex flex-wrap items-center justify-between gap-2 mb-[24px] min-h-[32px]"
+        >
           {step !== 'welcome' && step !== 'language' && (
             <button
               type="button"
@@ -532,34 +535,41 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
               />
             </>
           ) : (
-            <div className="flex flex-1 items-center gap-2.5">
-              <span aria-hidden="true"><AppIcon size={22} variant="light" /></span>
-              <span className="max-w-[180px] truncate text-[12px] font-bold tracking-normal text-[var(--fixed-white-85)]">Mess&amp;Anger</span>
+            <div className="min-w-0 flex-[1_1_140px] flex items-center gap-2.5">
+              <span aria-hidden="true" className="shrink-0"><AppIcon size={22} variant="light" /></span>
+              <span className="min-w-0 max-w-[180px] truncate text-[12px] font-bold tracking-normal text-[var(--fixed-white-85)]">Mess&amp;Anger</span>
             </div>
           )}
           {step === 'welcome' && (
             <button
               type="button"
               onClick={() => setStep('language')}
-              className="flex items-center gap-1.5 rounded-full border border-[var(--fixed-white-10)] bg-[var(--fixed-white-4)] px-3 py-1.5 text-xs font-medium text-[var(--fixed-white-80)] transition hover:bg-[var(--fixed-white-8)]"
+              className="min-w-0 max-w-full flex-[0_1_auto] flex items-center gap-1.5 rounded-full border border-[var(--fixed-white-10)] bg-[var(--fixed-white-4)] px-[12px] py-[8px] text-xs font-medium text-[var(--fixed-white-80)] whitespace-normal break-words transition hover:bg-[var(--fixed-white-8)]"
             >
-              <Globe className="w-3.5 h-3.5" />
+              <Globe className="w-[14px] h-[14px] shrink-0" />
               {currentLanguage?.nativeName ?? language.toUpperCase()}
             </button>
           )}
         </div>
 
-        <div className="flex-1 flex flex-col justify-center gap-4">
+        <div
+          data-testid="onboarding-content"
+          className="flex-1 min-h-max flex flex-col justify-center gap-[16px]"
+        >
           {step === 'welcome' && (
-            <div className="text-center space-y-5" data-testid="onboarding-welcome">
-              <div aria-hidden="true" className="mx-auto flex h-24 w-24 items-center justify-center rounded-[28px] border border-[var(--nova-accent-color,#ff4e18)]/25 bg-[var(--nova-accent-color,#ff4e18)]/[0.08]">
+            <div className="text-center space-y-[20px]" data-testid="onboarding-welcome">
+              <div
+                data-testid="onboarding-brand-mark"
+                aria-hidden="true"
+                className="mx-auto flex h-[96px] w-[96px] shrink-0 items-center justify-center rounded-[28px] border border-[var(--nova-accent-color,#ff4e18)]/25 bg-[var(--nova-accent-color,#ff4e18)]/[0.08]"
+              >
                 <AppIcon size={62} variant="light" />
               </div>
               <div className="space-y-2">
-                <h1 className="text-2xl font-bold tracking-tight">{t('onboarding.welcomeTitle')}</h1>
-                <p className="text-[13px] leading-relaxed text-[var(--fixed-white-65)]">{t('onboarding.welcomeBody')}</p>
+                <h1 className="text-2xl font-bold tracking-tight break-words">{t('onboarding.welcomeTitle')}</h1>
+                <p className="text-[13px] leading-relaxed text-[var(--fixed-white-65)] break-words">{t('onboarding.welcomeBody')}</p>
               </div>
-              <div className="space-y-2">
+              <div className="space-y-[8px]">
                 <button type="button" data-testid="onboarding-create" disabled={!canCreateIdentity} className={`${primaryBtn} disabled:opacity-50 disabled:cursor-wait`} onClick={startCreate}>
                   <UserRound className="w-4 h-4" />
                   {t('onboarding.createOption')}
@@ -567,7 +577,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 <button
                   type="button"
                   disabled={!canStartOnboarding}
-                  className="w-full min-h-12 py-3 rounded-2xl border border-[var(--fixed-white-10)] bg-[var(--fixed-white-3)] hover:bg-[var(--fixed-white-7)] text-[var(--fixed-white-80)] text-sm font-semibold transition cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-wait"
+                  className="w-full min-h-12 py-3 rounded-2xl border border-[var(--fixed-white-10)] bg-[var(--fixed-white-3)] hover:bg-[var(--fixed-white-7)] text-[var(--fixed-white-80)] text-sm font-semibold whitespace-normal break-words text-center transition cursor-pointer flex flex-wrap items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-wait"
                   onClick={startRestore}
                 >
                   <KeyRound className="w-4 h-4" />
