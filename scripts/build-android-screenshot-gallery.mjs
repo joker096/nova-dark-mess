@@ -5,8 +5,10 @@ const SCREENSHOT_DIR = 'artifacts/android-ui-review';
 await mkdir(SCREENSHOT_DIR, { recursive: true });
 
 const captures = [
-  ['android-e2e-welcome.png', 'Welcome'],
-  ['android-e2e-nickname.png', 'Nickname setup'],
+  ['android-e2e-welcome.png', 'Welcome · Dark obsidian'],
+  ['android-e2e-welcome-light.png', 'Welcome · Light warm ivory'],
+  ['android-e2e-nickname.png', 'Nickname · Dark obsidian'],
+  ['android-e2e-nickname-light.png', 'Nickname · Light warm ivory'],
   ['android-e2e-chats.png', 'Chats · default viewport'],
   ['android-e2e-channel-tab.png', 'Channels'],
   ['android-e2e-folders-tab.png', 'Folders'],

@@ -54,6 +54,76 @@ function normalizeThemeColor(value) {
     : color;
 }
 
+async function verifyOnboardingTheme(wsUrl, theme) {
+  const state = await cdpEvaluate(wsUrl, `(async () => {
+    localStorage.setItem('nova_app_theme', ${JSON.stringify(theme)});
+    localStorage.setItem('nova_accent_color', '#881337');
+    document.documentElement.dataset.theme = ${JSON.stringify(theme)};
+    document.documentElement.style.colorScheme = ${JSON.stringify(theme)};
+    document.documentElement.style.setProperty(
+      '--nova-accent-color',
+      ${JSON.stringify(theme === 'light' ? '#9f1239' : '#881337')},
+    );
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', ${JSON.stringify(theme === 'light' ? '#fafaf9' : '#0c0a09')});
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const wizard = document.querySelector('[data-testid="onboarding-wizard"]');
+    if (!wizard) return { error: 'onboarding wizard root missing' };
+    const rootStyles = getComputedStyle(document.documentElement);
+    const wizardStyles = getComputedStyle(wizard);
+    const welcome = document.querySelector('[data-testid="onboarding-welcome"]');
+    const title = welcome?.querySelector('h1');
+    return {
+      theme: document.documentElement.dataset.theme,
+      stored: localStorage.getItem('nova_app_theme'),
+      canvas: rootStyles.getPropertyValue('--nova-canvas').trim().toLowerCase(),
+      surface: rootStyles.getPropertyValue('--nova-surface').trim().toLowerCase(),
+      text: rootStyles.getPropertyValue('--nova-text-primary').trim().toLowerCase(),
+      wizardBackground: wizardStyles.backgroundColor,
+      wizardText: wizardStyles.color,
+      titleText: title ? getComputedStyle(title).color : null,
+      preserve: wizard.getAttribute('data-theme-preserve'),
+    };
+  })()`);
+  const normalized = {
+    ...state,
+    canvas: normalizeThemeColor(state?.canvas),
+    surface: normalizeThemeColor(state?.surface),
+    text: normalizeThemeColor(state?.text),
+  };
+  const expected = theme === 'light'
+    ? {
+        theme: 'light',
+        stored: 'light',
+        canvas: '#fafaf9',
+        surface: '#ffffff',
+        text: '#1c1917',
+        wizardBackground: 'rgb(250, 250, 249)',
+        wizardText: 'rgb(28, 25, 23)',
+        titleText: 'rgb(28, 25, 23)',
+        preserve: null,
+      }
+    : {
+        theme: 'dark',
+        stored: 'dark',
+        canvas: '#0c0a09',
+        surface: '#1c1917',
+        text: '#f5f5f4',
+        wizardBackground: 'rgb(12, 10, 9)',
+        wizardText: 'rgb(245, 245, 244)',
+        titleText: 'rgb(245, 245, 244)',
+        preserve: null,
+      };
+  if (
+    normalized?.error ||
+    Object.entries(expected).some(([key, value]) => normalized?.[key] !== value)
+  ) {
+    fail(`Android onboarding ${theme} theme did not apply its semantic surfaces/text: ${JSON.stringify(normalized)}`);
+  }
+  log(`Android onboarding ${theme} theme verified: ${JSON.stringify(normalized)}`);
+  return normalized;
+}
+
 function normalizeThemeTokens(state) {
   if (!state || state.error) return state;
   return {
@@ -663,7 +733,11 @@ async function main() {
       45000,
     );
     log(`Welcome screen rendered with ${welcomeState.enabledButtonCount} enabled primary actions`);
-    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-welcome.png', 'first-launch Welcome');
+    await verifyOnboardingTheme(targets.webSocketDebuggerUrl, 'dark');
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-welcome.png', 'Welcome · Dark obsidian');
+    await verifyOnboardingTheme(targets.webSocketDebuggerUrl, 'light');
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-welcome-light.png', 'Welcome · Light warm ivory');
+    await verifyOnboardingTheme(targets.webSocketDebuggerUrl, 'dark');
 
     const visibleTestIdExpression = (testId) => `(() => {
       const isVisible = (element) => {
@@ -755,7 +829,21 @@ async function main() {
     await clickTestId('onboarding-create');
     await waitForTestId('onboarding-nickname', 'nickname step');
     await setInputTestId('onboarding-name', 'Android CI');
-    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-nickname.png', 'nickname setup');
+    await verifyOnboardingTheme(targets.webSocketDebuggerUrl, 'dark');
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-nickname.png', 'Nickname · Dark obsidian');
+    const lightNicknameState = await verifyOnboardingTheme(targets.webSocketDebuggerUrl, 'light');
+    const lightNicknameInput = await cdpEvaluate(targets.webSocketDebuggerUrl, `(() => {
+      const input = document.querySelector('[data-testid="onboarding-name"]');
+      if (!(input instanceof HTMLInputElement)) return null;
+      const styles = getComputedStyle(input);
+      return { background: styles.backgroundColor, text: styles.color, border: styles.borderColor };
+    })()`);
+    if (!lightNicknameInput || lightNicknameInput.text !== 'rgb(28, 25, 23)' || lightNicknameInput.background === 'rgba(41, 37, 36, 0.9)') {
+      fail(`Android Light nickname field did not switch to warm ivory surfaces: ${JSON.stringify({ theme: lightNicknameState, input: lightNicknameInput })}`);
+    }
+    log(`Android Light nickname input verified: ${JSON.stringify(lightNicknameInput)}`);
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-nickname-light.png', 'Nickname · Light warm ivory');
+    await verifyOnboardingTheme(targets.webSocketDebuggerUrl, 'dark');
     await clickTestId('onboarding-nickname-continue');
     await waitForTestId('onboarding-seed', 'recovery phrase step');
     await clickTestId('onboarding-saved-phrase');
