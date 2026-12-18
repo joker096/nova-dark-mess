@@ -5004,11 +5004,12 @@ const longPressTimerRef = useRef<number | null>(null);
                                 e.stopPropagation();
                                 handleReplyMessage(msg);
                               }}
-                              className="min-h-10 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-[var(--nova-overlay-medium)] cursor-pointer transition active:scale-90"
+                              aria-label={t('common.reply')}
+                              className="min-h-10 shrink-0 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-[var(--nova-overlay-medium)] cursor-pointer transition active:scale-90"
                               title={t('common.reply')}
                             >
                               <Reply className="w-2.5 h-2.5" />
-                              <span className="text-[11px]">Reply</span>
+                              <span className="sr-only sm:not-sr-only text-[11px]">Reply</span>
                             </button>
                             <button
                               type="button"
@@ -5017,15 +5018,16 @@ const longPressTimerRef = useRef<number | null>(null);
                                 e.stopPropagation();
                                 handleStartEdit(msg);
                               }}
-                              className="min-h-10 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-[var(--nova-overlay-medium)] cursor-pointer transition active:scale-90"
+                              aria-label={t('chat.messageActions.edit')}
+                              className="min-h-10 shrink-0 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-[var(--nova-overlay-medium)] cursor-pointer transition active:scale-90"
                               title={t('chat.messageActions.edit')}
                             >
                               <Pencil className="w-2.5 h-2.5" />
-                              <span className="text-[11px]">{t('chat.messageActions.edit')}</span>
+                              <span className="sr-only sm:not-sr-only text-[11px]">{t('chat.messageActions.edit')}</span>
                             </button>
                           </div>
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-[11px] text-[var(--nova-text-secondary)] font-mono">{msg.time}</span>
+                          <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
+                            <span className="shrink-0 whitespace-nowrap text-[11px] text-[var(--nova-text-secondary)] font-mono">{msg.time}</span>
                             <MessageStatus message={msg} translate={t} onRetry={handleRetrySend} />
                           </div>
                         </div>
