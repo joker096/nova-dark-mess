@@ -1,5 +1,5 @@
 :root {
-  /* Theme-independent white scale for always-dark surfaces (onboarding, call overlays, media). */
+  /* Theme-independent white scale for always-dark surfaces. */
   --fixed-white-2: rgb(255 255 255 / 2%);
   --fixed-white-2_5: rgb(255 255 255 / 2.5%);
   --fixed-white-3: rgb(255 255 255 / 3%);
@@ -29,241 +29,234 @@
   --fixed-white-90: rgb(255 255 255 / 90%);
   --fixed-white-95: rgb(255 255 255 / 95%);
   --fixed-white-100: #ffffff;
-  /* Brand colors */
-  --color-primary: #205b7d;
-  --color-accent: #205b7d;
-  --color-info: #287da8;
-  --color-info-dark: #174b6e;
 
-  /* Text colors */
-  --text-strong: #171717;
-  --text-soft: #52677a;
-  --text-control-primary: #404040;
-  --text-control-secondary: #52677a;
+  /* Mess&Anger brand accents: wine/crimson with warm amber utility states. */
+  --color-primary: #9f1239;
+  --color-accent: #be123c;
+  --color-info: #be123c;
+  --color-info-dark: #881337;
 
-  /* Surface colors */
-  --bg-white: #fbfdff;
-  --bg-weak: #eef4f8;
-  --bg-soft: #e2ebf2;
-  --bg-screen: #f1f6fa;
-  --stroke-soft: #d7e3ec;
-  --static-black: #071321;
+  /* Light-theme text and surfaces. */
+  --text-strong: #1c1917;
+  --text-soft: #57534e;
+  --text-control-primary: #292524;
+  --text-control-secondary: #57534e;
+  --bg-white: #ffffff;
+  --bg-weak: #f5f5f4;
+  --bg-soft: #e7e5e4;
+  --bg-screen: #fafaf9;
+  --stroke-soft: rgb(41 37 36 / 14%);
+  --static-black: #0c0a09;
 
-  /* Semantic role aliases (section 12) */
+  /* Semantic role aliases. */
   --c-primary: var(--color-primary);
-  --c-primary-soft: #e0edf5;
+  --c-primary-soft: #ffe4e6;
   --c-on-primary: #ffffff;
-
   --bg-card: var(--bg-white);
   --bg-field: var(--bg-weak);
-  --bg-quote: #f0f5f9;
-
+  --bg-quote: #fafaf9;
   --text-primary: var(--text-strong);
   --text-secondary: var(--text-soft);
   --text-control: var(--text-control-primary);
-
   --border-divider: var(--stroke-soft);
-  --c-forward: #a85c2c;
-  --c-online: #34c759;
+  --c-forward: #b45309;
+  --c-online: #16a34a;
   --c-badge: var(--c-primary);
-  --c-badge-muted: #8c8c8c;
-  --c-bubble-own: var(--color-info);
-  --c-danger: #b42318;
+  --c-badge-muted: #78716c;
+  --c-bubble-own: #9f1239;
+  --c-danger: #b91c1c;
 
-  /* Sender name palette: distinct mineral, sea, copper and neutral hues. */
-  --c-name-1: #286f98;
-  --c-name-2: #a85c2c;
-  --c-name-3: #34c759;
-  --c-name-4: #287da8;
-  --c-name-5: #a85c2c;
-  --c-name-6: #b7794b;
-  --c-name-7: #416f8e;
-  --c-name-8: #71899b;
+  /* Sender-name palette stays distinct without returning to blue as a brand accent. */
+  --c-name-1: #9f1239;
+  --c-name-2: #b45309;
+  --c-name-3: #047857;
+  --c-name-4: #7c3aed;
+  --c-name-5: #be123c;
+  --c-name-6: #92400e;
+  --c-name-7: #475569;
+  --c-name-8: #64748b;
 
-  /* Icon colors for settings rows */
-  --c-icon-1: #286f98;
-  --c-icon-2: #34c759;
-  --c-icon-3: #a85c2c;
-  --c-icon-4: #287da8;
+  /* Icon colors for settings rows. */
+  --c-icon-1: #9f1239;
+  --c-icon-2: #b45309;
+  --c-icon-3: #047857;
+  --c-icon-4: #7c3aed;
 
-  /* Spacing & radius */
+  /* Spacing & shape scale. */
   --space-screen: 16px;
   --radius-card: 24px;
-  --radius-field: 9999px;
+  --radius-field: 16px;
   --radius-media: 8px;
   --radius-sheet: 24px;
 
-  /* Avatar sizes */
+  /* Avatar sizes. */
   --avatar-s: 36px;
   --avatar-m: 40px;
   --avatar-l: 100px;
 
-  /* Typography */
+  /* Local system fonts only; heading weight/spacing supplies the editorial hierarchy. */
   --font-ui: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
   --font-nav: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
   --fs-body: 16px;
   --fs-label: 14px;
   --fs-caption: 12px;
 
-  /* Safe area insets */
+  /* Safe area insets. */
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
 
-  /* Shadows */
-  --shadow-1: 0 1px 3px rgba(7,19,33,0.06), 0 1px 3px rgba(7,19,33,0.04);
-  --shadow-2: 0 8px 24px rgba(7,19,33,0.1);
+  /* Warm graphite shadows. */
+  --shadow-1: 0 1px 3px rgb(28 25 23 / 6%), 0 1px 3px rgb(28 25 23 / 4%);
+  --shadow-2: 0 8px 24px rgb(28 25 23 / 10%);
 
-  /* ── Semantic UI tokens (light theme) ──
-     Single source of truth for component colours instead of hardcoded
-     Tailwind values. Mirrors docs/messenger-ui-fix-instructions.md §2.2.  */
-  --bg-app:        #f1f6fa;
-  --bg-surface:    #fbfdff;
-  --bg-surface-2:  #eef4f8;
-  --bg-hover:      #e4edf4;
-  --bg-pressed:    #d6e3ed;
-  --bg-overlay:    rgba(7, 19, 33, 0.44);
+  /* Semantic UI tokens — light theme. */
+  --bg-app: #fafaf9;
+  --bg-surface: #ffffff;
+  --bg-surface-2: #f5f5f4;
+  --bg-hover: #e7e5e4;
+  --bg-pressed: #d6d3d1;
+  --bg-overlay: rgb(12 10 9 / 44%);
 
-  --text-primary:   var(--text-strong);
+  --text-primary: var(--text-strong);
   --text-secondary: var(--text-soft);
-  --text-tertiary:  #526b80;
-  --text-disabled:  #71869a;
+  --text-tertiary: #78716c;
+  --text-disabled: #a8a29e;
   --text-on-accent: #ffffff;
-  --text-link:      var(--color-primary);
+  --text-link: #9f1239;
 
-  --border:         var(--stroke-soft);
-  --border-strong:  #b8cbd9;
-  --focus-ring:     #205b7d;
+  --border: var(--stroke-soft);
+  --border-strong: rgb(41 37 36 / 24%);
+  --focus-ring: #e11d48;
 
-  --accent:         var(--nova-accent-color);
-  --accent-hover:   var(--nova-accent-color);
-  --accent-soft:    #e0edf5;
-  --danger:         #ff3b30;
-  --danger-soft:    #fbe8e6;
-  --success:        #55c69a;
-  --success-soft:   #e5eee5;
-  --warning:        #e7b56b;
-  --warning-soft:   #f3e7d5;
+  --accent: var(--nova-accent-color);
+  --accent-hover: #881337;
+  --accent-soft: #ffe4e6;
+  --danger: #dc2626;
+  --danger-soft: #fee2e2;
+  --success: #16a34a;
+  --success-soft: #dcfce7;
+  --warning: #d97706;
+  --warning-soft: #fef3c7;
 
-  --bubble-in-bg:    #ffffff;
-  --bubble-in-text:  #102a40;
-  --bubble-out-bg:   #286f98;
+  --bubble-in-bg: #f5f5f4;
+  --bubble-in-text: #1c1917;
+  --bubble-out-bg: #be123c;
   --bubble-out-text: #ffffff;
-  --bubble-meta:     #e6f3fa;
-  --unread-badge-bg: var(--c-primary);
-  --unread-badge-text:#ffffff;
-  --online:          var(--c-online);
+  --bubble-meta: #ffe4e6;
+  --unread-badge-bg: #9f1239;
+  --unread-badge-text: #ffffff;
+  --online: var(--c-online);
 
-  /* Chat theme colors (light theme) */
-  --chat-theme-default-from: #174b6e;
-  --chat-theme-default-to: #318bb9;
+  /* Chat theme colors — default is Mess&Anger's crimson; user presets remain available. */
+  --chat-theme-default-from: #e11d48;
+  --chat-theme-default-to: #881337;
   --chat-theme-sapphire-from: #16344f;
   --chat-theme-sapphire-to: #286e96;
   --chat-theme-amethyst-from: #754326;
-  --chat-theme-amethyst-to: #d98246;
+  --chat-theme-amethyst-to: #b7794b;
   --chat-theme-emerald-from: #1d4438;
   --chat-theme-emerald-to: #4e9273;
 }
 
 [data-theme="dark"] {
-  /* Deep navy surfaces, cool blue identity and a small copper action palette. */
-  --color-primary: #78c9ef;
-  --color-accent: #78c9ef;
-  --color-info: #287da8;
-  --color-info-dark: #174b6e;
+  --color-primary: #ff8a72;
+  --color-accent: #e11d48;
+  --color-info: #e11d48;
+  --color-info-dark: #881337;
 
-  --text-strong: #edf6fd;
-  --text-soft: #b8cadb;
-  --text-control-primary: #edf6fd;
-  --text-control-secondary: #8fa9bf;
+  --text-strong: #f5f5f4;
+  --text-soft: #d6d3d1;
+  --text-control-primary: #f5f5f4;
+  --text-control-secondary: #a8a29e;
 
-  --bg-white: #0f2338;
-  --bg-weak: #142b42;
-  --bg-soft: #1a3550;
-  --bg-screen: #071321;
-  --stroke-soft: rgba(114, 177, 220, 0.18);
-  --static-black: #050e19;
+  --bg-white: #1c1917;
+  --bg-weak: #292524;
+  --bg-soft: #3f3f46;
+  --bg-screen: #0c0a09;
+  --stroke-soft: rgb(255 255 255 / 10%);
+  --static-black: #090706;
 
   --c-primary: var(--color-primary);
-  --c-primary-soft: #123a54;
-  --c-on-primary: #f4faff;
+  --c-primary-soft: #4c0519;
+  --c-on-primary: #ffffff;
   --bg-card: var(--bg-white);
-  --bg-field: var(--bg-soft);
-  --bg-quote: #102840;
+  --bg-field: var(--bg-weak);
+  --bg-quote: #292524;
 
   --text-primary: var(--text-strong);
   --text-secondary: var(--text-soft);
   --text-control: var(--text-control-primary);
 
   --border-divider: var(--stroke-soft);
-  --c-forward: #d98246;
-  --c-online: #4fca8b;
-  --c-badge: #287da8;
-  --c-badge-muted: #71859a;
-  --c-bubble-own: var(--color-info);
-  --c-danger: #ff7169;
+  --c-forward: #f59e0b;
+  --c-online: #4ade80;
+  --c-badge: #be123c;
+  --c-badge-muted: #a8a29e;
+  --c-bubble-own: #9f1239;
+  --c-danger: #f87171;
 
-  --c-name-1: #8bc9e8;
-  --c-name-2: #e2a06c;
-  --c-name-3: #8fcfa4;
-  --c-name-4: #76c9c8;
-  --c-name-5: #e9c17c;
-  --c-name-6: #d79b78;
-  --c-name-7: #9bb9d3;
-  --c-name-8: #a9c5d7;
+  --c-name-1: #ff8a72;
+  --c-name-2: #fbbf24;
+  --c-name-3: #86efac;
+  --c-name-4: #c4b5fd;
+  --c-name-5: #fda4af;
+  --c-name-6: #fdba74;
+  --c-name-7: #cbd5e1;
+  --c-name-8: #a8a29e;
 
-  --c-icon-1: #6eb5dc;
-  --c-icon-2: #67bd91;
-  --c-icon-3: #d98246;
-  --c-icon-4: #7cc9ce;
+  --c-icon-1: #ff8a72;
+  --c-icon-2: #fbbf24;
+  --c-icon-3: #86efac;
+  --c-icon-4: #c4b5fd;
 
-  --shadow-1: 0 1px 2px rgba(0,0,0,0.38), 0 1px 3px rgba(0,0,0,0.5);
-  --shadow-2: 0 8px 26px rgba(0,0,0,0.5);
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 38%), 0 1px 3px rgb(0 0 0 / 50%);
+  --shadow-2: 0 8px 26px rgb(0 0 0 / 50%);
 
-  --bg-app: #071321;
-  --bg-surface: #0c1e32;
-  --bg-surface-2: #122940;
-  --bg-hover: #193852;
-  --bg-pressed: #214b66;
-  --bg-overlay: rgba(3, 12, 23, 0.72);
+  --bg-app: #0c0a09;
+  --bg-surface: #1c1917;
+  --bg-surface-2: #292524;
+  --bg-hover: #3f3f46;
+  --bg-pressed: #57534e;
+  --bg-overlay: rgb(12 10 9 / 76%);
 
   --text-primary: var(--text-strong);
   --text-secondary: var(--text-soft);
-  --text-tertiary: #839cb2;
-  --text-disabled: #637a8f;
-  --text-on-accent: #f6fbff;
-  --text-link: var(--color-primary);
+  --text-tertiary: #a8a29e;
+  --text-disabled: #78716c;
+  --text-on-accent: #ffffff;
+  --text-link: #ff8a72;
 
   --border: var(--stroke-soft);
-  --border-strong: rgba(114, 177, 220, 0.34);
-  --focus-ring: #8bd5f5;
+  --border-strong: rgb(255 255 255 / 18%);
+  --focus-ring: #ff8a72;
 
   --accent: var(--nova-accent-color);
-  --accent-hover: #56a9d2;
-  --accent-soft: #143c57;
-  --danger: #ff7169;
-  --danger-soft: #3b2027;
-  --success: #62bd8b;
-  --success-soft: #173729;
-  --warning: #e0aa6f;
-  --warning-soft: #39291f;
+  --accent-hover: #fb7185;
+  --accent-soft: rgb(225 29 72 / 18%);
+  --danger: #f87171;
+  --danger-soft: #3b171d;
+  --success: #4ade80;
+  --success-soft: #173321;
+  --warning: #fbbf24;
+  --warning-soft: #392c17;
 
-  --bubble-in-bg: #122b41;
-  --bubble-in-text: #edf6fd;
-  --bubble-out-bg: #1e5d83;
-  --bubble-out-text: #f5fbff;
-  --bubble-meta: #a9bfd1;
-  --unread-badge-bg: #287da8;
-  --unread-badge-text: #f6fbff;
+  --bubble-in-bg: #292524;
+  --bubble-in-text: #f5f5f4;
+  --bubble-out-bg: #9f1239;
+  --bubble-out-text: #ffffff;
+  --bubble-meta: #fecdd3;
+  --unread-badge-bg: #be123c;
+  --unread-badge-text: #ffffff;
   --online: var(--c-online);
 
-  --chat-theme-default-from: #174b6e;
-  --chat-theme-default-to: #318bb9;
+  --chat-theme-default-from: #e11d48;
+  --chat-theme-default-to: #881337;
   --chat-theme-sapphire-from: #16344f;
   --chat-theme-sapphire-to: #286e96;
   --chat-theme-amethyst-from: #754326;
-  --chat-theme-amethyst-to: #d98246;
+  --chat-theme-amethyst-to: #b7794b;
   --chat-theme-emerald-from: #1d4438;
   --chat-theme-emerald-to: #4e9273;
 }

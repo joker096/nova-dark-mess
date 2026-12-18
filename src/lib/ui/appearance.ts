@@ -45,30 +45,32 @@ export function saveFabSide(side: FabSide): void {
 }
 
 export const ACCENT_COLORS: Record<'default' | 'sapphire' | 'amethyst' | 'emerald', string> = {
-  default: '#318bb9',
+  default: '#881337',
   sapphire: '#286f98',
-  amethyst: '#d98246',
+  amethyst: '#b7794b',
   emerald: '#4f9472',
 };
 
 const LIGHT_ACCENT_COLORS: Record<string, string> = {
-  '#318bb9': '#205b7d',
+  '#881337': '#9f1239',
   '#286f98': '#205b7d',
-  '#d98246': '#a85c2c',
+  '#b7794b': '#925c35',
   '#4f9472': '#367252',
 };
 
 const DARK_ACCENT_TEXT_COLORS: Record<string, string> = {
-  '#318bb9': '#9bdcff',
+  '#881337': '#ff8a72',
   '#286f98': '#8ac9e9',
-  '#d98246': '#f1b07d',
+  '#b7794b': '#f1b07d',
   '#4f9472': '#9bd2b0',
 };
 
-// Migrate retired burgundy, rose, teal and neon-orange defaults to
-// Mess&Anger's navy-blue identity while preserving named presets. Legacy
-// orange is mapped to the new copper accent rather than the default blue.
+// Migrate retired blue, teal and pink defaults to Mess&Anger's obsidian-crimson identity.
+// Named Sapphire, Amethyst and Emerald presets remain available; legacy orange maps to warm Amethyst.
 const LEGACY_ACCENT_COLORS: Record<string, string> = {
+  '#318bb9': ACCENT_COLORS.default,
+  '#205b7d': ACCENT_COLORS.default,
+  '#287da8': ACCENT_COLORS.default,
   '#3d9ccf': ACCENT_COLORS.default,
   '#326c70': ACCENT_COLORS.default,
   '#76263f': ACCENT_COLORS.default,
@@ -76,6 +78,9 @@ const LEGACY_ACCENT_COLORS: Record<string, string> = {
   '#a52e50': ACCENT_COLORS.default,
   '#db2777': ACCENT_COLORS.default,
   '#c81e45': ACCENT_COLORS.default,
+  '#d98246': ACCENT_COLORS.amethyst,
+  '#a85c2c': ACCENT_COLORS.amethyst,
+  '#c66b34': ACCENT_COLORS.amethyst,
   '#ff4e18': ACCENT_COLORS.amethyst,
   '#ff3b00': ACCENT_COLORS.amethyst,
   '#ff521a': ACCENT_COLORS.amethyst,
@@ -188,7 +193,7 @@ export function applyAppTheme(theme: AppTheme): void {
   root.setAttribute('data-theme', effectiveTheme);
   root.style.colorScheme = effectiveTheme;
   const themeColorMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-  themeColorMeta?.setAttribute('content', effectiveTheme === 'light' ? '#f1f6fa' : '#071321');
+  themeColorMeta?.setAttribute('content', effectiveTheme === 'light' ? '#fafaf9' : '#0c0a09');
   body.className =
     'antialiased selection:bg-[var(--nova-accent-color)]/30 selection:text-[var(--fixed-white-100)]';
   body.style.backgroundColor = 'var(--nova-canvas)';

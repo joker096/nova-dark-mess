@@ -1386,7 +1386,7 @@ async function main() {
 
 
     // Exercise both first-class app themes in the real Android WebView.
-    // Assert the active semantic tokens, persisted preference and copper CTA
+    // Assert the active semantic tokens, persisted preference and crimson CTA
     // contrast role before saving one screenshot per theme.
     const lightThemeState = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
@@ -1411,10 +1411,10 @@ async function main() {
     const expectedLightTheme = {
       theme: 'light',
       stored: 'light',
-      canvas: '#f1f6fa',
-      surface: '#fbfdff',
-      text: '#102a40',
-      action: '#a85c2c',
+      canvas: '#fafaf9',
+      surface: '#ffffff',
+      text: '#1c1917',
+      action: '#be123c',
       onAction: '#ffffff',
     };
     if (
@@ -1424,7 +1424,7 @@ async function main() {
       fail(`Android WebView Light theme tokens or persistence failed: ${JSON.stringify(normalizedLightThemeState)}`);
     }
     log(`Android WebView Light theme semantic tokens verified: ${JSON.stringify(normalizedLightThemeState)}`);
-    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-settings-light.png', 'Settings dialog in Light porcelain theme');
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-settings-light.png', 'Settings dialog in Light warm-ivory theme');
 
     const darkThemeState = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
@@ -1449,11 +1449,11 @@ async function main() {
     const expectedDarkTheme = {
       theme: 'dark',
       stored: 'dark',
-      canvas: '#071321',
-      surface: '#0c1e32',
-      text: '#edf6fd',
-      action: '#d98246',
-      onAction: '#071321',
+      canvas: '#0c0a09',
+      surface: '#1c1917',
+      text: '#f5f5f4',
+      action: '#be123c',
+      onAction: '#ffffff',
     };
     if (
       normalizedDarkThemeState?.error ||
@@ -1462,7 +1462,7 @@ async function main() {
       fail(`Android WebView Dark theme tokens or persistence failed: ${JSON.stringify(normalizedDarkThemeState)}`);
     }
     log(`Android WebView Dark theme semantic tokens verified: ${JSON.stringify(normalizedDarkThemeState)}`);
-    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-settings-dark.png', 'Settings dialog in Dark navy-glass theme');
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-settings-dark.png', 'Settings dialog in Dark obsidian-crimson theme');
 
     // Exercise Android's real Configuration.fontScale, then restore the runner.
     const originalSystemFontScale = adb(['shell', 'settings', 'get', 'system', 'font_scale']).trim();

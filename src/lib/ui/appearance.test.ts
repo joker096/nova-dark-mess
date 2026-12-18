@@ -24,31 +24,35 @@ describe('default app theme', () => {
     localStorage.clear();
   });
 
-  it('uses the navy-glass identity with copper actions on first launch', () => {
-    expect(ACCENT_COLORS.default).toBe('#318bb9');
+  it('uses the obsidian and burgundy identity with crimson actions on first launch', () => {
+    expect(ACCENT_COLORS.default).toBe('#881337');
     expect(ACCENT_COLORS.sapphire).toBe('#286f98');
-    expect(ACCENT_COLORS.amethyst).toBe('#d98246');
+    expect(ACCENT_COLORS.amethyst).toBe('#b7794b');
     expect(ACCENT_COLORS.emerald).toBe('#4f9472');
   });
 
-  it('migrates retired burgundy, rose and teal defaults to the navy-blue identity', () => {
+  it('migrates retired blue, teal and pink defaults to the obsidian-crimson identity', () => {
     document.documentElement.setAttribute('data-theme', 'dark');
     for (const retired of ['#76263f', '#326c70', '#c13d62', '#c81e45']) {
       applyAccentColor(retired);
-      expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#318bb9');
-      expect(localStorage.getItem('nova_accent_color')).toBe('#318bb9');
+      expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#881337');
+      expect(localStorage.getItem('nova_accent_color')).toBe('#881337');
     }
 
-    for (const legacyOrange of ['#f472b6', '#ff4e18', '#ff3b00', '#ff521a', '#e64a16']) {
+    for (const retiredPink of ['#f472b6']) {
+      applyAccentColor(retiredPink);
+      expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#881337');
+      expect(localStorage.getItem('nova_accent_color')).toBe('#881337');
+    }
+
+    for (const legacyOrange of ['#ff4e18', '#ff3b00', '#ff521a', '#e64a16', '#d98246']) {
       applyAccentColor(legacyOrange);
-      expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#d98246');
-      expect(localStorage.getItem('nova_accent_color')).toBe('#d98246');
+      expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#b7794b');
     }
-
     applyAccentColor('#668da0');
     expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#286f98');
     applyAccentColor('#b77a4b');
-    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#d98246');
+    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#b7794b');
     expect(document.documentElement.style.getPropertyValue('--nova-accent-text')).toBe('#f1b07d');
 
     document.documentElement.removeAttribute('data-theme');
@@ -56,16 +60,16 @@ describe('default app theme', () => {
     document.documentElement.style.removeProperty('--nova-accent-text');
   });
 
-  it('migrates saved legacy blue and orange accents when the app theme is applied', () => {
-    localStorage.setItem('nova_accent_color', '#c81e45');
+  it('migrates saved legacy accents when the app theme is applied', () => {
+    localStorage.setItem('nova_accent_color', '#318bb9');
     applyAppTheme('dark');
-    expect(localStorage.getItem('nova_accent_color')).toBe('#318bb9');
-    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#318bb9');
+    expect(localStorage.getItem('nova_accent_color')).toBe('#881337');
+    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#881337');
 
     localStorage.setItem('nova_accent_color', '#ff4e18');
     applyAppTheme('dark');
-    expect(localStorage.getItem('nova_accent_color')).toBe('#d98246');
-    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#d98246');
+    expect(localStorage.getItem('nova_accent_color')).toBe('#b7794b');
+    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#b7794b');
   });
 
   it('updates the browser theme colour with the selected app theme', () => {
@@ -74,9 +78,9 @@ describe('default app theme', () => {
     document.head.append(meta);
 
     applyAppTheme('dark');
-    expect(meta.content).toBe('#071321');
+    expect(meta.content).toBe('#0c0a09');
     applyAppTheme('light');
-    expect(meta.content).toBe('#f1f6fa');
+    expect(meta.content).toBe('#fafaf9');
 
     meta.remove();
   });
