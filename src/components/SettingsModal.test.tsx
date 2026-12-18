@@ -258,6 +258,80 @@ describe('SettingsModal', () => {
     expect(registry.contains(document.activeElement)).toBe(true);
   });
 
+  it('traps focus in the recovery phrase dialog and returns focus to its Settings trigger', () => {
+    securityMock.identity = { mnemonic: 'alpha beta gamma' };
+    renderSettings();
+
+    const trigger = screen.getByRole('button', { name: /settings\.showSeedPhrase/ });
+    trigger.focus();
+    fireEvent.click(trigger);
+
+    const dialog = screen.getByRole('dialog', { name: 'settings.showSeedPhrase' });
+    expect(dialog.getAttribute('aria-modal')).toBe('true');
+    expect(dialog.contains(document.activeElement)).toBe(true);
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    expect(screen.queryByRole('dialog', { name: 'settings.showSeedPhrase' })).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it('traps focus in the blocked users dialog and returns focus to its Settings trigger', () => {
+    renderSettings();
+
+    const trigger = screen.getByRole('button', { name: 'settings.blockedUsers' });
+    trigger.focus();
+    fireEvent.click(trigger);
+
+    const dialog = screen.getByRole('dialog', { name: 'settings.blockedUsers' });
+    expect(dialog.getAttribute('aria-modal')).toBe('true');
+    expect(dialog.contains(document.activeElement)).toBe(true);
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    expect(screen.queryByRole('dialog', { name: 'settings.blockedUsers' })).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it('traps focus in the developer registry and local manifest import dialogs', async () => {
+    const session = {
+      ensureReady: vi.fn(async () => {}),
+      listBots: vi.fn(() => []),
+    };
+
+    render(
+      <SettingsModal
+        isOpen
+        onClose={vi.fn()}
+        getBotSession={() => session as never}
+        openBotsOnOpen
+      />,
+    );
+
+    const registry = await screen.findByRole('dialog', { name: 'bot.title' });
+    const createLocal = screen.getByRole('button', { name: 'bot.createLocal' });
+    createLocal.focus();
+    fireEvent.click(createLocal);
+
+    const developerDialog = screen.getByRole('dialog', { name: 'bot.devRegistryTitle' });
+    expect(developerDialog.getAttribute('aria-modal')).toBe('true');
+    expect(developerDialog.contains(document.activeElement)).toBe(true);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog', { name: 'bot.devRegistryTitle' })).toBeNull();
+    expect(registry.contains(document.activeElement)).toBe(true);
+
+    const installFromFile = screen.getByRole('button', { name: 'bot.installFile' });
+    installFromFile.focus();
+    fireEvent.click(installFromFile);
+
+    const importDialog = screen.getByRole('dialog', { name: 'bot.installFileTitle' });
+    expect(importDialog.getAttribute('aria-modal')).toBe('true');
+    expect(importDialog.contains(document.activeElement)).toBe(true);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog', { name: 'bot.installFileTitle' })).toBeNull();
+    expect(registry.contains(document.activeElement)).toBe(true);
+  });
+
   it('opens the built-in bot permission consent from a Movie Catalog deep link', async () => {
     const session = {
       ensureReady: vi.fn(async () => {}),
