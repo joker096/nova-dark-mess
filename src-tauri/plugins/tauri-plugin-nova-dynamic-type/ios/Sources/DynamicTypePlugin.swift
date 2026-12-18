@@ -103,7 +103,7 @@ final class DynamicTypePlugin: Plugin {
 
     DispatchQueue.main.async { [weak webview] in
       guard let webview, Self.isTrustedAppDocument(webview.url) else { return }
-      webview.evaluateJavaScript(script) { _, error in
+      webview.evaluateJavaScript(script) { result, error in
         if let error {
           NSLog("[Nova Dynamic Type] Could not update the trusted WebView: %@", error.localizedDescription)
           return
