@@ -45,21 +45,23 @@ export function saveFabSide(side: FabSide): void {
 }
 
 export const ACCENT_COLORS: Record<'default' | 'sapphire' | 'amethyst' | 'emerald', string> = {
-  default: '#3d9ccf',
+  default: '#c81e45',
   sapphire: '#286f98',
   amethyst: '#d98246',
   emerald: '#4f9472',
 };
 
 const LIGHT_ACCENT_COLORS: Record<string, string> = {
-  '#3d9ccf': '#246e95',
+  '#c81e45': '#b91c3b',
+  '#3d9ccf': '#b91c3b',
   '#286f98': '#205b7d',
   '#d98246': '#a85c2c',
   '#4f9472': '#367252',
 };
 
 const DARK_ACCENT_TEXT_COLORS: Record<string, string> = {
-  '#3d9ccf': '#9bdcff',
+  '#c81e45': '#fb7185',
+  '#3d9ccf': '#fb7185',
   '#286f98': '#8ac9e9',
   '#d98246': '#f1b07d',
   '#4f9472': '#9bd2b0',
@@ -68,6 +70,7 @@ const DARK_ACCENT_TEXT_COLORS: Record<string, string> = {
 // Map the previous default and saved named presets onto their new navy-glass
 // equivalents. Existing user choices keep their semantic hue.
 const LEGACY_ACCENT_COLORS: Record<string, string> = {
+  '#3d9ccf': ACCENT_COLORS.default,
   '#326c70': ACCENT_COLORS.default,
   '#76263f': ACCENT_COLORS.default,
   '#c13d62': ACCENT_COLORS.default,
@@ -180,6 +183,8 @@ export function applyAppTheme(theme: AppTheme): void {
   const body = document.body;
   root.setAttribute('data-theme', effectiveTheme);
   root.style.colorScheme = effectiveTheme;
+  const themeColorMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  themeColorMeta?.setAttribute('content', effectiveTheme === 'light' ? '#f8f7f6' : '#0a0909');
   body.className =
     'antialiased selection:bg-[var(--nova-accent-color)]/30 selection:text-[var(--fixed-white-100)]';
   body.style.backgroundColor = 'var(--nova-canvas)';

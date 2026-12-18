@@ -23,16 +23,16 @@ describe('default app theme', () => {
     localStorage.clear();
   });
 
-  it('uses navy blue with a restrained orange action accent on first launch', () => {
-    expect(ACCENT_COLORS.default).toBe('#3d9ccf');
+  it('uses the graphite and crimson design system on first launch', () => {
+    expect(ACCENT_COLORS.default).toBe('#c81e45');
     expect(ACCENT_COLORS.sapphire).toBe('#286f98');
     expect(ACCENT_COLORS.amethyst).toBe('#d98246');
   });
 
-  it('migrates saved burgundy, teal and rose accents to the navy-glass palette', () => {
+  it('migrates retired default accents to the graphite-crimson palette', () => {
     document.documentElement.setAttribute('data-theme', 'dark');
     applyAccentColor('#76263f');
-    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#3d9ccf');
+    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#c81e45');
     applyAccentColor('#326c70');
     expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#3d9ccf');
     applyAccentColor('#c13d62');

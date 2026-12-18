@@ -53,11 +53,11 @@ export const NovaModal = forwardRef<HTMLDivElement, NovaModalProps>(
         closeOnOverlayClick={closeOnOverlayClick}
         closeOnEscape={closeOnEscape}
         ariaLabel={title}
-        className={className}
+        className={['nova-vow-modal-backdrop', className].filter(Boolean).join(' ')}
       >
         <div
           ref={ref}
-          className={`${MODAL_CONTENT} ${MAX_WIDTH_CONFIG[maxWidth]} flex flex-col`}
+          className={`${MODAL_CONTENT} ${MAX_WIDTH_CONFIG[maxWidth]} flex flex-col nova-vow-modal`}
         >
           {(title || showCloseButton) && (
             <div className={MODAL_HEADER}>
