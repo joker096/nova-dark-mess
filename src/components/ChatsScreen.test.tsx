@@ -603,7 +603,17 @@ describe('ChatsScreen - hidden chats behind PIN', () => {
       renderChats({ pinEnabled: true, onVerifyPin });
       expect(screen.queryByRole('button', { name: new RegExp(`Chat with ${target.name}`) })).toBeNull();
 
-      fireEvent.click(screen.getByTestId('hidden-chats-open'));
+      const openHiddenChats = screen.getByTestId('hidden-chats-open');
+      fireEvent.click(openHiddenChats);
+      expect(screen.getByRole('dialog', { name: 'chats.hidden_hiddenOpen' })).toHaveAttribute('aria-describedby', 'hidden-chats-pin-prompt');
+      const pinInput = screen.getByLabelText('chats.hidden_pinLabel');
+      expect(pinInput).toHaveFocus();
+
+      fireEvent.keyDown(document, { key: 'Escape' });
+      expect(screen.queryByRole('dialog', { name: 'chats.hidden_hiddenOpen' })).toBeNull();
+      expect(openHiddenChats).toHaveFocus();
+
+      fireEvent.click(openHiddenChats);
       fireEvent.change(screen.getByLabelText('chats.hidden_pinLabel'), { target: { value: '0000' } });
       await act(async () => { fireEvent.submit(screen.getByLabelText('chats.hidden_pinLabel').closest('form')!); });
       expect(screen.getByRole('alert')).toBeTruthy();
