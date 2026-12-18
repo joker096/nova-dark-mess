@@ -88,7 +88,7 @@ const LEGACY_ACCENT_COLORS: Record<string, string> = {
   '#668da0': ACCENT_COLORS.sapphire,
   '#b77a4b': ACCENT_COLORS.amethyst,
   '#54836d': ACCENT_COLORS.emerald,
-  '#f472b6': ACCENT_COLORS.amethyst,
+  '#f472b6': ACCENT_COLORS.default,
 };
 
 let selectedTheme: AppTheme = 'dark';
