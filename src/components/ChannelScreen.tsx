@@ -2267,12 +2267,12 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
             {/* Key Metrics Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <StatCard label={t('channel.statsViews', 'Views')} value={formatCount(totalViews)} icon={<Eye className="w-5 h-5" />} color="text-blue-400" trend={viewsTrend} />
-              <StatCard label={t('channel.statsSubscribers', 'Subscribers')} value={formatCount(channel?.subscribers ?? 0)} icon={<Users className="w-5 h-5" />} color="text-green-400" trend={subscribersTrend} />
-              <StatCard label={t('channel.statsPosts', 'Posts')} value={formatCount(channelPosts.length)} icon={<MessageCircle className="w-5 h-5" />} color="text-purple-400" trend={postsTrend} />
-              <StatCard label={t('channel.statsReactions', 'Reactions')} value={formatCount(totalReactions)} icon={<Heart className="w-5 h-5" />} color="text-red-400" trend={reactionsTrend} />
-              <StatCard label={t('channel.statsComments', 'Comments')} value={formatCount(totalComments)} icon={<MessagesSquare className="w-5 h-5" />} color="text-yellow-400" trend={commentsTrend} />
-              <StatCard label={t('channel.statsForwards', 'Forwards')} value={formatCount(totalForwards)} icon={<Share2 className="w-5 h-5" />} color="text-cyan-400" trend={forwardsTrend} />
+              <StatCard label={t('channel.statsViews', 'Views')} value={formatCount(totalViews)} icon={<Eye className="w-5 h-5" />} color="text-[var(--nova-accent-text)]" trend={viewsTrend} />
+              <StatCard label={t('channel.statsSubscribers', 'Subscribers')} value={formatCount(channel?.subscribers ?? 0)} icon={<Users className="w-5 h-5" />} color="text-[var(--nova-accent-text)]" trend={subscribersTrend} />
+              <StatCard label={t('channel.statsPosts', 'Posts')} value={formatCount(channelPosts.length)} icon={<MessageCircle className="w-5 h-5" />} color="text-[var(--nova-accent-text)]" trend={postsTrend} />
+              <StatCard label={t('channel.statsReactions', 'Reactions')} value={formatCount(totalReactions)} icon={<Heart className="w-5 h-5" />} color="text-[var(--nova-accent-text)]" trend={reactionsTrend} />
+              <StatCard label={t('channel.statsComments', 'Comments')} value={formatCount(totalComments)} icon={<MessagesSquare className="w-5 h-5" />} color="text-[var(--nova-accent-text)]" trend={commentsTrend} />
+              <StatCard label={t('channel.statsForwards', 'Forwards')} value={formatCount(totalForwards)} icon={<Share2 className="w-5 h-5" />} color="text-[var(--nova-accent-text)]" trend={forwardsTrend} />
             </div>
 
             {/* Growth Chart (mock) */}
@@ -2327,9 +2327,9 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                 {adStats ? (
                   <>
                   <div className="grid grid-cols-2 gap-3">
-                    <StatCard label={t('channel.statsAdImpressions', 'Impressions')} value={formatCount(adStats.impressions)} icon={<Eye className="w-5 h-5" />} color="text-blue-400" />
-                    <StatCard label={t('channel.statsAdClicks', 'Clicks')} value={formatCount(adStats.clicks)} icon={<MousePointerClick className="w-5 h-5" />} color="text-green-400" />
-                    <StatCard label={t('channel.statsAdCTR', 'CTR')} value={`${adStats.ctr}%`} icon={<TrendingUp className="w-5 h-5" />} color="text-purple-400" />
+                    <StatCard label={t('channel.statsAdImpressions', 'Impressions')} value={formatCount(adStats.impressions)} icon={<Eye className="w-5 h-5" />} color="text-[var(--nova-accent-text)]" />
+                    <StatCard label={t('channel.statsAdClicks', 'Clicks')} value={formatCount(adStats.clicks)} icon={<MousePointerClick className="w-5 h-5" />} color="text-[var(--nova-accent-text)]" />
+                    <StatCard label={t('channel.statsAdCTR', 'CTR')} value={`${adStats.ctr}%`} icon={<TrendingUp className="w-5 h-5" />} color="text-[var(--nova-accent-text)]" />
                     <StatCard label={t('channel.statsAdRevenue', 'Revenue')} value={`${(adStats.revenueCents / 100).toFixed(2)}`} icon={<DollarSign className="w-5 h-5" />} color="text-amber-400" />
                   </div>
                   <div className="pt-2 border-t border-[var(--border)]">
