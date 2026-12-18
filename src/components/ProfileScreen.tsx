@@ -715,7 +715,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   };
 
   return (
-    <div data-testid="profile-screen" className="flex flex-col h-full bg-[radial-gradient(ellipse_at_top,rgba(127,38,63,0.13),transparent_46%),var(--nova-canvas)] text-[var(--nova-text-primary)] relative select-none overflow-y-auto no-scrollbar pb-10">
+    <div data-testid="profile-screen" className="flex flex-col h-full bg-[radial-gradient(ellipse_at_top,rgba(77,157,205,0.14),transparent_46%),var(--nova-canvas)] text-[var(--nova-text-primary)] relative select-none overflow-y-auto no-scrollbar pb-10">
       {/* Toast Notification */}
       {mediaToast && (
         <div className="pointer-events-none fixed top-12 left-1/2 -translate-x-1/2 z-50 bg-[var(--nova-surface-high)]/95 border border-[var(--nova-accent-color)]/40 text-[var(--nova-text-primary)] text-xs px-4 py-2 rounded-full shadow-2xl backdrop-blur-md flex items-center gap-2 animate-in fade-in slide-in-from-top-3">
