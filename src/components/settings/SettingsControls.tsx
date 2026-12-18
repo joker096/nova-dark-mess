@@ -3,11 +3,11 @@ import type { PrivacyScope } from '../../lib/social/socialPrivacy';
 import type { NotificationLevel } from '../../lib/notifications/notificationPrefs';
 
 export const SettingsSectionHeader: React.FC<{ icon: React.ReactNode; title: string }> = ({ icon, title }) => (
-  <div className="flex items-center gap-2 px-1 pt-3 pb-1 first:pt-0">
-    <div className="w-6 h-6 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]">
+  <div data-testid="settings-section-header" className="flex min-w-0 items-start gap-2 px-1 pt-3 pb-1 first:pt-0">
+    <div className="w-6 h-6 shrink-0 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]">
       {icon}
     </div>
-    <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--nova-text-muted)]">{title}</span>
+    <span data-testid="settings-section-header-title" className="min-w-0 flex-1 whitespace-normal break-words text-[11px] font-bold uppercase tracking-wider leading-tight text-[var(--nova-text-muted)]">{title}</span>
   </div>
 );
 
@@ -21,11 +21,11 @@ export const SettingsToggleRow: React.FC<{ label: string; enabled: boolean; onTo
     role="switch"
     aria-checked={enabled}
     onClick={onToggle}
-    className="w-full min-h-11 flex items-center justify-between gap-3 py-2 px-2 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition group cursor-pointer"
+    className="w-full min-w-0 min-h-11 flex items-center justify-between gap-3 py-2 px-2 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition group cursor-pointer"
   >
-    <span className="min-w-0 text-[13px] text-[var(--nova-text-primary)] group-hover:text-[var(--nova-text-primary)] transition">{label}</span>
+    <span className="min-w-0 whitespace-normal break-words leading-tight text-[13px] text-[var(--nova-text-primary)] group-hover:text-[var(--nova-text-primary)] transition">{label}</span>
     <span
-      className={`relative w-9 h-5 rounded-full transition-colors duration-200 flex items-center px-0.5 ${
+      className={`relative w-9 h-5 shrink-0 rounded-full transition-colors duration-200 flex items-center px-0.5 ${
         enabled ? 'bg-[var(--nova-accent-color)]' : 'bg-[var(--nova-overlay-medium)]'
       }`}
     >
