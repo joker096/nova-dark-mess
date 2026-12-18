@@ -2309,6 +2309,17 @@ html[data-theme='light'] .nova-modal-surface {
   --fixed-white-100: var(--nova-text-primary);
 }
 
+/* Explicit root paint prevents the legacy Tailwind arbitrary background utility
+   from retaining the previous palette during a live theme switch in WebView. */
+html[data-theme='light'] .nova-onboarding-wizard {
+  background-color: #fafaf9 !important;
+  color: #1c1917 !important;
+}
+html[data-theme='dark'] .nova-onboarding-wizard {
+  background-color: #0c0a09 !important;
+  color: #f5f5f4 !important;
+}
+
 /* The wizard is mounted above the app shell. Bind its semantic tokens directly
    to the document theme so an app-shell theme-preservation scope cannot leave
    this full-screen surface in the previous palette during a live theme switch. */
