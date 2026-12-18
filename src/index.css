@@ -2445,19 +2445,23 @@ html[data-theme='dark'] body .nova-onboarding-wizard {
 }
 
 
-/* Explicit high-specificity onboarding canvas colors for Android WebView.
-   The E2E checks the painted root, not only inherited token values. */
-html[data-theme='light'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard {
-  background-color: #fafaf9 !important;
-  color: #1c1917 !important;
-}
-html[data-theme='dark'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard {
-  background-color: #0c0a09 !important;
-  color: #f5f5f4 !important;
-}
-html[data-theme='light'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard :is(h1, h2, h3) {
-  color: #1c1917 !important;
-}
-html[data-theme='dark'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard :is(h1, h2, h3) {
-  color: #f5f5f4 !important;
+/* Keep the Android WebView onboarding paint in the same cascade layer as
+   Tailwind's theme utilities. Important declarations in a named layer outrank
+   important declarations outside layers, so an unlayered override can silently
+   lose even with a more specific selector. */
+@layer theme {
+  html[data-theme='light'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard {
+    background-color: #fafaf9 !important;
+    color: #1c1917 !important;
+  }
+  html[data-theme='dark'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard {
+    background-color: #0c0a09 !important;
+    color: #f5f5f4 !important;
+  }
+  html[data-theme='light'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard :is(h1, h2, h3) {
+    color: #1c1917 !important;
+  }
+  html[data-theme='dark'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard :is(h1, h2, h3) {
+    color: #f5f5f4 !important;
+  }
 }
