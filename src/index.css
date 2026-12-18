@@ -2359,3 +2359,117 @@ html[data-theme='dark'] body .nova-onboarding-wizard {
 .nova-action-cta {
   background: linear-gradient(135deg, var(--nova-action-color-hover), var(--nova-action-color)) !important;
 }
+
+
+/* Mess&Anger messenger composition layer.
+   Ported from the approved Vow guide: warm matte surfaces, compact hierarchy,
+   split-pane-friendly sizing, safe touch targets and compositor-only motion.
+   Product flows and existing component behavior remain owned by the app. */
+.nova-chat-list-screen {
+  --nova-list-row-radius: 1.125rem;
+  --nova-list-row-gap: 0.5rem;
+  --nova-list-row-padding: 0.75rem 0.875rem;
+  min-width: 0;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 78% 28% at 50% -10%, color-mix(in srgb, var(--nova-accent-color) 7%, transparent), transparent 72%),
+    var(--nova-canvas);
+}
+.nova-chat-list-screen > .nova-glass-surface {
+  margin-inline: 0.625rem;
+  margin-top: 0.625rem;
+  border-radius: 1.25rem;
+  background: color-mix(in srgb, var(--nova-surface) 88%, transparent);
+  border-color: var(--nova-border-subtle);
+  box-shadow: 0 12px 34px -26px rgb(0 0 0 / 56%), inset 0 1px 0 var(--nova-glass-nav-highlight);
+  -webkit-backdrop-filter: blur(18px) saturate(125%);
+  backdrop-filter: blur(18px) saturate(125%);
+}
+.nova-chat-list-screen [data-testid="chats-search-bar"] {
+  border-radius: 1rem;
+  background: var(--nova-field-bg);
+  border: 1px solid var(--nova-field-border);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 10%), 0 8px 22px -20px rgb(0 0 0 / 55%);
+}
+.nova-chat-list-screen [data-testid="chats-search-bar"]:focus-within {
+  border-color: var(--nova-field-border-focus);
+  box-shadow: 0 0 0 3px var(--nova-field-focus-ring), inset 0 1px 2px rgb(0 0 0 / 10%);
+}
+.nova-chat-list-screen .nova-chat-list-row {
+  min-width: 0;
+  padding: var(--nova-list-row-padding);
+  gap: 0.875rem;
+  border-radius: var(--nova-list-row-radius);
+  border-color: var(--nova-border-subtle);
+  background: color-mix(in srgb, var(--nova-surface) 92%, transparent);
+  box-shadow: 0 8px 24px -22px rgb(0 0 0 / 58%), inset 0 1px 0 var(--nova-glass-nav-highlight);
+  transition:
+    transform 160ms var(--nova-design-ease),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+.nova-chat-list-screen .nova-chat-list-row[aria-current="true"],
+.nova-chat-list-screen .nova-chat-list-row:focus-visible {
+  border-color: color-mix(in srgb, var(--nova-accent-color) 58%, var(--nova-border-subtle));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--nova-accent-color) 18%, transparent), 0 12px 28px -22px rgb(0 0 0 / 60%);
+}
+@media (hover: hover) and (pointer: fine) {
+  .nova-chat-list-screen .nova-chat-list-row:hover {
+    transform: translateY(-1px);
+    border-color: color-mix(in srgb, var(--nova-accent-color) 34%, var(--nova-border-subtle));
+    box-shadow: 0 12px 28px -22px rgb(0 0 0 / 64%), inset 0 1px 0 var(--nova-glass-nav-highlight);
+  }
+}
+.nova-chat-list-screen .nova-chat-list-row img {
+  border-radius: 0.875rem;
+}
+.nova-chat-list-screen [data-testid="chats-mobile-nav"] {
+  border: 1px solid var(--nova-border-color);
+  border-radius: 1.375rem;
+  background: color-mix(in srgb, var(--nova-surface) 82%, transparent);
+  box-shadow: 0 18px 44px -20px rgb(0 0 0 / 68%), inset 0 1px 0 var(--nova-glass-nav-highlight);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  backdrop-filter: blur(22px) saturate(145%);
+}
+.nova-chat-surface {
+  min-width: 0;
+  background:
+    radial-gradient(ellipse 76% 24% at 50% 0%, color-mix(in srgb, var(--nova-accent-color) 5%, transparent), transparent 75%),
+    var(--nova-canvas);
+}
+.nova-chat-header > .nova-glass-surface {
+  min-height: 3.25rem;
+  border-radius: 1.125rem;
+  border-color: var(--nova-border-subtle);
+  background: color-mix(in srgb, var(--nova-surface) 90%, transparent);
+  box-shadow: 0 12px 32px -26px rgb(0 0 0 / 62%), inset 0 1px 0 var(--nova-glass-nav-highlight);
+  -webkit-backdrop-filter: blur(18px) saturate(125%);
+  backdrop-filter: blur(18px) saturate(125%);
+}
+.nova-chat-surface .nova-chat-composer,
+.nova-chat-surface .chat-composer,
+.nova-chat-surface .nova-composer-shell {
+  border-top-color: var(--nova-border-subtle);
+  background: color-mix(in srgb, var(--nova-chat-footer-bg) 92%, transparent);
+  box-shadow: 0 -12px 32px -24px rgb(0 0 0 / 56%), inset 0 1px 0 var(--nova-glass-nav-highlight);
+}
+.nova-chat-surface .nova-chat-input {
+  border-radius: 1.125rem;
+}
+.nova-chat-surface .nova-message-bubble-in {
+  border-radius: 1.2rem;
+  border-end-start-radius: 0.4rem;
+}
+.nova-chat-surface .nova-message-bubble-out {
+  border-radius: 1.2rem;
+  border-end-end-radius: 0.4rem;
+}
+@media (max-width: 380px) {
+  .nova-chat-list-screen .nova-chat-list-row { gap: 0.625rem; padding: 0.625rem; }
+  .nova-chat-header > .nova-glass-surface { padding-inline: 0.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nova-chat-list-screen .nova-chat-list-row,
+  .nova-chat-header > .nova-glass-surface { transition: none !important; }
+}
