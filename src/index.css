@@ -1136,6 +1136,8 @@ html[data-theme='light'] .nova-chat-input {
   html[data-theme='dark'] .nova-chat-input {
     min-height: 70px;
     align-items: center;
+    padding-left: 10px;
+    padding-right: 4px;
   }
 
   html[data-theme='dark'] .nova-chat-input textarea {
