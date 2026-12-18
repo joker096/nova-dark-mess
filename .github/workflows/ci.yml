@@ -252,11 +252,12 @@ jobs:
           APPLIED_LOG=""
           for ATTEMPT in $(seq 1 20); do
             APPLIED_LOG="$(xcrun simctl spawn "$DEVICE_UDID" log show --last 5m --style compact --predicate 'eventMessage CONTAINS "[Nova Dynamic Type] applied"' 2>/dev/null || true)"
-            APPLIED_COUNT="$(printf '%s\n' "$APPLIED_LOG" | grep -c '\[Nova Dynamic Type\] applied' || true)"
-            if [[ "$APPLIED_COUNT" -ge 3 ]]; then
+            if printf '%s\n' "$APPLIED_LOG" | grep -Fq 'category=large' &&
+               printf '%s\n' "$APPLIED_LOG" | grep -Fq 'category=extra-extra-extra-large' &&
+               printf '%s\n' "$APPLIED_LOG" | grep -Fq 'category=accessibility-extra-extra-extra-large'; then
               break
             fi
-            echo "Waiting for native Dynamic Type WebView updates (attempt $ATTEMPT/20)."
+            echo "Waiting for native Dynamic Type WebView updates for all three categories (attempt $ATTEMPT/20)."
             sleep 1
           done
           printf '%s\n' "$APPLIED_LOG" | tee artifacts/ios-simulator/dynamic-type/native-application.log
