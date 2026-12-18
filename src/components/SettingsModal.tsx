@@ -1219,7 +1219,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </button>
         </div>
 
-        <div className="overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] px-4 py-3 space-y-1 flex-1">
+        <div data-testid="settings-scroll-content" className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] px-4 py-3 space-y-1">
           <SettingsSectionHeader
             icon={<Languages className="w-3.5 h-3.5" />}
             title={t('settings.language')}
@@ -1232,19 +1232,19 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           />
           <div className="py-1">
             <div className="text-[13px] text-[var(--nova-text-primary)] mb-1.5 px-1">{t('settings.theme')}</div>
-            <div className="flex gap-1">
+            <div data-testid="settings-theme-options" className="flex min-w-0 gap-1">
               {THEME_OPTIONS.map((opt) => (
                 <button
                   key={opt.value}
                   onClick={() => setAppTheme(opt.value)}
-                  className={`flex-1 min-h-11 flex items-center justify-center gap-2 py-2 px-2.5 rounded-xl border transition cursor-pointer ${
+                  className={`min-w-0 flex-1 min-h-11 flex items-center justify-center gap-2 py-2 px-1.5 rounded-xl border transition cursor-pointer ${
                     appTheme === opt.value
                       ? 'bg-[var(--nova-accent-color)]/15 border-[var(--nova-accent-color)]/60 text-[var(--nova-accent-color)] font-semibold shadow-sm'
                       : 'bg-[var(--nova-overlay-weak)] border-transparent text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)]'
                   }`}
                 >
                   {opt.icon}
-                  <span className="text-[12px] font-medium">
+                  <span className="min-w-0 whitespace-normal break-words text-center text-[12px] font-medium">
                     {opt.value === 'light'
                       ? t('settings.themeLight')
                       : opt.value === 'dark'
@@ -1260,12 +1260,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <label htmlFor="settings-font-scale" className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.fontSize')}</label>
               <span data-testid="settings-font-scale-value" className="text-[11px] font-semibold tabular-nums text-[var(--nova-accent-color)]">{fontScale}%</span>
             </div>
-            <div data-testid="settings-font-size-presets" className="flex gap-1.5">
+            <div data-testid="settings-font-size-presets" className="flex min-w-0 gap-1.5">
               {fontSizeOptions.map((opt) => (
                 <button
                   key={opt.value}
                   onClick={() => updatePref('fontSize', opt.value)}
-                  className={`flex-1 min-h-11 flex flex-col items-center justify-center py-2 rounded-xl border transition cursor-pointer ${
+                  className={`min-w-0 flex-1 min-h-11 flex flex-col items-center justify-center py-2 rounded-xl border transition cursor-pointer ${
                     prefs.fontSize === opt.value
                       ? 'bg-[var(--nova-accent-color)]/15 border-[var(--nova-accent-color)]/60 text-[var(--nova-accent-color)] font-semibold shadow-sm'
                       : 'bg-[var(--nova-overlay-weak)] border-transparent text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)]'
@@ -1282,7 +1282,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   >
                     A
                   </span>
-                  <span className="text-[9px] uppercase tracking-wider mt-0.5">{opt.label}</span>
+                  <span className="min-w-0 whitespace-normal break-words text-center text-[9px] uppercase tracking-wider mt-0.5">{opt.label}</span>
                 </button>
               ))}
             </div>
@@ -1306,15 +1306,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
           </div>
           <div className="py-1">
-            <div className="flex items-center justify-between mb-1.5 px-1">
+            <div className="flex flex-wrap items-center justify-between gap-x-2 mb-1.5 px-1">
               <div className="text-[13px] text-[var(--nova-text-primary)]">
                 {t('settings.fabSide', { defaultValue: 'One-handed button' })}
               </div>
-              <span className="text-[10px] text-[var(--nova-text-muted)]">
+              <span className="min-w-0 whitespace-normal break-words text-[10px] text-[var(--nova-text-muted)]">
                 {t('settings.fabSideDesc', { defaultValue: 'Side of the New Action button' })}
               </span>
             </div>
-            <div className="flex gap-1.5" role="radiogroup" aria-label={t('settings.fabSide', { defaultValue: 'One-handed button' })}>
+            <div className="flex min-w-0 gap-1.5" role="radiogroup" aria-label={t('settings.fabSide', { defaultValue: 'One-handed button' })}>
               {fabSideOptions.map((opt) => (
                 <button
                   key={opt.value}
@@ -1322,24 +1322,24 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   role="radio"
                   aria-checked={fabSide === opt.value}
                   onClick={() => updateFabSide(opt.value)}
-                  className={`flex-1 min-h-11 flex items-center justify-center gap-1.5 py-2 rounded-xl border transition cursor-pointer text-[12px] ${
+                  className={`min-w-0 flex-1 min-h-11 flex items-center justify-center gap-1.5 py-2 px-1 rounded-xl border transition cursor-pointer text-[12px] ${
                     fabSide === opt.value
                       ? 'bg-[var(--nova-accent-color)]/15 border-[var(--nova-accent-color)]/60 text-[var(--nova-accent-color)] font-semibold shadow-sm'
                       : 'bg-[var(--nova-overlay-weak)] border-transparent text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)]'
                   }`}
                 >
                   <Hand className={`w-3.5 h-3.5 ${opt.value === 'left' ? '-scale-x-100' : ''}`} />
-                  <span>{opt.label}</span>
+                  <span className="min-w-0 whitespace-normal break-words text-center">{opt.label}</span>
                 </button>
               ))}
             </div>
           </div>
           <div className="py-1">
-            <div className="flex items-center justify-between mb-1.5 px-1">
+            <div className="flex flex-wrap items-center justify-between gap-x-2 mb-1.5 px-1">
               <div className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.chatColors')}</div>
-              <span className="text-[10px] text-[var(--nova-text-muted)]">{t('settings.chatColorsDesc')}</span>
+              <span className="min-w-0 whitespace-normal break-words text-[10px] text-[var(--nova-text-muted)]">{t('settings.chatColorsDesc')}</span>
             </div>
-            <div className="flex gap-1">
+            <div className="flex min-w-0 flex-wrap gap-1">
               {CHAT_COLOR_OPTIONS.map((opt) => {
                 const label = opt.value === 'default' ? t('settings.chatColorDefault') : opt.value === 'sapphire' ? t('settings.chatColorSapphire') : opt.value === 'amethyst' ? t('settings.chatColorCopper', { defaultValue: 'Copper' }) : t('settings.chatColorEmerald');
                 return (
@@ -1356,7 +1356,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         localStorage.setItem(CHAT_THEME_KEY, opt.value);
                       } catch { void 0; }
                     }}
-                    className={`flex-1 min-h-11 flex flex-col items-center justify-center gap-1 py-2 px-2 rounded-xl border transition cursor-pointer relative overflow-hidden ${
+                    className={`min-w-0 flex-[1_1_22%] min-h-11 flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl border transition cursor-pointer relative overflow-hidden ${
                       chatColorTheme === opt.value
                         ? 'bg-[var(--nova-overlay-weak)] border shadow-sm'
                         : 'bg-[var(--nova-overlay-weak)] border-transparent hover:bg-[var(--nova-overlay-weak)]'
@@ -1373,7 +1373,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         </div>
                       )}
                     </div>
-                    <span className={`text-[11px] font-medium ${opt.value !== 'default' && !canUse('chat_themes') ? 'text-[var(--nova-text-muted)]' : ''}`}>{label}</span>
+                    <span className={`min-w-0 whitespace-normal break-words text-center text-[11px] font-medium ${opt.value !== 'default' && !canUse('chat_themes') ? 'text-[var(--nova-text-muted)]' : ''}`}>{label}</span>
                     {opt.value !== 'default' && !canUse('chat_themes') && (
                       <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-accent-color)] flex items-center justify-center text-[10px] font-bold">
                         <Lock className="w-2 h-2 fill-[var(--nova-text-primary)]" />
