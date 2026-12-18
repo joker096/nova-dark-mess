@@ -537,7 +537,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
           ) : (
             <div data-testid="onboarding-brand-lockup" className="min-w-0 flex-[1_1_140px] flex items-center gap-2.5">
               <span aria-hidden="true" className="shrink-0"><AppIcon size={22} variant="light" /></span>
-              <span className="min-w-0 max-w-[180px] truncate text-[12px] font-bold tracking-normal text-[var(--fixed-white-85)]">Mess&amp;Anger</span>
+              <span className="min-w-0 max-w-[180px] whitespace-normal break-words text-[12px] font-bold tracking-normal text-[var(--fixed-white-85)]">Mess&amp;Anger</span>
             </div>
           )}
           {step === 'welcome' && (
