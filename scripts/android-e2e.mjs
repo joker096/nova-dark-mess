@@ -1364,6 +1364,84 @@ async function main() {
     log(`Android WebView text scaling verified at 85%, 100% and 150% with 44px navigation targets: ${JSON.stringify(textScaleChecks.values)}`);
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-settings-tab.png', 'Settings dialog with validated text scale');
 
+
+    // Exercise both first-class app themes in the real Android WebView.
+    // Assert the active semantic tokens, persisted preference and copper CTA
+    // contrast role before saving one screenshot per theme.
+    const lightThemeState = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(async () => {
+        const buttons = document.querySelectorAll('[data-testid="settings-theme-options"] button');
+        if (buttons.length !== 3) return { error: 'expected Light, Dark and System theme controls' };
+        buttons[0].click();
+        await new Promise((resolve) => setTimeout(resolve, 240));
+        const styles = getComputedStyle(document.documentElement);
+        return {
+          theme: document.documentElement.dataset.theme,
+          stored: localStorage.getItem('nova_app_theme'),
+          canvas: styles.getPropertyValue('--nova-canvas').trim().toLowerCase(),
+          surface: styles.getPropertyValue('--nova-surface').trim().toLowerCase(),
+          text: styles.getPropertyValue('--nova-text-primary').trim().toLowerCase(),
+          action: styles.getPropertyValue('--nova-action-color').trim().toLowerCase(),
+          onAction: styles.getPropertyValue('--nova-on-action').trim().toLowerCase(),
+        };
+      })()`,
+    );
+    const expectedLightTheme = {
+      theme: 'light',
+      stored: 'light',
+      canvas: '#f1f6fa',
+      surface: '#fbfdff',
+      text: '#102a40',
+      action: '#a85c2c',
+      onAction: '#ffffff',
+    };
+    if (
+      lightThemeState?.error ||
+      Object.entries(expectedLightTheme).some(([key, value]) => lightThemeState?.[key] !== value)
+    ) {
+      fail(`Android WebView Light theme tokens or persistence failed: ${JSON.stringify(lightThemeState)}`);
+    }
+    log(`Android WebView Light theme semantic tokens verified: ${JSON.stringify(lightThemeState)}`);
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-settings-light.png', 'Settings dialog in Light porcelain theme');
+
+    const darkThemeState = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(async () => {
+        const buttons = document.querySelectorAll('[data-testid="settings-theme-options"] button');
+        if (buttons.length !== 3) return { error: 'expected Light, Dark and System theme controls' };
+        buttons[1].click();
+        await new Promise((resolve) => setTimeout(resolve, 240));
+        const styles = getComputedStyle(document.documentElement);
+        return {
+          theme: document.documentElement.dataset.theme,
+          stored: localStorage.getItem('nova_app_theme'),
+          canvas: styles.getPropertyValue('--nova-canvas').trim().toLowerCase(),
+          surface: styles.getPropertyValue('--nova-surface').trim().toLowerCase(),
+          text: styles.getPropertyValue('--nova-text-primary').trim().toLowerCase(),
+          action: styles.getPropertyValue('--nova-action-color').trim().toLowerCase(),
+          onAction: styles.getPropertyValue('--nova-on-action').trim().toLowerCase(),
+        };
+      })()`,
+    );
+    const expectedDarkTheme = {
+      theme: 'dark',
+      stored: 'dark',
+      canvas: '#071321',
+      surface: '#0c1e32',
+      text: '#edf6fd',
+      action: '#d98246',
+      onAction: '#071321',
+    };
+    if (
+      darkThemeState?.error ||
+      Object.entries(expectedDarkTheme).some(([key, value]) => darkThemeState?.[key] !== value)
+    ) {
+      fail(`Android WebView Dark theme tokens or persistence failed: ${JSON.stringify(darkThemeState)}`);
+    }
+    log(`Android WebView Dark theme semantic tokens verified: ${JSON.stringify(darkThemeState)}`);
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-settings-dark.png', 'Settings dialog in Dark navy-glass theme');
+
     // Exercise Android's real Configuration.fontScale, then restore the runner.
     const originalSystemFontScale = adb(['shell', 'settings', 'get', 'system', 'font_scale']).trim();
     const originalSystemFontScaleNumber = Number(originalSystemFontScale);
