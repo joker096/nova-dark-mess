@@ -1674,9 +1674,6 @@ async function main() {
       const profileScaleAudit = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
         `(() => {
-          const root = document.querySelector('[data-testid="profile-screen"]');
-          const header = root?.querySelector('[data-testid="profile-header"]');
-          const actions = root?.querySelector('[data-testid="profile-quick-actions"]');
           const visible = (element) => {
             if (!(element instanceof HTMLElement)) return false;
             for (let node = element; node; node = node.parentElement) {
@@ -1686,6 +1683,11 @@ async function main() {
             const rect = element.getBoundingClientRect();
             return rect.width > 0 && rect.height > 0;
           };
+          // Desktop and mobile shells both remain mounted at narrow viewports.
+          // Select the active ProfileScreen rather than the hidden desktop copy.
+          const root = Array.from(document.querySelectorAll('[data-testid="profile-screen"]')).find(visible) ?? null;
+          const header = root?.querySelector('[data-testid="profile-header"]');
+          const actions = root?.querySelector('[data-testid="profile-quick-actions"]');
           const targets = [
             ...Array.from(header?.querySelectorAll('button') ?? []),
             ...Array.from(actions?.querySelectorAll('button') ?? []),
@@ -1727,7 +1729,6 @@ async function main() {
       const channelScaleAudit = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
         `(() => {
-          const root = document.querySelector('[data-testid="channel-screen"]');
           const visible = (element) => {
             if (!(element instanceof HTMLElement)) return false;
             for (let node = element; node; node = node.parentElement) {
@@ -1737,6 +1738,9 @@ async function main() {
             const rect = element.getBoundingClientRect();
             return rect.width > 0 && rect.height > 0;
           };
+          // Prefer the visible mobile ChannelScreen; the hidden desktop shell
+          // can contain a second mounted copy with zero layout dimensions.
+          const root = Array.from(document.querySelectorAll('[data-testid="channel-screen"]')).find(visible) ?? null;
           const scrubber = root?.querySelector('[data-testid="channel-date-scrubber"]');
           const create = root?.querySelector('[data-testid="channel-create-first-button"]');
           const measuredRoot = scrubber && visible(scrubber) ? scrubber : create?.parentElement;
@@ -1777,8 +1781,6 @@ async function main() {
       const newConversationScaleAudit = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
         `(() => {
-          const dialog = document.querySelector('[data-testid="new-conversation-dialog"]');
-          if (!(dialog instanceof HTMLElement)) return null;
           const visible = (element) => {
             if (!(element instanceof HTMLElement)) return false;
             for (let node = element; node; node = node.parentElement) {
@@ -1788,6 +1790,8 @@ async function main() {
             const rect = element.getBoundingClientRect();
             return rect.width > 0 && rect.height > 0;
           };
+          const dialog = Array.from(document.querySelectorAll('[data-testid="new-conversation-dialog"]')).find(visible);
+          if (!(dialog instanceof HTMLElement)) return null;
           const controls = Array.from(dialog.querySelectorAll('button')).filter(visible).map((button) => {
             const rect = button.getBoundingClientRect();
             return { label: button.getAttribute('aria-label') || button.innerText.trim(), width: rect.width, height: rect.height };
