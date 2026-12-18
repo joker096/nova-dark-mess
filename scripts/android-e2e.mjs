@@ -2845,53 +2845,25 @@ async function main() {
     }
     const topInsetPx = Number(statusBarFrame[1]);
 
-    // A cold Activity restart can leave the foreground WebView visible but
-    // without native window focus. CDP can still inspect/tap the DOM in that
-    // state, which makes PIN unlock appear successful while a subsequent real
-    // Android touch is swallowed by the first focus transition. Re-focus the
-    // WebView through a non-interactive gap in the Chats header before testing
-    // the search input itself.
-    // document.hasFocus() can remain true while Android's native WebView
-    // view has lost window focus after a cold Activity restart. Prime native
-    // focus unconditionally before tapping an input; the DOM focus flag alone
-    // is not a reliable proxy for Android's view focus.
-    const focusPrimeTarget = await cdpEvaluate(
-        targets.webSocketDebuggerUrl,
-        `(() => {
-          const visible = (element) => {
-            if (!(element instanceof HTMLElement)) return false;
-            const rect = element.getBoundingClientRect();
-            return rect.width > 0 && rect.height > 0 && getComputedStyle(element).visibility !== 'hidden';
-          };
-          const screen = Array.from(document.querySelectorAll('[data-testid="chats-screen"]')).find(visible);
-          const avatar = screen && Array.from(screen.querySelectorAll('[data-testid="chats-account-avatar"]')).find(visible);
-          const actions = screen && Array.from(screen.querySelectorAll('[data-testid="chats-header-actions"]')).find(visible);
-          if (!avatar || !actions) return null;
-          const avatarRect = avatar.getBoundingClientRect();
-          const actionsRect = actions.getBoundingClientRect();
-          const left = avatarRect.right + 8;
-          const right = actionsRect.left - 8;
-          if (right - left < 48) return null;
-          const x = (left + right) / 2;
-          const y = (avatarRect.top + avatarRect.bottom) / 2;
-          const hit = document.elementFromPoint(x, y);
-          if (!hit || hit.closest('button,a,input,textarea,select,[role="button"]')) return null;
-          return { x, y, hitTag: hit.tagName };
-        })()`,
-      );
-      if (!focusPrimeTarget) {
-        fail('could not find a non-interactive Chats header area to restore native WebView focus');
-      }
-      const primeX = Math.round(focusPrimeTarget.x * inputScale);
-      const primeY = Math.round(focusPrimeTarget.y * inputScale) + topInsetPx;
-      adb(['shell', 'input', 'tap', String(primeX), String(primeY)]);
-      log(`primed native WebView focus through the non-interactive Chats header at ${primeX},${primeY}`);
-    await waitFor(
-      () => cdpEvaluate(targets.webSocketDebuggerUrl, 'document.hasFocus()'),
-      'foreground WebView to regain native focus after PIN unlock',
-      5000,
-      250,
+    // Do not prime WebView/native focus through another control or a
+    // non-interactive header area. The search field must receive the very
+    // first native Android touch after the PIN gate is dismissed.
+    const preTouchFocus = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const input = ${visibleSearchInputExpression};
+        return {
+          pageHasFocus: document.hasFocus(),
+          activeElement: document.activeElement?.tagName ?? null,
+          activeTestId: document.activeElement?.getAttribute?.('data-testid') ?? null,
+          searchAlreadyFocused: Boolean(input && document.activeElement === input),
+        };
+      })()`,
     );
+    if (preTouchFocus.searchAlreadyFocused) {
+      fail(`search was focused before the first post-PIN native touch: ${JSON.stringify(preTouchFocus)}`);
+    }
+    log(`post-PIN focus state before the first native touch: ${JSON.stringify(preTouchFocus)}`);
 
     const nativeTapX = Math.round(searchTarget.x * inputScale);
     log(`Android display mapping: ${JSON.stringify({ display: originalDisplay, densityScale: inputScale, statusBarFrame: statusBarLine.trim(), topInsetPx })}`);
@@ -2900,9 +2872,11 @@ async function main() {
     // content); in others the content origin starts below the status bar.
     // Try the viewport-origin mapping first, then the inset-adjusted mapping.
     // A DOM hit-test alone cannot distinguish these native coordinate spaces.
+    // The observed Android window places WebView content below the status
+    // bar. Use the measured inset so this one and only tap lands on the input;
+    // do not let an earlier mis-mapped tap focus the WebView and mask the test.
     const tapCandidates = [
-      { y: Math.round(searchTarget.y * inputScale), label: 'WebView viewport origin' },
-      { y: Math.round(searchTarget.y * inputScale) + topInsetPx, label: 'status-bar inset adjusted' },
+      { y: Math.round(searchTarget.y * inputScale) + topInsetPx, label: 'status-bar inset adjusted (first touch)' },
     ];
     let searchFocused = false;
     for (const candidate of tapCandidates) {
