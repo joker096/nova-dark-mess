@@ -93,6 +93,7 @@ describe('SettingsModal', () => {
     vi.clearAllMocks();
     localStorage.clear();
     document.documentElement.removeAttribute('data-theme');
+    document.documentElement.removeAttribute('data-preset');
     document.documentElement.style.fontSize = '';
     document.documentElement.style.colorScheme = '';
     document.documentElement.style.removeProperty('--nova-accent-color');
@@ -463,7 +464,8 @@ describe('SettingsModal', () => {
     expect(localStorage.getItem('nova_app_theme')).toBe('light');
     expect(document.documentElement.getAttribute('data-theme')).toBe('light');
     expect(document.documentElement.style.colorScheme).toBe('light');
-    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#9f1239');
+    expect(document.documentElement.dataset.preset).toBe('crimson');
+    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('');
     expect(document.body.style.backgroundColor).toBe('var(--nova-canvas)');
   });
 
@@ -582,7 +584,8 @@ describe('SettingsModal', () => {
 
     expect(premiumMock.checkout).not.toHaveBeenCalled();
     expect(localStorage.getItem('nova_chat_theme')).toBe('emerald');
-    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe(ACCENT_COLORS.emerald);
+    expect(document.documentElement.dataset.preset).toBe('emerald');
+    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('');
   });
 
   it('always allows selecting the default theme', () => {
