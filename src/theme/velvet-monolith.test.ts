@@ -142,10 +142,13 @@ describe('Velvet Monolith geometry and density', () => {
     expect(canonical).toBeGreaterThan(compatibility);
   });
   it('uses compact theme-scoped search and low-elevation chat row styles', () => {
-    const searchRule = indexCss.match(/html\\[data-theme='dark'\\] \\[data-testid='chats-search-bar'\\],[\\s\\S]*?html\\[data-theme='light'\\] \\[data-testid='chats-search-bar'\\] \\{([\\s\\S]*?)\\}/);
-    expect(searchRule?.[1]).toContain('height: 48px;');
-    expect(searchRule?.[1]).toContain('min-height: 48px;');
-    expect(searchRule?.[1]).toContain('border-radius: 10px;');
+    const searchStart = indexCss.indexOf("html[data-theme='dark'] [data-testid='chats-search-bar']");
+    const searchEnd = indexCss.indexOf('}', searchStart);
+    const searchRule = indexCss.slice(searchStart, searchEnd);
+    expect(searchStart).toBeGreaterThanOrEqual(0);
+    expect(searchRule).toContain('height: 48px;');
+    expect(searchRule).toContain('min-height: 48px;');
+    expect(searchRule).toContain('border-radius: 10px;');
     expect(indexCss).toContain('box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);');
   });
 

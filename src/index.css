@@ -984,7 +984,7 @@ select:not([data-inline-focus]):focus {
   }
 }
 
-/* Search bars use one consistent 50px graphite control, not a bright gradient
+/* Search bars use one consistent 48px graphite control, not a bright gradient
    frame. Focus is visible without a neon halo. */
 html[data-theme='dark'] [data-testid='chats-search-bar'],
 html[data-theme='light'] [data-testid='chats-search-bar'] {
