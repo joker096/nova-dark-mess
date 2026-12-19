@@ -1318,6 +1318,8 @@ async function main() {
         const probeBackground = getComputedStyle(probe).backgroundColor;
         const probeText = getComputedStyle(probe).color;
         const rootBackground = getComputedStyle(root).backgroundColor;
+        const rootCanvas = getComputedStyle(root).getPropertyValue('--nova-canvas').trim().toLowerCase();
+        const rootText = getComputedStyle(root).color;
         const preserve = root.getAttribute('data-theme-preserve');
         probe.remove();
         return {
@@ -1327,6 +1329,8 @@ async function main() {
           probeBackground,
           probeText,
           rootBackground,
+          rootCanvas,
+          rootText,
         };
       })()`,
     );
@@ -1337,9 +1341,11 @@ async function main() {
       channelLightTheme?.preserve !== null ||
       channelLightTheme?.probeBackground !== 'rgb(250, 250, 249)' ||
       channelLightTheme?.probeText !== 'rgb(28, 25, 23)' ||
-      channelLightTheme?.rootBackground !== 'rgb(250, 250, 249)'
+      channelLightTheme?.rootBackground !== 'rgb(250, 250, 249)' ||
+      channelLightTheme?.rootCanvas !== '#fafaf9' ||
+      channelLightTheme?.rootText !== 'rgb(28, 25, 23)'
     ) {
-      fail(`Channels screen did not repaint dark utility surfaces in Light mode: ${JSON.stringify(channelLightTheme)}`);
+      fail(`Channels screen did not repaint its root canvas and dark utility surfaces in Light mode: ${JSON.stringify(channelLightTheme)}`);
     }
     log(`Channels screen Light-theme utility remapping verified: ${JSON.stringify(channelLightTheme)}`);
     await sleep(240);
