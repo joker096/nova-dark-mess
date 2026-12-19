@@ -10,6 +10,7 @@
 import type { RelayEndpoint } from '../anon/relays';
 import { selectRelaysForContact, shouldRotateQueue, nextRelay } from '../anon/relays';
 import { isOnionUrl, checkTorRunning, type TorCheckResult } from '../anon/tor';
+import { isRetiredRelayUrl } from './relayEndpointPolicy';
 
 const DEEP_LINK_SCHEME = 'nova';
 
@@ -63,7 +64,7 @@ export const PRIVACY_STORAGE_KEY = 'nova_privacy_mode';
 /** Build-time default relay endpoints from VITE_ANON_RELAY_URL. */
 function getDefaultRelayEndpoints(): RelayEndpoint[] {
   const relayUrl = (import.meta.env.VITE_ANON_RELAY_URL as string | undefined)?.trim();
-  if (!relayUrl) return [];
+  if (!relayUrl || isRetiredRelayUrl(relayUrl)) return [];
   try {
     const url = new URL(relayUrl);
     // Only use public hosts as defaults (not localhost/private IPs)
@@ -162,7 +163,8 @@ export function loadPrivacyPrefs(): PrivacyPrefs {
               typeof e === 'object' &&
               e !== null &&
               typeof e.id === 'string' &&
-              typeof e.url === 'string',
+              typeof e.url === 'string' &&
+              !isRetiredRelayUrl(e.url),
           )
         : [],
       turnServers: Array.isArray(parsed.turnServers)
@@ -242,7 +244,7 @@ const NETWORK_PROFILE_KEY = 'nova_network_profile';
 export function createNetworkProfile(prefs: PrivacyPrefs): NetworkProfile {
   return {
     version: 1,
-    relayEndpoints: prefs.relayEndpoints,
+    relayEndpoints: prefs.relayEndpoints.filter((relay) => !isRetiredRelayUrl(relay.url)),
     turnServers: prefs.turnServers,
     torEnabled: prefs.torEnabled,
     torSocksPort: prefs.torSocksPort,
@@ -256,7 +258,14 @@ export function createNetworkProfile(prefs: PrivacyPrefs): NetworkProfile {
 /** Save network profile to localStorage (for export/share). */
 export function saveNetworkProfile(profile: NetworkProfile): void {
   try {
-    localStorage.setItem(NETWORK_PROFILE_KEY, JSON.stringify(profile));
+    localStorage.setItem(NETWORK_PROFILE_KEY, JSON.stringify({
+      ...profile,
+      relayEndpoints: profile.relayEndpoints.filter((relay) => !isRetiredRelayUrl(relay.url)),
+      defaults: {
+        ...profile.defaults,
+        relayEndpoints: profile.defaults.relayEndpoints.filter((relay) => !isRetiredRelayUrl(relay.url)),
+      },
+    }));
   } catch {
     void 0;
   }
@@ -278,12 +287,15 @@ export function loadNetworkProfile(): NetworkProfile | null {
 /** Apply a network profile — merges with build-time defaults so it works everywhere. */
 export function applyNetworkProfile(profile: NetworkProfile, currentPrefs: PrivacyPrefs): PrivacyPrefs {
   // Merge: user config wins, but fill gaps with profile, then build-time defaults
+  const activeCurrentRelays = currentPrefs.relayEndpoints.filter((relay) => !isRetiredRelayUrl(relay.url));
+  const activeProfileRelays = profile.relayEndpoints.filter((relay) => !isRetiredRelayUrl(relay.url));
+  const activeDefaultRelays = profile.defaults.relayEndpoints.filter((relay) => !isRetiredRelayUrl(relay.url));
   const mergedRelayEndpoints = [
-    ...currentPrefs.relayEndpoints,
-    ...profile.relayEndpoints.filter(p => !currentPrefs.relayEndpoints.some(c => c.url === p.url)),
-    ...profile.defaults.relayEndpoints.filter(d => 
-      !currentPrefs.relayEndpoints.some(c => c.url === d.url) &&
-      !profile.relayEndpoints.some(p => p.url === d.url)
+    ...activeCurrentRelays,
+    ...activeProfileRelays.filter(p => !activeCurrentRelays.some(c => c.url === p.url)),
+    ...activeDefaultRelays.filter(d =>
+      !activeCurrentRelays.some(c => c.url === d.url) &&
+      !activeProfileRelays.some(p => p.url === d.url)
     ),
   ];
 
