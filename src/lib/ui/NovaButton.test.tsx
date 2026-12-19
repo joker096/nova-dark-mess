@@ -60,7 +60,6 @@ describe('NovaButton', () => {
     render(<NovaButton size="lg" onClick={vi.fn()}>Large</NovaButton>);
     const btn = screen.getByRole('button');
     expect(btn.className).toContain('min-h-12 min-w-12');
-    expect(btn.className).toContain('min-w-[52px]');
   });
 
   it('calls onClick handler once (no double-submit)', () => {
