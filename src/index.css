@@ -1,6 +1,6 @@
 /* Scan only real sources: automatic detection would also walk generated
    Tauri/Gradle assets and emit bogus utilities for stale bundles. */
-@layer onboarding-important, theme, base, components, utilities;
+@layer theme, base, components, utilities;
 @import "tailwindcss" source(none);
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 @source "../index.html";
@@ -2446,26 +2446,3 @@ html[data-theme='dark'] body .nova-onboarding-wizard {
 }
 
 
-/* This is the first-declared layer, so its important declarations outrank
-   Tailwind utilities and later layers. Set the complete background shorthand:
-   legacy background utilities may otherwise keep a dark paint on the root. */
-@layer onboarding-important {
-  html[data-theme='light'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard {
-    background: #fafaf9 !important;
-    background-color: #fafaf9 !important;
-    color: #1c1917 !important;
-    color-scheme: light;
-  }
-  html[data-theme='dark'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard {
-    background: #0c0a09 !important;
-    background-color: #0c0a09 !important;
-    color: #f5f5f4 !important;
-    color-scheme: dark;
-  }
-  html[data-theme='light'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard :is(h1, h2, h3) {
-    color: #1c1917 !important;
-  }
-  html[data-theme='dark'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard :is(h1, h2, h3) {
-    color: #f5f5f4 !important;
-  }
-}
