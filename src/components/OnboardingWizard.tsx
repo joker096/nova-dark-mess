@@ -1,6 +1,6 @@
 import { AppIcon } from './AppIcon';
 import { OnboardingProgress } from './OnboardingProgress';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -93,6 +93,38 @@ function buildPhraseQuiz(mnemonic: string | undefined): PhraseQuestion[] {
 export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) => {
   const { t, language, changeLanguage, languages } = useLanguage();
   const dialogRef = useFocusTrap<HTMLDivElement>(true);
+
+  // The Android WebView can retain the previous full-screen paint when the
+  // document theme changes, even though inherited semantic tokens are current.
+  // Apply token-backed important paint to the wizard root and its headings;
+  // observe both theme switches and step changes so newly mounted headings are
+  // covered without hard-coding either palette.
+  useLayoutEffect(() => {
+    const root = dialogRef.current;
+    if (!root) return;
+
+    const applyThemePaint = () => {
+      root.style.setProperty('background-color', 'var(--nova-canvas)', 'important');
+      root.style.setProperty('color', 'var(--nova-text-primary)', 'important');
+      root.querySelectorAll<HTMLElement>('h1, h2, h3').forEach((heading) => {
+        heading.style.setProperty('color', 'var(--nova-text-primary)', 'important');
+      });
+    };
+
+    applyThemePaint();
+
+    const observer = new MutationObserver(applyThemePaint);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+    observer.observe(root, {
+      childList: true,
+      subtree: true,
+    });
+
+    return () => observer.disconnect();
+  }, [dialogRef]);
 
   const {
     identity,
