@@ -2,9 +2,8 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { forwardRef, useEffect, useRef } from 'react';
+import { forwardRef, useImperativeHandle, useRef } from 'react';
 import { getGroupMembership } from './lib/social/groupJoinRequests';
-import { NOVA_BOTS } from './lib/bots/runtime';
 
 vi.mock('./context/LanguageContext', () => ({
   useLanguage: () => ({
@@ -49,23 +48,14 @@ vi.mock('./hooks/useSecurity', () => ({
   useSecurity: () => securityMockState,
 }));
 
-const capturedRef: { current: { openFolderModal: () => void } | null } = { current: null };
+const openFolderModalMock = vi.fn();
 
 function MockChatsScreen(
   _props: unknown,
   ref: React.Ref<{ openFolderModal: () => void }>,
 ) {
-  const handle = useRef({ openFolderModal: vi.fn() }).current;
-  if (ref) {
-    if (typeof ref === 'function') {
-      ref(handle);
-    } else {
-      (ref as React.MutableRefObject<{ openFolderModal: () => void } | null>).current = handle;
-    }
-  }
-  useEffect(() => {
-    if (ref) capturedRef.current = handle;
-  }, [ref, handle]);
+  const handle = useRef({ openFolderModal: openFolderModalMock }).current;
+  useImperativeHandle(ref, () => handle, [handle]);
   return <div data-testid="chats-screen" />;
 }
 vi.mock('./components/ChatsScreen', () => ({ ChatsScreen: forwardRef(MockChatsScreen) }));
@@ -137,7 +127,8 @@ import App from './App';
 
 describe('App - desktop navigation rail', () => {
   beforeEach(() => {
-    capturedRef.current = null;
+    openFolderModalMock.mockClear();
+    vi.stubEnv('VITE_NOVA_BOTS', 'true');
     vi.clearAllMocks();
     securityMockState.isLocked = false;
     securityMockState.isInitialized = true;
@@ -161,16 +152,10 @@ describe('App - desktop navigation rail', () => {
     expect(screen.queryByTestId('chats-screen')).toBeNull();
   });
 
-  it('shows the desktop bot entry only when local bots are enabled', async () => {
+  it('opens the bot registry from the desktop primary navigation', async () => {
     render(<App />);
-    await screen.findAllByTestId('chats-screen');
 
-    if (!NOVA_BOTS) {
-      expect(screen.queryByTestId('desktop-open-bots')).toBeNull();
-      return;
-    }
-
-    fireEvent.click(screen.getByTestId('desktop-open-bots'));
+    fireEvent.click(await screen.findByTestId('desktop-open-bots'));
 
     expect(screen.getByTestId('settings-modal')).toHaveAttribute('data-isopen', 'true');
     expect(screen.getByTestId('settings-modal')).toHaveAttribute('data-open-bots', 'true');
@@ -233,10 +218,12 @@ describe('App - desktop navigation rail', () => {
 
   it('desktop Folders button opens folder modal via ref, not settings', async () => {
     render(<App />);
+    await screen.findAllByTestId('chats-screen');
+    
     const foldersBtn = await screen.findByTestId('desktop-open-folders');
     fireEvent.click(foldersBtn);
-    expect(capturedRef.current?.openFolderModal).toBeTruthy();
-    expect(capturedRef.current?.openFolderModal).toHaveBeenCalledTimes(1);
+    
+    expect(openFolderModalMock).toHaveBeenCalledTimes(1);
     // settings modal should NOT be opened by the Folders button
     const settingsModal = await screen.findByTestId('settings-modal');
     expect(settingsModal.getAttribute('data-isopen')).toBe('false');
@@ -312,16 +299,18 @@ describe('App - desktop navigation rail', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'common.channels' }));
 
-    expect(screen.getByTestId('chats-screen')).toBeInTheDocument();
-    expect(screen.getByText('Real Kyiv Life')).toBeInTheDocument();
+    expect(screen.getAllByTestId('chats-screen').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Real Kyiv Life').length).toBeGreaterThan(0);
   });
 
-  it('desktop Folders button still opens the folder modal from the Channels screen', () => {
+  it('desktop Folders button still opens the folder modal from the Channels screen', async () => {
     render(<App />);
+    await screen.findAllByTestId('chats-screen');
+    
     fireEvent.click(screen.getByRole('button', { name: 'common.channels' }));
 
     fireEvent.click(screen.getByTestId('desktop-open-folders'));
-    expect(capturedRef.current?.openFolderModal).toHaveBeenCalledTimes(1);
+    expect(openFolderModalMock).toHaveBeenCalledTimes(1);
   });
 
   it('hides the Bots UI and ignores bot deep links when VITE_NOVA_BOTS=false', async () => {

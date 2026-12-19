@@ -5,6 +5,11 @@ import '@testing-library/jest-dom';
 // VITE_MINI_APP_ORIGINS allowlist (see src/lib/bots/miniAppOrigins.ts).
 (import.meta.env as Record<string, string>).VITE_MINI_APP_ORIGINS = 'https://example.com';
 
+// App.test imports the application module statically. Set the default before
+// module evaluation so the desktop/mobile Bots navigation is enabled in tests.
+// Tests that explicitly cover the disabled build reset modules and override it.
+(import.meta.env as Record<string, string>).VITE_NOVA_BOTS = 'true';
+
 // Node 22 ships an undici WebSocket that tries to establish real connections.
 // ChatScreen opens a call-signaling socket on mount when a relay URL is
 // configured, which made jsdom dispatch undici events into a jsdom EventTarget
