@@ -1303,17 +1303,25 @@ async function main() {
 
     // Verify Channels uses the same light-theme utility remapping as the app.
     // The probe class exists in the source bundle and catches a preserved-dark ancestor.
+    await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        localStorage.setItem('nova_app_theme', 'light');
+        document.documentElement.dataset.theme = 'light';
+        document.documentElement.style.colorScheme = 'light';
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', '#fafaf9');
+      })()`,
+    );
+    // Wait outside the page evaluation so CSS transitions settle before sampling computed styles.
+    await sleep(280);
+
     const channelLightTheme = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
         const root = Array.from(document.querySelectorAll('[data-testid="channel-screen"]'))
           .find((element) => element.getClientRects().length > 0);
         if (!root) return { error: 'visible ChannelScreen root not found' };
-        localStorage.setItem('nova_app_theme', 'light');
-        document.documentElement.dataset.theme = 'light';
-        document.documentElement.style.colorScheme = 'light';
-        // Wait for the real theme paint transition before reading computed styles.
-        await new Promise((resolve) => setTimeout(resolve, 280));
         const probe = document.createElement('div');
         probe.className = 'bg-[#0b0c10] text-white';
         root.appendChild(probe);
