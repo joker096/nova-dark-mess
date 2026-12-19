@@ -86,7 +86,10 @@ describe('FolderModal - open/close', () => {
   it('interpolates the selected chat count instead of showing a raw placeholder', () => {
     renderModal();
     expect(screen.getByText('0 chats included')).toBeInTheDocument();
-    fireEvent.click(screen.getByText('Katie'));
+    const katieRow = screen.getByRole('checkbox', { name: 'Katie' });
+    expect(katieRow).toHaveAttribute('aria-checked', 'false');
+    fireEvent.click(katieRow);
+    expect(katieRow).toHaveAttribute('aria-checked', 'true');
     expect(screen.getByText('1 chats included')).toBeInTheDocument();
   });
 

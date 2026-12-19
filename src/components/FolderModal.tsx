@@ -210,7 +210,16 @@ export const FolderModal: React.FC<FolderModalProps> = ({
                   const isChecked = selectedChatIds.includes(chat.id);
                   const ChatIconComp = getChatIcon(chat);
                   return (
-                    <label key={chat.id} className="flex items-center gap-3 p-2 rounded-xl bg-[var(--nova-surface-elevated)] border border-[var(--nova-border)] hover:border-[var(--nova-border-strong)] cursor-pointer transition">
+                    <button
+                      key={chat.id}
+                      type="button"
+                      role="checkbox"
+                      aria-label={chat.name}
+                      aria-checked={isChecked}
+                      data-testid={`folder-chat-${chat.id}`}
+                      onClick={() => toggleChatSelection(chat.id)}
+                      className="w-full flex items-center gap-3 p-2 rounded-xl bg-[var(--nova-surface-elevated)] border border-[var(--nova-border)] hover:border-[var(--nova-border-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]/60 cursor-pointer transition text-left"
+                    >
                       <div className="w-8 h-8 rounded-lg bg-[var(--nova-surface)] flex items-center justify-center shrink-0">
                         <ChatIconComp className="w-4 h-4 text-[var(--nova-accent-color)]" />
                       </div>
@@ -233,7 +242,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
                       >
                         {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
                       </div>
-                    </label>
+                    </button>
                   );
                 })}
               </div>
