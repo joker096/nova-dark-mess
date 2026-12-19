@@ -1317,10 +1317,29 @@ async function main() {
         root.appendChild(probe);
         const probeBackground = getComputedStyle(probe).backgroundColor;
         const probeText = getComputedStyle(probe).color;
-        const rootBackground = getComputedStyle(root).backgroundColor;
-        const rootCanvas = getComputedStyle(root).getPropertyValue('--nova-canvas').trim().toLowerCase();
-        const rootText = getComputedStyle(root).color;
+        const rootStyle = getComputedStyle(root);
+        const rootBackground = rootStyle.backgroundColor;
+        const rootCanvas = rootStyle.getPropertyValue('--nova-canvas').trim().toLowerCase();
+        const rootText = rootStyle.color;
         const preserve = root.getAttribute('data-theme-preserve');
+        const ancestry = [];
+        let ancestor = root;
+        while (ancestor && ancestry.length < 6) {
+          const computed = getComputedStyle(ancestor);
+          ancestry.push({
+            tag: ancestor.tagName,
+            testId: ancestor.getAttribute('data-testid'),
+            theme: ancestor.getAttribute('data-theme'),
+            preserve: ancestor.getAttribute('data-theme-preserve'),
+            className: String(ancestor.className || '').slice(0, 180),
+            inlineStyle: ancestor.getAttribute('style'),
+            canvas: computed.getPropertyValue('--nova-canvas').trim(),
+            primaryText: computed.getPropertyValue('--nova-text-primary').trim(),
+            background: computed.backgroundColor,
+            color: computed.color,
+          });
+          ancestor = ancestor.parentElement;
+        }
         probe.remove();
         return {
           theme: document.documentElement.dataset.theme,
@@ -1331,9 +1350,21 @@ async function main() {
           rootBackground,
           rootCanvas,
           rootText,
+          rootClassName: String(root.className || ''),
+          rootStyleAttribute: root.getAttribute('style'),
+          rootInlineBackground: root.style.getPropertyValue('background'),
+          rootInlineBackgroundPriority: root.style.getPropertyPriority('background'),
+          rootInlineBackgroundColor: root.style.getPropertyValue('background-color'),
+          rootInlineBackgroundColorPriority: root.style.getPropertyPriority('background-color'),
+          rootInlineColor: root.style.getPropertyValue('color'),
+          rootInlineColorPriority: root.style.getPropertyPriority('color'),
+          ancestry,
         };
       })()`,
     );
+    log(`Channels screen Light-theme computed styles: ${JSON.stringify(channelLightTheme)}`);
+    await sleep(240);
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-channel-light.png', 'Channels screen in Light warm-ivory theme');
     if (
       channelLightTheme?.error ||
       channelLightTheme?.theme !== 'light' ||
@@ -1348,8 +1379,6 @@ async function main() {
       fail(`Channels screen did not repaint its root canvas and dark utility surfaces in Light mode: ${JSON.stringify(channelLightTheme)}`);
     }
     log(`Channels screen Light-theme utility remapping verified: ${JSON.stringify(channelLightTheme)}`);
-    await sleep(240);
-    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-channel-light.png', 'Channels screen in Light warm-ivory theme');
 
     // Return the fresh-install test session to its default Dark appearance.
     await cdpEvaluate(
