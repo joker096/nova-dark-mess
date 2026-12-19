@@ -88,7 +88,16 @@
     "enable": "Aktivera",
     "notInstalled": "Boten är inte installerad. Installera den först.",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "featured": "Utvald tjänst",
+    "availableTitle": "Upptäck inbyggda tjänster",
+    "catalogPrivacy": "Filmkatalogen körs lokalt i Mess&Anger. Den lagrar inga filmer och läser inte andra chattar.",
+    "directoryPermissionsHint": "Välj behörigheter före installationen. Du kan ändra eller återkalla dem senare i Inställningar.",
+    "manageBots": "Hantera",
+    "openChat": "Öppna chatten",
+    "disabled": "Inaktiverad",
+    "builtin": "Inbyggd",
+    "movieCatalogDescription": "Hitta filmer efter titel och genre, spara din bevakningslista och upptäck lagliga visningsalternativ."
   },
   "moderation": {
     "title": "Måttlighet & överklaganden",

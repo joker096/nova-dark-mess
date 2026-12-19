@@ -88,7 +88,16 @@
     "enable": "Inschakelen",
     "notInstalled": "Bot niet geïnstalleerd. Installeer hem eerst.",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "featured": "Uitgelichte dienst",
+    "availableTitle": "Ontdek ingebouwde diensten",
+    "catalogPrivacy": "De filmcatalogus draait lokaal in Mess&Anger. De app host geen films en leest geen andere chats.",
+    "directoryPermissionsHint": "Kies vóór installatie welke machtigingen je geeft. Je kunt ze later wijzigen of intrekken via Instellingen.",
+    "manageBots": "Beheren",
+    "openChat": "Chat openen",
+    "disabled": "Uitgeschakeld",
+    "builtin": "Ingebouwd",
+    "movieCatalogDescription": "Zoek films op titel en genre, bewaar je kijklijst en ontdek legale kijkopties."
   },
   "moderation": {
     "title": "Moderatie en bezwaar",

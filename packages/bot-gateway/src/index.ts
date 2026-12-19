@@ -14,11 +14,14 @@
  */
 
 import {
+  identityPrivateKeys,
   type PreKeyBundle,
   type UserIdentity,
 } from '../../../src/lib/crypto/identity';
+import { bufferToBase64 } from '../../../src/lib/crypto/aes';
 import { P2PManager } from '../../../src/lib/p2p/p2pManager';
 import { P2PSignalingClient } from '../../../src/lib/p2p/signaling';
+import { resolveSignalingUrl } from '../../../src/lib/p2p/signalingConfig';
 import { MeshRelay } from '../../../src/lib/p2p/relay';
 import { HttpRelayTransport } from '../../../src/lib/p2p/httpRelay';
 import {
@@ -37,7 +40,8 @@ export interface BotGatewayOptions {
   identity: UserIdentity;
   /** Persistent storage for sessions and prekeys. */
   storage?: P2PManagerStorage;
-  /** Signaling client (defaults to local BroadcastChannel). */
+  /** Optional custom signaling client. It must use this identity's signing keys.
+   *  The default client is configured and signed automatically. */
   signaling?: P2PSignalingClient;
   /** Mesh relay for store-and-forward fallback. */
   relay?: MeshRelay;
@@ -85,7 +89,12 @@ export class BotGateway implements BotGatewayAPI {
   private readonly groups = new Map<string, GroupChatManager>();
 
   constructor(private readonly options: BotGatewayOptions) {
-    const signaling = options.signaling ?? new P2PSignalingClient();
+    const signaling = options.signaling ?? new P2PSignalingClient({
+      url: resolveSignalingUrl(),
+      registerFingerprint: options.identity.fingerprint,
+      signingPrivateKey: bufferToBase64(identityPrivateKeys(options.identity).ed25519Secret),
+      signingPublicKey: options.identity.signingPublicKey,
+    });
     const relay = options.relay ?? new MeshRelay(options.identity.fingerprint);
 
     this.p2p = new P2PManager({

@@ -1,11 +1,10 @@
 ﻿/**
- * Bot session bridge — connects the ChatScreen UI to bot runtimes
- * (docs/bots-roadmap.md, Phases B1/B2).
+ * Bot session bridge — connects the ChatScreen UI to bot runtimes.
  *
- * In this milestone the echo example bot is auto-installed (dev fixture) so
- * the inline-keyboard/callback flow is testable end-to-end. Phase B3
- * replaces this with the Settings → Bots management UI; Phase B4 routes
- * outgoing messages through the encrypted MessageSink instead of local echo.
+ * NovaFather is provisioned as the first-party bot-management helper.
+ * User-facing built-in bots (including Echo and Movie Catalog) require an
+ * explicit install and permission grant before their runtimes are activated.
+ * Bot output is delivered through the encrypted/local MessageSink bridge.
  */
 import {
   BotInstallError,
@@ -36,7 +35,6 @@ import {
 } from './types';
 
 export type { BotManifestDraft };
-import { echoBotManifest } from '../../../examples/bots/echo/manifest';
 import { novafatherManifest } from '../../../examples/bots/novafather/manifest';
 
 /** Minimal delivery sink: bot output becomes a toast-level event for now. */
@@ -127,7 +125,7 @@ export class BotSession {
     );
   }
 
-  /** Idempotent session init: installs the dev fixture bot once. */
+  /** Idempotent session init: provisions only NovaFather, the first-party bot-management helper. */
   public async ensureReady(): Promise<void> {
     if (!NOVA_BOTS) return;
     if (!this.ready) {
@@ -138,12 +136,13 @@ export class BotSession {
 
   private async initialize(): Promise<void> {
     if (!NOVA_BOTS) return;
-    // Start from the persisted registry: bots installed or blocked in a
-    // previous session must survive a restart (the dev fixtures are only
-    // added when missing, not used to replace the stored list).
+    // Start from the persisted registry: user-installed bots and their
+    // permission decisions survive restarts. Only NovaFather is provisioned
+    // as the first-party bot-management helper; sample/service bots such as
+    // Echo and Movie Catalog must be installed with explicit user consent.
     this.registry = await this.storage.load();
-    const devFixtures = [echoBotManifest, novafatherManifest];
-    for (const manifest of devFixtures) {
+    const systemBots = [novafatherManifest];
+    for (const manifest of systemBots) {
       if (!this.registry.bots.some((b) => b.manifest.id === manifest.id)) {
         const installed: InstalledBot = {
           manifest: { ...manifest, commands: manifest.commands.map((c) => ({ ...c })) },

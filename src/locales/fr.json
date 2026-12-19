@@ -88,7 +88,16 @@
     "enable": "Activer",
     "notInstalled": "Bot non installé. Veuillez d'abord l'installer.",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "featured": "Service à la une",
+    "availableTitle": "Découvrir les services intégrés",
+    "catalogPrivacy": "Le catalogue de films fonctionne localement dans Mess&Anger. Il n’héberge pas de films et ne lit pas les conversations privées.",
+    "directoryPermissionsHint": "Choisissez les autorisations avant l’installation. Vous pourrez les modifier ou les révoquer dans les paramètres.",
+    "manageBots": "Gérer",
+    "openChat": "Ouvrir le chat",
+    "disabled": "Désactivé",
+    "builtin": "Intégré",
+    "movieCatalogDescription": "Parcourez les films par titre et genre, enregistrez votre liste et découvrez des options de visionnage légales."
   },
   "moderation": {
     "title": "Modération et appels",

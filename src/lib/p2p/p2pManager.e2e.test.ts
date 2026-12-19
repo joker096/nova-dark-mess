@@ -291,6 +291,66 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     expect(manager.registerPeerBundle(bob.fingerprint, await peerManager.getPreKeyBundle())).toBe(false);
   });
 
+  it('allows encrypted delivery to an installed bot in a group without creating a direct contact', async () => {
+    installWebRtcStub();
+    const alice = await createAnonymousIdentity();
+    const bot = await createAnonymousIdentity();
+    const bus = createSignalingBus();
+    const relays = createRelayPair(alice.fingerprint, bot.fingerprint);
+    const activeBotGroupPeers = new Set([bot.fingerprint]);
+    const inbox: string[] = [];
+    const storage: P2PStorage = {
+      async loadPreKeyStore<T>() { return null; },
+      async savePreKeyStore() { /* no-op group-bot key store */ },
+      async loadSession<T>() { return null; },
+      async saveSession() { /* no-op group-bot session store */ },
+      async loadPendingPayloads() { return null; },
+      async savePendingPayloads() { /* atomic outbox is used */ },
+      async isPeerContactActive() { return false; },
+    };
+    const sender = new P2PManager({
+      identity: alice,
+      signaling: bus.clientFor(alice.fingerprint),
+      relay: relays.asMeshRelay(relays.aliceRelay),
+      storage,
+      isPeerBotGroupMember: (fingerprint) => activeBotGroupPeers.has(fingerprint),
+    });
+    const gateway = new P2PManager({
+      identity: bot,
+      signaling: bus.clientFor(bot.fingerprint),
+      relay: relays.asMeshRelay(relays.bobRelay),
+      onMessage: (_from, text) => { inbox.push(text); },
+    });
+    managers.push(sender, gateway);
+    await Promise.all([sender.initialize(), gateway.initialize()]);
+    sender.registerPeerBundle(bot.fingerprint, await gateway.getPreKeyBundle());
+    gateway.registerPeerBundle(alice.fingerprint, await sender.getPreKeyBundle());
+
+    await sender.sendMessage(bot.fingerprint, 'encrypted group frame', {
+      requireDeliveryAck: false,
+      resolveWhenQueued: true,
+    });
+    await waitFor(() => inbox.includes('encrypted group frame'));
+    expect(inbox).toContain('encrypted group frame');
+
+    activeBotGroupPeers.delete(bot.fingerprint);
+    await sender.removeGroupPeer(bot.fingerprint);
+    await expect(sender.sendMessage(bot.fingerprint, 'after group removal'))
+      .rejects.toThrow(/contact has been removed/i);
+
+    activeBotGroupPeers.add(bot.fingerprint);
+    sender.allowPeer(bot.fingerprint);
+    // Removing a group peer also clears its cached prekey bundle; re-advertise
+    // a fresh bundle before the peer is allowed to receive another session.
+    sender.registerPeerBundle(bot.fingerprint, await gateway.getPreKeyBundle());
+    await sender.sendMessage(bot.fingerprint, 'after group re-add', {
+      requireDeliveryAck: false,
+      resolveWhenQueued: true,
+    });
+    await waitFor(() => inbox.includes('after group re-add'));
+    expect(inbox).toContain('after group re-add');
+  });
+
   it('delivers an encrypted message from alice to bob over the relay', async () => {
     const alice = await createAnonymousIdentity();
     const bob = await createAnonymousIdentity();

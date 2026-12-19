@@ -1342,7 +1342,16 @@
     "enable": "Enable",
     "notInstalled": "Bot not installed. Please install it first.",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "featured": "Featured service",
+    "availableTitle": "Discover built-in services",
+    "catalogPrivacy": "Movie Catalog runs locally in Mess&Anger. It does not host films or read unrelated chats.",
+    "directoryPermissionsHint": "Choose the permissions to grant before installation. You can change or revoke them later in Settings.",
+    "manageBots": "Manage",
+    "openChat": "Open chat",
+    "disabled": "Disabled",
+    "builtin": "Built-in",
+    "movieCatalogDescription": "Browse films by title and genre, save your watchlist, and explore legal viewing options."
   },
   "sites": {
     "title": "Sites",

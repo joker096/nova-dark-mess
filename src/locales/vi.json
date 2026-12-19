@@ -88,7 +88,16 @@
     "enable": "Cho phép",
     "notInstalled": "Bot chưa được cài đặt. Vui lòng cài đặt trước.",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "featured": "Dịch vụ nổi bật",
+    "availableTitle": "Khám phá dịch vụ tích hợp",
+    "catalogPrivacy": "Danh mục phim chạy cục bộ trong Mess&Anger. Ứng dụng không lưu trữ phim hoặc đọc các cuộc trò chuyện khác.",
+    "directoryPermissionsHint": "Chọn quyền trước khi cài đặt. Bạn có thể thay đổi hoặc thu hồi quyền sau trong phần Cài đặt.",
+    "manageBots": "Quản lý",
+    "openChat": "Mở trò chuyện",
+    "disabled": "Đã tắt",
+    "builtin": "Tích hợp",
+    "movieCatalogDescription": "Khám phá phim theo tên và thể loại, lưu danh sách muốn xem và tìm các lựa chọn xem hợp pháp."
   },
   "moderation": {
     "title": "Kiểm duyệt và khiếu nại",

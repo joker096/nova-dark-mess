@@ -39,11 +39,43 @@ test('gateway bot receives a group message through the encrypted peer session', 
     return gateway.fingerprint;
   });
 
+  // The local MeshRelay bus intentionally does not accept unicast delivery
+  // without a direct peer route. Pair the app and gateway relay endpoints here
+  // so this E2E exercises the encrypted ratchet/session path, not a fake
+  // BroadcastChannel unicast shortcut.
+  const directRoute = await browser.evaluate(async () => {
+    const deadline = Date.now() + 5000;
+    const w = window as Window & {
+      __novaP2PManager?: { identity: { fingerprint: string }; relay: any };
+      __novaBotGateway?: { fingerprint: string; p2p: { relay: any } };
+    };
+    while (!w.__novaP2PManager && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    const appP2P = w.__novaP2PManager;
+    const gateway = w.__novaBotGateway;
+    if (!appP2P || !gateway) throw new Error('App P2P manager or BotGateway was not initialized');
+    const botP2P = gateway.p2p;
+    appP2P.relay.addDirectPeer(gateway.fingerprint, (envelope: unknown) => {
+      botP2P.relay.receive(envelope);
+      return true;
+    });
+    botP2P.relay.addDirectPeer(appP2P.identity.fingerprint, (envelope: unknown) => {
+      appP2P.relay.receive(envelope);
+      return true;
+    });
+    return { appFingerprint: appP2P.identity.fingerprint, botFingerprint: gateway.fingerprint };
+  });
+  expect(directRoute.botFingerprint).toBe(fingerprint);
+
   // Attach the live fingerprint to Echo through the product path NovaFather
   // uses, so the app's own bot session (not only this test's import) is updated.
   await screen.getByRole('button', { name: 'Settings' }).click();
-  await screen.getByRole('button', { name: /^Bots/ }).click();
+  await screen.getByTestId('settings-bots-open').click();
   await expect(screen.getByText('Echo Bot')).toBeVisible();
+  await screen.getByRole('button', { name: 'Install bot' }).nth(1).click();
+  await screen.getByRole('button', { name: 'Grant all' }).click();
+  await expect(screen.getByText('Echo Bot').first()).toBeVisible();
   await screen.getByRole('button', { name: 'Open chat' }).first().click();
   const botInput = screen.getByRole('textbox', 'Type a message...');
   await botInput.fill('/setpeer');
@@ -62,6 +94,11 @@ test('gateway bot receives a group message through the encrypted peer session', 
   await screen.getByRole('button', { name: 'Group members' }).click();
   await screen.getByLabel('Member fingerprint').fill(fingerprint);
   await screen.getByRole('button', { name: 'Add member' }).click();
+  const registeredBotPeers = await browser.evaluate(() => {
+    const roster = JSON.parse(localStorage.getItem('nova_bot_group_peers') ?? '{}');
+    return Array.isArray(roster.thailand) ? roster.thailand : [];
+  });
+  expect(registeredBotPeers).toContain(fingerprint);
   await screen.getByRole('button', { name: 'Close' }).first().click();
 
   // The first frame asks the gateway for its prekey bundle; once that lands the
@@ -80,9 +117,18 @@ test('gateway bot receives a group message through the encrypted peer session', 
       if (w.__novaBotReceived.some((frame) => frame.plaintext === 'hello from the group')) break;
       await new Promise((resolve) => setTimeout(resolve, 250));
     }
-    return w.__novaBotReceived;
+    return {
+      received: w.__novaBotReceived,
+      errors: w.__novaBotErrors,
+      groupErrors: (w as Window & { __novaGroupErrors?: string[] }).__novaGroupErrors ?? [],
+      p2pErrors: (w as Window & {
+        __novaP2PErrors?: Array<{ message: string; peerFingerprint?: string }>;
+      }).__novaP2PErrors ?? [],
+    };
   });
-  const hello = received.find((frame) => frame.plaintext === 'hello from the group');
-  expect(Boolean(hello)).toBe(true);
+  const hello = received.received.find((frame) => frame.plaintext === 'hello from the group');
+  if (!hello) {
+    throw new Error(`Gateway did not receive the group message. Diagnostics: ${JSON.stringify(received)}`);
+  }
   expect(hello.senderFingerprint).toBeTruthy();
 });
