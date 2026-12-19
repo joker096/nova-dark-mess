@@ -1,6 +1,6 @@
 import { AppIcon } from './AppIcon';
 import { OnboardingProgress } from './OnboardingProgress';
-import React, { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -94,24 +94,6 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
   const { t, language, changeLanguage, languages } = useLanguage();
   const dialogRef = useFocusTrap<HTMLDivElement>(true);
 
-  // Apply the semantic paint during the commit, before the WebView can capture
-  // the first frame. A passive effect can run after an automation-driven theme
-  // switch, leaving the previous theme's important utility paint in place.
-  useLayoutEffect(() => {
-    const applyThemePaint = () => {
-      const root = dialogRef.current;
-      if (!root) return;
-      root.style.setProperty('background-color', 'var(--nova-canvas)', 'important');
-      root.style.setProperty('color', 'var(--nova-text-primary)', 'important');
-      root.querySelectorAll<HTMLElement>('h1, h2, h3').forEach((heading) => {
-        heading.style.setProperty('color', 'var(--nova-text-primary)', 'important');
-      });
-    };
-    applyThemePaint();
-    const observer = new MutationObserver(applyThemePaint);
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    return () => observer.disconnect();
-  }, [dialogRef]);
   const {
     identity,
     isInitialized,
@@ -525,7 +507,6 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
       aria-modal="true"
       aria-label={t('app.name')}
       className="nova-onboarding-wizard fixed inset-0 z-[100] flex flex-col overflow-y-auto overscroll-contain no-scrollbar safe-area-screen"
-      style={{ backgroundColor: 'var(--nova-canvas)', color: 'var(--nova-text-primary)' }}
       data-testid="onboarding-wizard"
     >
       <div className="w-full max-w-md min-w-0 mx-auto flex-1 flex flex-col px-[20px] pt-[24px] pb-[32px]">
