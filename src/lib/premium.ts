@@ -1,4 +1,3 @@
-import { isRetiredRelayUrl } from './network/relayEndpointPolicy';
 import { apiBasesFromConfig } from './premiumApiConfig';
 
 const PREMIUM_KEY = 'nova_premium_active';
