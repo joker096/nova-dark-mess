@@ -145,7 +145,7 @@ describe('Velvet Monolith canonical design tokens', () => {
   });
 
   it('applies compatibility aliases at theme specificity so legacy theme blocks cannot override presets', () => {
-    expect(css).toContain('html[data-theme="dark"],\nhtml[data-theme="light"] {');
+    expect(css).toContain(':root,\nhtml[data-theme="dark"],\nhtml[data-theme="light"] {');
     expect(css).toContain('--nova-accent-color: var(--nova-accent)');
     expect(css).toContain('--nova-accent-text: var(--nova-accent-bright)');
     expect(css).toContain('--color-primary: var(--nova-accent)');
