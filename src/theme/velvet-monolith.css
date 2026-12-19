@@ -575,6 +575,24 @@ html[data-theme="light"] .vow-modal-backdrop [role="dialog"] {
   box-shadow: 0 0 0 3px var(--nova-focus-ring), var(--vow-field-inset-shadow);
 }
 
+.vow-app-bg {
+  background-color: var(--nova-bg);
+  background-image: var(--nova-bg-ambient);
+}
+@media (hover: hover) and (pointer: fine) {
+  .vow-screen:hover {
+    border-color: color-mix(in srgb, var(--nova-accent) 24%, var(--nova-border));
+  }
+}
+.vow-segmented-btn[aria-pressed="true"],
+.vow-segmented-btn[aria-current="page"] {
+  border-color: color-mix(in srgb, var(--nova-accent) 36%, var(--nova-border));
+}
+.vow-bottom-nav [aria-current="page"],
+.vow-bottom-nav [aria-pressed="true"] {
+  color: var(--nova-accent-bright);
+}
+
 html[data-theme] .vow-read-receipt--read {
   color: var(--nova-status-online);
 }
