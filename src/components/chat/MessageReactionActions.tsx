@@ -65,7 +65,7 @@ export function MessageReactionActions({
             >
               <span className="select-none">{emoji}</span>
               {selected && (
-                <span className="w-1.5 h-1.5 rounded-full bg-[var(--nova-accent-color,#ff4e18)] absolute -bottom-0.5 left-1/2 -translate-x-1/2 shadow-[0_0_6px_var(--nova-accent-color,#ff4e18)]" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--nova-accent-color,#881337)] absolute -bottom-0.5 left-1/2 -translate-x-1/2 shadow-[0_0_6px_var(--nova-accent-color,#881337)]" />
               )}
             </button>
           );
@@ -81,7 +81,7 @@ export function MessageReactionActions({
               event.stopPropagation();
               onReply(message);
             }}
-            className="px-2 py-1 rounded-full bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] text-[var(--nova-text-primary)] flex items-center gap-1 text-[11px] font-semibold transition cursor-pointer shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/40 active:scale-95"
+            className="px-2 py-1 rounded-full bg-[var(--nova-accent-color,#881337)] hover:bg-[var(--nova-accent-color,#9f1239)] text-[var(--nova-on-accent)] flex items-center gap-1 text-[11px] font-semibold transition cursor-pointer shadow-md shadow-[var(--nova-accent-color,#881337)]/40 active:scale-95"
             title={translate('common.reply')}
           >
             <Reply className="w-3.5 h-3.5" />
@@ -96,7 +96,7 @@ export function MessageReactionActions({
             }}
             className={`p-1.5 rounded-full transition cursor-pointer ${
               message.isPinned
-                ? 'text-[var(--nova-accent-color,#ff4e18)] bg-[var(--nova-accent-color,#ff4e18)]/20 hover:bg-[var(--nova-accent-color,#ff4e18)]/30'
+                ? 'text-[var(--nova-accent-color,#881337)] bg-[var(--nova-accent-color,#881337)]/20 hover:bg-[var(--nova-accent-color,#881337)]/30'
                 : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)]'
             }`}
             title={message.isPinned ? 'Unpin message' : 'Pin message'}
@@ -114,7 +114,7 @@ export function MessageReactionActions({
             title={translate('common.copy')}
           >
             {copied ? (
-              <CheckCheck className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)]" />
+              <CheckCheck className="w-3.5 h-3.5 text-[var(--nova-accent-color,#881337)]" />
             ) : (
               <Copy className="w-3.5 h-3.5" />
             )}

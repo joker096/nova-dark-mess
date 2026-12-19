@@ -2,6 +2,12 @@
 
 Защищённый тёмный мессенджер с end-to-end шифрованием, каналами, историями и mesh-сетью.
 
+## Для новых пользователей / Getting started
+
+- [Инструкция на русском](docs/GETTING_STARTED_RU.md)
+- [Getting started in English](docs/GETTING_STARTED.md)
+- В приложении: откройте список чатов и нажмите значок **?** в верхней панели, чтобы повторно пройти краткий тур.
+
 npm run android:release
 
 ## Возможности

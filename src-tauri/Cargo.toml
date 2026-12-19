@@ -25,6 +25,7 @@ tauri = { version = "2.12.5", features = [] }
 tauri-plugin-log = "2"
 tauri-plugin-deep-link = "2.6.3"
 tauri-plugin-notification = "2"
+tauri-plugin-nova-dynamic-type = { path = "plugins/tauri-plugin-nova-dynamic-type" }
 # Native FCM/APNs provider is intentionally not declared: no maintained
 # Tauri push crate is available in this project; do not re-add phantom plugins.
 

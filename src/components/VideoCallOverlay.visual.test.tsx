@@ -93,6 +93,9 @@ describe('VideoCallOverlay visual snapshot', () => {
       />,
     );
     const img = await findAvatar('Katie Rogers');
+    const callDialog = screen.getByRole('dialog');
+    expect(callDialog.getAttribute('aria-modal')).toBe('true');
+    expect(callDialog.contains(document.activeElement)).toBe(true);
     const overlay = findAncestor(img, ['bg-[var(--nova-canvas)]']);
     expect(overlay).toBeTruthy();
     expect(overlay!.className).toContain('animate-in');
@@ -100,12 +103,12 @@ describe('VideoCallOverlay visual snapshot', () => {
     expect(screen.getByText('Katie Rogers')).toBeInTheDocument();
   });
 
-  it('renders connecting state with amber ping dot', () => {
+  it('renders connecting state with burgundy brand ping dot', () => {
     renderWithLanguage(<VideoCallOverlay isOpen onEndCall={onEndCall} contactName="Katie Rogers" />);
     const text = screen.getByText('Connecting...');
     expect(text).toBeTruthy();
     const row = text.parentElement!;
-    const dot = dotWithColor(row, 'bg-[var(--nova-accent-color,#ff4e18)]')!;
+    const dot = dotWithColor(row, 'bg-[var(--nova-accent-color,#881337)]')!;
     expect(dot.className).toContain('animate-ping');
   });
 

@@ -90,7 +90,7 @@ export const StoryComposerModal: React.FC<StoryComposerModalProps> = ({
 
         <div className="space-y-1.5">
           <div className="flex items-center justify-between px-1">
-            <label htmlFor="story-caption" className="text-[11px] font-semibold text-[#868b98]">
+            <label htmlFor="story-caption" className="text-[11px] font-semibold text-[var(--nova-text-muted)]">
               {t('stories.caption')}
             </label>
             <span className="text-[10px] tabular-nums text-[var(--nova-text-primary)]/30">

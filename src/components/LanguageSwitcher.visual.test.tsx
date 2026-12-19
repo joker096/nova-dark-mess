@@ -36,10 +36,11 @@ describe('LanguageSwitcher visual snapshot', () => {
   it('renders trigger button with flag, label and chevron', () => {
     render(<LanguageSwitcher />);
     const btn = screen.getByTitle('Change Language / Змінити мову / Сменить язык');
-    expect(btn.className).toContain('rounded-xl');
+    expect(btn.className).toContain('rounded-lg');
     expect(btn.className).toContain('border');
-    expect(btn.className).toContain('transition-all');
-    expect(btn.className).toContain('backdrop-blur-sm');
+    expect(btn.className).toContain('transition-colors');
+    expect(btn.className).toContain('bg-[var(--nova-field-bg)]');
+    expect(btn.className).toContain('text-[var(--nova-text-primary)]');
     expect(screen.getByText('🇬🇧')).toBeInTheDocument();
     expect(screen.getByText('English')).toBeInTheDocument();
     const chevron = btn.querySelector('svg')!;
@@ -58,9 +59,9 @@ describe('LanguageSwitcher visual snapshot', () => {
     render(<LanguageSwitcher />);
     const btn = screen.getByTitle('Change Language / Змінити мову / Сменить язык');
     fireEvent.click(btn);
-    const dropdown = findByClass(document, 'bg-[#14151d]/98')!;
-    expect(dropdown.className).toContain('shadow-2xl');
-    expect(dropdown.className).toContain('backdrop-blur-xl');
+    const dropdown = findByClass(document, 'bg-[var(--nova-surface)]')!;
+    expect(dropdown.className).toContain('shadow-xl');
+    expect(dropdown.className).toContain('border-[var(--nova-border)]');
     expect(dropdown.className).toContain('animate-in');
     expect(dropdown.textContent).toContain('Language / Мова');
     expect(dropdown.textContent).toContain('English');
@@ -72,7 +73,7 @@ describe('LanguageSwitcher visual snapshot', () => {
     render(<LanguageSwitcher />);
     const btn = screen.getByTitle('Change Language / Змінити мову / Сменить язык');
     fireEvent.click(btn);
-    const dropdown = findByClass(document, 'bg-[#14151d]/98')!;
+    const dropdown = findByClass(document, 'bg-[var(--nova-surface)]')!;
     expect(dropdown.textContent).toContain('🇬🇧');
     expect(dropdown.textContent).toContain('🇷🇺');
     expect(dropdown.textContent).toContain('🇺🇦');
@@ -85,11 +86,11 @@ describe('LanguageSwitcher visual snapshot', () => {
     render(<LanguageSwitcher />);
     const btn = screen.getByTitle('Change Language / Змінити мову / Сменить язык');
     fireEvent.click(btn);
-    const dropdown = findByClass(document, 'bg-[#14151d]/98')!;
+    const dropdown = findByClass(document, 'bg-[var(--nova-surface)]')!;
     const activeBtn = Array.from(dropdown.querySelectorAll('button')).find(
-      (b) => b.className.includes('bg-[var(--nova-accent-color)]/10'),
+      (b) => b.className.includes('bg-[var(--nova-accent-soft)]'),
     )!;
-    expect(activeBtn.className).toContain('text-[var(--nova-accent-color)]');
+    expect(activeBtn.className).toContain('text-[var(--nova-accent-bright)]');
     expect(activeBtn.className).toContain('font-semibold');
     expect(activeBtn.textContent).toContain('English');
     const check = activeBtn.querySelector('svg')!;

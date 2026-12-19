@@ -104,10 +104,17 @@ describe('OnboardingWizard', () => {
   it('starts with a welcome screen and opens the language picker on demand', () => {
     render(<OnboardingWizard onDone={() => {}} />);
     expect(screen.getByTestId('onboarding-welcome')).toBeTruthy();
+    const wizard = screen.getByTestId('onboarding-wizard');
+    expect(wizard).not.toHaveAttribute('data-theme-preserve', 'dark');
+    expect(wizard).toHaveClass('nova-onboarding-wizard');
+    // Root paint is owned by the scoped theme CSS, not competing Tailwind utilities.
+    expect(wizard.className).not.toContain('bg-[var(--nova-canvas)]');
+    expect(wizard.className).not.toContain('text-[var(--nova-text-primary)]');
     const brandIcons = screen.getAllByLabelText('Mess&Anger icon');
     expect(brandIcons).toHaveLength(2);
     for (const icon of brandIcons) {
       expect(icon.querySelector('path')).toHaveAttribute('fill', '#FFFFFF');
+      expect(icon.querySelector('rect')).toHaveAttribute('fill', '#881337');
     }
     expect(screen.getByTestId('onboarding-create')).toBeTruthy();
     expect(screen.getByText('onboarding.createOption')).toBeTruthy();
@@ -116,6 +123,40 @@ describe('OnboardingWizard', () => {
     fireEvent.click(screen.getByRole('button', { name: /English/ }));
     expect(screen.getByTestId('onboarding-language')).toBeTruthy();
     expect(screen.getByText('Русский')).toBeTruthy();
+  });
+
+  it('keeps the welcome actions reachable when Dynamic Type expands the onboarding content', () => {
+    render(<OnboardingWizard onDone={() => {}} />);
+
+    const wizard = screen.getByTestId('onboarding-wizard');
+    const header = screen.getByTestId('onboarding-header');
+    const content = screen.getByTestId('onboarding-content');
+    const brandLockup = screen.getByTestId('onboarding-brand-lockup');
+    const languageButton = screen.getByTestId('onboarding-language-button');
+    const brandMark = screen.getByTestId('onboarding-brand-mark');
+    const brandName = brandLockup.querySelector('span:last-child');
+    const welcomeTitle = screen.getByTestId('onboarding-welcome').querySelector('h1');
+
+    // Dynamic Type remains active, but the welcome brand and hero copy are capped
+    // so the highest accessibility category does not overwhelm the first screen.
+    expect(brandName?.getAttribute('style')).toContain('1.35');
+    expect(languageButton.getAttribute('style')).toContain('1.35');
+    expect(welcomeTitle?.getAttribute('style')).toContain('1.35');
+    expect(screen.getByTestId('onboarding-create').getAttribute('style')).toContain('1.5');
+
+    // The outer wizard must remain the scroll container while its content
+    // keeps its intrinsic height; otherwise maximum accessibility text is clipped.
+    expect(wizard.className).toContain('overflow-y-auto');
+    expect(wizard.className).toContain('overscroll-contain');
+    expect(header.className).toContain('flex-wrap');
+    expect(brandLockup.className).toContain('min-w-0');
+    expect(languageButton.className).toContain('min-w-0');
+    expect(languageButton.className).toContain('max-w-full');
+    expect(content.className).toContain('min-h-max');
+    expect(brandMark.className).toContain('h-[80px]');
+    expect(brandMark.className).toContain('w-[80px]');
+    expect(screen.getByTestId('onboarding-create')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'onboarding.restoreOption' })).toBeTruthy();
   });
 
   it('blocks account creation and restore when the native secure store is unavailable', () => {

@@ -22,7 +22,7 @@ export function ChatsMobileNavigation({ items }: ChatsMobileNavigationProps) {
       <nav
         data-testid="chats-mobile-nav"
         aria-label="Primary navigation"
-        className="nova-glass-nav pointer-events-auto grid w-full max-w-sm grid-cols-5 gap-0.5 p-1"
+        className="nova-chat-mobile-nav nova-glass-nav pointer-events-auto grid w-full max-w-sm grid-cols-5 gap-0.5 p-1"
       >
         {items.map(({ key, label, icon: Icon, active, onClick }) => (
           <button
@@ -34,7 +34,7 @@ export function ChatsMobileNavigation({ items }: ChatsMobileNavigationProps) {
             title={label}
             aria-label={label}
             aria-current={active ? 'page' : undefined}
-            className={`group relative flex h-11 min-w-0 items-center justify-center rounded-[var(--nova-radius-md)] border transition-[background,border-color,color,box-shadow,transform] duration-200 motion-reduce:transition-none cursor-pointer active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-text,var(--nova-accent-color))] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas)] disabled:cursor-not-allowed disabled:opacity-45 ${
+            className={`group relative flex h-[44px] min-h-[44px] min-w-[44px] items-center justify-center rounded-[var(--nova-radius-md)] border transition-[background,border-color,color,box-shadow,transform] duration-200 motion-reduce:transition-none cursor-pointer active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-text,var(--nova-accent-color))] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas)] disabled:cursor-not-allowed disabled:opacity-45 ${
               active
                 ? 'border-transparent bg-transparent text-[var(--nova-accent-text,var(--nova-accent-color))] shadow-none'
                 : 'border-transparent bg-transparent text-[var(--nova-text-muted)] hover:border-[var(--nova-border-subtle)] hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-secondary)]'

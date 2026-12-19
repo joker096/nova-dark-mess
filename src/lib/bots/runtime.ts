@@ -402,7 +402,7 @@ export class BotRuntime {
     private readonly admin?: BotAdminApi,
   ) { }
 
-  /** Replace the UI/transport sink without unloading the bot's registered handlers. */
+  /** Replace the UI/transport sink without unloading registered bot handlers. */
   public setMessageSink(sink: MessageSink): void {
     this.sink = sink;
   }

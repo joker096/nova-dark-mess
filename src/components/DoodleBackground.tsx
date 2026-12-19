@@ -1,5 +1,5 @@
 import React from 'react';
-import { WallpaperId, WALLPAPER_OPTIONS } from '../data/wallpapers';
+import { DEFAULT_WALLPAPER_ID, WallpaperId, WALLPAPER_OPTIONS } from '../data/wallpapers';
 
 interface DoodleBackgroundProps {
   className?: string;
@@ -9,7 +9,7 @@ interface DoodleBackgroundProps {
 
 export const DoodleBackground: React.FC<DoodleBackgroundProps> = ({
   className = '',
-  wallpaperId = 'minimal-noir',
+  wallpaperId = DEFAULT_WALLPAPER_ID,
   intensity = 70,
 }) => {
   const selectedConfig =
@@ -518,7 +518,7 @@ export const DoodleBackground: React.FC<DoodleBackgroundProps> = ({
               <rect x="0" y="0" width="56" height="26" fill="#ef4444" fillOpacity="0.18" />
               <line x1="56" y1="0" x2="56" y2="26" stroke="#ef4444" strokeWidth="1.5" strokeOpacity="0.55" />
               {/* Horizontal ruled lines */}
-              <line x1="0" y1="25" x2="100" y2="25" stroke="#94a3b8" strokeWidth="1" strokeOpacity="0.45" />
+              <line x1="0" y1="25" x2="100" y2="25" stroke="var(--nova-text-muted)" strokeWidth="1" strokeOpacity="0.45" />
             </pattern>
           </defs>
           <rect width="100%" height="100%" fill="url(#notebook-pattern)" />
@@ -539,7 +539,7 @@ export const DoodleBackground: React.FC<DoodleBackgroundProps> = ({
               height="20"
               patternUnits="userSpaceOnUse"
             >
-              <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#64748b" strokeWidth="1" strokeOpacity="0.5" />
+              <path d="M 20 0 L 0 0 0 20" fill="none" stroke="var(--nova-text-secondary)" strokeWidth="1" strokeOpacity="0.5" />
             </pattern>
           </defs>
           <rect width="100%" height="100%" fill="url(#grid-pattern)" />
@@ -547,7 +547,7 @@ export const DoodleBackground: React.FC<DoodleBackgroundProps> = ({
       )}
 
       {/* 4. Protective Edge Vignette & Top/Bottom Gradient Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-b from-[#0b0c10]/35 via-transparent to-[#0b0c10]/60 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[var(--nova-canvas)]/35 via-transparent to-[var(--nova-canvas)]/65 pointer-events-none" />
     </div>
   );
 };

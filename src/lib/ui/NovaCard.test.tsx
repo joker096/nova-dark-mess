@@ -17,7 +17,7 @@ describe('NovaCard', () => {
     expect(card.className).toContain('rounded-2xl');
     expect(card.className).toContain('bg-[var(--bg-surface)]');
     expect(card.className).toContain('border-[var(--border)]');
-    expect(card.className).toContain('p-5');
+    expect(card.className).toContain('p-4');
   });
 
   it('applies elevated variant', () => {
@@ -50,7 +50,7 @@ describe('NovaCard', () => {
   it('applies lg padding', () => {
     const { container } = render(<NovaCard padding="lg">Large</NovaCard>);
     const card = container.firstChild as HTMLElement;
-    expect(card.className).toContain('p-6');
+    expect(card.className).toContain('p-5');
   });
 
   it('applies none padding', () => {

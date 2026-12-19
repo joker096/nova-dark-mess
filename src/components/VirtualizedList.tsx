@@ -38,6 +38,8 @@ export interface VirtualizedListProps<T> {
   /** Key for each item; used to identify rows across renders. */
   getItemKey?: (item: T, index: number) => string;
   renderItem: (item: T, index: number) => React.ReactNode;
+  /** Accessible name for the scrollable list, announced by screen readers. */
+  ariaLabel: string;
   overscan?: number;
   className?: string;
   /**
@@ -66,6 +68,7 @@ export function VirtualizedList<T>({
   height,
   getItemKey,
   renderItem,
+  ariaLabel,
   overscan = 6,
   className,
   containerRef,
@@ -208,6 +211,9 @@ export function VirtualizedList<T>({
         if (containerRef) containerRef.current = node;
       }}
       className={className}
+      role="list"
+      aria-label={ariaLabel}
+      tabIndex={0}
       style={{ overflow: 'auto' }}
       onScroll={handleScroll}
       onClick={onClick}
@@ -226,6 +232,9 @@ export function VirtualizedList<T>({
                   else rowRefs.current.delete(measurementKey);
                 }}
                 className="pb-3"
+                role="listitem"
+                aria-posinset={index + 1}
+                aria-setsize={items.length}
               >
                 {renderItem(item, index)}
               </div>

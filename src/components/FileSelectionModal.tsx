@@ -367,7 +367,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
       case 'pdf':
         return <span className="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-[var(--danger-soft)] text-[var(--danger)] border border-[var(--danger)]/30">PDF</span>;
       case 'doc':
-        return <span className="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-blue-500/20 text-blue-400 border border-blue-500/30">DOC</span>;
+        return <span className="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-[var(--nova-accent-color)]/12 text-[var(--nova-accent-color)] border border-[var(--nova-accent-color)]/30">DOC</span>;
       case 'sheet':
         return <span className="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">XLS</span>;
       case 'zip':

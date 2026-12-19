@@ -27,6 +27,8 @@ describe('ChannelDateScrubber', () => {
     const current = screen.getByRole('gridcell', { name: 'Friday, December 11, 2026' });
     expect(current).toHaveAttribute('aria-selected', 'true');
     expect(current).toHaveAttribute('aria-current', 'date');
+    expect(current).toHaveAttribute('tabindex', '0');
+    expect(screen.getByRole('gridcell', { name: 'Thursday, December 10, 2026' })).toHaveAttribute('tabindex', '-1');
     expect(screen.getByRole('gridcell', { name: 'Saturday, December 12, 2026' })).toBeDisabled();
   });
 
@@ -48,7 +50,9 @@ describe('ChannelDateScrubber', () => {
     expect(onSelectDay).toHaveBeenCalledWith(dayKey(today));
 
     fireEvent.keyDown(current, { key: 'ArrowLeft' });
+    const previous = screen.getByRole('gridcell', { name: 'Thursday, December 10, 2026' });
     expect(onSelectDay).toHaveBeenLastCalledWith(dayKey(yesterday));
+    expect(document.activeElement).toBe(previous);
   });
 
 
@@ -67,6 +71,23 @@ describe('ChannelDateScrubber', () => {
 
     fireEvent.keyDown(screen.getByRole('gridcell', { name: 'Friday, December 11, 2026' }), { key: 'ArrowRight' });
     expect(onSelectDay).not.toHaveBeenCalled();
+  });
+
+  it('keeps exactly one available day in the tab order when the selected day is outside the rendered range', () => {
+    render(
+      <ChannelDateScrubber
+        days={[yesterday, today, tomorrow]}
+        selectedDay={dayKey(new Date(2026, 10, 30))}
+        today={dayKey(today)}
+        language="en-US"
+        postCounts={new Map()}
+        onSelectDay={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole('gridcell', { name: 'Thursday, December 10, 2026' })).toHaveAttribute('tabindex', '0');
+    expect(screen.getByRole('gridcell', { name: 'Friday, December 11, 2026' })).toHaveAttribute('tabindex', '-1');
+    expect(screen.getByRole('gridcell', { name: 'Saturday, December 12, 2026' })).toBeDisabled();
   });
 
   it('forwards its scroll container ref', () => {

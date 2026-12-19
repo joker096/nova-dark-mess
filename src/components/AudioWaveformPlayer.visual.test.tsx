@@ -61,7 +61,7 @@ describe('AudioWaveformPlayer visual snapshot', () => {
   it('applies default bar color to not-played bars', () => {
     const { container } = render(<AudioWaveformPlayer voiceNote={voiceNote} />);
     // last bar is not played (activeBarIndex === 0 initially)
-    expect(barColor(container, 19)).toBe('rgb(43, 45, 56)');
+    expect(barColor(container, 19)).toBe('var(--nova-surface-high)');
   });
 
   it('applies isMe bars in white/22 when not played', () => {

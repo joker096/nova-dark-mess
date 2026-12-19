@@ -3,9 +3,25 @@
 
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { NotificationLevelSelector, PrivacyScopeSelector, SettingsToggleRow } from './SettingsControls';
+import { NotificationLevelSelector, PrivacyScopeSelector, SettingsSectionHeader, SettingsToggleRow } from './SettingsControls';
 
 describe('SettingsControls', () => {
+  it('wraps long section headings instead of widening the Settings content', () => {
+    render(
+      <SettingsSectionHeader
+        icon={<span aria-hidden="true">i</span>}
+        title="Notification settings and social privacy preferences"
+      />,
+    );
+
+    expect(screen.getByTestId('settings-section-header').className).toContain('min-w-0');
+    const title = screen.getByTestId('settings-section-header-title');
+    expect(title.className).toContain('min-w-0');
+    expect(title.className).toContain('flex-1');
+    expect(title.className).toContain('whitespace-normal');
+    expect(title.className).toContain('break-words');
+  });
+
   it('exposes a labelled switch and forwards toggle actions', () => {
     const onToggle = vi.fn();
     render(<SettingsToggleRow label="Read receipts" enabled onToggle={onToggle} />);

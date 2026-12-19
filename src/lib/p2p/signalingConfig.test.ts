@@ -1,0 +1,31 @@
+import { describe, expect, it } from 'vitest';
+import { signalingUrlsFromConfig } from './signalingConfig';
+
+describe('signalingUrlsFromConfig', () => {
+  it('keeps the primary first and deduplicates independent fallbacks', () => {
+    expect(signalingUrlsFromConfig(
+      'https://primary.example/api/signaling',
+      'wss://backup.example/api/signaling, wss://primary.example/api/signaling',
+      'https://ignored.example',
+    )).toEqual([
+      'wss://primary.example/api/signaling',
+      'wss://backup.example/api/signaling',
+    ]);
+  });
+
+  it('derives a secure signaling endpoint from the relay when primary is empty', () => {
+    expect(signalingUrlsFromConfig('', 'wss://backup.example/api/signaling', 'https://relay.example'))
+      .toEqual([
+        'wss://relay.example/api/signaling',
+        'wss://backup.example/api/signaling',
+      ]);
+  });
+
+  it('rejects credentials, unsupported protocols and non-signaling paths', () => {
+    expect(signalingUrlsFromConfig(
+      'https://user:pass@primary.example/api/signaling',
+      'ftp://bad.example/api/signaling, wss://good.example/other',
+      '',
+    )).toEqual([]);
+  });
+});

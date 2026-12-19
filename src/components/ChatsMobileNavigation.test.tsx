@@ -47,6 +47,7 @@ describe('ChatsMobileNavigation', () => {
 
     for (const label of ['Chats', 'Channel', 'Folders', 'Bots', 'Settings']) {
       const button = screen.getByRole('button', { name: label });
+      expect(button).toHaveClass('h-[44px]', 'min-h-[44px]', 'min-w-[44px]');
       expect(button.textContent?.trim()).toBe('');
       expect(button.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
       expect(button).toHaveAttribute('title', label);

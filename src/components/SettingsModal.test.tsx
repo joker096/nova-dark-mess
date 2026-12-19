@@ -93,6 +93,7 @@ describe('SettingsModal', () => {
     vi.clearAllMocks();
     localStorage.clear();
     document.documentElement.removeAttribute('data-theme');
+    document.documentElement.removeAttribute('data-preset');
     document.documentElement.style.fontSize = '';
     document.documentElement.style.colorScheme = '';
     document.documentElement.style.removeProperty('--nova-accent-color');
@@ -122,6 +123,51 @@ describe('SettingsModal', () => {
     const closeButton = screen.getByRole('button', { name: 'common.close' });
     expect(closeButton.className).toContain('min-w-11');
     expect(closeButton.className).toContain('min-h-11');
+  });
+
+  it('keeps compact appearance and language controls at the standard touch height', () => {
+    renderSettings();
+    const themeButtons = screen.getByText('settings.theme').parentElement?.querySelectorAll('button') ?? [];
+    expect(themeButtons.length).toBe(3);
+    themeButtons.forEach((button) => {
+      expect(button.className).toContain('min-h-11');
+      expect(button.className).toContain('flex-col');
+      expect(button.className).toContain('min-w-0');
+    });
+    const fontButtons = screen.getByTestId('settings-font-size-presets').querySelectorAll('button');
+    expect(fontButtons.length).toBeGreaterThan(0);
+    fontButtons.forEach((button) => expect(button.className).toContain('min-h-11'));
+    const privacySelectors = screen.getAllByTestId('privacy-scope-selector');
+    expect(privacySelectors).toHaveLength(5);
+    privacySelectors.forEach((selector) => {
+      const buttons = selector.querySelectorAll('button');
+      expect(buttons).toHaveLength(3);
+      buttons.forEach((button) => {
+        expect(button.className).toContain('whitespace-normal');
+        expect(button.className).toContain('break-words');
+        expect(button.className).toContain('min-w-0');
+        expect(button.className).toContain('min-h-11');
+      });
+    });
+    const notificationSelectors = screen.getAllByTestId('notification-level-selector');
+    expect(notificationSelectors).toHaveLength(4);
+    notificationSelectors.forEach((selector) => {
+      const buttons = selector.querySelectorAll('button');
+      expect(buttons).toHaveLength(3);
+      buttons.forEach((button) => {
+        expect(button.className).toContain('whitespace-normal');
+        expect(button.className).toContain('break-words');
+        expect(button.className).toContain('min-w-0');
+        expect(button.className).toContain('min-h-11');
+      });
+    });
+    const handButtons = screen.getByRole('radiogroup', { name: 'settings.fabSide' }).querySelectorAll('button');
+    expect(handButtons).toHaveLength(2);
+    handButtons.forEach((button) => expect(button.className).toContain('min-h-11'));
+    const languageButton = screen.getByTitle('Change Language / Змінити мову / Сменить язык');
+    expect(languageButton.className).toContain('min-h-11');
+    const activationButton = screen.getByTestId('premium-license-activation').querySelector('button');
+    expect(activationButton?.className).toContain('min-h-11');
   });
 
   it('can open after mounting closed without changing the hook order', () => {
@@ -161,6 +207,132 @@ describe('SettingsModal', () => {
     expect(screen.getByText('Movie Catalog 🎬')).toBeTruthy();
   });
 
+  it('traps focus in the bot registry and closes only the nested dialog on Escape', async () => {
+    const session = {
+      ensureReady: vi.fn(async () => {}),
+      listBots: vi.fn(() => []),
+    };
+
+    render(
+      <SettingsModal
+        isOpen
+        onClose={vi.fn()}
+        getBotSession={() => session as never}
+        openBotsOnOpen
+      />,
+    );
+
+    await waitFor(() => expect(screen.getByRole('dialog', { name: 'bot.title' })).toBeTruthy());
+    const registry = screen.getByRole('dialog', { name: 'bot.title' });
+    await waitFor(() => expect(registry.contains(document.activeElement)).toBe(true));
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    expect(screen.queryByRole('dialog', { name: 'bot.title' })).toBeNull();
+    expect(screen.getByTestId('settings-dialog')).toBeTruthy();
+    expect(screen.getByTestId('settings-dialog').contains(document.activeElement)).toBe(true);
+  });
+
+  it('closes the nested bot consent dialog on Escape and returns focus to the registry', async () => {
+    const session = {
+      ensureReady: vi.fn(async () => {}),
+      listBots: vi.fn(() => []),
+    };
+
+    render(
+      <SettingsModal
+        isOpen
+        onClose={vi.fn()}
+        getBotSession={() => session as never}
+        pendingBotInstall={{ id: 'movie_catalog' }}
+      />,
+    );
+
+    await waitFor(() => expect(screen.getByRole('dialog', { name: 'bot.install' })).toBeTruthy());
+    const consent = screen.getByRole('dialog', { name: 'bot.install' });
+    await waitFor(() => expect(consent.contains(document.activeElement)).toBe(true));
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    expect(screen.queryByRole('dialog', { name: 'bot.install' })).toBeNull();
+    const registry = screen.getByRole('dialog', { name: 'bot.title' });
+    expect(registry.contains(document.activeElement)).toBe(true);
+  });
+
+  it('traps focus in the recovery phrase dialog and returns focus to its Settings trigger', () => {
+    securityMock.identity = { mnemonic: 'alpha beta gamma' };
+    renderSettings();
+
+    const trigger = screen.getByRole('button', { name: /settings\.showSeedPhrase/ });
+    trigger.focus();
+    fireEvent.click(trigger);
+
+    const dialog = screen.getByRole('dialog', { name: 'settings.showSeedPhrase' });
+    expect(dialog.getAttribute('aria-modal')).toBe('true');
+    expect(dialog.contains(document.activeElement)).toBe(true);
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    expect(screen.queryByRole('dialog', { name: 'settings.showSeedPhrase' })).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it('traps focus in the blocked users dialog and returns focus to its Settings trigger', () => {
+    renderSettings();
+
+    const trigger = screen.getByRole('button', { name: 'settings.blockedUsers' });
+    trigger.focus();
+    fireEvent.click(trigger);
+
+    const dialog = screen.getByRole('dialog', { name: 'settings.blockedUsers' });
+    expect(dialog.getAttribute('aria-modal')).toBe('true');
+    expect(dialog.contains(document.activeElement)).toBe(true);
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    expect(screen.queryByRole('dialog', { name: 'settings.blockedUsers' })).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it('traps focus in the developer registry and local manifest import dialogs', async () => {
+    const session = {
+      ensureReady: vi.fn(async () => {}),
+      listBots: vi.fn(() => []),
+    };
+
+    render(
+      <SettingsModal
+        isOpen
+        onClose={vi.fn()}
+        getBotSession={() => session as never}
+        openBotsOnOpen
+      />,
+    );
+
+    const registry = await screen.findByRole('dialog', { name: 'bot.title' });
+    const createLocal = screen.getByRole('button', { name: 'bot.createLocal' });
+    createLocal.focus();
+    fireEvent.click(createLocal);
+
+    const developerDialog = screen.getByRole('dialog', { name: 'bot.devRegistryTitle' });
+    expect(developerDialog.getAttribute('aria-modal')).toBe('true');
+    expect(developerDialog.contains(document.activeElement)).toBe(true);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog', { name: 'bot.devRegistryTitle' })).toBeNull();
+    expect(registry.contains(document.activeElement)).toBe(true);
+
+    const installFromFile = screen.getByRole('button', { name: 'bot.installFile' });
+    installFromFile.focus();
+    fireEvent.click(installFromFile);
+
+    const importDialog = screen.getByRole('dialog', { name: 'bot.installFileTitle' });
+    expect(importDialog.getAttribute('aria-modal')).toBe('true');
+    expect(importDialog.contains(document.activeElement)).toBe(true);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog', { name: 'bot.installFileTitle' })).toBeNull();
+    expect(registry.contains(document.activeElement)).toBe(true);
+  });
+
   it('opens the built-in bot permission consent from a Movie Catalog deep link', async () => {
     const session = {
       ensureReady: vi.fn(async () => {}),
@@ -188,12 +360,20 @@ describe('SettingsModal', () => {
     for (const permission of ['read_messages', 'send_messages', 'inline_keyboard', 'media']) {
       expect(screen.getByRole('switch', { name: permission })).toHaveAttribute('aria-checked', 'false');
     }
+
     // An empty consent set cannot be confirmed or installed.
     fireEvent.click(confirmButton);
     expect(session.installBot).not.toHaveBeenCalled();
 
-    // Explicitly grant one permission; the other requested permissions remain off.
-    fireEvent.click(screen.getByRole('switch', { name: 'read_messages' }));
+    // Updating the permission selection must not move keyboard focus away
+    // from the control the user is operating.
+    const readMessagesSwitch = screen.getByRole('switch', { name: 'read_messages' });
+    readMessagesSwitch.focus();
+    fireEvent.click(readMessagesSwitch);
+    expect(document.activeElement).toBe(readMessagesSwitch);
+    expect(readMessagesSwitch).toHaveAttribute('aria-checked', 'true');
+
+    // The permission was explicitly granted above; the other requested permissions remain off.
     expect(screen.getByRole('switch', { name: 'read_messages' })).toHaveAttribute('aria-checked', 'true');
     for (const permission of ['send_messages', 'inline_keyboard', 'media']) {
       expect(screen.getByRole('switch', { name: permission })).toHaveAttribute('aria-checked', 'false');
@@ -292,7 +472,8 @@ describe('SettingsModal', () => {
     expect(localStorage.getItem('nova_app_theme')).toBe('light');
     expect(document.documentElement.getAttribute('data-theme')).toBe('light');
     expect(document.documentElement.style.colorScheme).toBe('light');
-    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#682238');
+    expect(document.documentElement.dataset.preset).toBe('crimson');
+    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('');
     expect(document.body.style.backgroundColor).toBe('var(--nova-canvas)');
   });
 
@@ -312,6 +493,62 @@ describe('SettingsModal', () => {
     expect(document.documentElement.style.fontSize).toBe('14px');
     const saved = JSON.parse(localStorage.getItem('nova_messenger_settings') || '{}');
     expect(saved.fontSize).toBe('small');
+  });
+
+  it('persists the adjustable text scale and applies it to the app root', () => {
+    renderSettings();
+    const slider = screen.getByRole('slider', { name: 'settings.fontSize' });
+
+    expect(slider).toHaveValue('100');
+    expect(slider).toHaveAttribute('min', '85');
+    expect(slider).toHaveAttribute('max', '150');
+    expect(slider).toHaveAttribute('step', '5');
+    fireEvent.change(slider, { target: { value: '125' } });
+
+    expect(localStorage.getItem('nova_font_scale')).toBe('125');
+    expect(document.documentElement.style.fontSize).toBe('20px');
+    expect(document.documentElement.style.getPropertyValue('--nova-font-scale')).toBe('1.25');
+    expect(screen.getByTestId('settings-font-scale-value')).toHaveTextContent('125%');
+  });
+
+  it('keeps appearance controls within the settings scroll width', () => {
+    renderSettings();
+
+    const scrollContent = screen.getByTestId('settings-scroll-content');
+    expect(scrollContent.className).toContain('min-w-0');
+    expect(scrollContent.className).toContain('overflow-x-hidden');
+
+    const themeOptions = screen.getByTestId('settings-theme-options');
+    const themeButtons = themeOptions.querySelectorAll('button');
+    expect(themeButtons).toHaveLength(3);
+    themeButtons.forEach((button) => expect(button.className).toContain('min-w-0'));
+  });
+
+  it('wraps chat color option labels inside each color button on narrow layouts', () => {
+    renderSettings();
+
+    const optionsGrid = screen.getByTestId('settings-chat-color-options');
+    expect(optionsGrid.className).toContain('grid-cols-2');
+    expect(optionsGrid.className).toContain('sm:grid-cols-4');
+
+    const options = screen.getAllByTestId('settings-chat-color-option');
+    expect(options).toHaveLength(4);
+    options.forEach((option) => {
+      const label = option.querySelector('[data-testid="settings-chat-color-option-label"]');
+      expect(label).not.toBeNull();
+      expect(label?.className).toContain('w-full');
+      expect(label?.className).toContain('whitespace-normal');
+      expect(label?.className).toContain('break-words');
+    });
+  });
+
+  it('restores the saved adjustable text scale when Settings opens', () => {
+    localStorage.setItem('nova_font_scale', '140');
+    renderSettings();
+
+    expect(screen.getByRole('slider', { name: 'settings.fontSize' })).toHaveValue('140');
+    expect(screen.getByTestId('settings-font-scale-value')).toHaveTextContent('140%');
+    expect(document.documentElement.style.fontSize).toBe('22.4px');
   });
 
   it('opens the analytics dashboard from settings and closes the modal', () => {
@@ -355,7 +592,8 @@ describe('SettingsModal', () => {
 
     expect(premiumMock.checkout).not.toHaveBeenCalled();
     expect(localStorage.getItem('nova_chat_theme')).toBe('emerald');
-    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe(ACCENT_COLORS.emerald);
+    expect(document.documentElement.dataset.preset).toBe('emerald');
+    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('');
   });
 
   it('always allows selecting the default theme', () => {

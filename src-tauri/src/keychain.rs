@@ -83,12 +83,12 @@ pub fn init_android(vm: jni::JavaVM, context: jni::objects::GlobalRef) {
     imp::init_android(vm, context);
 }
 
-/// Android backend: a hardware-backed AES-256 key is generated inside
-/// AndroidKeyStore (the key material never leaves the TEE), and the secret
-/// value is stored only as an AES/GCM ciphertext in the app's private
-/// files directory. The Keystore itself is not used to hold arbitrary
-/// secrets — `setEntry` with a `SecretKeySpec` fails in practice — so the
-/// key wraps, the blob stores.
+/// Android backend: AndroidKeyStore manages a non-exportable AES-256 key, and
+/// the secret value is stored only as AES/GCM ciphertext in the app's private
+/// files directory. The Android provider may use a TEE, StrongBox or a
+/// software-backed implementation depending on the device; this code does not
+/// request StrongBox or verify `KeyInfo`/attestation, so it does not claim a
+/// particular hardware security level. The key wraps, the blob stores.
 #[cfg(target_os = "android")]
 mod imp {
     use jni::objects::{GlobalRef, JByteArray, JObject, JValue};
@@ -197,9 +197,10 @@ mod imp {
         Ok(PathBuf::from(path_str).join("keystore").join(format!("{safe}.bin")))
     }
 
-    /// Fetch — or lazily generate — the hardware-backed AES-256 key for the
-    /// account alias. The generated key never leaves the TEE: only encrypt and
-    /// decrypt operations are permitted, and only in GCM mode.
+    /// Fetch — or lazily generate — the non-exportable AES-256 key for the
+    /// account alias. The key is used only for encrypt/decrypt in GCM mode.
+    /// AndroidKeyStore's actual TEE/StrongBox/software backing depends on the
+    /// device and is not attested by this implementation.
     fn keystore_aes_key<'local>(
         env: &mut JNIEnv<'local>,
         account: &str,
@@ -468,9 +469,15 @@ mod imp {
 
     pub fn remove(account: &str) -> Result<(), String> {
         let mut env = env()?;
-        // Drop the blob first; a failure here must not leave plaintext material.
+        // Remove the ciphertext before deleting its wrapping key. Treat IO
+        // failures as failures rather than reporting a successful erase while
+        // leaving an orphaned blob behind.
         let path = blob_path(&mut env, account)?;
-        let _ = std::fs::remove_file(&path);
+        match std::fs::remove_file(&path) {
+            Ok(()) => {}
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => {}
+            Err(err) => return Err(format!("keychain blob delete failed: {err}")),
+        }
         // Also delete the keystore alias so stale hardware keys do not accumulate.
         let ks = load_keystore(&mut env)?;
         let j_alias: JObject = new_jstring(&mut env, account)?.into();

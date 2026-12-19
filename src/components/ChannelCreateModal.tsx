@@ -74,6 +74,7 @@ export const ChannelCreateModal: React.FC<ChannelCreateModalProps> = ({
           </label>
           <input
             id="channel-name"
+            data-testid="channel-create-name"
             value={name}
             maxLength={64}
             onChange={(event) => {
@@ -81,7 +82,7 @@ export const ChannelCreateModal: React.FC<ChannelCreateModalProps> = ({
               setError(null);
             }}
             placeholder={t('channel.channelNamePlaceholder')}
-            className="w-full rounded-xl border border-[var(--nova-border-color)] bg-[var(--nova-surface)] px-3 py-2 text-xs text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] transition focus:border-[var(--nova-accent-color)]/60 focus:outline-none"
+            className="min-h-11 w-full rounded-xl border border-[var(--nova-border-color)] bg-[var(--nova-surface)] px-3 py-2 text-xs text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] transition focus:border-[var(--nova-accent-color)]/60 focus:outline-none"
           />
         </div>
 
@@ -91,12 +92,13 @@ export const ChannelCreateModal: React.FC<ChannelCreateModalProps> = ({
           </label>
           <textarea
             id="channel-description"
+            data-testid="channel-create-description"
             value={description}
             maxLength={180}
             onChange={(event) => setDescription(event.target.value)}
             placeholder={t('channel.channelDescriptionPlaceholder')}
             rows={2}
-            className="w-full resize-none rounded-xl border border-[var(--nova-border-color)] bg-[var(--nova-surface)] px-3 py-2 text-xs text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] transition focus:border-[var(--nova-accent-color)]/60 focus:outline-none"
+            className="min-h-20 w-full resize-none rounded-xl border border-[var(--nova-border-color)] bg-[var(--nova-surface)] px-3 py-2 text-xs text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] transition focus:border-[var(--nova-accent-color)]/60 focus:outline-none"
           />
         </div>
 
@@ -107,9 +109,10 @@ export const ChannelCreateModal: React.FC<ChannelCreateModalProps> = ({
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
+              data-testid="channel-create-public"
               onClick={() => setVisibility('public')}
               aria-pressed={visibility === 'public'}
-              className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-left transition cursor-pointer ${
+              className={`flex min-h-11 items-center gap-2 rounded-xl border px-3 py-2.5 text-left transition cursor-pointer ${
                 visibility === 'public'
                   ? 'border-[var(--nova-accent-color)]/60 bg-[var(--nova-accent-color)]/10 text-[var(--nova-text-primary)]'
                   : 'border-[var(--nova-border-color)] bg-[var(--nova-surface)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
@@ -120,9 +123,10 @@ export const ChannelCreateModal: React.FC<ChannelCreateModalProps> = ({
             </button>
             <button
               type="button"
+              data-testid="channel-create-private"
               onClick={() => setVisibility('private')}
               aria-pressed={visibility === 'private'}
-              className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-left transition cursor-pointer ${
+              className={`flex min-h-11 items-center gap-2 rounded-xl border px-3 py-2.5 text-left transition cursor-pointer ${
                 visibility === 'private'
                   ? 'border-[var(--nova-accent-color)]/60 bg-[var(--nova-accent-color)]/10 text-[var(--nova-text-primary)]'
                   : 'border-[var(--nova-border-color)] bg-[var(--nova-surface)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
@@ -162,17 +166,19 @@ export const ChannelCreateModal: React.FC<ChannelCreateModalProps> = ({
         <div className="flex items-center gap-2 pt-1">
           <button
             type="button"
+            data-testid="channel-create-submit"
             onClick={handleSubmit}
             disabled={!canSubmit}
-            className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[var(--nova-accent-color)] py-2.5 text-xs font-semibold text-[var(--fixed-white-100)] shadow-lg shadow-[var(--nova-accent-color)]/25 transition hover:brightness-110 active:scale-95 disabled:pointer-events-none disabled:opacity-40"
+            className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[var(--nova-accent-color)] py-2.5 text-xs font-semibold text-[var(--fixed-white-100)] shadow-lg shadow-[var(--nova-accent-color)]/25 transition hover:brightness-110 active:scale-95 disabled:pointer-events-none disabled:opacity-40"
           >
             <Plus className="h-3.5 w-3.5" />
             {t('channel.create')}
           </button>
           <button
             type="button"
+            data-testid="channel-create-cancel"
             onClick={onClose}
-            className="rounded-xl bg-[var(--nova-surface)] px-4 py-2.5 text-xs font-semibold text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-surface-high)] hover:text-[var(--nova-text-primary)]"
+            className="min-h-11 rounded-xl bg-[var(--nova-surface)] px-4 py-2.5 text-xs font-semibold text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-surface-high)] hover:text-[var(--nova-text-primary)]"
           >
             {t('common.cancel')}
           </button>

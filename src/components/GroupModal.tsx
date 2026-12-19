@@ -106,7 +106,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
   existingGroup,
 }) => {
   const { t } = useLanguage();
-  const dialogRef = useFocusTrap<HTMLDivElement>(isOpen);
+  const dialogRef = useFocusTrap<HTMLDivElement>(isOpen, onClose);
   const { encryptAndSendMessage, identity } = useSecurity();
   const { account } = useAccount();
 
@@ -287,16 +287,19 @@ export const GroupModal: React.FC<GroupModalProps> = ({
 
   return (
     <div
-      ref={dialogRef}
       onClick={() => onClose()}
       className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
     >
       <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="group-modal-title"
         onClick={(e) => e.stopPropagation()}
         className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-3xl p-5 max-w-2xl w-full max-h-[90vh] shadow-2xl animate-in slide-in-from-bottom-2"
       >
         <div className="flex items-center justify-between">
-          <h3 className="font-bold text-lg text-[var(--nova-text-primary)]">
+          <h3 id="group-modal-title" className="font-bold text-lg text-[var(--nova-text-primary)]">
             {existingGroup ? 'Group Settings' : 'Create Group'}
           </h3>
           <button
