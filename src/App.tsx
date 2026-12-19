@@ -21,7 +21,7 @@ import { LazyMedia } from './components/LazyMedia';
 import { JoinRequestNotice, type JoinRequestNoticeData } from './components/JoinRequestNotice';
 import { PinLockScreen } from './components/PinLockScreen';
 import { SanctionGate } from './components/SanctionGate';
-import { EncryptedBotStorage, NOVA_BOTS } from './lib/bots/runtime';
+import { EncryptedBotStorage } from './lib/bots/runtime';
 import { dbInstance } from './lib/storage/db';
 import { botSession } from './lib/bots/session';
 import { ThreadSidebar } from './components/ThreadSidebar';
@@ -170,7 +170,7 @@ export default function App() {
   // Bots track (docs/bots-roadmap.md §B2): one session per app lifetime.
   // With VITE_NOVA_BOTS=false the UI never receives a session, so the feature
   // is absent rather than merely inert.
-  const botsEnabled = NOVA_BOTS;
+  const botsEnabled = (import.meta.env.VITE_NOVA_BOTS ?? 'true') !== 'false';
   const botSessionRef = useRef<typeof botSession | null>(null);
   const getBotSession = useCallback(() => {
     if (!botSessionRef.current) botSessionRef.current = botSession;
