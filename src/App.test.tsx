@@ -57,8 +57,10 @@ function MockChatsScreen(
   const handle = useRef({ openFolderModal: vi.fn() }).current;
   useImperativeHandle(ref, () => handle, [handle]);
   useEffect(() => {
-    capturedRef.current = handle;
-  }, [handle]);
+    // Only the desktop ChatsScreen owns foldersRef. The mobile responsive
+    // surface is a second instance without a ref and must not replace it.
+    if (ref) capturedRef.current = handle;
+  }, [handle, ref]);
   return <div data-testid="chats-screen" />;
 }
 vi.mock('./components/ChatsScreen', () => ({ ChatsScreen: forwardRef(MockChatsScreen) }));
