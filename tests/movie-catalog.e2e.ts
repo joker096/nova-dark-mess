@@ -11,6 +11,9 @@ test('discover Movie Catalog from primary navigation, install with consent, and 
   await app.open('/');
 
   await screen.getByRole('button', { name: 'Bots' }).click();
+  // Lazy-loaded bot directory can briefly show its loading shell; wait for
+  // the actual Movie Catalog card before selecting the visible screen root.
+  await expect(screen.getByText('Movie Catalog')).toBeVisible();
   const visibleDirectoryIndex = await browser.evaluate(() => {
     const candidates = Array.from(document.querySelectorAll('[data-testid="bots-directory-screen"]'));
     return candidates.findIndex((element) => {
@@ -21,8 +24,6 @@ test('discover Movie Catalog from primary navigation, install with consent, and 
   });
   expect(visibleDirectoryIndex).toBeGreaterThanOrEqual(0);
   await expect(screen.getByTestId('bots-directory-screen').nth(visibleDirectoryIndex)).toBeVisible();
-  await expect(screen.getByText('Movie Catalog')).toBeVisible();
-
   await screen.getByTestId('movie-catalog-install').click();
   await expect(screen.getByTestId('bot-install-consent')).toBeVisible();
   await expect(screen.getByRole('switch', { name: 'Read messages' })).toHaveAttribute('aria-checked', 'true');

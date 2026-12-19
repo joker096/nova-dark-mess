@@ -39,6 +39,35 @@ test('gateway bot receives a group message through the encrypted peer session', 
     return gateway.fingerprint;
   });
 
+  // The local MeshRelay bus intentionally does not accept unicast delivery
+  // without a direct peer route. Pair the app and gateway relay endpoints here
+  // so this E2E exercises the encrypted ratchet/session path, not a fake
+  // BroadcastChannel unicast shortcut.
+  const directRoute = await browser.evaluate(async () => {
+    const deadline = Date.now() + 5000;
+    const w = window as Window & {
+      __novaP2PManager?: { identity: { fingerprint: string }; relay: any };
+      __novaBotGateway?: { fingerprint: string; p2p: { relay: any } };
+    };
+    while (!w.__novaP2PManager && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    const appP2P = w.__novaP2PManager;
+    const gateway = w.__novaBotGateway;
+    if (!appP2P || !gateway) throw new Error('App P2P manager or BotGateway was not initialized');
+    const botP2P = gateway.p2p;
+    appP2P.relay.addDirectPeer(gateway.fingerprint, (envelope: unknown) => {
+      botP2P.relay.receive(envelope);
+      return true;
+    });
+    botP2P.relay.addDirectPeer(appP2P.identity.fingerprint, (envelope: unknown) => {
+      appP2P.relay.receive(envelope);
+      return true;
+    });
+    return { appFingerprint: appP2P.identity.fingerprint, botFingerprint: gateway.fingerprint };
+  });
+  expect(directRoute.botFingerprint).toBe(fingerprint);
+
   // Attach the live fingerprint to Echo through the product path NovaFather
   // uses, so the app's own bot session (not only this test's import) is updated.
   await screen.getByRole('button', { name: 'Settings' }).click();

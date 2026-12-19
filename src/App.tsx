@@ -469,6 +469,10 @@ export default function App() {
         window.removeEventListener('online', handleP2POnline);
       };
       setP2PManager(manager);
+      if (import.meta.env.DEV && typeof window !== 'undefined') {
+        const debugWindow = window as Window & { __novaP2PManager?: P2PManager };
+        debugWindow.__novaP2PManager = manager;
+      }
     };
     void start().catch((error) => {
       if (!cancelled) console.warn('[P2P] Startup failed:', error);
@@ -481,6 +485,10 @@ export default function App() {
     });
     return () => {
       cancelled = true;
+      if (import.meta.env.DEV && typeof window !== 'undefined') {
+        const debugWindow = window as Window & { __novaP2PManager?: P2PManager };
+        if (debugWindow.__novaP2PManager === manager) delete debugWindow.__novaP2PManager;
+      }
       manager?.close();
       void transportManager?.disconnect();
       unsubscribeCallInvite();
