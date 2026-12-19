@@ -227,13 +227,13 @@ describe('App - desktop navigation rail', () => {
 
   it('renders a Folders button in the desktop rail', async () => {
     render(<App />);
-    const foldersBtns = await screen.findAllByRole('button', { name: 'folders' });
-    expect(foldersBtns.length).toBeGreaterThanOrEqual(1);
+    const foldersBtn = await screen.findByTestId('desktop-open-folders');
+    expect(foldersBtn).toHaveAttribute('title', 'folders');
   });
 
   it('desktop Folders button opens folder modal via ref, not settings', async () => {
     render(<App />);
-    const foldersBtn = screen.getAllByRole('button', { name: 'folders' })[0];
+    const foldersBtn = await screen.findByTestId('desktop-open-folders');
     fireEvent.click(foldersBtn);
     expect(capturedRef.current?.openFolderModal).toBeTruthy();
     expect(capturedRef.current?.openFolderModal).toHaveBeenCalledTimes(1);
@@ -320,7 +320,7 @@ describe('App - desktop navigation rail', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'common.channels' }));
 
-    fireEvent.click(screen.getAllByRole('button', { name: 'folders' })[0]);
+    fireEvent.click(screen.getByTestId('desktop-open-folders'));
     expect(capturedRef.current?.openFolderModal).toHaveBeenCalledTimes(1);
   });
 

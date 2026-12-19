@@ -1342,6 +1342,7 @@ export default function App() {
           <button
             onClick={() => foldersRef.current?.openFolderModal()}
             className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-2)]`}
+            data-testid="desktop-open-folders"
             title={t('folders')}
           >
             <Folder className="w-5 h-5" />
