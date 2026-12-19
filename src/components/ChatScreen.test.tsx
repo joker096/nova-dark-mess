@@ -342,7 +342,7 @@ describe('ChatScreen - message rendering', () => {
     fireEvent.click(within(bubble).getByTitle('Reply to message'));
 
     expect(bubble.className).not.toContain('ring-2');
-    expect(bubble.className).toContain('shadow-[0_0_18px_rgba(49,139,185,0.24)]');
+    expect(bubble.className).toContain('shadow-[0_0_18px_color-mix(in_srgb,var(--nova-accent-color,#881337)_24%,transparent)]');
     expect(screen.getByPlaceholderText('chat.replyingToName')).toBeTruthy();
   });
 });

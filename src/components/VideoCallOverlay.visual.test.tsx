@@ -103,12 +103,12 @@ describe('VideoCallOverlay visual snapshot', () => {
     expect(screen.getByText('Katie Rogers')).toBeInTheDocument();
   });
 
-  it('renders connecting state with amber ping dot', () => {
+  it('renders connecting state with burgundy brand ping dot', () => {
     renderWithLanguage(<VideoCallOverlay isOpen onEndCall={onEndCall} contactName="Katie Rogers" />);
     const text = screen.getByText('Connecting...');
     expect(text).toBeTruthy();
     const row = text.parentElement!;
-    const dot = dotWithColor(row, 'bg-[var(--nova-accent-color,#318bb9)]')!;
+    const dot = dotWithColor(row, 'bg-[var(--nova-accent-color,#881337)]')!;
     expect(dot.className).toContain('animate-ping');
   });
 
