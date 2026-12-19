@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 
-const css = readFileSync(new URL('./vow-design-system.css', import.meta.url), 'utf8');
+const css = readFileSync(resolve(process.cwd(), 'src/styles/vow-design-system.css'), 'utf8');
 
 describe('Vow-compatible design system stylesheet', () => {
   it('reads the complete stylesheet from disk', () => {
