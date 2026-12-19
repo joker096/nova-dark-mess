@@ -32,8 +32,8 @@ export const PollBubble: React.FC<PollBubbleProps> = ({
   return (
     <div className="w-full min-w-[270px] max-w-md select-none">
       {/* Header Badges */}
-      <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-[var(--fixed-white-10)] text-[11px]">
-        <div className="flex items-center gap-1.5 font-semibold text-[var(--nova-accent-color,#318bb9)]">
+      <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-[var(--nova-border-subtle)] text-[11px]">
+        <div className="flex items-center gap-1.5 font-semibold text-[var(--nova-accent-color,#9f1239)]">
           {poll.isQuiz ? (
             <HelpCircle className="w-3.5 h-3.5 text-amber-400" />
           ) : (
@@ -48,14 +48,14 @@ export const PollBubble: React.FC<PollBubbleProps> = ({
           </span>
         </div>
         {poll.allowsMultiple && (
-          <span className="text-[10px] px-2 py-0.5 rounded-full bg-[var(--fixed-white-10)] text-[var(--fixed-white-70)]">
+          <span className="text-[10px] px-2 py-0.5 rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)]">
             {t('poll.multipleAnswers', 'Multiple answers')}
           </span>
         )}
       </div>
 
       {/* Question */}
-      <h4 className="text-[14px] font-semibold text-[var(--fixed-white-100)] leading-snug mb-3">
+      <h4 className="text-[14px] font-semibold text-[var(--nova-text-primary)] leading-snug mb-3">
         {poll.question}
       </h4>
 
@@ -68,8 +68,8 @@ export const PollBubble: React.FC<PollBubbleProps> = ({
           const isCorrect = poll.isQuiz && option.id === poll.correctOptionId;
           const isWrong = poll.isQuiz && hasVoted && isSelected && !isCorrect;
 
-          let optionStyle = 'border-[var(--fixed-white-10)] bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-10)] text-[var(--fixed-white-100)]';
-          let fillStyle = 'bg-[var(--fixed-white-15)]';
+          let optionStyle = 'border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)]';
+          let fillStyle = 'bg-[var(--nova-overlay-strong)]';
 
           if (hasVoted) {
             if (poll.isQuiz) {
@@ -80,13 +80,13 @@ export const PollBubble: React.FC<PollBubbleProps> = ({
                 optionStyle = 'border-[var(--danger)]/55 bg-[var(--danger-soft)] text-[var(--danger)]';
                 fillStyle = 'bg-[var(--danger)]/20';
               } else {
-                optionStyle = 'border-[var(--fixed-white-5)] bg-[var(--fixed-white-2)] text-[var(--fixed-white-70)]';
-                fillStyle = 'bg-[var(--fixed-white-10)]';
+                optionStyle = 'border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)]';
+                fillStyle = 'bg-[var(--nova-overlay-weak)]';
               }
             } else if (isSelected) {
               optionStyle =
-                'border-[var(--nova-accent-color,#318bb9)]/80 bg-[var(--nova-accent-color,#318bb9)]/15 text-[var(--fixed-white-100)] ring-1 ring-[var(--nova-accent-color,#318bb9)]/40';
-              fillStyle = 'bg-[var(--nova-accent-color,#318bb9)]/35';
+                'border-[var(--nova-accent-color,#9f1239)]/80 bg-[var(--nova-accent-color,#9f1239)]/15 text-[var(--nova-text-primary)] ring-1 ring-[var(--nova-accent-color,#9f1239)]/40';
+              fillStyle = 'bg-[var(--nova-accent-color,#9f1239)]/35';
             }
           }
 
@@ -115,13 +115,13 @@ export const PollBubble: React.FC<PollBubbleProps> = ({
                     } border flex items-center justify-center shrink-0 transition ${
                       poll.isQuiz && hasVoted
                         ? isCorrect
-                          ? 'border-emerald-400 bg-emerald-500 text-[var(--fixed-white-100)]'
+                          ? 'border-emerald-400 bg-emerald-500 text-[var(--nova-on-accent)]'
                           : isWrong
-                          ? 'border-rose-400 bg-rose-500 text-[var(--fixed-white-100)]'
-                          : 'border-[var(--fixed-white-20)]'
+                          ? 'border-rose-400 bg-rose-500 text-[var(--nova-on-accent)]'
+                          : 'border-[var(--nova-border-color)]'
                         : isSelected
-                        ? 'border-[var(--nova-accent-color,#318bb9)] bg-[var(--nova-accent-color,#318bb9)] text-[var(--fixed-white-100)]'
-                        : 'border-[var(--fixed-white-30)] group-hover:border-[var(--fixed-white-60)]'
+                        ? 'border-[var(--nova-accent-color,#9f1239)] bg-[var(--nova-accent-color,#9f1239)] text-[var(--nova-on-accent)]'
+                        : 'border-[var(--nova-border-color)] group-hover:border-[var(--nova-text-secondary)]'
                     }`}
                   >
                     {isSelected && !poll.isQuiz && <Check className="w-2.5 h-2.5 stroke-[3]" />}
@@ -133,14 +133,14 @@ export const PollBubble: React.FC<PollBubbleProps> = ({
                     )}
                   </div>
 
-                  <span className="font-medium truncate text-[var(--fixed-white-95)]">{option.text}</span>
+                  <span className="font-medium truncate text-[var(--nova-text-primary)]">{option.text}</span>
                 </div>
 
                 {/* Percentage & Vote Count */}
                 {hasVoted && (
                   <div className="flex items-center gap-1.5 shrink-0 text-[11px] font-mono">
-                    <span className="text-[var(--fixed-white-60)]">{option.votes}</span>
-                    <span className="font-bold text-[var(--fixed-white-100)]">{percentage}%</span>
+                    <span className="text-[var(--nova-text-muted)]">{option.votes}</span>
+                    <span className="font-bold text-[var(--nova-text-primary)]">{percentage}%</span>
                   </div>
                 )}
               </div>
@@ -161,7 +161,7 @@ export const PollBubble: React.FC<PollBubbleProps> = ({
       )}
 
       {/* Footer Details & Actions */}
-      <div className="flex items-center justify-between text-[11px] text-[var(--fixed-white-60)] pt-1">
+      <div className="flex items-center justify-between text-[11px] text-[var(--nova-text-muted)] pt-1">
         <span>
           {t('poll.votesCount', {
             count: totalVotes,
@@ -176,7 +176,7 @@ export const PollBubble: React.FC<PollBubbleProps> = ({
               e.stopPropagation();
               onRetractVote(poll.id);
             }}
-            className="flex min-h-6 items-center gap-1 text-[var(--nova-accent-color,#318bb9)] hover:underline cursor-pointer active:scale-95"
+            className="flex min-h-6 items-center gap-1 text-[var(--nova-accent-color,#9f1239)] hover:underline cursor-pointer active:scale-95"
           >
             <RotateCcw className="w-3 h-3" />
             <span>{t('poll.retractVote', 'Retract vote')}</span>
