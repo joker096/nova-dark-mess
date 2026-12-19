@@ -115,12 +115,50 @@ jobs:
           if (-not $env:ANDROID_KEY_PASSWORD) { throw "ANDROID_KEY_PASSWORD is not set." }
           "ANDROID_KEYSTORE_PATH=$path" >> $env:GITHUB_ENV
 
+      - name: Verify signaling failover endpoints
+        if: ${{ github.event.inputs.channel != 'debug' }}
+        shell: pwsh
+        env:
+          VITE_SIGNALING_URL: ${{ vars.VITE_SIGNALING_URL }}
+          VITE_SIGNALING_FALLBACK_URLS: ${{ vars.VITE_SIGNALING_FALLBACK_URLS }}
+        run: |
+          if (-not $env:VITE_SIGNALING_URL -or -not $env:VITE_SIGNALING_FALLBACK_URLS) {
+            throw "Release needs VITE_SIGNALING_URL and at least one VITE_SIGNALING_FALLBACK_URLS entry. Deploy the free Cloudflare relay first."
+          }
+          $urls = @($env:VITE_SIGNALING_URL) + @($env:VITE_SIGNALING_FALLBACK_URLS -split ',')
+          $hosts = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+          foreach ($raw in $urls) {
+            $value = $raw.Trim()
+            if (-not $value) { continue }
+            $endpoint = [Uri]$value
+            if ($endpoint.Scheme -notin @('wss','https')) {
+              throw "Production signaling endpoint must use WSS/HTTPS: $value"
+            }
+            if ($endpoint.AbsolutePath -ne '/api/signaling') {
+              throw "Signaling endpoint must end in /api/signaling: $value"
+            }
+            [void]$hosts.Add($endpoint.Host)
+            $healthUri = [UriBuilder]::new('https', $endpoint.Host, -1, '/api/health').Uri.AbsoluteUri
+            try {
+              $health = Invoke-RestMethod -Uri $healthUri -Method Get -TimeoutSec 15
+            } catch {
+              throw "Signaling relay health check failed for $healthUri : $($_.Exception.Message)"
+            }
+            if (-not $health.ok) { throw "Signaling relay did not return ok=true: $healthUri" }
+            Write-Host "Healthy signaling relay: $($endpoint.Host)"
+          }
+          if ($hosts.Count -lt 2) {
+            throw "Release requires at least two independent signaling hostnames so a single-domain block does not disable P2P setup."
+          }
+
       - name: Build Android (AAB/APK)
         shell: pwsh
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          VITE_SIGNALING_URL: ${{ vars.VITE_SIGNALING_URL }}
+          VITE_SIGNALING_FALLBACK_URLS: ${{ vars.VITE_SIGNALING_FALLBACK_URLS }}
         run: |
           $version = "${{ github.event.inputs.version }}"
           if (-not $version) { $version = $env:GITHUB_REF_NAME -replace '^v','' }

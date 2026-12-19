@@ -230,7 +230,7 @@ export default function App() {
       ]);
       if (cancelled) return;
       const { P2PSignalingClient } = signalingModule;
-      const { resolveSignalingUrl } = signalingConfig;
+      const { resolveSignalingUrls } = signalingConfig;
       const { identityPrivateKeys } = identityCrypto;
       const { bufferToBase64 } = aesCrypto;
       const { MeshRelay } = relayModule;
@@ -241,7 +241,7 @@ export default function App() {
         ? privacyPrefs.turnServers
         : resolveTurnServers();
       signaling = new P2PSignalingClient({
-        url: resolveSignalingUrl(),
+        urls: resolveSignalingUrls(),
         registerFingerprint: identity.fingerprint,
         signingPrivateKey: identity.privateKeyRaw ? bufferToBase64(identityPrivateKeys(identity).ed25519Secret) : undefined,
         signingPublicKey: identity.signingPublicKey,
