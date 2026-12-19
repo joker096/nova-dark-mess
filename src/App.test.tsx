@@ -131,6 +131,7 @@ import App from './App';
 describe('App - desktop navigation rail', () => {
   beforeEach(() => {
     capturedRef.current = null;
+    vi.stubEnv('VITE_NOVA_BOTS', 'true');
     vi.clearAllMocks();
     securityMockState.isLocked = false;
     securityMockState.isInitialized = true;
@@ -220,6 +221,8 @@ describe('App - desktop navigation rail', () => {
 
   it('desktop Folders button opens folder modal via ref, not settings', async () => {
     render(<App />);
+    await screen.findByTestId('chats-screen');
+    await waitFor(() => expect(capturedRef.current).not.toBeNull());
     const foldersBtn = await screen.findByTestId('desktop-open-folders');
     fireEvent.click(foldersBtn);
     expect(capturedRef.current?.openFolderModal).toBeTruthy();
@@ -303,8 +306,10 @@ describe('App - desktop navigation rail', () => {
     expect(screen.getByText('Real Kyiv Life')).toBeInTheDocument();
   });
 
-  it('desktop Folders button still opens the folder modal from the Channels screen', () => {
+  it('desktop Folders button still opens the folder modal from the Channels screen', async () => {
     render(<App />);
+    await screen.findByTestId('chats-screen');
+    await waitFor(() => expect(capturedRef.current).not.toBeNull());
     fireEvent.click(screen.getByRole('button', { name: 'common.channels' }));
 
     fireEvent.click(screen.getByTestId('desktop-open-folders'));
