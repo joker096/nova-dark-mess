@@ -92,13 +92,19 @@ const BUILD_RELAY_URL_RAW = (import.meta.env.VITE_ANON_RELAY_URL ?? '').trim();
 const BUILD_RELAY_URL = isRetiredRelayUrl(BUILD_RELAY_URL_RAW)
   ? 'https://130.49.175.224.nip.io'
   : BUILD_RELAY_URL_RAW;
-const BUILD_RELAY_FALLBACK_URLS = relayEndpointsFromEnv(
+const configuredBuildRelayEndpoints = relayEndpointsFromEnv(
   BUILD_RELAY_URL,
   ...(
     ((import.meta.env as unknown as { VITE_ANON_RELAY_FALLBACK_URLS?: string })
       .VITE_ANON_RELAY_FALLBACK_URLS ?? '') as string
   ).split(','),
 );
+const BUILD_RELAY_FALLBACK_URLS = BUILD_RELAY_URL && configuredBuildRelayEndpoints.length < 2
+  ? relayEndpointsFromEnv(
+      ...configuredBuildRelayEndpoints.map((endpoint) => endpoint.url),
+      'https://p01--profound-hill--97yk4ph4sg85.code.run',
+    )
+  : configuredBuildRelayEndpoints;
 /** Marker used inside local invitations; never contacted over the network. */
 const LOCAL_RELAY_URL = 'https://local.invalid';
 
