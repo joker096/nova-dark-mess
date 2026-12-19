@@ -67,6 +67,35 @@ describe('Movie Catalog bot', () => {
     expect(sink.sent[0].keyboard?.length).toBeGreaterThan(0);
   });
 
+  it('advertises every implemented top-level command to the composer', () => {
+    expect(movieCatalogBotManifest.commands.map((item) => item.command)).toEqual([
+      'start',
+      'popular',
+      'genres',
+      'search',
+      'random',
+      'watchlist',
+      'history',
+      'faq',
+      'help',
+    ]);
+  });
+
+  it('answers watchlist and history commands', async () => {
+    const { sink, runtime } = setup();
+    await runtime.loadModule();
+
+    expect(await runtime.deliverUpdate(command('/watchlist', 'watchlist'))).toBe(true);
+    await vi.waitFor(() => {
+      expect(sink.sent[0].text).toContain('Your Watchlist');
+    });
+
+    expect(await runtime.deliverUpdate(command('/history', 'history'))).toBe(true);
+    await vi.waitFor(() => {
+      expect(sink.sent.some((message) => message.text.includes('Viewing History'))).toBe(true);
+    });
+  });
+
   it('renders a FAQ answer for a faq_q callback', async () => {
     const { sink, runtime } = setup();
     await runtime.loadModule();

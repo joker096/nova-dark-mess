@@ -92,6 +92,9 @@ interface SettingsModalProps {
   onOpenSites?: () => void;
   /** Bot session for Settings → Bots management (Phase B3). */
   getBotSession?: () => BotSession;
+  /** Open Settings directly on the bot registry from primary navigation. */
+  openBotsOnOpen?: boolean;
+  onBotsOpenHandled?: () => void;
   /** Pending bot install from deep link (Phase B3). */
   pendingBotInstall?: { id: string; startPayload?: string } | null;
   /** Called when the bot install flow is handled (dismissed or completed). */
@@ -108,6 +111,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onOpenAnalytics,
   onOpenSites,
   getBotSession,
+  openBotsOnOpen = false,
+  onBotsOpenHandled,
   pendingBotInstall,
   onBotInstallHandled,
   onOpenBotChat,
@@ -225,7 +230,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   // --- Bots (Phase B3) ---
   const [botsOpen, setBotsOpen] = useState(false);
   const [installOpen, setInstallOpen] = useState(false);
-  const [installingBot, setInstallingBot] = useState<{ manifest: InstalledBot['manifest']; granted: BotPermission[] } | null>(null);
+  const [installingBot, setInstallingBot] = useState<{ manifest: InstalledBot['manifest']; granted: BotPermission[]; existingGrants?: BotPermission[] } | null>(null);
   const [installError, setInstallError] = useState<string | null>(null);
   /** Developer registry: create a local L1 bot manifest + keypair in the vault. */
   const [devRegistryOpen, setDevRegistryOpen] = useState(false);
@@ -241,29 +246,62 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimer = useRef<number | null>(null);
 
-  const showToast = (message: string) => {
+  const showToast = useCallback((message: string) => {
     setToastMessage(message);
     if (toastTimer.current !== null) {
       window.clearTimeout(toastTimer.current);
     }
     toastTimer.current = window.setTimeout(() => setToastMessage(null), 2200);
-  };
+  }, []);
+  const botNotInstalledToast = t('bot.notInstalled', { defaultValue: 'Bot not installed. Please install it first.' });
+  const botRegistryOpenFailedToast = t('bot.openFailed', { defaultValue: 'Unable to open bot registry' });
 
-  // Handle pending bot install from deep link
+  // Primary navigation opens the existing bot registry; deep links to a
+  // bundled bot go straight to the same explicit per-permission consent flow.
   useEffect(() => {
     if (!isOpen) return;
-    if (pendingBotInstall && getBotSession) {
-      const session = getBotSession();
-      const bot = session.listBots().find((b) => b.manifest.id === pendingBotInstall.id);
-      if (!bot) {
-        // Bot not installed - open bots modal to install it
-        setBotsOpen(true);
-        // Show a toast or notification that the bot needs to be installed first
-        showToast(`${t('bot.notInstalled', { defaultValue: 'Bot not installed. Please install it first.' })}: ${pendingBotInstall.id}`);
+    let cancelled = false;
+
+    const openRequestedBots = async () => {
+      const session = getBotSession?.();
+      if ((openBotsOnOpen || pendingBotInstall) && session) {
+        await session.ensureReady();
+        if (cancelled) return;
       }
-    }
-    onBotInstallHandled?.();
-  }, [isOpen, pendingBotInstall, getBotSession, onBotInstallHandled]);
+
+      if (openBotsOnOpen && session) {
+        setBotsOpen(true);
+        onBotsOpenHandled?.();
+      }
+
+      if (pendingBotInstall && session) {
+        const installed = session.listBots().find((bot) => bot.manifest.id === pendingBotInstall.id);
+        if (!installed) {
+          setBotsOpen(true);
+          const manifest = AVAILABLE_BUILTIN_BOTS.find((item) => item.id === pendingBotInstall.id);
+          if (manifest) {
+            setInstallingBot({ manifest, granted: [] });
+            setInstallOpen(true);
+            setInstallError(null);
+          } else {
+            showToast(`${botNotInstalledToast}: ${pendingBotInstall.id}`);
+          }
+        }
+        onBotInstallHandled?.();
+      }
+    };
+
+    void openRequestedBots().catch((error) => {
+      if (!cancelled) {
+        console.error('Failed to open bot registry:', error);
+        showToast(botRegistryOpenFailedToast);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, openBotsOnOpen, pendingBotInstall, getBotSession, onBotsOpenHandled, onBotInstallHandled, showToast, botNotInstalledToast, botRegistryOpenFailedToast]);
 
   // The registry is mutable; this counter forces a re-render after
   // enable/block/install actions so the list reflects the new state.
@@ -320,27 +358,37 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       const session = getBotSession?.();
       if (!session) return;
       const installed = session.listBots().find((b) => b.manifest.id === manifest.id);
-      if (installed) {
-        setInstallingBot(null);
-        return;
-      }
-      const requested = manifest.requestedPermissions.slice();
-      setInstallingBot({ manifest, granted: [] });
+      const existingGrants = installed ? [...installed.grantedPermissions] : undefined;
+      // Initial installs start empty. Re-consent starts with the user's current
+      // grants selected so they can add or revoke permissions deliberately.
+      setInstallingBot({ manifest, granted: existingGrants ?? [], existingGrants });
       setInstallOpen(true);
       setInstallError(null);
-      // Pre-select all requested permissions; user can toggle below.
-      setInstallingBot((prev) => (prev ? { ...prev, granted: requested } : null));
     },
     [getBotSession],
   );
 
   const confirmInstall = useCallback(async () => {
     if (!installingBot) return;
+    const { granted, existingGrants } = installingBot;
+    const selectionChanged = Boolean(
+      existingGrants &&
+      (granted.length !== existingGrants.length ||
+        existingGrants.some((permission) => !granted.includes(permission))),
+    );
+    // A first install needs at least one explicit grant. Re-consent requires
+    // an actual change, but may intentionally revoke every permission.
+    if (existingGrants ? !selectionChanged : granted.length === 0) return;
     const session = getBotSession?.();
     if (!session) return;
     setInstallError(null);
     try {
-      await session.installBot(installingBot.manifest, installingBot.granted);
+      if (existingGrants) {
+        await session.updateBotPermissions(installingBot.manifest.id, granted);
+      } else {
+        await session.installBot(installingBot.manifest, granted);
+      }
+      setBotsVersion((version) => version + 1);
       setInstallOpen(false);
       setInstallingBot(null);
     } catch (err) {
@@ -391,7 +439,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         setFileManifest(manifest);
         setInstallFromFile(false);
         // Open the same consent flow used for links.
-        setInstallingBot({ manifest, granted: [...manifest.requestedPermissions] });
+        setInstallingBot({ manifest, granted: [] });
         setInstallOpen(true);
       } catch (err) {
         setFileError(err instanceof Error ? err.message : 'Invalid manifest file');
@@ -2763,7 +2811,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           onClick={(e) => e.stopPropagation()}
           className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
         >
-          <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={t('bot.title')}
+            data-testid="bots-registry-dialog"
+            className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden"
+          >
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
               <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('bot.title')}</h3>
               <button
@@ -2787,6 +2841,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     return (
                       <div
                         key={bot.manifest.id}
+                        data-testid={`installed-bot-${bot.manifest.id}`}
                         className="flex items-center justify-between px-2 py-2 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--fixed-white-2)]"
                       >
                         <div className="flex items-center gap-2 min-w-0">
@@ -2806,13 +2861,31 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         </div>
                         <div className="flex items-center gap-1">
                           {pending.length > 0 ? (
-                            <button
-                              type="button"
-                              onClick={() => requestInstall(bot.manifest)}
-                              className="px-2 py-1 rounded-lg bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/30 text-[var(--nova-accent-color)] text-[10px] font-medium hover:bg-[var(--nova-accent-color)]/20 transition active:scale-95"
-                            >
-                              {t('bot.permissionsRequired')}
-                            </button>
+                            <>
+                              <button
+                                type="button"
+                                data-testid={`bot-permissions-required-${bot.manifest.id}`}
+                                onClick={() => requestInstall(bot.manifest)}
+                                className="px-2 py-1 rounded-lg bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/30 text-[var(--nova-accent-color)] text-[10px] font-medium hover:bg-[var(--nova-accent-color)]/20 transition active:scale-95"
+                              >
+                                {t('bot.permissionsRequired')}
+                              </button>
+                              {onOpenBotChat && (
+                                <button
+                                  type="button"
+                                  data-testid={`open-bot-chat-${bot.manifest.id}`}
+                                  onClick={() => {
+                                    setBotsOpen(false);
+                                    onClose();
+                                    onOpenBotChat(bot.manifest.id);
+                                  }}
+                                  className="px-2 py-1 rounded-lg border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/10 text-[10px] font-medium text-[var(--nova-accent-color)] transition hover:bg-[var(--nova-accent-color)]/20 active:scale-95"
+                                  title={t('bot.openChat', { defaultValue: 'Open chat' })}
+                                >
+                                  {t('bot.openChat', { defaultValue: 'Open chat' })}
+                                </button>
+                              )}
+                            </>
                           ) : (
                             <>
                               {bot.blocked && (
@@ -2828,6 +2901,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                               {onOpenBotChat && (
                                 <button
                                   type="button"
+                                  data-testid={`open-bot-chat-${bot.manifest.id}`}
                                   onClick={() => {
                                     setBotsOpen(false);
                                     onClose();
@@ -2876,6 +2950,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     .map((manifest) => (
                       <div
                         key={manifest.id}
+                        data-testid={`available-bot-${manifest.id}`}
                         className="flex items-center justify-between px-2 py-2 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--fixed-white-2)]"
                       >
                         <div className="flex items-center gap-2 min-w-0">
@@ -2893,6 +2968,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         </div>
                         <button
                           type="button"
+                          data-testid={`install-bot-${manifest.id}`}
                           onClick={() => requestInstall(manifest)}
                           className="px-3 py-1.5 rounded-lg bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/30 text-[var(--nova-accent-color)] text-[10px] font-medium hover:bg-[var(--nova-accent-color)]/20 transition active:scale-95 flex items-center gap-1"
                         >
@@ -2942,7 +3018,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           onClick={(e) => e.stopPropagation()}
           className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
         >
-          <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={t('bot.install')}
+            data-testid="bot-install-consent-dialog"
+            className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden"
+          >
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
               <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('bot.install')}</h3>
               <button
@@ -2964,6 +3046,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <button
                     key={perm}
                     type="button"
+                    data-testid={`bot-permission-${perm}`}
                     role="switch"
                     aria-checked={installingBot.granted.includes(perm)}
                     onClick={() => {
@@ -3000,15 +3083,22 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </button>
                 <button
                   type="button"
-                  disabled={installingBot.granted.length === 0}
+                  data-testid="bot-install-confirm"
+                  disabled={installingBot.existingGrants
+                    ? installingBot.granted.length === installingBot.existingGrants.length &&
+                      installingBot.existingGrants.every((permission) => installingBot.granted.includes(permission))
+                    : installingBot.granted.length === 0}
                   onClick={confirmInstall}
                   className={`flex-1 py-2 rounded-xl text-[11px] font-medium text-[var(--nova-text-primary)] transition cursor-pointer ${
-                    installingBot.granted.length === 0
+                    (installingBot.existingGrants
+                      ? installingBot.granted.length === installingBot.existingGrants.length &&
+                        installingBot.existingGrants.every((permission) => installingBot.granted.includes(permission))
+                      : installingBot.granted.length === 0)
                       ? 'bg-[var(--nova-overlay-weak)] border-[var(--nova-border-subtle)] text-[var(--nova-text-muted)] cursor-not-allowed'
                       : 'bg-[var(--nova-accent-color)] border border-[var(--nova-accent-color)]/30 hover:bg-[var(--nova-accent-color)]/20 active:scale-95'
                   }`}
                 >
-                  {t('bot.grantAll')}
+                  {installingBot.existingGrants ? t('bot.savePermissions') : t('bot.install')}
                 </button>
               </div>
             </div>

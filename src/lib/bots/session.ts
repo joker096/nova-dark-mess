@@ -24,6 +24,7 @@ import {
   setBotEnabled,
   setPeerFingerprint,
   uninstallBot,
+  updateBotPermissions,
 } from './runtime';
 import {
   isValidBotUsername,
@@ -333,9 +334,12 @@ export class BotSession {
    */
   public setMessageSink(sink: MessageSink): void {
     this.sink = sink;
-    // Re-create runtimes with the new sink and re-register their handlers.
-    this.runtimes = this.buildRuntimes();
-    void this.loadRuntimes();
+    // Keep each runtime and its registered handlers alive. Rebuilding here
+    // starts asynchronous module imports; a message sent as the bot chat opens
+    // could otherwise arrive before the replacement runtime is ready.
+    for (const runtime of this.runtimes.values()) {
+      runtime.setMessageSink(sink);
+    }
   }
 
   /** Install a bot with explicit per-permission consent (Phase B3). */
@@ -349,6 +353,18 @@ export class BotSession {
     this.runtimes = this.buildRuntimes();
     await this.loadRuntimes();
     return installed;
+  }
+
+  /** Replace a bot's grants with the exact set the user just confirmed. */
+  public async updateBotPermissions(
+    botId: string,
+    granted: readonly BotPermission[],
+  ): Promise<InstalledBot> {
+    await this.ensureReady();
+    const updated = await updateBotPermissions(botId, granted, this.storage);
+    this.registry = await this.storage.load();
+    await this.rebuildRuntime(botId);
+    return updated;
   }
 
   public async setBotEnabled(botId: string, enabled: boolean): Promise<void> {

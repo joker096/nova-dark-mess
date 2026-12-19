@@ -366,6 +366,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
           <>
             {/* Mobile back button */}
             <button
+              type="button"
+              data-testid="chat-header-back-button"
               onClick={onBack}
               className="h-11 w-11 rounded-full bg-[var(--nova-surface-raised)]/80 hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-primary)] active:scale-95 transition cursor-pointer lg:hidden shrink-0"
               aria-label={t('common.back')}

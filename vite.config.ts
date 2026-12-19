@@ -186,6 +186,11 @@ export default defineConfig(({ mode, command }) => {
     },
     test: {
       environment: 'jsdom',
+      // Keep the full suite reliable on CI runners with constrained memory.
+      // Two isolated workers retain file-level parallelism without spawning
+      // one jsdom environment per available host CPU.
+      minWorkers: 1,
+      maxWorkers: 2,
       include: ['src/**/*.test.{ts,tsx}', 'packages/**/*.test.{ts,tsx}'],
       setupFiles: ['./src/test/setup.ts'],
       globals: true,

@@ -1,7 +1,7 @@
 import type { ComponentType, SVGProps } from 'react';
 
 export type ChatsMobileNavigationItem = {
-  key: 'chats' | 'channel' | 'folders' | 'settings';
+  key: 'chats' | 'channel' | 'folders' | 'bots' | 'settings';
   label: string;
   icon: ComponentType<SVGProps<SVGSVGElement>>;
   active: boolean;
@@ -22,7 +22,7 @@ export function ChatsMobileNavigation({ items }: ChatsMobileNavigationProps) {
       <nav
         data-testid="chats-mobile-nav"
         aria-label="Primary navigation"
-        className="nova-glass-nav pointer-events-auto grid w-full max-w-sm grid-cols-4 gap-0.5 p-1"
+        className="nova-glass-nav pointer-events-auto grid w-full max-w-sm grid-cols-5 gap-0.5 p-1"
       >
         {items.map(({ key, label, icon: Icon, active, onClick }) => (
           <button

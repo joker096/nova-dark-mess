@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspens
 import {
   MessageSquare,
   Radio,
+  Bot,
   BarChart3,
   Settings,
   Folder,
@@ -20,7 +21,7 @@ import { LazyMedia } from './components/LazyMedia';
 import { JoinRequestNotice, type JoinRequestNoticeData } from './components/JoinRequestNotice';
 import { PinLockScreen } from './components/PinLockScreen';
 import { SanctionGate } from './components/SanctionGate';
-import { EncryptedBotStorage, NOVA_BOTS } from './lib/bots/runtime';
+import { EncryptedBotStorage } from './lib/bots/runtime';
 import { dbInstance } from './lib/storage/db';
 import { botSession } from './lib/bots/session';
 import { ThreadSidebar } from './components/ThreadSidebar';
@@ -169,7 +170,7 @@ export default function App() {
   // Bots track (docs/bots-roadmap.md §B2): one session per app lifetime.
   // With VITE_NOVA_BOTS=false the UI never receives a session, so the feature
   // is absent rather than merely inert.
-  const botsEnabled = NOVA_BOTS;
+  const botsEnabled = (import.meta.env.VITE_NOVA_BOTS ?? 'true') !== 'false';
   const botSessionRef = useRef<typeof botSession | null>(null);
   const getBotSession = useCallback(() => {
     if (!botSessionRef.current) botSessionRef.current = botSession;
@@ -551,6 +552,12 @@ export default function App() {
   const [pendingCommentsPostId, setPendingCommentsPostId] = useState<string | null>(null);
 
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [openBotsOnSettings, setOpenBotsOnSettings] = useState(false);
+  const openBotDirectory = useCallback(() => {
+    setOpenBotsOnSettings(true);
+    setIsSettingsOpen(true);
+  }, []);
+  const handleBotsOpenHandled = useCallback(() => setOpenBotsOnSettings(false), []);
   const [pendingInvite, setPendingInvite] = useState<{ chatId: string; groupName: string } | null>(
     null,
   );
@@ -558,6 +565,7 @@ export default function App() {
   const [pendingSiteHandoff, setPendingSiteHandoff] = useState<SiteHandoff | null>(null);
   const [pendingBotStart, setPendingBotStart] = useState<{ chatId: string; payload: string } | null>(null);
   const [pendingBotInstall, setPendingBotInstall] = useState<{ id: string; startPayload?: string } | null>(null);
+  const handleBotInstallHandled = useCallback(() => setPendingBotInstall(null), []);
   const [activeThreadRootId, setActiveThreadRootId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -1066,6 +1074,7 @@ export default function App() {
             onOpenProfile={() => openProfile(account.id)}
             onOpenAnonymous={() => navigate('anonymous')}
             onOpenSettings={() => setIsSettingsOpen(true)}
+            onOpenBots={botsEnabled ? openBotDirectory : undefined}
             pinEnabled={pinEnabled}
             onVerifyPin={verifyPin}
             activeChatId={activeChatId}
@@ -1287,10 +1296,27 @@ export default function App() {
           </button>
           </NovaTooltip>
 
+          {/* Bots entry */}
+          {botsEnabled && (
+            <NovaTooltip label={t('bot.title')}>
+              <button
+                type="button"
+                data-testid="desktop-open-bots"
+                aria-label={t('bot.title')}
+                onClick={openBotDirectory}
+                className="w-11 h-11 rounded-2xl text-[var(--text-secondary)] hover:text-[var(--nova-accent-color)] hover:bg-[var(--bg-surface-2)] flex items-center justify-center transition cursor-pointer"
+                title={t('bot.title')}
+              >
+                <Bot className="w-5 h-5" />
+              </button>
+            </NovaTooltip>
+          )}
+
           {/* Folders tab */}
           <button
             onClick={() => foldersRef.current?.openFolderModal()}
             className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-2)]`}
+            data-testid="desktop-open-folders"
             title={t('folders')}
           >
             <Folder className="w-5 h-5" />
@@ -1357,6 +1383,7 @@ export default function App() {
           onOpenProfile={() => openProfile(account.id)}
           onOpenAnonymous={() => navigate('anonymous')}
           onOpenSettings={() => setIsSettingsOpen(true)}
+          onOpenBots={botsEnabled ? openBotDirectory : undefined}
           pinEnabled={pinEnabled}
           onVerifyPin={verifyPin}
           activeChatId={activeChatId}
@@ -1481,13 +1508,20 @@ export default function App() {
       <Suspense fallback={<ScreenFallback />}>
         <SettingsModal
           isOpen={isSettingsOpen}
-          onClose={() => setIsSettingsOpen(false)}
+          onClose={() => {
+            setIsSettingsOpen(false);
+            setOpenBotsOnSettings(false);
+          }}
           onOpenAnalytics={openAnalytics}
           onOpenSites={openSites}
           getBotSession={botsEnabled ? getBotSession : undefined}
+          openBotsOnOpen={openBotsOnSettings}
+          onBotsOpenHandled={handleBotsOpenHandled}
           pendingBotInstall={pendingBotInstall}
-          onBotInstallHandled={() => setPendingBotInstall(null)}
+          onBotInstallHandled={handleBotInstallHandled}
           onOpenBotChat={(botId) => {
+            setIsSettingsOpen(false);
+            setOpenBotsOnSettings(false);
             setPendingBotStart({ chatId: botId, payload: '' });
             navigate('chat-katie', { chatId: botId });
           }}

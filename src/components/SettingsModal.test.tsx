@@ -136,6 +136,132 @@ describe('SettingsModal', () => {
     expect(screen.getByText('settings.title')).toBeTruthy();
   });
 
+  it('opens the bot registry when requested from primary navigation', async () => {
+    const session = {
+      ensureReady: vi.fn(async () => {}),
+      listBots: vi.fn(() => []),
+    };
+    const onBotsOpenHandled = vi.fn();
+
+    render(
+      <SettingsModal
+        isOpen
+        onClose={vi.fn()}
+        getBotSession={() => session as never}
+        openBotsOnOpen
+        onBotsOpenHandled={onBotsOpenHandled}
+      />,
+    );
+
+    await waitFor(() => expect(screen.getByText('bot.availableTitle')).toBeTruthy());
+    expect(screen.getByRole('dialog', { name: 'bot.title' })).toHaveAttribute('aria-modal', 'true');
+    expect(screen.getByTestId('available-bot-movie_catalog')).toBeTruthy();
+    expect(session.ensureReady).toHaveBeenCalledTimes(1);
+    expect(onBotsOpenHandled).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Movie Catalog 🎬')).toBeTruthy();
+  });
+
+  it('opens the built-in bot permission consent from a Movie Catalog deep link', async () => {
+    const session = {
+      ensureReady: vi.fn(async () => {}),
+      listBots: vi.fn(() => []),
+      installBot: vi.fn(async () => ({})),
+    };
+    const onBotInstallHandled = vi.fn();
+
+    render(
+      <SettingsModal
+        isOpen
+        onClose={vi.fn()}
+        getBotSession={() => session as never}
+        pendingBotInstall={{ id: 'movie_catalog' }}
+        onBotInstallHandled={onBotInstallHandled}
+      />,
+    );
+
+    await waitFor(() => expect(screen.getByTestId('bot-install-confirm')).toBeTruthy());
+    expect(screen.getByRole('dialog', { name: 'bot.install' })).toHaveAttribute('aria-modal', 'true');
+    const confirmButton = screen.getByTestId('bot-install-confirm');
+    expect(confirmButton).toBeDisabled();
+    expect(screen.getByRole('switch', { name: 'read_messages' })).toBeTruthy();
+
+    for (const permission of ['read_messages', 'send_messages', 'inline_keyboard', 'media']) {
+      expect(screen.getByRole('switch', { name: permission })).toHaveAttribute('aria-checked', 'false');
+    }
+    // An empty consent set cannot be confirmed or installed.
+    fireEvent.click(confirmButton);
+    expect(session.installBot).not.toHaveBeenCalled();
+
+    // Explicitly grant one permission; the other requested permissions remain off.
+    fireEvent.click(screen.getByRole('switch', { name: 'read_messages' }));
+    expect(screen.getByRole('switch', { name: 'read_messages' })).toHaveAttribute('aria-checked', 'true');
+    for (const permission of ['send_messages', 'inline_keyboard', 'media']) {
+      expect(screen.getByRole('switch', { name: permission })).toHaveAttribute('aria-checked', 'false');
+    }
+    expect(confirmButton).toBeEnabled();
+
+    fireEvent.click(confirmButton);
+    await waitFor(() => expect(session.installBot).toHaveBeenCalledTimes(1));
+    expect(session.installBot).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'movie_catalog' }),
+      ['read_messages'],
+    );
+    expect(onBotInstallHandled).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps chat access for partially consented bots and allows later permission changes', async () => {
+    const installedBot = {
+      manifest: {
+        id: 'movie_catalog',
+        name: 'Movie Catalog',
+        username: 'moviecatalog_bot',
+        version: '1.0.0',
+        commands: [],
+        requestedPermissions: ['read_messages', 'send_messages', 'inline_keyboard', 'media'],
+        entryPoint: '/examples/bots/movie-catalog/index.ts',
+      },
+      grantedPermissions: ['read_messages'],
+      installedAt: Date.now(),
+      enabled: true,
+    };
+    const session = {
+      ensureReady: vi.fn(async () => {}),
+      listBots: vi.fn(() => [installedBot]),
+      updateBotPermissions: vi.fn(async () => ({ ...installedBot, grantedPermissions: ['read_messages', 'send_messages'] })),
+    };
+    const onOpenBotChat = vi.fn();
+
+    render(
+      <SettingsModal
+        isOpen
+        onClose={vi.fn()}
+        getBotSession={() => session as never}
+        openBotsOnOpen
+        onOpenBotChat={onOpenBotChat}
+      />,
+    );
+
+    await waitFor(() => expect(screen.getByTestId('installed-bot-movie_catalog')).toBeTruthy());
+    expect(screen.getByTestId('open-bot-chat-movie_catalog')).toBeTruthy();
+
+    fireEvent.click(screen.getByTestId('bot-permissions-required-movie_catalog'));
+    expect(screen.getByRole('switch', { name: 'read_messages' })).toHaveAttribute('aria-checked', 'true');
+    for (const permission of ['send_messages', 'inline_keyboard', 'media']) {
+      expect(screen.getByRole('switch', { name: permission })).toHaveAttribute('aria-checked', 'false');
+    }
+
+    const saveButton = screen.getByTestId('bot-install-confirm');
+    expect(saveButton).toBeDisabled();
+    fireEvent.click(screen.getByRole('switch', { name: 'send_messages' }));
+    expect(saveButton).toBeEnabled();
+    fireEvent.click(saveButton);
+
+    await waitFor(() => expect(session.updateBotPermissions).toHaveBeenCalledWith(
+      'movie_catalog',
+      ['read_messages', 'send_messages'],
+    ));
+  });
+
   it('hides the Bots section when no bot session is supplied', () => {
     const { unmount } = renderSettings();
     expect(screen.queryByText('bot.title')).toBeNull();
