@@ -88,7 +88,10 @@ const DEFAULT_PUBLIC_APP_URL = (import.meta.env.VITE_PUBLIC_APP_URL as string | 
  * blocked or dead host moves new queues to the next one instead of stopping the
  * messenger.
  */
-const BUILD_RELAY_URL = (import.meta.env.VITE_ANON_RELAY_URL ?? '').trim();
+const BUILD_RELAY_URL_RAW = (import.meta.env.VITE_ANON_RELAY_URL ?? '').trim();
+const BUILD_RELAY_URL = isRetiredRelayUrl(BUILD_RELAY_URL_RAW)
+  ? 'https://130.49.175.224.nip.io'
+  : BUILD_RELAY_URL_RAW;
 const BUILD_RELAY_FALLBACK_URLS = relayEndpointsFromEnv(
   BUILD_RELAY_URL,
   ...(
