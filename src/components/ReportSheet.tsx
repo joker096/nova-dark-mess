@@ -146,7 +146,7 @@ export const ReportSheet: React.FC<ReportSheetProps> = ({ target, onClose, onSub
               </p>
             </div>
             {target.type === 'ad' && blockAdvertiser && (
-              <div className="flex items-start gap-2 rounded-2xl border border-[var(--fixed-white-10)] bg-[var(--nova-overlay-weak)] p-3 text-[11px] text-[var(--nova-text-secondary)]">
+              <div className="flex items-start gap-2 rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] p-3 text-[11px] text-[var(--nova-text-secondary)]">
                 <Ban className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-400" />
                 <span>{t('moderation.advertiserBlocked')}</span>
               </div>
@@ -215,7 +215,7 @@ export const ReportSheet: React.FC<ReportSheetProps> = ({ target, onClose, onSub
                 onChange={(event) => setDetails(event.target.value.slice(0, 500))}
                 placeholder={t('moderation.detailsPlaceholder')}
                 rows={3}
-                className="mt-1.5 w-full resize-none rounded-xl border border-[var(--fixed-white-10)] bg-[var(--nova-overlay-weak)] px-3 py-2.5 text-[12px] text-[var(--nova-text-primary)] placeholder:text-[var(--nova-text-muted)] outline-none focus:border-[var(--nova-accent-color)]/50"
+                className="mt-1.5 w-full resize-none rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] px-3 py-2.5 text-[12px] text-[var(--nova-text-primary)] placeholder:text-[var(--nova-text-muted)] outline-none focus:border-[var(--nova-accent-color)]/50"
               />
               <div className="mt-1 flex items-center justify-between text-[10px] text-[var(--nova-text-muted)]">
                 <span>{t('moderation.detailsHint')}</span>
@@ -228,7 +228,7 @@ export const ReportSheet: React.FC<ReportSheetProps> = ({ target, onClose, onSub
                   role="checkbox"
                   aria-checked={blockAdvertiser}
                   onClick={() => setBlockAdvertiser((value) => !value)}
-                  className="mt-3 flex w-full items-center gap-3 rounded-xl border border-[var(--fixed-white-10)] bg-[var(--nova-overlay-weak)] px-3 py-2.5 text-left"
+                  className="mt-3 flex w-full items-center gap-3 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] px-3 py-2.5 text-left"
                 >
                   <span
                     className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
