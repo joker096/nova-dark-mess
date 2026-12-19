@@ -21,6 +21,15 @@ describe('signalingUrlsFromConfig', () => {
       ]);
   });
 
+  it('rejects retired relay hosts in explicit and derived signaling URLs', () => {
+    expect(signalingUrlsFromConfig(
+      'wss://mess.cvr.name/api/signaling',
+      'wss://backup.example/api/signaling, wss://relay-b.mess.cvr.name/api/signaling',
+      '',
+    )).toEqual(['wss://backup.example/api/signaling']);
+    expect(signalingUrlsFromConfig('', '', 'https://mess.cvr.name')).toEqual([]);
+  });
+
   it('rejects credentials, unsupported protocols and non-signaling paths', () => {
     expect(signalingUrlsFromConfig(
       'https://user:pass@primary.example/api/signaling',
