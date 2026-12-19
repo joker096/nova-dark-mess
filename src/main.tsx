@@ -6,8 +6,8 @@ import { NovaToastProvider } from './lib/ui';
 import { isTauri } from './lib/utils/platform';
 import { initAccessibility } from './lib/accessibility/a11y';
 import './index.css';
-import './theme/velvet-monolith.css';
 import './styles/vow-design-system.css';
+import './theme/velvet-monolith.css';
 import i18n, { loadLanguage } from './i18n';
 
 // Register service worker for offline caching (web only)

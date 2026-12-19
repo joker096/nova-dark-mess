@@ -57,25 +57,25 @@ describe('UI visual snapshot - NovaCard', () => {
 
   it('matches default card visual snapshot', () => {
     const { container } = render(<NovaCard>Content</NovaCard>);
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="rounded-2xl transition-colors duration-200 bg-[var(--bg-surface)] border border-[var(--border)] p-5">Content</div>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="rounded-2xl transition-colors duration-200 bg-[var(--bg-surface)] border border-[var(--border)] p-4">Content</div>"`);
     const card = container.firstChild as HTMLElement;
     expect(card.className).toContain('rounded-2xl');
     expect(card.className).toContain('bg-[var(--bg-surface)]');
     expect(card.className).toContain('border-[var(--border)]');
-    expect(card.className).toContain('p-5');
+    expect(card.className).toContain('p-4');
   });
 
   it('matches accent variant visual snapshot', () => {
     const { container } = render(<NovaCard variant="accent" padding="lg">Accent</NovaCard>);
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="rounded-2xl transition-colors duration-200 bg-[var(--accent-soft)] border border-[var(--accent)] p-6">Accent</div>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="rounded-2xl transition-colors duration-200 bg-[var(--accent-soft)] border border-[var(--accent)] p-5">Accent</div>"`);
     const card = container.firstChild as HTMLElement;
     expect(card.className).toContain('bg-[var(--accent-soft)]');
-    expect(card.className).toContain('p-6');
+    expect(card.className).toContain('p-5');
   });
 
   it('matches hover visual snapshot', () => {
     const { container } = render(<NovaCard hover>Hover</NovaCard>);
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="rounded-2xl transition-colors duration-200 bg-[var(--bg-surface)] border border-[var(--border)] p-5 hover:bg-[var(--bg-hover)] hover:border-[var(--border-strong)]">Hover</div>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="rounded-2xl transition-colors duration-200 bg-[var(--bg-surface)] border border-[var(--border)] p-4 hover:bg-[var(--bg-hover)] hover:border-[var(--border-strong)]">Hover</div>"`);
     const card = container.firstChild as HTMLElement;
     expect(card.className).toContain('hover:bg-[var(--bg-hover)]');
     expect(card.className).toContain('hover:border-[var(--border-strong)]');
@@ -245,7 +245,7 @@ describe('UI visual snapshot - NovaModal', () => {
         <div data-testid="modal-content">Modal content</div>
       </NovaModal>,
     );
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<div tabindex="-1" class="fixed inset-0 z-50 bg-black/95 backdrop-blur-xl flex items-center justify-center animate-in fade-in duration-200 nova-modal-backdrop" role="dialog" aria-modal="true" aria-label="Modal"><div class="relative w-full h-full max-w-[90vw] max-h-[90vh] flex items-center justify-center p-4"><div class="bg-[var(--bg-surface)]/[0.95] backdrop-blur-xl border border-[var(--border)] rounded-2xl shadow-[var(--shadow-2)] flex flex-col max-h-[90vh] max-h-[calc(100dvh-2rem)] overflow-hidden animate-in zoom-in-95 duration-200 max-w-[700px] flex flex-col nova-modal-surface"><div class="flex items-center justify-between px-6 py-4 border-b border-[var(--border-strong)]"><span aria-hidden="true"></span><button type="button" class="w-8 h-8 min-w-11 min-h-11 rounded-full bg-[var(--bg-surface-2)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]" aria-label="Close modal"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x w-4 h-4" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div><div class="min-h-0 flex-1 overflow-y-auto overscroll-contain p-6"><div data-testid="modal-content">Modal content</div></div></div></div></div>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<div tabindex="-1" class="fixed inset-0 z-50 bg-black/95 backdrop-blur-xl flex items-center justify-center animate-in fade-in duration-200 nova-modal-backdrop" role="dialog" aria-modal="true" aria-label="Modal"><div class="relative w-full h-full max-w-[90vw] max-h-[90vh] flex items-center justify-center p-4"><div class="bg-[var(--bg-surface)]/[0.95] backdrop-blur-xl border border-[var(--border)] rounded-2xl shadow-[var(--shadow-2)] flex flex-col max-h-[90vh] max-h-[calc(100dvh-2rem)] overflow-hidden animate-in zoom-in-95 duration-200 max-w-[700px] flex flex-col nova-modal-surface"><div class="flex items-center justify-between px-4 py-3 border-b border-[var(--border-strong)]"><span aria-hidden="true"></span><button type="button" class="w-8 h-8 min-w-11 min-h-11 rounded-full bg-[var(--bg-surface-2)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]" aria-label="Close modal"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x w-4 h-4" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div><div class="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4"><div data-testid="modal-content">Modal content</div></div></div></div></div>"`);
     expect(screen.getByTestId('modal-content')).toBeInTheDocument();
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     const closeButton = screen.getByRole('button', { name: 'Close modal' });

@@ -7,7 +7,7 @@ export const SettingsSectionHeader: React.FC<{ icon: React.ReactNode; title: str
     <div className="w-6 h-6 shrink-0 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]">
       {icon}
     </div>
-    <span data-testid="settings-section-header-title" className="min-w-0 flex-1 whitespace-normal break-words text-[11px] font-bold uppercase tracking-wider leading-tight text-[var(--nova-text-muted)]">{title}</span>
+    <span data-testid="settings-section-header-title" className="min-w-0 flex-1 whitespace-normal break-words text-[12px] font-semibold uppercase tracking-wider leading-tight text-[var(--nova-text-muted)]">{title}</span>
   </div>
 );
 
@@ -55,7 +55,7 @@ export const PrivacyScopeSelector: React.FC<{ value: PrivacyScope; onChange: (v:
           key={scope.value}
           type="button"
           onClick={() => onChange(scope.value)}
-          className={`min-h-11 min-w-0 px-1 py-2 text-[10px] sm:px-3 sm:text-xs rounded-xl font-medium whitespace-normal break-words text-center leading-tight transition cursor-pointer ${
+          className={`min-h-11 min-w-0 px-1 py-2 text-[11px] sm:px-3 sm:text-xs rounded-lg font-medium whitespace-normal break-words text-center leading-tight transition cursor-pointer ${
             value === scope.value
               ? 'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] shadow-sm'
               : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]'
@@ -85,7 +85,7 @@ export const NotificationLevelSelector: React.FC<{ value: NotificationLevel; onC
           key={level.value}
           type="button"
           onClick={() => onChange(level.value)}
-          className={`min-h-11 min-w-0 px-1 py-2 text-[10px] sm:px-3 sm:text-xs rounded-xl font-medium whitespace-normal break-words text-center leading-tight transition cursor-pointer ${
+          className={`min-h-11 min-w-0 px-1 py-2 text-[11px] sm:px-3 sm:text-xs rounded-lg font-medium whitespace-normal break-words text-center leading-tight transition cursor-pointer ${
             value === level.value
               ? 'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] shadow-sm'
               : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]'

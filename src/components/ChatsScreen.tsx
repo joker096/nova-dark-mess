@@ -920,7 +920,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
       )}
 
       {/* Top Header: Account nickname */}
-      <div className="nova-glass-surface mx-2 mt-2 mb-1 px-2.5 py-1.5 rounded-[20px] flex items-center justify-between gap-1.5 sm:gap-2 shrink-0">
+      <div className="nova-glass-surface mx-2 mt-2 mb-1 px-2.5 py-1 rounded-xl flex items-center justify-between gap-1.5 sm:gap-2 shrink-0">
         <button
           onClick={onOpenProfile}
           className="h-11 w-11 min-h-11 min-w-11 rounded-full overflow-hidden border border-[var(--border-strong)] bg-[var(--bg-surface-2)] relative cursor-pointer active:scale-95 transition shrink-0"
@@ -1037,7 +1037,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
       >
         <div
           data-testid="chats-search-bar"
-          className="group flex h-12 min-h-12 min-w-0 items-center gap-2 rounded-[15px] border border-transparent bg-[linear-gradient(var(--bg-surface),var(--bg-surface))_padding-box,linear-gradient(115deg,var(--nova-accent-gradient-from),var(--nova-accent-color)_58%,var(--nova-accent-gradient-to))_border-box] px-2.5 py-0.5 shadow-[0_2px_10px_rgba(0,0,0,0.08)] transition-[box-shadow,filter] duration-200 focus-within:shadow-[0_0_0_1px_color-mix(in_srgb,var(--nova-accent-color)_12%,transparent)] motion-reduce:transition-none"
+          className="group flex h-11 min-h-11 min-w-0 items-center gap-2 rounded-lg border border-transparent bg-[linear-gradient(var(--bg-surface),var(--bg-surface))_padding-box,linear-gradient(115deg,var(--nova-accent-gradient-from),var(--nova-accent-color)_58%,var(--nova-accent-gradient-to))_border-box] px-2.5 py-0.5 shadow-[0_2px_10px_rgba(0,0,0,0.08)] transition-[box-shadow,filter] duration-200 focus-within:shadow-[0_0_0_1px_color-mix(in_srgb,var(--nova-accent-color)_12%,transparent)] motion-reduce:transition-none"
         >
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--nova-accent-color)]/10 text-[var(--nova-accent-color)] transition-colors group-focus-within:bg-[var(--nova-accent-color)]/15">
             <Search className="h-[18px] w-[18px]" aria-hidden="true" />
@@ -1252,7 +1252,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                             onKeyUp={activateButtonLikeRowOnKeyUp}
                             aria-label={`Chat with ${chat.name}`}
                             tabIndex={0}
-                            className={`nova-chat-list-row group relative z-10 overflow-hidden border rounded-[20px] p-3.5 transition-all duration-200 cursor-pointer flex items-center gap-3.5 shadow-[0_8px_24px_rgba(0,0,0,0.12)] hover:-translate-y-px ${
+                            className={`nova-chat-list-row group relative z-10 overflow-hidden border rounded-lg p-2.5 transition-all duration-200 cursor-pointer flex items-center gap-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.12)] hover:-translate-y-px ${
                               isSelected
                                 ? 'bg-[var(--bg-surface-2)] border-[var(--nova-accent-color)]/60 shadow-lg shadow-[var(--nova-accent-color)]/15 ring-1 ring-[var(--nova-accent-color)]/30'
                                 : 'bg-[var(--bg-app)] hover:bg-[var(--bg-surface-2)] active:bg-[var(--bg-hover)] border border-[var(--border)]'
@@ -1418,15 +1418,15 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
               <button
                 data-testid="add-story-button"
                 onClick={() => setIsStoryComposerOpen(true)}
-                className="w-[76px] h-[96px] shrink-0 flex flex-col items-center gap-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] active:scale-95 transition cursor-pointer"
+                className="w-[68px] h-[84px] shrink-0 flex flex-col items-center gap-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] active:scale-95 transition cursor-pointer"
                 aria-label={t('stories.addStory')}
               >
-                <span className="w-[68px] h-[68px] rounded-full border-2 border-dashed border-[var(--nova-accent-color)]/70 bg-[var(--nova-accent-color)]/10 flex items-center justify-center shadow-[0_0_0_3px_color-mix(in_srgb,var(--nova-accent-color)_12%,transparent)]">
+                <span className="w-[60px] h-[60px] rounded-full border-2 border-dashed border-[var(--nova-accent-color)]/70 bg-[var(--nova-accent-color)]/10 flex items-center justify-center shadow-[0_0_0_3px_color-mix(in_srgb,var(--nova-accent-color)_12%,transparent)]">
                   <span className="w-9 h-9 rounded-full bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/50 flex items-center justify-center">
                     <Plus className="w-4 h-4" />
                   </span>
                 </span>
-                <span className="text-[11px] font-medium text-center leading-tight max-w-[76px] truncate">
+                <span className="text-[11px] font-medium text-center leading-tight max-w-[68px] truncate">
                   {t('stories.addStory')}
                 </span>
               </button>
@@ -1435,10 +1435,10 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                   key={story.id}
                   data-testid={`story-item-${story.id}`}
                   onClick={() => setStoryViewerIndex(index)}
-                  className="w-[76px] h-[96px] shrink-0 flex flex-col items-center gap-1.5 group focus:outline-none active:scale-95 transition cursor-pointer"
+                  className="w-[68px] h-[84px] shrink-0 flex flex-col items-center gap-1.5 group focus:outline-none active:scale-95 transition cursor-pointer"
                   aria-label={`Story from ${story.name}`}
                 >
-                  <span className="relative block w-[68px] h-[68px] rounded-full p-[2px] bg-gradient-to-br from-[#f59e0b] via-[#9f1239] to-[#881337] shadow-[0_3px_14px_rgba(159,18,57,0.28)]">
+                  <span className="relative block w-[60px] h-[60px] rounded-full p-[2px] bg-gradient-to-br from-[#f59e0b] via-[#9f1239] to-[#881337] shadow-[0_3px_14px_rgba(159,18,57,0.28)]">
                     <span className="relative block w-full h-full rounded-full overflow-hidden border-2 border-[var(--nova-canvas)] bg-[var(--nova-surface-high)]">
                       <LazyMedia
                         src={story.coverImage}
@@ -1716,7 +1716,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                     onKeyUp={activateButtonLikeRowOnKeyUp}
                     aria-label={`Chat with ${chat.name}, ${chat.time}`}
                     tabIndex={0}
-                    className={`group relative z-10 overflow-hidden border rounded-[20px] p-3.5 transition-all duration-200 cursor-pointer flex items-center gap-3.5 shadow-[0_8px_24px_rgba(0,0,0,0.12)] hover:-translate-y-px ${
+                    className={`group relative z-10 overflow-hidden border rounded-lg p-2.5 transition-all duration-200 cursor-pointer flex items-center gap-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.12)] hover:-translate-y-px ${
                       isSelected
                         ? 'bg-[linear-gradient(115deg,rgba(127,38,63,0.20),var(--nova-surface-high)_62%)] border-[var(--nova-accent-color)]/55 shadow-[0_10px_28px_rgba(91,27,49,0.20)] ring-1 ring-[var(--nova-accent-color)]/20'
                         : 'bg-[linear-gradient(120deg,rgba(255,255,255,0.025),transparent_52%),var(--nova-surface-raised)] hover:bg-[var(--nova-surface-high)] active:bg-[var(--nova-surface-high)] border-[var(--nova-border-color)] hover:border-[var(--nova-accent-color)]/35'

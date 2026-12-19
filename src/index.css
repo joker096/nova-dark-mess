@@ -34,10 +34,11 @@
   --nova-on-action: #ffffff;
 
   /* Shared design scale: warm obsidian surfaces, restrained crimson glass and amber utility actions. */
-  --nova-radius-sm: 12px;
-  --nova-radius-md: 16px;
-  --nova-radius-lg: 22px;
-  --nova-radius-xl: 28px;
+  --nova-radius-xs: 4px;
+  --nova-radius-sm: 8px;
+  --nova-radius-md: 10px;
+  --nova-radius-lg: 12px;
+  --nova-radius-xl: 14px;
   --nova-ease-out: cubic-bezier(0.22, 0.8, 0.3, 1);
   --nova-elev-1: 0 2px 8px rgba(0, 0, 0, 0.18);
   --nova-elev-2: 0 10px 28px rgba(0, 0, 0, 0.26);
@@ -1169,8 +1170,8 @@ html [class*="text-[20px]"] {
    ────────────────────────────────────────────────────────────────────────── */
 
 :root {
-  --nova-design-card-radius: 1.5rem;
-  --nova-design-control-radius: 0.95rem;
+  --nova-design-card-radius: 0.75rem;
+  --nova-design-control-radius: 0.5rem;
   --nova-design-motion-fast: 140ms;
   --nova-design-motion-standard: 220ms;
   --nova-design-motion-emphasis: 360ms;
@@ -1833,8 +1834,8 @@ html.native-safe-insets body {
    warm obsidian + graphite surfaces, burgundy/crimson identity and amber utility states.
    Fonts remain local/system so the app keeps working offline and within its CSP. */
 :root {
-  --nova-design-card-radius: 1.5rem;
-  --nova-design-control-radius: 0.95rem;
+  --nova-design-card-radius: 0.75rem;
+  --nova-design-control-radius: 0.5rem;
   --nova-design-motion-fast: 140ms;
   --nova-design-motion-standard: 220ms;
   --nova-design-motion-emphasis: 360ms;

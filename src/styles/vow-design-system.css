@@ -42,9 +42,9 @@
   --vow-focus: #ff8a72;
   --vow-focus-ring: 0 0 0 3px rgb(159 18 57 / 22%);
 
-  --vow-card-radius: 1.5rem;
-  --vow-panel-radius: 1.25rem;
-  --vow-control-radius: 0.95rem;
+  --vow-card-radius: var(--nova-radius-lg);
+  --vow-panel-radius: var(--nova-radius-md);
+  --vow-control-radius: var(--nova-radius-sm);
   --vow-surface-shadow: 0 18px 48px -34px rgb(0 0 0 / 72%);
   --vow-shadow-card: 0 18px 48px -34px rgb(0 0 0 / 70%);
   --vow-shadow-accent: 0 12px 32px -22px rgb(159 18 57 / 55%);

@@ -555,13 +555,13 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
 
   const primaryBtn =
     // Keep the label explicitly white on the filled burgundy action surface.
-    'nova-action-cta w-full min-h-12 py-3 rounded-2xl bg-[var(--nova-accent-color,#9f1239)] hover:brightness-110 text-[#ffffff] text-sm font-semibold whitespace-normal break-words text-center transition active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none flex flex-wrap items-center justify-center gap-2 cursor-pointer';
+    'nova-action-cta w-full min-h-12 py-2.5 rounded-xl bg-[var(--nova-accent-color,#9f1239)] hover:brightness-110 text-[#ffffff] text-sm font-semibold whitespace-normal break-words text-center transition active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none flex flex-wrap items-center justify-center gap-2 cursor-pointer';
   const ghostBtn =
-    'w-full min-h-11 py-3 rounded-2xl bg-[var(--fixed-white-4)] hover:bg-[var(--fixed-white-8)] border border-[var(--fixed-white-10)] text-[var(--fixed-white-75)] text-sm font-semibold transition cursor-pointer flex items-center justify-center gap-2';
+    'w-full min-h-11 py-2.5 rounded-xl bg-[var(--fixed-white-4)] hover:bg-[var(--fixed-white-8)] border border-[var(--fixed-white-10)] text-[var(--fixed-white-75)] text-sm font-semibold transition cursor-pointer flex items-center justify-center gap-2';
   const inputCls =
-    'w-full min-h-11 bg-[var(--nova-field-bg)] border border-[var(--nova-field-border)] focus:border-[var(--nova-field-border-focus)] rounded-2xl px-4 py-3 text-base text-[var(--nova-text-primary)] placeholder-[var(--nova-field-placeholder)] outline-none transition';
+    'w-full min-h-11 bg-[var(--nova-field-bg)] border border-[var(--nova-field-border)] focus:border-[var(--nova-field-border-focus)] rounded-lg px-3.5 py-2.5 text-base text-[var(--nova-text-primary)] placeholder-[var(--nova-field-placeholder)] outline-none transition';
   const optionCard =
-    'w-full text-left p-4 rounded-2xl bg-[var(--fixed-white-4)] hover:bg-[var(--fixed-white-7)] border border-[var(--fixed-white-10)] transition cursor-pointer flex gap-3 items-start';
+    'w-full text-left p-3.5 rounded-lg bg-[var(--fixed-white-4)] hover:bg-[var(--fixed-white-7)] border border-[var(--fixed-white-10)] transition cursor-pointer flex gap-3 items-start';
 
   return (
     <div
@@ -624,9 +624,9 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
               <div
                 data-testid="onboarding-brand-mark"
                 aria-hidden="true"
-                className="mx-auto flex h-[96px] w-[96px] shrink-0 items-center justify-center rounded-[28px] border border-[var(--nova-accent-color,#9f1239)]/25 bg-[var(--nova-accent-color,#9f1239)]/[0.08]"
+                className="mx-auto flex h-[80px] w-[80px] shrink-0 items-center justify-center rounded-xl border border-[var(--nova-accent-color,#9f1239)]/25 bg-[var(--nova-accent-color,#9f1239)]/[0.08]"
               >
-                <AppIcon size={62} variant="light" surface="brand" />
+                <AppIcon size={52} variant="light" surface="brand" />
               </div>
               <div className="space-y-2">
                 <h1 className="font-bold tracking-tight break-words" style={{ color: 'var(--nova-text-primary)', fontSize: "clamp(22px, calc(6vw * min(var(--nova-effective-font-scale, 1), 1.35)), 28px)", lineHeight: 1.15 }}>{t('onboarding.welcomeTitle')}</h1>

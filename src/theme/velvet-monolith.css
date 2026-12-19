@@ -12,11 +12,11 @@
   --nova-font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Roboto Mono", monospace;
 
   /* Geometry — Monolith precision. */
-  --nova-radius-xs: 0.375rem;
-  --nova-radius-sm: 0.625rem;
-  --nova-radius-md: 0.75rem;
-  --nova-radius-lg: 0.9375rem;
-  --nova-radius-xl: 1.125rem;
+  --nova-radius-xs: 0.25rem;
+  --nova-radius-sm: 0.5rem;
+  --nova-radius-md: 0.625rem;
+  --nova-radius-lg: 0.75rem;
+  --nova-radius-xl: 0.875rem;
   --nova-radius-pill: 9999px;
 
   /* Touch targets and safe-area insets. */
@@ -304,8 +304,8 @@ html[data-theme="light"] {
   --nova-elev-1: 0 3px 10px color-mix(in srgb, var(--nova-text-primary) 8%, transparent);
   --nova-elev-2: var(--nova-shadow-card);
   --nova-elev-3: 0 16px 40px color-mix(in srgb, var(--nova-text-primary) 22%, transparent);
-  --nova-design-card-radius: var(--nova-radius-xl);
-  --nova-design-control-radius: var(--nova-radius-md);
+  --nova-design-card-radius: var(--nova-radius-lg);
+  --nova-design-control-radius: var(--nova-radius-sm);
   --nova-design-motion-fast: var(--nova-dur-fast);
   --nova-design-motion-standard: var(--nova-dur-med);
   --nova-design-motion-emphasis: var(--nova-dur-modal);
@@ -359,3 +359,27 @@ html[data-theme="light"] {
     font-family: var(--nova-font-sans);
   }
 }
+
+/* Unified compact geometry. Interaction targets remain >=44px. */
+:where([class~="rounded-3xl"]) { border-radius: var(--nova-radius-xl); }
+:where([class~="rounded-2xl"]) { border-radius: var(--nova-radius-lg); }
+:where([class~="rounded-xl"]) { border-radius: var(--nova-radius-md); }
+:where([class~="rounded-lg"]) { border-radius: var(--nova-radius-sm); }
+:where([class*="rounded-[15px]"], [class*="rounded-[18px]"], [class*="rounded-[20px]"], [class*="rounded-[22px]"], [class*="rounded-[24px]"], [class*="rounded-[28px]"]) { border-radius: var(--nova-radius-lg); }
+:where(
+ button[class~="rounded-full"]:not([class~="w-6"]):not([class~="w-7"]):not([class~="w-8"]):not([class~="w-9"]):not([class~="w-10"]):not([class~="w-11"]):not([class~="w-12"]):not([class~="w-14"]):not([class~="w-16"]):not([class~="w-20"]),
+ [role="button"][class~="rounded-full"]:not([class~="w-6"]):not([class~="w-7"]):not([class~="w-8"]):not([class~="w-9"]):not([class~="w-10"]):not([class~="w-11"]):not([class~="w-12"]):not([class~="w-14"]):not([class~="w-16"]):not([class~="w-20"])
+) { border-radius: var(--nova-radius-md); }
+.nova-glass-surface { border-radius: var(--nova-radius-lg); box-shadow: 0 4px 16px rgb(0 0 0 / 18%), inset 0 1px 0 color-mix(in srgb, var(--nova-text-primary) 5%, transparent); }
+.nova-glass-nav, .nova-chat-mobile-nav { border-radius: var(--nova-radius-lg); box-shadow: 0 8px 24px rgb(0 0 0 / 24%), inset 0 1px 0 color-mix(in srgb, var(--nova-text-primary) 6%, transparent); }
+.nova-modal-surface { border-radius: var(--nova-radius-xl); }
+.nova-chat-list-row { min-height: 72px; gap: 10px; padding: 10px 12px; border-radius: var(--nova-radius-md); box-shadow: 0 2px 8px rgb(0 0 0 / 14%); }
+.nova-chat-list-row .w-12.h-12 { width: 44px; height: 44px; }
+.nova-chat-list-screen .nova-chat-list-row { gap: 10px; padding: 10px 12px; border-radius: var(--nova-radius-md); }
+.nova-chat-list-screen [data-testid="chats-search-bar"] { height: 48px; min-height: 48px; border-radius: var(--nova-radius-md); }
+.nova-chat-header > .nova-glass-surface { min-height: 48px; border-radius: var(--nova-radius-md); }
+.nova-chat-surface .nova-message-bubble-in, .nova-chat-surface .nova-message-bubble-out { border-radius: 14px; }
+.nova-chat-surface .nova-message-bubble-in { border-end-start-radius: 4px; }
+.nova-chat-surface .nova-message-bubble-out { border-end-end-radius: 4px; }
+.nova-chat-input { min-height: 44px; border-radius: var(--nova-radius-md); }
+html[data-theme="light"] .nova-glass-surface, html[data-theme="light"] .nova-glass-nav, html[data-theme="light"] .nova-chat-mobile-nav { box-shadow: 0 3px 12px rgb(24 19 20 / 7%), inset 0 1px 0 rgb(255 255 255 / 82%); }

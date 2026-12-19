@@ -157,7 +157,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
 <>
     {/* Floating Header Pill */}
     <div className="nova-chat-header w-full max-w-full min-w-0 box-border px-2 pt-2 pb-1.5 relative z-[200]">
-      <div className="nova-glass-surface relative w-full max-w-full min-w-0 box-border bg-[linear-gradient(115deg,rgba(255,255,255,0.055),transparent_48%),var(--nova-surface)]/95 backdrop-blur-2xl border border-[var(--nova-border-subtle)] rounded-[18px] px-2.5 py-1.5 flex items-center justify-between shadow-[0_12px_34px_rgba(0,0,0,0.34),inset_0_1px_0_rgba(255,255,255,0.055)] min-h-[50px]">
+      <div className="nova-glass-surface relative w-full max-w-full min-w-0 box-border bg-[linear-gradient(115deg,rgba(255,255,255,0.055),transparent_48%),var(--nova-surface)]/95 backdrop-blur-2xl border border-[var(--nova-border-subtle)] rounded-xl px-2.5 py-1 flex items-center justify-between shadow-[0_4px_16px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.045)] min-h-[48px]">
         {isSearchOpen ? (
           /* ACTIVE SEARCH BAR HEADER WITH WORD STEPPER & CONTROLS */
           <div className="relative z-[80] flex w-full max-w-full min-w-0 flex-1 items-center gap-1.5 animate-in fade-in duration-200">

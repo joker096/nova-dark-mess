@@ -68,11 +68,11 @@ describe('Velvet Monolith canonical design tokens', () => {
 
   it('loads after legacy app CSS and before the component compatibility layer', () => {
     const legacyIndex = main.indexOf("import './index.css';");
-    const canonical = main.indexOf("import './theme/velvet-monolith.css';");
     const compatibility = main.indexOf("import './styles/vow-design-system.css';");
+    const canonical = main.indexOf("import './theme/velvet-monolith.css';");
     expect(legacyIndex).toBeGreaterThanOrEqual(0);
-    expect(canonical).toBeGreaterThan(legacyIndex);
-    expect(compatibility).toBeGreaterThan(canonical);
+    expect(compatibility).toBeGreaterThan(legacyIndex);
+    expect(canonical).toBeGreaterThan(compatibility);
   });
 
   it('applies compatibility aliases at theme specificity so legacy theme blocks cannot override presets', () => {
@@ -124,5 +124,27 @@ describe('Velvet Monolith canonical design tokens', () => {
     ]) {
       expect(css).toContain(alias);
     }
+  });
+});
+
+describe('Velvet Monolith geometry and density', () => {
+  it('uses a compact shared shape scale without shrinking touch targets', () => {
+    expect(css).toContain('--nova-radius-sm: 0.5rem;');
+    expect(css).toContain('--nova-radius-md: 0.625rem;');
+    expect(css).toContain('--nova-radius-lg: 0.75rem;');
+    expect(css).toContain('--nova-radius-xl: 0.875rem;');
+    expect(css).toContain('--nova-touch-min: 44px');
+    expect(css).toContain('min-height: 72px;');
+  });
+  it('loads the canonical Velvet layer after compatibility styles', () => {
+    const compatibility = main.indexOf("import './styles/vow-design-system.css';");
+    const canonical = main.indexOf("import './theme/velvet-monolith.css';");
+    expect(canonical).toBeGreaterThan(compatibility);
+  });
+  it('uses semantic theme tokens for the language selector in both themes', () => {
+    const languageSwitcher = readFileSync(resolve(process.cwd(), 'src/components/LanguageSwitcher.tsx'), 'utf8');
+    expect(languageSwitcher).toContain('var(--nova-field-bg)');
+    expect(languageSwitcher).toContain('var(--nova-surface)');
+    expect(languageSwitcher).not.toContain('bg-[#14151d]');
   });
 });
