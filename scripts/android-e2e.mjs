@@ -773,6 +773,14 @@ async function main() {
       45000,
     );
     log(`Welcome screen rendered with ${welcomeState.enabledButtonCount} enabled primary actions`);
+    const secureStorageUnavailable = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      visibleTestIdExpression('secure-storage-unavailable'),
+    );
+    if (secureStorageUnavailable) {
+      fail('Android native keychain startup probe failed: secure-storage-unavailable gate is visible');
+    }
+    log('Android native keychain startup set/get/remove probe passed; secure-storage-unavailable gate is absent');
     await verifyOnboardingTheme(targets.webSocketDebuggerUrl, 'dark');
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-welcome.png', 'Welcome · Dark obsidian');
     await verifyOnboardingTheme(targets.webSocketDebuggerUrl, 'light');
