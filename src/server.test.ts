@@ -135,7 +135,9 @@ beforeAll(async () => {
   process.env.PAYMENTO_API_URL = 'https://paymento.test';
   process.env.PAYMENTO_VERIFY_URL = 'https://paymento.test/v1/payment/verify';
   process.env.ADMIN_TOKEN = '';
-  process.env.CORS_ORIGINS = 'https://app.130.49.175.224.nip.io,tauri://localhost,http://tauri.localhost,https://tauri.localhost';
+  // Deliberately omit the public app origin: server/corsOrigins.js must add
+  // the canonical web client independently of operator-provided overrides.
+  process.env.CORS_ORIGINS = 'tauri://localhost,http://tauri.localhost,https://tauri.localhost';
 
   const sqliteModule = (process as NodeJS.Process & {
     getBuiltinModule?: (id: string) => { DatabaseSync?: new (filename: string) => { exec: (sql: string) => void; close: () => void } };
