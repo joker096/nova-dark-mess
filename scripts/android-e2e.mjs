@@ -71,8 +71,16 @@ async function verifyOnboardingTheme(wsUrl, theme) {
     if (!wizard) return { error: 'onboarding wizard root missing' };
     const rootStyles = getComputedStyle(document.documentElement);
     const wizardStyles = getComputedStyle(wizard);
-    const welcome = document.querySelector('[data-testid="onboarding-welcome"]');
-    const title = welcome?.querySelector('h1');
+    // The active onboarding step changes its semantic heading level:
+    // Welcome uses h1, Nickname uses h2. Verify the visible heading in the
+    // current wizard rather than assuming the Welcome subtree still exists.
+    const title = Array.from(wizard.querySelectorAll('h1, h2, h3')).find((heading) => {
+      const style = getComputedStyle(heading);
+      const rect = heading.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0 &&
+        style.display !== 'none' && style.visibility !== 'hidden' &&
+        Number(style.opacity) > 0;
+    }) ?? null;
     return {
       theme: document.documentElement.dataset.theme,
       stored: localStorage.getItem('nova_app_theme'),
@@ -82,6 +90,8 @@ async function verifyOnboardingTheme(wsUrl, theme) {
       wizardBackground: wizardStyles.backgroundColor,
       wizardText: wizardStyles.color,
       titleText: title ? getComputedStyle(title).color : null,
+      titleTag: title?.tagName ?? null,
+      titleTestId: title?.getAttribute('data-testid') ?? null,
       wizardCanvas: getComputedStyle(wizard).getPropertyValue('--nova-canvas').trim().toLowerCase(),
       wizardPrimaryText: getComputedStyle(wizard).getPropertyValue('--nova-text-primary').trim().toLowerCase(),
       wizardStyleAttribute: wizard.getAttribute('style'),
