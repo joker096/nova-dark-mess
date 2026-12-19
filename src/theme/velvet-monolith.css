@@ -314,6 +314,42 @@ html:root {
 
   --nova-ease-out: var(--nova-ease-snappy);
   --font-ui: var(--nova-font-sans);
+
+  /* Legacy token API — every palette-bearing name delegates to Velvet. */
+  --color-primary: var(--nova-accent);
+  --color-accent: var(--nova-accent);
+  --color-info: var(--nova-accent);
+  --color-info-dark: var(--nova-accent-deep);
+
+  --text-strong: var(--nova-text-primary);
+  --text-soft: var(--nova-text-secondary);
+  --text-control-primary: var(--nova-text-primary);
+  --text-control-secondary: var(--nova-text-secondary);
+  --text-control: var(--nova-text-primary);
+
+  --bg-white: var(--nova-surface);
+  --bg-weak: var(--nova-surface-elevated);
+  --bg-soft: var(--nova-surface-active);
+  --bg-screen: var(--nova-bg);
+  --stroke-soft: var(--nova-border);
+  --static-black: var(--nova-bg);
+
+  --c-badge: var(--nova-accent);
+  --c-badge-muted: var(--nova-text-muted);
+  --c-bubble-own: var(--nova-accent);
+  --c-danger: var(--nova-status-danger);
+  --c-online: var(--nova-status-online);
+  --c-forward: var(--nova-relay-accent);
+
+  --danger: var(--nova-status-danger);
+  --danger-soft: color-mix(in srgb, var(--nova-status-danger) 15%, transparent);
+  --success: var(--nova-status-online);
+  --success-soft: color-mix(in srgb, var(--nova-status-online) 15%, transparent);
+  --warning: var(--nova-relay-accent);
+  --warning-soft: var(--nova-relay-soft);
+  --unread-badge-bg: var(--nova-accent);
+  --unread-badge-text: var(--nova-text-on-accent);
+  --online: var(--nova-status-online);
 }
  
 @layer base {
