@@ -200,13 +200,12 @@ export function canUseFeature(feature: PremiumFeature): boolean {
 
 const DEFAULT_NOVA_API_BASE = 'https://130.49.175.224.nip.io';
 const DEFAULT_NOVA_API_FALLBACKS = 'https://p01--profound-hill--97yk4ph4sg85.code.run';
-const configuredNovaApiBase = (import.meta.env.VITE_NOVA_API_URL as string | undefined)?.trim() ?? '';
+const configuredNovaApiBase =
+  apiBasesFromConfig(import.meta.env.VITE_NOVA_API_URL as string | undefined, '')[0] ?? '';
 const configuredNovaApiFallbacks =
   (import.meta.env.VITE_NOVA_API_FALLBACK_URLS as string | undefined)?.trim() ||
   DEFAULT_NOVA_API_FALLBACKS;
-const REMOTE_API_BASE = configuredNovaApiBase && !isRetiredRelayUrl(configuredNovaApiBase)
-  ? configuredNovaApiBase.replace(/\/+$/, '')
-  : DEFAULT_NOVA_API_BASE;
+const REMOTE_API_BASE = configuredNovaApiBase || DEFAULT_NOVA_API_BASE;
 
 /** True inside the Tauri webview, where location.origin is not a reachable API host. */
 function isDesktopShell(): boolean {
@@ -217,9 +216,7 @@ function isDesktopShell(): boolean {
 }
 
 export function getApiBase(): string {
-  const envUrl = configuredNovaApiBase && !isRetiredRelayUrl(configuredNovaApiBase)
-    ? configuredNovaApiBase
-    : '';
+  const envUrl = configuredNovaApiBase;
   if (envUrl) return envUrl.replace(/\/+$/, '');
   if (typeof window === 'undefined' || isDesktopShell()) return REMOTE_API_BASE;
   // In dev the Vite server proxies /api to the local backend, so use a
@@ -233,9 +230,7 @@ export function getApiBase(): string {
   ) {
     // The retired landing host still serves public pages, but its API returns
     // 502. Never route native/web API calls back to that origin.
-    return isRetiredRelayUrl(window.location.origin)
-      ? DEFAULT_NOVA_API_BASE
-      : window.location.origin;
+    return apiBasesFromConfig(window.location.origin, '')[0] ?? DEFAULT_NOVA_API_BASE;
   }
   return 'http://localhost:8080';
 }
@@ -275,15 +270,18 @@ async function apiFetch(path: string, init?: RequestInit): Promise<ApiResponse> 
     }
 
     let json: Record<string, unknown> = {};
+    let parsedJson = false;
     try {
       const parsed = await response.json();
-      json = parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : {};
-    } catch { /* ignore */ }
+      parsedJson = Boolean(parsed && typeof parsed === 'object');
+      json = parsedJson ? (parsed as Record<string, unknown>) : {};
+    } catch { /* an HTML fallback page is not a successful API read */ }
     lastResponse = { ok: response.ok, status: response.status, json };
 
-    // A 5xx on a read-only request indicates a failing provider. Do not retry
-    // ordinary 4xx responses: those are meaningful application-level results.
-    if (method === 'GET' && response.status >= 500 && index < bases.length - 1) {
+    // A 5xx or a non-JSON success page indicates a failing/misrouted provider.
+    // Retry GET only; a POST is never replayed on another host.
+    const failedRead = response.status >= 500 || (response.ok && !parsedJson);
+    if (method === 'GET' && failedRead && index < bases.length - 1) {
       continue;
     }
     return lastResponse;
