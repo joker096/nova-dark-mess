@@ -49,6 +49,34 @@ if (-not $apiHealth.ok) {
   throw "Application API did not return ok=true: $apiBase/api/health"
 }
 
+$apiFallbacks = @(
+  $env:VITE_NOVA_API_FALLBACK_URLS -split ',' |
+    ForEach-Object { $_.Trim() } |
+    Where-Object {
+      $_ -and
+      -not (Test-RetiredRelayUrl $_) -and
+      (Get-RelayHost $_) -ne (Get-RelayHost $apiBase)
+    }
+)
+if ($apiFallbacks.Count -eq 0) {
+  if ((Get-RelayHost $apiBase) -eq 'p01--profound-hill--97yk4ph4sg85.code.run') {
+    $apiFallbacks = @('https://130.49.175.224.nip.io')
+  } else {
+    $apiFallbacks = @('https://p01--profound-hill--97yk4ph4sg85.code.run')
+  }
+}
+foreach ($fallback in $apiFallbacks) {
+  Assert-HttpsBaseUrl $fallback 'Application API fallback'
+  try {
+    $fallbackHealth = Invoke-RestMethod -Uri "$($fallback.TrimEnd('/'))/api/health" -Method Get -TimeoutSec 15
+  } catch {
+    throw "Application API fallback health check failed for $fallback/api/health : $($_.Exception.Message)"
+  }
+  if (-not $fallbackHealth.ok) {
+    throw "Application API fallback did not return ok=true: $fallback/api/health"
+  }
+}
+
 $queuePrimary = if ($env:VITE_ANON_RELAY_URL) { $env:VITE_ANON_RELAY_URL.Trim() } else { '' }
 if (-not $queuePrimary -or (Test-RetiredRelayUrl $queuePrimary)) {
   $queuePrimary = 'https://130.49.175.224.nip.io'
@@ -105,6 +133,7 @@ foreach ($endpoint in @($signalPrimary) + @($signalFallbacks)) {
 
 @(
   "VITE_NOVA_API_URL=$apiBase"
+  "VITE_NOVA_API_FALLBACK_URLS=$($apiFallbacks -join ',')"
   "VITE_ANON_RELAY_URL=$queuePrimary"
   "VITE_ANON_RELAY_FALLBACK_URLS=$($queueFallbacks -join ',')"
   "VITE_SIGNALING_URL=$signalPrimary"
@@ -112,6 +141,7 @@ foreach ($endpoint in @($signalPrimary) + @($signalFallbacks)) {
 ) | Add-Content -LiteralPath $env:GITHUB_ENV -Encoding utf8
 
 Write-Host "Resolved application API: $apiBase"
+Write-Host "Resolved application API fallback(s): $($apiFallbacks -join ',')"
 Write-Host "Resolved anonymous relay primary: $queuePrimary"
 Write-Host "Resolved anonymous relay fallback(s): $($queueFallbacks -join ',')"
 Write-Host "Resolved signaling primary: $signalPrimary"
