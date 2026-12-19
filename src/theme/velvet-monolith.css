@@ -1,0 +1,228 @@
+/* ============================================================================
+   NOVA / Mess&Anger — Velvet Monolith Design Tokens
+   Single canonical visual spec.
+   Warm Obsidian / Graphite / Warm Ivory + Deep Burgundy / Crimson.
+   Accent presets: crimson (default), sapphire, amethyst, emerald.
+   Loaded after index.css; legacy Nova variables below are compatibility aliases.
+============================================================================ */
+
+:root {
+  /* Typography — strictly local system stack. */
+  --nova-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --nova-font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Roboto Mono", monospace;
+
+  /* Geometry — Monolith precision. */
+  --nova-radius-xs: 0.375rem;
+  --nova-radius-sm: 0.625rem;
+  --nova-radius-md: 0.75rem;
+  --nova-radius-lg: 0.9375rem;
+  --nova-radius-xl: 1.125rem;
+  --nova-radius-pill: 9999px;
+
+  /* Touch targets and safe-area insets. */
+  --nova-touch-min: 44px;
+  --nova-safe-top: env(safe-area-inset-top, 0px);
+  --nova-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --nova-safe-left: env(safe-area-inset-left, 0px);
+  --nova-safe-right: env(safe-area-inset-right, 0px);
+
+  /* Motion — GPU-friendly properties only. */
+  --nova-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --nova-ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --nova-dur-press: 120ms;
+  --nova-dur-fast: 160ms;
+  --nova-dur-med: 240ms;
+  --nova-dur-modal: 280ms;
+
+  /* Semantic status and relay tones stay separate from the P2P brand accent. */
+  --nova-status-online: #3BA572;
+  --nova-status-danger: #C62839;
+  --nova-relay-accent: #C7923E;
+  --nova-relay-soft: rgba(199, 146, 62, 0.14);
+  --nova-relay-border: rgba(199, 146, 62, 0.40);
+}
+
+/* DARK THEME — Smoked Obsidian (default). */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --nova-bg: #090708;
+  --nova-bg-ambient:
+    radial-gradient(120% 70% at 85% -5%, color-mix(in srgb, var(--nova-accent) 16%, transparent), transparent 60%),
+    radial-gradient(90% 55% at 10% 105%, color-mix(in srgb, var(--nova-accent) 9%, transparent), transparent 62%);
+
+  --nova-surface: #131012;
+  --nova-surface-elevated: #1B1719;
+  --nova-surface-glass: rgba(20, 16, 18, 0.78);
+  --nova-surface-glass-fallback: #161214;
+  --nova-surface-hover: rgba(245, 238, 232, 0.055);
+  --nova-surface-active: rgba(245, 238, 232, 0.09);
+
+  --nova-border: rgba(244, 237, 232, 0.10);
+  --nova-border-strong: rgba(244, 237, 232, 0.18);
+  --nova-inner-highlight: inset 0 1px 0 rgba(255, 246, 240, 0.10);
+
+  --nova-text-primary: #F5EFEA;
+  --nova-text-secondary: #C4B9B4;
+  --nova-text-muted: #938884;
+  --nova-text-on-accent: #FAF5F2;
+
+  /* Chat surfaces. */
+  --nova-bubble-in-bg: #171315;
+  --nova-bubble-in-border: rgba(244, 237, 232, 0.10);
+  --nova-bubble-relay-out-bg: #1E1A16;
+  --nova-bubble-relay-out-text: #F4EDE4;
+
+  /* Audio waveform. */
+  --nova-audio-surface: #1C1719;
+  --nova-audio-track: rgba(244, 237, 232, 0.20);
+
+  /* Elevation. */
+  --nova-shadow-card: 0 10px 28px rgba(0, 0, 0, 0.46);
+  --nova-shadow-accent: 0 8px 22px color-mix(in srgb, var(--nova-accent) 30%, transparent);
+  --nova-shadow-bubble: 0 6px 18px color-mix(in srgb, var(--nova-accent) 22%, transparent);
+}
+
+/* LIGHT THEME — Frosted Porcelain / Warm Ivory. */
+[data-theme="light"] {
+  color-scheme: light;
+
+  --nova-bg: #F3EEE8;
+  --nova-bg-ambient:
+    radial-gradient(110% 60% at 90% -10%, color-mix(in srgb, var(--nova-accent) 9%, transparent), transparent 60%),
+    radial-gradient(90% 50% at 0% 100%, rgba(255, 252, 248, 0.90), transparent 65%);
+
+  --nova-surface: #FAF7F3;
+  --nova-surface-elevated: #ECE5DC;
+  --nova-surface-glass: rgba(250, 247, 243, 0.84);
+  --nova-surface-glass-fallback: #FAF7F3;
+  --nova-surface-hover: rgba(24, 18, 20, 0.045);
+  --nova-surface-active: rgba(24, 18, 20, 0.085);
+
+  --nova-border: rgba(24, 19, 20, 0.11);
+  --nova-border-strong: rgba(24, 19, 20, 0.20);
+  --nova-inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.86);
+
+  --nova-text-primary: #171314;
+  --nova-text-secondary: #433A3B;
+  --nova-text-muted: #6C615E;
+  --nova-text-on-accent: #FAF6F2;
+
+  /* Chat surfaces. */
+  --nova-bubble-in-bg: #FFFFFF;
+  --nova-bubble-in-border: rgba(24, 19, 20, 0.10);
+  --nova-bubble-relay-out-bg: #262019;
+  --nova-bubble-relay-out-text: #FAF4EB;
+
+  /* Relay contrast is deliberately tuned for light surfaces. */
+  --nova-relay-accent: #966619;
+  --nova-relay-soft: rgba(150, 102, 25, 0.11);
+  --nova-relay-border: rgba(150, 102, 25, 0.40);
+
+  /* Audio waveform. */
+  --nova-audio-surface: #EFE9E0;
+  --nova-audio-track: rgba(24, 19, 20, 0.18);
+
+  /* Elevation. */
+  --nova-shadow-card: 0 8px 24px rgba(24, 16, 18, 0.08);
+  --nova-shadow-accent: 0 8px 20px color-mix(in srgb, var(--nova-accent) 24%, transparent);
+  --nova-shadow-bubble: 0 6px 16px color-mix(in srgb, var(--nova-accent) 18%, transparent);
+}
+
+/* ACCENT PRESETS — user-selectable and independent from light/dark mode. */
+:root,
+[data-preset="crimson"] {
+  --nova-accent: #A81B33;
+  --nova-accent-bright: #C62842;
+  --nova-accent-deep: #680E1E;
+  --nova-accent-soft: color-mix(in srgb, #A81B33 16%, transparent);
+  --nova-bubble-out-bg: linear-gradient(155deg, #6E1324 0%, #440B16 100%);
+  --nova-bubble-out-edge: #C62842;
+  --nova-focus-ring: color-mix(in srgb, #C62842 58%, transparent);
+}
+
+[data-theme="light"][data-preset="crimson"],
+[data-theme="light"]:not([data-preset]) {
+  --nova-accent: #93162B;
+  --nova-accent-bright: #AD1D35;
+  --nova-accent-deep: #630C1B;
+  --nova-bubble-out-bg: linear-gradient(155deg, #98182E 0%, #6B0E1E 100%);
+  --nova-bubble-out-edge: #D63952;
+}
+
+/* Sapphire. */
+[data-preset="sapphire"] {
+  --nova-accent: #2C5EA8;
+  --nova-accent-bright: #3F76C7;
+  --nova-accent-deep: #183663;
+  --nova-accent-soft: color-mix(in srgb, #2C5EA8 17%, transparent);
+  --nova-bubble-out-bg: linear-gradient(155deg, #1E3E70 0%, #122647 100%);
+  --nova-bubble-out-edge: #4B83D4;
+  --nova-focus-ring: color-mix(in srgb, #3F76C7 58%, transparent);
+}
+[data-theme="light"][data-preset="sapphire"] {
+  --nova-accent: #234F91;
+  --nova-accent-bright: #2F63B0;
+  --nova-bubble-out-bg: linear-gradient(155deg, #27569C 0%, #193A6E 100%);
+}
+
+/* Amethyst. */
+[data-preset="amethyst"] {
+  --nova-accent: #7A4BB8;
+  --nova-accent-bright: #9565D4;
+  --nova-accent-deep: #482973;
+  --nova-accent-soft: color-mix(in srgb, #7A4BB8 17%, transparent);
+  --nova-bubble-out-bg: linear-gradient(155deg, #4B2C78 0%, #2D194A 100%);
+  --nova-bubble-out-edge: #9A6CD9;
+  --nova-focus-ring: color-mix(in srgb, #9565D4 58%, transparent);
+}
+[data-theme="light"][data-preset="amethyst"] {
+  --nova-accent: #683CA3;
+  --nova-accent-bright: #7D4EC0;
+  --nova-bubble-out-bg: linear-gradient(155deg, #7042AD 0%, #4C2A7A 100%);
+}
+
+/* Emerald. */
+[data-preset="emerald"] {
+  --nova-accent: #1E825E;
+  --nova-accent-bright: #2BA075;
+  --nova-accent-deep: #104D37;
+  --nova-accent-soft: color-mix(in srgb, #1E825E 17%, transparent);
+  --nova-bubble-out-bg: linear-gradient(155deg, #165941 0%, #0D3828 100%);
+  --nova-bubble-out-edge: #32B384;
+  --nova-focus-ring: color-mix(in srgb, #2BA075 58%, transparent);
+}
+[data-theme="light"][data-preset="emerald"] {
+  --nova-accent: #176E4E;
+  --nova-accent-bright: #218A63;
+  --nova-bubble-out-bg: linear-gradient(155deg, #1B7A57 0%, #11523A 100%);
+}
+
+/* Existing component token names are aliases, not a second source of colors. */
+html:root {
+  --nova-canvas: var(--nova-bg);
+  --nova-surface-raised: var(--nova-surface-elevated);
+  --nova-surface-high: var(--nova-surface-elevated);
+  --nova-glass-nav-bg: var(--nova-surface-glass);
+  --nova-glass-nav-border: var(--nova-border);
+  --nova-glass-nav-highlight: color-mix(in srgb, var(--nova-text-primary) 6%, transparent);
+  --nova-border-subtle: var(--nova-border);
+  --nova-border-color: var(--nova-border);
+  --nova-accent-color: var(--nova-accent);
+  --nova-accent-text: var(--nova-accent-bright);
+  --nova-accent-gradient-from: var(--nova-accent-bright);
+  --nova-accent-gradient-to: var(--nova-accent-deep);
+  --nova-action-color: var(--nova-accent);
+  --nova-on-action: var(--nova-text-on-accent);
+  --nova-on-accent: var(--nova-text-on-accent);
+  --nova-ease-out: var(--nova-ease-snappy);
+  --font-ui: var(--nova-font-sans);
+}
+ 
+@layer base {
+  html,
+  body {
+    font-family: var(--nova-font-sans);
+  }
+}
