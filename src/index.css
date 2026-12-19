@@ -772,12 +772,10 @@ html[data-theme='dark'] {
   --nova-glass-nav-highlight: rgba(255, 255, 255, 0.06);
 }
 
-html[data-theme='dark'] body {
-  background-color: var(--nova-canvas);
-  background-image:
-    radial-gradient(ellipse at 12% -8%, rgba(136, 19, 55, 0.12), transparent 42%),
-    radial-gradient(ellipse at 98% 34%, rgba(120, 53, 65, 0.07), transparent 38%),
-    linear-gradient(180deg, #1c1917 0%, #0c0a09 56%, #090706 100%);
+html[data-theme='dark'] body,
+html[data-theme='light'] body {
+  background-color: var(--nova-bg);
+  background-image: var(--nova-bg-ambient);
 }
 
 html[data-theme='dark'] :where(button:not(:disabled), [role='button']:not([aria-disabled='true'])):focus-visible {

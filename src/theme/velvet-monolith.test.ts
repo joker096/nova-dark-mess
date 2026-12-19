@@ -6,6 +6,8 @@ const css = readFileSync(resolve(process.cwd(), 'src/theme/velvet-monolith.css')
 const legacyTokens = readFileSync(resolve(process.cwd(), 'src/theme/tokens.css'), 'utf8');
 const main = readFileSync(resolve(process.cwd(), 'src/main.tsx'), 'utf8');
 
+const indexCss = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8');
+
 describe('Velvet Monolith canonical design tokens', () => {
   it('defines warm dark and light surfaces without external font dependencies', () => {
     expect(css).toContain('--nova-font-sans: -apple-system');
@@ -13,6 +15,12 @@ describe('Velvet Monolith canonical design tokens', () => {
     expect(css).toContain('--nova-bg: #F3EEE8');
     expect(css).toContain('--nova-surface-glass-fallback');
     expect(css).toContain('--nova-text-on-accent');
+  });
+
+  it('uses the canonical ambient background in both themes instead of legacy hard-coded gradients', () => {
+    expect(indexCss).toContain('background-image: var(--nova-bg-ambient)');
+    expect(css).toContain('--nova-bg: #090708');
+    expect(css).toContain('--nova-bg: #F3EEE8');
   });
 
   it('preserves all four accent presets and their outgoing bubble colors', () => {

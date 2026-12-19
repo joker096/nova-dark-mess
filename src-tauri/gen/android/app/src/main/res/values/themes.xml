@@ -1,7 +1,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Keep the native window surface aligned with Nova's dark first frame. -->
     <style name="Theme.app" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="android:windowBackground">#090A0E</item>
+        <item name="android:windowBackground">#090708</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
     </style>
