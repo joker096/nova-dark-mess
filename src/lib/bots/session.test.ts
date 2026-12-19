@@ -69,6 +69,29 @@ describe('BotSession — blocked and disabled bots', () => {
     });
   });
 
+  it('replaces the message sink without dropping loaded bot handlers', async () => {
+    const previousMessages: BotOutgoingMessage[] = [];
+    const nextMessages: BotOutgoingMessage[] = [];
+    const createSink = (messages: BotOutgoingMessage[]): MessageSink => ({
+      send: async (message) => { messages.push(message); },
+      edit: async () => false,
+      del: async () => false,
+      answerCallback: async () => undefined,
+      sendTyping: async () => undefined,
+    });
+
+    const session = new BotSession(new InMemoryBotStorage(), createSink(previousMessages));
+    await session.ensureReady();
+
+    session.setMessageSink(createSink(nextMessages));
+    expect(session.deliverUpdate('echo', messageUpdate())).toBe(true);
+
+    await vi.waitFor(() => {
+      expect(nextMessages.map((message) => message.text)).toContain('hello');
+    });
+    expect(previousMessages).toHaveLength(0);
+  });
+
   it('stops delivering updates and callbacks while blocked', async () => {
     const session = new BotSession(new InMemoryBotStorage());
     await session.ensureReady();
