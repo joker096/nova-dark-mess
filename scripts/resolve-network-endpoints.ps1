@@ -77,6 +77,36 @@ foreach ($fallback in $apiFallbacks) {
   }
 }
 
+# Remote Mini Apps are disabled by default. Only explicitly configured HTTPS
+# origins are exported to Vite and Tauri; retired public hosts are not accepted.
+$miniAppOrigins = @(
+  $env:VITE_MINI_APP_ORIGINS -split ',' |
+    ForEach-Object { $_.Trim() } |
+    Where-Object { $_ }
+)
+$validatedMiniAppOrigins = @()
+foreach ($origin in $miniAppOrigins) {
+  if (Test-RetiredRelayUrl $origin) { continue }
+  $parsedOrigin = [Uri]$origin
+  if (
+    -not $parsedOrigin.IsAbsoluteUri -or
+    $parsedOrigin.Scheme -ne 'https' -or
+    $parsedOrigin.UserInfo -or
+    $parsedOrigin.AbsolutePath -notin @('', '/') -or
+    $parsedOrigin.Query -or
+    $parsedOrigin.Fragment
+  ) {
+    throw "Mini App origin must be a dedicated HTTPS origin without credentials or path: $origin"
+  }
+  if ($validatedMiniAppOrigins -notcontains $parsedOrigin.GetLeftPart([System.UriPartial]::Authority)) {
+    $validatedMiniAppOrigins += $parsedOrigin.GetLeftPart([System.UriPartial]::Authority)
+  }
+}
+$miniAppOriginList = $validatedMiniAppOrigins -join ','
+$miniAppCspList = $validatedMiniAppOrigins -join ' '
+"VITE_MINI_APP_ORIGINS=$miniAppOriginList" >> $env:GITHUB_ENV
+"MINI_APP_ORIGINS=$miniAppCspList" >> $env:GITHUB_ENV
+
 $queuePrimary = if ($env:VITE_ANON_RELAY_URL) { $env:VITE_ANON_RELAY_URL.Trim() } else { '' }
 if (-not $queuePrimary -or (Test-RetiredRelayUrl $queuePrimary)) {
   $queuePrimary = 'https://130.49.175.224.nip.io'
