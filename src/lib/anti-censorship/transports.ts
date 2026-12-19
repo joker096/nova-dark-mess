@@ -38,15 +38,22 @@ export interface BridgeConfig {
   priority?: number;
 }
 
-const DEFAULT_BRIDGE_DOMAIN = (import.meta.env.VITE_BRIDGE_DOMAIN as string | undefined) || 'mess.cvr.name';
+import { isRetiredRelayUrl } from '../network/relayEndpointPolicy';
+
+const configuredBridgeDomain = (import.meta.env.VITE_BRIDGE_DOMAIN as string | undefined)?.trim() ?? '';
+const DEFAULT_BRIDGE_DOMAIN = configuredBridgeDomain &&
+  !isRetiredRelayUrl(`https://${configuredBridgeDomain}`)
+  ? configuredBridgeDomain
+  : '';
 
 /**
  * Default anti-censorship bridge configurations.
  *
- * These are starting points; users/admins can add their own bridges.
- * None of these contain PII or keys — they're just connection hints.
+ * Only create defaults when an operator explicitly configures a bridge domain.
+ * The old mess.cvr.name subdomains were never verified as deployed bridges;
+ * users/admins can add real bridge addresses through configuration.
  */
-export const DEFAULT_BRIDGES: BridgeConfig[] = [
+export const DEFAULT_BRIDGES: BridgeConfig[] = DEFAULT_BRIDGE_DOMAIN ? [
   {
     address: `webtunnel.${DEFAULT_BRIDGE_DOMAIN}:443`,
     transport: 'webtunnel',
@@ -63,7 +70,7 @@ export const DEFAULT_BRIDGES: BridgeConfig[] = [
     secret: undefined,
     priority: 3,
   },
-];
+] : [];
 
 /**
  * Transport presets — full configs derived from bridges.
