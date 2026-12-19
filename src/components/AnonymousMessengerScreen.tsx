@@ -65,6 +65,7 @@ import {
 } from '../lib/anon/relayHealth';
 import { DummyTrafficScheduler } from '../lib/anon/jitter';
 import { planRelayEndpoints, relayEndpointsFromEnv } from '../lib/anon/relayEndpoints';
+import { isRetiredRelayUrl } from '../lib/network/relayEndpointPolicy';
 import {
   coverTrafficIntervalMs,
   loadPrivacyPrefs,
@@ -202,7 +203,7 @@ function relayEndpoints(settings: RelaySettings): RelayEndpoint[] {
   const endpoints: RelayEndpoint[] = [...BUILD_RELAY_FALLBACK_URLS];
   for (const url of [settings.relayUrl, ...splitRelays(settings.extraRelays)]) {
     const trimmed = url.trim();
-    if (!trimmed || !isAllowedRelayUrl(trimmed)) continue;
+    if (!trimmed || isRetiredRelayUrl(trimmed) || !isAllowedRelayUrl(trimmed)) continue;
     if (endpoints.some((endpoint) => endpoint.url === trimmed)) continue;
     endpoints.push({ id: trimmed, url: trimmed });
   }
@@ -212,7 +213,7 @@ function relayEndpoints(settings: RelaySettings): RelayEndpoint[] {
 function isValidSettings(settings: RelaySettings): boolean {
   const relayUrl = settings.relayUrl.trim();
   const extraRelays = splitRelays(settings.extraRelays);
-  if (extraRelays.some((url) => !isAllowedRelayUrl(url))) return false;
+  if (isRetiredRelayUrl(relayUrl) || extraRelays.some((url) => isRetiredRelayUrl(url) || !isAllowedRelayUrl(url))) return false;
 
   if (settings.tor) {
     if (
@@ -610,9 +611,20 @@ export const AnonymousMessengerScreen: React.FC<{
         const storedSettings =
           stored && Array.isArray(stored.contacts) ? stored.settings : undefined;
         let mergedSettings = { ...defaultSettings, ...(storedSettings ?? {}) };
-        // Older builds stored the landing origin as the relay. It has no
-        // /api/anon endpoints, so drop it instead of retrying it on every
-        // action; the user can still enter a real relay in the advanced form.
+        // Remove the retired relay host from saved settings. Existing contact
+        // inboxes are intentionally not rewritten: their queue IDs belong to
+        // the original host and require the explicit queue-migration protocol.
+        const configuredExtras = splitRelays(mergedSettings.extraRelays);
+        const activeExtras = configuredExtras.filter((url) => !isRetiredRelayUrl(url));
+        const primaryWasRetired = isRetiredRelayUrl(mergedSettings.relayUrl);
+        if (primaryWasRetired || activeExtras.length !== configuredExtras.length) {
+          mergedSettings = {
+            ...mergedSettings,
+            relayUrl: primaryWasRetired ? defaultRelayUrl() : mergedSettings.relayUrl,
+            extraRelays: activeExtras.join(','),
+          };
+        }
+        // Older builds could store the public landing origin as the relay.
         if (
           !BUILD_RELAY_URL &&
           mergedSettings.relayUrl.replace(/\/+$/, '') === DEFAULT_PUBLIC_APP_URL
