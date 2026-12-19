@@ -309,6 +309,15 @@ export default function App() {
         transportManager,
         storage: p2pStorage,
         isPeerBotGroupMember: isBotGroupPeerActive,
+        onError: (error, peerFingerprint) => {
+          if (import.meta.env.DEV && typeof window !== 'undefined') {
+            const debugWindow = window as Window & {
+              __novaP2PErrors?: Array<{ message: string; peerFingerprint?: string }>;
+            };
+            debugWindow.__novaP2PErrors ??= [];
+            debugWindow.__novaP2PErrors.push({ message: error.message, peerFingerprint });
+          }
+        },
         iceServers: turnServers,
         icePolicy: privacyPrefs.webrtcRelayOnly ? 'relay-only' : 'direct',
         // B4: every bundle the transport accepts (including a bot's) goes
