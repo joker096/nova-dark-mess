@@ -1,3 +1,5 @@
+import { isRetiredRelayUrl } from './network/relayEndpointPolicy';
+
 const PREMIUM_KEY = 'nova_premium_active';
 const PREMIUM_EXPIRY_KEY = 'nova_premium_expiry';
 const PREMIUM_FREE_UNTIL_KEY = 'nova_premium_free_until';
@@ -194,8 +196,6 @@ export function canUseFeature(feature: PremiumFeature): boolean {
   if (!PREMIUM_FEATURES.includes(feature)) return false;
   return isPremium();
 }
-
-import { isRetiredRelayUrl } from './network/relayEndpointPolicy';
 
 const DEFAULT_NOVA_API_BASE = 'https://130.49.175.224.nip.io';
 const configuredNovaApiBase = (import.meta.env.VITE_NOVA_API_URL as string | undefined)?.trim() ?? '';
