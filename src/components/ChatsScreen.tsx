@@ -1438,7 +1438,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                   className="w-[76px] h-[96px] shrink-0 flex flex-col items-center gap-1.5 group focus:outline-none active:scale-95 transition cursor-pointer"
                   aria-label={`Story from ${story.name}`}
                 >
-                  <span className="relative block w-[68px] h-[68px] rounded-full p-[2px] bg-gradient-to-br from-[#78c9ef] via-[#318bb9] to-[#d98246] shadow-[0_3px_14px_rgba(49,139,185,0.28)]">
+                  <span className="relative block w-[68px] h-[68px] rounded-full p-[2px] bg-gradient-to-br from-[#f59e0b] via-[#9f1239] to-[#881337] shadow-[0_3px_14px_rgba(159,18,57,0.28)]">
                     <span className="relative block w-full h-full rounded-full overflow-hidden border-2 border-[var(--nova-canvas)] bg-[var(--nova-surface-high)]">
                       <LazyMedia
                         src={story.coverImage}
@@ -1776,7 +1776,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                       <p className="min-w-0 flex-1 truncate pr-1 text-[13px] font-normal leading-snug text-[var(--nova-text-muted)]">
                         {drafts[chat.id] ? (
                           <>
-                            <span className="text-[var(--nova-accent-color,#318bb9)] font-semibold">{t('chat.draft', { defaultValue: 'Draft' })}: </span>
+                            <span className="text-[var(--nova-accent-color,#9f1239)] font-semibold">{t('chat.draft', { defaultValue: 'Draft' })}: </span>
                             <span className="text-[var(--nova-text-secondary)]">{drafts[chat.id]}</span>
                           </>
                         ) : (
@@ -1861,7 +1861,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                               : t('actions.pin', { defaultValue: 'Pin chat' })
                           }
                         >
-                          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] transition group-hover:bg-[var(--nova-overlay-medium)] group-hover:text-[var(--nova-text-primary)]"><Pin className={`w-3 h-3 ${pinnedChatIds.has(chat.id) ? 'fill-[var(--nova-accent-color,#318bb9)]' : ''}`} /></span>
+                          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] transition group-hover:bg-[var(--nova-overlay-medium)] group-hover:text-[var(--nova-text-primary)]"><Pin className={`w-3 h-3 ${pinnedChatIds.has(chat.id) ? 'fill-[var(--nova-accent-color,#9f1239)]' : ''}`} /></span>
                         </button>
                       </div>
                     </div>
@@ -1940,7 +1940,7 @@ onClick={() => {
                 }}
                 className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left text-xs font-semibold text-[var(--nova-text-primary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition cursor-pointer"
               >
-                <div className="w-8 h-8 rounded-xl bg-[var(--nova-accent-color,#318bb9)]/20 text-[var(--nova-accent-color,#318bb9)] flex items-center justify-center">
+                <div className="w-8 h-8 rounded-xl bg-[var(--nova-accent-color,#9f1239)]/20 text-[var(--nova-accent-color,#9f1239)] flex items-center justify-center">
                   <UserPlus className="w-4 h-4" />
                 </div>
                 <span>{t('chats.newChat', { defaultValue: 'New Chat' })}</span>
