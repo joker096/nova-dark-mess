@@ -129,6 +129,11 @@ describe('Velvet Monolith canonical design tokens', () => {
     expect(css).toContain('--nova-relay-accent: #966619');
   });
 
+  it('keeps the dark default preset crimson rather than rose-pink', () => {
+    expect(css).toContain('--nova-accent-bright: #E05242;');
+    expect(css).toContain('--nova-focus-ring: color-mix(in srgb, #E05242 78%, transparent);');
+  });
+
   it('uses compact motion and accessible touch/safe-area tokens', () => {
     expect(css).toContain('--nova-touch-min: 44px');
     expect(css).toContain('--nova-safe-bottom: env(safe-area-inset-bottom, 0px)');
