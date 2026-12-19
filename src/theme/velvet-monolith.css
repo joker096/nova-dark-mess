@@ -12,11 +12,12 @@
   --nova-font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Roboto Mono", monospace;
 
   /* Geometry — Monolith precision. */
-  --nova-radius-xs: 0.25rem;
-  --nova-radius-sm: 0.5rem;
-  --nova-radius-md: 0.625rem;
-  --nova-radius-lg: 0.75rem;
-  --nova-radius-xl: 0.875rem;
+  /* Fixed pixel geometry must not inflate when the user scales text. */
+  --nova-radius-xs: 4px;
+  --nova-radius-sm: 8px;
+  --nova-radius-md: 10px;
+  --nova-radius-lg: 12px;
+  --nova-radius-xl: 14px;
   --nova-radius-pill: 9999px;
 
   /* Touch targets and safe-area insets. */
