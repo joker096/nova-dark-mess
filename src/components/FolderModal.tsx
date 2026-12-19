@@ -150,7 +150,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
         <form onSubmit={handleSave} className="flex-1 overflow-y-auto no-scrollbar space-y-3.5">
           {/* Folder Name Input */}
           <div>
-            <label className="block text-[11px] font-semibold text-[#868b98] mb-1">
+            <label className="block text-[11px] font-semibold text-[var(--nova-text-muted)] mb-1">
               {t('foldersObj.nameLabel')}
             </label>
             <input
@@ -161,7 +161,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
                 setErrorMsg('');
               }}
               placeholder={t('foldersObj.namePlaceholder')}
-              className="w-full bg-[#1b1c28] border border-[var(--fixed-white-10)] focus:border-[var(--nova-accent-color)] rounded-xl px-3 py-2 text-sm text-[var(--fixed-white-100)] placeholder-[var(--fixed-white-30)] focus:outline-none transition shadow-inner"
+              className="w-full bg-[var(--nova-surface-elevated)] border border-[var(--nova-border)] focus:border-[var(--nova-accent-color)] rounded-xl px-3 py-2 text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] focus:outline-none transition shadow-inner"
               autoFocus
             />
             {errorMsg && (
@@ -171,7 +171,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
 
           {/* Folder Icon Selector */}
           <div>
-            <label className="block text-[11px] font-semibold text-[#868b98] mb-1">
+            <label className="block text-[11px] font-semibold text-[var(--nova-text-muted)] mb-1">
               {t('foldersObj.iconLabel')}
             </label>
             <div data-testid="folder-icon-list" className="flex gap-2 overflow-x-auto touch-pan-x no-scrollbar pb-2">
@@ -186,7 +186,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
                     className={`w-10 h-10 rounded-xl flex items-center justify-center transition cursor-pointer ${
                       isSelected
                         ? 'bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/40 shadow-sm shadow-[var(--nova-accent-color)]/25'
-                        : 'bg-[#1b1c28] border border-[var(--fixed-white-10)] hover:border-[var(--fixed-white-20)]'
+                        : 'bg-[var(--nova-surface-elevated)] border border-[var(--nova-border)] hover:border-[var(--nova-border-strong)]'
                     }`}
                   >
                     {IconComp && <IconComp className="w-5 h-5 text-[var(--nova-accent-color)]" />}
@@ -200,23 +200,23 @@ export const FolderModal: React.FC<FolderModalProps> = ({
           {!editingFolder && (
             <div>
               <div className="flex items-center justify-between mb-2">
-                <label className="block text-[11px] font-semibold text-[#868b98]">
+                <label className="block text-[11px] font-semibold text-[var(--nova-text-muted)]">
                   {t('foldersObj.includedChats', { selected: selectedChatIds.length, total: chats.length })}
                 </label>
-                <span className="text-[10px] text-[#717682]">{t('foldersObj.chatsIncluded', { selected: selectedChatIds.length, total: chats.length })}</span>
+                <span className="text-[10px] text-[var(--nova-text-muted)]">{t('foldersObj.chatsIncluded', { count: selectedChatIds.length })}</span>
               </div>
               <div className="max-h-48 overflow-y-auto no-scrollbar space-y-1.5">
                 {chats.map((chat) => {
                   const isChecked = selectedChatIds.includes(chat.id);
                   const ChatIconComp = getChatIcon(chat);
                   return (
-                    <label key={chat.id} className="flex items-center gap-3 p-2 rounded-xl bg-[#1b1c28] border border-[var(--fixed-white-5)] hover:border-[var(--fixed-white-10)] cursor-pointer transition">
-                      <div className="w-8 h-8 rounded-lg bg-[#252838] flex items-center justify-center shrink-0">
+                    <label key={chat.id} className="flex items-center gap-3 p-2 rounded-xl bg-[var(--nova-surface-elevated)] border border-[var(--nova-border)] hover:border-[var(--nova-border)] cursor-pointer transition">
+                      <div className="w-8 h-8 rounded-lg bg-[var(--nova-surface)] flex items-center justify-center shrink-0">
                         <ChatIconComp className="w-4 h-4 text-[var(--nova-accent-color)]" />
                       </div>
                       <div className="truncate flex-1 min-w-0">
-                        <p className="text-xs font-semibold text-[var(--fixed-white-100)] truncate">{chat.name}</p>
-                        <p className="text-[10px] text-[#717682] truncate">
+                        <p className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">{chat.name}</p>
+                        <p className="text-[10px] text-[var(--nova-text-muted)] truncate">
                           {chat.type === 'channel'
                             ? t('foldersObj.chatTypeChannel')
                             : chat.type === 'group'
@@ -227,7 +227,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
                       <div
                         className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 transition ${
                           isChecked
-                            ? 'bg-[var(--nova-accent-color)] text-[var(--fixed-white-100)] shadow-sm'
+                            ? 'bg-[var(--nova-accent-color)] text-[var(--nova-text-primary)] shadow-sm'
                             : 'border border-[var(--fixed-white-20)] bg-black/20'
                         }`}
                       >
@@ -244,14 +244,14 @@ export const FolderModal: React.FC<FolderModalProps> = ({
           <div className="pt-2 flex items-center gap-2">
             <button
               type="submit"
-              className="flex-1 py-2.5 rounded-xl bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color, ff5d2b)] text-[var(--fixed-white-100)] font-semibold text-xs transition cursor-pointer shadow-lg shadow-[var(--nova-accent-color)]/25 active:scale-95 text-center"
+              className="flex-1 py-2.5 rounded-xl bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color, ff5d2b)] text-[var(--nova-text-primary)] font-semibold text-xs transition cursor-pointer shadow-lg shadow-[var(--nova-accent-color)]/25 active:scale-95 text-center"
             >
               {editingFolder ? t('foldersObj.saveButton') : t('foldersObj.createButton')}
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-10)] text-[var(--fixed-white-70)] hover:text-[var(--fixed-white-100)] font-semibold text-xs transition cursor-pointer"
+              className="px-4 py-2.5 rounded-xl bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-10)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] font-semibold text-xs transition cursor-pointer"
             >
               {t('foldersObj.cancelButton')}
             </button>
@@ -263,7 +263,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
     if (activeTab === 'manage') {
       return (
         <div className="flex-1 overflow-y-auto no-scrollbar space-y-2">
-          <p className="text-[11px] text-[#868b98] px-1">
+          <p className="text-[11px] text-[var(--nova-text-muted)] px-1">
             {t('foldersObj.manageDescription')}
           </p>
 
@@ -274,14 +274,14 @@ export const FolderModal: React.FC<FolderModalProps> = ({
               return (
                 <div
                   key={f.id}
-                  className="flex items-center gap-3 p-2 rounded-xl bg-[#1b1c28] border border-[var(--fixed-white-5)] transition hover:bg-[#222430]"
+                  className="flex items-center gap-3 p-2 rounded-xl bg-[var(--nova-surface-elevated)] border border-[var(--nova-border)] transition hover:bg-[var(--nova-surface-active)]"
                 >
-                  <div className="w-8 h-8 rounded-lg bg-[#252838] flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
+                  <div className="w-8 h-8 rounded-lg bg-[var(--nova-surface)] flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
                     <FolderIconComp className="w-4 h-4" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-[var(--fixed-white-100)] truncate">{f.name}</p>
-                    <p className="text-[10px] text-[#717682]">{t('foldersObj.chatsIncluded', { count })}</p>
+                    <p className="font-semibold text-[var(--nova-text-primary)] truncate">{f.name}</p>
+                    <p className="text-[10px] text-[var(--nova-text-muted)]">{t('foldersObj.chatsIncluded', { count })}</p>
                   </div>
 
                   {f.isDefault ? (
@@ -305,7 +305,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
           <div className="pt-2">
             <button
               onClick={() => setActiveTab('create')}
-              className="w-full py-2.5 rounded-xl bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-10)] border border-[var(--fixed-white-10)] text-[var(--fixed-white-100)] text-xs font-semibold transition cursor-pointer flex items-center justify-center gap-1.5"
+              className="w-full py-2.5 rounded-xl bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-10)] border border-[var(--nova-border)] text-[var(--nova-text-primary)] text-xs font-semibold transition cursor-pointer flex items-center justify-center gap-1.5"
             >
               <FolderPlus className="w-3.5 h-3.5 text-[var(--nova-accent-color)]" />
               <span>{t('foldersObj.addAnother')}</span>
@@ -318,7 +318,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
     // notifications tab
     return (
       <div className="flex-1 overflow-y-auto no-scrollbar space-y-4">
-        <p className="text-[11px] text-[#868b98] px-1">
+        <p className="text-[11px] text-[var(--nova-text-muted)] px-1">
           {t('foldersObj.notificationsDescription')}
         </p>
 
@@ -333,15 +333,15 @@ export const FolderModal: React.FC<FolderModalProps> = ({
             return (
               <div
                 key={folder.id}
-                className="p-3 rounded-2xl bg-[#1b1c28] border border-[var(--fixed-white-5)] space-y-3"
+                className="p-3 rounded-2xl bg-[var(--nova-surface-elevated)] border border-[var(--nova-border)] space-y-3"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-[#252838] flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
+                  <div className="w-8 h-8 rounded-lg bg-[var(--nova-surface)] flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
                     <FolderIconComp className="w-4 h-4" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-[var(--fixed-white-100)] truncate">{folder.name}</p>
-                    <p className="text-[10px] text-[#717682]">
+                    <p className="font-semibold text-[var(--nova-text-primary)] truncate">{folder.name}</p>
+                    <p className="text-[10px] text-[var(--nova-text-muted)]">
                       {isMuted
                         ? t('foldersObj.mutedUntil', {
                             time: new Date(muteUntil).toLocaleTimeString([], {
@@ -358,7 +358,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
 
                 {/* Notification Level Selector */}
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-[11px] text-[#868b98] shrink-0">
+                  <span className="text-[11px] text-[var(--nova-text-muted)] shrink-0">
                     {t('foldersObj.notifyLevel')}
                   </span>
                   {(['all', 'mentions', 'none'] as NotificationLevel[]).map((lvl) => (
@@ -369,7 +369,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
                       className={`px-3 py-1.5 rounded-lg text-[11px] font-medium transition cursor-pointer ${
                         effectiveLevel === lvl
                           ? 'bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/40 text-[var(--nova-accent-color)] shadow-sm'
-                          : 'bg-[#101118] border border-[var(--fixed-white-10)] text-[var(--fixed-white-70)] hover:border-[var(--fixed-white-20)]'
+                          : 'bg-[var(--nova-surface)] border border-[var(--nova-border)] text-[var(--nova-text-secondary)] hover:border-[var(--nova-border-strong)]'
                       }`}
                     >
                       {t(`foldersObj.level.${lvl}`)}
@@ -419,7 +419,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
         </div>
 
         {folders.filter((f) => !f.isDefault).length === 0 && (
-          <div className="text-center py-12 text-[#717682]">
+          <div className="text-center py-12 text-[var(--nova-text-muted)]">
             <p className="text-sm font-medium mb-1">{t('foldersObj.noCustomFolders')}</p>
             <p className="text-[11px]">{t('foldersObj.createFolderFirst')}</p>
           </div>
@@ -440,19 +440,19 @@ export const FolderModal: React.FC<FolderModalProps> = ({
         aria-modal="true"
         aria-labelledby="folder-modal-title"
         data-testid="folder-modal-dialog"
-        className="bg-[#151621] border border-[var(--fixed-white-10)] rounded-3xl w-full max-w-lg p-4 text-[var(--fixed-white-100)] shadow-2xl space-y-4 max-h-[85vh] flex flex-col animate-in zoom-in-95 duration-200"
+        className="bg-[var(--nova-surface)] border border-[var(--nova-border)] rounded-3xl w-full max-w-lg p-4 text-[var(--nova-text-primary)] shadow-2xl space-y-4 max-h-[85vh] flex flex-col animate-in zoom-in-95 duration-200"
       >
         {/* Modal Header */}
-        <div className="flex items-center justify-between border-b border-[var(--fixed-white-5)] pb-3 shrink-0">
+        <div className="flex items-center justify-between border-b border-[var(--nova-border)] pb-3 shrink-0">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)]">
               <FolderPlus className="w-4 h-4" />
             </div>
             <div>
-              <h3 id="folder-modal-title" className="font-bold text-sm text-[var(--fixed-white-100)] leading-tight">
+              <h3 id="folder-modal-title" className="font-bold text-sm text-[var(--nova-text-primary)] leading-tight">
                 {editingFolder ? t('foldersObj.editTitle') : t('foldersObj.title')}
               </h3>
-              <p className="text-[10px] text-[#828795]">
+              <p className="text-[10px] text-[var(--nova-text-muted)]">
                 {t('foldersObj.subtitle')}
               </p>
             </div>
@@ -460,7 +460,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
 
           <button
             onClick={onClose}
-            className="min-h-11 min-w-11 w-8 h-8 rounded-full bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-15)] flex items-center justify-center text-[var(--fixed-white-70)] hover:text-[var(--fixed-white-100)] transition cursor-pointer motion-reduce:transition-none"
+            className="min-h-11 min-w-11 w-8 h-8 rounded-full bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-15)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer motion-reduce:transition-none"
             aria-label={t('common.close')}
           >
             <X className="w-4 h-4" />
@@ -469,13 +469,13 @@ export const FolderModal: React.FC<FolderModalProps> = ({
 
         {/* Tab switch: New Folder vs Manage All vs Notifications */}
         {!editingFolder && (
-          <div className="flex bg-[#101118] p-1 rounded-xl border border-[var(--fixed-white-5)] shrink-0">
+          <div className="flex bg-[var(--nova-surface)] p-1 rounded-xl border border-[var(--nova-border)] shrink-0">
             <button
               onClick={() => setActiveTab('create')}
               className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer ${
                 activeTab === 'create'
-                  ? 'bg-[#222430] text-[var(--fixed-white-100)] shadow'
-                  : 'text-[#828795] hover:text-[var(--fixed-white-100)]'
+                  ? 'bg-[var(--nova-surface-active)] text-[var(--nova-text-primary)] shadow'
+                  : 'text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)]'
               }`}
             >
               {t('foldersObj.newTab')}
@@ -484,8 +484,8 @@ export const FolderModal: React.FC<FolderModalProps> = ({
               onClick={() => setActiveTab('manage')}
               className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer ${
                 activeTab === 'manage'
-                  ? 'bg-[#222430] text-[var(--fixed-white-100)] shadow'
-                  : 'text-[#828795] hover:text-[var(--fixed-white-100)]'
+                  ? 'bg-[var(--nova-surface-active)] text-[var(--nova-text-primary)] shadow'
+                  : 'text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)]'
               }`}
             >
               {t('foldersObj.manageTab', { count: folders.length })}
@@ -494,8 +494,8 @@ export const FolderModal: React.FC<FolderModalProps> = ({
               onClick={() => setActiveTab('notifications')}
               className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer ${
                 activeTab === 'notifications'
-                  ? 'bg-[#222430] text-[var(--fixed-white-100)] shadow'
-                  : 'text-[#828795] hover:text-[var(--fixed-white-100)]'
+                  ? 'bg-[var(--nova-surface-active)] text-[var(--nova-text-primary)] shadow'
+                  : 'text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)]'
               }`}
             >
               {t('foldersObj.notificationsTab')}
