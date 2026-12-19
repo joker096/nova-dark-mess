@@ -40,9 +40,9 @@
 
 /* Visible focus for keyboard navigation */
 :focus-visible {
-  outline: 2px solid var(--nova-accent-color, #318bb9) !important;
+  outline: 2px solid var(--nova-accent-color, #881337) !important;
   outline-offset: 2px !important;
-  box-shadow: 0 0 0 4px var(--bg-app, #071321), 0 0 0 6px var(--nova-accent-color, #318bb9) !important;
+  box-shadow: 0 0 0 4px var(--bg-app, #0c0a09), 0 0 0 6px var(--nova-accent-color, #881337) !important;
 }
 
 /* Focus within for containers */
@@ -63,7 +63,7 @@ a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid var(--nova-accent-color, #318bb9) !important;
+  outline: 2px solid var(--nova-accent-color, #881337) !important;
   outline-offset: 2px !important;
 }
 
@@ -75,7 +75,7 @@ textarea:focus-visible {
   left: 50%;
   transform: translateX(-50%);
   padding: 12px 24px;
-  background: var(--nova-accent-color, #318bb9);
+  background: var(--nova-accent-color, #881337);
   color: white;
   font-weight: 600;
   font-size: 14px;
@@ -133,21 +133,21 @@ textarea:focus-visible {
 /* Ensure minimum contrast ratios in dark mode */
 :root[data-theme="dark"] {
   /* Text on background - WCAG AA 4.5:1 */
-  --text-primary: var(--nova-text-primary, #edf6fd);
-  --text-secondary: var(--nova-text-secondary, #b8cadb);
-  --text-tertiary: var(--nova-text-muted, #91a9bd);
+  --text-primary: var(--nova-text-primary, #f5f5f4);
+  --text-secondary: var(--nova-text-secondary, #d6d3d1);
+  --text-tertiary: var(--nova-text-muted, #a8a29e);
   --text-on-accent: #f6fbff;
 
   /* Borders and surfaces follow the active Mess&Anger theme. */
-  --border: var(--nova-border-color, rgb(114 177 220 / 20%));
-  --border-strong: var(--nova-glass-nav-border, rgb(114 177 220 / 34%));
-  --bg-hover: var(--nova-surface-high, #193852);
-  --bg-surface: var(--nova-surface, #0c1e32);
-  --bg-surface-2: var(--nova-surface-raised, #122940);
-  --bg-app: var(--nova-canvas, #071321);
+  --border: var(--nova-border-color, rgb(255 255 255 / 10%));
+  --border-strong: var(--nova-glass-nav-border, rgb(225 29 72 / 22%));
+  --bg-hover: var(--nova-surface-high, #38312f);
+  --bg-surface: var(--nova-surface, #1c1917);
+  --bg-surface-2: var(--nova-surface-raised, #292524);
+  --bg-app: var(--nova-canvas, #0c0a09);
 
   /* Focus */
-  --focus-ring: var(--nova-accent-text, var(--nova-accent-color, #9bdcff));
+  --focus-ring: var(--nova-accent-text, var(--nova-accent-color, #881337));
 }
 
 /* ─── Touch Target Sizes ─────────────────────────────────────────────── */
@@ -239,7 +239,7 @@ select:focus,
 textarea:focus {
   outline: none;
   border-color: var(--nova-accent-color);
-  box-shadow: 0 0 0 3px var(--nova-accent-color, #318bb9)33;
+  box-shadow: 0 0 0 3px var(--nova-accent-color, #881337)33;
 }
 
 /* ─── ARIA States ────────────────────────────────────────────────────── */
