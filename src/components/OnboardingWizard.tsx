@@ -1,6 +1,6 @@
 import { AppIcon } from './AppIcon';
 import { OnboardingProgress } from './OnboardingProgress';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -93,6 +93,25 @@ function buildPhraseQuiz(mnemonic: string | undefined): PhraseQuestion[] {
 export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) => {
   const { t, language, changeLanguage, languages } = useLanguage();
   const dialogRef = useFocusTrap<HTMLDivElement>(true);
+
+  // Tailwind's important utility cascade can override normal React inline styles.
+  // Pin the onboarding canvas as an inline important declaration and refresh it
+  // whenever the app switches the document theme (including native WebView).
+  useEffect(() => {
+    const applyThemePaint = () => {
+      const root = dialogRef.current;
+      if (!root) return;
+      root.style.setProperty('background-color', 'var(--nova-canvas)', 'important');
+      root.style.setProperty('color', 'var(--nova-text-primary)', 'important');
+      root.querySelectorAll<HTMLElement>('h1, h2, h3').forEach((heading) => {
+        heading.style.setProperty('color', 'var(--nova-text-primary)', 'important');
+      });
+    };
+    applyThemePaint();
+    const observer = new MutationObserver(applyThemePaint);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => observer.disconnect();
+  }, [dialogRef]);
   const {
     identity,
     isInitialized,
