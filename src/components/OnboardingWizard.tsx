@@ -1,6 +1,6 @@
 import { AppIcon } from './AppIcon';
 import { OnboardingProgress } from './OnboardingProgress';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -94,10 +94,10 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
   const { t, language, changeLanguage, languages } = useLanguage();
   const dialogRef = useFocusTrap<HTMLDivElement>(true);
 
-  // Tailwind's important utility cascade can override normal React inline styles.
-  // Pin the onboarding canvas as an inline important declaration and refresh it
-  // whenever the app switches the document theme (including native WebView).
-  useEffect(() => {
+  // Apply the semantic paint during the commit, before the WebView can capture
+  // the first frame. A passive effect can run after an automation-driven theme
+  // switch, leaving the previous theme's important utility paint in place.
+  useLayoutEffect(() => {
     const applyThemePaint = () => {
       const root = dialogRef.current;
       if (!root) return;
