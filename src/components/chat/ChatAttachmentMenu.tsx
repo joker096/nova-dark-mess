@@ -25,9 +25,9 @@ export const ChatAttachmentMenu: React.FC<ChatAttachmentMenuProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div ref={menuRef} className="flex items-center gap-2 p-2 bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-accent-color,#318bb9)]/30 rounded-2xl shadow-2xl animate-in slide-in-from-bottom-2 duration-150 overflow-x-auto scrollbar-x" data-testid="chat-attachment-menu">
+    <div ref={menuRef} className="flex items-center gap-2 p-2 bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-accent-color,#9f1239)]/30 rounded-2xl shadow-2xl animate-in slide-in-from-bottom-2 duration-150 overflow-x-auto scrollbar-x" data-testid="chat-attachment-menu">
       <button type="button" onClick={() => onAttach('photo')} className={actionClassName}>
-        <Camera className="w-3.5 h-3.5 text-[var(--nova-accent-color,#318bb9)]" />
+        <Camera className="w-3.5 h-3.5 text-[var(--nova-accent-color,#9f1239)]" />
         <span>Photo</span>
       </button>
       <button type="button" onClick={() => onAttach('location')} className={actionClassName}>
@@ -35,7 +35,7 @@ export const ChatAttachmentMenu: React.FC<ChatAttachmentMenuProps> = ({
         <span>Location</span>
       </button>
       <button type="button" onClick={() => onAttach('document')} className={actionClassName}>
-        <FileText className="w-3.5 h-3.5 text-blue-400" />
+        <FileText className="w-3.5 h-3.5 text-[var(--nova-text-secondary)]" />
         <span>Document</span>
       </button>
       <button type="button" onClick={() => onAttach('poll')} className={actionClassName}>
@@ -47,7 +47,7 @@ export const ChatAttachmentMenu: React.FC<ChatAttachmentMenuProps> = ({
         <span>{t('stickers.title', 'Stickers')}</span>
       </button>
       <button type="button" onClick={() => onAttach('voice')} className={actionClassName}>
-        <Mic className="w-3.5 h-3.5 text-[var(--nova-accent-color,#318bb9)]" />
+        <Mic className="w-3.5 h-3.5 text-[var(--nova-accent-color,#9f1239)]" />
         <span>Voice Memo</span>
       </button>
       <button type="button" onClick={onClose} className="p-1.5 rounded-xl text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition ml-auto shrink-0" title={t('common.close', 'Close')} aria-label={t('common.close', 'Close')}>
