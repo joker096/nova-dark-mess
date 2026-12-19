@@ -86,6 +86,7 @@ describe('privacyMode', () => {
     }));
     expect(loadPrivacyPrefs().relayEndpoints).toEqual([
       { id: 'active', url: 'https://relay.example' },
+      ...DEFAULT_PRIVACY_PREFS.relayEndpoints,
     ]);
   });
 

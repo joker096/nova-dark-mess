@@ -17,6 +17,7 @@
 
 import { parseDeviceLinkOffer } from '../p2p/deviceLinking';
 import { resolvePublicAppHostname, resolvePublicAppUrl } from './publicAppUrl';
+import { isRetiredRelayUrl } from './relayEndpointPolicy';
 
 export type DeepLinkTarget =
   | { type: 'chat'; id: string }
@@ -173,7 +174,7 @@ export function buildContactInviteUrl(
   if (!CONTACT_INVITE_PATTERN.test(code)) {
     throw new Error('Contact invite code is invalid.');
   }
-  const url = new URL(resolvePublicAppUrl(appBaseUrl));
+  const url = new URL(appBaseUrl);
   const isLocalHttp =
     url.protocol === 'http:' &&
     (url.hostname === 'localhost' ||
@@ -181,6 +182,9 @@ export function buildContactInviteUrl(
       url.hostname === '[::1]');
   if (url.protocol !== 'https:' && !isLocalHttp) {
     throw new Error('Contact invite links must use HTTPS.');
+  }
+  if (isRetiredRelayUrl(url.href)) {
+    throw new Error('Contact invite links must use an active app host.');
   }
   url.hash = buildDeepLink({ type: 'contact-invite', code });
   return url.toString();

@@ -179,7 +179,7 @@ async function fetchConfig() {
   document.documentElement.style.setProperty('--wvc-accent', accentColor);
   $title.textContent = s.greeting || t('title');
   const $brandingLink = document.getElementById('wvc-branding-link');
-  $brandingLink.href = 'https://mess.cvr.name/?utm_source=widget&utm_medium=referral&utm_campaign=' + encodeURIComponent(SITE_ID);
+  $brandingLink.href = 'https://app.130.49.175.224.nip.io/?utm_source=widget&utm_medium=referral&utm_campaign=' + encodeURIComponent(SITE_ID);
   if (s.hide_branding) {
     document.querySelector('.wvc-branding').style.display = 'none';
   }

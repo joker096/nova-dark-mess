@@ -87,7 +87,7 @@ registration, cloud message storage and third-party push services (FCM/APNs).
 If you value ownership of your identity and your history, this is your
 messenger.
 
-Support: https://mess.cvr.name/
+Support: https://app.130.49.175.224.nip.io/
 Source of truth for the crypto stack: X25519, Ed25519, AES-256-GCM,
 Double Ratchet, X3DH — well-reviewed primitives only.
 ```

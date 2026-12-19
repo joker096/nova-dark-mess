@@ -34,6 +34,9 @@ describe('parseDeepLink', () => {
     expect(() => buildContactInviteUrl(target.code, 'ftp://localhost:3000')).toThrow(
       'Contact invite links must use HTTPS.',
     );
+    expect(() => buildContactInviteUrl(target.code, 'https://mess.cvr.name')).toThrow(
+      'Contact invite links must use an active app host.',
+    );
     expect(buildContactInviteUrl(target.code, 'http://localhost:3000')).toContain(
       'http://localhost:3000/#nova://contact/',
     );
@@ -114,11 +117,7 @@ describe('site handoff deep links', () => {
       token: 'abcd1234efgh5678',
       key: 'keymat1234mat5678',
     });
-    expect(parseDeepLink('https://mess.cvr.name/c/abcd1234efgh5678#keymat1234mat5678')).toEqual({
-      type: 'site-handoff',
-      token: 'abcd1234efgh5678',
-      key: 'keymat1234mat5678',
-    });
+    expect(parseDeepLink('https://mess.cvr.name/c/abcd1234efgh5678#keymat1234mat5678')).toBeNull();
   });
 
   it('parses the landing-page alias nova://widget-handoff?token=#key', () => {
