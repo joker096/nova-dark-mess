@@ -361,15 +361,23 @@ html[data-theme="light"] {
 }
 
 /* Unified compact geometry. Interaction targets remain >=44px. */
-:where([class~="rounded-3xl"]) { border-radius: var(--nova-radius-xl); }
-:where([class~="rounded-2xl"]) { border-radius: var(--nova-radius-lg); }
-:where([class~="rounded-xl"]) { border-radius: var(--nova-radius-md); }
-:where([class~="rounded-lg"]) { border-radius: var(--nova-radius-sm); }
-:where([class*="rounded-[15px]"], [class*="rounded-[18px]"], [class*="rounded-[20px]"], [class*="rounded-[22px]"], [class*="rounded-[24px]"], [class*="rounded-[28px]"]) { border-radius: var(--nova-radius-lg); }
-:where(
- button[class~="rounded-full"]:not([class~="w-6"]):not([class~="w-7"]):not([class~="w-8"]):not([class~="w-9"]):not([class~="w-10"]):not([class~="w-11"]):not([class~="w-12"]):not([class~="w-14"]):not([class~="w-16"]):not([class~="w-20"]),
- [role="button"][class~="rounded-full"]:not([class~="w-6"]):not([class~="w-7"]):not([class~="w-8"]):not([class~="w-9"]):not([class~="w-10"]):not([class~="w-11"]):not([class~="w-12"]):not([class~="w-14"]):not([class~="w-16"]):not([class~="w-20"])
-) { border-radius: var(--nova-radius-md); }
+/* Same specificity as Tailwind utilities, loaded afterwards to enforce tokens. */
+[class~="rounded-3xl"] { border-radius: var(--nova-radius-xl); }
+[class~="rounded-2xl"] { border-radius: var(--nova-radius-lg); }
+[class~="rounded-xl"] { border-radius: var(--nova-radius-md); }
+[class~="rounded-lg"] { border-radius: var(--nova-radius-sm); }
+[class*="rounded-[15px]"],
+[class*="rounded-[18px]"],
+[class*="rounded-[20px]"],
+[class*="rounded-[22px]"],
+[class*="rounded-[24px]"],
+[class*="rounded-[28px]"] { border-radius: var(--nova-radius-lg); }
+/* Text actions become calm rectangles; explicit-size icon controls and
+   avatars remain circular. These selectors outrank rounded-full utilities. */
+button[class~="rounded-full"]:not([class~="w-6"]):not([class~="w-7"]):not([class~="w-8"]):not([class~="w-9"]):not([class~="w-10"]):not([class~="w-11"]):not([class~="w-12"]):not([class~="w-14"]):not([class~="w-16"]):not([class~="w-20"]),
+[role="button"][class~="rounded-full"]:not([class~="w-6"]):not([class~="w-7"]):not([class~="w-8"]):not([class~="w-9"]):not([class~="w-10"]):not([class~="w-11"]):not([class~="w-12"]):not([class~="w-14"]):not([class~="w-16"]):not([class~="w-20"]) {
+  border-radius: var(--nova-radius-md);
+}
 .nova-glass-surface { border-radius: var(--nova-radius-lg); box-shadow: 0 4px 16px rgb(0 0 0 / 18%), inset 0 1px 0 color-mix(in srgb, var(--nova-text-primary) 5%, transparent); }
 .nova-glass-nav, .nova-chat-mobile-nav { border-radius: var(--nova-radius-lg); box-shadow: 0 8px 24px rgb(0 0 0 / 24%), inset 0 1px 0 color-mix(in srgb, var(--nova-text-primary) 6%, transparent); }
 .nova-modal-surface { border-radius: var(--nova-radius-xl); }

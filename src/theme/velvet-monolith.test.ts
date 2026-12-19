@@ -152,6 +152,13 @@ describe('Velvet Monolith geometry and density', () => {
     expect(indexCss).toContain('box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);');
   });
 
+  it('normalizes legacy radii with selectors that can override Tailwind utilities', () => {
+    expect(css).toContain('[class~="rounded-2xl"] { border-radius: var(--nova-radius-lg); }');
+    expect(css).toContain('[class~="rounded-xl"] { border-radius: var(--nova-radius-md); }');
+    expect(css).toContain('button[class~="rounded-full"]:not');
+    expect(css).not.toContain(':where([class~="rounded-2xl"])');
+  });
+
   it('keeps compatibility layer surfaces and controls on the compact radius scale', () => {
     const compatibilityCss = readFileSync(resolve(process.cwd(), 'src/styles/vow-design-system.css'), 'utf8');
     expect(compatibilityCss).toContain('--vow-card-radius: var(--nova-radius-lg);');
