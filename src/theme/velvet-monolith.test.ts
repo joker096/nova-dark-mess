@@ -263,10 +263,16 @@ describe('Velvet Monolith geometry and density', () => {
       'html[data-theme] .vow-icon-btn',
       'html[data-theme="light"] .vow-btn-danger',
       '.vow-chat-composer-shell:focus-within {',
+      '.vow-app-bg {',
+      '.vow-screen:hover {',
+      '.vow-segmented-btn[aria-pressed="true"]',
+      '.vow-bottom-nav [aria-current="page"]',
     ]) {
       expect(css).toContain(selector);
     }
     expect(css).toContain('background-image: var(--nova-bubble-out-bg);');
+    expect(css).toContain('background-image: var(--nova-bg-ambient);');
+    expect(css).toContain('color: var(--nova-accent-bright);');
   });
   it('meets WCAG AA contrast for accent labels on default and selected surfaces in every preset', () => {
     const darkSurface = getRuleValue(':root,' + String.fromCharCode(10) + 'html[data-theme="dark"]', '--nova-surface');
