@@ -23,19 +23,19 @@ device".
 | --- | --- | --- |
 | Messages, chats, sessions, drafts, media metadata | IndexedDB `NovaDarkMessengerDB` v2 (`src/lib/storage/db.ts`, stores such as `encrypted_messages`) | AES-GCM per record with the app master key |
 | Storage passphrase + salt | OS keychain accounts (`nova_storage_secret` / `nova_storage_salt`), minted once per install by `getOrCreateStorageCredentials()` in `src/context/SecurityContext.tsx`. Inside the app shell there is no fallback: if the native store is unavailable the app runs with in-memory keys and says so in Settings. Only the browser dev build uses localStorage `nova_keychain_*` | Keychain/Keystore on a device. The AES-GCM key is derived from them at startup and kept only in memory |
-| PIN hash (and salt, enabled flag) | OS keychain accounts, with the legacy `nova_pin_hash` / `nova_pin_enabled` / `nova_pin_length` localStorage values still read | SHA-256 over `nova-pin-v1` salt + PIN (`src/context/SecurityContext.tsx`) |
-| PIN attempt state | `nova_pin_attempts_v1` (localStorage) | none — plain JSON (`src/lib/security/pinAttemptLimiter.ts`) |
+| PIN hash (and salt, enabled flag) | OS keychain accounts; legacy `nova_pin_hash` / `nova_pin_enabled` / `nova_pin_length` localStorage entries are migrated when read | Argon2id (`32 MiB`, 2 passes, parallelism 1) with a per-device random salt; old PBKDF2-SHA-256 (600,000 iterations, including the fixed `nova-pin-v1` salt) is verified once and upgraded on successful PIN entry (`src/lib/security/pinHash.ts`) |
+| PIN attempt state | `nova_pin_attempts_v1` and reset-request timestamp (localStorage) | Plain JSON, not cryptographically protected. A person who can clear or modify app/WebView storage can reset or alter the retry counter; this is a usability backoff, not a hardware-enforced anti-brute-force boundary (`src/lib/security/pinAttemptLimiter.ts`) |
 | Peer key baseline, theme, onboarding, premium license | origin-local storage | none |
 
-Wherever the passphrase still sits in origin storage — the browser build, and
-Android whenever the Keystore call fails — an attacker who can read the app's
-storage (rooted device, unlocked desktop profile, devtools, an exported browser
-profile) gets both halves. AES-GCM at rest therefore buys integrity and keeps
-message text out of casual inspection; it does not buy confidentiality against
-a device-level attacker. A working native key store closes that gap, which is
-why it is the first item below. Desktop, iOS and Android now have an OS-backed
-store. Android's runtime path is emulator-verified; physical-device and direct
-Keystore/file inspection remain open (caveat 1).
+Only the browser development build stores both the passphrase and ciphertext in
+origin storage. The packaged Tauri app has no localStorage fallback: when its
+native credential store is unavailable, the app fails closed and keeps any
+session-only key material in memory rather than writing it beside ciphertext.
+AES-GCM at rest protects records from casual inspection, but a rooted device or
+compromised running process remains outside that guarantee. Desktop, iOS and
+Android now have native OS credential-store paths. Android's runtime round trip
+is verified on a CI emulator; physical-device inspection and confirmation of
+the key's hardware backing remain open (caveat 1).
 
 `src/lib/storage/keychain.ts` is where that gap is being closed. Inside the
 Tauri shell, `createKeychain()` returns an OS-backed store:
@@ -58,11 +58,15 @@ JNI rules and build checks, is in
 Two caveats matter for the guarantee above:
 
 1. **Android runtime is verified on a CI emulator; physical-device inspection remains open.**
-   The backend generates a per-account AES-256 key inside AndroidKeyStore
-   (`KeyGenerator` + `KeyGenParameterSpec`, GCM, no padding), encrypts the value
+   The backend asks AndroidKeyStore to generate a per-account, non-exportable
+   AES-256 key (`KeyGenerator` + `KeyGenParameterSpec`, GCM, no padding) and
+   encrypts the value
    with `AES/GCM/NoPadding`, and writes
    `MAGIC | u32 BE iv_len | iv | ciphertext` to
-   `<filesDir>/keystore/<hex(account)>.bin`. The key never leaves the keystore;
+   `<filesDir>/keystore/<hex(account)>.bin`. The key is not exported by this
+   code. Android may protect it in a TEE/StrongBox or use a software-backed
+   provider depending on the device; this code neither requests StrongBox nor
+   checks `KeyInfo`/attestation, so hardware backing is not yet verified.
    `remove` deletes both the blob and alias. On 19 Dec 2026, Android E2E run
    [#1623](https://github.com/joker096/nova-dark-mess/actions/runs/50476793655)
    passed on source HEAD `813a3489`. Startup's `isSecureStorageAvailable()`
@@ -87,8 +91,9 @@ Two caveats matter for the guarantee above:
 The browser build is a development target with no OS store at all, and
 `android:allowBackup` is now `false` in the generated manifest, so Android auto
 backup no longer copies the WebView directory off-device. The CI emulator confirms the native path and cold-start PIN flow. Treat this as
-runtime evidence for the emulator only; hardware-backed behavior on physical
-devices and direct inspection of the encrypted blob/alias remain outstanding.
+runtime evidence for the emulator only; the physical device's backing level
+(TEE, StrongBox or software provider) and direct inspection of the encrypted
+blob/alias remain outstanding.
 
 ## What deletion means today
 
@@ -192,7 +197,8 @@ to argue forensic resistance rather than at-rest secrecy.
 
 ## Wording constraints
 
-Until design A works end-to-end on Android (not merely "the JVM is wired") and deletion hardening is verified on devices, no copy may claim physical
+Until physical-device key-store inspection and deletion hardening are verified,
+no copy may claim hardware-backed protection on every handset, physical
 erasure, "no trace", or forensic resistance. Disappearing messages may be
 described as leaving the device and its storage API, and the in-memory wipe as
 best effort.
