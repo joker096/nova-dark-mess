@@ -340,6 +340,9 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
 
     activeBotGroupPeers.add(bot.fingerprint);
     sender.allowPeer(bot.fingerprint);
+    // Removing a group peer also clears its cached prekey bundle; re-advertise
+    // a fresh bundle before the peer is allowed to receive another session.
+    sender.registerPeerBundle(bot.fingerprint, await gateway.getPreKeyBundle());
     await sender.sendMessage(bot.fingerprint, 'after group re-add', {
       requireDeliveryAck: false,
       resolveWhenQueued: true,
