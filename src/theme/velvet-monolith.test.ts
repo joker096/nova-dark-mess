@@ -10,15 +10,13 @@ const indexCss = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8');
 
 function getRuleValue(selector: string, property: string): string {
   const selectorIndex = css.indexOf(selector);
-  if (selectorIndex < 0) throw new Error(`CSS selector not found: ${selector}`);
+  if (selectorIndex < 0) throw new Error(\`CSS selector not found: \${selector}\`);
   const openBrace = css.indexOf('{', selectorIndex);
   const closeBrace = css.indexOf('}', openBrace);
-  if (openBrace < 0 || closeBrace < 0) throw new Error(`Invalid CSS rule: ${selector}`);
+  if (openBrace < 0 || closeBrace < 0) throw new Error(\`Invalid CSS rule: \${selector}\`);
   const rule = css.slice(openBrace + 1, closeBrace);
-  const escapedProperty = property.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\const indexCss = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8');
-');
-  const match = rule.match(new RegExp(`(?:^|\\n)\\s*${escapedProperty}\\s*:\\s*([^;]+);`));
-  if (!match) throw new Error(`CSS property ${property} not found in ${selector}`);
+  const match = rule.match(new RegExp(\`\${property}:\\\\s*([^;]+);\`));
+  if (!match) throw new Error(\`CSS property \${property} not found in \${selector}\`);
   return match[1].trim();
 }
 
@@ -33,8 +31,8 @@ function parseHex(value: string): [number, number, number] {
 }
 
 function parseTransparentColorMix(value: string): { color: string; opacity: number } {
-  const match = value.match(/^color-mix\\(in srgb,\\s*(#[0-9a-f]{6})\\s+([\\d.]+)%\\s*,\\s*transparent\\)$/i);
-  if (!match) throw new Error(`Unsupported color-mix token: ${value}`);
+  const match = value.match(/^color-mix\(in srgb,\s*(#[0-9a-f]{6})\s+([\d.]+)%\s*,\s*transparent\)$/i);
+  if (!match) throw new Error(\`Unsupported color-mix token: \${value}\`);
   return { color: match[1], opacity: Number(match[2]) / 100 };
 }
 
@@ -61,8 +59,8 @@ function contrastRatio(first: string, second: string): number {
 const presetRules = [
   {
     name: 'crimson',
-    dark: ':root,\\n[data-preset="crimson"]',
-    light: 'html[data-theme="light"][data-preset="crimson"],\\nhtml[data-theme="light"]:not([data-preset])',
+    dark: ':root,\n[data-preset="crimson"]',
+    light: 'html[data-theme="light"][data-preset="crimson"],\nhtml[data-theme="light"]:not([data-preset])',
   },
   { name: 'sapphire', dark: 'html[data-preset="sapphire"]', light: 'html[data-theme="light"][data-preset="sapphire"]' },
   { name: 'amethyst', dark: 'html[data-preset="amethyst"]', light: 'html[data-theme="light"][data-preset="amethyst"]' },
