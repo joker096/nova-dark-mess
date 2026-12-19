@@ -67,6 +67,8 @@ html[data-theme="dark"] {
   --nova-text-secondary: #C4B9B4;
   --nova-text-muted: #938884;
   --nova-text-on-accent: #FAF5F2;
+  --nova-status-online: #3BA572;
+  --nova-status-danger: #E0525E;
 
   /* Canonical outgoing chat theme gradients — Smoked Obsidian. */
   --chat-theme-default-from: #6E1324;
@@ -118,6 +120,8 @@ html[data-theme="light"] {
   --nova-text-secondary: #433A3B;
   --nova-text-muted: #6C615E;
   --nova-text-on-accent: #FAF6F2;
+  --nova-status-online: #047857;
+  --nova-status-danger: #B91C1C;
 
   /* Canonical outgoing chat theme gradients — Frosted Porcelain. */
   --chat-theme-default-from: #98182E;
@@ -524,14 +528,14 @@ html[data-theme] .vow-btn-secondary {
 }
 .vow-btn-danger,
 html[data-theme="dark"] .vow-btn-danger {
-  border-color: color-mix(in srgb, #E0525E 38%, transparent);
+  border-color: color-mix(in srgb, var(--nova-status-danger) 38%, transparent);
   background: color-mix(in srgb, var(--nova-status-danger) 12%, var(--nova-surface));
-  color: #E0525E;
+  color: var(--nova-status-danger);
 }
 html[data-theme="light"] .vow-btn-danger {
-  border-color: color-mix(in srgb, #B91C1C 24%, transparent);
-  background: color-mix(in srgb, #B91C1C 7%, var(--nova-surface));
-  color: #B91C1C;
+  border-color: color-mix(in srgb, var(--nova-status-danger) 24%, transparent);
+  background: color-mix(in srgb, var(--nova-status-danger) 7%, var(--nova-surface));
+  color: var(--nova-status-danger);
 }
 .vow-btn-danger:hover:not(:disabled) {
   filter: brightness(1.06);
@@ -569,4 +573,8 @@ html[data-theme="light"] .vow-modal-backdrop [role="dialog"] {
 .vow-chat-composer-shell:focus-within {
   border-color: var(--nova-field-border-focus);
   box-shadow: 0 0 0 3px var(--nova-focus-ring), var(--vow-field-inset-shadow);
+}
+
+html[data-theme] .vow-read-receipt--read {
+  color: var(--nova-status-online);
 }
