@@ -60,8 +60,8 @@ function contrastRatio(first: string, second: string): number {
 const presetRules = [
   {
     name: 'crimson',
-    dark: ':root,\n[data-preset="crimson"]',
-    light: 'html[data-theme="light"][data-preset="crimson"],\nhtml[data-theme="light"]:not([data-preset])',
+    dark: ':root,' + String.fromCharCode(10) + '[data-preset="crimson"]',
+    light: 'html[data-theme="light"][data-preset="crimson"],' + String.fromCharCode(10) + 'html[data-theme="light"]:not([data-preset])',
   },
   { name: 'sapphire', dark: 'html[data-preset="sapphire"]', light: 'html[data-theme="light"][data-preset="sapphire"]' },
   { name: 'amethyst', dark: 'html[data-preset="amethyst"]', light: 'html[data-theme="light"][data-preset="amethyst"]' },
@@ -260,7 +260,7 @@ describe('Velvet Monolith geometry and density', () => {
     expect(css).toContain('background-image: var(--nova-bubble-out-bg);');
   });
   it('meets WCAG AA contrast for accent labels on default and selected surfaces in every preset', () => {
-    const darkSurface = getRuleValue(':root,\\nhtml[data-theme="dark"]', '--nova-surface');
+    const darkSurface = getRuleValue(':root,' + String.fromCharCode(10) + 'html[data-theme="dark"]', '--nova-surface');
     const lightSurface = getRuleValue('html[data-theme="light"] {', '--nova-surface');
 
     for (const preset of presetRules) {
@@ -284,7 +284,7 @@ describe('Velvet Monolith geometry and density', () => {
   });
 
   it('keeps visible focus rings at or above 3:1 against both themes’ input surfaces', () => {
-    const darkField = getRuleValue(':root,\\nhtml[data-theme="dark"]', '--nova-surface-elevated');
+    const darkField = getRuleValue(':root,' + String.fromCharCode(10) + 'html[data-theme="dark"]', '--nova-surface-elevated');
     const lightField = getRuleValue('html[data-theme="light"] {', '--nova-surface-elevated');
 
     for (const preset of presetRules) {
