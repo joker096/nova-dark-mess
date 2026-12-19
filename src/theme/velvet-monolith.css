@@ -224,6 +224,7 @@ html[data-theme="light"][data-preset="emerald"] {
 }
 
 /* Existing component token names are aliases, not a second source of colors. */
+:root,
 html[data-theme="dark"],
 html[data-theme="light"] {
   --nova-canvas: var(--nova-bg);
