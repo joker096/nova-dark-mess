@@ -216,6 +216,82 @@ html:root {
   --nova-action-color: var(--nova-accent);
   --nova-on-action: var(--nova-text-on-accent);
   --nova-on-accent: var(--nova-text-on-accent);
+
+  /* Overlay, border and field compatibility aliases. */
+  --nova-overlay-weak: var(--nova-surface-hover);
+  --nova-overlay-medium: var(--nova-surface-active);
+  --nova-overlay-strong: color-mix(in srgb, var(--nova-text-primary) 13%, transparent);
+  --nova-border-subtle: var(--nova-border);
+  --nova-border-color: var(--nova-border);
+  --nova-field-bg: var(--nova-surface-elevated);
+  --nova-field-bg-hover: var(--nova-surface-active);
+  --nova-field-border: var(--nova-border);
+  --nova-field-border-focus: var(--nova-focus-ring);
+  --nova-field-placeholder: var(--nova-text-muted);
+  --nova-field-focus-ring: var(--nova-focus-ring);
+  --nova-text-subtle: var(--nova-text-secondary);
+  --nova-warning-text: var(--nova-relay-accent);
+  --nova-action-color-hover: var(--nova-accent-bright);
+
+  /* Chat shell and message compatibility aliases. */
+  --nova-chat-shell-bg: var(--nova-surface);
+  --nova-chat-sidebar-bg: var(--nova-bg);
+  --nova-chat-header-bg: var(--nova-surface-glass);
+  --nova-chat-subbar-bg: var(--nova-surface-elevated);
+  --nova-chat-canvas-bg: var(--nova-bg);
+  --nova-chat-footer-bg: var(--nova-surface-glass);
+  --nova-chat-sender-shadow: var(--nova-shadow-bubble);
+
+  /* Previous application-wide token names now resolve to this one palette. */
+  --bg-app: var(--nova-bg);
+  --bg-surface: var(--nova-surface);
+  --bg-surface-2: var(--nova-surface-elevated);
+  --bg-hover: var(--nova-surface-hover);
+  --bg-pressed: var(--nova-surface-active);
+  --bg-overlay: rgb(0 0 0 / 48%);
+  --bg-screen: var(--nova-bg);
+  --bg-card: var(--nova-surface);
+  --bg-field: var(--nova-field-bg);
+  --bg-quote: var(--nova-surface-elevated);
+
+  --text-primary: var(--nova-text-primary);
+  --text-secondary: var(--nova-text-secondary);
+  --text-tertiary: var(--nova-text-muted);
+  --text-disabled: color-mix(in srgb, var(--nova-text-muted) 55%, transparent);
+  --text-on-accent: var(--nova-text-on-accent);
+  --text-link: var(--nova-accent-bright);
+
+  --border: var(--nova-border);
+  --border-divider: var(--nova-border);
+  --border-strong: var(--nova-border-strong);
+  --focus-ring: var(--nova-focus-ring);
+  --accent: var(--nova-accent);
+  --accent-hover: var(--nova-accent-bright);
+  --accent-soft: var(--nova-accent-soft);
+  --c-primary: var(--nova-accent);
+  --c-primary-soft: var(--nova-accent-soft);
+  --c-on-primary: var(--nova-text-on-accent);
+  --c-forward: var(--nova-relay-accent);
+
+  --bubble-in-bg: var(--nova-bubble-in-bg);
+  --bubble-in-text: var(--nova-text-primary);
+  --bubble-out-bg: var(--nova-bubble-out-bg);
+  --bubble-out-text: var(--nova-text-on-accent);
+  --bubble-meta: color-mix(in srgb, var(--nova-text-on-accent) 78%, transparent);
+
+  /* Older elevation/motion tokens map onto canonical Monolith values. */
+  --nova-elev-1: 0 3px 10px color-mix(in srgb, var(--nova-text-primary) 8%, transparent);
+  --nova-elev-2: var(--nova-shadow-card);
+  --nova-elev-3: 0 16px 40px color-mix(in srgb, var(--nova-text-primary) 22%, transparent);
+  --nova-design-card-radius: var(--nova-radius-xl);
+  --nova-design-control-radius: var(--nova-radius-md);
+  --nova-design-motion-fast: var(--nova-dur-fast);
+  --nova-design-motion-standard: var(--nova-dur-med);
+  --nova-design-motion-emphasis: var(--nova-dur-modal);
+  --nova-design-ease: var(--nova-ease-spring);
+  --nova-design-shadow-card: var(--nova-shadow-card);
+  --nova-design-shadow-accent: var(--nova-shadow-accent);
+
   --nova-ease-out: var(--nova-ease-snappy);
   --font-ui: var(--nova-font-sans);
 }

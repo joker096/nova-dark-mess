@@ -46,5 +46,23 @@ describe('Velvet Monolith canonical design tokens', () => {
     expect(css).toContain('--nova-canvas: var(--nova-bg)');
     expect(css).toContain('--nova-accent-color: var(--nova-accent)');
     expect(css).toContain('--nova-surface-raised: var(--nova-surface-elevated)');
+    expect(css).toContain('--nova-field-bg: var(--nova-surface-elevated)');
+    expect(css).toContain('--nova-chat-header-bg: var(--nova-surface-glass)');
+  });
+
+  it('maps legacy app, chat and bubble variables to the canonical token sheet', () => {
+    for (const alias of [
+      '--bg-app: var(--nova-bg)',
+      '--bg-card: var(--nova-surface)',
+      '--text-primary: var(--nova-text-primary)',
+      '--border: var(--nova-border)',
+      '--accent: var(--nova-accent)',
+      '--bubble-in-bg: var(--nova-bubble-in-bg)',
+      '--bubble-out-bg: var(--nova-bubble-out-bg)',
+      '--bubble-out-text: var(--nova-text-on-accent)',
+      '--c-forward: var(--nova-relay-accent)',
+    ]) {
+      expect(css).toContain(alias);
+    }
   });
 });
