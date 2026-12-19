@@ -45,7 +45,7 @@ function compositeHex(foreground: string, background: string, opacity: number): 
     Math.round(fg * opacity + bg * (1 - opacity)),
     Math.round(fb * opacity + bb * (1 - opacity)),
   ];
-  return \`#\${channels.map((channel) => channel.toString(16).padStart(2, '0')).join('')}\`;
+  return '#' + channels.map((channel) => channel.toString(16).padStart(2, '0')).join('');
 }
 
 function linearize(channel: number): number {
