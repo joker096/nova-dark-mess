@@ -90,7 +90,7 @@
   --vow-chat-sender-solid: #9f1239;
   --vow-chat-sender-bg: linear-gradient(135deg, #b61b45 0%, #881337 100%);
   --vow-chat-sender-fg: #ffffff;
-  --vow-chat-sender-meta: #ffe4e6;
+  --vow-chat-sender-meta: #fff0cf;
   --vow-chat-sender-border: rgb(255 255 255 / 14%);
   --vow-chat-sender-shadow: 0 8px 20px -10px rgb(159 18 57 / 46%);
   --vow-chat-receiver-bg: #262220;
@@ -144,7 +144,7 @@ html[data-theme="light"] {
   --vow-bottom-nav-shadow: inset 0 1px 0 #ffffff, 0 18px 44px -16px rgb(68 44 52 / 24%);
 
   --vow-glass-dark-bg: rgb(255 255 255 / 86%);
-  --vow-glass-burgundy-bg: rgb(255 241 243 / 92%);
+  --vow-glass-burgundy-bg: rgb(255 250 245 / 94%);
   --vow-glass-border: rgb(41 37 36 / 12%);
 
   --vow-btn-tonal-bg: rgb(159 18 57 / 8%);
@@ -170,7 +170,7 @@ html[data-theme="light"] {
   --vow-chat-sender-solid: #9f1239;
   --vow-chat-sender-bg: linear-gradient(135deg, #9f1239 0%, #881337 100%);
   --vow-chat-sender-fg: #ffffff;
-  --vow-chat-sender-meta: #ffe4e6;
+  --vow-chat-sender-meta: #fff0cf;
   --vow-chat-sender-border: rgb(136 19 55 / 22%);
   --vow-chat-sender-shadow: 0 6px 16px -8px rgb(159 18 57 / 28%);
   --vow-chat-receiver-bg: #ffffff;
