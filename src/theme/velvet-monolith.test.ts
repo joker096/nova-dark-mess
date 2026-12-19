@@ -146,5 +146,6 @@ describe('Velvet Monolith geometry and density', () => {
     expect(languageSwitcher).toContain('var(--nova-field-bg)');
     expect(languageSwitcher).toContain('var(--nova-surface)');
     expect(languageSwitcher).not.toContain('bg-[#14151d]');
+    expect(languageSwitcher).not.toContain('fixed-white');
   });
 });

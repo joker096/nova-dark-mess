@@ -3,7 +3,7 @@
    Single canonical visual spec.
    Warm Obsidian / Graphite / Warm Ivory + Deep Burgundy / Crimson.
    Accent presets: crimson (default), sapphire, amethyst, emerald.
-   Loaded after index.css; legacy Nova variables below are compatibility aliases.
+   Loaded after legacy and compatibility styles; aliases below map legacy names.
 ============================================================================ */
 
 :root {

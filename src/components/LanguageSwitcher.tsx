@@ -94,7 +94,7 @@ export const LanguageSwitcher: React.FC<{ compact?: boolean }> = ({ compact = fa
       >
         <span className="text-base leading-none">{currentLang.flag}</span>
         <span className="font-medium tracking-wide">{compact ? currentLang.code.toUpperCase() : currentLang.nativeName}</span>
-        <ChevronDown className={`w-3.5 h-3.5 text-[var(--fixed-white-45)] transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`w-3.5 h-3.5 text-[var(--nova-text-muted)] transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
       {isOpen &&
