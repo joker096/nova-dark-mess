@@ -21,6 +21,7 @@ function deriveSignalingEndpoint(relay: string): string | null {
   try {
     const url = new URL(relay.trim());
     const hostname = url.hostname;
+    if (isRetiredRelayUrl(url.toString())) return null;
     const isLocal = hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1';
     const isPrivate =
       hostname.startsWith('127.') ||
