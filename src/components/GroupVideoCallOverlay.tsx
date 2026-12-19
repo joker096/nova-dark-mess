@@ -497,7 +497,7 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
             ) : callStatus === 'connecting' ? (
               <div className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" /><span className="text-xs font-medium text-amber-200">Connecting...</span></div>
             ) : callStatus === 'requesting-media' ? (
-              <div className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-blue-400 animate-ping" /><span className="text-xs font-medium text-blue-200">Requesting media...</span></div>
+              <div className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" /><span className="text-xs font-medium text-amber-200">Requesting media...</span></div>
             ) : (
               <div className="flex items-center gap-1.5 font-mono text-xs font-semibold tracking-wide text-[var(--fixed-white-100)]">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
