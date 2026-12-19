@@ -514,7 +514,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                   onClick={onOpenProfile}
                   className={`relative h-11 w-11 min-h-11 min-w-11 rounded-full overflow-hidden border transition-all duration-300 cursor-pointer active:scale-95 shrink-0 ${
                     isTyping
-                      ? 'border-[var(--nova-accent-color,#881337)] ring-2 ring-[var(--nova-accent-color,#881337)]/60 shadow-[0_0_16px_rgba(49,139,185,0.5)]'
+                      ? 'border-[var(--nova-accent-color,#881337)] ring-2 ring-[var(--nova-accent-color,#881337)]/60 shadow-[0_0_16px_color-mix(in_srgb,var(--nova-accent-color,#881337)_50%,transparent)]'
                       : 'border-[var(--nova-border-color)] ring-2 ring-[var(--nova-accent-color,#881337)]/20'
                   }`}
                   title={t('common.profile')}

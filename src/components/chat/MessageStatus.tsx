@@ -42,7 +42,7 @@ export function MessageStatus({ message, translate, onRetry }: MessageStatusProp
             event.stopPropagation();
             onRetry(message.id);
           }}
-          className="flex items-center gap-1 text-[var(--nova-accent-color,#318bb9)] hover:text-[var(--nova-accent-text)] transition cursor-pointer"
+          className="flex items-center gap-1 text-[var(--nova-accent-color,#881337)] hover:text-[var(--nova-accent-text)] transition cursor-pointer"
           title={translate('common.retry')}
           aria-label={`${translate('common.retry')}: ${message.text ?? ''}`}
         >
@@ -55,7 +55,7 @@ export function MessageStatus({ message, translate, onRetry }: MessageStatusProp
           <span className="text-[9px] pl-0.5">{translate('common.sending')}</span>
         </span>
       ) : isRead || isDelivered ? (
-        <span className={`inline-flex items-center animate-in zoom-in-75 duration-200 font-bold ${isRead ? 'text-sky-400/90' : 'text-[var(--nova-text-secondary)]'}`}>
+        <span className={`inline-flex items-center animate-in zoom-in-75 duration-200 font-bold ${isRead ? 'text-[var(--nova-accent-text,var(--nova-accent-color))]' : 'text-[var(--nova-text-secondary)]'}`}>
           <CheckCheck className="w-3.5 h-3.5 inline-block stroke-[2.5]" />
         </span>
       ) : (

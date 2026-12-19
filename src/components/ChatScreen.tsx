@@ -4655,9 +4655,9 @@ const longPressTimerRef = useRef<number | null>(null);
                   }}
                   className={`relative group touch-manipulation cursor-pointer transition-all duration-150 active:scale-[0.99] ${
                     isCurrentSearchMatch
-                      ? 'ring-2 ring-[var(--nova-accent-color,#881337)] shadow-[0_0_24px_rgba(49,139,185,0.55)] rounded-[24px]'
+                      ? 'ring-2 ring-[var(--nova-accent-color,#881337)] shadow-[0_0_24px_color-mix(in_srgb,var(--nova-accent-color,#881337)_55%,transparent)] rounded-[24px]'
                       : isHighlighted
-                      ? 'shadow-[0_0_18px_rgba(49,139,185,0.24)] rounded-[24px]'
+                      ? 'shadow-[0_0_18px_color-mix(in_srgb,var(--nova-accent-color,#881337)_24%,transparent)] rounded-[24px]'
                       : hasWordMatch
                       ? 'ring-1 ring-[var(--nova-accent-color,#881337)]/40 rounded-[24px]'
                       : ''
@@ -4828,7 +4828,7 @@ const longPressTimerRef = useRef<number | null>(null);
                         <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-[11px] text-[var(--nova-text-secondary)] mt-1 border border-[var(--nova-border-subtle)] shadow-md">
                           <span className="font-mono">{msg.time}</span>
                           {msg.isRead ? (
-                            <CheckCheck className="w-3.5 h-3.5 inline text-sky-400 stroke-[2.5]" />
+                            <CheckCheck className="w-3.5 h-3.5 inline text-[var(--nova-accent-text,var(--nova-accent-color))] stroke-[2.5]" />
                           ) : (
                             <Check className="w-3.5 h-3.5 inline text-[var(--nova-text-secondary)] stroke-[2]" />
                           )}
@@ -4846,7 +4846,7 @@ const longPressTimerRef = useRef<number | null>(null);
                           <span>{msg.time}</span>
 
                           {msg.isRead ? (
-                            <CheckCheck className="w-3.5 h-3.5 text-sky-400 stroke-[2.5]" />
+                            <CheckCheck className="w-3.5 h-3.5 text-[var(--nova-accent-text,var(--nova-accent-color))] stroke-[2.5]" />
                           ) : (
                             <Check className="w-3.5 h-3.5 text-[var(--nova-text-secondary)] stroke-[2]" />
                           )}
@@ -4858,7 +4858,7 @@ const longPressTimerRef = useRef<number | null>(null);
                         <div className="flex items-center justify-end gap-1.5 text-[11px] text-[var(--nova-text-secondary)] mt-2 font-mono">
                           <span>{msg.time}</span>
                           {msg.isRead ? (
-                            <CheckCheck className="w-3.5 h-3.5 text-sky-400 stroke-[2.5]" />
+                            <CheckCheck className="w-3.5 h-3.5 text-[var(--nova-accent-text,var(--nova-accent-color))] stroke-[2.5]" />
                           ) : (
                             <Check className="w-3.5 h-3.5 text-[var(--nova-text-secondary)] stroke-[2]" />
                           )}
@@ -5309,7 +5309,7 @@ const longPressTimerRef = useRef<number | null>(null);
           <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={handleOpenForwardModal}
-              className="px-3 py-1.5 rounded-full bg-[var(--nova-accent-color,#881337)] hover:bg-[var(--nova-accent-color,#205b7d)] text-[var(--nova-on-accent)] text-xs font-semibold transition cursor-pointer shadow-md shadow-[var(--nova-accent-color,#881337)]/30 active:scale-95 flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-full bg-[var(--nova-accent-color,#881337)] hover:brightness-110 text-[var(--nova-on-accent)] text-xs font-semibold transition cursor-pointer shadow-md shadow-[var(--nova-accent-color,#881337)]/30 active:scale-95 flex items-center gap-1.5"
             >
               <Forward className="w-3.5 h-3.5" />
               <span>{t('common.forward')}</span>

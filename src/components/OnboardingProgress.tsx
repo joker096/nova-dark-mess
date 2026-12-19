@@ -34,7 +34,7 @@ export const OnboardingProgress: React.FC<OnboardingProgressProps> = ({
             aria-hidden="true"
             className={`h-1 flex-1 rounded-full transition motion-reduce:transition-none ${
               index < safeCurrentStep
-                ? 'bg-[var(--nova-accent-color,#318bb9)]'
+                ? 'bg-[var(--nova-accent-color,#881337)]'
                 : 'bg-[var(--fixed-white-10)]'
             }`}
           />

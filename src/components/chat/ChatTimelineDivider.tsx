@@ -18,11 +18,11 @@ export const ChatTimelineDivider: React.FC<ChatTimelineDividerProps> = ({ kind, 
 
   return (
     <div data-testid="unread-divider" className="flex items-center gap-3 my-2">
-      <div className="flex-1 h-px bg-[var(--nova-accent-color,#318bb9)]/50" />
-      <span className="text-[11px] font-semibold text-[var(--nova-accent-color,#318bb9)] tracking-wide uppercase">
+      <div className="flex-1 h-px bg-[var(--nova-accent-color,#881337)]/50" />
+      <span className="text-[11px] font-semibold text-[var(--nova-accent-color,#881337)] tracking-wide uppercase">
         {label}
       </span>
-      <div className="flex-1 h-px bg-[var(--nova-accent-color,#318bb9)]/50" />
+      <div className="flex-1 h-px bg-[var(--nova-accent-color,#881337)]/50" />
     </div>
   );
 };

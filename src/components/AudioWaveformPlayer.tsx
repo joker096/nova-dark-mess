@@ -18,7 +18,7 @@ export const AudioWaveformPlayer: React.FC<AudioWaveformPlayerProps> = ({
   compact = false,
   autoPlayOnMount = false,
   onPlaybackEnd,
-  accentColor = 'var(--nova-accent-color, #318bb9)',
+  accentColor = 'var(--nova-accent-color, #881337)',
   showSpeedButton = true,
 }) => {
   const [isPlaying, setIsPlaying] = useState(autoPlayOnMount);
@@ -277,10 +277,10 @@ export const AudioWaveformPlayer: React.FC<AudioWaveformPlayerProps> = ({
                 <div
                   style={{
                     height: `${normalizedHeight}%`,
-                    backgroundColor: isPlayed ? accentColor : isMe ? 'rgba(255,255,255,0.22)' : '#2b2d38',  // nova-color-ok: canvas-like waveform bar colors
+                    backgroundColor: isPlayed ? accentColor : isMe ? 'rgba(255,255,255,0.22)' : 'var(--nova-surface-high)',  // nova-color-ok: canvas-like waveform bar colors
                   }}
                   className={`w-full rounded-full transition-colors duration-100 ${
-                    isPlayed ? 'shadow-[0_0_6px_rgba(49,139,185,0.4)]' : ''
+                    isPlayed ? 'shadow-[0_0_6px_color-mix(in_srgb,var(--nova-accent-color,#881337)_40%,transparent)]' : ''
                   }`}
                 />
               </div>
