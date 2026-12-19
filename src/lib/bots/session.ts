@@ -24,6 +24,7 @@ import {
   setBotEnabled,
   setPeerFingerprint,
   uninstallBot,
+  updateBotPermissions,
 } from './runtime';
 import {
   isValidBotUsername,
@@ -69,6 +70,8 @@ export class BotSession {
   private sink: MessageSink = new LocalMessageSink();
   private registry: BotRegistry = { bots: [] };
   private runtimes = new Map<string, BotRuntime>();
+  /** Resolves only after every currently-installed runtime has registered its handlers. */
+  private runtimesReady: Promise<void> = Promise.resolve();
   private ready: Promise<void> | null = null;
   private readonly admin: BotAdminApi = {
     listBots: () => this.registry.bots,
@@ -118,13 +121,22 @@ export class BotSession {
     );
   }
 
+  /** Track module registration so updates cannot race a runtime rebuild. */
+  private trackRuntimeLoad(load: Promise<unknown>): Promise<void> {
+    const ready = Promise.all([this.runtimesReady, load]).then(() => undefined);
+    this.runtimesReady = ready;
+    return ready;
+  }
+
   /** Load entry modules for every enabled, unblocked bot. Idempotent per runtime. */
-  private async loadRuntimes(): Promise<void> {
-    await Promise.all(
+  private loadRuntimes(): Promise<void> {
+    const runtimes = this.runtimes;
+    const load = Promise.all(
       this.registry.bots
         .filter((bot) => bot.enabled && !bot.blocked)
-        .map((bot) => this.runtimes.get(bot.manifest.id)?.loadModule()),
+        .map((bot) => runtimes.get(bot.manifest.id)?.loadModule()),
     );
+    return this.trackRuntimeLoad(load);
   }
 
   /** Idempotent session init: installs the dev fixture bot once. */
@@ -272,7 +284,9 @@ export class BotSession {
     }
     const runtime = new BotRuntime(bot, this.sink, this.storage, this.admin);
     this.runtimes.set(botId, runtime);
-    if (bot.enabled && !bot.blocked) await runtime.loadModule();
+    if (bot.enabled && !bot.blocked) {
+      await this.trackRuntimeLoad(runtime.loadModule());
+    }
   }
 
   /** True when the bot is installed and not disabled/blocked. */
@@ -292,10 +306,7 @@ export class BotSession {
    * runtime accepted the update.
    */
   public dispatchCallback(botId: string, chatId: string, messageId: string, callbackData: string): boolean {
-    if (!this.acceptsUpdates(botId)) return false;
-    const runtime = this.runtimes.get(botId);
-    if (!runtime) return false;
-    void runtime.deliverUpdate({
+    return this.deliverUpdate(botId, {
       type: 'callback_query',
       payload: {
         id: `q_${Date.now()}_${Math.floor(Math.random() * 1e6)}`,
@@ -306,7 +317,6 @@ export class BotSession {
         timestamp: Date.now(),
       },
     });
-    return true;
   }
 
   /**
@@ -314,11 +324,28 @@ export class BotSession {
    * runtime accepted the update. Accepts any BotUpdate (message, inline_query,
    * callback_query, ...).
    */
-  public deliverUpdate(botId: string, update: BotUpdate): boolean {
-    if (!this.acceptsUpdates(botId)) return false;
+  private async deliverWhenReady(botId: string, update: BotUpdate): Promise<void> {
+    // setMessageSink() recreates runtimes and loads their modules asynchronously.
+    // Wait until the most recent rebuild is stable before looking up the runtime,
+    // otherwise the first message sent immediately after opening a bot chat can
+    // arrive before its onUpdate handler has been registered.
+    let ready = this.runtimesReady;
+    while (true) {
+      await ready;
+      if (ready === this.runtimesReady) break;
+      ready = this.runtimesReady;
+    }
+
+    if (!this.acceptsUpdates(botId)) return;
     const runtime = this.runtimes.get(botId);
-    if (!runtime) return false;
-    void runtime.deliverUpdate(update);
+    if (runtime) await runtime.deliverUpdate(update);
+  }
+
+  public deliverUpdate(botId: string, update: BotUpdate): boolean {
+    if (!this.acceptsUpdates(botId) || !this.runtimes.has(botId)) return false;
+    void this.deliverWhenReady(botId, update).catch((error: unknown) => {
+      console.error(`Bot ${botId} update dispatch failed:`, error);
+    });
     return true;
   }
 
@@ -349,6 +376,18 @@ export class BotSession {
     this.runtimes = this.buildRuntimes();
     await this.loadRuntimes();
     return installed;
+  }
+
+  /** Replace a bot's grants with the exact set the user just confirmed. */
+  public async updateBotPermissions(
+    botId: string,
+    granted: readonly BotPermission[],
+  ): Promise<InstalledBot> {
+    await this.ensureReady();
+    const updated = await updateBotPermissions(botId, granted, this.storage);
+    this.registry = await this.storage.load();
+    await this.rebuildRuntime(botId);
+    return updated;
   }
 
   public async setBotEnabled(botId: string, enabled: boolean): Promise<void> {

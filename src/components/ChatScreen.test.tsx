@@ -317,6 +317,24 @@ describe('ChatScreen - message rendering', () => {
     expect(within(bubble).getByTitle('Forward message')).toBeTruthy();
   });
 
+  it('traps focus in the forward recipient dialog and restores focus to the action', () => {
+    renderChat();
+    fireEvent.click(within(getBubble()).getByTitle('Forward message'));
+
+    const openForward = screen.getByRole('button', { name: 'common.forward' });
+    openForward.focus();
+    fireEvent.click(openForward);
+
+    const dialog = screen.getByRole('dialog', { name: 'Forward to' });
+    expect(dialog.getAttribute('aria-modal')).toBe('true');
+    expect(dialog.contains(document.activeElement)).toBe(true);
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    expect(screen.queryByRole('dialog', { name: 'Forward to' })).toBeNull();
+    expect(document.activeElement).toBe(openForward);
+  });
+
   it('uses a subtle highlight instead of an outer frame when replying to a message', () => {
     renderChat();
     const bubble = getBubble();
@@ -324,7 +342,7 @@ describe('ChatScreen - message rendering', () => {
     fireEvent.click(within(bubble).getByTitle('Reply to message'));
 
     expect(bubble.className).not.toContain('ring-2');
-    expect(bubble.className).toContain('shadow-[0_0_18px_rgba(255,78,24,0.28)]');
+    expect(bubble.className).toContain('shadow-[0_0_18px_rgba(49,139,185,0.24)]');
     expect(screen.getByPlaceholderText('chat.replyingToName')).toBeTruthy();
   });
 });
@@ -446,6 +464,46 @@ describe('ChatScreen - send button interactions', () => {
 
     expect(event.defaultPrevented).toBe(true);
     expect(screen.getByText('Enter sends this message')).toBeTruthy();
+    expect(input.value).toBe('');
+  });
+
+  it('does not send while an IME composition is being confirmed', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
+    renderChat();
+    const input = screen.getByPlaceholderText('chat.typeMessage') as HTMLTextAreaElement;
+    const initialBubbleCount = document.querySelectorAll('[data-testid^="bubble-"]').length;
+
+    fireEvent.change(input, { target: { value: 'IME composition draft' } });
+    expect(input.getAttribute('dir')).toBe('auto');
+
+    const compositionEvent = new KeyboardEvent('keydown', {
+      key: 'Enter',
+      keyCode: 229,
+      isComposing: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    input.dispatchEvent(compositionEvent);
+
+    expect(compositionEvent.defaultPrevented).toBe(false);
+    expect(input.value).toBe('IME composition draft');
+    expect(document.querySelectorAll('[data-testid^="bubble-"]')).toHaveLength(initialBubbleCount);
+
+    const submitEvent = new KeyboardEvent('keydown', {
+      key: 'Enter',
+      keyCode: 13,
+      isComposing: false,
+      bubbles: true,
+      cancelable: true,
+    });
+    await act(async () => {
+      input.dispatchEvent(submitEvent);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(submitEvent.defaultPrevented).toBe(true);
+    expect(screen.getByText('IME composition draft')).toBeTruthy();
     expect(input.value).toBe('');
   });
 

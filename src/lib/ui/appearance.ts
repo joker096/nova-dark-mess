@@ -1,9 +1,16 @@
 export type AppTheme = 'light' | 'dark' | 'system';
 export type FontSize = 'small' | 'medium' | 'large';
+export type FontScale = number;
 
 export const APP_THEME_KEY = 'nova_app_theme';
 export const ACCENT_COLOR_KEY = 'nova_accent_color';
 export const FONT_SIZE_KEY = 'nova_font_size';
+export const FONT_SCALE_KEY = 'nova_font_scale';
+export const FONT_SCALE_MIN = 85;
+export const FONT_SCALE_MAX = 150;
+export const FONT_SCALE_STEP = 5;
+export const DEFAULT_FONT_SCALE = 100;
+export const SYSTEM_FONT_SCALE_EVENT = 'nova:system-font-scale-change';
 /** Which side the floating action button sits on (one-handed/left-handed use). */
 export const FAB_SIDE_KEY = 'nova_fab_side';
 
@@ -38,34 +45,50 @@ export function saveFabSide(side: FabSide): void {
 }
 
 export const ACCENT_COLORS: Record<'default' | 'sapphire' | 'amethyst' | 'emerald', string> = {
-  default: '#76263f',
-  sapphire: '#668da0',
-  amethyst: '#b77a4b',
-  emerald: '#54836d',
+  default: '#881337',
+  sapphire: '#286f98',
+  amethyst: '#b7794b',
+  emerald: '#4f9472',
 };
 
 const LIGHT_ACCENT_COLORS: Record<string, string> = {
-  '#76263f': '#682238',
-  '#668da0': '#416e82',
-  '#b77a4b': '#98653f',
-  '#54836d': '#3d6c55',
+  '#881337': '#9f1239',
+  '#286f98': '#205b7d',
+  '#b7794b': '#925c35',
+  '#4f9472': '#367252',
 };
 
 const DARK_ACCENT_TEXT_COLORS: Record<string, string> = {
-  '#76263f': '#d4b69f',
-  '#668da0': '#a0c5d0',
-  '#b77a4b': '#e0a46b',
-  '#54836d': '#8fbd9e',
+  '#881337': '#ff8a72',
+  '#286f98': '#8ac9e9',
+  '#b7794b': '#f1b07d',
+  '#4f9472': '#9bd2b0',
 };
 
-// Migrate the retired teal default and old rose presets to the new burgundy
-// brand accent. Other deliberate palette choices remain available.
+// Migrate retired blue, teal and pink defaults to Mess&Anger's obsidian-crimson identity.
+// Named Sapphire, Amethyst and Emerald presets remain available; legacy orange maps to warm Amethyst.
 const LEGACY_ACCENT_COLORS: Record<string, string> = {
+  '#318bb9': ACCENT_COLORS.default,
+  '#205b7d': ACCENT_COLORS.default,
+  '#287da8': ACCENT_COLORS.default,
+  '#3d9ccf': ACCENT_COLORS.default,
   '#326c70': ACCENT_COLORS.default,
+  '#76263f': ACCENT_COLORS.default,
   '#c13d62': ACCENT_COLORS.default,
-  '#f472b6': ACCENT_COLORS.amethyst,
   '#a52e50': ACCENT_COLORS.default,
   '#db2777': ACCENT_COLORS.default,
+  '#c81e45': ACCENT_COLORS.default,
+  '#d98246': ACCENT_COLORS.amethyst,
+  '#a85c2c': ACCENT_COLORS.amethyst,
+  '#c66b34': ACCENT_COLORS.amethyst,
+  '#ff4e18': ACCENT_COLORS.amethyst,
+  '#ff3b00': ACCENT_COLORS.amethyst,
+  '#ff521a': ACCENT_COLORS.amethyst,
+  '#e64a16': ACCENT_COLORS.amethyst,
+  '#668da0': ACCENT_COLORS.sapphire,
+  '#b77a4b': ACCENT_COLORS.amethyst,
+  '#54836d': ACCENT_COLORS.emerald,
+  '#f472b6': ACCENT_COLORS.default,
 };
 
 let selectedTheme: AppTheme = 'dark';
@@ -83,6 +106,37 @@ export function isAppTheme(value: unknown): value is AppTheme {
 
 export function isFontSize(value: unknown): value is FontSize {
   return value === 'small' || value === 'medium' || value === 'large';
+}
+
+export function normalizeFontScale(value: unknown): FontScale {
+  // localStorage.getItem returns null for a missing preference. Converting
+  // null or an empty string with Number() yields 0, which would incorrectly
+  // force a fresh install to the minimum scale instead of the 100% default.
+  const parsed = typeof value === 'number'
+    ? value
+    : typeof value === 'string' && value.trim() !== ''
+      ? Number(value)
+      : Number.NaN;
+  if (!Number.isFinite(parsed)) return DEFAULT_FONT_SCALE;
+  const stepped = Math.round(parsed / FONT_SCALE_STEP) * FONT_SCALE_STEP;
+  return Math.min(FONT_SCALE_MAX, Math.max(FONT_SCALE_MIN, stepped));
+}
+
+export function readFontScale(): FontScale {
+  try {
+    return normalizeFontScale(localStorage.getItem(FONT_SCALE_KEY));
+  } catch {
+    return DEFAULT_FONT_SCALE;
+  }
+}
+
+export function saveFontScale(value: number): void {
+  const normalized = normalizeFontScale(value);
+  try {
+    localStorage.setItem(FONT_SCALE_KEY, String(normalized));
+  } catch {
+    void 0;
+  }
 }
 
 export function readAppTheme(): AppTheme {
@@ -138,27 +192,50 @@ export function applyAppTheme(theme: AppTheme): void {
   const body = document.body;
   root.setAttribute('data-theme', effectiveTheme);
   root.style.colorScheme = effectiveTheme;
+  const themeColorMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  themeColorMeta?.setAttribute('content', effectiveTheme === 'light' ? '#fafaf9' : '#0c0a09');
   body.className =
     'antialiased selection:bg-[var(--nova-accent-color)]/30 selection:text-[var(--fixed-white-100)]';
   body.style.backgroundColor = 'var(--nova-canvas)';
   body.style.color = 'var(--nova-text-primary)';
   try {
-    setAccentColorVariable(
-      localStorage.getItem(ACCENT_COLOR_KEY) ?? ACCENT_COLORS.default,
-    );
+    const savedAccent = localStorage.getItem(ACCENT_COLOR_KEY);
+    const migratedAccent = savedAccent
+      ? LEGACY_ACCENT_COLORS[savedAccent.toLowerCase()] ?? savedAccent
+      : ACCENT_COLORS.default;
+    setAccentColorVariable(migratedAccent);
+    if (savedAccent && migratedAccent !== savedAccent) {
+      localStorage.setItem(ACCENT_COLOR_KEY, migratedAccent);
+    }
   } catch {
     setAccentColorVariable(ACCENT_COLORS.default);
   }
 }
 
-export function applyFontSize(fontSize: FontSize): void {
-  document.documentElement.style.fontSize = FONT_SIZE_PX[fontSize];
+export function readSystemFontScale(): number {
+  const parsed = Number.parseFloat(
+    document.documentElement.style.getPropertyValue('--nova-system-font-scale'),
+  );
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
+}
+
+export function applyFontSize(fontSize: FontSize, fontScale: number = readFontScale()): void {
+  const basePx = Number.parseFloat(FONT_SIZE_PX[fontSize]);
+  const appScale = normalizeFontScale(fontScale) / 100;
+  const systemScale = readSystemFontScale();
+  const effectiveScale = appScale * systemScale;
+  const scaledPx = Number((basePx * effectiveScale).toFixed(2));
+  const root = document.documentElement;
+  root.style.fontSize = `${scaledPx}px`;
+  root.style.setProperty('--nova-font-scale', String(appScale));
+  root.style.setProperty('--nova-effective-font-scale', String(effectiveScale));
 }
 
 export function applyAccentColor(color: string): void {
-  setAccentColorVariable(color);
+  const migratedColor = LEGACY_ACCENT_COLORS[color.toLowerCase()] ?? color;
+  setAccentColorVariable(migratedColor);
   try {
-    localStorage.setItem(ACCENT_COLOR_KEY, color);
+    localStorage.setItem(ACCENT_COLOR_KEY, migratedColor);
   } catch {
     void 0;
   }

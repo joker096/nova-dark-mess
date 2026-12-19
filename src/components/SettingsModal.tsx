@@ -64,13 +64,19 @@ import {
   ACCENT_COLORS,
   APP_THEME_KEY,
   FONT_SIZE_KEY,
+  FONT_SCALE_MAX,
+  FONT_SCALE_MIN,
+  FONT_SCALE_STEP,
   FontSize,
   applyAppTheme,
   applyAccentColor,
   applyFontSize,
+  normalizeFontScale,
   readAppTheme,
   readFabSide,
+  readFontScale,
   saveFabSide,
+  saveFontScale,
   type FabSide,
 } from '../lib/ui/appearance';
 
@@ -92,6 +98,9 @@ interface SettingsModalProps {
   onOpenSites?: () => void;
   /** Bot session for Settings → Bots management (Phase B3). */
   getBotSession?: () => BotSession;
+  /** Open Settings directly on the bot registry from primary navigation. */
+  openBotsOnOpen?: boolean;
+  onBotsOpenHandled?: () => void;
   /** Pending bot install from deep link (Phase B3). */
   pendingBotInstall?: { id: string; startPayload?: string } | null;
   /** Called when the bot install flow is handled (dismissed or completed). */
@@ -108,6 +117,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onOpenAnalytics,
   onOpenSites,
   getBotSession,
+  openBotsOnOpen = false,
+  onBotsOpenHandled,
   pendingBotInstall,
   onBotInstallHandled,
   onOpenBotChat,
@@ -142,6 +153,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     dbAvailable,
   } = useSecurity();
   const [appTheme, setAppTheme] = useState<'light' | 'dark' | 'system'>(readAppTheme);
+  const [fontScale, setFontScale] = useState<number>(readFontScale);
   const [chatColorTheme, setChatColorTheme] = useState<'default' | 'sapphire' | 'amethyst' | 'emerald'>(() => {
     try {
       const saved = localStorage.getItem(CHAT_THEME_KEY);
@@ -225,7 +237,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   // --- Bots (Phase B3) ---
   const [botsOpen, setBotsOpen] = useState(false);
   const [installOpen, setInstallOpen] = useState(false);
-  const [installingBot, setInstallingBot] = useState<{ manifest: InstalledBot['manifest']; granted: BotPermission[] } | null>(null);
+  const [installingBot, setInstallingBot] = useState<{ manifest: InstalledBot['manifest']; granted: BotPermission[]; existingGrants?: BotPermission[] } | null>(null);
+  const botsDialogRef = useFocusTrap<HTMLDivElement>(botsOpen, () => setBotsOpen(false));
+  const botInstallDialogRef = useFocusTrap<HTMLDivElement>(installOpen && Boolean(installingBot), () => setInstallOpen(false));
   const [installError, setInstallError] = useState<string | null>(null);
   /** Developer registry: create a local L1 bot manifest + keypair in the vault. */
   const [devRegistryOpen, setDevRegistryOpen] = useState(false);
@@ -239,31 +253,71 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [fileManifest, setFileManifest] = useState<BotManifest | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const seedPhraseDialogRef = useFocusTrap<HTMLDivElement>(
+    showSeedPhraseModal && Boolean(identity),
+    () => setShowSeedPhraseModal(false),
+  );
+  const blockedUsersDialogRef = useFocusTrap<HTMLDivElement>(blockedUsersOpen, () => setBlockedUsersOpen(false));
+  const devRegistryDialogRef = useFocusTrap<HTMLDivElement>(devRegistryOpen, () => setDevRegistryOpen(false));
+  const installFromFileDialogRef = useFocusTrap<HTMLDivElement>(installFromFile, () => setInstallFromFile(false));
   const toastTimer = useRef<number | null>(null);
 
-  const showToast = (message: string) => {
+  const showToast = useCallback((message: string) => {
     setToastMessage(message);
     if (toastTimer.current !== null) {
       window.clearTimeout(toastTimer.current);
     }
     toastTimer.current = window.setTimeout(() => setToastMessage(null), 2200);
-  };
+  }, []);
+  const botNotInstalledToast = t('bot.notInstalled', { defaultValue: 'Bot not installed. Please install it first.' });
+  const botRegistryOpenFailedToast = t('bot.openFailed', { defaultValue: 'Unable to open bot registry' });
 
-  // Handle pending bot install from deep link
+  // Primary navigation opens the existing bot registry; deep links to a
+  // bundled bot go straight to the same explicit per-permission consent flow.
   useEffect(() => {
     if (!isOpen) return;
-    if (pendingBotInstall && getBotSession) {
-      const session = getBotSession();
-      const bot = session.listBots().find((b) => b.manifest.id === pendingBotInstall.id);
-      if (!bot) {
-        // Bot not installed - open bots modal to install it
-        setBotsOpen(true);
-        // Show a toast or notification that the bot needs to be installed first
-        showToast(`${t('bot.notInstalled', { defaultValue: 'Bot not installed. Please install it first.' })}: ${pendingBotInstall.id}`);
+    let cancelled = false;
+
+    const openRequestedBots = async () => {
+      const session = getBotSession?.();
+      if ((openBotsOnOpen || pendingBotInstall) && session) {
+        await session.ensureReady();
+        if (cancelled) return;
       }
-    }
-    onBotInstallHandled?.();
-  }, [isOpen, pendingBotInstall, getBotSession, onBotInstallHandled]);
+
+      if (openBotsOnOpen && session) {
+        setBotsOpen(true);
+        onBotsOpenHandled?.();
+      }
+
+      if (pendingBotInstall && session) {
+        const installed = session.listBots().find((bot) => bot.manifest.id === pendingBotInstall.id);
+        if (!installed) {
+          setBotsOpen(true);
+          const manifest = AVAILABLE_BUILTIN_BOTS.find((item) => item.id === pendingBotInstall.id);
+          if (manifest) {
+            setInstallingBot({ manifest, granted: [] });
+            setInstallOpen(true);
+            setInstallError(null);
+          } else {
+            showToast(`${botNotInstalledToast}: ${pendingBotInstall.id}`);
+          }
+        }
+        onBotInstallHandled?.();
+      }
+    };
+
+    void openRequestedBots().catch((error) => {
+      if (!cancelled) {
+        console.error('Failed to open bot registry:', error);
+        showToast(botRegistryOpenFailedToast);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, openBotsOnOpen, pendingBotInstall, getBotSession, onBotsOpenHandled, onBotInstallHandled, showToast, botNotInstalledToast, botRegistryOpenFailedToast]);
 
   // The registry is mutable; this counter forces a re-render after
   // enable/block/install actions so the list reflects the new state.
@@ -320,27 +374,37 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       const session = getBotSession?.();
       if (!session) return;
       const installed = session.listBots().find((b) => b.manifest.id === manifest.id);
-      if (installed) {
-        setInstallingBot(null);
-        return;
-      }
-      const requested = manifest.requestedPermissions.slice();
-      setInstallingBot({ manifest, granted: [] });
+      const existingGrants = installed ? [...installed.grantedPermissions] : undefined;
+      // Initial installs start empty. Re-consent starts with the user's current
+      // grants selected so they can add or revoke permissions deliberately.
+      setInstallingBot({ manifest, granted: existingGrants ?? [], existingGrants });
       setInstallOpen(true);
       setInstallError(null);
-      // Pre-select all requested permissions; user can toggle below.
-      setInstallingBot((prev) => (prev ? { ...prev, granted: requested } : null));
     },
     [getBotSession],
   );
 
   const confirmInstall = useCallback(async () => {
     if (!installingBot) return;
+    const { granted, existingGrants } = installingBot;
+    const selectionChanged = Boolean(
+      existingGrants &&
+      (granted.length !== existingGrants.length ||
+        existingGrants.some((permission) => !granted.includes(permission))),
+    );
+    // A first install needs at least one explicit grant. Re-consent requires
+    // an actual change, but may intentionally revoke every permission.
+    if (existingGrants ? !selectionChanged : granted.length === 0) return;
     const session = getBotSession?.();
     if (!session) return;
     setInstallError(null);
     try {
-      await session.installBot(installingBot.manifest, installingBot.granted);
+      if (existingGrants) {
+        await session.updateBotPermissions(installingBot.manifest.id, granted);
+      } else {
+        await session.installBot(installingBot.manifest, granted);
+      }
+      setBotsVersion((version) => version + 1);
       setInstallOpen(false);
       setInstallingBot(null);
     } catch (err) {
@@ -391,7 +455,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         setFileManifest(manifest);
         setInstallFromFile(false);
         // Open the same consent flow used for links.
-        setInstallingBot({ manifest, granted: [...manifest.requestedPermissions] });
+        setInstallingBot({ manifest, granted: [] });
         setInstallOpen(true);
       } catch (err) {
         setFileError(err instanceof Error ? err.message : 'Invalid manifest file');
@@ -429,13 +493,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   useEffect(() => {
     applyAppTheme(appTheme);
-    applyFontSize(prefs.fontSize);
+    applyFontSize(prefs.fontSize, fontScale);
     applyAccentColor(ACCENT_COLORS[chatColorTheme]);
     try {
       localStorage.setItem(APP_THEME_KEY, appTheme);
       localStorage.setItem(FONT_SIZE_KEY, prefs.fontSize);
     } catch { void 0; }
-  }, [appTheme, chatColorTheme, prefs.fontSize]);
+  }, [appTheme, chatColorTheme, prefs.fontSize, fontScale]);
 
   useEffect(() => {
     if (!isOpen || !privacyPrefs.metadataMinimization) return;
@@ -1107,6 +1171,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     { value: 'large', label: 'Large' },
   ];
 
+  const updateFontScale = (value: number) => {
+    const normalized = normalizeFontScale(value);
+    setFontScale(normalized);
+    saveFontScale(normalized);
+  };
+
   const fabSideOptions: { value: FabSide; label: string }[] = [
     { value: 'right', label: t('settings.fabHandRight', { defaultValue: 'Right hand' }) },
     { value: 'left', label: t('settings.fabHandLeft', { defaultValue: 'Left hand' }) },
@@ -1139,7 +1209,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         className="nova-glass-surface bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md text-[var(--nova-text-primary)] shadow-2xl max-h-[calc(100dvh-2rem-var(--nova-safe-top)-var(--nova-safe-bottom))] sm:max-h-[88vh] flex flex-col animate-in slide-in-from-bottom-4 duration-300 overflow-hidden"
       >
         <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-[var(--nova-border-subtle)] shrink-0">
-          <div className="flex items-center gap-2.5">
+          <div className="flex min-w-0 items-center gap-2.5">
             <div className="w-9 h-9 rounded-2xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)]">
               <Palette className="w-4 h-4" />
             </div>
@@ -1158,7 +1228,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </button>
         </div>
 
-        <div className="overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] px-4 py-3 space-y-1 flex-1">
+        <div data-testid="settings-scroll-content" className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] px-4 py-3 space-y-1">
           <SettingsSectionHeader
             icon={<Languages className="w-3.5 h-3.5" />}
             title={t('settings.language')}
@@ -1171,19 +1241,19 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           />
           <div className="py-1">
             <div className="text-[13px] text-[var(--nova-text-primary)] mb-1.5 px-1">{t('settings.theme')}</div>
-            <div className="flex gap-1">
+            <div data-testid="settings-theme-options" className="grid min-w-0 grid-cols-3 gap-1">
               {THEME_OPTIONS.map((opt) => (
                 <button
                   key={opt.value}
                   onClick={() => setAppTheme(opt.value)}
-                  className={`flex-1 flex items-center gap-2 py-2 px-2.5 rounded-xl border transition cursor-pointer ${
+                  className={`min-w-0 flex-1 min-h-11 flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl border transition cursor-pointer ${
                     appTheme === opt.value
                       ? 'bg-[var(--nova-accent-color)]/15 border-[var(--nova-accent-color)]/60 text-[var(--nova-accent-color)] font-semibold shadow-sm'
                       : 'bg-[var(--nova-overlay-weak)] border-transparent text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)]'
                   }`}
                 >
                   {opt.icon}
-                  <span className="text-[12px] font-medium">
+                  <span className="min-w-0 whitespace-normal break-words text-center text-[12px] font-medium leading-tight">
                     {opt.value === 'light'
                       ? t('settings.themeLight')
                       : opt.value === 'dark'
@@ -1195,13 +1265,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
           </div>
           <div className="py-1">
-            <div className="text-[13px] text-[var(--nova-text-primary)] mb-1.5 px-1">{t('settings.fontSize')}</div>
-            <div className="flex gap-1.5">
+            <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-2 px-1">
+              <label htmlFor="settings-font-scale" className="min-w-0 text-[13px] text-[var(--nova-text-primary)]">{t('settings.fontSize')}</label>
+              <span data-testid="settings-font-scale-value" className="text-[11px] font-semibold tabular-nums text-[var(--nova-accent-color)]">{fontScale}%</span>
+            </div>
+            <div data-testid="settings-font-size-presets" className="flex min-w-0 gap-1.5">
               {fontSizeOptions.map((opt) => (
                 <button
                   key={opt.value}
                   onClick={() => updatePref('fontSize', opt.value)}
-                  className={`flex-1 flex flex-col items-center py-2 rounded-xl border transition cursor-pointer ${
+                  className={`min-w-0 flex-1 min-h-11 flex flex-col items-center justify-center py-2 rounded-xl border transition cursor-pointer ${
                     prefs.fontSize === opt.value
                       ? 'bg-[var(--nova-accent-color)]/15 border-[var(--nova-accent-color)]/60 text-[var(--nova-accent-color)] font-semibold shadow-sm'
                       : 'bg-[var(--nova-overlay-weak)] border-transparent text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)]'
@@ -1218,21 +1291,39 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   >
                     A
                   </span>
-                  <span className="text-[9px] uppercase tracking-wider mt-0.5">{opt.label}</span>
+                  <span className="min-w-0 whitespace-normal break-words text-center text-[9px] uppercase tracking-wider mt-0.5">{opt.label}</span>
                 </button>
               ))}
             </div>
+            <div className="mt-2 px-1">
+              <input
+                id="settings-font-scale"
+                data-testid="settings-font-scale"
+                type="range"
+                min={FONT_SCALE_MIN}
+                max={FONT_SCALE_MAX}
+                step={FONT_SCALE_STEP}
+                value={fontScale}
+                onChange={(event) => updateFontScale(Number(event.target.value))}
+                aria-valuetext={`${fontScale}%`}
+                className="h-11 w-full cursor-pointer accent-[var(--nova-accent-color)]"
+              />
+              <div className="flex justify-between text-[10px] tabular-nums text-[var(--nova-text-muted)]">
+                <span>{FONT_SCALE_MIN}%</span>
+                <span>{FONT_SCALE_MAX}%</span>
+              </div>
+            </div>
           </div>
           <div className="py-1">
-            <div className="flex items-center justify-between mb-1.5 px-1">
+            <div className="flex flex-wrap items-center justify-between gap-x-2 mb-1.5 px-1">
               <div className="text-[13px] text-[var(--nova-text-primary)]">
                 {t('settings.fabSide', { defaultValue: 'One-handed button' })}
               </div>
-              <span className="text-[10px] text-[var(--nova-text-muted)]">
+              <span className="min-w-0 whitespace-normal break-words text-[10px] text-[var(--nova-text-muted)]">
                 {t('settings.fabSideDesc', { defaultValue: 'Side of the New Action button' })}
               </span>
             </div>
-            <div className="flex gap-1.5" role="radiogroup" aria-label={t('settings.fabSide', { defaultValue: 'One-handed button' })}>
+            <div className="flex min-w-0 gap-1.5" role="radiogroup" aria-label={t('settings.fabSide', { defaultValue: 'One-handed button' })}>
               {fabSideOptions.map((opt) => (
                 <button
                   key={opt.value}
@@ -1240,24 +1331,24 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   role="radio"
                   aria-checked={fabSide === opt.value}
                   onClick={() => updateFabSide(opt.value)}
-                  className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl border transition cursor-pointer text-[12px] ${
+                  className={`min-w-0 flex-1 min-h-11 flex items-center justify-center gap-1.5 py-2 px-1 rounded-xl border transition cursor-pointer text-[12px] ${
                     fabSide === opt.value
                       ? 'bg-[var(--nova-accent-color)]/15 border-[var(--nova-accent-color)]/60 text-[var(--nova-accent-color)] font-semibold shadow-sm'
                       : 'bg-[var(--nova-overlay-weak)] border-transparent text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)]'
                   }`}
                 >
                   <Hand className={`w-3.5 h-3.5 ${opt.value === 'left' ? '-scale-x-100' : ''}`} />
-                  <span>{opt.label}</span>
+                  <span className="min-w-0 whitespace-normal break-words text-center">{opt.label}</span>
                 </button>
               ))}
             </div>
           </div>
           <div className="py-1">
-            <div className="flex items-center justify-between mb-1.5 px-1">
+            <div className="flex flex-wrap items-center justify-between gap-x-2 mb-1.5 px-1">
               <div className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.chatColors')}</div>
-              <span className="text-[10px] text-[var(--nova-text-muted)]">{t('settings.chatColorsDesc')}</span>
+              <span className="min-w-0 whitespace-normal break-words text-[10px] text-[var(--nova-text-muted)]">{t('settings.chatColorsDesc')}</span>
             </div>
-            <div className="flex gap-1">
+            <div data-testid="settings-chat-color-options" className="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-4">
               {CHAT_COLOR_OPTIONS.map((opt) => {
                 const label = opt.value === 'default' ? t('settings.chatColorDefault') : opt.value === 'sapphire' ? t('settings.chatColorSapphire') : opt.value === 'amethyst' ? t('settings.chatColorCopper', { defaultValue: 'Copper' }) : t('settings.chatColorEmerald');
                 return (
@@ -1267,6 +1358,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     disabled={opt.value !== 'default' && !canUse('chat_themes')}
                     aria-disabled={opt.value !== 'default' && !canUse('chat_themes')}
                     aria-label={label}
+                    data-testid="settings-chat-color-option"
                     onClick={() => {
                       if (opt.value !== 'default' && !canUse('chat_themes')) return;
                       setChatColorTheme(opt.value);
@@ -1274,7 +1366,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         localStorage.setItem(CHAT_THEME_KEY, opt.value);
                       } catch { void 0; }
                     }}
-                    className={`flex-1 flex flex-col items-center gap-1 py-2 px-2 rounded-xl border transition cursor-pointer relative overflow-hidden ${
+                    className={`w-full min-w-0 min-h-11 flex flex-col items-center justify-center gap-1 py-2 px-2 rounded-xl border transition cursor-pointer relative overflow-hidden ${
                       chatColorTheme === opt.value
                         ? 'bg-[var(--nova-overlay-weak)] border shadow-sm'
                         : 'bg-[var(--nova-overlay-weak)] border-transparent hover:bg-[var(--nova-overlay-weak)]'
@@ -1291,7 +1383,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         </div>
                       )}
                     </div>
-                    <span className={`text-[11px] font-medium ${opt.value !== 'default' && !canUse('chat_themes') ? 'text-[var(--nova-text-muted)]' : ''}`}>{label}</span>
+                    <span data-testid="settings-chat-color-option-label" className={`block w-full min-w-0 whitespace-normal break-words text-center text-[11px] font-medium ${opt.value !== 'default' && !canUse('chat_themes') ? 'text-[var(--nova-text-muted)]' : ''}`}>{label}</span>
                     {opt.value !== 'default' && !canUse('chat_themes') && (
                       <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-accent-color)] flex items-center justify-center text-[10px] font-bold">
                         <Lock className="w-2 h-2 fill-[var(--nova-text-primary)]" />
@@ -1334,7 +1426,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               type="button"
               onClick={() => void handleActivatePremiumLicense()}
               disabled={premiumLicenseBusy || !premiumLicenseInput.trim()}
-              className="w-full rounded-xl border border-[var(--nova-border-subtle)] px-3 py-2 text-xs font-medium text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] disabled:cursor-not-allowed disabled:opacity-40"
+              className="min-h-11 w-full rounded-xl border border-[var(--nova-border-subtle)] px-3 py-2 text-xs font-medium text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] disabled:cursor-not-allowed disabled:opacity-40"
             >
               {premiumLicenseBusy ? t('premium.checking') : t('premium.activate')}
             </button>
@@ -1447,11 +1539,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 { key: 'bots', label: t('settings.bots'), icon: <Bot className="w-3.5 h-3.5" /> },
               ].map((item) => (
                 <div key={item.key} className="w-full min-w-0 flex flex-col items-stretch gap-2 py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition group cursor-pointer sm:flex-row sm:items-center sm:justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <div className="w-7 h-7 shrink-0 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]">
                       {item.icon}
                     </div>
-                    <span className="text-[13px] text-[var(--nova-text-primary)] group-hover:text-[var(--nova-text-primary)] transition">{item.label}</span>
+                    <span className="min-w-0 whitespace-normal break-words leading-tight text-[13px] text-[var(--nova-text-primary)] group-hover:text-[var(--nova-text-primary)] transition">{item.label}</span>
                   </div>
                   <NotificationLevelSelector
                     value={notificationPrefs[item.key as keyof NotificationPrefs] as NotificationLevel}
@@ -1466,12 +1558,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
             {/* Muted Contacts */}
             <div className="pt-2 border-t border-[var(--nova-border-subtle)]">
-              <div className="flex items-center justify-between py-2 px-1">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-500/25 flex items-center justify-center text-amber-400">
+              <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 py-2 px-1">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <div className="w-7 h-7 shrink-0 rounded-lg bg-amber-500/15 border border-amber-500/25 flex items-center justify-center text-amber-400">
                     <VolumeX className="w-3.5 h-3.5" />
                   </div>
-                  <span className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.mutedContacts')}</span>
+                  <span className="min-w-0 whitespace-normal break-words leading-tight text-[13px] text-[var(--nova-text-primary)]">{t('settings.mutedContacts')}</span>
                 </div>
                 <ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" />
               </div>
@@ -1479,12 +1571,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
             {/* Priority Contacts */}
             <div className="pt-2 border-t border-[var(--nova-border-subtle)]">
-              <div className="flex items-center justify-between py-2 px-1">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-lg bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-400">
+              <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 py-2 px-1">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <div className="w-7 h-7 shrink-0 rounded-lg bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-400">
                     <Star className="w-3.5 h-3.5" />
                   </div>
-                  <span className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.priorityContacts')}</span>
+                  <span className="min-w-0 whitespace-normal break-words leading-tight text-[13px] text-[var(--nova-text-primary)]">{t('settings.priorityContacts')}</span>
                 </div>
                 <ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" />
               </div>
@@ -1522,11 +1614,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               { key: 'phoneNumber', label: t('settings.phoneNumber'), icon: <Phone className="w-3.5 h-3.5" /> },
             ].map((item) => (
               <div key={item.key} className="w-full min-w-0 flex flex-col items-stretch gap-2 py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition group cursor-pointer sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <div className="w-7 h-7 shrink-0 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]">
                     {item.icon}
                   </div>
-                  <span className="text-[13px] text-[var(--nova-text-primary)] group-hover:text-[var(--nova-text-primary)] transition">{item.label}</span>
+                  <span className="min-w-0 whitespace-normal break-words leading-tight text-[13px] text-[var(--nova-text-primary)] group-hover:text-[var(--nova-text-primary)] transition">{item.label}</span>
                 </div>
                 <PrivacyScopeSelector
                   value={socialPrivacy[item.key as keyof SocialPrivacySettings] as PrivacyScope}
@@ -1541,13 +1633,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <button
                 type="button"
                 onClick={() => setBlockedUsersOpen(true)}
-                className="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
+                className="w-full min-w-0 flex flex-wrap items-center justify-between gap-2 py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
               >
-                <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-lg bg-red-500/15 border border-red-500/25 flex items-center justify-center text-red-400">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <div className="w-7 h-7 shrink-0 rounded-lg bg-red-500/15 border border-red-500/25 flex items-center justify-center text-red-400">
                     <Ban className="w-3.5 h-3.5" />
                   </div>
-                  <span className="text-[13px] text-[var(--nova-text-primary)] hover:text-[var(--nova-text-primary)] transition">{t('settings.blockedUsers')}</span>
+                  <span className="min-w-0 whitespace-normal break-words leading-tight text-[13px] text-[var(--nova-text-primary)] hover:text-[var(--nova-text-primary)] transition">{t('settings.blockedUsers')}</span>
                 </div>
                 <ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" />
               </button>
@@ -1631,10 +1723,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <button
                       type="button"
                       onClick={() => removeRelay(relay.id)}
-                      className="w-6 h-6 rounded-full border border-[var(--nova-border-subtle)] text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-weak)] transition"
+                      className="group flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
                       aria-label={t('settings.removeRelay')}
                     >
-                      <X className="w-3 h-3" />
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[var(--nova-border-subtle)] text-[var(--nova-text-muted)] transition group-hover:text-[var(--nova-text-primary)] group-hover:bg-[var(--nova-overlay-weak)]"><X className="w-3 h-3" /></span>
                     </button>
                   </div>
                 ))}
@@ -1702,10 +1794,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <button
                       type="button"
                       onClick={() => removeTurnServer(index)}
-                      className="w-6 h-6 rounded-full border border-[var(--nova-border-subtle)] text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-weak)] transition"
+                      className="group flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
                       aria-label={t('settings.removeTurnServer')}
                     >
-                      <X className="w-3 h-3" />
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[var(--nova-border-subtle)] text-[var(--nova-text-muted)] transition group-hover:text-[var(--nova-text-primary)] group-hover:bg-[var(--nova-overlay-weak)]"><X className="w-3 h-3" /></span>
                     </button>
                   </div>
                 ))}
@@ -1864,7 +1956,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     type="button"
                     onClick={handleExportCrashReports}
                     disabled={crashCount === 0}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[var(--nova-border-subtle)] px-2 py-1 text-[10.5px] font-medium text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] disabled:cursor-default disabled:opacity-40"
+                    className="inline-flex min-h-11 items-center justify-center gap-1 rounded-lg border border-[var(--nova-border-subtle)] px-3 py-2 text-[10.5px] sm:min-h-0 sm:px-2 sm:py-1 font-medium text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] disabled:cursor-default disabled:opacity-40"
                   >
                     <Download className="h-3 w-3" />
                     {t('analytics.exportCrashReports')}
@@ -1873,7 +1965,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     type="button"
                     onClick={handleClearCrashReports}
                     disabled={crashCount === 0}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[var(--nova-border-subtle)] px-2 py-1 text-[10.5px] font-medium text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] disabled:cursor-default disabled:opacity-40"
+                    className="inline-flex min-h-11 items-center justify-center gap-1 rounded-lg border border-[var(--nova-border-subtle)] px-3 py-2 text-[10.5px] sm:min-h-0 sm:px-2 sm:py-1 font-medium text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] disabled:cursor-default disabled:opacity-40"
                   >
                     <Trash2 className="h-3 w-3" />
                     {t('analytics.clearCrashReports')}
@@ -2139,13 +2231,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         type="button"
                         onClick={() => setPinLength(length)}
                         aria-pressed={pinLength === length}
-                        className={`h-6 w-8 rounded-lg text-[11px] font-semibold transition cursor-pointer ${
+                        className="inline-flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-lg bg-transparent sm:h-6 sm:w-8 sm:min-h-0 sm:min-w-0 cursor-pointer"
+                      >
+                        <span className={`flex h-6 w-8 items-center justify-center rounded-lg text-[11px] font-semibold transition ${
                           pinLength === length
                             ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)]'
                             : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
-                        }`}
-                      >
-                        {length}
+                        }`}>{length}</span>
                       </button>
                     ))}
                   </div>
@@ -2169,7 +2261,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <button
             onClick={handleShowSeedPhrase}
             disabled={!identity}
-            className="w-full flex items-center justify-between py-2 px-3 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            className="w-full min-h-11 flex items-center justify-between py-2 px-3 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <span className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.showSeedPhrase')}</span>
             <span className="px-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] text-[10px] font-semibold text-[var(--nova-accent-color)]">
@@ -2220,14 +2312,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           />
           <button
             onClick={() => setAccountSwitcherOpen(true)}
-            className="w-full flex items-center justify-between py-2 px-3 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-subtle)] transition cursor-pointer active:scale-[0.99]"
+            className="w-full min-w-0 flex items-center justify-between gap-2 py-2 px-3 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-subtle)] transition cursor-pointer active:scale-[0.99]"
           >
-            <div className="flex items-center gap-3">
+            <div className="flex min-w-0 flex-1 items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
                 <UserRound className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <p className="text-[13px] font-semibold text-[var(--nova-text-primary)]">{t('settings.accounts.manage')}</p>
+                <p className="min-w-0 whitespace-normal break-words leading-tight text-[13px] font-semibold text-[var(--nova-text-primary)]">{t('settings.accounts.manage')}</p>
                 <p className="text-[10.5px] text-[var(--nova-text-muted)] truncate">{t('settings.accounts.manageDesc')}</p>
               </div>
             </div>
@@ -2268,7 +2360,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
           <button
             onClick={handleClearCache}
-            className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color)]/20 border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:scale-[0.98]"
+            className="w-full min-h-11 flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color)]/20 border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:scale-[0.98]"
           >
             <span>{t('settings.clearCache')}</span>
           </button>
@@ -2286,7 +2378,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <button
             onClick={handleExportMyData}
             disabled={exporting}
-            className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color)]/20 border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
+            className="w-full min-h-11 flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color)]/20 border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
           >
             <FileText className="w-4 h-4" />
             <span>{exporting ? t('settings.exporting') : t('settings.exportMyData')}</span>
@@ -2298,7 +2390,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               setCloudUrl(loadSavedCloudUrl());
               setBackupModal({ open: true, mode: 'export' });
             }}
-            className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color)]/20 border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:scale-[0.98]"
+            className="w-full min-h-11 flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color)]/20 border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:scale-[0.98]"
           >
             <Download className="w-4 h-4" />
             <span>{t('settings.exportBackup')}</span>
@@ -2308,7 +2400,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               setCloudUrl(loadSavedCloudUrl());
               setBackupModal({ open: true, mode: 'import' });
             }}
-            className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color)]/20 border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:scale-[0.98]"
+            className="w-full min-h-11 flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color)]/20 border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:scale-[0.98]"
           >
             <Upload className="w-4 h-4" />
             <span>{t('settings.importBackup')}</span>
@@ -2321,7 +2413,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <button
                 onClick={handleGDriveConnect}
                 disabled={gdriveLinking}
-                className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color)]/20 border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full min-h-11 flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color)]/20 border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <HardDrive className="w-4 h-4" />
                 <span>{gdriveLinking ? 'Connecting...' : 'Connect Google Drive'}</span>
@@ -2430,7 +2522,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <button
               onClick={handleClearAllData}
               disabled={clearDataConfirm}
-              className="w-full flex items-center justify-between py-2 px-3 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:bg-red-500/5 hover:border-red-500/20 hover:text-red-400 transition active:scale-95"
+              className="w-full min-h-11 flex items-center justify-between py-2 px-3 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:bg-red-500/5 hover:border-red-500/20 hover:text-red-400 transition active:scale-95"
             >
               <span>{t('settings.clearAllData')}</span>
               <span className="text-[10px] text-[var(--nova-text-muted)]">{t('settings.clearAllDataDesc')}</span>
@@ -2628,9 +2720,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           onClick={(e) => e.stopPropagation()}
           className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
         >
-          <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
+          <div
+            ref={seedPhraseDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="settings-seed-phrase-title"
+            tabIndex={-1}
+            className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md max-h-[calc(100dvh-2rem)] min-h-0 shadow-2xl flex flex-col overflow-hidden"
+          >
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
-              <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('settings.showSeedPhrase')}</h3>
+              <h3 id="settings-seed-phrase-title" className="font-bold text-sm text-[var(--nova-text-primary)]">{t('settings.showSeedPhrase')}</h3>
               <button
                 onClick={() => setShowSeedPhraseModal(false)}
                 className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
@@ -2639,7 +2738,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="p-4 space-y-3">
+            <div data-testid="seed-phrase-scroll-content" className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 space-y-3">
               <p className="text-[11px] text-[var(--nova-text-muted)]">
                 {t('settings.seedPhraseDesc')}
               </p>
@@ -2653,7 +2752,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <div className="flex gap-2">
                 <button
                   onClick={handleCopySeedPhrase}
-                  className="flex-1 py-2 rounded-xl bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/30 text-[var(--nova-accent-color)] text-[11px] font-medium hover:bg-[var(--nova-accent-color)]/20 transition active:scale-95 flex items-center justify-center gap-1"
+                  className="flex-1 min-h-11 py-2 rounded-xl bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/30 text-[var(--nova-accent-color)] text-[11px] font-medium hover:bg-[var(--nova-accent-color)]/20 transition active:scale-95 flex items-center justify-center gap-1"
                 >
                   {seedPhraseCopied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
                   {seedPhraseCopied ? t('common.copied') : t('common.copy')}
@@ -2682,9 +2781,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           onClick={(e) => e.stopPropagation()}
           className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
         >
-          <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
+          <div
+            ref={blockedUsersDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="settings-blocked-users-title"
+            tabIndex={-1}
+            className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md max-h-[calc(100dvh-2rem)] min-h-0 shadow-2xl flex flex-col overflow-hidden"
+          >
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
-              <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('settings.blockedUsers')}</h3>
+              <h3 id="settings-blocked-users-title" className="font-bold text-sm text-[var(--nova-text-primary)]">{t('settings.blockedUsers')}</h3>
               <button
                 onClick={() => setBlockedUsersOpen(false)}
                 className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
@@ -2693,7 +2799,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="p-4 space-y-2 max-h-[50vh] overflow-y-auto">
+            <div data-testid="blocked-users-scroll-content" className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 space-y-2">
               {(() => {
                 const blocked = getBlockedContactsWithProfiles();
                 if (blocked.length === 0) {
@@ -2731,7 +2837,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             setSocialPrivacyState(getSocialPrivacy());
                             showToast(t('settings.unblockedUser', { name: contact.name }));
                           }}
-                          className="px-3 py-1.5 rounded-lg border border-[var(--nova-border-subtle)] text-[11px] font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                          className="min-h-11 min-w-11 px-3 py-2 rounded-lg border border-[var(--nova-border-subtle)] text-[11px] font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
                         >
                           {t('settings.unblock')}
                         </button>
@@ -2763,7 +2869,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           onClick={(e) => e.stopPropagation()}
           className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
         >
-          <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
+          <div
+            ref={botsDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={t('bot.title')}
+            data-testid="bots-registry-dialog"
+            className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md max-h-[calc(100dvh-2rem)] min-h-0 shadow-2xl flex flex-col overflow-hidden"
+          >
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
               <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('bot.title')}</h3>
               <button
@@ -2774,7 +2887,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="p-4 space-y-2">
+            <div data-testid="bots-registry-scroll-content" className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 space-y-2">
               {getBots().length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-8 text-[var(--nova-text-muted)] text-[11px]">
                   {t('bot.noBots')}
@@ -2787,6 +2900,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     return (
                       <div
                         key={bot.manifest.id}
+                        data-testid={`installed-bot-${bot.manifest.id}`}
                         className="flex items-center justify-between px-2 py-2 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--fixed-white-2)]"
                       >
                         <div className="flex items-center gap-2 min-w-0">
@@ -2806,13 +2920,31 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         </div>
                         <div className="flex items-center gap-1">
                           {pending.length > 0 ? (
-                            <button
-                              type="button"
-                              onClick={() => requestInstall(bot.manifest)}
-                              className="px-2 py-1 rounded-lg bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/30 text-[var(--nova-accent-color)] text-[10px] font-medium hover:bg-[var(--nova-accent-color)]/20 transition active:scale-95"
-                            >
-                              {t('bot.permissionsRequired')}
-                            </button>
+                            <>
+                              <button
+                                type="button"
+                                data-testid={`bot-permissions-required-${bot.manifest.id}`}
+                                onClick={() => requestInstall(bot.manifest)}
+                                className="min-h-11 px-2 py-2 rounded-lg bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/30 text-[10px] font-medium hover:bg-[var(--nova-accent-color)]/20 transition active:scale-95"
+                              >
+                                {t('bot.permissionsRequired')}
+                              </button>
+                              {onOpenBotChat && (
+                                <button
+                                  type="button"
+                                  data-testid={`open-bot-chat-${bot.manifest.id}`}
+                                  onClick={() => {
+                                    setBotsOpen(false);
+                                    onClose();
+                                    onOpenBotChat(bot.manifest.id);
+                                  }}
+                                  className="inline-flex min-h-11 items-center justify-center px-3 py-2 rounded-lg border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/10 text-[10px] font-medium sm:min-h-0 sm:px-2 sm:py-1 text-[var(--nova-accent-color)] transition hover:bg-[var(--nova-accent-color)]/20 active:scale-95"
+                                  title={t('bot.openChat', { defaultValue: 'Open chat' })}
+                                >
+                                  {t('bot.openChat', { defaultValue: 'Open chat' })}
+                                </button>
+                              )}
+                            </>
                           ) : (
                             <>
                               {bot.blocked && (
@@ -2828,12 +2960,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                               {onOpenBotChat && (
                                 <button
                                   type="button"
+                                  data-testid={`open-bot-chat-${bot.manifest.id}`}
                                   onClick={() => {
                                     setBotsOpen(false);
                                     onClose();
                                     onOpenBotChat(bot.manifest.id);
                                   }}
-                                  className="px-2 py-1 rounded-lg border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/10 text-[10px] font-medium text-[var(--nova-accent-color)] transition hover:bg-[var(--nova-accent-color)]/20 active:scale-95"
+                                  className="inline-flex min-h-11 items-center justify-center px-3 py-2 rounded-lg border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/10 text-[10px] font-medium sm:min-h-0 sm:px-2 sm:py-1 text-[var(--nova-accent-color)] transition hover:bg-[var(--nova-accent-color)]/20 active:scale-95"
                                   title={t('bot.openChat', { defaultValue: 'Open chat' })}
                                 >
                                   {t('bot.openChat', { defaultValue: 'Open chat' })}
@@ -2842,18 +2975,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                               <button
                                 type="button"
                                 onClick={() => toggleBot(bot.manifest.id, !bot.enabled)}
-                                className="w-7 h-7 rounded-full border border-[var(--nova-border-subtle)] flex items-center justify-center transition cursor-pointer active:scale-95"
+                                className="group flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer active:scale-95 sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
                                 title={bot.enabled ? t('bot.disable') : t('bot.enable')}
                               >
-                                {bot.enabled ? <Ban className="w-3 h-3 text-red-400" /> : <Check className="w-3 h-3 text-emerald-400" />}
+                                <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[var(--nova-border-subtle)] transition group-hover:bg-[var(--nova-overlay-weak)]">{bot.enabled ? <Ban className="w-3 h-3 text-red-400" /> : <Check className="w-3 h-3 text-emerald-400" />}</span>
                               </button>
                               <button
                                 type="button"
                                 onClick={() => uninstallBot(bot.manifest.id)}
-                                className="w-7 h-7 rounded-full border border-[var(--nova-border-subtle)] flex items-center justify-center transition cursor-pointer active:scale-95 text-red-400 hover:text-red-300"
+                                className="group flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer active:scale-95 text-red-400 hover:text-red-300 sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
                                 title={t('bot.revoke')}
                               >
-                                <X className="w-3 h-3" />
+                                <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[var(--nova-border-subtle)] transition group-hover:bg-[var(--nova-overlay-weak)]"><X className="w-3 h-3" /></span>
                               </button>
                             </>
                           )}
@@ -2876,6 +3009,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     .map((manifest) => (
                       <div
                         key={manifest.id}
+                        data-testid={`available-bot-${manifest.id}`}
                         className="flex items-center justify-between px-2 py-2 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--fixed-white-2)]"
                       >
                         <div className="flex items-center gap-2 min-w-0">
@@ -2893,6 +3027,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         </div>
                         <button
                           type="button"
+                          data-testid={`install-bot-${manifest.id}`}
                           onClick={() => requestInstall(manifest)}
                           className="px-3 py-1.5 rounded-lg bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/30 text-[var(--nova-accent-color)] text-[10px] font-medium hover:bg-[var(--nova-accent-color)]/20 transition active:scale-95 flex items-center gap-1"
                         >
@@ -2910,24 +3045,24 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 })}
               </p>
             </div>
-            <div className="p-4 border-t border-[var(--nova-border-subtle)] flex gap-2">
+            <div data-testid="bots-registry-footer" className="shrink-0 p-4 border-t border-[var(--nova-border-subtle)] flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={() => setDevRegistryOpen(true)}
-                className="flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--fixed-white-10)] transition cursor-pointer"
+                className="min-h-11 min-w-0 flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-center text-[var(--nova-text-secondary)] hover:bg-[var(--fixed-white-10)] transition cursor-pointer"
               >
                 {t('bot.createLocal', { defaultValue: 'Create local bot' })}
               </button>
               <button
                 type="button"
                 onClick={() => setInstallFromFile(true)}
-                className="flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--fixed-white-10)] transition cursor-pointer"
+                className="min-h-11 min-w-0 flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-center text-[var(--nova-text-secondary)] hover:bg-[var(--fixed-white-10)] transition cursor-pointer"
               >
                 {t('bot.installFile', { defaultValue: 'Install from file' })}
               </button>
               <button
                 onClick={() => setBotsOpen(false)}
-                className="flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--fixed-white-10)] transition cursor-pointer"
+                className="min-h-11 min-w-0 flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-center text-[var(--nova-text-secondary)] hover:bg-[var(--fixed-white-10)] transition cursor-pointer"
               >
                 {t('common.close')}
               </button>
@@ -2942,7 +3077,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           onClick={(e) => e.stopPropagation()}
           className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
         >
-          <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
+          <div
+            ref={botInstallDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={t('bot.install')}
+            data-testid="bot-install-consent-dialog"
+            className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md max-h-[calc(100dvh-2rem)] min-h-0 shadow-2xl flex flex-col overflow-hidden"
+          >
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
               <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('bot.install')}</h3>
               <button
@@ -2953,7 +3095,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="p-4 space-y-4">
+            <div data-testid="bot-install-consent-scroll-content" className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 space-y-4">
               <div>
                 <p className="text-[13px] font-semibold text-[var(--nova-text-primary)]">{installingBot.manifest.name}</p>
                 <p className="text-[10px] text-[var(--nova-text-muted)] mt-0.5">@{installingBot.manifest.username}</p>
@@ -2964,6 +3106,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <button
                     key={perm}
                     type="button"
+                    data-testid={`bot-permission-${perm}`}
                     role="switch"
                     aria-checked={installingBot.granted.includes(perm)}
                     onClick={() => {
@@ -2975,7 +3118,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         return { ...prev, granted };
                       });
                     }}
-                    className={`w-full flex items-center justify-between py-1.5 px-2 rounded-lg border transition cursor-pointer ${
+                    className={`w-full min-h-11 flex items-center justify-between gap-2 py-2 px-2 rounded-lg border transition cursor-pointer ${
                       installingBot.granted.includes(perm)
                         ? 'bg-[var(--nova-accent-color)]/10 border-[var(--nova-accent-color)]/30 text-[var(--nova-accent-color)]'
                         : 'bg-[var(--nova-overlay-weak)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
@@ -2994,28 +3137,35 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setInstallOpen(false)}
-                  className="flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[11px] font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--fixed-white-10)] transition cursor-pointer"
+                  className="min-h-11 min-w-0 flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[11px] font-medium text-center text-[var(--nova-text-secondary)] hover:bg-[var(--fixed-white-10)] transition cursor-pointer"
                 >
                   {t('bot.cancel')}
                 </button>
                 <button
                   type="button"
-                  disabled={installingBot.granted.length === 0}
+                  data-testid="bot-install-confirm"
+                  disabled={installingBot.existingGrants
+                    ? installingBot.granted.length === installingBot.existingGrants.length &&
+                      installingBot.existingGrants.every((permission) => installingBot.granted.includes(permission))
+                    : installingBot.granted.length === 0}
                   onClick={confirmInstall}
                   className={`flex-1 py-2 rounded-xl text-[11px] font-medium text-[var(--nova-text-primary)] transition cursor-pointer ${
-                    installingBot.granted.length === 0
+                    (installingBot.existingGrants
+                      ? installingBot.granted.length === installingBot.existingGrants.length &&
+                        installingBot.existingGrants.every((permission) => installingBot.granted.includes(permission))
+                      : installingBot.granted.length === 0)
                       ? 'bg-[var(--nova-overlay-weak)] border-[var(--nova-border-subtle)] text-[var(--nova-text-muted)] cursor-not-allowed'
                       : 'bg-[var(--nova-accent-color)] border border-[var(--nova-accent-color)]/30 hover:bg-[var(--nova-accent-color)]/20 active:scale-95'
                   }`}
                 >
-                  {t('bot.grantAll')}
+                  {installingBot.existingGrants ? t('bot.savePermissions') : t('bot.install')}
                 </button>
               </div>
             </div>
-            <div className="p-4 border-t border-[var(--nova-border-subtle)] flex gap-2">
+            <div data-testid="bot-consent-footer" className="shrink-0 p-4 border-t border-[var(--nova-border-subtle)] flex flex-wrap gap-2">
               <button
                 onClick={() => setBotsOpen(false)}
-                className="flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--fixed-white-10)] transition cursor-pointer"
+                className="min-h-11 min-w-0 flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-center text-[var(--nova-text-secondary)] hover:bg-[var(--fixed-white-10)] transition cursor-pointer"
               >
                 {t('common.close')}
               </button>
@@ -3030,9 +3180,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           onClick={(e) => e.stopPropagation()}
           className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
         >
-          <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
+          <div
+            ref={devRegistryDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="settings-bot-developer-title"
+            tabIndex={-1}
+            className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md max-h-[calc(100dvh-2rem)] min-h-0 shadow-2xl flex flex-col overflow-hidden"
+          >
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
-              <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('bot.devRegistryTitle', { defaultValue: 'Developer registry' })}</h3>
+              <h3 id="settings-bot-developer-title" className="font-bold text-sm text-[var(--nova-text-primary)]">{t('bot.devRegistryTitle', { defaultValue: 'Developer registry' })}</h3>
               <button
                 onClick={() => setDevRegistryOpen(false)}
                 className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
@@ -3041,7 +3198,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="p-4 space-y-4">
+            <div data-testid="bot-developer-scroll-content" className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 space-y-4">
               <p className="text-[11px] text-[var(--nova-text-muted)] leading-relaxed">
                 {t('bot.devRegistryDesc', { defaultValue: 'Create a local L1 bot. A keypair is generated in your vault and never leaves this device.' })}
               </p>
@@ -3079,7 +3236,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setDevRegistryOpen(false)}
-                  className="flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[11px] font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--fixed-white-10)] transition cursor-pointer"
+                  className="min-h-11 min-w-0 flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[11px] font-medium text-center text-[var(--nova-text-secondary)] hover:bg-[var(--fixed-white-10)] transition cursor-pointer"
                 >
                   {t('common.cancel')}
                 </button>
@@ -3107,9 +3264,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           onClick={(e) => e.stopPropagation()}
           className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
         >
-          <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
+          <div
+            ref={installFromFileDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="settings-bot-import-title"
+            tabIndex={-1}
+            className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md max-h-[calc(100dvh-2rem)] min-h-0 shadow-2xl flex flex-col overflow-hidden"
+          >
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
-              <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('bot.installFileTitle', { defaultValue: 'Install from file' })}</h3>
+              <h3 id="settings-bot-import-title" className="font-bold text-sm text-[var(--nova-text-primary)]">{t('bot.installFileTitle', { defaultValue: 'Install from file' })}</h3>
               <button
                 onClick={() => setInstallFromFile(false)}
                 className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
@@ -3118,7 +3282,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="p-4 space-y-4">
+            <div data-testid="bot-import-scroll-content" className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 space-y-4">
               <p className="text-[11px] text-[var(--nova-text-muted)] leading-relaxed">
                 {t('bot.installFileDesc', { defaultValue: 'Select a bot manifest JSON file to install.' })}
               </p>
@@ -3157,7 +3321,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setInstallFromFile(false)}
-                  className="flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[11px] font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--fixed-white-10)] transition cursor-pointer"
+                  className="min-h-11 min-w-0 flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[11px] font-medium text-center text-[var(--nova-text-secondary)] hover:bg-[var(--fixed-white-10)] transition cursor-pointer"
                 >
                   {t('common.cancel')}
                 </button>

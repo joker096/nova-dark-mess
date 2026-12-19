@@ -26,6 +26,7 @@ vi.mock('./GroupModal', () => ({
 
 const onOpenFolders = vi.fn();
 const onOpenProfile = vi.fn();
+const onOpenBots = vi.fn();
 
 const renderChats = (extra: Record<string, unknown> = {}) =>
   render(
@@ -34,6 +35,7 @@ const renderChats = (extra: Record<string, unknown> = {}) =>
       onOpenChannel={vi.fn()}
       onOpenProfile={onOpenProfile}
       onOpenFolders={onOpenFolders}
+      onOpenBots={onOpenBots}
       activeChatId={'katie'}
       activeNavTab={'chats'}
       {...extra}
@@ -47,7 +49,7 @@ describe('ChatsScreen - VCF contact import', () => {
     try {
       renderChats();
       fireEvent.click(screen.getByRole('button', { name: 'chats.newChat' }));
-      fireEvent.click(screen.getByRole('button', { name: 'common.contacts (VCF)' }));
+      fireEvent.click(screen.getByRole('button', { name: 'gettingStarted.importAddressBook' }));
 
       const input = document.getElementById('vcf-file-input') as HTMLInputElement | null;
       expect(input).not.toBeNull();
@@ -75,25 +77,61 @@ describe('ChatsScreen - VCF contact import', () => {
   });
 });
 
+describe('ChatsScreen - getting started help', () => {
+  it('opens the guide automatically when the visible layout instance consumes the first-run flag', async () => {
+    localStorage.setItem('nova_getting_started_pending_v1', '1');
+    renderChats({ showGettingStartedOnMount: true });
+    expect(await screen.findByRole('dialog', { name: 'gettingStarted.step1Title' })).toBeInTheDocument();
+    expect(localStorage.getItem('nova_getting_started_pending_v1')).toBeNull();
+  });
+
+  it('does not consume the first-run guide from the hidden responsive instance', () => {
+    localStorage.setItem('nova_getting_started_pending_v1', '1');
+    renderChats({ showGettingStartedOnMount: false });
+    expect(screen.queryByRole('dialog', { name: 'gettingStarted.step1Title' })).toBeNull();
+    expect(localStorage.getItem('nova_getting_started_pending_v1')).toBe('1');
+    localStorage.removeItem('nova_getting_started_pending_v1');
+  });
+
+  it('keeps the guide available from the chat-list help button', () => {
+    renderChats();
+    fireEvent.click(screen.getByRole('button', { name: 'gettingStarted.openGuide' }));
+    expect(screen.getByRole('dialog', { name: 'gettingStarted.step1Title' })).toBeInTheDocument();
+  });
+});
+
 describe('ChatsScreen - mobile bottom navigation (localized)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.removeItem('nova_read_chats_v1');
+    localStorage.removeItem('nova_getting_started_pending_v1');
   });
 
-  it('renders four bottom-nav tabs with localized keys and moves analytics to settings', () => {
+  it('renders five bottom-nav tabs with localized keys and moves analytics to settings', () => {
     renderChats();
     expect(screen.getByRole('button', { name: 'chats.title' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'channels' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'folders' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'bot.title' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'settings.title' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'analytics.title' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'meshMap.title' })).toBeNull();
   });
 
+  it('hides the Bots navigation entry when the feature is unavailable', () => {
+    renderChats({ onOpenBots: undefined });
+    expect(screen.queryByRole('button', { name: 'bot.title' })).toBeNull();
+  });
+
+  it('opens bot management from the primary mobile navigation', () => {
+    renderChats();
+    fireEvent.click(screen.getByRole('button', { name: 'bot.title' }));
+    expect(onOpenBots).toHaveBeenCalledTimes(1);
+  });
+
   it('renders the mobile bottom navigation as icons only while keeping accessible names', () => {
     renderChats();
-    for (const label of ['chats.title', 'channels', 'folders', 'settings.title']) {
+    for (const label of ['chats.title', 'channels', 'folders', 'bot.title', 'settings.title']) {
       const button = screen.getByRole('button', { name: label });
       expect(button.textContent?.trim()).toBe('');
       expect(button.getAttribute('aria-label')).toBe(label);
@@ -106,7 +144,16 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     expect(activeTab.style.color).toBe('var(--nova-accent-text, var(--nova-accent-color))');
     expect(activeTab.querySelector('span')?.getAttribute('style')).toContain('background-color: var(--nova-accent-color)');
     expect(screen.getByTestId('chats-mobile-nav').className).toContain('nova-glass-nav');
-    expect(screen.getByRole('button', { name: 'chats.title' }).className).toContain('h-11');
+    expect(screen.getByTestId('chats-mobile-nav').className).toContain('nova-chat-mobile-nav');
+    const navigationButtons = screen.getAllByRole('button').filter((button) =>
+      button.getAttribute('data-testid')?.startsWith('chats-mobile-nav-'),
+    );
+    expect(navigationButtons).toHaveLength(5);
+    for (const button of navigationButtons) {
+      expect(button.className).toContain('h-[44px]');
+      expect(button.className).toContain('min-h-[44px]');
+      expect(button.className).toContain('min-w-[44px]');
+    }
   });
 
   it('keeps the chat header compact with no account login or nickname text', () => {
@@ -124,7 +171,8 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
 
     const actions = screen.getByTestId('chats-header-actions');
     const buttons = actions.querySelectorAll('button');
-    expect(buttons).toHaveLength(1);
+    expect(buttons).toHaveLength(2);
+    expect(screen.getByTestId('chats-help-button')).toBeTruthy();
     expect(screen.getByTestId('chats-new-chat-button')).toBeTruthy();
     expect(screen.queryByTestId('open-premium')).toBeNull();
     expect(screen.queryByRole('button', { name: 'common.contacts' })).toBeNull();
@@ -158,6 +206,23 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     expect(onSelectChat).toHaveBeenCalledWith('katie');
   });
 
+  it('activates chat rows with Enter and Space without firing Space twice', () => {
+    const onSelectChat = vi.fn();
+    renderChats({ onSelectChat });
+    const row = screen.getByTestId('chat-row-katie');
+
+    fireEvent.keyDown(row, { key: 'Enter' });
+    expect(onSelectChat).toHaveBeenCalledTimes(1);
+    expect(onSelectChat).toHaveBeenLastCalledWith('katie');
+
+    onSelectChat.mockClear();
+    fireEvent.keyDown(row, { key: ' ' });
+    expect(onSelectChat).not.toHaveBeenCalled();
+    fireEvent.keyUp(row, { key: ' ' });
+    expect(onSelectChat).toHaveBeenCalledTimes(1);
+    expect(onSelectChat).toHaveBeenCalledWith('katie');
+  });
+
   it('calls onOpenSettings when Settings tab clicked', () => {
     const onOpenSettings = vi.fn();
     renderChats({ onOpenSettings });
@@ -171,25 +236,30 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     expect(onOpenFolders).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps the contacts action inside the new conversation flow, not the header', () => {
+  it('keeps contact creation inside the new conversation flow, not the header', () => {
     const onOpenAnonymous = vi.fn();
     renderChats({ onOpenAnonymous });
 
     expect(screen.queryByRole('button', { name: 'common.contacts' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'chats.newChat' }));
-    fireEvent.click(screen.getByRole('button', { name: 'contact.shareTitle' }));
-    expect(onOpenAnonymous).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('dialog', { name: 'chat.newConversation' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'gettingStarted.addContact' }));
+
+    expect(screen.getByTestId('direct-chat-invite-input')).toBeTruthy();
+    expect(onOpenAnonymous).not.toHaveBeenCalled();
   });
 
-  it('offers an invite-based add-contact action in the new conversation dialog', () => {
+  it('offers a Nova ID or invite-link entry in the new conversation dialog', () => {
     const onOpenAnonymous = vi.fn();
     renderChats({ onOpenAnonymous });
 
     fireEvent.click(screen.getByRole('button', { name: 'chats.newChat' }));
     expect(screen.getByRole('dialog', { name: 'chat.newConversation' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'contact.shareTitle' }));
+    fireEvent.click(screen.getByRole('button', { name: 'gettingStarted.addContact' }));
 
-    expect(onOpenAnonymous).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('direct-chat-invite-input')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'gettingStarted.openPersonalChat' })).toBeDisabled();
+    expect(onOpenAnonymous).not.toHaveBeenCalled();
   });
 
   it('closes the new conversation dialog on Escape', () => {
@@ -261,6 +331,9 @@ describe('ChatsScreen - default folders render', () => {
     expect(screen.getByText('Favorites')).toBeTruthy();
     // Channels have their own section; the list keeps them under "All".
     expect(screen.queryByText('Channels')).toBeNull();
+    for (const label of [/Folder All/, /Folder Personal/, /Folder Work/, /Folder Favorites/, /Folder Archive/]) {
+      expect(screen.getByRole('button', { name: label }).className).toContain('min-h-11');
+    }
   });
 });
 
@@ -468,6 +541,26 @@ describe('ChatsScreen - one-handed FAB side', () => {
   });
 });
 
+describe('ChatsScreen - mobile quick actions accessibility', () => {
+  it('traps focus in Quick Actions and returns focus to the FAB on Escape', () => {
+    renderChats();
+    const fabButton = screen.getByRole('button', { name: 'chats.newAction' });
+    fabButton.focus();
+    fireEvent.click(fabButton);
+
+    const dialog = screen.getByRole('dialog', { name: 'Quick Actions' });
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(fabButton).toHaveAttribute('aria-expanded', 'true');
+    expect(dialog.contains(document.activeElement)).toBe(true);
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    expect(screen.queryByRole('dialog', { name: 'Quick Actions' })).toBeNull();
+    expect(fabButton).toHaveAttribute('aria-expanded', 'false');
+    expect(fabButton).toHaveFocus();
+  });
+});
+
 describe('ChatsScreen - accessible mobile touch targets', () => {
   it('keeps header actions at least 44px and exposes the search keyboard shortcut', () => {
     renderChats();
@@ -507,10 +600,10 @@ describe('ChatsScreen - personal P2P invite entry', () => {
     renderChats({ onOpenAnonymous });
 
     fireEvent.click(screen.getByRole('button', { name: 'chats.newChat' }));
-    fireEvent.click(screen.getByRole('button', { name: 'chat.addByFingerprint' }));
+    fireEvent.click(screen.getByTestId('new-conversation-add-direct'));
 
     expect(screen.getByTestId('direct-chat-invite-input')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'contact.shareTitle' })).toBeNull();
+    expect(screen.queryByTestId('new-conversation-add-direct')).toBeNull();
     expect(onOpenAnonymous).not.toHaveBeenCalled();
   });
 });
@@ -531,7 +624,18 @@ describe('ChatsScreen - hidden chats behind PIN', () => {
       renderChats({ pinEnabled: true, onVerifyPin });
       expect(screen.queryByRole('button', { name: new RegExp(`Chat with ${target.name}`) })).toBeNull();
 
-      fireEvent.click(screen.getByTestId('hidden-chats-open'));
+      const openHiddenChats = screen.getByTestId('hidden-chats-open');
+      openHiddenChats.focus();
+      fireEvent.click(openHiddenChats);
+      expect(screen.getByRole('dialog', { name: 'chats.hidden_hiddenOpen' })).toHaveAttribute('aria-describedby', 'hidden-chats-pin-prompt');
+      const pinInput = screen.getByLabelText('chats.hidden_pinLabel');
+      expect(pinInput).toHaveFocus();
+
+      fireEvent.keyDown(document, { key: 'Escape' });
+      expect(screen.queryByRole('dialog', { name: 'chats.hidden_hiddenOpen' })).toBeNull();
+      expect(openHiddenChats).toHaveFocus();
+
+      fireEvent.click(openHiddenChats);
       fireEvent.change(screen.getByLabelText('chats.hidden_pinLabel'), { target: { value: '0000' } });
       await act(async () => { fireEvent.submit(screen.getByLabelText('chats.hidden_pinLabel').closest('form')!); });
       expect(screen.getByRole('alert')).toBeTruthy();
@@ -564,5 +668,15 @@ describe('ChatsScreen - hidden chats behind PIN', () => {
     } finally {
       resetHiddenChats();
     }
+  });
+});
+
+
+describe('ChatsScreen - messenger composition system', () => {
+  it('uses the dedicated responsive messenger composition scope', () => {
+    renderChats();
+    expect(screen.getByTestId('chats-screen').className).toContain('nova-chat-list-screen');
+    expect(screen.getByTestId('chats-search-bar')).toBeTruthy();
+    expect(screen.getByTestId('chats-mobile-nav').className).toContain('nova-glass-nav');
   });
 });

@@ -2,7 +2,13 @@
 
 Защищённый тёмный мессенджер с end-to-end шифрованием, каналами, историями и mesh-сетью.
 
-## Быстрый старт
+## Для новых пользователей / Getting started
+
+- [Инструкция на русском](docs/GETTING_STARTED_RU.md)
+- [Getting started in English](docs/GETTING_STARTED.md)
+- В приложении: откройте список чатов и нажмите значок **?** в верхней панели, чтобы повторно пройти краткий тур.
+
+### Быстрый старт
 
 ```bash
 npm run android:aab        # release AAB для Google Play
@@ -10,6 +16,8 @@ npm run android:release    # поднять версию и собрать relea
 npm run tauri:dev:android  # запуск на устройстве/эмуляторе в dev-режиме
 cd src-tauri && cargo tauri android build --debug
 ```
+
+npm run android:release
 
 ## Возможности
 

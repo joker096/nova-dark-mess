@@ -1,15 +1,152 @@
 package com.messanger.e2e
 
+import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
+import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.View
+import android.webkit.WebView
+import java.util.Locale
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 
 class MainActivity : TauriActivity() {
+  private var appWebView: WebView? = null
+  private val fontScaleMonitorHandler = Handler(Looper.getMainLooper())
+  private var fontScaleMonitor: Runnable? = null
+
+  private val trustedAppWebViewHosts = setOf(
+    "tauri.localhost",
+    "localhost",
+    "127.0.0.1",
+    "10.0.2.2",
+  )
+
+  override fun onWebViewCreate(webView: WebView) {
+    super.onWebViewCreate(webView)
+    appWebView = webView
+    retrySystemFontScaleUntilAppPageReady(webView, attemptsRemaining = 40)
+    startSystemFontScaleMonitor(webView)
+  }
+
+  /**
+   * Re-apply the native system font scale when the trusted Tauri document is
+   * navigated or reloaded. A WebViewClient wrapper would replace Tauri's own
+   * navigation/protocol handling, so this lightweight main-thread monitor
+   * checks only the trusted app document and updates only when the CSS value
+   * is missing or stale. It does not install a JavaScript bridge.
+   */
+  private fun startSystemFontScaleMonitor(webView: WebView) {
+    stopSystemFontScaleMonitor()
+    val monitor = object : Runnable {
+      override fun run() {
+        if (appWebView !== webView) return
+
+        if (!isTrustedAppPage(webView.url)) {
+          fontScaleMonitorHandler.postDelayed(this, 500L)
+          return
+        }
+
+        val configuredScale = resources.configuration.fontScale
+        val safeScale = if (configuredScale.isFinite() && configuredScale > 0f) {
+          configuredScale
+        } else {
+          1f
+        }
+        val expectedScale = String.format(Locale.US, "%.3f", safeScale)
+        val checkScript = """
+          (() => {
+            const root = document.documentElement;
+            if (!root || document.readyState === 'loading') return false;
+            const stored = root.style.getPropertyValue('--nova-system-font-scale');
+            const current = stored === '' ? NaN : Number(stored);
+            return !Number.isFinite(current) || Math.abs(current - $expectedScale) > 0.001;
+          })();
+        """.trimIndent()
+
+        webView.evaluateJavascript(checkScript) { needsUpdate ->
+          if (appWebView !== webView) return@evaluateJavascript
+          if (needsUpdate == "true") {
+            applySystemFontScale(webView, safeScale)
+          }
+          fontScaleMonitorHandler.postDelayed(this, 750L)
+        }
+      }
+    }
+    fontScaleMonitor = monitor
+    fontScaleMonitorHandler.postDelayed(monitor, 500L)
+  }
+
+  private fun stopSystemFontScaleMonitor() {
+    fontScaleMonitor?.let(fontScaleMonitorHandler::removeCallbacks)
+    fontScaleMonitor = null
+  }
+
+  private fun isTrustedAppPage(url: String?): Boolean {
+    val uri = url?.let(Uri::parse) ?: return false
+    val scheme = uri.scheme?.lowercase(Locale.ROOT) ?: return false
+    val host = uri.host?.lowercase(Locale.ROOT) ?: return false
+    return (scheme == "http" || scheme == "https") && host in trustedAppWebViewHosts
+  }
+
+  private fun retrySystemFontScaleUntilAppPageReady(
+    webView: WebView,
+    attemptsRemaining: Int,
+  ) {
+    webView.post {
+      val url = webView.url
+      if (isTrustedAppPage(url)) {
+        // Read the current configuration at the time the trusted page becomes ready.
+        applySystemFontScale(webView, resources.configuration.fontScale)
+      } else if (attemptsRemaining > 0) {
+        webView.postDelayed(
+          { retrySystemFontScaleUntilAppPageReady(webView, attemptsRemaining - 1) },
+          100L,
+        )
+      }
+    }
+  }
+
+  override fun onConfigurationChanged(newConfig: Configuration) {
+    super.onConfigurationChanged(newConfig)
+    appWebView?.let { webView -> applySystemFontScale(webView, newConfig.fontScale) }
+  }
+
+  override fun onDestroy() {
+    stopSystemFontScaleMonitor()
+    appWebView = null
+    super.onDestroy()
+  }
+
+  private fun applySystemFontScale(webView: WebView, fontScale: Float) {
+    val scale = if (fontScale.isFinite() && fontScale > 0f) fontScale else 1f
+    if (!isTrustedAppPage(webView.url)) return
+
+    val scaleValue = String.format(Locale.US, "%.3f", scale)
+    webView.post {
+      if (!isTrustedAppPage(webView.url)) return@post
+
+      // Apply the OS font scale only to the trusted Tauri app document. This avoids
+      // WebSettings.textZoom double-scaling and does not expose a JS bridge to frames.
+      webView.evaluateJavascript(
+        """
+          (() => {
+            const root = document.documentElement;
+            if (!root) return;
+            root.style.setProperty('--nova-system-font-scale', '$scaleValue');
+            window.dispatchEvent(new Event('nova:system-font-scale-change'));
+          })();
+        """.trimIndent(),
+        null,
+      )
+    }
+  }
+
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)

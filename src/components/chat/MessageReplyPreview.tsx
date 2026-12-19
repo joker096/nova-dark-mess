@@ -46,8 +46,8 @@ const REPLY_PREVIEW_STYLES: Record<ReplyPreviewVariant, { container: string; sen
     icon: false,
   },
   'incoming-with-icon': {
-    container: 'mb-2 pl-2.5 pr-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] border-l-2 border-[var(--nova-accent-color,#ff4e18)] text-xs cursor-pointer select-none transition hover:bg-[var(--nova-overlay-medium)]',
-    sender: 'font-bold text-[10.5px] text-[var(--nova-accent-color,#ff4e18)] flex items-center gap-1',
+    container: 'mb-2 pl-2.5 pr-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] border-l-2 border-[var(--nova-accent-color,#318bb9)] text-xs cursor-pointer select-none transition hover:bg-[var(--nova-overlay-medium)]',
+    sender: 'font-bold text-[10.5px] text-[var(--nova-accent-color,#318bb9)] flex items-center gap-1',
     text: 'text-[11.5px] truncate text-[var(--nova-text-secondary)] mt-0.5 font-normal',
     icon: true,
   },

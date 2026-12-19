@@ -270,6 +270,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const [avatarLoadFailed, setAvatarLoadFailed] = useState(false);
   const [avatarMessage, setAvatarMessage] = useState('');
   const [avatarLightboxOpen, setAvatarLightboxOpen] = useState(false);
+  const avatarLightboxRef = useFocusTrap<HTMLDivElement>(avatarLightboxOpen && Boolean(avatar), () => setAvatarLightboxOpen(false));
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const touchStartXRef = useRef<number | null>(null);
 
@@ -390,8 +391,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
-      if (selectedMediaIndex !== null) setSelectedMediaIndex(null);
-      else if (showQrModal) setShowQrModal(false);
+      if (showQrModal) setShowQrModal(false);
       else if (showSafetyModal) setShowSafetyModal(false);
       else if (showDeviceLinkModal) {
         stopCameraScan();
@@ -401,7 +401,6 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [
-    selectedMediaIndex,
     showQrModal,
     showSafetyModal,
     showDeviceLinkModal,
@@ -629,6 +628,10 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 
   const activeMediaItem =
     selectedMediaIndex !== null ? filteredMedia[selectedMediaIndex] : null;
+  const mediaLightboxDialogRef = useFocusTrap<HTMLDivElement>(
+    selectedMediaIndex !== null && Boolean(activeMediaItem),
+    () => setSelectedMediaIndex(null),
+  );
 
   const handlePrevMedia = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -715,7 +718,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   };
 
   return (
-    <div className="flex flex-col h-full bg-[radial-gradient(ellipse_at_top,rgba(127,38,63,0.13),transparent_46%),var(--nova-canvas)] text-[var(--nova-text-primary)] relative select-none overflow-y-auto no-scrollbar pb-10">
+    <div data-testid="profile-screen" className="flex flex-col h-full bg-[radial-gradient(ellipse_at_top,rgba(77,157,205,0.14),transparent_46%),var(--nova-canvas)] text-[var(--nova-text-primary)] relative select-none overflow-y-auto no-scrollbar pb-10">
       {/* Toast Notification */}
       {mediaToast && (
         <div className="pointer-events-none fixed top-12 left-1/2 -translate-x-1/2 z-50 bg-[var(--nova-surface-high)]/95 border border-[var(--nova-accent-color)]/40 text-[var(--nova-text-primary)] text-xs px-4 py-2 rounded-full shadow-2xl backdrop-blur-md flex items-center gap-2 animate-in fade-in slide-in-from-top-3">
@@ -734,6 +737,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           className="w-11 h-11 rounded-full bg-[var(--nova-surface-raised)]/90 hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-primary)] active:scale-90 transition cursor-pointer"
           title={t('common.back')}
           aria-label={t('common.back')}
+          data-testid="profile-back-button"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
@@ -892,7 +896,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         </p>
 
         {/* Quick Action Buttons */}
-        <div className={`grid ${isOwnProfile ? 'grid-cols-1' : 'grid-cols-4'} gap-2.5 mt-5 w-full max-w-[360px]`}>
+        <div data-testid="profile-quick-actions" className={`grid ${isOwnProfile ? 'grid-cols-1' : 'grid-cols-4'} gap-2.5 mt-5 w-full max-w-[360px]`}>
           {!isOwnProfile && (
           <button
             onClick={onOpenChat}
@@ -1566,6 +1570,11 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       {/* FULL-FEATURED MEDIA LIGHTBOX (PHOTOS & VIDEOS) */}
       {activeMediaItem && (
         <div
+          ref={mediaLightboxDialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label={t('profile.mediaViewer', { defaultValue: 'Profile media viewer' })}
+          tabIndex={-1}
           data-testid="media-lightbox"
           onClick={() => setSelectedMediaIndex(null)}
           onTouchStart={handleMediaTouchStart}
@@ -1777,7 +1786,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           aria-label={t('profile.safetyNumber')}
           className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-6 animate-in fade-in"
         >
-          <div className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-3xl p-6 text-center max-w-xs w-full shadow-2xl space-y-4">
+          <div className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-3xl p-6 text-center max-w-xs w-full max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain shadow-2xl space-y-4">
             <h3 className="font-bold text-lg text-[var(--nova-text-primary)]">Safety number</h3>
             <div className="bg-[var(--nova-on-accent)] p-4 rounded-2xl inline-block shadow-inner flex items-center justify-center">
               {safetyQrUrl ? (
@@ -1816,7 +1825,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             </div>
             <button
               onClick={() => setShowSafetyModal(false)}
-              className="w-full py-2.5 bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-semibold text-xs rounded-xl hover:bg-[var(--nova-accent-color, ff5f2e)] transition cursor-pointer"
+              className="w-full min-h-11 py-2.5 bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-semibold text-xs rounded-xl hover:bg-[var(--nova-accent-color, ff5f2e)] transition cursor-pointer"
             >
               Close
             </button>
@@ -1831,7 +1840,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           aria-label={t('profile.linkDevice')}
           className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-6 animate-in fade-in"
         >
-          <div className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-3xl p-6 text-center max-w-xs w-full shadow-2xl space-y-4">
+          <div className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-3xl p-6 text-center max-w-xs w-full max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain shadow-2xl space-y-4">
             <h3 className="font-bold text-lg text-[var(--nova-text-primary)]">{t('profile.linkNewDevice')}</h3>
             <div className="flex gap-1 p-1 bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl">
               <button
@@ -1839,7 +1848,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   setDeviceLinkMode('primary');
                   setDeviceLinkError(null);
                 }}
-                className={`flex-1 py-1.5 text-[12px] font-semibold rounded-lg transition cursor-pointer ${
+                className={`flex-1 min-h-11 py-1.5 text-[12px] font-semibold rounded-lg transition cursor-pointer ${
                   deviceLinkMode === 'primary'
                     ? 'bg-[var(--nova-accent-color)]/20 text-[var(--nova-text-primary)]'
                     : 'text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)]'
@@ -2105,7 +2114,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         isOpen={shareContactOpen}
         onClose={() => setShareContactOpen(false)}
         contactName={profile.name}
-        contactId={profileId}
+        contactId={isOwnProfile && identity?.fingerprint ? identity.fingerprint : profileId}
         onShared={() => {
           triggerToast(t('profile.contactIdCopied'));
         }}
@@ -2114,6 +2123,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       {/* Avatar Lightbox */}
       {avatarLightboxOpen && avatar && (
         <div
+          ref={avatarLightboxRef}
           className="fixed inset-0 z-50 bg-black/95 backdrop-blur-xl flex items-center justify-center p-4 animate-in fade-in"
           onClick={() => setAvatarLightboxOpen(false)}
           role="dialog"

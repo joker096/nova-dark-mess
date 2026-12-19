@@ -2,7 +2,15 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   ACCENT_COLORS,
   applyAccentColor,
+  applyAppTheme,
   APP_THEME_KEY,
+  applyFontSize,
+  DEFAULT_FONT_SCALE,
+  FONT_SCALE_KEY,
+  normalizeFontScale,
+  readFontScale,
+  readSystemFontScale,
+  saveFontScale,
   FAB_SIDE_EVENT,
   FAB_SIDE_KEY,
   isFabSide,
@@ -16,23 +24,65 @@ describe('default app theme', () => {
     localStorage.clear();
   });
 
-  it('uses graphite / burgundy as the first-launch brand accent', () => {
-    expect(ACCENT_COLORS.default).toBe('#76263f');
-    expect(ACCENT_COLORS.amethyst).toBe('#b77a4b');
+  it('uses the obsidian and burgundy identity with crimson actions on first launch', () => {
+    expect(ACCENT_COLORS.default).toBe('#881337');
+    expect(ACCENT_COLORS.sapphire).toBe('#286f98');
+    expect(ACCENT_COLORS.amethyst).toBe('#b7794b');
+    expect(ACCENT_COLORS.emerald).toBe('#4f9472');
   });
 
-  it('migrates the retired teal default and rose presets to the burgundy palette', () => {
+  it('migrates retired blue, teal and pink defaults to the obsidian-crimson identity', () => {
     document.documentElement.setAttribute('data-theme', 'dark');
-    applyAccentColor('#326c70');
-    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#76263f');
-    applyAccentColor('#c13d62');
-    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#76263f');
-    applyAccentColor('#f472b6');
-    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#b77a4b');
-    expect(document.documentElement.style.getPropertyValue('--nova-accent-text')).toBe('#e0a46b');
+    for (const retired of ['#76263f', '#326c70', '#c13d62', '#c81e45']) {
+      applyAccentColor(retired);
+      expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#881337');
+      expect(localStorage.getItem('nova_accent_color')).toBe('#881337');
+    }
+
+    for (const retiredPink of ['#f472b6']) {
+      applyAccentColor(retiredPink);
+      expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#881337');
+      expect(localStorage.getItem('nova_accent_color')).toBe('#881337');
+    }
+
+    for (const legacyOrange of ['#ff4e18', '#ff3b00', '#ff521a', '#e64a16', '#d98246']) {
+      applyAccentColor(legacyOrange);
+      expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#b7794b');
+    }
+    applyAccentColor('#668da0');
+    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#286f98');
+    applyAccentColor('#b77a4b');
+    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#b7794b');
+    expect(document.documentElement.style.getPropertyValue('--nova-accent-text')).toBe('#f1b07d');
+
     document.documentElement.removeAttribute('data-theme');
     document.documentElement.style.removeProperty('--nova-accent-color');
     document.documentElement.style.removeProperty('--nova-accent-text');
+  });
+
+  it('migrates saved legacy accents when the app theme is applied', () => {
+    localStorage.setItem('nova_accent_color', '#318bb9');
+    applyAppTheme('dark');
+    expect(localStorage.getItem('nova_accent_color')).toBe('#881337');
+    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#881337');
+
+    localStorage.setItem('nova_accent_color', '#ff4e18');
+    applyAppTheme('dark');
+    expect(localStorage.getItem('nova_accent_color')).toBe('#b7794b');
+    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#b7794b');
+  });
+
+  it('updates the browser theme colour with the selected app theme', () => {
+    const meta = document.createElement('meta');
+    meta.name = 'theme-color';
+    document.head.append(meta);
+
+    applyAppTheme('dark');
+    expect(meta.content).toBe('#0c0a09');
+    applyAppTheme('light');
+    expect(meta.content).toBe('#fafaf9');
+
+    meta.remove();
   });
 
   it('defaults to dark for a consistent first-launch experience', () => {
@@ -81,5 +131,57 @@ describe('one-handed FAB side preference', () => {
     expect(isFabSide('right')).toBe(true);
     expect(isFabSide('centre')).toBe(false);
     expect(isFabSide(undefined)).toBe(false);
+  });
+});
+
+
+describe('adjustable text scale preference', () => {
+  afterEach(() => {
+    localStorage.clear();
+    document.documentElement.style.fontSize = '';
+    document.documentElement.style.removeProperty('--nova-font-scale');
+    document.documentElement.style.removeProperty('--nova-system-font-scale');
+    document.documentElement.style.removeProperty('--nova-effective-font-scale');
+  });
+
+  it('defaults to 100%, rounds to 5% steps, and clamps the supported range', () => {
+    expect(DEFAULT_FONT_SCALE).toBe(100);
+    expect(readFontScale()).toBe(100);
+    expect(normalizeFontScale(null)).toBe(100);
+    expect(normalizeFontScale(undefined)).toBe(100);
+    expect(normalizeFontScale('')).toBe(100);
+    expect(normalizeFontScale('   ')).toBe(100);
+    saveFontScale(128);
+    expect(localStorage.getItem(FONT_SCALE_KEY)).toBe('130');
+    expect(readFontScale()).toBe(130);
+    expect(normalizeFontScale(40)).toBe(85);
+    expect(normalizeFontScale(88)).toBe(90);
+    expect(normalizeFontScale(220)).toBe(150);
+    expect(normalizeFontScale(Number.NaN)).toBe(100);
+  });
+
+  it('defaults the Android system scale to 1 when no valid native value is supplied', () => {
+    expect(readSystemFontScale()).toBe(1);
+    document.documentElement.style.setProperty('--nova-system-font-scale', 'invalid');
+    expect(readSystemFontScale()).toBe(1);
+    document.documentElement.style.setProperty('--nova-system-font-scale', '0');
+    expect(readSystemFontScale()).toBe(1);
+    document.documentElement.style.setProperty('--nova-system-font-scale', '1.25');
+    expect(readSystemFontScale()).toBe(1.25);
+  });
+
+  it('combines the app scale and Android system font scale without double-applying either', () => {
+    document.documentElement.style.setProperty('--nova-system-font-scale', '1.25');
+    applyFontSize('medium', 125);
+    expect(document.documentElement.style.fontSize).toBe('25px');
+    expect(document.documentElement.style.getPropertyValue('--nova-font-scale')).toBe('1.25');
+    expect(document.documentElement.style.getPropertyValue('--nova-effective-font-scale')).toBe('1.5625');
+  });
+
+  it('applies the text scale on top of the legacy font-size preset', () => {
+    applyFontSize('medium', 125);
+    expect(document.documentElement.style.fontSize).toBe('20px');
+    expect(document.documentElement.style.getPropertyValue('--nova-font-scale')).toBe('1.25');
+    expect(document.documentElement.style.getPropertyValue('--nova-effective-font-scale')).toBe('1.25');
   });
 });

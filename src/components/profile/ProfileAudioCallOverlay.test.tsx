@@ -18,6 +18,10 @@ describe('ProfileAudioCallOverlay', () => {
       />,
     );
     expect(screen.getByText('Alex')).toBeInTheDocument();
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.getAttribute('aria-modal')).toBe('true');
+    expect(dialog.getAttribute('aria-labelledby')).toBe('profile-audio-call-title');
+    expect(dialog.contains(document.activeElement)).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'End call' }));
     expect(onEndCall).toHaveBeenCalledOnce();
   });

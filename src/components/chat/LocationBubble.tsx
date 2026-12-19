@@ -28,7 +28,7 @@ export const LocationBubble: React.FC<LocationBubbleProps> = ({ location }) => {
         <div className="absolute inset-0 opacity-25 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:12px_12px]" />
         <svg className="absolute inset-0 w-full h-full opacity-35" xmlns="http://www.w3.org/2000/svg">
           <path d="M-10,30 Q60,50 140,20 T300,40" fill="none" stroke="#38bdf8" strokeWidth="3" />
-          <path d="M40,-10 Q80,60 90,140" fill="none" stroke="#ff4e18" strokeWidth="2.5" />
+          <path d="M40,-10 Q80,60 90,140" fill="none" stroke="var(--nova-accent-color)" strokeWidth="2.5" />
           <path d="M120,-10 L160,140" fill="none" stroke="#ffffff" strokeWidth="1.5" strokeDasharray="3 3" />
           <circle cx="50%" cy="50%" r="28" fill="none" stroke="#06b6d4" strokeWidth="1" strokeDasharray="2 2" opacity="0.4" />
         </svg>
@@ -56,7 +56,7 @@ export const LocationBubble: React.FC<LocationBubbleProps> = ({ location }) => {
             </div>
           ) : (
             <div className="relative flex flex-col items-center">
-              <div className="w-7 h-7 rounded-full bg-[var(--nova-accent-color,#ff4e18)] border-2 border-[var(--fixed-white-100)] flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/60">
+              <div className="w-7 h-7 rounded-full bg-[var(--nova-accent-color,#318bb9)] border-2 border-[var(--fixed-white-100)] flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color,#318bb9)]/60">
                 <MapPin className="w-3.5 h-3.5 text-[var(--fixed-white-100)]" />
               </div>
             </div>

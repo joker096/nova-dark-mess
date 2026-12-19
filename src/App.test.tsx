@@ -4,6 +4,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { forwardRef, useEffect, useRef } from 'react';
 import { getGroupMembership } from './lib/social/groupJoinRequests';
+import { NOVA_BOTS } from './lib/bots/runtime';
 
 vi.mock('./context/LanguageContext', () => ({
   useLanguage: () => ({
@@ -96,16 +97,19 @@ vi.mock('./components/SettingsModal', () => ({
     ({
       isOpen,
       getBotSession,
+      openBotsOnOpen,
       onOpenMeshMap,
     }: {
       isOpen: boolean;
       getBotSession?: unknown;
+      openBotsOnOpen?: boolean;
       onOpenMeshMap?: () => void;
     }) => (
       <div
         data-testid="settings-modal"
         data-isopen={String(isOpen)}
         data-has-bot-session={String(Boolean(getBotSession))}
+        data-open-bots={String(Boolean(openBotsOnOpen))}
       >
         {/* The real modal exposes the mesh map entry; keep that reachable. */}
         {isOpen && onOpenMeshMap && (
@@ -155,6 +159,21 @@ describe('App - desktop navigation rail', () => {
     expect(await screen.findByTestId('onboarding-wizard')).toBeTruthy();
     expect(await screen.findByText('onboarding.createOption')).toBeTruthy();
     expect(screen.queryByTestId('chats-screen')).toBeNull();
+  });
+
+  it('shows the desktop bot entry only when local bots are enabled', async () => {
+    render(<App />);
+    await screen.findAllByTestId('chats-screen');
+
+    if (!NOVA_BOTS) {
+      expect(screen.queryByTestId('desktop-open-bots')).toBeNull();
+      return;
+    }
+
+    fireEvent.click(screen.getByTestId('desktop-open-bots'));
+
+    expect(screen.getByTestId('settings-modal')).toHaveAttribute('data-isopen', 'true');
+    expect(screen.getByTestId('settings-modal')).toHaveAttribute('data-open-bots', 'true');
   });
 
   it('does not start background join relays while the PIN lock screen is active', () => {

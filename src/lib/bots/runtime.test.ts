@@ -15,6 +15,7 @@ import {
   pendingConsent,
   setBotEnabled,
   uninstallBot,
+  updateBotPermissions,
 } from './runtime';
 import type { BotManifest, BotOutgoingMessage } from './types';
 
@@ -126,6 +127,15 @@ describe('bot registry storage', () => {
     const registry = await storage.load();
     expect(pendingConsent(registry.bots[0])).toEqual(['read_messages']);
   });
+
+  it('replaces grants with the exact user-selected permission set', async () => {
+    await installBot(manifest, ['send_messages', 'inline_keyboard'], storage);
+    const updated = await updateBotPermissions('echo', ['read_messages'], storage);
+
+    expect(updated.grantedPermissions).toEqual(['read_messages']);
+    expect(pendingConsent(updated)).toEqual(['send_messages', 'inline_keyboard']);
+  });
+
 });
 
 describe('EncryptedBotStorage', () => {

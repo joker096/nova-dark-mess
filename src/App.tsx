@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspens
 import {
   MessageSquare,
   Radio,
+  Bot,
   BarChart3,
   Settings,
   Folder,
@@ -86,6 +87,7 @@ import {
   applyAccentColor,
   applyAppTheme,
   applyFontSize,
+  SYSTEM_FONT_SCALE_EVENT,
   readAppTheme,
   readFontSize,
 } from './lib/ui/appearance';
@@ -144,6 +146,24 @@ export default function App() {
 
   const premium = isPremium();
   const [onboardingDone, setOnboardingDone] = useState(() => isOnboardingComplete());
+  const [isDesktopLayout, setIsDesktopLayout] = useState(() => (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(min-width: 1024px)').matches
+  ));
+
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+    const query = window.matchMedia('(min-width: 1024px)');
+    const updateLayout = () => setIsDesktopLayout(query.matches);
+    updateLayout();
+    if (typeof query.addEventListener === 'function') {
+      query.addEventListener('change', updateLayout);
+      return () => query.removeEventListener('change', updateLayout);
+    }
+    query.addListener(updateLayout);
+    return () => query.removeListener(updateLayout);
+  }, []);
 
   // Retry durable chat-deletion cleanup after the encrypted vault is unlocked.
   // Failed jobs remain encrypted in IndexedDB and are safe to retry on next boot.
@@ -551,6 +571,12 @@ export default function App() {
   const [pendingCommentsPostId, setPendingCommentsPostId] = useState<string | null>(null);
 
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [openBotsOnSettings, setOpenBotsOnSettings] = useState(false);
+  const openBotDirectory = useCallback(() => {
+    setOpenBotsOnSettings(true);
+    setIsSettingsOpen(true);
+  }, []);
+  const handleBotsOpenHandled = useCallback(() => setOpenBotsOnSettings(false), []);
   const [pendingInvite, setPendingInvite] = useState<{ chatId: string; groupName: string } | null>(
     null,
   );
@@ -558,6 +584,7 @@ export default function App() {
   const [pendingSiteHandoff, setPendingSiteHandoff] = useState<SiteHandoff | null>(null);
   const [pendingBotStart, setPendingBotStart] = useState<{ chatId: string; payload: string } | null>(null);
   const [pendingBotInstall, setPendingBotInstall] = useState<{ id: string; startPayload?: string } | null>(null);
+  const handleBotInstallHandled = useCallback(() => setPendingBotInstall(null), []);
   const [activeThreadRootId, setActiveThreadRootId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -743,6 +770,12 @@ export default function App() {
       applyAccentColor(ACCENT_COLORS.default);
     }
     applyContactOverrides();
+  }, []);
+
+  useEffect(() => {
+    const applySystemFontScale = () => applyFontSize(readFontSize());
+    window.addEventListener(SYSTEM_FONT_SCALE_EVENT, applySystemFontScale);
+    return () => window.removeEventListener(SYSTEM_FONT_SCALE_EVENT, applySystemFontScale);
   }, []);
 
   const openProfile = (profileId: string) => {
@@ -1059,6 +1092,7 @@ export default function App() {
       case 'chats':
         return (
           <ChatsScreen
+            showGettingStartedOnMount={!isDesktopLayout}
             onSelectChat={(id) => {
               navigate('chat-katie', { chatId: id });
             }}
@@ -1066,6 +1100,7 @@ export default function App() {
             onOpenProfile={() => openProfile(account.id)}
             onOpenAnonymous={() => navigate('anonymous')}
             onOpenSettings={() => setIsSettingsOpen(true)}
+            onOpenBots={botsEnabled ? openBotDirectory : undefined}
             pinEnabled={pinEnabled}
             onVerifyPin={verifyPin}
             activeChatId={activeChatId}
@@ -1287,6 +1322,22 @@ export default function App() {
           </button>
           </NovaTooltip>
 
+          {/* Bots entry */}
+          {botsEnabled && (
+            <NovaTooltip label={t('bot.title')}>
+              <button
+                type="button"
+                data-testid="desktop-open-bots"
+                aria-label={t('bot.title')}
+                onClick={openBotDirectory}
+                className="w-11 h-11 rounded-2xl text-[var(--text-secondary)] hover:text-[var(--nova-accent-color)] hover:bg-[var(--bg-surface-2)] flex items-center justify-center transition cursor-pointer"
+                title={t('bot.title')}
+              >
+                <Bot className="w-5 h-5" />
+              </button>
+            </NovaTooltip>
+          )}
+
           {/* Folders tab */}
           <button
             onClick={() => foldersRef.current?.openFolderModal()}
@@ -1350,6 +1401,7 @@ export default function App() {
             has a live ref (it used to go dead on the Channels screen). */}
         <ChatsScreen
           ref={foldersRef}
+          showGettingStartedOnMount={isDesktopLayout}
           onSelectChat={(id) => {
             navigate('chat-katie', { chatId: id });
           }}
@@ -1357,6 +1409,7 @@ export default function App() {
           onOpenProfile={() => openProfile(account.id)}
           onOpenAnonymous={() => navigate('anonymous')}
           onOpenSettings={() => setIsSettingsOpen(true)}
+          onOpenBots={botsEnabled ? openBotDirectory : undefined}
           pinEnabled={pinEnabled}
           onVerifyPin={verifyPin}
           activeChatId={activeChatId}
@@ -1481,13 +1534,20 @@ export default function App() {
       <Suspense fallback={<ScreenFallback />}>
         <SettingsModal
           isOpen={isSettingsOpen}
-          onClose={() => setIsSettingsOpen(false)}
+          onClose={() => {
+            setIsSettingsOpen(false);
+            setOpenBotsOnSettings(false);
+          }}
           onOpenAnalytics={openAnalytics}
           onOpenSites={openSites}
           getBotSession={botsEnabled ? getBotSession : undefined}
+          openBotsOnOpen={openBotsOnSettings}
+          onBotsOpenHandled={handleBotsOpenHandled}
           pendingBotInstall={pendingBotInstall}
-          onBotInstallHandled={() => setPendingBotInstall(null)}
+          onBotInstallHandled={handleBotInstallHandled}
           onOpenBotChat={(botId) => {
+            setIsSettingsOpen(false);
+            setOpenBotsOnSettings(false);
             setPendingBotStart({ chatId: botId, payload: '' });
             navigate('chat-katie', { chatId: botId });
           }}
