@@ -19,6 +19,13 @@ describe('apiBasesFromConfig', () => {
     )).toEqual(['https://backup.example']);
   });
 
+  it('rejects the static app shell host as an API base', () => {
+    expect(apiBasesFromConfig(
+      'https://app.130.49.175.224.nip.io',
+      'https://p01--profound-hill--97yk4ph4sg85.code.run',
+    )).toEqual(['https://p01--profound-hill--97yk4ph4sg85.code.run']);
+  });
+
   it('rejects credentials, paths, query strings and unsupported protocols', () => {
     expect(apiBasesFromConfig(
       'https://user:pass@api.example',
