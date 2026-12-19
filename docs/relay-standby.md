@@ -90,6 +90,10 @@
 При удалении контакта удаляются обе очереди: основная и `standby`. Для каждой
 используется тот же транспорт (direct, proxy или Tor), что и раньше.
 
+## Backend и независимость хостов
+
+Для очередей поддерживаются self-hosted Node/Express и Cloudflare Worker (`cloudflare/relay-worker`). Worker реализует `/api/anon/queues`, `enqueue`, `poll`, `ack`, `queues/delete` и WebSocket `/api/signaling` на Durable Objects. Он рассчитан на direct HTTPS режим; proxy-hop и push wake-up endpoints не реализованы. Один Cloudflare Worker может быть primary, но второй адрес должен быть у независимого провайдера/в другой инфраструктуре: два hostname одного Cloudflare account не защищают от блокировки Cloudflare.
+
 ## Включение
 
 ```env

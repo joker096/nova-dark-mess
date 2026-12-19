@@ -12,7 +12,7 @@
 | Render Free | Да | Нет, сон через 15 мин | Нет: процесс засыпает, очередь в памяти теряется |
 | Koyeb Free | Для новых аккаунтов фактически нет | — | Нет |
 | Railway | Только trial/малый кредит | — | Нет для постоянного relay |
-| Cloudflare Workers + Durable Objects | Да, без карты | Да | Технически да, но нужен порт relay на Workers; сейчас не реализовано |
+| Cloudflare Workers + Durable Objects | Free tier | Да | **Реализовано**: direct HTTP queue + WebSocket signaling; deployment требует Cloudflare account/token; квоты и отсутствие SLA |
 | Cloudflare TURN / Metered TURN | Да | — | Нет: это WebRTC, а не очередь сообщений |
 
 Очереди теперь сохраняются в SQLite-файл (`ANON_STATE_DB_PATH`), поэтому
@@ -22,6 +22,8 @@
 
 Хост всё равно должен быть always-on: спящий процесс не принимает сообщения,
 даже если база цела.
+
+Cloudflare Worker не засыпает как бесплатный PaaS: Durable Objects хранят состояние очередей. Worker реализован и проходит dry-run CI, но не считается развёрнутым, пока GitHub Actions deployment не завершится успешно и `/api/health` не подтвердит endpoint. Он не заменяет второй hostname у независимого провайдера.
 
 ## Вариант 1: Northflank Sandbox (быстро, без VDS)
 
