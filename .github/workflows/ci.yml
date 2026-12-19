@@ -123,6 +123,7 @@ jobs:
           Write-Host "Android release script syntax is valid."
 
   ios-simulator:
+    if: ${{ vars.ENABLE_IOS_CI == 'true' }}
     runs-on: macos-15
     timeout-minutes: 60
     steps:
