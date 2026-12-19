@@ -1,4 +1,4 @@
-name: Deploy free Cloudflare signaling relay
+name: Deploy free Cloudflare queue + signaling relay
 
 on:
   workflow_dispatch:

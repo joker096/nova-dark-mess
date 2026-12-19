@@ -1,58 +1,51 @@
-# Free Nova signaling relay (Cloudflare Workers)
+# Free Nova relay on Cloudflare Workers
 
-This service is an independent WebSocket signaling endpoint for establishing
-P2P WebRTC connections. It does **not** store chat messages or attachments:
-message contents continue to travel over the end-to-end encrypted P2P channel.
-The signaling service sees connection IPs, public-key fingerprints, timing and
-the SDP/ICE connection metadata, as described in the app's security model.
+This Worker hosts two independent services on one free `workers.dev` address:
 
-## What it provides
+- **Anonymous HTTP inbox relay**: `/api/anon/queues`, `/enqueue`, `/poll`,
+  `/ack`, `/queues/delete`. Every queue is a separate SQLite-backed Durable
+  Object, storing only fixed-size end-to-end encrypted packet blobs, hashed
+  capability tokens and expiry metadata.
+- **P2P/WebRTC signaling**: `/api/signaling` WebSocket. Signed Ed25519
+  registration and message signatures are verified before forwarding. SDP and
+  ICE metadata are relayed; chat plaintext and media are not stored here.
 
-- `GET /api/health` — live health probe.
-- `GET /api/signaling` with a WebSocket upgrade — signed, rate-limited P2P
-  signaling compatible with `P2PSignalingClient`.
-- A hibernatable SQLite-backed Durable Object keeps WebSocket sessions alive
-  while the object is idle; sockets are tagged by verified fingerprint.
-- Ed25519 identity proof and per-socket replay protection are checked before
-  forwarding messages. Payloads are opaque to the relay.
+Both use the same independent hostname and can be used as one entry in the
+app's existing standby-relay invite format. This is a real HTTP queue endpoint,
+not just a signaling socket. It does not implement the optional proxy-hop
+(`/api/anon/route`/`hop`) or push wake-up endpoints; configure direct HTTPS
+relay mode for this Worker.
 
-This is a signaling relay, not the HTTP anonymous-queue API at
-`/api/anon/*`. Anonymous inboxes still need their configured HTTP relays.
+## Deploy
 
-## Deploy to the free `workers.dev` hostname
-
-1. Create or sign in to a Cloudflare account and enable its free Workers
-   `workers.dev` subdomain.
-2. In GitHub repository settings, add Actions secrets:
+1. Create/sign in to Cloudflare and enable the free `workers.dev` subdomain.
+2. Add GitHub Actions secrets:
    - `CLOUDFLARE_ACCOUNT_ID`
-   - `CLOUDFLARE_API_TOKEN` (Workers Scripts: Edit)
-3. Run **Actions → Deploy free Cloudflare signaling relay → Run workflow** on
-   the branch containing this worker.
+   - `CLOUDFLARE_API_TOKEN` with Workers Scripts Edit permission.
+3. Run **Actions → Deploy free Cloudflare signaling relay → Run workflow**.
 4. Wrangler prints a URL similar to
    `https://nova-mess-relay.<account-subdomain>.workers.dev`.
-5. Add these GitHub repository Variables for Android release builds:
-   - `VITE_SIGNALING_URL` =
-     `wss://nova-mess-relay.<account-subdomain>.workers.dev/api/signaling`
-   - `VITE_SIGNALING_FALLBACK_URLS` =
-     `wss://mess.cvr.name/api/signaling`
-6. Rebuild the Android release. The client tries the primary endpoint first and
-   rotates through fallbacks after a connection failure or disconnect.
+5. Probe `https://<host>/api/health`; expect `ok: true` and service
+   `nova-anon-queue-and-signaling-relay`.
+6. Add GitHub repository Variables:
+   - `VITE_ANON_RELAY_URL`: primary queue relay URL.
+   - `VITE_ANON_RELAY_FALLBACK_URLS`: comma-separated independent standby queue
+     relay URLs.
+   - `VITE_SIGNALING_URL`: `wss://<primary-host>/api/signaling`.
+   - `VITE_SIGNALING_FALLBACK_URLS`: comma-separated additional signaling
+     WebSocket URLs.
+7. Android release workflow probes both queue and signaling endpoints and
+   refuses a release unless each role has at least two healthy hostnames.
 
-No Cloudflare custom domain is required. The `workers.dev` address is free,
-but belongs to Cloudflare's domain and infrastructure; it is not immune to a
-country-wide Cloudflare block. Keep fallback endpoints on independent providers
-when they become available.
+For the strongest provider diversity, keep the other relay on an independently
+operated server/provider. A second URL on the same Cloudflare account is not
+independent from a Cloudflare-wide or workers.dev block.
 
-## Free-tier limits and operational caveats
+## Free-tier limits
 
-Cloudflare's free Durable Objects plan currently includes 100,000 requests per
-day, 13,000 GB-seconds per day, and 5 GB of SQLite storage. The Worker uses a
-single signaling hub for the initial low-volume launch, so it is not an
-unlimited or high-scale relay. Requests over free limits can fail. The free
-plan has no production SLA; monitor `/api/health` and retain another provider
-as a backup.
-
-The Worker has not been deployed by this repository change: deployment requires
-the account ID and API token above. Until that deployment succeeds and the
-health endpoint returns `ok: true`, do not put its placeholder URL into a
-release build.
+Cloudflare Free currently includes 100,000 Durable Object requests/day,
+13,000 GB-seconds/day and 5 GB total SQLite storage. This is a small-launch
+quota, not unlimited capacity or a production SLA. The Worker has not been
+deployed until the GitHub workflow completes using configured Cloudflare
+credentials. An account-specific workers.dev hostname cannot be guessed or
+reserved by this repository.
