@@ -45,14 +45,14 @@
   --vow-card-radius: var(--nova-radius-lg);
   --vow-panel-radius: var(--nova-radius-md);
   --vow-control-radius: var(--nova-radius-sm);
-  --vow-surface-shadow: 0 18px 48px -34px rgb(0 0 0 / 72%);
-  --vow-shadow-card: 0 18px 48px -34px rgb(0 0 0 / 70%);
-  --vow-shadow-accent: 0 12px 32px -22px rgb(159 18 57 / 55%);
+  --vow-surface-shadow: 0 8px 24px -18px rgb(0 0 0 / 42%);
+  --vow-shadow-card: 0 8px 24px -18px rgb(0 0 0 / 40%);
+  --vow-shadow-accent: 0 8px 20px -14px rgb(159 18 57 / 36%);
 
   --vow-header-bg: rgb(14 12 11 / 82%);
-  --vow-header-shadow: inset 0 -1px 0 rgb(255 255 255 / 6%), 0 12px 34px -26px rgb(0 0 0 / 80%);
+  --vow-header-shadow: inset 0 -1px 0 rgb(255 255 255 / 6%), 0 6px 18px -14px rgb(0 0 0 / 48%);
   --vow-bottom-nav-bg: rgb(22 19 18 / 88%);
-  --vow-bottom-nav-shadow: inset 0 1px 0 rgb(255 255 255 / 12%), 0 20px 50px -16px rgb(0 0 0 / 74%);
+  --vow-bottom-nav-shadow: inset 0 1px 0 rgb(255 255 255 / 9%), 0 10px 28px -16px rgb(0 0 0 / 48%);
 
   --vow-glass-dark-bg: rgb(28 25 23 / 82%);
   --vow-glass-burgundy-bg: rgb(136 19 55 / 22%);
@@ -80,7 +80,7 @@
   --vow-btn-ease: cubic-bezier(.2, .8, .2, 1);
 
   --vow-chat-shell-bg: #1b1817;
-  --vow-chat-shell-shadow: 0 22px 56px -34px rgb(0 0 0 / 75%), 0 2px 10px -4px rgb(0 0 0 / 45%);
+  --vow-chat-shell-shadow: 0 10px 28px -20px rgb(0 0 0 / 42%), 0 1px 6px -3px rgb(0 0 0 / 30%);
   --vow-chat-sidebar-bg: #151312;
   --vow-chat-header-bg: #1c1917;
   --vow-chat-subbar-bg: #161413;
@@ -92,11 +92,11 @@
   --vow-chat-sender-fg: #ffffff;
   --vow-chat-sender-meta: #fff0cf;
   --vow-chat-sender-border: rgb(255 255 255 / 14%);
-  --vow-chat-sender-shadow: 0 8px 20px -10px rgb(159 18 57 / 46%);
+  --vow-chat-sender-shadow: 0 6px 16px -9px rgb(159 18 57 / 36%);
   --vow-chat-receiver-bg: #262220;
   --vow-chat-receiver-fg: #f5f5f4;
   --vow-chat-receiver-border: rgb(255 255 255 / 12%);
-  --vow-chat-receiver-shadow: 0 4px 14px -8px rgb(0 0 0 / 52%);
+  --vow-chat-receiver-shadow: 0 3px 10px -7px rgb(0 0 0 / 34%);
   --vow-chat-composer-bg: #262220;
   --vow-chat-composer-border: rgb(255 255 255 / 20%);
   --vow-chat-input-fg: #fafaf9;
@@ -134,14 +134,14 @@ html[data-theme="light"] {
   --vow-focus: #881337;
   --vow-focus-ring: 0 0 0 3px rgb(159 18 57 / 14%);
 
-  --vow-surface-shadow: 0 18px 48px -34px rgb(92 55 65 / 26%);
-  --vow-shadow-card: 0 16px 42px -34px rgb(68 35 43 / 30%);
-  --vow-shadow-accent: 0 12px 30px -22px rgb(159 18 57 / 32%);
+  --vow-surface-shadow: 0 8px 24px -18px rgb(92 55 65 / 16%);
+  --vow-shadow-card: 0 8px 24px -18px rgb(68 35 43 / 18%);
+  --vow-shadow-accent: 0 8px 20px -14px rgb(159 18 57 / 24%);
 
   --vow-header-bg: rgb(255 255 255 / 86%);
-  --vow-header-shadow: inset 0 -1px 0 rgb(68 44 52 / 8%), 0 10px 28px -22px rgb(68 44 52 / 22%);
+  --vow-header-shadow: inset 0 -1px 0 rgb(68 44 52 / 8%), 0 6px 18px -14px rgb(68 44 52 / 16%);
   --vow-bottom-nav-bg: rgb(255 255 255 / 90%);
-  --vow-bottom-nav-shadow: inset 0 1px 0 #ffffff, 0 18px 44px -16px rgb(68 44 52 / 24%);
+  --vow-bottom-nav-shadow: inset 0 1px 0 #ffffff, 0 10px 28px -16px rgb(68 44 52 / 18%);
 
   --vow-glass-dark-bg: rgb(255 255 255 / 86%);
   --vow-glass-burgundy-bg: rgb(255 250 245 / 94%);
@@ -160,7 +160,7 @@ html[data-theme="light"] {
   --vow-segmented-active-shadow: 0 5px 16px -9px rgb(159 18 57 / 38%);
 
   --vow-chat-shell-bg: #ffffff;
-  --vow-chat-shell-shadow: 0 20px 50px -34px rgb(41 37 36 / 22%), 0 2px 10px -4px rgb(41 37 36 / 8%);
+  --vow-chat-shell-shadow: 0 10px 26px -18px rgb(41 37 36 / 16%), 0 1px 6px -3px rgb(41 37 36 / 6%);
   --vow-chat-sidebar-bg: #faf9f7;
   --vow-chat-header-bg: #ffffff;
   --vow-chat-subbar-bg: #f7f5f3;
@@ -172,11 +172,11 @@ html[data-theme="light"] {
   --vow-chat-sender-fg: #ffffff;
   --vow-chat-sender-meta: #fff0cf;
   --vow-chat-sender-border: rgb(136 19 55 / 22%);
-  --vow-chat-sender-shadow: 0 6px 16px -8px rgb(159 18 57 / 28%);
+  --vow-chat-sender-shadow: 0 5px 14px -8px rgb(159 18 57 / 20%);
   --vow-chat-receiver-bg: #ffffff;
   --vow-chat-receiver-fg: #1c1917;
   --vow-chat-receiver-border: rgb(41 37 36 / 14%);
-  --vow-chat-receiver-shadow: 0 2px 8px -3px rgb(28 25 23 / 8%);
+  --vow-chat-receiver-shadow: 0 2px 7px -4px rgb(28 25 23 / 7%);
   --vow-chat-composer-bg: #ffffff;
   --vow-chat-composer-border: rgb(41 37 36 / 24%);
   --vow-chat-input-fg: #1c1917;
@@ -253,21 +253,21 @@ html[data-theme="light"] {
 
 .glass-dark {
   background: var(--vow-glass-dark-bg);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 7%), 0 12px 36px -28px rgb(0 0 0 / 65%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 7%), 0 8px 24px -18px rgb(0 0 0 / 38%);
 }
 
 .glass-red {
   background: var(--vow-glass-burgundy-bg);
   border-color: rgb(159 18 57 / 22%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 7%), 0 12px 32px -24px rgb(159 18 57 / 38%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 7%), 0 8px 20px -16px rgb(159 18 57 / 24%);
 }
 
 .red-glow {
-  box-shadow: 0 0 32px -8px rgb(159 18 57 / 42%);
+  box-shadow: 0 0 22px -10px rgb(159 18 57 / 26%);
 }
 
 .red-glow-subtle {
-  box-shadow: 0 5px 22px -10px rgb(159 18 57 / 28%);
+  box-shadow: 0 4px 14px -8px rgb(159 18 57 / 18%);
 }
 
 /* --------------------------------------------------------------------------
@@ -304,7 +304,7 @@ html[data-theme="light"] {
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 25%),
     inset 0 -1px 0 rgb(0 0 0 / 16%),
-    0 10px 26px -10px rgb(159 18 57 / 54%);
+    0 6px 16px -9px rgb(159 18 57 / 36%);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -312,7 +312,7 @@ html[data-theme="light"] {
     background-image: linear-gradient(180deg, #c02650 0%, #a9153d 54%, #881337 100%);
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 32%),
-      0 14px 32px -10px rgb(159 18 57 / 65%);
+      0 8px 20px -10px rgb(159 18 57 / 42%);
   }
 }
 
@@ -320,13 +320,13 @@ html[data-theme="light"] {
   border: 1px solid var(--vow-border);
   background-image: linear-gradient(180deg, #302b2a 0%, #1f1b1a 100%);
   color: var(--vow-text);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%), 0 8px 20px -12px rgb(0 0 0 / 55%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%), 0 5px 14px -10px rgb(0 0 0 / 34%);
 }
 
 html[data-theme="light"] .vow-btn-secondary {
   background-image: linear-gradient(180deg, #ffffff 0%, #f5f3f1 100%);
   color: #292524;
-  box-shadow: inset 0 1px 0 #ffffff, 0 8px 18px -12px rgb(41 37 36 / 20%);
+  box-shadow: inset 0 1px 0 #ffffff, 0 5px 14px -10px rgb(41 37 36 / 14%);
 }
 
 .vow-btn-tonal {
@@ -376,7 +376,7 @@ html[data-theme="light"] .vow-btn-danger {
   align-items: center;
   justify-content: center;
   border: 1px solid var(--vow-border);
-  border-radius: .875rem;
+  border-radius: var(--vow-control-radius);
   background-image: linear-gradient(180deg, rgb(46 41 40 / 88%) 0%, rgb(30 26 25 / 95%) 100%);
   color: var(--vow-text-secondary);
   -webkit-backdrop-filter: blur(14px) saturate(150%);
@@ -415,7 +415,7 @@ html[data-theme="light"] .vow-icon-btn {
   gap: .2rem;
   padding: .22rem;
   border: 1px solid var(--vow-segmented-border);
-  border-radius: 999px;
+  border-radius: var(--vow-control-radius);
   background: var(--vow-segmented-bg);
   box-shadow: inset 0 1px 2px rgb(0 0 0 / 13%);
 }
@@ -429,7 +429,7 @@ html[data-theme="light"] .vow-icon-btn {
   gap: .4rem;
   padding: .45rem .85rem;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--vow-control-radius);
   background: transparent;
   color: var(--vow-text-secondary);
   font-size: .8125rem;
@@ -496,7 +496,7 @@ html[data-theme="light"] .vow-icon-btn {
 
 .vow-bottom-nav {
   border: 1px solid var(--vow-line);
-  border-radius: 1.35rem;
+  border-radius: var(--vow-card-radius);
   background: var(--vow-bottom-nav-bg);
   box-shadow: var(--vow-bottom-nav-shadow);
   -webkit-backdrop-filter: blur(18px) saturate(145%);
@@ -530,7 +530,7 @@ html[data-theme="light"] .vow-bottom-nav button:not([aria-current="page"]):not([
   border-radius: var(--vow-card-radius);
   background: var(--vow-surface);
   color: var(--vow-text);
-  box-shadow: 0 32px 100px -48px rgb(0 0 0 / 86%), 0 0 0 1px rgb(255 255 255 / 3%);
+  box-shadow: 0 18px 48px -26px rgb(0 0 0 / 54%), 0 0 0 1px rgb(255 255 255 / 3%);
 }
 
 html[data-theme="light"] .vow-modal-backdrop {
@@ -541,7 +541,7 @@ html[data-theme="light"] .vow-modal-backdrop [role="dialog"] {
   border-color: rgb(68 44 52 / 12%);
   background: #ffffff;
   color: #1c1917;
-  box-shadow: 0 32px 100px -48px rgb(68 44 52 / 34%);
+  box-shadow: 0 18px 48px -26px rgb(68 44 52 / 18%);
 }
 
 /* --------------------------------------------------------------------------
@@ -587,7 +587,7 @@ html[data-theme="light"] .vow-modal-backdrop [role="dialog"] {
 .vow-chat-bubble {
   max-width: min(82%, 36rem);
   padding: .6875rem 1rem;
-  border-radius: 1.25rem;
+  border-radius: var(--nova-radius-xl);
   font-size: .9375rem;
   line-height: 1.5;
   letter-spacing: -.004em;
@@ -613,7 +613,7 @@ html[data-theme="light"] .vow-modal-backdrop [role="dialog"] {
 
 .vow-chat-composer-shell {
   border: 1px solid var(--vow-chat-composer-border);
-  border-radius: 1.125rem;
+  border-radius: var(--nova-radius-md);
   background: var(--vow-chat-composer-bg);
   box-shadow: var(--vow-field-inset-shadow);
   transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
@@ -779,7 +779,7 @@ html[data-theme="light"] .vow-skeleton::after {
   }
 
   .vow-chat-layout {
-    border-radius: 1.2rem;
+    border-radius: var(--vow-card-radius);
   }
 
   .vow-chat-layout :where(button) {
@@ -795,7 +795,7 @@ html[data-theme="light"] .vow-skeleton::after {
   .vow-modal-backdrop [role="dialog"] {
     width: 100%;
     max-height: calc(100dvh - 1rem);
-    border-radius: 1.4rem 1.4rem 1rem 1rem;
+    border-radius: var(--vow-card-radius) var(--vow-card-radius) var(--vow-control-radius) var(--vow-control-radius);
   }
 
   .vow-segmented {

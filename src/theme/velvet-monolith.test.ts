@@ -152,6 +152,19 @@ describe('Velvet Monolith geometry and density', () => {
     expect(indexCss).toContain('box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);');
   });
 
+  it('keeps compatibility layer surfaces and controls on the compact radius scale', () => {
+    const compatibilityCss = readFileSync(resolve(process.cwd(), 'src/styles/vow-design-system.css'), 'utf8');
+    expect(compatibilityCss).toContain('--vow-card-radius: var(--nova-radius-lg);');
+    expect(compatibilityCss).toContain('--vow-control-radius: var(--nova-radius-sm);');
+    expect(compatibilityCss).toContain('border-radius: var(--vow-card-radius);');
+    expect(compatibilityCss).toContain('border-radius: var(--nova-radius-xl);');
+    expect(compatibilityCss).not.toContain('border-radius: 1.35rem;');
+    expect(compatibilityCss).not.toContain('border-radius: 1.25rem;');
+    expect(compatibilityCss).not.toContain('border-radius: 1.125rem;');
+    expect(compatibilityCss).not.toContain('border-radius: 1.2rem;');
+    expect(compatibilityCss).not.toContain('border-radius: 1.4rem');
+  });
+
   it('uses semantic theme tokens for the language selector in both themes', () => {
     const languageSwitcher = readFileSync(resolve(process.cwd(), 'src/components/LanguageSwitcher.tsx'), 'utf8');
     expect(languageSwitcher).toContain('var(--nova-field-bg)');
