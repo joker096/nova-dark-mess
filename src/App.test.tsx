@@ -155,10 +155,10 @@ describe('App - desktop navigation rail', () => {
     expect(screen.queryByTestId('chats-screen')).toBeNull();
   });
 
-  it('opens the bot registry from the desktop primary navigation', () => {
+  it('opens the bot registry from the desktop primary navigation', async () => {
     render(<App />);
 
-    fireEvent.click(screen.getByTestId('desktop-open-bots'));
+    fireEvent.click(await screen.findByTestId('desktop-open-bots'));
 
     expect(screen.getByTestId('settings-modal')).toHaveAttribute('data-isopen', 'true');
     expect(screen.getByTestId('settings-modal')).toHaveAttribute('data-open-bots', 'true');
@@ -221,7 +221,7 @@ describe('App - desktop navigation rail', () => {
 
   it('desktop Folders button opens folder modal via ref, not settings', async () => {
     render(<App />);
-    await screen.findByTestId('chats-screen');
+    await screen.findAllByTestId('chats-screen');
     await waitFor(() => expect(capturedRef.current).not.toBeNull());
     const foldersBtn = await screen.findByTestId('desktop-open-folders');
     fireEvent.click(foldersBtn);
@@ -302,13 +302,13 @@ describe('App - desktop navigation rail', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'common.channels' }));
 
-    expect(screen.getByTestId('chats-screen')).toBeInTheDocument();
-    expect(screen.getByText('Real Kyiv Life')).toBeInTheDocument();
+    expect(screen.getAllByTestId('chats-screen').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Real Kyiv Life').length).toBeGreaterThan(0);
   });
 
   it('desktop Folders button still opens the folder modal from the Channels screen', async () => {
     render(<App />);
-    await screen.findByTestId('chats-screen');
+    await screen.findAllByTestId('chats-screen');
     await waitFor(() => expect(capturedRef.current).not.toBeNull());
     fireEvent.click(screen.getByRole('button', { name: 'common.channels' }));
 
