@@ -7,8 +7,8 @@ describe('public app URL policy', () => {
     expect(resolvePublicAppUrl('')).toBe(DEFAULT_PUBLIC_APP_URL);
   });
 
-  it('rejects the retired host and all of its subdomains', () => {
-    expect(resolvePublicAppUrl('https://mess.cvr.name')).toBe(DEFAULT_PUBLIC_APP_URL);
+  it('keeps the public apex for legal pages but rejects relay subdomains', () => {
+    expect(resolvePublicAppUrl('https://mess.cvr.name')).toBe('https://mess.cvr.name');
     expect(resolvePublicAppUrl('https://widget.mess.cvr.name/mini-apps/echo/')).toBe(DEFAULT_PUBLIC_APP_URL);
   });
 
