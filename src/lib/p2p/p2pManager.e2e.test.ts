@@ -292,6 +292,7 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
   });
 
   it('allows encrypted delivery to an installed bot in a group without creating a direct contact', async () => {
+    installWebRtcStub();
     const alice = await createAnonymousIdentity();
     const bot = await createAnonymousIdentity();
     const bus = createSignalingBus();
