@@ -360,12 +360,20 @@ describe('SettingsModal', () => {
     for (const permission of ['read_messages', 'send_messages', 'inline_keyboard', 'media']) {
       expect(screen.getByRole('switch', { name: permission })).toHaveAttribute('aria-checked', 'false');
     }
+
+    // Updating the permission selection must not move keyboard focus away
+    // from the control the user is operating.
+    const readMessagesSwitch = screen.getByRole('switch', { name: 'read_messages' });
+    readMessagesSwitch.focus();
+    fireEvent.click(readMessagesSwitch);
+    expect(document.activeElement).toBe(readMessagesSwitch);
+    expect(readMessagesSwitch).toHaveAttribute('aria-checked', 'true');
+
     // An empty consent set cannot be confirmed or installed.
     fireEvent.click(confirmButton);
     expect(session.installBot).not.toHaveBeenCalled();
 
-    // Explicitly grant one permission; the other requested permissions remain off.
-    fireEvent.click(screen.getByRole('switch', { name: 'read_messages' }));
+    // The permission was explicitly granted above; the other requested permissions remain off.
     expect(screen.getByRole('switch', { name: 'read_messages' })).toHaveAttribute('aria-checked', 'true');
     for (const permission of ['send_messages', 'inline_keyboard', 'media']) {
       expect(screen.getByRole('switch', { name: permission })).toHaveAttribute('aria-checked', 'false');
