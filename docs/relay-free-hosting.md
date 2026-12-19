@@ -43,6 +43,21 @@ PORT=8080
 TRUST_PROXY=1
 CORS_ORIGINS=https://app.130.49.175.224.nip.io,tauri://localhost,http://tauri.localhost,https://tauri.localhost
 ANON_STATE_DB_PATH=/data/anon-state.sqlite
+
+**Важно для browser failover:** `CORS_ORIGINS` должен включать точный origin
+`https://app.130.49.175.224.nip.io`. Не используйте `*`: сервер отражает только
+разрешённый origin. После любого изменения переменных пересоздайте deployment /
+restart сервиса, затем проверьте preflight:
+
+```bash
+curl -i -X OPTIONS https://<northflank-host>/api/anon/queues \\
+  -H 'Origin: https://app.130.49.175.224.nip.io' \\
+  -H 'Access-Control-Request-Method: POST' \\
+  -H 'Access-Control-Request-Headers: content-type'
+```
+
+Ожидается `204` и `Access-Control-Allow-Origin: https://app.130.49.175.224.nip.io`.
+Если получаете `403 ORIGIN_NOT_ALLOWED`, live environment ещё не обновлён.
 ```
 
 В Northflank добавьте persistent volume и смонтируйте его в `/data`. Если
