@@ -30,6 +30,14 @@ describe('signalingUrlsFromConfig', () => {
     expect(signalingUrlsFromConfig('', '', 'https://mess.cvr.name')).toEqual([]);
   });
 
+  it('derives the primary from the healthy relay when the explicit primary is retired', () => {
+    expect(signalingUrlsFromConfig(
+      'wss://mess.cvr.name/api/signaling',
+      '',
+      'https://130.49.175.224.nip.io',
+    )).toEqual(['wss://130.49.175.224.nip.io/api/signaling']);
+  });
+
   it('rejects credentials, unsupported protocols and non-signaling paths', () => {
     expect(signalingUrlsFromConfig(
       'https://user:pass@primary.example/api/signaling',
