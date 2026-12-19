@@ -208,7 +208,11 @@ describe('Velvet Monolith geometry and density', () => {
     expect(css).toContain('--nova-radius-md: 10px;');
     expect(css).toContain('--nova-radius-lg: 12px;');
     expect(css).toContain('--nova-radius-xl: 14px;');
-    expect(css).not.toMatch(/--nova-radius-(?:xs|sm|md|lg|xl):\\s*[\\d.]+rem;/);
+    expect(css).not.toContain('--nova-radius-xs: 0.25rem;');
+    expect(css).not.toContain('--nova-radius-sm: 0.5rem;');
+    expect(css).not.toContain('--nova-radius-md: 0.625rem;');
+    expect(css).not.toContain('--nova-radius-lg: 0.75rem;');
+    expect(css).not.toContain('--nova-radius-xl: 0.875rem;');
     expect(css).toContain('--nova-touch-min: 44px');
     expect(css).toContain('min-height: 72px;');
   });
