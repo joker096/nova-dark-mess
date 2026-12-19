@@ -116,9 +116,17 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
       root.style.setProperty('transition', 'none', 'important');
       root.style.setProperty('background-color', canvas, 'important');
       root.style.setProperty('color', primaryText, 'important');
-      root.querySelectorAll<HTMLElement>('h1, h2, h3').forEach((heading) => {
-        heading.style.setProperty('transition', 'none', 'important');
-        heading.style.setProperty('color', primaryText, 'important');
+      root.querySelectorAll<HTMLElement>(
+        'h1, h2, h3, input:not([type="checkbox"]):not([type="radio"]), textarea, select',
+      ).forEach((element) => {
+        // Inputs have their own theme-dependent background/border paint. Under
+        // reduced motion the global rule shortens transition duration but leaves
+        // transition-property: all, so WebView may keep the old field fill after
+        // the document theme has already changed. Paint these controls instantly.
+        element.style.setProperty('transition', 'none', 'important');
+        if (element.matches('h1, h2, h3')) {
+          element.style.setProperty('color', primaryText, 'important');
+        }
       });
     };
 
