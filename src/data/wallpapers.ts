@@ -41,7 +41,7 @@ export const WALLPAPER_STORAGE_KEY = 'nova_messenger_chat_wallpaper';
 export const WALLPAPER_INTENSITY_KEY = 'nova_messenger_wallpaper_intensity';
 
 /** Default for fresh installs; saved wallpaper choices remain unchanged. */
-export const DEFAULT_WALLPAPER_ID: WallpaperId = 'midnight-sapphire';
+export const DEFAULT_WALLPAPER_ID: WallpaperId = 'crimson-noir';
 
 export const WALLPAPER_OPTIONS: WallpaperOption[] = [
   // --- Dark Abstract Gradients ---
