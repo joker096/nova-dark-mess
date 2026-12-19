@@ -462,6 +462,11 @@ export async function purchasePremiumGiftCode(
 
   let pending = loadPendingGiftOrder();
   const isResumingOrder = Boolean(pending);
+  // Do not create a new paid gift while purchases are paused, but allow an
+  // order created before the pause to finish and deliver its already-paid code.
+  if (!arePremiumPurchasesEnabled() && !isResumingOrder) {
+    return { ok: false, error: 'payments disabled' };
+  }
   if (pending && pending.contactId !== contactId) {
     return { ok: false, error: 'another gift pending' };
   }
