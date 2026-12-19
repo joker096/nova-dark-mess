@@ -114,7 +114,11 @@ describe('site handoff deep links', () => {
       token: 'abcd1234efgh5678',
       key: 'keymat1234mat5678',
     });
-    expect(parseDeepLink('https://mess.cvr.name/c/abcd1234efgh5678#keymat1234mat5678')).toBeNull();
+    expect(parseDeepLink('https://mess.cvr.name/c/abcd1234efgh5678#keymat1234mat5678')).toEqual({
+      type: 'site-handoff',
+      token: 'abcd1234efgh5678',
+      key: 'keymat1234mat5678',
+    });
   });
 
   it('parses the landing-page alias nova://widget-handoff?token=#key', () => {
