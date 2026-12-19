@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_PUBLIC_APP_URL } from './publicAppUrl';
 
 const androidManifest = readFileSync(
-  new URL('../../../src-tauri/gen/android/app/src/main/AndroidManifest.xml', import.meta.url),
+  resolve(process.cwd(), 'src-tauri/gen/android/app/src/main/AndroidManifest.xml'),
   'utf8',
 );
 
