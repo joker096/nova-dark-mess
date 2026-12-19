@@ -36,7 +36,7 @@ jobs:
           set -euo pipefail
           npx --yes wrangler@4 deploy --config wrangler.toml 2>&1 | tee "$RUNNER_TEMP/wrangler-deploy.log"
 
-          worker_url="$(grep -Eo 'https://[A-Za-z0-9.-]+\\.workers\\.dev' "$RUNNER_TEMP/wrangler-deploy.log" | tail -n 1 || true)"
+          worker_url="$(grep -Eo 'https://[A-Za-z0-9.-]+\.workers\.dev' "$RUNNER_TEMP/wrangler-deploy.log" | tail -n 1 || true)"
           if [[ -z "$worker_url" ]]; then
             echo "Wrangler did not report a workers.dev URL; deployment cannot be health-verified." >&2
             exit 1
