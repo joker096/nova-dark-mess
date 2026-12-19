@@ -210,7 +210,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
                   const isChecked = selectedChatIds.includes(chat.id);
                   const ChatIconComp = getChatIcon(chat);
                   return (
-                    <label key={chat.id} className="flex items-center gap-3 p-2 rounded-xl bg-[var(--nova-surface-elevated)] border border-[var(--nova-border)] hover:border-[var(--nova-border)] cursor-pointer transition">
+                    <label key={chat.id} className="flex items-center gap-3 p-2 rounded-xl bg-[var(--nova-surface-elevated)] border border-[var(--nova-border)] hover:border-[var(--nova-border-strong)] cursor-pointer transition">
                       <div className="w-8 h-8 rounded-lg bg-[var(--nova-surface)] flex items-center justify-center shrink-0">
                         <ChatIconComp className="w-4 h-4 text-[var(--nova-accent-color)]" />
                       </div>
@@ -228,7 +228,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
                         className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 transition ${
                           isChecked
                             ? 'bg-[var(--nova-accent-color)] text-[var(--nova-text-primary)] shadow-sm'
-                            : 'border border-[var(--fixed-white-20)] bg-black/20'
+                            : 'border border-[var(--nova-border-strong)] bg-[var(--nova-surface-hover)]'
                         }`}
                       >
                         {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
@@ -244,14 +244,14 @@ export const FolderModal: React.FC<FolderModalProps> = ({
           <div className="pt-2 flex items-center gap-2">
             <button
               type="submit"
-              className="flex-1 py-2.5 rounded-xl bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color, ff5d2b)] text-[var(--nova-text-primary)] font-semibold text-xs transition cursor-pointer shadow-lg shadow-[var(--nova-accent-color)]/25 active:scale-95 text-center"
+              className="flex-1 py-2.5 rounded-xl bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color)] text-[var(--nova-text-primary)] font-semibold text-xs transition cursor-pointer shadow-lg shadow-[var(--nova-accent-color)]/25 active:scale-95 text-center"
             >
               {editingFolder ? t('foldersObj.saveButton') : t('foldersObj.createButton')}
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-10)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] font-semibold text-xs transition cursor-pointer"
+              className="px-4 py-2.5 rounded-xl bg-[var(--nova-surface-hover)] hover:bg-[var(--nova-surface-active)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] font-semibold text-xs transition cursor-pointer"
             >
               {t('foldersObj.cancelButton')}
             </button>
@@ -274,7 +274,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
               return (
                 <div
                   key={f.id}
-                  className="flex items-center gap-3 p-2 rounded-xl bg-[var(--nova-surface-elevated)] border border-[var(--nova-border)] transition hover:bg-[var(--nova-surface-active)]"
+                  className="flex items-center gap-3 p-2 rounded-xl bg-[var(--nova-surface-elevated)] border border-[var(--nova-border)] transition hover:bg-[var(--nova-surface-hover)]"
                 >
                   <div className="w-8 h-8 rounded-lg bg-[var(--nova-surface)] flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
                     <FolderIconComp className="w-4 h-4" />
@@ -291,7 +291,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
                   ) : (
                     <button
                       onClick={() => onDelete(f.id)}
-                      className="p-1.5 rounded-lg text-[var(--fixed-white-40)] hover:text-red-400 hover:bg-[var(--fixed-white-5)] transition cursor-pointer"
+                      className="p-1.5 rounded-lg text-[var(--nova-text-muted)] hover:text-red-400 hover:bg-[var(--nova-surface-hover)] transition cursor-pointer"
                       title={t('foldersObj.deleteFolder')}
                     >
                       <Trash2 className="w-4 h-4" />
@@ -305,7 +305,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
           <div className="pt-2">
             <button
               onClick={() => setActiveTab('create')}
-              className="w-full py-2.5 rounded-xl bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-10)] border border-[var(--nova-border)] text-[var(--nova-text-primary)] text-xs font-semibold transition cursor-pointer flex items-center justify-center gap-1.5"
+              className="w-full py-2.5 rounded-xl bg-[var(--nova-surface-hover)] hover:bg-[var(--nova-surface-active)] border border-[var(--nova-border)] text-[var(--nova-text-primary)] text-xs font-semibold transition cursor-pointer flex items-center justify-center gap-1.5"
             >
               <FolderPlus className="w-3.5 h-3.5 text-[var(--nova-accent-color)]" />
               <span>{t('foldersObj.addAnother')}</span>
@@ -460,7 +460,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
 
           <button
             onClick={onClose}
-            className="min-h-11 min-w-11 w-8 h-8 rounded-full bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-15)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer motion-reduce:transition-none"
+            className="min-h-11 min-w-11 w-8 h-8 rounded-full bg-[var(--nova-surface-hover)] hover:bg-[var(--nova-surface-active)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer motion-reduce:transition-none"
             aria-label={t('common.close')}
           >
             <X className="w-4 h-4" />
