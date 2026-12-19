@@ -6,6 +6,7 @@ import { P2PManager } from '../../../src/lib/p2p/p2pManager';
 import { BotGateway, type BotGatewayOptions } from './index';
 import {
   createSignalingBus,
+  createSilentSignaling,
   createRelayPair,
   installWebRtcStub,
   waitFor,
@@ -24,7 +25,7 @@ describe('BotGateway', () => {
 
   it('exposes its fingerprint and prekey bundle', async () => {
     const identity = await createAnonymousIdentity();
-    const gateway = new BotGateway({ identity });
+    const gateway = new BotGateway({ identity, signaling: createSilentSignaling() });
     gateways.push(gateway);
     await gateway.initialize();
 
@@ -152,7 +153,7 @@ describe('BotGateway', () => {
 
   it('closes cleanly', async () => {
     const identity = await createAnonymousIdentity();
-    const gateway = new BotGateway({ identity });
+    const gateway = new BotGateway({ identity, signaling: createSilentSignaling() });
     await gateway.initialize();
     expect(() => gateway.close()).not.toThrow();
   });

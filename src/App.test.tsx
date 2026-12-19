@@ -2,7 +2,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { forwardRef, useEffect, useRef } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { getGroupMembership } from './lib/social/groupJoinRequests';
 
 vi.mock('./context/LanguageContext', () => ({
@@ -55,16 +55,10 @@ function MockChatsScreen(
   ref: React.Ref<{ openFolderModal: () => void }>,
 ) {
   const handle = useRef({ openFolderModal: vi.fn() }).current;
-  if (ref) {
-    if (typeof ref === 'function') {
-      ref(handle);
-    } else {
-      (ref as React.MutableRefObject<{ openFolderModal: () => void } | null>).current = handle;
-    }
-  }
+  useImperativeHandle(ref, () => handle, [handle]);
   useEffect(() => {
-    if (ref) capturedRef.current = handle;
-  }, [ref, handle]);
+    capturedRef.current = handle;
+  }, [handle]);
   return <div data-testid="chats-screen" />;
 }
 vi.mock('./components/ChatsScreen', () => ({ ChatsScreen: forwardRef(MockChatsScreen) }));
