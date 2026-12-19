@@ -97,14 +97,14 @@ export const ReportSheet: React.FC<ReportSheetProps> = ({ target, onClose, onSub
         aria-modal="true"
         aria-label={title}
         onClick={(event) => event.stopPropagation()}
-        className="flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-[28px] border border-[var(--fixed-white-10)] bg-[#151621] text-[var(--fixed-white-100)] shadow-2xl"
+        className="flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-[28px] border border-[var(--nova-border-color)] bg-[var(--nova-surface)] text-[var(--nova-text-primary)] shadow-2xl"
       >
-        <div className="flex shrink-0 items-center gap-3 border-b border-[var(--fixed-white-5)] p-4">
+        <div className="flex shrink-0 items-center gap-3 border-b border-[var(--nova-border-subtle)] p-4">
           {submitted ? (
             <button
               type="button"
               onClick={onClose}
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--fixed-white-5)] text-[var(--fixed-white-70)] transition hover:bg-[var(--fixed-white-10)] hover:text-[var(--fixed-white-100)]"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
               aria-label={t('common.back')}
             >
               <ArrowLeft className="h-4 w-4" />
@@ -115,10 +115,10 @@ export const ReportSheet: React.FC<ReportSheetProps> = ({ target, onClose, onSub
             </div>
           )}
           <div className="min-w-0 flex-1">
-            <h3 className="truncate text-sm font-bold text-[var(--fixed-white-100)]">
+            <h3 className="truncate text-sm font-bold text-[var(--nova-text-primary)]">
               {submitted ? t('moderation.receivedTitle') : title}
             </h3>
-            <p className="truncate text-[10px] text-[var(--fixed-white-45)]">
+            <p className="truncate text-[10px] text-[var(--nova-text-muted)]">
               {submitted
                 ? t('moderation.caseId', { id: submitted.id.slice(-8) })
                 : t('moderation.reportSubtitle')}
@@ -127,7 +127,7 @@ export const ReportSheet: React.FC<ReportSheetProps> = ({ target, onClose, onSub
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--fixed-white-5)] text-[var(--fixed-white-60)] transition hover:bg-[var(--fixed-white-10)] hover:text-[var(--fixed-white-100)]"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
             aria-label={t('common.close')}
           >
             <X className="h-4 w-4" />
@@ -140,13 +140,13 @@ export const ReportSheet: React.FC<ReportSheetProps> = ({ target, onClose, onSub
               <div className="mb-3 flex h-16 w-16 items-center justify-center rounded-full border border-emerald-400/20 bg-emerald-400/10 text-emerald-400">
                 <ShieldCheck className="h-8 w-8" />
               </div>
-              <p className="text-sm font-semibold text-[var(--fixed-white-100)]">{t('moderation.receivedBody')}</p>
-              <p className="mt-2 max-w-xs text-xs leading-relaxed text-[var(--fixed-white-50)]">
+              <p className="text-sm font-semibold text-[var(--nova-text-primary)]">{t('moderation.receivedBody')}</p>
+              <p className="mt-2 max-w-xs text-xs leading-relaxed text-[var(--nova-text-muted)]">
                 {t('moderation.receivedReview')}
               </p>
             </div>
             {target.type === 'ad' && blockAdvertiser && (
-              <div className="flex items-start gap-2 rounded-2xl border border-[var(--fixed-white-10)] bg-[var(--fixed-white-4)] p-3 text-[11px] text-[var(--fixed-white-70)]">
+              <div className="flex items-start gap-2 rounded-2xl border border-[var(--fixed-white-10)] bg-[var(--nova-overlay-weak)] p-3 text-[11px] text-[var(--nova-text-secondary)]">
                 <Ban className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-400" />
                 <span>{t('moderation.advertiserBlocked')}</span>
               </div>
@@ -157,7 +157,7 @@ export const ReportSheet: React.FC<ReportSheetProps> = ({ target, onClose, onSub
             <button
               type="button"
               onClick={onClose}
-              className="w-full rounded-2xl bg-[var(--nova-accent-color)] px-4 py-3 text-xs font-semibold text-[var(--fixed-white-100)] transition hover:brightness-110 active:scale-[0.99]"
+              className="w-full rounded-2xl bg-[var(--nova-accent-color)] px-4 py-3 text-xs font-semibold text-[var(--nova-on-accent)] transition hover:brightness-110 active:scale-[0.99]"
             >
               {t('common.done')}
             </button>
@@ -166,11 +166,11 @@ export const ReportSheet: React.FC<ReportSheetProps> = ({ target, onClose, onSub
           <>
             <div className="overflow-y-auto p-4 pb-2">
               {target.title && (
-                <p className="mb-3 line-clamp-2 rounded-xl border border-[var(--fixed-white-5)] bg-[var(--fixed-white-3)] px-3 py-2 text-[11px] text-[var(--fixed-white-55)]">
+                <p className="mb-3 line-clamp-2 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] px-3 py-2 text-[11px] text-[var(--nova-text-muted)]">
                   {target.title}
                 </p>
               )}
-              <p className="mb-3 text-[11px] font-medium text-[var(--fixed-white-55)]">
+              <p className="mb-3 text-[11px] font-medium text-[var(--nova-text-muted)]">
                 {t('moderation.chooseReason')}
               </p>
               <div
@@ -189,13 +189,13 @@ export const ReportSheet: React.FC<ReportSheetProps> = ({ target, onClose, onSub
                       onClick={() => setReason(item.id)}
                       className={`flex min-h-11 items-center gap-2.5 rounded-xl border px-3 py-2 text-left text-[11.5px] transition ${
                         selected
-                          ? 'border-[var(--nova-accent-color)]/60 bg-[var(--nova-accent-color)]/15 text-[var(--fixed-white-100)]'
-                          : 'border-[var(--fixed-white-7)] bg-[var(--fixed-white-3_5)] text-[var(--fixed-white-65)] hover:border-[var(--fixed-white-15)] hover:bg-[var(--fixed-white-6)]'
+                          ? 'border-[var(--nova-accent-color)]/60 bg-[var(--nova-accent-color)]/15 text-[var(--nova-text-primary)]'
+                          : 'border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:border-[var(--nova-border-color)] hover:bg-[var(--nova-overlay-medium)]'
                       }`}
                     >
                       <span
                         className={`shrink-0 ${
-                          selected ? 'text-[var(--nova-accent-color)]' : 'text-[var(--fixed-white-40)]'
+                          selected ? 'text-[var(--nova-accent-color)]' : 'text-[var(--nova-text-muted)]'
                         }`}
                       >
                         {item.icon}
@@ -206,7 +206,7 @@ export const ReportSheet: React.FC<ReportSheetProps> = ({ target, onClose, onSub
                 })}
               </div>
 
-              <label className="mt-4 block text-[11px] font-medium text-[var(--fixed-white-55)]" htmlFor="report-details">
+              <label className="mt-4 block text-[11px] font-medium text-[var(--nova-text-muted)]" htmlFor="report-details">
                 {t('moderation.detailsLabel')}
               </label>
               <textarea
@@ -215,9 +215,9 @@ export const ReportSheet: React.FC<ReportSheetProps> = ({ target, onClose, onSub
                 onChange={(event) => setDetails(event.target.value.slice(0, 500))}
                 placeholder={t('moderation.detailsPlaceholder')}
                 rows={3}
-                className="mt-1.5 w-full resize-none rounded-xl border border-[var(--fixed-white-10)] bg-[var(--fixed-white-4)] px-3 py-2.5 text-[12px] text-[var(--fixed-white-100)] placeholder:text-[var(--fixed-white-25)] outline-none focus:border-[var(--nova-accent-color)]/50"
+                className="mt-1.5 w-full resize-none rounded-xl border border-[var(--fixed-white-10)] bg-[var(--nova-overlay-weak)] px-3 py-2.5 text-[12px] text-[var(--nova-text-primary)] placeholder:text-[var(--nova-text-muted)] outline-none focus:border-[var(--nova-accent-color)]/50"
               />
-              <div className="mt-1 flex items-center justify-between text-[10px] text-[var(--fixed-white-30)]">
+              <div className="mt-1 flex items-center justify-between text-[10px] text-[var(--nova-text-muted)]">
                 <span>{t('moderation.detailsHint')}</span>
                 <span className="tabular-nums">{details.length}/500</span>
               </div>
@@ -228,40 +228,40 @@ export const ReportSheet: React.FC<ReportSheetProps> = ({ target, onClose, onSub
                   role="checkbox"
                   aria-checked={blockAdvertiser}
                   onClick={() => setBlockAdvertiser((value) => !value)}
-                  className="mt-3 flex w-full items-center gap-3 rounded-xl border border-[var(--fixed-white-10)] bg-[var(--fixed-white-3_5)] px-3 py-2.5 text-left"
+                  className="mt-3 flex w-full items-center gap-3 rounded-xl border border-[var(--fixed-white-10)] bg-[var(--nova-overlay-weak)] px-3 py-2.5 text-left"
                 >
                   <span
                     className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
                       blockAdvertiser
-                        ? 'border-red-400 bg-red-400 text-[#151621]'
-                        : 'border-[var(--fixed-white-25)]'
+                        ? 'border-red-400 bg-red-400 text-[#1c1917]'
+                        : 'border-[var(--nova-border-color)]'
                     }`}
                   >
                     {blockAdvertiser && <X className="h-3 w-3" />}
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-[11.5px] font-medium text-[var(--fixed-white-80)]">
+                    <span className="block text-[11.5px] font-medium text-[var(--nova-text-secondary)]">
                       {t('moderation.blockAdvertiser')}
                     </span>
-                    <span className="block text-[10px] text-[var(--fixed-white-40)]">
+                    <span className="block text-[10px] text-[var(--nova-text-muted)]">
                       {t('moderation.blockAdvertiserHint')}
                     </span>
                   </span>
                 </button>
               )}
 
-              <div className="mt-3 flex items-start gap-2 rounded-xl bg-[var(--fixed-white-3)] px-3 py-2 text-[10px] leading-relaxed text-[var(--fixed-white-40)]">
+              <div className="mt-3 flex items-start gap-2 rounded-xl bg-[var(--nova-overlay-weak)] px-3 py-2 text-[10px] leading-relaxed text-[var(--nova-text-muted)]">
                 <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0 text-amber-400/70" />
                 <span>{t('moderation.falseReportWarning')}</span>
               </div>
             </div>
 
-            <div className="shrink-0 border-t border-[var(--fixed-white-5)] p-3">
+            <div className="shrink-0 border-t border-[var(--nova-border-subtle)] p-3">
               <button
                 type="button"
                 disabled={!reason}
                 onClick={handleSubmit}
-                className="w-full rounded-2xl bg-[var(--nova-accent-color)] px-4 py-3 text-xs font-semibold text-[var(--fixed-white-100)] transition enabled:hover:brightness-110 enabled:active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-35"
+                className="w-full rounded-2xl bg-[var(--nova-accent-color)] px-4 py-3 text-xs font-semibold text-[var(--nova-on-accent)] transition enabled:hover:brightness-110 enabled:active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-35"
               >
                 {t('moderation.submit')}
               </button>
