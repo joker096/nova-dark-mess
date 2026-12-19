@@ -154,8 +154,6 @@ jobs:
         env:
           VITE_SIGNALING_URL: ${{ vars.VITE_SIGNALING_URL }}
           VITE_SIGNALING_FALLBACK_URLS: ${{ vars.VITE_SIGNALING_FALLBACK_URLS }}
-          VITE_ANON_RELAY_URL: ${{ vars.VITE_ANON_RELAY_URL }}
-          VITE_ANON_RELAY_FALLBACK_URLS: ${{ vars.VITE_ANON_RELAY_FALLBACK_URLS }}
         run: |
           if (-not $env:VITE_SIGNALING_URL -or -not $env:VITE_SIGNALING_FALLBACK_URLS) {
             throw "Release needs VITE_SIGNALING_URL and at least one VITE_SIGNALING_FALLBACK_URLS entry. Deploy the free Cloudflare relay first."
@@ -192,6 +190,8 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          VITE_ANON_RELAY_URL: ${{ vars.VITE_ANON_RELAY_URL }}
+          VITE_ANON_RELAY_FALLBACK_URLS: ${{ vars.VITE_ANON_RELAY_FALLBACK_URLS }}
           VITE_SIGNALING_URL: ${{ vars.VITE_SIGNALING_URL }}
           VITE_SIGNALING_FALLBACK_URLS: ${{ vars.VITE_SIGNALING_FALLBACK_URLS }}
         run: |
