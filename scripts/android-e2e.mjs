@@ -775,7 +775,7 @@ async function main() {
     log(`Welcome screen rendered with ${welcomeState.enabledButtonCount} enabled primary actions`);
     const secureStorageUnavailable = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
-      visibleTestIdExpression('secure-storage-unavailable'),
+      `Boolean(document.querySelector('[data-testid="secure-storage-unavailable"]'))`,
     );
     if (secureStorageUnavailable) {
       fail('Android native keychain startup probe failed: secure-storage-unavailable gate is visible');
