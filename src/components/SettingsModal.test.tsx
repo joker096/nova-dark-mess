@@ -533,6 +533,7 @@ describe('SettingsModal', () => {
 
     const options = screen.getAllByTestId('settings-chat-color-option');
     expect(options).toHaveLength(4);
+    expect(options[2]).toHaveAttribute('aria-label', 'settings.chatColorAmethyst');
     options.forEach((option) => {
       const label = option.querySelector('[data-testid="settings-chat-color-option-label"]');
       expect(label).not.toBeNull();
