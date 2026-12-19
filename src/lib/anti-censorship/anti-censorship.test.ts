@@ -77,10 +77,7 @@ describe('BridgeClient', () => {
     expect(transportRequiresNative('reality')).toBe(false);
   });
 
-  it('DEFAULT_BRIDGES has all three transport types', () => {
-    const types = [...new Set(DEFAULT_BRIDGES.map((b) => b.transport))];
-    expect(types).toContain('webtunnel');
-    expect(types).toContain('reality');
-    expect(types).toContain('tor');
+  it('does not enable unverified bridges under the retired mess.cvr.name domain', () => {
+    expect(DEFAULT_BRIDGES.every((bridge) => !bridge.address.includes('mess.cvr.name'))).toBe(true);
   });
 });
