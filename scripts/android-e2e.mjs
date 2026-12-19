@@ -1300,6 +1300,63 @@ async function main() {
       20000,
     );
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-channel-tab.png', 'Channels screen from mobile navigation');
+
+    // Verify Channels uses the same light-theme utility remapping as the app.
+    // The probe class exists in the source bundle and catches a preserved-dark ancestor.
+    const channelLightTheme = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const root = Array.from(document.querySelectorAll('[data-testid="channel-screen"]'))
+          .find((element) => element.getClientRects().length > 0);
+        if (!root) return { error: 'visible ChannelScreen root not found' };
+        localStorage.setItem('nova_app_theme', 'light');
+        document.documentElement.dataset.theme = 'light';
+        document.documentElement.style.colorScheme = 'light';
+        const probe = document.createElement('div');
+        probe.className = 'bg-[#0b0c10] text-white';
+        root.appendChild(probe);
+        const probeBackground = getComputedStyle(probe).backgroundColor;
+        const probeText = getComputedStyle(probe).color;
+        const rootBackground = getComputedStyle(root).backgroundColor;
+        const preserve = root.getAttribute('data-theme-preserve');
+        probe.remove();
+        return {
+          theme: document.documentElement.dataset.theme,
+          stored: localStorage.getItem('nova_app_theme'),
+          preserve,
+          probeBackground,
+          probeText,
+          rootBackground,
+        };
+      })()`,
+    );
+    if (
+      channelLightTheme?.error ||
+      channelLightTheme?.theme !== 'light' ||
+      channelLightTheme?.stored !== 'light' ||
+      channelLightTheme?.preserve !== null ||
+      channelLightTheme?.probeBackground !== 'rgb(250, 250, 249)' ||
+      channelLightTheme?.probeText !== 'rgb(28, 25, 23)' ||
+      channelLightTheme?.rootBackground !== 'rgb(250, 250, 249)'
+    ) {
+      fail(`Channels screen did not repaint dark utility surfaces in Light mode: ${JSON.stringify(channelLightTheme)}`);
+    }
+    log(`Channels screen Light-theme utility remapping verified: ${JSON.stringify(channelLightTheme)}`);
+    await sleep(240);
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-channel-light.png', 'Channels screen in Light warm-ivory theme');
+
+    // Return the fresh-install test session to its default Dark appearance.
+    await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        localStorage.setItem('nova_app_theme', 'dark');
+        document.documentElement.dataset.theme = 'dark';
+        document.documentElement.style.colorScheme = 'dark';
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', '#0c0a09');
+      })()`,
+    );
+    await sleep(180);
     const channelBackClicked = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
