@@ -9,6 +9,8 @@
  * default bridge configurations.
  */
 
+import { isRetiredRelayUrl } from '../network/relayEndpointPolicy';
+
 export type TransportType = 'direct' | 'webtunnel' | 'reality' | 'tor';
 
 export interface TransportConfig {
@@ -37,8 +39,6 @@ export interface BridgeConfig {
   /** Fallback order — lower = tried first. */
   priority?: number;
 }
-
-import { isRetiredRelayUrl } from '../network/relayEndpointPolicy';
 
 const configuredBridgeDomain = (import.meta.env.VITE_BRIDGE_DOMAIN as string | undefined)?.trim() ?? '';
 const DEFAULT_BRIDGE_DOMAIN = configuredBridgeDomain &&
