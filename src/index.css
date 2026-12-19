@@ -1,5 +1,6 @@
 /* Scan only real sources: automatic detection would also walk generated
    Tauri/Gradle assets and emit bogus utilities for stale bundles. */
+@layer onboarding-important, theme, base, components, utilities;
 @import "tailwindcss" source(none);
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 @source "../index.html";
@@ -2445,11 +2446,10 @@ html[data-theme='dark'] body .nova-onboarding-wizard {
 }
 
 
-/* Keep the Android WebView onboarding paint in the same cascade layer as
-   Tailwind's theme utilities. Important declarations in a named layer outrank
-   important declarations outside layers, so an unlayered override can silently
-   lose even with a more specific selector. */
-@layer theme {
+/* This first-declared layer intentionally wins the reversed cascade order for
+   !important declarations. It keeps the full-screen onboarding surface in sync
+   with the live document theme even when Tailwind emits important utilities. */
+@layer onboarding-important {
   html[data-theme='light'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard {
     background-color: #fafaf9 !important;
     color: #1c1917 !important;
