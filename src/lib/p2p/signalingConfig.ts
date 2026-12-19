@@ -1,3 +1,5 @@
+import { isRetiredRelayUrl } from '../network/relayEndpointPolicy';
+
 function normalizeSignalingEndpoint(raw: string): string | null {
   try {
     const url = new URL(raw.trim());
@@ -6,7 +8,7 @@ function normalizeSignalingEndpoint(raw: string): string | null {
     else if (url.protocol === 'http:') url.protocol = 'ws:';
     if (url.protocol !== 'wss:' && url.protocol !== 'ws:') return null;
     if (url.pathname === '/' || url.pathname === '') url.pathname = '/api/signaling';
-    if (url.pathname !== '/api/signaling') return null;
+    if (url.pathname !== '/api/signaling' || isRetiredRelayUrl(url.toString())) return null;
     url.search = '';
     url.hash = '';
     return url.toString();
