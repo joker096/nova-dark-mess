@@ -109,9 +109,15 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
       const primaryText = themeStyles.getPropertyValue('--nova-text-primary').trim();
       if (!canvas || !primaryText) return;
 
+      // A global reduced-motion rule sets a tiny transition-duration on
+      // every element. Since the initial transition-property is "all", WebView
+      // can keep returning the old interpolated paint even when inline important
+      // colors are already updated. The wizard canvas and headings do not animate.
+      root.style.setProperty('transition', 'none', 'important');
       root.style.setProperty('background-color', canvas, 'important');
       root.style.setProperty('color', primaryText, 'important');
       root.querySelectorAll<HTMLElement>('h1, h2, h3').forEach((heading) => {
+        heading.style.setProperty('transition', 'none', 'important');
         heading.style.setProperty('color', primaryText, 'important');
       });
     };
