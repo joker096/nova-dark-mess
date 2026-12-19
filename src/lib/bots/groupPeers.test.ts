@@ -3,6 +3,7 @@ import type { InstalledBot } from './runtime';
 import {
   BOT_GROUP_PEERS_KEY,
   botPeerFingerprints,
+  isBotGroupPeerActive,
   loadBotGroupPeers,
   registerBotGroupPeer,
   syncBotGroupPeers,
@@ -54,6 +55,20 @@ describe('bot group peers', () => {
 
     expect(syncBotGroupPeers('group1', ['gw_fp_0001', 'human'], bots)).toEqual(['gw_fp_0001']);
     expect(syncBotGroupPeers('group1', ['gw_fp_0001', 'gw_fp_0002'], [bot('gw')])).toEqual([]);
+  });
+
+  it('keeps a bot peer active while any group roster contains it', () => {
+    const fingerprint = 'gw_fp_0001';
+    const bots = [bot('gw', fingerprint)];
+    registerBotGroupPeer('group1', fingerprint, bots);
+    registerBotGroupPeer('group2', fingerprint, bots);
+    expect(isBotGroupPeerActive(fingerprint)).toBe(true);
+
+    unregisterBotGroupPeer('group1', fingerprint);
+    expect(isBotGroupPeerActive(fingerprint)).toBe(true);
+
+    unregisterBotGroupPeer('group2', fingerprint);
+    expect(isBotGroupPeerActive(fingerprint)).toBe(false);
   });
 
   it('never treats a local bot without a mesh identity as a peer', () => {

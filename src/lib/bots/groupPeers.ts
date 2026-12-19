@@ -38,6 +38,14 @@ export function loadBotGroupPeers(chatId: string): string[] {
     : [];
 }
 
+/** True only while an installed gateway bot is still rostered in at least one group. */
+export function isBotGroupPeerActive(fingerprint: string): boolean {
+  if (!fingerprint) return false;
+  return Object.values(readStore()).some(
+    (peers) => Array.isArray(peers) && peers.some((peer) => peer === fingerprint),
+  );
+}
+
 function persist(chatId: string, peers: string[]): string[] {
   const unique = [...new Set(peers)];
   const store = readStore();

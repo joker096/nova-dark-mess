@@ -61,6 +61,10 @@ export interface P2PManagerOptions {
   signalingUrl?: string;
   signaling?: P2PSignalingClient;
   storage?: P2PStorage;
+  /** True only for an installed gateway bot that is an active member of a group.
+   *  This is separate from direct-contact membership and is rechecked under the
+   *  shared peer lifecycle lock before each encrypted send. */
+  isPeerBotGroupMember?: (fingerprint: string) => boolean | Promise<boolean>;
   relay?: MeshRelay;
   /** Return true when the callback durably committed the message, or defer side effects until the ratchet commit succeeds. */
   onMessage?: (
@@ -137,6 +141,7 @@ export class P2PManager {
   private readonly identity: UserIdentity;
   private readonly signaling: P2PSignalingClient;
   private readonly storage?: P2PStorage;
+  private readonly isPeerBotGroupMember?: P2PManagerOptions['isPeerBotGroupMember'];
   private readonly relay?: MeshRelay;
   private readonly transportManager?: TransportManager;
   private iceServers?: RTCIceServer[];
@@ -158,6 +163,7 @@ export class P2PManager {
     this.identity = options.identity;
     this.signaling = options.signaling ?? new P2PSignalingClient({ url: options.signalingUrl });
     this.storage = options.storage;
+    this.isPeerBotGroupMember = options.isPeerBotGroupMember;
     this.relay = options.relay;
     this.transportManager = options.transportManager;
     this.iceServers = options.iceServers;
@@ -592,7 +598,11 @@ export class P2PManager {
 
     return withChatLifecycleLock(peer.fingerprint, async () => {
       assertOpen();
-      if (!(await isActive(peer.fingerprint))) {
+      const isDirectContactActive = await isActive(peer.fingerprint);
+      const isActiveBotGroupMember = this.isPeerBotGroupMember
+        ? await this.isPeerBotGroupMember(peer.fingerprint)
+        : false;
+      if (!isDirectContactActive && !isActiveBotGroupMember) {
         this.blockedPeers.add(peer.fingerprint);
         peer.removed = true;
         peer.channel?.close();

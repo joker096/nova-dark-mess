@@ -307,6 +307,7 @@ export default function App() {
         relay,
         transportManager,
         storage: p2pStorage,
+        isPeerBotGroupMember: isBotGroupPeerActive,
         iceServers: turnServers,
         icePolicy: privacyPrefs.webrtcRelayOnly ? 'relay-only' : 'direct',
         // B4: every bundle the transport accepts (including a bot's) goes
