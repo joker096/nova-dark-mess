@@ -6,8 +6,7 @@
  * therefore an operator-controlled list of Mini App hosts, configured at build
  * time with `VITE_MINI_APP_ORIGINS`. Each bot
  * gets a path under one of those origins (for example `/mini-apps/echo/`), not
- * its own host. This deployment defaults to `VITE_PUBLIC_APP_URL` (the app's
- * landing host); an operator can override it with the env variable, and an
+ * its own host. This deployment defaults to `VITE_PUBLIC_APP_URL` (the public app host); an operator can override it with the env variable, and an
  * explicitly empty value means "deny every remote Mini App".
  */
 
@@ -33,7 +32,7 @@ export function parseMiniAppOrigins(raw: string | undefined): string[] {
 }
 
 /** Deployment default: the landing host, overridable via the build env. */
-export const DEFAULT_MINI_APP_ORIGIN = (import.meta.env.VITE_PUBLIC_APP_URL as string | undefined) || 'https://mess.cvr.name';
+export const DEFAULT_MINI_APP_ORIGIN = (import.meta.env.VITE_PUBLIC_APP_URL as string | undefined) || 'https://app.130.49.175.224.nip.io';
 
 /** Origins allowed to be framed, from the build environment. */
 export const MINI_APP_ORIGINS: readonly string[] = parseMiniAppOrigins(

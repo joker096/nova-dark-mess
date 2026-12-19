@@ -36,17 +36,16 @@ export type DeepLinkTarget =
 export const DEEP_LINK_SCHEME = 'nova';
 const getPublicAppHostname = (): string => {
   try {
-    const url = (import.meta.env.VITE_PUBLIC_APP_URL as string | undefined) || 'https://mess.cvr.name';
+    const url = (import.meta.env.VITE_PUBLIC_APP_URL as string | undefined) || 'https://app.130.49.175.224.nip.io';
     return new URL(url).hostname;
   } catch {
-    return 'mess.cvr.name';
+    return 'app.130.49.175.224.nip.io';
   }
 };
 
 export const DEEP_LINK_WEB_HOST = 'nova.app';
 export const DEFAULT_APP_WEB_HOST = getPublicAppHostname();
 // The marketing host still carries universal links and handoff pages.
-const LEGACY_APP_WEB_HOST = 'mess.cvr.name';
 
 const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
 const CONTACT_INVITE_PATTERN = /^[A-Za-z0-9_-]{1,4096}$/;
@@ -126,9 +125,7 @@ export function parseDeepLink(input: string): DeepLinkTarget | null {
     parsed.protocol === 'https:' &&
     (parsed.hostname === DEEP_LINK_WEB_HOST ||
       parsed.hostname === DEFAULT_APP_WEB_HOST ||
-      parsed.hostname === `www.${DEFAULT_APP_WEB_HOST}` ||
-      parsed.hostname === LEGACY_APP_WEB_HOST ||
-      parsed.hostname === `www.${LEGACY_APP_WEB_HOST}`)
+      parsed.hostname === `www.${DEFAULT_APP_WEB_HOST}`)
   ) {
     const [type, id] = parsed.pathname.split('/').filter(Boolean);
     // https://<app>/c/<token>#<key> — guest handoff; the key stays in the
@@ -173,7 +170,7 @@ export function buildDeepLink(target: DeepLinkTarget): string {
 
 export function buildContactInviteUrl(
   code: string,
-  appBaseUrl = (import.meta.env.VITE_PUBLIC_APP_URL as string | undefined) || 'https://mess.cvr.name',
+  appBaseUrl = (import.meta.env.VITE_PUBLIC_APP_URL as string | undefined) || 'https://app.130.49.175.224.nip.io',
 ): string {
   if (!CONTACT_INVITE_PATTERN.test(code)) {
     throw new Error('Contact invite code is invalid.');

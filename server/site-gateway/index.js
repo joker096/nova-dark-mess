@@ -54,8 +54,9 @@ const __dirname = dirname(__filename);
 
 const PORT = parseInt(process.env.PORT || '8081', 10);
 const SITE_OWNER_TOKEN = (process.env.SITE_OWNER_TOKEN || '').trim();
+const PUBLIC_APP_URL = (process.env.PUBLIC_APP_URL || 'https://app.130.49.175.224.nip.io').trim().replace(new RegExp('/+$'), '');
 const CORS_ORIGINS = new Set(
-  (process.env.CORS_ORIGINS || 'http://localhost:3000,http://localhost:1420')
+  (process.env.CORS_ORIGINS || `http://localhost:3000,http://localhost:1420,${PUBLIC_APP_URL}`)
     .split(',').map((o) => o.trim().replace(/\/+$/, '')).filter(Boolean),
 );
 const POW_DIFFICULTY = parseInt(process.env.POW_DIFFICULTY || '16', 10);
@@ -66,7 +67,7 @@ const MAX_MESSAGE_BYTES = parseInt(process.env.MAX_MESSAGE_BYTES || '4096', 10);
 // OAuth 2.0 signing key (Ed25519) for ID tokens
 // ───────────────────────────────────────────────────────────────────────────
 
-const OAUTH_ISSUER = 'https://mess.cvr.name';
+const OAUTH_ISSUER = PUBLIC_APP_URL;
 const oauthKeyPair = x25519.utils.randomSecretKey();
 const oauthPublicKey = x25519.getPublicKey(oauthKeyPair);
 
@@ -1085,7 +1086,7 @@ app.post('/v1/owner/sites/:id/username', (req, res) => {
   if (existing && existing.id !== id) return json(res, 409, { ok: false, reason: 'USERNAME_TAKEN' });
 
   updateSite(id, { username, kind: siteRec.kind === 'site' ? 'profile' : siteRec.kind });
-  return json(res, 200, { ok: true, username, profile_url: 'https://mess.cvr.name/u/' + encodeURIComponent(username) });
+  return json(res, 200, { ok: true, username, profile_url: PUBLIC_APP_URL + '/u/' + encodeURIComponent(username) });
 });
 
 app.delete('/v1/owner/sites/:id/username', (req, res) => {
@@ -1110,11 +1111,11 @@ app.get('/u/:username', (req, res) => {
     res.status(404).send('Profile not found');
     return;
   }
-  const profileUrl = 'https://mess.cvr.name/u/' + encodeURIComponent(username);
+  const profileUrl = PUBLIC_APP_URL + '/u/' + encodeURIComponent(username);
   const siteName = siteRec.name || username;
   const greeting = (siteRec.settings && siteRec.settings.greeting) || 'Напишите мне';
   const desc = siteRec.settings && siteRec.settings.description ? siteRec.settings.description : 'Свяжитесь со мной через защищённый чат Mess&Anger';
-  const ogImage = 'https://mess.cvr.name/og-image.png';
+  const ogImage = PUBLIC_APP_URL + '/og-image.png';
 
   const html = `<!DOCTYPE html>
 <html lang="ru">

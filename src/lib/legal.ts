@@ -21,7 +21,7 @@ export interface LegalDocument {
   sections: LegalSection[];
 }
 
-export const LEGAL_BASE_URL = (import.meta.env.VITE_PUBLIC_APP_URL as string | undefined) || 'https://mess.cvr.name';
+export const LEGAL_BASE_URL = (import.meta.env.VITE_PUBLIC_APP_URL as string | undefined) || 'https://app.130.49.175.224.nip.io';
 
 const CONTACT_EMAIL = 'top.seo.one@gmail.com';
 
@@ -189,7 +189,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
       {
         heading: '9. Your choices',
         paragraphs: [
-          'You can use local-only features without enabling Presence, hide ads, block advertisers, delete local moderation data, and permanently abandon an identity by generating a new one. To erase the identity, chats and backups on this device, open Settings and choose Clear All Data. To request deletion of eligible server-side records, use the account deletion instructions at https://mess.cvr.name/delete-account.html. Premium removes ads.',
+          `You can use local-only features without enabling Presence, hide ads, block advertisers, delete local moderation data, and permanently abandon an identity by generating a new one. To erase the identity, chats and backups on this device, open Settings and choose Clear All Data. To request deletion of eligible server-side records, use the account deletion instructions at ${LEGAL_BASE_URL}/delete-account.html. Premium removes ads.`,
           'You can appeal a sanction once in the app and request information about the case id without providing an email address. Requests about relay metadata can be sent to the contact address below.',
         ],
       },

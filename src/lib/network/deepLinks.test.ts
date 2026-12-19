@@ -26,8 +26,8 @@ describe('parseDeepLink', () => {
     expect(link).toBe('nova://contact/eyJ2IjoxfQ');
     expect(parseDeepLink(link)).toEqual(target);
     expect(parseDeepLinkFromHash(`#${link}`)).toEqual(target);
-    expect(buildContactInviteUrl(target.code, 'https://mess.cvr.name')).toBe(
-      'https://mess.cvr.name/#nova://contact/eyJ2IjoxfQ',
+    expect(buildContactInviteUrl(target.code, 'https://app.130.49.175.224.nip.io')).toBe(
+      'https://app.130.49.175.224.nip.io/#nova://contact/eyJ2IjoxfQ',
     );
     expect(parseDeepLink('nova://contact/unsafe?relay=https://example.com')).toBeNull();
     expect(() => buildContactInviteUrl('invalid/code')).toThrow('Contact invite code is invalid.');
@@ -109,11 +109,12 @@ describe('site handoff deep links', () => {
       token: 'abcd1234efgh5678',
       key: 'keymat1234mat5678',
     });
-    expect(parseDeepLink('https://mess.cvr.name/c/abcd1234efgh5678#keymat1234mat5678')).toEqual({
+    expect(parseDeepLink('https://app.130.49.175.224.nip.io/c/abcd1234efgh5678#keymat1234mat5678')).toEqual({
       type: 'site-handoff',
       token: 'abcd1234efgh5678',
       key: 'keymat1234mat5678',
     });
+    expect(parseDeepLink('https://mess.cvr.name/c/abcd1234efgh5678#keymat1234mat5678')).toBeNull();
   });
 
   it('parses the landing-page alias nova://widget-handoff?token=#key', () => {

@@ -87,7 +87,7 @@ registration, cloud message storage and third-party push services (FCM/APNs).
 If you value ownership of your identity and your history, this is your
 messenger.
 
-Support: https://mess.cvr.name/
+Support: https://app.130.49.175.224.nip.io/
 Source of truth for the crypto stack: X25519, Ed25519, AES-256-GCM,
 Double Ratchet, X3DH — well-reviewed primitives only.
 ```
@@ -197,9 +197,9 @@ Google Play считает передачу данных с устройства
 | App category | Communication |
 | Tags | `messaging`, `privacy`, `encrypted` |
 | Contact email | (ваш email поддержки) |
-| Contact phone / website | https://mess.cvr.name/ |
-| Privacy policy URL | `https://mess.cvr.name/privacy.html` — deploy and verify before submission |
-| Account deletion URL | `https://mess.cvr.name/delete-account.html` — deploy and verify before submission |
+| Contact phone / website | https://app.130.49.175.224.nip.io/ |
+| Privacy policy URL | `https://app.130.49.175.224.nip.io/privacy.html` — deploy and verify before submission |
+| Account deletion URL | `https://app.130.49.175.224.nip.io/delete-account.html` — deploy and verify before submission |
 | Countries | по умолчанию все; исключите страны с блокировкой E2EE по вашему усмотрению |
 | Release type | Production (первый релиз можно Internal testing → закрытый тест) |
 

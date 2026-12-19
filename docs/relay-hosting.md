@@ -85,7 +85,7 @@ VITE_ANON_RELAY_FALLBACK_URLS=https://relay-b.example
 
 | Вариант | Подходит | Ограничения |
 |---|---|---|
-| Свой VPS (Hetzner, Oracle, текущий `mess.cvr.name`) | **Да, рекомендуется** | Нужно администрирование, HTTPS и автозапуск |
+| Свой VPS (Hetzner, Oracle, текущий VPS relay) | **Да, рекомендуется** | Нужно администрирование, HTTPS и автозапуск |
 | Oracle Cloud Always Free | Да, для старта | Нужна карта, регион может быть перегружен; одна VM, без масштабирования |
 | Render / Railway / Fly.io free | Только для теста | Сон, лимиты, эфемерный диск, чужие IP в логах |
 | Cloudflare Workers + Durable Objects | **Да, direct queue + signaling** | Нужны Cloudflare account/token; free tier квотный; не заменяет независимый резервный провайдер |

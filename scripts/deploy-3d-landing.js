@@ -118,7 +118,12 @@ const count = fs.readdirSync(OUT).length;
 ok(`Staged ${count} top-level entries`);
 
 // ── 3. Deploy ────────────────────────────────────────────────────────
-const remote = (process.env.LANDING_REMOTE || '/var/www/mess.cvr.name').replace(/\/+$/, '');
+const remote = (process.env.LANDING_REMOTE || '').replace(/\/+$/, '');
+const retiredHost = /(^|[.@/])(?:[a-z0-9-]+\.)*mess\.cvr\.name(?=[:/]|$)/i;
+if (deployHost && !remote) fail('Set LANDING_REMOTE explicitly before deploying to a configured host.');
+if (deployHost && (retiredHost.test(deployHost) || retiredHost.test(remote))) {
+  fail('The legacy landing host is retired. Choose an active deployment destination.');
+}
 const sshPort = process.env.LANDING_SSH_PORT || '22';
 const sshKey = (process.env.LANDING_SSH_KEY || '').trim();
 

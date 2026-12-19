@@ -41,7 +41,7 @@ Cloudflare Worker не засыпает как бесплатный PaaS: Durabl
 NODE_ENV=production
 PORT=8080
 TRUST_PROXY=1
-CORS_ORIGINS=https://mess.cvr.name,tauri://localhost,http://tauri.localhost,https://tauri.localhost
+CORS_ORIGINS=https://app.130.49.175.224.nip.io,tauri://localhost,http://tauri.localhost,https://tauri.localhost
 ANON_STATE_DB_PATH=/data/anon-state.sqlite
 ```
 
@@ -53,7 +53,7 @@ ANON_STATE_DB_PATH=/data/anon-state.sqlite
 нужны только для proxy/push; для обычного relay их можно не задавать.
 
 6. Выдать сервису HTTPS-домен (Northflank даёт свой поддомен; можно
-   привязать `relay-b.mess.cvr.name`).
+   привязать `relay-b.example.net`).
 7. Проверить:
 
 ```bash
@@ -111,7 +111,7 @@ relay-b.example.com {
 Если недоступен только сайт/лендинг, а VDS жив, поможет разделение:
 
 - `server.js` — отдельный systemd-сервис;
-- relay — на отдельном поддомене, например `relay.mess.cvr.name`;
+- relay — на отдельном поддомене, например `relay.example.net`;
 - лендинг и его деплой не должны перезапускать relay.
 
 Это не спасёт при падении всего VDS, но убирает самый частый сценарий:

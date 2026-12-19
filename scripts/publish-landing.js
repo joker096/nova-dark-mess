@@ -176,7 +176,12 @@ ok(`Staged ${count} top-level entries`);
 // `package.json` is deliberately not uploaded: production keeps its own
 // manifest (type: module, its own name) and a root-owned node_modules, so
 // shipping the bundle manifest would rename the pm2 app and reinstall deps.
-const remote = (process.env.LANDING_REMOTE || '/var/www/mess.cvr.name').replace(/\/+$/, '');
+const remote = (process.env.LANDING_REMOTE || '').replace(/\/+$/, '');
+const retiredHost = /(^|[.@/])(?:[a-z0-9-]+\.)*mess\.cvr\.name(?=[:/]|$)/i;
+if (deployHost && !remote) fail('Set LANDING_REMOTE explicitly before deploying to a configured host.');
+if (deployHost && (retiredHost.test(deployHost) || retiredHost.test(remote))) {
+  fail('The legacy landing host is retired. Choose an active deployment destination.');
+}
 const sshPort = process.env.LANDING_SSH_PORT || '22';
 const pm2App = process.env.LANDING_PM2_APP || 'mess-api';
 const pm2User = process.env.LANDING_PM2_USER || 'user0';

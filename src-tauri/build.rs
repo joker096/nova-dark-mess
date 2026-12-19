@@ -14,7 +14,7 @@
 //       Where-Object { $_ -match '^https?://[^/@?#]+$' }) -join ' '
 //   npx tauri build
 //
-// The config already pins the deployment default `https://mess.cvr.name`
+// The config already pins the deployment default `https://app.130.49.175.224.nip.io`
 // beside the placeholder. The env list adds more origins; an invalid list
 // leaves only the default, `'self'` and `blob:`. `miniAppOrigins.ts` enforces
 // the same allowlist at runtime.

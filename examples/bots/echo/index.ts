@@ -19,7 +19,7 @@ const echoBot: BotModule = {
           void ctx.sendMessage(update.payload.chat.id, 'Press a button — I will echo it back.', {
             keyboard: [
               [{ text: 'Ping', callback_data: 'echo:ping' }],
-              [{ text: 'Nova docs', url: 'https://mess.cvr.name/' }],
+              [{ text: 'Nova docs', url: 'https://app.130.49.175.224.nip.io/' }],
             ],
           });
         } else {

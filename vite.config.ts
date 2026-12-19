@@ -67,7 +67,7 @@ function cspPlugin(prodCsp: string, devCsp: string): Plugin {
 
 export default defineConfig(({ mode, command }) => {
   const env = loadEnv(mode, process.cwd(), '');
-  const frameOrigins = miniAppFrameOrigins(env.VITE_MINI_APP_ORIGINS ?? 'https://mess.cvr.name')
+  const frameOrigins = miniAppFrameOrigins(env.VITE_MINI_APP_ORIGINS ?? 'https://app.130.49.175.224.nip.io')
     .map((origin) => ` ${origin}`)
     .join('');
   const sharedCsp = buildCsp(frameOrigins);
