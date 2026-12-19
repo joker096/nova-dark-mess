@@ -154,12 +154,12 @@ html[data-theme="light"] {
 :root,
 [data-preset="crimson"] {
   --nova-accent: #A81B33;
-  --nova-accent-bright: #C62842;
+  --nova-accent-bright: #E45B6A;
   --nova-accent-deep: #680E1E;
   --nova-accent-soft: color-mix(in srgb, #A81B33 16%, transparent);
   --nova-bubble-out-bg: linear-gradient(155deg, #6E1324 0%, #440B16 100%);
   --nova-bubble-out-edge: #C62842;
-  --nova-focus-ring: color-mix(in srgb, #C62842 58%, transparent);
+  --nova-focus-ring: color-mix(in srgb, #E45B6A 78%, transparent);
 }
 
 html[data-theme="light"][data-preset="crimson"],
@@ -174,32 +174,34 @@ html[data-theme="light"]:not([data-preset]) {
 /* Sapphire. */
 html[data-preset="sapphire"] {
   --nova-accent: #2C5EA8;
-  --nova-accent-bright: #3F76C7;
+  --nova-accent-bright: #5D91D8;
   --nova-accent-deep: #183663;
   --nova-accent-soft: color-mix(in srgb, #2C5EA8 17%, transparent);
   --nova-bubble-out-bg: linear-gradient(155deg, #1E3E70 0%, #122647 100%);
   --nova-bubble-out-edge: #4B83D4;
-  --nova-focus-ring: color-mix(in srgb, #3F76C7 58%, transparent);
+  --nova-focus-ring: color-mix(in srgb, #5D91D8 78%, transparent);
 }
 html[data-theme="light"][data-preset="sapphire"] {
   --nova-accent: #234F91;
-  --nova-accent-bright: #2F63B0;
+  --nova-accent-bright: #28589B;
+  --nova-focus-ring: color-mix(in srgb, #28589B 78%, transparent);
   --nova-bubble-out-bg: linear-gradient(155deg, #27569C 0%, #193A6E 100%);
 }
 
 /* Amethyst. */
 html[data-preset="amethyst"] {
   --nova-accent: #7A4BB8;
-  --nova-accent-bright: #9565D4;
+  --nova-accent-bright: #A67AE0;
   --nova-accent-deep: #482973;
   --nova-accent-soft: color-mix(in srgb, #7A4BB8 17%, transparent);
   --nova-bubble-out-bg: linear-gradient(155deg, #4B2C78 0%, #2D194A 100%);
   --nova-bubble-out-edge: #9A6CD9;
-  --nova-focus-ring: color-mix(in srgb, #9565D4 58%, transparent);
+  --nova-focus-ring: color-mix(in srgb, #A67AE0 78%, transparent);
 }
 html[data-theme="light"][data-preset="amethyst"] {
   --nova-accent: #683CA3;
-  --nova-accent-bright: #7D4EC0;
+  --nova-accent-bright: #663B98;
+  --nova-focus-ring: color-mix(in srgb, #663B98 78%, transparent);
   --nova-bubble-out-bg: linear-gradient(155deg, #7042AD 0%, #4C2A7A 100%);
 }
 
@@ -211,11 +213,12 @@ html[data-preset="emerald"] {
   --nova-accent-soft: color-mix(in srgb, #1E825E 17%, transparent);
   --nova-bubble-out-bg: linear-gradient(155deg, #165941 0%, #0D3828 100%);
   --nova-bubble-out-edge: #32B384;
-  --nova-focus-ring: color-mix(in srgb, #2BA075 58%, transparent);
+  --nova-focus-ring: color-mix(in srgb, #2BA075 78%, transparent);
 }
 html[data-theme="light"][data-preset="emerald"] {
   --nova-accent: #176E4E;
-  --nova-accent-bright: #218A63;
+  --nova-accent-bright: #176B4C;
+  --nova-focus-ring: color-mix(in srgb, #176B4C 78%, transparent);
   --nova-bubble-out-bg: linear-gradient(155deg, #1B7A57 0%, #11523A 100%);
 }
 
