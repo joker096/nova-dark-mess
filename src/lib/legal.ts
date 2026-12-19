@@ -32,7 +32,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
     updated: 'December 19, 2026',
     url: `${LEGAL_BASE_URL}/terms.html`,
     summary:
-      'Mess&Anger is a free, end-to-end encrypted peer-to-peer messenger. You hold your own keys. Public channels may show clearly labelled first-party ads; private chats are never scanned or advertised in.',
+      'Mess&Anger is a free, end-to-end encrypted peer-to-peer messenger. You hold your own keys. Public channels may show clearly labelled local demo sponsored cards; new paid subscriptions and gifts are disabled, and private chats are never scanned or advertised in.',
     sections: [
       {
         heading: '1. What the service is',
