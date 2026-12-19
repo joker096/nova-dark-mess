@@ -24,7 +24,8 @@ describe('BotGateway', () => {
 
   it('exposes its fingerprint and prekey bundle', async () => {
     const identity = await createAnonymousIdentity();
-    const gateway = new BotGateway({ identity });
+    const bus = createSignalingBus();
+    const gateway = new BotGateway({ identity, signaling: bus.clientFor(identity.fingerprint) });
     gateways.push(gateway);
     await gateway.initialize();
 
@@ -152,7 +153,8 @@ describe('BotGateway', () => {
 
   it('closes cleanly', async () => {
     const identity = await createAnonymousIdentity();
-    const gateway = new BotGateway({ identity });
+    const bus = createSignalingBus();
+    const gateway = new BotGateway({ identity, signaling: bus.clientFor(identity.fingerprint) });
     await gateway.initialize();
     expect(() => gateway.close()).not.toThrow();
   });

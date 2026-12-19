@@ -360,9 +360,12 @@ export class BotSession {
    */
   public setMessageSink(sink: MessageSink): void {
     this.sink = sink;
-    // Re-create runtimes with the new sink and re-register their handlers.
-    this.runtimes = this.buildRuntimes();
-    void this.loadRuntimes();
+    // Keep existing runtimes and their registered handlers alive. Rebuilding
+    // starts asynchronous imports; even with queued delivery, avoiding that
+    // extra lifecycle race keeps the first message deterministic.
+    for (const runtime of this.runtimes.values()) {
+      runtime.setMessageSink(sink);
+    }
   }
 
   /** Install a bot with explicit per-permission consent (Phase B3). */
