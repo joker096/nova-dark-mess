@@ -3903,11 +3903,10 @@ const longPressTimerRef = useRef<number | null>(null);
   /** Send /start <payload> once when arriving from a nova://bot/<id>?start=… link. */
   useEffect(() => {
     if (!pendingBotStart || pendingBotStart.chatId !== chatId) return;
-    if (!pendingBotStart.payload) {
-      void onBotStartSent?.();
-      return;
-    }
-    const cmd = `/start ${pendingBotStart.payload.trim()}`;
+    const payload = pendingBotStart.payload.trim();
+    // An empty payload still represents an explicit /start from the bot
+    // directory; only omit the argument, never the command itself.
+    const cmd = payload ? `/start ${payload}` : '/start';
     handleSendMessage(cmd);
     setInputText('');
     void onBotStartSent?.();
