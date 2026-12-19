@@ -7,6 +7,8 @@ describe('Mini App origin allowlist', () => {
     expect(normalizeMiniAppOrigin('http://localhost:5173')).toBe('http://localhost:5173');
     expect(normalizeMiniAppOrigin('javascript:alert(1)')).toBeNull();
     expect(normalizeMiniAppOrigin('https://user:pass@apps.example.com')).toBeNull();
+    expect(normalizeMiniAppOrigin('https://mess.cvr.name/mini-apps/echo/')).toBeNull();
+    expect(normalizeMiniAppOrigin('https://widget.mess.cvr.name')).toBeNull();
     expect(normalizeMiniAppOrigin('not a url')).toBeNull();
   });
 

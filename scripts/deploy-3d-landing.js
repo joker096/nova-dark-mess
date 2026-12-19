@@ -138,7 +138,7 @@ const verifyCmd = sshCmd(`test -f "${remote}/landing/index.html" && test -f "${r
 
 if (!deployFlag) {
   console.log('\nBundle ready. To deploy manually:');
-  console.log(`  scp -r ${q(path.join(OUT, 'landing'))} <user@host>:${remote}/`);
+  console.log(`  scp -r ${q(path.join(OUT, 'landing'))} <user@host>:<remote-path>/`);
   console.log('\nOr run: node scripts/deploy-3d-landing.js --deploy <user@host>');
 } else if (!deployHost) {
   fail('--deploy requires a host argument (user@host) or LANDING_HOST env');

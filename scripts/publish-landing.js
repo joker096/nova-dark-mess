@@ -50,6 +50,10 @@ if (dryRun && !staticOnly) {
   console.error('✗ --dry-run is supported only with --static-only');
   process.exit(1);
 }
+if (staticOnly && !deployHost) {
+  console.error('✗ --static-only requires LANDING_HOST to be set explicitly.');
+  process.exit(1);
+}
 const tempStageRoot = staticOnly
   ? fs.mkdtempSync(path.join(os.tmpdir(), 'mess-anger-landing-'))
   : null;
@@ -225,8 +229,8 @@ if (staticOnly) {
   }
 } else if (!deployFlag) {
   console.log('\nBundle ready. To deploy manually:');
-  console.log(`  scp -r ${q(path.join(OUT, 'landing'))} <user@host>:${remote}/`);
-  console.log(`  scp ${q(path.join(OUT, 'server.js'))} <user@host>:${remote}/`);
+  console.log(`  scp -r ${q(path.join(OUT, 'landing'))} <user@host>:<remote-path>/`);
+  console.log(`  scp ${q(path.join(OUT, 'server.js'))} <user@host>:<remote-path>/`);
   console.log(`  ssh <user@host> "runuser -u ${pm2User} -- pm2 restart ${pm2App} --update-env"`);
   console.log('\nOr run: node scripts/publish-landing.js --deploy <user@host>');
 } else if (!deployHost) {
