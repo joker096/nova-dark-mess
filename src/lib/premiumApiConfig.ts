@@ -5,6 +5,12 @@ import { isRetiredRelayUrl } from './network/relayEndpointPolicy';
  * Only absolute HTTP(S) origins are accepted; credentials, paths and retired
  * mess.cvr.name hosts are rejected so a stale setting cannot redirect clients.
  */
+const NON_API_APP_SHELL_HOSTS = new Set(['app.130.49.175.224.nip.io']);
+
+function isAppShellOrigin(url: URL): boolean {
+  return NON_API_APP_SHELL_HOSTS.has(url.hostname.toLowerCase());
+}
+
 export function apiBasesFromConfig(
   primary: string | null | undefined,
   fallbacks: string | null | undefined,
@@ -24,7 +30,8 @@ export function apiBasesFromConfig(
         (url.pathname !== '' && url.pathname !== '/') ||
         url.search ||
         url.hash ||
-        isRetiredRelayUrl(url.toString())
+        isRetiredRelayUrl(url.toString()) ||
+        isAppShellOrigin(url)
       ) {
         continue;
       }
