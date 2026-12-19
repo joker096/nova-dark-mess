@@ -1401,6 +1401,11 @@ async function main() {
         };
       })()`,
     );
+    // CSS custom properties may legally use shorthand hex (for example #fff).
+    // Compare equivalent colors, not the author's preferred hex spelling.
+    for (const key of ['wallpaperCanvas', 'wallpaperSurface', 'wallpaperRaised']) {
+      if (channelLightTheme?.[key]) channelLightTheme[key] = normalizeThemeColor(channelLightTheme[key]);
+    }
     log(`Channels screen Light-theme computed styles: ${JSON.stringify(channelLightTheme)}`);
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-channel-light.png', 'Channels screen in Light warm-ivory theme');
     if (
