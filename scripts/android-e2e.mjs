@@ -1322,12 +1322,30 @@ async function main() {
         const rootCanvas = rootStyle.getPropertyValue('--nova-canvas').trim().toLowerCase();
         const rootText = rootStyle.color;
         const preserve = root.getAttribute('data-theme-preserve');
+        const wallpaper = root.querySelector('[data-theme-wallpaper]');
+        const wallpaperStyle = wallpaper instanceof HTMLElement ? getComputedStyle(wallpaper) : null;
+        const wallpaperRect = wallpaper?.getBoundingClientRect();
+        const wallpaperVisible = Boolean(
+          wallpaper instanceof HTMLElement &&
+          wallpaperRect &&
+          wallpaperRect.width > 0 &&
+          wallpaperRect.height > 0 &&
+          wallpaperStyle?.visibility !== 'hidden' &&
+          Number(wallpaperStyle?.opacity ?? 0) > 0
+        );
+        const emptyState = root.querySelector('[data-testid="channel-no-channels"]');
+        const visibleText = Array.from(emptyState?.querySelectorAll('p') ?? []);
+        const titleText = visibleText[0] instanceof HTMLElement ? getComputedStyle(visibleText[0]).color : null;
+        const subtitleText = visibleText[1] instanceof HTMLElement ? getComputedStyle(visibleText[1]).color : null;
+        const createButton = root.querySelector('[data-testid="channel-create-first-button"]');
+        const createButtonStyle = createButton instanceof HTMLElement ? getComputedStyle(createButton) : null;
         const ancestry = [];
         let ancestor = root;
         while (ancestor && ancestry.length < 6) {
           const computed = getComputedStyle(ancestor);
           ancestry.push({
             tag: ancestor.tagName,
+            id: ancestor.id,
             testId: ancestor.getAttribute('data-testid'),
             theme: ancestor.getAttribute('data-theme'),
             preserve: ancestor.getAttribute('data-theme-preserve'),
@@ -1335,6 +1353,8 @@ async function main() {
             inlineStyle: ancestor.getAttribute('style'),
             canvas: computed.getPropertyValue('--nova-canvas').trim(),
             primaryText: computed.getPropertyValue('--nova-text-primary').trim(),
+            legacyCanvas: computed.getPropertyValue('--bg-app').trim(),
+            legacyText: computed.getPropertyValue('--text-primary').trim(),
             background: computed.backgroundColor,
             color: computed.color,
           });
@@ -1358,6 +1378,15 @@ async function main() {
           rootInlineBackgroundColorPriority: root.style.getPropertyPriority('background-color'),
           rootInlineColor: root.style.getPropertyValue('color'),
           rootInlineColorPriority: root.style.getPropertyPriority('color'),
+          wallpaperVisible,
+          wallpaperBackground: wallpaperStyle?.backgroundImage ?? null,
+          wallpaperCanvas: wallpaperStyle?.getPropertyValue('--nova-canvas').trim().toLowerCase() ?? null,
+          wallpaperSurface: wallpaperStyle?.getPropertyValue('--nova-surface').trim().toLowerCase() ?? null,
+          wallpaperRaised: wallpaperStyle?.getPropertyValue('--nova-surface-raised').trim().toLowerCase() ?? null,
+          titleText,
+          subtitleText,
+          createButtonBackground: createButtonStyle?.backgroundColor ?? null,
+          createButtonText: createButtonStyle?.color ?? null,
           ancestry,
         };
       })()`,
@@ -1374,11 +1403,20 @@ async function main() {
       channelLightTheme?.probeText !== 'rgb(28, 25, 23)' ||
       channelLightTheme?.rootBackground !== 'rgb(250, 250, 249)' ||
       channelLightTheme?.rootCanvas !== '#fafaf9' ||
-      channelLightTheme?.rootText !== 'rgb(28, 25, 23)'
+      channelLightTheme?.rootText !== 'rgb(28, 25, 23)' ||
+      channelLightTheme?.wallpaperVisible !== true ||
+      !String(channelLightTheme?.wallpaperBackground ?? '').includes('linear-gradient') ||
+      channelLightTheme?.wallpaperCanvas !== '#fafaf9' ||
+      channelLightTheme?.wallpaperSurface !== '#ffffff' ||
+      channelLightTheme?.wallpaperRaised !== '#f5f5f4' ||
+      channelLightTheme?.titleText !== 'rgb(28, 25, 23)' ||
+      channelLightTheme?.subtitleText !== 'rgb(120, 113, 108)' ||
+      channelLightTheme?.createButtonBackground !== 'rgb(159, 18, 57)' ||
+      channelLightTheme?.createButtonText !== 'rgb(255, 255, 255)'
     ) {
-      fail(`Channels screen did not repaint its root canvas and dark utility surfaces in Light mode: ${JSON.stringify(channelLightTheme)}`);
+      fail(`Channels visible Light-theme canvas, content and action colors failed: ${JSON.stringify(channelLightTheme)}`);
     }
-    log(`Channels screen Light-theme utility remapping verified: ${JSON.stringify(channelLightTheme)}`);
+    log(`Channels visible Light-theme wallpaper, text, CTA and utility remapping verified: ${JSON.stringify(channelLightTheme)}`);
 
     // Return the fresh-install test session to its default Dark appearance.
     await cdpEvaluate(

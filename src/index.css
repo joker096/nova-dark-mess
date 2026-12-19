@@ -2446,27 +2446,4 @@ html[data-theme='dark'] body .nova-onboarding-wizard {
 }
 
 
-/* Bind both ChannelScreen roots to the document theme with app-shell
-   specificity. The screen can sit below legacy layout wrappers whose inherited
-   colors otherwise keep the root canvas and primary ink pinned to Dark. */
-html[data-theme='light'] #root [data-testid='channel-screen'] {
-  --nova-canvas: #fafaf9;
-  --nova-text-primary: #1c1917;
-  --nova-text-secondary: #57534e;
-  --nova-text-muted: #78716c;
-  background: #fafaf9 !important;
-  background-color: #fafaf9 !important;
-  background-image: none !important;
-  color: #1c1917 !important;
-}
 
-html[data-theme='dark'] #root [data-testid='channel-screen'] {
-  --nova-canvas: #0c0a09;
-  --nova-text-primary: #f5f5f4;
-  --nova-text-secondary: #d6d3d1;
-  --nova-text-muted: #a8a29e;
-  background: #0c0a09 !important;
-  background-color: #0c0a09 !important;
-  background-image: none !important;
-  color: #f5f5f4 !important;
-}

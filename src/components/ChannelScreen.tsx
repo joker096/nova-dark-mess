@@ -960,7 +960,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
   if (!hasChannel) {
     return (
-      <div data-testid="channel-screen" className="relative flex h-full flex-col overflow-hidden bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] select-none">
+      <div data-testid="channel-screen" className="relative flex h-full flex-col overflow-hidden bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] select-none" style={{ backgroundColor: 'var(--nova-canvas)', color: 'var(--nova-text-primary)' }}>
         <button
           type="button"
           onClick={onBack}
@@ -1005,7 +1005,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
   }).format(channel.subscribers);
 
   return (
-    <div data-testid="channel-screen" className="relative flex h-full flex-col overflow-hidden bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] select-none">
+    <div data-testid="channel-screen" className="relative flex h-full flex-col overflow-hidden bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] select-none" style={{ backgroundColor: 'var(--nova-canvas)', color: 'var(--nova-text-primary)' }}>
       {/* Floating Header Card with Date Scrubber */}
       <div className="relative z-20 shrink-0 p-3">
           <div
