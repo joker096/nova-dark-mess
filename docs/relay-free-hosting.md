@@ -145,3 +145,26 @@ relay-b.example.com {
 
 Пункты 4–6 требуют реального второго хоста; без него проверяется только
 создание и опрос standby на тестовых транспортах.
+
+
+## Автоматическая live-проверка
+
+Workflow **Relay live verification** запускается для PR, затрагивающих relay,
+сетевую конфигурацию или сам probe. Он без deployment и без очередей данных
+проверяет на каждом настроенном хосте:
+
+1. `GET /api/health` и JSON-ответ `ok: true`.
+2. CORS preflight с точным app-origin
+   `https://app.130.49.175.224.nip.io` для `POST /api/anon/queues`.
+3. Две временные Ed25519-идентичности, регистрацию по WSS
+   `/api/signaling` и доставку подписанного offer от одного peer другому.
+4. Совпадение хостов HTTPS queue/API и WSS signaling, отсутствие retired-домена.
+
+Проверка не создаёт inbox, не сохраняет сообщения и не использует личные
+идентичности. Результат относится только к моменту запуска workflow; успешный
+health check сам по себе не доказывает доступность WebRTC media/TURN.
+
+Для ручного запуска используйте **Actions → Relay live verification → Run
+workflow**. Если preflight возвращает `403 ORIGIN_NOT_ALLOWED`, добавьте
+канонический app-origin в `CORS_ORIGINS` конкретного relay-сервиса и
+перезапустите его отдельно; workflow не меняет серверное окружение.

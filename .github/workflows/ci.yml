@@ -70,8 +70,8 @@ jobs:
       - name: Generate and audit all platform icons
         run: npm run icons:generate && npm run check:android-icons
 
-      - name: Build and sync Android WebView assets
-        run: npm run build && node scripts/sync-android-assets.mjs
+      - name: Build and verify web assets, then sync Android WebView
+        run: npm run build && node scripts/check-assetlinks-build.mjs && node scripts/sync-android-assets.mjs
 
       - name: Check per-locale bundle budget
         run: npm run check:locale-chunks

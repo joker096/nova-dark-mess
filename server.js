@@ -282,7 +282,7 @@ function requireAdmin(req, res, next) {
 // by default, so this file needs an explicit route.
 app.get('/.well-known/assetlinks.json', (_req, res) => {
   res.type('application/json');
-  res.sendFile(path.join(__dirname, 'landing', '.well-known', 'assetlinks.json'));
+  res.sendFile(path.join(__dirname, 'public', '.well-known', 'assetlinks.json'));
 });
 
 // Serve the landing (static promo) at the site root.
