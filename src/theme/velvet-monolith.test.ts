@@ -38,23 +38,32 @@ function parseTransparentColorMix(value: string): { color: string; opacity: numb
 }
 
 function compositeHex(foreground: string, background: string, opacity: number): string {
-  const fg = parseHex(foreground);
-  const bg = parseHex(background);
-  const channels = fg.map((channel, index) => Math.round(channel * opacity + bg[index] * (1 - opacity)));
-  return `#${channels.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;
+  const [fr, fg, fb] = parseHex(foreground);
+  const [br, bg, bb] = parseHex(background);
+  const channels = [
+    Math.round(fr * opacity + br * (1 - opacity)),
+    Math.round(fg * opacity + bg * (1 - opacity)),
+    Math.round(fb * opacity + bb * (1 - opacity)),
+  ];
+  return \`#\${channels.map((channel) => channel.toString(16).padStart(2, '0')).join('')}\`;
+}
+
+function linearize(channel: number): number {
+  const srgb = channel / 255;
+  return srgb <= 0.04045 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
 }
 
 function relativeLuminance(color: string): number {
-  const channels = parseHex(color).map((channel) => {
-    const srgb = channel / 255;
-    return srgb <= 0.04045 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+  const [red, green, blue] = parseHex(color);
+  return 0.2126 * linearize(red) + 0.7152 * linearize(green) + 0.0722 * linearize(blue);
 }
 
 function contrastRatio(first: string, second: string): number {
-  const luminances = [relativeLuminance(first), relativeLuminance(second)].sort((a, b) => b - a);
-  return (luminances[0] + 0.05) / (luminances[1] + 0.05);
+  const firstLuminance = relativeLuminance(first);
+  const secondLuminance = relativeLuminance(second);
+  const lighter = Math.max(firstLuminance, secondLuminance);
+  const darker = Math.min(firstLuminance, secondLuminance);
+  return (lighter + 0.05) / (darker + 0.05);
 }
 
 const presetRules = [
