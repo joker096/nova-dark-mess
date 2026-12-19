@@ -1,3 +1,5 @@
+import { DurableObject } from "cloudflare:workers";
+
 interface Env {
   SIGNAL_HUB: {
     idFromName(name: string): unknown;
@@ -113,11 +115,12 @@ function safeClose(socket: WebSocket, code: number, reason: string): void {
   }
 }
 
-export class SignalHub {
+export class SignalHub extends DurableObject<Env> {
   private readonly ctx: SignalHubState;
 
-  constructor(ctx: SignalHubState, _env: Env) {
-    this.ctx = ctx;
+  constructor(ctx: any, env: Env) {
+    super(ctx, env);
+    this.ctx = ctx as SignalHubState;
   }
 
   async fetch(request: Request): Promise<Response> {
