@@ -125,6 +125,7 @@ jobs:
           VITE_SIGNALING_FALLBACK_URLS: ${{ vars.VITE_SIGNALING_FALLBACK_URLS }}
           VITE_NOVA_API_URL: ${{ vars.VITE_NOVA_API_URL }}
           VITE_NOVA_API_FALLBACK_URLS: ${{ vars.VITE_NOVA_API_FALLBACK_URLS }}
+          VITE_MINI_APP_ORIGINS: ${{ vars.VITE_MINI_APP_ORIGINS }}
         run: .\scripts\resolve-network-endpoints.ps1
 
       - name: Verify anonymous queue relay failover endpoints
