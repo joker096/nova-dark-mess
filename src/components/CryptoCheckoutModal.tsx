@@ -6,7 +6,7 @@ import {
   Lock,
   Clock,
 } from 'lucide-react';
-import { createPremiumCheckout, activatePremiumLicense, MIN_SUBSCRIPTION_COST } from '../lib/premium';
+import { arePremiumPurchasesEnabled, createPremiumCheckout, activatePremiumLicense, MIN_SUBSCRIPTION_COST } from '../lib/premium';
 import { NovaButton } from '../lib/ui';
 import { useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
@@ -64,7 +64,7 @@ export const CryptoCheckoutModal: React.FC<CryptoCheckoutModalProps> = ({
     }
   };
 
-  if (!isOpen) return null;
+  if (!isOpen || !arePremiumPurchasesEnabled()) return null;
 
   return (
     <div
