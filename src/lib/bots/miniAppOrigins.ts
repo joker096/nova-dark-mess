@@ -1,5 +1,4 @@
 import { isRetiredRelayUrl } from '../network/relayEndpointPolicy';
-import { resolvePublicAppUrl } from '../network/publicAppUrl';
 
 /**
  * Mini App origin allowlist (Phase B7).
@@ -35,8 +34,8 @@ export function parseMiniAppOrigins(raw: string | undefined): string[] {
   return [...new Set(origins)];
 }
 
-/** Deployment default: the landing host, overridable via the build env. */
-export const DEFAULT_MINI_APP_ORIGIN = resolvePublicAppUrl(import.meta.env.VITE_PUBLIC_APP_URL as string | undefined);
+/** No remote Mini App host is enabled until a dedicated origin serves its bundles. */
+export const DEFAULT_MINI_APP_ORIGIN = '';
 
 /** Origins allowed to be framed, from the build environment. */
 export const MINI_APP_ORIGINS: readonly string[] = parseMiniAppOrigins(
