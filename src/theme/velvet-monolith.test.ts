@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const css = readFileSync(resolve(process.cwd(), 'src/theme/velvet-monolith.css'), 'utf8');
+const legacyTokens = readFileSync(resolve(process.cwd(), 'src/theme/tokens.css'), 'utf8');
 const main = readFileSync(resolve(process.cwd(), 'src/main.tsx'), 'utf8');
 
 describe('Velvet Monolith canonical design tokens', () => {
@@ -20,6 +21,30 @@ describe('Velvet Monolith canonical design tokens', () => {
     }
     expect(css).toContain('--nova-bubble-out-bg');
     expect(css).toContain('--nova-focus-ring');
+  });
+
+  it('defines outgoing chat gradients for all four presets in the canonical sheet for both themes', () => {
+    for (const value of [
+      '--chat-theme-default-from: #6E1324;',
+      '--chat-theme-default-to: #440B16;',
+      '--chat-theme-sapphire-from: #1E3E70;',
+      '--chat-theme-sapphire-to: #122647;',
+      '--chat-theme-amethyst-from: #4B2C78;',
+      '--chat-theme-amethyst-to: #2D194A;',
+      '--chat-theme-emerald-from: #165941;',
+      '--chat-theme-emerald-to: #0D3828;',
+      '--chat-theme-default-from: #98182E;',
+      '--chat-theme-default-to: #6B0E1E;',
+      '--chat-theme-sapphire-from: #27569C;',
+      '--chat-theme-sapphire-to: #193A6E;',
+      '--chat-theme-amethyst-from: #7042AD;',
+      '--chat-theme-amethyst-to: #4C2A7A;',
+      '--chat-theme-emerald-from: #1B7A57;',
+      '--chat-theme-emerald-to: #11523A;',
+    ]) {
+      expect(css).toContain(value);
+    }
+    expect(legacyTokens).not.toContain('--chat-theme-');
   });
 
   it('keeps relay amber independent from the P2P accent', () => {
