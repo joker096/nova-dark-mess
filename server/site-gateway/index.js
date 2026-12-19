@@ -54,10 +54,29 @@ const __dirname = dirname(__filename);
 
 const PORT = parseInt(process.env.PORT || '8081', 10);
 const SITE_OWNER_TOKEN = (process.env.SITE_OWNER_TOKEN || '').trim();
-const PUBLIC_APP_URL = (process.env.PUBLIC_APP_URL || 'https://app.130.49.175.224.nip.io').trim().replace(new RegExp('/+$'), '');
+const DEFAULT_PUBLIC_APP_URL = 'https://app.130.49.175.224.nip.io';
+function isRetiredAppOrigin(value) {
+  try {
+    const hostname = new URL(value).hostname.toLowerCase();
+    return hostname === 'mess.cvr.name' || hostname.endsWith('.mess.cvr.name');
+  } catch {
+    return false;
+  }
+}
+const PUBLIC_APP_URL = (() => {
+  const candidate = (process.env.PUBLIC_APP_URL || DEFAULT_PUBLIC_APP_URL).trim();
+  try {
+    const url = new URL(candidate);
+    const localHttp = url.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+    if (isRetiredAppOrigin(candidate) || (url.protocol !== 'https:' && !localHttp)) return DEFAULT_PUBLIC_APP_URL;
+    return url.origin;
+  } catch {
+    return DEFAULT_PUBLIC_APP_URL;
+  }
+})();
 const CORS_ORIGINS = new Set(
   (process.env.CORS_ORIGINS || `http://localhost:3000,http://localhost:1420,${PUBLIC_APP_URL}`)
-    .split(',').map((o) => o.trim().replace(/\/+$/, '')).filter(Boolean),
+    .split(',').map((o) => o.trim().replace(/\/+$/, '')).filter((o) => Boolean(o) && !isRetiredAppOrigin(o)),
 );
 const POW_DIFFICULTY = parseInt(process.env.POW_DIFFICULTY || '16', 10);
 const MESSAGE_RETENTION_MS = parseInt(process.env.MESSAGE_RETENTION_DAYS || '30', 10) * 24 * 60 * 60 * 1000;

@@ -1,3 +1,6 @@
+import { isRetiredRelayUrl } from '../network/relayEndpointPolicy';
+import { resolvePublicAppUrl } from '../network/publicAppUrl';
+
 /**
  * Mini App origin allowlist (Phase B7).
  *
@@ -13,6 +16,7 @@
 /** Normalize a configured origin; returns null for anything but http(s). */
 export function normalizeMiniAppOrigin(value: string): string | null {
   try {
+    if (isRetiredRelayUrl(value)) return null;
     const url = new URL(value.trim());
     if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
     if (url.username || url.password) return null;
@@ -32,7 +36,7 @@ export function parseMiniAppOrigins(raw: string | undefined): string[] {
 }
 
 /** Deployment default: the landing host, overridable via the build env. */
-export const DEFAULT_MINI_APP_ORIGIN = (import.meta.env.VITE_PUBLIC_APP_URL as string | undefined) || 'https://app.130.49.175.224.nip.io';
+export const DEFAULT_MINI_APP_ORIGIN = resolvePublicAppUrl(import.meta.env.VITE_PUBLIC_APP_URL as string | undefined);
 
 /** Origins allowed to be framed, from the build environment. */
 export const MINI_APP_ORIGINS: readonly string[] = parseMiniAppOrigins(

@@ -66,6 +66,7 @@ import {
 import { DummyTrafficScheduler } from '../lib/anon/jitter';
 import { planRelayEndpoints, relayEndpointsFromEnv } from '../lib/anon/relayEndpoints';
 import { isRetiredRelayUrl } from '../lib/network/relayEndpointPolicy';
+import { resolvePublicAppUrl } from '../lib/network/publicAppUrl';
 import {
   coverTrafficIntervalMs,
   loadPrivacyPrefs,
@@ -78,7 +79,7 @@ import {
 const STORAGE_KEY = 'anon_messenger_state_v1';
 const FAILURES_KEY = 'anon_relay_failures_v1';
 const MAX_STORED_MESSAGES = 500;
-const DEFAULT_PUBLIC_APP_URL = (import.meta.env.VITE_PUBLIC_APP_URL as string | undefined) || 'https://app.130.49.175.224.nip.io';
+const DEFAULT_PUBLIC_APP_URL = resolvePublicAppUrl(import.meta.env.VITE_PUBLIC_APP_URL as string | undefined);
 /**
  * Build-time relay override; without it the messenger runs local-only.
  *
@@ -265,7 +266,7 @@ function defaultRelayUrl(): string {
 
 function publicAppUrl(): string {
   const configured = (import.meta.env.VITE_PUBLIC_APP_URL as string | undefined)?.trim();
-  if (configured) return configured;
+  if (configured) return resolvePublicAppUrl(configured);
   if (typeof window === 'undefined') return DEFAULT_PUBLIC_APP_URL;
   const { hostname, origin, protocol } = window.location;
   if (
@@ -273,9 +274,9 @@ function publicAppUrl(): string {
     hostname === '127.0.0.1' ||
     hostname === '[::1]'
   ) {
-    return origin;
+    return resolvePublicAppUrl(origin);
   }
-  if (protocol === 'https:' && !hostname.endsWith('.localhost')) return origin;
+  if (protocol === 'https:' && !hostname.endsWith('.localhost')) return resolvePublicAppUrl(origin);
   return DEFAULT_PUBLIC_APP_URL;
 }
 

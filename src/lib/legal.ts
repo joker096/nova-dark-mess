@@ -5,6 +5,8 @@
  * canonical versions for stores and the web; these are the offline copies the
  * app shows when the user taps "Terms of Service" / "Privacy Policy".
  */
+import { resolvePublicAppUrl } from './network/publicAppUrl';
+
 export type LegalDocId = 'terms' | 'privacy';
 export interface LegalSection {
   heading: string;
@@ -21,7 +23,7 @@ export interface LegalDocument {
   sections: LegalSection[];
 }
 
-export const LEGAL_BASE_URL = (import.meta.env.VITE_PUBLIC_APP_URL as string | undefined) || 'https://app.130.49.175.224.nip.io';
+export const LEGAL_BASE_URL = resolvePublicAppUrl(import.meta.env.VITE_PUBLIC_APP_URL as string | undefined);
 
 const CONTACT_EMAIL = 'top.seo.one@gmail.com';
 

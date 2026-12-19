@@ -32,7 +32,7 @@
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
             <!-- Android App Links: https://app.130.49.175.224.nip.io opens the app directly.
-                 Verified against https://app.130.49.175.224.nip.io/.well-known/assetlinks.json -->
+                 Requires a matching /.well-known/assetlinks.json for the Play app-signing certificate. -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />

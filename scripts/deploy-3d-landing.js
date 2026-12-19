@@ -11,8 +11,8 @@
  *   node scripts/deploy-3d-landing.js --dry-run       # show plan only
  *
  * Environment:
- *   LANDING_HOST       host to deploy to, e.g. "deploy@mess.cvr.name"
- *   LANDING_REMOTE     remote path, default "/var/www/mess.cvr.name"
+ *   LANDING_HOST       explicit SSH destination, e.g. deploy@<current-host>
+ *   LANDING_REMOTE     explicit remote path (required when deploying)
  *   LANDING_SSH_PORT   default 22
  *   LANDING_SSH_KEY    path to SSH private key
  */

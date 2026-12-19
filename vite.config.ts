@@ -22,6 +22,8 @@ function miniAppFrameOrigins(raw: string | undefined): string[] {
     .map((value) => {
       try {
         const url = new URL(value.trim());
+        const hostname = url.hostname.toLowerCase();
+        if (hostname === 'mess.cvr.name' || hostname.endsWith('.mess.cvr.name')) return null;
         if ((url.protocol !== 'https:' && url.protocol !== 'http:') || url.username || url.password) {
           return null;
         }
