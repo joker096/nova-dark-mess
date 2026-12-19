@@ -10,13 +10,13 @@ const indexCss = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8');
 
 function getRuleValue(selector: string, property: string): string {
   const selectorIndex = css.indexOf(selector);
-  if (selectorIndex < 0) throw new Error(\`CSS selector not found: \${selector}\`);
+  if (selectorIndex < 0) throw new Error('CSS selector not found: ' + selector);
   const openBrace = css.indexOf('{', selectorIndex);
   const closeBrace = css.indexOf('}', openBrace);
-  if (openBrace < 0 || closeBrace < 0) throw new Error(\`Invalid CSS rule: \${selector}\`);
+  if (openBrace < 0 || closeBrace < 0) throw new Error('Invalid CSS rule: ' + selector);
   const rule = css.slice(openBrace + 1, closeBrace);
-  const match = rule.match(new RegExp(\`\${property}:\\\\s*([^;]+);\`));
-  if (!match) throw new Error(\`CSS property \${property} not found in \${selector}\`);
+  const match = rule.match(new RegExp(property + '\\s*:\\s*([^;]+);'));
+  if (!match) throw new Error('CSS property ' + property + ' not found in ' + selector);
   return match[1].trim();
 }
 
@@ -32,7 +32,7 @@ function parseHex(value: string): [number, number, number] {
 
 function parseTransparentColorMix(value: string): { color: string; opacity: number } {
   const match = value.match(/^color-mix\(in srgb,\s*(#[0-9a-f]{6})\s+([\d.]+)%\s*,\s*transparent\)$/i);
-  if (!match) throw new Error(\`Unsupported color-mix token: \${value}\`);
+  if (!match) throw new Error('Unsupported color-mix token: ' + value);
   return { color: match[1], opacity: Number(match[2]) / 100 };
 }
 
