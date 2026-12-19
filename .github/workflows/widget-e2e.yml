@@ -41,13 +41,21 @@ jobs:
         working-directory: packages/widget
         run: npm run test:e2e
 
-      # ── Secret scanning ──────────────────────────────────────────────────
-      # v3 runs on Node 24. GITHUB_TOKEN is required for pull_request events;
-      # comments are disabled because this is a read-only repository check.
-      # The shared repository ruleset is configured in .gitleaks.toml.
-      - name: Scan for secrets (gitleaks)
-        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITLEAKS_CONFIG: ${{ github.workspace }}/.gitleaks.toml
-          GITLEAKS_ENABLE_COMMENTS: 'false'
+      # Use the same checksum-pinned, filesystem-mode scanner as the main CI.
+      # --no-git avoids shallow PR merge-ref failures; --all keeps the full
+      # tracked-source scan and uses the repository's shared allowlist.
+      - name: Install gitleaks
+        run: |
+          set -euo pipefail
+          asset="gitleaks_8.18.4_linux_x64.tar.gz"
+          base="https://github.com/gitleaks/gitleaks/releases/download/v8.18.4"
+          curl -sSfL "$base/$asset" -o "$RUNNER_TEMP/$asset"
+          curl -sSfL "$base/gitleaks_8.18.4_checksums.txt" -o "$RUNNER_TEMP/gitleaks_checksums.txt"
+          grep "$asset$" "$RUNNER_TEMP/gitleaks_checksums.txt" > "$RUNNER_TEMP/gitleaks.sha256"
+          (cd "$RUNNER_TEMP" && sha256sum --check gitleaks.sha256)
+          tar -xzf "$RUNNER_TEMP/$asset" -C "$RUNNER_TEMP" gitleaks
+          install -m 0755 "$RUNNER_TEMP/gitleaks" /usr/local/bin/gitleaks
+          gitleaks version
+
+      - name: Scan all tracked files for secrets
+        run: npm run check:secrets -- --all
