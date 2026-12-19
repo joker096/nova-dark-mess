@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isAllowedMiniAppUrl, normalizeMiniAppOrigin, parseMiniAppOrigins } from './miniAppOrigins';
+import { DEFAULT_MINI_APP_ORIGIN, isAllowedMiniAppUrl, normalizeMiniAppOrigin, parseMiniAppOrigins } from './miniAppOrigins';
 
 describe('Mini App origin allowlist', () => {
   it('has no implicit remote host until a dedicated Mini App origin is configured', () => {
