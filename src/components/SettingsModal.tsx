@@ -465,6 +465,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     reader.readAsText(file);
   }, []);
 
+  // When the bot registry is opened as a nested modal, make the dialog
+  // itself the stable initial focus target. This avoids focus being left on
+  // the parent Settings surface while the nested focus trap is mounting.
+  useEffect(() => {
+    if (!botsOpen) return;
+    botsDialogRef.current?.focus({ preventScroll: true });
+  }, [botsOpen]);
+
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -2874,6 +2882,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             role="dialog"
             aria-modal="true"
             aria-label={t('bot.title')}
+            tabIndex={-1}
             data-testid="bots-registry-dialog"
             className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md max-h-[calc(100dvh-2rem)] min-h-0 shadow-2xl flex flex-col overflow-hidden"
           >
