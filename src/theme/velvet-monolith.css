@@ -166,6 +166,7 @@ html[data-theme="light"][data-preset="crimson"],
 html[data-theme="light"]:not([data-preset]) {
   --nova-accent: #93162B;
   --nova-accent-bright: #AD1D35;
+  --nova-focus-ring: color-mix(in srgb, #AD1D35 78%, transparent);
   --nova-accent-deep: #630C1B;
   --nova-bubble-out-bg: linear-gradient(155deg, #98182E 0%, #6B0E1E 100%);
   --nova-bubble-out-edge: #D63952;
