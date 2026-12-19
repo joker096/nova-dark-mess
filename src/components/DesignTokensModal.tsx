@@ -182,7 +182,7 @@ diff --git a/src/styles/messenger.css b/src/styles/messenger.css
         {/* Header */}
         <div className="p-5 border-b border-[var(--nova-border-subtle)] flex items-center justify-between bg-[var(--nova-surface)]">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[var(--nova-accent-color)] flex items-center justify-center text-[var(--nova-text-primary)] shadow-lg shadow-[var(--nova-accent-color)]/30">
+            <div className="w-10 h-10 rounded-2xl bg-[var(--nova-accent-color)] flex items-center justify-center text-[var(--nova-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30">
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
@@ -212,7 +212,7 @@ diff --git a/src/styles/messenger.css b/src/styles/messenger.css
             onClick={() => setActiveTab('repo')}
             className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
               activeTab === 'repo'
-                ? 'bg-[var(--nova-accent-color)] text-[var(--nova-text-primary)] shadow-md shadow-[var(--nova-accent-color)]/25'
+                ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] shadow-md shadow-[var(--nova-accent-color)]/25'
                 : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] bg-[var(--nova-overlay-weak)]'
             }`}
           >
@@ -224,7 +224,7 @@ diff --git a/src/styles/messenger.css b/src/styles/messenger.css
             onClick={() => setActiveTab('patch')}
             className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
               activeTab === 'patch'
-                ? 'bg-[var(--nova-accent-color)] text-[var(--nova-text-primary)] shadow-md shadow-[var(--nova-accent-color)]/25'
+                ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] shadow-md shadow-[var(--nova-accent-color)]/25'
                 : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] bg-[var(--nova-overlay-weak)]'
             }`}
           >
@@ -236,7 +236,7 @@ diff --git a/src/styles/messenger.css b/src/styles/messenger.css
             onClick={() => setActiveTab('tokens')}
             className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
               activeTab === 'tokens'
-                ? 'bg-[var(--nova-accent-color)] text-[var(--nova-text-primary)] shadow-md shadow-[var(--nova-accent-color)]/25'
+                ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] shadow-md shadow-[var(--nova-accent-color)]/25'
                 : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] bg-[var(--nova-overlay-weak)]'
             }`}
           >
@@ -264,7 +264,7 @@ diff --git a/src/styles/messenger.css b/src/styles/messenger.css
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="text-xs font-bold text-[var(--nova-text-primary)] uppercase tracking-wider flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-text-primary)] text-[11px] flex items-center justify-center">1</span>
+                    <span className="w-5 h-5 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-[11px] flex items-center justify-center">1</span>
                     <span>{t('designTokens.step1Title')}</span>
                   </h3>
                   <button
@@ -284,7 +284,7 @@ diff --git a/src/styles/messenger.css b/src/styles/messenger.css
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="text-xs font-bold text-[var(--nova-text-primary)] uppercase tracking-wider flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-text-primary)] text-[11px] flex items-center justify-center">2</span>
+                    <span className="w-5 h-5 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-[11px] flex items-center justify-center">2</span>
                     <span>{t('designTokens.step2Title')}</span>
                   </h3>
                   <button
