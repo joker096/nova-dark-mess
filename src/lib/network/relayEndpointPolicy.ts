@@ -1,9 +1,9 @@
 /**
- * Relay hosts that must no longer be used by the app.
+ * Hosts retired for API, queue, signaling and bridge traffic.
  *
- * mess.cvr.name is a retired public host. Reject its apex and all subdomains
- * so stale build variables or saved settings cannot route app, queue, or
- * signaling traffic back to it.
+ * The exact mess.cvr.name apex still serves public legal pages and verified
+ * Android App Links, but it must never be used as a relay or API endpoint.
+ * All subdomains are retired for both public and network endpoint purposes.
  */
 export function isRetiredRelayUrl(value: string | null | undefined): boolean {
   if (typeof value !== 'string' || !value.trim()) return false;
