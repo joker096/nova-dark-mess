@@ -47,13 +47,17 @@ export function signalingUrlsFromConfig(
   fallbacks: string | null | undefined,
   relay: string | null | undefined,
 ): string[] {
-  const first = (primary ?? '').trim()
+  const configuredPrimary = (primary ?? '').trim()
     ? normalizeSignalingEndpoint(primary!)
+    : null;
+  const derivedPrimary = configuredPrimary
+    ? null
     : (relay ?? '').trim()
       ? deriveSignalingEndpoint(relay!)
       : null;
   const candidates = [
-    first,
+    configuredPrimary,
+    derivedPrimary,
     ...(fallbacks ?? '').split(',').map(normalizeSignalingEndpoint),
   ];
   const seen = new Set<string>();
