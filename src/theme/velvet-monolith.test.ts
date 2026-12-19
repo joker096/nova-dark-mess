@@ -309,4 +309,30 @@ describe('Velvet Monolith geometry and density', () => {
     }
   });
 
+  it('keeps semantic success and danger text at WCAG AA contrast in both themes', () => {
+    const darkSelector = ':root,' + String.fromCharCode(10) + 'html[data-theme="dark"]';
+    const lightSelector = 'html[data-theme="light"] {';
+    const cases = [
+      {
+        theme: 'dark',
+        selector: darkSelector,
+        surface: getRuleValue(darkSelector, '--nova-surface'),
+      },
+      {
+        theme: 'light',
+        selector: lightSelector,
+        surface: getRuleValue(lightSelector, '--nova-surface'),
+      },
+    ];
+
+    for (const entry of cases) {
+      for (const token of ['--nova-status-online', '--nova-status-danger']) {
+        expect(
+          contrastRatio(getRuleValue(entry.selector, token), entry.surface),
+          entry.theme + ' ' + token + ' on its semantic surface',
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
 });
