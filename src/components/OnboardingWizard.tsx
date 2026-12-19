@@ -94,26 +94,40 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
   const { t, language, changeLanguage, languages } = useLanguage();
   const dialogRef = useFocusTrap<HTMLDivElement>(true);
 
-  // The Android WebView can retain the previous full-screen paint when the
-  // document theme changes, even though inherited semantic tokens are current.
-  // Apply token-backed important paint to the wizard root and its headings;
-  // observe both theme switches and step changes so newly mounted headings are
-  // covered without hard-coding either palette.
+  // Android WebView can retain the old computed paint when an inline
+  // !important declaration references a custom property whose value changes.
+  // Resolve the shared document tokens after style recalculation and write the
+  // resulting values directly. This keeps one canonical palette while avoiding
+  // stale var() resolution in the full-screen onboarding surface.
   useLayoutEffect(() => {
     const root = dialogRef.current;
     if (!root) return;
 
     const applyThemePaint = () => {
-      root.style.setProperty('background-color', 'var(--nova-canvas)', 'important');
-      root.style.setProperty('color', 'var(--nova-text-primary)', 'important');
+      const themeStyles = getComputedStyle(document.documentElement);
+      const canvas = themeStyles.getPropertyValue('--nova-canvas').trim();
+      const primaryText = themeStyles.getPropertyValue('--nova-text-primary').trim();
+      if (!canvas || !primaryText) return;
+
+      root.style.setProperty('background-color', canvas, 'important');
+      root.style.setProperty('color', primaryText, 'important');
       root.querySelectorAll<HTMLElement>('h1, h2, h3').forEach((heading) => {
-        heading.style.setProperty('color', 'var(--nova-text-primary)', 'important');
+        heading.style.setProperty('color', primaryText, 'important');
+      });
+    };
+
+    let scheduledFrame = 0;
+    const scheduleThemePaint = () => {
+      if (scheduledFrame) window.cancelAnimationFrame(scheduledFrame);
+      scheduledFrame = window.requestAnimationFrame(() => {
+        scheduledFrame = 0;
+        applyThemePaint();
       });
     };
 
     applyThemePaint();
 
-    const observer = new MutationObserver(applyThemePaint);
+    const observer = new MutationObserver(scheduleThemePaint);
     observer.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ['data-theme'],
@@ -123,7 +137,10 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
       subtree: true,
     });
 
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      if (scheduledFrame) window.cancelAnimationFrame(scheduledFrame);
+    };
   }, [dialogRef]);
 
   const {
