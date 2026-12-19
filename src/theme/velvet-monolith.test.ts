@@ -202,11 +202,13 @@ describe('Velvet Monolith canonical design tokens', () => {
 });
 
 describe('Velvet Monolith geometry and density', () => {
-  it('uses a compact shared shape scale without shrinking touch targets', () => {
-    expect(css).toContain('--nova-radius-sm: 0.5rem;');
-    expect(css).toContain('--nova-radius-md: 0.625rem;');
-    expect(css).toContain('--nova-radius-lg: 0.75rem;');
-    expect(css).toContain('--nova-radius-xl: 0.875rem;');
+  it('keeps compact radii in fixed CSS pixels without shrinking touch targets', () => {
+    expect(css).toContain('--nova-radius-xs: 4px;');
+    expect(css).toContain('--nova-radius-sm: 8px;');
+    expect(css).toContain('--nova-radius-md: 10px;');
+    expect(css).toContain('--nova-radius-lg: 12px;');
+    expect(css).toContain('--nova-radius-xl: 14px;');
+    expect(css).not.toMatch(/--nova-radius-(?:xs|sm|md|lg|xl):\\s*[\\d.]+rem;/);
     expect(css).toContain('--nova-touch-min: 44px');
     expect(css).toContain('min-height: 72px;');
   });
