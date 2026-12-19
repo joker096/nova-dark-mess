@@ -65,7 +65,7 @@ async function verifyOnboardingTheme(wsUrl, theme) {
       ${JSON.stringify(theme === 'light' ? '#9f1239' : '#881337')},
     );
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', ${JSON.stringify(theme === 'light' ? '#fafaf9' : '#0c0a09')});
+    if (meta) meta.setAttribute('content', ${JSON.stringify(theme === 'light' ? '#f3eee8' : '#090708')});
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     const wizard = document.querySelector('[data-testid="onboarding-wizard"]');
     if (!wizard) return { error: 'onboarding wizard root missing' };
@@ -133,23 +133,23 @@ async function verifyOnboardingTheme(wsUrl, theme) {
     ? {
         theme: 'light',
         stored: 'light',
-        canvas: '#fafaf9',
-        surface: '#ffffff',
-        text: '#1c1917',
-        wizardBackground: 'rgb(250, 250, 249)',
-        wizardText: 'rgb(28, 25, 23)',
-        titleText: 'rgb(28, 25, 23)',
+        canvas: '#f3eee8',
+        surface: '#faf7f3',
+        text: '#171314',
+        wizardBackground: 'rgb(243, 238, 232)',
+        wizardText: 'rgb(23, 19, 20)',
+        titleText: 'rgb(23, 19, 20)',
         preserve: null,
       }
     : {
         theme: 'dark',
         stored: 'dark',
-        canvas: '#0c0a09',
-        surface: '#1c1917',
-        text: '#f5f5f4',
-        wizardBackground: 'rgb(12, 10, 9)',
-        wizardText: 'rgb(245, 245, 244)',
-        titleText: 'rgb(245, 245, 244)',
+        canvas: '#090708',
+        surface: '#131012',
+        text: '#f5efea',
+        wizardBackground: 'rgb(9, 7, 8)',
+        wizardText: 'rgb(245, 239, 234)',
+        titleText: 'rgb(245, 239, 234)',
         preserve: null,
       };
   if (
@@ -876,7 +876,11 @@ async function main() {
       const styles = getComputedStyle(input);
       return { background: styles.backgroundColor, text: styles.color, border: styles.borderColor };
     })()`);
-    if (!lightNicknameInput || lightNicknameInput.text !== 'rgb(28, 25, 23)' || lightNicknameInput.background === 'rgba(41, 37, 36, 0.9)') {
+    if (
+      !lightNicknameInput ||
+      lightNicknameInput.text !== 'rgb(23, 19, 20)' ||
+      lightNicknameInput.background !== 'rgb(250, 247, 243)'
+    ) {
       fail(`Android Light nickname field did not switch to warm ivory surfaces: ${JSON.stringify({ theme: lightNicknameState, input: lightNicknameInput })}`);
     }
     log(`Android Light nickname input verified: ${JSON.stringify(lightNicknameInput)}`);
@@ -1310,7 +1314,7 @@ async function main() {
         document.documentElement.dataset.theme = 'light';
         document.documentElement.style.colorScheme = 'light';
         const meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', '#fafaf9');
+        if (meta) meta.setAttribute('content', '#f3eee8');
       })()`,
     );
     // Wait outside the page evaluation so CSS transitions settle before sampling computed styles.
@@ -1413,18 +1417,18 @@ async function main() {
       channelLightTheme?.theme !== 'light' ||
       channelLightTheme?.stored !== 'light' ||
       channelLightTheme?.preserve !== null ||
-      channelLightTheme?.probeBackground !== 'rgb(250, 250, 249)' ||
-      channelLightTheme?.probeText !== 'rgb(28, 25, 23)' ||
-      channelLightTheme?.rootCanvas !== '#fafaf9' ||
+      channelLightTheme?.probeBackground !== 'rgb(243, 238, 232)' ||
+      channelLightTheme?.probeText !== 'rgb(67, 58, 59)' ||
+      channelLightTheme?.rootCanvas !== '#f3eee8' ||
       channelLightTheme?.wallpaperVisible !== true ||
       !String(channelLightTheme?.wallpaperBackground ?? '').includes('linear-gradient') ||
-      channelLightTheme?.wallpaperCanvas !== '#fafaf9' ||
-      channelLightTheme?.wallpaperSurface !== '#ffffff' ||
-      channelLightTheme?.wallpaperRaised !== '#f5f5f4' ||
-      channelLightTheme?.titleText !== 'rgb(28, 25, 23)' ||
-      channelLightTheme?.subtitleText !== 'rgb(120, 113, 108)' ||
-      channelLightTheme?.createButtonBackground !== 'rgb(136, 19, 55)' ||
-      channelLightTheme?.createButtonText !== 'rgb(255, 255, 255)'
+      channelLightTheme?.wallpaperCanvas !== '#f3eee8' ||
+      channelLightTheme?.wallpaperSurface !== '#faf7f3' ||
+      channelLightTheme?.wallpaperRaised !== '#ece5dc' ||
+      channelLightTheme?.titleText !== 'rgb(23, 19, 20)' ||
+      channelLightTheme?.subtitleText !== 'rgb(108, 97, 94)' ||
+      channelLightTheme?.createButtonBackground !== 'rgb(147, 22, 43)' ||
+      channelLightTheme?.createButtonText !== 'rgb(250, 246, 242)'
     ) {
       fail(`Channels visible Light-theme canvas, content and action colors failed: ${JSON.stringify(channelLightTheme)}`);
     }
@@ -1438,7 +1442,7 @@ async function main() {
         document.documentElement.dataset.theme = 'dark';
         document.documentElement.style.colorScheme = 'dark';
         const meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', '#0c0a09');
+        if (meta) meta.setAttribute('content', '#090708');
       })()`,
     );
     await sleep(180);
@@ -1710,11 +1714,11 @@ async function main() {
     const expectedLightTheme = {
       theme: 'light',
       stored: 'light',
-      canvas: '#fafaf9',
-      surface: '#ffffff',
-      text: '#1c1917',
-      action: '#9f1239',
-      onAction: '#ffffff',
+      canvas: '#f3eee8',
+      surface: '#faf7f3',
+      text: '#171314',
+      action: '#93162b',
+      onAction: '#faf6f2',
     };
     if (
       normalizedLightThemeState?.error ||
@@ -1748,11 +1752,11 @@ async function main() {
     const expectedDarkTheme = {
       theme: 'dark',
       stored: 'dark',
-      canvas: '#0c0a09',
-      surface: '#1c1917',
-      text: '#f5f5f4',
-      action: '#9f1239',
-      onAction: '#ffffff',
+      canvas: '#090708',
+      surface: '#131012',
+      text: '#f5efea',
+      action: '#a81b33',
+      onAction: '#faf5f2',
     };
     if (
       normalizedDarkThemeState?.error ||

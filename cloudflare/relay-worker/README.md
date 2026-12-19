@@ -22,7 +22,7 @@ relay mode for this Worker.
 2. Add GitHub Actions secrets:
    - `CLOUDFLARE_ACCOUNT_ID`
    - `CLOUDFLARE_API_TOKEN` with Workers Scripts Edit permission.
-3. Run **Actions → Deploy free Cloudflare signaling relay → Run workflow**.
+3. Run **Actions → Deploy free Cloudflare queue + signaling relay → Run workflow**.
 4. Wrangler prints a URL similar to
    `https://nova-mess-relay.<account-subdomain>.workers.dev`.
 5. Probe `https://<host>/api/health`; expect `ok: true` and service
