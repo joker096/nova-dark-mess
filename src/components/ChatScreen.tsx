@@ -482,6 +482,11 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           triggerPinnedToast(t('chat.joinRequestDeclined'));
         },
         onError: (error) => {
+          if (import.meta.env.DEV && typeof window !== 'undefined') {
+            const debugWindow = window as Window & { __novaGroupErrors?: string[] };
+            debugWindow.__novaGroupErrors ??= [];
+            debugWindow.__novaGroupErrors.push(error.message);
+          }
           triggerPinnedToast(`${t('chat.groupMessageFailed')}: ${error.message}`);
         },
       }),

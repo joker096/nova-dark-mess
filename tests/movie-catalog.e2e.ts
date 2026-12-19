@@ -11,7 +11,7 @@ test('discover Movie Catalog from primary navigation, install with consent, and 
   await app.open('/');
 
   await screen.getByRole('button', { name: 'Bots' }).click();
-  await expect(screen.getByTestId('bots-directory-screen').filter({ visible: true })).toBeVisible();
+  await expect(screen.locator('[data-testid="bots-directory-screen"]:visible')).toBeVisible();
   await expect(screen.getByText('Movie Catalog')).toBeVisible();
 
   await screen.getByTestId('movie-catalog-install').click();

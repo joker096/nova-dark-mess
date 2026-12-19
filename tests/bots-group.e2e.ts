@@ -91,6 +91,7 @@ test('gateway bot receives a group message through the encrypted peer session', 
     return {
       received: w.__novaBotReceived,
       errors: w.__novaBotErrors,
+      groupErrors: (w as Window & { __novaGroupErrors?: string[] }).__novaGroupErrors ?? [],
     };
   });
   const hello = received.received.find((frame) => frame.plaintext === 'hello from the group');
