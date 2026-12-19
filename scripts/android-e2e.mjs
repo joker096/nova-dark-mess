@@ -57,15 +57,17 @@ function normalizeThemeColor(value) {
 async function verifyOnboardingTheme(wsUrl, theme) {
   const state = await cdpEvaluate(wsUrl, `(async () => {
     localStorage.setItem('nova_app_theme', ${JSON.stringify(theme)});
-    localStorage.setItem('nova_accent_color', '#881337');
+    localStorage.setItem('nova_accent_color', '#A81B33');
     document.documentElement.dataset.theme = ${JSON.stringify(theme)};
+    document.documentElement.dataset.preset = 'crimson';
     document.documentElement.style.colorScheme = ${JSON.stringify(theme)};
-    document.documentElement.style.setProperty(
-      '--nova-accent-color',
-      ${JSON.stringify(theme === 'light' ? '#9f1239' : '#881337')},
-    );
+    // Exercise the same canonical preset path as the app; never force inline
+    // colors that would mask a regression in Velvet's data-preset cascade.
+    document.documentElement.style.removeProperty('--nova-accent-color');
+    document.documentElement.style.removeProperty('--nova-accent-text');
+    document.documentElement.style.removeProperty('--nova-on-accent');
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', ${JSON.stringify(theme === 'light' ? '#f3eee8' : '#090708')});
+    if (meta) meta.setAttribute('content', ${JSON.stringify(theme === 'light' ? '#F3EEE8' : '#090708')});
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     const wizard = document.querySelector('[data-testid="onboarding-wizard"]');
     if (!wizard) return { error: 'onboarding wizard root missing' };
