@@ -37,6 +37,7 @@ import {
   sealRoutingEnvelope,
 } from './src/lib/anon/routing.js';
 import { isQueuePublicKey, verifyQueueCommand } from './src/lib/anon/signing.js';
+import { corsOriginsFromEnv } from './server/corsOrigins.js';
 import {
   isInviteToken,
   isPowChallenge,
@@ -81,25 +82,7 @@ function isRetiredAppOrigin(origin) {
   }
 }
 
-const CORS_ORIGINS = new Set(
-  (
-    process.env.CORS_ORIGINS ||
-    [
-      'tauri://localhost',
-      'http://tauri.localhost',
-      'https://tauri.localhost',
-      'https://app.130.49.175.224.nip.io',
-      'http://localhost:3000',
-      'http://127.0.0.1:3000',
-      'http://localhost:1420',
-      'http://127.0.0.1:1420',
-    ].join(',')
-  )
-    .split(',')
-    .map((origin) => origin.trim().replace(/\/+$/, ''))
-    .filter(Boolean)
-    .filter((origin) => !isRetiredAppOrigin(origin)),
-);
+const CORS_ORIGINS = corsOriginsFromEnv(process.env.CORS_ORIGINS);
 
 /**
  * Local Vite ports change (3000, 3002, 1420, ...), and a hard-coded list makes
