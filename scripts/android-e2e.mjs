@@ -84,6 +84,32 @@ async function verifyOnboardingTheme(wsUrl, theme) {
       titleText: title ? getComputedStyle(title).color : null,
       wizardCanvas: getComputedStyle(wizard).getPropertyValue('--nova-canvas').trim().toLowerCase(),
       wizardPrimaryText: getComputedStyle(wizard).getPropertyValue('--nova-text-primary').trim().toLowerCase(),
+      wizardStyleAttribute: wizard.getAttribute('style'),
+      wizardInlineBackground: wizard.style.getPropertyValue('background-color'),
+      wizardInlineBackgroundPriority: wizard.style.getPropertyPriority('background-color'),
+      wizardInlineColor: wizard.style.getPropertyValue('color'),
+      wizardInlineColorPriority: wizard.style.getPropertyPriority('color'),
+      wizardBackgroundImage: wizardStyles.backgroundImage,
+      wizardTransition: {
+        property: wizardStyles.transitionProperty,
+        duration: wizardStyles.transitionDuration,
+        delay: wizardStyles.transitionDelay,
+      },
+      titleStyleAttribute: title?.getAttribute('style') ?? null,
+      titleInlineColor: title?.style.getPropertyValue('color') ?? null,
+      titleInlineColorPriority: title?.style.getPropertyPriority('color') ?? null,
+      wizardInstances: Array.from(document.querySelectorAll('[data-testid="onboarding-wizard"]')).map((element) => {
+        const style = getComputedStyle(element);
+        const rect = element.getBoundingClientRect();
+        return {
+          className: element.className,
+          visible: rect.width > 0 && rect.height > 0 && style.visibility !== 'hidden',
+          background: style.backgroundColor,
+          color: style.color,
+          canvas: style.getPropertyValue('--nova-canvas').trim().toLowerCase(),
+          inline: element.getAttribute('style'),
+        };
+      }),
       preserve: wizard.getAttribute('data-theme-preserve'),
     };
   })()`);
