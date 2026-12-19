@@ -489,6 +489,8 @@ button[class~="rounded-full"]:not([class~="w-6"]):not([class~="w-7"]):not([class
 .nova-chat-surface .nova-message-bubble-in { border-end-start-radius: 4px; }
 .nova-chat-surface .nova-message-bubble-out { border-end-end-radius: 4px; }
 .nova-chat-input { min-height: 44px; border-radius: var(--nova-radius-md); }
+/* Rectangular icon controls use the same fixed geometry at every text scale. */
+.nova-icon-btn, .vow-icon-btn { border-radius: var(--nova-radius-sm); }
 html[data-theme="light"] .nova-glass-surface, html[data-theme="light"] .nova-glass-nav, html[data-theme="light"] .nova-chat-mobile-nav { box-shadow: 0 3px 12px rgb(24 19 20 / 7%), inset 0 1px 0 rgb(255 255 255 / 82%); }
 
 
