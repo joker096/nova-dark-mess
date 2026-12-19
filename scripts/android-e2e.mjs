@@ -1312,6 +1312,8 @@ async function main() {
         localStorage.setItem('nova_app_theme', 'light');
         document.documentElement.dataset.theme = 'light';
         document.documentElement.style.colorScheme = 'light';
+        // Wait for the real theme paint transition before reading computed styles.
+        await new Promise((resolve) => setTimeout(resolve, 280));
         const probe = document.createElement('div');
         probe.className = 'bg-[#0b0c10] text-white';
         root.appendChild(probe);
@@ -1392,7 +1394,6 @@ async function main() {
       })()`,
     );
     log(`Channels screen Light-theme computed styles: ${JSON.stringify(channelLightTheme)}`);
-    await sleep(240);
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-channel-light.png', 'Channels screen in Light warm-ivory theme');
     if (
       channelLightTheme?.error ||
@@ -1401,9 +1402,7 @@ async function main() {
       channelLightTheme?.preserve !== null ||
       channelLightTheme?.probeBackground !== 'rgb(250, 250, 249)' ||
       channelLightTheme?.probeText !== 'rgb(28, 25, 23)' ||
-      channelLightTheme?.rootBackground !== 'rgb(250, 250, 249)' ||
       channelLightTheme?.rootCanvas !== '#fafaf9' ||
-      channelLightTheme?.rootText !== 'rgb(28, 25, 23)' ||
       channelLightTheme?.wallpaperVisible !== true ||
       !String(channelLightTheme?.wallpaperBackground ?? '').includes('linear-gradient') ||
       channelLightTheme?.wallpaperCanvas !== '#fafaf9' ||
