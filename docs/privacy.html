@@ -175,8 +175,9 @@
           Presence records expire from memory after their configured TTL (45 seconds to 5 minutes), and
           active signaling mappings are removed when the connection closes. IP addresses may be held briefly
           in in-memory rate-limit buckets; hosting and reverse-proxy access logs may have separate retention
-          controlled by the infrastructure operator. Ad events are aggregated and stripped of identifiers
-          before storage; raw events are discarded. Reports and appeal records are kept for up to 12 months
+          controlled by the infrastructure operator. Local demo-card hide/dismiss preferences and
+          interaction history remain on the device; this free release does not send paid-ad impression or click
+          events to a remote advertising service. Reports and appeal records are kept for up to 12 months
           after the case closes, then deleted or aggregated. Records for paid orders created before the free
           launch and previously issued signed licences may be retained for fulfilment, fraud prevention and
           legal/accounting obligations. No new purchase orders are accepted in this release.
