@@ -2529,9 +2529,90 @@ async function main() {
     }
 
     // A brand-new account must be guided to start a conversation, not manage an empty folder.
-    await clickTestId('chats-empty-new-chat');
+    // After changing Android's system font scale, the first coordinate-based tap
+    // can race a final WebView layout pass. Keep this a real emulator touch test:
+    // re-measure the live button and retry the touch rather than using DOM .click().
+    let emptyStateDialogOpened = false;
+    let emptyStateClickDiagnostic = null;
+    for (let attempt = 1; attempt <= 3 && !emptyStateDialogOpened; attempt += 1) {
+      await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const previous = window.__androidE2ENewChatClickProbe;
+          if (previous) document.removeEventListener('click', previous, true);
+          window.__androidE2ENewChatClickCount = 0;
+          window.__androidE2ENewChatClickProbe = (event) => {
+            const target = event.target;
+            if (target instanceof Element && target.closest('[data-testid="chats-empty-new-chat"]')) {
+              window.__androidE2ENewChatClickCount += 1;
+            }
+          };
+          document.addEventListener('click', window.__androidE2ENewChatClickProbe, true);
+          return true;
+        })()`,
+      );
+      await clickTestId('chats-empty-new-chat');
+      const deadline = Date.now() + 2500;
+      while (Date.now() < deadline) {
+        emptyStateDialogOpened = Boolean(await cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          visibleTestIdExpression('new-conversation-dialog'),
+        ));
+        if (emptyStateDialogOpened) break;
+        await sleep(200);
+      }
+      if (!emptyStateDialogOpened) {
+        emptyStateClickDiagnostic = await cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          `(() => {
+            const visible = (element) => {
+              if (!(element instanceof HTMLElement)) return false;
+              for (let node = element; node; node = node.parentElement) {
+                const style = getComputedStyle(node);
+                if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+              }
+              const rect = element.getBoundingClientRect();
+              return rect.width > 0 && rect.height > 0;
+            };
+            const button = Array.from(document.querySelectorAll('[data-testid="chats-empty-new-chat"]')).find(visible);
+            const rect = button?.getBoundingClientRect();
+            const hit = rect ? document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2) : null;
+            const dialogs = Array.from(document.querySelectorAll('[data-testid="new-conversation-dialog"]'));
+            return {
+              attempt: ${attempt},
+              clickEvents: window.__androidE2ENewChatClickCount ?? 0,
+              buttonCount: document.querySelectorAll('[data-testid="chats-empty-new-chat"]').length,
+              buttonVisible: Boolean(button),
+              buttonDisabled: button instanceof HTMLButtonElement ? button.disabled : null,
+              buttonRect: rect ? { x: rect.x, y: rect.y, width: rect.width, height: rect.height } : null,
+              hitTestId: hit instanceof Element ? hit.closest('[data-testid]')?.getAttribute('data-testid') ?? null : null,
+              dialogCount: dialogs.length,
+              visibleDialogCount: dialogs.filter(visible).length,
+              chatsScreenCount: document.querySelectorAll('[data-testid="chats-screen"]').length,
+              activeElement: document.activeElement instanceof HTMLElement
+                ? { tag: document.activeElement.tagName, testId: document.activeElement.getAttribute('data-testid'), label: document.activeElement.getAttribute('aria-label') }
+                : null,
+              bodyOverflow: getComputedStyle(document.body).overflow,
+            };
+          })()`,
+        );
+        log(`New Chat empty-state touch attempt ${attempt} did not open the dialog: ${JSON.stringify(emptyStateClickDiagnostic)}`);
+      }
+    }
+    await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const probe = window.__androidE2ENewChatClickProbe;
+        if (probe) document.removeEventListener('click', probe, true);
+        delete window.__androidE2ENewChatClickProbe;
+        return true;
+      })()`,
+    );
+    if (!emptyStateDialogOpened) {
+      fail(`empty-state New Chat did not open its dialog after three Android touch attempts: ${JSON.stringify(emptyStateClickDiagnostic)}`);
+    }
     // Exercise the primary New Chat entry point and capture its real Android UI.
-    await waitForTestId('new-conversation-dialog', 'accessible New Conversation dialog');
+
     const dialogLayout = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
