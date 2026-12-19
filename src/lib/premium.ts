@@ -226,7 +226,11 @@ export function getApiBase(): string {
     window.location.hostname !== 'localhost' &&
     window.location.hostname !== '127.0.0.1'
   ) {
-    return window.location.origin;
+    // The retired landing host still serves public pages, but its API returns
+    // 502. Never route native/web API calls back to that origin.
+    return isRetiredRelayUrl(window.location.origin)
+      ? DEFAULT_NOVA_API_BASE
+      : window.location.origin;
   }
   return 'http://localhost:8080';
 }
