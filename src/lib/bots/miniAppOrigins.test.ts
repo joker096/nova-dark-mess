@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { isAllowedMiniAppUrl, normalizeMiniAppOrigin, parseMiniAppOrigins } from './miniAppOrigins';
 
 describe('Mini App origin allowlist', () => {
+  it('has no implicit remote host until a dedicated Mini App origin is configured', () => {
+    expect(DEFAULT_MINI_APP_ORIGIN).toBe('');
+  });
+
   it('normalizes http(s) origins and drops invalid entries', () => {
     expect(normalizeMiniAppOrigin('https://apps.example.com/path?x=1')).toBe('https://apps.example.com');
     expect(normalizeMiniAppOrigin('http://localhost:5173')).toBe('http://localhost:5173');
