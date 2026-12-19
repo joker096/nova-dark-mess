@@ -423,7 +423,7 @@ html[data-theme="light"] .vow-icon-btn {
 .vow-segmented-btn {
   display: inline-flex;
   min-width: 0;
-  min-height: 2.25rem;
+  min-height: var(--nova-touch-min, 44px);
   align-items: center;
   justify-content: center;
   gap: .4rem;

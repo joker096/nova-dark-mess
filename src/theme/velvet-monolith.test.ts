@@ -158,6 +158,7 @@ describe('Velvet Monolith geometry and density', () => {
     expect(compatibilityCss).toContain('--vow-control-radius: var(--nova-radius-sm);');
     expect(compatibilityCss).toContain('border-radius: var(--vow-card-radius);');
     expect(compatibilityCss).toContain('border-radius: var(--nova-radius-xl);');
+    expect(compatibilityCss).toContain('min-height: var(--nova-touch-min, 44px);');
     expect(compatibilityCss).not.toContain('border-radius: 1.35rem;');
     expect(compatibilityCss).not.toContain('border-radius: 1.25rem;');
     expect(compatibilityCss).not.toContain('border-radius: 1.125rem;');
