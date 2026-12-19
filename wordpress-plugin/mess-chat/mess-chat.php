@@ -1,11 +1,11 @@
 <?php
 /**
  * Plugin Name: Mess&Anger Chat Widget
- * Plugin URI: https://app.130.49.175.224.nip.io/docs/widget
+ * Plugin URI: https://mess.cvr.name/docs/widget
  * Description: Embed the Mess&Anger chat widget on your WordPress site. Visitors can message you without registration; you reply from the Mess&Anger app.
  * Version: 1.0.0
  * Author: Mess&Anger
- * Author URI: https://app.130.49.175.224.nip.io/
+ * Author URI: https://mess.cvr.name/
  * License: GPL-2.0+
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: mess-chat
@@ -80,7 +80,7 @@ if ( ! class_exists( 'Mess_Chat' ) ) {
 		public function privacy_policy_content() {
 			$content = sprintf(
 				/* translators: %s: site name */
-				__( 'This site uses the Mess&Anger chat widget. When a visitor opens the chat, a guest session is created on Mess&Anger servers. Messages are end-to-end encrypted; Mess&Anger does not store message content in plain text. No personal data is collected until the visitor chooses to send a message. See https://app.130.49.175.224.nip.io/privacy for details.', 'mess-chat' ),
+				__( 'This site uses the Mess&Anger chat widget. When a visitor opens the chat, a guest session is created on Mess&Anger servers. Messages are end-to-end encrypted; Mess&Anger does not store message content in plain text. No personal data is collected until the visitor chooses to send a message. See https://mess.cvr.name/privacy for details.', 'mess-chat' ),
 				esc_html( get_bloginfo( 'name' ) )
 			);
 			return $content;
