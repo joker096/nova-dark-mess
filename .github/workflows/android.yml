@@ -135,7 +135,7 @@ jobs:
             try { return ([Uri]$Value.Trim()).DnsSafeHost.ToLowerInvariant() } catch { return '' }
           }
 
-          $queuePrimary = $env:VITE_ANON_RELAY_URL.Trim()
+          $queuePrimary = if ($env:VITE_ANON_RELAY_URL) { $env:VITE_ANON_RELAY_URL.Trim() } else { '' }
           if (-not $queuePrimary -or (Test-RetiredRelayUrl $queuePrimary)) {
             $queuePrimary = 'https://130.49.175.224.nip.io'
           }
@@ -152,7 +152,7 @@ jobs:
             }
           }
 
-          $signalPrimary = $env:VITE_SIGNALING_URL.Trim()
+          $signalPrimary = if ($env:VITE_SIGNALING_URL) { $env:VITE_SIGNALING_URL.Trim() } else { '' }
           if (-not $signalPrimary -or (Test-RetiredRelayUrl $signalPrimary)) {
             $signalPrimary = 'wss://' + (Get-RelayHost $queuePrimary) + '/api/signaling'
           }
