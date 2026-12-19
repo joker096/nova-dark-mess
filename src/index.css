@@ -2465,3 +2465,22 @@ html[data-theme='dark'] body .nova-onboarding-wizard {
     color: #f5f5f4 !important;
   }
 }
+
+/* Theme-cascade regression guard for Android WebView and desktop Chromium.
+   Keep this unlayered and last: important declarations in cascade layers have
+   lower priority than unlayered important declarations, while legacy utility
+   classes still contain fixed dark values. */
+html[data-theme='light'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard {
+  background-color: #fafaf9 !important;
+  color: #1c1917 !important;
+}
+html[data-theme='dark'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard {
+  background-color: #0c0a09 !important;
+  color: #f5f5f4 !important;
+}
+html[data-theme='light'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard :is(h1, h2, h3) {
+  color: #1c1917 !important;
+}
+html[data-theme='dark'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard :is(h1, h2, h3) {
+  color: #f5f5f4 !important;
+}
