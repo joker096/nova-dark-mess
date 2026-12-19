@@ -59,7 +59,7 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function verifyHealthAndCors(base: URL): Promise<void> {
+async function verifyHealth(base: URL): Promise<void> {
   const healthUrl = new URL('/api/health', base);
   const health = await fetch(healthUrl, { signal: AbortSignal.timeout(12_000) });
   assert(health.status === 200, healthUrl.href + ' returned HTTP ' + health.status);
@@ -67,7 +67,9 @@ async function verifyHealthAndCors(base: URL): Promise<void> {
     healthUrl.href + ' did not return JSON.');
   const body = await health.json() as { ok?: boolean };
   assert(body.ok === true, healthUrl.href + ' did not return { ok: true }.');
+}
 
+async function verifyCors(base: URL): Promise<void> {
   const preflightUrl = new URL('/api/anon/queues', base);
   const preflight = await fetch(preflightUrl, {
     method: 'OPTIONS',
@@ -86,8 +88,21 @@ async function verifyHealthAndCors(base: URL): Promise<void> {
     preflightUrl.href + ' does not allow POST.');
   assert((preflight.headers.get('access-control-allow-headers') ?? '').toLowerCase().includes('content-type'),
     preflightUrl.href + ' does not allow the content-type header.');
+}
 
-  console.log('PASS health + exact-origin CORS: ' + base.host);
+async function recordCheck(
+  label: string,
+  check: () => Promise<void>,
+  failures: string[],
+): Promise<void> {
+  try {
+    await check();
+    console.log('PASS ' + label);
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    console.error('FAIL ' + label + ': ' + detail);
+    failures.push(label);
+  }
 }
 
 function signedFrame(
@@ -229,7 +244,6 @@ async function verifySignedForwarding(endpoint: URL): Promise<void> {
       received.signature,
     ), endpoint.host + ' changed or invalidated the Ed25519 signature.');
 
-    console.log('PASS two-peer Ed25519 signaling: ' + endpoint.host);
   } finally {
     await closePeer(alice);
     if (bob) await closePeer(bob);
@@ -265,13 +279,19 @@ async function main(): Promise<void> {
   console.log('App origin: ' + APP_ORIGIN);
   console.log('Configured relay hosts: ' + [...queueHosts].join(', '));
 
+  const failures: string[] = [];
   for (const base of queueUrls) {
-    await verifyHealthAndCors(base);
+    await recordCheck('health ' + base.host, () => verifyHealth(base), failures);
+    await recordCheck('browser CORS ' + base.host, () => verifyCors(base), failures);
   }
   for (const endpoint of signalingUrls) {
-    await verifySignedForwarding(endpoint);
+    await recordCheck('two-peer Ed25519 signaling ' + endpoint.host,
+      () => verifySignedForwarding(endpoint), failures);
   }
 
+  if (failures.length > 0) {
+    throw new Error('Live relay checks failed: ' + failures.join(', '));
+  }
   console.log('All configured relay hosts passed live health, CORS and signed signaling verification.');
 }
 
