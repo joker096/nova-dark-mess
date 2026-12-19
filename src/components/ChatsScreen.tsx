@@ -1037,7 +1037,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
       >
         <div
           data-testid="chats-search-bar"
-          className="group flex h-12 min-h-12 min-w-0 items-center gap-2 rounded-[15px] border border-transparent bg-[linear-gradient(var(--bg-surface),var(--bg-surface))_padding-box,linear-gradient(115deg,var(--nova-accent-gradient-from),var(--nova-accent-color)_58%,var(--nova-accent-gradient-to))_border-box] px-2.5 py-0.5 shadow-[0_2px_10px_rgba(16,34,39,0.06)] transition-[box-shadow,filter] duration-200 focus-within:shadow-[0_0_0_1px_color-mix(in_srgb,var(--nova-accent-color)_12%,transparent)] motion-reduce:transition-none"
+          className="group flex h-12 min-h-12 min-w-0 items-center gap-2 rounded-[15px] border border-transparent bg-[linear-gradient(var(--bg-surface),var(--bg-surface))_padding-box,linear-gradient(115deg,var(--nova-accent-gradient-from),var(--nova-accent-color)_58%,var(--nova-accent-gradient-to))_border-box] px-2.5 py-0.5 shadow-[0_2px_10px_rgba(0,0,0,0.08)] transition-[box-shadow,filter] duration-200 focus-within:shadow-[0_0_0_1px_color-mix(in_srgb,var(--nova-accent-color)_12%,transparent)] motion-reduce:transition-none"
         >
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--nova-accent-color)]/10 text-[var(--nova-accent-color)] transition-colors group-focus-within:bg-[var(--nova-accent-color)]/15">
             <Search className="h-[18px] w-[18px]" aria-hidden="true" />
@@ -1151,7 +1151,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                 Messages ({matchedMessages.length})
               </button>
             </div>
-            <span className="text-xs text-[#636875]">{totalResults} matches</span>
+            <span className="text-xs text-[var(--nova-text-muted)]">{totalResults} matches</span>
           </div>
 
           {/* Results Lists */}
@@ -1732,13 +1732,13 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                       </div>
                     ) : chat.groupAvatars ? (
                       <div className="w-12 h-12 rounded-full bg-[var(--nova-surface-high)] relative overflow-hidden border border-[var(--nova-border-subtle)] flex items-center justify-center">
-                        <div className="absolute top-0.5 left-1 w-6 h-6 rounded-full overflow-hidden border border-[#17181e]">
+                        <div className="absolute top-0.5 left-1 w-6 h-6 rounded-full overflow-hidden border border-[var(--nova-canvas)]">
                           <LazyMedia src={chat.groupAvatars[0]} alt="" className="w-full h-full object-cover" />
                         </div>
-                        <div className="absolute top-0.5 right-1 w-6 h-6 rounded-full overflow-hidden border border-[#17181e]">
+                        <div className="absolute top-0.5 right-1 w-6 h-6 rounded-full overflow-hidden border border-[var(--nova-canvas)]">
                           <LazyMedia src={chat.groupAvatars[1]} alt="" className="w-full h-full object-cover" />
                         </div>
-                        <div className="absolute bottom-0.5 left-3 w-6 h-6 rounded-full overflow-hidden border border-[#17181e]">
+                        <div className="absolute bottom-0.5 left-3 w-6 h-6 rounded-full overflow-hidden border border-[var(--nova-canvas)]">
                           <LazyMedia src={chat.groupAvatars[2]} alt="" className="w-full h-full object-cover" />
                         </div>
                       </div>
