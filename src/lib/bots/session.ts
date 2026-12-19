@@ -334,9 +334,12 @@ export class BotSession {
    */
   public setMessageSink(sink: MessageSink): void {
     this.sink = sink;
-    // Re-create runtimes with the new sink and re-register their handlers.
-    this.runtimes = this.buildRuntimes();
-    void this.loadRuntimes();
+    // Keep each runtime and its registered handlers alive. Rebuilding here
+    // starts asynchronous module imports; a message sent as the bot chat opens
+    // could otherwise arrive before the replacement runtime is ready.
+    for (const runtime of this.runtimes.values()) {
+      runtime.setMessageSink(sink);
+    }
   }
 
   /** Install a bot with explicit per-permission consent (Phase B3). */
