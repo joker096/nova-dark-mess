@@ -333,8 +333,18 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     expect(inbox).toContain('encrypted group frame');
 
     activeBotGroupPeers.delete(bot.fingerprint);
+    await sender.removeGroupPeer(bot.fingerprint);
     await expect(sender.sendMessage(bot.fingerprint, 'after group removal'))
       .rejects.toThrow(/contact has been removed/i);
+
+    activeBotGroupPeers.add(bot.fingerprint);
+    sender.allowPeer(bot.fingerprint);
+    await sender.sendMessage(bot.fingerprint, 'after group re-add', {
+      requireDeliveryAck: false,
+      resolveWhenQueued: true,
+    });
+    await waitFor(() => inbox.includes('after group re-add'));
+    expect(inbox).toContain('after group re-add');
   });
 
   it('delivers an encrypted message from alice to bob over the relay', async () => {

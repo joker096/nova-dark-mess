@@ -59,6 +59,7 @@ import { BotSession } from '../lib/bots/session';
 import { identityPrivateKeys } from '../lib/crypto/identity';
 import { bufferToBase64 } from '../lib/crypto/aes';
 import {
+  isBotGroupPeerActive,
   loadBotGroupPeers,
   registerBotGroupPeer,
   syncBotGroupPeers,
@@ -343,7 +344,10 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   useEffect(() => {
     const bots = getBotSession?.().listBots() ?? [];
     botGroupPeersRef.current = syncBotGroupPeers(chatId, groupMembers, bots);
-  }, [chatId, groupMembers, getBotSession]);
+    // A persisted bot group membership is an explicit authorization to resume
+    // its P2P session after a cold app restart.
+    botGroupPeersRef.current.forEach((peer) => p2pManager?.allowPeer(peer));
+  }, [chatId, groupMembers, getBotSession, p2pManager]);
   const fingerprintSetRef = useRef<Set<string>>(new Set());
   const [roomPeerCount, setRoomPeerCount] = useState(0);
   const messagesRef = useRef(messages);
@@ -818,6 +822,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       member,
       getBotSession?.().listBots() ?? [],
     );
+    if (botGroupPeersRef.current.includes(member)) p2pManager?.allowPeer(member);
     await groupManager.addMember(member);
     const nextRoles = setMemberRole(chatId, member, 'member');
     setGroupRoles(nextRoles);
@@ -840,6 +845,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       member,
       getBotSession?.().listBots() ?? [],
     );
+    if (botGroupPeersRef.current.includes(member)) p2pManager?.allowPeer(member);
     await groupManager.addMember(member);
     const nextRoles = setMemberRole(chatId, member, 'member');
     setGroupRoles(nextRoles);
@@ -868,7 +874,11 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       triggerPinnedToast(t('chat.adminOnly'));
       return;
     }
+    const wasBotGroupPeer = botGroupPeersRef.current.includes(member);
     botGroupPeersRef.current = unregisterBotGroupPeer(chatId, member);
+    if (wasBotGroupPeer && !isBotGroupPeerActive(member)) {
+      await p2pManager?.removeGroupPeer(member);
+    }
     await groupManager.removeMember(member);
     const members = groupManager.getMembers();
     setGroupMembers(members);

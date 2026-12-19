@@ -1200,6 +1200,28 @@ export class P2PManager {
     if (this.peers.get(fingerprint) === peer) this.peers.delete(fingerprint);
   }
 
+  /**
+   * Remove a bot's group-only P2P session when it leaves every group. A bot
+   * that is also a direct contact keeps its independent direct-chat session.
+   * The outbox and ratchet snapshot are cleared under the shared lifecycle
+   * lock so pre-removal group frames cannot be delivered after a later re-add.
+   */
+  public async removeGroupPeer(fingerprint: string): Promise<void> {
+    if (this.closed) return;
+    await withChatLifecycleLock(fingerprint, async () => {
+      const isDirectContact = await this.storage?.isPeerContactActive?.(fingerprint);
+      if (isDirectContact) return;
+      await this.removePeer(fingerprint);
+      await Promise.all([
+        this.storage?.saveSession?.(`p2p:${fingerprint}`, null),
+        this.storage?.savePendingPayloads?.(
+          `p2p_pending:${this.identity.fingerprint}:${fingerprint}`,
+          [],
+        ),
+      ]);
+    });
+  }
+
   /** Permit a peer again only after the user explicitly re-adds the contact. */
   public allowPeer(fingerprint: string): void {
     if (this.closed) return;
