@@ -7,6 +7,7 @@ const legacyTokens = readFileSync(resolve(process.cwd(), 'src/theme/tokens.css')
 const main = readFileSync(resolve(process.cwd(), 'src/main.tsx'), 'utf8');
 
 const indexCss = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8');
+const vowCompatibilityCss = readFileSync(resolve(process.cwd(), 'src/styles/vow-design-system.css'), 'utf8');
 
 function getRuleValue(selector: string, property: string): string {
   const selectorIndex = css.indexOf(selector);
@@ -238,6 +239,25 @@ describe('Velvet Monolith geometry and density', () => {
     expect(languageSwitcher).toContain('var(--nova-surface)');
     expect(languageSwitcher).not.toContain('bg-[#14151d]');
     expect(languageSwitcher).not.toContain('fixed-white');
+  });
+  it('maps every compatibility-layer token back to the canonical Velvet palette', () => {
+    const compatibilityTokens = [...new Set(
+      [...vowCompatibilityCss.matchAll(/--vow-[a-z0-9-]+/g)].map(([token]) => token),
+    )];
+    expect(compatibilityTokens.length).toBeGreaterThan(30);
+    for (const token of compatibilityTokens) {
+      expect(css, `Missing canonical alias for ${token}`).toMatch(new RegExp(token + '\\s*:'));
+    }
+    for (const selector of [
+      '.vow-btn-primary {',
+      'html[data-theme] .vow-btn-secondary',
+      'html[data-theme] .vow-icon-btn',
+      'html[data-theme="light"] .vow-btn-danger',
+      '.vow-chat-composer-shell:focus-within {',
+    ]) {
+      expect(css).toContain(selector);
+    }
+    expect(css).toContain('background-image: var(--nova-bubble-out-bg);');
   });
   it('meets WCAG AA contrast for accent labels on default and selected surfaces in every preset', () => {
     const darkSurface = getRuleValue(':root,\\nhtml[data-theme="dark"]', '--nova-surface');
