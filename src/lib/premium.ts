@@ -1,4 +1,5 @@
 import { isRetiredRelayUrl } from './network/relayEndpointPolicy';
+import { apiBasesFromConfig } from './premiumApiConfig';
 
 const PREMIUM_KEY = 'nova_premium_active';
 const PREMIUM_EXPIRY_KEY = 'nova_premium_expiry';
@@ -198,7 +199,11 @@ export function canUseFeature(feature: PremiumFeature): boolean {
 }
 
 const DEFAULT_NOVA_API_BASE = 'https://130.49.175.224.nip.io';
+const DEFAULT_NOVA_API_FALLBACKS = 'https://p01--profound-hill--97yk4ph4sg85.code.run';
 const configuredNovaApiBase = (import.meta.env.VITE_NOVA_API_URL as string | undefined)?.trim() ?? '';
+const configuredNovaApiFallbacks =
+  (import.meta.env.VITE_NOVA_API_FALLBACK_URLS as string | undefined)?.trim() ||
+  DEFAULT_NOVA_API_FALLBACKS;
 const REMOTE_API_BASE = configuredNovaApiBase && !isRetiredRelayUrl(configuredNovaApiBase)
   ? configuredNovaApiBase.replace(/\/+$/, '')
   : DEFAULT_NOVA_API_BASE;
@@ -242,24 +247,49 @@ interface ApiResponse {
 }
 
 async function apiFetch(path: string, init?: RequestInit): Promise<ApiResponse> {
-  let response: Response;
-  try {
-    response = await fetch(`${getApiBase()}${path}`, {
-      ...init,
-      headers: {
-        'Content-Type': 'application/json',
-        ...(init?.headers || {}),
-      },
-    });
-  } catch {
-    return { ok: false, status: 0, json: {} };
+  const method = (init?.method ?? 'GET').toUpperCase();
+  // Only idempotent reads may fail over automatically. Replaying a POST after
+  // a lost response can create duplicate orders or gifts on another provider.
+  const bases = method === 'GET' && !import.meta.env.DEV
+    ? [...new Set([
+        getApiBase(),
+        ...apiBasesFromConfig(configuredNovaApiBase, configuredNovaApiFallbacks),
+      ])]
+    : [getApiBase()];
+
+  let lastResponse: ApiResponse = { ok: false, status: 0, json: {} };
+  for (let index = 0; index < bases.length; index += 1) {
+    let response: Response;
+    try {
+      response = await fetch(`${bases[index]}${path}`, {
+        ...init,
+        headers: {
+          'Content-Type': 'application/json',
+          ...(init?.headers || {}),
+        },
+      });
+    } catch {
+      // Network/CORS/TLS failure: try the next independent host for GET only.
+      if (method === 'GET' && index < bases.length - 1) continue;
+      return lastResponse;
+    }
+
+    let json: Record<string, unknown> = {};
+    try {
+      const parsed = await response.json();
+      json = parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : {};
+    } catch { /* ignore */ }
+    lastResponse = { ok: response.ok, status: response.status, json };
+
+    // A 5xx on a read-only request indicates a failing provider. Do not retry
+    // ordinary 4xx responses: those are meaningful application-level results.
+    if (method === 'GET' && response.status >= 500 && index < bases.length - 1) {
+      continue;
+    }
+    return lastResponse;
   }
-  let json: Record<string, unknown> = {};
-  try {
-    const parsed = await response.json();
-    json = parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : {};
-  } catch { /* ignore */ }
-  return { ok: response.ok, status: response.status, json };
+
+  return lastResponse;
 }
 
 export interface PendingOrder {
