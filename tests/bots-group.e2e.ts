@@ -65,6 +65,11 @@ test('gateway bot receives a group message through the encrypted peer session', 
   await screen.getByRole('button', { name: 'Group members' }).click();
   await screen.getByLabel('Member fingerprint').fill(fingerprint);
   await screen.getByRole('button', { name: 'Add member' }).click();
+  const registeredBotPeers = await browser.evaluate(() => {
+    const roster = JSON.parse(localStorage.getItem('nova_bot_group_peers') ?? '{}');
+    return Array.isArray(roster.thailand) ? roster.thailand : [];
+  });
+  expect(registeredBotPeers).toContain(fingerprint);
   await screen.getByRole('button', { name: 'Close' }).first().click();
 
   // The first frame asks the gateway for its prekey bundle; once that lands the
@@ -83,9 +88,14 @@ test('gateway bot receives a group message through the encrypted peer session', 
       if (w.__novaBotReceived.some((frame) => frame.plaintext === 'hello from the group')) break;
       await new Promise((resolve) => setTimeout(resolve, 250));
     }
-    return w.__novaBotReceived;
+    return {
+      received: w.__novaBotReceived,
+      errors: w.__novaBotErrors,
+    };
   });
-  const hello = received.find((frame) => frame.plaintext === 'hello from the group');
-  expect(Boolean(hello)).toBe(true);
+  const hello = received.received.find((frame) => frame.plaintext === 'hello from the group');
+  if (!hello) {
+    throw new Error(`Gateway did not receive the group message. Diagnostics: ${JSON.stringify(received)}`);
+  }
   expect(hello.senderFingerprint).toBeTruthy();
 });
