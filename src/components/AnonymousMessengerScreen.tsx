@@ -634,9 +634,36 @@ export const AnonymousMessengerScreen: React.FC<{
         ) {
           mergedSettings = { ...mergedSettings, relayUrl: '', extraRelays: '' };
         }
+        const activeMigrationRelays = relayEndpoints(mergedSettings).filter(
+          (relay) => !mergedSettings.tor || isOnionUrl(relay.url),
+        );
+        const migrationRelays = !mergedSettings.tor && activeMigrationRelays.length < 2
+          ? relayEndpointsFromEnv(
+              'https://130.49.175.224.nip.io',
+              'https://p01--profound-hill--97yk4ph4sg85.code.run',
+            )
+          : activeMigrationRelays;
+        const moveRetiredInboxRoute = (inbox?: LocalInbox): LocalInbox | undefined => {
+          if (!inbox || !isRetiredRelayUrl(inbox.relayUrl)) return inbox;
+          // Keep the existing queue ID and tokens until a replacement queue is
+          // successfully created. Only refresh the candidate list used by the
+          // explicit failover flow; never pretend an old queue lives on a new host.
+          return { ...inbox, relays: migrationRelays };
+        };
         const next =
           stored && Array.isArray(stored.contacts)
-            ? { ...stored, settings: mergedSettings }
+            ? {
+                ...stored,
+                settings: mergedSettings,
+                pendingInbox: moveRetiredInboxRoute(stored.pendingInbox),
+                contacts: stored.contacts.map((entry) => ({
+                  ...entry,
+                  contact: {
+                    ...entry.contact,
+                    inbox: moveRetiredInboxRoute(entry.contact.inbox) ?? entry.contact.inbox,
+                  },
+                })),
+              }
             : { ...EMPTY_STATE, settings: mergedSettings };
         if (next.pendingTransfers) {
           const cutoff = Date.now() - 24 * 60 * 60 * 1000;
@@ -706,7 +733,12 @@ export const AnonymousMessengerScreen: React.FC<{
     transportCacheRef.current.clear();
   }, [configuredSettings]);
   const getTransport = (relayUrl: string) => {
-    if (!configuredSettings || !isValidSettings(configuredSettings)) return null;
+    if (
+      !configuredSettings ||
+      !isValidSettings(configuredSettings) ||
+      isRetiredRelayUrl(relayUrl) ||
+      (configuredSettings.tor && !isOnionUrl(relayUrl))
+    ) return null;
     const cached = transportCacheRef.current.get(relayUrl);
     if (cached) return cached;
     const built = transportFor(configuredSettings, relayUrl);
@@ -1062,6 +1094,11 @@ export const AnonymousMessengerScreen: React.FC<{
       return false;
     }
     if (!migration) return false;
+    if (migration.failed > 0) {
+      setError(isRussian
+        ? `Очередь перенесена, но ${migration.failed} контактов ещё не получили новое приглашение. Проверьте их резервные relay или отправьте приглашение повторно.`
+        : `The queue moved, but ${migration.failed} contacts have not received the replacement invite. Check their standby relay or resend the invite.`);
+    }
     relayFailuresRef.current = noteRelaySuccess(relayFailuresRef.current, inbox.relayUrl);
     const latest = stateRef.current;
     await persist({
@@ -1195,6 +1232,9 @@ export const AnonymousMessengerScreen: React.FC<{
         const inboxTransport = getTransport(inbox.relayUrl);
         if (!inboxTransport) {
           setError(labels.relayUnavailable);
+          if (!standby && isRetiredRelayUrl(inbox.relayUrl)) {
+            stalledQueues.add(owner.queueId);
+          }
           continue;
         }
         let packets: Awaited<ReturnType<typeof receiveInboxPackets>>;
