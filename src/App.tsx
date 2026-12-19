@@ -22,6 +22,7 @@ import { JoinRequestNotice, type JoinRequestNoticeData } from './components/Join
 import { PinLockScreen } from './components/PinLockScreen';
 import { SanctionGate } from './components/SanctionGate';
 import { EncryptedBotStorage, NOVA_BOTS } from './lib/bots/runtime';
+import { isBotGroupPeerActive } from './lib/bots/groupPeers';
 import { dbInstance } from './lib/storage/db';
 import { botSession } from './lib/bots/session';
 import { ThreadSidebar } from './components/ThreadSidebar';
