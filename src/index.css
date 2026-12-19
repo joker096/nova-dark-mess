@@ -861,7 +861,13 @@ html[data-theme='dark'] .nova-chat-input:focus-within {
 
 html[data-theme='dark'] .nova-message-bubble-in,
 html[data-theme='dark'] .nova-message-bubble-out {
-  border-radius: 20px;
+  border-radius: var(--nova-radius-xl);
+}
+html[data-theme='dark'] .nova-message-bubble-in {
+  border-end-start-radius: var(--nova-radius-xs);
+}
+html[data-theme='dark'] .nova-message-bubble-out {
+  border-end-end-radius: var(--nova-radius-xs);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -2423,7 +2429,7 @@ html[data-theme='dark'] body .nova-onboarding-wizard {
 }
 @media (max-width: 380px) {
   .nova-chat-mobile-nav { padding: 0.25rem; }
-  .nova-chat-mobile-nav button { border-radius: 0.875rem; }
+  .nova-chat-mobile-nav button { border-radius: var(--nova-radius-sm); }
 }
 
 /* Keep the onboarding root paint above utility-class background declarations.
