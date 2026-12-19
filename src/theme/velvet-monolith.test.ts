@@ -8,6 +8,67 @@ const main = readFileSync(resolve(process.cwd(), 'src/main.tsx'), 'utf8');
 
 const indexCss = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8');
 
+function getRuleValue(selector: string, property: string): string {
+  const selectorIndex = css.indexOf(selector);
+  if (selectorIndex < 0) throw new Error(`CSS selector not found: ${selector}`);
+  const openBrace = css.indexOf('{', selectorIndex);
+  const closeBrace = css.indexOf('}', openBrace);
+  if (openBrace < 0 || closeBrace < 0) throw new Error(`Invalid CSS rule: ${selector}`);
+  const rule = css.slice(openBrace + 1, closeBrace);
+  const escapedProperty = property.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\const indexCss = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8');
+');
+  const match = rule.match(new RegExp(`(?:^|\\n)\\s*${escapedProperty}\\s*:\\s*([^;]+);`));
+  if (!match) throw new Error(`CSS property ${property} not found in ${selector}`);
+  return match[1].trim();
+}
+
+function parseHex(value: string): [number, number, number] {
+  const match = value.match(/^#([0-9a-f]{6})$/i);
+  if (!match) throw new Error(`Expected six-digit hex color, received: ${value}`);
+  return [
+    Number.parseInt(match[1].slice(0, 2), 16),
+    Number.parseInt(match[1].slice(2, 4), 16),
+    Number.parseInt(match[1].slice(4, 6), 16),
+  ];
+}
+
+function parseTransparentColorMix(value: string): { color: string; opacity: number } {
+  const match = value.match(/^color-mix\\(in srgb,\\s*(#[0-9a-f]{6})\\s+([\\d.]+)%\\s*,\\s*transparent\\)$/i);
+  if (!match) throw new Error(`Unsupported color-mix token: ${value}`);
+  return { color: match[1], opacity: Number(match[2]) / 100 };
+}
+
+function compositeHex(foreground: string, background: string, opacity: number): string {
+  const fg = parseHex(foreground);
+  const bg = parseHex(background);
+  const channels = fg.map((channel, index) => Math.round(channel * opacity + bg[index] * (1 - opacity)));
+  return `#${channels.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;
+}
+
+function relativeLuminance(color: string): number {
+  const channels = parseHex(color).map((channel) => {
+    const srgb = channel / 255;
+    return srgb <= 0.04045 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+}
+
+function contrastRatio(first: string, second: string): number {
+  const luminances = [relativeLuminance(first), relativeLuminance(second)].sort((a, b) => b - a);
+  return (luminances[0] + 0.05) / (luminances[1] + 0.05);
+}
+
+const presetRules = [
+  {
+    name: 'crimson',
+    dark: ':root,\\n[data-preset="crimson"]',
+    light: 'html[data-theme="light"][data-preset="crimson"],\\nhtml[data-theme="light"]:not([data-preset])',
+  },
+  { name: 'sapphire', dark: 'html[data-preset="sapphire"]', light: 'html[data-theme="light"][data-preset="sapphire"]' },
+  { name: 'amethyst', dark: 'html[data-preset="amethyst"]', light: 'html[data-theme="light"][data-preset="amethyst"]' },
+  { name: 'emerald', dark: 'html[data-preset="emerald"]', light: 'html[data-theme="light"][data-preset="emerald"]' },
+] as const;
+
 describe('Velvet Monolith canonical design tokens', () => {
   it('defines warm dark and light surfaces without external font dependencies', () => {
     expect(css).toContain('--nova-font-sans: -apple-system');
@@ -180,4 +241,45 @@ describe('Velvet Monolith geometry and density', () => {
     expect(languageSwitcher).not.toContain('bg-[#14151d]');
     expect(languageSwitcher).not.toContain('fixed-white');
   });
+  it('meets WCAG AA contrast for accent labels on default and selected surfaces in every preset', () => {
+    const darkSurface = getRuleValue(':root,\\nhtml[data-theme="dark"]', '--nova-surface');
+    const lightSurface = getRuleValue('html[data-theme="light"] {', '--nova-surface');
+
+    for (const preset of presetRules) {
+      for (const theme of ['dark', 'light'] as const) {
+        const selector = preset[theme];
+        const surface = theme === 'dark' ? darkSurface : lightSurface;
+        const accentBright = getRuleValue(selector, '--nova-accent-bright');
+        const accentSoft = parseTransparentColorMix(getRuleValue(preset.dark, '--nova-accent-soft'));
+        const selectedSurface = compositeHex(accentSoft.color, surface, accentSoft.opacity);
+
+        expect(
+          contrastRatio(accentBright, surface),
+          `${theme}/${preset.name} accent text on normal surface`,
+        ).toBeGreaterThanOrEqual(4.5);
+        expect(
+          contrastRatio(accentBright, selectedSurface),
+          `${theme}/${preset.name} accent text on selected surface`,
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  it('keeps visible focus rings at or above 3:1 against both themes’ input surfaces', () => {
+    const darkField = getRuleValue(':root,\\nhtml[data-theme="dark"]', '--nova-surface-elevated');
+    const lightField = getRuleValue('html[data-theme="light"] {', '--nova-surface-elevated');
+
+    for (const preset of presetRules) {
+      for (const theme of ['dark', 'light'] as const) {
+        const ring = parseTransparentColorMix(getRuleValue(preset[theme], '--nova-focus-ring'));
+        const field = theme === 'dark' ? darkField : lightField;
+        const visibleRing = compositeHex(ring.color, field, ring.opacity);
+        expect(
+          contrastRatio(visibleRing, field),
+          `${theme}/${preset.name} focus indicator`,
+        ).toBeGreaterThanOrEqual(3);
+      }
+    }
+  });
+
 });
