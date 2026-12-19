@@ -73,15 +73,6 @@ if (process.env.TRUST_PROXY === '1') app.set('trust proxy', 1);
 // Browser clients (Tauri webview, local dev server, landing) call these APIs
 // from a different origin. Only those origins are reflected back: a wildcard
 // would let any page on the internet read relay/presence/premium responses.
-function isRetiredAppOrigin(origin) {
-  try {
-    const hostname = new URL(origin).hostname.toLowerCase();
-    return hostname === 'mess.cvr.name' || hostname.endsWith('.mess.cvr.name');
-  } catch {
-    return false;
-  }
-}
-
 const CORS_ORIGINS = corsOriginsFromEnv(process.env.CORS_ORIGINS);
 
 /**
