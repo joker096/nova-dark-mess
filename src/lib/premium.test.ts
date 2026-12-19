@@ -275,7 +275,8 @@ describe('premium gifts', () => {
     expect(localStorage.getItem('nova_premium_pending_gift_order')).toContain('"contactId":"peer-1"');
   });
 
-  it('resumes an already paid gift order without reopening the payment page', async () => {
+  it('resumes an already paid gift order without reopening checkout while new purchases are paused', async () => {
+    vi.stubEnv('VITE_PAYMENTS_ENABLED', 'false');
     const open = vi.spyOn(window, 'open').mockReturnValue({} as Window);
     const giftCode = `NOVA-GIFT-${'D'.repeat(32)}`;
     localStorage.setItem('nova_premium_pending_gift_order', JSON.stringify({
