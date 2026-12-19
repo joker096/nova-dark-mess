@@ -103,8 +103,11 @@ docker run -d --name coturn --restart unless-stopped --network host \
 `.env`:
 
 ```env
-VITE_ANON_RELAY_URL="https://relay.example.com"
-VITE_TURN_URLS="turn:relay.example.com:3478"
+VITE_ANON_RELAY_URL="https://130.49.175.224.nip.io"
+VITE_ANON_RELAY_FALLBACK_URLS="https://p01--profound-hill--97yk4ph4sg85.code.run"
+VITE_SIGNALING_URL="wss://130.49.175.224.nip.io/api/signaling"
+VITE_SIGNALING_FALLBACK_URLS="wss://p01--profound-hill--97yk4ph4sg85.code.run/api/signaling"
+VITE_TURN_URLS="turn:130.49.175.224.nip.io:3478"
 VITE_TURN_USERNAME="nova"
 VITE_TURN_CREDENTIAL="CHANGE_ME_STRONG_PASSWORD"
 ```
@@ -115,15 +118,12 @@ npm run build
 
 Deploy `dist/` to any static host or the same VPS.
 
-## 6. Northflank as fallback
+## 6. Northflank as independent fallback
 
-Keep `profound-hill` running. If the VPS is down, switch the client env to:
-
-```env
-VITE_ANON_RELAY_URL="https://p01--profound-hill--97yk4ph4sg85.code.run"
-```
-
-and rebuild/redeploy the client.
+Keep `profound-hill` running. It has passed live anonymous queue
+create/enqueue/poll/ACK/delete tests and signed Ed25519 WebSocket signaling
+tests against the VPS relay. Keep the VPS primary and Northflank fallback
+configured together; failover should happen automatically.
 
 ## 7. Updating the relay
 
