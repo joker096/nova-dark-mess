@@ -195,7 +195,13 @@ export function canUseFeature(feature: PremiumFeature): boolean {
   return isPremium();
 }
 
-const REMOTE_API_BASE = (import.meta.env.VITE_PUBLIC_APP_URL as string | undefined) || 'https://mess.cvr.name';
+import { isRetiredRelayUrl } from './network/relayEndpointPolicy';
+
+const DEFAULT_NOVA_API_BASE = 'https://130.49.175.224.nip.io';
+const configuredNovaApiBase = (import.meta.env.VITE_NOVA_API_URL as string | undefined)?.trim() ?? '';
+const REMOTE_API_BASE = configuredNovaApiBase && !isRetiredRelayUrl(configuredNovaApiBase)
+  ? configuredNovaApiBase.replace(/\/+$/, '')
+  : DEFAULT_NOVA_API_BASE;
 
 /** True inside the Tauri webview, where location.origin is not a reachable API host. */
 function isDesktopShell(): boolean {
@@ -206,7 +212,9 @@ function isDesktopShell(): boolean {
 }
 
 export function getApiBase(): string {
-  const envUrl = (import.meta.env.VITE_NOVA_API_URL as string | undefined) || '';
+  const envUrl = configuredNovaApiBase && !isRetiredRelayUrl(configuredNovaApiBase)
+    ? configuredNovaApiBase
+    : '';
   if (envUrl) return envUrl.replace(/\/+$/, '');
   if (typeof window === 'undefined' || isDesktopShell()) return REMOTE_API_BASE;
   // In dev the Vite server proxies /api to the local backend, so use a
