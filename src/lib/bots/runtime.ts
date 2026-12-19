@@ -397,10 +397,15 @@ export class BotRuntime {
 
   constructor(
     private readonly bot: InstalledBot,
-    private readonly sink: MessageSink,
+    private sink: MessageSink,
     private readonly storage: BotStorage,
     private readonly admin?: BotAdminApi,
   ) { }
+
+  /** Replace the UI/transport sink without unloading the bot's registered handlers. */
+  public setMessageSink(sink: MessageSink): void {
+    this.sink = sink;
+  }
 
   /** Build the sandboxed context for this bot (all calls permission-gated). */
   public createContext(): BotContext {
