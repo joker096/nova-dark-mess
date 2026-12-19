@@ -6,12 +6,23 @@
  * one, and every on-disk directory is redirected into a temp folder, so the
  * suite never touches the repository or a production port.
  */
+// Set test env vars BEFORE any imports to avoid vitest dotenv injection overwriting them
+process.env.PAYMENTO_SECRET = 'test';
+process.env.PAYMENTO_API_URL = 'https://paymento.test';
+process.env.PAYMENTO_VERIFY_URL = 'https://paymento.test/v1/payment/verify';
+process.env.PAYMENTO_API_KEY = 'test';
+process.env.PREMIUM_PURCHASES_ENABLED = 'true';
+process.env.ADMIN_TOKEN = '';
+
 import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from 'vitest';
 import http from 'node:http';
+import crypto from 'node:crypto';
 import os from 'node:os';
 import path from 'node:path';
 import fs from 'node:fs';
-import crypto from 'node:crypto';
+
+// Derive PREMIUM_LICENSE_SECRET after crypto import
+process.env.PREMIUM_LICENSE_SECRET = crypto.createHash('sha256').update('nova-premium-license:test').digest('hex');
 import type { AddressInfo } from 'node:net';
 import { WebSocket, type WebSocketServer } from 'ws';
 import { generateQueueSigningKeyPair, signQueueCommand } from './lib/anon/signing';
@@ -30,6 +41,7 @@ let PREMIUM_LICENSE_SECRET = '';
 let DERIVED_LICENSE_SECRET = '';
 let paymentoVerifyStatusOverride: number | null = null;
 let paymentoVerifyOrderIdOverride: string | null = null;
+let paymentoTokens: Map<string, string> = new Map();
 let server: http.Server;
 let signalingServer: WebSocketServer | null = null;
 const openSockets: WebSocket[] = [];
@@ -127,13 +139,7 @@ beforeAll(async () => {
   process.env.GIFTS_DIR = GIFTS_DIR;
   process.env.ANON_REPORTS_DIR = ANON_REPORTS_DIR;
   process.env.ANON_STATE_DB_PATH = ANON_STATE_DB_PATH;
-  process.env.PAYMENTO_SECRET = PAYMENTO_SECRET;
-  process.env.PREMIUM_LICENSE_SECRET = PREMIUM_LICENSE_SECRET;
-  process.env.PAYMENTO_API_KEY = 'test';
-  // Test suites opt in to exercise the isolated provider fixtures.
-  process.env.PREMIUM_PURCHASES_ENABLED = 'true';
-  process.env.PAYMENTO_API_URL = 'https://paymento.test';
-  process.env.PAYMENTO_VERIFY_URL = 'https://paymento.test/v1/payment/verify';
+  // PaymentO env vars are set at top level before imports to avoid vitest dotenv injection
   process.env.ADMIN_TOKEN = '';
 
   const sqliteModule = (process as NodeJS.Process & {
@@ -141,16 +147,17 @@ beforeAll(async () => {
   }).getBuiltinModule?.('node:sqlite');
   if (sqliteModule?.DatabaseSync) testStateDb = new sqliteModule.DatabaseSync(ANON_STATE_DB_PATH);
 
-  console.log('[test] Before import, process.env.RECEIPTS_DIR:', process.env.RECEIPTS_DIR);
-  console.log('[test] Before import, RECEIPTS_DIR var:', RECEIPTS_DIR);
+
 
   // Payment provider requests are isolated: the test server never reaches a
   // real PaymentO endpoint or depends on production credentials.
   const realFetch = globalThis.fetch.bind(globalThis);
-  const paymentoTokens = new Map<string, string>();
+  paymentoTokens.clear();
   vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-    if (url.startsWith('https://paymento.test/')) {
+    const isPaymentoTest = url.startsWith('https://paymento.test/');
+    const isPaymentoApi = url.startsWith('https://api.paymento.io/');
+    if (isPaymentoTest || isPaymentoApi) {
       if (url.endsWith('/v1/payment/request')) {
         const payload = init?.body ? JSON.parse(String(init.body)) : {};
         paymentoTokens.set('test-payment-token', String(payload.orderId || ''));
@@ -1150,6 +1157,7 @@ describe('server: Premium checkout flow', () => {
     const device = 'dev_test_1234567890abcdef1234567890abcdef';
     const checkout = await call('POST', '/api/premium/checkout', { device, plan: 'premium' });
     expect(checkout.status).toBe(200);
+    paymentoTokens.set('test-payment-token', checkout.json.orderId);
 
     try {
       paymentoVerifyStatusOverride = 7;
@@ -1219,6 +1227,7 @@ describe('server: Premium gift redemption', () => {
     expect(checkout.status).toBe(200);
     expect(checkout.json.orderId).toBeDefined();
     expect(checkout.json.giftCode).toBeUndefined();
+    paymentoTokens.set('test-payment-token', checkout.json.orderId);
 
     try {
       paymentoVerifyStatusOverride = 7;
