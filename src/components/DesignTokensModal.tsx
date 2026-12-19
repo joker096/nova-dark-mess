@@ -372,7 +372,7 @@ diff --git a/src/styles/messenger.css b/src/styles/messenger.css
           </span>
           <button
             onClick={onClose}
-            className="px-5 py-2 rounded-xl bg-[var(--nova-accent-color)] hover:bg-[var(--nova-action-color-hover)] text-[var(--nova-text-primary)] font-semibold text-xs transition cursor-pointer"
+            className="px-5 py-2 rounded-xl bg-[var(--nova-accent-color)] hover:bg-[var(--nova-action-color-hover)] text-[var(--nova-on-accent)] font-semibold text-xs transition cursor-pointer"
           >
             {t('common.close')}
           </button>
