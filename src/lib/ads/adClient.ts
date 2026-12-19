@@ -8,7 +8,10 @@
 import type { AdCampaign } from './types';
 import { cachedFetch } from '../../lib/api';
 
-const AD_SERVER_URL = (import.meta.env.VITE_AD_SERVER_URL || 'http://localhost:8082').replace(/\/+$/, '');
+// Paid ad-server traffic is opt-in. The free launch uses local demo cards only.
+const AD_SERVER_ENABLED = import.meta.env.VITE_AD_SERVER_ENABLED === 'true';
+const AD_SERVER_URL = (import.meta.env.VITE_AD_SERVER_URL || '').trim().replace(/\/+$/, '');
+const canUseAdServer = AD_SERVER_ENABLED && AD_SERVER_URL.length > 0;
 
 interface AdServerAd {
   creative_id: string;
@@ -54,6 +57,7 @@ function mapAd(serverAd: AdServerAd): AdCampaign {
  * Results are cached for 60 seconds with stale-while-revalidate.
  */
 export async function fetchAd(channelId: string): Promise<AdCampaign | null> {
+  if (!canUseAdServer) return null;
   const key = `ad:${channelId}`;
   return cachedFetch<AdCampaign | null>(
     key,
@@ -80,6 +84,7 @@ export async function fetchAd(channelId: string): Promise<AdCampaign | null> {
  * are ignored so a broken ad server never blocks the feed.
  */
 export async function recordImpression(campaignId: string, creativeId: string, channelId: string): Promise<void> {
+  if (!canUseAdServer) return;
   try {
     await fetch(`${AD_SERVER_URL}/v1/ads/impression`, {
       method: 'POST',
@@ -106,6 +111,7 @@ export interface AdStats {
 }
 
 export async function fetchAdStats(channelId: string, fromMs?: number, toMs?: number): Promise<AdStats | null> {
+  if (!canUseAdServer) return null;
   try {
     const params = new URLSearchParams({ channel_id: channelId });
     if (fromMs) params.append('from', String(fromMs));
