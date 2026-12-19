@@ -215,6 +215,18 @@ describe('Velvet Monolith geometry and density', () => {
     const canonical = main.indexOf("import './theme/velvet-monolith.css';");
     expect(canonical).toBeGreaterThan(compatibility);
   });
+  it('keeps chat list chrome, mobile dock and composer within the compact geometry scale', () => {
+    expect(indexCss).toContain('.nova-chat-list-screen > .nova-glass-surface {');
+    expect(indexCss).toContain('border-radius: var(--nova-radius-lg);\n  background: color-mix(in srgb, var(--nova-surface) 88%, transparent);');
+    expect(indexCss).toContain('.nova-chat-list-screen [data-testid="chats-mobile-nav"] {');
+    expect(indexCss).toContain('border-radius: var(--nova-radius-lg);\n  background: color-mix(in srgb, var(--nova-surface) 82%, transparent);');
+    expect(indexCss).toContain('--nova-list-row-radius: var(--nova-radius-md);');
+    expect(indexCss).toContain('.nova-chat-surface .nova-chat-input {\n  border-radius: var(--nova-radius-md);');
+    expect(indexCss).toContain('border-radius: var(--nova-radius-xl);\n  border-end-start-radius: var(--nova-radius-xs);');
+    expect(indexCss).not.toContain('border-radius: 1.375rem;');
+    expect(indexCss).not.toContain('border-radius: 1.2rem;');
+  });
+
   it('uses compact theme-scoped search and low-elevation chat row styles', () => {
     const searchStart = indexCss.indexOf("html[data-theme='dark'] [data-testid='chats-search-bar']");
     const searchEnd = indexCss.indexOf('}', searchStart);
