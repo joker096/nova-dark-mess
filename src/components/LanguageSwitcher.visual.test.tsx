@@ -94,6 +94,6 @@ describe('LanguageSwitcher visual snapshot', () => {
     expect(activeBtn.className).toContain('font-semibold');
     expect(activeBtn.textContent).toContain('English');
     const check = activeBtn.querySelector('svg')!;
-    expect(check.getAttribute('class')).toContain('text-[var(--nova-accent-color)]');
+    expect(check.getAttribute('class')).toContain('text-[var(--nova-accent-bright)]');
   });
 });
