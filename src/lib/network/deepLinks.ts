@@ -40,7 +40,9 @@ const getPublicAppHostname = (): string =>
 
 export const DEEP_LINK_WEB_HOST = 'nova.app';
 export const DEFAULT_APP_WEB_HOST = getPublicAppHostname();
-// Universal web links and handoff pages use the active public app origin.
+// Transitional app shell host: preserve invitations created while the app
+// origin was moved, without making it the canonical legal/App Links host.
+const TRANSITIONAL_APP_WEB_HOST = 'app.130.49.175.224.nip.io';
 
 const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
 const CONTACT_INVITE_PATTERN = /^[A-Za-z0-9_-]{1,4096}$/;
@@ -120,6 +122,7 @@ export function parseDeepLink(input: string): DeepLinkTarget | null {
     parsed.protocol === 'https:' &&
     (parsed.hostname === DEEP_LINK_WEB_HOST ||
       parsed.hostname === DEFAULT_APP_WEB_HOST ||
+      parsed.hostname === TRANSITIONAL_APP_WEB_HOST ||
       parsed.hostname === `www.${DEFAULT_APP_WEB_HOST}`)
   ) {
     const [type, id] = parsed.pathname.split('/').filter(Boolean);
