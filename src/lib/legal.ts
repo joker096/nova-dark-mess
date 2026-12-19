@@ -29,10 +29,10 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
   terms: {
     id: 'terms',
     title: 'Terms of Service',
-    updated: 'November 16, 2026',
+    updated: 'December 19, 2026',
     url: `${LEGAL_BASE_URL}/terms.html`,
     summary:
-      'Mess&Anger is a free, end-to-end encrypted peer-to-peer messenger. You hold your own keys. Public channels may show clearly labelled first-party ads; private chats are never scanned or advertised in.',
+      'Mess&Anger is a free, end-to-end encrypted peer-to-peer messenger. You hold your own keys. Public channels may show clearly labelled local demo sponsored cards; new paid subscriptions and gifts are disabled, and private chats are never scanned or advertised in.',
     sections: [
       {
         heading: '1. What the service is',
@@ -75,18 +75,17 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
       {
         heading: '5. Channels and advertising',
         paragraphs: [
-          'Public channels may include a limited number of native sponsored cards between posts. Ads are labelled, never cover photos or videos, never autoplay sound, and can be hidden or reported. Ads are not shown in end-to-end encrypted chats or private conversations.',
-          'Advertising is contextual: it may use the channel topic and language, but not message content, contact lists, private profile data, cross-site tracking or advertising identifiers. Channel owners and advertisers receive aggregated statistics only, subject to minimum group sizes and delay.',
-          'Advertisers are pseudonymous. Mess&Anger does not run KYC, request passports, legal-entity documents, phone numbers or email addresses from advertisers. An advertiser is identified by an `advertiser_id` with a prepaid balance; creatives and destination domains are reviewed before delivery. Channel payouts go to a pseudonymous channel wallet after a holdback. Taxes and any duties are the recipient’s responsibility.',
-          'Channel owners are responsible for the content they publish and for configuring ad density and blocked categories. Mess&Anger may pause a campaign, reject a creative, remove a channel from advertising or block an `advertiser_id` and its domains for violations. Prepaid funds for invalid traffic or undelivered impressions are returned to the ad balance.',
+          'The current release may show clearly labelled first-party demo sponsored cards in public channels. These are sample content, not paid advertiser campaigns. They never cover photos or videos, never autoplay sound, and can be hidden or reported. They are not shown in end-to-end encrypted chats or private conversations.',
+          'Demo sponsored cards are not targeted using message content, contact lists, private profile data, cross-site tracking or advertising identifiers. The current release does not offer advertiser accounts, paid campaign placement, impression billing, advertiser dashboards or revenue-share statistics.',
+          'The current release does not accept ad-credit purchases, prepaid advertiser balances or channel payouts. No advertiser payment or payout account is created by the demo cards.',
+          'Channel owners remain responsible for the content they publish. Demo sponsored cards may be changed or removed as part of the product experience; no campaign contract or prepaid balance exists in this release.',
         ],
       },
       {
-        heading: '6. Premium subscription',
+        heading: '6. Premium and purchases',
         paragraphs: [
-          'Premium is an optional paid tier billed at USD 3.90 per 30 days. Payment is processed by PaymentO; we never see your card details. Premium removes sponsored cards from public channels.',
-          'After a verified payment the relay issues a signed licence key (MA1.<payload>.<signature>) bound to your device identifier. The key unlocks premium features for 30 days and can be re-activated on the same device.',
-          'Because the key is bound to a device, a licence cannot be transferred to another device unless the app provides a transfer flow. Contact support if a payment succeeded but no key was issued.',
+          'New Premium subscriptions and paid gift purchases are disabled in the current free launch. The app does not offer a PaymentO checkout or collect new payment details.',
+          'Previously created paid orders may still be completed and previously issued device-bound licence or gift codes may still be validated. For those legacy flows, the first-party API may process an order or licence identifier and a pseudonymous device identifier; PaymentO handles any payment credentials and Mess&Anger does not receive card or bank details.',
         ],
       },
       {
@@ -99,7 +98,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
       {
         heading: '8. Limitation of liability',
         paragraphs: [
-          'To the maximum extent permitted by law, we are not liable for indirect, incidental, or consequential damages, or for loss of data, messages, keys, ad revenue or channel income. Where liability cannot be excluded, it is limited to the amount you paid in the last 30 days (or USD 3.90 if you used the free tier).',
+          'To the maximum extent permitted by law, we are not liable for indirect, incidental, or consequential damages, or for loss of data, messages, keys, ad revenue or channel income. Where liability cannot be excluded, it is limited to the amount (if any) you paid for the service during the 30 days before the event, subject to any mandatory rights under applicable law.',
         ],
       },
       {
@@ -118,10 +117,10 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
   privacy: {
     id: 'privacy',
     title: 'Privacy Policy',
-    updated: 'December 7, 2026',
+    updated: 'December 19, 2026',
     url: `${LEGAL_BASE_URL}/privacy.html`,
     summary:
-      'Mess&Anger does not require a name, email, phone or contacts. Premium and opt-in Presence may transmit pseudonymous device/user identifiers and connection metadata; end-to-end encrypted message content remains unreadable to the relay.',
+      'Mess&Anger does not require a name, email, phone or contacts. Opt-in Presence and validation of a previously issued device-bound licence may transmit pseudonymous identifiers and connection metadata; no new paid checkout is offered, and end-to-end encrypted message content remains unreadable to the relay.',
     sections: [
       {
         heading: '1. Data we do not collect',
@@ -174,8 +173,8 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
       {
         heading: '7. Payments',
         paragraphs: [
-          'Premium purchases are handled by PaymentO. The app sends a random install/device ID and order metadata to the first-party API to create and verify the entitlement. We store order id, amount, currency, status, timestamp and the device identifier the licence is bound to. Payment card data is entered on PaymentO hosted checkout; Mess&Anger does not receive card or bank credentials. Order, receipt and signed-license records may be retained for accounting, fraud prevention and legal obligations.',
-          'Ad credits and channel payouts use prepaid codes, crypto invoices or a payment link. We store campaign id, amount, currency, status and a pseudonymous wallet reference. We do not store a legal name, address, tax id or bank account for advertisers.',
+          'New Premium and gift purchases are disabled in this release, so the app does not create new payment orders or send users to a payment checkout. Previously created orders may still be completed, and previously issued licences may be checked using an order/licence identifier and pseudonymous device identifier. Payment credentials remain with the provider; Mess&Anger does not receive card or bank details.',
+          'Advertiser ad-credit purchases, advertiser balances and channel payouts are not available in this release. Sponsored cards shown in public channels are demo content, not paid campaigns.',
         ],
       },
       {
@@ -189,7 +188,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
       {
         heading: '9. Your choices',
         paragraphs: [
-          'You can use local-only features without enabling Presence, hide ads, block advertisers, delete local moderation data, and permanently abandon an identity by generating a new one. To erase the identity, chats and backups on this device, open Settings and choose Clear All Data. To request deletion of eligible server-side records, use the account deletion instructions at https://mess.cvr.name/delete-account.html. Premium removes ads.',
+          'You can use local-only features without enabling Presence, hide ads, block advertisers, delete local moderation data, and permanently abandon an identity by generating a new one. To erase the identity, chats and backups on this device, open Settings and choose Clear All Data. To request deletion of eligible server-side records, use the account deletion instructions at https://mess.cvr.name/delete-account.html. Paid Premium is not offered in this release; you can hide individual demo sponsored cards.',
           'You can appeal a sanction once in the app and request information about the case id without providing an email address. Requests about relay metadata can be sent to the contact address below.',
         ],
       },

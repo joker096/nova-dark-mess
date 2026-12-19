@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   MIN_SUBSCRIPTION_COST,
   PREMIUM_FEATURES,
@@ -27,6 +27,7 @@ const KEYS = [
 ] as const;
 
 beforeEach(() => {
+  vi.stubEnv('VITE_PAYMENTS_ENABLED', 'false');
   for (const key of KEYS) localStorage.removeItem(key);
 });
 
@@ -34,6 +35,7 @@ afterEach(() => {
   for (const key of KEYS) localStorage.removeItem(key);
   // Remove a paymento stub installed by an individual test.
   delete (window as unknown as Record<string, unknown>).paymento;
+  vi.unstubAllEnvs();
 });
 
 describe('isPremium (negative / empty state)', () => {
@@ -186,6 +188,7 @@ describe('canUseFeature', () => {
 
 describe('checkoutPremium', () => {
   beforeEach(() => {
+    vi.stubEnv('VITE_PAYMENTS_ENABLED', 'true');
     // jsdom window.open returns null by default; stub it to a truthy popup.
     vi.spyOn(window, 'open').mockReturnValue({} as Window);
   });
@@ -196,6 +199,14 @@ describe('checkoutPremium', () => {
   it('returns ok immediately when already premium', async () => {
     setPremium(true, Date.now() + 60_000);
     await expect(checkoutPremium()).resolves.toMatchObject({ ok: true });
+  });
+
+  it('fails closed without making a request while purchases are paused', async () => {
+    vi.stubEnv('VITE_PAYMENTS_ENABLED', 'false');
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(checkoutPremium()).resolves.toEqual({ ok: false, error: 'payments disabled' });
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('returns not-ok when the checkout endpoint is unreachable', async () => {
@@ -222,9 +233,21 @@ describe('checkoutPremium', () => {
 });
 
 describe('premium gifts', () => {
+  beforeEach(() => {
+    vi.stubEnv('VITE_PAYMENTS_ENABLED', 'true');
+  });
+
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
+  });
+
+  it('does not create a gift order while purchases are paused', async () => {
+    vi.stubEnv('VITE_PAYMENTS_ENABLED', 'false');
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(purchasePremiumGiftCode('peer-1')).resolves.toEqual({ ok: false, error: 'payments disabled' });
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('creates a gift order, polls it, and retains it until delivery is saved', async () => {
@@ -252,7 +275,8 @@ describe('premium gifts', () => {
     expect(localStorage.getItem('nova_premium_pending_gift_order')).toContain('"contactId":"peer-1"');
   });
 
-  it('resumes an already paid gift order without reopening the payment page', async () => {
+  it('resumes an already paid gift order without reopening checkout while new purchases are paused', async () => {
+    vi.stubEnv('VITE_PAYMENTS_ENABLED', 'false');
     const open = vi.spyOn(window, 'open').mockReturnValue({} as Window);
     const giftCode = `NOVA-GIFT-${'D'.repeat(32)}`;
     localStorage.setItem('nova_premium_pending_gift_order', JSON.stringify({

@@ -121,19 +121,16 @@
             distributed to relays and clients so they can enforce the decision.
           </li>
           <li>
-            <b>In-app ad events.</b> Nova Dark Messenger shows first-party ads only in public channels, with no
-            third-party advertising SDK. Impressions and clicks are counted with short-lived blinded tokens
-            and local aggregation. We do not store an advertising ID, device ID, IP address or user key with
-            an ad event. Channel owners and advertisers receive aggregate counts, revenue and fill rate only,
-            with a minimum group size of 100 and a 24-hour delay.
+            <b>Demo sponsored cards.</b> The current release may show labelled first-party sample cards in public
+            channels. They are not paid advertiser campaigns. The release does not create advertiser accounts,
+            charge for impressions or clicks, calculate revenue share, or pay channel owners.
           </li>
           <li>
-            <b>Payment records (premium and ad credits).</b> Premium purchases are processed by a third-party
-            payment gateway (<b>paymento.io</b>). We store order metadata: order ID, amount, currency, status,
-            timestamp and a random install/device ID needed to grant and verify entitlements. Ad credits and
-            channel payouts use prepaid codes, crypto invoices or a payment link; we store campaign id,
-            amount, currency, status and a pseudonymous wallet reference. Card details are handled exclusively
-            by the payment gateway; we never see your full payment details.
+            <b>Purchases and legacy licence records.</b> New Premium subscriptions, paid gifts and advertiser
+            purchases are disabled in this release; no new checkout or payment order is offered. Previously
+            created paid orders may still be completed and previously issued device-bound licences may be
+            validated. Those legacy flows may use an order/licence identifier and pseudonymous device ID.
+            Payment credentials are handled by the provider; Mess&Anger does not receive card or bank details.
           </li>
         </ul>
       </div>
@@ -158,7 +155,7 @@
           Your identity (recovery phrase / master seed), contacts, chat history, and media cache are stored
           locally in your browser / app storage. A Mesh Map location fix stays in device memory and is not
           automatically transmitted. Data leaves your device when you send it (encrypted) to another
-          participant, enable optional Presence, use a relay, or start a payment feature.
+          participant, enable optional Presence, use a relay, or validate a previously issued licence / complete an existing paid order.
         </p>
       </div>
 
@@ -178,15 +175,17 @@
           Presence records expire from memory after their configured TTL (45 seconds to 5 minutes), and
           active signaling mappings are removed when the connection closes. IP addresses may be held briefly
           in in-memory rate-limit buckets; hosting and reverse-proxy access logs may have separate retention
-          controlled by the infrastructure operator. Ad events are aggregated and stripped of identifiers
-          before storage; raw events are discarded. Reports and appeal records are kept for up to 12 months
-          after the case closes, then deleted or aggregated. Payment order, receipt and signed-license records
-          are retained as required for subscription delivery, fraud prevention and legitimate accounting.
+          controlled by the infrastructure operator. Local demo-card hide/dismiss preferences and
+          interaction history remain on the device; this free release does not send paid-ad impression or click
+          events to a remote advertising service. Reports and appeal records are kept for up to 12 months
+          after the case closes, then deleted or aggregated. Records for paid orders created before the free
+          launch and previously issued signed licences may be retained for fulfilment, fraud prevention and
+          legal/accounting obligations. No new purchase orders are accepted in this release.
         </p>
         <p>
           You may request access to, or deletion of, eligible server-side data associated with your device
-          identifier or public-key fingerprint. Presence expires automatically. Payment, receipt and signed
-          license records may be retained where required for accounting, fraud prevention or legal
+          identifier or public-key fingerprint. Presence expires automatically. Legacy order, receipt and
+          signed licence records may be retained where required for fulfilment, fraud prevention or legal
           obligations. You can remove your local identity and encrypted data from the app; generating a
           fresh identity does not erase records already subject to a retention obligation.
         </p>
@@ -197,11 +196,11 @@
         <ul>
           <li><b>Access:</b> request the data we hold for your device key.</li>
           <li><b>Correction:</b> no personal attributes to correct beyond connection metadata.</li>
-          <li><b>Deletion:</b> request deletion of eligible server-side records; payment and receipt records may
-            be retained where legally required. You can clear local encrypted data in the app.</li>
+          <li><b>Deletion:</b> request deletion of eligible server-side records; legacy order and receipt records
+            may be retained where legally required. You can clear local encrypted data in the app.</li>
           <li><b>Account deletion:</b> follow the <a href="./delete-account.html">account and data deletion instructions</a>.</li>
-          <li><b>Opt-out of ads:</b> hide individual ads, block advertisers on your device, or subscribe to
-            Premium to remove ads.</li>
+          <li><b>Opt-out of demo sponsored cards:</b> hide individual cards. A paid Premium subscription is
+            not offered in this release.</li>
           <li><b>Appeal:</b> appeal a sanction once in the app without providing an email address.</li>
         </ul>
       </div>
@@ -210,16 +209,12 @@
         <h2>Third parties</h2>
         <ul>
           <li>
-            <b>paymento.io</b> — payment processor for premium subscriptions. Subject to their own privacy
-            policy; they receive only what is required to process a payment.
+            <b>Payment provider (legacy orders only)</b> — may be contacted to complete a paid order created
+            before the free launch. New checkouts are disabled in this release.
           </li>
           <li>
             <b>Hosting</b> — the relay server is hosted by our provider; connection metadata is stored there
             under our control.
-          </li>
-          <li>
-            <b>Ad payment and payout rails</b> — prepaid codes, crypto invoices or a payment link. They may
-            process their own compliance data, but Nova does not receive identity documents or KYC files.
           </li>
           <li>No advertising networks, no analytics vendors, no data brokers, no ad-profile resellers.</li>
         </ul>
@@ -286,7 +281,7 @@
         </p>
       </div>
 
-      <footer>Nova Dark Messenger — end-to-end encrypted P2P messenger</footer>
+      <footer>Nova Dark Messenger — end-to-end encrypted P2P messenger<br><span>Last updated: December 19, 2026</span></footer>
     </div>
 
     <script>

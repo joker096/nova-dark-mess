@@ -16,6 +16,11 @@ export const MIN_SUBSCRIPTION_COST = 390; // ~3.90 USD equivalent (30 days)
 const DEVICE_PATTERN = /^[A-Za-z0-9._:-]{8,128}$/;
 const GIFT_CODE_PATTERN = /^NOVA-GIFT-[A-Za-z0-9_-]{32}$/;
 
+/** New purchases are opt-in at build time; free launch defaults closed. */
+export function arePremiumPurchasesEnabled(): boolean {
+  return import.meta.env.VITE_PAYMENTS_ENABLED === 'true';
+}
+
 interface LicensePayload {
   v: number;
   d: string;
@@ -321,7 +326,7 @@ export interface CheckoutOptions {
 }
 
 export async function startPremiumCheckout(): Promise<PendingOrder | null> {
-  if (isPremium()) return null;
+  if (!arePremiumPurchasesEnabled() || isPremium()) return null;
   const pending = loadPendingOrder();
   const fresh =
     pending && Date.now() - pending.createdAt < 30 * 60 * 1000 ? pending : null;
@@ -395,6 +400,7 @@ export interface CheckoutResult {
 
 export async function checkoutPremium(options: CheckoutOptions = {}): Promise<CheckoutResult> {
   if (isPremium()) return { ok: true };
+  if (!arePremiumPurchasesEnabled()) return { ok: false, error: 'payments disabled' };
   const started = await startPremiumCheckout();
   if (!started) return { ok: false, error: 'checkout unavailable' };
   const opened = openPaymentUrl(started.url);
@@ -422,6 +428,7 @@ export interface CheckoutResult {
 }
 
 export async function createPremiumCheckout(options: CheckoutOptions = {}): Promise<CheckoutResult> {
+  if (!arePremiumPurchasesEnabled()) return { ok: false, error: 'payments disabled' };
   const started = await startPremiumCheckout();
   if (!started) return { ok: false, error: 'checkout unavailable' };
   const opened = openPaymentUrl(started.url);
@@ -455,6 +462,11 @@ export async function purchasePremiumGiftCode(
 
   let pending = loadPendingGiftOrder();
   const isResumingOrder = Boolean(pending);
+  // Do not create a new paid gift while purchases are paused, but allow an
+  // order created before the pause to finish and deliver its already-paid code.
+  if (!arePremiumPurchasesEnabled() && !isResumingOrder) {
+    return { ok: false, error: 'payments disabled' };
+  }
   if (pending && pending.contactId !== contactId) {
     return { ok: false, error: 'another gift pending' };
   }
