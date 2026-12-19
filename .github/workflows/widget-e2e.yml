@@ -16,7 +16,7 @@ jobs:
   widget-e2e:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -42,15 +42,12 @@ jobs:
         run: npm run test:e2e
 
       # ── Secret scanning ──────────────────────────────────────────────────
-      # gitleaks-action's tags are plain version numbers (`v2`), so the old
-      # `@v1.18.0` reference made every widget run fail while resolving the
-      # action, before any test executed. The rule set and the allowlist are
-      # shared with the main CI job through `.gitleaks.toml`.
+      # v3 runs on Node 24. GITHUB_TOKEN is required for pull_request events;
+      # comments are disabled because this is a read-only repository check.
+      # The shared repository ruleset is configured in .gitleaks.toml.
       - name: Scan for secrets (gitleaks)
-        uses: gitleaks/gitleaks-action@v2
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_CONFIG: ${{ github.workspace }}/.gitleaks.toml
-        with:
-          command: detect
-          flags: --no-git --source packages/widget --config ${{ github.workspace }}/.gitleaks.toml --exit-code 1
-          report: true
+          GITLEAKS_ENABLE_COMMENTS: 'false'
