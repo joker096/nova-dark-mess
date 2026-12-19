@@ -72,10 +72,19 @@ export function signalingUrlsFromConfig(
 
 /** Primary signaling URL followed by independent failover endpoints. */
 export function resolveSignalingUrls(): string[] {
+  const configuredRelay = (import.meta.env.VITE_ANON_RELAY_URL as string | undefined)?.trim() ?? '';
+  const relayWasConfigured = configuredRelay.length > 0;
+  const activeRelay = isRetiredRelayUrl(configuredRelay)
+    ? 'https://130.49.175.224.nip.io'
+    : configuredRelay;
+  const configuredFallbacks = (import.meta.env.VITE_SIGNALING_FALLBACK_URLS as string | undefined)?.trim() ?? '';
+  const fallbackUrls = configuredFallbacks || (relayWasConfigured
+    ? 'wss://p01--profound-hill--97yk4ph4sg85.code.run/api/signaling'
+    : '');
   return signalingUrlsFromConfig(
     import.meta.env.VITE_SIGNALING_URL,
-    import.meta.env.VITE_SIGNALING_FALLBACK_URLS,
-    import.meta.env.VITE_ANON_RELAY_URL,
+    fallbackUrls,
+    activeRelay,
   );
 }
 
