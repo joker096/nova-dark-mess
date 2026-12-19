@@ -473,6 +473,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     botsDialogRef.current?.focus({ preventScroll: true });
   }, [botsOpen]);
 
+  // When the consent dialog is opened together with the registry (for example
+  // from an invite deep link), keep initial focus in the top-most dialog.
+  useEffect(() => {
+    if (!installOpen || !installingBot) return;
+    botInstallDialogRef.current?.focus({ preventScroll: true });
+  }, [installOpen, installingBot]);
+
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -3091,6 +3098,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             role="dialog"
             aria-modal="true"
             aria-label={t('bot.install')}
+            tabIndex={-1}
             data-testid="bot-install-consent-dialog"
             className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md max-h-[calc(100dvh-2rem)] min-h-0 shadow-2xl flex flex-col overflow-hidden"
           >
