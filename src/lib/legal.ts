@@ -29,7 +29,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
   terms: {
     id: 'terms',
     title: 'Terms of Service',
-    updated: 'November 16, 2026',
+    updated: 'December 19, 2026',
     url: `${LEGAL_BASE_URL}/terms.html`,
     summary:
       'Mess&Anger is a free, end-to-end encrypted peer-to-peer messenger. You hold your own keys. Public channels may show clearly labelled first-party ads; private chats are never scanned or advertised in.',
@@ -98,7 +98,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
       {
         heading: '8. Limitation of liability',
         paragraphs: [
-          'To the maximum extent permitted by law, we are not liable for indirect, incidental, or consequential damages, or for loss of data, messages, keys, ad revenue or channel income. Where liability cannot be excluded, it is limited to the amount you paid in the last 30 days (or USD 3.90 if you used the free tier).',
+          'To the maximum extent permitted by law, we are not liable for indirect, incidental, or consequential damages, or for loss of data, messages, keys, ad revenue or channel income. Where liability cannot be excluded, it is limited to the amount (if any) you paid for the service during the 30 days before the event, subject to any mandatory rights under applicable law.',
         ],
       },
       {
@@ -117,7 +117,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
   privacy: {
     id: 'privacy',
     title: 'Privacy Policy',
-    updated: 'December 7, 2026',
+    updated: 'December 19, 2026',
     url: `${LEGAL_BASE_URL}/privacy.html`,
     summary:
       'Mess&Anger does not require a name, email, phone or contacts. Opt-in Presence and validation of a previously issued device-bound licence may transmit pseudonymous identifiers and connection metadata; no new paid checkout is offered, and end-to-end encrypted message content remains unreadable to the relay.',
