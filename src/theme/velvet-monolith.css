@@ -44,7 +44,7 @@
 
 /* DARK THEME — Smoked Obsidian (default). */
 :root,
-[data-theme="dark"] {
+html[data-theme="dark"] {
   color-scheme: dark;
 
   --nova-bg: #090708;
@@ -85,7 +85,7 @@
 }
 
 /* LIGHT THEME — Frosted Porcelain / Warm Ivory. */
-[data-theme="light"] {
+html[data-theme="light"] {
   color-scheme: light;
 
   --nova-bg: #F3EEE8;
@@ -142,8 +142,8 @@
   --nova-focus-ring: color-mix(in srgb, #C62842 58%, transparent);
 }
 
-[data-theme="light"][data-preset="crimson"],
-[data-theme="light"]:not([data-preset]) {
+html[data-theme="light"][data-preset="crimson"],
+html[data-theme="light"]:not([data-preset]) {
   --nova-accent: #93162B;
   --nova-accent-bright: #AD1D35;
   --nova-accent-deep: #630C1B;
@@ -152,7 +152,7 @@
 }
 
 /* Sapphire. */
-[data-preset="sapphire"] {
+html[data-preset="sapphire"] {
   --nova-accent: #2C5EA8;
   --nova-accent-bright: #3F76C7;
   --nova-accent-deep: #183663;
@@ -161,14 +161,14 @@
   --nova-bubble-out-edge: #4B83D4;
   --nova-focus-ring: color-mix(in srgb, #3F76C7 58%, transparent);
 }
-[data-theme="light"][data-preset="sapphire"] {
+html[data-theme="light"][data-preset="sapphire"] {
   --nova-accent: #234F91;
   --nova-accent-bright: #2F63B0;
   --nova-bubble-out-bg: linear-gradient(155deg, #27569C 0%, #193A6E 100%);
 }
 
 /* Amethyst. */
-[data-preset="amethyst"] {
+html[data-preset="amethyst"] {
   --nova-accent: #7A4BB8;
   --nova-accent-bright: #9565D4;
   --nova-accent-deep: #482973;
@@ -177,14 +177,14 @@
   --nova-bubble-out-edge: #9A6CD9;
   --nova-focus-ring: color-mix(in srgb, #9565D4 58%, transparent);
 }
-[data-theme="light"][data-preset="amethyst"] {
+html[data-theme="light"][data-preset="amethyst"] {
   --nova-accent: #683CA3;
   --nova-accent-bright: #7D4EC0;
   --nova-bubble-out-bg: linear-gradient(155deg, #7042AD 0%, #4C2A7A 100%);
 }
 
 /* Emerald. */
-[data-preset="emerald"] {
+html[data-preset="emerald"] {
   --nova-accent: #1E825E;
   --nova-accent-bright: #2BA075;
   --nova-accent-deep: #104D37;
@@ -193,7 +193,7 @@
   --nova-bubble-out-edge: #32B384;
   --nova-focus-ring: color-mix(in srgb, #2BA075 58%, transparent);
 }
-[data-theme="light"][data-preset="emerald"] {
+html[data-theme="light"][data-preset="emerald"] {
   --nova-accent: #176E4E;
   --nova-accent-bright: #218A63;
   --nova-bubble-out-bg: linear-gradient(155deg, #1B7A57 0%, #11523A 100%);
