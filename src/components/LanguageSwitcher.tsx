@@ -105,7 +105,7 @@ export const LanguageSwitcher: React.FC<{ compact?: boolean }> = ({ compact = fa
             className="z-[120] flex flex-col overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] rounded-lg bg-[var(--nova-surface)] border border-[var(--nova-border)] shadow-xl py-1.5 animate-in fade-in zoom-in-95 duration-150"
           >
             <div className="sticky top-0 shrink-0 bg-[var(--nova-surface-elevated)] px-3 py-2 text-[11px] font-semibold text-[var(--nova-text-muted)] uppercase tracking-wider border-b border-[var(--nova-border)] flex items-center gap-1.5">
-              <Globe className="w-3 h-3 text-[var(--nova-accent-color)]" />
+              <Globe className="w-3 h-3 text-[var(--nova-accent-bright)]" />
               Language / Мова
             </div>
             {languages.map((lang: LanguageItem) => (
@@ -127,7 +127,7 @@ export const LanguageSwitcher: React.FC<{ compact?: boolean }> = ({ compact = fa
                   <span className="text-base">{lang.flag}</span>
                   <span>{lang.nativeName}</span>
                 </div>
-                {language === lang.code && <Check className="w-4 h-4 text-[var(--nova-accent-color)]" />}
+                {language === lang.code && <Check className="w-4 h-4 text-[var(--nova-accent-bright)]" />}
               </button>
             ))}
           </div>,
