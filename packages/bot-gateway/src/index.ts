@@ -21,6 +21,7 @@ import {
 import { bufferToBase64 } from '../../../src/lib/crypto/aes';
 import { P2PManager } from '../../../src/lib/p2p/p2pManager';
 import { P2PSignalingClient } from '../../../src/lib/p2p/signaling';
+import { resolveSignalingUrl } from '../../../src/lib/p2p/signalingConfig';
 import { MeshRelay } from '../../../src/lib/p2p/relay';
 import { HttpRelayTransport } from '../../../src/lib/p2p/httpRelay';
 import {
@@ -89,6 +90,7 @@ export class BotGateway implements BotGatewayAPI {
 
   constructor(private readonly options: BotGatewayOptions) {
     const signaling = options.signaling ?? new P2PSignalingClient({
+      url: resolveSignalingUrl(),
       registerFingerprint: options.identity.fingerprint,
       signingPrivateKey: bufferToBase64(identityPrivateKeys(options.identity).ed25519Secret),
       signingPublicKey: options.identity.signingPublicKey,

@@ -11,7 +11,16 @@ test('discover Movie Catalog from primary navigation, install with consent, and 
   await app.open('/');
 
   await screen.getByRole('button', { name: 'Bots' }).click();
-  await expect(screen.locator('[data-testid="bots-directory-screen"]:visible')).toBeVisible();
+  const visibleDirectoryIndex = await browser.evaluate(() => {
+    const candidates = Array.from(document.querySelectorAll('[data-testid="bots-directory-screen"]'));
+    return candidates.findIndex((element) => {
+      const rect = element.getBoundingClientRect();
+      const style = window.getComputedStyle(element);
+      return rect.width > 0 && rect.height > 0 && style.display !== 'none' && style.visibility !== 'hidden';
+    });
+  });
+  expect(visibleDirectoryIndex).toBeGreaterThanOrEqual(0);
+  await expect(screen.getByTestId('bots-directory-screen').nth(visibleDirectoryIndex)).toBeVisible();
   await expect(screen.getByText('Movie Catalog')).toBeVisible();
 
   await screen.getByTestId('movie-catalog-install').click();
