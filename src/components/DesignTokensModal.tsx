@@ -24,12 +24,15 @@ export const DesignTokensModal: React.FC<{ isOpen: boolean; onClose: () => void 
   };
 
   const tokens = [
-    { label: 'Primary Brand Accent', hex: '#881337', role: 'Navigation, links, selection and active message states' },
-    { label: 'Burgundy Action Accent', hex: '#9f1239', role: 'Send, confirm and other primary action controls' },
-    { label: 'Obsidian Canvas', hex: '#0c0a09', role: 'Main dark background beneath messages and cards' },
-    { label: 'Raised Graphite Surface', hex: '#292524', role: 'Chat cards, glass navigation and elevated panels' },
-    { label: 'Graphite Border Hairline', hex: 'rgba(255, 255, 255, 0.10)', role: 'Subtle neutral borders between graphite surfaces' },
-    { label: 'Muted Typography', hex: '#a8a29e', role: 'Last seen, timestamps, message snippets and subtitles' },
+    { label: 'Crimson — Default Accent', hex: '#A81B33', role: 'Default brand preset; warm light-theme variant #93162B' },
+    { label: 'Sapphire — User Preset', hex: '#2C5EA8', role: 'Optional blue accent preset; light variant #234F91' },
+    { label: 'Amethyst — User Preset', hex: '#7A4BB8', role: 'Optional violet accent preset; light variant #683CA3' },
+    { label: 'Emerald — User Preset', hex: '#1E825E', role: 'Optional green accent preset; light variant #176E4E' },
+    { label: 'Smoked Obsidian Canvas', hex: '#090708', role: 'Canonical dark application canvas' },
+    { label: 'Warm Ivory Canvas', hex: '#F3EEE8', role: 'Canonical light application canvas' },
+    { label: 'Graphite Surface', hex: '#131012', role: 'Dark cards and elevated content surfaces' },
+    { label: 'Frosted Porcelain Surface', hex: '#FAF7F3', role: 'Light cards, panels and elevated content surfaces' },
+    { label: 'Relay Utility Accent', hex: '#C7923E', role: 'Amber transport/relay state, independent from brand presets' },
   ];
 
   // Specific replacement for joker096/neumorphic-ui/src/styles/messenger.css

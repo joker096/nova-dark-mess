@@ -1314,7 +1314,7 @@ async function main() {
         document.documentElement.dataset.theme = 'light';
         document.documentElement.style.colorScheme = 'light';
         const meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', '#f3eee8');
+        if (meta) meta.setAttribute('content', '#F3EEE8');
       })()`,
     );
     // Wait outside the page evaluation so CSS transitions settle before sampling computed styles.
@@ -1418,7 +1418,7 @@ async function main() {
       channelLightTheme?.stored !== 'light' ||
       channelLightTheme?.preserve !== null ||
       channelLightTheme?.probeBackground !== 'rgb(243, 238, 232)' ||
-      channelLightTheme?.probeText !== 'rgb(67, 58, 59)' ||
+      channelLightTheme?.probeText !== 'rgb(23, 19, 20)' ||
       channelLightTheme?.rootCanvas !== '#f3eee8' ||
       channelLightTheme?.wallpaperVisible !== true ||
       !String(channelLightTheme?.wallpaperBackground ?? '').includes('linear-gradient') ||

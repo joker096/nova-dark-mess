@@ -25,37 +25,42 @@ describe('default app theme', () => {
   });
 
   it('uses the obsidian and burgundy identity with crimson actions on first launch', () => {
-    expect(ACCENT_COLORS.default).toBe('#881337');
-    expect(ACCENT_COLORS.sapphire).toBe('#286f98');
-    expect(ACCENT_COLORS.amethyst).toBe('#b7794b');
-    expect(ACCENT_COLORS.emerald).toBe('#4f9472');
+    expect(ACCENT_COLORS.default).toBe('#A81B33');
+    expect(ACCENT_COLORS.sapphire).toBe('#2C5EA8');
+    expect(ACCENT_COLORS.amethyst).toBe('#7A4BB8');
+    expect(ACCENT_COLORS.emerald).toBe('#1E825E');
   });
 
   it('migrates retired blue, teal and pink defaults to the obsidian-crimson identity', () => {
     document.documentElement.setAttribute('data-theme', 'dark');
     for (const retired of ['#76263f', '#326c70', '#c13d62', '#c81e45']) {
       applyAccentColor(retired);
-      expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#881337');
-      expect(localStorage.getItem('nova_accent_color')).toBe('#881337');
+      expect(document.documentElement.dataset.preset).toBe('crimson');
+      expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('');
+      expect(localStorage.getItem('nova_accent_color')).toBe('#A81B33');
     }
 
     for (const retiredPink of ['#f472b6']) {
       applyAccentColor(retiredPink);
-      expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#881337');
-      expect(localStorage.getItem('nova_accent_color')).toBe('#881337');
+      expect(document.documentElement.dataset.preset).toBe('crimson');
+      expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('');
+      expect(localStorage.getItem('nova_accent_color')).toBe('#A81B33');
     }
 
     for (const legacyOrange of ['#ff4e18', '#ff3b00', '#ff521a', '#e64a16', '#d98246']) {
       applyAccentColor(legacyOrange);
-      expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#b7794b');
+      expect(document.documentElement.dataset.preset).toBe('amethyst');
+      expect(localStorage.getItem('nova_accent_color')).toBe('#7A4BB8');
     }
     applyAccentColor('#668da0');
-    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#286f98');
+    expect(document.documentElement.dataset.preset).toBe('sapphire');
+    expect(localStorage.getItem('nova_accent_color')).toBe('#2C5EA8');
     applyAccentColor('#b77a4b');
-    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#b7794b');
-    expect(document.documentElement.style.getPropertyValue('--nova-accent-text')).toBe('#f1b07d');
+    expect(document.documentElement.dataset.preset).toBe('amethyst');
+    expect(document.documentElement.style.getPropertyValue('--nova-accent-text')).toBe('');
 
     document.documentElement.removeAttribute('data-theme');
+    document.documentElement.removeAttribute('data-preset');
     document.documentElement.style.removeProperty('--nova-accent-color');
     document.documentElement.style.removeProperty('--nova-accent-text');
   });
@@ -63,13 +68,29 @@ describe('default app theme', () => {
   it('migrates saved legacy accents when the app theme is applied', () => {
     localStorage.setItem('nova_accent_color', '#318bb9');
     applyAppTheme('dark');
-    expect(localStorage.getItem('nova_accent_color')).toBe('#881337');
-    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#881337');
+    expect(localStorage.getItem('nova_accent_color')).toBe('#A81B33');
+    expect(document.documentElement.dataset.preset).toBe('crimson');
+    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('');
 
     localStorage.setItem('nova_accent_color', '#ff4e18');
     applyAppTheme('dark');
-    expect(localStorage.getItem('nova_accent_color')).toBe('#b7794b');
-    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#b7794b');
+    expect(localStorage.getItem('nova_accent_color')).toBe('#7A4BB8');
+    expect(document.documentElement.dataset.preset).toBe('amethyst');
+    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('');
+  });
+
+  it('selects canonical CSS presets rather than writing competing inline colors', () => {
+    for (const [color, preset] of [
+      [ACCENT_COLORS.default, 'crimson'],
+      [ACCENT_COLORS.sapphire, 'sapphire'],
+      [ACCENT_COLORS.amethyst, 'amethyst'],
+      [ACCENT_COLORS.emerald, 'emerald'],
+    ] as const) {
+      applyAccentColor(color);
+      expect(document.documentElement.dataset.preset).toBe(preset);
+      expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('');
+      expect(document.documentElement.style.getPropertyValue('--nova-accent-text')).toBe('');
+    }
   });
 
   it('updates the browser theme colour with the selected app theme', () => {
@@ -78,9 +99,9 @@ describe('default app theme', () => {
     document.head.append(meta);
 
     applyAppTheme('dark');
-    expect(meta.content).toBe('#0c0a09');
+    expect(meta.content).toBe('#090708');
     applyAppTheme('light');
-    expect(meta.content).toBe('#fafaf9');
+    expect(meta.content).toBe('#F3EEE8');
 
     meta.remove();
   });
