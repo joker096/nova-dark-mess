@@ -1418,7 +1418,7 @@ async function main() {
       channelLightTheme?.wallpaperRaised !== '#f5f5f4' ||
       channelLightTheme?.titleText !== 'rgb(28, 25, 23)' ||
       channelLightTheme?.subtitleText !== 'rgb(120, 113, 108)' ||
-      channelLightTheme?.createButtonBackground !== 'rgb(159, 18, 57)' ||
+      channelLightTheme?.createButtonBackground !== 'rgb(136, 19, 55)' ||
       channelLightTheme?.createButtonText !== 'rgb(255, 255, 255)'
     ) {
       fail(`Channels visible Light-theme canvas, content and action colors failed: ${JSON.stringify(channelLightTheme)}`);
