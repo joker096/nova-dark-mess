@@ -355,6 +355,95 @@ html[data-theme="light"] {
   --unread-badge-bg: var(--nova-accent);
   --unread-badge-text: var(--nova-text-on-accent);
   --online: var(--nova-status-online);
+
+  /* Vow-compatible variables are aliases of Velvet, never a second palette. */
+  --vow-page: var(--nova-bg);
+  --vow-surface: var(--nova-surface);
+  --vow-surface-raised: var(--nova-surface-elevated);
+  --vow-surface-high: var(--nova-surface-elevated);
+  --vow-text: var(--nova-text-primary);
+  --vow-text-secondary: var(--nova-text-secondary);
+  --vow-text-subtle: var(--nova-text-secondary);
+  --vow-text-muted: var(--nova-text-muted);
+  --vow-border: var(--nova-border);
+  --vow-line: var(--nova-border);
+  --vow-field: var(--nova-field-bg);
+  --vow-field-border: var(--nova-field-border);
+  --vow-field-focus: var(--nova-field-border-focus);
+  --vow-brand: var(--nova-accent);
+  --vow-brand-strong: var(--nova-accent-deep);
+  --vow-brand-soft: var(--nova-accent-soft);
+  --vow-brand-glow: color-mix(in srgb, var(--nova-accent) 25%, transparent);
+  --vow-on-brand: var(--nova-text-on-accent);
+  --vow-rose: var(--nova-accent);
+  --vow-coral: var(--nova-relay-accent);
+  --vow-lilac: var(--nova-text-secondary);
+  --vow-cream: var(--nova-surface);
+  --vow-accent: var(--nova-accent);
+  --vow-accent-strong: var(--nova-accent-bright);
+  --vow-accent-soft: var(--nova-accent-soft);
+  --vow-focus: var(--nova-accent-bright);
+  --vow-focus-ring: 0 0 0 3px var(--nova-focus-ring);
+
+  --vow-card-radius: var(--nova-radius-lg);
+  --vow-panel-radius: var(--nova-radius-md);
+  --vow-control-radius: var(--nova-radius-sm);
+  --vow-surface-shadow: var(--nova-shadow-card);
+  --vow-shadow-card: var(--nova-shadow-card);
+  --vow-shadow-accent: var(--nova-shadow-accent);
+
+  --vow-header-bg: var(--nova-glass-nav-bg);
+  --vow-header-shadow: var(--nova-shadow-card);
+  --vow-bottom-nav-bg: var(--nova-glass-nav-bg);
+  --vow-bottom-nav-shadow: var(--nova-shadow-card);
+  --vow-glass-dark-bg: var(--nova-surface-glass);
+  --vow-glass-burgundy-bg: color-mix(in srgb, var(--nova-accent) 14%, var(--nova-surface));
+  --vow-glass-border: var(--nova-border);
+
+  --vow-btn-tonal-bg: var(--nova-accent-soft);
+  --vow-btn-tonal-hover-bg: color-mix(in srgb, var(--nova-accent) 20%, var(--nova-surface));
+  --vow-btn-tonal-border: color-mix(in srgb, var(--nova-accent) 40%, var(--nova-border));
+  --vow-btn-tonal-text: var(--nova-accent-bright);
+  --vow-btn-ghost-hover-bg: var(--nova-surface-hover);
+  --vow-btn-ghost-text: var(--nova-text-secondary);
+  --vow-segmented-bg: var(--nova-surface-elevated);
+  --vow-segmented-border: var(--nova-border);
+  --vow-segmented-active-bg: var(--nova-accent);
+  --vow-segmented-active-text: var(--nova-text-on-accent);
+  --vow-segmented-active-shadow: var(--nova-shadow-accent);
+
+  --vow-motion-fast: var(--nova-dur-fast);
+  --vow-motion-standard: var(--nova-dur-med);
+  --vow-motion-emphasis: var(--nova-dur-modal);
+  --vow-motion-gentle: var(--nova-ease-spring);
+  --vow-ease-out: var(--nova-ease-snappy);
+  --vow-ease-spring: var(--nova-ease-spring);
+  --vow-btn-duration: var(--nova-dur-fast);
+  --vow-btn-ease: var(--nova-ease-snappy);
+
+  --vow-chat-shell-bg: var(--nova-chat-shell-bg);
+  --vow-chat-shell-shadow: var(--nova-shadow-card);
+  --vow-chat-sidebar-bg: var(--nova-chat-sidebar-bg);
+  --vow-chat-header-bg: var(--nova-chat-header-bg);
+  --vow-chat-subbar-bg: var(--nova-chat-subbar-bg);
+  --vow-chat-canvas-bg: var(--nova-chat-canvas-bg);
+  --vow-chat-footer-bg: var(--nova-chat-footer-bg);
+  --vow-chat-border: var(--nova-border);
+  --vow-chat-sender-solid: var(--nova-accent);
+  --vow-chat-sender-bg: var(--nova-bubble-out-bg);
+  --vow-chat-sender-fg: var(--nova-text-on-accent);
+  --vow-chat-sender-meta: var(--bubble-meta);
+  --vow-chat-sender-border: var(--nova-bubble-out-edge);
+  --vow-chat-sender-shadow: var(--nova-chat-sender-shadow);
+  --vow-chat-receiver-bg: var(--nova-bubble-in-bg);
+  --vow-chat-receiver-fg: var(--nova-text-primary);
+  --vow-chat-receiver-border: var(--nova-bubble-in-border);
+  --vow-chat-receiver-shadow: var(--nova-elev-1);
+  --vow-chat-composer-bg: var(--nova-chat-footer-bg);
+  --vow-chat-composer-border: var(--nova-border);
+  --vow-chat-input-fg: var(--nova-text-primary);
+  --vow-chat-input-placeholder: var(--nova-text-muted);
+  --vow-field-inset-shadow: inset 0 1px 2px color-mix(in srgb, var(--nova-text-primary) 10%, transparent);
 }
  
 @layer base {
@@ -395,3 +484,88 @@ button[class~="rounded-full"]:not([class~="w-6"]):not([class~="w-7"]):not([class
 .nova-chat-surface .nova-message-bubble-out { border-end-end-radius: 4px; }
 .nova-chat-input { min-height: 44px; border-radius: var(--nova-radius-md); }
 html[data-theme="light"] .nova-glass-surface, html[data-theme="light"] .nova-glass-nav, html[data-theme="light"] .nova-chat-mobile-nav { box-shadow: 0 3px 12px rgb(24 19 20 / 7%), inset 0 1px 0 rgb(255 255 255 / 82%); }
+
+
+/* Legacy Vow-compatible components defer to Velvet after the compatibility layer. */
+.glass-red {
+  background: color-mix(in srgb, var(--nova-accent) 14%, var(--nova-surface));
+  border-color: color-mix(in srgb, var(--nova-accent) 32%, var(--nova-border));
+  box-shadow: var(--nova-shadow-accent), inset 0 1px 0 color-mix(in srgb, var(--nova-text-primary) 5%, transparent);
+}
+.red-glow { box-shadow: var(--nova-shadow-accent); }
+.red-glow-subtle { box-shadow: 0 4px 14px -8px color-mix(in srgb, var(--nova-accent) 28%, transparent); }
+
+.vow-btn-primary {
+  border-color: color-mix(in srgb, var(--nova-accent-bright) 58%, var(--nova-border));
+  background-color: var(--nova-accent);
+  background-image: var(--nova-bubble-out-bg);
+  color: var(--nova-text-on-accent);
+  box-shadow: var(--nova-shadow-accent), inset 0 1px 0 color-mix(in srgb, var(--nova-text-on-accent) 24%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .vow-btn-primary:hover:not(:disabled) {
+    background-image: var(--nova-bubble-out-bg);
+    filter: brightness(1.08);
+    box-shadow: var(--nova-shadow-accent), inset 0 1px 0 color-mix(in srgb, var(--nova-text-on-accent) 30%, transparent);
+  }
+}
+
+.vow-btn-secondary,
+html[data-theme] .vow-btn-secondary {
+  border-color: var(--nova-border);
+  background-color: var(--nova-surface-elevated);
+  background-image: none;
+  color: var(--nova-text-primary);
+  box-shadow: var(--nova-shadow-card), inset 0 1px 0 color-mix(in srgb, var(--nova-text-primary) 5%, transparent);
+}
+.vow-btn-tonal:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--nova-accent) 44%, var(--nova-border));
+}
+.vow-btn-danger,
+html[data-theme="dark"] .vow-btn-danger {
+  border-color: color-mix(in srgb, #E0525E 38%, transparent);
+  background: color-mix(in srgb, var(--nova-status-danger) 12%, var(--nova-surface));
+  color: #E0525E;
+}
+html[data-theme="light"] .vow-btn-danger {
+  border-color: color-mix(in srgb, #B91C1C 24%, transparent);
+  background: color-mix(in srgb, #B91C1C 7%, var(--nova-surface));
+  color: #B91C1C;
+}
+.vow-btn-danger:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.vow-icon-btn,
+html[data-theme] .vow-icon-btn {
+  border-color: var(--nova-border);
+  background: var(--nova-surface-elevated);
+  background-image: none;
+  color: var(--nova-text-secondary);
+  box-shadow: var(--nova-shadow-card), inset 0 1px 0 color-mix(in srgb, var(--nova-text-primary) 6%, transparent);
+}
+.vow-icon-btn:focus-visible,
+.vow-motion-button:focus-visible {
+  outline-color: var(--nova-accent-bright);
+  box-shadow: var(--vow-focus-ring), var(--nova-shadow-card);
+}
+
+html[data-theme] .vow-bottom-nav button:not([aria-current="page"]):not([aria-pressed="true"]) {
+  color: var(--nova-text-secondary);
+}
+.vow-modal-backdrop,
+html[data-theme] .vow-modal-backdrop {
+  background: var(--bg-overlay);
+}
+.vow-modal-backdrop > [role="dialog"],
+.vow-modal-backdrop [role="dialog"],
+html[data-theme="light"] .vow-modal-backdrop [role="dialog"] {
+  border-color: var(--nova-border);
+  background: var(--nova-surface);
+  color: var(--nova-text-primary);
+  box-shadow: var(--nova-shadow-card);
+}
+.vow-chat-composer-shell:focus-within {
+  border-color: var(--nova-field-border-focus);
+  box-shadow: 0 0 0 3px var(--nova-focus-ring), var(--vow-field-inset-shadow);
+}
