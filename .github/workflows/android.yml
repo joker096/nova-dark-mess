@@ -123,6 +123,7 @@ jobs:
           VITE_ANON_RELAY_FALLBACK_URLS: ${{ vars.VITE_ANON_RELAY_FALLBACK_URLS }}
           VITE_SIGNALING_URL: ${{ vars.VITE_SIGNALING_URL }}
           VITE_SIGNALING_FALLBACK_URLS: ${{ vars.VITE_SIGNALING_FALLBACK_URLS }}
+          VITE_NOVA_API_URL: ${{ vars.VITE_NOVA_API_URL }}
         run: |
           function Test-RetiredRelayUrl([string]$Value) {
             if ([string]::IsNullOrWhiteSpace($Value)) { return $false }
@@ -134,6 +135,20 @@ jobs:
           function Get-RelayHost([string]$Value) {
             try { return ([Uri]$Value.Trim()).DnsSafeHost.ToLowerInvariant() } catch { return '' }
           }
+
+          $apiBase = if ($env:VITE_NOVA_API_URL) { $env:VITE_NOVA_API_URL.Trim() } else { '' }
+          if (-not $apiBase -or (Test-RetiredRelayUrl $apiBase)) {
+            $apiBase = 'https://130.49.175.224.nip.io'
+          }
+          $apiBase = $apiBase.TrimEnd('/')
+          try {
+            $apiHealth = Invoke-RestMethod -Uri "$apiBase/api/health" -Method Get -TimeoutSec 15
+          } catch {
+            throw "Application API health check failed for $apiBase/api/health : $($_.Exception.Message)"
+          }
+          if (-not $apiHealth.ok) { throw "Application API did not return ok=true: $apiBase/api/health" }
+          "VITE_NOVA_API_URL=$apiBase" >> $env:GITHUB_ENV
+          Write-Host "Resolved application API: $apiBase"
 
           $queuePrimary = if ($env:VITE_ANON_RELAY_URL) { $env:VITE_ANON_RELAY_URL.Trim() } else { '' }
           if (-not $queuePrimary -or (Test-RetiredRelayUrl $queuePrimary)) {
