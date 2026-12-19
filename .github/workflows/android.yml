@@ -115,12 +115,68 @@ jobs:
           if (-not $env:ANDROID_KEY_PASSWORD) { throw "ANDROID_KEY_PASSWORD is not set." }
           "ANDROID_KEYSTORE_PATH=$path" >> $env:GITHUB_ENV
 
-      - name: Verify anonymous queue relay failover endpoints
+      - name: Resolve active relay endpoints
         if: ${{ github.event.inputs.channel != 'debug' }}
         shell: pwsh
         env:
           VITE_ANON_RELAY_URL: ${{ vars.VITE_ANON_RELAY_URL }}
           VITE_ANON_RELAY_FALLBACK_URLS: ${{ vars.VITE_ANON_RELAY_FALLBACK_URLS }}
+          VITE_SIGNALING_URL: ${{ vars.VITE_SIGNALING_URL }}
+          VITE_SIGNALING_FALLBACK_URLS: ${{ vars.VITE_SIGNALING_FALLBACK_URLS }}
+        run: |
+          function Test-RetiredRelayUrl([string]$Value) {
+            if ([string]::IsNullOrWhiteSpace($Value)) { return $false }
+            try {
+              $hostName = ([Uri]$Value.Trim()).DnsSafeHost.ToLowerInvariant()
+              return $hostName -eq 'mess.cvr.name' -or $hostName.EndsWith('.mess.cvr.name')
+            } catch { return $false }
+          }
+          function Get-RelayHost([string]$Value) {
+            try { return ([Uri]$Value.Trim()).DnsSafeHost.ToLowerInvariant() } catch { return '' }
+          }
+
+          $queuePrimary = $env:VITE_ANON_RELAY_URL.Trim()
+          if (-not $queuePrimary -or (Test-RetiredRelayUrl $queuePrimary)) {
+            $queuePrimary = 'https://130.49.175.224.nip.io'
+          }
+          $queueFallbacks = @(
+            $env:VITE_ANON_RELAY_FALLBACK_URLS -split ',' |
+              ForEach-Object { $_.Trim() } |
+              Where-Object { $_ -and -not (Test-RetiredRelayUrl $_) -and (Get-RelayHost $_) -ne (Get-RelayHost $queuePrimary) }
+          )
+          if ($queueFallbacks.Count -eq 0) {
+            if ((Get-RelayHost $queuePrimary) -eq 'p01--profound-hill--97yk4ph4sg85.code.run') {
+              $queueFallbacks = @('https://130.49.175.224.nip.io')
+            } else {
+              $queueFallbacks = @('https://p01--profound-hill--97yk4ph4sg85.code.run')
+            }
+          }
+
+          $signalPrimary = $env:VITE_SIGNALING_URL.Trim()
+          if (-not $signalPrimary -or (Test-RetiredRelayUrl $signalPrimary)) {
+            $signalPrimary = 'wss://' + (Get-RelayHost $queuePrimary) + '/api/signaling'
+          }
+          $signalFallbacks = @(
+            $env:VITE_SIGNALING_FALLBACK_URLS -split ',' |
+              ForEach-Object { $_.Trim() } |
+              Where-Object { $_ -and -not (Test-RetiredRelayUrl $_) -and (Get-RelayHost $_) -ne (Get-RelayHost $signalPrimary) }
+          )
+          if ($signalFallbacks.Count -eq 0) {
+            $signalFallbacks = @('wss://' + (Get-RelayHost $queueFallbacks[0]) + '/api/signaling')
+          }
+
+          "VITE_ANON_RELAY_URL=$queuePrimary" >> $env:GITHUB_ENV
+          "VITE_ANON_RELAY_FALLBACK_URLS=$($queueFallbacks -join ',')" >> $env:GITHUB_ENV
+          "VITE_SIGNALING_URL=$signalPrimary" >> $env:GITHUB_ENV
+          "VITE_SIGNALING_FALLBACK_URLS=$($signalFallbacks -join ',')" >> $env:GITHUB_ENV
+          Write-Host "Resolved anonymous relay primary: $queuePrimary"
+          Write-Host "Resolved anonymous relay fallback(s): $($queueFallbacks -join ',')"
+          Write-Host "Resolved signaling primary: $signalPrimary"
+          Write-Host "Resolved signaling fallback(s): $($signalFallbacks -join ',')"
+
+      - name: Verify anonymous queue relay failover endpoints
+        if: ${{ github.event.inputs.channel != 'debug' }}
+        shell: pwsh
         run: |
           if (-not $env:VITE_ANON_RELAY_URL -or -not $env:VITE_ANON_RELAY_FALLBACK_URLS) {
             throw "Release needs VITE_ANON_RELAY_URL and at least one VITE_ANON_RELAY_FALLBACK_URLS endpoint."
@@ -151,9 +207,6 @@ jobs:
       - name: Verify signaling failover endpoints
         if: ${{ github.event.inputs.channel != 'debug' }}
         shell: pwsh
-        env:
-          VITE_SIGNALING_URL: ${{ vars.VITE_SIGNALING_URL }}
-          VITE_SIGNALING_FALLBACK_URLS: ${{ vars.VITE_SIGNALING_FALLBACK_URLS }}
         run: |
           if (-not $env:VITE_SIGNALING_URL -or -not $env:VITE_SIGNALING_FALLBACK_URLS) {
             throw "Release needs VITE_SIGNALING_URL and at least one VITE_SIGNALING_FALLBACK_URLS entry. Deploy the free Cloudflare relay first."
@@ -190,10 +243,6 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          VITE_ANON_RELAY_URL: ${{ vars.VITE_ANON_RELAY_URL }}
-          VITE_ANON_RELAY_FALLBACK_URLS: ${{ vars.VITE_ANON_RELAY_FALLBACK_URLS }}
-          VITE_SIGNALING_URL: ${{ vars.VITE_SIGNALING_URL }}
-          VITE_SIGNALING_FALLBACK_URLS: ${{ vars.VITE_SIGNALING_FALLBACK_URLS }}
         run: |
           $version = "${{ github.event.inputs.version }}"
           if (-not $version) { $version = $env:GITHUB_REF_NAME -replace '^v','' }
