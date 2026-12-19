@@ -304,7 +304,7 @@ Each movie has 1-2 verified sources:
 
 - **GDPR/Privacy**: No PII collected. Local storage only. User controls data.
 - **Copyright**: Only links to authorized free sources. No hosting.
-- **Terms/Privacy**: Real documents at `https://app.130.49.175.224.nip.io/{terms,privacy}.html`
+- **Terms/Privacy**: Real documents at `https://mess.cvr.name/{terms,privacy}.html`
 - **Russian Law (RF)**: Ads labeled with `erid`/ORD/EERI (when monetization enabled)
 - **Open Source**: Crypto stack auditable. No "security by obscurity."
 
