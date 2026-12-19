@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import css from './vow-design-system.css?raw';
+import { readFileSync } from 'node:fs';
+
+const css = readFileSync(new URL('./vow-design-system.css', import.meta.url), 'utf8');
 
 describe('Vow-compatible design system stylesheet', () => {
+  it('reads the complete stylesheet from disk', () => {
+    expect(css.length).toBeGreaterThan(10_000);
+  });
+
   it('is a standalone CSS layer without Tailwind directives', () => {
     expect(css).not.toMatch(/@import\s+["']tailwindcss["']/i);
     expect(css).not.toMatch(/@custom-variant/i);

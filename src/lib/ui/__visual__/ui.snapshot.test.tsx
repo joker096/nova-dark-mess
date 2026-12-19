@@ -163,10 +163,10 @@ describe('UI visual snapshot - NovaColorChip', () => {
 
   it('matches selected color chip visual snapshot', () => {
     const { container } = render(<NovaColorChip selected onSelect={vi.fn()}>Blue</NovaColorChip>);
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" aria-pressed="true" class="flex flex-col items-center gap-1 py-2 px-2 rounded-xl border border-[var(--border-strong)] transition cursor-pointer relative overflow-hidden disabled:opacity-60 disabled:pointer-events-none bg-[var(--nova-accent-color,#318bb9)]/10 border-[var(--nova-accent-color,#318bb9)]/40 shadow-sm shadow-[var(--nova-accent-color,#318bb9)]/25"><div class="relative w-6 h-6 rounded-full border border-[var(--border-strong)] shadow-sm overflow-hidden"><div class="absolute inset-1 rounded-full bg-[var(--bg-surface-2)]"></div></div><span class="text-[11px] font-medium "></span>Blue</button>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" aria-pressed="true" class="flex flex-col items-center gap-1 py-2 px-2 rounded-xl border border-[var(--border-strong)] transition cursor-pointer relative overflow-hidden disabled:opacity-60 disabled:pointer-events-none bg-[var(--nova-accent-color,#9f1239)]/10 border-[var(--nova-accent-color,#9f1239)]/40 shadow-sm shadow-[var(--nova-accent-color,#9f1239)]/25"><div class="relative w-6 h-6 rounded-full border border-[var(--border-strong)] shadow-sm overflow-hidden"><div class="absolute inset-1 rounded-full bg-[var(--bg-surface-2)]"></div></div><span class="text-[11px] font-medium "></span>Blue</button>"`);
     const chip = screen.getByRole('button');
-    expect(chip.className).toContain('bg-[var(--nova-accent-color,#318bb9)]/10');
-    expect(chip.className).toContain('border-[var(--nova-accent-color,#318bb9)]/40');
+    expect(chip.className).toContain('bg-[var(--nova-accent-color,#9f1239)]/10');
+    expect(chip.className).toContain('border-[var(--nova-accent-color,#9f1239)]/40');
     expect(chip.getAttribute('aria-pressed')).toBe('true');
   });
 
