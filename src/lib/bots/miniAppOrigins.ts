@@ -8,8 +8,8 @@ import { isRetiredRelayUrl } from '../network/relayEndpointPolicy';
  * therefore an operator-controlled list of Mini App hosts, configured at build
  * time with `VITE_MINI_APP_ORIGINS`. Each bot
  * gets a path under one of those origins (for example `/mini-apps/echo/`), not
- * its own host. This deployment defaults to `VITE_PUBLIC_APP_URL` (the public app host); an operator can override it with the env variable, and an
- * explicitly empty value means "deny every remote Mini App".
+ * its own host. There is no default remote host. An operator must configure a dedicated bundle-serving origin explicitly; an
+ * empty value means "deny every remote Mini App".
  */
 
 /** Normalize a configured origin; returns null for anything but http(s). */
