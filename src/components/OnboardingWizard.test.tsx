@@ -153,8 +153,8 @@ describe('OnboardingWizard', () => {
     expect(languageButton.className).toContain('min-w-0');
     expect(languageButton.className).toContain('max-w-full');
     expect(content.className).toContain('min-h-max');
-    expect(brandMark.className).toContain('h-[96px]');
-    expect(brandMark.className).toContain('w-[96px]');
+    expect(brandMark.className).toContain('h-[80px]');
+    expect(brandMark.className).toContain('w-[80px]');
     expect(screen.getByTestId('onboarding-create')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'onboarding.restoreOption' })).toBeTruthy();
   });

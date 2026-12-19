@@ -14,7 +14,7 @@ interface NovaButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 const SIZE_CONFIG: Record<string, string> = {
   sm: 'min-h-11 min-w-11 px-3 py-2 text-sm',
   md: 'min-h-11 min-w-11 px-4 py-2.5 text-sm',
-  lg: 'min-h-[52px] min-w-[52px] px-5 py-3 text-base',
+  lg: 'min-h-12 min-w-12 px-5 py-2.5 text-base',
 };
 
 const FOCUS =
@@ -32,7 +32,7 @@ const VARIANT_CONFIG: Record<string, string> = {
 };
 
 const BASE =
-  'relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full cursor-pointer select-none transition-[background-color,border-color,color,box-shadow,filter,transform] duration-150 ease-out motion-reduce:transition-none motion-reduce:active:scale-100 active:scale-[0.98] disabled:opacity-45 disabled:pointer-events-none disabled:cursor-not-allowed';
+  'relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg cursor-pointer select-none transition-[background-color,border-color,color,box-shadow,filter,transform] duration-150 ease-out motion-reduce:transition-none motion-reduce:active:scale-100 active:scale-[0.98] disabled:opacity-45 disabled:pointer-events-none disabled:cursor-not-allowed';
 
 export const NovaButton = forwardRef<HTMLButtonElement, NovaButtonProps>(
   (
@@ -52,7 +52,7 @@ export const NovaButton = forwardRef<HTMLButtonElement, NovaButtonProps>(
   ) => {
     const isDisabled = disabled || loading;
     const blockClasses = block
-      ? 'w-full min-w-[88px] justify-start rounded-xl px-4 py-2.5 text-left'
+      ? 'w-full min-w-[88px] justify-start rounded-lg px-4 py-2.5 text-left'
       : '';
 
     return (

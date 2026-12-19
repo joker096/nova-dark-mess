@@ -454,8 +454,8 @@ describe('ChatsScreen - horizontal lists hide scrollbar', () => {
   it('renders the add-story action as a circular avatar target', () => {
     renderChats();
     const addStory = screen.getByTestId('add-story-button');
-    expect(addStory.className).toContain('w-[76px] h-[96px]');
-    expect(addStory.firstElementChild?.className).toContain('w-[68px] h-[68px] rounded-full');
+    expect(addStory.className).toContain('w-[68px] h-[84px]');
+    expect(addStory.firstElementChild?.className).toContain('w-[60px] h-[60px] rounded-full');
     expect(addStory.className).not.toContain('rounded-[20px]');
   });
 
@@ -475,7 +475,7 @@ describe('ChatsScreen - horizontal lists hide scrollbar', () => {
     expect(search.className).toContain('min-h-11');
     expect(search.getAttribute('type')).toBe('search');
     expect(search.getAttribute('enterkeyhint')).toBe('search');
-    expect(screen.getByTestId('chats-search-bar').className).toContain('min-h-12');
+    expect(screen.getByTestId('chats-search-bar').className).toContain('min-h-11');
     expect(screen.getByTestId('chats-search-bar').className).toContain('focus-within:shadow-[0_0_0_1px_');
     expect(screen.getByTestId('chats-search-bar').className).not.toContain('0_0_0_3px_');
 

@@ -66,7 +66,7 @@ describe('Velvet Monolith canonical design tokens', () => {
     expect(css).toContain('--nova-dur-modal: 280ms');
   });
 
-  it('loads after legacy app CSS and before the component compatibility layer', () => {
+  it('loads after legacy app CSS and component compatibility styles', () => {
     const legacyIndex = main.indexOf("import './index.css';");
     const compatibility = main.indexOf("import './styles/vow-design-system.css';");
     const canonical = main.indexOf("import './theme/velvet-monolith.css';");
@@ -141,6 +141,14 @@ describe('Velvet Monolith geometry and density', () => {
     const canonical = main.indexOf("import './theme/velvet-monolith.css';");
     expect(canonical).toBeGreaterThan(compatibility);
   });
+  it('uses compact theme-scoped search and low-elevation chat row styles', () => {
+    const searchRule = indexCss.match(/html\\[data-theme='dark'\\] \\[data-testid='chats-search-bar'\\],[\\s\\S]*?html\\[data-theme='light'\\] \\[data-testid='chats-search-bar'\\] \\{([\\s\\S]*?)\\}/);
+    expect(searchRule?.[1]).toContain('height: 48px;');
+    expect(searchRule?.[1]).toContain('min-height: 48px;');
+    expect(searchRule?.[1]).toContain('border-radius: 10px;');
+    expect(indexCss).toContain('box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);');
+  });
+
   it('uses semantic theme tokens for the language selector in both themes', () => {
     const languageSwitcher = readFileSync(resolve(process.cwd(), 'src/components/LanguageSwitcher.tsx'), 'utf8');
     expect(languageSwitcher).toContain('var(--nova-field-bg)');
