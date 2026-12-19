@@ -475,10 +475,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   // When the consent dialog is opened together with the registry (for example
   // from an invite deep link), keep initial focus in the top-most dialog.
+  // Do not depend on the mutable consent selection: changing permissions must
+  // not steal focus from the switch the user is operating.
   useEffect(() => {
-    if (!installOpen || !installingBot) return;
+    if (!installOpen) return;
     botInstallDialogRef.current?.focus({ preventScroll: true });
-  }, [installOpen, installingBot]);
+  }, [installOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
