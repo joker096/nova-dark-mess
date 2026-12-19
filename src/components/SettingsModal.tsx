@@ -1367,7 +1367,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
             <div data-testid="settings-chat-color-options" className="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-4">
               {CHAT_COLOR_OPTIONS.map((opt) => {
-                const label = opt.value === 'default' ? t('settings.chatColorDefault') : opt.value === 'sapphire' ? t('settings.chatColorSapphire') : opt.value === 'amethyst' ? t('settings.chatColorCopper', { defaultValue: 'Copper' }) : t('settings.chatColorEmerald');
+                const label = opt.value === 'default' ? t('settings.chatColorDefault') : opt.value === 'sapphire' ? t('settings.chatColorSapphire') : opt.value === 'amethyst' ? t('settings.chatColorAmethyst') : t('settings.chatColorEmerald');
                 return (
                     <button
                     key={opt.value}
