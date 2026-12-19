@@ -224,7 +224,7 @@ describe('SettingsModal', () => {
 
     await waitFor(() => expect(screen.getByRole('dialog', { name: 'bot.title' })).toBeTruthy());
     const registry = screen.getByRole('dialog', { name: 'bot.title' });
-    expect(registry.contains(document.activeElement)).toBe(true);
+    await waitFor(() => expect(registry.contains(document.activeElement)).toBe(true));
 
     fireEvent.keyDown(document, { key: 'Escape' });
 
@@ -250,7 +250,7 @@ describe('SettingsModal', () => {
 
     await waitFor(() => expect(screen.getByRole('dialog', { name: 'bot.install' })).toBeTruthy());
     const consent = screen.getByRole('dialog', { name: 'bot.install' });
-    expect(consent.contains(document.activeElement)).toBe(true);
+    await waitFor(() => expect(consent.contains(document.activeElement)).toBe(true));
 
     fireEvent.keyDown(document, { key: 'Escape' });
 
