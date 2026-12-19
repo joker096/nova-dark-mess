@@ -361,6 +361,10 @@ describe('SettingsModal', () => {
       expect(screen.getByRole('switch', { name: permission })).toHaveAttribute('aria-checked', 'false');
     }
 
+    // An empty consent set cannot be confirmed or installed.
+    fireEvent.click(confirmButton);
+    expect(session.installBot).not.toHaveBeenCalled();
+
     // Updating the permission selection must not move keyboard focus away
     // from the control the user is operating.
     const readMessagesSwitch = screen.getByRole('switch', { name: 'read_messages' });
@@ -368,10 +372,6 @@ describe('SettingsModal', () => {
     fireEvent.click(readMessagesSwitch);
     expect(document.activeElement).toBe(readMessagesSwitch);
     expect(readMessagesSwitch).toHaveAttribute('aria-checked', 'true');
-
-    // An empty consent set cannot be confirmed or installed.
-    fireEvent.click(confirmButton);
-    expect(session.installBot).not.toHaveBeenCalled();
 
     // The permission was explicitly granted above; the other requested permissions remain off.
     expect(screen.getByRole('switch', { name: 'read_messages' })).toHaveAttribute('aria-checked', 'true');
