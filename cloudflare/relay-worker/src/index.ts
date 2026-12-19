@@ -723,15 +723,6 @@ export class AnonQueueStore extends DurableObject<Env> {
 
 }
 
-async function createAnonQueue
-        return jsonResponse({ ok: true });
-      }
-
-      return invalid(404, "NOT_FOUND");
-    });
-  }
-}
-
 async function createAnonQueue(request: Request, env: Env): Promise<Response> {
   let body: Record<string, unknown>;
   try { body = await request.json() as Record<string, unknown>; }
