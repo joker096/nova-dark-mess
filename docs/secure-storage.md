@@ -7,11 +7,15 @@ have to change. This is the remaining work of roadmap Phase 1.5.
 The honest summary up front: message content is encrypted at rest. On desktop
 and iOS the passphrase that unlocks it lives in the OS credential store; on
 Android it is encrypted with an AES-256 key held by AndroidKeyStore and written
-to an app-private file. The Android path compiles for the target but has not yet
-been verified on a device. In the browser build the key and the ciphertext share
-origin storage. Deleted records are not guaranteed to be physically erased on
-any platform. Neither is a data-loss bug — both are the difference between
-"hidden from another app" and "unrecoverable from the device".
+to an app-private file. The Android JNI keychain has now passed its automated
+set/get/remove startup probe and a PIN-protected cold-process-restart flow on a
+GitHub-hosted Android API 35 x86_64 emulator (19 Dec 2026, Android E2E run
+#1623, source HEAD `813a3489`). A physical handset and direct inspection of
+the Keystore alias/file contents remain unverified. In the browser build the
+key and ciphertext share origin storage. Deleted records are not guaranteed to
+be physically erased on any platform. Neither is a data-loss bug — both are
+the difference between "hidden from another app" and "unrecoverable from the
+device".
 
 ## What is stored today
 
@@ -29,8 +33,9 @@ storage (rooted device, unlocked desktop profile, devtools, an exported browser
 profile) gets both halves. AES-GCM at rest therefore buys integrity and keeps
 message text out of casual inspection; it does not buy confidentiality against
 a device-level attacker. A working native key store closes that gap, which is
-why it is the first item below. Desktop, iOS and Android now have one; the
-Android path still needs device verification (caveat 1).
+why it is the first item below. Desktop, iOS and Android now have an OS-backed
+store. Android's runtime path is emulator-verified; physical-device and direct
+Keystore/file inspection remain open (caveat 1).
 
 `src/lib/storage/keychain.ts` is where that gap is being closed. Inside the
 Tauri shell, `createKeychain()` returns an OS-backed store:
@@ -52,15 +57,22 @@ JNI rules and build checks, is in
 
 Two caveats matter for the guarantee above:
 
-1. **Android is implemented but only compile-verified.** The backend generates a
-   per-account AES-256 key inside AndroidKeyStore (`KeyGenerator` +
-   `KeyGenParameterSpec`, GCM, no padding), encrypts the value with
-   `AES/GCM/NoPadding`, and writes `MAGIC | u32 BE iv_len | iv | ciphertext` to
+1. **Android runtime is verified on a CI emulator; physical-device inspection remains open.**
+   The backend generates a per-account AES-256 key inside AndroidKeyStore
+   (`KeyGenerator` + `KeyGenParameterSpec`, GCM, no padding), encrypts the value
+   with `AES/GCM/NoPadding`, and writes
+   `MAGIC | u32 BE iv_len | iv | ciphertext` to
    `<filesDir>/keystore/<hex(account)>.bin`. The key never leaves the keystore;
-   `remove` deletes both the blob and the alias. `keychain_available()` only means
-   the JVM and app Context were captured, so the set/get round trip still needs a
-   real device or emulator check (`adb` was empty when this was written). If the
-   native call throws, `keychain.ts` now raises; see below.
+   `remove` deletes both the blob and alias. On 19 Dec 2026, Android E2E run
+   [#1623](https://github.com/joker096/nova-dark-mess/actions/runs/50476793655)
+   passed on source HEAD `813a3489`. Startup's `isSecureStorageAvailable()`
+   probe exercised native set/get/remove; the end-to-end scenario then created a
+   PIN, force-stopped the app process, cold-launched it, verified the PIN lock,
+   rejected an incorrect PIN, accepted the correct PIN, and restored a P2P
+   contact from the encrypted vault. This proves the runtime round trip and PIN
+   persistence on the CI emulator, not on a physical handset and not by direct
+   inspection of `<filesDir>/keystore/*.bin` or the AndroidKeyStore alias. If a
+   native call throws, `keychain.ts` raises; see below.
 2. **Errors fail closed (since 2026-11-20).** `keychain.ts` has no localStorage
    branch inside the Tauri shell: `keychain_available() === false`, a missing
    `invoke` bridge or any native error throws `KeychainUnavailableError`, and
@@ -74,9 +86,9 @@ Two caveats matter for the guarantee above:
 
 The browser build is a development target with no OS store at all, and
 `android:allowBackup` is now `false` in the generated manifest, so Android auto
-backup no longer copies the WebView directory off-device. Treat device-level
-attackers on Android as mitigated by backup closure and hardware-backed key
-storage, with device verification still outstanding.
+backup no longer copies the WebView directory off-device. The CI emulator confirms the native path and cold-start PIN flow. Treat this as
+runtime evidence for the emulator only; hardware-backed behavior on physical
+devices and direct inspection of the encrypted blob/alias remain outstanding.
 
 ## What deletion means today
 
@@ -132,8 +144,10 @@ device-protected secret) and the platform keyring backends
 Status: desktop (`keyring`), iOS (Security framework) and Android (AES key in
 AndroidKeyStore, encrypted blob in `filesDir`) are implemented, and since
 2026-11-20 the seam fails closed (no localStorage write on a device). Android
-still needs the device round-trip check from caveat 1. Remaining cost:
-per-platform verification; existing installs already migrate on first read.
+has passed the CI-emulator round trip and PIN-protected process-restart check
+from caveat 1. Remaining cost: physical-device verification and direct
+inspection of the encrypted blob/Keystore alias; existing installs already
+migrate on first read.
 
 **B. Encrypted database file instead of IndexedDB.**
 SQLCipher or an equivalent encrypted SQLite via Tauri's SQL plugin. Effect:
@@ -167,10 +181,14 @@ to argue forensic resistance rather than at-rest secrecy.
   2. confirm the master key is absent from `localStorage` after design A lands;
   3. confirm an Android release build still has `android:allowBackup="false"`
      and produces no app data in an auto-backup (`bmgr` / `adb backup` check);
-  4. on Android, confirm `keychain_available()` is `true` and a set/get round
-     trip survives an app restart without touching the localStorage fallback;
-     confirm `<filesDir>/keystore/*.bin` contains ciphertext only and the key is
-     a `SecretKeyEntry` in AndroidKeyStore. This check has not been run yet.
+  4. **CI emulator verified 2026-12-19:** `keychain_available()` and the
+     startup native set/get/remove probe succeeded; the Android E2E cold-start
+     test force-stopped/relaunched the app, verified the PIN gate, rejected a
+     wrong PIN, accepted the correct PIN and restored the encrypted P2P contact
+     (run #1623, HEAD `813a3489`).
+  5. **Physical-device follow-up still open:** inspect
+     `<filesDir>/keystore/*.bin` to confirm ciphertext-only contents and verify
+     the alias is a `SecretKeyEntry` in AndroidKeyStore on a supported handset.
 
 ## Wording constraints
 
