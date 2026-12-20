@@ -200,6 +200,18 @@ describe('Movie Catalog bot', () => {
     });
   });
 
+  it('shows TMDB attribution and the official logo in About', async () => {
+    const { sink, runtime } = setup();
+    await runtime.loadModule();
+
+    expect(await runtime.deliverUpdate(command('/about', 'about'))).toBe(true);
+    await vi.waitFor(() => expect(sink.sent.length).toBeGreaterThan(0));
+
+    expect(sink.sent[0].text).toContain('This product uses the TMDB API but is not endorsed or certified by TMDB.');
+    expect(sink.sent[0].text).toContain('www.themoviedb.org');
+    expect(sink.sent[0].photo).toContain('/assets/v4/logos/v2/blue_long_2-');
+  });
+
   it('renders a FAQ answer for a faq_q callback', async () => {
     const { sink, runtime } = setup();
     await runtime.loadModule();
