@@ -166,7 +166,8 @@ describe('MoviesCatalogScreen', () => {
     rerender(<MoviesCatalogScreen onBack={vi.fn()} api={api as unknown as MovieCatalogApi} />);
     await waitFor(() => expect(screen.getByTestId('movie-region-select')).toHaveValue('GE'));
     expect(screen.getByTestId('movie-region-source')).toHaveTextContent('Detected automatically by IP');
-    expect(api.popular.mock.calls.at(-1)?.[0]).toEqual({ page: 1, language: 'en-US', region: 'GE' });
+    const callsBeforeSwitchResult = api.popular.mock.calls as unknown as Array<[{ page: number; language: string; region: string }] >;
+    expect(callsBeforeSwitchResult.at(-1)?.[0]).toEqual({ page: 1, language: 'en-US', region: 'GE' });
 
     accountState.id = 'movie-test-user';
     rerender(<MoviesCatalogScreen onBack={vi.fn()} api={api as unknown as MovieCatalogApi} />);
@@ -186,9 +187,9 @@ describe('MoviesCatalogScreen', () => {
     rerender(<MoviesCatalogScreen onBack={vi.fn()} api={api as unknown as MovieCatalogApi} />);
     await waitFor(() => expect(screen.getByTestId('movie-region-select')).toHaveValue('GE'));
 
-    const callsAfterSwitch = api.popular.mock.calls.slice(callsBeforeSwitch);
-    expect(callsAfterSwitch.some(([options]) => options?.region === 'IT')).toBe(false);
-    expect(callsAfterSwitch.some(([options]) => options?.region === 'GE')).toBe(true);
+    const callsAfterSwitch = (api.popular.mock.calls as unknown as Array<[{ page: number; language: string; region: string }] >).slice(callsBeforeSwitch);
+    expect(callsAfterSwitch.some(([options]) => options.region === 'IT')).toBe(false);
+    expect(callsAfterSwitch.some(([options]) => options.region === 'GE')).toBe(true);
   });
 
   it('submits search without losing the current screen', async () => {
