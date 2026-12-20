@@ -1,26 +1,16 @@
-/**
- * Movie Catalog Bot manifest — a free movie catalog with streaming links.
- * L1 local bot module.
- */
+/** L1 launcher for the native Mess&Anger cinema catalogue. */
 import type { BotManifest } from '../../../src/lib/bots/types';
 
 export const movieCatalogBotManifest: BotManifest = {
   id: 'movie_catalog',
-  name: 'Movie Catalog 🎬',
+  name: 'Cinema 🎬',
   username: 'moviecatalog_bot',
-  description: 'Free movie catalog with streaming links. Search, browse genres, and watch movies online.',
-  version: '1.0.0',
+  description: 'Open the live movie catalogue, save films and share them in chats.',
+  version: '2.0.0',
   commands: [
-    { command: 'start', description: 'Open main menu with categories' },
-    { command: 'popular', description: 'Show popular movies' },
-    { command: 'genres', description: 'Browse by genre' },
-    { command: 'search', description: 'Search movies by title' },
-    { command: 'random', description: 'Get a random movie recommendation' },
-    { command: 'watchlist', description: 'Show your saved movies' },
-    { command: 'history', description: 'Show recently viewed movies' },
-    { command: 'faq', description: 'Browse movie catalog help and FAQ' },
-    { command: 'help', description: 'Show help and commands' },
+    { command: 'start', description: 'Open the cinema catalogue' },
+    { command: 'help', description: 'Open the cinema catalogue' },
   ],
-  requestedPermissions: ['read_messages', 'send_messages', 'inline_keyboard', 'media'],
+  requestedPermissions: ['send_messages', 'inline_keyboard'],
   entryPoint: '/examples/bots/movie-catalog/index.ts',
 };

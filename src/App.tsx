@@ -617,6 +617,10 @@ export default function App() {
   const handleBotCallback = useCallback(
     (botId: string, chatId: string, messageId: string, callbackData: string) => {
       if (!botsEnabled) return false;
+      if (botId === 'movie_catalog' && callbackData === 'open_catalog') {
+        navigate('movies');
+        return true;
+      }
       return getBotSession().dispatchCallback(botId, chatId, messageId, callbackData);
     },
     [botsEnabled, getBotSession],

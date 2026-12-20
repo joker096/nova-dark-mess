@@ -31,7 +31,6 @@ interface TmdbMovie {
 const LIST_KEY = 'nova.movies.watchlist.v2';
 const HISTORY_KEY = 'nova.movies.history.v2';
 const LANGS: Record<string, string> = { ru: 'ru-RU', en: 'en-US', uk: 'uk-UA', de: 'de-DE', fr: 'fr-FR', es: 'es-ES', it: 'it-IT', pt: 'pt-PT', pl: 'pl-PL', tr: 'tr-TR', ja: 'ja-JP', ko: 'ko-KR', zh: 'zh-CN' };
-const TMDB_LOGO = 'https://www.themoviedb.org/assets/2/v4/logos/v2/blue_square_1-4c9f2a7e5f9a2c7b6a2f6b9d0e5c6a8b.png';
 
 function readIds(key: string): string[] {
   try { const value = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : []; }
