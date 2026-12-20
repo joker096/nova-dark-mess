@@ -31,7 +31,7 @@ interface TmdbMovie {
 const LIST_KEY = 'nova.movies.watchlist.v2';
 const HISTORY_KEY = 'nova.movies.history.v2';
 const CACHE_KEY = 'nova.movies.cache.v2';
-const LANGS: Record<string, string> = { ru: 'ru-RU', en: 'en-US', uk: 'uk-UA', de: 'de-DE', fr: 'fr-FR', es: 'es-ES', it: 'it-IT', pt: 'pt-PT', pl: 'pl-PL', tr: 'tr-TR', ja: 'ja-JP', ko: 'ko-KR', zh: 'zh-CN' };
+const LANGS: Record<string, string> = { ru: 'ru-RU', en: 'en-US', uk: 'uk-UA', de: 'de-DE', fr: 'fr-FR', es: 'es-ES', hi: 'hi-IN', id: 'id-ID', it: 'it-IT', ja: 'ja-JP', ko: 'ko-KR', nl: 'nl-NL', pl: 'pl-PL', pt: 'pt-PT', sv: 'sv-SE', th: 'th-TH', tr: 'tr-TR', vi: 'vi-VN', zh: 'zh-CN', ar: 'ar-SA' };
 
 function readIds(key: string): string[] {
   try { const value = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : []; }
@@ -41,6 +41,15 @@ function readMovieCache(): Movie[] {
   try { const value = JSON.parse(localStorage.getItem(CACHE_KEY) || '[]'); return Array.isArray(value) ? value.filter((item) => item && typeof item.id === 'string') as Movie[] : []; }
   catch { return []; }
 }
+function formatVoteCount(count: number, locale: string): string {
+  if (!Number.isFinite(count) || count <= 0) return '0';
+  try {
+    return new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 }).format(count);
+  } catch {
+    return Math.round(count).toLocaleString();
+  }
+}
+
 function toMovie(raw: TmdbMovie): Movie {
   const genres = Array.isArray(raw.genres) ? raw.genres.map((g) => g.name) : [];
   return {
@@ -247,7 +256,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                 <button type="button" onClick={() => void openMovie(visibleMovies[0])} className="group relative mb-6 flex min-h-[230px] w-full items-end overflow-hidden rounded-xl border border-[var(--nova-border)] bg-[var(--nova-surface-elevated)] text-left sm:min-h-[300px]">
                   {visibleMovies[0].backdropUrl && <img src={visibleMovies[0].backdropUrl} alt="" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]"/>}
                   <div className="absolute inset-0 bg-gradient-to-t from-black via-black/55 to-black/5"/>
-                  <div className="relative max-w-2xl p-5 sm:p-8"><span className="text-[10px] font-bold uppercase tracking-[.2em] text-white/70">{labels.forYou}</span><h2 className="mt-2 text-2xl font-bold text-white sm:text-4xl">{visibleMovies[0].title}</h2><div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-white/80"><span>{visibleMovies[0].year || '—'}</span><span className="inline-flex items-center gap-1 text-amber-300"><Star size={13} fill="currentColor"/>{visibleMovies[0].rating.toFixed(1)} <span className="text-white/55">TMDB</span></span><span>{visibleMovies[0].genres.join(' · ')}</span></div><p className="mt-3 line-clamp-2 max-w-xl text-sm leading-relaxed text-white/80">{visibleMovies[0].description}</p><span className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-white">{labels.details}<ChevronRight size={14}/></span></div>
+                  <div className="relative max-w-2xl p-5 sm:p-8"><span className="text-[10px] font-bold uppercase tracking-[.2em] text-white/70">{labels.forYou}</span><h2 className="mt-2 text-2xl font-bold text-white sm:text-4xl">{visibleMovies[0].title}</h2><div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-white/80"><span>{visibleMovies[0].year || '—'}</span><span className="inline-flex items-center gap-1 text-amber-300"><Star size={13} fill="currentColor"/>{visibleMovies[0].rating.toFixed(1)} <span className="text-white/55">TMDB</span></span>{visibleMovies[0].voteCount > 0 && <span className="text-white/75">{formatVoteCount(visibleMovies[0].voteCount, apiLanguage)} {labels.votes}</span>}<span>{visibleMovies[0].genres.join(' · ')}</span></div><p className="mt-3 line-clamp-2 max-w-xl text-sm leading-relaxed text-white/80">{visibleMovies[0].description}</p><span className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-white">{labels.details}<ChevronRight size={14}/></span></div>
                 </button>
               )}
               <section aria-label={labels.title}>
@@ -259,7 +268,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                         {movie.posterUrl ? <img src={movie.posterUrl} alt={movie.title} loading="lazy" className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.035]"/> : <div className="flex h-full items-center justify-center text-[var(--nova-text-muted)]"><Film size={30}/></div>}
                         <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded bg-black/80 px-1.5 py-1 text-[11px] font-bold text-amber-300"><Star size={11} fill="currentColor"/>{movie.rating.toFixed(1)}</span>
                       </button>
-                      <div className="mt-2 flex items-start gap-1"><button type="button" onClick={() => void openMovie(movie)} className="min-w-0 flex-1 text-left"><h3 className="line-clamp-2 text-[13px] font-semibold leading-snug">{movie.title}</h3><p className="mt-1 text-[11px] text-[var(--nova-text-muted)]">{movie.year || '—'}{movie.genres[0] ? ` · ${movie.genres[0]}` : ''}</p></button><button type="button" onClick={() => toggleWatchlist(movie)} aria-label={watchlist.includes(movie.id) ? labels.saved : labels.save} className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md ${watchlist.includes(movie.id) ? 'text-[var(--nova-accent)]' : 'text-[var(--nova-text-muted)]'}`}><Bookmark size={15} fill={watchlist.includes(movie.id) ? 'currentColor' : 'none'}/></button></div>
+                      <div className="mt-2 flex items-start gap-1"><button type="button" onClick={() => void openMovie(movie)} className="min-w-0 flex-1 text-left"><h3 className="line-clamp-2 text-[13px] font-semibold leading-snug">{movie.title}</h3><p className="mt-1 truncate text-[11px] text-[var(--nova-text-muted)]">{movie.year || '—'}{movie.genres[0] ? ` · ${movie.genres[0]}` : ''}</p>{movie.voteCount > 0 && <p data-testid={`movie-vote-count-${movie.id}`} className="mt-1 text-[10px] text-[var(--nova-text-muted)]">{formatVoteCount(movie.voteCount, apiLanguage)} {labels.votes}</p>}</button><button type="button" onClick={() => toggleWatchlist(movie)} aria-label={watchlist.includes(movie.id) ? labels.saved : labels.save} className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md ${watchlist.includes(movie.id) ? 'text-[var(--nova-accent)]' : 'text-[var(--nova-text-muted)]'}`}><Bookmark size={15} fill={watchlist.includes(movie.id) ? 'currentColor' : 'none'}/></button></div>
                     </article>
                   ))}
                 </div>

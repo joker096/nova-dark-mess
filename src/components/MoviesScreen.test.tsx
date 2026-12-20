@@ -32,6 +32,13 @@ describe('MoviesScreen', () => {
     expect(screen.getAllByText('8.4').length).toBeGreaterThan(0);
   });
 
+  it('shows the real TMDB vote count alongside the rating on each poster card', async () => {
+    render(<MoviesScreen />);
+    const voteCount = await screen.findByTestId('movie-vote-count-550');
+    expect(voteCount.textContent).toMatch(/29/);
+    expect(voteCount.textContent).toContain('оценок');
+  });
+
   it('opens details, shows metadata, and links out to Lampa', async () => {
     render(<MoviesScreen />);
     fireEvent.click((await screen.findByTestId('movie-card-550')).querySelector('button')!);
