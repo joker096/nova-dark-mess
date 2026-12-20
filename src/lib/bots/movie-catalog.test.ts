@@ -205,7 +205,7 @@ describe('Movie Catalog bot', () => {
       expect(fetchMock.mock.calls.some(([input]) => String(input).includes('/api/movies/550/providers?region=GE'))).toBe(true);
 
       const longQuery = `A long movie title ${'x'.repeat(90)}`;
-      await runtime.deliverUpdate(command(`/search ${longQuery}`, 'long_search'));
+      await runtime.deliverUpdate(command(`/search ${longQuery}`, 'search'));
       const searchMessage = sink.sent[sink.sent.length - 1];
       const nextPageAction = searchMessage.keyboard?.flat()
         .find((button) => button.callback_data?.startsWith('tmdb_search_page:'))
