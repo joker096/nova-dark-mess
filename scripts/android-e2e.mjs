@@ -3465,7 +3465,7 @@ async function main() {
       150,
     );
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movies-catalog-manual-region.png', 'Movies catalogue with manually selected region');
-    await clickTestId('chat-header-back-button');
+    await clickTestId('movie-catalog-back-button');
     await waitForVisibleTestId('chats-screen', 'Chats screen after standalone Movies catalogue', 15000);
     log(`Movie Catalog bot and standalone Movies screen flows pass on Android emulator: ${JSON.stringify(movieScreenState)}`);
 
