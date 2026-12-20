@@ -1522,14 +1522,14 @@ async function main() {
         entry.settingsContentClientWidth <= 0 ||
         entry.settingsContentScrollWidth > entry.settingsContentClientWidth + 1 ||
         entry.viewportScrollWidth > entry.viewportClientWidth + 1 ||
-        entry.navTargetHeights.length !== 5 ||
+        entry.navTargetHeights.length !== 4 ||
         entry.navTargetHeights.some((height) => height < 44)
       )
     ) {
       fail(`Android WebView text-scale, touch-target or horizontal-overflow check failed: ${JSON.stringify(textScaleChecks)}`);
     }
-    log(`Android WebView text scaling verified at 85%, 100% and 150% with 44px navigation targets: ${JSON.stringify(textScaleChecks.values)}`);
-    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-settings-tab.png', 'Settings dialog with validated text scale');
+    log(`Android WebView text scaling verified at 85%, 100% and 150% with four 44px primary-navigation targets: ${JSON.stringify(textScaleChecks.values)}`);
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-settings-tab.png', 'Profile > Settings with validated text scale');
 
 
     // Exercise both first-class app themes in the real Android WebView.
@@ -1894,7 +1894,7 @@ async function main() {
         reloadLayout?.rootFontSize !== '31.2px' ||
         reloadLayout?.viewportScrollWidth > reloadLayout?.viewportClientWidth + 1 ||
         (reloadLayout?.navTargetHeights?.length > 0 &&
-          (reloadLayout.navTargetHeights.length !== 5 ||
+          (reloadLayout.navTargetHeights.length !== 4 ||
             reloadLayout.navTargetHeights.some((height) => height < 44)))
       ) {
         fail(`Persisted Dynamic Type reload or layout check failed: ${JSON.stringify(reloadLayout)}`);
