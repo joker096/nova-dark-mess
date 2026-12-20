@@ -1034,7 +1034,7 @@ async function main() {
       'first-run getting-started guide dismissal',
       10000,
     );
-    await clickTestId('chats-empty-help');
+    await clickTestId('chats-help-button');
     await waitForTestId('getting-started-dialog', 'replayed getting-started guide', 10000);
     await clickTestId('getting-started-skip');
     await waitFor(
