@@ -23,6 +23,7 @@ interface Movie {
   posterUrl?: string;
   streamUrls: StreamSource[];
   tmdbUrl?: string;
+  watchProvidersUrl?: string;
   watchProviders?: string[];
   director?: string;
   actors?: string[];
@@ -276,8 +277,9 @@ function tmdbLanguage(lang: string): string {
   return TMDB_LANGUAGE_BY_APP_LANGUAGE[lang] || 'en-US';
 }
 
-function tmdbRegion(lang: string): string {
-  return tmdbLanguage(lang).split('-')[1]?.toUpperCase() || 'US';
+function tmdbRegion(_lang: string): string {
+  const configured = String(import.meta.env.VITE_MOVIE_CATALOG_REGION || 'GE').trim().toUpperCase();
+  return /^[A-Z]{2}$/.test(configured) ? configured : 'GE';
 }
 
 function escapeMovieText(value: string): string {
@@ -1211,6 +1213,9 @@ function createLocalizedMovieKeyboard(movie: Movie, lang: SupportedLang): any[][
     keyboard.push([{ text: `${icon} ${source.name}`, url: source.url }]);
   });
 
+  if (movie.watchProvidersUrl && movie.watchProviders?.length) {
+    keyboard.push([{ text: '📺 Where to watch', url: movie.watchProvidersUrl }]);
+  }
   if (movie.tmdbUrl) {
     keyboard.push([{ text: 'ℹ️ TMDB', url: movie.tmdbUrl }]);
   }
@@ -2041,6 +2046,7 @@ const movieCatalogBot: BotModule = {
                   ...(providers?.buy || []),
                 ];
                 movie.watchProviders = [...new Set(groups.map((provider) => provider.provider_name).filter(Boolean))];
+                movie.watchProvidersUrl = providers?.link;
               } catch {
                 // Provider availability is optional and may vary by territory.
               }
