@@ -67,12 +67,21 @@ async function verifyOnboardingTheme(wsUrl, theme) {
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', ${JSON.stringify(theme === 'light' ? '#fafaf9' : '#0c0a09')});
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    const wizard = document.querySelector('[data-testid="onboarding-wizard"]');
-    if (!wizard) return { error: 'onboarding wizard root missing' };
+    const wizardInstances = Array.from(document.querySelectorAll('[data-testid="onboarding-wizard"]'));
+    const isVisible = (element) => {
+      const rect = element.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      return rect.width > 0 && rect.height > 0 &&
+        style.display !== 'none' && style.visibility !== 'hidden' &&
+        Number(style.opacity) > 0;
+    };
+    const wizard = wizardInstances.find(isVisible) ?? wizardInstances[0];
+    if (!wizard) return { error: 'onboarding wizard root missing', wizardCount: 0 };
     const rootStyles = getComputedStyle(document.documentElement);
     const wizardStyles = getComputedStyle(wizard);
-    const welcome = document.querySelector('[data-testid="onboarding-welcome"]');
+    const welcome = Array.from(wizard.querySelectorAll('[data-testid="onboarding-welcome"]')).find(isVisible);
     const title = welcome?.querySelector('h1');
+    const wizardComputed = getComputedStyle(wizard);
     return {
       theme: document.documentElement.dataset.theme,
       stored: localStorage.getItem('nova_app_theme'),
@@ -82,8 +91,29 @@ async function verifyOnboardingTheme(wsUrl, theme) {
       wizardBackground: wizardStyles.backgroundColor,
       wizardText: wizardStyles.color,
       titleText: title ? getComputedStyle(title).color : null,
-      wizardCanvas: getComputedStyle(wizard).getPropertyValue('--nova-canvas').trim().toLowerCase(),
-      wizardPrimaryText: getComputedStyle(wizard).getPropertyValue('--nova-text-primary').trim().toLowerCase(),
+      wizardCanvas: wizardComputed.getPropertyValue('--nova-canvas').trim().toLowerCase(),
+      wizardPrimaryText: wizardComputed.getPropertyValue('--nova-text-primary').trim().toLowerCase(),
+      wizardLegacyBackground: wizardComputed.getPropertyValue('--bg-app').trim().toLowerCase(),
+      wizardLegacyText: wizardComputed.getPropertyValue('--text-primary').trim().toLowerCase(),
+      wizardStyleAttribute: wizard.getAttribute('style'),
+      wizardInlineBackground: wizard.style.getPropertyValue('background-color'),
+      wizardInlineBackgroundPriority: wizard.style.getPropertyPriority('background-color'),
+      wizardInlineColor: wizard.style.getPropertyValue('color'),
+      wizardInlineColorPriority: wizard.style.getPropertyPriority('color'),
+      wizardSelectorMatches: document.querySelector("html[data-theme='" + theme + "'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard") === wizard,
+      wizardCount: wizardInstances.length,
+      wizardInstances: wizardInstances.map((element) => {
+        const styles = getComputedStyle(element);
+        return {
+          visible: isVisible(element),
+          className: element.className,
+          background: styles.backgroundColor,
+          color: styles.color,
+          bgApp: styles.getPropertyValue('--bg-app').trim().toLowerCase(),
+          novaCanvas: styles.getPropertyValue('--nova-canvas').trim().toLowerCase(),
+          inlineStyle: element.getAttribute('style'),
+        };
+      }),
       preserve: wizard.getAttribute('data-theme-preserve'),
     };
   })()`);
