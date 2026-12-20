@@ -27,6 +27,16 @@ function clientKey(req) {
   return String(req.ip || req.socket?.remoteAddress || 'unknown');
 }
 
+function northflankExternalClientKey(req) {
+  // Northflank public HTTP/S ingress overwrites this header with the address
+  // of the connecting client. Never use it unless the deployment explicitly
+  // confirms that requests arrive through that public ingress.
+  const value = req.headers?.['x-envoy-external-address'];
+  const candidate = String(value || '').trim();
+  const normalized = candidate.toLowerCase().startsWith('::ffff:') ? candidate.slice(7) : candidate;
+  return isIP(normalized) ? normalized : clientKey(req);
+}
+
 function publicClientIp(req, getClientIp = clientKey) {
   let candidate = String(getClientIp(req) || '').trim();
   if (candidate.toLowerCase().startsWith('::ffff:')) candidate = candidate.slice(7);
@@ -135,10 +145,12 @@ export function createMoviesRouter({
   maxRequestsPerMinute = 90,
   cacheMaxEntries = 300,
   geoFetchImpl = globalThis.fetch,
-  getClientIp = clientKey,
+  getClientIp,
+  trustNorthflankIngress = process.env.NORTHFLANK_PUBLIC_INGRESS === '1',
   maxGeoRequestsPerMinute = 8,
 } = {}) {
   const router = express.Router();
+  const resolveClientIp = getClientIp || (trustNorthflankIngress ? northflankExternalClientKey : clientKey);
   const bearerToken = String(token || '').trim();
   const cache = safeTtlCache({ now, maxEntries: cacheMaxEntries });
   // Store only a one-way digest of the visitor IP in memory; never persist or
@@ -159,7 +171,7 @@ export function createMoviesRouter({
   router.use((req, res, next) => {
     res.setHeader('Vary', 'Origin');
     res.setHeader('Cache-Control', 'no-store, max-age=0');
-    const limiterKey = createHash('sha256').update(clientKey(req)).digest('hex');
+    const limiterKey = createHash('sha256').update(resolveClientIp(req)).digest('hex');
     const result = limitRequest(limiterKey);
     if (!result.allowed) {
       res.setHeader('Retry-After', String(result.retryAfterSeconds));
@@ -251,7 +263,7 @@ export function createMoviesRouter({
   }
 
   router.get('/region', async (req, res) => {
-    const ip = publicClientIp(req, getClientIp);
+    const ip = publicClientIp(req, resolveClientIp);
     if (!ip || typeof geoFetchImpl !== 'function') {
       return res.json({ ok: false, error: 'REGION_LOOKUP_UNAVAILABLE' });
     }
