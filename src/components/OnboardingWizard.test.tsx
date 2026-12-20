@@ -3,6 +3,7 @@
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { OnboardingWizard } from './OnboardingWizard';
+import { OnboardingWizard as OnboardingWizardV2 } from './OnboardingWizardV2';
 import { isOnboardingComplete } from '../lib/onboarding';
 
 const mocks = vi.hoisted(() => ({
@@ -83,6 +84,16 @@ const advanceToBackup = () => {
 };
 
 describe('OnboardingWizard', () => {
+  it('keeps the active V2 root paint owned by the scoped live-theme CSS', () => {
+    render(<OnboardingWizardV2 onDone={() => {}} />);
+    const wizard = screen.getByTestId('onboarding-wizard');
+    expect(wizard).toHaveClass('nova-onboarding-wizard');
+    expect(wizard).not.toHaveAttribute('data-theme-preserve', 'dark');
+    expect(wizard.className).not.toContain('bg-[var(--bg-app)]');
+    expect(wizard.className).not.toContain('bg-[var(--nova-canvas)]');
+  });
+
+
   beforeEach(() => {
     localStorage.clear();
     securityMocks.secureStorage = true;
