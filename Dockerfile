@@ -13,7 +13,8 @@ RUN npm ci --omit=dev --ignore-scripts
 COPY server.js ./
 COPY server/moviesApi.js ./server/moviesApi.js
 COPY src/lib/anon ./src/lib/anon
-COPY landing ./landing
+# The promotional site is hosted separately; this Northflank image is the API/Relay runtime.
+# Keep the server's optional static middleware, but do not copy a directory absent from this branch.
 
 RUN mkdir -p receipts /data
 # Mount a persistent volume at /data on hosts that support one (Northflank,
