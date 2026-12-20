@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { isIP } from 'node:net';
 import express from 'express';
 
 const TMDB_API_BASE = 'https://api.themoviedb.org/3';
@@ -23,6 +25,46 @@ function regionValue(value) {
 
 function clientKey(req) {
   return String(req.ip || req.socket?.remoteAddress || 'unknown');
+}
+
+function publicClientIp(req, getClientIp = clientKey) {
+  let candidate = String(getClientIp(req) || '').trim();
+  if (candidate.toLowerCase().startsWith('::ffff:')) candidate = candidate.slice(7);
+  const type = isIP(candidate);
+  if (type === 4) {
+    const octets = candidate.split('.').map(Number);
+    const [a, b] = octets;
+    if (
+      a === 0 || a === 10 || a === 127 || a >= 224 ||
+      (a === 100 && b >= 64 && b <= 127) ||
+      (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) ||
+      (a === 192 && b === 0 && octets[2] === 0) ||
+      (a === 192 && b === 0 && octets[2] === 2) ||
+      (a === 198 && (b === 18 || b === 19)) ||
+      (a === 198 && b === 51 && octets[2] === 100) ||
+      (a === 203 && b === 0 && octets[2] === 113)
+    ) return null;
+    return candidate;
+  }
+  if (type === 6) {
+    const normalized = candidate.toLowerCase();
+    if (
+      normalized === '::' ||
+      normalized === '::1' ||
+      normalized.startsWith('fc') ||
+      normalized.startsWith('fd') ||
+      normalized.startsWith('fe8') ||
+      normalized.startsWith('fe9') ||
+      normalized.startsWith('fea') ||
+      normalized.startsWith('feb') ||
+      normalized.startsWith('ff') ||
+      normalized.startsWith('2001:db8:')
+    ) return null;
+    return candidate;
+  }
+  return null;
 }
 
 export function createFixedWindowLimiter({ limit, windowMs, now, maxBuckets = 5000 }) {
@@ -92,10 +134,22 @@ export function createMoviesRouter({
   now = Date.now,
   maxRequestsPerMinute = 90,
   cacheMaxEntries = 300,
+  geoFetchImpl = globalThis.fetch,
+  getClientIp = clientKey,
+  maxGeoRequestsPerMinute = 8,
 } = {}) {
   const router = express.Router();
   const bearerToken = String(token || '').trim();
   const cache = safeTtlCache({ now, maxEntries: cacheMaxEntries });
+  // Store only a one-way digest of the visitor IP in memory; never persist or
+  // return the address, city, coordinates, or ISP to the app.
+  const regionCache = safeTtlCache({ now, maxEntries: 5000 });
+  const limitRegionLookup = createFixedWindowLimiter({
+    limit: maxGeoRequestsPerMinute,
+    windowMs: 60_000,
+    now,
+    maxBuckets: 5000,
+  });
   const limitRequest = createFixedWindowLimiter({
     limit: maxRequestsPerMinute,
     windowMs: 60_000,
@@ -194,6 +248,48 @@ export function createMoviesRouter({
         return res.status(502).json({ ok: false, error: 'TMDB_UPSTREAM_UNAVAILABLE' });
     }
   }
+
+  router.get('/region', async (req, res) => {
+    const ip = publicClientIp(req, getClientIp);
+    if (!ip || typeof geoFetchImpl !== 'function') {
+      return res.json({ ok: false, error: 'REGION_LOOKUP_UNAVAILABLE' });
+    }
+
+    const cacheKey = createHash('sha256').update(ip).digest('hex');
+    const cached = regionCache.get(cacheKey);
+    if (cached) {
+      return res.json({ ok: true, data: { countryCode: cached, source: 'ip' } });
+    }
+
+    const limit = limitRegionLookup(cacheKey);
+    if (!limit.allowed) {
+      return res.json({ ok: false, error: 'REGION_LOOKUP_UNAVAILABLE' });
+    }
+
+    try {
+      const url = new URL(`https://ipwho.is/${encodeURIComponent(ip)}`);
+      url.searchParams.set('fields', 'success,country_code');
+      const response = await geoFetchImpl(url, {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout(4_000),
+      });
+      if (!response.ok) {
+        return res.json({ ok: false, error: 'REGION_LOOKUP_UNAVAILABLE' });
+      }
+      const result = await response.json();
+      const countryCode = String(result?.country_code || '').trim().toUpperCase();
+      if (result?.success !== true || !REGION_PATTERN.test(countryCode)) {
+        return res.json({ ok: false, error: 'REGION_LOOKUP_UNAVAILABLE' });
+      }
+      regionCache.set(cacheKey, countryCode, 24 * 60 * 60 * 1000);
+      return res.json({ ok: true, data: { countryCode, source: 'ip' } });
+    } catch {
+      // Region detection is optional. The catalogue remains usable with a
+      // country selected manually when the geolocation provider is down.
+      return res.json({ ok: false, error: 'REGION_LOOKUP_UNAVAILABLE' });
+    }
+  });
 
   router.get('/status', async (_req, res) => {
     if (!bearerToken) {
