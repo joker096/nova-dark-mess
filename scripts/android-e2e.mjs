@@ -1053,7 +1053,7 @@ async function main() {
     const accessibleMobileNavLabels = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
-        const nav = Array.from(document.querySelectorAll('[data-testid="chats-mobile-nav"]')).find((node) => {
+        const nav = Array.from(document.querySelectorAll('[data-testid="primary-navigation"]')).find((node) => {
           if (!(node instanceof HTMLElement)) return false;
           const style = getComputedStyle(node);
           const rect = node.getBoundingClientRect();
@@ -1087,23 +1087,23 @@ async function main() {
     }));
     if (
       primaryNavigationNodes.length !== 1 ||
-      accessibleMobileNavLabels.length !== 5 ||
+      accessibleMobileNavLabels.length !== 4 ||
       accessibleMobileNavLabels.some((label) => !label) ||
       accessibleButtons.some((button) => button.matches !== 1)
     ) {
-      fail(`Android WebView accessibility tree did not expose one labelled navigation landmark and five named buttons: ${JSON.stringify({
+      fail(`Android WebView accessibility tree did not expose one labelled navigation landmark and four named buttons: ${JSON.stringify({
         navLandmarkCount: primaryNavigationNodes.length,
         navLabels: accessibleMobileNavLabels,
         buttonMatches: accessibleButtons,
         exposedNodeCount: exposedAxNodes.length,
       })}`);
     }
-    log(`Android WebView accessibility tree exposes Primary navigation and five uniquely named buttons: ${JSON.stringify(accessibleButtons)}`);
+    log(`Android WebView accessibility tree exposes Primary navigation and four uniquely named buttons: ${JSON.stringify(accessibleButtons)}`);
 
     const navigationTabStops = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
-        const nav = Array.from(document.querySelectorAll('[data-testid="chats-mobile-nav"]')).find((node) => {
+        const nav = Array.from(document.querySelectorAll('[data-testid="primary-navigation"]')).find((node) => {
           if (!(node instanceof HTMLElement)) return false;
           const rect = node.getBoundingClientRect();
           const style = getComputedStyle(node);
@@ -1119,15 +1119,15 @@ async function main() {
       })()`,
     );
     if (
-      navigationTabStops.length !== 5 ||
+      navigationTabStops.length !== 4 ||
       navigationTabStops.some((button) => !button.label || button.tabIndex < 0)
     ) {
-      fail(`Android mobile navigation does not expose five keyboard-focusable buttons: ${JSON.stringify(navigationTabStops)}`);
+      fail(`Android mobile navigation does not expose four keyboard-focusable buttons: ${JSON.stringify(navigationTabStops)}`);
     }
     const firstNavButtonFocused = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
-        const nav = Array.from(document.querySelectorAll('[data-testid="chats-mobile-nav"]')).find((node) => {
+        const nav = Array.from(document.querySelectorAll('[data-testid="primary-navigation"]')).find((node) => {
           if (!(node instanceof HTMLElement)) return false;
           const rect = node.getBoundingClientRect();
           return rect.width > 0 && rect.height > 0 && getComputedStyle(node).display !== 'none';
@@ -1156,13 +1156,13 @@ async function main() {
     const tabAdvancedToNextButton = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
-        const nav = Array.from(document.querySelectorAll('[data-testid="chats-mobile-nav"]')).find((node) => {
+        const nav = Array.from(document.querySelectorAll('[data-testid="primary-navigation"]')).find((node) => {
           if (!(node instanceof HTMLElement)) return false;
           const rect = node.getBoundingClientRect();
           return rect.width > 0 && rect.height > 0 && getComputedStyle(node).display !== 'none';
         });
         const buttons = nav ? Array.from(nav.querySelectorAll('button')) : [];
-        return buttons.length === 5 && document.activeElement === buttons[1];
+        return buttons.length === 4 && document.activeElement === buttons[1];
       })()`,
     );
     if (!tabAdvancedToNextButton) {
@@ -1212,24 +1212,31 @@ async function main() {
               const box = node.getBoundingClientRect();
               return { left: box.left, right: box.right, top: box.top, bottom: box.bottom, width: box.width, height: box.height };
             };
-            const actions = rect('[data-testid="chats-header-actions"]');
-            const profileAvatar = rect('[data-testid="chats-account-avatar"]');
-            const searchBar = rect('[data-testid="chats-search-bar"]');
+            const header = rect('header.nova-chats-header');
+            const searchBar = rect('[data-testid="chats-search-bar-container"]');
             const searchInput = (() => {
-              const field = Array.from(document.querySelectorAll('[data-testid="chats-search-bar"]')).find(isVisible);
+              const field = Array.from(document.querySelectorAll('[data-testid="chats-search-bar-container"]')).find(isVisible);
               const input = field?.querySelector('input[type="search"]');
               if (!(input instanceof HTMLInputElement) || !isVisible(input)) return null;
               const box = input.getBoundingClientRect();
               return { left: box.left, right: box.right, top: box.top, bottom: box.bottom, width: box.width, height: box.height };
             })();
+            const headerActions = Array.from(document.querySelectorAll('[data-testid="chats-help-button"], [data-testid="chats-new-chat-button"]'))
+              .filter(isVisible).map((button) => {
+                const box = button.getBoundingClientRect();
+                return { left: box.left, right: box.right, top: box.top, bottom: box.bottom, width: box.width, height: box.height };
+              });
             const fab = rect('[data-testid="chats-mobile-fab"]');
-            const nav = rect('[data-testid="chats-mobile-nav"]');
+            const nav = rect('[data-testid="primary-navigation"]');
             const emptyState = Boolean(Array.from(document.querySelectorAll('[data-testid="chats-empty-state"]')).some(isVisible));
             const viewportWidth = document.documentElement.clientWidth;
             const overlap = Boolean(fab && nav && fab.bottom > nav.top - 6);
-            const headerOverflow = Boolean(actions && (actions.left < 0 || actions.right > viewportWidth));
-            const headerCollision = Boolean(profileAvatar && actions && profileAvatar.right > actions.left + 2);
-            const visibleNav = Array.from(document.querySelectorAll('[data-testid="chats-mobile-nav"]')).find(isVisible);
+            const headerOverflow = Boolean(header && (header.left < 0 || header.right > viewportWidth)) ||
+              headerActions.some((action) => action.left < 0 || action.right > viewportWidth);
+            const headerCollision = headerActions.length !== 2 || (headerActions.length === 2 &&
+              Math.max(headerActions[0].left, headerActions[1].left) < Math.min(headerActions[0].right, headerActions[1].right) &&
+              Math.max(headerActions[0].top, headerActions[1].top) < Math.min(headerActions[0].bottom, headerActions[1].bottom));
+            const visibleNav = Array.from(document.querySelectorAll('[data-testid="primary-navigation"]')).find(isVisible);
             const smallNavTargets = visibleNav
               ? Array.from(visibleNav.querySelectorAll('button')).filter(isVisible).map((button) => {
                   const box = button.getBoundingClientRect();
@@ -1238,7 +1245,7 @@ async function main() {
               : [];
             const pageOverflow = document.documentElement.scrollWidth > viewportWidth + 2;
             const searchOverflow = Boolean(searchBar && (searchBar.left < 0 || searchBar.right > viewportWidth));
-            return { viewportWidth, actions, profileAvatar, searchBar, searchInput, fab, nav, emptyState, overlap, headerOverflow, headerCollision, searchOverflow, smallNavTargets, pageOverflow };
+            return { viewportWidth, header, headerActions, searchBar, searchInput, fab, nav, emptyState, overlap, headerOverflow, headerCollision, searchOverflow, smallNavTargets, pageOverflow };
           })()`,
         );
         viewportResults.push(layout);
@@ -1248,7 +1255,7 @@ async function main() {
             `WebView physical-display viewport mismatch for requested ${width}dp: expected ${displayViewport.expectedCssWidth} CSS px from ${displayViewport.widthPx}px at density ${originalDisplay.density}, got ${JSON.stringify(layout)}`,
           );
         }
-        if (!layout.actions || !layout.profileAvatar || !layout.searchBar || !layout.searchInput || !layout.nav || !layout.emptyState) fail(`mobile UI geometry targets missing at ${width}dp: ${JSON.stringify(layout)}`);
+        if (!layout.header || layout.headerActions.length !== 2 || !layout.searchBar || !layout.searchInput || !layout.nav || !layout.emptyState) fail(`mobile UI geometry targets missing at ${width}dp: ${JSON.stringify(layout)}`);
         if (layout.searchInput.width < 120 || layout.searchInput.height < 44 || layout.searchOverflow) fail(`search field is clipped or below its touch/typing dimensions at ${width}dp: ${JSON.stringify(layout)}`);
         if (layout.emptyState && layout.fab) fail(`empty chats state still shows a duplicate floating action at ${width}dp`);
         if (layout.headerOverflow || layout.headerCollision || layout.overlap || layout.smallNavTargets.length) fail(`mobile UI collision/overflow at ${width}dp: ${JSON.stringify(layout)}`);
@@ -1264,14 +1271,14 @@ async function main() {
     // Exercise the actual mobile navigation controls, not just their geometry.
     // Repeated selection of Chats must be idempotent; Channels must navigate to
     // its screen and return cleanly through the screen's own Back control.
-    await clickTestId('chats-mobile-nav-chats');
-    await clickTestId('chats-mobile-nav-chats');
+    await clickTestId('primary-nav-chats');
+    await clickTestId('primary-nav-chats');
     const chatsTabActive = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
-      `document.querySelector('[data-testid="chats-mobile-nav-chats"]')?.getAttribute('aria-current') === 'page'`,
+      `document.querySelector('[data-testid="primary-nav-chats"]')?.getAttribute('aria-current') === 'page'`,
     );
     if (!chatsTabActive) fail('repeated Chats tab activation did not preserve the active state');
-    await clickTestId('chats-mobile-nav-channel');
+    await clickTestId('primary-nav-channels');
     await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
@@ -1297,7 +1304,7 @@ async function main() {
     // Exercise Folders and Settings as modal destinations too. Each tap must
     // open a real accessible dialog, and Escape must close it without trapping
     // the app behind an overlay.
-    await clickTestId('chats-mobile-nav-folders');
+    await clickTestId('chats-create-folder');
     await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
@@ -1358,7 +1365,9 @@ async function main() {
         return true;
       })()`,
     );
-    await clickTestId('chats-mobile-nav-settings');
+    await clickTestId('primary-nav-profile');
+    await waitForVisibleTestId('profile-header', 'Profile screen before opening Settings', 15000);
+    await clickTestId('profile-open-settings');
     let settingsDialog;
     try {
       settingsDialog = await waitFor(
@@ -1392,7 +1401,7 @@ async function main() {
       const diagnostic = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
         `(() => {
-          const button = document.querySelector('[data-testid="chats-mobile-nav-settings"]');
+          const button = document.querySelector('[data-testid="profile-open-settings"]');
           const visible = (element) => {
             if (!(element instanceof HTMLElement)) return false;
             const rect = element.getBoundingClientRect();
@@ -1468,12 +1477,12 @@ async function main() {
             settingsContentScrollWidth: settingsContent.scrollWidth,
             viewportClientWidth: document.documentElement.clientWidth,
             viewportScrollWidth: document.documentElement.scrollWidth,
-            navTargetHeights: Array.from(document.querySelectorAll('[data-testid="chats-mobile-nav"] button'))
+            navTargetHeights: Array.from(document.querySelectorAll('[data-testid="primary-navigation"] button'))
               .filter((button) => {
                 if (!(button instanceof HTMLElement)) return false;
                 const rect = button.getBoundingClientRect();
                 const style = getComputedStyle(button);
-                const nav = button.closest('[data-testid="chats-mobile-nav"]');
+                const nav = button.closest('[data-testid="primary-navigation"]');
                 const navRect = nav?.getBoundingClientRect();
                 const navStyle = nav ? getComputedStyle(nav) : null;
                 return rect.width > 0 &&
@@ -1731,12 +1740,12 @@ async function main() {
                 buttonRight: buttonRect.right,
               };
             }),
-            visibleNavTargetHeights: Array.from(document.querySelectorAll('[data-testid="chats-mobile-nav"] button'))
+            visibleNavTargetHeights: Array.from(document.querySelectorAll('[data-testid="primary-navigation"] button'))
               .filter((button) => {
                 if (!(button instanceof HTMLElement)) return false;
                 const rect = button.getBoundingClientRect();
                 const style = getComputedStyle(button);
-                const nav = button.closest('[data-testid="chats-mobile-nav"]');
+                const nav = button.closest('[data-testid="primary-navigation"]');
                 const navRect = nav?.getBoundingClientRect();
                 const navStyle = nav ? getComputedStyle(nav) : null;
                 return rect.width > 0 && rect.height > 0 &&
@@ -1836,12 +1845,12 @@ async function main() {
             const system = Number(root.style.getPropertyValue('--nova-system-font-scale'));
             const app = Number(root.style.getPropertyValue('--nova-font-scale'));
             const effective = Number(root.style.getPropertyValue('--nova-effective-font-scale'));
-            const navTargets = Array.from(document.querySelectorAll('[data-testid="chats-mobile-nav"] button'))
+            const navTargets = Array.from(document.querySelectorAll('[data-testid="primary-navigation"] button'))
               .filter((button) => {
                 if (!(button instanceof HTMLElement)) return false;
                 const rect = button.getBoundingClientRect();
                 const style = getComputedStyle(button);
-                const nav = button.closest('[data-testid="chats-mobile-nav"]');
+                const nav = button.closest('[data-testid="primary-navigation"]');
                 const navRect = nav?.getBoundingClientRect();
                 const navStyle = nav ? getComputedStyle(nav) : null;
                 return rect.width > 0 && rect.height > 0 &&
@@ -1874,7 +1883,7 @@ async function main() {
           rootFontSize: document.documentElement.style.fontSize,
           viewportClientWidth: document.documentElement.clientWidth,
           viewportScrollWidth: document.documentElement.scrollWidth,
-          navTargetHeights: Array.from(document.querySelectorAll('[data-testid="chats-mobile-nav"] button'))
+          navTargetHeights: Array.from(document.querySelectorAll('[data-testid="primary-navigation"] button'))
             .filter((button) => button instanceof HTMLElement && button.getBoundingClientRect().height > 0)
             .map((button) => button.getBoundingClientRect().height),
         }))()`,
@@ -1995,13 +2004,11 @@ async function main() {
       'Settings dialog dismissal with Escape',
       10000,
     );
-    // Returning from Settings is an explicit navigation action. Closing its
-    // modal alone does not guarantee the Chats destination is selected after
-    // a full WebView reload, so exercise the visible Chats tab before asserting
-    // that the main list is restored.
-    await clickTestId('chats-mobile-nav-chats');
+    // Settings is opened from Profile; closing it returns to the same Profile
+    // screen, whose Back action returns to the Chats list.
+    await clickTestId('profile-back-button');
     await waitForVisibleTestId('chats-screen', 'Chats screen after returning from Settings', 10000);
-    log('four existing mobile navigation destinations open correctly; repeated Chats activation is idempotent; Channels returns; Folders and Settings dialogs close cleanly with Escape');
+    log('four primary navigation destinations and the Profile > Settings / folder-row actions open and close correctly');
     log('onboarding completed and rendered the expected main chats list');
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-chats.png', 'main chats list after onboarding', 2_500);
 
@@ -2026,7 +2033,7 @@ async function main() {
         500,
       );
 
-      await clickTestId('chats-account-avatar');
+      await clickTestId('primary-nav-profile');
       await waitForVisibleTestId('profile-header', 'Profile screen at Android system fontScale 130%', 15000);
       const profileScaleAudit = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
@@ -2081,7 +2088,7 @@ async function main() {
 
       await clickTestId('profile-back-button');
       await waitForVisibleTestId('chats-screen', 'Chats screen after Profile accessibility audit', 10000);
-      await clickTestId('chats-mobile-nav-channel');
+      await clickTestId('primary-nav-channels');
       await waitForVisibleTestId('channel-screen', 'Channels screen at Android system fontScale 130%', 20000);
       const channelScaleAudit = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
@@ -2902,8 +2909,12 @@ async function main() {
     // mobile app is back on Chats and no search keyboard is active.
     await clickTestId('chat-header-back-button');
     await waitForVisibleTestId('chats-screen', 'Chats screen before Movie Catalog install');
-    await clickTestId('chats-mobile-nav-bots');
-    await waitForTestId('bots-registry-dialog', 'Bot Registry dialog from mobile navigation');
+    await clickTestId('primary-nav-profile');
+    await waitForVisibleTestId('profile-header', 'Profile before opening Bot Registry', 15000);
+    await clickTestId('profile-open-settings');
+    await waitForTestId('settings-dialog', 'Settings before opening Bot Registry', 10000);
+    await clickTestId('settings-open-bot-registry');
+    await waitForTestId('bots-registry-dialog', 'Bot Registry from Settings');
 
     const catalogAvailability = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
@@ -3008,6 +3019,8 @@ async function main() {
     );
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movie-catalog-chat.png', 'Movie Catalog /start response in chat');
     await clickTestId('chat-header-back-button');
+    await waitForVisibleTestId('profile-header', 'Profile after leaving Movie Catalog', 15000);
+    await clickTestId('profile-back-button');
     await waitForVisibleTestId('chats-screen', 'Chats screen after leaving Movie Catalog', 15000);
     log('Movie Catalog install/consent/chat flow passes on Android emulator');
 
@@ -3112,18 +3125,20 @@ async function main() {
             return rect.width > 0 && rect.height > 0;
           };
           const screen = Array.from(document.querySelectorAll('[data-testid="chats-screen"]')).find(isVisible);
-          const search = Array.from(document.querySelectorAll('[data-testid="chats-search-bar"]')).find(isVisible);
-          const header = Array.from(document.querySelectorAll('[data-testid="chats-header-actions"]')).find(isVisible);
-          const avatar = Array.from(document.querySelectorAll('[data-testid="chats-account-avatar"]')).find(isVisible);
+          const search = Array.from(document.querySelectorAll('[data-testid="chats-search-bar-container"]')).find(isVisible);
+          const header = Array.from(document.querySelectorAll('header.nova-chats-header')).find(isVisible);
+          const helpAction = Array.from(document.querySelectorAll('[data-testid="chats-help-button"]')).find(isVisible);
+          const newChatAction = Array.from(document.querySelectorAll('[data-testid="chats-new-chat-button"]')).find(isVisible);
           const visibleLoader = Array.from(document.querySelectorAll('.animate-spin')).some(isVisible);
-          if (!screen || !search || !header || !avatar || visibleLoader) return null;
+          if (!screen || !search || !header || !helpAction || !newChatAction || visibleLoader) return null;
           const input = search.querySelector('input[type="search"]');
           if (!(input instanceof HTMLInputElement) || !isVisible(input)) return null;
           return {
             screen: true,
             search: true,
             header: true,
-            avatar: true,
+            helpAction: true,
+            newChatAction: true,
             searchWidth: Math.round(input.getBoundingClientRect().width),
             bodyText: (document.body.innerText || '').slice(-240),
           };
@@ -3155,7 +3170,7 @@ async function main() {
           // Scope to the visible ChatsScreen first. A stale/hidden Suspense
           // subtree can retain a measurable wrapper while its input is zero-sized.
           const screen = Array.from(document.querySelectorAll('[data-testid="chats-screen"]')).find(isVisible);
-          const field = screen && Array.from(screen.querySelectorAll('[data-testid="chats-search-bar"]')).find(isVisible);
+          const field = screen && Array.from(screen.querySelectorAll('[data-testid="chats-search-bar-container"]')).find(isVisible);
           const input = field?.querySelector('input[type="search"]');
           if (!(input instanceof HTMLInputElement) || !isVisible(input) || input.disabled || input.readOnly) return null;
           const rect = input.getBoundingClientRect();
@@ -3185,7 +3200,7 @@ async function main() {
         return rect.width > 0 && rect.height > 0;
       };
       const screen = Array.from(document.querySelectorAll('[data-testid="chats-screen"]')).find(visible);
-      const field = screen && Array.from(screen.querySelectorAll('[data-testid="chats-search-bar"]')).find(visible);
+      const field = screen && Array.from(screen.querySelectorAll('[data-testid="chats-search-bar-container"]')).find(visible);
       const input = field?.querySelector('input[type="search"]');
       return input instanceof HTMLInputElement && visible(input) ? input : null;
     })()`;
@@ -3319,7 +3334,7 @@ async function main() {
       targets.webSocketDebuggerUrl,
       `(() => {
         const input = ${visibleSearchInputExpression};
-        const field = input?.closest('[data-testid="chats-search-bar"]');
+        const field = input?.closest('[data-testid="chats-search-bar-container"]');
         if (!(field instanceof HTMLElement)) return false;
         const button = Array.from(field.querySelectorAll('button')).find((item) => {
           const rect = item.getBoundingClientRect();
