@@ -165,8 +165,8 @@ class MainActivity : TauriActivity() {
     // Chrome WebViews before 140 report zero for env(safe-area-inset-*), so the
     // shell applies the same insets natively and the CSS side zeroes its own
     // safe-area variables (see native-safe-insets in index.css).
-    val decor = window.decorView
-    ViewCompat.setOnApplyWindowInsetsListener(decor) { view, insets ->
+    val content = findViewById<android.view.View>(android.R.id.content)
+    ViewCompat.setOnApplyWindowInsetsListener(content) { view, insets ->
       val safeAreaTypes =
         WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
       val safeAreas = insets.getInsets(safeAreaTypes)
@@ -188,6 +188,6 @@ class MainActivity : TauriActivity() {
         .setInsets(imeType, Insets.NONE)
         .build()
     }
-    ViewCompat.requestApplyInsets(decor)
+    content.requestApplyInsets()
   }
 }
