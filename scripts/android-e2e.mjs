@@ -461,6 +461,19 @@ function startMovieApiCdpMock(wsUrl) {
       ],
       body: Buffer.from(JSON.stringify({ ok: true, data })).toString('base64'),
     });
+    const posterResponse = (title, subtitle, accent, secondary) => {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="500" height="750" viewBox="0 0 500 750"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#100b10"/><stop offset="0.55" stop-color="${accent}"/><stop offset="1" stop-color="#08090d"/></linearGradient><radialGradient id="glow"><stop offset="0" stop-color="${secondary}" stop-opacity=".65"/><stop offset="1" stop-color="${secondary}" stop-opacity="0"/></radialGradient></defs><rect width="500" height="750" fill="url(#bg)"/><circle cx="350" cy="270" r="240" fill="url(#glow)"/><path d="M0 535 L500 390 L500 750 L0 750Z" fill="#08090d" fill-opacity=".72"/><path d="M45 60H455V690H45Z" fill="none" stroke="#ffffff" stroke-opacity=".25" stroke-width="2"/><text x="250" y="115" text-anchor="middle" fill="#ffffff" fill-opacity=".68" font-family="Arial,sans-serif" font-size="17" letter-spacing="7">MESS&amp;ANGER CINEMA</text><text x="250" y="535" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-size="46" font-weight="700" letter-spacing="2">${title}</text><text x="250" y="580" text-anchor="middle" fill="#ffffff" fill-opacity=".78" font-family="Arial,sans-serif" font-size="19" letter-spacing="4">${subtitle}</text><circle cx="250" cy="345" r="88" fill="none" stroke="#ffffff" stroke-opacity=".7" stroke-width="3"/><path d="M218 345h64M250 313v64" stroke="#ffffff" stroke-opacity=".7" stroke-width="3"/></svg>`;
+      return {
+        responseCode: 200,
+        responsePhrase: 'OK',
+        responseHeaders: [
+          { name: 'Content-Type', value: 'image/svg+xml; charset=utf-8' },
+          { name: 'Access-Control-Allow-Origin', value: '*' },
+          { name: 'Cache-Control', value: 'no-store' },
+        ],
+        body: Buffer.from(svg).toString('base64'),
+      };
+    };
 
     const moviesPage = {
       page: 1,
@@ -499,7 +512,10 @@ function startMovieApiCdpMock(wsUrl) {
         id: 1,
         method: 'Fetch.enable',
         params: {
-          patterns: [{ urlPattern: '*://*/api/movies/*', requestStage: 'Request' }],
+          patterns: [
+            { urlPattern: '*://*/api/movies/*', requestStage: 'Request' },
+            { urlPattern: '*://image.tmdb.org/t/p/*', requestStage: 'Request' },
+          ],
         },
       }));
     };
@@ -548,6 +564,21 @@ function startMovieApiCdpMock(wsUrl) {
       }
 
       const path = url.pathname;
+      if (url.hostname === 'image.tmdb.org' && request.method === 'GET') {
+        const isMatrix = path.endsWith('/matrix-poster.jpg');
+        const isFightClub = path.endsWith('/fight-club-poster.jpg');
+        if (isMatrix || isFightClub) {
+          const poster = isMatrix
+            ? posterResponse('THE MATRIX', 'REALITY IS A CHOICE', '#5b1732', '#b91c4b')
+            : posterResponse('FIGHT CLUB', 'FIRST RULE: NO SPOILERS', '#253247', '#a12b3d');
+          socket.send(JSON.stringify({
+            id: nextId++,
+            method: 'Fetch.fulfillRequest',
+            params: { requestId: paused.requestId, ...poster },
+          }));
+          return;
+        }
+      }
       const region = url.searchParams.get('region');
       requests.push({
         method: request.method,
