@@ -94,10 +94,10 @@ describe('ChatsScreen - getting started help', () => {
     localStorage.removeItem('nova_getting_started_pending_v1');
   });
 
-  it('keeps the guide available from the chat-list help button', () => {
+  it('reopens the guide from the Chats header help button', async () => {
     renderChats();
-    // Help button moved to Profile/Settings in Velvet Monolith design
-    expect(screen.queryByRole('button', { name: 'gettingStarted.openGuide' })).toBeNull();
+    fireEvent.click(screen.getByTestId('chats-help-button'));
+    expect(await screen.findByRole('dialog', { name: 'gettingStarted.step1Title' })).toBeInTheDocument();
   });
 });
 
