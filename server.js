@@ -971,7 +971,6 @@ app.get('/api/movies', async (req, res) => {
       page,
       query,
       include_adult: 'false',
-      region: 'GE',
     });
     const results = Array.isArray(data.results) ? data.results : [];
     return res.json({
