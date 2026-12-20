@@ -25,6 +25,8 @@ import { EncryptedBotStorage } from './lib/bots/runtime';
 import { dbInstance } from './lib/storage/db';
 import { botSession } from './lib/bots/session';
 import { ThreadSidebar } from './components/ThreadSidebar';
+import { PrimaryNavigation, type PrimaryNavItem } from './components/ChatsMobileNavigation';
+import { NovaChatGlyph, NovaChannelGlyph, NovaMoviesGlyph, NovaProfileGlyph } from './lib/ui/NovaTabIcons';
 
 // ChatScreen and ChatsScreen are the two heaviest entry points; load them on
 // demand so the initial bundle stays small. MeshMap, Settings, Profile and
@@ -1154,6 +1156,7 @@ export default function App() {
         return (
           <ChatsScreen
             showGettingStartedOnMount={!isDesktopLayout}
+            showPrimaryNavigation={false}
             onSelectChat={(id) => {
               navigate('chat-katie', { chatId: id });
             }}
@@ -1261,6 +1264,39 @@ export default function App() {
    const isDesktopChannelActive = currentScreen === 'channel-kyiv' || currentScreen === 'channels';
    const totalUnreadChats = chatRepository.listChats().reduce((acc, chat) => acc + (isChatHidden(chat.id) ? 0 : chat.unreadCount || 0), 0);
    const totalUnreadChannels = channels.reduce((acc, channel) => acc + (channel.unreadCount || 0), 0);
+  const primaryNavItems: PrimaryNavItem[] = [
+    {
+      key: 'chats',
+      label: t('chats.title'),
+      icon: NovaChatGlyph,
+      active: currentScreen === 'chats',
+      onClick: () => navigate('chats'),
+      badge: totalUnreadChats,
+    },
+    {
+      key: 'channels',
+      label: t('channels'),
+      icon: NovaChannelGlyph,
+      active: currentScreen === 'channels',
+      onClick: () => navigate('channels'),
+      badge: totalUnreadChannels,
+    },
+    {
+      key: 'movies',
+      label: t('movies.title'),
+      icon: NovaMoviesGlyph,
+      active: currentScreen === 'movies' || currentScreen === 'movie-detail',
+      onClick: () => navigate('movies'),
+    },
+    {
+      key: 'profile',
+      label: t('profile.title'),
+      icon: NovaProfileGlyph,
+      active: currentScreen === 'profile' || currentScreen === 'profile-katie',
+      onClick: () => openProfile(account.id),
+    },
+  ];
+  const showMobilePrimaryNavigation = ['chats', 'channels', 'movies', 'movie-detail', 'profile', 'profile-katie'].includes(currentScreen);
 
   // A fresh install has no setup record yet, so it goes through the wizard
   // instead of landing on a pre-filled "Hello, Joseph" profile.
@@ -1534,6 +1570,7 @@ export default function App() {
       {/* ======================================================== */}
         <div className="flex-1 w-full h-full lg:hidden overflow-hidden flex flex-col relative bg-[var(--bg-app)]">
         <Suspense fallback={<ScreenFallback />}>{renderMobileScreen()}</Suspense>
+        {showMobilePrimaryNavigation && <PrimaryNavigation items={primaryNavItems} />}
       </div>
 
 

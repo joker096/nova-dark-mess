@@ -118,6 +118,7 @@ interface ChatsScreenProps {
   onOpenAnonymous?: () => void;
   activeChatId?: string;
   activeNavTab?: 'chats' | 'channels' | 'movies' | 'profile';
+  showPrimaryNavigation?: boolean;
   stories?: Story[];
   channels?: ChannelInfo[];
   localFingerprint?: string;
@@ -192,6 +193,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
     onOpenAnonymous,
     activeChatId,
     activeNavTab,
+    showPrimaryNavigation = true,
     stories = MOCK_STORIES,
     channels = [],
     localFingerprint,
@@ -2060,7 +2062,7 @@ onClick={() => {
           </div>
         )}
 
-      <PrimaryNavigation items={primaryNavItems} />
+      {showPrimaryNavigation && <PrimaryNavigation items={primaryNavItems} />}
 
       {/* Story Viewer Modal */}
       {storyViewerIndex !== null && storyFeed.length > 0 && (
