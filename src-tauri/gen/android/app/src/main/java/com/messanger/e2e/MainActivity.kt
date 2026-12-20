@@ -10,6 +10,7 @@ import android.os.Looper
 import android.webkit.WebView
 import java.util.Locale
 import androidx.activity.enableEdgeToEdge
+import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -166,19 +167,21 @@ class MainActivity : TauriActivity() {
     // safe-area variables (see native-safe-insets in index.css).
     val decor = window.decorView
     ViewCompat.setOnApplyWindowInsetsListener(decor) { view, insets ->
-      val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-      val cutout = insets.getInsets(WindowInsetsCompat.Type.displayCutout())
-      val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+      val safeAreaTypes =
+        WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+      val safeAreas = insets.getInsets(safeAreaTypes)
       view.setPadding(
-        maxOf(bars.left, cutout.left),
-        maxOf(bars.top, cutout.top),
-        maxOf(bars.right, cutout.right),
-        // On Android 15+ edge-to-edge is enforced. Apply IME insets to the root
-        // decor view so the embedded Tauri WebView is laid out above the keyboard.
-        maxOf(bars.bottom, cutout.bottom, ime.bottom),
+        safeAreas.left,
+        safeAreas.top,
+        safeAreas.right,
+        safeAreas.bottom,
       )
-      // The root view has applied the insets; stop duplicate padding in WebView.
-      WindowInsetsCompat.CONSUMED
+      // Keep IME insets intact so WebView can resize its visual viewport and
+      // scroll the focused composer above the keyboard. Clear only safe-area
+      // insets already handled by this root padding to avoid double-padding.
+      WindowInsetsCompat.Builder(insets)
+        .setInsets(safeAreaTypes, Insets.NONE)
+        .build()
     }
     ViewCompat.requestApplyInsets(decor)
   }
