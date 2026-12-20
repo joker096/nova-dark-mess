@@ -3492,6 +3492,20 @@ async function main() {
       })()`,
     );
     if (selectedManualRegion !== 'US' && selectedManualRegion !== 'CA') fail('Movies catalogue did not expose a working alternate country selector');
+    const immediateManualRegionSnapshot = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const select = document.querySelector('.movie-catalog [data-testid="movie-region-select"]');
+        const tracker = select?._valueTracker;
+        return {
+          selected: select?.value || '',
+          source: document.querySelector('.movie-catalog [data-testid="movie-region-source"]')?.textContent || '',
+          tracker: tracker && typeof tracker.getValue === 'function' ? tracker.getValue() : null,
+          savedKeys: Object.keys(localStorage).filter((key) => key.startsWith('nova_movie_region_v1:')).map((key) => [key, localStorage.getItem(key)]),
+        };
+      })()`,
+    );
+    log(`manual Movies region immediately after native change event: ${JSON.stringify(immediateManualRegionSnapshot)}`);
     await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
