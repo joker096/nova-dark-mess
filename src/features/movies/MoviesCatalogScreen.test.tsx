@@ -198,13 +198,14 @@ describe('MoviesCatalogScreen', () => {
       expect(localStorage.getItem('nova_movie_region_v1:movie-test-user')).toBe('IT');
     });
 
+    const callsBeforeResponsiveSwitch = api.popular.mock.calls.length;
     rerender(renderResponsiveTree(true));
     const desktopTree = screen.getByTestId('desktop-screen-tree');
     await waitFor(() => {
       expect(within(desktopTree).getByTestId('movie-region-select')).toHaveValue('IT');
       expect(within(desktopTree).getByTestId('movie-region-source')).toHaveTextContent('Selected manually');
     });
-    const requests = api.popular.mock.calls as unknown as Array<[{ page: number; language: string; region: string }]>;
+    const requests = (api.popular.mock.calls as unknown as Array<[{ page: number; language: string; region: string }]>).slice(callsBeforeResponsiveSwitch);
     expect(requests.some(([options]) => options.region === 'IT')).toBe(true);
   });
 
