@@ -55,6 +55,11 @@ export interface MovieCatalogStatus {
   error?: string;
 }
 
+export interface DetectedMovieRegion {
+  countryCode: string;
+  source: 'ip';
+}
+
 export class MovieCatalogApiError extends Error {
   constructor(
     message: string,
@@ -127,6 +132,7 @@ async function fetchJson<T>(
 
 export interface MovieCatalogApi {
   status(): Promise<MovieCatalogStatus>;
+  detectRegion(): Promise<DetectedMovieRegion>;
   popular(options?: { page?: number; language?: string; region?: string }): Promise<TmdbPage<TmdbMovie>>;
   search(query: string, options?: { page?: number; language?: string }): Promise<TmdbPage<TmdbMovie>>;
   genres(language?: string): Promise<{ genres: TmdbGenre[] }>;
@@ -141,6 +147,7 @@ export function createMovieCatalogApi(
 ): MovieCatalogApi {
   return {
     status: () => fetchJson<MovieCatalogStatus>('/status', fetchImpl, baseUrls),
+    detectRegion: () => fetchJson<DetectedMovieRegion>('/region', fetchImpl, baseUrls),
     popular: (options = {}) => {
       const params = new URLSearchParams({
         page: String(options.page ?? 1),
