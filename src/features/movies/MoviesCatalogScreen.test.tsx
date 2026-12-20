@@ -1,7 +1,7 @@
 /// <reference types="vitest/globals" />
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { MovieCatalogApi, TmdbMovie, TmdbPage } from '../../lib/bots/movieCatalogApi';
 import { MoviesCatalogScreen } from './MoviesCatalogScreen';
 
@@ -173,6 +173,39 @@ describe('MoviesCatalogScreen', () => {
     rerender(<MoviesCatalogScreen onBack={vi.fn()} api={api as unknown as MovieCatalogApi} />);
     await waitFor(() => expect(screen.getByTestId('movie-region-select')).toHaveValue('IT'));
     expect(screen.getByTestId('movie-region-source')).toHaveTextContent('Selected manually');
+  });
+
+  it('refreshes the saved manual country when the other responsive screen becomes active', async () => {
+    const api = createApi();
+    const renderResponsiveTree = (desktopActive: boolean) => (
+      <>
+        <div data-testid="desktop-screen-tree" style={{ display: desktopActive ? 'block' : 'none' }}>
+          <MoviesCatalogScreen onBack={vi.fn()} api={api as unknown as MovieCatalogApi} active={desktopActive} />
+        </div>
+        <div data-testid="mobile-screen-tree" style={{ display: desktopActive ? 'none' : 'block' }}>
+          <MoviesCatalogScreen onBack={vi.fn()} api={api as unknown as MovieCatalogApi} active={!desktopActive} />
+        </div>
+      </>
+    );
+
+    const { rerender } = render(renderResponsiveTree(false));
+    const mobileTree = screen.getByTestId('mobile-screen-tree');
+    await waitFor(() => expect(within(mobileTree).getByTestId('movie-region-select')).toHaveValue('GE'));
+
+    fireEvent.change(within(mobileTree).getByTestId('movie-region-select'), { target: { value: 'IT' } });
+    await waitFor(() => {
+      expect(within(mobileTree).getByTestId('movie-region-select')).toHaveValue('IT');
+      expect(localStorage.getItem('nova_movie_region_v1:movie-test-user')).toBe('IT');
+    });
+
+    rerender(renderResponsiveTree(true));
+    const desktopTree = screen.getByTestId('desktop-screen-tree');
+    await waitFor(() => {
+      expect(within(desktopTree).getByTestId('movie-region-select')).toHaveValue('IT');
+      expect(within(desktopTree).getByTestId('movie-region-source')).toHaveTextContent('Selected manually');
+    });
+    const requests = api.popular.mock.calls as unknown as Array<[{ page: number; language: string; region: string }]>;
+    expect(requests.some(([options]) => options.region === 'IT')).toBe(true);
   });
 
   it('does not reuse an IP-detected country after switching app accounts', async () => {
