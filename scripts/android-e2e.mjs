@@ -3715,6 +3715,35 @@ async function main() {
       12000,
       200,
     );
+    const defaultCatalogueState = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const root = ${visibleMovieCatalogExpression};
+        const ids = ['603', '550'];
+        const cards = ids.map((id) => {
+          const card = root?.querySelector(`[data-testid="movie-card-${id}"]`);
+          return card ? {
+            id,
+            label: card.getAttribute('aria-label') || '',
+            hasRating: Boolean(card.querySelector('span.tabular-nums')),
+          } : null;
+        });
+        return {
+          cardCount: cards.filter(Boolean).length,
+          cards,
+          hasMovieGrid: Boolean(root?.querySelector('[data-testid="movie-grid"]')),
+          hasCatalogError: Boolean(root?.querySelector('[role="alert"]')),
+        };
+      })()`,
+    );
+    if (
+      defaultCatalogueState.cardCount !== 2 ||
+      defaultCatalogueState.cards.some((card) => !card || !/The Matrix|Fight Club/.test(card.label)) ||
+      defaultCatalogueState.hasCatalogError
+    ) {
+      fail(`Default-region catalogue cards did not render correctly: ${JSON.stringify(defaultCatalogueState)}`);
+    }
+    log(`default Movies catalogue cards verified: ${JSON.stringify(defaultCatalogueState)}`);
     const defaultRegionScreenshot = await captureAndroidFramebufferScreen(
       targets.webSocketDebuggerUrl,
       'android-e2e-movies-catalog.png',
@@ -3800,6 +3829,47 @@ async function main() {
       })()`,
     );
     log(`manual Movies region verified: ${JSON.stringify(manualRegionSnapshot)}`);
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const root = ${visibleMovieCatalogExpression};
+          return Boolean(root?.querySelector('[data-testid="movie-card-603"]') &&
+            root?.querySelector('[data-testid="movie-card-550"]') &&
+            !root?.querySelector('[role="alert"]'));
+        })()`,
+      ),
+      `manual ${selectedManualRegion} catalogue cards to render after the regional request`,
+      8000,
+      200,
+    );
+    const manualCatalogueState = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const root = ${visibleMovieCatalogExpression};
+        const select = root?.querySelector('[data-testid="movie-region-select"]');
+        const cards = ['603', '550'].map((id) => {
+          const card = root?.querySelector(`[data-testid="movie-card-${id}"]`);
+          return card ? { id, label: card.getAttribute('aria-label') || '' } : null;
+        });
+        return {
+          region: select?.value || '',
+          source: root?.querySelector('[data-testid="movie-region-source"]')?.textContent || '',
+          cardCount: cards.filter(Boolean).length,
+          cards,
+          hasCatalogError: Boolean(root?.querySelector('[role="alert"]')),
+        };
+      })()`,
+    );
+    if (
+      manualCatalogueState.region !== selectedManualRegion ||
+      manualCatalogueState.cardCount !== 2 ||
+      manualCatalogueState.cards.some((card) => !card || !/The Matrix|Fight Club/.test(card.label)) ||
+      manualCatalogueState.hasCatalogError
+    ) {
+      fail(`Manual-region catalogue did not retain its cards: ${JSON.stringify(manualCatalogueState)}`);
+    }
+    log(`manual Movies catalogue cards verified: ${JSON.stringify(manualCatalogueState)}`);
     const manualRegionScreenshot = await captureAndroidFramebufferScreen(
       targets.webSocketDebuggerUrl,
       'android-e2e-movies-catalog-manual-region.png',
