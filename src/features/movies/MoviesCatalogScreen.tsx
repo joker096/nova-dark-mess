@@ -272,7 +272,7 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
   }, [regionStorageKey]);
 
   useEffect(() => {
-    if (!isCurrent) return;
+    if (!active) return;
     if (manualRegion) {
       setRegionLoading(false);
       return;
@@ -397,7 +397,7 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
       api.details(selectedMovie.id, apiLanguage),
       catalogRegion ? api.providers(selectedMovie.id, catalogRegion) : Promise.resolve(null),
     ]).then(([detailResult, providerResult]) => {
-      if (!active) return;
+      if (!isCurrent) return;
       if (detailResult.status === 'fulfilled') setDetails(detailResult.value);
       else setDetailsError(true);
       setWatchProviders(providerResult.status === 'fulfilled' ? providerResult.value : null);
