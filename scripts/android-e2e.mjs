@@ -1528,7 +1528,7 @@ async function main() {
     ) {
       fail(`Android WebView text-scale, touch-target or horizontal-overflow check failed: ${JSON.stringify(textScaleChecks)}`);
     }
-    log(`Android WebView text scaling verified at 85%, 100% and 150% with four 44px primary-navigation targets: ${JSON.stringify(textScaleChecks.values)}`);
+    log(`Android WebView text scaling verified at 85%, 100% and 150% with four primary-navigation targets of at least 44px: ${JSON.stringify(textScaleChecks.values)}`);
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-settings-tab.png', 'Profile > Settings with validated text scale');
 
 
@@ -1868,7 +1868,7 @@ async function main() {
               // full document reload. When it is visible, its targets stay 44px.
               (navTargets.length === 0 ||
                 (navTargets.length === 4 &&
-                  navTargets.every((button) => Math.abs(button.getBoundingClientRect().height - 44) < 0.5))) &&
+                  navTargets.every((button) => button.getBoundingClientRect().width >= 44 && button.getBoundingClientRect().height >= 44))) &&
               document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1;
           })()`,
         ),
