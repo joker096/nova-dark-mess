@@ -108,7 +108,7 @@ describe('OnboardingWizard', () => {
 
     try {
       expect(wizard.style.getPropertyPriority('background-color')).toBe('important');
-      expect(wizard.style.getPropertyValue('background-color')).toBe('#0c0a09');
+      expect(wizard.style.getPropertyValue('background-color')).toBe('rgb(12, 10, 9)');
       expect(wizard.style.getPropertyPriority('transition')).toBe('important');
 
       html.style.setProperty('--nova-canvas', '#fafaf9');
@@ -116,8 +116,8 @@ describe('OnboardingWizard', () => {
       html.setAttribute('data-theme', 'light');
 
       await waitFor(() => {
-        expect(wizard.style.getPropertyValue('background-color')).toBe('#fafaf9');
-        expect(wizard.style.getPropertyValue('color')).toBe('#1c1917');
+        expect(wizard.style.getPropertyValue('background-color')).toBe('rgb(250, 250, 249)');
+        expect(wizard.style.getPropertyValue('color')).toBe('rgb(28, 25, 23)');
         expect(heading?.style.getPropertyValue('color')).toBe('#1c1917');
       });
     } finally {
