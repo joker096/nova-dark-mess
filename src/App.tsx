@@ -623,7 +623,7 @@ export default function App() {
       }
       return getBotSession().dispatchCallback(botId, chatId, messageId, callbackData);
     },
-    [botsEnabled, getBotSession],
+    [botsEnabled, getBotSession, navigate],
   );
   const pendingInviteRef = useFocusTrap<HTMLDivElement>(
     Boolean(pendingInvite),
