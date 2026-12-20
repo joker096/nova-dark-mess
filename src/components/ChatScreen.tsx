@@ -5602,7 +5602,7 @@ const longPressTimerRef = useRef<number | null>(null);
             <span className="text-xs line-through">S</span>
           </button>
 
-          <div className="nova-chat-input flex-1 bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] focus-within:border-[var(--nova-accent-color,#881337)]/60 min-h-10 rounded-xl px-3 py-1.5 max-[360px]:px-2 flex items-center transition shadow-md min-w-0">
+          <div className="nova-chat-input flex-1 min-w-0 min-h-10 rounded-lg border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] px-3 py-1.5 flex items-center transition-colors focus-within:border-[var(--nova-accent-color,#881337)]/65 shadow-none max-[360px]:px-2">
             <textarea
               ref={mainInputRef}
               dir="auto"
