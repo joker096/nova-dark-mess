@@ -113,7 +113,7 @@ async function fetchJson<T>(
     }
 
     const envelope = body && typeof body === 'object' ? body as { error?: string } : {};
-    const retryable = response.status === 404 || response.status >= 500;
+    const retryable = response.ok || response.status === 404 || response.status >= 500;
     lastError = new MovieCatalogApiError(
       envelope.error || 'Movie catalogue request failed',
       response.status,

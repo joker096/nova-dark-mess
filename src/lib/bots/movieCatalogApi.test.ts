@@ -43,6 +43,29 @@ describe('host-side Movie Catalog API client', () => {
     expect(String(fetchImpl.mock.calls[1][0])).toContain('northflank.example');
   });
 
+  it('fails over when the primary host serves an HTML app shell with HTTP 200', async () => {
+    const fetchImpl = vi.fn()
+      .mockResolvedValueOnce(new Response('<!doctype html><title>App</title>', {
+        status: 200,
+        headers: { 'Content-Type': 'text/html' },
+      }))
+      .mockResolvedValueOnce(jsonResponse({
+        ok: true,
+        data: { page: 1, results: [{ id: 603, title: 'The Matrix' }], total_pages: 1, total_results: 1 },
+      }));
+    const api = createMovieCatalogApi(fetchImpl as unknown as typeof fetch, [
+      'https://primary.example',
+      'https://northflank.example',
+    ]);
+
+    const result = await api.search('The Matrix');
+
+    expect(result.results[0].title).toBe('The Matrix');
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    expect(String(fetchImpl.mock.calls[0][0])).toContain('primary.example');
+    expect(String(fetchImpl.mock.calls[1][0])).toContain('northflank.example');
+  });
+
   it('does not try another host after an intentional client or rate-limit response', async () => {
     const fetchImpl = vi.fn(async () => jsonResponse({ ok: false, error: 'MOVIE_API_RATE_LIMITED' }, 429));
     const api = createMovieCatalogApi(fetchImpl as unknown as typeof fetch, [
