@@ -71,7 +71,6 @@ import {
   parseDeviceLinkOffer,
   parseDeviceLinkResponse,
 } from '../lib/p2p/deviceLinking';
-import { createHandle } from '../lib/crypto/handles';
 import { isPremium } from '../lib/premium';
 import { LazyMedia } from './LazyMedia';
 import { ProfileAudioCallOverlay } from './profile/ProfileAudioCallOverlay';
@@ -174,6 +173,7 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
   const { identity, p2pManager, isLocked, isInitialized, dbAvailable } = useSecurity();
   const isOwnProfile = matchesOwnProfileId(profileId, account.id, identity?.fingerprint);
   const isLocalOnline = isLocalSessionOnline(identity?.fingerprint, isInitialized, dbAvailable, isLocked);
+  const shareableContactId = isOwnProfile ? identity?.fingerprint ?? '' : profileId;
 
   const emptyProfile: ContactProfile = {
     name: isOwnProfile ? account.displayName || t('common.you') : t('chat.newConversation'),
@@ -212,10 +212,6 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
     .toUpperCase()
     .slice(0, 2);
   const premium = isPremium();
-  const ownHandle = identity
-    ? createHandle(identity.signingPublicKey, account.displayName).handle
-    : null;
-
   const safetySource = isOwnProfile ? (identity?.fingerprint || '') : profile.nickname;
   const safetyEmoji = safetySource
     .split('')
@@ -562,7 +558,7 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
               }}
               autoFocus
               aria-label={t('profile.name')}
-              className="w-44 px-3 py-1.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--nova-accent-color)]/50 text-sm font-semibold text-[var(--text-primary)] text-center outline-none"
+              className="w-full max-w-72 min-w-0 h-10 px-3 rounded-[var(--nova-radius-md)] bg-[var(--bg-surface)] border border-[var(--nova-accent-color)]/50 text-sm font-semibold text-[var(--text-primary)] text-center outline-none"
             />
             <button
               type="button"
@@ -603,9 +599,6 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
           </div>
         )}
         <p className="text-sm text-[var(--text-secondary)] mt-1">{profile.status || t('common.offline')}</p>
-        {isOwnProfile && profile.nickname && (
-          <p className="text-xs text-[var(--text-tertiary)] mt-0.5">@{profile.nickname}</p>
-        )}
       </div>
 
       {/* Safety Emoji */}
@@ -684,7 +677,9 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
                     key: 'copy-id',
                     label: t('profile.copyId'),
                     icon: <Copy />,
-                    onSelect: () => copyToClipboard(profileId, 'contact-id', t('profile.contactIdCopied')),
+                    onSelect: () => {
+                      if (shareableContactId) copyToClipboard(shareableContactId, 'contact-id', t('profile.contactIdCopied'));
+                    },
                   },
                 ]
           }
@@ -1242,7 +1237,7 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
                     value={deviceLinkReplyInput}
                     onChange={(e) => setDeviceLinkReplyInput(e.target.value)}
                     placeholder={t('profile.enterLinkCode')}
-                    className="w-full px-4 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20"
+                    className="w-full min-w-0 h-10 px-3 rounded-[var(--nova-radius-md)] bg-[var(--bg-surface)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20"
                   />
                   <button
                     type="button"
@@ -1271,20 +1266,20 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
               value={contactDraft.name}
               onChange={(e) => setContactDraft(prev => ({ ...prev, name: e.target.value }))}
               placeholder={t('profile.name')}
-              className="w-full px-4 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20"
+              className="w-full min-w-0 h-10 px-3 rounded-[var(--nova-radius-md)] bg-[var(--bg-surface)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20"
             />
             <input
               value={contactDraft.nickname}
               onChange={(e) => setContactDraft(prev => ({ ...prev, nickname: e.target.value }))}
               placeholder={t('profile.nickname')}
-              className="w-full px-4 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20"
+              className="w-full min-w-0 h-10 px-3 rounded-[var(--nova-radius-md)] bg-[var(--bg-surface)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20"
             />
             <input
               value={contactDraft.phone}
               onChange={(e) => setContactDraft(prev => ({ ...prev, phone: e.target.value }))}
               placeholder={t('profile.phone')}
               inputMode="tel"
-              className="w-full px-4 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20"
+              className="w-full min-w-0 h-10 px-3 rounded-[var(--nova-radius-md)] bg-[var(--bg-surface)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20"
             />
             <div className="flex gap-2 pt-2">
               <button
@@ -1317,7 +1312,7 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
         <ContactShareModal
           isOpen={shareContactOpen}
           onClose={() => setShareContactOpen(false)}
-          contactId={profileId}
+          contactId={shareableContactId}
           contactName={profile.name}
         />
       )}

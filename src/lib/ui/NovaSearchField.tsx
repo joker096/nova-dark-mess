@@ -58,15 +58,15 @@ export const NovaSearchField = forwardRef<HTMLInputElement, NovaSearchFieldProps
 
     return (
       <div
-        className={`relative flex h-12 min-h-12 min-w-0 items-center rounded-[15px] border border-transparent bg-[linear-gradient(var(--bg-surface),var(--bg-surface))_padding-box,linear-gradient(115deg,var(--nova-accent-gradient-from),var(--nova-accent-color)_58%,var(--nova-accent-gradient-to))_border-box] shadow-[0_2px_10px_rgba(16,34,39,0.06)] transition-[box-shadow,filter] duration-200 motion-reduce:transition-none ${
+        className={`relative flex h-10 min-h-10 min-w-0 items-center rounded-[var(--nova-radius-md)] border border-[var(--border)] bg-[var(--bg-surface)] shadow-none transition-[border-color,box-shadow] duration-150 motion-reduce:transition-none ${
           isDisabled
             ? 'opacity-55'
             : isFocused
-              ? 'shadow-[0_0_0_3px_color-mix(in_srgb,var(--nova-accent-color)_13%,transparent),0_8px_22px_rgba(16,34,39,0.10)]'
-              : 'hover:brightness-[1.015]'
+              ? 'border-[var(--nova-accent-color)] ring-2 ring-[var(--nova-accent-color)]/15'
+              : 'hover:border-[var(--border-strong)]'
         } ${className ?? ''}`}
       >
-        <span className="pointer-events-none absolute left-2 flex h-9 w-9 items-center justify-center text-[var(--nova-accent-color)]" aria-hidden="true">
+        <span className="pointer-events-none absolute left-1.5 flex h-8 w-8 items-center justify-center text-[var(--nova-accent-color)]" aria-hidden="true">
           <Search className="h-[18px] w-[18px]" strokeWidth={1.8} />
         </span>
 
@@ -85,7 +85,7 @@ export const NovaSearchField = forwardRef<HTMLInputElement, NovaSearchFieldProps
           placeholder={placeholder}
           aria-label={props['aria-label'] ?? placeholder}
           enterKeyHint="search"
-          className="h-11 min-h-11 min-w-0 flex-1 appearance-none border-0 bg-transparent py-2 pl-11 pr-1 text-[15px] font-medium leading-5 tracking-[0.005em] text-[var(--text-primary)] shadow-none outline-none placeholder:font-normal placeholder:text-[var(--text-tertiary)] focus:border-0 focus:outline-none focus:ring-0 [&::-webkit-search-cancel-button]:hidden"
+          className="h-9 min-h-9 min-w-0 flex-1 appearance-none border-0 bg-transparent py-1 pl-10 pr-1 text-sm font-normal leading-5 tracking-[0.005em] text-[var(--text-primary)] shadow-none outline-none placeholder:font-normal placeholder:text-[var(--text-tertiary)] focus:border-0 focus:outline-none focus:ring-0 [&::-webkit-search-cancel-button]:hidden"
           autoComplete="off"
           autoCorrect="off"
           autoCapitalize="off"
@@ -100,7 +100,7 @@ export const NovaSearchField = forwardRef<HTMLInputElement, NovaSearchFieldProps
                 type="button"
                 disabled={isDisabled}
                 onClick={handleClear}
-                className="flex h-12 w-12 min-h-12 min-w-12 shrink-0 items-center justify-center rounded-xl text-[var(--text-secondary)] transition-[background,color,transform] duration-150 hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] active:scale-95"
+                className="flex h-10 w-10 min-h-10 min-w-10 shrink-0 items-center justify-center rounded-lg text-[var(--text-secondary)] transition-[background,color,transform] duration-150 hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] active:scale-95"
                 aria-label={clearLabel}
                 title={clearLabel}
               >
@@ -113,7 +113,7 @@ export const NovaSearchField = forwardRef<HTMLInputElement, NovaSearchFieldProps
                 type="button"
                 disabled={isDisabled}
                 onClick={onCancel}
-                className="min-h-11 shrink-0 rounded-xl px-3 text-sm font-semibold text-[var(--nova-accent-color)] transition-colors hover:bg-[var(--nova-accent-color)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
+                className="min-h-10 shrink-0 rounded-lg px-3 text-sm font-semibold text-[var(--nova-accent-color)] transition-colors hover:bg-[var(--nova-accent-color)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
               >
                 {cancelLabel}
               </button>

@@ -1756,10 +1756,11 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   useLayoutEffect(() => {
     const textarea = mainInputRef.current;
     if (!textarea) return;
+    const maxHeight = typeof window.matchMedia === 'function' && window.matchMedia('(min-width: 640px)').matches ? 144 : 112;
     textarea.style.height = 'auto';
     const contentHeight = textarea.scrollHeight;
-    textarea.style.height = `${Math.min(contentHeight, 144)}px`;
-    textarea.style.overflowY = contentHeight > 144 ? 'auto' : 'hidden';
+    textarea.style.height = `${Math.min(contentHeight, maxHeight)}px`;
+    textarea.style.overflowY = contentHeight > maxHeight ? 'auto' : 'hidden';
   }, [inputText, chatId]);
 
 const longPressTimerRef = useRef<number | null>(null);
@@ -5506,13 +5507,13 @@ const longPressTimerRef = useRef<number | null>(null);
           </div>
         )}
 
-        <div className="relative flex items-center gap-2" data-testid="chat-composer-row">
+        <div className="relative flex items-center gap-1.5 sm:gap-2" data-testid="chat-composer-row">
           {/* The row keeps a single left control: attachments. Disappearing
               messages and view-once live in the send options menu. */}
           <button
             type="button"
             onClick={(event) => openSendOptions(event.currentTarget)}
-            className={`relative w-11 h-11 shrink-0 rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md ${
+            className={`relative w-10 h-10 shrink-0 rounded-lg border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md ${
               disappearAfter > 0 || viewOnceMode
                 ? 'bg-[var(--nova-accent-color,#881337)]/20 border-[var(--nova-accent-color,#881337)]/50 text-[var(--nova-accent-color,#881337)]'
                 : 'bg-[var(--nova-surface-raised)]/95 hover:bg-[var(--nova-surface-high)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
@@ -5535,7 +5536,7 @@ const longPressTimerRef = useRef<number | null>(null);
               setIsEmojiPickerOpen(false);
               setIsFileModalOpen(false);
             }}
-            className={`w-11 h-11 rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
+            className={`w-10 h-10 rounded-lg border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
               isFileModalOpen || stagedAttachment
                 ? 'bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] border-[var(--nova-accent-color,#881337)] shadow-[var(--nova-accent-color,#881337)]/30'
                 : 'bg-[var(--nova-surface-raised)]/95 hover:bg-[var(--nova-surface-high)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
@@ -5551,7 +5552,7 @@ const longPressTimerRef = useRef<number | null>(null);
           <button
             type="button"
             onClick={() => wrapSelection('**', '**')}
-            className={`hidden xl:flex w-9 h-9 rounded-full border items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
+            className={`hidden xl:flex w-9 h-9 rounded-lg border items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
               formatState.bold
                 ? 'bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] border-[var(--nova-accent-color,#881337)]'
                 : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
@@ -5564,7 +5565,7 @@ const longPressTimerRef = useRef<number | null>(null);
           <button
             type="button"
             onClick={() => wrapSelection('*', '*')}
-            className={`hidden xl:flex w-9 h-9 rounded-full border items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
+            className={`hidden xl:flex w-9 h-9 rounded-lg border items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
               formatState.italic
                 ? 'bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] border-[var(--nova-accent-color,#881337)]'
                 : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
@@ -5577,7 +5578,7 @@ const longPressTimerRef = useRef<number | null>(null);
           <button
             type="button"
             onClick={() => wrapSelection('`', '`')}
-            className={`hidden xl:flex w-9 h-9 rounded-full border items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
+            className={`hidden xl:flex w-9 h-9 rounded-lg border items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
               formatState.code
                 ? 'bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] border-[var(--nova-accent-color,#881337)]'
                 : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
@@ -5590,7 +5591,7 @@ const longPressTimerRef = useRef<number | null>(null);
           <button
             type="button"
             onClick={() => wrapSelection('~~', '~~')}
-            className={`hidden xl:flex w-9 h-9 rounded-full border items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
+            className={`hidden xl:flex w-9 h-9 rounded-lg border items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
               formatState.strike
                 ? 'bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] border-[var(--nova-accent-color,#881337)]'
                 : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
@@ -5601,7 +5602,7 @@ const longPressTimerRef = useRef<number | null>(null);
             <span className="text-xs line-through">S</span>
           </button>
 
-          <div className="nova-chat-input flex-1 bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] focus-within:border-[var(--nova-accent-color,#881337)]/60 rounded-2xl pl-4 pr-1.5 max-[360px]:pl-2 max-[360px]:pr-1 py-2 flex items-center transition shadow-md min-w-0">
+          <div className="nova-chat-input flex-1 bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] focus-within:border-[var(--nova-accent-color,#881337)]/60 min-h-10 rounded-xl px-3 py-1.5 max-[360px]:px-2 flex items-center transition shadow-md min-w-0">
             <textarea
               ref={mainInputRef}
               dir="auto"
@@ -5642,7 +5643,7 @@ const longPressTimerRef = useRef<number | null>(null);
               placeholder={replyingTo ? t('chat.replyingToName', { name: replyingTo.senderId === 'me' ? t('common.you') : profile.name }) : t('chat.typeMessage')}
               data-testid="chat-message-input"
               data-inline-focus
-              className="flex-1 w-0 max-h-36 resize-none overflow-y-hidden bg-transparent text-sm leading-5 text-[color:var(--nova-text-primary)] placeholder-[color:var(--nova-text-muted)] focus:outline-none py-1 min-w-0 max-[360px]:!px-0 max-[360px]:text-[14px]"
+              className="flex-1 w-0 max-h-[7rem] sm:max-h-36 resize-none overflow-y-hidden bg-transparent min-h-8 text-[15px] leading-5 text-[color:var(--nova-text-primary)] placeholder-[color:var(--nova-text-muted)] focus:outline-none py-1 min-w-0 max-[360px]:!px-0 max-[360px]:text-[14px]"
             />
             {commandMenuOpen && botCommands?.length && (
               <CommandMenu
@@ -5670,7 +5671,7 @@ const longPressTimerRef = useRef<number | null>(null);
                   }
                   mainInputRef.current?.focus();
                 }}
-                className={`p-1.5 rounded-full transition cursor-pointer shrink-0 active:scale-90 ${
+                className={`p-1.5 rounded-md transition cursor-pointer shrink-0 active:scale-90 ${
                   commandMenuOpen
                     ? 'text-[var(--nova-accent-color,#881337)] bg-[var(--nova-overlay-medium)]'
                     : 'text-[var(--nova-text-muted)] hover:text-[var(--nova-accent-color,#881337)] hover:bg-[var(--nova-overlay-medium)]'
@@ -5689,7 +5690,7 @@ const longPressTimerRef = useRef<number | null>(null);
                 setIsEmojiPickerOpen((prev) => !prev);
                 setIsAttachmentMenuOpen(false);
               }}
-              className={`p-1.5 rounded-full transition cursor-pointer shrink-0 active:scale-90 ${
+              className={`p-1.5 rounded-md transition cursor-pointer shrink-0 active:scale-90 ${
                 isEmojiPickerOpen
                   ? 'text-[var(--nova-accent-color,#881337)] bg-[var(--nova-overlay-medium)]'
                   : 'text-[var(--nova-text-muted)] hover:text-[var(--nova-accent-color,#881337)] hover:bg-[var(--nova-overlay-medium)]'
