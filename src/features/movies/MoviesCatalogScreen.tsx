@@ -30,6 +30,8 @@ interface MoviesCatalogScreenProps {
   onBack: () => void;
   api?: MovieCatalogApi;
   region?: string;
+  /** Only the currently visible responsive app tree should fetch catalogue data. */
+  active?: boolean;
 }
 
 interface CatalogRequest {
@@ -232,7 +234,7 @@ function getProviders(providers: TmdbWatchProviders | null): Array<{ provider_id
   });
 }
 
-export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region }: MoviesCatalogScreenProps) {
+export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, active = true }: MoviesCatalogScreenProps) {
   const { language } = useLanguage();
   const { account } = useAccount();
   const copy = language === 'ru' ? COPY.ru : COPY.en;
@@ -270,6 +272,7 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region }: M
   }, [regionStorageKey]);
 
   useEffect(() => {
+    if (!active) return;
     if (manualRegion) {
       setRegionLoading(false);
       return;
@@ -296,7 +299,7 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region }: M
       });
 
     return () => { active = false; };
-  }, [api, manualRegion, region, regionRetryKey, regionStorageKey]);
+  }, [active, api, manualRegion, region, regionRetryKey, regionStorageKey]);
 
   const [movies, setMovies] = useState<TmdbMovie[]>([]);
   const [genres, setGenres] = useState<TmdbGenre[]>([]);
@@ -359,6 +362,7 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region }: M
   }, [api, apiLanguage, catalogRegion]);
 
   useEffect(() => {
+    if (!active) return;
     if (!catalogRegion) {
       setLoading(false);
       setMovies([]);
@@ -373,9 +377,10 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region }: M
       active = false;
       requestId.current += 1;
     };
-  }, [api, apiLanguage, catalogRegion, requestMovies]);
+  }, [active, api, apiLanguage, catalogRegion, requestMovies]);
 
   useEffect(() => {
+    if (!active) return;
     if (!selectedMovie) {
       setDetails(null);
       setWatchProviders(null);
@@ -401,7 +406,7 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region }: M
     });
 
     return () => { active = false; };
-  }, [api, apiLanguage, catalogRegion, selectedMovie]);
+  }, [active, api, apiLanguage, catalogRegion, selectedMovie]);
 
   const heroMovie = movies[0];
   const heroBackdrop = posterUrl(heroMovie?.backdrop_path, 'w1280');
