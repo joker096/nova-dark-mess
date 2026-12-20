@@ -1020,7 +1020,7 @@ export default function App() {
       case 'sites':
         return <SitesScreen onBack={goBack} />;
       case 'movies':
-        return <MoviesCatalogScreen onBack={goBack} />;
+        return <MoviesCatalogScreen key={account.id} active={isDesktopLayout} onBack={goBack} />;
       case 'mesh-map':
         return (
           <div className="w-full h-full p-4">
@@ -1159,7 +1159,7 @@ export default function App() {
       case 'sites':
         return <SitesScreen onBack={goBack} />;
       case 'movies':
-        return <MoviesCatalogScreen onBack={goBack} />;
+        return <MoviesCatalogScreen key={account.id} active={!isDesktopLayout} onBack={goBack} />;
       case 'mesh-map':
         return (
           <div className="flex h-full w-full flex-col bg-[var(--nova-canvas)]">
