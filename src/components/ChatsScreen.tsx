@@ -982,6 +982,18 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
               </span>
             )}
 
+            {/* Reopen the getting-started guide from any Chats state. */}
+            <button
+              type="button"
+              onClick={() => setGettingStartedOpen(true)}
+              className="h-10 w-10 min-h-10 min-w-10 rounded-xl bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-on-accent)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
+              aria-label={t('gettingStarted.openGuide')}
+              title={t('gettingStarted.openGuide')}
+              data-testid="chats-help-button"
+            >
+              <CircleHelp className="w-[18px] h-[18px]" aria-hidden="true" />
+            </button>
+
             {/* Add contact */}
             <button
               type="button"
