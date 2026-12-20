@@ -272,7 +272,7 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
   }, [regionStorageKey]);
 
   useEffect(() => {
-    if (!active) return;
+    if (!isCurrent) return;
     if (manualRegion) {
       setRegionLoading(false);
       return;
@@ -283,22 +283,22 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
       return;
     }
 
-    let active = true;
+    let isCurrent = true;
     setRegionLoading(true);
     api.detectRegion()
       .then((result) => {
-        if (active && isMovieRegionCode(result.countryCode)) {
+        if (isCurrent && isMovieRegionCode(result.countryCode)) {
           setDetectedRegion(result.countryCode);
         }
       })
       .catch(() => {
-        if (active) setDetectedRegion(null);
+        if (isCurrent) setDetectedRegion(null);
       })
       .finally(() => {
-        if (active) setRegionLoading(false);
+        if (isCurrent) setRegionLoading(false);
       });
 
-    return () => { active = false; };
+    return () => { isCurrent = false; };
   }, [active, api, manualRegion, region, regionRetryKey, regionStorageKey]);
 
   const [movies, setMovies] = useState<TmdbMovie[]>([]);
@@ -368,13 +368,13 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
       setMovies([]);
       return;
     }
-    let active = true;
+    let isCurrent = true;
     void requestMovies({ mode: 'popular', page: 1, append: false });
     api.genres(apiLanguage)
-      .then((result) => { if (active) setGenres(result.genres ?? []); })
-      .catch(() => { if (active) setGenres([]); });
+      .then((result) => { if (isCurrent) setGenres(result.genres ?? []); })
+      .catch(() => { if (isCurrent) setGenres([]); });
     return () => {
-      active = false;
+      isCurrent = false;
       requestId.current += 1;
     };
   }, [active, api, apiLanguage, catalogRegion, requestMovies]);
@@ -388,7 +388,7 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
       return;
     }
 
-    let active = true;
+    let isCurrent = true;
     setDetails(null);
     setWatchProviders(null);
     setDetailsLoading(true);
@@ -402,10 +402,10 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
       else setDetailsError(true);
       setWatchProviders(providerResult.status === 'fulfilled' ? providerResult.value : null);
     }).finally(() => {
-      if (active) setDetailsLoading(false);
+      if (isCurrent) setDetailsLoading(false);
     });
 
-    return () => { active = false; };
+    return () => { isCurrent = false; };
   }, [active, api, apiLanguage, catalogRegion, selectedMovie]);
 
   const heroMovie = movies[0];
