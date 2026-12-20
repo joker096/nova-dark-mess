@@ -193,6 +193,24 @@ function adbQuiet(args) {
   }
 }
 
+function readAndroidImeState() {
+  const inputMethodState = adbQuiet(['shell', 'dumpsys', 'input_method']);
+  const windowState = adbQuiet(['shell', 'dumpsys', 'window', 'displays']);
+  const imeFrames = Array.from(windowState.matchAll(
+    /InsetsSource id=\\d+ type=ime frame=\\[(-?\\d+),(-?\\d+)\\]\\[(-?\\d+),(-?\\d+)\\] visible=true/g,
+  ));
+  const lastFrame = imeFrames.at(-1);
+  const imeHeightPx = lastFrame
+    ? Math.max(0, Number(lastFrame[4]) - Number(lastFrame[2]))
+    : 0;
+  return {
+    inputShown: /mInputShown=true/.test(inputMethodState),
+    inputViewShown: /mIsInputViewShown=true/.test(inputMethodState),
+    imeHeightPx,
+    imeFrame: lastFrame?.[0] ?? null,
+  };
+}
+
 function log(message) {
   console.log(`[android-e2e] ${message}`);
 }
@@ -2788,12 +2806,38 @@ async function main() {
       5000,
       200,
     );
-    await waitFor(
-      () => /mIsInputViewShown=true/.test(adbQuiet(['shell', 'dumpsys', 'input_method'])),
-      'native Android IME to open for the composer',
-      8000,
-      250,
-    );
+
+    // Android 16/API 36 CI emulators can leave the IME input connection open
+    // while the keyboard animation leash stays hidden. KEYCODE_SOFT_INPUT
+    // forces the software keyboard surface visible after the composer is focused.
+    adb(['shell', 'input', 'keyevent', '229']);
+    const minimumImeHeightPx = Math.round(120 * composerScale);
+    let lastImeState = null;
+    try {
+      await waitFor(
+        () => {
+          lastImeState = readAndroidImeState();
+          return lastImeState.inputViewShown && lastImeState.imeHeightPx >= minimumImeHeightPx;
+        },
+        'native Android software keyboard view and non-zero IME frame',
+        8000,
+        250,
+      );
+    } catch (error) {
+      const failedImeScreenshot = execFileSync(
+        ADB,
+        ['exec-out', 'screencap', '-p'],
+        { maxBuffer: 32 * 1024 * 1024 },
+      );
+      assertPng(failedImeScreenshot, 'native Android keyboard after KEYCODE_SOFT_INPUT');
+      writeFileSync(
+        screenshotPath('android-e2e-native-keyboard-not-visible.png'),
+        failedImeScreenshot,
+      );
+      log(`native Android IME did not become visible after KEYCODE_SOFT_INPUT: ${JSON.stringify(lastImeState)}`);
+      throw error;
+    }
+    log(`native Android software keyboard is visible: ${JSON.stringify(lastImeState)}`);
     adb(['shell', 'input', 'text', 'composercheck']);
     await waitFor(
       () => cdpEvaluate(
