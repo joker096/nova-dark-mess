@@ -27,6 +27,7 @@ vi.mock('./GroupModal', () => ({
 const onOpenFolders = vi.fn();
 const onOpenProfile = vi.fn();
 const onOpenBots = vi.fn();
+const onOpenMovies = vi.fn();
 
 const renderChats = (extra: Record<string, unknown> = {}) =>
   render(
@@ -36,6 +37,7 @@ const renderChats = (extra: Record<string, unknown> = {}) =>
       onOpenProfile={onOpenProfile}
       onOpenFolders={onOpenFolders}
       onOpenBots={onOpenBots}
+      onOpenMovies={onOpenMovies}
       activeChatId={'katie'}
       activeNavTab={'chats'}
       {...extra}
@@ -107,10 +109,11 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     localStorage.removeItem('nova_getting_started_pending_v1');
   });
 
-  it('renders five bottom-nav tabs with localized keys and moves analytics to settings', () => {
+  it('renders six bottom-nav tabs with localized keys and moves analytics to settings', () => {
     renderChats();
     expect(screen.getByRole('button', { name: 'chats.title' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'channels' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Movies' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'folders' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'bot.title' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'settings.title' })).toBeTruthy();
@@ -129,9 +132,15 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     expect(onOpenBots).toHaveBeenCalledTimes(1);
   });
 
+  it('opens the movie catalogue from the primary mobile navigation', () => {
+    renderChats();
+    fireEvent.click(screen.getByRole('button', { name: 'Movies' }));
+    expect(onOpenMovies).toHaveBeenCalledTimes(1);
+  });
+
   it('renders the mobile bottom navigation as icons only while keeping accessible names', () => {
     renderChats();
-    for (const label of ['chats.title', 'channels', 'folders', 'bot.title', 'settings.title']) {
+    for (const label of ['chats.title', 'channels', 'Movies', 'folders', 'bot.title', 'settings.title']) {
       const button = screen.getByRole('button', { name: label });
       expect(button.textContent?.trim()).toBe('');
       expect(button.getAttribute('aria-label')).toBe(label);
@@ -148,7 +157,7 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     const navigationButtons = screen.getAllByRole('button').filter((button) =>
       button.getAttribute('data-testid')?.startsWith('chats-mobile-nav-'),
     );
-    expect(navigationButtons).toHaveLength(5);
+    expect(navigationButtons).toHaveLength(6);
     for (const button of navigationButtons) {
       expect(button.className).toContain('h-[44px]');
       expect(button.className).toContain('min-h-[44px]');
