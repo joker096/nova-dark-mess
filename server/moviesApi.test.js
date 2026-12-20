@@ -74,6 +74,44 @@ describe('TMDB movie API proxy', () => {
     expect(geoFetchImpl).toHaveBeenCalledTimes(1);
   });
 
+  it('uses the Northflank-overwritten external address only when public ingress is enabled', async () => {
+    const geoFetchImpl = vi.fn(async (url) => {
+      expect(String(url)).toBe('https://ipwho.is/8.8.4.4?fields=success%2Ccountry_code');
+      return new Response(JSON.stringify({ success: true, country_code: 'US' }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    });
+    const base = await startServer({ geoFetchImpl, trustNorthflankIngress: true });
+
+    const response = await fetch(`${base}/region`, {
+      headers: {
+        'X-Envoy-External-Address': '8.8.4.4',
+        // X-Forwarded-For may contain client-controlled entries and must not
+        // override the platform-sanitized address.
+        'X-Forwarded-For': '203.0.113.99',
+      },
+    });
+
+    expect(await response.json()).toEqual({
+      ok: true,
+      data: { countryCode: 'US', source: 'ip' },
+    });
+    expect(geoFetchImpl).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not trust a client-supplied Envoy address when Northflank ingress is disabled', async () => {
+    const geoFetchImpl = vi.fn();
+    const base = await startServer({ geoFetchImpl, trustNorthflankIngress: false });
+
+    const response = await fetch(`${base}/region`, {
+      headers: { 'X-Envoy-External-Address': '8.8.4.4' },
+    });
+
+    expect(await response.json()).toEqual({ ok: false, error: 'REGION_LOOKUP_UNAVAILABLE' });
+    expect(geoFetchImpl).not.toHaveBeenCalled();
+  });
+
   it('does not send private or local client addresses to the IP geolocation provider', async () => {
     const geoFetchImpl = vi.fn();
     const base = await startServer({
