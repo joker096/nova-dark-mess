@@ -47,8 +47,8 @@ jobs:
       # The full legacy UI tree currently has a large unrelated lint backlog.
       # Keep strict lint on the security/analytics modules changed in this PR;
       # the full application remains covered by the TypeScript check above.
-      - name: ESLint (security and analytics modules)
-        run: npx eslint src/lib/analytics/localAnalytics.ts src/lib/p2p/presence.ts src/lib/p2p/presence.test.ts src/server.test.ts
+      - name: ESLint (security, analytics and TMDB server)
+        run: npx eslint src/lib/analytics/localAnalytics.ts src/lib/p2p/presence.ts src/lib/p2p/presence.test.ts src/server.test.ts server/moviesApi.js server/moviesApi.test.js
 
       - name: Audit button accessible names
         run: npm run audit:buttons
