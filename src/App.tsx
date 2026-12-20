@@ -111,7 +111,7 @@ import {
   nextJoinOutboxDelay,
 } from './lib/social/joinRequestRelay';
 import { chatRepository } from './lib/chats/chatRepository';
-import { listDirectChats } from './lib/chats/directChatsStore';
+import { createOrGetDirectChat, listDirectChats } from './lib/chats/directChatsStore';
 import { persistIncomingDirectMessageWhileLifecycleLocked, resolveIncomingDirectChatId } from './lib/chats/incomingDirectMessage';
 import { isOnboardingComplete } from './lib/onboarding';
 import { useFocusTrap } from './lib/ui/useFocusTrap';
@@ -584,6 +584,7 @@ export default function App() {
     null,
   );
   const [pendingContactInvite, setPendingContactInvite] = useState<string | null>(null);
+  const [pendingDirectInvite, setPendingDirectInvite] = useState<string | null>(null);
   const [pendingSiteHandoff, setPendingSiteHandoff] = useState<SiteHandoff | null>(null);
   const [pendingBotStart, setPendingBotStart] = useState<{ chatId: string; payload: string } | null>(null);
   const [pendingBotInstall, setPendingBotInstall] = useState<{ id: string; startPayload?: string } | null>(null);
@@ -850,6 +851,11 @@ export default function App() {
         return;
       }
 
+      if (target.type === 'direct-invite') {
+        setPendingDirectInvite(target.fingerprint);
+        return;
+      }
+
       if (target.type === 'chat') {
         // An invite link asks first: joining a group is never silent.
         if (/(?:\?|&)invite=([a-f0-9]+)/i.test(link)) {
@@ -908,7 +914,7 @@ export default function App() {
         parseDeepLinkFromHash(hash) ??
         (pathMatch
           ? parseDeepLink(`nova://site-handoff/${pathMatch[1]}#${hash.replace(/^#/, '')}`)
-          : null);
+          : parseDeepLink(window.location.href));
       if (!target || locationKey === handledDeepLinkRef.current) return;
       handledDeepLinkRef.current = locationKey;
       handleTarget(target, locationKey);
@@ -937,6 +943,38 @@ export default function App() {
       unsubscribe?.();
     };
   }, [handleTarget]);
+
+  // Complete contact invites only after the encrypted vault is available.
+  // A link opened on the lock screen stays pending until the user unlocks.
+  useEffect(() => {
+    if (
+      !pendingDirectInvite || !onboardingDone || !isInitialized || !dbAvailable ||
+      !secureStorage || isLocked || !identity?.fingerprint || !dbInstance.isReady()
+    ) return;
+
+    let cancelled = false;
+    const fingerprint = pendingDirectInvite;
+    if (fingerprint === identity.fingerprint.toLowerCase()) {
+      setPendingDirectInvite(null);
+      navigate('profile-katie', { profileId: account.id });
+      return;
+    }
+
+    void createOrGetDirectChat(fingerprint, identity.fingerprint)
+      .then((chat) => {
+        if (cancelled) return;
+        setPendingDirectInvite(null);
+        navigate('chat-katie', { chatId: chat.id });
+      })
+      .catch((error) => {
+        if (cancelled) return;
+        setPendingDirectInvite(null);
+        console.warn('[Contact invite] Could not add contact from link:', error);
+        navigate('chats');
+      });
+
+    return () => { cancelled = true; };
+  }, [pendingDirectInvite, onboardingDone, isInitialized, dbAvailable, secureStorage, isLocked, identity?.fingerprint, account.id, navigate]);
 
   const handleDeleteChannel = (channelId: string) => {
     deleteChannel(channelId);

@@ -32,6 +32,7 @@ export type DeepLinkTarget =
   | { type: 'profile'; id: string }
   | { type: 'bot'; id: string; /** Start payload carried with /start, if any. */ startPayload?: string }
   | { type: 'contact-invite'; code: string }
+  | { type: 'direct-invite'; fingerprint: string }
   | { type: 'site-handoff'; token: string; key?: string }
   | { type: 'device-link'; url: string };
 
@@ -47,6 +48,7 @@ const TRANSITIONAL_APP_WEB_HOST = 'app.130.49.175.224.nip.io';
 
 const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
 const CONTACT_INVITE_PATTERN = /^[A-Za-z0-9_-]{1,4096}$/;
+const DIRECT_FINGERPRINT_PATTERN = /^nova_pk_[0-9a-f]{16}$/i;
 /** Handoff tokens are opaque gateway ids (base64url, ≥128 bits). */
 const HANDOFF_TOKEN_PATTERN = /^[A-Za-z0-9_-]{16,256}$/;
 /** Handoff thread keys are HKDF-derived material, base64url. */
@@ -90,6 +92,12 @@ export function parseDeepLink(input: string): DeepLinkTarget | null {
     if (parsed.hostname === 'device-link') {
       return parseDeviceLinkOffer(trimmed) ? { type: 'device-link', url: trimmed } : null;
     }
+    if (parsed.hostname === 'invite') {
+      const fingerprint = parsed.searchParams.get('fp')?.trim() ?? '';
+      return parsed.pathname === '' && !parsed.hash && DIRECT_FINGERPRINT_PATTERN.test(fingerprint)
+        ? { type: 'direct-invite', fingerprint: fingerprint.toLowerCase() }
+        : null;
+    }
     if (parsed.hostname === 'contact') {
       const code = parsed.pathname.replace(/^\/+|\/+$/g, '');
       return CONTACT_INVITE_PATTERN.test(code) && !parsed.search && !parsed.hash
@@ -122,10 +130,17 @@ export function parseDeepLink(input: string): DeepLinkTarget | null {
   if (
     parsed.protocol === 'https:' &&
     (parsed.hostname === DEEP_LINK_WEB_HOST ||
+      parsed.hostname === 'invite.nova.app' ||
       parsed.hostname === DEFAULT_APP_WEB_HOST ||
       parsed.hostname === TRANSITIONAL_APP_WEB_HOST ||
       parsed.hostname === `www.${DEFAULT_APP_WEB_HOST}`)
   ) {
+    if (parsed.pathname.replace(/\\/+$/, '') === '/invite') {
+      const fingerprint = parsed.searchParams.get('fp')?.trim() ?? '';
+      return DIRECT_FINGERPRINT_PATTERN.test(fingerprint)
+        ? { type: 'direct-invite', fingerprint: fingerprint.toLowerCase() }
+        : null;
+    }
     const [type, id] = parsed.pathname.split('/').filter(Boolean);
     // https://<app>/c/<token>#<key> — guest handoff; the key stays in the
     // fragment so it is never sent to the server or logged.

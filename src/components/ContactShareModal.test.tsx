@@ -9,14 +9,10 @@ vi.mock('../context/LanguageContext', () => ({
     t: (key: string) => {
       const map: Record<string, string> = {
         'contact.shareTitle': 'Share contact',
-        'contact.idOnly': 'ID only',
-        'contact.idOnlyDesc': 'Only the contact ID is shared.',
-        'contact.contactId': 'Contact ID',
-        'contact.appLink': 'App Link',
-        'contact.consent': 'I agree to share only this contact ID',
-        'contact.share': 'Share',
-        'common.copy': 'Copy',
-        'common.cancel': 'Cancel',
+        'contact.idOnly': 'Private contact link',
+        'contact.idOnlyDesc': 'The link contains your Nova ID only.',
+        'contact.share': 'Share contact',
+        'common.copied': 'Copied',
       };
       return map[key] ?? key;
     },
@@ -27,14 +23,14 @@ vi.mock('../context/LanguageContext', () => ({
 }));
 
 const TEST_ID = 'nova_pk_0123456789abcdef';
-const TEST_INVITE = 'nova://invite?fp=nova_pk_0123456789abcdef';
+const TEST_INVITE = 'https://nova.app/invite?fp=nova_pk_0123456789abcdef';
 
 const renderModal = (overrides: { onClose?: () => void; onShared?: (id: string) => void } = {}) =>
   render(
     <ContactShareModal
       isOpen
       onClose={overrides.onClose ?? vi.fn()}
-      contactName="Katie Rogers"
+      contactName="My profile"
       contactId={TEST_ID}
       onShared={overrides.onShared ?? vi.fn()}
     />,
@@ -55,180 +51,57 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('ContactShareModal - privacy & consent', () => {
-  it('renders contact ID only, not phone or email', () => {
+describe('ContactShareModal - one-link sharing', () => {
+  it('shows one universal invite link and does not expose a username or phone field', () => {
     renderModal();
-    expect(screen.getByText(TEST_ID)).toBeInTheDocument();
-    expect(screen.getByText('ID only')).toBeInTheDocument();
-    expect(screen.queryByText(/^\+/)).toBeNull();
-    expect(screen.queryByText(/@/)).toBeNull();
-  });
-
-  it('renders app link (nova:// deep link)', () => {
-    renderModal();
-    expect(screen.getByText('App Link')).toBeInTheDocument();
     expect(screen.getByText(TEST_INVITE)).toBeInTheDocument();
+    expect(screen.getByText('Private contact link')).toBeInTheDocument();
+    expect(screen.queryByText(/@/)).toBeNull();
+    expect(screen.queryByLabelText(/agree/i)).toBeNull();
+    expect(screen.queryByText(TEST_ID)).toBeNull();
   });
 
-  it('does not offer an invite link for a profile without a Nova fingerprint', () => {
-    render(
-      <ContactShareModal isOpen onClose={vi.fn()} contactName="Katie" contactId="katie" />,
-    );
-    expect(screen.queryByText('App Link')).not.toBeInTheDocument();
-    expect(screen.getByText('gettingStarted.inviteUnavailable')).toBeInTheDocument();
-    expect(screen.queryByText('katie')).not.toBeInTheDocument();
-    expect(screen.queryByText('Contact ID')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Share/ })).toBeDisabled();
-  });
-
-  it('requires consent before sharing but always allows cancelling', () => {
-    const onClose = vi.fn();
-    renderModal({ onClose });
-
-    const consent = screen.getByLabelText(/I agree to share only this contact ID/);
-    expect(consent).not.toBeChecked();
-    expect(screen.getByRole('button', { name: /Share/ })).toBeDisabled();
-
-    const cancel = screen.getByRole('button', { name: /Cancel/ });
-    expect(cancel).not.toBeDisabled();
-    fireEvent.click(cancel);
-    expect(onClose).toHaveBeenCalledTimes(1);
-  });
-
-  it('enables sharing only after consent is given', () => {
-    renderModal();
-    const consent = screen.getByLabelText(/I agree to share only this contact ID/);
-    const shareBtn = screen.getByRole('button', { name: /Share/ });
-
-    fireEvent.click(consent);
-    expect(consent).toBeChecked();
-    expect(shareBtn).not.toBeDisabled();
-  });
-
-  it('shares the app link via native share API and notifies the parent', async () => {
+  it('shares the universal link immediately without an extra consent step', async () => {
     const onClose = vi.fn();
     const onShared = vi.fn();
     renderModal({ onClose, onShared });
-
-    fireEvent.click(screen.getByLabelText(/I agree to share/));
-    fireEvent.click(screen.getByRole('button', { name: /Share/ }));
-
+    fireEvent.click(screen.getByRole('button', { name: 'Share contact' }));
     await waitFor(() => {
-      expect(navigator.share).toHaveBeenCalledWith(
-        expect.objectContaining({
-          url: TEST_INVITE,
-        }),
-      );
+      expect(navigator.share).toHaveBeenCalledWith(expect.objectContaining({ url: TEST_INVITE }));
       expect(onShared).toHaveBeenCalledWith(TEST_ID);
       expect(onClose).toHaveBeenCalledTimes(1);
     });
-    expect(navigator.clipboard.writeText).not.toHaveBeenCalledWith(
-      expect.stringContaining('+'),
-    );
   });
 
-  it('copies the ID from the inline copy button without consent', async () => {
+  it('copies the link when native sharing is unavailable', async () => {
+    Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
     const onShared = vi.fn();
     renderModal({ onShared });
-
-    // Click the first copy button (for Contact ID)
-    const copyButtons = screen.getAllByRole('button', { name: 'Copy' });
-    fireEvent.click(copyButtons[0]);
-
-    await waitFor(() => {
-      expect(navigator.clipboard.writeText).toHaveBeenCalledWith(TEST_ID);
-    });
-    expect(onShared).not.toHaveBeenCalled();
-  });
-
-  it('copies the app link from the inline copy button without consent', async () => {
-    const onShared = vi.fn();
-    renderModal({ onShared });
-
-    // Click the second copy button (for App Link)
-    const copyButtons = screen.getAllByRole('button', { name: 'Copy' });
-    fireEvent.click(copyButtons[1]);
-
+    fireEvent.click(screen.getByRole('button', { name: 'Share contact' }));
     await waitFor(() => {
       expect(navigator.clipboard.writeText).toHaveBeenCalledWith(TEST_INVITE);
-    });
-    expect(onShared).not.toHaveBeenCalled();
-  });
-
-  it('does not crash when the clipboard is unavailable', async () => {
-    Object.defineProperty(navigator, 'clipboard', {
-      value: undefined,
-      configurable: true,
-    });
-    const onShared = vi.fn();
-    renderModal({ onShared });
-
-    // Click the first copy button (for Contact ID)
-    const copyButtons = screen.getAllByRole('button', { name: 'Copy' });
-    fireEvent.click(copyButtons[0]);
-    await waitFor(() => {
-      expect(copyButtons[0]).toBeTruthy();
-    });
-
-    fireEvent.click(screen.getByLabelText(/I agree to share/));
-    fireEvent.click(screen.getByRole('button', { name: /Share/ }));
-    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Copied' })).toBeInTheDocument();
       expect(onShared).toHaveBeenCalledWith(TEST_ID);
     });
   });
 
-  it('uses native share API when available', async () => {
-    const onClose = vi.fn();
-    const onShared = vi.fn();
-    renderModal({ onClose, onShared });
-
-    fireEvent.click(screen.getByLabelText(/I agree to share/));
-    fireEvent.click(screen.getByRole('button', { name: /Share/ }));
-
-    await waitFor(() => {
-      expect(navigator.share).toHaveBeenCalledWith(
-        expect.objectContaining({
-          url: TEST_INVITE,
-        }),
-      );
-      expect(onShared).toHaveBeenCalledWith(TEST_ID);
-      expect(onClose).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  it('falls back to clipboard when native share is unavailable', async () => {
+  it('does not copy when the user cancels the native share sheet', async () => {
     Object.defineProperty(navigator, 'share', {
-      value: vi.fn(async () => { throw new Error('Share cancelled'); }),
+      value: vi.fn(async () => { throw new DOMException('cancelled', 'AbortError'); }),
       configurable: true,
     });
-    const onClose = vi.fn();
-    const onShared = vi.fn();
-    renderModal({ onClose, onShared });
-
-    fireEvent.click(screen.getByLabelText(/I agree to share/));
-    fireEvent.click(screen.getByRole('button', { name: /Share/ }));
-
-    await waitFor(() => {
-      expect(navigator.clipboard.writeText).toHaveBeenCalledWith(TEST_INVITE);
-      expect(onShared).toHaveBeenCalledWith(TEST_ID);
-      expect(onClose).toHaveBeenCalledTimes(1);
-    });
+    renderModal();
+    fireEvent.click(screen.getByRole('button', { name: 'Share contact' }));
+    await waitFor(() => expect(navigator.share).toHaveBeenCalled());
+    expect(navigator.clipboard.writeText).not.toHaveBeenCalled();
   });
 
-  it('resets consent every time the modal is reopened', () => {
-    const { rerender } = render(
-      <ContactShareModal isOpen onClose={vi.fn()} contactName="Katie" contactId="katie" />,
+  it('does not offer a link for an invalid profile ID', () => {
+    render(
+      <ContactShareModal isOpen onClose={vi.fn()} contactName="Peer" contactId="katie" />,
     );
-    const consent = screen.getByLabelText(/I agree to share/);
-    fireEvent.click(consent);
-    expect(consent).toBeChecked();
-
-    rerender(
-      <ContactShareModal isOpen={false} onClose={vi.fn()} contactName="Katie" contactId="katie" />,
-    );
-    rerender(
-      <ContactShareModal isOpen onClose={vi.fn()} contactName="Katie" contactId="katie" />,
-    );
-    expect(screen.getByLabelText(/I agree to share/)).not.toBeChecked();
+    expect(screen.queryByText(TEST_INVITE)).toBeNull();
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Share contact' })).toBeNull();
   });
 });
