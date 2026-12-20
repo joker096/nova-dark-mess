@@ -1457,7 +1457,8 @@
     "anonymousChat": "Chat anônimo",
     "anonymousChatDescription": "Abra o modo separado de mensagens anônimas.",
     "inviteUnavailable": "Este perfil não tem uma Nova ID válida para um convite de conversa pessoal.",
-    "invalidInviteInput": "Esta Nova ID ou link de convite não é válido. Verifique e tente novamente."
+    "invalidInviteInput": "Esta Nova ID ou link de convite não é válido. Verifique e tente novamente.",
+    "selfChatNotAllowed": "Não é possível iniciar uma conversa consigo mesmo."
   },
   "privacy": {
     "title": "Privacy Center",

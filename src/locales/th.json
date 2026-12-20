@@ -1457,7 +1457,8 @@
     "anonymousChat": "แชตนิรนาม",
     "anonymousChatDescription": "เปิดโหมดส่งข้อความนิรนามแยกต่างหาก",
     "inviteUnavailable": "โปรไฟล์นี้ไม่มี Nova ID ที่ถูกต้องสำหรับคำเชิญแชตส่วนตัว",
-    "invalidInviteInput": "Nova ID หรือลิงก์เชิญนี้ไม่ถูกต้อง โปรดตรวจสอบแล้วลองอีกครั้ง"
+    "invalidInviteInput": "Nova ID หรือลิงก์เชิญนี้ไม่ถูกต้อง โปรดตรวจสอบแล้วลองอีกครั้ง",
+    "selfChatNotAllowed": "คุณไม่สามารถเริ่มแชตกับตัวเองได้"
   },
   "privacy": {
     "title": "Privacy Center",

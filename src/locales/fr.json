@@ -1457,7 +1457,8 @@
     "anonymousChat": "Chat anonyme",
     "anonymousChatDescription": "Ouvrez le mode séparé de messagerie anonyme.",
     "inviteUnavailable": "Ce profil ne possède pas de Nova ID valide pour une invitation à une discussion privée.",
-    "invalidInviteInput": "Ce Nova ID ou lien d’invitation n’est pas valide. Vérifiez-le et réessayez."
+    "invalidInviteInput": "Ce Nova ID ou lien d’invitation n’est pas valide. Vérifiez-le et réessayez.",
+    "selfChatNotAllowed": "Vous ne pouvez pas démarrer une conversation avec vous-même."
   },
   "privacy": {
     "title": "Privacy Center",

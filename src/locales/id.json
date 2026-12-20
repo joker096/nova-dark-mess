@@ -1457,7 +1457,8 @@
     "anonymousChat": "Chat anonim",
     "anonymousChatDescription": "Buka mode pesan anonim yang terpisah.",
     "inviteUnavailable": "Profil ini tidak memiliki Nova ID valid untuk undangan chat pribadi.",
-    "invalidInviteInput": "Nova ID atau tautan undangan ini tidak valid. Periksa lalu coba lagi."
+    "invalidInviteInput": "Nova ID atau tautan undangan ini tidak valid. Periksa lalu coba lagi.",
+    "selfChatNotAllowed": "Anda tidak dapat memulai obrolan dengan diri sendiri."
   },
   "privacy": {
     "title": "Privacy Center",

@@ -2113,6 +2113,7 @@ onClick={() => {
         directChatHintTitle={t('gettingStarted.idHintTitle')}
         directChatHintBody={t('gettingStarted.idHintBody')}
         directChatExample={t('gettingStarted.idExample')}
+        directChatSelfError={t('gettingStarted.selfChatNotAllowed')}
         onClose={closeNewChatModal}
         onOpenAnonymous={onOpenAnonymous}
         onCreateGroup={() => {
@@ -2121,7 +2122,7 @@ onClick={() => {
         }}
         onImportVCF={handleImportVCF}
         onAddDirectChat={async (input) => {
-          const chat = await createOrGetDirectChat(input);
+          const chat = await createOrGetDirectChat(input, localFingerprint ?? '');
           setGroupVersion((version) => version + 1);
           onSelectChat(chat.id);
         }}

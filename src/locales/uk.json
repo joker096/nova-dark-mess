@@ -1465,7 +1465,8 @@
     "anonymousChat": "Анонімний чат",
     "anonymousChatDescription": "Відкрийте окремий режим анонімного спілкування.",
     "inviteUnavailable": "У цьому профілі немає дійсного Nova ID для запрошення до особистого чату.",
-    "invalidInviteInput": "Цей Nova ID або посилання-запрошення недійсні. Перевірте їх і спробуйте ще раз."
+    "invalidInviteInput": "Цей Nova ID або посилання-запрошення недійсні. Перевірте їх і спробуйте ще раз.",
+    "selfChatNotAllowed": "Не можна почати особистий чат із самим собою."
   },
   "privacy": {
     "title": "Privacy Center",

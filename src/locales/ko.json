@@ -1457,7 +1457,8 @@
     "anonymousChat": "익명 채팅",
     "anonymousChatDescription": "별도의 익명 메시지 모드를 엽니다.",
     "inviteUnavailable": "이 프로필에는 개인 채팅 초대에 사용할 수 있는 유효한 Nova ID가 없습니다.",
-    "invalidInviteInput": "이 Nova ID 또는 초대 링크가 올바르지 않습니다. 확인한 후 다시 시도하세요."
+    "invalidInviteInput": "이 Nova ID 또는 초대 링크가 올바르지 않습니다. 확인한 후 다시 시도하세요.",
+    "selfChatNotAllowed": "자신과의 채팅은 시작할 수 없습니다."
   },
   "privacy": {
     "title": "Privacy Center",

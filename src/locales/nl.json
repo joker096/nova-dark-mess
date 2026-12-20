@@ -1457,7 +1457,8 @@
     "anonymousChat": "Anonieme chat",
     "anonymousChatDescription": "Open de aparte modus voor anonieme berichten.",
     "inviteUnavailable": "Dit profiel heeft geen geldige Nova-ID voor een uitnodiging voor een persoonlijke chat.",
-    "invalidInviteInput": "Deze Nova-ID of uitnodigingslink is ongeldig. Controleer de invoer en probeer het opnieuw."
+    "invalidInviteInput": "Deze Nova-ID of uitnodigingslink is ongeldig. Controleer de invoer en probeer het opnieuw.",
+    "selfChatNotAllowed": "Je kunt geen chat met jezelf starten."
   },
   "privacy": {
     "title": "Privacy Center",

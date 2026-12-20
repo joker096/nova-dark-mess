@@ -16,6 +16,21 @@ import {
 installWebRtcStub();
 
 describe('P2PManager end-to-end: two peers exchange a message', () => {
+  it('refuses to register or send to its own cryptographic identity', async () => {
+    const identity = await createAnonymousIdentity();
+    const manager = new P2PManager({ identity, signaling: createSilentSignaling() });
+    await manager.initialize();
+    try {
+      const ownBundle = await manager.getPreKeyBundle();
+      expect(manager.registerPeerBundle(identity.fingerprint, ownBundle)).toBe(false);
+      await expect(manager.sendMessage(identity.fingerprint, 'must not loop back'))
+        .rejects.toThrow(/cannot open a P2P chat with itself/i);
+      expect(manager.listPeers()).not.toContain(identity.fingerprint);
+    } finally {
+      manager.close();
+    }
+  });
+
   it('serializes ratchet mutations from separate manager instances with Web Locks', async () => {
     const identity = await createAnonymousIdentity();
     const remote = await createAnonymousIdentity();

@@ -43,8 +43,14 @@ function isDirectChat(value: unknown, fingerprint: string): value is ChatItem {
 }
 
 /** Load only direct:<fingerprint> records; group records remain owned by the group store. */
-export async function hydrateDirectChats(): Promise<void> {
+export async function hydrateDirectChats(localFingerprintInput?: string): Promise<void> {
   if (!dbInstance.isReady()) throw new Error('Encrypted vault is not ready.');
+  const localFingerprint = localFingerprintInput
+    ? normalizeDirectFingerprint(localFingerprintInput)
+    : null;
+  if (localFingerprintInput && !localFingerprint) {
+    throw new Error('Unlock the active Nova identity before hydrating P2P contacts.');
+  }
   const generation = storeGeneration;
   const request = ++hydrationRequest;
   const revision = storeRevision;
@@ -60,7 +66,7 @@ export async function hydrateDirectChats(): Promise<void> {
   for (const record of records) {
     if (!record.id.startsWith(DIRECT_CHAT_KEY_PREFIX)) continue;
     const fingerprint = normalizeDirectFingerprint(record.id.slice(DIRECT_CHAT_KEY_PREFIX.length));
-    if (!fingerprint || !isDirectChat(record.value, fingerprint)) continue;
+    if (!fingerprint || fingerprint === localFingerprint || !isDirectChat(record.value, fingerprint)) continue;
     hydrated.set(fingerprint, record.value);
   }
 
@@ -80,16 +86,24 @@ export function listDirectChats(): ChatItem[] {
   return [...directChats.values()];
 }
 
-export function createOrGetDirectChat(input: string): Promise<ChatItem> {
+export function createOrGetDirectChat(input: string, localFingerprintInput: string): Promise<ChatItem> {
   const parsed = parseDirectChatInput(input);
   if (!parsed) return Promise.reject(new Error('Enter a valid Nova fingerprint or invite link.'));
+
+  const localFingerprint = normalizeDirectFingerprint(localFingerprintInput);
+  if (!localFingerprint) {
+    return Promise.reject(new Error('Unlock the active Nova identity before adding a P2P contact.'));
+  }
+  if (parsed.fingerprint === localFingerprint) {
+    return Promise.reject(new Error('SELF_CHAT_NOT_ALLOWED'));
+  }
 
   if (!dbInstance.isReady()) {
     return Promise.reject(new Error('Unlock the encrypted vault before adding a P2P contact.'));
   }
 
   const deleting = pendingDirectChatDeletes.get(parsed.fingerprint);
-  if (deleting) return deleting.then(() => createOrGetDirectChat(input));
+  if (deleting) return deleting.then(() => createOrGetDirectChat(input, localFingerprint));
 
   const existing = directChats.get(parsed.fingerprint);
   if (existing) {
@@ -108,7 +122,7 @@ export function createOrGetDirectChat(input: string): Promise<ChatItem> {
       directChats.set(parsed.fingerprint, stored);
       return stored;
     }).then((stored) => {
-      if (!stored) return createOrGetDirectChat(input);
+      if (!stored) return createOrGetDirectChat(input, localFingerprint);
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('nova:direct-chat-added', { detail: { fingerprint: parsed.fingerprint } }));
       }

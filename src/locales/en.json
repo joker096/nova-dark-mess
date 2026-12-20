@@ -1457,7 +1457,8 @@
     "anonymousChat": "Anonymous chat",
     "anonymousChatDescription": "Open the separate anonymous messaging mode.",
     "inviteUnavailable": "This profile does not have a valid Nova ID for a personal-chat invite.",
-    "invalidInviteInput": "That Nova ID or invite link is not valid. Check it and try again."
+    "invalidInviteInput": "That Nova ID or invite link is not valid. Check it and try again.",
+    "selfChatNotAllowed": "You cannot start a chat with your own Nova ID."
   },
   "privacy": {
     "title": "Privacy Center",

@@ -1457,7 +1457,8 @@
     "anonymousChat": "Anonym chatt",
     "anonymousChatDescription": "Öppna det separata läget för anonyma meddelanden.",
     "inviteUnavailable": "Den här profilen har inget giltigt Nova-ID för en inbjudan till personlig chatt.",
-    "invalidInviteInput": "Det här Nova-ID:t eller den här inbjudningslänken är ogiltig. Kontrollera och försök igen."
+    "invalidInviteInput": "Det här Nova-ID:t eller den här inbjudningslänken är ogiltig. Kontrollera och försök igen.",
+    "selfChatNotAllowed": "Du kan inte starta en chatt med dig själv."
   },
   "privacy": {
     "title": "Privacy Center",

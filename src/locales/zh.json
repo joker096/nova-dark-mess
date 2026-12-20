@@ -1457,7 +1457,8 @@
     "anonymousChat": "匿名聊天",
     "anonymousChatDescription": "打开独立的匿名消息模式。",
     "inviteUnavailable": "此个人资料没有可用于个人聊天邀请的有效 Nova ID。",
-    "invalidInviteInput": "此 Nova ID 或邀请链接无效。请检查后重试。"
+    "invalidInviteInput": "此 Nova ID 或邀请链接无效。请检查后重试。",
+    "selfChatNotAllowed": "不能与自己发起聊天。"
   },
   "privacy": {
     "title": "Privacy Center",

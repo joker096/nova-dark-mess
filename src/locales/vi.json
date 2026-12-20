@@ -1457,7 +1457,8 @@
     "anonymousChat": "Trò chuyện ẩn danh",
     "anonymousChatDescription": "Mở chế độ nhắn tin ẩn danh riêng biệt.",
     "inviteUnavailable": "Hồ sơ này không có Nova ID hợp lệ để mời trò chuyện cá nhân.",
-    "invalidInviteInput": "Nova ID hoặc liên kết mời này không hợp lệ. Hãy kiểm tra và thử lại."
+    "invalidInviteInput": "Nova ID hoặc liên kết mời này không hợp lệ. Hãy kiểm tra và thử lại.",
+    "selfChatNotAllowed": "Bạn không thể bắt đầu cuộc trò chuyện với chính mình."
   },
   "privacy": {
     "title": "Privacy Center",

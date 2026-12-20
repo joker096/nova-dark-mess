@@ -1457,7 +1457,8 @@
     "anonymousChat": "Anonim sohbet",
     "anonymousChatDescription": "Ayrı anonim mesajlaşma modunu aç.",
     "inviteUnavailable": "Bu profilde kişisel sohbet daveti için geçerli bir Nova ID yok.",
-    "invalidInviteInput": "Bu Nova ID veya davet bağlantısı geçerli değil. Kontrol edip tekrar deneyin."
+    "invalidInviteInput": "Bu Nova ID veya davet bağlantısı geçerli değil. Kontrol edip tekrar deneyin.",
+    "selfChatNotAllowed": "Kendinizle sohbet başlatamazsınız."
   },
   "privacy": {
     "title": "Privacy Center",

@@ -47,7 +47,7 @@ import {
   Wifi,
   Fingerprint,
 } from 'lucide-react';
-import { CURRENT_USER } from '../data/mockMessengerData';
+import { matchesOwnProfileId } from '../lib/account/profileIdentity';
 import { chatRepository } from '../lib/chats/chatRepository';
 import type { ChatMessage, ContactProfile, SharedMediaItem } from '../types/messenger';
 import {
@@ -170,8 +170,9 @@ const SETTINGS_SECTIONS: SettingsSection[] = [
 
 export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }: ProfileScreenProps) {
   const { t } = useLanguage();
-  const isOwnProfile = profileId === CURRENT_USER.id;
   const { account, updateAccount } = useAccount();
+  const { identity, p2pManager } = useSecurity();
+  const isOwnProfile = matchesOwnProfileId(profileId, account.id, identity?.fingerprint);
 
   const emptyProfile: ContactProfile = {
     name: isOwnProfile ? account.displayName || t('common.you') : t('chat.newConversation'),
@@ -210,7 +211,6 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
     .toUpperCase()
     .slice(0, 2);
   const premium = isPremium();
-  const { identity, p2pManager } = useSecurity();
   const ownHandle = identity
     ? createHandle(identity.signingPublicKey, account.displayName).handle
     : null;
@@ -601,7 +601,7 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
             )}
           </div>
         )}
-        <p className="text-sm text-[var(--text-secondary)] mt-1">{profile.status || t('common.offline')}</p>
+        <p className="text-sm text-[var(--text-secondary)] mt-1">{profile.status || (isOwnProfile ? t('common.online', { defaultValue: 'Online' }) : t('common.offline'))}</p>
         {isOwnProfile && profile.nickname && (
           <p className="text-xs text-[var(--text-tertiary)] mt-0.5">@{profile.nickname}</p>
         )}

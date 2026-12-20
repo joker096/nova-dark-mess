@@ -13,6 +13,7 @@ interface NewConversationModalProps {
   directChatSubmitLabel: string;
   directChatErrorFallback: string;
   directChatInvalidError: string;
+  directChatSelfError?: string;
   directChatDescription: string;
   directChatHintTitle: string;
   directChatHintBody: string;
@@ -41,6 +42,7 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
   directChatSubmitLabel,
   directChatErrorFallback,
   directChatInvalidError,
+  directChatSelfError,
   directChatDescription,
   directChatHintTitle,
   directChatHintBody,
@@ -82,7 +84,11 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
       onClose();
     } catch (error) {
       const message = error instanceof Error ? error.message : '';
-      setDirectChatError(message.includes('valid Nova fingerprint or invite link') ? directChatInvalidError : directChatErrorFallback);
+      if (message === 'SELF_CHAT_NOT_ALLOWED') {
+        setDirectChatError(directChatSelfError ?? directChatErrorFallback);
+      } else {
+        setDirectChatError(message.includes('valid Nova fingerprint or invite link') ? directChatInvalidError : directChatErrorFallback);
+      }
     } finally {
       setSavingDirectChat(false);
     }

@@ -1457,7 +1457,8 @@
     "anonymousChat": "गुमनाम चैट",
     "anonymousChatDescription": "अलग गुमनाम संदेश मोड खोलें।",
     "inviteUnavailable": "इस प्रोफ़ाइल में निजी चैट आमंत्रण के लिए मान्य Nova ID नहीं है।",
-    "invalidInviteInput": "यह Nova ID या आमंत्रण लिंक मान्य नहीं है। जाँचकर फिर कोशिश करें।"
+    "invalidInviteInput": "यह Nova ID या आमंत्रण लिंक मान्य नहीं है। जाँचकर फिर कोशिश करें।",
+    "selfChatNotAllowed": "आप स्वयं के साथ चैट शुरू नहीं कर सकते।"
   },
   "privacy": {
     "title": "Privacy Center",

@@ -1469,7 +1469,8 @@
     "anonymousChat": "محادثة مجهولة",
     "anonymousChatDescription": "افتح وضع المراسلة المجهولة المنفصل.",
     "inviteUnavailable": "لا يحتوي هذا الملف الشخصي على Nova ID صالح لدعوة محادثة شخصية.",
-    "invalidInviteInput": "معرّف Nova ID أو رابط الدعوة غير صالح. تحقّق منه وحاول مرة أخرى."
+    "invalidInviteInput": "معرّف Nova ID أو رابط الدعوة غير صالح. تحقّق منه وحاول مرة أخرى.",
+    "selfChatNotAllowed": "لا يمكنك بدء محادثة مع نفسك."
   },
   "privacy": {
     "title": "Privacy Center",
