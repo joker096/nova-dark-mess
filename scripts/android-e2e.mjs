@@ -3437,18 +3437,45 @@ async function main() {
     ) {
       fail(`Standalone Movies screen or its region/privacy layout is invalid: ${JSON.stringify(movieScreenState)}`);
     }
-    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movies-catalog.png', 'Standalone Movies catalogue screen');
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const source = document.querySelector('.movie-catalog [data-testid="movie-region-source"]')?.textContent || '';
+          return Boolean(source) && !/Detecting|Определяем/i.test(source);
+        })()`,
+      ),
+      'automatic IP detection or default-region fallback to settle',
+      25000,
+      200,
+    );
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const root = document.querySelector('.movie-catalog');
+          return Boolean(root?.querySelector('[data-testid="movie-grid"], [data-testid="movie-grid-empty"], [role="alert"]'));
+        })()`,
+      ),
+      'initial Movies catalogue request to settle',
+      15000,
+      200,
+    );
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movies-catalog.png', 'Standalone Movies catalogue after region resolution');
     const selectedManualRegion = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
         const select = document.querySelector('.movie-catalog [data-testid="movie-region-select"]');
         if (!(select instanceof HTMLSelectElement) || !Array.from(select.options).some((option) => option.value === 'US')) return false;
-        select.value = 'US';
+        const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')?.set;
+        if (!setter) return false;
+        setter.call(select, 'US');
+        select._valueTracker?.setValue('');
         select.dispatchEvent(new Event('change', { bubbles: true }));
         return true;
       })()`,
     );
-    if (!selectedManualRegion) fail('Movies catalogue did not expose a selectable US region option');
+    if (!selectedManualRegion) fail('Movies catalogue did not expose a working US region selector');
     await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
@@ -3456,15 +3483,32 @@ async function main() {
           const root = document.querySelector('.movie-catalog');
           const select = root?.querySelector('[data-testid="movie-region-select"]');
           const source = root?.querySelector('[data-testid="movie-region-source"]')?.textContent || '';
+          const saved = Object.keys(localStorage).some((key) =>
+            key.startsWith('nova_movie_region_v1:') && localStorage.getItem(key) === 'US');
+          const requested = performance.getEntriesByType('resource').some((entry) => {
+            try {
+              const url = new URL(entry.name, location.href);
+              return url.pathname.endsWith('/api/movies/popular') && url.searchParams.get('region') === 'US';
+            } catch { return false; }
+          });
           return select instanceof HTMLSelectElement && select.value === 'US' &&
-            Boolean(root?.querySelector('button')) && !/Detecting|Определяем/i.test(source);
+            source.includes('Selected manually') && saved && requested;
         })()`,
       ),
-      'manual Movies catalogue region selection',
-      10000,
-      150,
+      'React state, per-account storage and TMDB request for manual US region',
+      15000,
+      200,
     );
-    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movies-catalog-manual-region.png', 'Movies catalogue with manually selected region');
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `Boolean(document.querySelector('.movie-catalog [data-testid="movie-grid"], .movie-catalog [data-testid="movie-grid-empty"], .movie-catalog [role="alert"]'))`,
+      ),
+      'manual-region catalogue request to settle',
+      15000,
+      200,
+    );
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movies-catalog-manual-region.png', 'Movies catalogue with persisted manual US region');
     await clickTestId('movie-catalog-back-button');
     await waitForVisibleTestId('chats-screen', 'Chats screen after standalone Movies catalogue', 15000);
     log(`Movie Catalog bot and standalone Movies screen flows pass on Android emulator: ${JSON.stringify(movieScreenState)}`);
