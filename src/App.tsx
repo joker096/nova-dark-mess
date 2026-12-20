@@ -1158,6 +1158,8 @@ export default function App() {
         return <AnalyticsScreen onBack={goBack} />;
       case 'sites':
         return <SitesScreen onBack={goBack} />;
+      case 'movies':
+        return <MoviesCatalogScreen onBack={goBack} />;
       case 'mesh-map':
         return (
           <div className="flex h-full w-full flex-col bg-[var(--nova-canvas)]">
