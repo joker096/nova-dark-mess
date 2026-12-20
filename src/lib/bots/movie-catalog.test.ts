@@ -78,6 +78,7 @@ describe('Movie Catalog bot', () => {
       'history',
       'faq',
       'help',
+      'about',
     ]);
   });
 
