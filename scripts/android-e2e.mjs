@@ -3479,16 +3479,18 @@ async function main() {
       targets.webSocketDebuggerUrl,
       `(() => {
         const select = document.querySelector('.movie-catalog [data-testid="movie-region-select"]');
-        if (!(select instanceof HTMLSelectElement) || !Array.from(select.options).some((option) => option.value === 'US')) return false;
+        if (!(select instanceof HTMLSelectElement)) return '';
+        const target = select.value === 'US' ? 'CA' : 'US';
+        if (!Array.from(select.options).some((option) => option.value === target)) return '';
         const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')?.set;
-        if (!setter) return false;
-        setter.call(select, 'US');
+        if (!setter) return '';
+        setter.call(select, target);
         select._valueTracker?.setValue('');
         select.dispatchEvent(new Event('change', { bubbles: true }));
-        return true;
+        return target;
       })()`,
     );
-    if (!selectedManualRegion) fail('Movies catalogue did not expose a working US region selector');
+    if (selectedManualRegion !== 'US' && selectedManualRegion !== 'CA') fail('Movies catalogue did not expose a working alternate country selector');
     await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
@@ -3496,23 +3498,24 @@ async function main() {
           const root = document.querySelector('.movie-catalog');
           const select = root?.querySelector('[data-testid="movie-region-select"]');
           const source = root?.querySelector('[data-testid="movie-region-source"]')?.textContent || '';
+          const expectedRegion = '${selectedManualRegion}';
           const saved = Object.keys(localStorage).some((key) =>
-            key.startsWith('nova_movie_region_v1:') && localStorage.getItem(key) === 'US');
+            key.startsWith('nova_movie_region_v1:') && localStorage.getItem(key) === expectedRegion);
           const requestedCount = performance.getEntriesByType('resource').filter((entry) => {
             try {
               const url = new URL(entry.name, location.href);
-              return url.pathname.endsWith('/api/movies/popular') && url.searchParams.get('region') === 'US';
+              return url.pathname.endsWith('/api/movies/popular') && url.searchParams.get('region') === expectedRegion;
             } catch { return false; }
           }).length;
-          return select instanceof HTMLSelectElement && select.value === 'US' &&
+          return select instanceof HTMLSelectElement && select.value === expectedRegion &&
             source.includes('Selected manually') && saved && requestedCount > ${Math.max(0, Number(previousUsRequests) || 0)};
         })()`,
       ),
-      'React state, per-account storage and a new TMDB request for manual US region',
+      'React state, per-account storage and a new TMDB request for an alternate manual region',
       10000,
       200,
     );
-    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movies-catalog-manual-region.png', 'Movies catalogue with persisted manual US region');
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movies-catalog-manual-region.png', `Movies catalogue with persisted manual ${selectedManualRegion} region`);
     await clickTestId('movie-catalog-back-button');
     await waitForVisibleTestId('chats-screen', 'Chats screen after standalone Movies catalogue', 15000);
     log(`Movie Catalog bot and standalone Movies screen flows pass on Android emulator: ${JSON.stringify(movieScreenState)}`);
