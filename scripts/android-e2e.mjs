@@ -639,6 +639,12 @@ async function main() {
   }
   log('camera and microphone runtime permissions granted');
 
+  const originalShowImeWithHardKeyboard = adbQuiet([
+    'shell', 'settings', 'get', 'secure', 'show_ime_with_hard_keyboard',
+  ]).trim();
+  adb(['shell', 'settings', 'put', 'secure', 'show_ime_with_hard_keyboard', '1']);
+  log('enabled software IME display over the emulator hardware keyboard');
+
   adb(['logcat', '-c']);
   adb(['shell', 'am', 'force-stop', PACKAGE]);
 
@@ -687,7 +693,6 @@ async function main() {
   log(`forwarding webview devtools socket for pid ${pid}`);
   adb(['forward', `tcp:${devtoolsPort}`, `localabstract:webview_devtools_remote_${pid}`]);
 
-  let originalShowImeWithHardKeyboard = null;
   try {
     // The first target a fresh WebView exposes is often the blank document it
     // is about to navigate away from; attaching to it fails with
@@ -2778,14 +2783,6 @@ async function main() {
     );
     const composerStatusBarFrame = composerStatusBarLine?.match(/frame=\[\d+,\d+\]\[\d+,(\d+)\]/);
     if (!composerStatusBarFrame) fail('Could not determine status-bar inset before tapping the native composer');
-    // The CI AVD exposes a hardware keyboard, which can leave the software
-    // IME input connection open while keeping its on-screen view hidden. Enable
-    // the software keyboard for this native viewport test and restore the
-    // device setting in finally so local attached devices are left unchanged.
-    originalShowImeWithHardKeyboard = adbQuiet([
-      'shell', 'settings', 'get', 'secure', 'show_ime_with_hard_keyboard',
-    ]).trim();
-    adb(['shell', 'settings', 'put', 'secure', 'show_ime_with_hard_keyboard', '1']);
     const composerScale = originalDisplay.density / 160;
     const composerTapX = Math.round(nativeComposerTarget.x * composerScale);
     const composerTapY = Math.round(nativeComposerTarget.y * composerScale) + Number(composerStatusBarFrame[1]);
