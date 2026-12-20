@@ -45,6 +45,61 @@ describe('TMDB movie API proxy', () => {
     expect(limitRequest('client-c').allowed).toBe(true);
   });
 
+  it('detects only the visitor country code and caches the lookup by an IP digest', async () => {
+    const geoFetchImpl = vi.fn(async (url) => {
+      expect(String(url)).toBe('https://ipwho.is/8.8.4.4?fields=success%2Ccountry_code');
+      return new Response(JSON.stringify({
+        success: true,
+        country_code: 'GE',
+        city: 'Tbilisi',
+        latitude: 41.7151,
+        longitude: 44.8271,
+      }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    });
+    const base = await startServer({
+      geoFetchImpl,
+      getClientIp: () => '8.8.4.4',
+    });
+
+    const firstResponse = await fetch(`${base}/region`);
+    const firstBody = await firstResponse.json();
+    const secondResponse = await fetch(`${base}/region`);
+    const secondBody = await secondResponse.json();
+
+    expect(firstResponse.status).toBe(200);
+    expect(firstBody).toEqual({ ok: true, data: { countryCode: 'GE', source: 'ip' } });
+    expect(secondBody).toEqual(firstBody);
+    expect(JSON.stringify(firstBody)).not.toContain('8.8.4.4');
+    expect(JSON.stringify(firstBody)).not.toContain('Tbilisi');
+    expect(geoFetchImpl).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not send private or local client addresses to the IP geolocation provider', async () => {
+    const geoFetchImpl = vi.fn();
+    const base = await startServer({
+      geoFetchImpl,
+      getClientIp: () => '127.0.0.1',
+    });
+
+    const response = await fetch(`${base}/region`);
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body).toEqual({ ok: false, error: 'REGION_LOOKUP_UNAVAILABLE' });
+    expect(geoFetchImpl).not.toHaveBeenCalled();
+  });
+
+  it('keeps the catalogue available when the external region provider fails', async () => {
+    const geoFetchImpl = vi.fn(async () => { throw new Error('upstream unavailable'); });
+    const base = await startServer({
+      geoFetchImpl,
+      getClientIp: () => '1.1.1.1',
+    });
+
+    const response = await fetch(`${base}/region`);
+    expect(await response.json()).toEqual({ ok: false, error: 'REGION_LOOKUP_UNAVAILABLE' });
+  });
+
   it('does not call TMDB or expose secrets when the token is missing', async () => {
     const fetchImpl = vi.fn();
     const base = await startServer({ token: '', fetchImpl });
