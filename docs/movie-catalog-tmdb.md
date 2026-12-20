@@ -27,7 +27,9 @@ The proxy validates query values, uses fixed upstream TMDB paths, times out requ
 
 ## Per-account catalogue country
 
-The `GET /region` route uses Express's trusted client IP (keep `TRUST_PROXY=1` behind the Northflank ingress), rejects private/local IPs, and calls IPWhois.io with the `success,country_code` field filter. The response to the app contains only a two-letter country code and source marker; it does not contain the visitor IP, city or coordinates.
+The `GET /region` route rejects private/local IPs and calls IPWhois.io with the `success,country_code` field filter. The response to the app contains only a two-letter country code and source marker; it does not contain the visitor IP, city or coordinates.
+
+For a service reached through Northflank public HTTP/S ingress, set `NORTHFLANK_PUBLIC_INGRESS=1`. Northflank overwrites `X-Envoy-External-Address` with the connecting client's IP; the proxy validates that value and uses it for both geolocation and the per-IP limiter. It does not parse `X-Forwarded-For` for this purpose, because that header can contain client-supplied entries. The Docker image sets `NORTHFLANK_PUBLIC_INGRESS=1` and `TRUST_PROXY=1` by default. In `.env` local development, keep `NORTHFLANK_PUBLIC_INGRESS=0`; leave it off for internal/VPC-only or non-Northflank deployments. If a CDN or another proxy sits in front of Northflank, the header identifies that proxy rather than the original visitor.
 
 The app lets each local app account override the estimated country manually and stores that country code in device storage. A user can switch back to automatic detection at any time. Automatic lookup failures are non-fatal and leave manual selection available.
 
@@ -37,7 +39,7 @@ The IPWhois.io free endpoint currently documents 1,000 requests/day, permits com
 
 1. Merge this server-only PR into the branch currently configured as the Northflank service source, then deploy the new revision. Restarting a container built from the old Relay-only image will not add the routes.
 2. Keep the existing Relay/P2P environment variables and persistent volume unchanged.
-3. Keep `TRUST_PROXY=1` for the Northflank public ingress (the Docker image sets this default). Northflank appends the connecting client IP to the right side of `X-Forwarded-For`; Express trusts exactly one ingress hop so the per-IP limiter sees the client address. For a direct host with no trusted reverse proxy, override it to `0`. Do not trust every forwarded hop.
+3. Keep `TRUST_PROXY=1` for the Northflank public ingress (the Docker image sets this default) so the rest of the Relay server resolves its trusted one-hop client address. Also keep `NORTHFLANK_PUBLIC_INGRESS=1` for this public Northflank service; the movie region route uses Northflank's overwritten `X-Envoy-External-Address` directly and ignores client-controlled `X-Forwarded-For`. For local or non-Northflank hosting, leave `NORTHFLANK_PUBLIC_INGRESS=0` and set `TRUST_PROXY=0` when no trusted reverse proxy is present.
 4. Check the proxy without exposing any secret:
 
    ```sh
