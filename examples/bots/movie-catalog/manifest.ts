@@ -19,6 +19,7 @@ export const movieCatalogBotManifest: BotManifest = {
     { command: 'watchlist', description: 'Show your saved movies' },
     { command: 'history', description: 'Show recently viewed movies' },
     { command: 'faq', description: 'Browse movie catalog help and FAQ' },
+    { command: 'about', description: 'Show movie data sources and attribution' },
     { command: 'help', description: 'Show help and commands' },
   ],
   requestedPermissions: ['read_messages', 'send_messages', 'inline_keyboard', 'media'],
