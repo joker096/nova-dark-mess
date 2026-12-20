@@ -194,7 +194,9 @@
     "fabMoveRight": "Move button right (right hand)",
     "folderEmpty": "No conversations in this folder",
     "folderEmptySubtitle": "Move a chat here or start a new conversation.",
-    "manageFolderChats": "Manage folder chats"
+    "manageFolderChats": "Manage folder chats",
+    "chatsTab": "Chats",
+    "callsTab": "Calls"
   },
   "schedule": {
     "title": "Publish time",
@@ -764,7 +766,16 @@
     "downloading": "Downloading {{name}}...",
     "downloaded": "Downloaded to camera roll",
     "linkCopied": "Link copied to clipboard",
-    "sharedToClipboard": "Shared to clipboard"
+    "sharedToClipboard": "Shared to clipboard",
+    "profile": "Profile",
+    "myProfile": "My profile",
+    "about": "About",
+    "aboutPlaceholder": "Tell a few words about yourself",
+    "statusAvailable": "Available",
+    "photosTitle": "Photos",
+    "saveProfile": "Save",
+    "profileSaved": "Profile updated",
+    "nicknameReadOnly": "Nickname is used as your sign-in handle"
   },
   "settings": {
     "biometricUnlock": "Fingerprint unlock",
@@ -1233,7 +1244,10 @@
     "phraseCheckPrompt": "Choose word #{{position}}",
     "phraseCheckWrong": "Wrong word. Check your written phrase and try again.",
     "backupReminder": "You haven't saved a backup yet. Without one, chats stored on this device can't be restored if the phone is lost.",
-    "backupNow": "Create backup"
+    "backupNow": "Create backup",
+    "nameBody": "This name is shown to your contacts. You can change it later in your profile.",
+    "novaId": "Nova ID",
+    "novaIdDesc": "Share this ID so a contact can find you. Never share your recovery phrase."
   },
   "ads": {
     "label": "Ad",
@@ -1560,5 +1574,25 @@
     "resetPin": "Reset PIN",
     "resetAccountWarning": "This will erase all local data on this device. Type DELETE to confirm.",
     "typeDeleteToConfirm": "Type DELETE to confirm"
+  },
+  "movies": {
+    "title": "Movies"
+  },
+  "calls": {
+    "title": "Call",
+    "missed": "Missed call",
+    "incoming": "Incoming call",
+    "outgoing": "Outgoing call",
+    "calling": "Calling...",
+    "speaker": "Speaker",
+    "mute": "Mute microphone",
+    "unmute": "Unmute microphone",
+    "newCall": "New call",
+    "pickContact": "Call",
+    "searchPlaceholder": "Search contacts",
+    "startGroup": "Start a group call"
+  },
+  "contacts": {
+    "import": "Import contacts (.vcf)"
   }
 }

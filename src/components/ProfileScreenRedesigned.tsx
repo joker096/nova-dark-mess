@@ -75,6 +75,7 @@ import { createHandle } from '../lib/crypto/handles';
 import { isPremium } from '../lib/premium';
 import { LazyMedia } from './LazyMedia';
 import { ProfileAudioCallOverlay } from './profile/ProfileAudioCallOverlay';
+import { ProfileEditScreen } from './profile/ProfileEditScreen';
 import { ProfileQrCodeModal } from './profile/ProfileQrCodeModal';
 import { createThumbnail } from '../lib/media/imageThumbnail';
 import { triggerHaptic } from '../lib/ui/appearance';
@@ -170,8 +171,8 @@ const SETTINGS_SECTIONS: SettingsSection[] = [
 
 export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }: ProfileScreenProps) {
   const { t } = useLanguage();
-  const isOwnProfile = profileId === CURRENT_USER.id;
   const { account, updateAccount } = useAccount();
+  const isOwnProfile = profileId === CURRENT_USER.id || (Boolean(account.id) && profileId === account.id);
 
   const emptyProfile: ContactProfile = {
     name: isOwnProfile ? account.displayName || t('common.you') : t('chat.newConversation'),
@@ -188,7 +189,7 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
   };
   const baseProfile =
     chatRepository.getProfile(profileId) ??
-    (import.meta.env.PROD ? emptyProfile : chatRepository.getProfile('katie') ?? emptyProfile);
+    (import.meta.env.PROD || isOwnProfile ? emptyProfile : chatRepository.getProfile('katie') ?? emptyProfile);
   const [contactOverride, setContactOverride] = useState<ContactOverride | null>(() =>
     isOwnProfile ? null : loadContactOverrides()[profileId] ?? null,
   );
@@ -368,6 +369,7 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
   const [nameDraft, setNameDraft] = useState('');
   const [fieldDraft, setFieldDraft] = useState('');
   const [showContactEdit, setShowContactEdit] = useState(false);
+  const [editingOwnProfile, setEditingOwnProfile] = useState(false);
   const [contactDraft, setContactDraft] = useState({ name: '', nickname: '', phone: '' });
   const [shareContactOpen, setShareContactOpen] = useState(false);
   const [showSafetyModal, setShowSafetyModal] = useState(false);
@@ -418,7 +420,8 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
-      if (showQrModal) setShowQrModal(false);
+      if (editingOwnProfile) setEditingOwnProfile(false);
+      else if (showQrModal) setShowQrModal(false);
       else if (showSafetyModal) setShowSafetyModal(false);
       else if (showDeviceLinkModal) {
         stopCameraScan();
@@ -433,7 +436,7 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [showQrModal, showSafetyModal, showDeviceLinkModal, showContactEdit, avatarLightboxOpen, selectedMediaIndex, showVideoCall, showCallModal, activeTab, settingsSearch, onBack]);
+  }, [editingOwnProfile, showQrModal, showSafetyModal, showDeviceLinkModal, showContactEdit, avatarLightboxOpen, selectedMediaIndex, showVideoCall, showCallModal, activeTab, settingsSearch, onBack]);
 
   // Scroll to top when tab changes
   useEffect(() => {
@@ -516,7 +519,7 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
             </div>
           )}
           {premium && (
-            <div className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-amber-400 flex items-center justify-center ring-2 ring-[var(--bg-app)] shadow-lg">
+            <div className="absolute -top-1 -left-1 w-7 h-7 rounded-full bg-amber-400 flex items-center justify-center ring-2 ring-[var(--bg-app)] shadow-lg">
               <Crown className="w-4 h-4 text-[var(--bg-app)]" />
             </div>
           )}
@@ -602,8 +605,13 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
           </div>
         )}
         <p className="text-sm text-[var(--text-secondary)] mt-1">{profile.status || t('common.offline')}</p>
+        {isOwnProfile && account.bio && (
+          <p className="mx-auto mt-1 max-w-[280px] text-[13px] leading-relaxed text-[var(--text-tertiary)]">
+            {account.bio}
+          </p>
+        )}
         {isOwnProfile && profile.nickname && (
-          <p className="text-xs text-[var(--text-tertiary)] mt-0.5">@{profile.nickname}</p>
+          <p className="text-xs text-[var(--text-tertiary)] mt-0.5">@{profile.nickname.replace(/^@+/, '')}</p>
         )}
       </div>
 
@@ -1052,6 +1060,33 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
     }
   };
 
+  if (isOwnProfile && editingOwnProfile) {
+    return (
+      <ProfileEditScreen
+        name={profile.name}
+        nickname={profile.nickname || ''}
+        status={profile.status || ''}
+        bio={account.bio || ''}
+        avatar={avatar}
+        photos={allMediaItems.filter((item) => item.type === 'image').map((item) => item.url)}
+        avatarMessage={avatarMessage}
+        onBack={() => setEditingOwnProfile(false)}
+        onChangeAvatar={handleAvatarFileChange}
+        onRemoveAvatar={handleRemoveAvatar}
+        onSave={(patch) => {
+          try {
+            updateAccount(patch);
+            triggerToast(t('profile.profileSaved', { defaultValue: 'Profile updated' }));
+          } catch (error) {
+            triggerToast(error instanceof Error ? error.message : t('profile.avatarSaveFailed', { defaultValue: 'Could not save the profile.' }));
+            return;
+          }
+          setEditingOwnProfile(false);
+        }}
+      />
+    );
+  }
+
   return (
     <div className="flex h-full w-full flex-col bg-[var(--bg-app)]">
       {/* Header */}
@@ -1065,7 +1100,20 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
           <ArrowLeft className="w-5 h-5" />
         </button>
         <h1 className="text-lg font-bold text-[var(--text-primary)] tracking-tight">{isOwnProfile ? t('profile.myProfile') : t('profile.profile')}</h1>
-        <div className="w-10" />
+        {isOwnProfile ? (
+          <button
+            type="button"
+            data-testid="profile-edit-open"
+            onClick={() => setEditingOwnProfile(true)}
+            title={t('profile.editProfile', { defaultValue: 'Edit profile' })}
+            aria-label={t('profile.editProfile', { defaultValue: 'Edit profile' })}
+            className="flex h-10 w-10 min-h-10 min-w-10 items-center justify-center rounded-full bg-[var(--bg-surface)] hover:bg-[var(--bg-hover)] border border-[var(--border)] text-[var(--text-secondary)] transition cursor-pointer active:scale-[0.96]"
+          >
+            <Edit2 className="h-5 w-5" />
+          </button>
+        ) : (
+          <div className="w-10" />
+        )}
       </header>
 
       {/* Content */}

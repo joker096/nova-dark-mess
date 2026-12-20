@@ -22,6 +22,7 @@ export const DoodleBackground: React.FC<DoodleBackgroundProps> = ({
 
   return (
     <div
+      data-wallpaper-root=""
       className={`absolute inset-0 pointer-events-none overflow-hidden select-none transition-colors duration-700 ${className}`}
       aria-hidden="true"
     >

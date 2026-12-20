@@ -38,6 +38,7 @@ import {
   EyeOff,
   Lock,
   CircleHelp,
+  ChevronRight,
 } from 'lucide-react';
 import { getAllDrafts, subscribeDraftChanges } from '../lib/messaging/drafts';
 import { readFabSide, saveFabSide, FAB_SIDE_EVENT, isFabSide, type FabSide, triggerHaptic } from '../lib/ui/appearance';
@@ -69,6 +70,7 @@ import { CHAT_READ_EVENT, loadReadChats, markChatRead } from '../lib/messaging/u
 import { NovaChannelGlyph, NovaChatGlyph, NovaMoviesGlyph, NovaProfileGlyph } from '../lib/ui/NovaTabIcons';
 import { PrimaryNavigation, type PrimaryNavItem } from './ChatsMobileNavigation';
 import { NewConversationModal } from './chats/NewConversationModal';
+import { CallsList } from './calls/CallsList';
 import { GettingStartedModal } from './GettingStartedModal';
 import { consumeGettingStartedGuide } from '../lib/gettingStarted';
 import { createOrGetDirectChat, deleteDirectChat, normalizeDirectFingerprint } from '../lib/chats/directChatsStore';
@@ -273,6 +275,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
   });
 
   const [activeFolderId, setActiveFolderId] = useState<string>('all');
+  const [listTab, setListTab] = useState<'chats' | 'calls'>('chats');
   const [archivedChatIds, setArchivedChatIds] = useState<Set<string>>(() => loadArchivedChatIds());
   const [pinnedChatIds, setPinnedChatIds] = useState<Set<string>>(() =>
     loadPinnedChatIds(chatRepository.listChats().filter((c) => c.isPinned).map((c) => c.id)),
@@ -1088,8 +1091,34 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
         </div>
       )}
 
+      {/* Chat / Call segmented switch from the UI Kit. */}
+      {!isSearching && (
+        <div className="nova-list-switch" role="tablist" aria-label={t('chats.title')}>
+          <button
+            type="button"
+            role="tab"
+            data-testid="chats-tab-chats"
+            aria-selected={listTab === 'chats'}
+            onClick={() => setListTab('chats')}
+          >
+            {t('chats.chatsTab', { defaultValue: 'Chats' })}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            data-testid="chats-tab-calls"
+            aria-selected={listTab === 'calls'}
+            onClick={() => setListTab('calls')}
+          >
+            {t('chats.callsTab', { defaultValue: 'Calls' })}
+          </button>
+        </div>
+      )}
+
       {/* CONDITIONAL BODY: SEARCH RESULTS OR NORMAL FOLDER/STORIES VIEW */}
-      {isSearching ? (
+      {listTab === 'calls' && !isSearching ? (
+        <CallsList />
+      ) : isSearching ? (
         /* SEARCH RESULTS VIEW */
         <div className="flex-1 overflow-y-auto px-5 pb-24 lg:pb-6 space-y-3">
           {/* Search Scope Filter Pills */}
@@ -1239,13 +1268,13 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                           {/* Avatar Slot */}
                           <div className="relative shrink-0">
                             {chat.isChannel ? (
-                              <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-[var(--nova-danger-gradient-from)] to-[var(--nova-accent-color)] flex items-center justify-center text-[var(--text-on-accent)] shadow-inner font-bold">
+                              <div className="nova-avatar-ring w-12 h-12 rounded-full bg-gradient-to-tr from-[var(--nova-danger-gradient-from)] to-[var(--nova-accent-color)] flex items-center justify-center text-[var(--text-on-accent)] shadow-inner font-bold">
                                 <svg className="w-6 h-6 fill-[var(--text-on-accent)]" viewBox="0 0 24 24">
                                   <path d="M12 2L10 7H14L12 2ZM7 6L9 9H5L7 6ZM17 6L15 9H19L17 6ZM11 11H13V19H15V22H9V19H11V11ZM4 11H7V15C7 16.5 8 17.5 9.5 17.8V15.5C8.8 15.2 8.5 14.5 8.5 13.8V11H4ZM20 11H17V15C17 16.5 16 17.5 14.5 17.8V15.5C15.2 15.2 15.5 14.5 15.5 13.8V11H20Z" />
                                 </svg>
                               </div>
                             ) : chat.groupAvatars ? (
-<div className="w-12 h-12 rounded-full bg-[var(--bg-surface-2)] relative overflow-hidden border border-[var(--border-strong)] flex items-center justify-center">
+<div className="nova-avatar-ring w-12 h-12 rounded-full bg-[var(--bg-surface-2)] relative overflow-hidden border border-[var(--border-strong)] flex items-center justify-center">
                                 <div className="absolute top-0.5 left-1 w-6 h-6 rounded-full overflow-hidden border border-[var(--border-strong)]">
                                   <LazyMedia src={chat.groupAvatars[0]} alt="" className="w-full h-full object-cover" />
                                 </div>
@@ -1257,7 +1286,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                                 </div>
                               </div>
                             ) : (
-<div className="w-12 h-12 rounded-full overflow-hidden border border-[var(--border-strong)] bg-[var(--bg-surface-2)] relative">
+<div className="nova-avatar-ring w-12 h-12 rounded-full overflow-hidden border border-[var(--border-strong)] bg-[var(--bg-surface-2)] relative">
                                 {chat.avatar ? (
                                   <LazyMedia
                                     src={chat.avatar}
@@ -1416,7 +1445,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                   className="w-[76px] h-[96px] shrink-0 flex flex-col items-center gap-1.5 group focus:outline-none active:scale-95 transition cursor-pointer"
                   aria-label={`Story from ${story.name}`}
                 >
-                  <span className="relative block w-[68px] h-[68px] rounded-full p-[2px] bg-gradient-to-br from-[#78c9ef] via-[#318bb9] to-[#d98246] shadow-[0_3px_14px_rgba(49,139,185,0.28)]">
+                  <span className="relative block w-[68px] h-[68px] rounded-full p-[2px] bg-gradient-to-br from-[#f4a135] via-[#e8942a] to-[#f4a135] shadow-[0_3px_14px_rgba(244,161,53,0.28)]">
                     <span className="relative block w-full h-full rounded-full overflow-hidden border-2 border-[var(--nova-canvas)] bg-[var(--nova-surface-high)]">
                       <LazyMedia
                         src={story.coverImage}
@@ -1867,7 +1896,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                             e.stopPropagation();
                             handleArchiveToggle(chat.id);
                           }}
-                          className="group flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full bg-transparent cursor-pointer sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
+                          className="nova-row-quick-action group flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full bg-transparent cursor-pointer sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
                           aria-label={
                             archivedChatIds.has(chat.id)
                               ? t('actions.unarchive', { defaultValue: 'Unarchive chat' })
@@ -1893,7 +1922,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                             e.stopPropagation();
                             handlePinToggle(chat.id);
                           }}
-                          className="group flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full bg-transparent cursor-pointer sm:h-7 sm:w-7 sm:min-h-0 sm:min-w-0"
+                          className="nova-row-quick-action group flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full bg-transparent cursor-pointer sm:h-7 sm:w-7 sm:min-h-0 sm:min-w-0"
                           aria-label={
                             pinnedChatIds.has(chat.id)
                               ? t('common.unpin', { defaultValue: 'Unpin' })
@@ -1908,6 +1937,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                           <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] transition group-hover:bg-[var(--nova-overlay-medium)] group-hover:text-[var(--nova-text-primary)]"><Pin className={`w-3 h-3 ${pinnedChatIds.has(chat.id) ? 'fill-[var(--nova-accent-color,#318bb9)]' : ''}`} /></span>
                         </button>
                       </div>
+                      <ChevronRight className="nova-row-chevron h-5 w-5 shrink-0 text-[var(--text-tertiary)]" aria-hidden="true" />
                     </div>
 
                     {/* Pending join requests: an admin can decide without
@@ -1955,7 +1985,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
 
 {/* Floating Action Button (FAB) in the thumb zone for One-Handed Operation.
           The side follows the user's choice so a left-handed thumb reaches it. */}
-        {categoryChats.length > 0 && (
+        {listTab !== 'calls' && categoryChats.length > 0 && (
           <div
             className={`fixed safe-bottom-fab z-35 lg:hidden flex flex-col pointer-events-auto ${
               fabSide === 'right' ? 'right-4 items-end' : 'left-4 items-start'

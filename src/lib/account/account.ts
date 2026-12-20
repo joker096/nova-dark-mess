@@ -11,6 +11,8 @@ export interface AccountProfile {
   phone: string;
   avatar: string;
   status: string;
+  /** Short "about me" line shown on the profile card. */
+  bio?: string;
   createdAt: number;
 }
 

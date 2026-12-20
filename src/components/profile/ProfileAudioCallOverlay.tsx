@@ -1,7 +1,8 @@
-import React from 'react';
-import { Phone } from 'lucide-react';
+import React, { useState } from 'react';
+import { Mic, MicOff, Phone, Volume2, VolumeX } from 'lucide-react';
 import { LazyMedia } from '../LazyMedia';
 import { useFocusTrap } from '../../lib/ui/useFocusTrap';
+import i18n from '../../i18n';
 
 interface ProfileAudioCallOverlayProps {
   isOpen: boolean;
@@ -11,7 +12,11 @@ interface ProfileAudioCallOverlayProps {
   onEndCall: () => void;
 }
 
-/** Presentation-only audio call overlay used from a contact profile. */
+/**
+ * Full-screen audio call overlay from the Messenger UI Kit: blurred contact
+ * photo behind a centred avatar, name, status and three round controls
+ * (speaker, end call, microphone).
+ */
 export const ProfileAudioCallOverlay: React.FC<ProfileAudioCallOverlayProps> = ({
   isOpen,
   contactName,
@@ -19,7 +24,10 @@ export const ProfileAudioCallOverlay: React.FC<ProfileAudioCallOverlayProps> = (
   closeLabel,
   onEndCall,
 }) => {
+  const t = i18n.t.bind(i18n);
   const dialogRef = useFocusTrap<HTMLDivElement>(isOpen);
+  const [speakerOn, setSpeakerOn] = useState(true);
+  const [micOn, setMicOn] = useState(true);
 
   if (!isOpen) return null;
 
@@ -30,25 +38,76 @@ export const ProfileAudioCallOverlay: React.FC<ProfileAudioCallOverlayProps> = (
       aria-modal="true"
       aria-labelledby="profile-audio-call-title"
       tabIndex={-1}
-      className="fixed inset-0 z-50 bg-[var(--nova-canvas)]/95 backdrop-blur-xl flex flex-col items-center justify-between py-16 px-6 animate-in fade-in"
+      className="nova-call-overlay fixed inset-0 z-50 flex flex-col items-center justify-between overflow-hidden px-6 py-14 animate-in fade-in"
     >
-      <div className="flex flex-col items-center space-y-3 mt-8">
-        <div className="w-28 h-28 rounded-full overflow-hidden border-2 border-[var(--nova-accent-color)] shadow-2xl p-1 animate-pulse">
-          <LazyMedia src={avatar} alt="" className="w-full h-full rounded-full object-cover" eager />
+      {/* Blurred contact photo as the backdrop, as in the kit. */}
+      {avatar && (
+        <img
+          src={avatar}
+          alt=""
+          aria-hidden="true"
+          className="nova-call-backdrop pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover blur-2xl"
+        />
+      )}
+      <div className="nova-call-scrim pointer-events-none absolute inset-0" />
+
+      <div className="relative z-10 mt-6 flex flex-col items-center gap-3">
+        <div className="h-36 w-36 overflow-hidden rounded-full border-2 border-[var(--nova-accent-color)]/70 shadow-2xl">
+          {avatar ? (
+            <LazyMedia src={avatar} alt="" className="h-full w-full rounded-full object-cover" eager />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center rounded-full bg-[var(--nova-surface-high)] text-3xl font-bold text-[var(--text-primary)]">
+              {contactName.slice(0, 1).toUpperCase()}
+            </div>
+          )}
         </div>
-        <h2 id="profile-audio-call-title" className="text-2xl font-bold text-[var(--nova-text-primary)] tracking-tight">{contactName}</h2>
-        <p className="text-sm text-[var(--nova-accent-color)] font-medium">Calling...</p>
+        <h2 id="profile-audio-call-title" className="nova-call-name text-2xl font-bold tracking-tight">
+          {contactName}
+        </h2>
+        <p className="nova-call-status text-sm font-medium">
+          {t('calls.calling', { defaultValue: 'Calling...' })}
+        </p>
       </div>
 
-      <div className="flex items-center gap-6 mb-8">
+      <div className="relative z-10 mb-6 flex items-center justify-center gap-7">
+        <button
+          type="button"
+          onClick={() => setSpeakerOn((prev) => !prev)}
+          aria-pressed={speakerOn}
+          aria-label={t('calls.speaker', { defaultValue: 'Speaker' })}
+          title={t('calls.speaker', { defaultValue: 'Speaker' })}
+          className={`nova-call-control flex h-14 w-14 items-center justify-center rounded-full transition active:scale-95 cursor-pointer ${
+            speakerOn ? 'is-on' : ''
+          }`}
+        >
+          {speakerOn ? <Volume2 className="h-6 w-6" /> : <VolumeX className="h-6 w-6" />}
+        </button>
+
         <button
           type="button"
           onClick={onEndCall}
-          className="w-16 h-16 rounded-full bg-red-600 hover:bg-red-700 text-[var(--nova-text-primary)] flex items-center justify-center shadow-xl shadow-red-900/40 active:scale-95 transition cursor-pointer"
+          className="nova-call-end flex h-16 w-16 items-center justify-center rounded-full text-white shadow-xl transition active:scale-95 cursor-pointer"
           title={closeLabel}
           aria-label={closeLabel}
         >
-          <Phone className="w-6 h-6 rotate-[135deg]" />
+          <Phone className="h-6 w-6 rotate-[135deg]" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setMicOn((prev) => !prev)}
+          aria-pressed={micOn}
+          aria-label={t(micOn ? 'calls.mute' : 'calls.unmute', {
+            defaultValue: micOn ? 'Mute microphone' : 'Unmute microphone',
+          })}
+          title={t(micOn ? 'calls.mute' : 'calls.unmute', {
+            defaultValue: micOn ? 'Mute microphone' : 'Unmute microphone',
+          })}
+          className={`nova-call-control flex h-14 w-14 items-center justify-center rounded-full transition active:scale-95 cursor-pointer ${
+            micOn ? 'is-on' : ''
+          }`}
+        >
+          {micOn ? <Mic className="h-6 w-6" /> : <MicOff className="h-6 w-6" />}
         </button>
       </div>
     </div>

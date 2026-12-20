@@ -49,13 +49,15 @@ export function saveFabSide(side: FabSide): void {
  * JavaScript only selects the preset so inline styles cannot override it.
  */
 export const ACCENT_COLORS: Record<'default' | 'sapphire' | 'amethyst' | 'emerald', string> = {
-  default: '#A81B33',
+  default: '#f4a135',
   sapphire: '#2C5EA8',
   amethyst: '#7A4BB8',
   emerald: '#1E825E',
 };
 
 const ACCENT_PRESET_BY_COLOR: Record<string, keyof typeof ACCENT_COLORS> = {
+  '#f4a135': 'default',
+  '#f15223': 'default',
   '#a81b33': 'default',
   '#93162b': 'default',
   '#ad1d35': 'default',
@@ -214,7 +216,7 @@ export function applyAppTheme(theme: AppTheme): void {
   root.setAttribute('data-theme', effectiveTheme);
   root.style.colorScheme = effectiveTheme;
   const themeColorMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-  themeColorMeta?.setAttribute('content', effectiveTheme === 'light' ? '#F3EEE8' : '#090708');
+  themeColorMeta?.setAttribute('content', effectiveTheme === 'light' ? '#fafafa' : '#3f3f3f');
   body.className =
     'antialiased selection:bg-[var(--nova-accent-color)]/30 selection:text-[var(--fixed-white-100)]';
   body.style.backgroundColor = 'var(--nova-canvas)';

@@ -592,8 +592,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                 type="button"
                 aria-label={isVideoCallOpen && callMode === 'video' ? 'View video call' : `Start video call with ${profile.name}`}
                 onClick={handleStartVideoCall}
-                className={`h-11 w-11 rounded-full border transition cursor-pointer active:scale-95 flex items-center justify-center ${
-                  isVideoCallOpen && callMode === 'video'
+                                className={`max-[400px]:hidden h-11 w-11 rounded-full border transition cursor-pointer active:scale-95 flex items-center justify-center ${
+                    isVideoCallOpen && callMode === 'video'
                     ? 'bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] border-[var(--nova-accent-color,#881337)] shadow-md shadow-[var(--nova-accent-color,#881337)]/30 animate-pulse'
                     : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#881337)]/20 border-[var(--nova-border-subtle)] hover:border-[var(--nova-accent-color,#881337)]/40 text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color,#881337)]'
                 }`}
@@ -645,7 +645,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               <button
                 onClick={() => setIsSearchOpen(true)}
                 data-testid="chat-search-open"
-                className="h-11 w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#881337)]/20 border border-[var(--nova-border-subtle)] hover:border-[var(--nova-accent-color,#881337)]/40 text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color,#881337)] flex items-center justify-center transition cursor-pointer active:scale-95"
+                className="max-sm:hidden h-11 w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#881337)]/20 border border-[var(--nova-border-subtle)] hover:border-[var(--nova-accent-color,#881337)]/40 text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color,#881337)] flex items-center justify-center transition cursor-pointer active:scale-95"
                 title={t('common.search')}
                 aria-label={t('common.search')}
               >
@@ -656,7 +656,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               {pinnedMessages.length > 0 && (
                 <button
                   onClick={() => setIsPinnedCarouselOpen((prev) => !prev)}
-                  className={`relative h-11 w-11 rounded-full flex items-center justify-center transition cursor-pointer active:scale-95 ${
+                  className={`max-sm:hidden relative h-11 w-11 rounded-full flex items-center justify-center transition cursor-pointer active:scale-95 ${
                     isPinnedCarouselOpen
                       ? 'bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] shadow-md shadow-[var(--nova-accent-color,#881337)]/30'
                       : 'bg-[var(--nova-accent-color,#881337)]/20 border border-[var(--nova-accent-color,#881337)]/50 text-[var(--nova-accent-color,#881337)] hover:bg-[var(--nova-accent-color,#881337)]/30'

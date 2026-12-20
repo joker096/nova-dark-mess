@@ -58,15 +58,15 @@ export const NovaSearchField = forwardRef<HTMLInputElement, NovaSearchFieldProps
 
     return (
       <div
-        className={`relative flex h-12 min-h-12 min-w-0 items-center rounded-[15px] border border-transparent bg-[linear-gradient(var(--bg-surface),var(--bg-surface))_padding-box,linear-gradient(115deg,var(--nova-accent-gradient-from),var(--nova-accent-color)_58%,var(--nova-accent-gradient-to))_border-box] shadow-[0_2px_10px_rgba(16,34,39,0.06)] transition-[box-shadow,filter] duration-200 motion-reduce:transition-none ${
+        className={`relative flex h-12 min-h-12 min-w-0 items-center rounded-full border border-transparent bg-[var(--nova-surface-high)] transition-[box-shadow,background-color] duration-200 motion-reduce:transition-none ${
           isDisabled
             ? 'opacity-55'
             : isFocused
-              ? 'shadow-[0_0_0_3px_color-mix(in_srgb,var(--nova-accent-color)_13%,transparent),0_8px_22px_rgba(16,34,39,0.10)]'
-              : 'hover:brightness-[1.015]'
+              ? 'shadow-[0_0_0_2px_color-mix(in_srgb,var(--nova-accent-color)_45%,transparent)]'
+              : ''
         } ${className ?? ''}`}
       >
-        <span className="pointer-events-none absolute left-2 flex h-9 w-9 items-center justify-center text-[var(--nova-accent-color)]" aria-hidden="true">
+        <span className="pointer-events-none absolute left-3 flex h-9 w-9 items-center justify-center text-[var(--nova-text-secondary)]" aria-hidden="true">
           <Search className="h-[18px] w-[18px]" strokeWidth={1.8} />
         </span>
 

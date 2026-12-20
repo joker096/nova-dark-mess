@@ -4,7 +4,7 @@ import { useWheelScroll } from '../lib/ui/useWheelScroll';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import {
   ArrowLeft,
-  Paperclip,
+  Plus,
   Send,
   Check,
   CheckCheck,
@@ -5541,8 +5541,9 @@ const longPressTimerRef = useRef<number | null>(null);
                 : 'bg-[var(--nova-surface-raised)]/95 hover:bg-[var(--nova-surface-high)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
             }`}
             title={t('common.attach')}
+            aria-label={t('common.attach')}
           >
-            <Paperclip className="w-4 h-4" />
+            <Plus className="w-5 h-5 stroke-[2.5]" />
           </button>
 
           {/* Formatting buttons stay on desktop; on phones they pushed the

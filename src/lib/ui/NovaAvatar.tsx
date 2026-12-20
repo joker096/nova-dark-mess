@@ -87,7 +87,7 @@ export const NovaAvatar = forwardRef<HTMLDivElement, NovaAvatarProps>(
       <div
         ref={ref}
         data-testid="avatar-wrapper"
-        className={`relative inline-flex shrink-0 ${className ?? ''}`}
+        className={`nova-avatar-ring relative inline-flex shrink-0 ${className ?? ''}`}
         style={{
           ...(style as React.CSSProperties),
           width: sizePx,
