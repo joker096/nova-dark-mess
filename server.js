@@ -903,6 +903,106 @@ app.get('/api/premium/status', (req, res) => {
   res.json({ ok: true, expiresAt: v.payload.exp, plan: v.payload.p });
 });
 
+// Movie discovery metadata proxy. TMDB credentials stay server-side; no user token or
+// search history is persisted. Free developer API use requires attribution.
+const TMDB_READ_TOKEN = process.env.TMDB_API_READ_ACCESS_TOKEN || '';
+const tmdbLimiter = createRateLimiter({ max: 60, windowMs: 60_000 });
+const tmdbCache = new Map();
+const TMDB_CACHE_TTL_MS = 5 * 60_000;
+const TMDB_CATEGORIES = new Set(['trending', 'popular', 'top_rated', 'upcoming']);
+
+function tmdbLanguage(value) {
+  return typeof value === 'string' && /^[a-z]{2}(?:-[A-Z]{2})?$/.test(value) ? value : 'en-US';
+}
+function tmdbPage(value) {
+  const parsed = Number.parseInt(String(value || '1'), 10);
+  return Number.isFinite(parsed) ? Math.min(500, Math.max(1, parsed)) : 1;
+}
+async function tmdbRequest(pathname, params) {
+  const url = new URL(`https://api.themoviedb.org/3${pathname}`);
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== null && value !== '') url.searchParams.set(key, String(value));
+  }
+  const cacheKey = url.toString();
+  const cached = tmdbCache.get(cacheKey);
+  if (cached && Date.now() - cached.at < TMDB_CACHE_TTL_MS) return cached.data;
+  const response = await fetch(url, {
+    headers: { Authorization: `Bearer ${TMDB_READ_TOKEN}`, Accept: 'application/json' },
+    signal: AbortSignal.timeout(9_000),
+  });
+  if (!response.ok) {
+    const error = new Error(`TMDB upstream returned ${response.status}`);
+    error.status = response.status;
+    throw error;
+  }
+  const data = await response.json();
+  tmdbCache.set(cacheKey, { at: Date.now(), data });
+  if (tmdbCache.size > 250) {
+    const oldest = tmdbCache.keys().next().value;
+    if (oldest) tmdbCache.delete(oldest);
+  }
+  return data;
+}
+
+app.get('/api/movies/genres', async (req, res) => {
+  if (!tmdbLimiter(`movies:${req.ip || 'unknown'}`)) return res.status(429).json({ ok: false, error: 'RATE_LIMITED' });
+  if (!TMDB_READ_TOKEN) return res.status(503).json({ ok: false, error: 'MOVIE_CATALOG_NOT_CONFIGURED' });
+  try {
+    const data = await tmdbRequest('/genre/movie/list', { language: tmdbLanguage(req.query.language) });
+    return res.json({ genres: Array.isArray(data.genres) ? data.genres : [] });
+  } catch {
+    return res.status(502).json({ ok: false, error: 'MOVIE_CATALOG_UPSTREAM_UNAVAILABLE' });
+  }
+});
+
+app.get('/api/movies', async (req, res) => {
+  if (!tmdbLimiter(`movies:${req.ip || 'unknown'}`)) return res.status(429).json({ ok: false, error: 'RATE_LIMITED' });
+  const category = String(req.query.category || 'trending');
+  const query = typeof req.query.query === 'string' ? req.query.query.trim().slice(0, 100) : '';
+  if (!TMDB_CATEGORIES.has(category)) return res.status(400).json({ ok: false, error: 'INVALID_CATEGORY' });
+  if (req.query.query !== undefined && (!query || query.length < 2)) return res.status(400).json({ ok: false, error: 'INVALID_QUERY' });
+  if (!TMDB_READ_TOKEN) return res.status(503).json({ ok: false, error: 'MOVIE_CATALOG_NOT_CONFIGURED' });
+  const language = tmdbLanguage(req.query.language);
+  const page = tmdbPage(req.query.page);
+  const endpoint = query ? '/search/movie' : category === 'trending' ? '/trending/movie/week' : `/movie/${category}`;
+  try {
+    const data = await tmdbRequest(endpoint, {
+      language,
+      page,
+      query,
+      include_adult: 'false',
+      region: 'GE',
+    });
+    const results = Array.isArray(data.results) ? data.results : [];
+    return res.json({
+      page: data.page || page,
+      totalPages: Math.min(500, data.total_pages || 1),
+      totalResults: data.total_results || results.length,
+      results,
+    });
+  } catch (error) {
+    const status = error?.status === 429 ? 503 : 502;
+    return res.status(status).json({ ok: false, error: 'MOVIE_CATALOG_UPSTREAM_UNAVAILABLE' });
+  }
+});
+
+app.get('/api/movies/:id', async (req, res) => {
+  if (!tmdbLimiter(`movies:${req.ip || 'unknown'}`)) return res.status(429).json({ ok: false, error: 'RATE_LIMITED' });
+  const id = Number.parseInt(req.params.id, 10);
+  if (!Number.isSafeInteger(id) || id < 1) return res.status(400).json({ ok: false, error: 'INVALID_MOVIE_ID' });
+  if (!TMDB_READ_TOKEN) return res.status(503).json({ ok: false, error: 'MOVIE_CATALOG_NOT_CONFIGURED' });
+  try {
+    const data = await tmdbRequest(`/movie/${id}`, {
+      language: tmdbLanguage(req.query.language),
+      append_to_response: 'credits',
+    });
+    return res.json(data);
+  } catch (error) {
+    const status = error?.status === 404 ? 404 : error?.status === 429 ? 503 : 502;
+    return res.status(status).json({ ok: false, error: status === 404 ? 'MOVIE_NOT_FOUND' : 'MOVIE_CATALOG_UPSTREAM_UNAVAILABLE' });
+  }
+});
+
 // ───────────────────────────────────────────────────────────────────────────
 // Health + admin
 // ───────────────────────────────────────────────────────────────────────────
