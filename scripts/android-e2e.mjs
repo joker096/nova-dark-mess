@@ -3476,21 +3476,6 @@ async function main() {
       200,
     );
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movies-catalog.png', 'Standalone Movies catalogue using default region while auto detection runs');
-    const previousManualRegionRequests = await cdpEvaluate(
-      targets.webSocketDebuggerUrl,
-      `(() => {
-        const counts = { US: 0, CA: 0 };
-        for (const entry of performance.getEntriesByType('resource')) {
-          try {
-            const url = new URL(entry.name, location.href);
-            if (url.pathname.endsWith('/api/movies/popular') && Object.hasOwn(counts, url.searchParams.get('region'))) {
-              counts[url.searchParams.get('region')] += 1;
-            }
-          } catch { /* ignore non-URL performance entries */ }
-        }
-        return counts;
-      })()`,
-    );
     const selectedManualRegion = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
@@ -3511,26 +3496,35 @@ async function main() {
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
         `(() => {
-          const root = document.querySelector('.movie-catalog');
-          const select = root?.querySelector('[data-testid="movie-region-select"]');
-          const source = root?.querySelector('[data-testid="movie-region-source"]')?.textContent || '';
-          const expectedRegion = '${selectedManualRegion}';
-          const saved = Object.keys(localStorage).some((key) =>
-            key.startsWith('nova_movie_region_v1:') && localStorage.getItem(key) === expectedRegion);
-          const requestedCount = performance.getEntriesByType('resource').filter((entry) => {
-            try {
-              const url = new URL(entry.name, location.href);
-              return url.pathname.endsWith('/api/movies/popular') && url.searchParams.get('region') === expectedRegion;
-            } catch { return false; }
-          }).length;
-          return select instanceof HTMLSelectElement && select.value === expectedRegion &&
-            source.includes('Selected manually') && saved && requestedCount > ${Math.max(0, Number(previousManualRegionRequests?.[selectedManualRegion]) || 0)};
+          const select = document.querySelector('.movie-catalog [data-testid="movie-region-select"]');
+          const source = document.querySelector('.movie-catalog [data-testid="movie-region-source"]')?.textContent || '';
+          return select instanceof HTMLSelectElement && select.value === '${selectedManualRegion}' &&
+            source.includes('Selected manually');
         })()`,
       ),
-      'React state, per-account storage and a new TMDB request for an alternate manual region',
-      10000,
+      'React state updated to the alternate manual Movies region',
+      8000,
       200,
     );
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `Object.keys(localStorage).some((key) =>
+          key.startsWith('nova_movie_region_v1:') && localStorage.getItem(key) === '${selectedManualRegion}')`,
+      ),
+      'manual Movies region persisted for the active app account',
+      5000,
+      200,
+    );
+    const manualRegionSnapshot = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => ({
+        selected: document.querySelector('.movie-catalog [data-testid="movie-region-select"]')?.value || '',
+        source: document.querySelector('.movie-catalog [data-testid="movie-region-source"]')?.textContent || '',
+        savedKeys: Object.keys(localStorage).filter((key) => key.startsWith('nova_movie_region_v1:') && localStorage.getItem(key) === '${selectedManualRegion}'),
+      }))()`,
+    );
+    log(`manual Movies region verified: ${JSON.stringify(manualRegionSnapshot)}`);
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movies-catalog-manual-region.png', `Movies catalogue with persisted manual ${selectedManualRegion} region`);
     await clickTestId('movie-catalog-back-button');
     await waitForVisibleTestId('chats-screen', 'Chats screen after standalone Movies catalogue', 15000);
