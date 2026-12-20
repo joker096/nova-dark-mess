@@ -298,6 +298,8 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region }: M
     }
 
     let active = true;
+    setDetails(null);
+    setWatchProviders(null);
     setDetailsLoading(true);
     setDetailsError(false);
     Promise.allSettled([
