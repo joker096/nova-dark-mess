@@ -494,6 +494,8 @@ function attributionLine(): string {
   return 'This product uses the TMDB API but is not endorsed or certified by TMDB.';
 }
 
+const TMDB_APPROVED_LOGO_URL = 'https://www.themoviedb.org/assets/v4/logos/v2/blue_long_2-9665a76b1ae401a510ec1e0ca40ddcb3b0cfe45f1d51b77a308fea0845885648.svg';
+
 // ──────────────────────────────────────────────────────────────────────────────
 // Helpers
 // ──────────────────────────────────────────────────────────────────────────────
@@ -1508,7 +1510,10 @@ const movieCatalogBot: BotModule = {
         if (cmd === 'about') {
           await ctx.sendMessage(chatId,
             `🎬 <b>Movie Catalog</b>\n\nMovie titles, descriptions, posters, ratings and provider availability are supplied by TMDB. Availability is territory-dependent and can change. Lampa.mx is an external catalogue link; Nova does not host or guarantee streams.\n\n${attributionLine()}\n\n<a href="https://www.themoviedb.org/">The Movie Database (TMDB)</a>`,
-            { keyboard: [[{ text: t('main_menu', lang), callback_data: 'main_menu' }]] }
+            {
+              photo: TMDB_APPROVED_LOGO_URL,
+              keyboard: [[{ text: t('main_menu', lang), callback_data: 'main_menu' }]],
+            }
           );
           return;
         }
