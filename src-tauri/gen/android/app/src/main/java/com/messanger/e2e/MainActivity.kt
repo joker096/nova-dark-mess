@@ -171,14 +171,21 @@ class MainActivity : TauriActivity() {
       val safeAreaTypes =
         WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
       val safeAreas = insets.getInsets(safeAreaTypes)
+      val imeType = WindowInsetsCompat.Type.ime()
+      val imeInsets = insets.getInsets(imeType)
+      // Edge-to-edge on Android 15+ requires the app to apply IME insets to its
+      // content container. This shrinks the WebView bounds with the keyboard.
       view.setPadding(
         safeAreas.left,
         safeAreas.top,
         safeAreas.right,
-        safeAreas.bottom,
+        maxOf(safeAreas.bottom, imeInsets.bottom),
       )
+      // The container owns these insets; zero them before WebView dispatch to
+      // avoid applying the same safe-area or keyboard padding a second time.
       WindowInsetsCompat.Builder(insets)
         .setInsets(safeAreaTypes, Insets.NONE)
+        .setInsets(imeType, Insets.NONE)
         .build()
     }
     content.requestApplyInsets()
