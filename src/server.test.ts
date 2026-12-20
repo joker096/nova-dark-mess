@@ -13,7 +13,7 @@ process.env.PAYMENTO_VERIFY_URL = 'https://paymento.test/v1/payment/verify';
 process.env.PAYMENTO_API_KEY = 'test';
 process.env.PREMIUM_PURCHASES_ENABLED = 'true';
 process.env.TMDB_API_READ_ACCESS_TOKEN = '';
-process.env.ADMIN_TOKEN = '';process.env.ADMIN_TOKEN = '';
+process.env.ADMIN_TOKEN = '';
 
 import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from 'vitest';
 import http from 'node:http';

@@ -153,10 +153,18 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
     finally { setDetailLoading(false); }
   };
 
-  const shareMovie = (movie: Movie) => {
-    const text = `🎬 ${movie.title} (${movie.year || '—'}) · ★ ${movie.rating.toFixed(1)}\n${movie.description}\nhttps://www.themoviedb.org/movie/${movie.id}`;
-    onSendToChat?.(text, movie);
-    triggerHaptic('success');
+  const shareMovie = async (movie: Movie) => {
+    const url = `https://www.themoviedb.org/movie/${movie.id}`;
+    const text = `🎬 ${movie.title} (${movie.year || '—'}) · ★ ${movie.rating.toFixed(1)}\\n${movie.description}`;
+    try {
+      if (onSendToChat) onSendToChat(text + `\\n${url}`, movie);
+      else if (typeof navigator.share === 'function') await navigator.share({ title: movie.title, text, url });
+      else if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text + `\\n${url}`);
+      else throw new Error('SHARE_UNAVAILABLE');
+      triggerHaptic('success');
+    } catch {
+      triggerHaptic('error');
+    }
   };
 
   const categories: Array<{ id: Category; label: string }> = [
@@ -245,7 +253,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
             {detailLoading && <p className="mt-3 flex items-center gap-2 text-xs text-[var(--nova-text-muted)]"><LoaderCircle size={14} className="animate-spin"/>{labels.loading}</p>}
             <div className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-3">
               <button type="button" onClick={() => toggleWatchlist(selected)} className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[var(--nova-border)] bg-[var(--nova-surface-elevated)] text-xs font-semibold">{watchlist.includes(selected.id) ? <Check size={15}/> : <Bookmark size={15}/ >}{watchlist.includes(selected.id) ? labels.saved : labels.save}</button>
-              <button type="button" onClick={() => shareMovie(selected)} className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[var(--nova-border)] bg-[var(--nova-surface-elevated)] text-xs font-semibold"><Send size={15}/>{labels.send}</button>
+              <button type="button" onClick={() => void shareMovie(selected)} className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[var(--nova-border)] bg-[var(--nova-surface-elevated)] text-xs font-semibold"><Send size={15}/>{labels.send}</button>
               <a href="https://lampa.mx" target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[var(--nova-accent)] text-xs font-bold text-white"><ExternalLink size={15}/>{labels.watch}</a>
             </div>
             <p className="mt-3 text-[10px] text-[var(--nova-text-muted)]">{ru ? 'Открывается внешний каталог Lampa. Доступность фильмов и условия просмотра определяются самим сервисом.' : 'Opens the external Lampa catalogue. Availability and viewing terms are determined by that service.'}</p>
