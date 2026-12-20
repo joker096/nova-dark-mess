@@ -23,7 +23,7 @@ vi.mock('../context/LanguageContext', () => ({
 }));
 
 const TEST_ID = 'nova_pk_0123456789abcdef';
-const TEST_INVITE = 'https://nova.app/invite?fp=nova_pk_0123456789abcdef';
+const TEST_INVITE = 'nova://invite?fp=nova_pk_0123456789abcdef';
 
 const renderModal = (overrides: { onClose?: () => void; onShared?: (id: string) => void } = {}) =>
   render(

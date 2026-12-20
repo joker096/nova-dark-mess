@@ -135,7 +135,7 @@ export function parseDeepLink(input: string): DeepLinkTarget | null {
       parsed.hostname === TRANSITIONAL_APP_WEB_HOST ||
       parsed.hostname === `www.${DEFAULT_APP_WEB_HOST}`)
   ) {
-    if (parsed.pathname.replace(/\\/+$/, '') === '/invite') {
+    if (parsed.pathname === '/invite' || parsed.pathname === '/invite/') {
       const fingerprint = parsed.searchParams.get('fp')?.trim() ?? '';
       return DIRECT_FINGERPRINT_PATTERN.test(fingerprint)
         ? { type: 'direct-invite', fingerprint: fingerprint.toLowerCase() }

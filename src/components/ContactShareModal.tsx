@@ -17,7 +17,6 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
   isOpen,
   onClose,
   contactId,
-  contactName,
   onShared,
 }) => {
   const { t } = useLanguage();
@@ -26,7 +25,7 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
 
   const canonicalContactId = /^nova_pk_[0-9a-f]{16}$/i.test(contactId) ? contactId.toLowerCase() : null;
   const inviteUrl = canonicalContactId
-    ? createInviteUrl({ fingerprint: canonicalContactId }, true)
+    ? createInviteUrl({ fingerprint: canonicalContactId })
     : null;
 
   const shareInvite = async () => {
@@ -37,7 +36,6 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
         try {
           await navigator.share({
             title: t('contact.shareTitle', 'Share contact'),
-            text: contactName,
             url: inviteUrl,
           });
           onShared?.(canonicalContactId);

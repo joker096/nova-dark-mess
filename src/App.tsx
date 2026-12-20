@@ -907,7 +907,7 @@ export default function App() {
   useEffect(() => {
     const applyDeepLink = () => {
       const hash = window.location.hash;
-      const locationKey = window.location.pathname + hash;
+      const locationKey = window.location.pathname + window.location.search + hash;
       // `/c/<token>#<key>` handoff links carry the key in the fragment only.
       const pathMatch = /^\/c\/([A-Za-z0-9_-]{16,256})/.exec(window.location.pathname);
       const target =
