@@ -427,7 +427,8 @@ function sanitizeStreamSources(sources: StreamSource[]): StreamSource[] {
 // ──────────────────────────────────────────────────────────────────────────────
 
 function getRandomMovie(): Movie {
-  return MOVIES[Math.floor(Math.random() * MOVIES.length)];
+  const pool = [...MOVIES, ...LIVE_MOVIES.values()];
+  return pool[Math.floor(Math.random() * pool.length)];
 }
 
 function searchMovies(query: string): Movie[] {
@@ -1232,7 +1233,7 @@ function createTranslatedWatchlistKeyboard(watchlist: string[], lang: string): a
   }
   const keyboard: any[][] = [];
   watchlist.slice(0, 10).forEach(id => {
-    const movie = MOVIES.find(m => m.id === id);
+    const movie = findMovieById(id);
     if (movie) {
       keyboard.push([{ text: `⭐ ${movie.title} (${movie.year})`, callback_data: `movie:${movie.id}` }]);
     }
@@ -1248,7 +1249,7 @@ function createTranslatedHistoryKeyboard(history: HistoryEntry[], lang: string):
   }
   const keyboard: any[][] = [];
   [...history].reverse().slice(0, 10).forEach(entry => {
-    const movie = MOVIES.find(m => m.id === entry.movieId);
+    const movie = findMovieById(entry.movieId);
     if (movie) {
       const date = new Date(entry.timestamp).toLocaleDateString(lang);
       keyboard.push([{ text: `📜 ${movie.title} (${movie.year}) — ${date}`, callback_data: `movie:${movie.id}` }]);
@@ -1419,8 +1420,25 @@ const movieCatalogBot: BotModule = {
         }
 
         if (cmd === 'popular') {
+          if (ctx.movieCatalog) {
+            try {
+              const result = await ctx.movieCatalog.popular({
+                page: 1,
+                language: tmdbLanguage(lang),
+                region: tmdbRegion(lang),
+              });
+              const movies = await mapTmdbMovies(ctx, result.results, lang);
+              await ctx.sendMessage(chatId,
+                `${t('popular_btn', lang)} <b>Movies</b>\n\nPopular movies from TMDB:`,
+                { keyboard: createTmdbPopularKeyboard(movies, 1, result.total_pages, lang) }
+              );
+              return;
+            } catch {
+              // The curated list remains available when the remote service is offline.
+            }
+          }
           await ctx.sendMessage(chatId,
-            `${t('popular_btn', lang)} <b>Movies</b>\n\nTop rated free movies:`,
+            `${t('popular_btn', lang)} <b>Movies</b>\n\nCurated fallback list (live catalogue unavailable):`,
             { keyboard: createTranslatedPopularKeyboard(0, lang) }
           );
           return;
@@ -1443,17 +1461,30 @@ const movieCatalogBot: BotModule = {
             );
             return;
           }
-          const results = searchMovies(query);
+          let results: Movie[] = [];
+          let livePage: { total_pages: number } | null = null;
+          if (ctx.movieCatalog) {
+            try {
+              const response = await ctx.movieCatalog.search(query, { page: 1, language: tmdbLanguage(lang) });
+              results = await mapTmdbMovies(ctx, response.results, lang);
+              livePage = { total_pages: response.total_pages };
+            } catch {
+              // Fall back to the local catalogue without exposing the upstream error.
+            }
+          }
+          if (!livePage) results = searchMovies(query);
           if (results.length === 0) {
             await ctx.sendMessage(chatId,
-              `🔍 No results for "<b>${query}</b>"\n\nTry a different search term.`,
+              `🔍 No results for "<b>${escapeMovieText(query)}</b>"\n\nTry a different search term.`,
               { keyboard: [[{ text: '🔍 Search Again', callback_data: 'search' }, { text: '🏠 Main Menu', callback_data: 'main_menu' }]] }
             );
             return;
           }
           await ctx.sendMessage(chatId,
-            `🔍 <b>Search Results for "${query}"</b> (${results.length} found):`,
-            { keyboard: createSearchResultsKeyboard(results, query, 0) }
+            `🔍 <b>Search Results for "${escapeMovieText(query)}"</b> (${results.length} found):`,
+            { keyboard: livePage
+              ? createTmdbSearchKeyboard(results, query, 1, livePage.total_pages, lang)
+              : createSearchResultsKeyboard(results, query, 0) }
           );
           return;
         }
@@ -1507,15 +1538,28 @@ const movieCatalogBot: BotModule = {
       if (update.type === 'message') {
         const text = update.payload.text.trim();
         if (text.length > 0) {
-          const results = searchMovies(text);
+          let results: Movie[] = [];
+          let livePage: { total_pages: number } | null = null;
+          if (ctx.movieCatalog) {
+            try {
+              const response = await ctx.movieCatalog.search(text, { page: 1, language: tmdbLanguage(lang) });
+              results = await mapTmdbMovies(ctx, response.results, lang);
+              livePage = { total_pages: response.total_pages };
+            } catch {
+              // Use the local catalogue if TMDB cannot be reached.
+            }
+          }
+          if (!livePage) results = searchMovies(text);
           if (results.length > 0) {
             await ctx.sendMessage(chatId,
-              `🔍 <b>Search Results for "${text}"</b> (${results.length} found):`,
-              { keyboard: createTranslatedSearchResultsKeyboard(results, text, 0, lang) }
+              `🔍 <b>Search Results for "${escapeMovieText(text)}"</b> (${results.length} found):`,
+              { keyboard: livePage
+                ? createTmdbSearchKeyboard(results, text, 1, livePage.total_pages, lang)
+                : createTranslatedSearchResultsKeyboard(results, text, 0, lang) }
             );
           } else {
             await ctx.sendMessage(chatId,
-              `No movies found for "<b>${text}</b>". Try /popular or /genres.`,
+              `No movies found for "<b>${escapeMovieText(text)}</b>". Try /popular or /genres.`,
               { keyboard: createTranslatedMainKeyboard(lang) }
             );
           }
@@ -1538,8 +1582,26 @@ const movieCatalogBot: BotModule = {
         }
 
         if (data === 'popular') {
+          if (ctx.movieCatalog) {
+            try {
+              const result = await ctx.movieCatalog.popular({
+                page: 1,
+                language: tmdbLanguage(lang),
+                region: tmdbRegion(lang),
+              });
+              const movies = await mapTmdbMovies(ctx, result.results, lang);
+              await ctx.editMessage(chat.id, messageId,
+                `${t('popular_btn', lang)} <b>Movies</b>\n\nPopular movies from TMDB:`,
+                { keyboard: createTmdbPopularKeyboard(movies, 1, result.total_pages, lang) }
+              );
+              await ctx.answerCallbackQuery(queryId);
+              return;
+            } catch {
+              // Fall through to the curated fallback list.
+            }
+          }
           await ctx.editMessage(chat.id, messageId,
-            `${t('popular_btn', lang)} <b>Movies</b>\n\nTop rated free movies:`,
+            `${t('popular_btn', lang)} <b>Movies</b>\n\nCurated fallback list (live catalogue unavailable):`,
             { keyboard: createTranslatedPopularKeyboard(0, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1664,14 +1726,32 @@ const movieCatalogBot: BotModule = {
 
         if (data.startsWith('popular_page:')) {
           const parts = data.split(':');
-          const page = parseInt(parts[1], 10);
+          const page = Number.parseInt(parts[1], 10);
+          if (ctx.movieCatalog && Number.isInteger(page) && page >= 1 && page <= 500 && parts.length === 2) {
+            try {
+              const result = await ctx.movieCatalog.popular({
+                page,
+                language: tmdbLanguage(lang),
+                region: tmdbRegion(lang),
+              });
+              const movies = await mapTmdbMovies(ctx, result.results, lang);
+              await ctx.editMessage(chat.id, messageId,
+                `${t('popular_btn', lang)} <b>Movies</b> · ${page}/${result.total_pages}\n\nPopular movies from TMDB:`,
+                { keyboard: createTmdbPopularKeyboard(movies, page, result.total_pages, lang) }
+              );
+              await ctx.answerCallbackQuery(queryId);
+              return;
+            } catch {
+              // The local list remains available if the upstream API is offline.
+            }
+          }
           const filters: { year?: string; rating?: number } = {};
           if (parts[2] === 'filter') {
             if (parts[3] === 'year' && parts[4] !== 'all') filters.year = parts[4];
             if (parts[3] === 'rating' && parts[4] !== 'all') filters.rating = parseFloat(parts[4]);
           }
           await ctx.editMessage(chat.id, messageId,
-            `${t('popular_btn', lang)} <b>Movies</b>\n\nTop rated free movies:`,
+            `${t('popular_btn', lang)} <b>Movies</b>\n\nCurated fallback list:`,
             { keyboard: createPopularKeyboard(page, filters, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1704,8 +1784,22 @@ const movieCatalogBot: BotModule = {
 
         if (data.startsWith('search_page:')) {
           const parts = data.split(':');
-          const page = parseInt(parts[1], 10);
-          const query = decodeURIComponent(parts[2]);
+          const page = Number.parseInt(parts[1], 10);
+          const query = decodeURIComponent(parts[2] || '');
+          if (ctx.movieCatalog && Number.isInteger(page) && page >= 1 && page <= 500 && query.length > 0 && query.length <= 120 && parts.length === 3) {
+            try {
+              const response = await ctx.movieCatalog.search(query, { page, language: tmdbLanguage(lang) });
+              const results = await mapTmdbMovies(ctx, response.results, lang);
+              await ctx.editMessage(chat.id, messageId,
+                `🔍 <b>Search Results for "${escapeMovieText(query)}"</b> (${response.total_results} found) · ${page}/${response.total_pages}:`,
+                { keyboard: createTmdbSearchKeyboard(results, query, page, response.total_pages, lang) }
+              );
+              await ctx.answerCallbackQuery(queryId);
+              return;
+            } catch {
+              // Fall back to the locally curated search results.
+            }
+          }
           const filters: { year?: string; rating?: number } = {};
           if (parts[3] === 'filter') {
             if (parts[4] === 'year' && parts[5] !== 'all') filters.year = parts[5];
@@ -1713,8 +1807,8 @@ const movieCatalogBot: BotModule = {
           }
           const results = searchMovies(query);
           await ctx.editMessage(chat.id, messageId,
-            `🔍 <b>Search Results for "${query}"</b> (${results.length} found):`,
-            { keyboard: createSearchResultsKeyboard(results, query, page, filters, lang) }
+            `🔍 <b>Search Results for "${escapeMovieText(query)}"</b> (${results.length} found):`,
+            { keyboard: createSearchResultsKeyboard(results, query, Math.max(0, page - 1), filters, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
           return;
@@ -1756,12 +1850,26 @@ const movieCatalogBot: BotModule = {
         }
 
         if (data.startsWith('movie:')) {
-          const movieId = data.split(':')[1];
-          const movie = MOVIES.find(m => m.id === movieId);
+          const movieId = data.slice('movie:'.length);
+          if (!/^\d{1,9}$/.test(movieId)) {
+            await ctx.answerCallbackQuery(queryId, { text: 'Movie not found', showAlert: true });
+            return;
+          }
+          let movie = findMovieById(movieId);
+          if (ctx.movieCatalog) {
+            try {
+              const details = await ctx.movieCatalog.details(movieId, tmdbLanguage(lang));
+              const names = await tmdbGenreNames(ctx, lang);
+              movie = movieFromTmdb(details, names);
+              LIVE_MOVIES.set(movie.id, movie);
+            } catch {
+              // The last search/popular result is still usable offline.
+            }
+          }
           if (movie) {
             await addToHistory(ctx, userId, movie.id);
             await sendMovieAsPhoto(ctx, chat.id, movie, lang);
-            await ctx.sendMessage(chat.id, '▶️ <b>Select a legal source to watch:</b>', { keyboard: createLocalizedMovieKeyboard(movie, lang) });
+            await ctx.sendMessage(chat.id, '▶️ <b>Open a viewing platform or movie details:</b>', { keyboard: createLocalizedMovieKeyboard(movie, lang) });
           } else {
             await ctx.answerCallbackQuery(queryId, { text: 'Movie not found', showAlert: true });
           }
