@@ -98,69 +98,30 @@ The system is designed so that **a bot chat is indistinguishable from a human ch
 
 ---
 
-## 3. Movie Catalog Bot — Reference Implementation
+## 3. Cinema Catalogue — Native App Feature
 
-### Overview
-A fully-featured **L1 local bot** demonstrating the platform's capabilities. Free, legal movie catalog with verified streaming links.
+The former static movie-bot demo has been replaced by the native Cinema screen in `src/components/MoviesScreen.tsx`. The bot is now a lightweight launcher only; it no longer contains a hard-coded list of movies or claims that unverified links are free/legal.
 
-### Features Implemented
+### Current catalogue
+- Live trending, popular, top-rated and upcoming movie lists from TMDB.
+- Search, genre filters, pagination, poster/backdrop artwork, ratings and vote counts.
+- Movie details with runtime, director and cast where TMDB provides them.
+- Device-local watchlist, recently viewed history and a bounded metadata cache.
+- A separate external action opens `https://lampa.mx`; the app does not host video or invent undocumented Lampa deep links.
+- Movie cards can be shared through the platform share sheet (or copied when the share sheet is unavailable).
 
-#### Core Catalog
-- **15 curated movies** (public domain + YouTube Movies Free + Archive.org)
-- **Legal sources only**: YouTube Movies (Free), Internet Archive, Tubi, Pluto TV, Crackle, Plex Free
-- **URL safety validation** — all links checked against allowlisted domains
-- **Public domain classics**: Metropolis, Nosferatu, Chaplin/Keaton films, etc.
+### Data service
+- Client: `src/components/MoviesScreen.tsx`
+- Server proxy: `GET /api/movies`, `GET /api/movies/genres`, `GET /api/movies/:id` in `server.js`
+- Server-only credential: `TMDB_API_READ_ACCESS_TOKEN`
+- Five-minute metadata cache and per-IP request limiting.
+- Missing credentials and upstream failures are shown explicitly; there is no fabricated movie fallback.
 
-#### User Features
-- `/start` — Main menu with categories
-- `/popular` — Top-rated movies with pagination
-- `/genres` — Browse 22 genres with pagination
-- `/search <query>` — Search by title, genre, description, director, actor
-- `/random` — Random pick; supports `/random genre:comedy`
-- `/watchlist` — Personal saved movies (persisted)
-- `/history` — Recently viewed with dates (persisted)
-- `/faq` — 21 questions in 5 categories
-- **Inline mode** — `@moviecatalog_bot <query>` in any chat
+### Localization
+The native catalogue interface has translations for all 20 application locales: English, Russian, Ukrainian, German, Spanish, Turkish, Indonesian, Vietnamese, Arabic, Thai, French, Portuguese, Italian, Polish, Dutch, Swedish, Chinese, Japanese, Korean and Hindi.
 
-#### Advanced Search Operators
-```
-/search director:nolan
-/search actor:dicaprio action
-/search year:1994 rating:8.5
-/search action 2020 rating:8+
-```
-
-#### Filters (Year & Rating)
-- Year: 2020+, 2010-2019, 2000-2009, <2000
-- Rating: 8.5+, 8.0+, 7.5+, 7.0+
-- Preserved across pagination
-
-#### Localization (20 Languages)
-English, Russian, Ukrainian, German, Spanish, Turkish, Indonesian, Vietnamese, Arabic, Thai, French, Portuguese, Italian, Polish, Dutch, Swedish, Chinese, Japanese, Korean, Hindi
-
-**All UI text localized:**
-- Menu buttons, FAQ categories & 21 questions
-- Movie titles, descriptions, genres (all 15 movies)
-- Callback responses, pagination, inline results
-
-#### Persistence
-- Per-user encrypted storage via `BotContext.storage`
-- Keys: `movie_catalog_user_<userId>` → `{ watchlist, history, preferences }`
-- Survives app restarts, updates, device sync (via encrypted backup)
-
-#### Rich Media (uses `media` permission)
-- Movie posters sent as photos with caption + inline keyboard
-- `sendMovieAsPhoto()` helper for consistent photo+text delivery
-
-#### FAQ System
-5 categories, 21 questions:
-1. **Getting Started** (3) — how to use, free, no account
-2. **Watching Movies** (4) — how to watch, ads, offline, broken links
-3. **Features** (5) — watchlist, history, search, inline mode, notifications
-4. **Legal & Safety** (4) — legality, hosting, privacy, link safety
-5. **Troubleshooting** (5) — bot not responding, data lost, not found
-
----
+### Licensing
+TMDB's free developer API is for non-commercial use and requires its logo and attribution notice. If Mess&Anger is operated commercially, obtain written confirmation or a commercial license before enabling the catalogue in production. See `docs/movie-catalog.md`.
 
 ## 4. Technical Advantages
 
