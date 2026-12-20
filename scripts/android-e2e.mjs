@@ -3394,7 +3394,80 @@ async function main() {
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movie-catalog-chat.png', 'Movie Catalog /start response in chat');
     await clickTestId('chat-header-back-button');
     await waitForVisibleTestId('chats-screen', 'Chats screen after leaving Movie Catalog', 15000);
-    log('Movie Catalog install/consent/chat flow passes on Android emulator');
+
+    // Exercise the first-class Movies destination independently from the
+    // Movie Catalog bot chat, including its manual-region fallback.
+    await clickTestId('chats-mobile-nav-movies');
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `Boolean(document.querySelector('.movie-catalog') &&
+          document.querySelector('[data-testid="movie-region-select"]') &&
+          document.querySelector('[data-testid="movie-search-form"]'))`,
+      ),
+      'standalone Movies catalogue screen from mobile navigation',
+      20000,
+      150,
+    );
+    const movieScreenState = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const root = document.querySelector('.movie-catalog');
+        const select = root?.querySelector('[data-testid="movie-region-select"]');
+        const privacy = root?.innerText || '';
+        const rect = root?.getBoundingClientRect();
+        return {
+          title: root?.querySelector('header h1')?.textContent?.trim() || '',
+          regionSelector: select instanceof HTMLSelectElement,
+          search: Boolean(root?.querySelector('[data-testid="movie-search-form"]')),
+          privacyMentionsIp: /IPWhois|public IP/i.test(privacy),
+          privacyMentionsNoGps: /GPS.*(не запраш|not accessed|not used)/i.test(privacy),
+          viewportWidth: document.documentElement.clientWidth,
+          documentWidth: document.documentElement.scrollWidth,
+          rootWidth: rect ? Math.round(rect.width) : 0,
+        };
+      })()`,
+    );
+    if (
+      !movieScreenState.regionSelector ||
+      !movieScreenState.search ||
+      !movieScreenState.privacyMentionsIp ||
+      !movieScreenState.privacyMentionsNoGps ||
+      movieScreenState.documentWidth > movieScreenState.viewportWidth + 1
+    ) {
+      fail(`Standalone Movies screen or its region/privacy layout is invalid: ${JSON.stringify(movieScreenState)}`);
+    }
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movies-catalog.png', 'Standalone Movies catalogue screen');
+    const selectedManualRegion = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const select = document.querySelector('.movie-catalog [data-testid="movie-region-select"]');
+        if (!(select instanceof HTMLSelectElement) || !Array.from(select.options).some((option) => option.value === 'US')) return false;
+        select.value = 'US';
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+        return true;
+      })()`,
+    );
+    if (!selectedManualRegion) fail('Movies catalogue did not expose a selectable US region option');
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const root = document.querySelector('.movie-catalog');
+          const select = root?.querySelector('[data-testid="movie-region-select"]');
+          const source = root?.querySelector('[data-testid="movie-region-source"]')?.textContent || '';
+          return select instanceof HTMLSelectElement && select.value === 'US' &&
+            Boolean(root?.querySelector('button')) && !/Detecting|Определяем/i.test(source);
+        })()`,
+      ),
+      'manual Movies catalogue region selection',
+      10000,
+      150,
+    );
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movies-catalog-manual-region.png', 'Movies catalogue with manually selected region');
+    await clickTestId('chat-header-back-button');
+    await waitForVisibleTestId('chats-screen', 'Chats screen after standalone Movies catalogue', 15000);
+    log(`Movie Catalog bot and standalone Movies screen flows pass on Android emulator: ${JSON.stringify(movieScreenState)}`);
 
     assertNoCrashes('onboarding, P2P and Movie Catalog flows');
     await assertProcessAlive(pid, 'onboarding, P2P and Movie Catalog flows');
