@@ -23,6 +23,7 @@ interface Movie {
   posterUrl?: string;
   streamUrls: StreamSource[];
   tmdbUrl?: string;
+  watchProviders?: string[];
   director?: string;
   actors?: string[];
   // Localized content (optional)
@@ -469,8 +470,26 @@ function isSafeUrl(url: string): boolean {
 
 function sanitizeStreamSources(sources: StreamSource[]): StreamSource[] {
   return sources
+    .filter(s => s.source !== 'archive' && s.source !== 'public_domain')
     .filter(s => (s.verified || s.source === 'lampa') && isSafeUrl(s.url))
     .map(s => ({ ...s, url: s.url })); // ensure clean URL
+}
+
+function displayedMovieSources(movie: Movie): StreamSource[] {
+  const sources = sanitizeStreamSources(movie.streamUrls);
+  if (!sources.some((source) => source.source === 'lampa')) {
+    sources.push({
+      name: 'Lampa.mx',
+      url: 'https://lampa.mx/',
+      source: 'lampa',
+      verified: false,
+    });
+  }
+  return sources;
+}
+
+function attributionLine(): string {
+  return 'This product uses the TMDB API but is not endorsed or certified by TMDB.';
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
@@ -1166,19 +1185,24 @@ function getLocalizedMovie(movie: Movie, lang: SupportedLang): { title: string; 
 
 function formatLocalizedMovieCard(movie: Movie, lang: SupportedLang): string {
   const localized = getLocalizedMovie(movie, lang);
-  const genres = localized.genre.join(', ');
-  const sources = movie.streamUrls.filter(s => s.verified).map(s => `✅ ${s.name}`).join('\n');
+  const sources = displayedMovieSources(movie).map(s => `• ${escapeMovieText(s.name)}`).join('\n');
   const posterLine = movie.posterUrl ? `🖼 <a href="${movie.posterUrl}">${t('poster', lang)}</a>\n` : '';
-  return `🎬 <b>${localized.title}</b> (${movie.year})\n` +
-    `⭐ ${movie.rating}/10 | ${genres}\n` +
-    `📖 ${localized.description}\n` +
+  const details = [
+    movie.director ? `🎬 Director: ${escapeMovieText(movie.director)}` : '',
+    movie.actors?.length ? `👥 Cast: ${movie.actors.slice(0, 5).map(escapeMovieText).join(', ')}` : '',
+    movie.watchProviders?.length ? `📺 Where to watch: ${escapeMovieText(movie.watchProviders.slice(0, 6).join(', '))}` : '',
+  ].filter(Boolean).join('\n');
+  return `🎬 <b>${escapeMovieText(localized.title)}</b> (${movie.year || '—'})\n` +
+    `⭐ ${movie.rating.toFixed(1)}/10 | ${localized.genre.map(escapeMovieText).join(', ')}\n` +
+    `📖 ${escapeMovieText(localized.description)}\n` +
+    (details ? `${details}\n` : '') +
     posterLine +
-    `🔗 <b>${t('legalSources', lang)}</b>\n${sources}`;
+    `🔗 <b>Open movie catalogue</b>\n${sources}\n\n${attributionLine()}`;
 }
 
 function createLocalizedMovieKeyboard(movie: Movie, lang: SupportedLang): any[][] {
   const keyboard: any[][] = [];
-  const safeSources = sanitizeStreamSources(movie.streamUrls);
+  const safeSources = displayedMovieSources(movie);
 
   safeSources.forEach(source => {
     const icon = source.source === 'youtube' ? '▶️' :
@@ -1206,11 +1230,17 @@ function createLocalizedMovieKeyboard(movie: Movie, lang: SupportedLang): any[][
 function formatMovieCaption(movie: Movie, lang: SupportedLang): string {
   const localized = getLocalizedMovie(movie, lang);
   const genres = localized.genre.join(', ');
-  const sources = movie.streamUrls.filter(s => s.verified).map(s => `✅ ${s.name}`).join('\n');
-  return `🎬 <b>${localized.title}</b> (${movie.year})\n` +
-    `⭐ ${movie.rating}/10 | ${genres}\n` +
-    `📖 ${localized.description}\n\n` +
-    `🔗 <b>${t('legalSources', lang)}</b>\n${sources}`;
+  const sources = displayedMovieSources(movie).map(s => `• ${escapeMovieText(s.name)}`).join('\n');
+  const details = [
+    movie.director ? `🎬 Director: ${escapeMovieText(movie.director)}` : '',
+    movie.actors?.length ? `👥 Cast: ${movie.actors.slice(0, 5).map(escapeMovieText).join(', ')}` : '',
+    movie.watchProviders?.length ? `📺 Where to watch: ${escapeMovieText(movie.watchProviders.slice(0, 6).join(', '))}` : '',
+  ].filter(Boolean).join('\n');
+  return `🎬 <b>${escapeMovieText(localized.title)}</b> (${movie.year || '—'})\n` +
+    `⭐ ${movie.rating.toFixed(1)}/10 | ${localized.genre.map(escapeMovieText).join(', ')}\n` +
+    `📖 ${escapeMovieText(localized.description)}\n` +
+    (details ? `${details}\n` : '') +
+    `🔗 <b>Open movie catalogue</b>\n${sources}\n\n${attributionLine()}`;
 }
 
 async function sendMovieAsPhoto(ctx: BotContext, chatId: string, movie: Movie, lang: SupportedLang): Promise<void> {
