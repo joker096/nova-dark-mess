@@ -21,6 +21,8 @@ import {
   type TmdbWatchProviders,
 } from '../../lib/bots/movieCatalogApi';
 import { useFocusTrap } from '../../lib/ui/useFocusTrap';
+import { useAccount } from '../../hooks/useAccount';
+import { isMovieRegionCode, MOVIE_REGION_CODES, movieRegionFlag, movieRegionName } from './movieRegions';
 
 type CatalogMode = 'popular' | 'search' | 'genre';
 
@@ -80,7 +82,13 @@ const COPY = {
     movies: 'фильмов',
     searchResults: 'Результаты поиска',
     genreResults: 'Подборка по жанру',
-    region: 'Регион',
+    region: 'Страна каталога',
+    regionDetected: 'Определена автоматически по IP',
+    regionManual: 'Выбрана вручную',
+    regionLoading: 'Определяем страну…',
+    regionSelect: 'Выберите страну',
+    regionUnavailable: 'Не удалось определить страну автоматически. Выберите страну вручную.',
+    useAutomatic: 'Определять автоматически',
   },
   en: {
     title: 'Movies',
@@ -120,7 +128,13 @@ const COPY = {
     movies: 'movies',
     searchResults: 'Search results',
     genreResults: 'Genre collection',
-    region: 'Region',
+    region: 'Catalogue country',
+    regionDetected: 'Detected automatically by IP',
+    regionManual: 'Selected manually',
+    regionLoading: 'Detecting country…',
+    regionSelect: 'Select a country',
+    regionUnavailable: 'Could not detect your country automatically. Choose a country manually.',
+    useAutomatic: 'Use automatic detection',
   },
 } as const;
 
@@ -218,9 +232,69 @@ function getProviders(providers: TmdbWatchProviders | null): Array<{ provider_id
 
 export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region }: MoviesCatalogScreenProps) {
   const { language } = useLanguage();
+  const { account } = useAccount();
   const copy = language === 'ru' ? COPY.ru : COPY.en;
   const apiLanguage = language === 'ru' ? 'ru-RU' : 'en-US';
-  const catalogRegion = (region ?? import.meta.env.VITE_MOVIE_CATALOG_REGION ?? 'GE').trim().toUpperCase();
+  const regionStorageKey = `nova_movie_region_v1:${account.id || 'default'}`;
+  const [manualRegion, setManualRegion] = useState<string | null>(() => {
+    try {
+      const stored = localStorage.getItem(regionStorageKey);
+      return isMovieRegionCode(stored) ? stored : null;
+    } catch {
+      return null;
+    }
+  });
+  const [detectedRegion, setDetectedRegion] = useState<string | null>(
+    region && isMovieRegionCode(region) ? region : null,
+  );
+  const [regionLoading, setRegionLoading] = useState(!region && !manualRegion);
+  const [regionRetryKey, setRegionRetryKey] = useState(0);
+  const catalogRegion = manualRegion ?? (region && isMovieRegionCode(region) ? region : detectedRegion);
+  const countryOptions = useMemo(() => MOVIE_REGION_CODES
+    .map((code) => ({
+      code,
+      label: `${movieRegionFlag(code)} ${movieRegionName(code, language)}`,
+    }))
+    .sort((a, b) => a.label.localeCompare(b.label, language)), [language]);
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem(regionStorageKey);
+      setManualRegion(isMovieRegionCode(stored) ? stored : null);
+    } catch {
+      setManualRegion(null);
+    }
+    setDetectedRegion(null);
+  }, [regionStorageKey]);
+
+  useEffect(() => {
+    if (manualRegion) {
+      setRegionLoading(false);
+      return;
+    }
+    if (region && isMovieRegionCode(region)) {
+      setDetectedRegion(region);
+      setRegionLoading(false);
+      return;
+    }
+
+    let active = true;
+    setRegionLoading(true);
+    api.detectRegion()
+      .then((result) => {
+        if (active && isMovieRegionCode(result.countryCode)) {
+          setDetectedRegion(result.countryCode);
+        }
+      })
+      .catch(() => {
+        if (active) setDetectedRegion(null);
+      })
+      .finally(() => {
+        if (active) setRegionLoading(false);
+      });
+
+    return () => { active = false; };
+  }, [api, manualRegion, region, regionRetryKey, regionStorageKey]);
 
   const [movies, setMovies] = useState<TmdbMovie[]>([]);
   const [genres, setGenres] = useState<TmdbGenre[]>([]);
@@ -244,6 +318,11 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region }: M
 
   const requestMovies = useCallback(async ({ mode: requestMode, page: requestPage, append, query, genreId }: CatalogRequest) => {
     const id = ++requestId.current;
+    if (!catalogRegion && requestMode !== 'search') {
+      setLoading(false);
+      setLoadingMore(false);
+      return;
+    }
     if (append) setLoadingMore(true);
     else {
       setLoading(true);
@@ -255,9 +334,9 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region }: M
       if (requestMode === 'search' && query) {
         result = await api.search(query, { page: requestPage, language: apiLanguage });
       } else if (requestMode === 'genre' && genreId !== null && genreId !== undefined) {
-        result = await api.discover({ page: requestPage, language: apiLanguage, region: catalogRegion, genreId });
+        result = await api.discover({ page: requestPage, language: apiLanguage, region: catalogRegion!, genreId });
       } else {
-        result = await api.popular({ page: requestPage, language: apiLanguage, region: catalogRegion });
+        result = await api.popular({ page: requestPage, language: apiLanguage, region: catalogRegion! });
       }
 
       if (id !== requestId.current) return;
@@ -278,6 +357,11 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region }: M
   }, [api, apiLanguage, catalogRegion]);
 
   useEffect(() => {
+    if (!catalogRegion) {
+      setLoading(false);
+      setMovies([]);
+      return;
+    }
     let active = true;
     void requestMovies({ mode: 'popular', page: 1, append: false });
     api.genres(apiLanguage)
@@ -287,7 +371,7 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region }: M
       active = false;
       requestId.current += 1;
     };
-  }, [api, apiLanguage, requestMovies]);
+  }, [api, apiLanguage, catalogRegion, requestMovies]);
 
   useEffect(() => {
     if (!selectedMovie) {
@@ -304,7 +388,7 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region }: M
     setDetailsError(false);
     Promise.allSettled([
       api.details(selectedMovie.id, apiLanguage),
-      api.providers(selectedMovie.id, catalogRegion),
+      catalogRegion ? api.providers(selectedMovie.id, catalogRegion) : Promise.resolve(null),
     ]).then(([detailResult, providerResult]) => {
       if (!active) return;
       if (detailResult.status === 'fulfilled') setDetails(detailResult.value);
@@ -356,6 +440,43 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region }: M
     void requestMovies({ mode: 'search', page: 1, append: false, query });
   };
 
+  const handleRegionChange = (nextRegion: string) => {
+    if (!isMovieRegionCode(nextRegion)) return;
+    try {
+      localStorage.setItem(regionStorageKey, nextRegion);
+    } catch {
+      // Keep the selection in memory for this session if storage is unavailable.
+    }
+    setManualRegion(nextRegion);
+    setDetectedRegion(null);
+    setMode('popular');
+    setSelectedGenre(null);
+    setSubmittedQuery('');
+    setSearchText('');
+    setMovies([]);
+    setError(false);
+    setLoading(true);
+  };
+
+  const useAutomaticRegion = () => {
+    try {
+      localStorage.removeItem(regionStorageKey);
+    } catch {
+      // Automatic detection still works for this session.
+    }
+    setManualRegion(null);
+    setDetectedRegion(null);
+    setRegionLoading(true);
+    setRegionRetryKey((value) => value + 1);
+    setMode('popular');
+    setSelectedGenre(null);
+    setSubmittedQuery('');
+    setSearchText('');
+    setMovies([]);
+    setError(false);
+    setLoading(true);
+  };
+
   const loadMore = () => {
     if (loading || loadingMore || page >= totalPages) return;
     void requestMovies({
@@ -397,7 +518,7 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region }: M
         </div>
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-[15px] font-bold tracking-tight">{copy.title}</h1>
-          <p className="truncate text-[11px] text-[var(--nova-text-muted)]">TMDB · {catalogRegion}</p>
+          <p className="truncate text-[11px] text-[var(--nova-text-muted)]">TMDB · {catalogRegion ?? (regionLoading ? copy.regionLoading : copy.regionSelect)}</p>
         </div>
         <a
           href={LAMPA_URL}
@@ -437,7 +558,33 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region }: M
               </p>
               <div className="mt-5 flex flex-wrap items-center gap-2 text-[10px] text-[var(--nova-text-muted)]">
                 <span className="rounded-lg border border-[var(--nova-border-color)] bg-black/10 px-2.5 py-1.5">{copy.rating}</span>
-                <span className="rounded-lg border border-[var(--nova-border-color)] bg-black/10 px-2.5 py-1.5">{copy.region}: {catalogRegion}</span>
+                <label className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-[var(--nova-border-color)] bg-black/10 px-2.5 py-1.5">
+                  <span className="font-semibold">{copy.region}</span>
+                  <select
+                    data-testid="movie-region-select"
+                    aria-label={copy.region}
+                    value={catalogRegion ?? ''}
+                    onChange={(event) => handleRegionChange(event.target.value)}
+                    className="max-w-[190px] min-w-0 border-0 bg-transparent text-[11px] font-semibold text-[var(--nova-text-primary)] outline-none focus:ring-0"
+                  >
+                    <option value="">{regionLoading ? copy.regionLoading : copy.regionSelect}</option>
+                    {countryOptions.map((country) => (
+                      <option key={country.code} value={country.code}>{country.label}</option>
+                    ))}
+                  </select>
+                </label>
+                <span data-testid="movie-region-source" className="text-[10px] text-[var(--nova-text-muted)]">
+                  {manualRegion ? copy.regionManual : catalogRegion ? copy.regionDetected : regionLoading ? copy.regionLoading : copy.regionUnavailable}
+                </span>
+                {manualRegion && (
+                  <button
+                    type="button"
+                    onClick={useAutomaticRegion}
+                    className="min-h-8 rounded-lg border border-[var(--nova-border-color)] px-2.5 text-[10px] font-semibold text-[var(--nova-text-secondary)] transition hover:border-[var(--nova-accent-color)]/45 hover:text-[var(--nova-text-primary)]"
+                  >
+                    {copy.useAutomatic}
+                  </button>
+                )}
               </div>
             </div>
           </section>
@@ -505,6 +652,12 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region }: M
               </div>
             )}
           </section>
+
+          {!catalogRegion && !regionLoading && (
+            <div data-testid="movie-region-required" role="status" className="rounded-2xl border border-[var(--nova-accent-color)]/25 bg-[var(--nova-accent-color)]/5 px-4 py-3 text-xs leading-relaxed text-[var(--nova-text-secondary)]">
+              {copy.regionUnavailable}
+            </div>
+          )}
 
           <section className="space-y-4">
             <div className="flex items-end justify-between gap-3">
