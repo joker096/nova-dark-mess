@@ -204,7 +204,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                     setActiveMatchIndex(0);
                     searchInputRef.current?.focus();
                   }}
-                  className="flex h-10 w-10 min-h-10 min-w-10 items-center justify-center rounded-full hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] transition cursor-pointer shrink-0"
+                  className="flex h-10 w-10 min-h-10 min-w-10 items-center justify-center rounded-lg hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] transition cursor-pointer shrink-0"
                   title={t('common.close')}
                   aria-label={t('common.close')}
                 >

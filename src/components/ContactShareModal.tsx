@@ -39,7 +39,7 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
     if (!canonicalContactId) return;
     try {
       if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(contactId);
+        await navigator.clipboard.writeText(canonicalContactId);
       }
     } catch {
       void 0;
@@ -77,7 +77,7 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
     } catch {
       await copyNovaLink();
     }
-    onShared?.(contactId);
+    onShared?.(canonicalContactId);
     onClose();
   };
 
@@ -107,7 +107,7 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
             </p>
             <div className="flex items-center gap-2">
               <span className="flex-1 truncate text-xs text-[var(--fixed-white-100)] font-mono bg-[#101118] px-2.5 py-1.5 rounded border border-[var(--fixed-white-10)]">
-                {contactId}
+                {canonicalContactId}
               </span>
               <button
                 type="button"
