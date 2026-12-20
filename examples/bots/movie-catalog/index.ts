@@ -2039,7 +2039,7 @@ const movieCatalogBot: BotModule = {
               const names = await tmdbGenreNames(ctx, lang);
               movie = movieFromTmdb(details, names);
               try {
-                const providers = await ctx.movieCatalog.providers(movieId, tmdbRegion(lang));
+                const providers = await ctx.movieCatalog.providers(tmdbId, tmdbRegion(lang));
                 const groups = [
                   ...(providers?.free || []),
                   ...(providers?.ads || []),
