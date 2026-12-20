@@ -27,6 +27,7 @@ import {
   isValidCommand,
   permissionsChanged,
 } from './types';
+import { createMovieCatalogApi, type MovieCatalogApi } from './movieCatalogApi';
 
 export type { BotUpdate, BotUpdateType } from './types';
 
@@ -341,6 +342,8 @@ export interface BotContext {
   readonly grantedPermissions: readonly BotPermission[];
   /** User's language code (e.g., 'en', 'ru', 'uk'). Updated per update. */
   readonly language: string;
+  /** Narrow, host-mediated TMDB access; available only to the first-party Movie Catalog bot. */
+  readonly movieCatalog?: MovieCatalogApi;
   onUpdate(handler: (update: BotUpdate) => void | Promise<void>): void;
   sendMessage(chatId: string, text: string, options?: BotSendMessageOptions): Promise<BotOutgoingMessage>;
   editMessage(chatId: string, messageId: string, text: string, options?: BotSendMessageOptions): Promise<boolean>;
@@ -426,6 +429,7 @@ export class BotRuntime {
     };
     return {
       manifest,
+      movieCatalog: manifest.id === 'movie_catalog' ? createMovieCatalogApi() : undefined,
       storage: {
         get: async (key) => {
           try {
