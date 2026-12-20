@@ -38,6 +38,7 @@ import {
   EyeOff,
   Lock,
   CircleHelp,
+  Film,
 } from 'lucide-react';
 import { getAllDrafts, subscribeDraftChanges } from '../lib/messaging/drafts';
 import { readFabSide, saveFabSide, FAB_SIDE_EVENT, isFabSide, type FabSide } from '../lib/ui/appearance';
@@ -118,10 +119,11 @@ interface ChatsScreenProps {
   onOpenProfile?: () => void;
   onOpenSettings?: () => void;
   onOpenBots?: () => void;
+  onOpenMovies?: () => void;
   onOpenAnonymous?: () => void;
   onOpenFolders?: () => void;
   activeChatId?: string;
-  activeNavTab?: 'chats' | 'channel' | 'folders' | 'bots' | 'settings';
+  activeNavTab?: 'chats' | 'channel' | 'folders' | 'bots' | 'settings' | 'movies';
   stories?: Story[];
   channels?: ChannelInfo[];
   localFingerprint?: string;
@@ -194,6 +196,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
     onOpenProfile,
     onOpenSettings,
     onOpenBots,
+    onOpenMovies,
     onOpenAnonymous,
     onOpenFolders,
     activeChatId,
@@ -209,7 +212,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
     getBotSession,
     showGettingStartedOnMount = true,
   } = props;
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { account } = useAccount();
   const [, setDirectChatsVersion] = useState(0);
   useEffect(() => {
@@ -674,6 +677,14 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
     onClick: onOpenBots,
   } : null;
 
+  const moviesNavItem: ChatsMobileNavigationItem | null = onOpenMovies ? {
+    key: 'movies',
+    label: language === 'ru' ? 'Фильмы' : 'Movies',
+    icon: Film,
+    active: activeNavTab === 'movies',
+    onClick: onOpenMovies,
+  } : null;
+
   const mobileNavItems: ChatsMobileNavigationItem[] = [
     {
       key: 'chats',
@@ -689,6 +700,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
       active: activeNavTab === 'channel',
       onClick: () => onOpenChannel?.(),
     },
+    ...(moviesNavItem ? [moviesNavItem] : []),
     ...(botNavItem ? [botNavItem] : []),
     {
       key: 'folders',
