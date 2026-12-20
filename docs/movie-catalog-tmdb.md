@@ -73,3 +73,15 @@ Official documentation:
 - [TMDB FAQ: attribution and licensing](https://developer.themoviedb.org/docs/faq)
 - [TMDB logos and attribution](https://www.themoviedb.org/about/logos-attribution)
 - [Movie search and details workflow](https://developer.themoviedb.org/docs/search-and-query-for-details)
+
+## Native app catalogue screen
+
+The app includes a dedicated Movies screen rather than requiring users to open the Movie Catalog bot. It is available from the desktop navigation rail and the mobile primary navigation. The screen provides:
+
+- A responsive poster grid with TMDB ratings and release years.
+- Search, genre filters and paginated results backed by the same server proxy.
+- A detail view with synopsis, genres, runtime, director, cast and trailer link when supplied by TMDB.
+- Watch-provider metadata for the configured country code, with provider availability linked to TMDB.
+- A separate Lampa.mx homepage link; this is not represented as a title-specific stream link.
+
+The screen follows the messenger's existing theme tokens and supports Russian and English copy. The catalogue does not stream or host video.
