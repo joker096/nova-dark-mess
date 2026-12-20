@@ -899,6 +899,7 @@ async function main() {
   log(`forwarding webview devtools socket for pid ${pid}`);
   adb(['forward', `tcp:${devtoolsPort}`, `localabstract:webview_devtools_remote_${pid}`]);
 
+  let movieApiMock = null;
   try {
     // The first target a fresh WebView exposes is often the blank document it
     // is about to navigate away from; attaching to it fails with
@@ -3603,15 +3604,10 @@ async function main() {
       targets.webSocketDebuggerUrl,
       `Object.keys(localStorage).filter((key) => key.startsWith('nova_movie_region_v1:')).forEach((key) => localStorage.removeItem(key))`,
     );
-    const previousGeRequests = await cdpEvaluate(
-      targets.webSocketDebuggerUrl,
-      `performance.getEntriesByType('resource').filter((entry) => {
-        try {
-          const url = new URL(entry.name, location.href);
-          return url.pathname.endsWith('/api/movies/popular') && url.searchParams.get('region') === 'GE';
-        } catch { return false; }
-      }).length`,
-    );
+    movieApiMock = await startMovieApiCdpMock(targets.webSocketDebuggerUrl);
+    const previousGeRequests = movieApiMock.requests.filter((request) =>
+      request.path === '/api/movies/popular' && request.region === 'GE',
+    ).length;
     const visibleMovieCatalogExpression = `(() => {
       const isVisible = (element) => {
         if (!(element instanceof HTMLElement)) return false;
@@ -3689,22 +3685,33 @@ async function main() {
     // still be in flight against an unavailable backend. Verify that the initial
     // catalogue request starts with GE without waiting for either network response.
     await waitFor(
+      async () => {
+        const state = await cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          `(() => {
+            const root = ${visibleMovieCatalogExpression};
+            const select = root?.querySelector('[data-testid="movie-region-select"]');
+            return select instanceof HTMLSelectElement && select.value === 'GE';
+          })()`,
+        );
+        const requested = movieApiMock.requests.filter((request) =>
+          request.path === '/api/movies/popular' && request.region === 'GE',
+        ).length > previousGeRequests;
+        return state && requested ? state : '';
+      },
+      'default GE region selected and sent to Movies API while IP lookup may still be pending',
+      12000,
+      200,
+    );
+    await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
         `(() => {
           const root = ${visibleMovieCatalogExpression};
-          const select = root?.querySelector('[data-testid="movie-region-select"]');
-          const requestedCount = performance.getEntriesByType('resource').filter((entry) => {
-            try {
-              const url = new URL(entry.name, location.href);
-              return url.pathname.endsWith('/api/movies/popular') && url.searchParams.get('region') === 'GE';
-            } catch { return false; }
-          }).length;
-          return select instanceof HTMLSelectElement && select.value === 'GE' &&
-            requestedCount > ${Math.max(0, Number(previousGeRequests) || 0)};
+          return Boolean(root?.querySelector('[data-testid="movie-grid"]')) && !root?.querySelector('[role="alert"]');
         })()`,
       ),
-      'default GE region selected and sent to Movies API while IP lookup may still be pending',
+      'fixture-backed popular movie cards to render without catalogue errors',
       12000,
       200,
     );
@@ -3730,6 +3737,9 @@ async function main() {
       })()`,
     );
     if (selectedManualRegion !== 'US' && selectedManualRegion !== 'CA') fail('Movies catalogue did not expose a working alternate country selector');
+    const previousSelectedRegionRequests = movieApiMock.requests.filter((request) =>
+      request.path === '/api/movies/popular' && request.region === selectedManualRegion,
+    ).length;
     const immediateManualRegionSnapshot = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
@@ -3770,6 +3780,14 @@ async function main() {
       5000,
       200,
     );
+    await waitFor(
+      () => movieApiMock.requests.filter((request) =>
+        request.path === '/api/movies/popular' && request.region === selectedManualRegion,
+      ).length > previousSelectedRegionRequests,
+      'fixture API receives a new popular request with the manually selected country',
+      8000,
+      200,
+    );
     const manualRegionSnapshot = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
@@ -3790,6 +3808,8 @@ async function main() {
     if (defaultRegionScreenshot.equals(manualRegionScreenshot)) {
       fail('Visible Movies catalogue did not visually update after the manual region selection');
     }
+    await movieApiMock.close();
+    movieApiMock = null;
     await clickTestId('movie-catalog-back-button');
     await waitForVisibleTestId('chats-screen', 'Chats screen after standalone Movies catalogue', 15000);
     log(`Movie Catalog bot and standalone Movies screen flows pass on Android emulator: ${JSON.stringify(movieScreenState)}`);
@@ -4186,6 +4206,9 @@ async function main() {
     assertNoCrashes('camera/microphone probe');
     await assertProcessAlive(pid, 'camera/microphone probe');
   } finally {
+    if (movieApiMock) {
+      await movieApiMock.close().catch((error) => log(`movie API mock cleanup failed: ${error.message}`));
+    }
     if (originalShowImeWithHardKeyboard !== null) {
       if (originalShowImeWithHardKeyboard === '' || originalShowImeWithHardKeyboard === 'null') {
         adbQuiet(['shell', 'settings', 'delete', 'secure', 'show_ime_with_hard_keyboard']);
