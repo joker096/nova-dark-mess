@@ -713,7 +713,7 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
                 ))}
               </div>
             ) : !error ? (
-              <div className="flex flex-col items-center justify-center rounded-[22px] border border-dashed border-[var(--nova-border-color)] bg-[var(--nova-surface)]/55 px-5 py-14 text-center">
+              <div data-testid="movie-grid-empty" className="flex flex-col items-center justify-center rounded-[22px] border border-dashed border-[var(--nova-border-color)] bg-[var(--nova-surface)]/55 px-5 py-14 text-center">
                 <Film className="mb-3 h-8 w-8 text-[var(--nova-text-muted)]" aria-hidden="true" />
                 <h3 className="text-sm font-bold">{copy.empty}</h3>
                 <p className="mt-1 max-w-sm text-xs leading-relaxed text-[var(--nova-text-muted)]">{copy.emptyHint}</p>
