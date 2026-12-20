@@ -1148,20 +1148,24 @@ async function main() {
         node.role?.value === 'button' && node.name?.value === label,
       ).length,
     }));
+    const expectedMobileNavLabels = ['Chats', 'Channels', 'Movies', 'Bots', 'Folders', 'Settings'];
+    const actualMobileNavLabelSet = new Set(accessibleMobileNavLabels);
     if (
       primaryNavigationNodes.length !== 1 ||
-      accessibleMobileNavLabels.length !== 5 ||
+      accessibleMobileNavLabels.length !== expectedMobileNavLabels.length ||
+      expectedMobileNavLabels.some((label) => !actualMobileNavLabelSet.has(label)) ||
       accessibleMobileNavLabels.some((label) => !label) ||
       accessibleButtons.some((button) => button.matches !== 1)
     ) {
-      fail(`Android WebView accessibility tree did not expose one labelled navigation landmark and five named buttons: ${JSON.stringify({
+      fail(`Android WebView accessibility tree did not expose one labelled navigation landmark and all six expected named buttons: ${JSON.stringify({
         navLandmarkCount: primaryNavigationNodes.length,
+        expectedNavLabels: expectedMobileNavLabels,
         navLabels: accessibleMobileNavLabels,
         buttonMatches: accessibleButtons,
         exposedNodeCount: exposedAxNodes.length,
       })}`);
     }
-    log(`Android WebView accessibility tree exposes Primary navigation and five uniquely named buttons: ${JSON.stringify(accessibleButtons)}`);
+    log(`Android WebView accessibility tree exposes Primary navigation and six uniquely named buttons: ${JSON.stringify(accessibleButtons)}`);
 
     const navigationTabStops = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
@@ -1182,10 +1186,10 @@ async function main() {
       })()`,
     );
     if (
-      navigationTabStops.length !== 5 ||
+      navigationTabStops.length !== expectedMobileNavLabels.length ||
       navigationTabStops.some((button) => !button.label || button.tabIndex < 0)
     ) {
-      fail(`Android mobile navigation does not expose five keyboard-focusable buttons: ${JSON.stringify(navigationTabStops)}`);
+      fail(`Android mobile navigation does not expose six keyboard-focusable buttons: ${JSON.stringify(navigationTabStops)}`);
     }
     const firstNavButtonFocused = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
@@ -1225,7 +1229,7 @@ async function main() {
           return rect.width > 0 && rect.height > 0 && getComputedStyle(node).display !== 'none';
         });
         const buttons = nav ? Array.from(nav.querySelectorAll('button')) : [];
-        return buttons.length === 5 && document.activeElement === buttons[1];
+        return buttons.length === expectedMobileNavLabels.length && document.activeElement === buttons[1];
       })()`,
     );
     if (!tabAdvancedToNextButton) {
