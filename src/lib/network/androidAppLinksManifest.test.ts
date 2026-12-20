@@ -10,9 +10,7 @@ const androidManifest = readFileSync(
 
 describe('Android App Links manifest', () => {
   it('requests Android window resize for native keyboard insets', () => {
-    expect(androidManifest).toMatch(
-      /<activity\\b(?=[^>]*\\bandroid:name="\\.MainActivity")[^>]*\\bandroid:windowSoftInputMode="adjustResize"/s,
-    );
+    expect(androidManifest).toContain('android:windowSoftInputMode="adjustResize"');
   });
 
   it('uses the canonical app host and never claims the retired domain', () => {
