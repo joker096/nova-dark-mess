@@ -15,6 +15,7 @@ All endpoints are mounted under `/api/movies`:
 | Route | Purpose |
 |---|---|
 | `GET /status` | Calls TMDB configuration and reports whether the proxy is configured and reachable |
+| `GET /region` | Returns an approximate visitor country code from the public IP; never returns the IP or city |
 | `GET /popular?page=&language=&region=` | Popular films |
 | `GET /search?query=&page=&language=` | Search by title |
 | `GET /genres?language=` | Genre list |
@@ -23,6 +24,14 @@ All endpoints are mounted under `/api/movies`:
 | `GET /:id/providers?region=` | Regional watch-provider data |
 
 The proxy validates query values, uses fixed upstream TMDB paths, times out requests, caches successful read responses in memory and applies a per-IP request limit. It does not accept arbitrary upstream URLs and does not return the token or raw upstream error details.
+
+## Per-account catalogue country
+
+The `GET /region` route uses Express's trusted client IP (keep `TRUST_PROXY=1` behind the Northflank ingress), rejects private/local IPs, and calls IPWhois.io with the `success,country_code` field filter. The response to the app contains only a two-letter country code and source marker; it does not contain the visitor IP, city or coordinates.
+
+The app lets each local app account override the estimated country manually and stores that country code in device storage. A user can switch back to automatic detection at any time. Automatic lookup failures are non-fatal and leave manual selection available.
+
+The IPWhois.io free endpoint currently documents 1,000 requests/day, permits commercial use and has no uptime SLA. The relay server caches a country code for up to 24 hours using an in-memory SHA-256 digest of the IP as the cache key. The visitor IP is sent to the provider only for country estimation and is not stored in the application database.
 
 ## Deployment and smoke checks
 
