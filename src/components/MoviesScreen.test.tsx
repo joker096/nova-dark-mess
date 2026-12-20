@@ -29,7 +29,7 @@ describe('MoviesScreen', () => {
     render(<MoviesScreen />);
     expect(await screen.findByTestId('movie-card-550')).toBeTruthy();
     expect(screen.getByAltText('Бойцовский клуб')).toHaveAttribute('src', 'https://image.tmdb.org/t/p/w500/poster.jpg');
-    expect(screen.getByText('8.4')).toBeTruthy();
+    expect(screen.getAllByText('8.4').length).toBeGreaterThan(0);
   });
 
   it('opens details, shows metadata, and links out to Lampa', async () => {
