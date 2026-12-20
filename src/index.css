@@ -2297,6 +2297,8 @@ html[data-theme='light'] .nova-modal-surface {
   backdrop-filter: blur(18px) saturate(125%);
 }
 .nova-chat-list-screen [data-testid="chats-search-bar-container"] > .group {
+  height: 48px;
+  min-height: 48px;
   border-radius: var(--nova-radius-md);
   background: var(--nova-field-bg);
   border: 1px solid var(--nova-field-border);
@@ -2475,11 +2477,6 @@ html[data-theme='dark'] body .nova-onboarding-wizard {
   border-radius: var(--nova-radius-lg);
   background: color-mix(in srgb, var(--nova-surface) 86%, transparent);
   box-shadow: 0 8px 24px rgb(0 0 0 / 24%), inset 0 1px 0 var(--nova-glass-nav-highlight);
-}
-.nova-chat-list-screen [data-testid="chats-search-bar-container"] > .group {
-  height: 48px;
-  min-height: 48px;
-  border-radius: var(--nova-radius-md);
 }
 .nova-chat-surface .nova-chat-input {
   min-height: 44px;
