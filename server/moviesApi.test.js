@@ -1,0 +1,118 @@
+import express from 'express';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createMoviesRouter } from './moviesApi.js';
+
+const servers = [];
+
+async function startServer(options = {}) {
+  const app = express();
+  app.use('/api/movies', createMoviesRouter(options));
+  const server = app.listen(0, '127.0.0.1');
+  servers.push(server);
+  await new Promise((resolve, reject) => {
+    server.once('listening', resolve);
+    server.once('error', reject);
+  });
+  const address = server.address();
+  return `http://127.0.0.1:${address.port}/api/movies`;
+}
+
+afterEach(async () => {
+  await Promise.all(servers.splice(0).map((server) => new Promise((resolve) => server.close(resolve))));
+});
+
+describe('TMDB movie API proxy', () => {
+  it('does not call TMDB or expose secrets when the token is missing', async () => {
+    const fetchImpl = vi.fn();
+    const base = await startServer({ token: '', fetchImpl });
+    const response = await fetch(`${base}/status`);
+    const body = await response.json();
+
+    expect(response.status).toBe(503);
+    expect(body).toEqual({
+      ok: false,
+      provider: 'tmdb',
+      configured: false,
+      reachable: false,
+      error: 'TMDB_NOT_CONFIGURED',
+    });
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it('uses the API Read Access Token as a Bearer header and never returns it', async () => {
+    const token = 'test-tmdb-read-access-token';
+    const fetchImpl = vi.fn(async (url, init) => {
+      expect(String(url)).toContain('/3/search/movie?');
+      expect(init.headers.Authorization).toBe(`Bearer ${token}`);
+      return new Response(JSON.stringify({
+        page: 1,
+        results: [{ id: 550, title: 'Fight Club', vote_average: 8.4 }],
+        total_pages: 1,
+        total_results: 1,
+      }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    });
+    const base = await startServer({ token, fetchImpl });
+    const response = await fetch(`${base}/search?query=Fight%20Club&language=ru-RU&page=1`);
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body.ok).toBe(true);
+    expect(body.data.results[0].title).toBe('Fight Club');
+    expect(JSON.stringify(body)).not.toContain(token);
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
+  it('caches identical read requests to reduce upstream traffic', async () => {
+    const fetchImpl = vi.fn(async () => new Response(
+      JSON.stringify({ page: 1, results: [], total_pages: 1, total_results: 0 }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } },
+    ));
+    const base = await startServer({ token: 'token', fetchImpl });
+    await fetch(`${base}/popular?page=1&language=en-US&region=US`);
+    await fetch(`${base}/popular?page=1&language=en-US&region=US`);
+
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
+  it('validates user-controlled inputs before calling TMDB', async () => {
+    const fetchImpl = vi.fn();
+    const base = await startServer({ token: 'token', fetchImpl });
+
+    const emptySearch = await fetch(`${base}/search?query=%20%20`);
+    const badPage = await fetch(`${base}/popular?page=0`);
+    const badMovieId = await fetch(`${base}/not-a-number`);
+
+    expect(emptySearch.status).toBe(400);
+    expect(badPage.status).toBe(400);
+    expect(badMovieId.status).toBe(400);
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it('returns a sanitized authentication failure when TMDB rejects the token', async () => {
+    const fetchImpl = vi.fn(async () => new Response(
+      JSON.stringify({ status_message: 'invalid token details' }),
+      { status: 401, headers: { 'Content-Type': 'application/json' } },
+    ));
+    const base = await startServer({ token: 'bad-token', fetchImpl });
+    const response = await fetch(`${base}/status`);
+    const body = await response.json();
+
+    expect(response.status).toBe(503);
+    expect(body.error).toBe('TMDB_AUTH_FAILED');
+    expect(JSON.stringify(body)).not.toContain('bad-token');
+    expect(JSON.stringify(body)).not.toContain('invalid token details');
+  });
+
+  it('enforces a local per-IP request limit', async () => {
+    const fetchImpl = vi.fn(async () => new Response(
+      JSON.stringify({ results: {} }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } },
+    ));
+    const base = await startServer({ token: 'token', fetchImpl, maxRequestsPerMinute: 1 });
+
+    expect((await fetch(`${base}/status`)).status).toBe(200);
+    const limited = await fetch(`${base}/popular`);
+    expect(limited.status).toBe(429);
+    expect(limited.headers.get('retry-after')).toBeTruthy();
+  });
+});
