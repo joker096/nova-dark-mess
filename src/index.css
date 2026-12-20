@@ -2469,3 +2469,20 @@ html[data-theme='dark'] body .nova-onboarding-wizard {
     color: #f5f5f4 !important;
   }
 }
+
+/* Anonymous Relay — amber-graphite, dashed contour, distinct from P2P chats. */
+.relay-shell {
+  --nova-accent-color: var(--relay-accent, #b45309);
+  --nova-accent-text: #fbbf24;
+  background:
+    radial-gradient(120% 60% at 50% -10%, rgb(180 83 9 / 10%), transparent 60%),
+    var(--relay-bg, #1a1712);
+}
+.relay-shell .rounded-2xl,
+.relay-shell .rounded-xl {
+  border-color: color-mix(in srgb, var(--relay-border, #d97706) 28%, transparent);
+}
+.relay-shell [data-testid="local-contacts-panel"] {
+  background: var(--relay-surface, #241f18);
+  border-bottom-style: dashed;
+}

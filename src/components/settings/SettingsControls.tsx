@@ -2,8 +2,8 @@ import React from 'react';
 import type { PrivacyScope } from '../../lib/social/socialPrivacy';
 import type { NotificationLevel } from '../../lib/notifications/notificationPrefs';
 
-export const SettingsSectionHeader: React.FC<{ icon: React.ReactNode; title: string }> = ({ icon, title }) => (
-  <div data-testid="settings-section-header" className="flex min-w-0 items-start gap-2 px-1 pt-3 pb-1 first:pt-0">
+export const SettingsSectionHeader: React.FC<{ icon: React.ReactNode; title: string; id?: string }> = ({ icon, title, id }) => (
+  <div id={id} data-settings-section={id} data-testid="settings-section-header" className="scroll-mt-16 flex min-w-0 items-start gap-2 px-1 pt-3 pb-1 first:pt-0">
     <div className="w-6 h-6 shrink-0 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]">
       {icon}
     </div>

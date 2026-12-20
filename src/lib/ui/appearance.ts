@@ -44,11 +44,14 @@ export function saveFabSide(side: FabSide): void {
   }
 }
 
-export const ACCENT_COLORS: Record<'default' | 'sapphire' | 'amethyst' | 'emerald', string> = {
+/** Velvet Monolith — Accent color presets. */
+export const ACCENT_COLORS: Record<'default' | 'sapphire' | 'amethyst' | 'emerald' | 'crimson' | 'amber', string> = {
   default: '#881337',
+  crimson: '#881337',
   sapphire: '#286f98',
   amethyst: '#b7794b',
   emerald: '#4f9472',
+  amber: '#b45309',
 };
 
 const LIGHT_ACCENT_COLORS: Record<string, string> = {
@@ -239,4 +242,56 @@ export function applyAccentColor(color: string): void {
   } catch {
     void 0;
   }
+}
+
+/** Velvet Monolith — Animation tokens (ms). */
+export const ANIMATION_DURATION = {
+  instant: 0,
+  fast: 90,
+  base: 120,
+  normal: 160,
+  smooth: 180,
+  slow: 220,
+  slower: 260,
+  slowest: 300,
+} as const;
+
+/** Velvet Monolith — Easing curves. */
+export const ANIMATION_EASING = {
+  standard: 'cubic-bezier(0.2, 0, 0, 1)',
+  emphasized: 'cubic-bezier(0.05, 0.7, 0.1, 1)',
+  decelerate: 'cubic-bezier(0, 0, 0.2, 1)',
+  accelerate: 'cubic-bezier(0.4, 0, 1, 1)',
+  spring: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+  morph: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)',
+} as const;
+
+/** Velvet Monolith — Haptic feedback patterns. */
+export const HAPTIC_PATTERNS = {
+  light: [5],
+  medium: [10],
+  heavy: [20],
+  double: [5, 50, 5],
+  success: [10, 30, 10],
+  error: [15, 50, 15],
+  selection: [3],
+} as const;
+
+/** Trigger haptic feedback if supported. */
+export function triggerHaptic(pattern: keyof typeof HAPTIC_PATTERNS = 'light'): void {
+  if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+    navigator.vibrate(HAPTIC_PATTERNS[pattern]);
+  }
+}
+
+/** Check if reduced motion is preferred. */
+export function prefersReducedMotion(): boolean {
+  if (typeof window === 'undefined') return false;
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+/** Get animation duration respecting reduced motion. */
+export function getAnimationDuration(key: keyof typeof ANIMATION_DURATION): number {
+  if (prefersReducedMotion()) return 0;
+  return ANIMATION_DURATION[key];
 }

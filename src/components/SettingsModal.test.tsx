@@ -969,4 +969,13 @@ describe('SettingsModal', () => {
     fireEvent.click(screen.getByRole('button', { name: 'settings.joinOutboxRetry' }));
     expect(screen.getByTestId('join-outbox').textContent).toContain('settings.joinOutboxPending');
   });
+
+  it('opens the Privacy Center from the privacy section', () => {
+    renderSettings();
+
+    fireEvent.click(screen.getByTestId('open-privacy-center'));
+
+    expect(screen.getByText('privacy.title')).toBeTruthy();
+    expect(screen.getByRole('tablist')).toBeTruthy();
+  });
 });

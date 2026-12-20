@@ -9,6 +9,7 @@
 export type StickerSize = 'sm' | 'md' | 'lg';
 export type StickerPickerDensity = 'compact' | 'comfortable';
 export type VoiceSendMode = 'lock' | 'hold';
+export type PlaybackSpeed = 1 | 1.5 | 2;
 
 export interface MediaPreferences {
   /** Sticker size in chat bubbles and channel posts. */
@@ -19,6 +20,8 @@ export interface MediaPreferences {
   voiceSendMode: VoiceSendMode;
   /** Only insert a sticker into the text field instead of sending it right away. */
   stickerInsertInsteadOfSend: boolean;
+  /** Saved voice message playback speed (1, 1.5, 2). */
+  playbackSpeed?: PlaybackSpeed;
 }
 
 export const MEDIA_PREFERENCES_KEY = 'nova_media_preferences';
@@ -29,6 +32,7 @@ export const DEFAULT_MEDIA_PREFERENCES: MediaPreferences = {
   stickerPickerDensity: 'comfortable',
   voiceSendMode: 'lock',
   stickerInsertInsteadOfSend: false,
+  playbackSpeed: 1,
 };
 
 export const STICKER_SIZE_OPTIONS: { value: StickerSize; label: string; px: number }[] = [
@@ -46,12 +50,15 @@ export function normalizeMediaPreferences(input: unknown): MediaPreferences {
   const stickerPickerDensity: StickerPickerDensity =
     record.stickerPickerDensity === 'compact' ? 'compact' : 'comfortable';
   const voiceSendMode: VoiceSendMode = record.voiceSendMode === 'hold' ? 'hold' : 'lock';
+  const playbackSpeed: PlaybackSpeed =
+    record.playbackSpeed === 1.5 || record.playbackSpeed === 2 ? record.playbackSpeed : 1;
 
   return {
     stickerSize,
     stickerPickerDensity,
     voiceSendMode,
     stickerInsertInsteadOfSend: record.stickerInsertInsteadOfSend === true,
+    playbackSpeed,
   };
 }
 

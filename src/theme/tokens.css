@@ -30,13 +30,13 @@
   --fixed-white-95: rgb(255 255 255 / 95%);
   --fixed-white-100: #ffffff;
 
-  /* Mess&Anger brand accents: wine/crimson with warm amber utility states. */
+  /* Velvet Monolith — Mess&Anger brand: deep bordeaux/crimson with warm amber utility. */
   --color-primary: #9f1239;
   --color-accent: #9f1239;
   --color-info: #9f1239;
   --color-info-dark: #881337;
 
-  /* Light-theme text and surfaces. */
+  /* Light-theme text and surfaces (kept for completeness). */
   --text-strong: #1c1917;
   --text-soft: #57534e;
   --text-control-primary: #292524;
@@ -66,7 +66,7 @@
   --c-bubble-own: #9f1239;
   --c-danger: #b91c1c;
 
-  /* Sender-name palette stays distinct without returning to blue as a brand accent. */
+  /* Sender-name palette. */
   --c-name-1: #9f1239;
   --c-name-2: #b45309;
   --c-name-3: #047857;
@@ -82,24 +82,53 @@
   --c-icon-3: #047857;
   --c-icon-4: #7c3aed;
 
-  /* Spacing & shape scale. */
-  --space-screen: 16px;
-  --radius-card: 24px;
-  --radius-field: 16px;
-  --radius-media: 8px;
-  --radius-sheet: 24px;
+  /* Velvet Monolith — Spacing & Shape Scale (dp-based, 1dp = 1px at 1x). */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
 
-  /* Avatar sizes. */
-  --avatar-s: 36px;
-  --avatar-m: 40px;
-  --avatar-l: 100px;
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-3xl: 28px;
+  --radius-full: 9999px;
+
+  --radius-card: 20px;
+  --radius-field: 16px;
+  --radius-media: 12px;
+  --radius-sheet: 24px;
+  --radius-bubble: 18px;
+  --radius-bubble-tail: 20px;
+
+  /* Avatar sizes (dp). */
+  --avatar-xs: 28px;
+  --avatar-sm: 36px;
+  --avatar-md: 44px;
+  --avatar-lg: 52px;
+  --avatar-xl: 64px;
+  --avatar-2xl: 100px;
 
   /* Local system fonts only; heading weight/spacing supplies the editorial hierarchy. */
   --font-ui: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
   --font-nav: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  --fs-display: 28px;
+  --fs-headline: 22px;
+  --fs-title: 18px;
   --fs-body: 16px;
   --fs-label: 14px;
   --fs-caption: 12px;
+  --fs-caption-sm: 11px;
 
   /* Safe area insets. */
   --safe-top: env(safe-area-inset-top, 0px);
@@ -107,11 +136,31 @@
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
 
-  /* Warm graphite shadows. */
-  --shadow-1: 0 1px 3px rgb(28 25 23 / 6%), 0 1px 3px rgb(28 25 23 / 4%);
-  --shadow-2: 0 8px 24px rgb(28 25 23 / 10%);
+  /* Velvet Monolith — Shadows (warm graphite, layered depth). */
+  --shadow-1: 0 1px 2px rgb(28 25 23 / 8%), 0 1px 3px rgb(28 25 23 / 6%);
+  --shadow-2: 0 4px 12px rgb(28 25 23 / 12%), 0 2px 6px rgb(28 25 23 / 8%);
+  --shadow-3: 0 8px 24px rgb(28 25 23 / 16%), 0 4px 12px rgb(28 25 23 / 10%);
+  --shadow-4: 0 16px 48px rgb(28 25 23 / 20%), 0 8px 24px rgb(28 25 23 / 14%);
+  --shadow-glass: 0 2px 8px rgb(28 25 23 / 10%), inset 0 1px 0 rgb(255 255 255 / 8%);
 
-  /* Semantic UI tokens — light theme. */
+  /* Velvet Monolith — Animation Durations & Easings. */
+  --duration-instant: 0ms;
+  --duration-fast: 90ms;
+  --duration-base: 120ms;
+  --duration-normal: 160ms;
+  --duration-smooth: 180ms;
+  --duration-slow: 220ms;
+  --duration-slower: 260ms;
+  --duration-slowest: 300ms;
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-emphasized: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --ease-decelerate: cubic-bezier(0, 0, 0.2, 1);
+  --ease-accelerate: cubic-bezier(0.4, 0, 1, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-morph: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+
+  /* Semantic UI tokens — light theme (kept for completeness). */
   --bg-app: #fafaf9;
   --bg-surface: #ffffff;
   --bg-surface-2: #f5f5f4;
@@ -158,9 +207,15 @@
   --chat-theme-amethyst-to: #b7794b;
   --chat-theme-emerald-from: #1d4438;
   --chat-theme-emerald-to: #4e9273;
+
+  /* Relay / Anonymous accent. */
+  --relay-accent: #b45309;
+  --relay-accent-soft: #fef3c7;
+  --relay-border: #d97706;
 }
 
 [data-theme="dark"] {
+  /* Velvet Monolith — Dark theme (primary). */
   --color-primary: #ff8a72;
   --color-accent: #b61b45;
   --color-info: #b61b45;
@@ -211,15 +266,19 @@
   --c-icon-3: #86efac;
   --c-icon-4: #c4b5fd;
 
-  --shadow-1: 0 1px 2px rgb(0 0 0 / 38%), 0 1px 3px rgb(0 0 0 / 50%);
-  --shadow-2: 0 8px 26px rgb(0 0 0 / 50%);
+  /* Velvet Monolith — Shadows (dark, warm graphite). */
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 40%), 0 1px 3px rgb(0 0 0 / 50%);
+  --shadow-2: 0 4px 12px rgb(0 0 0 / 45%), 0 2px 6px rgb(0 0 0 / 35%);
+  --shadow-3: 0 8px 24px rgb(0 0 0 / 50%), 0 4px 12px rgb(0 0 0 / 40%);
+  --shadow-4: 0 16px 48px rgb(0 0 0 / 55%), 0 8px 24px rgb(0 0 0 / 45%);
+  --shadow-glass: 0 2px 8px rgb(0 0 0 / 40%), inset 0 1px 0 rgb(255 255 255 / 4%);
 
   --bg-app: #0c0a09;
-  --bg-surface: #1c1917;
-  --bg-surface-2: #292524;
-  --bg-hover: #3f3f46;
-  --bg-pressed: #57534e;
-  --bg-overlay: rgb(12 10 9 / 76%);
+  --bg-surface: #141211;
+  --bg-surface-2: #1c1917;
+  --bg-hover: #292524;
+  --bg-pressed: #3f3f46;
+  --bg-overlay: rgb(12 10 9 / 80%);
 
   --text-primary: var(--text-strong);
   --text-secondary: var(--text-soft);
@@ -242,15 +301,18 @@
   --warning: #fbbf24;
   --warning-soft: #392c17;
 
-  --bubble-in-bg: #292524;
+  /* Velvet Monolith — Message bubbles. */
+  --bubble-in-bg: #1c1917;
   --bubble-in-text: #f5f5f4;
-  --bubble-out-bg: #9f1239;
+  --bubble-out-bg: linear-gradient(135deg, #b61b45 0%, #881337 100%);
   --bubble-out-text: #ffffff;
+  --bubble-out-border: #d44a6b;
   --bubble-meta: #f3c1c9;
-  --unread-badge-bg: #9f1239;
+  --unread-badge-bg: #b61b45;
   --unread-badge-text: #ffffff;
   --online: var(--c-online);
 
+  /* Chat theme colors. */
   --chat-theme-default-from: #b61b45;
   --chat-theme-default-to: #881337;
   --chat-theme-sapphire-from: #16344f;
@@ -259,4 +321,11 @@
   --chat-theme-amethyst-to: #b7794b;
   --chat-theme-emerald-from: #1d4438;
   --chat-theme-emerald-to: #4e9273;
+
+  /* Relay / Anonymous accent (amber-graphite). */
+  --relay-accent: #b45309;
+  --relay-accent-soft: #3a2f0a;
+  --relay-border: #d97706;
+  --relay-bg: #1a1712;
+  --relay-surface: #241f18;
 }

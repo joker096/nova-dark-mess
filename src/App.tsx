@@ -43,7 +43,7 @@ const ChannelScreen = lazy(() =>
 // (qr-code rendering, analytics charts, crypto backup UI) stays out of the
 // initial bundle.
 const ProfileScreen = lazy(() =>
-  import('./components/ProfileScreen').then((m) => ({ default: m.ProfileScreen })),
+  import('./components/ProfileScreenRedesigned').then((m) => ({ default: m.ProfileScreen })),
 );
 const AnalyticsScreen = lazy(() =>
   import('./components/AnalyticsScreen').then((m) => ({ default: m.AnalyticsScreen })),
@@ -59,6 +59,9 @@ const AnonymousMessengerScreen = lazy(() =>
 );
 const SitesScreen = lazy(() =>
   import('./features/sites/SitesScreen').then((m) => ({ default: m.default })),
+);
+const MoviesScreen = lazy(() =>
+  import('./components/MoviesScreen').then((m) => ({ default: m.MoviesScreen })),
 );
 const ScreenFallback: React.FC = () => (
       <div className="flex h-full w-full items-center justify-center bg-[var(--bg-app)]">
@@ -113,10 +116,10 @@ import { persistIncomingDirectMessageWhileLifecycleLocked, resolveIncomingDirect
 import { isOnboardingComplete } from './lib/onboarding';
 import { useFocusTrap } from './lib/ui/useFocusTrap';
 const OnboardingWizard = lazy(() =>
-  import('./components/OnboardingWizard').then((m) => ({ default: m.OnboardingWizard })),
+  import('./components/OnboardingWizardV2').then((m) => ({ default: m.OnboardingWizard })),
 );
 
-type ScreenId = 'chats' | 'chat-katie' | 'channel-kyiv' | 'profile-katie' | 'analytics' | 'mesh-map' | 'anonymous' | 'sites';
+type ScreenId = 'chats' | 'chat-katie' | 'channels' | 'channel-kyiv' | 'movies' | 'movie-detail' | 'profile' | 'profile-katie' | 'analytics' | 'mesh-map' | 'anonymous' | 'sites';
 
 export default function App() {
   const { t, language } = useLanguage();
@@ -778,10 +781,6 @@ export default function App() {
     return () => window.removeEventListener(SYSTEM_FONT_SCALE_EVENT, applySystemFontScale);
   }, []);
 
-  const openProfile = (profileId: string) => {
-    navigate('profile-katie', { profileId });
-  };
-
   const openAnalytics = () => {
     setIsSettingsOpen(false);
     navigate('analytics');
@@ -797,7 +796,7 @@ export default function App() {
       setActiveChannelId(channelId);
     }
     setPendingCommentsPostId(null);
-    navigate('channel-kyiv');
+    navigate('channels');
   };
 
   // Central navigation: push the current view onto the history stack, then
@@ -994,6 +993,7 @@ export default function App() {
   // Desktop Main Panel renderer
   const renderDesktopMainScreen = () => {
     switch (currentScreen) {
+      case 'channels':
       case 'channel-kyiv':
         return (
           <ChannelScreen
@@ -1002,6 +1002,7 @@ export default function App() {
             onBack={goBack}
           />
         );
+      case 'profile':
       case 'profile-katie':
         return (
           <ProfileScreen
@@ -1011,6 +1012,9 @@ export default function App() {
             onOpenSettings={() => setIsSettingsOpen(true)}
           />
         );
+      case 'movies':
+      case 'movie-detail':
+        return <MoviesScreen onBack={goBack} />;
       case 'analytics':
         return <AnalyticsScreen onBack={goBack} />;
       case 'sites':
@@ -1064,24 +1068,36 @@ export default function App() {
     }
   };
 
+  const openMovies = useCallback(() => {
+    navigate('movies');
+  }, [navigate]);
+
+  const openProfile = useCallback((profileId?: string) => {
+    if (profileId) {
+      navigate('profile', { profileId });
+    } else {
+      navigate('profile', { profileId: account.id });
+    }
+  }, [navigate, account.id]);
+
   // Mobile Single-Pane Screen renderer
   const renderMobileScreen = () => {
     switch (currentScreen) {
+      case 'channels':
+        if (isDesktopLayout) return null;
+        return (
+          <ChannelListPanel
+            key="channel-list"
+            channels={channels}
+            activeChannelId={activeChannelId}
+            onSelectChannel={openChannel}
+            onCreateChannel={handleCreateChannel}
+            onTogglePopular={handleToggleChannelPopular}
+            onDeleteChannels={handleDeleteChannels}
+            onBack={goBack}
+          />
+        );
       case 'channel-kyiv':
-        if (!activeChannelId) {
-          return (
-            <ChannelListPanel
-              key="channel-list"
-              channels={channels}
-              activeChannelId={activeChannelId}
-              onSelectChannel={openChannel}
-              onCreateChannel={handleCreateChannel}
-              onTogglePopular={handleToggleChannelPopular}
-              onDeleteChannels={handleDeleteChannels}
-              onBack={goBack}
-            />
-          );
-        }
         return (
           <ChannelScreen
             key={`${activeChannelId}:${pendingCommentsPostId ?? ''}`}
@@ -1097,10 +1113,10 @@ export default function App() {
               navigate('chat-katie', { chatId: id });
             }}
             onOpenChannel={openChannel}
-            onOpenProfile={() => openProfile(account.id)}
+            onOpenMovies={openMovies}
+            onOpenProfile={openProfile}
             onOpenAnonymous={() => navigate('anonymous')}
             onOpenSettings={() => setIsSettingsOpen(true)}
-            onOpenBots={botsEnabled ? openBotDirectory : undefined}
             pinEnabled={pinEnabled}
             onVerifyPin={verifyPin}
             activeChatId={activeChatId}
@@ -1138,6 +1154,14 @@ export default function App() {
           />
         );
       }
+      case 'movies':
+      case 'movie-detail':
+        return (
+          <MoviesScreen
+            onBack={goBack}
+          />
+        );
+      case 'profile':
       case 'profile-katie':
         return (
           <ProfileScreen
@@ -1189,7 +1213,7 @@ export default function App() {
         return null;
     }
   };   const isDesktopChatActive = currentScreen === 'chats' || currentScreen === 'chat-katie' || currentScreen === 'anonymous';
-   const isDesktopChannelActive = currentScreen === 'channel-kyiv';
+   const isDesktopChannelActive = currentScreen === 'channel-kyiv' || currentScreen === 'channels';
    const totalUnreadChats = chatRepository.listChats().reduce((acc, chat) => acc + (isChatHidden(chat.id) ? 0 : chat.unreadCount || 0), 0);
    const totalUnreadChannels = channels.reduce((acc, channel) => acc + (channel.unreadCount || 0), 0);
 
@@ -1406,10 +1430,10 @@ export default function App() {
             navigate('chat-katie', { chatId: id });
           }}
           onOpenChannel={openChannel}
+          onOpenMovies={openMovies}
           onOpenProfile={() => openProfile(account.id)}
-          onOpenAnonymous={() => navigate('anonymous')}
           onOpenSettings={() => setIsSettingsOpen(true)}
-          onOpenBots={botsEnabled ? openBotDirectory : undefined}
+          onOpenAnonymous={() => navigate('anonymous')}
           pinEnabled={pinEnabled}
           onVerifyPin={verifyPin}
           activeChatId={activeChatId}
@@ -1424,7 +1448,7 @@ export default function App() {
           onViewStory={viewStory}
           onToggleStoryReaction={toggleStoryReaction}
         />
-        {isDesktopChannelActive && (
+        {isDesktopChannelActive && isDesktopLayout && (
           <div className="absolute inset-0 z-20 flex flex-col bg-[#0c0d11]">
             <ChannelListPanel
               channels={channels}

@@ -1,9 +1,18 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import type { RefObject } from 'react';
 import type { TFunction } from 'i18next';
-import { BarChart2, Camera, FileText, MapPin, Mic, Smile, X } from 'lucide-react';
+import { BarChart2, FileText, MapPin, Mic, Smile, X, Image } from 'lucide-react';
+import { LazyMedia } from '../LazyMedia';
 
 export type ChatAttachmentKind = 'photo' | 'location' | 'document' | 'poll' | 'stickers' | 'voice';
+
+interface RecentMediaItem {
+  id: string;
+  url: string;
+  thumbnail?: string;
+  type: 'image' | 'video';
+  date: number;
+}
 
 interface ChatAttachmentMenuProps {
   isOpen: boolean;
@@ -11,48 +20,174 @@ interface ChatAttachmentMenuProps {
   onAttach: (kind: ChatAttachmentKind) => void;
   onClose: () => void;
   t: TFunction<'translation', undefined>;
+  recentMedia?: RecentMediaItem[];
+  onOpenGallery?: () => void;
 }
 
-const actionClassName = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-soft)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer text-xs font-semibold shrink-0 active:scale-95 border border-[var(--nova-border-subtle)]';
+const actionClassName = 'flex flex-col items-center gap-1 px-3 py-2.5 rounded-xl bg-[var(--bg-surface)]/90 hover:bg-[var(--accent-soft)] text-[var(--text-secondary)] hover:text-[var(--nova-accent-color)] transition cursor-pointer text-[11px] font-medium shrink-0 min-w-[64px] border border-[var(--border)] active:scale-95';
+const mediaThumbClassName = 'relative w-16 h-16 rounded-xl overflow-hidden bg-[var(--bg-surface-2)] border border-[var(--border)] shrink-0 active:scale-[0.96] transition-transform';
 
-export const ChatAttachmentMenu: React.FC<ChatAttachmentMenuProps> = ({
+export function ChatAttachmentMenu({
   isOpen,
   menuRef,
   onAttach,
   onClose,
   t,
-}) => {
+  recentMedia = [],
+  onOpenGallery,
+}: ChatAttachmentMenuProps) {
+  const recentImages = useMemo(() =>
+    recentMedia
+      .filter(m => m.type === 'image')
+      .slice(0, 6)
+  , [recentMedia]);
+
   if (!isOpen) return null;
 
   return (
-    <div ref={menuRef} className="flex items-center gap-2 p-2 bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-accent-color,#318bb9)]/30 rounded-2xl shadow-2xl animate-in slide-in-from-bottom-2 duration-150 overflow-x-auto scrollbar-x" data-testid="chat-attachment-menu">
-      <button type="button" onClick={() => onAttach('photo')} className={actionClassName}>
-        <Camera className="w-3.5 h-3.5 text-[var(--nova-accent-color,#318bb9)]" />
-        <span>Photo</span>
-      </button>
-      <button type="button" onClick={() => onAttach('location')} className={actionClassName}>
-        <MapPin className="w-3.5 h-3.5 text-emerald-400" />
-        <span>Location</span>
-      </button>
-      <button type="button" onClick={() => onAttach('document')} className={actionClassName}>
-        <FileText className="w-3.5 h-3.5 text-blue-400" />
-        <span>Document</span>
-      </button>
-      <button type="button" onClick={() => onAttach('poll')} className={actionClassName}>
-        <BarChart2 className="w-3.5 h-3.5 text-amber-400" />
-        <span>{t('common.poll', 'Poll')}</span>
-      </button>
-      <button type="button" onClick={() => onAttach('stickers')} className={actionClassName}>
-        <Smile className="w-3.5 h-3.5 text-purple-400" />
-        <span>{t('stickers.title', 'Stickers')}</span>
-      </button>
-      <button type="button" onClick={() => onAttach('voice')} className={actionClassName}>
-        <Mic className="w-3.5 h-3.5 text-[var(--nova-accent-color,#318bb9)]" />
-        <span>Voice Memo</span>
-      </button>
-      <button type="button" onClick={onClose} className="p-1.5 rounded-xl text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition ml-auto shrink-0" title={t('common.close', 'Close')} aria-label={t('common.close', 'Close')}>
-        <X className="w-3.5 h-3.5" />
+    <div
+      ref={menuRef}
+      className="flex flex-col gap-2 p-3 bg-[var(--bg-app)]/95 backdrop-blur-xl border border-[var(--nova-accent-color)]/30 rounded-[var(--radius-2xl)] shadow-[0_16px_48px_rgba(0,0,0,0.35)] animate-in slide-in-from-bottom-2 duration-150"
+      data-testid="chat-attachment-menu"
+    >
+      {/* Recent Media Section */}
+      {recentImages.length > 0 && (
+        <div className="flex items-center justify-between px-1">
+          <span className="text-[11px] font-semibold text-[var(--text-tertiary)] uppercase tracking-wider">
+            {t('chat.attach.recent', 'Recent')}
+          </span>
+          {onOpenGallery && (
+            <button
+              type="button"
+              onClick={onOpenGallery}
+              className="text-[11px] font-semibold text-[var(--nova-accent-color)] hover:underline"
+            >
+              {t('chat.attach.all', 'All')} →
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Recent Media Grid */}
+      {recentImages.length > 0 && (
+        <div className="flex gap-2 overflow-x-auto overscroll-x-contain no-scrollbar pb-1 px-1" role="list" aria-label={t('chat.attach.recentMedia', 'Recent media')}>
+          {recentImages.map((media) => (
+            <button
+              key={media.id}
+              type="button"
+              onClick={() => {
+                onAttach('photo');
+              }}
+              className={mediaThumbClassName}
+              aria-label={`${t('chat.attach.recent')} ${media.date}`}
+              role="listitem"
+            >
+              <LazyMedia
+                src={media.thumbnail || media.url}
+                alt=""
+                className="w-full h-full object-cover"
+              />
+              {media.type === 'video' && (
+                <div className="absolute inset-0 flex items-center justify-center bg-black/40">
+                  <svg className="w-6 h-6 text-[var(--fixed-white-100)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <polygon points="23 7 16 12 23 17 23 7" />
+                    <rect x="1" y="5" width="15" height="14" rx="2" />
+                  </svg>
+                </div>
+              )}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Divider */}
+      <div className="flex items-center gap-2 my-1">
+        <div className="flex-1 h-px bg-[var(--border)]" />
+        <span className="text-[10px] font-medium text-[var(--text-tertiary)] uppercase tracking-wider">
+          {t('chat.attach.options', 'Attach')}
+        </span>
+        <div className="flex-1 h-px bg-[var(--border)]" />
+      </div>
+
+      {/* Action Buttons Grid - 2 rows of 3 */}
+      <div className="grid grid-cols-3 gap-2">
+        <button
+          type="button"
+          onClick={() => onAttach('photo')}
+          className={actionClassName}
+        >
+          <div className="w-10 h-10 rounded-xl bg-[var(--nova-accent-color)]/15 flex items-center justify-center mb-1">
+            <Image className="w-5 h-5 text-[var(--nova-accent-color)]" />
+          </div>
+          <span>{t('chat.attach.photo', 'Photo')}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onAttach('location')}
+          className={actionClassName}
+        >
+          <div className="w-10 h-10 rounded-xl bg-emerald-500/15 flex items-center justify-center mb-1">
+            <MapPin className="w-5 h-5 text-emerald-400" />
+          </div>
+          <span>{t('chat.attach.location', 'Location')}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onAttach('document')}
+          className={actionClassName}
+        >
+          <div className="w-10 h-10 rounded-xl bg-blue-500/15 flex items-center justify-center mb-1">
+            <FileText className="w-5 h-5 text-blue-400" />
+          </div>
+          <span>{t('chat.attach.document', 'Document')}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onAttach('poll')}
+          className={actionClassName}
+        >
+          <div className="w-10 h-10 rounded-xl bg-purple-500/15 flex items-center justify-center mb-1">
+            <BarChart2 className="w-5 h-5 text-purple-400" />
+          </div>
+          <span>{t('chat.attach.poll', 'Poll')}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onAttach('stickers')}
+          className={actionClassName}
+        >
+          <div className="w-10 h-10 rounded-xl bg-pink-500/15 flex items-center justify-center mb-1">
+            <Smile className="w-5 h-5 text-pink-400" />
+          </div>
+          <span>{t('chat.attach.stickers', 'Stickers')}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onAttach('voice')}
+          className={actionClassName}
+        >
+          <div className="w-10 h-10 rounded-xl bg-amber-500/15 flex items-center justify-center mb-1">
+            <Mic className="w-5 h-5 text-amber-400" />
+          </div>
+          <span>{t('chat.attach.voice', 'Voice Memo')}</span>
+        </button>
+      </div>
+
+      {/* Close Button */}
+      <button
+        type="button"
+        onClick={onClose}
+        className="p-1.5 rounded-xl text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition mt-1 shrink-0"
+        title={t('common.close', 'Close')}
+        aria-label={t('common.close', 'Close')}
+      >
+        <X className="w-5 h-5" />
       </button>
     </div>
   );
-};
+}

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { Play, Pause } from 'lucide-react';
 import { VoiceNoteData } from '../types/messenger';
+import { loadMediaPreferences, saveMediaPreferences } from '../lib/ui/mediaPreferences';
 
 interface AudioWaveformPlayerProps {
   voiceNote: VoiceNoteData;
@@ -8,6 +9,7 @@ interface AudioWaveformPlayerProps {
   compact?: boolean;
   autoPlayOnMount?: boolean;
   onPlaybackEnd?: () => void;
+  onPlayNext?: () => void;
   accentColor?: string;
   showSpeedButton?: boolean;
 }
@@ -18,12 +20,19 @@ export const AudioWaveformPlayer: React.FC<AudioWaveformPlayerProps> = ({
   compact = false,
   autoPlayOnMount = false,
   onPlaybackEnd,
+  onPlayNext,
   accentColor = 'var(--nova-accent-color, #318bb9)',
   showSpeedButton = true,
 }) => {
   const [isPlaying, setIsPlaying] = useState(autoPlayOnMount);
   const [currentTime, setCurrentTime] = useState(0);
-  const [playbackSpeed, setPlaybackSpeed] = useState<1 | 1.5 | 2>(1);
+  const [playbackSpeed, setPlaybackSpeed] = useState<1 | 1.5 | 2>(() => {
+    if (typeof window !== 'undefined') {
+      const prefs = loadMediaPreferences();
+      return (prefs.playbackSpeed as 1 | 1.5 | 2) || 1;
+    }
+    return 1;
+  });
   const audioCtxRef = useRef<AudioContext | null>(null);
   const oscRef = useRef<OscillatorNode | null>(null);
   const gainRef = useRef<GainNode | null>(null);
@@ -151,6 +160,7 @@ export const AudioWaveformPlayer: React.FC<AudioWaveformPlayerProps> = ({
             setIsPlaying(false);
             stopAudioTone();
             if (onPlaybackEnd) onPlaybackEnd();
+            if (onPlayNext) onPlayNext();
             return 0;
           }
 
@@ -211,9 +221,10 @@ export const AudioWaveformPlayer: React.FC<AudioWaveformPlayerProps> = ({
 
   const cycleSpeed = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (playbackSpeed === 1) setPlaybackSpeed(1.5);
-    else if (playbackSpeed === 1.5) setPlaybackSpeed(2);
-    else setPlaybackSpeed(1);
+    const nextSpeed = playbackSpeed === 1 ? 1.5 : playbackSpeed === 1.5 ? 2 : 1;
+    setPlaybackSpeed(nextSpeed);
+    const prefs = loadMediaPreferences();
+    saveMediaPreferences({ ...prefs, playbackSpeed: nextSpeed });
   };
 
   const formatTime = (secs: number) => {
