@@ -120,7 +120,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
   privacy: {
     id: 'privacy',
     title: 'Privacy Policy',
-    updated: 'December 7, 2026',
+    updated: 'December 20, 2026',
     url: `${LEGAL_BASE_URL}/privacy.html`,
     summary:
       'Mess&Anger does not require a name, email, phone or contacts. Premium and opt-in Presence may transmit pseudonymous device/user identifiers and connection metadata; end-to-end encrypted message content remains unreadable to the relay.',
@@ -184,6 +184,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
         heading: '8. Optional network features',
         paragraphs: [
           'Map tiles are requested from OpenStreetMap only while the mesh map is open and you are online. The GPS fix used by the Mesh Map stays in device memory and is not automatically transmitted. If you explicitly send a location in a chat, it is end-to-end encrypted and delivered to the selected recipient(s). If you enable an encrypted cloud backup, your device uploads the encrypted blob to the WebDAV or S3 endpoint that you configure.',
+          'When you open the Movies catalogue, the app can send your public IP address to IPWhois.io to estimate your country for regional watch-provider results. The provider receives the IP for this lookup; the app requests only the success and two-letter country-code fields, does not return the IP, city or coordinates to the app, and does not store the IP in its database. A one-way digest is kept in server memory for up to 24 hours to avoid repeat lookups. You can choose your country manually instead of relying on the estimate. No GPS permission is requested for this feature.',
           'The experimental anonymous mode uses one-way relay queues with fixed-size sealed packets. A relay stores ciphertext only until the recipient acknowledges it or its TTL expires. When a proxy is configured, the relay sees the proxy address instead of yours; when Tor is configured, traffic leaves through a local Tor SOCKS listener to a .onion relay. This mode is still experimental and not independently audited.',
           'Residual risks of anonymous mode: a passive observer can still correlate send and poll timing despite jitter; using the direct relay path without a proxy or Tor reveals your IP address to the relay; an invite can be used once by whoever reads it; sealed sender protects content but does not prove who sent it; and push providers, if enabled, learn that a notification was delivered. Turning the mode off returns the app to ordinary peer-to-peer encrypted messaging.',
         ],
