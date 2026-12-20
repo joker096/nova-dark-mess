@@ -89,6 +89,7 @@ const COPY = {
     regionSelect: 'Выберите страну',
     regionUnavailable: 'Не удалось определить страну автоматически. Выберите страну вручную.',
     useAutomatic: 'Определять автоматически',
+    regionPrivacy: 'Страна оценивается по публичному IP через IPWhois.io. GPS не запрашивается.',
   },
   en: {
     title: 'Movies',
@@ -135,6 +136,7 @@ const COPY = {
     regionSelect: 'Select a country',
     regionUnavailable: 'Could not detect your country automatically. Choose a country manually.',
     useAutomatic: 'Use automatic detection',
+    regionPrivacy: 'Your country is estimated from your public IP by IPWhois.io. GPS is not accessed.',
   },
 } as const;
 
@@ -585,6 +587,7 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region }: M
                     {copy.useAutomatic}
                   </button>
                 )}
+                <p className="w-full px-1 text-[9px] leading-relaxed text-[var(--nova-text-muted)]">{copy.regionPrivacy}</p>
               </div>
             </div>
           </section>
