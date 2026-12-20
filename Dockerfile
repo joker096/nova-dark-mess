@@ -3,7 +3,9 @@
 FROM node:22-alpine AS runtime
 
 WORKDIR /app
-ENV NODE_ENV=production
+# Northflank public ingress is the single trusted hop; this keeps req.ip per-client.
+# Override TRUST_PROXY=0 when running without a trusted reverse proxy.
+ENV NODE_ENV=production TRUST_PROXY=1
 
 COPY package.json package-lock.json ./
 # The repo's prepare script installs local git hooks and is meaningless in an
