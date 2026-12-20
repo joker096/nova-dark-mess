@@ -514,6 +514,7 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
       <header className="z-10 flex shrink-0 items-center gap-3 border-b border-[var(--nova-border-color)] bg-[color-mix(in_srgb,var(--nova-surface)_86%,transparent)] px-3 py-3 backdrop-blur-xl sm:px-5">
         <button
           type="button"
+          data-testid="movie-catalog-back-button"
           onClick={onBack}
           aria-label={copy.close}
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)] text-[var(--nova-text-secondary)] transition hover:text-[var(--nova-text-primary)] active:scale-95"
