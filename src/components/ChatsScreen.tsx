@@ -337,7 +337,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
       setEditingFolder(null);
       setIsFolderModalOpen(true);
     },
-  }));
+  }), []);
   const [folderToast, setFolderToast] = useState<string | null>(null);
   const [swipeHintDismissed, setSwipeHintDismissed] = useState(() => {
     try {
@@ -626,11 +626,11 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
   useEffect(() => {
     const controller = new AbortController();
     if (!isSearching) {
-      setSearchIndex([]);
+      setSearchIndex((current) => current.length > 0 ? [] : current);
       return () => controller.abort();
     }
 
-    setSearchIndex([]);
+    setSearchIndex((current) => current.length > 0 ? [] : current);
     const schedule = window.setTimeout(() => {
       void buildGlobalSearchIndexAsync(
         { chats: searchableChats, histories: chatRepository.getHistories(), kinds: ['message'] },
