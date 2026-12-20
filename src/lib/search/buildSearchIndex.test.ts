@@ -46,7 +46,7 @@ describe('buildGlobalSearchIndex', () => {
       histories: {
         c1: Array.from({ length: 5 }, (_, index) => ({
           id: `m${index + 1}`,
-          senderId: (index % 2 === 0 ? 'me' : 'other') as const,
+          senderId: index % 2 === 0 ? ('me' as const) : ('other' as const),
           text: `message number ${index + 1}`,
           time: `10:0${index}`,
         })),
