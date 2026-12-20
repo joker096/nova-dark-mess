@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSecurity } from '../hooks/useSecurity';
 import { useAccount } from '../hooks/useAccount';
@@ -67,6 +67,63 @@ const PENDING_ONBOARDING_ACCOUNT_KEY = 'nova_onboarding_pending_account_id';
 export function OnboardingWizard({ onDone }: OnboardingWizardProps) {
   const { t, language, changeLanguage, languages } = useLanguage();
   const dialogRef = useFocusTrap<HTMLDivElement>(true);
+
+  // Android WebView can retain a stale computed paint when a theme token is
+  // changed through a CSS custom property. Resolve the current document tokens
+  // and paint the full-screen wizard directly, so its root never stays in the
+  // previous palette during a live light/dark switch.
+  useLayoutEffect(() => {
+    const root = dialogRef.current;
+    if (!root) return;
+
+    const applyThemePaint = () => {
+      const themeStyles = getComputedStyle(document.documentElement);
+      const canvas = themeStyles.getPropertyValue('--nova-canvas').trim();
+      const primaryText = themeStyles.getPropertyValue('--nova-text-primary').trim();
+      if (!canvas || !primaryText) return;
+
+      // The root canvas and headings are structural surfaces, not animated
+      // controls. Disabling their transition avoids an obsolete paint being
+      // retained by WebView while the document theme has already changed.
+      root.style.setProperty('transition', 'none', 'important');
+      root.style.setProperty('background-color', canvas, 'important');
+      root.style.setProperty('color', primaryText, 'important');
+      root.querySelectorAll<HTMLElement>(
+        'h1, h2, h3, input:not([type="checkbox"]):not([type="radio"]), textarea, select',
+      ).forEach((element) => {
+        element.style.setProperty('transition', 'none', 'important');
+        if (element.matches('h1, h2, h3')) {
+          element.style.setProperty('color', primaryText, 'important');
+        }
+      });
+    };
+
+    let scheduledFrame = 0;
+    const scheduleThemePaint = () => {
+      if (scheduledFrame) window.cancelAnimationFrame(scheduledFrame);
+      scheduledFrame = window.requestAnimationFrame(() => {
+        scheduledFrame = 0;
+        applyThemePaint();
+      });
+    };
+
+    applyThemePaint();
+
+    const observer = new MutationObserver(scheduleThemePaint);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+    observer.observe(root, {
+      childList: true,
+      subtree: true,
+    });
+
+    return () => {
+      observer.disconnect();
+      if (scheduledFrame) window.cancelAnimationFrame(scheduledFrame);
+    };
+  }, [dialogRef]);
 
   const {
     identity,
