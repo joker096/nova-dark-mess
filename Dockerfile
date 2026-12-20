@@ -1,5 +1,6 @@
-# Relay-only image for a free always-on Node host (Northflank Sandbox, Oracle
-# Cloud, or any Docker host). The client and Tauri build are not included.
+# Relay + server-side Movie Catalog API image for a free always-on Node host
+# (Northflank Sandbox, Oracle Cloud, or any Docker host). Client and Tauri
+# build assets are intentionally not included.
 FROM node:22-alpine AS runtime
 
 WORKDIR /app

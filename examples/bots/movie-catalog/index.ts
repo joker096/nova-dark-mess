@@ -261,6 +261,20 @@ const MOVIES: Movie[] = [
 ];
 
 const LIVE_MOVIES = new Map<string, Movie>();
+const TMDB_SEARCH_QUERIES = new Map<string, string>();
+let TMDB_SEARCH_QUERY_SEQUENCE = 0;
+
+function rememberTmdbSearchQuery(query: string): string {
+  const id = `${Date.now().toString(36)}-${(++TMDB_SEARCH_QUERY_SEQUENCE).toString(36)}`;
+  TMDB_SEARCH_QUERIES.set(id, query);
+  while (TMDB_SEARCH_QUERIES.size > 256) {
+    const oldest = TMDB_SEARCH_QUERIES.keys().next().value;
+    if (oldest === undefined) break;
+    TMDB_SEARCH_QUERIES.delete(oldest);
+  }
+  return id;
+}
+
 const TMDB_GENRE_NAMES = new Map<string, Map<number, string>>();
 const TMDB_GENRE_IDS = new Map<string, number>();
 const TMDB_GENRE_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
@@ -422,9 +436,10 @@ function createTmdbSearchKeyboard(movies: Movie[], query: string, page: number, 
   movies.forEach((movie) => {
     keyboard.push([{ text: `🎬 ${movie.title} (${movie.year || '—'}) ⭐${movie.rating.toFixed(1)}`, callback_data: `movie:${movie.id}` }]);
   });
+  const queryId = rememberTmdbSearchQuery(query);
   const nav: any[] = [];
-  if (page > 1) nav.push({ text: '⬅️ Prev', callback_data: `search_page:${page - 1}:${encodeURIComponent(query)}` });
-  if (page < totalPages) nav.push({ text: 'Next ➡️', callback_data: `search_page:${page + 1}:${encodeURIComponent(query)}` });
+  if (page > 1) nav.push({ text: '⬅️ Prev', callback_data: `tmdb_search_page:${page - 1}:${queryId}` });
+  if (page < totalPages) nav.push({ text: 'Next ➡️', callback_data: `tmdb_search_page:${page + 1}:${queryId}` });
   if (nav.length) keyboard.push(nav);
   keyboard.push([{ text: t('main_menu', lang), callback_data: 'main_menu' }]);
   return keyboard;
@@ -1959,6 +1974,41 @@ const movieCatalogBot: BotModule = {
             { keyboard: createTranslatedGenresKeyboard(page, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
+          return;
+        }
+
+        if (data.startsWith('tmdb_search_page:')) {
+          const parts = data.split(':');
+          const page = Number.parseInt(parts[1], 10);
+          const query = TMDB_SEARCH_QUERIES.get(parts[2] || '');
+          if (
+            !ctx.movieCatalog ||
+            parts.length !== 3 ||
+            !Number.isInteger(page) ||
+            page < 1 ||
+            page > 500 ||
+            !query
+          ) {
+            await ctx.answerCallbackQuery(queryId, {
+              text: 'Search session expired. Run /search again.',
+              showAlert: true,
+            });
+            return;
+          }
+          try {
+            const response = await ctx.movieCatalog.search(query, { page, language: tmdbLanguage(lang) });
+            const results = await mapTmdbMovies(ctx, response.results, lang);
+            await ctx.editMessage(chat.id, messageId,
+              `🔍 <b>Search Results for "${escapeMovieText(query)}"</b> (${response.total_results} found) · ${page}/${response.total_pages}:`,
+              { keyboard: createTmdbSearchKeyboard(results, query, page, response.total_pages, lang) }
+            );
+            await ctx.answerCallbackQuery(queryId);
+          } catch {
+            await ctx.answerCallbackQuery(queryId, {
+              text: 'Movie catalogue is temporarily unavailable',
+              showAlert: true,
+            });
+          }
           return;
         }
 

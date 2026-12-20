@@ -85,6 +85,29 @@ describe('Movie Catalog bot', () => {
   it('uses live TMDB results and shows regional providers without Archive links', async () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input);
+      if (url.includes('/api/movies/search?')) {
+        const requestUrl = new URL(url, 'https://movie-catalog.test');
+        const page = Number(requestUrl.searchParams.get('page') || '1');
+        return new Response(JSON.stringify({
+          ok: true,
+          data: {
+            page,
+            results: [{
+              id: 807,
+              title: 'Long Query Result',
+              original_title: 'Long Query Result',
+              overview: 'A test result for long search pagination.',
+              release_date: '2024-01-01',
+              vote_average: 7.5,
+              vote_count: 120,
+              poster_path: '/long-query.jpg',
+              genre_ids: [18],
+            }],
+            total_pages: 2,
+            total_results: 2,
+          },
+        }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
       if (url.includes('/popular?')) {
         return new Response(JSON.stringify({
           ok: true,
@@ -180,6 +203,34 @@ describe('Movie Catalog bot', () => {
       expect(buttonLabels.some((label) => label.includes('TMDB'))).toBe(true);
       expect(buttonLabels.some((label) => label.includes('Archive'))).toBe(false);
       expect(fetchMock.mock.calls.some(([input]) => String(input).includes('/api/movies/550/providers?region=GE'))).toBe(true);
+
+      const longQuery = `A long movie title ${'x'.repeat(90)}`;
+      await runtime.deliverUpdate(command(`/search ${longQuery}`, 'long_search'));
+      const searchMessage = sink.sent[sink.sent.length - 1];
+      const nextPageAction = searchMessage.keyboard?.flat()
+        .find((button) => button.callback_data?.startsWith('tmdb_search_page:'))
+        ?.callback_data;
+      expect(nextPageAction).toBeTruthy();
+      expect(new TextEncoder().encode(nextPageAction || '').length).toBeLessThanOrEqual(64);
+
+      await runtime.deliverUpdate({
+        type: 'callback_query',
+        payload: {
+          id: 'cb_tmdb_search_page',
+          chat: { id: 'chat_movies', kind: 'direct' },
+          messageId: 'm_tmdb_search_page',
+          data: nextPageAction!,
+          from: 'fp_movie_fan',
+          timestamp: Date.now(),
+        },
+      } as BotUpdate);
+      const secondPageRequest = fetchMock.mock.calls
+        .map(([input]) => new URL(String(input), 'https://movie-catalog.test'))
+        .find((requestUrl) =>
+          requestUrl.pathname === '/api/movies/search' &&
+          requestUrl.searchParams.get('page') === '2',
+        );
+      expect(secondPageRequest?.searchParams.get('query')).toBe(longQuery);
     } finally {
       vi.unstubAllGlobals();
     }
