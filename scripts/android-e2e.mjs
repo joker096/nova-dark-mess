@@ -3721,7 +3721,7 @@ async function main() {
         const root = ${visibleMovieCatalogExpression};
         const ids = ['603', '550'];
         const cards = ids.map((id) => {
-          const card = root?.querySelector(`[data-testid="movie-card-${id}"]`);
+          const card = root?.querySelector('[data-testid="movie-card-' + id + '"]');
           return card ? {
             id,
             label: card.getAttribute('aria-label') || '',
@@ -3849,7 +3849,7 @@ async function main() {
         const root = ${visibleMovieCatalogExpression};
         const select = root?.querySelector('[data-testid="movie-region-select"]');
         const cards = ['603', '550'].map((id) => {
-          const card = root?.querySelector(`[data-testid="movie-card-${id}"]`);
+          const card = root?.querySelector('[data-testid="movie-card-' + id + '"]');
           return card ? { id, label: card.getAttribute('aria-label') || '' } : null;
         });
         return {
