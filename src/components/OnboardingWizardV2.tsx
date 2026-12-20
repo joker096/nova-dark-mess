@@ -57,6 +57,7 @@ type Step =
   | 'name'
   | 'avatar'
   | 'identity'
+  | 'security'
   | 'qrShare'
   | 'addContact'
   | 'backup'
@@ -182,7 +183,7 @@ export function OnboardingWizard({ onDone }: OnboardingWizardProps) {
 
   const currentLanguage = languages.find((item) => item.code === language);
 
-  const sequence: Step[] = ['name', 'avatar', 'identity', 'qrShare', 'addContact', 'done'];
+  const sequence: Step[] = ['name', 'avatar', 'identity', 'security', 'qrShare', 'addContact', 'done'];
   const stepIndex = sequence.indexOf(step) + 1;
   const showProgress = sequence.length > 0 && stepIndex > 0;
 
@@ -201,11 +202,17 @@ export function OnboardingWizard({ onDone }: OnboardingWizardProps) {
       case 'identity':
         setStep('avatar');
         break;
+      case 'security':
+        setStep('identity');
+        break;
       case 'qrShare':
         setStep('identity');
         break;
       case 'addContact':
         setStep('qrShare');
+        break;
+      case 'backup':
+        setStep('done');
         break;
       default:
         break;
@@ -587,7 +594,7 @@ export function OnboardingWizard({ onDone }: OnboardingWizardProps) {
                   </button>
                 ))}
               </div>
-              <button type="button" className={primaryBtn} onClick={() => setStep('name')}>
+              <button type="button" data-testid="onboarding-language-continue" className={primaryBtn} onClick={() => setStep('name')}>
                 {t('onboarding.continue')}
                 <ArrowRight className="w-4 h-4" />
               </button>
@@ -595,7 +602,7 @@ export function OnboardingWizard({ onDone }: OnboardingWizardProps) {
           )}
 
           {step === 'name' && (
-            <div className="space-y-4" data-testid="onboarding-name">
+            <div className="space-y-4" data-testid="onboarding-name-step">
               <h2 className="text-lg font-bold text-center">{t('onboarding.nameLabel')}</h2>
               <p className="text-sm text-[var(--text-secondary)] text-center">{t('onboarding.nameBody')}</p>
               <input
@@ -682,6 +689,7 @@ export function OnboardingWizard({ onDone }: OnboardingWizardProps) {
               <div className="space-y-[8px]">
                 <button
                   type="button"
+                  data-testid="onboarding-avatar-continue"
                   className={primaryBtn}
                   onClick={() => {
                     setError('');
@@ -694,6 +702,7 @@ export function OnboardingWizard({ onDone }: OnboardingWizardProps) {
                 </button>
                 <button
                   type="button"
+                  data-testid="onboarding-avatar-skip"
                   className={ghostBtn}
                   onClick={() => {
                     setError('');
@@ -714,9 +723,9 @@ export function OnboardingWizard({ onDone }: OnboardingWizardProps) {
 
               <div className="space-y-3">
                 <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-surface)] p-4">
-                  <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg-surface)] p-3">
+                  <div data-testid="onboarding-identity-phrase" className="grid grid-cols-3 gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg-surface)] p-3">
                     {words.map((word, index) => (
-                      <span key={`${word}-${index}`} className="text-xs font-mono text-[var(--text-primary)]">
+                      <span data-testid="onboarding-identity-word" key={`${word}-${index}`} className="text-xs font-mono text-[var(--text-primary)]">
                         <span className="text-[var(--text-tertiary)] mr-1">{index + 1}</span>
                         {word}
                       </span>
@@ -756,12 +765,86 @@ export function OnboardingWizard({ onDone }: OnboardingWizardProps) {
                 className={primaryBtn}
                 onClick={() => {
                   setError('');
+                  setStep('security');
+                  triggerHaptic('light');
+                }}
+              >
+                {t('onboarding.continue')}
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+
+          {step === 'security' && (
+            <div className="space-y-3" data-testid="onboarding-security">
+              <h2 className="text-lg font-bold">{t('onboarding.securityTitle')}</h2>
+              <p className="text-sm leading-relaxed text-[var(--text-secondary)]">{t('onboarding.securityBody')}</p>
+              <input
+                data-testid="onboarding-pin"
+                value={pin}
+                onChange={(event) => {
+                  setPinValue(event.target.value.replace(/\D/g, '').slice(0, 4));
+                  setError('');
+                }}
+                inputMode="numeric"
+                type="password"
+                autoComplete="off"
+                maxLength={4}
+                placeholder={t('onboarding.pinLabel')}
+                aria-label={t('onboarding.pinLabel')}
+                className={`${inputCls} font-mono tracking-[0.4em] text-center`}
+              />
+              <input
+                data-testid="onboarding-pin-confirm"
+                value={pinConfirm}
+                onChange={(event) => {
+                  setPinConfirm(event.target.value.replace(/\D/g, '').slice(0, 4));
+                  setError('');
+                }}
+                inputMode="numeric"
+                type="password"
+                autoComplete="off"
+                maxLength={4}
+                placeholder={t('onboarding.pinConfirmLabel')}
+                aria-label={t('onboarding.pinConfirmLabel')}
+                className={`${inputCls} font-mono tracking-[0.4em] text-center`}
+              />
+              {error && (
+                <p className="text-[12px] text-red-400" role="alert" aria-live="assertive">
+                  {error}
+                </p>
+              )}
+              <button
+                type="button"
+                data-testid="onboarding-security-continue"
+                className={primaryBtn}
+                disabled={busy || (Boolean(pin || pinConfirm) && (pin.length !== 4 || pin !== pinConfirm))}
+                onClick={() => {
+                  if (pin && (pin.length !== 4 || pin !== pinConfirm)) {
+                    setError(t('onboarding.pinMismatch'));
+                    return;
+                  }
+                  setError('');
                   setStep('qrShare');
                   triggerHaptic('light');
                 }}
               >
                 {t('onboarding.continue')}
                 <ArrowRight className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                data-testid="onboarding-security-skip"
+                className={ghostBtn}
+                onClick={() => {
+                  setPinValue('');
+                  setPinConfirm('');
+                  setError('');
+                  setStep('qrShare');
+                  triggerHaptic('light');
+                }}
+              >
+                {t('onboarding.skip')}
               </button>
             </div>
           )}
@@ -843,6 +926,7 @@ export function OnboardingWizard({ onDone }: OnboardingWizardProps) {
 
               <button
                 type="button"
+                data-testid="onboarding-qr-share-continue"
                 className={primaryBtn}
                 onClick={() => {
                   setError('');
@@ -943,6 +1027,7 @@ export function OnboardingWizard({ onDone }: OnboardingWizardProps) {
 
               <button
                 type="button"
+                data-testid="onboarding-add-contact-continue"
                 className={primaryBtn}
                 onClick={() => {
                   setError('');
@@ -955,6 +1040,7 @@ export function OnboardingWizard({ onDone }: OnboardingWizardProps) {
               </button>
               <button
                 type="button"
+                data-testid="onboarding-add-contact-skip"
                 className={ghostBtn}
                 onClick={() => {
                   setError('');
@@ -963,6 +1049,71 @@ export function OnboardingWizard({ onDone }: OnboardingWizardProps) {
                 }}
               >
                 {t('onboarding.skipForNow')}
+              </button>
+            </div>
+          )}
+
+          {step === 'backup' && (
+            <div className="space-y-4" data-testid="onboarding-backup">
+              <h2 className="text-lg font-bold">{t('settings.exportBackup')}</h2>
+              <p className="text-sm leading-relaxed text-[var(--text-secondary)]">{t('onboarding.backupSetupBody')}</p>
+              <label className="block text-sm font-medium" htmlFor="onboarding-backup-passphrase">
+                {t('onboarding.backupPassphrase')}
+              </label>
+              <input
+                id="onboarding-backup-passphrase"
+                data-testid="onboarding-backup-passphrase"
+                type="password"
+                autoComplete="new-password"
+                value={backupPassphrase}
+                onChange={(event) => {
+                  setBackupPassphrase(event.target.value);
+                  setError('');
+                }}
+                className={inputCls}
+              />
+              <label className="block text-sm font-medium" htmlFor="onboarding-backup-confirm">
+                {t('onboarding.backupConfirmPassphrase')}
+              </label>
+              <input
+                id="onboarding-backup-confirm"
+                data-testid="onboarding-backup-confirm"
+                type="password"
+                autoComplete="new-password"
+                value={backupPassphraseConfirm}
+                onChange={(event) => {
+                  setBackupPassphraseConfirm(event.target.value);
+                  setError('');
+                }}
+                className={inputCls}
+              />
+              {error && (
+                <p className="text-[12px] text-red-400" role="alert" aria-live="assertive">
+                  {error}
+                </p>
+              )}
+              <button
+                type="button"
+                data-testid="onboarding-backup-save"
+                className={primaryBtn}
+                disabled={busy || backupPassphrase.length < 8}
+                onClick={saveOnboardingBackup}
+              >
+                <Download className="w-4 h-4" />
+                {t('settings.exportBackup')}
+              </button>
+              <button
+                type="button"
+                data-testid="onboarding-backup-skip"
+                className={ghostBtn}
+                onClick={() => {
+                  setBackupPassphrase('');
+                  setBackupPassphraseConfirm('');
+                  setError('');
+                  setStep('done');
+                }}
+              >
+                {t('onboarding.skip')}
               </button>
             </div>
           )}
@@ -982,6 +1133,7 @@ export function OnboardingWizard({ onDone }: OnboardingWizardProps) {
                   <p className="text-sm leading-relaxed text-amber-200/85">{t('onboarding.backupReminder')}</p>
                   <button
                     type="button"
+                    data-testid="onboarding-backup-open"
                     className="w-full rounded-xl border border-amber-400/30 bg-amber-400/10 py-2 text-sm font-semibold text-amber-200 transition hover:bg-amber-400/15"
                     onClick={() => {
                       setError('');
