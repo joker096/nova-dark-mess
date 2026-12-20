@@ -61,7 +61,7 @@
       </div>
       <header>
         <h1>Nova Dark Messenger — Privacy Policy</h1>
-        <div class="sub">Last updated: December 7, 2026</div>
+        <div class="sub">Last updated: December 20, 2026</div>
       </header>
 
       <div class="sec">
@@ -99,6 +99,15 @@
             WebRTC signaling uses a pseudonymous public-key fingerprint; active peer mappings exist only
             while a socket is connected. Hosting or reverse-proxy logs may have separate retention rules,
             depending on the deployment.
+          </li>
+          <li>
+            <b>Movie catalogue country estimate.</b> When you open the Movies catalogue, the app can send
+            your public IP address to IPWhois.io to estimate your country for regional watch-provider results.
+            The provider receives the IP for this lookup. The app requests only the success and two-letter
+            country-code fields, does not return the IP, city or coordinates to the app, and does not store
+            the IP in its database. A one-way digest is kept in server memory for up to 24 hours to avoid
+            repeat lookups. You can choose your country manually instead of relying on the estimate.
+            This feature does not request GPS permission.
           </li>
           <li>
             <b>Optional Presence metadata.</b> Presence is off by default. If enabled, the app sends a
