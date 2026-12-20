@@ -9,6 +9,12 @@ const androidManifest = readFileSync(
 );
 
 describe('Android App Links manifest', () => {
+  it('requests Android window resize for native keyboard insets', () => {
+    expect(androidManifest).toMatch(
+      /<activity\\b(?=[^>]*\\bandroid:name="\\.MainActivity")[^>]*\\bandroid:windowSoftInputMode="adjustResize"/s,
+    );
+  });
+
   it('uses the canonical app host and never claims the retired domain', () => {
     const canonicalHost = new URL(DEFAULT_PUBLIC_APP_URL).hostname;
 
