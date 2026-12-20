@@ -268,9 +268,14 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
   const manualRegion = manualRegionState.key === regionStorageKey
     ? manualRegionState.value
     : readManualRegion(regionStorageKey);
-  const [detectedRegion, setDetectedRegion] = useState<string | null>(
-    region && isMovieRegionCode(region) ? region : null,
-  );
+  const [detectedRegionState, setDetectedRegionState] = useState<{ key: string; value: string | null }>({
+    key: regionStorageKey,
+    value: region && isMovieRegionCode(region) ? region : null,
+  });
+  const detectedRegion = detectedRegionState.key === regionStorageKey ? detectedRegionState.value : null;
+  const setDetectedRegion = (value: string | null) => {
+    setDetectedRegionState({ key: regionStorageKey, value });
+  };
   const [regionLoading, setRegionLoading] = useState(!region && !manualRegion);
   const [regionRetryKey, setRegionRetryKey] = useState(0);
   // Keep the catalogue usable while IP detection is unavailable or still in flight.
