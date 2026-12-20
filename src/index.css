@@ -846,9 +846,9 @@ html[data-theme='dark'] .nova-chat-composer {
 }
 
 html[data-theme='dark'] .nova-chat-input {
-  background: linear-gradient(145deg, rgba(41, 37, 36, 0.98), rgba(28, 25, 23, 0.99));
-  border-color: rgba(245, 245, 244, 0.12);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 5px 18px rgba(0, 0, 0, 0.2);
+  background: var(--nova-field-bg);
+  border-color: var(--nova-field-border);
+  box-shadow: inset 0 1px 2px color-mix(in srgb, var(--nova-text-primary) 8%, transparent), var(--nova-elev-1);
   min-height: 46px;
 }
 
@@ -1041,8 +1041,9 @@ html[data-theme='light'] [data-testid='chats-search-bar-container'] {
 .nova-chat-input {
   min-height: 50px;
   border-color: var(--nova-field-border) !important;
-  background: linear-gradient(145deg, #202124, #17181a) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 4px 14px rgba(0, 0, 0, 0.16) !important;
+  background: var(--nova-field-bg) !important;
+  border-radius: var(--nova-radius-md);
+  box-shadow: inset 0 1px 2px color-mix(in srgb, var(--nova-text-primary) 8%, transparent), var(--nova-elev-1) !important;
 }
 .nova-chat-input:focus-within {
   border-color: var(--nova-field-border-focus) !important;
@@ -1056,8 +1057,8 @@ html[data-theme='light'] [data-testid='chats-search-bar-container'] {
   line-height: 1.4;
 }
 html[data-theme='light'] .nova-chat-input {
-  background: linear-gradient(145deg, #fbfaf7, #f0eee9) !important;
-  border-color: rgba(83, 67, 62, 0.18) !important;
+  background: var(--nova-field-bg) !important;
+  border-color: var(--nova-field-border) !important;
 }
 
 

@@ -1585,11 +1585,11 @@ async function main() {
     const expectedLightTheme = {
       theme: 'light',
       stored: 'light',
-      canvas: '#fafaf9',
-      surface: '#ffffff',
-      text: '#1c1917',
-      action: '#9f1239',
-      onAction: '#ffffff',
+      canvas: '#f3eee8',
+      surface: '#faf7f3',
+      text: '#171314',
+      action: '#93162b',
+      onAction: '#faf6f2',
     };
     if (
       normalizedLightThemeState?.error ||
@@ -1623,11 +1623,11 @@ async function main() {
     const expectedDarkTheme = {
       theme: 'dark',
       stored: 'dark',
-      canvas: '#0c0a09',
-      surface: '#1c1917',
-      text: '#f5f5f4',
-      action: '#9f1239',
-      onAction: '#ffffff',
+      canvas: '#090708',
+      surface: '#131012',
+      text: '#f5efea',
+      action: '#a81b33',
+      onAction: '#faf5f2',
     };
     if (
       normalizedDarkThemeState?.error ||
