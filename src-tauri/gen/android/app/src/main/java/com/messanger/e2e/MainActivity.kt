@@ -7,7 +7,6 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.view.View
 import android.webkit.WebView
 import java.util.Locale
 import androidx.activity.enableEdgeToEdge
