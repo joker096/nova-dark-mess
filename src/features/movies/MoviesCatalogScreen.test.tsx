@@ -14,6 +14,10 @@ vi.mock('../../context/LanguageContext', () => ({
   }),
 }));
 
+vi.mock('../../hooks/useAccount', () => ({
+  useAccount: () => ({ account: { id: 'movie-test-user' } }),
+}));
+
 const matrix: TmdbMovie = {
   id: 603,
   title: 'The Matrix',
@@ -34,6 +38,7 @@ const page = (results: TmdbMovie[]): TmdbPage<TmdbMovie> => ({
 
 const createApi = () => ({
   status: vi.fn(async () => ({ ok: true, provider: 'tmdb' as const, configured: true, reachable: true })),
+  detectRegion: vi.fn(async () => ({ countryCode: 'GE', source: 'ip' as const })),
   popular: vi.fn(async () => page([matrix])),
   search: vi.fn(async () => page([matrix])),
   genres: vi.fn(async () => ({ genres: [{ id: 28, name: 'Action' }] })),
@@ -57,6 +62,7 @@ const createApi = () => ({
 describe('MoviesCatalogScreen', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    localStorage.removeItem('nova_movie_region_v1:movie-test-user');
   });
 
   it('loads the TMDB popular catalogue for the configured region', async () => {
@@ -67,6 +73,61 @@ describe('MoviesCatalogScreen', () => {
     expect(api.popular).toHaveBeenCalledWith({ page: 1, language: 'en-US', region: 'GE' });
     expect(screen.getByText('MESS&ANGER CINEMA')).toBeInTheDocument();
     expect(screen.getByText('TMDB · GE')).toBeInTheDocument();
+  });
+
+  it('detects the visitor country automatically and uses it for regional popular titles', async () => {
+    const api = createApi();
+    render(<MoviesCatalogScreen onBack={vi.fn()} api={api as unknown as MovieCatalogApi} />);
+
+    expect(await screen.findByTestId('movie-card-603')).toBeInTheDocument();
+    expect(api.detectRegion).toHaveBeenCalledTimes(1);
+    expect(api.popular).toHaveBeenCalledWith({ page: 1, language: 'en-US', region: 'GE' });
+    expect(screen.getByTestId('movie-region-select')).toHaveValue('GE');
+    expect(screen.getByTestId('movie-region-source')).toHaveTextContent('Detected automatically by IP');
+  });
+
+  it('saves a manual country per account and uses it for the catalogue and providers', async () => {
+    const api = createApi();
+    render(<MoviesCatalogScreen onBack={vi.fn()} api={api as unknown as MovieCatalogApi} />);
+
+    await screen.findByTestId('movie-card-603');
+    fireEvent.change(screen.getByTestId('movie-region-select'), { target: { value: 'IT' } });
+
+    await waitFor(() => {
+      expect(api.popular).toHaveBeenCalledWith({ page: 1, language: 'en-US', region: 'IT' });
+    });
+    expect(localStorage.getItem('nova_movie_region_v1:movie-test-user')).toBe('IT');
+    expect(screen.getByTestId('movie-region-source')).toHaveTextContent('Selected manually');
+
+    fireEvent.click(await screen.findByTestId('movie-card-603'));
+    await waitFor(() => expect(api.providers).toHaveBeenCalledWith(603, 'IT'));
+  });
+
+  it('lets the user return to automatic country detection after a manual override', async () => {
+    const api = createApi();
+    render(<MoviesCatalogScreen onBack={vi.fn()} api={api as unknown as MovieCatalogApi} />);
+
+    await screen.findByTestId('movie-card-603');
+    fireEvent.change(screen.getByTestId('movie-region-select'), { target: { value: 'IT' } });
+    await waitFor(() => expect(screen.getByTestId('movie-region-select')).toHaveValue('IT'));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Use automatic detection' }));
+    await waitFor(() => expect(screen.getByTestId('movie-region-select')).toHaveValue('GE'));
+    expect(localStorage.getItem('nova_movie_region_v1:movie-test-user')).toBeNull();
+    expect(api.detectRegion).toHaveBeenCalledTimes(2);
+  });
+
+  it('offers manual country selection when automatic detection is unavailable', async () => {
+    const api = createApi();
+    api.detectRegion.mockRejectedValueOnce(new Error('geolocation provider unavailable'));
+    render(<MoviesCatalogScreen onBack={vi.fn()} api={api as unknown as MovieCatalogApi} />);
+
+    expect(await screen.findByTestId('movie-region-required')).toHaveTextContent(
+      'Could not detect your country automatically. Choose a country manually.',
+    );
+    fireEvent.change(screen.getByTestId('movie-region-select'), { target: { value: 'UA' } });
+    expect(await screen.findByTestId('movie-card-603')).toBeInTheDocument();
+    expect(api.popular).toHaveBeenCalledWith({ page: 1, language: 'en-US', region: 'UA' });
   });
 
   it('submits search without losing the current screen', async () => {
