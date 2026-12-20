@@ -3,6 +3,7 @@
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { OnboardingWizard } from './OnboardingWizard';
+import { OnboardingWizard as OnboardingWizardV2 } from './OnboardingWizardV2';
 import { isOnboardingComplete } from '../lib/onboarding';
 
 const mocks = vi.hoisted(() => ({
@@ -83,6 +84,98 @@ const advanceToBackup = () => {
 };
 
 describe('OnboardingWizard', () => {
+  it('keeps the active V2 root paint owned by the scoped live-theme CSS', () => {
+    render(<OnboardingWizardV2 onDone={() => {}} />);
+    const wizard = screen.getByTestId('onboarding-wizard');
+    expect(wizard).toHaveClass('nova-onboarding-wizard');
+    expect(wizard).not.toHaveAttribute('data-theme-preserve', 'dark');
+    expect(wizard.className).not.toContain('bg-[var(--bg-app)]');
+    expect(wizard.className).not.toContain('bg-[var(--nova-canvas)]');
+  });
+
+  it('repaints the active V2 root when the document theme changes', async () => {
+    const html = document.documentElement;
+    const previousTheme = html.getAttribute('data-theme');
+    const previousCanvas = html.style.getPropertyValue('--nova-canvas');
+    const previousText = html.style.getPropertyValue('--nova-text-primary');
+
+    html.style.setProperty('--nova-canvas', '#0c0a09');
+    html.style.setProperty('--nova-text-primary', '#f5f5f4');
+    html.setAttribute('data-theme', 'dark');
+    const { unmount } = render(<OnboardingWizardV2 onDone={() => {}} />);
+    const wizard = screen.getByTestId('onboarding-wizard');
+    const heading = wizard.querySelector('h1');
+
+    try {
+      expect(wizard.style.getPropertyPriority('background-color')).toBe('important');
+      expect(wizard.style.getPropertyValue('background-color')).toBe('rgb(12, 10, 9)');
+      expect(wizard.style.getPropertyPriority('transition')).toBe('important');
+
+      html.style.setProperty('--nova-canvas', '#fafaf9');
+      html.style.setProperty('--nova-text-primary', '#1c1917');
+      html.setAttribute('data-theme', 'light');
+
+      await waitFor(() => {
+        expect(wizard.style.getPropertyValue('background-color')).toBe('rgb(250, 250, 249)');
+        expect(wizard.style.getPropertyValue('color')).toBe('rgb(28, 25, 23)');
+        expect(heading?.style.getPropertyValue('color')).toBe('rgb(28, 25, 23)');
+      });
+    } finally {
+      unmount();
+      if (previousTheme === null) html.removeAttribute('data-theme');
+      else html.setAttribute('data-theme', previousTheme);
+      if (previousCanvas) html.style.setProperty('--nova-canvas', previousCanvas);
+      else html.style.removeProperty('--nova-canvas');
+      if (previousText) html.style.setProperty('--nova-text-primary', previousText);
+      else html.style.removeProperty('--nova-text-primary');
+    }
+  });
+
+
+  it('runs the active V2 create flow through language, PIN and backup before finishing', async () => {
+    const onDone = vi.fn();
+    render(<OnboardingWizardV2 onDone={onDone} />);
+
+    fireEvent.click(screen.getByTestId('onboarding-create'));
+    expect(screen.getByTestId('onboarding-language')).toBeTruthy();
+
+    fireEvent.click(screen.getByTestId('onboarding-language-continue'));
+    expect(screen.getByTestId('onboarding-name-step')).toBeTruthy();
+    fireEvent.change(screen.getByTestId('onboarding-name'), {
+      target: { value: 'Mirai V2' },
+    });
+    fireEvent.click(screen.getByTestId('onboarding-name-continue'));
+
+    expect(screen.getByTestId('onboarding-avatar')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('onboarding-avatar-skip'));
+    expect(screen.getByTestId('onboarding-identity')).toBeTruthy();
+    expect(screen.getAllByTestId('onboarding-identity-word')).toHaveLength(24);
+
+    fireEvent.click(screen.getByTestId('onboarding-identity-continue'));
+    expect(screen.getByTestId('onboarding-security')).toBeTruthy();
+    fireEvent.change(screen.getByTestId('onboarding-pin'), {
+      target: { value: '2468' },
+    });
+    fireEvent.change(screen.getByTestId('onboarding-pin-confirm'), {
+      target: { value: '2468' },
+    });
+    fireEvent.click(screen.getByTestId('onboarding-security-continue'));
+
+    expect(screen.getByTestId('onboarding-qr-share')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('onboarding-qr-share-continue'));
+    expect(screen.getByTestId('onboarding-add-contact')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('onboarding-add-contact-skip'));
+
+    expect(screen.getByTestId('onboarding-done')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('onboarding-backup-open'));
+    expect(screen.getByTestId('onboarding-backup')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('onboarding-backup-skip'));
+
+    fireEvent.click(screen.getByTestId('onboarding-start-messaging'));
+    await waitFor(() => expect(securityMocks.setPin).toHaveBeenCalledWith('2468'));
+    await waitFor(() => expect(onDone).toHaveBeenCalledTimes(1));
+  });
+
   beforeEach(() => {
     localStorage.clear();
     securityMocks.secureStorage = true;

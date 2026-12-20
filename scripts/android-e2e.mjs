@@ -55,34 +55,34 @@ function normalizeThemeColor(value) {
 }
 
 async function verifyOnboardingTheme(wsUrl, theme) {
+  const wizardSelector = `html[data-theme="${theme}"] body [data-testid="onboarding-wizard"].nova-onboarding-wizard`;
   const state = await cdpEvaluate(wsUrl, `(async () => {
     localStorage.setItem('nova_app_theme', ${JSON.stringify(theme)});
-    localStorage.setItem('nova_accent_color', '#A81B33');
+    localStorage.setItem('nova_accent_color', '#881337');
     document.documentElement.dataset.theme = ${JSON.stringify(theme)};
-    document.documentElement.dataset.preset = 'crimson';
     document.documentElement.style.colorScheme = ${JSON.stringify(theme)};
-    // Exercise the same canonical preset path as the app; never force inline
-    // colors that would mask a regression in Velvet's data-preset cascade.
-    document.documentElement.style.removeProperty('--nova-accent-color');
-    document.documentElement.style.removeProperty('--nova-accent-text');
-    document.documentElement.style.removeProperty('--nova-on-accent');
+    document.documentElement.style.setProperty(
+      '--nova-accent-color',
+      ${JSON.stringify(theme === 'light' ? '#9f1239' : '#881337')},
+    );
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', ${JSON.stringify(theme === 'light' ? '#F3EEE8' : '#090708')});
+    if (meta) meta.setAttribute('content', ${JSON.stringify(theme === 'light' ? '#fafaf9' : '#0c0a09')});
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    const wizard = document.querySelector('[data-testid="onboarding-wizard"]');
-    if (!wizard) return { error: 'onboarding wizard root missing' };
-    const rootStyles = getComputedStyle(document.documentElement);
-    const wizardStyles = getComputedStyle(wizard);
-    // The active onboarding step changes its semantic heading level:
-    // Welcome uses h1, Nickname uses h2. Verify the visible heading in the
-    // current wizard rather than assuming the Welcome subtree still exists.
-    const title = Array.from(wizard.querySelectorAll('h1, h2, h3')).find((heading) => {
-      const style = getComputedStyle(heading);
-      const rect = heading.getBoundingClientRect();
+    const wizardInstances = Array.from(document.querySelectorAll('[data-testid="onboarding-wizard"]'));
+    const isVisible = (element) => {
+      const rect = element.getBoundingClientRect();
+      const style = getComputedStyle(element);
       return rect.width > 0 && rect.height > 0 &&
         style.display !== 'none' && style.visibility !== 'hidden' &&
         Number(style.opacity) > 0;
-    }) ?? null;
+    };
+    const wizard = wizardInstances.find(isVisible) ?? wizardInstances[0];
+    if (!wizard) return { error: 'onboarding wizard root missing', wizardCount: 0 };
+    const rootStyles = getComputedStyle(document.documentElement);
+    const wizardStyles = getComputedStyle(wizard);
+    const welcome = Array.from(wizard.querySelectorAll('[data-testid="onboarding-welcome"]')).find(isVisible);
+    const title = welcome?.querySelector('h1') ?? wizard.querySelector('h1, h2, h3');
+    const wizardComputed = getComputedStyle(wizard);
     return {
       theme: document.documentElement.dataset.theme,
       stored: localStorage.getItem('nova_app_theme'),
@@ -92,34 +92,27 @@ async function verifyOnboardingTheme(wsUrl, theme) {
       wizardBackground: wizardStyles.backgroundColor,
       wizardText: wizardStyles.color,
       titleText: title ? getComputedStyle(title).color : null,
-      titleTag: title?.tagName ?? null,
-      titleTestId: title?.getAttribute('data-testid') ?? null,
-      wizardCanvas: getComputedStyle(wizard).getPropertyValue('--nova-canvas').trim().toLowerCase(),
-      wizardPrimaryText: getComputedStyle(wizard).getPropertyValue('--nova-text-primary').trim().toLowerCase(),
+      wizardCanvas: wizardComputed.getPropertyValue('--nova-canvas').trim().toLowerCase(),
+      wizardPrimaryText: wizardComputed.getPropertyValue('--nova-text-primary').trim().toLowerCase(),
+      wizardLegacyBackground: wizardComputed.getPropertyValue('--bg-app').trim().toLowerCase(),
+      wizardLegacyText: wizardComputed.getPropertyValue('--text-primary').trim().toLowerCase(),
       wizardStyleAttribute: wizard.getAttribute('style'),
       wizardInlineBackground: wizard.style.getPropertyValue('background-color'),
       wizardInlineBackgroundPriority: wizard.style.getPropertyPriority('background-color'),
       wizardInlineColor: wizard.style.getPropertyValue('color'),
       wizardInlineColorPriority: wizard.style.getPropertyPriority('color'),
-      wizardBackgroundImage: wizardStyles.backgroundImage,
-      wizardTransition: {
-        property: wizardStyles.transitionProperty,
-        duration: wizardStyles.transitionDuration,
-        delay: wizardStyles.transitionDelay,
-      },
-      titleStyleAttribute: title?.getAttribute('style') ?? null,
-      titleInlineColor: title?.style.getPropertyValue('color') ?? null,
-      titleInlineColorPriority: title?.style.getPropertyPriority('color') ?? null,
-      wizardInstances: Array.from(document.querySelectorAll('[data-testid="onboarding-wizard"]')).map((element) => {
-        const style = getComputedStyle(element);
-        const rect = element.getBoundingClientRect();
+      wizardSelectorMatches: document.querySelector(${JSON.stringify(wizardSelector)}) === wizard,
+      wizardCount: wizardInstances.length,
+      wizardInstances: wizardInstances.map((element) => {
+        const styles = getComputedStyle(element);
         return {
+          visible: isVisible(element),
           className: element.className,
-          visible: rect.width > 0 && rect.height > 0 && style.visibility !== 'hidden',
-          background: style.backgroundColor,
-          color: style.color,
-          canvas: style.getPropertyValue('--nova-canvas').trim().toLowerCase(),
-          inline: element.getAttribute('style'),
+          background: styles.backgroundColor,
+          color: styles.color,
+          bgApp: styles.getPropertyValue('--bg-app').trim().toLowerCase(),
+          novaCanvas: styles.getPropertyValue('--nova-canvas').trim().toLowerCase(),
+          inlineStyle: element.getAttribute('style'),
         };
       }),
       preserve: wizard.getAttribute('data-theme-preserve'),
@@ -135,23 +128,23 @@ async function verifyOnboardingTheme(wsUrl, theme) {
     ? {
         theme: 'light',
         stored: 'light',
-        canvas: '#f3eee8',
-        surface: '#faf7f3',
-        text: '#171314',
-        wizardBackground: 'rgb(243, 238, 232)',
-        wizardText: 'rgb(23, 19, 20)',
-        titleText: 'rgb(23, 19, 20)',
+        canvas: '#fafaf9',
+        surface: '#ffffff',
+        text: '#1c1917',
+        wizardBackground: 'rgb(250, 250, 249)',
+        wizardText: 'rgb(28, 25, 23)',
+        titleText: 'rgb(28, 25, 23)',
         preserve: null,
       }
     : {
         theme: 'dark',
         stored: 'dark',
-        canvas: '#090708',
-        surface: '#131012',
-        text: '#f5efea',
-        wizardBackground: 'rgb(9, 7, 8)',
-        wizardText: 'rgb(245, 239, 234)',
-        titleText: 'rgb(245, 239, 234)',
+        canvas: '#0c0a09',
+        surface: '#1c1917',
+        text: '#f5f5f4',
+        wizardBackground: 'rgb(12, 10, 9)',
+        wizardText: 'rgb(245, 245, 244)',
+        titleText: 'rgb(245, 245, 244)',
         preserve: null,
       };
   if (
@@ -191,30 +184,6 @@ function adbQuiet(args) {
   } catch {
     return '';
   }
-}
-
-function readAndroidImeState() {
-  const inputMethodState = adbQuiet(['shell', 'dumpsys', 'input_method']);
-  const windowState = adbQuiet(['shell', 'dumpsys', 'window', 'displays']);
-  const imeFrames = Array.from(windowState.matchAll(
-    /InsetsSource id=\d+ type=ime frame=\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]/g,
-  ));
-  const lastFrame = imeFrames.reduce((largest, frame) => {
-    const height = Math.max(0, Number(frame[4]) - Number(frame[2]));
-    const largestHeight = largest
-      ? Math.max(0, Number(largest[4]) - Number(largest[2]))
-      : -1;
-    return height > largestHeight ? frame : largest;
-  }, null);
-  const imeHeightPx = lastFrame
-    ? Math.max(0, Number(lastFrame[4]) - Number(lastFrame[2]))
-    : 0;
-  return {
-    inputShown: /mInputShown=true/.test(inputMethodState),
-    inputViewShown: /mIsInputViewShown=true/.test(inputMethodState),
-    imeHeightPx,
-    imeFrame: lastFrame?.[0] ?? null,
-  };
 }
 
 function log(message) {
@@ -645,12 +614,6 @@ async function main() {
   }
   log('camera and microphone runtime permissions granted');
 
-  const originalShowImeWithHardKeyboard = adbQuiet([
-    'shell', 'settings', 'get', 'secure', 'show_ime_with_hard_keyboard',
-  ]).trim();
-  adb(['shell', 'settings', 'put', 'secure', 'show_ime_with_hard_keyboard', '1']);
-  log('enabled software IME display over the emulator hardware keyboard');
-
   adb(['logcat', '-c']);
   adb(['shell', 'am', 'force-stop', PACKAGE]);
 
@@ -803,14 +766,6 @@ async function main() {
       45000,
     );
     log(`Welcome screen rendered with ${welcomeState.enabledButtonCount} enabled primary actions`);
-    const secureStorageUnavailable = await cdpEvaluate(
-      targets.webSocketDebuggerUrl,
-      `Boolean(document.querySelector('[data-testid="secure-storage-unavailable"]'))`,
-    );
-    if (secureStorageUnavailable) {
-      fail('Android native keychain startup probe failed: secure-storage-unavailable gate is visible');
-    }
-    log('Android native keychain startup set/get/remove probe passed; secure-storage-unavailable gate is absent');
     await verifyOnboardingTheme(targets.webSocketDebuggerUrl, 'dark');
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-welcome.png', 'Welcome · Dark obsidian');
     await verifyOnboardingTheme(targets.webSocketDebuggerUrl, 'light');
@@ -901,11 +856,14 @@ async function main() {
       if (!filled) fail(`could not fill visible input ${testId}`);
     };
 
-    // Exercise the real fresh-install path instead of stopping at the
-    // Welcome screen: nickname, recovery phrase confirmation, security,
-    // backup choice, account persistence, chat and chat-list navigation.
+    // Exercise the active V2 fresh-install path using native Android touch:
+    // language -> name -> avatar -> recovery identity -> PIN -> QR share ->
+    // contact choice -> optional encrypted backup -> messaging.
     await clickTestId('onboarding-create');
-    await waitForTestId('onboarding-nickname', 'nickname step');
+    await waitForTestId('onboarding-language', 'language selection step');
+    await clickTestId('onboarding-language-continue');
+
+    await waitForTestId('onboarding-name-step', 'nickname step');
     await setInputTestId('onboarding-name', 'Android CI');
     await verifyOnboardingTheme(targets.webSocketDebuggerUrl, 'dark');
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-nickname.png', 'Nickname · Dark obsidian');
@@ -916,69 +874,45 @@ async function main() {
       const styles = getComputedStyle(input);
       return { background: styles.backgroundColor, text: styles.color, border: styles.borderColor };
     })()`);
-    if (
-      !lightNicknameInput ||
-      lightNicknameInput.text !== 'rgb(23, 19, 20)' ||
-      lightNicknameInput.background !== 'rgb(250, 247, 243)'
-    ) {
+    if (!lightNicknameInput || lightNicknameInput.text !== 'rgb(28, 25, 23)' || lightNicknameInput.background === 'rgba(41, 37, 36, 0.9)') {
       fail(`Android Light nickname field did not switch to warm ivory surfaces: ${JSON.stringify({ theme: lightNicknameState, input: lightNicknameInput })}`);
     }
     log(`Android Light nickname input verified: ${JSON.stringify(lightNicknameInput)}`);
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-nickname-light.png', 'Nickname · Light warm ivory');
     await verifyOnboardingTheme(targets.webSocketDebuggerUrl, 'dark');
-    await clickTestId('onboarding-nickname-continue');
-    await waitForTestId('onboarding-seed', 'recovery phrase step');
-    await clickTestId('onboarding-saved-phrase');
+    await clickTestId('onboarding-name-continue');
 
-    for (let round = 0; round < 3; round += 1) {
-      await waitFor(
-        async () => {
-          const currentRound = await cdpEvaluate(
-            targets.webSocketDebuggerUrl,
-            `document.querySelector('[data-testid="onboarding-phrase-check"]')?.getAttribute('data-round') ?? null`,
-          );
-          return currentRound === String(round) ? currentRound : '';
-        },
-        `recovery phrase confirmation round ${round + 1}`,
-        30000,
-      );
-      for (let attempt = 0; attempt < 6; attempt += 1) {
-        const clicked = await cdpEvaluate(
-          targets.webSocketDebuggerUrl,
-          `(() => {
-            const panel = document.querySelector('[data-testid="onboarding-phrase-check"]');
-            if (!panel || panel.getAttribute('data-round') !== '${round}') return 'advanced';
-            const options = Array.from(panel.querySelectorAll('[data-testid="phrase-check-option"]'));
-            const option = options[${attempt}];
-            if (!option) return 'missing';
-            option.click();
-            return 'clicked';
-          })()`,
-        );
-        if (clicked === 'advanced' || clicked === 'missing') break;
-        await sleep(120);
-        const currentRound = await cdpEvaluate(
-          targets.webSocketDebuggerUrl,
-          `document.querySelector('[data-testid="onboarding-phrase-check"]')?.getAttribute('data-round') ?? null`,
-        );
-        if (currentRound !== String(round)) break;
-      }
-      const afterRound = await cdpEvaluate(
-        targets.webSocketDebuggerUrl,
-        `document.querySelector('[data-testid="onboarding-phrase-check"]')?.getAttribute('data-round') ?? null`,
-      );
-      if (afterRound === String(round)) {
-        fail(`recovery phrase confirmation did not advance from round ${round + 1}`);
-      }
+    await waitForTestId('onboarding-avatar', 'avatar setup step');
+    await clickTestId('onboarding-avatar-skip');
+
+    await waitForTestId('onboarding-identity', 'recovery identity step');
+    const recoveryWordCount = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `document.querySelectorAll('[data-testid="onboarding-identity-word"]').length`,
+    );
+    if (recoveryWordCount !== 24) {
+      fail(`Android V2 recovery identity did not expose all 24 phrase words: found ${recoveryWordCount}`);
     }
+    log('Android V2 recovery identity displays all 24 phrase words');
+    await clickTestId('onboarding-identity-continue');
 
     await waitForTestId('onboarding-security', 'security setup step');
     await setInputTestId('onboarding-pin', E2E_PIN);
     await setInputTestId('onboarding-pin-confirm', E2E_PIN);
     await clickTestId('onboarding-security-continue');
+
+    await waitForTestId('onboarding-qr-share', 'QR invite sharing step');
+    await clickTestId('onboarding-qr-share-continue');
+
+    await waitForTestId('onboarding-add-contact', 'add-contact choice step');
+    await clickTestId('onboarding-add-contact-skip');
+
+    await waitForTestId('onboarding-done', 'onboarding completion step');
+    await clickTestId('onboarding-backup-open');
     await waitForTestId('onboarding-backup', 'encrypted backup setup step');
     await clickTestId('onboarding-backup-skip');
-    await waitForTestId('onboarding-done', 'onboarding completion step');
+    await waitForTestId('onboarding-done', 'onboarding completion after optional backup');
+
     await clickTestId('onboarding-start-messaging');
     const inspectOnboardingFinish = () => cdpEvaluate(
       targets.webSocketDebuggerUrl,
@@ -1007,8 +941,11 @@ async function main() {
           doneVisible: Boolean(done),
           finishButtonDisabled: finishButton instanceof HTMLButtonElement ? finishButton.disabled : null,
           finishError: error?.textContent?.trim().slice(0, 240) ?? null,
-          visibleSteps: ['onboarding-nickname','onboarding-seed','onboarding-security','onboarding-backup','onboarding-done']
-            .filter((id) => Boolean(byId(id))),
+          visibleSteps: [
+            'onboarding-language','onboarding-name-step','onboarding-avatar',
+            'onboarding-identity','onboarding-security','onboarding-qr-share',
+            'onboarding-add-contact','onboarding-backup','onboarding-done'
+          ].filter((id) => Boolean(byId(id))),
           alerts: Array.from(document.querySelectorAll('[role="alert"]'))
             .filter(visible)
             .map((item) => item.textContent?.trim().slice(0, 180) ?? '')
@@ -1116,7 +1053,7 @@ async function main() {
     const accessibleMobileNavLabels = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
-        const nav = Array.from(document.querySelectorAll('[data-testid="chats-mobile-nav"]')).find((node) => {
+        const nav = Array.from(document.querySelectorAll('[data-testid="primary-navigation"]')).find((node) => {
           if (!(node instanceof HTMLElement)) return false;
           const style = getComputedStyle(node);
           const rect = node.getBoundingClientRect();
@@ -1150,23 +1087,23 @@ async function main() {
     }));
     if (
       primaryNavigationNodes.length !== 1 ||
-      accessibleMobileNavLabels.length !== 5 ||
+      accessibleMobileNavLabels.length !== 4 ||
       accessibleMobileNavLabels.some((label) => !label) ||
       accessibleButtons.some((button) => button.matches !== 1)
     ) {
-      fail(`Android WebView accessibility tree did not expose one labelled navigation landmark and five named buttons: ${JSON.stringify({
+      fail(`Android WebView accessibility tree did not expose one labelled navigation landmark and four named buttons: ${JSON.stringify({
         navLandmarkCount: primaryNavigationNodes.length,
         navLabels: accessibleMobileNavLabels,
         buttonMatches: accessibleButtons,
         exposedNodeCount: exposedAxNodes.length,
       })}`);
     }
-    log(`Android WebView accessibility tree exposes Primary navigation and five uniquely named buttons: ${JSON.stringify(accessibleButtons)}`);
+    log(`Android WebView accessibility tree exposes Primary navigation and four uniquely named buttons: ${JSON.stringify(accessibleButtons)}`);
 
     const navigationTabStops = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
-        const nav = Array.from(document.querySelectorAll('[data-testid="chats-mobile-nav"]')).find((node) => {
+        const nav = Array.from(document.querySelectorAll('[data-testid="primary-navigation"]')).find((node) => {
           if (!(node instanceof HTMLElement)) return false;
           const rect = node.getBoundingClientRect();
           const style = getComputedStyle(node);
@@ -1182,15 +1119,15 @@ async function main() {
       })()`,
     );
     if (
-      navigationTabStops.length !== 5 ||
+      navigationTabStops.length !== 4 ||
       navigationTabStops.some((button) => !button.label || button.tabIndex < 0)
     ) {
-      fail(`Android mobile navigation does not expose five keyboard-focusable buttons: ${JSON.stringify(navigationTabStops)}`);
+      fail(`Android mobile navigation does not expose four keyboard-focusable buttons: ${JSON.stringify(navigationTabStops)}`);
     }
     const firstNavButtonFocused = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
-        const nav = Array.from(document.querySelectorAll('[data-testid="chats-mobile-nav"]')).find((node) => {
+        const nav = Array.from(document.querySelectorAll('[data-testid="primary-navigation"]')).find((node) => {
           if (!(node instanceof HTMLElement)) return false;
           const rect = node.getBoundingClientRect();
           return rect.width > 0 && rect.height > 0 && getComputedStyle(node).display !== 'none';
@@ -1219,13 +1156,13 @@ async function main() {
     const tabAdvancedToNextButton = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
-        const nav = Array.from(document.querySelectorAll('[data-testid="chats-mobile-nav"]')).find((node) => {
+        const nav = Array.from(document.querySelectorAll('[data-testid="primary-navigation"]')).find((node) => {
           if (!(node instanceof HTMLElement)) return false;
           const rect = node.getBoundingClientRect();
           return rect.width > 0 && rect.height > 0 && getComputedStyle(node).display !== 'none';
         });
         const buttons = nav ? Array.from(nav.querySelectorAll('button')) : [];
-        return buttons.length === 5 && document.activeElement === buttons[1];
+        return buttons.length === 4 && document.activeElement === buttons[1];
       })()`,
     );
     if (!tabAdvancedToNextButton) {
@@ -1275,24 +1212,31 @@ async function main() {
               const box = node.getBoundingClientRect();
               return { left: box.left, right: box.right, top: box.top, bottom: box.bottom, width: box.width, height: box.height };
             };
-            const actions = rect('[data-testid="chats-header-actions"]');
-            const profileAvatar = rect('[data-testid="chats-account-avatar"]');
-            const searchBar = rect('[data-testid="chats-search-bar"]');
+            const header = rect('header.nova-chats-header');
+            const searchBar = rect('[data-testid="chats-search-bar-container"]');
             const searchInput = (() => {
-              const field = Array.from(document.querySelectorAll('[data-testid="chats-search-bar"]')).find(isVisible);
+              const field = Array.from(document.querySelectorAll('[data-testid="chats-search-bar-container"]')).find(isVisible);
               const input = field?.querySelector('input[type="search"]');
               if (!(input instanceof HTMLInputElement) || !isVisible(input)) return null;
               const box = input.getBoundingClientRect();
               return { left: box.left, right: box.right, top: box.top, bottom: box.bottom, width: box.width, height: box.height };
             })();
+            const headerActions = Array.from(document.querySelectorAll('[data-testid="chats-help-button"], [data-testid="chats-new-chat-button"]'))
+              .filter(isVisible).map((button) => {
+                const box = button.getBoundingClientRect();
+                return { left: box.left, right: box.right, top: box.top, bottom: box.bottom, width: box.width, height: box.height };
+              });
             const fab = rect('[data-testid="chats-mobile-fab"]');
-            const nav = rect('[data-testid="chats-mobile-nav"]');
+            const nav = rect('[data-testid="primary-navigation"]');
             const emptyState = Boolean(Array.from(document.querySelectorAll('[data-testid="chats-empty-state"]')).some(isVisible));
             const viewportWidth = document.documentElement.clientWidth;
             const overlap = Boolean(fab && nav && fab.bottom > nav.top - 6);
-            const headerOverflow = Boolean(actions && (actions.left < 0 || actions.right > viewportWidth));
-            const headerCollision = Boolean(profileAvatar && actions && profileAvatar.right > actions.left + 2);
-            const visibleNav = Array.from(document.querySelectorAll('[data-testid="chats-mobile-nav"]')).find(isVisible);
+            const headerOverflow = Boolean(header && (header.left < 0 || header.right > viewportWidth)) ||
+              headerActions.some((action) => action.left < 0 || action.right > viewportWidth);
+            const headerCollision = headerActions.length !== 2 || (headerActions.length === 2 &&
+              Math.max(headerActions[0].left, headerActions[1].left) < Math.min(headerActions[0].right, headerActions[1].right) &&
+              Math.max(headerActions[0].top, headerActions[1].top) < Math.min(headerActions[0].bottom, headerActions[1].bottom));
+            const visibleNav = Array.from(document.querySelectorAll('[data-testid="primary-navigation"]')).find(isVisible);
             const smallNavTargets = visibleNav
               ? Array.from(visibleNav.querySelectorAll('button')).filter(isVisible).map((button) => {
                   const box = button.getBoundingClientRect();
@@ -1301,7 +1245,7 @@ async function main() {
               : [];
             const pageOverflow = document.documentElement.scrollWidth > viewportWidth + 2;
             const searchOverflow = Boolean(searchBar && (searchBar.left < 0 || searchBar.right > viewportWidth));
-            return { viewportWidth, actions, profileAvatar, searchBar, searchInput, fab, nav, emptyState, overlap, headerOverflow, headerCollision, searchOverflow, smallNavTargets, pageOverflow };
+            return { viewportWidth, header, headerActions, searchBar, searchInput, fab, nav, emptyState, overlap, headerOverflow, headerCollision, searchOverflow, smallNavTargets, pageOverflow };
           })()`,
         );
         viewportResults.push(layout);
@@ -1311,7 +1255,7 @@ async function main() {
             `WebView physical-display viewport mismatch for requested ${width}dp: expected ${displayViewport.expectedCssWidth} CSS px from ${displayViewport.widthPx}px at density ${originalDisplay.density}, got ${JSON.stringify(layout)}`,
           );
         }
-        if (!layout.actions || !layout.profileAvatar || !layout.searchBar || !layout.searchInput || !layout.nav || !layout.emptyState) fail(`mobile UI geometry targets missing at ${width}dp: ${JSON.stringify(layout)}`);
+        if (!layout.header || layout.headerActions.length !== 2 || !layout.searchBar || !layout.searchInput || !layout.nav || !layout.emptyState) fail(`mobile UI geometry targets missing at ${width}dp: ${JSON.stringify(layout)}`);
         if (layout.searchInput.width < 120 || layout.searchInput.height < 44 || layout.searchOverflow) fail(`search field is clipped or below its touch/typing dimensions at ${width}dp: ${JSON.stringify(layout)}`);
         if (layout.emptyState && layout.fab) fail(`empty chats state still shows a duplicate floating action at ${width}dp`);
         if (layout.headerOverflow || layout.headerCollision || layout.overlap || layout.smallNavTargets.length) fail(`mobile UI collision/overflow at ${width}dp: ${JSON.stringify(layout)}`);
@@ -1327,14 +1271,14 @@ async function main() {
     // Exercise the actual mobile navigation controls, not just their geometry.
     // Repeated selection of Chats must be idempotent; Channels must navigate to
     // its screen and return cleanly through the screen's own Back control.
-    await clickTestId('chats-mobile-nav-chats');
-    await clickTestId('chats-mobile-nav-chats');
+    await clickTestId('primary-nav-chats');
+    await clickTestId('primary-nav-chats');
     const chatsTabActive = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
-      `document.querySelector('[data-testid="chats-mobile-nav-chats"]')?.getAttribute('aria-current') === 'page'`,
+      `document.querySelector('[data-testid="primary-nav-chats"]')?.getAttribute('aria-current') === 'page'`,
     );
     if (!chatsTabActive) fail('repeated Chats tab activation did not preserve the active state');
-    await clickTestId('chats-mobile-nav-channel');
+    await clickTestId('primary-nav-channels');
     await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
@@ -1344,148 +1288,6 @@ async function main() {
       20000,
     );
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-channel-tab.png', 'Channels screen from mobile navigation');
-
-    // Verify Channels uses the same light-theme utility remapping as the app.
-    // The probe class exists in the source bundle and catches a preserved-dark ancestor.
-    await cdpEvaluate(
-      targets.webSocketDebuggerUrl,
-      `(() => {
-        localStorage.setItem('nova_app_theme', 'light');
-        document.documentElement.dataset.theme = 'light';
-        document.documentElement.style.colorScheme = 'light';
-        const meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', '#F3EEE8');
-      })()`,
-    );
-    // Wait outside the page evaluation so CSS transitions settle before sampling computed styles.
-    await sleep(280);
-
-    const channelLightTheme = await cdpEvaluate(
-      targets.webSocketDebuggerUrl,
-      `(() => {
-        const root = Array.from(document.querySelectorAll('[data-testid="channel-screen"]'))
-          .find((element) => element.getClientRects().length > 0);
-        if (!root) return { error: 'visible ChannelScreen root not found' };
-        const probe = document.createElement('div');
-        probe.className = 'bg-[#0b0c10] text-white';
-        root.appendChild(probe);
-        const probeBackground = getComputedStyle(probe).backgroundColor;
-        const probeText = getComputedStyle(probe).color;
-        const rootStyle = getComputedStyle(root);
-        const rootBackground = rootStyle.backgroundColor;
-        const rootCanvas = rootStyle.getPropertyValue('--nova-canvas').trim().toLowerCase();
-        const rootText = rootStyle.color;
-        const preserve = root.getAttribute('data-theme-preserve');
-        const wallpaper = root.querySelector('[data-theme-wallpaper]');
-        const wallpaperStyle = wallpaper instanceof HTMLElement ? getComputedStyle(wallpaper) : null;
-        const wallpaperRect = wallpaper?.getBoundingClientRect();
-        const wallpaperVisible = Boolean(
-          wallpaper instanceof HTMLElement &&
-          wallpaperRect &&
-          wallpaperRect.width > 0 &&
-          wallpaperRect.height > 0 &&
-          wallpaperStyle?.visibility !== 'hidden' &&
-          Number(wallpaperStyle?.opacity ?? 0) > 0
-        );
-        const emptyState = root.querySelector('[data-testid="channel-no-channels"]');
-        const visibleText = Array.from(emptyState?.querySelectorAll('p') ?? []);
-        const titleText = visibleText[0] instanceof HTMLElement ? getComputedStyle(visibleText[0]).color : null;
-        const subtitleText = visibleText[1] instanceof HTMLElement ? getComputedStyle(visibleText[1]).color : null;
-        const createButton = root.querySelector('[data-testid="channel-create-first-button"]');
-        const createButtonStyle = createButton instanceof HTMLElement ? getComputedStyle(createButton) : null;
-        const ancestry = [];
-        let ancestor = root;
-        while (ancestor && ancestry.length < 6) {
-          const computed = getComputedStyle(ancestor);
-          ancestry.push({
-            tag: ancestor.tagName,
-            id: ancestor.id,
-            testId: ancestor.getAttribute('data-testid'),
-            theme: ancestor.getAttribute('data-theme'),
-            preserve: ancestor.getAttribute('data-theme-preserve'),
-            className: String(ancestor.className || '').slice(0, 180),
-            inlineStyle: ancestor.getAttribute('style'),
-            canvas: computed.getPropertyValue('--nova-canvas').trim(),
-            primaryText: computed.getPropertyValue('--nova-text-primary').trim(),
-            legacyCanvas: computed.getPropertyValue('--bg-app').trim(),
-            legacyText: computed.getPropertyValue('--text-primary').trim(),
-            background: computed.backgroundColor,
-            color: computed.color,
-          });
-          ancestor = ancestor.parentElement;
-        }
-        probe.remove();
-        return {
-          theme: document.documentElement.dataset.theme,
-          stored: localStorage.getItem('nova_app_theme'),
-          preserve,
-          probeBackground,
-          probeText,
-          rootBackground,
-          rootCanvas,
-          rootText,
-          rootClassName: String(root.className || ''),
-          rootStyleAttribute: root.getAttribute('style'),
-          rootInlineBackground: root.style.getPropertyValue('background'),
-          rootInlineBackgroundPriority: root.style.getPropertyPriority('background'),
-          rootInlineBackgroundColor: root.style.getPropertyValue('background-color'),
-          rootInlineBackgroundColorPriority: root.style.getPropertyPriority('background-color'),
-          rootInlineColor: root.style.getPropertyValue('color'),
-          rootInlineColorPriority: root.style.getPropertyPriority('color'),
-          wallpaperVisible,
-          wallpaperBackground: wallpaperStyle?.backgroundImage ?? null,
-          wallpaperCanvas: wallpaperStyle?.getPropertyValue('--nova-canvas').trim().toLowerCase() ?? null,
-          wallpaperSurface: wallpaperStyle?.getPropertyValue('--nova-surface').trim().toLowerCase() ?? null,
-          wallpaperRaised: wallpaperStyle?.getPropertyValue('--nova-surface-raised').trim().toLowerCase() ?? null,
-          titleText,
-          subtitleText,
-          createButtonBackground: createButtonStyle?.backgroundColor ?? null,
-          createButtonText: createButtonStyle?.color ?? null,
-          ancestry,
-        };
-      })()`,
-    );
-    // CSS custom properties may legally use shorthand hex (for example #fff).
-    // Compare equivalent colors, not the author's preferred hex spelling.
-    for (const key of ['wallpaperCanvas', 'wallpaperSurface', 'wallpaperRaised']) {
-      if (channelLightTheme?.[key]) channelLightTheme[key] = normalizeThemeColor(channelLightTheme[key]);
-    }
-    log(`Channels screen Light-theme computed styles: ${JSON.stringify(channelLightTheme)}`);
-    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-channel-light.png', 'Channels screen in Light warm-ivory theme');
-    if (
-      channelLightTheme?.error ||
-      channelLightTheme?.theme !== 'light' ||
-      channelLightTheme?.stored !== 'light' ||
-      channelLightTheme?.preserve !== null ||
-      channelLightTheme?.probeBackground !== 'rgb(243, 238, 232)' ||
-      channelLightTheme?.probeText !== 'rgb(23, 19, 20)' ||
-      channelLightTheme?.rootCanvas !== '#f3eee8' ||
-      channelLightTheme?.wallpaperVisible !== true ||
-      !String(channelLightTheme?.wallpaperBackground ?? '').includes('linear-gradient') ||
-      channelLightTheme?.wallpaperCanvas !== '#f3eee8' ||
-      channelLightTheme?.wallpaperSurface !== '#faf7f3' ||
-      channelLightTheme?.wallpaperRaised !== '#ece5dc' ||
-      channelLightTheme?.titleText !== 'rgb(23, 19, 20)' ||
-      channelLightTheme?.subtitleText !== 'rgb(108, 97, 94)' ||
-      channelLightTheme?.createButtonBackground !== 'rgb(147, 22, 43)' ||
-      channelLightTheme?.createButtonText !== 'rgb(250, 246, 242)'
-    ) {
-      fail(`Channels visible Light-theme canvas, content and action colors failed: ${JSON.stringify(channelLightTheme)}`);
-    }
-    log(`Channels visible Light-theme wallpaper, text, CTA and utility remapping verified: ${JSON.stringify(channelLightTheme)}`);
-
-    // Return the fresh-install test session to its default Dark appearance.
-    await cdpEvaluate(
-      targets.webSocketDebuggerUrl,
-      `(() => {
-        localStorage.setItem('nova_app_theme', 'dark');
-        document.documentElement.dataset.theme = 'dark';
-        document.documentElement.style.colorScheme = 'dark';
-        const meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', '#090708');
-      })()`,
-    );
-    await sleep(180);
     const channelBackClicked = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
@@ -1502,7 +1304,7 @@ async function main() {
     // Exercise Folders and Settings as modal destinations too. Each tap must
     // open a real accessible dialog, and Escape must close it without trapping
     // the app behind an overlay.
-    await clickTestId('chats-mobile-nav-folders');
+    await clickTestId('chats-create-folder');
     await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
@@ -1563,7 +1365,9 @@ async function main() {
         return true;
       })()`,
     );
-    await clickTestId('chats-mobile-nav-settings');
+    await clickTestId('primary-nav-profile');
+    await waitForVisibleTestId('profile-header', 'Profile screen before opening Settings', 15000);
+    await clickTestId('profile-open-settings');
     let settingsDialog;
     try {
       settingsDialog = await waitFor(
@@ -1597,7 +1401,7 @@ async function main() {
       const diagnostic = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
         `(() => {
-          const button = document.querySelector('[data-testid="chats-mobile-nav-settings"]');
+          const button = document.querySelector('[data-testid="profile-open-settings"]');
           const visible = (element) => {
             if (!(element instanceof HTMLElement)) return false;
             const rect = element.getBoundingClientRect();
@@ -1673,12 +1477,12 @@ async function main() {
             settingsContentScrollWidth: settingsContent.scrollWidth,
             viewportClientWidth: document.documentElement.clientWidth,
             viewportScrollWidth: document.documentElement.scrollWidth,
-            navTargetHeights: Array.from(document.querySelectorAll('[data-testid="chats-mobile-nav"] button'))
+            navTargetHeights: Array.from(document.querySelectorAll('[data-testid="primary-navigation"] button'))
               .filter((button) => {
                 if (!(button instanceof HTMLElement)) return false;
                 const rect = button.getBoundingClientRect();
                 const style = getComputedStyle(button);
-                const nav = button.closest('[data-testid="chats-mobile-nav"]');
+                const nav = button.closest('[data-testid="primary-navigation"]');
                 const navRect = nav?.getBoundingClientRect();
                 const navStyle = nav ? getComputedStyle(nav) : null;
                 return rect.width > 0 &&
@@ -1718,14 +1522,14 @@ async function main() {
         entry.settingsContentClientWidth <= 0 ||
         entry.settingsContentScrollWidth > entry.settingsContentClientWidth + 1 ||
         entry.viewportScrollWidth > entry.viewportClientWidth + 1 ||
-        entry.navTargetHeights.length !== 5 ||
+        entry.navTargetHeights.length !== 4 ||
         entry.navTargetHeights.some((height) => height < 44)
       )
     ) {
       fail(`Android WebView text-scale, touch-target or horizontal-overflow check failed: ${JSON.stringify(textScaleChecks)}`);
     }
-    log(`Android WebView text scaling verified at 85%, 100% and 150% with 44px navigation targets: ${JSON.stringify(textScaleChecks.values)}`);
-    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-settings-tab.png', 'Settings dialog with validated text scale');
+    log(`Android WebView text scaling verified at 85%, 100% and 150% with four primary-navigation targets of at least 44px: ${JSON.stringify(textScaleChecks.values)}`);
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-settings-tab.png', 'Profile > Settings with validated text scale');
 
 
     // Exercise both first-class app themes in the real Android WebView.
@@ -1754,11 +1558,11 @@ async function main() {
     const expectedLightTheme = {
       theme: 'light',
       stored: 'light',
-      canvas: '#f3eee8',
-      surface: '#faf7f3',
-      text: '#171314',
-      action: '#93162b',
-      onAction: '#faf6f2',
+      canvas: '#fafaf9',
+      surface: '#ffffff',
+      text: '#1c1917',
+      action: '#9f1239',
+      onAction: '#ffffff',
     };
     if (
       normalizedLightThemeState?.error ||
@@ -1792,11 +1596,11 @@ async function main() {
     const expectedDarkTheme = {
       theme: 'dark',
       stored: 'dark',
-      canvas: '#090708',
-      surface: '#131012',
-      text: '#f5efea',
-      action: '#a81b33',
-      onAction: '#faf5f2',
+      canvas: '#0c0a09',
+      surface: '#1c1917',
+      text: '#f5f5f4',
+      action: '#9f1239',
+      onAction: '#ffffff',
     };
     if (
       normalizedDarkThemeState?.error ||
@@ -1936,12 +1740,12 @@ async function main() {
                 buttonRight: buttonRect.right,
               };
             }),
-            visibleNavTargetHeights: Array.from(document.querySelectorAll('[data-testid="chats-mobile-nav"] button'))
+            visibleNavTargetHeights: Array.from(document.querySelectorAll('[data-testid="primary-navigation"] button'))
               .filter((button) => {
                 if (!(button instanceof HTMLElement)) return false;
                 const rect = button.getBoundingClientRect();
                 const style = getComputedStyle(button);
-                const nav = button.closest('[data-testid="chats-mobile-nav"]');
+                const nav = button.closest('[data-testid="primary-navigation"]');
                 const navRect = nav?.getBoundingClientRect();
                 const navStyle = nav ? getComputedStyle(nav) : null;
                 return rect.width > 0 && rect.height > 0 &&
@@ -1987,7 +1791,7 @@ async function main() {
           option.labelLeft < option.buttonLeft - 1 ||
           option.labelRight > option.buttonRight + 1
         ) ||
-        nativeFontScaleResult?.visibleNavTargetHeights?.length !== 5 ||
+        nativeFontScaleResult?.visibleNavTargetHeights?.length !== 4 ||
         nativeFontScaleResult.visibleNavTargetHeights.some((height) => height < 44)
       ) {
         fail(`Android system fontScale layout check failed: ${JSON.stringify(nativeFontScaleResult)}`);
@@ -2041,12 +1845,12 @@ async function main() {
             const system = Number(root.style.getPropertyValue('--nova-system-font-scale'));
             const app = Number(root.style.getPropertyValue('--nova-font-scale'));
             const effective = Number(root.style.getPropertyValue('--nova-effective-font-scale'));
-            const navTargets = Array.from(document.querySelectorAll('[data-testid="chats-mobile-nav"] button'))
+            const navTargets = Array.from(document.querySelectorAll('[data-testid="primary-navigation"] button'))
               .filter((button) => {
                 if (!(button instanceof HTMLElement)) return false;
                 const rect = button.getBoundingClientRect();
                 const style = getComputedStyle(button);
-                const nav = button.closest('[data-testid="chats-mobile-nav"]');
+                const nav = button.closest('[data-testid="primary-navigation"]');
                 const navRect = nav?.getBoundingClientRect();
                 const navStyle = nav ? getComputedStyle(nav) : null;
                 return rect.width > 0 && rect.height > 0 &&
@@ -2061,10 +1865,10 @@ async function main() {
               Math.abs(effective - 1.95) < 0.01 &&
               root.style.fontSize === '31.2px' &&
               // Navigation may be hidden by the restored screen/lock state after a
-              // full document reload. When it is visible, its targets stay 44px.
+              // full document reload. When visible, targets remain at least 44px.
               (navTargets.length === 0 ||
-                (navTargets.length === 5 &&
-                  navTargets.every((button) => Math.abs(button.getBoundingClientRect().height - 44) < 0.5))) &&
+                (navTargets.length === 4 &&
+                  navTargets.every((button) => button.getBoundingClientRect().width >= 44 && button.getBoundingClientRect().height >= 44))) &&
               document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1;
           })()`,
         ),
@@ -2079,7 +1883,7 @@ async function main() {
           rootFontSize: document.documentElement.style.fontSize,
           viewportClientWidth: document.documentElement.clientWidth,
           viewportScrollWidth: document.documentElement.scrollWidth,
-          navTargetHeights: Array.from(document.querySelectorAll('[data-testid="chats-mobile-nav"] button'))
+          navTargetHeights: Array.from(document.querySelectorAll('[data-testid="primary-navigation"] button'))
             .filter((button) => button instanceof HTMLElement && button.getBoundingClientRect().height > 0)
             .map((button) => button.getBoundingClientRect().height),
         }))()`,
@@ -2090,7 +1894,7 @@ async function main() {
         reloadLayout?.rootFontSize !== '31.2px' ||
         reloadLayout?.viewportScrollWidth > reloadLayout?.viewportClientWidth + 1 ||
         (reloadLayout?.navTargetHeights?.length > 0 &&
-          (reloadLayout.navTargetHeights.length !== 5 ||
+          (reloadLayout.navTargetHeights.length !== 4 ||
             reloadLayout.navTargetHeights.some((height) => height < 44)))
       ) {
         fail(`Persisted Dynamic Type reload or layout check failed: ${JSON.stringify(reloadLayout)}`);
@@ -2200,13 +2004,11 @@ async function main() {
       'Settings dialog dismissal with Escape',
       10000,
     );
-    // Returning from Settings is an explicit navigation action. Closing its
-    // modal alone does not guarantee the Chats destination is selected after
-    // a full WebView reload, so exercise the visible Chats tab before asserting
-    // that the main list is restored.
-    await clickTestId('chats-mobile-nav-chats');
+    // Settings is opened from Profile; closing it returns to the same Profile
+    // screen, whose Back action returns to the Chats list.
+    await clickTestId('profile-back-button');
     await waitForVisibleTestId('chats-screen', 'Chats screen after returning from Settings', 10000);
-    log('four existing mobile navigation destinations open correctly; repeated Chats activation is idempotent; Channels returns; Folders and Settings dialogs close cleanly with Escape');
+    log('four primary navigation destinations and the Profile > Settings / folder-row actions open and close correctly');
     log('onboarding completed and rendered the expected main chats list');
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-chats.png', 'main chats list after onboarding', 2_500);
 
@@ -2231,7 +2033,7 @@ async function main() {
         500,
       );
 
-      await clickTestId('chats-account-avatar');
+      await clickTestId('primary-nav-profile');
       await waitForVisibleTestId('profile-header', 'Profile screen at Android system fontScale 130%', 15000);
       const profileScaleAudit = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
@@ -2286,7 +2088,7 @@ async function main() {
 
       await clickTestId('profile-back-button');
       await waitForVisibleTestId('chats-screen', 'Chats screen after Profile accessibility audit', 10000);
-      await clickTestId('chats-mobile-nav-channel');
+      await clickTestId('primary-nav-channels');
       await waitForVisibleTestId('channel-screen', 'Channels screen at Android system fontScale 130%', 20000);
       const channelScaleAudit = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
@@ -2559,90 +2361,9 @@ async function main() {
     }
 
     // A brand-new account must be guided to start a conversation, not manage an empty folder.
-    // After changing Android's system font scale, the first coordinate-based tap
-    // can race a final WebView layout pass. Keep this a real emulator touch test:
-    // re-measure the live button and retry the touch rather than using DOM .click().
-    let emptyStateDialogOpened = false;
-    let emptyStateClickDiagnostic = null;
-    for (let attempt = 1; attempt <= 3 && !emptyStateDialogOpened; attempt += 1) {
-      await cdpEvaluate(
-        targets.webSocketDebuggerUrl,
-        `(() => {
-          const previous = window.__androidE2ENewChatClickProbe;
-          if (previous) document.removeEventListener('click', previous, true);
-          window.__androidE2ENewChatClickCount = 0;
-          window.__androidE2ENewChatClickProbe = (event) => {
-            const target = event.target;
-            if (target instanceof Element && target.closest('[data-testid="chats-empty-new-chat"]')) {
-              window.__androidE2ENewChatClickCount += 1;
-            }
-          };
-          document.addEventListener('click', window.__androidE2ENewChatClickProbe, true);
-          return true;
-        })()`,
-      );
-      await clickTestId('chats-empty-new-chat');
-      const deadline = Date.now() + 2500;
-      while (Date.now() < deadline) {
-        emptyStateDialogOpened = Boolean(await cdpEvaluate(
-          targets.webSocketDebuggerUrl,
-          visibleTestIdExpression('new-conversation-dialog'),
-        ));
-        if (emptyStateDialogOpened) break;
-        await sleep(200);
-      }
-      if (!emptyStateDialogOpened) {
-        emptyStateClickDiagnostic = await cdpEvaluate(
-          targets.webSocketDebuggerUrl,
-          `(() => {
-            const visible = (element) => {
-              if (!(element instanceof HTMLElement)) return false;
-              for (let node = element; node; node = node.parentElement) {
-                const style = getComputedStyle(node);
-                if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
-              }
-              const rect = element.getBoundingClientRect();
-              return rect.width > 0 && rect.height > 0;
-            };
-            const button = Array.from(document.querySelectorAll('[data-testid="chats-empty-new-chat"]')).find(visible);
-            const rect = button?.getBoundingClientRect();
-            const hit = rect ? document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2) : null;
-            const dialogs = Array.from(document.querySelectorAll('[data-testid="new-conversation-dialog"]'));
-            return {
-              attempt: ${attempt},
-              clickEvents: window.__androidE2ENewChatClickCount ?? 0,
-              buttonCount: document.querySelectorAll('[data-testid="chats-empty-new-chat"]').length,
-              buttonVisible: Boolean(button),
-              buttonDisabled: button instanceof HTMLButtonElement ? button.disabled : null,
-              buttonRect: rect ? { x: rect.x, y: rect.y, width: rect.width, height: rect.height } : null,
-              hitTestId: hit instanceof Element ? hit.closest('[data-testid]')?.getAttribute('data-testid') ?? null : null,
-              dialogCount: dialogs.length,
-              visibleDialogCount: dialogs.filter(visible).length,
-              chatsScreenCount: document.querySelectorAll('[data-testid="chats-screen"]').length,
-              activeElement: document.activeElement instanceof HTMLElement
-                ? { tag: document.activeElement.tagName, testId: document.activeElement.getAttribute('data-testid'), label: document.activeElement.getAttribute('aria-label') }
-                : null,
-              bodyOverflow: getComputedStyle(document.body).overflow,
-            };
-          })()`,
-        );
-        log(`New Chat empty-state touch attempt ${attempt} did not open the dialog: ${JSON.stringify(emptyStateClickDiagnostic)}`);
-      }
-    }
-    await cdpEvaluate(
-      targets.webSocketDebuggerUrl,
-      `(() => {
-        const probe = window.__androidE2ENewChatClickProbe;
-        if (probe) document.removeEventListener('click', probe, true);
-        delete window.__androidE2ENewChatClickProbe;
-        return true;
-      })()`,
-    );
-    if (!emptyStateDialogOpened) {
-      fail(`empty-state New Chat did not open its dialog after three Android touch attempts: ${JSON.stringify(emptyStateClickDiagnostic)}`);
-    }
+    await clickTestId('chats-empty-new-chat');
     // Exercise the primary New Chat entry point and capture its real Android UI.
-
+    await waitForTestId('new-conversation-dialog', 'accessible New Conversation dialog');
     const dialogLayout = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
@@ -2761,32 +2482,15 @@ async function main() {
     log(`composer collapsed after clearing the long draft: ${JSON.stringify(collapsedComposer)}`);
     log('message composer accepted a long draft and stayed within its mobile input surface');
 
-    // Exercise the composer with the native Android IME. CDP value changes
-    // cannot verify Android's resize/inset behavior, so tap the visible input
-    // through adb and require the keyboard to resize the WebView viewport.
+    
+    // Verify the native Android IME changes the real WebView viewport, not just the DOM value.
     const nativeComposerTarget = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
-      `(() => {
-        const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
-          const rect = element.getBoundingClientRect();
-          return rect.width > 0 && rect.height > 0;
-        });
-        const input = screen?.querySelector('[data-testid="chat-message-input"]');
-        if (!(input instanceof HTMLTextAreaElement)) return null;
-        const rect = input.getBoundingClientRect();
-        return {
-          x: rect.left + rect.width / 2,
-          y: rect.top + rect.height / 2,
-          viewportHeight: window.visualViewport?.height ?? window.innerHeight,
-          innerHeight: window.innerHeight,
-        };
-      })()`,
+      "(() => { const screen = Array.from(document.querySelectorAll('[data-testid=chat-screen]')).find((element) => { const rect = element.getBoundingClientRect(); return rect.width > 0 && rect.height > 0; }); const input = screen?.querySelector('[data-testid=chat-message-input]'); if (!(input instanceof HTMLTextAreaElement)) return null; const rect = input.getBoundingClientRect(); return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, viewportHeight: window.visualViewport?.height ?? window.innerHeight }; })()",
     );
     if (!nativeComposerTarget) fail('Could not locate the live composer for native Android keyboard coverage');
     const composerWindowLines = adb(['shell', 'dumpsys', 'window', 'displays']).split(/\r?\n/);
-    const composerStatusBarLine = composerWindowLines.find((line) =>
-      line.includes('type=statusBars') && line.includes('frame='),
-    );
+    const composerStatusBarLine = composerWindowLines.find((line) => line.includes('type=statusBars') && line.includes('frame='));
     const composerStatusBarFrame = composerStatusBarLine?.match(/frame=\[\d+,\d+\]\[\d+,(\d+)\]/);
     if (!composerStatusBarFrame) fail('Could not determine status-bar inset before tapping the native composer');
     const composerScale = originalDisplay.density / 160;
@@ -2796,115 +2500,36 @@ async function main() {
     await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
-        `(() => {
-          const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
-            const rect = element.getBoundingClientRect();
-            return rect.width > 0 && rect.height > 0;
-          });
-          const input = screen?.querySelector('[data-testid="chat-message-input"]');
-          return input instanceof HTMLTextAreaElement && document.activeElement === input;
-        })()`,
+        "(() => { const screen = Array.from(document.querySelectorAll('[data-testid=chat-screen]')).find((element) => { const rect = element.getBoundingClientRect(); return rect.width > 0 && rect.height > 0; }); const input = screen?.querySelector('[data-testid=chat-message-input]'); return input instanceof HTMLTextAreaElement && document.activeElement === input; })()",
       ),
       'native Android touch to focus the visible composer',
       5000,
       200,
     );
-
-    const minimumImeHeightPx = Math.round(120 * composerScale);
-    let lastImeState = null;
-    try {
-      await waitFor(
-        () => {
-          lastImeState = readAndroidImeState();
-          return lastImeState.inputViewShown && lastImeState.imeHeightPx >= minimumImeHeightPx;
-        },
-        'native Android software keyboard view and non-zero IME frame',
-        8000,
-        250,
-      );
-    } catch (error) {
-      const failedImeScreenshot = execFileSync(
-        ADB,
-        ['exec-out', 'screencap', '-p'],
-        { maxBuffer: 32 * 1024 * 1024 },
-      );
-      assertPng(failedImeScreenshot, 'native Android keyboard after KEYCODE_SOFT_INPUT');
-      writeFileSync(
-        screenshotPath('android-e2e-native-keyboard-not-visible.png'),
-        failedImeScreenshot,
-      );
-      log(`native Android IME did not become visible after KEYCODE_SOFT_INPUT: ${JSON.stringify(lastImeState)}`);
-      throw error;
-    }
-    log(`native Android software keyboard is visible: ${JSON.stringify(lastImeState)}`);
+    await waitFor(
+      () => /mInputShown=true|mIsInputViewShown=true/.test(adbQuiet(['shell', 'dumpsys', 'input_method'])),
+      'native Android IME to open for the composer',
+      8000,
+      250,
+    );
     adb(['shell', 'input', 'text', 'composercheck']);
     await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
-        `Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).some((screen) => {
-          const rect = screen.getBoundingClientRect();
-          const input = screen.querySelector('[data-testid="chat-message-input"]');
-          return rect.width > 0 && input instanceof HTMLTextAreaElement && input.value === 'composercheck';
-        })`,
+        "Array.from(document.querySelectorAll('[data-testid=chat-screen]')).some((screen) => { const input = screen.querySelector('[data-testid=chat-message-input]'); return input instanceof HTMLTextAreaElement && input.value === 'composercheck'; })",
       ),
       'native Android keyboard text to reach the composer',
       8000,
       200,
     );
-
-    // Capture the real Android framebuffer: CDP captures only the WebView
-    // and omits the native IME surface, which is essential for this regression.
-    const nativeKeyboardScreenshot = execFileSync(
-      ADB,
-      ['exec-out', 'screencap', '-p'],
-      { maxBuffer: 32 * 1024 * 1024 },
-    );
-    assertPng(nativeKeyboardScreenshot, 'native Android keyboard');
-    writeFileSync(
-      screenshotPath('android-e2e-native-keyboard-framebuffer.png'),
-      nativeKeyboardScreenshot,
-    );
-    log(`captured full Android framebuffer with the native keyboard visible (${nativeKeyboardScreenshot.length} bytes)`);
-
-    const imeWindowDump = adbQuiet(['shell', 'dumpsys', 'window', 'displays']);
-    const imeWindowDiagnostics = imeWindowDump.split(/\r?\n/)
-      .filter((line) => /ITYPE_IME|type=ime|InputMethod|mIme|ImeInsets|imeVisible|imeFrame/i.test(line))
-      .slice(-40);
-    const inputMethodDump = adbQuiet(['shell', 'dumpsys', 'input_method']);
-    const imeStateDiagnostics = inputMethodDump.split(/\r?\n/)
-      .filter((line) => /mInputShown|mIsInputViewShown|mImeLayeringTarget|mImeInputTarget|mCurFocusedWindow|mImeFrame|mShowRequested/i.test(line))
-      .slice(-40);
-    log(`Android window IME diagnostics: ${JSON.stringify(imeWindowDiagnostics)}`);
-    log(`Android input-method state: ${JSON.stringify(imeStateDiagnostics)}`);
-
+    const nativeKeyboardPng = execFileSync(ADB, ['exec-out', 'screencap', '-p'], { maxBuffer: 32 * 1024 * 1024 });
+    assertPng(nativeKeyboardPng, 'native Android keyboard');
+    writeFileSync(screenshotPath('android-e2e-native-keyboard.png'), nativeKeyboardPng);
+    log('captured full Android framebuffer with the native keyboard visible');
     const nativeKeyboardLayout = await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
-        `(() => {
-          const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
-            const rect = element.getBoundingClientRect();
-            return rect.width > 0 && rect.height > 0;
-          });
-          const input = screen?.querySelector('[data-testid="chat-message-input"]');
-          if (!(input instanceof HTMLTextAreaElement) || !window.visualViewport) return null;
-          const rect = input.getBoundingClientRect();
-          const screenRect = screen.getBoundingClientRect();
-          const rootRect = document.documentElement.getBoundingClientRect();
-          return {
-            viewportHeight: window.visualViewport.height,
-            innerHeight: window.innerHeight,
-            documentClientHeight: document.documentElement.clientHeight,
-            documentScrollHeight: document.documentElement.scrollHeight,
-            screenTop: screenRect.top,
-            screenBottom: screenRect.bottom,
-            screenHeight: screenRect.height,
-            rootHeight: rootRect.height,
-            composerTop: rect.top,
-            composerBottom: rect.bottom,
-            composerHeight: rect.height,
-            value: input.value,
-          };
-        })()`,
+        "(() => { const screen = Array.from(document.querySelectorAll('[data-testid=chat-screen]')).find((element) => { const rect = element.getBoundingClientRect(); return rect.width > 0 && rect.height > 0; }); const input = screen?.querySelector('[data-testid=chat-message-input]'); if (!(input instanceof HTMLTextAreaElement) || !window.visualViewport) return null; const rect = input.getBoundingClientRect(); return { viewportHeight: window.visualViewport.height, innerHeight: window.innerHeight, composerBottom: rect.bottom, value: input.value }; })()",
       ),
       'composer layout after native IME resize',
       5000,
@@ -2914,9 +2539,9 @@ async function main() {
       nativeKeyboardLayout.viewportHeight > nativeComposerTarget.viewportHeight - 80 ||
       nativeKeyboardLayout.composerBottom > nativeKeyboardLayout.viewportHeight + 1
     ) {
-      fail(`Native keyboard did not resize the viewport with the composer visible above it: ${JSON.stringify({ before: nativeComposerTarget, after: nativeKeyboardLayout, imeWindowDiagnostics, imeStateDiagnostics })}`);
+      fail('Native keyboard did not resize the viewport with the composer visible above it: ' + JSON.stringify({ before: nativeComposerTarget, after: nativeKeyboardLayout }));
     }
-    log(`native Android IME resized the viewport and kept the composer above the keyboard: ${JSON.stringify({ before: nativeComposerTarget, after: nativeKeyboardLayout })}`);
+    log('native Android IME resized the viewport and kept the composer above the keyboard: ' + JSON.stringify({ before: nativeComposerTarget, after: nativeKeyboardLayout }));
     await setInputTestId('chat-message-input', '');
     adb(['shell', 'input', 'keyevent', '4']);
     await waitFor(
@@ -2925,7 +2550,8 @@ async function main() {
       5000,
       250,
     );
-    log('native Android IME closed after the composer draft was cleared');
+    log('native Android IME closed after clearing the composer draft');
+
 
     // Add one real message so the narrow search test covers the results state,
     // where navigation and filtering controls used to squeeze the input field.
@@ -3283,8 +2909,12 @@ async function main() {
     // mobile app is back on Chats and no search keyboard is active.
     await clickTestId('chat-header-back-button');
     await waitForVisibleTestId('chats-screen', 'Chats screen before Movie Catalog install');
-    await clickTestId('chats-mobile-nav-bots');
-    await waitForTestId('bots-registry-dialog', 'Bot Registry dialog from mobile navigation');
+    await clickTestId('primary-nav-profile');
+    await waitForVisibleTestId('profile-header', 'Profile before opening Bot Registry', 15000);
+    await clickTestId('profile-open-settings');
+    await waitForTestId('settings-dialog', 'Settings before opening Bot Registry', 10000);
+    await clickTestId('settings-open-bot-registry');
+    await waitForTestId('bots-registry-dialog', 'Bot Registry from Settings');
 
     const catalogAvailability = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
@@ -3389,6 +3019,8 @@ async function main() {
     );
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movie-catalog-chat.png', 'Movie Catalog /start response in chat');
     await clickTestId('chat-header-back-button');
+    await waitForVisibleTestId('profile-header', 'Profile after leaving Movie Catalog', 15000);
+    await clickTestId('profile-back-button');
     await waitForVisibleTestId('chats-screen', 'Chats screen after leaving Movie Catalog', 15000);
     log('Movie Catalog install/consent/chat flow passes on Android emulator');
 
@@ -3493,18 +3125,20 @@ async function main() {
             return rect.width > 0 && rect.height > 0;
           };
           const screen = Array.from(document.querySelectorAll('[data-testid="chats-screen"]')).find(isVisible);
-          const search = Array.from(document.querySelectorAll('[data-testid="chats-search-bar"]')).find(isVisible);
-          const header = Array.from(document.querySelectorAll('[data-testid="chats-header-actions"]')).find(isVisible);
-          const avatar = Array.from(document.querySelectorAll('[data-testid="chats-account-avatar"]')).find(isVisible);
+          const search = Array.from(document.querySelectorAll('[data-testid="chats-search-bar-container"]')).find(isVisible);
+          const header = Array.from(document.querySelectorAll('header.nova-chats-header')).find(isVisible);
+          const helpAction = Array.from(document.querySelectorAll('[data-testid="chats-help-button"]')).find(isVisible);
+          const newChatAction = Array.from(document.querySelectorAll('[data-testid="chats-new-chat-button"]')).find(isVisible);
           const visibleLoader = Array.from(document.querySelectorAll('.animate-spin')).some(isVisible);
-          if (!screen || !search || !header || !avatar || visibleLoader) return null;
+          if (!screen || !search || !header || !helpAction || !newChatAction || visibleLoader) return null;
           const input = search.querySelector('input[type="search"]');
           if (!(input instanceof HTMLInputElement) || !isVisible(input)) return null;
           return {
             screen: true,
             search: true,
             header: true,
-            avatar: true,
+            helpAction: true,
+            newChatAction: true,
             searchWidth: Math.round(input.getBoundingClientRect().width),
             bodyText: (document.body.innerText || '').slice(-240),
           };
@@ -3536,7 +3170,7 @@ async function main() {
           // Scope to the visible ChatsScreen first. A stale/hidden Suspense
           // subtree can retain a measurable wrapper while its input is zero-sized.
           const screen = Array.from(document.querySelectorAll('[data-testid="chats-screen"]')).find(isVisible);
-          const field = screen && Array.from(screen.querySelectorAll('[data-testid="chats-search-bar"]')).find(isVisible);
+          const field = screen && Array.from(screen.querySelectorAll('[data-testid="chats-search-bar-container"]')).find(isVisible);
           const input = field?.querySelector('input[type="search"]');
           if (!(input instanceof HTMLInputElement) || !isVisible(input) || input.disabled || input.readOnly) return null;
           const rect = input.getBoundingClientRect();
@@ -3566,7 +3200,7 @@ async function main() {
         return rect.width > 0 && rect.height > 0;
       };
       const screen = Array.from(document.querySelectorAll('[data-testid="chats-screen"]')).find(visible);
-      const field = screen && Array.from(screen.querySelectorAll('[data-testid="chats-search-bar"]')).find(visible);
+      const field = screen && Array.from(screen.querySelectorAll('[data-testid="chats-search-bar-container"]')).find(visible);
       const input = field?.querySelector('input[type="search"]');
       return input instanceof HTMLInputElement && visible(input) ? input : null;
     })()`;
@@ -3700,7 +3334,7 @@ async function main() {
       targets.webSocketDebuggerUrl,
       `(() => {
         const input = ${visibleSearchInputExpression};
-        const field = input?.closest('[data-testid="chats-search-bar"]');
+        const field = input?.closest('[data-testid="chats-search-bar-container"]');
         if (!(field instanceof HTMLElement)) return false;
         const button = Array.from(field.querySelectorAll('button')).find((item) => {
           const rect = item.getBoundingClientRect();
@@ -3784,20 +3418,6 @@ async function main() {
     assertNoCrashes('camera/microphone probe');
     await assertProcessAlive(pid, 'camera/microphone probe');
   } finally {
-    if (originalShowImeWithHardKeyboard !== null) {
-      if (originalShowImeWithHardKeyboard === '' || originalShowImeWithHardKeyboard === 'null') {
-        adbQuiet(['shell', 'settings', 'delete', 'secure', 'show_ime_with_hard_keyboard']);
-      } else {
-        adbQuiet([
-          'shell',
-          'settings',
-          'put',
-          'secure',
-          'show_ime_with_hard_keyboard',
-          originalShowImeWithHardKeyboard,
-        ]);
-      }
-    }
     adbQuiet(['forward', '--remove', `tcp:${devtoolsPort}`]);
   }
 

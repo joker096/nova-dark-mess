@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { X, Check, Bell, Lock, Database, Palette, Info, Languages, Download, Upload, FileText, Copy, AlertTriangle, Send, BarChart3, ChevronRight, ShieldAlert, Megaphone, RotateCcw, Ban, Settings, Hand, MapPin, Plus, Film, Bot, Cloud, HardDrive, Trash2, Globe, UserRound, Users, Phone, Clock, ShieldCheck, MessageSquare, VolumeX, Star } from 'lucide-react';
+import { X, Check, Bell, Lock, Database, Palette, Info, Languages, Download, Upload, FileText, Copy, AlertTriangle, Send, BarChart3, ChevronRight, ShieldAlert, Megaphone, RotateCcw, Ban, Settings, Hand, MapPin, Plus, Film, Bot, Cloud, HardDrive, Trash2, Globe, UserRound, Users, Phone, Clock, ShieldCheck, MessageSquare, VolumeX, Star, Search } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSecurity } from '../hooks/useSecurity';
 import { pendingConsent, sanitizeManifest, type InstalledBot } from '../lib/bots/runtime';
@@ -58,6 +58,7 @@ import { LegalModal } from './LegalModal';
 import { SanctionScreen } from './SanctionScreen';
 import { AccountSwitcher } from './AccountSwitcher';
 import { SettingsSectionHeader, SettingsToggleRow, PrivacyScopeSelector, NotificationLevelSelector } from './settings/SettingsControls';
+import { PrivacyCenter } from './PrivacyCenter';
 import { BackupTransferModal } from './settings/BackupTransferModal';
 import { CHAT_COLOR_OPTIONS, CHAT_THEME_KEY, DEFAULT_PREFS, loadPrefs, loadSavedCloudUrl, saveCloudUrl, SETTINGS_STORAGE_KEY, THEME_OPTIONS, type Prefs } from './settings/preferences';
 import {
@@ -77,6 +78,7 @@ import {
   readFontScale,
   saveFabSide,
   saveFontScale,
+  triggerHaptic,
   type FabSide,
 } from '../lib/ui/appearance';
 
@@ -89,6 +91,27 @@ const AVAILABLE_BUILTIN_BOTS: BotManifest[] = [
   movieCatalogBotManifest,
   novafatherManifest,
   echoBotManifest,
+];
+
+const SETTINGS_SEARCH_INDEX: Array<{ id: string; labelKey: string; keywords: string }> = [
+  { id: 'settings-language', labelKey: 'settings.language', keywords: 'язык english русский language locale' },
+  { id: 'settings-appearance', labelKey: 'settings.appearance', keywords: 'внешний вид тема цвет акцент шрифт размер текста фон плотность анимации theme accent font' },
+  { id: 'settings-premium', labelKey: 'premium.activate', keywords: 'премиум подписка premium лицензия' },
+  { id: 'settings-notifications', labelKey: 'settings.notifications', keywords: 'уведомления звук вибрация push звук сообщения' },
+  { id: 'settings-notification-settings', labelKey: 'settings.notificationSettings', keywords: 'тихий режим приватные уведомления группировка' },
+  { id: 'settings-privacy', labelKey: 'settings.privacy', keywords: 'приватность метаданные приватный режим privacy центр приватности app lock блокировка биометрия visibility видимость резервная копия local data' },
+  { id: 'settings-social-privacy', labelKey: 'settings.socialPrivacy', keywords: 'социальная приватность контакты видимость' },
+  { id: 'settings-anonymity', labelKey: 'settings.anonymity', keywords: 'анонимность tor relay анонимный' },
+  { id: 'settings-advertising', labelKey: 'settings.advertising', keywords: 'реклама рекламные предпочтения' },
+  { id: 'settings-join-outbox', labelKey: 'settings.joinOutbox', keywords: 'заявки outbox очередь' },
+  { id: 'settings-security', labelKey: 'settings.security', keywords: 'безопасность pin код пароль 2fa биометрия' },
+  { id: 'settings-accounts', labelKey: 'settings.accounts.title', keywords: 'аккаунты профиль профили' },
+  { id: 'settings-data-storage', labelKey: 'settings.dataStorage', keywords: 'данные хранилище память кэш' },
+  { id: 'settings-data-backup', labelKey: 'settings.dataBackup', keywords: 'резервная копия backup копия экспорт импорт восстановление' },
+  { id: 'settings-danger-zone', labelKey: 'settings.dangerZone', keywords: 'опасная зона удаление очистка данных' },
+  { id: 'settings-analytics', labelKey: 'analytics.title', keywords: 'аналитика статистика' },
+  { id: 'settings-sites', labelKey: 'sites.title', keywords: 'сайты виджеты' },
+  { id: 'settings-about', labelKey: 'settings.about', keywords: 'о приложении версия about' },
 ];
 
 interface SettingsModalProps {
@@ -128,6 +151,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const dialogRef = useFocusTrap<HTMLDivElement>(isOpen, onClose);
   const { canUse } = usePremium();
   const [prefs, setPrefs] = useState<Prefs>(loadPrefs);
+  const [settingsQuery, setSettingsQuery] = useState('');
+  const [isPrivacyCenterOpen, setIsPrivacyCenterOpen] = useState(false);
   const {
     identity,
     is2FAEnabled,
@@ -1205,11 +1230,23 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   const analyticsCounts = localAnalytics.getEventCountsByType();
   const analyticsMessageCount =
-    (analyticsCounts.message_send ?? 0) +
-    (analyticsCounts.message_receive ?? 0) +
-    (analyticsCounts.voice_message_send ?? 0) +
-    (analyticsCounts.voice_message_receive ?? 0);
+    (analyticsCounts.message_send ?? 0) + (analyticsCounts.message_receive ?? 0) + (analyticsCounts.voice_message_send ?? 0) + (analyticsCounts.voice_message_receive ?? 0);
   const analyticsActiveChats = Object.keys(localAnalytics.getMessagesByChat()).length;
+
+  const normalizedSettingsQuery = settingsQuery.trim().toLowerCase();
+  const settingsSearchResults = normalizedSettingsQuery
+    ? SETTINGS_SEARCH_INDEX.filter((entry) =>
+        `${t(entry.labelKey)} ${entry.keywords}`.toLowerCase().includes(normalizedSettingsQuery),
+      )
+    : [];
+
+  const jumpToSetting = (id: string) => {
+    setSettingsQuery('');
+    const target = typeof document !== 'undefined' ? document.getElementById(id) : null;
+    if (target && typeof target.scrollIntoView === 'function') {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
   return (
     <div
@@ -1246,13 +1283,61 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         <div data-testid="settings-scroll-content" className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] px-4 py-3 space-y-1">
+          <div className="sticky top-0 z-10 -mx-1 bg-[var(--nova-surface)] px-1 pb-2">
+            <label className="flex h-11 items-center gap-2 rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] px-3 focus-within:border-[var(--nova-accent-color)]/60">
+              <Search className="h-4 w-4 shrink-0 text-[var(--nova-text-muted)]" />
+              <input
+                data-testid="settings-search"
+                type="search"
+                value={settingsQuery}
+                onChange={(event) => setSettingsQuery(event.target.value)}
+                placeholder={t('settings.searchPlaceholder', { defaultValue: 'Поиск настроек: шрифт, звук, копия…' })}
+                aria-label={t('settings.searchPlaceholder', { defaultValue: 'Поиск настроек: шрифт, звук, копия…' })}
+                className="min-w-0 flex-1 bg-transparent text-sm text-[var(--nova-text-primary)] outline-none placeholder:text-[var(--nova-text-muted)]"
+              />
+              {settingsQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSettingsQuery('')}
+                  aria-label={t('common.clear', { defaultValue: 'Очистить' })}
+                  className="flex h-7 w-7 items-center justify-center rounded-full text-[var(--nova-text-muted)] hover:bg-[var(--nova-overlay-medium)]"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </label>
+            {normalizedSettingsQuery && (
+              <div data-testid="settings-search-results" className="mt-1.5 max-h-56 overflow-y-auto rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] p-1 shadow-[var(--shadow-2)]">
+                {settingsSearchResults.length > 0 ? (
+                  settingsSearchResults.map((entry) => (
+                    <button
+                      key={entry.id}
+                      type="button"
+                      data-testid={`settings-search-result-${entry.id}`}
+                      onClick={() => jumpToSetting(entry.id)}
+                      className="flex min-h-10 w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-[12px] font-medium text-[var(--nova-text-primary)] transition hover:bg-[var(--nova-overlay-weak)]"
+                    >
+                      <span className="min-w-0 truncate">{t(entry.labelKey)}</span>
+                      <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[var(--nova-text-muted)]" />
+                    </button>
+                  ))
+                ) : (
+                  <p className="px-3 py-2 text-[12px] text-[var(--nova-text-muted)]">
+                    {t('settings.searchEmpty', { defaultValue: 'Ничего не найдено' })}
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
           <SettingsSectionHeader
+            id="settings-language"
             icon={<Languages className="w-3.5 h-3.5" />}
             title={t('settings.language')}
           />
           <LanguageSwitcher />
 
           <SettingsSectionHeader
+            id="settings-appearance"
             icon={<Palette className="w-3.5 h-3.5" />}
             title={t('settings.appearance')}
           />
@@ -1414,6 +1499,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </div>
 
           <SettingsSectionHeader
+            id="settings-premium"
             icon={<Lock className="w-3.5 h-3.5" />}
             title={t('premium.activate')}
           />
@@ -1460,6 +1546,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </div>
 
           <SettingsSectionHeader
+            id="settings-notifications"
             icon={<Bell className="w-3.5 h-3.5" />}
             title={t('settings.notifications')}
           />
@@ -1540,7 +1627,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           )}
 
           {/* Granular Notification Settings (Telegram-style) */}
-          <SettingsSectionHeader icon={<Bell className="w-3.5 h-3.5" />} title={t('settings.notificationSettings')} />
+          <SettingsSectionHeader id="settings-notification-settings" icon={<Bell className="w-3.5 h-3.5" />} title={t('settings.notificationSettings')} />
           <div className="px-1 pb-2 space-y-2">
             <p className="text-[11px] leading-relaxed text-[var(--nova-text-muted)]">
               {t('settings.notificationSettingsDesc')}
@@ -1600,7 +1687,27 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
           </div>
 
-          <SettingsSectionHeader icon={<Lock className="w-3.5 h-3.5" />} title={t('settings.privacy')} />
+          <SettingsSectionHeader id="settings-privacy" icon={<Lock className="w-3.5 h-3.5" />} title={t('settings.privacy')} />
+          <button
+            type="button"
+            data-testid="open-privacy-center"
+            onClick={() => {
+              setIsPrivacyCenterOpen(true);
+              triggerHaptic('light');
+            }}
+            className="w-full min-w-0 flex items-center justify-between gap-3 px-3 py-2.5 my-1 rounded-2xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-left hover:bg-[var(--fixed-white-7)] transition cursor-pointer active:scale-[0.99]"
+          >
+            <div className="flex min-w-0 items-center gap-2.5">
+              <div className="w-9 h-9 shrink-0 rounded-xl bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]">
+                <ShieldCheck className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[13px] font-semibold text-[var(--nova-text-primary)]">{t('settings.privacyCenter')}</p>
+                <p className="text-[10.5px] text-[var(--nova-text-muted)] leading-snug">{t('settings.privacyCenterDesc')}</p>
+              </div>
+            </div>
+            <ChevronRight className="w-4 h-4 shrink-0 text-[var(--nova-text-muted)]" />
+          </button>
           <SettingsToggleRow
             label={t('settings.metadataMinimization')}
             enabled={privacyPrefs.metadataMinimization}
@@ -1618,7 +1725,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           )}
 
           {/* Social Privacy (Telegram-style) */}
-          <SettingsSectionHeader icon={<ShieldCheck className="w-3.5 h-3.5" />} title={t('settings.socialPrivacy')} />
+          <SettingsSectionHeader id="settings-social-privacy" icon={<ShieldCheck className="w-3.5 h-3.5" />} title={t('settings.socialPrivacy')} />
           <div className="px-1 pb-2 space-y-2">
             <p className="text-[11px] leading-relaxed text-[var(--nova-text-muted)]">
               {t('settings.socialPrivacyDesc')}
@@ -1664,6 +1771,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </div>
 
           <SettingsSectionHeader
+            id="settings-anonymity"
             icon={<ShieldAlert className="w-3.5 h-3.5" />}
             title={t('settings.anonymity')}
           />
@@ -2036,7 +2144,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
           )}
 
-          <SettingsSectionHeader icon={<Megaphone className="w-3.5 h-3.5" />} title={t('settings.advertising')} />
+          <SettingsSectionHeader id="settings-advertising" icon={<Megaphone className="w-3.5 h-3.5" />} title={t('settings.advertising')} />
           <div className="px-1 pb-2 space-y-2" data-testid="ad-preferences">
             <p className="text-[11px] leading-relaxed text-[var(--nova-text-muted)]">
               {t('settings.adsPrivacyHint')}
@@ -2133,7 +2241,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             )}
           </div>
 
-          <SettingsSectionHeader icon={<Send className="w-3.5 h-3.5" />} title={t('settings.joinOutbox')} />
+          <SettingsSectionHeader id="settings-join-outbox" icon={<Send className="w-3.5 h-3.5" />} title={t('settings.joinOutbox')} />
           <div className="px-1 pb-2 space-y-2" data-testid="join-outbox">
             <p className="text-[11px] text-[var(--nova-text-muted)]">
               {joinOutboxCount > 0
@@ -2151,7 +2259,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             )}
           </div>
 
-          <SettingsSectionHeader icon={<Lock className="w-3.5 h-3.5" />} title={t('settings.security')} />
+          <SettingsSectionHeader id="settings-security" icon={<Lock className="w-3.5 h-3.5" />} title={t('settings.security')} />
           {!secureStorage && (
             <div
               role="alert"
@@ -2324,6 +2432,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
           {/* Accounts */}
           <SettingsSectionHeader
+            id="settings-accounts"
             icon={<UserRound className="w-3.5 h-3.5" />}
             title={t('settings.accounts.title')}
           />
@@ -2344,6 +2453,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </button>
 
           <SettingsSectionHeader
+            id="settings-data-storage"
             icon={<Database className="w-3.5 h-3.5" />}
             title={t('settings.dataStorage')}
           />
@@ -2401,7 +2511,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <span>{exporting ? t('settings.exporting') : t('settings.exportMyData')}</span>
           </button>
 
-          <SettingsSectionHeader icon={<Database className="w-3.5 h-3.5" />} title={t('settings.dataBackup')} />
+          <SettingsSectionHeader id="settings-data-backup" icon={<Database className="w-3.5 h-3.5" />} title={t('settings.dataBackup')} />
           <button
             onClick={() => {
               setCloudUrl(loadSavedCloudUrl());
@@ -2534,7 +2644,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
           </div>
 
-          <SettingsSectionHeader icon={<AlertTriangle className="w-3.5 h-3.5" />} title={t('settings.dangerZone')} />
+          <SettingsSectionHeader id="settings-danger-zone" icon={<AlertTriangle className="w-3.5 h-3.5" />} title={t('settings.dangerZone')} />
           <div className="space-y-2 px-1 py-2">
             <button
               onClick={handleClearAllData}
@@ -2591,9 +2701,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           {/* Bots (Phase B3) */}
           {getBotSession && (
             <>
-              <SettingsSectionHeader icon={<ShieldAlert className="w-3.5 h-3.5" />} title={t('bot.title')} />
+              <SettingsSectionHeader id="settings-bots" icon={<ShieldAlert className="w-3.5 h-3.5" />} title={t('bot.title')} />
               <button
                 type="button"
+                data-testid="settings-open-bot-registry"
                 onClick={() => setBotsOpen(true)}
                 className="w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-left hover:bg-[var(--fixed-white-7)] transition cursor-pointer active:scale-[0.99]"
               >
@@ -2608,7 +2719,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </button>
             </>
           )}
-          <SettingsSectionHeader icon={<BarChart3 className="w-3.5 h-3.5" />} title={t('analytics.title')} />
+          <SettingsSectionHeader id="settings-analytics" icon={<BarChart3 className="w-3.5 h-3.5" />} title={t('analytics.title')} />
           <button
             type="button"
             data-testid="open-analytics"
@@ -2636,7 +2747,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" />
           </button>
 
-          <SettingsSectionHeader icon={<Globe className="w-3.5 h-3.5" />} title={t('sites.title')} />
+          <SettingsSectionHeader id="settings-sites" icon={<Globe className="w-3.5 h-3.5" />} title={t('sites.title')} />
           <button
             type="button"
             onClick={() => {
@@ -2655,7 +2766,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" />
           </button>
 
-          <SettingsSectionHeader icon={<Info className="w-3.5 h-3.5" />} title={t('settings.about')} />
+          <SettingsSectionHeader id="settings-about" icon={<Info className="w-3.5 h-3.5" />} title={t('settings.about')} />
           <div className="py-2 px-1 flex items-center justify-between">
             <span className="text-[13px] text-[var(--nova-text-primary)]">{t('app.name')}</span>
             <span className="text-[11px] font-mono text-[var(--nova-text-muted)]">v1.0.0</span>
@@ -3349,6 +3460,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </div>
 </div>
       )}
+    {/* Privacy Center */}
+    {isPrivacyCenterOpen && (
+      <div onClick={(e) => e.stopPropagation()}>
+        <PrivacyCenter
+          isOpen={isPrivacyCenterOpen}
+          onClose={() => setIsPrivacyCenterOpen(false)}
+        />
+      </div>
+    )}
     {toastMessage && (
       <div
         className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 bg-[var(--nova-surface-high)]/95 border border-[var(--nova-border-subtle)] text-[var(--nova-text-primary)] text-xs px-3.5 py-2 rounded-full shadow-2xl backdrop-blur-md animate-in fade-in slide-in-from-bottom-2"

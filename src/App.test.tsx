@@ -67,7 +67,7 @@ vi.mock('./components/ChatScreen', () => ({
 vi.mock('./components/ChannelScreen', () => ({
   ChannelScreen: vi.fn(() => <div data-testid="channel-screen" />),
 }));
-vi.mock('./components/ProfileScreen', () => ({
+vi.mock('./components/ProfileScreenRedesigned', () => ({
   ProfileScreen: vi.fn(() => <div data-testid="profile-screen" />),
 }));
 vi.mock('./components/AnalyticsScreen', () => ({

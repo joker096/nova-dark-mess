@@ -4834,7 +4834,7 @@ const longPressTimerRef = useRef<number | null>(null);
                         </div>
                       </div>
                     ) : msg.poll ? (
-                      <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} text-[var(--nova-text-primary)] rounded-[22px] rounded-br-[4px] p-4 max-w-[92%] sm:max-w-md shadow-xl ${theme.shadow}`}>
+                      <div className={`bg-gradient-to-br from-[var(--chat-theme-default-from)] to-[var(--chat-theme-default-to)] text-[var(--text-on-accent)] rounded-[var(--radius-bubble)] rounded-br-[var(--radius-bubble-tail)] p-4 max-w-[82%] shadow-[0_4px_16px_rgba(0,0,0,0.25)] border border-[var(--bubble-out-border)]`}>
                         {msg.replyTo && <MessageReplyPreview reply={msg.replyTo} variant="outgoing" onJump={handleJumpToMessage} />}
                         <PollBubble
                           poll={msg.poll}
@@ -4851,8 +4851,8 @@ const longPressTimerRef = useRef<number | null>(null);
                           )}
                         </div>
                       </div>
-                    ) : msg.location ? (
-                      <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} text-[var(--nova-text-primary)] rounded-[22px] rounded-br-[4px] p-3 max-w-[88%] sm:max-w-sm shadow-xl ${theme.shadow}`}>
+                      ) : msg.location ? (
+                        <div className={`bg-gradient-to-br from-[var(--chat-theme-default-from)] to-[var(--chat-theme-default-to)] text-[var(--text-on-accent)] rounded-[var(--radius-bubble)] rounded-br-[var(--radius-bubble-tail)] p-3 max-w-[82%] shadow-[0_4px_16px_rgba(0,0,0,0.25)] border border-[var(--bubble-out-border)]`}>
                         <LocationBubble location={msg.location} />
                         <div className="flex items-center justify-end gap-1.5 text-[11px] text-[var(--nova-text-secondary)] mt-2 font-mono">
                           <span>{msg.time}</span>
@@ -4863,8 +4863,8 @@ const longPressTimerRef = useRef<number | null>(null);
                           )}
                         </div>
                       </div>
-                    ) : msg.voiceNote ? (
-                      <div className={`bg-[var(--nova-surface-raised)]/95 ${theme.border} text-[var(--nova-text-primary)] rounded-[22px] rounded-br-[4px] p-3 max-w-[85%] shadow-lg ${theme.shadow}`}>
+                      ) : msg.voiceNote ? (
+                        <div className={`bg-gradient-to-br from-[var(--chat-theme-default-from)] to-[var(--chat-theme-default-to)] text-[var(--text-on-accent)] rounded-[var(--radius-bubble)] rounded-br-[var(--radius-bubble-tail)] p-3 max-w-[82%] shadow-[0_4px_16px_rgba(0,0,0,0.25)] border border-[var(--bubble-out-border)]`}>
                         {msg.forwardedFrom && (
                           <div className="mb-2 flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/25 border-l-2 border-[var(--nova-accent-color,#881337)]/70 text-[11px] text-[var(--nova-text-secondary)]">
                             <Forward className="w-2.5 h-2.5 text-[var(--nova-accent-color,#881337)]/70" />
@@ -4898,7 +4898,7 @@ const longPressTimerRef = useRef<number | null>(null);
                         </div>
                       </div>
                     ) : (
-                      <div className={`nova-message-bubble-out bg-gradient-to-r ${theme.grad} text-[var(--nova-on-accent)] rounded-[22px] rounded-br-[4px] px-4 py-2.5 max-w-[82%] shadow-lg ${theme.shadow} text-[14px] leading-relaxed`}>
+                      <div className={`nova-message-bubble-out bg-gradient-to-br from-[var(--chat-theme-default-from)] to-[var(--chat-theme-default-to)] text-[var(--text-on-accent)] rounded-[var(--radius-bubble)] rounded-br-[var(--radius-bubble-tail)] px-4 py-3 max-w-[82%] shadow-[0_4px_16px_rgba(0,0,0,0.25)] border border-[var(--bubble-out-border)] text-[15px] leading-relaxed select-text`}>
                         {msg.forwardedFrom && (
                           <div className="mb-2 flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/25 border-l-2 border-[var(--border-strong)] text-[11px] text-[var(--nova-text-secondary)]">
                             <Forward className="w-2.5 h-2.5 text-[var(--nova-text-secondary)]" />
@@ -5048,7 +5048,7 @@ const longPressTimerRef = useRef<number | null>(null);
                         </div>
                       </div>
                     ) : msg.poll ? (
-                      <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[22px] rounded-tl-[4px] p-4 max-w-[92%] sm:max-w-md shadow-xl shadow-black/40">
+                      <div className="bg-[var(--bubble-in-bg)] text-[var(--bubble-in-text)] rounded-[var(--radius-bubble)] rounded-tl-[var(--radius-bubble-tail)] p-4 max-w-[82%] shadow-[0_2px_8px_rgba(0,0,0,0.15)]">
                         {msg.replyTo && <MessageReplyPreview reply={msg.replyTo} variant="incoming-compact" onJump={handleJumpToMessage} />}
                         <PollBubble
                           poll={msg.poll}
@@ -5061,14 +5061,14 @@ const longPressTimerRef = useRef<number | null>(null);
                       </div>
                     ) : msg.location ? (
 
-                      <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[22px] rounded-tl-[4px] p-3 max-w-[88%] sm:max-w-sm shadow-xl shadow-black/40">
+                      <div className="bg-[var(--bubble-in-bg)] text-[var(--bubble-in-text)] rounded-[var(--radius-bubble)] rounded-tl-[var(--radius-bubble-tail)] p-3 max-w-[82%] shadow-[0_2px_8px_rgba(0,0,0,0.15)]">
                         <LocationBubble location={msg.location} />
                         <div className="flex items-center justify-end text-[11px] text-[var(--nova-text-muted)] mt-2 font-mono">
                           <span>{msg.time}</span>
                         </div>
                       </div>
                     ) : (
-                      <div className="nova-message-bubble-in bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[22px] rounded-tl-[4px] p-3.5 max-w-[88%] shadow-md shadow-black/40 text-[14px] leading-relaxed">
+                      <div className="nova-message-bubble-in bg-[var(--bubble-in-bg)] text-[var(--bubble-in-text)] rounded-[var(--radius-bubble)] rounded-tl-[var(--radius-bubble-tail)] p-3 max-w-[82%] shadow-[0_2px_8px_rgba(0,0,0,0.15)] text-[15px] leading-relaxed select-text">
                       {msg.forwardedFrom && (
                         <div className="mb-2 flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] border-l-2 border-[var(--nova-accent-color,#881337)]/70 text-[11px] text-[var(--nova-text-muted)]">
                           <Forward className="w-2.5 h-2.5 text-[var(--nova-accent-color,#881337)]/70" />

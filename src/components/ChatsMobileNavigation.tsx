@@ -1,66 +1,67 @@
 import type { ComponentType, SVGProps } from 'react';
 
-export type ChatsMobileNavigationItem = {
-  key: 'chats' | 'channel' | 'folders' | 'bots' | 'settings';
+export type PrimaryNavKey = 'chats' | 'channels' | 'movies' | 'profile';
+
+export type PrimaryNavItem = {
+  key: PrimaryNavKey;
   label: string;
   icon: ComponentType<SVGProps<SVGSVGElement>>;
   active: boolean;
   onClick?: () => void;
+  badge?: number;
 };
 
-interface ChatsMobileNavigationProps {
-  items: ChatsMobileNavigationItem[];
+interface PrimaryNavigationProps {
+  items: PrimaryNavItem[];
 }
 
 /**
- * Icon-only primary navigation for the mobile chats surface.
- * Keeps navigation rendering and accessibility behavior out of ChatsScreen.
+ * Velvet Monolith — Primary bottom navigation (4 tabs).
+ * Chats | Channels | Movies | Profile
+ * Labels always visible, active tab highlighted with bordeaux capsule.
  */
-export function ChatsMobileNavigation({ items }: ChatsMobileNavigationProps) {
+export function PrimaryNavigation({ items }: PrimaryNavigationProps) {
   return (
     <div className="absolute bottom-0 safe-bottom-nav inset-x-0 z-30 flex justify-center px-3 pointer-events-none lg:hidden">
       <nav
-        data-testid="chats-mobile-nav"
+        data-testid="primary-navigation"
         aria-label="Primary navigation"
-        className="nova-chat-mobile-nav nova-glass-nav pointer-events-auto grid w-full max-w-sm grid-cols-5 gap-0.5 p-1"
+        className="nova-primary-nav pointer-events-auto grid w-full max-w-xl grid-cols-4 gap-1 p-1.5"
       >
-        {items.map(({ key, label, icon: Icon, active, onClick }) => (
+        {items.map(({ key, label, icon: Icon, active, onClick, badge }) => (
           <button
             key={key}
-            data-testid={`chats-mobile-nav-${key}`}
+            data-testid={`primary-nav-${key}`}
             type="button"
             onClick={onClick}
             disabled={!onClick}
-            title={label}
             aria-label={label}
             aria-current={active ? 'page' : undefined}
-            className={`group relative flex h-[44px] min-h-[44px] min-w-[44px] items-center justify-center rounded-[var(--nova-radius-md)] border transition-[background,border-color,color,box-shadow,transform] duration-200 motion-reduce:transition-none cursor-pointer active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-text,var(--nova-accent-color))] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas)] disabled:cursor-not-allowed disabled:opacity-45 ${
+            className={`group relative flex flex-col items-center justify-center h-[56px] min-h-[56px] min-w-[56px] gap-1 rounded-[var(--radius-xl)] border transition-[background,border-color,color,box-shadow,transform] duration-200 motion-reduce:transition-none cursor-pointer active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-text,var(--nova-accent-color))] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas)] disabled:cursor-not-allowed disabled:opacity-45 ${
               active
-                ? 'border-transparent bg-transparent text-[var(--nova-accent-text,var(--nova-accent-color))] shadow-none'
-                : 'border-transparent bg-transparent text-[var(--nova-text-muted)] hover:border-[var(--nova-border-subtle)] hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-secondary)]'
+                ? 'bg-[var(--accent-soft)] text-[var(--nova-accent-text,var(--nova-accent-color))] shadow-[0_4px_12px_color-mix(in_srgb,var(--nova-accent-color)_15%,transparent)]'
+                : 'bg-transparent text-[var(--text-tertiary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-secondary)]'
             }`}
-            style={active ? {
-              borderColor: 'color-mix(in srgb, var(--nova-accent-color) 35%, transparent)',
-              background: 'radial-gradient(ellipse at 50% 115%, color-mix(in srgb, var(--nova-accent-color) 30%, transparent), transparent 72%), linear-gradient(145deg, color-mix(in srgb, var(--nova-accent-color) 48%, transparent), color-mix(in srgb, var(--nova-accent-color) 25%, transparent))',
-              color: 'var(--nova-accent-text, var(--nova-accent-color))',
-              boxShadow: '0 5px 18px color-mix(in srgb, var(--nova-accent-color) 20%, transparent), inset 0 1px 0 var(--nova-glass-nav-highlight)',
-            } : undefined}
           >
             <Icon
               aria-hidden="true"
-              className={`h-5 w-5 shrink-0 transition-transform duration-200 motion-reduce:transition-none ${
-                active ? 'scale-[1.04]' : 'group-hover:scale-[1.06]'
+              className={`h-5.5 w-5.5 shrink-0 transition-transform duration-200 motion-reduce:transition-none ${
+                active ? 'scale-[1.06]' : 'group-hover:scale-[1.08]'
               }`}
-              strokeWidth={active ? 2.15 : 1.8}
+              strokeWidth={active ? 2.25 : 1.75}
               fill="none"
-              style={active ? { filter: 'drop-shadow(0 0 9px color-mix(in srgb, var(--nova-accent-color) 28%, transparent))' } : undefined}
+              style={active ? { filter: 'drop-shadow(0 0 10px color-mix(in srgb, var(--nova-accent-color) 30%, transparent))' } : undefined}
             />
-            {active && (
+            <span className={`text-[11px] font-medium leading-none transition-opacity duration-150 ${active ? 'opacity-100' : 'opacity-100'}`}>
+              {label}
+            </span>
+            {badge && badge > 0 && (
               <span
-                aria-hidden="true"
-                className="absolute bottom-[5px] h-[3px] w-3 rounded-full"
-                style={{ backgroundColor: "var(--nova-accent-color)", boxShadow: "0 0 9px color-mix(in srgb, var(--nova-accent-color) 55%, transparent)" }}
-              />
+                className="absolute -top-1 -right-1 min-w-[16px] h-[16px] items-center justify-center rounded-full bg-[var(--unread-badge-bg)] text-[var(--unread-badge-text)] text-[10px] font-bold px-1.5"
+                aria-label={`${badge} unread`}
+              >
+                {badge > 99 ? '99+' : badge}
+              </span>
             )}
           </button>
         ))}
@@ -68,3 +69,8 @@ export function ChatsMobileNavigation({ items }: ChatsMobileNavigationProps) {
     </div>
   );
 }
+
+/** Legacy export for backward compatibility. */
+export type ChatsMobileNavigationItem = PrimaryNavItem;
+export type ChatsMobileNavigationProps = PrimaryNavigationProps;
+export const ChatsMobileNavigation = PrimaryNavigation;

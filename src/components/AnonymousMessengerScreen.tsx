@@ -2058,8 +2058,8 @@ export const AnonymousMessengerScreen: React.FC<{
   }
 
   return (
-    <main className="flex h-full min-h-0 flex-col bg-[#090a0e] text-[var(--fixed-white-100)]" data-theme-preserve="dark">
-      <header className="flex shrink-0 items-center gap-3 border-b border-[var(--fixed-white-8)] px-4 py-3">
+    <main className="relay-shell flex h-full min-h-0 flex-col bg-[var(--relay-bg,#1a1712)] text-[var(--fixed-white-100)]" data-theme-preserve="dark" data-relay-mode="amber">
+      <header className="relay-header flex shrink-0 items-center gap-3 border-b border-dashed border-[var(--relay-border,#d97706)]/45 px-4 py-3">
         <button
           type="button"
           onClick={onBack}
@@ -2070,7 +2070,12 @@ export const AnonymousMessengerScreen: React.FC<{
         </button>
         <ShieldCheck className="h-5 w-5 text-[var(--nova-accent-color)]" />
         <div className="min-w-0">
-          <h1 className="truncate text-base font-semibold">{labels.title}</h1>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="truncate text-base font-semibold">{labels.title}</h1>
+            <span className="rounded-full border border-dashed border-[var(--relay-border,#d97706)]/60 bg-[var(--relay-accent,#b45309)]/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-amber-300">
+              {isRussian ? 'Анонимный чат' : 'Anonymous chat'}
+            </span>
+          </div>
           <p className="text-xs text-[var(--fixed-white-50)]">{labels.subtitle}</p>
         </div>
         {usesLocalMode && (
