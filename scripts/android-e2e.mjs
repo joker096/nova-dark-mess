@@ -1865,7 +1865,7 @@ async function main() {
               Math.abs(effective - 1.95) < 0.01 &&
               root.style.fontSize === '31.2px' &&
               // Navigation may be hidden by the restored screen/lock state after a
-              // full document reload. When it is visible, its targets stay 44px.
+              // full document reload. When visible, targets remain at least 44px.
               (navTargets.length === 0 ||
                 (navTargets.length === 4 &&
                   navTargets.every((button) => button.getBoundingClientRect().width >= 44 && button.getBoundingClientRect().height >= 44))) &&
