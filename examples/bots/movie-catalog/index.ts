@@ -278,7 +278,7 @@ function tmdbLanguage(lang: string): string {
 }
 
 function tmdbRegion(_lang: string): string {
-  const configured = String(import.meta.env.VITE_MOVIE_CATALOG_REGION || 'GE').trim().toUpperCase();
+  const configured = String((import.meta.env.VITE_MOVIE_CATALOG_REGION as string | undefined) || 'GE').trim().toUpperCase();
   return /^[A-Z]{2}$/.test(configured) ? configured : 'GE';
 }
 
@@ -359,7 +359,7 @@ function createTmdbGenreMoviesKeyboard(movies: Movie[], genreId: number, page: n
 }
 
 function movieFromTmdb(record: TmdbMovie | TmdbMovieDetails, genreNames: Map<number, string> = new Map()): Movie {
-  const id = String(record.id);
+  const id = `tmdb_${record.id}`;
   const posterPath = typeof record.poster_path === 'string' && /^\/[a-zA-Z0-9._-]+$/.test(record.poster_path)
     ? record.poster_path
     : '';
@@ -377,7 +377,7 @@ function movieFromTmdb(record: TmdbMovie | TmdbMovieDetails, genreNames: Map<num
     rating: Number.isFinite(record.vote_average) ? Number(record.vote_average) : 0,
     description: String(record.overview || ''),
     posterUrl: posterPath ? `https://image.tmdb.org/t/p/w500${posterPath}` : undefined,
-    tmdbUrl: `https://www.themoviedb.org/movie/${id}`,
+    tmdbUrl: `https://www.themoviedb.org/movie/${record.id}`,
     streamUrls: [{
       name: 'Lampa.mx',
       url: 'https://lampa.mx/',
@@ -2026,14 +2026,16 @@ const movieCatalogBot: BotModule = {
 
         if (data.startsWith('movie:')) {
           const movieId = data.slice('movie:'.length);
-          if (!/^\d{1,9}$/.test(movieId)) {
+          const isTmdbMovie = /^tmdb_\d{1,9}$/.test(movieId);
+          if (!isTmdbMovie && !/^\d{1,9}$/.test(movieId)) {
             await ctx.answerCallbackQuery(queryId, { text: 'Movie not found', showAlert: true });
             return;
           }
           let movie = findMovieById(movieId);
-          if (ctx.movieCatalog) {
+          if (ctx.movieCatalog && isTmdbMovie) {
             try {
-              const details = await ctx.movieCatalog.details(movieId, tmdbLanguage(lang));
+              const tmdbId = movieId.slice('tmdb_'.length);
+              const details = await ctx.movieCatalog.details(tmdbId, tmdbLanguage(lang));
               const names = await tmdbGenreNames(ctx, lang);
               movie = movieFromTmdb(details, names);
               try {
