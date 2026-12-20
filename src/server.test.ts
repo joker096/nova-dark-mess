@@ -60,6 +60,18 @@ beforeAll(async () => {
   const RELAY_DIR = path.join(TMP_ROOT, 'relay');
   const ANON_REPORTS_DIR = path.join(TMP_ROOT, 'anon-reports');
   const ANON_STATE_DB_PATH = path.join(TMP_ROOT, 'anon-state.sqlite');
+  // The server writes receipts, checkout orders, licenses and gift records
+  // synchronously. Create isolated test directories before importing server.js.
+  for (const directory of [
+    RECEIPTS_DIR,
+    ORDERS_DIR,
+    LICENSES_DIR,
+    GIFTS_DIR,
+    RELAY_DIR,
+    ANON_REPORTS_DIR,
+  ]) {
+    fs.mkdirSync(directory, { recursive: true });
+  }
   // Use the actual PaymentO HMAC secret from .env (32 hex chars = 16 bytes)
   PAYMENTO_SECRET = '31FDA1C365877F2784882F721B8275C2';
   // Server derives PREMIUM_LICENSE_SECRET from PAYMENTO_SECRET: sha256("nova-premium-license:" + PAYMENTO_SECRET)
