@@ -6,6 +6,8 @@
 import type { BotContext, BotModule } from '../../../src/lib/bots/runtime';
 import { movieCatalogBotManifest } from './manifest';
 import type { TmdbMovie, TmdbMovieDetails } from '../../../src/lib/bots/movieCatalogApi';
+import { getActiveAccount } from '../../../src/lib/account/multiAccount';
+import { isMovieRegionCode } from '../../../src/features/movies/movieRegions';
 
 export const manifest = movieCatalogBotManifest;
 
@@ -291,9 +293,29 @@ function tmdbLanguage(lang: string): string {
   return TMDB_LANGUAGE_BY_APP_LANGUAGE[lang] || 'en-US';
 }
 
-function tmdbRegion(_lang: string): string {
-  const configured = String((import.meta.env.VITE_MOVIE_CATALOG_REGION as string | undefined) || 'GE').trim().toUpperCase();
-  return /^[A-Z]{2}$/.test(configured) ? configured : 'GE';
+async function tmdbRegion(ctx: BotContext): Promise<string> {
+  // Use the exact same per-account preference as the standalone Movies screen.
+  // A manual choice always wins; otherwise resolve the visitor's country via
+  // the server's IP lookup and only then use the build-time fallback.
+  const accountId = getActiveAccount()?.id || 'default';
+  try {
+    const manual = localStorage.getItem(`nova_movie_region_v1:${accountId}`);
+    if (isMovieRegionCode(manual)) return manual;
+  } catch {
+    // Storage may be unavailable in restricted browser contexts.
+  }
+
+  try {
+    const detected = await ctx.movieCatalog?.detectRegion();
+    if (isMovieRegionCode(detected?.countryCode)) return detected.countryCode;
+  } catch {
+    // Geo lookup is optional; retain a working catalogue with a fallback.
+  }
+
+  const configured = String((import.meta.env.VITE_MOVIE_CATALOG_REGION as string | undefined) || 'GE')
+    .trim()
+    .toUpperCase();
+  return isMovieRegionCode(configured) ? configured : 'GE';
 }
 
 function escapeMovieText(value: string): string {
@@ -1539,7 +1561,7 @@ const movieCatalogBot: BotModule = {
               const result = await ctx.movieCatalog.popular({
                 page: 1,
                 language: tmdbLanguage(lang),
-                region: tmdbRegion(lang),
+                region: await tmdbRegion(ctx),
               });
               const movies = await mapTmdbMovies(ctx, result.results, lang);
               await ctx.sendMessage(chatId,
@@ -1704,7 +1726,7 @@ const movieCatalogBot: BotModule = {
               const result = await ctx.movieCatalog.popular({
                 page: 1,
                 language: tmdbLanguage(lang),
-                region: tmdbRegion(lang),
+                region: await tmdbRegion(ctx),
               });
               const movies = await mapTmdbMovies(ctx, result.results, lang);
               await ctx.editMessage(chat.id, messageId,
@@ -1769,7 +1791,7 @@ const movieCatalogBot: BotModule = {
               page,
               genreId,
               language: tmdbLanguage(lang),
-              region: tmdbRegion(lang),
+              region: await tmdbRegion(ctx),
             });
             const movies = await mapTmdbMovies(ctx, result.results, lang);
             const genre = (await tmdbGenreNames(ctx, lang)).get(genreId) || 'Genre';
@@ -1796,7 +1818,7 @@ const movieCatalogBot: BotModule = {
               page: 1,
               genreId,
               language: tmdbLanguage(lang),
-              region: tmdbRegion(lang),
+              region: await tmdbRegion(ctx),
             });
             const movies = await mapTmdbMovies(ctx, result.results, lang);
             const genre = (await tmdbGenreNames(ctx, lang)).get(genreId) || 'Genre';
@@ -1927,7 +1949,7 @@ const movieCatalogBot: BotModule = {
               const result = await ctx.movieCatalog.popular({
                 page,
                 language: tmdbLanguage(lang),
-                region: tmdbRegion(lang),
+                region: await tmdbRegion(ctx),
               });
               const movies = await mapTmdbMovies(ctx, result.results, lang);
               await ctx.editMessage(chat.id, messageId,
@@ -2094,7 +2116,7 @@ const movieCatalogBot: BotModule = {
               const names = await tmdbGenreNames(ctx, lang);
               movie = movieFromTmdb(details, names);
               try {
-                const providers = await ctx.movieCatalog.providers(tmdbId, tmdbRegion(lang));
+                const providers = await ctx.movieCatalog.providers(tmdbId, await tmdbRegion(ctx));
                 const groups = [
                   ...(providers?.free || []),
                   ...(providers?.ads || []),
