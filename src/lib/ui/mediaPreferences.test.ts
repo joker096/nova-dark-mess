@@ -47,7 +47,14 @@ describe('mediaPreferences', () => {
       stickerPickerDensity: 'compact',
       voiceSendMode: 'hold',
       stickerInsertInsteadOfSend: true,
+      playbackSpeed: 1,
     });
+  });
+
+  it('persists normalized voice playback speed', () => {
+    saveMediaPreferences({ ...DEFAULT_MEDIA_PREFERENCES, playbackSpeed: 1.5 });
+    expect(loadMediaPreferences().playbackSpeed).toBe(1.5);
+    expect(normalizeMediaPreferences({ playbackSpeed: 3 }).playbackSpeed).toBe(1);
   });
 
   it('emits a change event so other screens can react', () => {

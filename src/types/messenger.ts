@@ -94,6 +94,10 @@ export interface ChatItem {
   unreadCount?: number;
   isPinned?: boolean;
   isChannel?: boolean;
+  isRelay?: boolean;
+  isMuted?: boolean;
+  isTyping?: boolean;
+  lastMessageType?: 'text' | 'voice' | 'image' | 'file' | 'video' | 'location' | 'contact';
   type: 'direct' | 'group' | 'channel';
   category?: string;
   members?: string[];
@@ -266,6 +270,14 @@ export interface SharedMediaItem {
   chatMessageSnippet?: string;
   messageId?: string;
   senderId?: 'me' | 'other';
+}
+
+export interface RecentMediaItem {
+  id: string;
+  url: string;
+  thumbnail?: string;
+  type: 'image' | 'video';
+  date: number;
 }
 
 export interface ContactProfile {

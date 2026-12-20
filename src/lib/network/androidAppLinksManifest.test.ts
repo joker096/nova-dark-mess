@@ -11,6 +11,9 @@ const androidMainActivity = readFileSync(
   resolve(process.cwd(), 'src-tauri/gen/android/app/src/main/java/com/messanger/e2e/MainActivity.kt'),
   'utf8',
 );
+const indexHtml = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8');
+const tauriConfig = readFileSync(resolve(process.cwd(), 'src-tauri/tauri.conf.json'), 'utf8');
+const server = readFileSync(resolve(process.cwd(), 'server.js'), 'utf8');
 
 describe('Android App Links manifest', () => {
   it('requests Android window resize for native keyboard insets', () => {
@@ -48,5 +51,8 @@ describe('Android App Links manifest', () => {
     expect(androidManifest).toContain(`android:host="${canonicalHost}"`);
     expect(androidManifest).toContain('android:autoVerify="true"');
     expect(androidManifest).not.toContain('mess.cvr.name');
+    expect(indexHtml).not.toContain('mess.cvr.name');
+    expect(tauriConfig).not.toContain('mess.cvr.name');
+    expect(server).not.toContain('mess.cvr.name');
   });
 });
