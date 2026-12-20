@@ -7,6 +7,7 @@ import {
   activatePremiumLicense,
   ensureFirstMonthFree,
   freeDaysRemaining,
+  getApiBase,
   getMinSubscriptionCost,
   isPremium,
   purchasePremiumGiftCode,
@@ -245,7 +246,7 @@ describe('premium gifts', () => {
 
     await expect(purchasePremiumGiftCode('peer-1', { pollIntervalMs: 0, pollTimeoutMs: 20 }))
       .resolves.toEqual({ ok: true, giftCode });
-    expect(fetchMock.mock.calls[0][0]).toBe('/api/premium/gift/checkout');
+    expect(fetchMock.mock.calls[0][0]).toBe(`${getApiBase()}/api/premium/gift/checkout`);
     expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toEqual({
       device: expect.stringMatching(/^dev_[a-f0-9]{32}$/),
     });
@@ -298,7 +299,7 @@ describe('premium gifts', () => {
     const result = await activatePremiumLicense(`NOVA-GIFT-${'B'.repeat(32)}`);
 
     expect(result).toEqual({ ok: true, expiresAt });
-    expect(fetchMock.mock.calls[0][0]).toBe('/api/premium/gift/redeem');
+    expect(fetchMock.mock.calls[0][0]).toBe(`${getApiBase()}/api/premium/gift/redeem`);
     expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toEqual({
       code: `NOVA-GIFT-${'B'.repeat(32)}`,
       device,

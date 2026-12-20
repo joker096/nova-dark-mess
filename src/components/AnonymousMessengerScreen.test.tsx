@@ -527,14 +527,17 @@ describe('AnonymousMessengerScreen', () => {
     await screen.findByRole('img', { name: 'Scan this QR code to add me' });
     expect(mocks.db.saveSetting).toHaveBeenCalledTimes(2);
     expect(mocks.createInvitation).toHaveBeenCalledTimes(1);
+    const configuredBuildRelayUrl =
+      (import.meta.env.VITE_ANON_RELAY_URL as string | undefined)?.trim() ||
+      'https://p01--profound-hill--97yk4ph4sg85.code.run';
     expect(mocks.createInvitation).toHaveBeenCalledWith(
       expect.anything(),
       'https://relay.example',
       undefined,
       undefined,
       '@nova',
-      // New invites carry a standby queue on the configured fallback relay.
-      expect.objectContaining({ relayUrl: 'https://p01--profound-hill--97yk4ph4sg85.code.run' }),
+      // The standby queue uses the active build relay, which may change per release.
+      expect.objectContaining({ relayUrl: configuredBuildRelayUrl }),
     );
   });
 
