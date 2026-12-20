@@ -44,6 +44,21 @@ interface CatalogRequest {
 
 const IMAGE_BASE = 'https://image.tmdb.org/t/p/';
 const LAMPA_URL = 'https://lampa.mx/';
+const DEFAULT_CATALOG_REGION = (() => {
+  const configured = String((import.meta.env.VITE_MOVIE_CATALOG_REGION as string | undefined) || 'GE')
+    .trim()
+    .toUpperCase();
+  return isMovieRegionCode(configured) ? configured : 'GE';
+})();
+
+function readManualRegion(key: string): string | null {
+  try {
+    const stored = localStorage.getItem(key);
+    return isMovieRegionCode(stored) ? stored : null;
+  } catch {
+    return null;
+  }
+}
 
 const COPY = {
   ru: {
@@ -87,9 +102,11 @@ const COPY = {
     region: 'Страна каталога',
     regionDetected: 'Определена автоматически по IP',
     regionManual: 'Выбрана вручную',
+    regionConfigured: 'Заданная страна каталога',
+    regionFallback: 'Автоопределение недоступно · резервная страна каталога',
     regionLoading: 'Определяем страну…',
     regionSelect: 'Выберите страну',
-    regionUnavailable: 'Не удалось определить страну автоматически. Выберите страну вручную.',
+    regionUnavailable: 'Не удалось определить страну автоматически. Используется резервная страна каталога.',
     useAutomatic: 'Определять автоматически',
     regionPrivacy: 'Страна оценивается по публичному IP через IPWhois.io. GPS не запрашивается.',
   },
@@ -134,9 +151,11 @@ const COPY = {
     region: 'Catalogue country',
     regionDetected: 'Detected automatically by IP',
     regionManual: 'Selected manually',
+    regionConfigured: 'Configured catalogue country',
+    regionFallback: 'IP detection unavailable · using default catalogue country',
     regionLoading: 'Detecting country…',
     regionSelect: 'Select a country',
-    regionUnavailable: 'Could not detect your country automatically. Choose a country manually.',
+    regionUnavailable: 'Could not detect your country automatically. Using the default catalogue country.',
     useAutomatic: 'Use automatic detection',
     regionPrivacy: 'Your country is estimated from your public IP by IPWhois.io. GPS is not accessed.',
   },
@@ -240,20 +259,23 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
   const copy = language === 'ru' ? COPY.ru : COPY.en;
   const apiLanguage = language === 'ru' ? 'ru-RU' : 'en-US';
   const regionStorageKey = `nova_movie_region_v1:${account.id || 'default'}`;
-  const [manualRegion, setManualRegion] = useState<string | null>(() => {
-    try {
-      const stored = localStorage.getItem(regionStorageKey);
-      return isMovieRegionCode(stored) ? stored : null;
-    } catch {
-      return null;
-    }
-  });
+  const [manualRegionState, setManualRegionState] = useState<{ key: string; value: string | null }>(() => ({
+    key: regionStorageKey,
+    value: readManualRegion(regionStorageKey),
+  }));
+  // Resolve the account's saved country synchronously during an account switch.
+  // This prevents one account's previous selection from flashing or being queried for another.
+  const manualRegion = manualRegionState.key === regionStorageKey
+    ? manualRegionState.value
+    : readManualRegion(regionStorageKey);
   const [detectedRegion, setDetectedRegion] = useState<string | null>(
     region && isMovieRegionCode(region) ? region : null,
   );
   const [regionLoading, setRegionLoading] = useState(!region && !manualRegion);
   const [regionRetryKey, setRegionRetryKey] = useState(0);
-  const catalogRegion = manualRegion ?? (region && isMovieRegionCode(region) ? region : detectedRegion);
+  // Keep the catalogue usable while IP detection is unavailable or still in flight.
+  // The fallback is not persisted as a manual preference and can be replaced by IP detection.
+  const catalogRegion = manualRegion ?? (region && isMovieRegionCode(region) ? region : detectedRegion ?? DEFAULT_CATALOG_REGION);
   const countryOptions = useMemo(() => MOVIE_REGION_CODES
     .map((code) => ({
       code,
@@ -262,12 +284,6 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
     .sort((a, b) => a.label.localeCompare(b.label, language)), [language]);
 
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem(regionStorageKey);
-      setManualRegion(isMovieRegionCode(stored) ? stored : null);
-    } catch {
-      setManualRegion(null);
-    }
     setDetectedRegion(null);
   }, [regionStorageKey]);
 
@@ -454,7 +470,7 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
     } catch {
       // Keep the selection in memory for this session if storage is unavailable.
     }
-    setManualRegion(nextRegion);
+    setManualRegionState({ key: regionStorageKey, value: nextRegion });
     setDetectedRegion(null);
     setMode('popular');
     setSelectedGenre(null);
@@ -471,7 +487,7 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
     } catch {
       // Automatic detection still works for this session.
     }
-    setManualRegion(null);
+    setManualRegionState({ key: regionStorageKey, value: null });
     setDetectedRegion(null);
     setRegionLoading(true);
     setRegionRetryKey((value) => value + 1);
@@ -582,7 +598,7 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
                   </select>
                 </label>
                 <span data-testid="movie-region-source" className="text-[10px] text-[var(--nova-text-muted)]">
-                  {manualRegion ? copy.regionManual : catalogRegion ? copy.regionDetected : regionLoading ? copy.regionLoading : copy.regionUnavailable}
+                  {manualRegion ? copy.regionManual : detectedRegion ? copy.regionDetected : region && isMovieRegionCode(region) ? copy.regionConfigured : regionLoading ? copy.regionLoading : copy.regionFallback}
                 </span>
                 {manualRegion && (
                   <button
@@ -661,12 +677,6 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
               </div>
             )}
           </section>
-
-          {!catalogRegion && !regionLoading && (
-            <div data-testid="movie-region-required" role="status" className="rounded-2xl border border-[var(--nova-accent-color)]/25 bg-[var(--nova-accent-color)]/5 px-4 py-3 text-xs leading-relaxed text-[var(--nova-text-secondary)]">
-              {copy.regionUnavailable}
-            </div>
-          )}
 
           <section className="space-y-4">
             <div className="flex items-end justify-between gap-3">
