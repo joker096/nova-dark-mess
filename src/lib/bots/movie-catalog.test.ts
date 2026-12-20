@@ -85,6 +85,12 @@ describe('Movie Catalog bot', () => {
   it('uses live TMDB results and shows regional providers without Archive links', async () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input);
+      if (url.includes('/api/movies/region')) {
+        return new Response(JSON.stringify({
+          ok: true,
+          data: { countryCode: 'US', source: 'ip' },
+        }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
       if (url.includes('/api/movies/search?')) {
         const requestUrl = new URL(url, 'https://movie-catalog.test');
         const page = Number(requestUrl.searchParams.get('page') || '1');
@@ -155,7 +161,7 @@ describe('Movie Catalog bot', () => {
           },
         }), { status: 200, headers: { 'Content-Type': 'application/json' } });
       }
-      if (url.includes('/api/movies/550/providers?region=GE')) {
+      if (url.includes('/api/movies/550/providers?region=US')) {
         return new Response(JSON.stringify({
           ok: true,
           data: {
@@ -202,7 +208,7 @@ describe('Movie Catalog bot', () => {
       expect(buttonLabels.some((label) => label.includes('Where to watch'))).toBe(true);
       expect(buttonLabels.some((label) => label.includes('TMDB'))).toBe(true);
       expect(buttonLabels.some((label) => label.includes('Archive'))).toBe(false);
-      expect(fetchMock.mock.calls.some(([input]) => String(input).includes('/api/movies/550/providers?region=GE'))).toBe(true);
+      expect(fetchMock.mock.calls.some(([input]) => String(input).includes('/api/movies/550/providers?region=US'))).toBe(true);
 
       const longQuery = `A long movie title ${'x'.repeat(90)}`;
       await runtime.deliverUpdate(command(`/search ${longQuery}`, 'search'));
