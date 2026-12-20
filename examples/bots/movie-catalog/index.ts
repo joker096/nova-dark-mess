@@ -1496,9 +1496,12 @@ const movieCatalogBot: BotModule = {
         }
 
         if (cmd === 'genres') {
+          const liveGenres = await loadTmdbGenres(ctx, lang);
           await ctx.sendMessage(chatId,
             `${t('genres_btn', lang)} <b>Browse by Genre</b>\n\nSelect a genre:`,
-            { keyboard: createTranslatedGenresKeyboard(0, lang) }
+            { keyboard: liveGenres
+              ? createTmdbGenresKeyboard(liveGenres, 1, lang)
+              : createTranslatedGenresKeyboard(0, lang) }
           );
           return;
         }
@@ -1660,10 +1663,88 @@ const movieCatalogBot: BotModule = {
         }
 
         if (data === 'genres') {
+          const liveGenres = await loadTmdbGenres(ctx, lang);
           await ctx.editMessage(chat.id, messageId,
             `${t('genres_btn', lang)} <b>Browse by Genre</b>\n\nSelect a genre:`,
-            { keyboard: createTranslatedGenresKeyboard(0, lang) }
+            { keyboard: liveGenres
+              ? createTmdbGenresKeyboard(liveGenres, 1, lang)
+              : createTranslatedGenresKeyboard(0, lang) }
           );
+          await ctx.answerCallbackQuery(queryId);
+          return;
+        }
+
+        if (data.startsWith('tmdb_genres_page:')) {
+          const page = Number.parseInt(data.split(':')[1], 10);
+          if (!Number.isInteger(page) || page < 1 || page > 20) {
+            await ctx.answerCallbackQuery(queryId, { text: 'Invalid page', showAlert: true });
+            return;
+          }
+          const genres = await loadTmdbGenres(ctx, lang);
+          if (!genres) {
+            await ctx.answerCallbackQuery(queryId, { text: 'Movie catalogue is unavailable', showAlert: true });
+            return;
+          }
+          await ctx.editMessage(chat.id, messageId,
+            `${t('genres_btn', lang)} <b>Browse by Genre</b> · ${page}`,
+            { keyboard: createTmdbGenresKeyboard(genres, page, lang) }
+          );
+          await ctx.answerCallbackQuery(queryId);
+          return;
+        }
+
+        if (data.startsWith('tmdb_genre_page:')) {
+          const [, genreIdText, pageText] = data.split(':');
+          const genreId = Number.parseInt(genreIdText, 10);
+          const page = Number.parseInt(pageText, 10);
+          if (!Number.isInteger(genreId) || genreId < 1 || !Number.isInteger(page) || page < 1 || page > 500 || !ctx.movieCatalog) {
+            await ctx.answerCallbackQuery(queryId, { text: 'Invalid genre page', showAlert: true });
+            return;
+          }
+          try {
+            const result = await ctx.movieCatalog.discover({
+              page,
+              genreId,
+              language: tmdbLanguage(lang),
+              region: tmdbRegion(lang),
+            });
+            const movies = await mapTmdbMovies(ctx, result.results, lang);
+            const genre = (await tmdbGenreNames(ctx, lang)).get(genreId) || 'Genre';
+            await ctx.editMessage(chat.id, messageId,
+              `🎭 <b>${escapeMovieText(genre)}</b> · ${page}/${result.total_pages}`,
+              { keyboard: createTmdbGenreMoviesKeyboard(movies, genreId, page, result.total_pages, lang) }
+            );
+          } catch {
+            await ctx.answerCallbackQuery(queryId, { text: 'Movie catalogue is temporarily unavailable', showAlert: true });
+            return;
+          }
+          await ctx.answerCallbackQuery(queryId);
+          return;
+        }
+
+        if (data.startsWith('tmdb_genre:')) {
+          const genreId = Number.parseInt(data.slice('tmdb_genre:'.length), 10);
+          if (!Number.isInteger(genreId) || genreId < 1 || !ctx.movieCatalog) {
+            await ctx.answerCallbackQuery(queryId, { text: 'Invalid genre', showAlert: true });
+            return;
+          }
+          try {
+            const result = await ctx.movieCatalog.discover({
+              page: 1,
+              genreId,
+              language: tmdbLanguage(lang),
+              region: tmdbRegion(lang),
+            });
+            const movies = await mapTmdbMovies(ctx, result.results, lang);
+            const genre = (await tmdbGenreNames(ctx, lang)).get(genreId) || 'Genre';
+            await ctx.editMessage(chat.id, messageId,
+              `🎭 <b>${escapeMovieText(genre)}</b> (${result.total_results} found)`,
+              { keyboard: createTmdbGenreMoviesKeyboard(movies, genreId, 1, result.total_pages, lang) }
+            );
+          } catch {
+            await ctx.answerCallbackQuery(queryId, { text: 'Movie catalogue is temporarily unavailable', showAlert: true });
+            return;
+          }
           await ctx.answerCallbackQuery(queryId);
           return;
         }
