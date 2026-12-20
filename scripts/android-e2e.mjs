@@ -2814,8 +2814,8 @@ async function main() {
     );
     log(`captured full Android framebuffer with the native keyboard visible (${nativeKeyboardScreenshot.length} bytes)`);
 
-    const windowDump = adbQuiet(['shell', 'dumpsys', 'window', 'displays']);
-    const imeWindowDiagnostics = windowDump.split(/\r?\n/)
+    const imeWindowDump = adbQuiet(['shell', 'dumpsys', 'window', 'displays']);
+    const imeWindowDiagnostics = imeWindowDump.split(/\r?\n/)
       .filter((line) => /ITYPE_IME|type=ime|InputMethod|mIme|ImeInsets|imeVisible|imeFrame/i.test(line))
       .slice(-40);
     const inputMethodDump = adbQuiet(['shell', 'dumpsys', 'input_method']);
