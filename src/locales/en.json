@@ -663,7 +663,19 @@
     "botBlocked": "Bot blocked",
     "demoPeer": "Demo",
     "demoPeerTitle": "Demo contact: the safety number below belongs to a key this device generated, it is not a real peer key.",
-    "newConversation": "New conversation"
+    "newConversation": "New conversation",
+    "attachMenu": {
+      "recent": "Recent",
+      "all": "All",
+      "recentMedia": "Recent media",
+      "options": "Attach",
+      "photo": "Photo",
+      "location": "Location",
+      "document": "Document",
+      "poll": "Poll",
+      "stickers": "Stickers",
+      "voice": "Voice Memo"
+    }
   },
   "stories": {
     "title": "Stories",
@@ -949,7 +961,8 @@
     "networkProfileInvalid": "Invalid profile format",
     "removeTurnServer": "Remove TURN server",
     "privacyCenter": "Open Privacy Center",
-    "privacyCenterDesc": "App lock, biometrics, visibility, encrypted backups and local data"
+    "privacyCenterDesc": "App lock, biometrics, visibility, encrypted backups and local data",
+    "searchPlaceholder": "Search settings..."
   },
   "wallpaper": {
     "title": "Chat Wallpaper",

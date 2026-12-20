@@ -2220,8 +2220,19 @@ html[data-theme='light'] .nova-modal-surface {
    Rebind its historical fixed-white utility scale locally, preserving existing
    component markup while making its surfaces, labels and borders theme-aware. */
 .nova-onboarding-wizard {
-  /* The wizard is a full-screen theme surface; keep these explicit so legacy
-     utilities and portal-level neutral remaps cannot pin it to dark. */
+  /* The wizard uses a small legacy token vocabulary. Bridge it to the current
+     semantic theme tokens locally so it follows the document's live palette,
+     instead of inheriting stale dark values from the app shell. */
+  --bg-app: var(--nova-canvas);
+  --bg-surface: var(--nova-surface);
+  --bg-surface-2: var(--nova-surface-raised);
+  --bg-hover: var(--nova-surface-raised);
+  --text-primary: var(--nova-text-primary);
+  --text-secondary: var(--nova-text-secondary);
+  --text-tertiary: var(--nova-text-muted);
+  --border: var(--nova-border-color);
+  --border-subtle: var(--nova-border-subtle);
+  --text-on-accent: var(--nova-on-accent);
   background-color: var(--nova-canvas) !important;
   color: var(--nova-text-primary) !important;
   --fixed-white-3: var(--nova-overlay-weak);

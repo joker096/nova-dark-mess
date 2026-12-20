@@ -951,7 +951,8 @@
     "turnServerRemoved": "TURN server removed",
     "turnServerInvalid": "Invalid TURN server URL format",
     "privacyCenter": "Открыть центр приватности",
-    "privacyCenterDesc": "Блокировка, биометрия, видимость, шифрованные копии и локальные данные"
+    "privacyCenterDesc": "Блокировка, биометрия, видимость, шифрованные копии и локальные данные",
+    "searchPlaceholder": "Поиск в настройках..."
   },
   "profile": {
     "title": "Профиль",
@@ -1215,7 +1216,19 @@
     "ipVisibleTitle": "Прямой P2P медиапоток: собеседник видит ваш IP. Включите 'Скрыть IP в звонках' в Настройки → Приватность, чтобы маршрутизировать через TURN.",
     "demoPeer": "Demo",
     "demoPeerTitle": "Demo contact: the safety number below belongs to a key this device generated, it is not a real peer key.",
-    "newConversation": "Новый диалог"
+    "newConversation": "Новый диалог",
+    "attachMenu": {
+      "recent": "Недавние",
+      "all": "Все",
+      "recentMedia": "Недавние медиа",
+      "options": "Прикрепить",
+      "photo": "Фото",
+      "location": "Местоположение",
+      "document": "Документ",
+      "poll": "Опрос",
+      "stickers": "Стикеры",
+      "voice": "Голосовое сообщение"
+    }
   },
   "chats": {
     "joinRequestNotice": "{{who}} просит вступить",
