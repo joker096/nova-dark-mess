@@ -2815,11 +2815,11 @@ async function main() {
     log(`captured full Android framebuffer with the native keyboard visible (${nativeKeyboardScreenshot.length} bytes)`);
 
     const windowDump = adbQuiet(['shell', 'dumpsys', 'window', 'displays']);
-    const imeWindowDiagnostics = windowDump.split(/\\r?\\n/)
+    const imeWindowDiagnostics = windowDump.split(/\r?\n/)
       .filter((line) => /ITYPE_IME|type=ime|InputMethod|mIme|ImeInsets|imeVisible|imeFrame/i.test(line))
       .slice(-40);
     const inputMethodDump = adbQuiet(['shell', 'dumpsys', 'input_method']);
-    const imeStateDiagnostics = inputMethodDump.split(/\\r?\\n/)
+    const imeStateDiagnostics = inputMethodDump.split(/\r?\n/)
       .filter((line) => /mInputShown|mIsInputViewShown|mImeLayeringTarget|mImeInputTarget|mCurFocusedWindow|mImeFrame|mShowRequested/i.test(line))
       .slice(-40);
     log(`Android window IME diagnostics: ${JSON.stringify(imeWindowDiagnostics)}`);
