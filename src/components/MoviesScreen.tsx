@@ -137,7 +137,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
       setMovies((previous) => append ? [...previous, ...incoming] : incoming);
       setMovieCache((previous) => {
         const byId = new Map(previous.map((movie) => [movie.id, movie]));
-        incoming.forEach((movie) => byId.set(movie.id, { ...byId.get(movie.id), ...movie }));
+        incoming.forEach((movie) => { const existing = byId.get(movie.id); byId.set(movie.id, existing ? { ...existing, ...movie } : movie); });
         const next = Array.from(byId.values()).slice(-250);
         localStorage.setItem(CACHE_KEY, JSON.stringify(next));
         return next;
@@ -193,11 +193,11 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
 
   const shareMovie = async (movie: Movie) => {
     const url = `https://www.themoviedb.org/movie/${movie.id}`;
-    const text = `🎬 ${movie.title} (${movie.year || '—'}) · ★ ${movie.rating.toFixed(1)}\\n${movie.description}`;
+    const text = `🎬 ${movie.title} (${movie.year || '—'}) · ★ ${movie.rating.toFixed(1)}\n${movie.description}`;
     try {
-      if (onSendToChat) onSendToChat(text + `\\n${url}`, movie);
+      if (onSendToChat) onSendToChat(text + `\n${url}`, movie);
       else if (typeof navigator.share === 'function') await navigator.share({ title: movie.title, text, url });
-      else if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text + `\\n${url}`);
+      else if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text + `\n${url}`);
       else throw new Error('SHARE_UNAVAILABLE');
       triggerHaptic('success');
     } catch {

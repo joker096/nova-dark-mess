@@ -49,6 +49,16 @@ describe('MoviesScreen', () => {
     await waitFor(() => expect(screen.getByTestId('movie-card-550')).toBeTruthy());
   });
 
+  it('shares a movie through the native share sheet or clipboard fallback', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    render(<MoviesScreen />);
+    fireEvent.click((await screen.findByTestId('movie-card-550')).querySelector('button')!);
+    await screen.findByTestId('movie-detail');
+    fireEvent.click(screen.getByRole('button', { name: 'Поделиться' }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(expect.stringContaining('https://www.themoviedb.org/movie/550')));
+  });
+
   it('shows an actionable setup state when the server has no TMDB token', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ error: 'MOVIE_CATALOG_NOT_CONFIGURED' }), { status: 503 })));
     render(<MoviesScreen />);
