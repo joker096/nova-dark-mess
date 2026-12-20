@@ -439,6 +439,190 @@ function cdpCommand(wsUrl, method, params = {}, timeoutMs = 15000) {
   });
 }
 
+function startMovieApiCdpMock(wsUrl) {
+  return new Promise((resolve, reject) => {
+    const socket = new WebSocket(wsUrl);
+    const requests = [];
+    let nextId = 1000;
+    const timer = setTimeout(() => {
+      try { socket.close(); } catch {}
+      reject(new Error('CDP movie API mock setup timed out'));
+    }, 15000);
+
+    const jsonResponse = (data) => ({
+      responseCode: 200,
+      responsePhrase: 'OK',
+      responseHeaders: [
+        { name: 'Content-Type', value: 'application/json; charset=utf-8' },
+        { name: 'Access-Control-Allow-Origin', value: '*' },
+        { name: 'Access-Control-Allow-Methods', value: 'GET, OPTIONS' },
+        { name: 'Access-Control-Allow-Headers', value: 'Accept, Content-Type' },
+        { name: 'Cache-Control', value: 'no-store' },
+      ],
+      body: Buffer.from(JSON.stringify({ ok: true, data })).toString('base64'),
+    });
+
+    const moviesPage = {
+      page: 1,
+      results: [
+        {
+          id: 603,
+          title: 'The Matrix',
+          original_title: 'The Matrix',
+          overview: 'A computer programmer discovers the nature of reality.',
+          release_date: '1999-03-31',
+          vote_average: 8.7,
+          vote_count: 24000,
+          poster_path: '/matrix-poster.jpg',
+          backdrop_path: '/matrix-backdrop.jpg',
+          genre_ids: [28, 878],
+        },
+        {
+          id: 550,
+          title: 'Fight Club',
+          original_title: 'Fight Club',
+          overview: 'An office worker forms an underground club.',
+          release_date: '1999-10-15',
+          vote_average: 8.4,
+          vote_count: 27000,
+          poster_path: '/fight-club-poster.jpg',
+          backdrop_path: '/fight-club-backdrop.jpg',
+          genre_ids: [18],
+        },
+      ],
+      total_pages: 2,
+      total_results: 2,
+    };
+
+    socket.onopen = () => {
+      socket.send(JSON.stringify({
+        id: 1,
+        method: 'Fetch.enable',
+        params: {
+          patterns: [{ urlPattern: '*://*/api/movies/*', requestStage: 'Request' }],
+        },
+      }));
+    };
+
+    socket.onmessage = (event) => {
+      let message;
+      try {
+        message = JSON.parse(String(event.data));
+      } catch {
+        return;
+      }
+
+      if (message.id === 1) {
+        clearTimeout(timer);
+        if (message.error) {
+          try { socket.close(); } catch {}
+          reject(new Error(`CDP could not enable movie API interception: ${JSON.stringify(message.error)}`));
+          return;
+        }
+        log('Android E2E uses an isolated CDP fixture for /api/movies/*; production endpoints are not modified');
+        resolve({
+          requests,
+          async close() {
+            if (socket.readyState !== WebSocket.OPEN) return;
+            socket.send(JSON.stringify({ id: nextId++, method: 'Fetch.disable', params: {} }));
+            await new Promise((done) => setTimeout(done, 100));
+            try { socket.close(); } catch {}
+          },
+        });
+        return;
+      }
+
+      if (message.method !== 'Fetch.requestPaused') return;
+      const paused = message.params;
+      const request = paused.request || {};
+      let url;
+      try {
+        url = new URL(request.url);
+      } catch {
+        socket.send(JSON.stringify({
+          id: nextId++,
+          method: 'Fetch.continueRequest',
+          params: { requestId: paused.requestId },
+        }));
+        return;
+      }
+
+      const path = url.pathname;
+      const region = url.searchParams.get('region');
+      requests.push({
+        method: request.method,
+        path,
+        region,
+        query: Object.fromEntries(url.searchParams.entries()),
+      });
+
+      if (request.method === 'OPTIONS') {
+        socket.send(JSON.stringify({
+          id: nextId++,
+          method: 'Fetch.fulfillRequest',
+          params: {
+            requestId: paused.requestId,
+            responseCode: 204,
+            responseHeaders: [
+              { name: 'Access-Control-Allow-Origin', value: '*' },
+              { name: 'Access-Control-Allow-Methods', value: 'GET, OPTIONS' },
+              { name: 'Access-Control-Allow-Headers', value: 'Accept, Content-Type' },
+            ],
+          },
+        }));
+        return;
+      }
+
+      let data;
+      if (path === '/api/movies/region') {
+        data = { countryCode: 'GE', source: 'ip' };
+      } else if (path === '/api/movies/status') {
+        data = { ok: true, provider: 'tmdb', configured: true, reachable: true };
+      } else if (path === '/api/movies/popular' || path === '/api/movies/discover') {
+        data = moviesPage;
+      } else if (path === '/api/movies/genres') {
+        data = { genres: [{ id: 28, name: 'Action' }, { id: 18, name: 'Drama' }, { id: 878, name: 'Science Fiction' }] };
+      } else if (/^\/api\/movies\/\d+\/providers$/.test(path)) {
+        data = {
+          link: 'https://www.themoviedb.org/movie/603/watch',
+          flatrate: [{ provider_id: 8, provider_name: 'Netflix', logo_path: '/netflix.png' }],
+        };
+      } else if (/^\/api\/movies\/\d+$/.test(path)) {
+        data = {
+          ...moviesPage.results[0],
+          runtime: 136,
+          genres: [{ id: 28, name: 'Action' }, { id: 878, name: 'Science Fiction' }],
+          credits: {
+            cast: [{ id: 1, name: 'Keanu Reeves', character: 'Neo' }],
+            crew: [{ id: 2, name: 'Lana Wachowski', job: 'Director', department: 'Directing' }],
+          },
+          videos: { results: [{ id: 'fixture-trailer', key: 'fixture123', site: 'YouTube', type: 'Trailer' }] },
+        };
+      } else if (path === '/api/movies/search') {
+        data = { ...moviesPage, results: moviesPage.results.filter((movie) => movie.title.toLowerCase().includes((url.searchParams.get('query') || '').toLowerCase())) };
+      } else {
+        socket.send(JSON.stringify({
+          id: nextId++,
+          method: 'Fetch.continueRequest',
+          params: { requestId: paused.requestId },
+        }));
+        return;
+      }
+
+      socket.send(JSON.stringify({
+        id: nextId++,
+        method: 'Fetch.fulfillRequest',
+        params: { requestId: paused.requestId, ...jsonResponse(data) },
+      }));
+    };
+
+    socket.onerror = () => {
+      clearTimeout(timer);
+      reject(new Error('CDP websocket error while setting up the movie API mock'));
+    };
+  });
+}
+
 async function verifyReducedMotionPreference(wsUrl) {
   const readMotionState = () => cdpEvaluate(wsUrl, `(() => {
     const probe = document.createElement('div');
