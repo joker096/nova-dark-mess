@@ -614,6 +614,18 @@ export default function App() {
     void waitForVault();
     return () => { cancelled = true; };
   }, [botsEnabled, getBotSession, onboardingDone, dbAvailable, secureStorage, isLocked]);
+  const openMoviesRef = useRef<() => void>(() => {});
+  const handleBotCallback = useCallback(
+    (botId: string, chatId: string, messageId: string, callbackData: string) => {
+      if (!botsEnabled) return false;
+      if (botId === 'movie_catalog' && callbackData === 'open_catalog') {
+        openMoviesRef.current();
+        return true;
+      }
+      return getBotSession().dispatchCallback(botId, chatId, messageId, callbackData);
+    },
+    [botsEnabled, getBotSession],
+  );
   const pendingInviteRef = useFocusTrap<HTMLDivElement>(
     Boolean(pendingInvite),
     () => setPendingInvite(null),
@@ -1102,18 +1114,8 @@ export default function App() {
   const openMovies = useCallback(() => {
     navigate('movies');
   }, [navigate]);
+  openMoviesRef.current = openMovies;
 
-  const handleBotCallback = useCallback(
-    (botId: string, chatId: string, messageId: string, callbackData: string) => {
-      if (!botsEnabled) return false;
-      if (botId === 'movie_catalog' && callbackData === 'open_catalog') {
-        navigate('movies');
-        return true;
-      }
-      return getBotSession().dispatchCallback(botId, chatId, messageId, callbackData);
-    },
-    [botsEnabled, getBotSession, navigate],
-  );
 
   const openProfile = useCallback((profileId?: string) => {
     if (profileId) {
