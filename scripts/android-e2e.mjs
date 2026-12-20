@@ -3403,6 +3403,15 @@ async function main() {
       targets.webSocketDebuggerUrl,
       `Object.keys(localStorage).filter((key) => key.startsWith('nova_movie_region_v1:')).forEach((key) => localStorage.removeItem(key))`,
     );
+    const previousGeRequests = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `performance.getEntriesByType('resource').filter((entry) => {
+        try {
+          const url = new URL(entry.name, location.href);
+          return url.pathname.endsWith('/api/movies/popular') && url.searchParams.get('region') === 'GE';
+        } catch { return false; }
+      }).length`,
+    );
     await clickTestId('chats-mobile-nav-movies');
     await waitFor(
       () => cdpEvaluate(
@@ -3452,13 +3461,14 @@ async function main() {
         `(() => {
           const root = document.querySelector('.movie-catalog');
           const select = root?.querySelector('[data-testid="movie-region-select"]');
-          const requested = performance.getEntriesByType('resource').some((entry) => {
+          const requestedCount = performance.getEntriesByType('resource').filter((entry) => {
             try {
               const url = new URL(entry.name, location.href);
               return url.pathname.endsWith('/api/movies/popular') && url.searchParams.get('region') === 'GE';
             } catch { return false; }
-          });
-          return select instanceof HTMLSelectElement && select.value === 'GE' && requested;
+          }).length;
+          return select instanceof HTMLSelectElement && select.value === 'GE' &&
+            requestedCount > ${Math.max(0, Number(previousGeRequests) || 0)};
         })()`,
       ),
       'default GE region selected and sent to Movies API while IP lookup may still be pending',
@@ -3466,14 +3476,20 @@ async function main() {
       200,
     );
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movies-catalog.png', 'Standalone Movies catalogue using default region while auto detection runs');
-    const previousUsRequests = await cdpEvaluate(
+    const previousManualRegionRequests = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
-      `performance.getEntriesByType('resource').filter((entry) => {
-        try {
-          const url = new URL(entry.name, location.href);
-          return url.pathname.endsWith('/api/movies/popular') && url.searchParams.get('region') === 'US';
-        } catch { return false; }
-      }).length`,
+      `(() => {
+        const counts = { US: 0, CA: 0 };
+        for (const entry of performance.getEntriesByType('resource')) {
+          try {
+            const url = new URL(entry.name, location.href);
+            if (url.pathname.endsWith('/api/movies/popular') && Object.hasOwn(counts, url.searchParams.get('region'))) {
+              counts[url.searchParams.get('region')] += 1;
+            }
+          } catch { /* ignore non-URL performance entries */ }
+        }
+        return counts;
+      })()`,
     );
     const selectedManualRegion = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
@@ -3508,7 +3524,7 @@ async function main() {
             } catch { return false; }
           }).length;
           return select instanceof HTMLSelectElement && select.value === expectedRegion &&
-            source.includes('Selected manually') && saved && requestedCount > ${Math.max(0, Number(previousUsRequests) || 0)};
+            source.includes('Selected manually') && saved && requestedCount > ${Math.max(0, Number(previousManualRegionRequests?.[selectedManualRegion]) || 0)};
         })()`,
       ),
       'React state, per-account storage and a new TMDB request for an alternate manual region',
