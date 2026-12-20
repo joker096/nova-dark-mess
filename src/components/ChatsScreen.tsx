@@ -1504,6 +1504,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
               className="w-8 h-8 min-w-[44px] min-h-[44px] rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] text-[var(--text-secondary)] hover:text-[var(--text-on-accent)] hover:shadow-md hover:shadow-[var(--nova-accent-color)]/25 border border-[var(--border-strong)] flex items-center justify-center transition active:scale-95 cursor-pointer shrink-0"
               aria-label={t('foldersObj.addAnother') ?? 'Create new folder'}
               title={t('foldersObj.title') ?? 'Folders'}
+              data-testid="chats-create-folder"
             >
               <Plus className="w-4 h-4" />
             </button>
