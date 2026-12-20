@@ -24,7 +24,7 @@ VA VC VE VG VI VN VU
 WF WS
 YE YT
 ZA ZM ZW
-`.trim().split(/\\s+/);
+`.trim().split(/\s+/);
 
 export const MOVIE_REGION_CODES = Object.freeze([...new Set(ISO_3166_ALPHA_2)]);
 
