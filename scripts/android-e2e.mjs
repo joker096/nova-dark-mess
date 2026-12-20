@@ -874,8 +874,12 @@ async function main() {
       const styles = getComputedStyle(input);
       return { background: styles.backgroundColor, text: styles.color, border: styles.borderColor };
     })()`);
-    if (!lightNicknameInput || lightNicknameInput.text !== 'rgb(28, 25, 23)' || lightNicknameInput.background === 'rgba(41, 37, 36, 0.9)') {
-      fail(`Android Light nickname field did not switch to warm ivory surfaces: ${JSON.stringify({ theme: lightNicknameState, input: lightNicknameInput })}`);
+    if (
+      !lightNicknameInput ||
+      lightNicknameInput.text !== 'rgb(23, 19, 20)' ||
+      lightNicknameInput.background !== 'rgb(236, 229, 220)'
+    ) {
+      fail(`Android Light nickname field did not switch to canonical warm ivory surfaces: ${JSON.stringify({ theme: lightNicknameState, input: lightNicknameInput })}`);
     }
     log(`Android Light nickname input verified: ${JSON.stringify(lightNicknameInput)}`);
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-nickname-light.png', 'Nickname · Light warm ivory');
