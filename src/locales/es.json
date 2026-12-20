@@ -88,7 +88,10 @@
     "enable": "Habilitar",
     "notInstalled": "Bot no instalado. Instálalo primero.",
     "blocked": "Bloqueado",
-    "unblock": "Desbloquear"
+    "unblock": "Desbloquear",
+    "namePlaceholder": "Mi bot",
+    "usernamePlaceholder": "mibot",
+    "descriptionPlaceholder": "Descripción opcional"
   },
   "moderation": {
     "title": "Moderación y apelaciones",
@@ -690,7 +693,10 @@
     "networkProfileInvalid": "Invalid profile format",
     "privacyCenter": "Open Privacy Center",
     "privacyCenterDesc": "App lock, biometrics, visibility, encrypted backups and local data",
-    "searchPlaceholder": "Search settings..."
+    "searchPlaceholder": "Search settings...",
+    "connected": "Conectado",
+    "backups": "Copias de seguridad",
+    "noBackups": "Aún no hay copias de seguridad"
   },
   "profile": {
     "title": "Perfil",

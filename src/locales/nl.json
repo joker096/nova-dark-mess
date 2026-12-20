@@ -88,7 +88,10 @@
     "enable": "Inschakelen",
     "notInstalled": "Bot niet geïnstalleerd. Installeer hem eerst.",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "namePlaceholder": "Mijn bot",
+    "usernamePlaceholder": "mijnbot",
+    "descriptionPlaceholder": "Optionele beschrijving"
   },
   "moderation": {
     "title": "Moderatie en bezwaar",
@@ -610,7 +613,10 @@
     "networkProfileInvalid": "Invalid profile format",
     "privacyCenter": "Open Privacy Center",
     "privacyCenterDesc": "App lock, biometrics, visibility, encrypted backups and local data",
-    "searchPlaceholder": "Search settings..."
+    "searchPlaceholder": "Search settings...",
+    "connected": "Verbonden",
+    "backups": "Back-ups",
+    "noBackups": "Nog geen back-ups"
   },
   "profile": {
     "title": "Profiel",

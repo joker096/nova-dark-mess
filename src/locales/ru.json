@@ -88,7 +88,10 @@
     "enable": "Включить",
     "notInstalled": "Бот не установлен. Пожалуйста, установите его сначала.",
     "blocked": "Заблокирован",
-    "unblock": "Разблокировать"
+    "unblock": "Разблокировать",
+    "namePlaceholder": "Мой бот",
+    "usernamePlaceholder": "мойбот",
+    "descriptionPlaceholder": "Описание (необязательно)"
   },
   "moderation": {
     "title": "Модерация и апелляции",
@@ -952,7 +955,10 @@
     "turnServerInvalid": "Invalid TURN server URL format",
     "privacyCenter": "Открыть центр приватности",
     "privacyCenterDesc": "Блокировка, биометрия, видимость, шифрованные копии и локальные данные",
-    "searchPlaceholder": "Поиск в настройках..."
+    "searchPlaceholder": "Поиск в настройках...",
+    "connected": "Подключено",
+    "backups": "Резервные копии",
+    "noBackups": "Резервных копий пока нет"
   },
   "profile": {
     "title": "Профиль",

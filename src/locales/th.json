@@ -88,7 +88,10 @@
     "enable": "เปิดใช้งาน",
     "notInstalled": "ยังไม่ได้ติดตั้งบอท กรุณาติดตั้งก่อน",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "namePlaceholder": "บอตของฉัน",
+    "usernamePlaceholder": "mybot",
+    "descriptionPlaceholder": "คำอธิบายเพิ่มเติม (ไม่บังคับ)"
   },
   "moderation": {
     "title": "การกลั่นกรองและการอุทธรณ์",
@@ -689,7 +692,10 @@
     "networkProfileInvalid": "Invalid profile format",
     "privacyCenter": "Open Privacy Center",
     "privacyCenterDesc": "App lock, biometrics, visibility, encrypted backups and local data",
-    "searchPlaceholder": "Search settings..."
+    "searchPlaceholder": "Search settings...",
+    "connected": "เชื่อมต่อแล้ว",
+    "backups": "ข้อมูลสำรอง",
+    "noBackups": "ยังไม่มีข้อมูลสำรอง"
   },
   "profile": {
     "title": "โปรไฟล์",

@@ -88,7 +88,10 @@
     "enable": "Aktifkan",
     "notInstalled": "Bot belum dipasang. Pasang dulu.",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "namePlaceholder": "Bot saya",
+    "usernamePlaceholder": "botSaya",
+    "descriptionPlaceholder": "Deskripsi opsional"
   },
   "moderation": {
     "title": "Moderasi & banding",
@@ -689,7 +692,10 @@
     "networkProfileInvalid": "Invalid profile format",
     "privacyCenter": "Open Privacy Center",
     "privacyCenterDesc": "App lock, biometrics, visibility, encrypted backups and local data",
-    "searchPlaceholder": "Search settings..."
+    "searchPlaceholder": "Search settings...",
+    "connected": "Terhubung",
+    "backups": "Cadangan",
+    "noBackups": "Belum ada cadangan"
   },
   "profile": {
     "title": "Profil",

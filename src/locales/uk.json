@@ -88,7 +88,10 @@
     "enable": "Увімкнути",
     "notInstalled": "Бот не встановлено. Спочатку встановіть його.",
     "blocked": "Заблоковано",
-    "unblock": "Розблокувати"
+    "unblock": "Розблокувати",
+    "namePlaceholder": "Мій бот",
+    "usernamePlaceholder": "мійбот",
+    "descriptionPlaceholder": "Опис (необов’язково)"
   },
   "moderation": {
     "title": "Модерація та звернення",
@@ -912,7 +915,10 @@
     "networkProfileInvalid": "Invalid profile format",
     "privacyCenter": "Open Privacy Center",
     "privacyCenterDesc": "App lock, biometrics, visibility, encrypted backups and local data",
-    "searchPlaceholder": "Search settings..."
+    "searchPlaceholder": "Search settings...",
+    "connected": "Підключено",
+    "backups": "Резервні копії",
+    "noBackups": "Резервних копій поки немає"
   },
   "profile": {
     "title": "Профіль",

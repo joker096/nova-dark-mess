@@ -88,7 +88,10 @@
     "enable": "सक्षम",
     "notInstalled": "बॉट इंस्टॉल नहीं है। कृपया पहले इसे इंस्टॉल करें।",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "namePlaceholder": "मेरा बॉट",
+    "usernamePlaceholder": "मेराबॉट",
+    "descriptionPlaceholder": "वैकल्पिक विवरण"
   },
   "moderation": {
     "title": "मॉडरेशन और अपील",
@@ -610,7 +613,10 @@
     "networkProfileInvalid": "Invalid profile format",
     "privacyCenter": "Open Privacy Center",
     "privacyCenterDesc": "App lock, biometrics, visibility, encrypted backups and local data",
-    "searchPlaceholder": "Search settings..."
+    "searchPlaceholder": "Search settings...",
+    "connected": "कनेक्ट है",
+    "backups": "बैकअप",
+    "noBackups": "अभी तक कोई बैकअप नहीं"
   },
   "profile": {
     "title": "प्रोफाइल",

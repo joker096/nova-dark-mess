@@ -88,7 +88,10 @@
     "enable": "تمكين",
     "notInstalled": "البوت غير مثبت. يرجى تثبيته أولاً.",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "namePlaceholder": "الروبوت الخاص بي",
+    "usernamePlaceholder": "mybot",
+    "descriptionPlaceholder": "وصف اختياري"
   },
   "moderation": {
     "title": "الإشراف والاستئناف",
@@ -693,7 +696,10 @@
     "networkProfileInvalid": "Invalid profile format",
     "privacyCenter": "Open Privacy Center",
     "privacyCenterDesc": "App lock, biometrics, visibility, encrypted backups and local data",
-    "searchPlaceholder": "Search settings..."
+    "searchPlaceholder": "Search settings...",
+    "connected": "متصل",
+    "backups": "النسخ الاحتياطية",
+    "noBackups": "لا توجد نسخ احتياطية بعد"
   },
   "profile": {
     "title": "الملف الشخصي",

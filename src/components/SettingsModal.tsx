@@ -2550,7 +2550,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <div className="flex items-center justify-between px-1 py-2">
                   <div className="flex items-center gap-2">
                     <HardDrive className="w-4 h-4 text-[var(--nova-accent-color)]" />
-                    <span className="text-[11px] font-medium text-[var(--nova-text-secondary)]">Connected</span>
+                    <span className="text-[11px] font-medium text-[var(--nova-text-secondary)]">{t('settings.connected')}</span>
                     <span className="w-2 h-2 rounded-full bg-green-400" />
                   </div>
                   <button
@@ -2593,7 +2593,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   </div>
                   {gdriveBackups.length > 0 && (
                     <div className="max-h-48 overflow-y-auto space-y-1 border-t border-[var(--nova-border-subtle)] pt-2">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--nova-text-muted)] px-1">Backups</p>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--nova-text-muted)] px-1">{t('settings.backups')}</p>
                       {gdriveBackups.map((backup) => (
                         <div
                           key={backup.id}
@@ -2631,7 +2631,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     </div>
                   )}
                   {gdriveBackups.length === 0 && (
-                    <p className="text-[11px] text-[var(--nova-text-muted)] text-center py-2">No backups yet</p>
+                    <p className="text-[11px] text-[var(--nova-text-muted)] text-center py-2">{t('settings.noBackups')}</p>
                   )}
                 </div>
                 {gdriveMsg && (
@@ -3338,7 +3338,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <input
                     value={devName}
                     onChange={(e) => setDevName(e.target.value)}
-                    placeholder="My Bot"
+                    placeholder={t('bot.namePlaceholder')}
                     className="w-full min-w-0 min-h-9 px-2.5 py-1.5 rounded-lg bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-xs text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition"
                   />
                 </div>
@@ -3347,7 +3347,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <input
                     value={devUsername}
                     onChange={(e) => setDevUsername(e.target.value)}
-                    placeholder="mybot"
+                    placeholder={t('bot.usernamePlaceholder')}
                     className="w-full min-w-0 min-h-9 px-2.5 py-1.5 rounded-lg bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-xs text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition"
                   />
                 </div>
@@ -3356,7 +3356,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <input
                     value={devDesc}
                     onChange={(e) => setDevDesc(e.target.value)}
-                    placeholder="Optional description"
+                    placeholder={t('bot.descriptionPlaceholder')}
                     className="w-full min-w-0 min-h-9 px-2.5 py-1.5 rounded-lg bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-xs text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition"
                   />
                 </div>

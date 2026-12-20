@@ -88,7 +88,10 @@
     "enable": "使能够",
     "notInstalled": "未安装机器人。请先安装。",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "namePlaceholder": "我的机器人",
+    "usernamePlaceholder": "mybot",
+    "descriptionPlaceholder": "可选描述"
   },
   "moderation": {
     "title": "审核和上诉",
@@ -610,7 +613,10 @@
     "networkProfileInvalid": "Invalid profile format",
     "privacyCenter": "Open Privacy Center",
     "privacyCenterDesc": "App lock, biometrics, visibility, encrypted backups and local data",
-    "searchPlaceholder": "Search settings..."
+    "searchPlaceholder": "Search settings...",
+    "connected": "已连接",
+    "backups": "备份",
+    "noBackups": "暂无备份"
   },
   "profile": {
     "title": "公司简介",

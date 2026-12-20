@@ -88,7 +88,10 @@
     "enable": "할 수 있게 하다",
     "notInstalled": "봇이 설치되지 않았습니다. 먼저 설치하세요.",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "namePlaceholder": "내 봇",
+    "usernamePlaceholder": "mybot",
+    "descriptionPlaceholder": "선택 설명"
   },
   "moderation": {
     "title": "검토 및 항소",
@@ -610,7 +613,10 @@
     "networkProfileInvalid": "Invalid profile format",
     "privacyCenter": "Open Privacy Center",
     "privacyCenterDesc": "App lock, biometrics, visibility, encrypted backups and local data",
-    "searchPlaceholder": "Search settings..."
+    "searchPlaceholder": "Search settings...",
+    "connected": "연결됨",
+    "backups": "백업",
+    "noBackups": "아직 백업이 없습니다"
   },
   "profile": {
     "title": "프로필",

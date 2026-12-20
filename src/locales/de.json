@@ -88,7 +88,10 @@
     "enable": "Aktivieren",
     "notInstalled": "Bot nicht installiert. Bitte installieren Sie ihn zuerst.",
     "blocked": "Blockiert",
-    "unblock": "Entsperren"
+    "unblock": "Entsperren",
+    "namePlaceholder": "Mein Bot",
+    "usernamePlaceholder": "meinbot",
+    "descriptionPlaceholder": "Optionale Beschreibung"
   },
   "moderation": {
     "title": "Moderation und Einsprüche",
@@ -689,7 +692,10 @@
     "networkProfileInvalid": "Invalid profile format",
     "privacyCenter": "Open Privacy Center",
     "privacyCenterDesc": "App lock, biometrics, visibility, encrypted backups and local data",
-    "searchPlaceholder": "Search settings..."
+    "searchPlaceholder": "Search settings...",
+    "connected": "Verbunden",
+    "backups": "Sicherungen",
+    "noBackups": "Noch keine Sicherungen"
   },
   "profile": {
     "title": "Profil",

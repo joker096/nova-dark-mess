@@ -962,7 +962,10 @@
     "removeTurnServer": "Remove TURN server",
     "privacyCenter": "Open Privacy Center",
     "privacyCenterDesc": "App lock, biometrics, visibility, encrypted backups and local data",
-    "searchPlaceholder": "Search settings..."
+    "searchPlaceholder": "Search settings...",
+    "connected": "Connected",
+    "backups": "Backups",
+    "noBackups": "No backups yet"
   },
   "wallpaper": {
     "title": "Chat Wallpaper",
@@ -1357,7 +1360,10 @@
     "enable": "Enable",
     "notInstalled": "Bot not installed. Please install it first.",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "namePlaceholder": "My Bot",
+    "usernamePlaceholder": "mybot",
+    "descriptionPlaceholder": "Optional description"
   },
   "sites": {
     "title": "Sites",

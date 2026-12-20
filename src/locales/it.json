@@ -88,7 +88,10 @@
     "enable": "Abilita",
     "notInstalled": "Bot non installato. Installalo prima.",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "namePlaceholder": "Il mio bot",
+    "usernamePlaceholder": "ilmioBot",
+    "descriptionPlaceholder": "Descrizione facoltativa"
   },
   "moderation": {
     "title": "Moderazione e ricorsi",
@@ -610,7 +613,10 @@
     "networkProfileInvalid": "Invalid profile format",
     "privacyCenter": "Open Privacy Center",
     "privacyCenterDesc": "App lock, biometrics, visibility, encrypted backups and local data",
-    "searchPlaceholder": "Search settings..."
+    "searchPlaceholder": "Search settings...",
+    "connected": "Connesso",
+    "backups": "Backup",
+    "noBackups": "Nessun backup disponibile"
   },
   "profile": {
     "title": "Profilo",
