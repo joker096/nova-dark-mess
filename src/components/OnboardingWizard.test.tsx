@@ -118,7 +118,7 @@ describe('OnboardingWizard', () => {
       await waitFor(() => {
         expect(wizard.style.getPropertyValue('background-color')).toBe('rgb(250, 250, 249)');
         expect(wizard.style.getPropertyValue('color')).toBe('rgb(28, 25, 23)');
-        expect(heading?.style.getPropertyValue('color')).toBe('#1c1917');
+        expect(heading?.style.getPropertyValue('color')).toBe('rgb(28, 25, 23)');
       });
     } finally {
       unmount();
