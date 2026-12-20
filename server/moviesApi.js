@@ -25,18 +25,28 @@ function clientKey(req) {
   return String(req.ip || req.socket?.remoteAddress || 'unknown');
 }
 
-function createFixedWindowLimiter({ limit, windowMs, now }) {
+export function createFixedWindowLimiter({ limit, windowMs, now, maxBuckets = 5000 }) {
   const buckets = new Map();
+  const bucketLimit = Math.max(1, Math.floor(maxBuckets));
   return (key) => {
     const timestamp = now();
     const current = buckets.get(key);
     if (!current || timestamp >= current.resetAt) {
-      buckets.set(key, { count: 1, resetAt: timestamp + windowMs });
-      if (buckets.size > 5000) {
+      // Do not let a stream of distinct client IPs grow this map without
+      // bound. Expired entries are reclaimed first; if every slot is active,
+      // new keys are rejected until the next window instead of being stored.
+      if (!current && buckets.size >= bucketLimit) {
         for (const [bucketKey, bucket] of buckets) {
           if (timestamp >= bucket.resetAt) buckets.delete(bucketKey);
         }
+        if (buckets.size >= bucketLimit) {
+          return {
+            allowed: false,
+            retryAfterSeconds: Math.max(1, Math.ceil(windowMs / 1000)),
+          };
+        }
       }
+      buckets.set(key, { count: 1, resetAt: timestamp + windowMs });
       return { allowed: true, retryAfterSeconds: 0 };
     }
     if (current.count >= limit) {
