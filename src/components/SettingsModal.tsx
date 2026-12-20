@@ -2687,6 +2687,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <SettingsSectionHeader id="settings-bots" icon={<ShieldAlert className="w-3.5 h-3.5" />} title={t('bot.title')} />
               <button
                 type="button"
+                data-testid="settings-open-bot-registry"
                 onClick={() => setBotsOpen(true)}
                 className="w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-left hover:bg-[var(--fixed-white-7)] transition cursor-pointer active:scale-[0.99]"
               >
