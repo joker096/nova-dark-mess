@@ -1229,7 +1229,7 @@ async function main() {
           return rect.width > 0 && rect.height > 0 && getComputedStyle(node).display !== 'none';
         });
         const buttons = nav ? Array.from(nav.querySelectorAll('button')) : [];
-        return buttons.length === expectedMobileNavLabels.length && document.activeElement === buttons[1];
+        return buttons.length === 6 && document.activeElement === buttons[1];
       })()`,
     );
     if (!tabAdvancedToNextButton) {
