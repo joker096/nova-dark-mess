@@ -5,6 +5,8 @@
  * optionally a handle or chat id) so a peer can be added without a server.
  */
 
+import { resolvePublicAppHostname, resolvePublicAppUrl } from './network/publicAppUrl';
+
 export interface NovaInvite {
   fingerprint: string;
   handle?: string;
@@ -24,7 +26,10 @@ export function createInviteUrl(invite: NovaInvite, useHttpsFallback = false): s
 
   const query = params.toString();
   if (useHttpsFallback) {
-    return `https://nova.app/invite?${query}`;
+    const url = new URL(resolvePublicAppUrl(import.meta.env.VITE_PUBLIC_APP_URL as string | undefined));
+    url.pathname = '/invite';
+    url.search = query;
+    return url.toString();
   }
   return `${NOVA_SCHEME}://${NOVA_INVITE_HOST}?${query}`;
 }
@@ -42,7 +47,8 @@ export function parseInviteUrl(url: string): NovaInvite | null {
     const isNovaScheme = parsed.protocol === `${NOVA_SCHEME}:`;
     const isHttpsInvite =
       (parsed.protocol === 'https:' || parsed.protocol === 'http:') &&
-      (parsed.hostname === 'nova.app' || parsed.hostname === 'invite.nova.app') &&
+      (parsed.hostname === 'nova.app' || parsed.hostname === 'invite.nova.app' ||
+        parsed.hostname === resolvePublicAppHostname(import.meta.env.VITE_PUBLIC_APP_URL as string | undefined)) &&
       parsed.pathname.replace(/\/+$/, '') === '/invite';
 
     if (!isNovaScheme && !isHttpsInvite) return null;
