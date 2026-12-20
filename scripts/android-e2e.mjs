@@ -2458,6 +2458,77 @@ async function main() {
     log(`composer collapsed after clearing the long draft: ${JSON.stringify(collapsedComposer)}`);
     log('message composer accepted a long draft and stayed within its mobile input surface');
 
+    
+    // Verify the native Android IME changes the real WebView viewport, not just the DOM value.
+    const nativeComposerTarget = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      "(() => { const screen = Array.from(document.querySelectorAll('[data-testid=chat-screen]')).find((element) => { const rect = element.getBoundingClientRect(); return rect.width > 0 && rect.height > 0; }); const input = screen?.querySelector('[data-testid=chat-message-input]'); if (!(input instanceof HTMLTextAreaElement)) return null; const rect = input.getBoundingClientRect(); return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, viewportHeight: window.visualViewport?.height ?? window.innerHeight }; })()",
+    );
+    if (!nativeComposerTarget) fail('Could not locate the live composer for native Android keyboard coverage');
+    const composerWindowLines = adb(['shell', 'dumpsys', 'window', 'displays']).split(/\r?\n/);
+    const composerStatusBarLine = composerWindowLines.find((line) => line.includes('type=statusBars') && line.includes('frame='));
+    const composerStatusBarFrame = composerStatusBarLine?.match(/frame=\[\d+,\d+\]\[\d+,(\d+)\]/);
+    if (!composerStatusBarFrame) fail('Could not determine status-bar inset before tapping the native composer');
+    const composerScale = originalDisplay.density / 160;
+    const composerTapX = Math.round(nativeComposerTarget.x * composerScale);
+    const composerTapY = Math.round(nativeComposerTarget.y * composerScale) + Number(composerStatusBarFrame[1]);
+    adb(['shell', 'input', 'tap', String(composerTapX), String(composerTapY)]);
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        "(() => { const screen = Array.from(document.querySelectorAll('[data-testid=chat-screen]')).find((element) => { const rect = element.getBoundingClientRect(); return rect.width > 0 && rect.height > 0; }); const input = screen?.querySelector('[data-testid=chat-message-input]'); return input instanceof HTMLTextAreaElement && document.activeElement === input; })()",
+      ),
+      'native Android touch to focus the visible composer',
+      5000,
+      200,
+    );
+    await waitFor(
+      () => /mInputShown=true|mIsInputViewShown=true/.test(adbQuiet(['shell', 'dumpsys', 'input_method'])),
+      'native Android IME to open for the composer',
+      8000,
+      250,
+    );
+    adb(['shell', 'input', 'text', 'composercheck']);
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        "Array.from(document.querySelectorAll('[data-testid=chat-screen]')).some((screen) => { const input = screen.querySelector('[data-testid=chat-message-input]'); return input instanceof HTMLTextAreaElement && input.value === 'composercheck'; })",
+      ),
+      'native Android keyboard text to reach the composer',
+      8000,
+      200,
+    );
+    const nativeKeyboardPng = execFileSync(ADB, ['exec-out', 'screencap', '-p'], { maxBuffer: 32 * 1024 * 1024 });
+    assertPng(nativeKeyboardPng, 'native Android keyboard');
+    writeFileSync(screenshotPath('android-e2e-native-keyboard.png'), nativeKeyboardPng);
+    log('captured full Android framebuffer with the native keyboard visible');
+    const nativeKeyboardLayout = await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        "(() => { const screen = Array.from(document.querySelectorAll('[data-testid=chat-screen]')).find((element) => { const rect = element.getBoundingClientRect(); return rect.width > 0 && rect.height > 0; }); const input = screen?.querySelector('[data-testid=chat-message-input]'); if (!(input instanceof HTMLTextAreaElement) || !window.visualViewport) return null; const rect = input.getBoundingClientRect(); return { viewportHeight: window.visualViewport.height, innerHeight: window.innerHeight, composerBottom: rect.bottom, value: input.value }; })()",
+      ),
+      'composer layout after native IME resize',
+      5000,
+      200,
+    );
+    if (
+      nativeKeyboardLayout.viewportHeight > nativeComposerTarget.viewportHeight - 80 ||
+      nativeKeyboardLayout.composerBottom > nativeKeyboardLayout.viewportHeight + 1
+    ) {
+      fail('Native keyboard did not resize the viewport with the composer visible above it: ' + JSON.stringify({ before: nativeComposerTarget, after: nativeKeyboardLayout }));
+    }
+    log('native Android IME resized the viewport and kept the composer above the keyboard: ' + JSON.stringify({ before: nativeComposerTarget, after: nativeKeyboardLayout }));
+    await setInputTestId('chat-message-input', '');
+    adb(['shell', 'input', 'keyevent', '4']);
+    await waitFor(
+      () => /mInputShown=false|mIsInputViewShown=false/.test(adbQuiet(['shell', 'dumpsys', 'input_method'])),
+      'native Android IME to close after clearing the composer',
+      5000,
+      250,
+    );
+    log('native Android IME closed after clearing the composer draft');
+
+
     // Add one real message so the narrow search test covers the results state,
     // where navigation and filtering controls used to squeeze the input field.
     const searchFixture = 'needle compact search match';

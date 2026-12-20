@@ -11,6 +11,7 @@ import android.view.View
 import android.webkit.WebView
 import java.util.Locale
 import androidx.activity.enableEdgeToEdge
+import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -167,15 +168,18 @@ class MainActivity : TauriActivity() {
     // safe-area variables (see native-safe-insets in index.css).
     val content = findViewById<View>(android.R.id.content)
     ViewCompat.setOnApplyWindowInsetsListener(content) { view, insets ->
-      val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-      val cutout = insets.getInsets(WindowInsetsCompat.Type.displayCutout())
+      val safeAreaTypes =
+        WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+      val safeAreas = insets.getInsets(safeAreaTypes)
       view.setPadding(
-        maxOf(bars.left, cutout.left),
-        maxOf(bars.top, cutout.top),
-        maxOf(bars.right, cutout.right),
-        maxOf(bars.bottom, cutout.bottom),
+        safeAreas.left,
+        safeAreas.top,
+        safeAreas.right,
+        safeAreas.bottom,
       )
-      insets
+      WindowInsetsCompat.Builder(insets)
+        .setInsets(safeAreaTypes, Insets.NONE)
+        .build()
     }
     content.requestApplyInsets()
   }
