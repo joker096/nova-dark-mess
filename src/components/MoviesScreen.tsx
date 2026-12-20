@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Bookmark, Check, ChevronRight, Clock3, ExternalLink, Film, LoaderCircle, Search, Send, Star, X } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { triggerHaptic } from '../lib/ui/appearance';
@@ -122,6 +122,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
   const [selected, setSelected] = useState<Movie | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [showWatchlist, setShowWatchlist] = useState(false);
+  const listRequestRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setSearchQuery(query.trim()), query.trim() ? 280 : 0);
@@ -137,11 +138,19 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
   }, [apiLanguage]);
 
   const load = useCallback(async (nextPage: number, append: boolean) => {
+    listRequestRef.current?.abort();
+    const controller = new AbortController();
+    listRequestRef.current = controller;
     if (append) setLoadingMore(true); else { setLoading(true); setError(null); }
     try {
       const params = new URLSearchParams({ category, language: apiLanguage, page: String(nextPage) });
       if (searchQuery) params.set('query', searchQuery);
-      const data = await catalogFetch<{ results: TmdbMovie[]; totalPages: number }>(`/api/movies?${params.toString()}`);
+      const data = await catalogFetch<{ results: TmdbMovie[]; totalPages: number }>(
+        `/api/movies?${params.toString()}`,
+        controller.signal,
+      );
+      // Ignore responses from searches/categories that were superseded while in flight.
+      if (controller.signal.aborted) return;
       const incoming = (data.results || []).map(toMovie);
       setMovies((previous) => append ? [...previous, ...incoming] : incoming);
       setMovieCache((previous) => {
@@ -155,16 +164,25 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
       setTotalPages(data.totalPages || 1);
       setError(null);
     } catch (cause) {
+      if (controller.signal.aborted || (cause && typeof cause === 'object' && 'name' in cause && cause.name === 'AbortError')) return;
       const status = (cause as Error & { status?: number }).status;
       setError(status === 503 && (cause as Error).message === 'MOVIE_CATALOG_NOT_CONFIGURED' ? 'setup' : 'network');
       if (!append) setMovies([]);
     } finally {
-      setLoading(false);
-      setLoadingMore(false);
+      if (listRequestRef.current === controller) {
+        listRequestRef.current = null;
+        if (!controller.signal.aborted) {
+          setLoading(false);
+          setLoadingMore(false);
+        }
+      }
     }
   }, [category, apiLanguage, searchQuery]);
 
-  useEffect(() => { void load(1, false); }, [load]);
+  useEffect(() => {
+    void load(1, false);
+    return () => { listRequestRef.current?.abort(); };
+  }, [load]);
 
   const visibleMovies = useMemo(() => {
     const source = showWatchlist ? movieCache.filter((movie) => watchlist.includes(movie.id)) : movies;
@@ -209,7 +227,9 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
       else if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text + `\n${url}`);
       else throw new Error('SHARE_UNAVAILABLE');
       triggerHaptic('success');
-    } catch {
+    } catch (error) {
+      // Closing the native share sheet is a user cancellation, not a failure.
+      if (error && typeof error === 'object' && 'name' in error && error.name === 'AbortError') return;
       triggerHaptic('error');
     }
   };

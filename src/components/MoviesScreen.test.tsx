@@ -1,6 +1,6 @@
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 vi.mock('../context/LanguageContext', () => ({
   useLanguage: () => ({ language: 'ru', t: (key: string) => key === 'common.back' ? 'Назад' : key === 'common.close' ? 'Закрыть' : key }),
@@ -37,6 +37,41 @@ describe('MoviesScreen', () => {
     const voteCount = await screen.findByTestId('movie-vote-count-550');
     expect(voteCount.textContent).toMatch(/29/);
     expect(voteCount.textContent).toContain('оценок');
+  });
+
+  it('does not let an older slow search overwrite the latest results', async () => {
+    const staleMovie = { ...result, id: 551, title: 'Stale result' };
+    const latestMovie = { ...result, id: 777, title: 'Latest result' };
+    let resolveSlow: ((response: Response) => void) | null = null;
+    const fetchMock = vi.fn((input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes('/api/movies/genres')) {
+        return Promise.resolve(new Response(JSON.stringify({ genres: [] }), { status: 200 }));
+      }
+      if (url.includes('query=slow')) {
+        return new Promise<Response>((resolve) => { resolveSlow = resolve; });
+      }
+      if (url.includes('query=latest')) {
+        return Promise.resolve(new Response(JSON.stringify({ results: [latestMovie], totalPages: 1 }), { status: 200 }));
+      }
+      return Promise.resolve(new Response(JSON.stringify({ results: [result], totalPages: 1 }), { status: 200 }));
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(<MoviesScreen />);
+    const search = await screen.findByTestId('movies-search');
+    fireEvent.change(search, { target: { value: 'slow' } });
+    await waitFor(() => expect(fetchMock.mock.calls.some(([input]) => String(input).includes('query=slow'))).toBe(true));
+
+    fireEvent.change(search, { target: { value: 'latest' } });
+    expect(await screen.findByTestId('movie-card-777')).toBeTruthy();
+    expect(resolveSlow).toBeTruthy();
+
+    await act(async () => {
+      resolveSlow?.(new Response(JSON.stringify({ results: [staleMovie], totalPages: 1 }), { status: 200 }));
+    });
+    await waitFor(() => expect(screen.queryByTestId('movie-card-551')).toBeNull());
+    expect(screen.getByTestId('movie-card-777')).toBeTruthy();
   });
 
   it('opens details, shows metadata, and links out to Lampa', async () => {

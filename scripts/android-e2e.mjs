@@ -1315,6 +1315,19 @@ async function main() {
     await waitForVisibleTestId('chats-screen', 'Chats screen after returning from Channels', 20000);
 
 
+    // Cinema is a first-class app destination, not a bot-message shortcut.
+    await clickTestId('primary-nav-movies');
+    await waitForVisibleTestId('movies-screen', 'Cinema catalogue from primary navigation', 20000);
+    await waitForVisibleTestId('movies-search', 'Cinema search control', 10000);
+    const moviesTabActive = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `document.querySelector('[data-testid="primary-nav-movies"]')?.getAttribute('aria-current') === 'page'`,
+    );
+    if (!moviesTabActive) fail('Cinema tab did not become the active primary navigation destination');
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movies-catalog.png', 'Cinema catalogue from primary navigation');
+    await clickTestId('primary-nav-chats');
+    await waitForVisibleTestId('chats-screen', 'Chats screen after leaving Cinema', 15000);
+
     // Exercise Folders and Settings as modal destinations too. Each tap must
     // open a real accessible dialog, and Escape must close it without trapping
     // the app behind an overlay.
