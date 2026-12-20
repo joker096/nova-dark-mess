@@ -16,6 +16,7 @@ function TestGlyph(props: React.SVGProps<SVGSVGElement>) {
 const createItems = (onSelect = vi.fn()): ChatsMobileNavigationItem[] => [
   { key: 'chats', label: 'Chats', icon: TestGlyph, active: true, onClick: onSelect },
   { key: 'channel', label: 'Channel', icon: TestGlyph, active: false, onClick: onSelect },
+  { key: 'movies', label: 'Movies', icon: TestGlyph, active: false, onClick: onSelect },
   { key: 'folders', label: 'Folders', icon: TestGlyph, active: false, onClick: onSelect },
   { key: 'bots', label: 'Bots', icon: TestGlyph, active: false, onClick: onSelect },
   { key: 'settings', label: 'Settings', icon: TestGlyph, active: false, onClick: onSelect },
@@ -39,13 +40,13 @@ describe('NovaChatGlyph', () => {
 });
 
 describe('ChatsMobileNavigation', () => {
-  it('renders five icon-only controls with accessible names', () => {
+  it('renders six icon-only controls with accessible names', () => {
     render(<ChatsMobileNavigation items={createItems()} />);
 
     const nav = screen.getByRole('navigation', { name: 'Primary navigation' });
-    expect(nav.querySelectorAll('button')).toHaveLength(5);
+    expect(nav.querySelectorAll('button')).toHaveLength(6);
 
-    for (const label of ['Chats', 'Channel', 'Folders', 'Bots', 'Settings']) {
+    for (const label of ['Chats', 'Channel', 'Movies', 'Folders', 'Bots', 'Settings']) {
       const button = screen.getByRole('button', { name: label });
       expect(button).toHaveClass('h-[44px]', 'min-h-[44px]', 'min-w-[44px]');
       expect(button.textContent?.trim()).toBe('');
