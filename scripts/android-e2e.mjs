@@ -1722,7 +1722,7 @@ async function main() {
         entry.settingsContentClientWidth <= 0 ||
         entry.settingsContentScrollWidth > entry.settingsContentClientWidth + 1 ||
         entry.viewportScrollWidth > entry.viewportClientWidth + 1 ||
-        entry.navTargetHeights.length !== 5 ||
+        entry.navTargetHeights.length !== 6 ||
         entry.navTargetHeights.some((height) => height < 44)
       )
     ) {
@@ -1991,7 +1991,7 @@ async function main() {
           option.labelLeft < option.buttonLeft - 1 ||
           option.labelRight > option.buttonRight + 1
         ) ||
-        nativeFontScaleResult?.visibleNavTargetHeights?.length !== 5 ||
+        nativeFontScaleResult?.visibleNavTargetHeights?.length !== 6 ||
         nativeFontScaleResult.visibleNavTargetHeights.some((height) => height < 44)
       ) {
         fail(`Android system fontScale layout check failed: ${JSON.stringify(nativeFontScaleResult)}`);
@@ -2067,7 +2067,7 @@ async function main() {
               // Navigation may be hidden by the restored screen/lock state after a
               // full document reload. When it is visible, its targets stay 44px.
               (navTargets.length === 0 ||
-                (navTargets.length === 5 &&
+                (navTargets.length === 6 &&
                   navTargets.every((button) => Math.abs(button.getBoundingClientRect().height - 44) < 0.5))) &&
               document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1;
           })()`,
@@ -2094,7 +2094,7 @@ async function main() {
         reloadLayout?.rootFontSize !== '31.2px' ||
         reloadLayout?.viewportScrollWidth > reloadLayout?.viewportClientWidth + 1 ||
         (reloadLayout?.navTargetHeights?.length > 0 &&
-          (reloadLayout.navTargetHeights.length !== 5 ||
+          (reloadLayout.navTargetHeights.length !== 6 ||
             reloadLayout.navTargetHeights.some((height) => height < 44)))
       ) {
         fail(`Persisted Dynamic Type reload or layout check failed: ${JSON.stringify(reloadLayout)}`);
