@@ -700,6 +700,7 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
               }}
               className="flex flex-col items-center gap-1.5 group cursor-pointer min-h-[76px] p-2"
               aria-label={isOwnProfile ? t('settings.title') : t('common.more')}
+              data-testid="profile-open-settings"
             >
               <div className="w-12 h-12 rounded-full bg-[var(--bg-surface)] group-hover:bg-[var(--bg-hover)] border border-[var(--border)] flex items-center justify-center transition duration-200 active:scale-95">
                 <MoreHorizontal className="w-5 h-5 text-[var(--text-primary)]" />
