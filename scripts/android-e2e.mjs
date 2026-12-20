@@ -197,9 +197,15 @@ function readAndroidImeState() {
   const inputMethodState = adbQuiet(['shell', 'dumpsys', 'input_method']);
   const windowState = adbQuiet(['shell', 'dumpsys', 'window', 'displays']);
   const imeFrames = Array.from(windowState.matchAll(
-    /InsetsSource id=\d+ type=ime frame=\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\] visible=true/g,
+    /InsetsSource id=\d+ type=ime frame=\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]/g,
   ));
-  const lastFrame = imeFrames.at(-1);
+  const lastFrame = imeFrames.reduce((largest, frame) => {
+    const height = Math.max(0, Number(frame[4]) - Number(frame[2]));
+    const largestHeight = largest
+      ? Math.max(0, Number(largest[4]) - Number(largest[2]))
+      : -1;
+    return height > largestHeight ? frame : largest;
+  }, null);
   const imeHeightPx = lastFrame
     ? Math.max(0, Number(lastFrame[4]) - Number(lastFrame[2]))
     : 0;
