@@ -47,7 +47,7 @@ import {
   Wifi,
   Fingerprint,
 } from 'lucide-react';
-import { matchesOwnProfileId } from '../lib/account/profileIdentity';
+import { isLocalSessionOnline, matchesOwnProfileId } from '../lib/account/profileIdentity';
 import { chatRepository } from '../lib/chats/chatRepository';
 import type { ChatMessage, ContactProfile, SharedMediaItem } from '../types/messenger';
 import {
@@ -171,8 +171,9 @@ const SETTINGS_SECTIONS: SettingsSection[] = [
 export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }: ProfileScreenProps) {
   const { t } = useLanguage();
   const { account, updateAccount } = useAccount();
-  const { identity, p2pManager } = useSecurity();
+  const { identity, p2pManager, isLocked, isInitialized, dbAvailable } = useSecurity();
   const isOwnProfile = matchesOwnProfileId(profileId, account.id, identity?.fingerprint);
+  const isLocalOnline = isLocalSessionOnline(identity?.fingerprint, isInitialized, dbAvailable, isLocked);
 
   const emptyProfile: ContactProfile = {
     name: isOwnProfile ? account.displayName || t('common.you') : t('chat.newConversation'),
@@ -200,7 +201,7 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
         nickname: account.nickname,
         phone: account.phone,
         avatar: account.avatar,
-        status: account.status,
+        status: isLocalOnline ? t('common.online', { defaultValue: 'Online' }) : t('common.offline'),
       }
     : { ...baseProfile, ...(contactOverride ?? {}) };
   const initials = profile.name
@@ -601,7 +602,7 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
             )}
           </div>
         )}
-        <p className="text-sm text-[var(--text-secondary)] mt-1">{profile.status || (isOwnProfile ? t('common.online', { defaultValue: 'Online' }) : t('common.offline'))}</p>
+        <p className="text-sm text-[var(--text-secondary)] mt-1">{profile.status || t('common.offline')}</p>
         {isOwnProfile && profile.nickname && (
           <p className="text-xs text-[var(--text-tertiary)] mt-0.5">@{profile.nickname}</p>
         )}

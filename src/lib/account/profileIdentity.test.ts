@@ -15,3 +15,15 @@ describe('matchesOwnProfileId', () => {
     expect(matchesOwnProfileId('nova_pk_fedcba9876543210', 'user_123', 'nova_pk_0123456789abcdef')).toBe(false);
   });
 });
+
+describe('isLocalSessionOnline', () => {
+  it('reports online only for an initialized, unlocked session with a usable vault', () => {
+    expect(isLocalSessionOnline('nova_pk_0123456789abcdef', true, true, false)).toBe(true);
+  });
+  it('reports offline when the identity is unavailable, vault is unavailable or locked', () => {
+    expect(isLocalSessionOnline(null, true, true, false)).toBe(false);
+    expect(isLocalSessionOnline('nova_pk_0123456789abcdef', false, true, false)).toBe(false);
+    expect(isLocalSessionOnline('nova_pk_0123456789abcdef', true, false, false)).toBe(false);
+    expect(isLocalSessionOnline('nova_pk_0123456789abcdef', true, true, true)).toBe(false);
+  });
+});
