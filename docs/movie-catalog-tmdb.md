@@ -64,7 +64,7 @@ Internet Archive links are excluded from the movie-card actions.
 
 ## TMDB attribution and licensing
 
-The Movie Catalog's About command includes TMDB's required attribution sentence and a link to TMDB. **Before public release, add one of TMDB's approved logo assets to the app's About/Credits UI**, following its unmodified brand rules. The authoritative logo and attribution requirements are linked below.
+The Movie Catalog's `/about` command displays TMDB's required attribution sentence, links to TMDB, and uses the approved blue-long SVG logo from TMDB's official Logos & Attribution page. The logo is displayed without modifications and remains less prominent than the app's own mark.
 
 The Developer API is available for non-commercial use with attribution. A product whose primary purpose is to generate revenue is considered commercial by TMDB and requires a commercial license or written agreement. Do not enable commercial use solely on the basis of a developer API token.
 
