@@ -2804,10 +2804,6 @@ async function main() {
       200,
     );
 
-    // Android 16/API 36 CI emulators can leave the IME input connection open
-    // while the keyboard animation leash stays hidden. KEYCODE_SOFT_INPUT
-    // forces the software keyboard surface visible after the composer is focused.
-    adb(['shell', 'input', 'keyevent', '229']);
     const minimumImeHeightPx = Math.round(120 * composerScale);
     let lastImeState = null;
     try {
