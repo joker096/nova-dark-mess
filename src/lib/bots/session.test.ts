@@ -20,6 +20,24 @@ function messageUpdate(): BotUpdate {
 }
 
 describe('BotSession — blocked and disabled bots', () => {
+  it('persists an exact permission update and rebuilds the bot runtime', async () => {
+    const storage = new InMemoryBotStorage();
+    const session = new BotSession(storage);
+    await session.ensureReady();
+
+    const updated = await session.updateBotPermissions('echo', ['read_messages']);
+    expect(updated.grantedPermissions).toEqual(['read_messages']);
+    expect(session.listBots().find((bot) => bot.manifest.id === 'echo')?.grantedPermissions).toEqual([
+      'read_messages',
+    ]);
+
+    const restored = new BotSession(storage);
+    await restored.ensureReady();
+    expect(restored.listBots().find((bot) => bot.manifest.id === 'echo')?.grantedPermissions).toEqual([
+      'read_messages',
+    ]);
+  });
+
   it('issues a stable per-bot secret for Mini App initData', async () => {
     const session = new BotSession(new InMemoryBotStorage());
     await session.ensureReady();
@@ -49,6 +67,31 @@ describe('BotSession — blocked and disabled bots', () => {
     await vi.waitFor(() => {
       expect(sent.map((message) => message.text)).toContain('hello');
     });
+  });
+
+  it('updates the chat sink without dropping already registered bot handlers', async () => {
+    const storage = new InMemoryBotStorage();
+    const previousMessages: BotOutgoingMessage[] = [];
+    const nextMessages: BotOutgoingMessage[] = [];
+    const createSink = (messages: BotOutgoingMessage[]): MessageSink => ({
+      send: async (message) => { messages.push(message); },
+      edit: async () => false,
+      del: async () => false,
+      answerCallback: async () => undefined,
+      sendTyping: async () => undefined,
+    });
+    const session = new BotSession(storage, createSink(previousMessages));
+    await session.ensureReady();
+
+    // Chat mounting changes the delivery target. It must not replace a loaded
+    // runtime or lose its registered onUpdate handlers.
+    session.setMessageSink(createSink(nextMessages));
+    expect(session.deliverUpdate('echo', messageUpdate())).toBe(true);
+
+    await vi.waitFor(() => {
+      expect(nextMessages.map((message) => message.text)).toContain('hello');
+    });
+    expect(previousMessages).toHaveLength(0);
   });
 
   it('stops delivering updates and callbacks while blocked', async () => {

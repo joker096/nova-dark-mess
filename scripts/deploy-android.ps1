@@ -314,6 +314,35 @@ if (-not $SkipTests) {
 # ── 6. Сборка фронтенда + Tauri ────────────────────────────────────
 Write-Host "`n[6/7] Сборка фронтенда и Tauri Android..." -ForegroundColor Yellow
 
+# Remote Mini Apps are disabled by default. An explicitly supplied allowlist
+# is normalized before both Vite and Tauri read their CSP configuration.
+$miniOriginValues = @()
+if (-not [string]::IsNullOrWhiteSpace($env:VITE_MINI_APP_ORIGINS)) {
+  foreach ($rawOrigin in ($env:VITE_MINI_APP_ORIGINS -split ',')) {
+    $rawOrigin = $rawOrigin.Trim()
+    if (-not $rawOrigin) { continue }
+    $parsedOrigin = [Uri]$rawOrigin
+    if (
+      -not $parsedOrigin.IsAbsoluteUri -or
+      $parsedOrigin.Scheme -ne 'https' -or
+      $parsedOrigin.UserInfo -or
+      $parsedOrigin.AbsolutePath -notin @('', '/') -or
+      $parsedOrigin.Query -or
+      $parsedOrigin.Fragment
+    ) {
+      throw "Mini App origin must be a dedicated HTTPS origin without credentials or path: $rawOrigin"
+    }
+    $hostName = $parsedOrigin.DnsSafeHost.ToLowerInvariant()
+    if ($hostName -eq 'mess.cvr.name' -or $hostName.EndsWith('.mess.cvr.name')) {
+      continue
+    }
+    $origin = $parsedOrigin.GetLeftPart([System.UriPartial]::Authority)
+    if ($miniOriginValues -notcontains $origin) { $miniOriginValues += $origin }
+  }
+}
+$env:VITE_MINI_APP_ORIGINS = $miniOriginValues -join ','
+$env:MINI_APP_ORIGINS = $miniOriginValues -join ' '
+
 # npm/npx on Windows are .ps1 shims: with $ErrorActionPreference='Stop' the vite
 # "chunks are larger than 500 kB" warning is written to stderr, wrapped into a
 # NativeCommandError and kills the script even though the build succeeded. Run

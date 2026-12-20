@@ -18,6 +18,14 @@ describe('relay endpoints from the build', () => {
     expect(relayEndpointsFromEnv('', undefined, null, 'http://relay.example')).toEqual([]);
   });
 
+  it('drops the retired relay host and its subdomains', () => {
+    expect(relayEndpointsFromEnv(
+      'https://mess.cvr.name',
+      'https://relay-b.mess.cvr.name',
+      'https://relay.example',
+    )).toEqual([{ id: 'https://relay.example', url: 'https://relay.example' }]);
+  });
+
   it('keeps onion mirrors, which the Tor mode can reach', () => {
     expect(relayEndpointsFromEnv('http://abcdefghijklmnopqrstuvwxyz234567.onion')).toEqual([
       { id: 'http://abcdefghijklmnopqrstuvwxyz234567.onion', url: 'http://abcdefghijklmnopqrstuvwxyz234567.onion' },

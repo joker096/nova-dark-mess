@@ -188,6 +188,26 @@ export async function grantAdditionalPermissions(
   return bot;
 }
 
+/** Persist the exact permission set explicitly selected by the user. */
+export async function updateBotPermissions(
+  botId: string,
+  granted: readonly BotPermission[],
+  storage: BotStorage,
+): Promise<InstalledBot> {
+  const registry = await storage.load();
+  const bot = registry.bots.find((b) => b.manifest.id === botId);
+  if (!bot) throw new BotInstallError(`Bot not installed: ${botId}`);
+  const requested = new Set(bot.manifest.requestedPermissions);
+  const allowed = new Set<BotPermission>(
+    granted.filter((permission) =>
+      requested.has(permission) && (ALL_BOT_PERMISSIONS as readonly string[]).includes(permission),
+    ),
+  );
+  bot.grantedPermissions = [...allowed];
+  await storage.save(registry);
+  return bot;
+}
+
 export async function uninstallBot(botId: string, storage: BotStorage): Promise<void> {
   const registry = await storage.load();
   await storage.save({ bots: registry.bots.filter((b) => b.manifest.id !== botId) });
@@ -377,10 +397,15 @@ export class BotRuntime {
 
   constructor(
     private readonly bot: InstalledBot,
-    private readonly sink: MessageSink,
+    private sink: MessageSink,
     private readonly storage: BotStorage,
     private readonly admin?: BotAdminApi,
   ) { }
+
+  /** Replace the UI/transport sink without unloading registered bot handlers. */
+  public setMessageSink(sink: MessageSink): void {
+    this.sink = sink;
+  }
 
   /** Build the sandboxed context for this bot (all calls permission-gated). */
   public createContext(): BotContext {

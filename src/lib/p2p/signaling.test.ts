@@ -158,6 +158,51 @@ describe('P2PSignalingClient signatures', () => {
     vi.unstubAllGlobals();
   });
 
+  it('rotates to the next independent endpoint after a WebSocket disconnect', async () => {
+    class FakeWebSocket {
+      static CONNECTING = 0;
+      static OPEN = 1;
+      static instances: FakeWebSocket[] = [];
+      readyState = FakeWebSocket.CONNECTING;
+      onopen?: () => void;
+      onerror?: () => void;
+      onclose?: () => void;
+      constructor(public readonly url: string) {
+        FakeWebSocket.instances.push(this);
+      }
+      send() {}
+      close() {
+        this.readyState = 3;
+        this.onclose?.();
+      }
+      addEventListener() {}
+      fail() {
+        this.readyState = 3;
+        this.onerror?.();
+        this.onclose?.();
+      }
+    }
+
+    vi.stubGlobal('WebSocket', FakeWebSocket);
+    vi.useFakeTimers();
+    const urls = [
+      'wss://primary.example/api/signaling',
+      'wss://backup.example/api/signaling',
+    ];
+    const client = new P2PSignalingClient({ urls });
+    try {
+      const connection = client.connect();
+      expect(FakeWebSocket.instances[0]?.url).toBe(urls[0]);
+      FakeWebSocket.instances[0].fail();
+      await expect(connection).resolves.toBe(false);
+      expect(client.getActiveUrl()).toBe(urls[1]);
+    } finally {
+      client.close();
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('queues a direct signaling send when the open socket closes before send', async () => {
     vi.stubGlobal('WebSocket', { OPEN: 1, CONNECTING: 0 });
     const client = new P2PSignalingClient({});

@@ -39,6 +39,8 @@ export type SignalingStatus = 'disconnected' | 'connecting' | 'connected' | 'err
 
 export interface SignalingOptions {
   url?: string;
+  /** Ordered WebSocket endpoints; the client rotates after a failed connection. */
+  urls?: string[];
   reconnect?: boolean;
   maxReconnectDelayMs?: number;
   // Fingerprint to announce to a remote signaling server as soon as the socket
@@ -66,7 +68,8 @@ export class P2PSignalingClient {
   private reconnectAttempts = 0;
   private closedByUser = false;
   private status: SignalingStatus = 'disconnected';
-  private readonly url?: string;
+  private readonly urls: string[];
+  private activeUrlIndex = 0;
   private readonly reconnect: boolean;
   private readonly maxReconnectDelayMs: number;
   private readonly registerFingerprint?: string;
@@ -74,7 +77,8 @@ export class P2PSignalingClient {
   private readonly signingPublicKey?: string;
 
   constructor(options: SignalingOptions = {}) {
-    this.url = options.url;
+    const endpoints = options.urls?.length ? options.urls : (options.url ? [options.url] : []);
+    this.urls = Array.from(new Set(endpoints.map((url) => url.trim()).filter(Boolean)));
     this.reconnect = options.reconnect ?? true;
     this.maxReconnectDelayMs = options.maxReconnectDelayMs ?? 30000;
     this.registerFingerprint = options.registerFingerprint;
@@ -98,6 +102,11 @@ export class P2PSignalingClient {
 
   public getStatus(): SignalingStatus {
     return this.status;
+  }
+
+  /** The endpoint currently selected for the next WebSocket attempt. */
+  public getActiveUrl(): string | undefined {
+    return this.urls[this.activeUrlIndex];
   }
 
   private setStatus(status: SignalingStatus): void {
@@ -145,7 +154,7 @@ export class P2PSignalingClient {
   public async connect(): Promise<boolean> {
     this.closedByUser = false;
 
-    if (!this.url) {
+    if (this.urls.length === 0) {
       if (typeof BroadcastChannel === 'undefined') {
         this.setStatus('error');
         return false;
@@ -174,7 +183,7 @@ export class P2PSignalingClient {
     return new Promise<boolean>((resolve) => {
       let settled = false;
       try {
-        const socket = new WebSocket(this.url!);
+        const socket = new WebSocket(this.urls[this.activeUrlIndex]);
         this.socket = socket;
 
         socket.onopen = () => {
@@ -246,6 +255,12 @@ export class P2PSignalingClient {
             resolve(false);
           }
           if (!this.closedByUser) {
+            // A blocked host, TLS failure or server outage must not pin the
+            // client to the same dead endpoint forever. Every reconnect tries
+            // the next configured independent provider.
+            if (this.urls.length > 1) {
+              this.activeUrlIndex = (this.activeUrlIndex + 1) % this.urls.length;
+            }
             this.setStatus('disconnected');
             this.scheduleReconnect();
           }

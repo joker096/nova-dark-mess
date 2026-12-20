@@ -3,6 +3,7 @@ import { POST_REACTIONS, MONTHS, HEADER_AUTO_COLLAPSE_OFFSET, HEADER_SCROLL_DELT
 import { StatCard } from './channel/StatCard';
 import { ChannelDateScrubber } from './channel/ChannelDateScrubber';
 import { ChannelToast } from './channel/ChannelToast';
+import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import {
   ArrowLeft,
   Search,
@@ -66,6 +67,7 @@ import type {
   ChannelPostDraft,
 } from '../types/messenger';
 import type { AdCampaign } from '../lib/ads/types';
+import { DEFAULT_WALLPAPER_ID } from '../data/wallpapers';
 import { DoodleBackground } from './DoodleBackground';
 import { useLanguage } from '../context/LanguageContext';
 import { usePremium } from '../hooks/usePremium';
@@ -377,6 +379,8 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
   const [showJumpToLatest, setShowJumpToLatest] = useState(false);
   const [statsPanelOpen, setStatsPanelOpen] = useState(false);
   const [adminsPanelOpen, setAdminsPanelOpen] = useState(false);
+  const statsDialogRef = useFocusTrap<HTMLDivElement>(statsPanelOpen, () => setStatsPanelOpen(false));
+  const adminsDialogRef = useFocusTrap<HTMLDivElement>(adminsPanelOpen, () => setAdminsPanelOpen(false));
   const [statsPeriod, setStatsPeriod] = useState<'7d' | '30d' | 'all'>('30d');
 
   // A deep link can point at one post's comments; jump to its day and open it.
@@ -406,6 +410,11 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
   const [lightbox, setLightbox] = useState<{ images: string[]; index: number } | null>(null);
   const [mediaScale, setMediaScale] = useState(1);
   const [mediaPosition, setMediaPosition] = useState({ x: 0, y: 0 });
+  const lightboxDialogRef = useFocusTrap<HTMLDivElement>(Boolean(lightbox), () => {
+    setLightbox(null);
+    setMediaScale(1);
+    setMediaPosition({ x: 0, y: 0 });
+  });
   const toastTimer = useRef<number | null>(null);
   const postsScrollRef = useRef<HTMLDivElement | null>(null);
   const dayHeaderRefs = useRef<Map<number, HTMLDivElement>>(new Map());
@@ -431,7 +440,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
   useEffect(() => {
     if (!lightbox) return undefined;
     const handleKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setLightbox(null);
+      // Escape is handled by the lightbox focus trap.
       if (event.key === 'ArrowRight') {
         setLightbox((current) =>
           current && current.index < current.images.length - 1
@@ -951,7 +960,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
   if (!hasChannel) {
     return (
-      <div className="relative flex h-full flex-col overflow-hidden bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] select-none" data-theme-preserve="dark">
+      <div data-testid="channel-screen" className="relative flex h-full flex-col overflow-hidden bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] select-none" style={{ backgroundColor: 'var(--nova-canvas)', color: 'var(--nova-text-primary)' }}>
         <button
           type="button"
           onClick={onBack}
@@ -962,7 +971,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
-        <DoodleBackground wallpaperId="minimal-noir" intensity={35} />
+        <DoodleBackground wallpaperId={DEFAULT_WALLPAPER_ID} intensity={35} />
         <div data-testid="channel-no-channels" className="relative z-10 flex flex-1 flex-col items-center justify-center p-6 text-center">
           <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] text-[var(--nova-accent-color)]">
             <Radio className="h-6 w-6" />
@@ -974,7 +983,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
           <button
             type="button"
             onClick={() => setCreateChannelOpen(true)}
-            className="mt-4 flex items-center gap-1.5 rounded-full bg-[var(--nova-accent-color)] px-4 py-2 text-xs font-semibold text-[var(--nova-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/25 transition hover:brightness-110 active:scale-95"
+            data-testid="channel-create-first-button" className="mt-4 flex min-h-11 items-center gap-1.5 rounded-full bg-[var(--nova-accent-color)] px-4 py-2 text-xs font-semibold text-[var(--nova-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/25 transition hover:brightness-110 active:scale-95"
           >
             <Plus className="h-3.5 w-3.5" />
             {t('channel.createChannel')}
@@ -996,7 +1005,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
   }).format(channel.subscribers);
 
   return (
-    <div className="relative flex h-full flex-col overflow-hidden bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] select-none" data-theme-preserve="dark">
+    <div data-testid="channel-screen" className="relative flex h-full flex-col overflow-hidden bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] select-none" style={{ backgroundColor: 'var(--nova-canvas)', color: 'var(--nova-text-primary)' }}>
       {/* Floating Header Card with Date Scrubber */}
       <div className="relative z-20 shrink-0 p-3">
           <div
@@ -1040,7 +1049,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                     <button
                       type="button"
                       onClick={() => setSearchQuery('')}
-                      className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
+                      className="flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
                       aria-label={t('common.reset')}
                       title={t('common.reset')}
                     >
@@ -1267,11 +1276,12 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
           {/* Date Scrubber / Timeline Ruler */}
           {!headerCollapsed && !searchOpen && (
-            <div id="channel-date-scrubber" className="w-full px-1">
+            <div id="channel-date-scrubber" data-testid="channel-date-scrubber" className="w-full px-1">
               <div className="mb-1 flex items-center justify-between px-1">
                 <button
                   type="button"                    onClick={() => shiftMonth(-1)}
-                  className="flex h-6 w-6 items-center justify-center rounded-full text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)]"
+                  data-testid="channel-previous-month"
+                  className="flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)]"
                   aria-label={t('channel.previousMonth')}
                 >
                   <ChevronLeft className="h-3.5 w-3.5" />
@@ -1281,7 +1291,8 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                   <button
                     type="button"
                     onClick={handleJumpToMonth}
-                    className="flex min-h-10 items-center gap-1 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--nova-text-muted)] transition hover:text-[var(--nova-text-primary)]"
+                    data-testid="channel-jump-month"
+                    className="flex min-h-11 items-center gap-1 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--nova-text-muted)] transition hover:text-[var(--nova-text-primary)]"
                     aria-label={t('channel.jumpToMonth')}
                     disabled={!canUse('date_picker')}
                   >
@@ -1293,7 +1304,8 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                   <button
                     type="button"
                     onClick={goToday}
-                    className={`min-h-10 rounded-full border px-3 py-1.5 text-[10px] font-semibold transition ${
+                    data-testid="channel-jump-today"
+                    className={`min-h-11 rounded-full border px-3 py-1.5 text-[10px] font-semibold transition ${
                       selectedDay !== dayKey(now)
                         ? 'border-[var(--nova-accent-color)]/40 bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)]'
                         : 'border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] text-[var(--nova-text-muted)] hover:border-[var(--nova-accent-color)]/40 hover:text-[var(--nova-text-primary)]'
@@ -1305,7 +1317,8 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
                 <button
                   type="button"                    onClick={() => shiftMonth(1)}
-                  className="flex h-6 w-6 items-center justify-center rounded-full text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)]"
+                  data-testid="channel-next-month"
+                  className="flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)]"
                   aria-label={t('channel.nextMonth')}
                 >
                   <ChevronRight className="h-3.5 w-3.5" />
@@ -1313,12 +1326,13 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
               </div>
 
               {canUse('date_picker') && isMonthPickerOpen && (
-                <div className="mt-1 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)] p-2 shadow-2xl shadow-black/60">
+                <div data-testid="channel-month-picker" className="mt-1 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)] p-2 shadow-2xl shadow-black/60">
                   <div className="mb-2 flex items-center justify-between">
                     <button
                       type="button"
                       onClick={() => setFocusYear(focusYear - 1)}
-                      className="flex h-6 w-6 items-center justify-center rounded-full text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
+                      data-testid="channel-previous-year"
+                      className="flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
                       aria-label={t('channel.previousYear', 'Previous year')}
                     >
                       <ChevronLeft className="h-3.5 w-3.5" />
@@ -1327,7 +1341,8 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                     <button
                       type="button"
                       onClick={() => setFocusYear(focusYear + 1)}
-                      className="flex h-6 w-6 items-center justify-center rounded-full text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
+                      data-testid="channel-next-year"
+                      className="flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
                       aria-label={t('channel.nextYear', 'Next year')}
                     >
                       <ChevronRight className="h-3.5 w-3.5" />
@@ -1342,12 +1357,13 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                         <button
                           key={month.value}
                           type="button"
+                          data-testid="channel-month-option"
                           onClick={() => {
                             setFocusDate(dayKey(new Date(focusYear, month.value, 1)));
                             setSelectedDay(dayKey(new Date(focusYear, month.value, 1)));
                             setIsMonthPickerOpen(false);
                           }}
-                          className={`rounded-lg px-1 py-1.5 text-[11px] font-semibold transition hover:bg-[var(--nova-overlay-medium)] ${
+                          className={`min-h-11 min-w-11 rounded-lg px-1 py-1.5 text-[11px] font-semibold transition hover:bg-[var(--nova-overlay-medium)] ${
                             focusMonth === month.value && focusYear === focus.getFullYear()
                               ? 'text-[var(--nova-text-primary)]'
                               : 'text-[var(--nova-text-secondary)]'
@@ -1946,6 +1962,11 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
       {/* Toast Notification */}
       {lightbox && (
         <div
+          ref={lightboxDialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label={t('channel.mediaViewer', { defaultValue: 'Channel media viewer' })}
+          tabIndex={-1}
           data-testid="media-lightbox"
           onClick={() => { setLightbox(null); setMediaScale(1); setMediaPosition({ x: 0, y: 0 }); }}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-4 text-[var(--nova-on-accent)] backdrop-blur-md"
@@ -2218,7 +2239,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
       {/* Channel Statistics Panel */}
       {statsPanelOpen && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => setStatsPanelOpen(false)}>
-          <div role="dialog" aria-modal="true" aria-labelledby="channel-statistics-title" className="w-full max-w-3xl bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded-3xl shadow-[var(--shadow-2)] p-6 space-y-4 max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+          <div ref={statsDialogRef} role="dialog" aria-modal="true" aria-labelledby="channel-statistics-title" className="w-full max-w-3xl max-h-[85vh] max-h-[calc(100dvh-2rem)] min-h-0 overflow-y-auto overscroll-contain bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded-3xl shadow-[var(--shadow-2)] p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <h2 id="channel-statistics-title" className="font-semibold text-[var(--text-primary)] text-lg">{t('channel.statistics', 'Statistics')}</h2>
               <button onClick={() => setStatsPanelOpen(false)} aria-label={t('common.close')} className="w-11 h-11 shrink-0 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition">
@@ -2232,7 +2253,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
               {(['7d', '30d', 'all'] as const).map((period) => (
                 <button
                   key={period}
-                  className={`px-3 py-1 rounded-lg text-[12px] font-medium transition ${
+                  className={`min-h-11 min-w-11 px-3 py-1 rounded-lg text-[12px] font-medium transition ${
                     statsPeriod === period
                       ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)]'
                       : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)]'
@@ -2246,12 +2267,12 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
             {/* Key Metrics Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <StatCard label={t('channel.statsViews', 'Views')} value={formatCount(totalViews)} icon={<Eye className="w-5 h-5" />} color="text-blue-400" trend={viewsTrend} />
-              <StatCard label={t('channel.statsSubscribers', 'Subscribers')} value={formatCount(channel?.subscribers ?? 0)} icon={<Users className="w-5 h-5" />} color="text-green-400" trend={subscribersTrend} />
-              <StatCard label={t('channel.statsPosts', 'Posts')} value={formatCount(channelPosts.length)} icon={<MessageCircle className="w-5 h-5" />} color="text-purple-400" trend={postsTrend} />
-              <StatCard label={t('channel.statsReactions', 'Reactions')} value={formatCount(totalReactions)} icon={<Heart className="w-5 h-5" />} color="text-red-400" trend={reactionsTrend} />
-              <StatCard label={t('channel.statsComments', 'Comments')} value={formatCount(totalComments)} icon={<MessagesSquare className="w-5 h-5" />} color="text-yellow-400" trend={commentsTrend} />
-              <StatCard label={t('channel.statsForwards', 'Forwards')} value={formatCount(totalForwards)} icon={<Share2 className="w-5 h-5" />} color="text-cyan-400" trend={forwardsTrend} />
+              <StatCard label={t('channel.statsViews', 'Views')} value={formatCount(totalViews)} icon={<Eye className="w-5 h-5" />} color="text-[var(--nova-accent-text)]" trend={viewsTrend} />
+              <StatCard label={t('channel.statsSubscribers', 'Subscribers')} value={formatCount(channel?.subscribers ?? 0)} icon={<Users className="w-5 h-5" />} color="text-[var(--nova-accent-text)]" trend={subscribersTrend} />
+              <StatCard label={t('channel.statsPosts', 'Posts')} value={formatCount(channelPosts.length)} icon={<MessageCircle className="w-5 h-5" />} color="text-[var(--nova-accent-text)]" trend={postsTrend} />
+              <StatCard label={t('channel.statsReactions', 'Reactions')} value={formatCount(totalReactions)} icon={<Heart className="w-5 h-5" />} color="text-[var(--nova-accent-text)]" trend={reactionsTrend} />
+              <StatCard label={t('channel.statsComments', 'Comments')} value={formatCount(totalComments)} icon={<MessagesSquare className="w-5 h-5" />} color="text-[var(--nova-accent-text)]" trend={commentsTrend} />
+              <StatCard label={t('channel.statsForwards', 'Forwards')} value={formatCount(totalForwards)} icon={<Share2 className="w-5 h-5" />} color="text-[var(--nova-accent-text)]" trend={forwardsTrend} />
             </div>
 
             {/* Growth Chart (mock) */}
@@ -2306,9 +2327,9 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                 {adStats ? (
                   <>
                   <div className="grid grid-cols-2 gap-3">
-                    <StatCard label={t('channel.statsAdImpressions', 'Impressions')} value={formatCount(adStats.impressions)} icon={<Eye className="w-5 h-5" />} color="text-blue-400" />
-                    <StatCard label={t('channel.statsAdClicks', 'Clicks')} value={formatCount(adStats.clicks)} icon={<MousePointerClick className="w-5 h-5" />} color="text-green-400" />
-                    <StatCard label={t('channel.statsAdCTR', 'CTR')} value={`${adStats.ctr}%`} icon={<TrendingUp className="w-5 h-5" />} color="text-purple-400" />
+                    <StatCard label={t('channel.statsAdImpressions', 'Impressions')} value={formatCount(adStats.impressions)} icon={<Eye className="w-5 h-5" />} color="text-[var(--nova-accent-text)]" />
+                    <StatCard label={t('channel.statsAdClicks', 'Clicks')} value={formatCount(adStats.clicks)} icon={<MousePointerClick className="w-5 h-5" />} color="text-[var(--nova-accent-text)]" />
+                    <StatCard label={t('channel.statsAdCTR', 'CTR')} value={`${adStats.ctr}%`} icon={<TrendingUp className="w-5 h-5" />} color="text-[var(--nova-accent-text)]" />
                     <StatCard label={t('channel.statsAdRevenue', 'Revenue')} value={`${(adStats.revenueCents / 100).toFixed(2)}`} icon={<DollarSign className="w-5 h-5" />} color="text-amber-400" />
                   </div>
                   <div className="pt-2 border-t border-[var(--border)]">
@@ -2372,11 +2393,11 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
             </div>
 
             <div className="flex gap-2 pt-2">
-              <button onClick={() => setStatsPanelOpen(false)} className="flex-1 px-4 py-2 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border)] text-[var(--text-secondary)] text-xs font-semibold hover:bg-[var(--bg-hover)]">
+              <button onClick={() => setStatsPanelOpen(false)} className="min-h-11 flex-1 px-4 py-2 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border)] text-[var(--text-secondary)] text-xs font-semibold hover:bg-[var(--bg-hover)]">
                 {t('common.close')}
               </button>
               <button
-                className="flex-1 px-4 py-2 rounded-lg bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-xs font-semibold hover:opacity-90"
+                className="min-h-11 flex-1 px-4 py-2 rounded-lg bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-xs font-semibold hover:opacity-90"
                 onClick={() => {
                   // Export stats
                   showToast(t('channel.statsExported', 'Statistics exported'));
@@ -2392,7 +2413,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
       {/* Admin Management Panel */}
       {adminsPanelOpen && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => setAdminsPanelOpen(false)}>
-          <div role="dialog" aria-modal="true" aria-labelledby="channel-admins-title" className="w-full max-w-md bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded-3xl shadow-[var(--shadow-2)] p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
+          <div ref={adminsDialogRef} role="dialog" aria-modal="true" aria-labelledby="channel-admins-title" className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded-3xl shadow-[var(--shadow-2)] p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <h2 id="channel-admins-title" className="font-semibold text-[var(--text-primary)] text-lg">{t('channel.manageAdmins', 'Manage admins')}</h2>
               <button onClick={() => setAdminsPanelOpen(false)} aria-label={t('common.close')} className="w-11 h-11 shrink-0 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition">
@@ -2425,7 +2446,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                       }
                     }}
                     disabled={isOwner || !onToggleAdmin}
-                    className="px-3 py-1.5 rounded-lg text-[12px] font-medium transition disabled:opacity-40 disabled:cursor-not-allowed bg-red-500/20 text-red-400 hover:bg-red-500/30"
+                    className="min-h-11 min-w-11 px-3 rounded-lg text-[12px] font-medium transition disabled:opacity-40 disabled:cursor-not-allowed bg-red-500/20 text-red-400 hover:bg-red-500/30"
                   >
                     {t('channel.demote', 'Demote')}
                   </button>

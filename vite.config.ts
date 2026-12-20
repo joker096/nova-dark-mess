@@ -22,6 +22,8 @@ function miniAppFrameOrigins(raw: string | undefined): string[] {
     .map((value) => {
       try {
         const url = new URL(value.trim());
+        const hostname = url.hostname.toLowerCase();
+        if (hostname === 'mess.cvr.name' || hostname.endsWith('.mess.cvr.name')) return null;
         if ((url.protocol !== 'https:' && url.protocol !== 'http:') || url.username || url.password) {
           return null;
         }
@@ -67,7 +69,7 @@ function cspPlugin(prodCsp: string, devCsp: string): Plugin {
 
 export default defineConfig(({ mode, command }) => {
   const env = loadEnv(mode, process.cwd(), '');
-  const frameOrigins = miniAppFrameOrigins(env.VITE_MINI_APP_ORIGINS ?? 'https://mess.cvr.name')
+  const frameOrigins = miniAppFrameOrigins(env.VITE_MINI_APP_ORIGINS ?? '')
     .map((origin) => ` ${origin}`)
     .join('');
   const sharedCsp = buildCsp(frameOrigins);
@@ -186,6 +188,11 @@ export default defineConfig(({ mode, command }) => {
     },
     test: {
       environment: 'jsdom',
+      // Keep the full suite reliable on CI runners with constrained memory.
+      // Two isolated workers retain file-level parallelism without spawning
+      // one jsdom environment per available host CPU.
+      minWorkers: 1,
+      maxWorkers: 2,
       include: ['src/**/*.test.{ts,tsx}', 'packages/**/*.test.{ts,tsx}'],
       setupFiles: ['./src/test/setup.ts'],
       globals: true,

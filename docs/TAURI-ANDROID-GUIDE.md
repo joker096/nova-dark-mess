@@ -117,8 +117,11 @@ cargo check --target aarch64-linux-android
   `GlobalRef` на app `Context` (нужен для `getFilesDir()`).
 
 `keychain_available()` на Android возвращает `true` только после захвата обоих.
-Если хэндлы не получены, фронтенд (`src/lib/storage/keychain.ts`) уходит в
-localStorage-fallback, а не делает вид, что секрет лежит в Keystore.
+Если хэндлы не получены, фронтенд (`src/lib/storage/keychain.ts`) **не**
+переходит на localStorage внутри Tauri: native-команда завершается ошибкой,
+`KeychainUnavailableError` поднимается в `SecurityContext`, и приложение
+показывает предупреждение о недоступном secure storage. Browser-only build
+использует localStorage; Tauri shell — нет.
 
 Схема хранения (реализована в `keychain.rs`, Kotlin-мост не нужен):
 
@@ -141,10 +144,15 @@ localStorage-fallback, а не делает вид, что секрет лежи
 `KeyStore.setEntry`. Keystore хранит неизвлекаемые ключи, а не произвольные
 блобы, поэтому этот вариант падал. Не возвращай его.
 
-**Статус проверки:** код компилируется под `aarch64-linux-android`, но
-runtime-проверки на устройстве/эмуляторе не было (`adb devices` пуст). Не
-пиши «keystore работает на Android», пока не выполнен set/get round-trip
-после перезапуска приложения.
+**Статус проверки (2026-12-19):** Android E2E run
+[#1623](https://github.com/joker096/nova-dark-mess/actions/runs/50476793655)
+на source HEAD `813a3489` прошёл на GitHub-hosted API 35 x86_64 emulator.
+Startup set/get/remove probe succeeded; сценарий установил PIN, выполнил
+`am force-stop`, холодный запуск, проверил PIN lock, отказ неверного PIN,
+успешную разблокировку и восстановление зашифрованного P2P-контакта. Это
+подтверждает runtime на эмуляторе. Физический Android handset и прямое
+исследование Keystore alias/`<filesDir>/keystore/*.bin` остаются
+непроверенными; не обобщай результат эмулятора на все устройства.
 
 ## 4. Биометрия и WebAuthn — почему переключатель не работал
 

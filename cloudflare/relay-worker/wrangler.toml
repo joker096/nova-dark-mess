@@ -1,0 +1,20 @@
+name = "nova-mess-relay"
+main = "src/index.ts"
+compatibility_date = "2026-12-19"
+workers_dev = true
+
+[[durable_objects.bindings]]
+name = "SIGNAL_HUB"
+class_name = "SignalHub"
+
+[[durable_objects.bindings]]
+name = "ANON_QUEUE_STORE"
+class_name = "AnonQueueStore"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["SignalHub"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["AnonQueueStore"]

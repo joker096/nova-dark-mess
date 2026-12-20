@@ -11,8 +11,9 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts
 
 COPY server.js ./
+COPY server/corsOrigins.js ./server/corsOrigins.js
 COPY src/lib/anon ./src/lib/anon
-COPY landing ./landing
+COPY public/.well-known/assetlinks.json ./public/.well-known/assetlinks.json
 
 RUN mkdir -p receipts /data
 # Mount a persistent volume at /data on hosts that support one (Northflank,

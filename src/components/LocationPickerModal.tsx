@@ -99,7 +99,7 @@ export const LocationPickerModal: React.FC<LocationPickerModalProps> = ({
             onClick={() => setMode('place')}
             className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${
               mode === 'place'
-                ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--fixed-white-100)] shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/30'
+                ? 'bg-[var(--nova-accent-color,#881337)] text-[var(--fixed-white-100)] shadow-md shadow-[var(--nova-accent-color,#881337)]/30'
                 : 'text-[var(--fixed-white-60)] hover:text-[var(--fixed-white-100)]'
             }`}
           >
@@ -126,9 +126,9 @@ export const LocationPickerModal: React.FC<LocationPickerModalProps> = ({
           {/* Stylized Vector Grid Lines */}
           <div className="absolute inset-0 opacity-20 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px]" />
           <svg className="absolute inset-0 w-full h-full opacity-30" xmlns="http://www.w3.org/2000/svg">
-            <line x1="0" y1="40" x2="100%" y2="40" stroke="#38bdf8" strokeWidth="2" strokeDasharray="4 4" />
-            <line x1="0" y1="110" x2="100%" y2="110" stroke="#ff4e18" strokeWidth="3" />
-            <line x1="30%" y1="0" x2="30%" y2="100%" stroke="#38bdf8" strokeWidth="2" strokeDasharray="4 4" />
+            <line x1="0" y1="40" x2="100%" y2="40" stroke="#9f1239" strokeWidth="2" strokeDasharray="4 4" />
+            <line x1="0" y1="110" x2="100%" y2="110" stroke="var(--nova-accent-color)" strokeWidth="3" />
+            <line x1="30%" y1="0" x2="30%" y2="100%" stroke="#9f1239" strokeWidth="2" strokeDasharray="4 4" />
             <line x1="75%" y1="0" x2="75%" y2="100%" stroke="#ffffff" strokeWidth="1.5" />
           </svg>
 
@@ -144,10 +144,10 @@ export const LocationPickerModal: React.FC<LocationPickerModalProps> = ({
               </div>
             ) : (
               <div className="relative flex flex-col items-center animate-bounce">
-                <div className="w-8 h-8 rounded-full bg-[var(--nova-accent-color,#ff4e18)] border-2 border-[var(--fixed-white-100)] flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/60">
+                <div className="w-8 h-8 rounded-full bg-[var(--nova-accent-color,#881337)] border-2 border-[var(--fixed-white-100)] flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color,#881337)]/60">
                   <MapPin className="w-4 h-4 text-[var(--fixed-white-100)]" />
                 </div>
-                <div className="w-2 h-2 rounded-full bg-[var(--nova-accent-color,#ff4e18)] mt-0.5" />
+                <div className="w-2 h-2 rounded-full bg-[var(--nova-accent-color,#881337)] mt-0.5" />
               </div>
             )}
 
@@ -197,7 +197,7 @@ export const LocationPickerModal: React.FC<LocationPickerModalProps> = ({
         ) : (
           <div className="space-y-2">
             {/* Search Input */}
-            <div className="flex items-center gap-2 bg-[#11121a] px-3 py-2 rounded-xl border border-[var(--fixed-white-10)]">
+            <div className="flex items-center gap-2 bg-[var(--nova-surface-raised)] px-3 py-2 rounded-xl border border-[var(--fixed-white-10)]">
               <Search className="w-4 h-4 text-[var(--fixed-white-40)]" />
               <input
                 type="text"
@@ -219,7 +219,7 @@ export const LocationPickerModal: React.FC<LocationPickerModalProps> = ({
                     onClick={() => setSelectedPlace(place)}
                     className={`w-full flex items-center justify-between p-2.5 rounded-xl border transition text-left cursor-pointer ${
                       isSelected
-                        ? 'border-[var(--nova-accent-color,#ff4e18)]/70 bg-[var(--nova-accent-color,#ff4e18)]/15 text-[var(--fixed-white-100)]'
+                        ? 'border-[var(--nova-accent-color,#881337)]/70 bg-[var(--nova-accent-color,#881337)]/15 text-[var(--fixed-white-100)]'
                         : 'border-[var(--fixed-white-5)] bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-10)] text-[var(--fixed-white-80)]'
                     }`}
                   >
@@ -227,7 +227,7 @@ export const LocationPickerModal: React.FC<LocationPickerModalProps> = ({
                       <div
                         className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
                           isSelected
-                            ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--fixed-white-100)]'
+                            ? 'bg-[var(--nova-accent-color,#881337)] text-[var(--fixed-white-100)]'
                             : 'bg-[var(--fixed-white-10)] text-[var(--fixed-white-60)]'
                         }`}
                       >
@@ -238,7 +238,7 @@ export const LocationPickerModal: React.FC<LocationPickerModalProps> = ({
                         <p className="text-[10px] text-[var(--fixed-white-50)] truncate">{place.address}</p>
                       </div>
                     </div>
-                    {isSelected && <Check className="w-4 h-4 text-[var(--nova-accent-color,#ff4e18)] stroke-[3]" />}
+                    {isSelected && <Check className="w-4 h-4 text-[var(--nova-accent-color,#881337)] stroke-[3]" />}
                   </button>
                 );
               })}
@@ -261,7 +261,7 @@ export const LocationPickerModal: React.FC<LocationPickerModalProps> = ({
             className={`flex items-center px-4 py-2 rounded-xl text-xs font-semibold text-[var(--fixed-white-100)] shadow-md transition cursor-pointer active:scale-95 ${
               mode === 'live'
                 ? 'bg-emerald-600 hover:bg-emerald-500'
-                : 'bg-[var(--nova-accent-color,#ff4e18)] hover:brightness-110'
+                : 'bg-[var(--nova-accent-color,#881337)] hover:brightness-110'
             }`}
           >
             <MapPin className="w-4 h-4 mr-1.5" />

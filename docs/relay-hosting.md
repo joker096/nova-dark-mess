@@ -5,7 +5,7 @@
 
 ## Коротко
 
-- В приложении **свой HTTP relay** (`server.js`), а не TURN и не libp2p.
+- В приложении есть два совместимых backend для текстовой очереди: self-hosted Node/Express (`server.js`) и Cloudflare Worker с SQLite Durable Objects. Это не TURN и не libp2p.
 - Сообщения уже шифруются на клиенте; relay хранит только зашифрованные
   пакеты и метаданные очереди.
 - **Cloudflare TURN, Metered Open Relay, ExpressTURN не подходят**: это
@@ -17,8 +17,7 @@
 
 ## Что такое relay в этом проекте
 
-`server.js` — Node/Express-сервер, который принимает зашифрованные пакеты в
-очередь и отдаёт их получателю. Основные endpoint'ы:
+`server.js` — self-hosted Node/Express backend. Дополнительно `cloudflare/relay-worker` реализует те же direct HTTP queue операции на Durable Objects и WebSocket signaling. Оба backend принимают зашифрованные пакеты; Worker хранит queue state и packet blobs в Durable Object storage. Основные HTTP endpoint'ы:
 
 - `POST /api/anon/queues` — создать очередь;
 - `POST /api/anon/enqueue` — положить пакет;
@@ -47,8 +46,7 @@ Relay **не видит содержимое сообщений**: клиент 
 - в контейнере нужен persistent volume для файла базы;
 - нужен **один постоянно работающий процесс** с автоперезапуском.
 
-Это главная причина, почему для relay нужен VPS или контейнер с volume, а не
-Cloudflare Workers/Vercel/Netlify без отдельного хранилища.
+Ограничения одного процесса и persistent volume относятся к Node/Express backend. Cloudflare Worker использует Durable Objects storage и не требует отдельного SQLite volume; он поддерживает direct HTTPS queue и WebSocket signaling, но не proxy-hop или push wake-up.
 
 ## Резервная очередь на втором relay
 
@@ -87,10 +85,11 @@ VITE_ANON_RELAY_FALLBACK_URLS=https://relay-b.example
 
 | Вариант | Подходит | Ограничения |
 |---|---|---|
-| Свой VPS (Hetzner, Oracle, текущий `mess.cvr.name`) | **Да, рекомендуется** | Нужно администрирование, HTTPS и автозапуск |
+| Свой VPS (Hetzner, Oracle, текущий VPS relay) | **Да, рекомендуется** | Нужно администрирование, HTTPS и автозапуск |
 | Oracle Cloud Always Free | Да, для старта | Нужна карта, регион может быть перегружен; одна VM, без масштабирования |
 | Render / Railway / Fly.io free | Только для теста | Сон, лимиты, эфемерный диск, чужие IP в логах |
-| Cloudflare перед своим relay | Как DDoS/HTTPS-прокси | Cloudflare видит IP пользователей; анонимности не добавляет |
+| Cloudflare Workers + Durable Objects | **Да, direct queue + signaling** | Нужны Cloudflare account/token; free tier квотный; не заменяет независимый резервный провайдер |
+| Cloudflare перед Node relay | Как DDoS/HTTPS-прокси | Cloudflare видит IP пользователей; анонимности не добавляет |
 | Cloudflare TURN / Metered / ExpressTURN | **Нет** | Другой протокол (WebRTC), нет очередей сообщений |
 | Публичные libp2p relay | **Нет** | Проект не использует libp2p |
 
@@ -215,17 +214,14 @@ curl -fsS https://relay.example.com/api/health
 ## Чего делать не нужно
 
 - Подключать TURN-провайдера к текстовым сообщениям.
-- Прописывать Cloudflare/Metered в «анонимное» приложение как обязательный
-  relay.
+- Делать Cloudflare TURN/Metered TURN обязательным relay текстовых сообщений: это медиатранспорт, не очередь.
 - Разворачивать relay на serverless/PaaS с засыпанием.
 - Запускать несколько реплик без внешнего хранилища очередей.
 - Обещать, что relay не видит IP, оставаясь в direct-режиме.
 
 ## Следующий шаг
 
-Подготовить пошаговый runbook для выбранной VM: пользователь, Node 22,
-каталог, `.env`, systemd, Caddy, health-check, проверка из приложения. При
-желании — добавить отдельный `.onion`-сервис для Tor.
+Для Cloudflare direct backend см. `cloudflare/relay-worker/README.md`: задать `CLOUDFLARE_ACCOUNT_ID` и `CLOUDFLARE_API_TOKEN`, запустить workflow `Deploy free Cloudflare queue + signaling relay`, затем настроить `VITE_ANON_RELAY_URL` и `VITE_SIGNALING_URL`. Для отказоустойчивости всё равно нужен второй relay у независимого провайдера. Для self-hosted Node backend используйте runbook выше.
 
 До появления второго хоста резервная очередь в коде работает, но в продакшене
 не активируется: второй адрес просто не задан. После деплоя второго relay

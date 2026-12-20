@@ -17,8 +17,8 @@ const VARIANT_CONFIG: Record<string, string> = {
 const PADDING_CONFIG: Record<string, string> = {
   none: '',
   sm: 'p-3',
-  md: 'p-5',
-  lg: 'p-6',
+  md: 'p-4',
+  lg: 'p-5',
 };
 
 const BASE = 'rounded-2xl transition-colors duration-200';

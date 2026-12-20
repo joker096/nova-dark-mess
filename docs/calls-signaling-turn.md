@@ -27,8 +27,9 @@ group calls.
 ## Configure the client
 
 ```env
-# Optional; otherwise derived from VITE_ANON_RELAY_URL
-VITE_SIGNALING_URL="wss://mess.cvr.name/api/signaling"
+# Verified primary and independent Northflank fallback.
+VITE_SIGNALING_URL="wss://130.49.175.224.nip.io/api/signaling"
+VITE_SIGNALING_FALLBACK_URLS="wss://p01--profound-hill--97yk4ph4sg85.code.run/api/signaling"
 
 # Comma-separated TURN URLs, e.g. turn:turn.example.org:3478?transport=udp
 VITE_TURN_URLS="turn:turn.example.org:3478"
@@ -36,7 +37,7 @@ VITE_TURN_USERNAME="nova"
 VITE_TURN_CREDENTIAL="change-me"
 ```
 
-The client env is baked at build time. Rebuild the web client after changing it:
+The client env is baked at build time. Both endpoints passed live two-peer Ed25519 registration and signed offer-forwarding tests. Rebuild the web client after changing it:
 
 ```bash
 npm run build

@@ -9,14 +9,14 @@ Nova Dark Messenger · обновлено 2026-12-16
 
 Перед загрузкой отдельно сравните `versionCode` внутри AAB с максимальным уже загруженным кодом в Play Console. Release script проверяет рост версии относительно package.json, но не может прочитать историю загрузок Play Console.
 
-**Граница проверки и публикации:** PR Android E2E собирает debug APK и проверяет UI в эмуляторе. Это не проверка подписанного release AAB и не проверка публикации в магазине. Автоматический Production-диспетчер Google Play удалён из PR #3: CI и Android E2E сами по себе ничего не публикуют. `android.yml` можно использовать для ручной сборки артефакта; публикацию в Google Play следует включать только отдельным, явно одобренным этапом после проверки package ID, upload key, Play Console и релизных тестов. Не запускайте `channel=release` или workflow с публикацией как часть обычной проверки PR.
+**Граница проверки и публикации:** PR Android E2E собирает debug APK и проверяет UI в эмуляторе. Это не проверка подписанного release AAB и не проверка публикации в магазине. Для публикации в Google Play нужен ручной `workflow_dispatch` в `.github/workflows/android.yml` с `channel=release`, `publishToPlay=true` и `sourceSha`, совпадающим с текущим `main`. Workflow разрешает публикацию только владельцу репозитория и проверяет успешные CI (включая iOS Simulator) и Android E2E на этом точном SHA. Не запускайте release-публикацию как часть обычной проверки PR.
 
 ---
 
 ## Способ 1 — GitHub Actions вручную (без тега, из браузера)
 
 Workflow `.github/workflows/android.yml` принимает `workflow_dispatch` с полями
-`version` и `channel` для ручной сборки артефакта. Ручной запуск сам по себе не публикует приложение.
+`version`, `channel`, `sourceSha` и `publishToPlay`. Оставьте `publishToPlay=false` для сборки артефакта; публикация требует `true` и пройдённых Production gates.
 
 1. Откройте: <https://github.com/joker096/nova-dark-mess/actions/workflows/android.yml>
 2. Кнопка **«Run workflow»** (справа сверху).
@@ -165,7 +165,7 @@ Settings → Secrets and variables → Actions:
 | `ANDROID_KEY_ALIAS` | да | существующий Play alias `messandanger` |
 | `ANDROID_KEY_PASSWORD` | да | пароль ключа |
 | `ANDROID_KEYSTORE_PATH` | нет | только если `.jks` реально существует на runner |
-| `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` | нет сейчас | потребуется только при отдельно одобренном подключении Google Play Developer API |
+| `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` | да (только Play публикация) | service account JSON для Google Play Developer API; значение хранить только в GitHub Actions Secrets |
 
 `ANDROID_KEYSTORE_PATH` из GitHub Secrets не может указывать на файл,
 которого нет на runner. Поэтому основной вариант — base64:
@@ -179,7 +179,7 @@ Settings → Secrets and variables → Actions:
 Вставьте результат в `ANDROID_KEYSTORE_BASE64`. Не коммитьте `.jks`,
 `keystore.properties` и пароли.
 
-Для текущей разработки и Debug E2E эти Secrets и Variables не нужны. Настройку `ANDROID_APPLICATION_ID` и `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` отложите до отдельного этапа публикации. Текущий package ID `com.messanger.e2e` — уже опубликованный пакет Mess&Anger в Google Play. Не меняйте его: смена package ID создаст отдельное приложение и не обновит существующие установки. Debug-сборка использует суффикс `.debug`. Публикация и подключение Google Play Developer API остаются отдельным этапом с явным одобрением.
+Для текущей разработки и Debug E2E эти Secrets и Variables не нужны. Для Play публикации настройте `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`; если `ANDROID_APPLICATION_ID` не задан, workflow использует существующий опубликованный package ID `com.messanger.e2e`. Не меняйте package ID: смена создаст отдельное приложение и не обновит существующие установки. Debug-сборка использует суффикс `.debug`. Значение service account храните только в GitHub Actions Secrets.
 
 Проверить, что AAB подписан ожидаемым ключом:
 

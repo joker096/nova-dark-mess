@@ -1,9 +1,16 @@
 export type AppTheme = 'light' | 'dark' | 'system';
 export type FontSize = 'small' | 'medium' | 'large';
+export type FontScale = number;
 
 export const APP_THEME_KEY = 'nova_app_theme';
 export const ACCENT_COLOR_KEY = 'nova_accent_color';
 export const FONT_SIZE_KEY = 'nova_font_size';
+export const FONT_SCALE_KEY = 'nova_font_scale';
+export const FONT_SCALE_MIN = 85;
+export const FONT_SCALE_MAX = 150;
+export const FONT_SCALE_STEP = 5;
+export const DEFAULT_FONT_SCALE = 100;
+export const SYSTEM_FONT_SCALE_EVENT = 'nova:system-font-scale-change';
 /** Which side the floating action button sits on (one-handed/left-handed use). */
 export const FAB_SIDE_KEY = 'nova_fab_side';
 
@@ -37,35 +44,69 @@ export function saveFabSide(side: FabSide): void {
   }
 }
 
+/**
+ * User-selectable accent presets. CSS owns the complete light/dark palette;
+ * JavaScript only selects the preset so inline styles cannot override it.
+ */
 export const ACCENT_COLORS: Record<'default' | 'sapphire' | 'amethyst' | 'emerald', string> = {
-  default: '#76263f',
-  sapphire: '#668da0',
-  amethyst: '#b77a4b',
-  emerald: '#54836d',
+  default: '#A81B33',
+  sapphire: '#2C5EA8',
+  amethyst: '#7A4BB8',
+  emerald: '#1E825E',
 };
 
-const LIGHT_ACCENT_COLORS: Record<string, string> = {
-  '#76263f': '#682238',
-  '#668da0': '#416e82',
-  '#b77a4b': '#98653f',
-  '#54836d': '#3d6c55',
+const ACCENT_PRESET_BY_COLOR: Record<string, keyof typeof ACCENT_COLORS> = {
+  '#a81b33': 'default',
+  '#93162b': 'default',
+  '#ad1d35': 'default',
+  '#881337': 'default',
+  '#9f1239': 'default',
+  '#b61b45': 'default',
+  '#2c5ea8': 'sapphire',
+  '#234f91': 'sapphire',
+  '#286f98': 'sapphire',
+  '#205b7d': 'sapphire',
+  '#7a4bb8': 'amethyst',
+  '#683ca3': 'amethyst',
+  '#b7794b': 'amethyst',
+  '#925c35': 'amethyst',
+  '#b77a4b': 'amethyst',
+  '#1e825e': 'emerald',
+  '#176e4e': 'emerald',
+  '#4f9472': 'emerald',
+  '#367252': 'emerald',
 };
 
-const DARK_ACCENT_TEXT_COLORS: Record<string, string> = {
-  '#76263f': '#d4b69f',
-  '#668da0': '#a0c5d0',
-  '#b77a4b': '#e0a46b',
-  '#54836d': '#8fbd9e',
-};
-
-// Migrate the retired teal default and old rose presets to the new burgundy
-// brand accent. Other deliberate palette choices remain available.
+// Migrate retired blue, teal and pink defaults to Mess&Anger's obsidian-crimson identity.
+// Named Sapphire, Amethyst and Emerald presets remain available; legacy orange maps to warm Amethyst.
 const LEGACY_ACCENT_COLORS: Record<string, string> = {
+  '#318bb9': ACCENT_COLORS.default,
+  '#205b7d': ACCENT_COLORS.sapphire,
+  '#287da8': ACCENT_COLORS.default,
+  '#3d9ccf': ACCENT_COLORS.default,
   '#326c70': ACCENT_COLORS.default,
+  '#76263f': ACCENT_COLORS.default,
   '#c13d62': ACCENT_COLORS.default,
-  '#f472b6': ACCENT_COLORS.amethyst,
   '#a52e50': ACCENT_COLORS.default,
   '#db2777': ACCENT_COLORS.default,
+  '#c81e45': ACCENT_COLORS.default,
+  '#d98246': ACCENT_COLORS.amethyst,
+  '#a85c2c': ACCENT_COLORS.amethyst,
+  '#c66b34': ACCENT_COLORS.amethyst,
+  '#ff4e18': ACCENT_COLORS.amethyst,
+  '#ff3b00': ACCENT_COLORS.amethyst,
+  '#ff521a': ACCENT_COLORS.amethyst,
+  '#e64a16': ACCENT_COLORS.amethyst,
+  '#668da0': ACCENT_COLORS.sapphire,
+  '#b77a4b': ACCENT_COLORS.amethyst,
+  '#54836d': ACCENT_COLORS.emerald,
+  '#f472b6': ACCENT_COLORS.default,
+  '#881337': ACCENT_COLORS.default,
+  '#9f1239': ACCENT_COLORS.default,
+  '#b61b45': ACCENT_COLORS.default,
+  '#286f98': ACCENT_COLORS.sapphire,
+  '#b7794b': ACCENT_COLORS.amethyst,
+  '#4f9472': ACCENT_COLORS.emerald,
 };
 
 let selectedTheme: AppTheme = 'dark';
@@ -83,6 +124,37 @@ export function isAppTheme(value: unknown): value is AppTheme {
 
 export function isFontSize(value: unknown): value is FontSize {
   return value === 'small' || value === 'medium' || value === 'large';
+}
+
+export function normalizeFontScale(value: unknown): FontScale {
+  // localStorage.getItem returns null for a missing preference. Converting
+  // null or an empty string with Number() yields 0, which would incorrectly
+  // force a fresh install to the minimum scale instead of the 100% default.
+  const parsed = typeof value === 'number'
+    ? value
+    : typeof value === 'string' && value.trim() !== ''
+      ? Number(value)
+      : Number.NaN;
+  if (!Number.isFinite(parsed)) return DEFAULT_FONT_SCALE;
+  const stepped = Math.round(parsed / FONT_SCALE_STEP) * FONT_SCALE_STEP;
+  return Math.min(FONT_SCALE_MAX, Math.max(FONT_SCALE_MIN, stepped));
+}
+
+export function readFontScale(): FontScale {
+  try {
+    return normalizeFontScale(localStorage.getItem(FONT_SCALE_KEY));
+  } catch {
+    return DEFAULT_FONT_SCALE;
+  }
+}
+
+export function saveFontScale(value: number): void {
+  const normalized = normalizeFontScale(value);
+  try {
+    localStorage.setItem(FONT_SCALE_KEY, String(normalized));
+  } catch {
+    void 0;
+  }
 }
 
 export function readAppTheme(): AppTheme {
@@ -111,17 +183,20 @@ export function resolveTheme(theme: AppTheme): 'light' | 'dark' {
     : 'dark';
 }
 
-function setAccentColorVariable(color: string): void {
-  const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-  const key = color.toLowerCase();
-  const normalizedColor = LEGACY_ACCENT_COLORS[key] ?? color;
-  const normalizedKey = normalizedColor.toLowerCase();
-  const resolvedColor = isLight ? LIGHT_ACCENT_COLORS[normalizedKey] ?? normalizedColor : normalizedColor;
-  const textColor = isLight
-    ? LIGHT_ACCENT_COLORS[normalizedKey] ?? normalizedColor
-    : DARK_ACCENT_TEXT_COLORS[normalizedKey] ?? normalizedColor;
-  document.documentElement.style.setProperty('--nova-accent-color', resolvedColor);
-  document.documentElement.style.setProperty('--nova-accent-text', textColor);
+function setAccentColorVariable(color: string): string {
+  const key = color.trim().toLowerCase();
+  const migrated = LEGACY_ACCENT_COLORS[key] ?? key;
+  const preset = ACCENT_PRESET_BY_COLOR[migrated.toLowerCase()] ?? 'default';
+  const root = document.documentElement;
+
+  // data-preset is the sole runtime accent switch. Remove inline overrides
+  // left by older builds so the canonical CSS resolves all light/dark values.
+  root.dataset.preset = preset === 'default' ? 'crimson' : preset;
+  root.style.removeProperty('--nova-accent-color');
+  root.style.removeProperty('--nova-accent-text');
+  root.style.removeProperty('--nova-on-accent');
+
+  return ACCENT_COLORS[preset];
 }
 
 export function applyAppTheme(theme: AppTheme): void {
@@ -138,27 +213,46 @@ export function applyAppTheme(theme: AppTheme): void {
   const body = document.body;
   root.setAttribute('data-theme', effectiveTheme);
   root.style.colorScheme = effectiveTheme;
+  const themeColorMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  themeColorMeta?.setAttribute('content', effectiveTheme === 'light' ? '#F3EEE8' : '#090708');
   body.className =
     'antialiased selection:bg-[var(--nova-accent-color)]/30 selection:text-[var(--fixed-white-100)]';
   body.style.backgroundColor = 'var(--nova-canvas)';
   body.style.color = 'var(--nova-text-primary)';
   try {
-    setAccentColorVariable(
-      localStorage.getItem(ACCENT_COLOR_KEY) ?? ACCENT_COLORS.default,
-    );
+    const savedAccent = localStorage.getItem(ACCENT_COLOR_KEY);
+    const canonicalAccent = setAccentColorVariable(savedAccent || ACCENT_COLORS.default);
+    if (savedAccent !== canonicalAccent) {
+      localStorage.setItem(ACCENT_COLOR_KEY, canonicalAccent);
+    }
   } catch {
     setAccentColorVariable(ACCENT_COLORS.default);
   }
 }
 
-export function applyFontSize(fontSize: FontSize): void {
-  document.documentElement.style.fontSize = FONT_SIZE_PX[fontSize];
+export function readSystemFontScale(): number {
+  const parsed = Number.parseFloat(
+    document.documentElement.style.getPropertyValue('--nova-system-font-scale'),
+  );
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
+}
+
+export function applyFontSize(fontSize: FontSize, fontScale: number = readFontScale()): void {
+  const basePx = Number.parseFloat(FONT_SIZE_PX[fontSize]);
+  const appScale = normalizeFontScale(fontScale) / 100;
+  const systemScale = readSystemFontScale();
+  const effectiveScale = appScale * systemScale;
+  const scaledPx = Number((basePx * effectiveScale).toFixed(2));
+  const root = document.documentElement;
+  root.style.fontSize = `${scaledPx}px`;
+  root.style.setProperty('--nova-font-scale', String(appScale));
+  root.style.setProperty('--nova-effective-font-scale', String(effectiveScale));
 }
 
 export function applyAccentColor(color: string): void {
-  setAccentColorVariable(color);
+  const canonicalAccent = setAccentColorVariable(color);
   try {
-    localStorage.setItem(ACCENT_COLOR_KEY, color);
+    localStorage.setItem(ACCENT_COLOR_KEY, canonicalAccent);
   } catch {
     void 0;
   }

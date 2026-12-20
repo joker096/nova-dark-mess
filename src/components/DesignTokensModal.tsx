@@ -24,42 +24,45 @@ export const DesignTokensModal: React.FC<{ isOpen: boolean; onClose: () => void 
   };
 
   const tokens = [
-    { label: 'Primary Brand Accent', hex: '#ff4e18', role: 'Active tabs, outgoing bubbles, unread count badges, active icon glow' },
-    { label: 'Deep Space Canvas', hex: '#0b0c10', role: 'Main background beneath messages and cards' },
-    { label: 'Surface Card Dark', hex: '#171820', role: 'Chat cards, incoming bubbles, timeline posts, info card' },
-    { label: 'Elevated Glass Dock', hex: '#181921', role: 'Bottom floating dock, floating header pills (with backdrop-blur-xl)' },
-    { label: 'Border Hairline', hex: 'rgba(255, 255, 255, 0.06)', role: 'Subtle translucent borders giving depth without harsh lines' },
-    { label: 'Muted Typography', hex: '#8c919d', role: 'Last seen, timestamps, message snippets, subtitles' },
+    { label: 'Crimson — Default Accent', hex: '#A81B33', role: 'Default brand preset; warm light-theme variant #93162B' },
+    { label: 'Sapphire — User Preset', hex: '#2C5EA8', role: 'Optional blue accent preset; light variant #234F91' },
+    { label: 'Amethyst — User Preset', hex: '#7A4BB8', role: 'Optional violet accent preset; light variant #683CA3' },
+    { label: 'Emerald — User Preset', hex: '#1E825E', role: 'Optional green accent preset; light variant #176E4E' },
+    { label: 'Smoked Obsidian Canvas', hex: '#090708', role: 'Canonical dark application canvas' },
+    { label: 'Warm Ivory Canvas', hex: '#F3EEE8', role: 'Canonical light application canvas' },
+    { label: 'Graphite Surface', hex: '#131012', role: 'Dark cards and elevated content surfaces' },
+    { label: 'Frosted Porcelain Surface', hex: '#FAF7F3', role: 'Light cards, panels and elevated content surfaces' },
+    { label: 'Relay Utility Accent', hex: '#C7923E', role: 'Amber transport/relay state, independent from brand presets' },
   ];
 
   // Specific replacement for joker096/neumorphic-ui/src/styles/messenger.css
   const repoMessengerCssReplacement = `/* ==========================================================================
-   Mess&Anger Dark & Neon Orange Theme Override for joker096/neumorphic-ui
+   Mess&Anger Obsidian Glass & Burgundy Theme Override for joker096/neumorphic-ui
    File: src/styles/messenger.css
    ========================================================================== */
 
 /* 1. Обновите блок переменных в начале src/styles/messenger.css: */
 [data-theme="dark"] {
-  --msg-bg-main: #0b0c10;
-  --msg-bg-secondary: #121319;
-  --msg-bg-panel: rgba(23, 24, 32, 0.94);
-  --msg-bg-panel-hover: rgba(32, 34, 44, 0.95);
-  --msg-bg-input: #181920;
-  --msg-bg-composer: rgba(24, 25, 33, 0.94);
+  --msg-bg-main: #0c0a09;
+  --msg-bg-secondary: #1c1917;
+  --msg-bg-panel: rgba(41, 37, 36, 0.94);
+  --msg-bg-panel-hover: rgba(56, 49, 47, 0.95);
+  --msg-bg-input: #292524;
+  --msg-bg-composer: rgba(41, 37, 36, 0.94);
   --msg-glass-blur: 24px;
   --msg-glass-saturate: 160%;
   --msg-border: rgba(255, 255, 255, 0.07);
   --msg-border-soft: rgba(255, 255, 255, 0.04);
   --msg-border-hover: rgba(255, 255, 255, 0.16);
-  --msg-ring: rgba(255, 78, 24, 0.3);
+  --msg-ring: rgba(136, 19, 55, 0.3);
   --msg-text-primary: #ffffff;
-  --msg-text-secondary: #8c919d;
-  --msg-text-muted: #656975;
-  --msg-accent: #ff4e18;
-  --msg-accent-dark: #ff3b00;
-  --msg-accent-soft: rgba(255, 78, 24, 0.16);
+  --msg-text-secondary: #d6d3d1;
+  --msg-text-muted: #a8a29e;
+  --msg-accent: #881337;
+  --msg-accent-dark: #9f1239;
+  --msg-accent-soft: rgba(136, 19, 55, 0.16);
   --msg-on-accent: #ffffff;
-  --msg-unread: #ff4e18;
+  --msg-unread: #881337;
   --msg-radius-sm: 14px;
   --msg-radius-md: 18px;
   --msg-radius-lg: 24px;
@@ -77,8 +80,8 @@ export const DesignTokensModal: React.FC<{ isOpen: boolean; onClose: () => void 
   padding: 12px 16px;
   font-size: 14.5px;
   line-height: 1.45;
-  color: #e5e7eb;
-  background: #181921;
+  color: #f5f5f4;
+  background: #292524;
   border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 22px 22px 22px 4px;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
@@ -86,11 +89,11 @@ export const DesignTokensModal: React.FC<{ isOpen: boolean; onClose: () => void 
 
 .message.outgoing {
   align-self: flex-end;
-  background: linear-gradient(135deg, #ff521a 0%, #ff3b00 100%);
+  background: linear-gradient(135deg, #b61b45 0%, #9f1239 100%);
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 22px 22px 4px 22px;
   color: #ffffff;
-  box-shadow: 0 6px 20px rgba(255, 78, 24, 0.28);
+  box-shadow: 0 6px 20px rgba(136, 19, 55, 0.28);
 }
 
 .message.outgoing .message-meta {
@@ -119,20 +122,20 @@ export const DesignTokensModal: React.FC<{ isOpen: boolean; onClose: () => void 
 }
 
 [data-theme="dark"] {
-  --bg-primary: #0b0c10;
-  --bg-secondary: #171820;
-  --bg-tertiary: #1f2029;
-  --bg-elevated: #181921;
+  --bg-primary: #0c0a09;
+  --bg-secondary: #1c1917;
+  --bg-tertiary: #292524;
+  --bg-elevated: #292524;
   --text-primary: #ffffff;
-  --text-secondary: #8c919d;
-  --text-tertiary: #6b707d;
+  --text-secondary: #d6d3d1;
+  --text-tertiary: #a8a29e;
   --border-color: rgba(255, 255, 255, 0.06);
-  --accent: #ff4e18;
-  --accent-rgb: 255, 78, 24;
-  --accent-soft: rgba(255, 78, 24, 0.15);
-  --accent2: #ff6b3d;
-  --story-ring-unseen: #ff4e18;
-  --story-ring-seen: #30333d;
+  --accent: #881337;
+  --accent-rgb: 136, 19, 55;
+  --accent-soft: rgba(136, 19, 55, 0.15);
+  --accent2: #f59e0b;
+  --story-ring-unseen: #881337;
+  --story-ring-seen: #57534e;
 }`;
 
   const gitPatchSnippet = `diff --git a/src/styles/tokens.css b/src/styles/tokens.css
@@ -150,10 +153,10 @@ export const DesignTokensModal: React.FC<{ isOpen: boolean; onClose: () => void 
 -  --bg-primary: #1a1a1a;
 -  --bg-secondary: #222222;
 -  --accent: #f97316;
-+  --bg-primary: #0b0c10;
-+  --bg-secondary: #171820;
-+  --bg-elevated: #181921;
-+  --accent: #ff4e18;
++  --bg-primary: #0c0a09;
++  --bg-secondary: #1c1917;
++  --bg-elevated: #292524;
++  --accent: #881337;
    --border-color: rgba(255, 255, 255, 0.06);
  }
 diff --git a/src/styles/messenger.css b/src/styles/messenger.css
@@ -164,9 +167,9 @@ diff --git a/src/styles/messenger.css b/src/styles/messenger.css
 -  --msg-bg-main: #1a1a1a;
 -  --msg-bg-input: rgba(255, 255, 255, 0.08);
 -  --msg-accent: #f97316;
-+  --msg-bg-main: #0b0c10;
-+  --msg-bg-input: #181920;
-+  --msg-accent: #ff4e18;
++  --msg-bg-main: #0c0a09;
++  --msg-bg-input: #292524;
++  --msg-accent: #881337;
    --msg-radius-msg: 22px;
  }`;
 
@@ -177,29 +180,29 @@ diff --git a/src/styles/messenger.css b/src/styles/messenger.css
         role="dialog"
         aria-modal="true"
         aria-label={t('designTokens.subtitle')}
-        className="bg-[#121319] border border-[var(--fixed-white-10)] rounded-3xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl"
+        className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl"
       >
         {/* Header */}
-        <div className="p-5 border-b border-[var(--fixed-white-10)] flex items-center justify-between bg-[#15161f]">
+        <div className="p-5 border-b border-[var(--nova-border-subtle)] flex items-center justify-between bg-[var(--nova-surface)]">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[var(--nova-accent-color)] flex items-center justify-center text-[var(--fixed-white-100)] shadow-lg shadow-[var(--nova-accent-color)]/30">
+            <div className="w-10 h-10 rounded-2xl bg-[var(--nova-accent-color)] flex items-center justify-center text-[var(--nova-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30">
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base md:text-lg font-bold text-[var(--fixed-white-100)] flex items-center gap-2">
+              <h2 className="text-base md:text-lg font-bold text-[var(--nova-text-primary)] flex items-center gap-2">
                 <span>{t('designTokens.subtitle')}</span>
                 <span className="text-[10px] font-mono bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)] px-2 py-0.5 rounded-full border border-[var(--nova-accent-color)]/40">
                   {t('designTokens.readyToApply')}
                 </span>
               </h2>
-              <p className="text-xs text-[#8c919d]">
+              <p className="text-xs text-[var(--nova-text-secondary)]">
                 {t('designTokens.description')}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-10)] text-[var(--fixed-white-60)] hover:text-[var(--fixed-white-100)] flex items-center justify-center text-sm transition"
+            className="w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] flex items-center justify-center text-sm transition"
             aria-label={t('common.close')}
           >
             ✕
@@ -207,13 +210,13 @@ diff --git a/src/styles/messenger.css b/src/styles/messenger.css
         </div>
 
         {/* Tab Switcher */}
-        <ScrollableRow ref={tokensTabRef} wheelScroll={true} gap="2" data-testid="tokens-tabs" className="px-5 pt-3 pb-2 border-b border-[var(--fixed-white-5)] bg-[#14151c]">
+        <ScrollableRow ref={tokensTabRef} wheelScroll={true} gap="2" data-testid="tokens-tabs" className="px-5 pt-3 pb-2 border-b border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]">
           <button
             onClick={() => setActiveTab('repo')}
             className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
               activeTab === 'repo'
-                ? 'bg-[var(--nova-accent-color)] text-[var(--fixed-white-100)] shadow-md shadow-[var(--nova-accent-color)]/25'
-                : 'text-[#8c919d] hover:text-[var(--fixed-white-100)] bg-[var(--fixed-white-5)]'
+                ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] shadow-md shadow-[var(--nova-accent-color)]/25'
+                : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] bg-[var(--nova-overlay-weak)]'
             }`}
           >
             <GitBranch className="w-3.5 h-3.5" />
@@ -224,8 +227,8 @@ diff --git a/src/styles/messenger.css b/src/styles/messenger.css
             onClick={() => setActiveTab('patch')}
             className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
               activeTab === 'patch'
-                ? 'bg-[var(--nova-accent-color)] text-[var(--fixed-white-100)] shadow-md shadow-[var(--nova-accent-color)]/25'
-                : 'text-[#8c919d] hover:text-[var(--fixed-white-100)] bg-[var(--fixed-white-5)]'
+                ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] shadow-md shadow-[var(--nova-accent-color)]/25'
+                : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] bg-[var(--nova-overlay-weak)]'
             }`}
           >
             <Terminal className="w-3.5 h-3.5" />
@@ -236,8 +239,8 @@ diff --git a/src/styles/messenger.css b/src/styles/messenger.css
             onClick={() => setActiveTab('tokens')}
             className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
               activeTab === 'tokens'
-                ? 'bg-[var(--nova-accent-color)] text-[var(--fixed-white-100)] shadow-md shadow-[var(--nova-accent-color)]/25'
-                : 'text-[#8c919d] hover:text-[var(--fixed-white-100)] bg-[var(--fixed-white-5)]'
+                ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] shadow-md shadow-[var(--nova-accent-color)]/25'
+                : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] bg-[var(--nova-overlay-weak)]'
             }`}
           >
             <Palette className="w-3.5 h-3.5" />
@@ -249,12 +252,12 @@ diff --git a/src/styles/messenger.css b/src/styles/messenger.css
         <div className="flex-1 overflow-y-auto p-5 md:p-6 space-y-6">
           {activeTab === 'repo' && (
             <div className="space-y-6">
-              <div className="p-4 bg-[#181922] border border-[var(--fixed-white-10)] rounded-2xl flex items-start gap-3">
+              <div className="p-4 bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-2xl flex items-start gap-3">
                 <div className="w-8 h-8 rounded-xl bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)] flex items-center justify-center shrink-0 mt-0.5">
                   <FileCode2 className="w-4 h-4" />
                 </div>
-                <div className="text-xs text-[#a0a5b2] space-y-1">
-                  <p className="font-semibold text-[var(--fixed-white-100)] text-sm">{t('designTokens.architectureTitle')}</p>
+                <div className="text-xs text-[var(--nova-text-muted)] space-y-1">
+                  <p className="font-semibold text-[var(--nova-text-primary)] text-sm">{t('designTokens.architectureTitle')}</p>
                   <p dangerouslySetInnerHTML={{ __html: sanitizeHtml(t('designTokens.architectureDesc'), { allowTags: true }) }} />
                   <p>{t('designTokens.architectureDesc2')}</p>
                 </div>
@@ -263,19 +266,19 @@ diff --git a/src/styles/messenger.css b/src/styles/messenger.css
               {/* Step 1: src/styles/messenger.css */}
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-xs font-bold text-[var(--fixed-white-100)] uppercase tracking-wider flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-full bg-[var(--nova-accent-color)] text-[var(--fixed-white-100)] text-[11px] flex items-center justify-center">1</span>
+                  <h3 className="text-xs font-bold text-[var(--nova-text-primary)] uppercase tracking-wider flex items-center gap-2">
+                    <span className="w-5 h-5 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-[11px] flex items-center justify-center">1</span>
                     <span>{t('designTokens.step1Title')}</span>
                   </h3>
                   <button
                     onClick={() => copyCode(repoMessengerCssReplacement, 'msg-css')}
-                    className="flex items-center gap-1.5 px-3 py-1 bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-10)] text-xs text-[var(--fixed-white-100)] rounded-lg transition"
+                    className="flex items-center gap-1.5 px-3 py-1 bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-xs text-[var(--nova-text-primary)] rounded-lg transition"
                   >
                     {copiedKey === 'msg-css' ? <Check className="w-3.5 h-3.5 text-green-400" /> : <Copy className="w-3.5 h-3.5" />}
                     <span>{copiedKey === 'msg-css' ? t('designTokens.copied') : t('designTokens.copyCode')}</span>
                   </button>
                 </div>
-                <pre className="bg-[#090a0e] p-4 rounded-2xl border border-[var(--fixed-white-5)] text-[11px] text-[#a0a5b2] overflow-x-auto font-mono">
+                <pre className="bg-[var(--nova-canvas)] p-4 rounded-2xl border border-[var(--nova-border-subtle)] text-[11px] text-[var(--nova-text-muted)] overflow-x-auto font-mono">
                   <code>{repoMessengerCssReplacement}</code>
                 </pre>
               </div>
@@ -283,19 +286,19 @@ diff --git a/src/styles/messenger.css b/src/styles/messenger.css
               {/* Step 2: src/styles/tokens.css */}
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-xs font-bold text-[var(--fixed-white-100)] uppercase tracking-wider flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-full bg-[var(--nova-accent-color)] text-[var(--fixed-white-100)] text-[11px] flex items-center justify-center">2</span>
+                  <h3 className="text-xs font-bold text-[var(--nova-text-primary)] uppercase tracking-wider flex items-center gap-2">
+                    <span className="w-5 h-5 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-[11px] flex items-center justify-center">2</span>
                     <span>{t('designTokens.step2Title')}</span>
                   </h3>
                   <button
                     onClick={() => copyCode(repoTokensReplacement, 'tokens-css')}
-                    className="flex items-center gap-1.5 px-3 py-1 bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-10)] text-xs text-[var(--fixed-white-100)] rounded-lg transition"
+                    className="flex items-center gap-1.5 px-3 py-1 bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-xs text-[var(--nova-text-primary)] rounded-lg transition"
                   >
                     {copiedKey === 'tokens-css' ? <Check className="w-3.5 h-3.5 text-green-400" /> : <Copy className="w-3.5 h-3.5" />}
                     <span>{copiedKey === 'tokens-css' ? t('designTokens.copied') : t('designTokens.copyCode')}</span>
                   </button>
                 </div>
-                <pre className="bg-[#090a0e] p-4 rounded-2xl border border-[var(--fixed-white-5)] text-[11px] text-[#a0a5b2] overflow-x-auto font-mono">
+                <pre className="bg-[var(--nova-canvas)] p-4 rounded-2xl border border-[var(--nova-border-subtle)] text-[11px] text-[var(--nova-text-muted)] overflow-x-auto font-mono">
                   <code>{repoTokensReplacement}</code>
                 </pre>
               </div>
@@ -304,9 +307,9 @@ diff --git a/src/styles/messenger.css b/src/styles/messenger.css
 
           {activeTab === 'patch' && (
             <div className="space-y-4">
-              <div className="text-xs text-[#a0a5b2]">
+              <div className="text-xs text-[var(--nova-text-muted)]">
                 <span dangerouslySetInnerHTML={{ __html: sanitizeHtml(t('designTokens.patchInstruction'), { allowTags: true }) }} />
-                <div className="my-2 p-2.5 bg-[#090a0e] rounded-xl font-mono text-[var(--fixed-white-100)] flex items-center justify-between border border-[var(--fixed-white-10)]">
+                <div className="my-2 p-2.5 bg-[var(--nova-canvas)] rounded-xl font-mono text-[var(--nova-text-primary)] flex items-center justify-between border border-[var(--nova-border-subtle)]">
                   <code>git apply nova.patch</code>
                   <button
                     onClick={() => copyCode('git apply nova.patch', 'cmd')}
@@ -318,16 +321,16 @@ diff --git a/src/styles/messenger.css b/src/styles/messenger.css
               </div>
 
               <div className="flex items-center justify-between mb-1">
-                <span className="text-xs font-bold text-[var(--fixed-white-100)]">{t('designTokens.patchContent')}</span>
+                <span className="text-xs font-bold text-[var(--nova-text-primary)]">{t('designTokens.patchContent')}</span>
                 <button
                   onClick={() => copyCode(gitPatchSnippet, 'patch-file')}
-                  className="flex items-center gap-1.5 px-3 py-1 bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-10)] text-xs text-[var(--fixed-white-100)] rounded-lg transition"
+                  className="flex items-center gap-1.5 px-3 py-1 bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-xs text-[var(--nova-text-primary)] rounded-lg transition"
                 >
                     {copiedKey === 'patch-file' ? <Check className="w-3.5 h-3.5 text-green-400" /> : <Copy className="w-3.5 h-3.5" />}
                     <span>{copiedKey === 'patch-file' ? t('designTokens.copied') : t('designTokens.copyPatch')}</span>
                 </button>
               </div>
-              <pre className="bg-[#090a0e] p-4 rounded-2xl border border-[var(--fixed-white-5)] text-[11px] text-[#a0a5b2] overflow-x-auto font-mono">
+              <pre className="bg-[var(--nova-canvas)] p-4 rounded-2xl border border-[var(--nova-border-subtle)] text-[11px] text-[var(--nova-text-muted)] overflow-x-auto font-mono">
                 <code>{gitPatchSnippet}</code>
               </pre>
             </div>
@@ -337,26 +340,26 @@ diff --git a/src/styles/messenger.css b/src/styles/messenger.css
             <div className="space-y-6">
               {/* Color Palette */}
               <div>
-                <h3 className="text-xs font-bold text-[var(--fixed-white-100)] uppercase tracking-wider mb-3">
+                <h3 className="text-xs font-bold text-[var(--nova-text-primary)] uppercase tracking-wider mb-3">
                   {t('designTokens.tokensTitle')}
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                   {tokens.map((tok, i) => (
                     <div
                       key={i}
-                      className="bg-[#181920] border border-[var(--fixed-white-5)] p-3 rounded-2xl flex flex-col justify-between"
+                      className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] p-3 rounded-2xl flex flex-col justify-between"
                     >
                       <div className="flex items-center gap-3 mb-2">
                         <div
-                          className="w-8 h-8 rounded-xl border border-[var(--fixed-white-10)] shadow-sm shrink-0"
+                          className="w-8 h-8 rounded-xl border border-[var(--nova-border-subtle)] shadow-sm shrink-0"
                           style={{ backgroundColor: tok.hex }}
                         />
                         <div>
-                          <div className="text-xs font-semibold text-[var(--fixed-white-100)]">{tok.label}</div>
+                          <div className="text-xs font-semibold text-[var(--nova-text-primary)]">{tok.label}</div>
                           <div className="text-[11px] font-mono text-[var(--nova-accent-color)]">{tok.hex}</div>
                         </div>
                       </div>
-                      <p className="text-[11px] text-[#787d8a] leading-tight">{tok.role}</p>
+                      <p className="text-[11px] text-[var(--nova-text-muted)] leading-tight">{tok.role}</p>
                     </div>
                   ))}
                 </div>
@@ -366,13 +369,13 @@ diff --git a/src/styles/messenger.css b/src/styles/messenger.css
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-[var(--fixed-white-10)] flex items-center justify-between bg-[#101117]">
-          <span className="text-xs text-[#8c919d]">
+        <div className="p-4 border-t border-[var(--nova-border-subtle)] flex items-center justify-between bg-[var(--nova-surface)]">
+          <span className="text-xs text-[var(--nova-text-secondary)]">
             {t('designTokens.footerNote')}
           </span>
           <button
             onClick={onClose}
-            className="px-5 py-2 rounded-xl bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color, ff5f2e)] text-[var(--fixed-white-100)] font-semibold text-xs transition cursor-pointer"
+            className="px-5 py-2 rounded-xl bg-[var(--nova-accent-color)] hover:bg-[var(--nova-action-color-hover)] text-[var(--nova-on-accent)] font-semibold text-xs transition cursor-pointer"
           >
             {t('common.close')}
           </button>

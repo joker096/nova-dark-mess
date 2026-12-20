@@ -1,5 +1,7 @@
 # Server FTP Setup for `deploy` user
 
+> **Archived.** The server and FTP paths in this historical guide belong to the retired landing host. Do not use these commands for current app or relay deployment.
+
 Run these commands on your server (mess.cvr.name) as root to set up FTP access for the `deploy` user.
 
 ## 1. Create the `deploy` user and set password

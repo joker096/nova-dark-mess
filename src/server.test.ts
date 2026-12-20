@@ -135,6 +135,9 @@ beforeAll(async () => {
   process.env.PAYMENTO_API_URL = 'https://paymento.test';
   process.env.PAYMENTO_VERIFY_URL = 'https://paymento.test/v1/payment/verify';
   process.env.ADMIN_TOKEN = '';
+  // Deliberately omit the public app origin: server/corsOrigins.js must add
+  // the canonical web client independently of operator-provided overrides.
+  process.env.CORS_ORIGINS = 'tauri://localhost,http://tauri.localhost,https://tauri.localhost';
 
   const sqliteModule = (process as NodeJS.Process & {
     getBuiltinModule?: (id: string) => { DatabaseSync?: new (filename: string) => { exec: (sql: string) => void; close: () => void } };
@@ -543,6 +546,15 @@ describe('server: baseline routes', () => {
   });
 });
 
+describe('server: Android Digital Asset Links', () => {
+  it('serves the association resource as JSON rather than an SPA fallback', async () => {
+    const res = await call('GET', '/.well-known/assetlinks.json');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toMatch(/^application\/json\b/i);
+    expect(Array.isArray(res.json)).toBe(true);
+  });
+});
+
 describe('server: CORS allowlist (F3.3)', () => {
   it('reflects an allowed origin on preflight', async () => {
     const res = await call('OPTIONS', '/api/presence', undefined, {
@@ -559,6 +571,18 @@ describe('server: CORS allowlist (F3.3)', () => {
     });
     expect(res.status).toBe(204);
     expect(res.headers.get('access-control-allow-origin')).toBe('http://localhost:3002');
+  });
+
+  it('allows the canonical app origin to preflight an anonymous relay request', async () => {
+    const res = await call('OPTIONS', '/api/anon/queues', undefined, {
+      Origin: 'https://app.130.49.175.224.nip.io',
+      'Access-Control-Request-Method': 'POST',
+      'Access-Control-Request-Headers': 'content-type',
+    });
+    expect(res.status).toBe(204);
+    expect(res.headers.get('access-control-allow-origin')).toBe('https://app.130.49.175.224.nip.io');
+    expect(res.headers.get('access-control-allow-methods')).toContain('POST');
+    expect(res.headers.get('access-control-allow-headers')?.toLowerCase()).toContain('content-type');
   });
 
   it('refuses preflight from an unrelated origin', async () => {

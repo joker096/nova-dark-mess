@@ -70,6 +70,19 @@ describe('NovaComposer', () => {
     expect(screen.getByRole('button', { name: 'Emoji' })).toHaveAttribute('aria-expanded', 'false');
   });
 
+  it('does not send when Enter is used to confirm an IME composition', () => {
+    const onSend = vi.fn();
+    render(<NovaComposer value="draft" onChange={vi.fn()} onSend={onSend} showVoice={false} />);
+    const input = screen.getByRole('textbox');
+
+    fireEvent.keyDown(input, { key: 'Enter', code: 'Enter', isComposing: true, keyCode: 229 });
+    expect(onSend).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(input, { key: 'Enter', code: 'Enter', isComposing: false, keyCode: 13 });
+    expect(onSend).toHaveBeenCalledTimes(1);
+    expect(input).toHaveAttribute('dir', 'auto');
+  });
+
   it('does not expose a send action for an empty draft', () => {
     render(<NovaComposer value="   " onChange={vi.fn()} onSend={vi.fn()} showVoice={false} />);
     expect(screen.queryByRole('button', { name: 'Send' })).toBeNull();

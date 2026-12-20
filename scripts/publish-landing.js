@@ -3,7 +3,7 @@
  * publish-landing.js — Publish the Mess&Anger promo landing.
  *
  * The landing is a fully static site (HTML + CSS + JS + i18n JSON). In
- * production it is served from the site ROOT (https://mess.cvr.name/) by the
+ * production it is served from the currently configured site origin by the
  * `server.js` Express app (which also handles PaymentO IPN + receipts).
  *
  * The full mode stages the landing with the backend into `landing-deploy/`.
@@ -17,9 +17,9 @@
  *
  * Environment (optional):
  *   LANDING_HOST       host to deploy to, e.g. "deploy@1.2.3.4"
- *   LANDING_REMOTE     remote path, default "/var/www/mess.cvr.name"
+ *   LANDING_REMOTE     explicit remote path (required when deploying)
  *   LANDING_SSH_PORT   default 22
- *   Static-only deploy defaults to the local SSH alias "prod".
+ *   Static-only deploy requires an explicit LANDING_HOST.
  */
 
 import fs from 'node:fs';
@@ -42,12 +42,16 @@ const dryRun = args.includes('--dry-run') ||
   process.env.npm_config_dry_run === 'true' ||
   process.env.npm_config_dry_run === '1';
 const deployHost = staticOnly
-  ? (process.env.LANDING_HOST || 'prod')
+  ? (process.env.LANDING_HOST || null)
   : deployFlag
     ? (args[deployAt + 1] || process.env.LANDING_HOST || null)
     : null;
 if (dryRun && !staticOnly) {
   console.error('✗ --dry-run is supported only with --static-only');
+  process.exit(1);
+}
+if (staticOnly && !deployHost) {
+  console.error('✗ --static-only requires LANDING_HOST to be set explicitly.');
   process.exit(1);
 }
 const tempStageRoot = staticOnly
@@ -176,7 +180,12 @@ ok(`Staged ${count} top-level entries`);
 // `package.json` is deliberately not uploaded: production keeps its own
 // manifest (type: module, its own name) and a root-owned node_modules, so
 // shipping the bundle manifest would rename the pm2 app and reinstall deps.
-const remote = (process.env.LANDING_REMOTE || '/var/www/mess.cvr.name').replace(/\/+$/, '');
+const remote = (process.env.LANDING_REMOTE || '').replace(/\/+$/, '');
+const retiredHost = /(^|[.@/])(?:[a-z0-9-]+\.)*mess\.cvr\.name(?=[:/]|$)/i;
+if (deployHost && !remote) fail('Set LANDING_REMOTE explicitly before deploying to a configured host.');
+if (deployHost && (retiredHost.test(deployHost) || retiredHost.test(remote))) {
+  fail('The legacy landing host is retired. Choose an active deployment destination.');
+}
 const sshPort = process.env.LANDING_SSH_PORT || '22';
 const pm2App = process.env.LANDING_PM2_APP || 'mess-api';
 const pm2User = process.env.LANDING_PM2_USER || 'user0';
@@ -220,8 +229,8 @@ if (staticOnly) {
   }
 } else if (!deployFlag) {
   console.log('\nBundle ready. To deploy manually:');
-  console.log(`  scp -r ${q(path.join(OUT, 'landing'))} <user@host>:${remote}/`);
-  console.log(`  scp ${q(path.join(OUT, 'server.js'))} <user@host>:${remote}/`);
+  console.log(`  scp -r ${q(path.join(OUT, 'landing'))} <user@host>:<remote-path>/`);
+  console.log(`  scp ${q(path.join(OUT, 'server.js'))} <user@host>:<remote-path>/`);
   console.log(`  ssh <user@host> "runuser -u ${pm2User} -- pm2 restart ${pm2App} --update-env"`);
   console.log('\nOr run: node scripts/publish-landing.js --deploy <user@host>');
 } else if (!deployHost) {

@@ -76,6 +76,20 @@ describe('privacyMode', () => {
     expect(defaults.presenceTtl).toBe('normal');
   });
 
+  it('drops retired relay hosts from persisted network preferences', () => {
+    localStorage.setItem(PRIVACY_STORAGE_KEY, JSON.stringify({
+      relayEndpoints: [
+        { id: 'old', url: 'https://mess.cvr.name' },
+        { id: 'old-subdomain', url: 'https://relay-b.mess.cvr.name' },
+        { id: 'active', url: 'https://relay.example' },
+      ],
+    }));
+    expect(loadPrivacyPrefs().relayEndpoints).toEqual([
+      { id: 'active', url: 'https://relay.example' },
+      ...DEFAULT_PRIVACY_PREFS.relayEndpoints,
+    ]);
+  });
+
   it('persists and reloads presence prefs', () => {
     savePrivacyPrefs(prefs({ presenceSharing: true, presenceTtl: 'long', presenceHashing: false }));
     const loaded = loadPrivacyPrefs();

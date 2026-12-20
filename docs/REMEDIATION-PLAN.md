@@ -9,7 +9,7 @@
 - [x] `VITE_PUBLIC_APP_URL` переключён с лендинга на приложение: invite-ссылки открывают app.
 - [x] Исправлен `modulePreload`, из-за которого production грузил `/react` и `/ChatScreen` как HTML.
 - [x] Входящие сообщения приходят автоматически без push-токена (fallback-опрос).
-- [x] Deep links принимают и `app.*`, и старый хост `mess.cvr.name`.
+- [x] Deep links используют `nova.app` и актуальный app-host; прежний домен исключён из разрешённых адресов.
 - [x] Полный набор тестов, typecheck и production build зелёные.
 
 ## Приоритет 1 — стабильность и мелкие дефекты
