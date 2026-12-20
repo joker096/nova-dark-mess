@@ -93,6 +93,44 @@ describe('OnboardingWizard', () => {
     expect(wizard.className).not.toContain('bg-[var(--nova-canvas)]');
   });
 
+  it('repaints the active V2 root when the document theme changes', async () => {
+    const html = document.documentElement;
+    const previousTheme = html.getAttribute('data-theme');
+    const previousCanvas = html.style.getPropertyValue('--nova-canvas');
+    const previousText = html.style.getPropertyValue('--nova-text-primary');
+
+    html.style.setProperty('--nova-canvas', '#0c0a09');
+    html.style.setProperty('--nova-text-primary', '#f5f5f4');
+    html.setAttribute('data-theme', 'dark');
+    const { unmount } = render(<OnboardingWizardV2 onDone={() => {}} />);
+    const wizard = screen.getByTestId('onboarding-wizard');
+    const heading = wizard.querySelector('h1');
+
+    try {
+      expect(wizard.style.getPropertyPriority('background-color')).toBe('important');
+      expect(wizard.style.getPropertyValue('background-color')).toBe('#0c0a09');
+      expect(wizard.style.getPropertyPriority('transition')).toBe('important');
+
+      html.style.setProperty('--nova-canvas', '#fafaf9');
+      html.style.setProperty('--nova-text-primary', '#1c1917');
+      html.setAttribute('data-theme', 'light');
+
+      await waitFor(() => {
+        expect(wizard.style.getPropertyValue('background-color')).toBe('#fafaf9');
+        expect(wizard.style.getPropertyValue('color')).toBe('#1c1917');
+        expect(heading?.style.getPropertyValue('color')).toBe('#1c1917');
+      });
+    } finally {
+      unmount();
+      if (previousTheme === null) html.removeAttribute('data-theme');
+      else html.setAttribute('data-theme', previousTheme);
+      if (previousCanvas) html.style.setProperty('--nova-canvas', previousCanvas);
+      else html.style.removeProperty('--nova-canvas');
+      if (previousText) html.style.setProperty('--nova-text-primary', previousText);
+      else html.style.removeProperty('--nova-text-primary');
+    }
+  });
+
 
   beforeEach(() => {
     localStorage.clear();
