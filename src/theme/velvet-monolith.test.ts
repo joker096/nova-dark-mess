@@ -2,12 +2,20 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const css = readFileSync(resolve(process.cwd(), 'src/theme/velvet-monolith.css'), 'utf8');
-const legacyTokens = readFileSync(resolve(process.cwd(), 'src/theme/tokens.css'), 'utf8');
-const main = readFileSync(resolve(process.cwd(), 'src/main.tsx'), 'utf8');
+function normalizeLineEndings(source: string): string {
+  return source.replace(/\r\n?/g, '\n');
+}
 
-const indexCss = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8');
-const vowCompatibilityCss = readFileSync(resolve(process.cwd(), 'src/styles/vow-design-system.css'), 'utf8');
+function readSource(path: string): string {
+  return normalizeLineEndings(readFileSync(resolve(process.cwd(), path), 'utf8'));
+}
+
+const css = readSource('src/theme/velvet-monolith.css');
+const legacyTokens = readSource('src/theme/tokens.css');
+const main = readSource('src/main.tsx');
+
+const indexCss = readSource('src/index.css');
+const vowCompatibilityCss = readSource('src/styles/vow-design-system.css');
 
 function getRuleValue(selector: string, property: string): string {
   const selectorIndex = css.indexOf(selector);
@@ -78,6 +86,11 @@ const presetRules = [
 ] as const;
 
 describe('Velvet Monolith canonical design tokens', () => {
+  it('normalizes Windows and legacy line endings before structural CSS assertions', () => {
+    expect(normalizeLineEndings('one\\r\\ntwo\\rthree\\n')).toBe('one\\ntwo\\nthree\\n');
+    expect(css).not.toContain('\\r');
+    expect(indexCss).not.toContain('\\r');
+  });
   it('defines warm dark and light surfaces without external font dependencies', () => {
     expect(css).toContain('--nova-font-sans: -apple-system');
     expect(css).toContain('--nova-bg: #090708');
@@ -257,7 +270,7 @@ describe('Velvet Monolith geometry and density', () => {
   });
 
   it('keeps compatibility layer surfaces and controls on the compact radius scale', () => {
-    const compatibilityCss = readFileSync(resolve(process.cwd(), 'src/styles/vow-design-system.css'), 'utf8');
+    const compatibilityCss = readSource('src/styles/vow-design-system.css');
     expect(compatibilityCss).toContain('--vow-card-radius: var(--nova-radius-lg);');
     expect(compatibilityCss).toContain('--vow-control-radius: var(--nova-radius-sm);');
     expect(compatibilityCss).toContain('border-radius: var(--vow-card-radius);');
@@ -271,7 +284,7 @@ describe('Velvet Monolith geometry and density', () => {
   });
 
   it('uses semantic theme tokens for the language selector in both themes', () => {
-    const languageSwitcher = readFileSync(resolve(process.cwd(), 'src/components/LanguageSwitcher.tsx'), 'utf8');
+    const languageSwitcher = readSource('src/components/LanguageSwitcher.tsx');
     expect(languageSwitcher).toContain('var(--nova-field-bg)');
     expect(languageSwitcher).toContain('var(--nova-surface)');
     expect(languageSwitcher).not.toContain('bg-[#14151d]');
