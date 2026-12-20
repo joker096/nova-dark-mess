@@ -288,6 +288,22 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
     }))
     .sort((a, b) => a.label.localeCompare(b.label, language)), [language]);
 
+  // Desktop and mobile layouts keep separate screen trees mounted. When a
+  // previously hidden tree becomes active (for example after rotation), read
+  // the latest per-account choice instead of reusing its stale component state.
+  useEffect(() => {
+    if (!active) return;
+    try {
+      const stored = localStorage.getItem(regionStorageKey);
+      setManualRegionState({
+        key: regionStorageKey,
+        value: isMovieRegionCode(stored) ? stored : null,
+      });
+    } catch {
+      // Preserve this instance's in-memory choice when storage is unavailable.
+    }
+  }, [active, regionStorageKey]);
+
   useEffect(() => {
     setDetectedRegion(null);
   }, [regionStorageKey]);
