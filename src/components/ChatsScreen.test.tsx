@@ -166,7 +166,8 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     const header = screen.getByTestId('chats-screen').querySelector('header');
     expect(header).toBeTruthy();
     const buttons = header?.querySelectorAll('button');
-    expect(buttons?.length).toBe(1); // Only new chat button
+    expect(buttons?.length).toBe(2); // Help and new-chat actions only
+    expect(screen.getByTestId('chats-help-button')).toBeTruthy();
     expect(screen.getByTestId('chats-new-chat-button')).toBeTruthy();
     expect(screen.queryByTestId('open-premium')).toBeNull();
     expect(screen.queryByRole('button', { name: 'common.contacts' })).toBeNull();
