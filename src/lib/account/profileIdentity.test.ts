@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { matchesOwnProfileId } from './profileIdentity';
+import { isLocalSessionOnline, matchesOwnProfileId } from './profileIdentity';
 
 describe('matchesOwnProfileId', () => {
   it('recognizes the active multi-account profile id', () => {
