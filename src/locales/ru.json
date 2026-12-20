@@ -1573,5 +1573,8 @@
     "resetPin": "Сбросить PIN",
     "resetAccountWarning": "Это удалит все локальные данные на устройстве. Введите DELETE для подтверждения.",
     "typeDeleteToConfirm": "Введите DELETE для подтверждения"
+  },
+  "movies": {
+    "title": "Кино"
   }
 }
