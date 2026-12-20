@@ -10,6 +10,13 @@ import {
 import { DeviceLinkManager, encodeDeviceLinkOffer } from '../p2p/deviceLinking';
 
 describe('parseDeepLink', () => {
+  it('builds direct contact invite links from the parsed target', () => {
+    const fingerprint = 'nova_pk_0123456789abcdef';
+    const link = buildDeepLink({ type: 'direct-invite', fingerprint });
+    expect(link).toBe(`nova://invite?fp=${fingerprint}`);
+    expect(parseDeepLink(link)).toEqual({ type: 'direct-invite', fingerprint });
+  });
+
   it('parses direct contact invites from app and universal links', () => {
     const fingerprint = 'nova_pk_0123456789abcdef';
     expect(parseDeepLink(`nova://invite?fp=${fingerprint}`)).toEqual({ type: 'direct-invite', fingerprint });

@@ -164,6 +164,9 @@ export function parseDeepLink(input: string): DeepLinkTarget | null {
 /** Builds a shareable deep link for a chat, channel, post or profile. */
 export function buildDeepLink(target: DeepLinkTarget): string {
   if (target.type === 'device-link') return target.url;
+  if (target.type === 'direct-invite') {
+    return `nova://invite?fp=${encodeURIComponent(target.fingerprint)}`;
+  }
   if (target.type === 'contact-invite') {
     return `${DEEP_LINK_SCHEME}://contact/${encodeURIComponent(target.code)}`;
   }
