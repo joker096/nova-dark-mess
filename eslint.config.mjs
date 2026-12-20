@@ -49,6 +49,16 @@ export default [
     },
   },
   {
+    // Server modules and HTTP tests execute in Node, including built-in fetch,
+    // AbortSignal and process. Keep these globals out of browser bundles.
+    files: ['server/**/*.js'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'module',
+      globals: { ...globals.node },
+    },
+  },
+  {
     files: ['**/*.{test.ts,test.tsx}'],
     rules: {
       '@typescript-eslint/no-explicit-any': 'off',
