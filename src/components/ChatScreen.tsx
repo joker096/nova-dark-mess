@@ -4117,7 +4117,7 @@ const longPressTimerRef = useRef<number | null>(null);
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-sm bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-border-subtle)] rounded-t-2xl sm:rounded-2xl p-4 shadow-2xl shadow-black/70 animate-in fade-in slide-in-from-bottom-2 duration-200"
+            className="relative w-full max-w-sm bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-border-subtle)] rounded-t-2xl sm:rounded-xl p-4 shadow-2xl shadow-black/70 animate-in fade-in slide-in-from-bottom-2 duration-200"
           >
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
@@ -4255,7 +4255,7 @@ const longPressTimerRef = useRef<number | null>(null);
 
       {isPinnedCarouselOpen && (
         <div className="px-3 -mt-1 mb-2 shrink-0 relative z-30 animate-in slide-in-from-top-2 fade-in duration-200">
-          <div className="bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-border-subtle)] rounded-2xl p-2.5 shadow-2xl shadow-black/70">
+          <div className="bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-border-subtle)] rounded-xl p-2.5 shadow-2xl shadow-black/70">
             {/* Header row of carousel */}
             <div className="flex items-center justify-between pb-1.5 border-b border-[var(--nova-border-subtle)] px-1">
               <div className="flex items-center gap-1.5">
@@ -4467,7 +4467,7 @@ const longPressTimerRef = useRef<number | null>(null);
             data-testid="chat-empty-state"
             className="flex flex-1 flex-col items-center justify-center gap-3 px-8 py-10 text-center"
           >
-            <div className="flex h-16 w-16 items-center justify-center rounded-3xl border border-[var(--nova-accent-color,#881337)]/20 bg-[var(--nova-accent-color,#881337)]/10 shadow-sm">
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[var(--nova-accent-color,#881337)]/20 bg-[var(--nova-accent-color,#881337)]/10 shadow-sm">
               <MessageCircle className="h-7 w-7 text-[var(--nova-accent-color,#881337)]" />
             </div>
             <div className="max-w-[260px] space-y-1.5">
@@ -4909,7 +4909,7 @@ const longPressTimerRef = useRef<number | null>(null);
                         {msg.replyTo && <MessageReplyPreview reply={msg.replyTo} variant="outgoing-with-icon" onJump={handleJumpToMessage} title={t("chat.replyingTo")} />}
                         <MessageMedia messageId={msg.id} urls={msg.images} onOpen={(urls, index) => setMediaLightbox({ urls: [...urls], index })} />
                         {msg.document && (
-                          <div className="flex items-center gap-3 p-3 bg-black/25 rounded-2xl border border-[var(--nova-border-subtle)] mb-2">
+                          <div className="flex items-center gap-3 p-3 bg-black/25 rounded-xl border border-[var(--nova-border-subtle)] mb-2">
                             <div className="w-10 h-10 rounded-xl bg-[var(--nova-overlay-medium)] flex items-center justify-center shrink-0">
                               <FileText className="w-5 h-5 text-[var(--nova-text-primary)]" />
                             </div>
@@ -5090,7 +5090,7 @@ const longPressTimerRef = useRef<number | null>(null);
                       )}
 
                       {msg.document && (
-                        <div className="flex items-center gap-3 p-3 bg-[var(--nova-overlay-weak)] rounded-2xl border border-[var(--nova-border-subtle)] mb-2">
+                        <div className="flex items-center gap-3 p-3 bg-[var(--nova-overlay-weak)] rounded-xl border border-[var(--nova-border-subtle)] mb-2">
                           <div className="w-10 h-10 rounded-xl bg-[var(--nova-overlay-medium)] flex items-center justify-center shrink-0">
                             <FileText className="w-5 h-5 text-[var(--nova-accent-color,#881337)]" />
                           </div>
@@ -5202,7 +5202,7 @@ const longPressTimerRef = useRef<number | null>(null);
 
         {isTyping && (
           <div className="flex items-start animate-in fade-in duration-200">
-            <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-accent-color,#881337)]/25 rounded-2xl px-4 py-2.5 flex items-center gap-2.5 shadow-md shadow-black/50">
+            <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-accent-color,#881337)]/25 rounded-xl px-4 py-2.5 flex items-center gap-2.5 shadow-md shadow-black/50">
               {typingActivity === 'recording' ? (
                 <>
                   <Mic className="w-3.5 h-3.5 text-[var(--nova-accent-color,#881337)] animate-pulse" />
@@ -5255,7 +5255,7 @@ const longPressTimerRef = useRef<number | null>(null);
 
       {/* FLOATING IN-CHAT SEARCH MATCH NAVIGATOR */}
       {isSearchOpen && searchQuery.trim() && matchingMessages.length > 0 && (
-        <div data-testid="chat-search-result-navigator" className="mx-4 mb-2 z-20 flex shrink-0 flex-col items-stretch gap-2 rounded-2xl border border-[var(--nova-accent-color,#881337)]/40 bg-[var(--nova-surface)]/95 px-3 py-2 shadow-2xl shadow-black/80 backdrop-blur-xl animate-in fade-in slide-in-from-bottom-2 sm:flex-row sm:items-center sm:justify-between">
+        <div data-testid="chat-search-result-navigator" className="mx-4 mb-2 z-20 flex shrink-0 flex-col items-stretch gap-2 rounded-xl border border-[var(--nova-accent-color,#881337)]/40 bg-[var(--nova-surface)]/95 px-3 py-2 shadow-2xl shadow-black/80 backdrop-blur-xl animate-in fade-in slide-in-from-bottom-2 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-2">
             <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color,#881337)]/20 text-[var(--nova-accent-color,#881337)]">
               <Search className="h-3.5 w-3.5" />
@@ -5459,7 +5459,7 @@ const longPressTimerRef = useRef<number | null>(null);
         
         {/* STAGED ATTACHMENT PREVIEW CHIP */}
         {stagedAttachment && (
-          <div className="flex items-center justify-between gap-2.5 p-2 bg-[var(--nova-surface-raised)]/95 backdrop-blur-xl border border-[var(--nova-accent-color,#881337)]/40 rounded-2xl shadow-xl animate-in slide-in-from-bottom-2 duration-150">
+          <div className="flex items-center justify-between gap-2.5 p-2 bg-[var(--nova-surface-raised)]/95 backdrop-blur-xl border border-[var(--nova-accent-color,#881337)]/40 rounded-xl shadow-xl animate-in slide-in-from-bottom-2 duration-150">
             {stagedAttachment.images && stagedAttachment.images.length > 0 && (
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="flex items-center -space-x-2.5 overflow-hidden py-0.5 pl-1 shrink-0">
@@ -5764,7 +5764,7 @@ const longPressTimerRef = useRef<number | null>(null);
                 bottom: sendOptionsPosition?.bottom,
                 left: sendOptionsPosition?.left ?? 8,
               }}
-              className="fixed z-[75] w-64 overflow-hidden rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)]/98 shadow-2xl shadow-black/80 backdrop-blur-xl animate-in fade-in slide-in-from-bottom-1 duration-150"
+              className="fixed z-[75] w-64 overflow-hidden rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)]/98 shadow-2xl shadow-black/80 backdrop-blur-xl animate-in fade-in slide-in-from-bottom-1 duration-150"
             >
               <div className="border-b border-[var(--nova-border-subtle)] px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-[var(--nova-text-muted)]">
                 {t('chat.sendOptions.title')}
@@ -5886,7 +5886,7 @@ const longPressTimerRef = useRef<number | null>(null);
               role="status"
               aria-live="polite"
               data-testid="file-transfer-progress"
-              className="fixed bottom-28 left-1/2 -translate-x-1/2 z-40 w-[min(92vw,360px)] rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)]/97 backdrop-blur-xl px-3 py-2.5 shadow-2xl shadow-black/60"
+              className="fixed bottom-28 left-1/2 -translate-x-1/2 z-40 w-[min(92vw,360px)] rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)]/97 backdrop-blur-xl px-3 py-2.5 shadow-2xl shadow-black/60"
             >
               <div className="flex items-center justify-between gap-2 text-[12px] text-[var(--nova-text-primary)]">
                 <span className="truncate">{fileTransfer.fileName}</span>
@@ -5953,7 +5953,7 @@ const longPressTimerRef = useRef<number | null>(null);
             aria-modal="true"
             aria-labelledby="chat-report-bot-title"
             tabIndex={-1}
-            className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden"
+            className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-2xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden"
           >
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
               <h3 id="chat-report-bot-title" className="font-bold text-sm text-[var(--nova-text-primary)]">{t('chat.reportBot', { defaultValue: 'Report bot' })}</h3>
@@ -6011,7 +6011,7 @@ const longPressTimerRef = useRef<number | null>(null);
             aria-modal="true"
             aria-labelledby="chat-block-bot-title"
             tabIndex={-1}
-            className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden"
+            className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-2xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden"
           >
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
               <h3 id="chat-block-bot-title" className="font-bold text-sm text-[var(--nova-text-primary)]">{t('chat.blockBot', { defaultValue: 'Block bot' })}</h3>
@@ -6069,7 +6069,7 @@ const longPressTimerRef = useRef<number | null>(null);
             aria-modal="true"
             aria-labelledby="chat-incoming-call-title"
             tabIndex={-1}
-            className="w-full max-w-sm rounded-3xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] p-6 text-center shadow-2xl"
+            className="w-full max-w-sm rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] p-6 text-center shadow-2xl"
           >
             <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[var(--nova-accent-color,#881337)]/15 text-[var(--nova-accent-color,#881337)]">
               {incomingCall.mode === 'video' ? <Video className="h-7 w-7" /> : <Phone className="h-7 w-7" />}
@@ -6185,7 +6185,7 @@ const longPressTimerRef = useRef<number | null>(null);
             aria-modal="true"
             aria-labelledby="chat-forward-title"
             tabIndex={-1}
-            className="w-full max-w-sm mx-4 bg-[var(--nova-surface)]/98 border border-[var(--nova-border-color)] rounded-3xl shadow-2xl shadow-black/80 overflow-hidden animate-in zoom-in-95 fade-in duration-200"
+            className="w-full max-w-sm mx-4 bg-[var(--nova-surface)]/98 border border-[var(--nova-border-color)] rounded-2xl shadow-2xl shadow-black/80 overflow-hidden animate-in zoom-in-95 fade-in duration-200"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="p-4 border-b border-[var(--nova-border-subtle)] flex items-center justify-between">
@@ -6231,7 +6231,7 @@ const longPressTimerRef = useRef<number | null>(null);
           aria-label="Thread"
           className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-6 animate-in fade-in"
         >
-          <div className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-3xl p-5 max-w-md w-full shadow-2xl space-y-3 max-h-[70vh] max-h-[calc(100dvh-3rem)] min-h-0 overflow-y-auto overscroll-contain">
+          <div className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-2xl p-5 max-w-md w-full shadow-2xl space-y-3 max-h-[70vh] max-h-[calc(100dvh-3rem)] min-h-0 overflow-y-auto overscroll-contain">
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">Thread</h3>
               <button
@@ -6261,7 +6261,7 @@ const longPressTimerRef = useRef<number | null>(null);
               role="menu"
               aria-label={t('chat.chatActions')}
               style={{ top: moreMenuPosition?.top ?? 8, left: moreMenuPosition?.left ?? 8 }}
-              className="fixed z-50 max-h-[calc(100dvh-1rem)] w-64 overflow-y-auto rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)]/[0.98] shadow-[var(--shadow-2)] backdrop-blur-xl animate-in fade-in slide-in-from-top-1 duration-150"
+              className="fixed z-50 max-h-[calc(100dvh-1rem)] w-64 overflow-y-auto rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)]/[0.98] shadow-[var(--shadow-2)] backdrop-blur-xl animate-in fade-in slide-in-from-top-1 duration-150"
             >
               <div className="px-3 py-2 border-b border-[var(--border-strong)] text-[11px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
                 {t('chat.chatActions')}
