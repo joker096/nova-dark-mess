@@ -2248,37 +2248,8 @@ html[data-theme='light'] .nova-modal-surface {
    per-theme paint rules here: they can pin the wizard to the previous theme
    during WebView theme transitions. */
 
-/* The wizard is mounted above the app shell. Bind its semantic tokens directly
-   to the document theme so an app-shell theme-preservation scope cannot leave
-   this full-screen surface in the previous palette during a live theme switch. */
-@layer theme {
-html[data-theme='light'] body .nova-onboarding-wizard {
-  --nova-canvas: #fafaf9;
-  --nova-surface: #ffffff;
-  --nova-surface-raised: #f5f5f4;
-  --nova-text-primary: #1c1917;
-  --nova-text-secondary: #57534e;
-  --nova-text-muted: #78716c;
-  --nova-field-bg: rgb(255 255 255 / 92%);
-  --nova-field-border: rgb(41 37 36 / 14%);
-  --nova-field-border-focus: rgb(159 18 57 / 58%);
-  --nova-field-placeholder: #78716c;
-  --nova-field-focus-ring: rgb(159 18 57 / 14%);
-}
-html[data-theme='dark'] body .nova-onboarding-wizard {
-  --nova-canvas: #0c0a09;
-  --nova-surface: #1c1917;
-  --nova-surface-raised: #292524;
-  --nova-text-primary: #f5f5f4;
-  --nova-text-secondary: #d6d3d1;
-  --nova-text-muted: #a8a29e;
-  --nova-field-bg: rgb(41 37 36 / 90%);
-  --nova-field-border: rgb(255 255 255 / 10%);
-  --nova-field-border-focus: rgb(190 18 60 / 64%);
-  --nova-field-placeholder: #a8a29e;
-  --nova-field-focus-ring: rgb(159 18 57 / 18%);
-}
-}
+/* Onboarding inherits the canonical theme tokens from the document root.
+   A component-local palette would drift from the rest of the application. */
 
 .nova-onboarding-wizard :is(input:not([type='checkbox']):not([type='radio']), textarea, select) {
   background-color: var(--nova-field-bg) !important;
@@ -2454,22 +2425,22 @@ html[data-theme='dark'] body .nova-onboarding-wizard {
    legacy background utilities may otherwise keep a dark paint on the root. */
 @layer onboarding-important {
   html[data-theme='light'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard {
-    background: #fafaf9 !important;
-    background-color: #fafaf9 !important;
-    color: #1c1917 !important;
+    background: var(--nova-canvas) !important;
+    background-color: var(--nova-canvas) !important;
+    color: var(--nova-text-primary) !important;
     color-scheme: light;
   }
   html[data-theme='dark'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard {
-    background: #0c0a09 !important;
-    background-color: #0c0a09 !important;
-    color: #f5f5f4 !important;
+    background: var(--nova-canvas) !important;
+    background-color: var(--nova-canvas) !important;
+    color: var(--nova-text-primary) !important;
     color-scheme: dark;
   }
   html[data-theme='light'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard :is(h1, h2, h3) {
-    color: #1c1917 !important;
+    color: var(--nova-text-primary) !important;
   }
   html[data-theme='dark'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard :is(h1, h2, h3) {
-    color: #f5f5f4 !important;
+    color: var(--nova-text-primary) !important;
   }
 }
 
