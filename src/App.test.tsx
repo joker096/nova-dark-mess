@@ -221,7 +221,8 @@ describe('App - desktop navigation rail', () => {
     render(<App />);
     fireEvent.click(await screen.findByTestId('desktop-open-movies'));
     expect((await screen.findAllByTestId('movies-catalog-screen')).length).toBeGreaterThan(0);
-    fireEvent.click(screen.getAllByRole('button', { name: 'common.back' }).at(-1)!);
+    const backButtons = screen.getAllByRole('button', { name: 'common.back' });
+    fireEvent.click(backButtons[0]);
     expect(screen.queryByTestId('movies-catalog-screen')).toBeNull();
   });
 
