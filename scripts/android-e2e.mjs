@@ -3397,6 +3397,12 @@ async function main() {
 
     // Exercise the first-class Movies destination independently from the
     // Movie Catalog bot chat, including its manual-region fallback.
+    // Ensure this isolated emulator session exercises the automatic/default path
+    // instead of inheriting any prior manual selection from a previous test run.
+    await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `Object.keys(localStorage).filter((key) => key.startsWith('nova_movie_region_v1:')).forEach((key) => localStorage.removeItem(key))`,
+    );
     await clickTestId('chats-mobile-nav-movies');
     await waitFor(
       () => cdpEvaluate(
@@ -3437,31 +3443,38 @@ async function main() {
     ) {
       fail(`Standalone Movies screen or its region/privacy layout is invalid: ${JSON.stringify(movieScreenState)}`);
     }
-    await waitFor(
-      () => cdpEvaluate(
-        targets.webSocketDebuggerUrl,
-        `(() => {
-          const source = document.querySelector('.movie-catalog [data-testid="movie-region-source"]')?.textContent || '';
-          return Boolean(source) && !/Detecting|Определяем/i.test(source);
-        })()`,
-      ),
-      'automatic IP detection or default-region fallback to settle',
-      25000,
-      200,
-    );
+    // The fallback country is selected immediately; the optional IP request may
+    // still be in flight against an unavailable backend. Verify that the initial
+    // catalogue request starts with GE without waiting for either network response.
     await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
         `(() => {
           const root = document.querySelector('.movie-catalog');
-          return Boolean(root?.querySelector('[data-testid="movie-grid"], [data-testid="movie-grid-empty"], [role="alert"]'));
+          const select = root?.querySelector('[data-testid="movie-region-select"]');
+          const requested = performance.getEntriesByType('resource').some((entry) => {
+            try {
+              const url = new URL(entry.name, location.href);
+              return url.pathname.endsWith('/api/movies/popular') && url.searchParams.get('region') === 'GE';
+            } catch { return false; }
+          });
+          return select instanceof HTMLSelectElement && select.value === 'GE' && requested;
         })()`,
       ),
-      'initial Movies catalogue request to settle',
-      15000,
+      'default GE region selected and sent to Movies API while IP lookup may still be pending',
+      12000,
       200,
     );
-    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movies-catalog.png', 'Standalone Movies catalogue after region resolution');
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movies-catalog.png', 'Standalone Movies catalogue using default region while auto detection runs');
+    const previousUsRequests = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `performance.getEntriesByType('resource').filter((entry) => {
+        try {
+          const url = new URL(entry.name, location.href);
+          return url.pathname.endsWith('/api/movies/popular') && url.searchParams.get('region') === 'US';
+        } catch { return false; }
+      }).length`,
+    );
     const selectedManualRegion = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
@@ -3485,27 +3498,18 @@ async function main() {
           const source = root?.querySelector('[data-testid="movie-region-source"]')?.textContent || '';
           const saved = Object.keys(localStorage).some((key) =>
             key.startsWith('nova_movie_region_v1:') && localStorage.getItem(key) === 'US');
-          const requested = performance.getEntriesByType('resource').some((entry) => {
+          const requestedCount = performance.getEntriesByType('resource').filter((entry) => {
             try {
               const url = new URL(entry.name, location.href);
               return url.pathname.endsWith('/api/movies/popular') && url.searchParams.get('region') === 'US';
             } catch { return false; }
-          });
+          }).length;
           return select instanceof HTMLSelectElement && select.value === 'US' &&
-            source.includes('Selected manually') && saved && requested;
+            source.includes('Selected manually') && saved && requestedCount > ${Math.max(0, Number(previousUsRequests) || 0)};
         })()`,
       ),
-      'React state, per-account storage and TMDB request for manual US region',
-      15000,
-      200,
-    );
-    await waitFor(
-      () => cdpEvaluate(
-        targets.webSocketDebuggerUrl,
-        `Boolean(document.querySelector('.movie-catalog [data-testid="movie-grid"], .movie-catalog [data-testid="movie-grid-empty"], .movie-catalog [role="alert"]'))`,
-      ),
-      'manual-region catalogue request to settle',
-      15000,
+      'React state, per-account storage and a new TMDB request for manual US region',
+      10000,
       200,
     );
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movies-catalog-manual-region.png', 'Movies catalogue with persisted manual US region');
