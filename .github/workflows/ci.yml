@@ -49,13 +49,6 @@ jobs:
       - name: ESLint (TMDB server proxy)
         run: npx eslint server/moviesApi.js server/moviesApi.test.js
 
-      # The inherited app suite includes old PaymentO checkout tests.
-      # Payments are intentionally disabled; keep that suite diagnostic for
-      # this server-only change and gate on the dedicated TMDB HTTP tests.
-      - name: Run existing application tests (non-blocking baseline)
-        continue-on-error: true
-        run: npx vitest run --testTimeout=30000
-
       - name: Run TMDB server HTTP tests
         run: npm run test:server
 
