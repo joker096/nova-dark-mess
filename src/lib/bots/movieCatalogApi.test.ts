@@ -77,6 +77,20 @@ describe('host-side Movie Catalog API client', () => {
     expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
 
+  it('requests only the server-detected country code', async () => {
+    const fetchImpl = vi.fn(async (input) => {
+      expect(String(input)).toBe('https://api.example/api/movies/region');
+      return jsonResponse({
+        ok: true,
+        data: { countryCode: 'GE', source: 'ip' },
+      });
+    });
+    const api = createMovieCatalogApi(fetchImpl as unknown as typeof fetch, ['https://api.example']);
+
+    await expect(api.detectRegion()).resolves.toEqual({ countryCode: 'GE', source: 'ip' });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
   it('uses the configured region for provider lookups', async () => {
     const fetchImpl = vi.fn(async (input) => {
       expect(String(input)).toBe('https://api.example/api/movies/550/providers?region=GE');
