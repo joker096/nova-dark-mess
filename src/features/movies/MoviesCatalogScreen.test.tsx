@@ -14,8 +14,10 @@ vi.mock('../../context/LanguageContext', () => ({
   }),
 }));
 
+const accountState = vi.hoisted(() => ({ id: 'movie-test-user' }));
+
 vi.mock('../../hooks/useAccount', () => ({
-  useAccount: () => ({ account: { id: 'movie-test-user' } }),
+  useAccount: () => ({ account: { id: accountState.id } }),
 }));
 
 const matrix: TmdbMovie = {
@@ -62,7 +64,9 @@ const createApi = () => ({
 describe('MoviesCatalogScreen', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    accountState.id = 'movie-test-user';
     localStorage.removeItem('nova_movie_region_v1:movie-test-user');
+    localStorage.removeItem('nova_movie_region_v1:movie-test-account-b');
   });
 
   it('loads the TMDB popular catalogue for the configured region', async () => {
@@ -129,17 +133,45 @@ describe('MoviesCatalogScreen', () => {
     expect(api.detectRegion).toHaveBeenCalledTimes(2);
   });
 
-  it('offers manual country selection when automatic detection is unavailable', async () => {
+  it('keeps the catalogue available with the default region when automatic detection is unavailable', async () => {
     const api = createApi();
     api.detectRegion.mockRejectedValueOnce(new Error('geolocation provider unavailable'));
     render(<MoviesCatalogScreen onBack={vi.fn()} api={api as unknown as MovieCatalogApi} />);
 
-    expect(await screen.findByTestId('movie-region-required')).toHaveTextContent(
-      'Could not detect your country automatically. Choose a country manually.',
-    );
-    fireEvent.change(screen.getByTestId('movie-region-select'), { target: { value: 'UA' } });
     expect(await screen.findByTestId('movie-card-603')).toBeInTheDocument();
-    expect(api.popular).toHaveBeenCalledWith({ page: 1, language: 'en-US', region: 'UA' });
+    await waitFor(() => {
+      expect(screen.getByTestId('movie-region-select')).toHaveValue('GE');
+      expect(screen.getByTestId('movie-region-source')).toHaveTextContent(
+        'IP detection unavailable · using default catalogue country',
+      );
+    });
+    expect(api.popular).toHaveBeenCalledWith({ page: 1, language: 'en-US', region: 'GE' });
+
+    fireEvent.change(screen.getByTestId('movie-region-select'), { target: { value: 'UA' } });
+    await waitFor(() => {
+      expect(api.popular).toHaveBeenCalledWith({ page: 1, language: 'en-US', region: 'UA' });
+    });
+    expect(localStorage.getItem('nova_movie_region_v1:movie-test-user')).toBe('UA');
+  });
+
+  it('does not leak a saved country when the active app account changes', async () => {
+    localStorage.setItem('nova_movie_region_v1:movie-test-user', 'IT');
+    const api = createApi();
+    const { rerender } = render(<MoviesCatalogScreen onBack={vi.fn()} api={api as unknown as MovieCatalogApi} />);
+
+    await waitFor(() => expect(screen.getByTestId('movie-region-select')).toHaveValue('IT'));
+    expect(api.popular).toHaveBeenCalledWith({ page: 1, language: 'en-US', region: 'IT' });
+
+    accountState.id = 'movie-test-account-b';
+    rerender(<MoviesCatalogScreen onBack={vi.fn()} api={api as unknown as MovieCatalogApi} />);
+    await waitFor(() => expect(screen.getByTestId('movie-region-select')).toHaveValue('GE'));
+    expect(screen.getByTestId('movie-region-source')).toHaveTextContent('Detected automatically by IP');
+    expect(api.popular.mock.calls.at(-1)?.[0]).toEqual({ page: 1, language: 'en-US', region: 'GE' });
+
+    accountState.id = 'movie-test-user';
+    rerender(<MoviesCatalogScreen onBack={vi.fn()} api={api as unknown as MovieCatalogApi} />);
+    await waitFor(() => expect(screen.getByTestId('movie-region-select')).toHaveValue('IT'));
+    expect(screen.getByTestId('movie-region-source')).toHaveTextContent('Selected manually');
   });
 
   it('submits search without losing the current screen', async () => {
