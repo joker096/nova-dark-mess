@@ -1,5 +1,5 @@
-# Relay-only image for a free always-on Node host (Northflank Sandbox, Oracle
-# Cloud, or any Docker host). The client and Tauri build are not included.
+# Relay + read-only TMDB Movie Catalog API image for Northflank and Docker.
+# The client and Tauri build are not included.
 FROM node:22-alpine AS runtime
 
 WORKDIR /app
@@ -11,6 +11,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts
 
 COPY server.js ./
+COPY server/moviesApi.js ./server/moviesApi.js
 COPY src/lib/anon ./src/lib/anon
 COPY landing ./landing
 
