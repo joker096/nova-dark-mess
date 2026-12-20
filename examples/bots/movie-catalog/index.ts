@@ -260,6 +260,7 @@ const MOVIES: Movie[] = [
 
 const LIVE_MOVIES = new Map<string, Movie>();
 const TMDB_GENRE_NAMES = new Map<string, Map<number, string>>();
+const TMDB_GENRE_IDS = new Map<string, number>();
 const TMDB_GENRE_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const TMDB_GENRE_CACHE_TIME = new Map<string, number>();
 
@@ -297,11 +298,61 @@ async function tmdbGenreNames(ctx: BotContext, lang: string): Promise<Map<number
     const response = await ctx.movieCatalog.genres(language);
     const names = new Map(response.genres.map((genre) => [genre.id, genre.name]));
     TMDB_GENRE_NAMES.set(language, names);
+    TMDB_GENRE_IDS.clear();
+    for (const genre of response.genres) TMDB_GENRE_IDS.set(genre.name.toLowerCase(), genre.id);
     TMDB_GENRE_CACHE_TIME.set(language, Date.now());
     return names;
   } catch {
     return cached || new Map();
   }
+}
+
+async function loadTmdbGenres(ctx: BotContext, lang: string) {
+  if (!ctx.movieCatalog) return null;
+  try {
+    const response = await ctx.movieCatalog.genres(tmdbLanguage(lang));
+    const ids = response.genres.map((genre) => ({ id: genre.id, name: genre.name }));
+    TMDB_GENRE_NAMES.set(tmdbLanguage(lang), new Map(ids.map((genre) => [genre.id, genre.name])));
+    TMDB_GENRE_IDS.clear();
+    for (const genre of ids) TMDB_GENRE_IDS.set(genre.name.toLowerCase(), genre.id);
+    TMDB_GENRE_CACHE_TIME.set(tmdbLanguage(lang), Date.now());
+    return ids;
+  } catch {
+    return null;
+  }
+}
+
+function createTmdbGenresKeyboard(genres: Array<{ id: number; name: string }>, page: number, lang: string): any[][] {
+  const perPage = 12;
+  const start = (page - 1) * perPage;
+  const visible = genres.slice(start, start + perPage);
+  const keyboard: any[][] = [];
+  for (let index = 0; index < visible.length; index += 2) {
+    keyboard.push(visible.slice(index, index + 2).map((genre) => ({
+      text: genre.name,
+      callback_data: `tmdb_genre:${genre.id}`,
+    })));
+  }
+  const nav: any[] = [];
+  if (page > 1) nav.push({ text: '⬅️ Prev', callback_data: `tmdb_genres_page:${page - 1}` });
+  if (start + perPage < genres.length) nav.push({ text: 'Next ➡️', callback_data: `tmdb_genres_page:${page + 1}` });
+  if (nav.length) keyboard.push(nav);
+  keyboard.push([{ text: t('main_menu', lang), callback_data: 'main_menu' }]);
+  return keyboard;
+}
+
+function createTmdbGenreMoviesKeyboard(movies: Movie[], genreId: number, page: number, totalPages: number, lang: string): any[][] {
+  const keyboard: any[][] = [];
+  movies.forEach((movie) => {
+    keyboard.push([{ text: `🎬 ${movie.title} (${movie.year || '—'}) ⭐${movie.rating.toFixed(1)}`, callback_data: `movie:${movie.id}` }]);
+  });
+  const nav: any[] = [];
+  if (page > 1) nav.push({ text: '⬅️ Prev', callback_data: `tmdb_genre_page:${genreId}:${page - 1}` });
+  if (page < totalPages) nav.push({ text: 'Next ➡️', callback_data: `tmdb_genre_page:${genreId}:${page + 1}` });
+  if (nav.length) keyboard.push(nav);
+  keyboard.push([{ text: '⬅️ Genres', callback_data: 'genres' }]);
+  keyboard.push([{ text: t('main_menu', lang), callback_data: 'main_menu' }]);
+  return keyboard;
 }
 
 function movieFromTmdb(record: TmdbMovie | TmdbMovieDetails, genreNames: Map<number, string> = new Map()): Movie {
