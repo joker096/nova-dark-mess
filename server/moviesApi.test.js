@@ -1,6 +1,6 @@
 import express from 'express';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createMoviesRouter } from './moviesApi.js';
+import { createFixedWindowLimiter, createMoviesRouter } from './moviesApi.js';
 
 const servers = [];
 
@@ -22,6 +22,29 @@ afterEach(async () => {
 });
 
 describe('TMDB movie API proxy', () => {
+  it('bounds rate-limit state when requests arrive from many unique IPs', () => {
+    let timestamp = 0;
+    const limitRequest = createFixedWindowLimiter({
+      limit: 3,
+      windowMs: 60_000,
+      now: () => timestamp,
+      maxBuckets: 2,
+    });
+
+    expect(limitRequest('client-a').allowed).toBe(true);
+    expect(limitRequest('client-b').allowed).toBe(true);
+    expect(limitRequest('client-c')).toEqual({
+      allowed: false,
+      retryAfterSeconds: 60,
+    });
+    // Existing clients can continue using their reserved window slots.
+    expect(limitRequest('client-a').allowed).toBe(true);
+
+    // Once the active windows expire, their slots are reclaimed for new IPs.
+    timestamp = 60_000;
+    expect(limitRequest('client-c').allowed).toBe(true);
+  });
+
   it('does not call TMDB or expose secrets when the token is missing', async () => {
     const fetchImpl = vi.fn();
     const base = await startServer({ token: '', fetchImpl });
