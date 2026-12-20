@@ -669,6 +669,7 @@ async function main() {
   log(`forwarding webview devtools socket for pid ${pid}`);
   adb(['forward', `tcp:${devtoolsPort}`, `localabstract:webview_devtools_remote_${pid}`]);
 
+  let originalShowImeWithHardKeyboard = null;
   try {
     // The first target a fresh WebView exposes is often the blank document it
     // is about to navigate away from; attaching to it fails with
@@ -2759,6 +2760,14 @@ async function main() {
     );
     const composerStatusBarFrame = composerStatusBarLine?.match(/frame=\[\d+,\d+\]\[\d+,(\d+)\]/);
     if (!composerStatusBarFrame) fail('Could not determine status-bar inset before tapping the native composer');
+    // The CI AVD exposes a hardware keyboard, which can leave the software
+    // IME input connection open while keeping its on-screen view hidden. Enable
+    // the software keyboard for this native viewport test and restore the
+    // device setting in finally so local attached devices are left unchanged.
+    originalShowImeWithHardKeyboard = adbQuiet([
+      'shell', 'settings', 'get', 'secure', 'show_ime_with_hard_keyboard',
+    ]).trim();
+    adb(['shell', 'settings', 'put', 'secure', 'show_ime_with_hard_keyboard', '1']);
     const composerScale = originalDisplay.density / 160;
     const composerTapX = Math.round(nativeComposerTarget.x * composerScale);
     const composerTapY = Math.round(nativeComposerTarget.y * composerScale) + Number(composerStatusBarFrame[1]);
@@ -2780,7 +2789,7 @@ async function main() {
       200,
     );
     await waitFor(
-      () => /mInputShown=true|mIsInputViewShown=true/.test(adbQuiet(['shell', 'dumpsys', 'input_method'])),
+      () => /mIsInputViewShown=true/.test(adbQuiet(['shell', 'dumpsys', 'input_method'])),
       'native Android IME to open for the composer',
       8000,
       250,
@@ -3732,6 +3741,20 @@ async function main() {
     assertNoCrashes('camera/microphone probe');
     await assertProcessAlive(pid, 'camera/microphone probe');
   } finally {
+    if (originalShowImeWithHardKeyboard !== null) {
+      if (originalShowImeWithHardKeyboard === '' || originalShowImeWithHardKeyboard === 'null') {
+        adbQuiet(['shell', 'settings', 'delete', 'secure', 'show_ime_with_hard_keyboard']);
+      } else {
+        adbQuiet([
+          'shell',
+          'settings',
+          'put',
+          'secure',
+          'show_ime_with_hard_keyboard',
+          originalShowImeWithHardKeyboard,
+        ]);
+      }
+    }
     adbQuiet(['forward', '--remove', `tcp:${devtoolsPort}`]);
   }
 
