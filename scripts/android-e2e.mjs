@@ -2757,7 +2757,7 @@ async function main() {
     const composerStatusBarLine = composerWindowLines.find((line) =>
       line.includes('type=statusBars') && line.includes('frame='),
     );
-    const composerStatusBarFrame = composerStatusBarLine?.match(/frame=\[\d+,\d+\]\[\d+,(\\d+)\]/);
+    const composerStatusBarFrame = composerStatusBarLine?.match(/frame=\[\d+,\d+\]\[\d+,(\d+)\]/);
     if (!composerStatusBarFrame) fail('Could not determine status-bar inset before tapping the native composer');
     const composerScale = originalDisplay.density / 160;
     const composerTapX = Math.round(nativeComposerTarget.x * composerScale);
