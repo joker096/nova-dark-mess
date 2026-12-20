@@ -169,11 +169,14 @@ class MainActivity : TauriActivity() {
     ViewCompat.setOnApplyWindowInsetsListener(content) { view, insets ->
       val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
       val cutout = insets.getInsets(WindowInsetsCompat.Type.displayCutout())
+      val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
       view.setPadding(
         maxOf(bars.left, cutout.left),
         maxOf(bars.top, cutout.top),
         maxOf(bars.right, cutout.right),
-        maxOf(bars.bottom, cutout.bottom),
+        // Edge-to-edge disables the legacy resize path on recent Android versions.
+        // Include the IME bottom inset so the Tauri WebView is actually resized.
+        maxOf(bars.bottom, cutout.bottom, ime.bottom),
       )
       insets
     }
