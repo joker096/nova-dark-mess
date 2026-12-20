@@ -3775,6 +3775,36 @@ async function main() {
       fail(`Default-region catalogue cards did not render correctly: ${JSON.stringify(defaultCatalogueState)}`);
     }
     log(`default Movies catalogue cards verified: ${JSON.stringify(defaultCatalogueState)}`);
+    await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const root = ${visibleMovieCatalogExpression};
+        for (const image of root?.querySelectorAll('[data-testid^="movie-card-"] img') || []) image.loading = 'eager';
+        return true;
+      })()`,
+    );
+    const defaultPosterState = await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const root = ${visibleMovieCatalogExpression};
+          const images = ['603', '550'].map((id) => {
+            const image = root?.querySelector('[data-testid="movie-card-' + id + '"] img');
+            return image ? {
+              id,
+              complete: image.complete,
+              naturalWidth: image.naturalWidth,
+              source: image.currentSrc || image.src,
+            } : null;
+          });
+          return images.every((image) => image && image.complete && image.naturalWidth > 0) ? images : null;
+        })()`,
+      ),
+      'both deterministic movie poster images to load',
+      10000,
+      200,
+    );
+    log(`default Movies posters verified: ${JSON.stringify(defaultPosterState)}`);
     const defaultRegionScreenshot = await captureAndroidFramebufferScreen(
       targets.webSocketDebuggerUrl,
       'android-e2e-movies-catalog.png',
@@ -3901,6 +3931,20 @@ async function main() {
       fail(`Manual-region catalogue did not retain its cards: ${JSON.stringify(manualCatalogueState)}`);
     }
     log(`manual Movies catalogue cards verified: ${JSON.stringify(manualCatalogueState)}`);
+    const manualPosterState = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const root = ${visibleMovieCatalogExpression};
+        return ['603', '550'].map((id) => {
+          const image = root?.querySelector('[data-testid="movie-card-' + id + '"] img');
+          return image ? { id, complete: image.complete, naturalWidth: image.naturalWidth } : null;
+        });
+      })()`,
+    );
+    if (!Array.isArray(manualPosterState) || manualPosterState.some((image) => !image || !image.complete || image.naturalWidth <= 0)) {
+      fail(`Manual-region catalogue lost its poster images: ${JSON.stringify(manualPosterState)}`);
+    }
+    log(`manual Movies posters verified: ${JSON.stringify(manualPosterState)}`);
     const manualRegionScreenshot = await captureAndroidFramebufferScreen(
       targets.webSocketDebuggerUrl,
       'android-e2e-movies-catalog-manual-region.png',
