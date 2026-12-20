@@ -258,6 +258,20 @@ async function captureScreen(wsUrl, filename, description, settleMs = 1_000) {
   log(`captured ${description} screenshot from ${captured.source} (${captured.png.length} bytes)`);
 }
 
+async function captureAndroidFramebufferScreen(wsUrl, filename, description, settleMs = 1_000) {
+  // Wait for React and the WebView compositor to commit the changed state, then
+  // capture the real Android display rather than a potentially stale CDP surface.
+  await cdpEvaluate(
+    wsUrl,
+    `new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))`,
+  );
+  await sleep(settleMs);
+  const png = execFileSync(ADB, ['exec-out', 'screencap', '-p'], { maxBuffer: 32 * 1024 * 1024 });
+  assertPng(png, description);
+  writeFileSync(screenshotPath(filename), png);
+  log(`captured ${description} screenshot from Android emulator framebuffer (${png.length} bytes)`);
+}
+
 const PACKAGE_PATTERN = PACKAGE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const CRASH_HEADER = /FATAL EXCEPTION|ANR in |Fatal signal \d+/;
 const CRASH_PROCESS = new RegExp(
@@ -3539,7 +3553,7 @@ async function main() {
       }))()`,
     );
     log(`manual Movies region verified: ${JSON.stringify(manualRegionSnapshot)}`);
-    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movies-catalog-manual-region.png', `Movies catalogue with persisted manual ${selectedManualRegion} region`);
+    await captureAndroidFramebufferScreen(targets.webSocketDebuggerUrl, 'android-e2e-movies-catalog-manual-region.png', `Movies catalogue with persisted manual ${selectedManualRegion} region`);
     await clickTestId('movie-catalog-back-button');
     await waitForVisibleTestId('chats-screen', 'Chats screen after standalone Movies catalogue', 15000);
     log(`Movie Catalog bot and standalone Movies screen flows pass on Android emulator: ${JSON.stringify(movieScreenState)}`);
