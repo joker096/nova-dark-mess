@@ -199,15 +199,6 @@
   --online: var(--c-online);
 
   /* Chat theme colors — default is Mess&Anger's crimson; user presets remain available. */
-  --chat-theme-default-from: #b61b45;
-  --chat-theme-default-to: #881337;
-  --chat-theme-sapphire-from: #16344f;
-  --chat-theme-sapphire-to: #286e96;
-  --chat-theme-amethyst-from: #754326;
-  --chat-theme-amethyst-to: #b7794b;
-  --chat-theme-emerald-from: #1d4438;
-  --chat-theme-emerald-to: #4e9273;
-
   /* Relay / Anonymous accent. */
   --relay-accent: #b45309;
   --relay-accent-soft: #fef3c7;
@@ -313,15 +304,6 @@
   --online: var(--c-online);
 
   /* Chat theme colors. */
-  --chat-theme-default-from: #b61b45;
-  --chat-theme-default-to: #881337;
-  --chat-theme-sapphire-from: #16344f;
-  --chat-theme-sapphire-to: #286e96;
-  --chat-theme-amethyst-from: #754326;
-  --chat-theme-amethyst-to: #b7794b;
-  --chat-theme-emerald-from: #1d4438;
-  --chat-theme-emerald-to: #4e9273;
-
   /* Relay / Anonymous accent (amber-graphite). */
   --relay-accent: #b45309;
   --relay-accent-soft: #3a2f0a;

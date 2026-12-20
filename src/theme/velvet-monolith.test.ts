@@ -213,10 +213,10 @@ describe('Velvet Monolith geometry and density', () => {
     expect(css).not.toContain('--nova-radius-md: 0.625rem;');
     expect(css).not.toContain('--nova-radius-lg: 0.75rem;');
     expect(css).not.toContain('--nova-radius-xl: 0.875rem;');
-    expect(indexCss).toContain("html[data-theme='dark'] .nova-message-bubble-in,");
-    expect(indexCss).toContain("html[data-theme='dark'] .nova-message-bubble-out {");
+    expect(css).toContain(".nova-chat-surface .nova-message-bubble-in, .nova-chat-surface .nova-message-bubble-out { border-radius: 14px; }");
+    expect(css).toContain(".nova-chat-surface .nova-message-bubble-in { border-end-start-radius: 4px; }");
     expect(indexCss).toContain('border-radius: var(--nova-radius-xl);');
-    expect(indexCss).toContain('.nova-chat-mobile-nav button { border-radius: var(--nova-radius-sm); }');
+    expect(indexCss).toContain('.nova-primary-nav button { border-radius: var(--nova-radius-sm); }');
     expect(css).toContain('.nova-icon-btn, .vow-icon-btn { border-radius: var(--nova-radius-sm); }');
     expect(css).toContain('--nova-touch-min: 44px');
     expect(css).toContain('min-height: 72px;');
@@ -227,26 +227,27 @@ describe('Velvet Monolith geometry and density', () => {
     expect(canonical).toBeGreaterThan(compatibility);
   });
   it('keeps chat list chrome, mobile dock and composer within the compact geometry scale', () => {
-    expect(indexCss).toContain('.nova-chat-list-screen > .nova-glass-surface {');
-    expect(indexCss).toContain('border-radius: var(--nova-radius-lg);\n  background: color-mix(in srgb, var(--nova-surface) 88%, transparent);');
-    expect(indexCss).toContain('.nova-chat-list-screen [data-testid="chats-mobile-nav"] {');
-    expect(indexCss).toContain('border-radius: var(--nova-radius-lg);\n  background: color-mix(in srgb, var(--nova-surface) 82%, transparent);');
+    expect(indexCss).toContain('.nova-chat-list-screen > .nova-chats-header {');
+    expect(indexCss).toContain('border-bottom: 1px solid var(--nova-border-subtle);');
+    expect(indexCss).toContain('.nova-chat-list-screen .nova-primary-nav {');
+    expect(indexCss).toContain('background: color-mix(in srgb, var(--nova-surface) 86%, transparent);');
     expect(indexCss).toContain('--nova-list-row-radius: var(--nova-radius-md);');
-    expect(indexCss).toContain('.nova-chat-surface .nova-chat-input {\n  border-radius: var(--nova-radius-md);');
-    expect(indexCss).toContain('border-radius: var(--nova-radius-xl);\n  border-end-start-radius: var(--nova-radius-xs);');
+    expect(indexCss).toContain('.nova-chat-surface .nova-chat-input {\n  min-height: 44px;\n  border-radius: var(--nova-radius-md);');
+    expect(indexCss).toContain('.nova-chat-surface .nova-message-bubble-in {');
+    expect(indexCss).toContain('border-end-start-radius: var(--nova-radius-xs);');
     expect(indexCss).not.toContain('border-radius: 1.375rem;');
     expect(indexCss).not.toContain('border-radius: 1.2rem;');
   });
 
   it('uses compact theme-scoped search and low-elevation chat row styles', () => {
-    const searchStart = indexCss.indexOf("html[data-theme='dark'] [data-testid='chats-search-bar']");
+    const searchStart = indexCss.indexOf('.nova-chat-list-screen [data-testid="chats-search-bar-container"] > .group');
     const searchEnd = indexCss.indexOf('}', searchStart);
     const searchRule = indexCss.slice(searchStart, searchEnd);
     expect(searchStart).toBeGreaterThanOrEqual(0);
     expect(searchRule).toContain('height: 48px;');
     expect(searchRule).toContain('min-height: 48px;');
-    expect(searchRule).toContain('border-radius: 10px;');
-    expect(indexCss).toContain('box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);');
+    expect(searchRule).toContain('border-radius: var(--nova-radius-md);');
+    expect(indexCss).toContain('box-shadow: 0 2px 8px rgb(0 0 0 / 14%);');
   });
 
   it('normalizes legacy radii with selectors that can override Tailwind utilities', () => {

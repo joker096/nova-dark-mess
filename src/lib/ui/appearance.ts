@@ -44,35 +44,44 @@ export function saveFabSide(side: FabSide): void {
   }
 }
 
-/** Velvet Monolith — Accent color presets. */
-export const ACCENT_COLORS: Record<'default' | 'sapphire' | 'amethyst' | 'emerald' | 'crimson' | 'amber', string> = {
-  default: '#881337',
-  crimson: '#881337',
-  sapphire: '#286f98',
-  amethyst: '#b7794b',
-  emerald: '#4f9472',
-  amber: '#b45309',
+/**
+ * User-selectable accent presets. CSS owns the complete light/dark palette;
+ * JavaScript only selects the preset so inline styles cannot override it.
+ */
+export const ACCENT_COLORS: Record<'default' | 'sapphire' | 'amethyst' | 'emerald', string> = {
+  default: '#A81B33',
+  sapphire: '#2C5EA8',
+  amethyst: '#7A4BB8',
+  emerald: '#1E825E',
 };
 
-const LIGHT_ACCENT_COLORS: Record<string, string> = {
-  '#881337': '#9f1239',
-  '#286f98': '#205b7d',
-  '#b7794b': '#925c35',
-  '#4f9472': '#367252',
-};
-
-const DARK_ACCENT_TEXT_COLORS: Record<string, string> = {
-  '#881337': '#ff8a72',
-  '#286f98': '#8ac9e9',
-  '#b7794b': '#f1b07d',
-  '#4f9472': '#9bd2b0',
+const ACCENT_PRESET_BY_COLOR: Record<string, keyof typeof ACCENT_COLORS> = {
+  '#a81b33': 'default',
+  '#93162b': 'default',
+  '#ad1d35': 'default',
+  '#881337': 'default',
+  '#9f1239': 'default',
+  '#b61b45': 'default',
+  '#2c5ea8': 'sapphire',
+  '#234f91': 'sapphire',
+  '#286f98': 'sapphire',
+  '#205b7d': 'sapphire',
+  '#7a4bb8': 'amethyst',
+  '#683ca3': 'amethyst',
+  '#b7794b': 'amethyst',
+  '#925c35': 'amethyst',
+  '#b77a4b': 'amethyst',
+  '#1e825e': 'emerald',
+  '#176e4e': 'emerald',
+  '#4f9472': 'emerald',
+  '#367252': 'emerald',
 };
 
 // Migrate retired blue, teal and pink defaults to Mess&Anger's obsidian-crimson identity.
 // Named Sapphire, Amethyst and Emerald presets remain available; legacy orange maps to warm Amethyst.
 const LEGACY_ACCENT_COLORS: Record<string, string> = {
   '#318bb9': ACCENT_COLORS.default,
-  '#205b7d': ACCENT_COLORS.default,
+  '#205b7d': ACCENT_COLORS.sapphire,
   '#287da8': ACCENT_COLORS.default,
   '#3d9ccf': ACCENT_COLORS.default,
   '#326c70': ACCENT_COLORS.default,
@@ -92,6 +101,12 @@ const LEGACY_ACCENT_COLORS: Record<string, string> = {
   '#b77a4b': ACCENT_COLORS.amethyst,
   '#54836d': ACCENT_COLORS.emerald,
   '#f472b6': ACCENT_COLORS.default,
+  '#881337': ACCENT_COLORS.default,
+  '#9f1239': ACCENT_COLORS.default,
+  '#b61b45': ACCENT_COLORS.default,
+  '#286f98': ACCENT_COLORS.sapphire,
+  '#b7794b': ACCENT_COLORS.amethyst,
+  '#4f9472': ACCENT_COLORS.emerald,
 };
 
 let selectedTheme: AppTheme = 'dark';
@@ -168,17 +183,20 @@ export function resolveTheme(theme: AppTheme): 'light' | 'dark' {
     : 'dark';
 }
 
-function setAccentColorVariable(color: string): void {
-  const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-  const key = color.toLowerCase();
-  const normalizedColor = LEGACY_ACCENT_COLORS[key] ?? color;
-  const normalizedKey = normalizedColor.toLowerCase();
-  const resolvedColor = isLight ? LIGHT_ACCENT_COLORS[normalizedKey] ?? normalizedColor : normalizedColor;
-  const textColor = isLight
-    ? LIGHT_ACCENT_COLORS[normalizedKey] ?? normalizedColor
-    : DARK_ACCENT_TEXT_COLORS[normalizedKey] ?? normalizedColor;
-  document.documentElement.style.setProperty('--nova-accent-color', resolvedColor);
-  document.documentElement.style.setProperty('--nova-accent-text', textColor);
+function setAccentColorVariable(color: string): string {
+  const key = color.trim().toLowerCase();
+  const migrated = LEGACY_ACCENT_COLORS[key] ?? key;
+  const preset = ACCENT_PRESET_BY_COLOR[migrated.toLowerCase()] ?? 'default';
+  const root = document.documentElement;
+
+  // data-preset is the sole runtime accent switch. Remove inline overrides
+  // left by older builds so the canonical CSS resolves all light/dark values.
+  root.dataset.preset = preset === 'default' ? 'crimson' : preset;
+  root.style.removeProperty('--nova-accent-color');
+  root.style.removeProperty('--nova-accent-text');
+  root.style.removeProperty('--nova-on-accent');
+
+  return ACCENT_COLORS[preset];
 }
 
 export function applyAppTheme(theme: AppTheme): void {
@@ -196,19 +214,16 @@ export function applyAppTheme(theme: AppTheme): void {
   root.setAttribute('data-theme', effectiveTheme);
   root.style.colorScheme = effectiveTheme;
   const themeColorMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-  themeColorMeta?.setAttribute('content', effectiveTheme === 'light' ? '#fafaf9' : '#0c0a09');
+  themeColorMeta?.setAttribute('content', effectiveTheme === 'light' ? '#F3EEE8' : '#090708');
   body.className =
     'antialiased selection:bg-[var(--nova-accent-color)]/30 selection:text-[var(--fixed-white-100)]';
   body.style.backgroundColor = 'var(--nova-canvas)';
   body.style.color = 'var(--nova-text-primary)';
   try {
     const savedAccent = localStorage.getItem(ACCENT_COLOR_KEY);
-    const migratedAccent = savedAccent
-      ? LEGACY_ACCENT_COLORS[savedAccent.toLowerCase()] ?? savedAccent
-      : ACCENT_COLORS.default;
-    setAccentColorVariable(migratedAccent);
-    if (savedAccent && migratedAccent !== savedAccent) {
-      localStorage.setItem(ACCENT_COLOR_KEY, migratedAccent);
+    const canonicalAccent = setAccentColorVariable(savedAccent || ACCENT_COLORS.default);
+    if (savedAccent !== canonicalAccent) {
+      localStorage.setItem(ACCENT_COLOR_KEY, canonicalAccent);
     }
   } catch {
     setAccentColorVariable(ACCENT_COLORS.default);
@@ -235,10 +250,9 @@ export function applyFontSize(fontSize: FontSize, fontScale: number = readFontSc
 }
 
 export function applyAccentColor(color: string): void {
-  const migratedColor = LEGACY_ACCENT_COLORS[color.toLowerCase()] ?? color;
-  setAccentColorVariable(migratedColor);
+  const canonicalAccent = setAccentColorVariable(color);
   try {
-    localStorage.setItem(ACCENT_COLOR_KEY, migratedColor);
+    localStorage.setItem(ACCENT_COLOR_KEY, canonicalAccent);
   } catch {
     void 0;
   }
