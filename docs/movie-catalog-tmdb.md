@@ -37,15 +37,17 @@ The bot runtime exposes the narrow `movieCatalog` capability only to the first-p
 
 The catalogue country is selected separately for each app account. On first use, the server estimates the visitor's country from the public IP address via the IPWhois.io free endpoint and returns only the two-letter country code to the app. The lookup is approximate and can be affected by VPNs, mobile carriers and corporate proxies. No GPS permission is requested.
 
-The visitor IP is sent to IPWhois.io solely for the country lookup. The application does not return the IP, city or coordinates to the client or persist them in its database; it keeps only an in-memory SHA-256-keyed cache of the country code for up to 24 hours. If automatic lookup fails or the user travels, the country can be selected manually. Manual selection is saved locally for that app account and takes priority until the user switches back to automatic detection.
+The visitor IP is sent to IPWhois.io solely for the country lookup. The application does not return the IP, city or coordinates to the client or persist them in its database; it keeps only an in-memory SHA-256-keyed cache of the country code for up to 24 hours. If automatic lookup fails, the catalogue remains usable with the configured fallback country (`GE` by default). Users can select a different country manually; the selection is saved locally for that app account and takes priority until the user switches back to automatic detection.
 
 The IPWhois.io free endpoint currently allows 1,000 requests per day, permits commercial use, and has no uptime SLA. The server cache reduces repeat lookups. For larger deployments, provision a paid plan or a self-hosted country database. Provider availability and viewing links are territory-dependent and may change.
 
 ## Per-account country detection
 
-The server exposes `GET /api/movies/region`. It uses the trusted client IP resolved by Express, checks that it is a public address, and calls the IPWhois.io free endpoint with the `success,country_code` field filter. The public endpoint's documented limit is 1,000 requests/day and it allows commercial use, but has no uptime SLA.
+The server exposes `GET /api/movies/region`. It validates the client address as a public IP before calling the IPWhois.io free endpoint with the `success,country_code` field filter. The public endpoint's documented limit is 1,000 requests/day and it allows commercial use, but has no uptime SLA.
 
-The response contains only `{ countryCode, source: "ip" }`. Failures are non-fatal: the app leaves the country selector available and asks the user to choose a country. Users can later switch between their manual selection and automatic detection. The manual choice is keyed by the local app account ID in device storage.
+For a service exposed through Northflank's public HTTP/S ingress, set the server-only runtime variable `NORTHFLANK_PUBLIC_INGRESS=1`. Northflank documents that it overwrites `X-Envoy-External-Address` with the connecting client's IP. The Movie Catalog proxy trusts this header only when the flag is enabled; it does not parse the client-controlled `X-Forwarded-For` chain. Leave the flag unset or `0` for local development, internal/VPC-only traffic, or non-Northflank deployments. If a CDN or another proxy sits in front of Northflank, this header identifies that proxy rather than the original visitor. Do not enable this flag when requests can bypass Northflank's public ingress.
+
+The response contains only `{ countryCode, source: "ip" }`. Failures are non-fatal: the app keeps loading the catalogue with the configured fallback country (`GE` by default), while the user can select another country manually. Users can later switch between their manual selection and automatic detection. The manual choice is keyed by the local app account ID in device storage.
 
 ## Lampa.mx links
 
