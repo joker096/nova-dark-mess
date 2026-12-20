@@ -253,7 +253,7 @@ jobs:
         uses: r0adkll/upload-google-play@935ef9c68bb393a8e6116b1575626a7f5be3a7fb # v1.1.3
         with:
           serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: ${{ vars.ANDROID_APPLICATION_ID }}
+          packageName: ${{ vars.ANDROID_APPLICATION_ID || 'com.messanger.e2e' }}
           releaseFiles: dist/android/*.aab
           track: production
           status: completed
