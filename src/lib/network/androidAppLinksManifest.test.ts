@@ -21,9 +21,14 @@ describe('Android App Links manifest', () => {
     expect(androidMainActivity).toContain(
       'insets.getInsets(WindowInsetsCompat.Type.ime())',
     );
+    expect(androidMainActivity).toContain('val decor = window.decorView');
+    expect(androidMainActivity).toContain(
+      'ViewCompat.setOnApplyWindowInsetsListener(decor)',
+    );
     expect(androidMainActivity).toContain(
       'maxOf(bars.bottom, cutout.bottom, ime.bottom)',
     );
+    expect(androidMainActivity).toContain('WindowInsetsCompat.CONSUMED');
   });
 
   it('uses the canonical app host and never claims the retired domain', () => {
