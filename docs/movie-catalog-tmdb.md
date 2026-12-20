@@ -34,7 +34,17 @@ The client calls only the Nova server's `/api/movies/*` endpoints. The TMDB toke
 
 The bot runtime exposes the narrow `movieCatalog` capability only to the first-party `movie_catalog` bot. Other local bots retain their no-network boundary. If the API is unavailable, the bot falls back to its curated offline list.
 
-The provider territory is controlled separately from the UI language by `VITE_MOVIE_CATALOG_REGION` (two-letter country code; sample default: `GE`). Set it to the main market for a release build. Provider availability and viewing links are territory-dependent and may change.
+The catalogue country is selected separately for each app account. On first use, the server estimates the visitor's country from the public IP address via the IPWhois.io free endpoint and returns only the two-letter country code to the app. The lookup is approximate and can be affected by VPNs, mobile carriers and corporate proxies. No GPS permission is requested.
+
+The visitor IP is sent to IPWhois.io solely for the country lookup. The application does not return the IP, city or coordinates to the client or persist them in its database; it keeps only an in-memory SHA-256-keyed cache of the country code for up to 24 hours. If automatic lookup fails or the user travels, the country can be selected manually. Manual selection is saved locally for that app account and takes priority until the user switches back to automatic detection.
+
+The IPWhois.io free endpoint currently allows 1,000 requests per day, permits commercial use, and has no uptime SLA. The server cache reduces repeat lookups. For larger deployments, provision a paid plan or a self-hosted country database. Provider availability and viewing links are territory-dependent and may change.
+
+## Per-account country detection
+
+The server exposes `GET /api/movies/region`. It uses the trusted client IP resolved by Express, checks that it is a public address, and calls the IPWhois.io free endpoint with the `success,country_code` field filter. The public endpoint's documented limit is 1,000 requests/day and it allows commercial use, but has no uptime SLA.
+
+The response contains only `{ countryCode, source: "ip" }`. Failures are non-fatal: the app leaves the country selector available and asks the user to choose a country. Users can later switch between their manual selection and automatic detection. The manual choice is keyed by the local app account ID in device storage.
 
 ## Lampa.mx links
 
