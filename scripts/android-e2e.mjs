@@ -2799,6 +2799,32 @@ async function main() {
       8000,
       200,
     );
+
+    // Capture the real Android framebuffer: CDP captures only the WebView
+    // and omits the native IME surface, which is essential for this regression.
+    const nativeKeyboardScreenshot = execFileSync(
+      ADB,
+      ['exec-out', 'screencap', '-p'],
+      { maxBuffer: 32 * 1024 * 1024 },
+    );
+    assertPng(nativeKeyboardScreenshot, 'native Android keyboard');
+    writeFileSync(
+      screenshotPath('android-e2e-native-keyboard-framebuffer.png'),
+      nativeKeyboardScreenshot,
+    );
+    log(`captured full Android framebuffer with the native keyboard visible (${nativeKeyboardScreenshot.length} bytes)`);
+
+    const windowDump = adbQuiet(['shell', 'dumpsys', 'window', 'displays']);
+    const imeWindowDiagnostics = windowDump.split(/\\r?\\n/)
+      .filter((line) => /ITYPE_IME|type=ime|InputMethod|mIme|ImeInsets|imeVisible|imeFrame/i.test(line))
+      .slice(-40);
+    const inputMethodDump = adbQuiet(['shell', 'dumpsys', 'input_method']);
+    const imeStateDiagnostics = inputMethodDump.split(/\\r?\\n/)
+      .filter((line) => /mInputShown|mIsInputViewShown|mImeLayeringTarget|mImeInputTarget|mCurFocusedWindow|mImeFrame|mShowRequested/i.test(line))
+      .slice(-40);
+    log(`Android window IME diagnostics: ${JSON.stringify(imeWindowDiagnostics)}`);
+    log(`Android input-method state: ${JSON.stringify(imeStateDiagnostics)}`);
+
     const nativeKeyboardLayout = await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
@@ -2810,10 +2836,20 @@ async function main() {
           const input = screen?.querySelector('[data-testid="chat-message-input"]');
           if (!(input instanceof HTMLTextAreaElement) || !window.visualViewport) return null;
           const rect = input.getBoundingClientRect();
+          const screenRect = screen.getBoundingClientRect();
+          const rootRect = document.documentElement.getBoundingClientRect();
           return {
             viewportHeight: window.visualViewport.height,
             innerHeight: window.innerHeight,
+            documentClientHeight: document.documentElement.clientHeight,
+            documentScrollHeight: document.documentElement.scrollHeight,
+            screenTop: screenRect.top,
+            screenBottom: screenRect.bottom,
+            screenHeight: screenRect.height,
+            rootHeight: rootRect.height,
+            composerTop: rect.top,
             composerBottom: rect.bottom,
+            composerHeight: rect.height,
             value: input.value,
           };
         })()`,
@@ -2826,7 +2862,7 @@ async function main() {
       nativeKeyboardLayout.viewportHeight > nativeComposerTarget.viewportHeight - 80 ||
       nativeKeyboardLayout.composerBottom > nativeKeyboardLayout.viewportHeight + 1
     ) {
-      fail(`Native keyboard did not resize the viewport with the composer visible above it: ${JSON.stringify({ before: nativeComposerTarget, after: nativeKeyboardLayout })}`);
+      fail(`Native keyboard did not resize the viewport with the composer visible above it: ${JSON.stringify({ before: nativeComposerTarget, after: nativeKeyboardLayout, imeWindowDiagnostics, imeStateDiagnostics })}`);
     }
     log(`native Android IME resized the viewport and kept the composer above the keyboard: ${JSON.stringify({ before: nativeComposerTarget, after: nativeKeyboardLayout })}`);
     await setInputTestId('chat-message-input', '');
