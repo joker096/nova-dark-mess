@@ -19,6 +19,7 @@ The relay exposes these fixed, read-only endpoints under `/api/movies`:
 | Route | Purpose |
 |---|---|
 | `GET /status` | Makes a real request to TMDB configuration and reports configured/reachable status without returning a secret |
+| `GET /region` | Estimates the visitor country from the public IP and returns only a country code |
 | `GET /popular?page=&language=&region=` | Popular movies |
 | `GET /search?query=&page=&language=` | Search by title |
 | `GET /genres?language=` | Movie genre names |
