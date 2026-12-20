@@ -2142,7 +2142,7 @@ onClick={() => {
         <div ref={hiddenPinDialogRef} role="dialog" aria-modal="true" aria-label={t('chats.hidden_hiddenOpen', { defaultValue: 'Hidden chats' })} aria-describedby="hidden-chats-pin-prompt" className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-4">
           <form
             onSubmit={(e) => { e.preventDefault(); void submitHiddenPin(); }}
-            className="w-full max-w-xs rounded-3xl border border-[var(--border)] bg-[var(--bg-app)] p-5"
+            className="w-full max-w-xs rounded-xl border border-[var(--border)] bg-[var(--bg-app)] p-4"
           >
             <p id="hidden-chats-pin-prompt" className="mb-3 text-sm text-[var(--text-primary)]">{t('chats.hidden_pinPrompt', { defaultValue: 'Enter your PIN to show hidden chats' })}</p>
             <input
@@ -2152,7 +2152,7 @@ onClick={() => {
               aria-label={t('chats.hidden_pinLabel', { defaultValue: 'PIN' })}
               value={pinValue}
               onChange={(e) => { setPinValue(e.target.value); setPinError(false); }}
-              className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg-surface-2)] px-3 py-2 text-[var(--text-primary)]"
+              className="w-full min-w-0 min-h-10 rounded-lg border border-[var(--border)] bg-[var(--bg-surface-2)] px-3 py-2 text-sm text-[var(--text-primary)]"
             />
             {pinError && <p role="alert" className="mt-2 text-xs text-red-400">{t('chats.hidden_pinWrong', { defaultValue: 'Wrong PIN' })}</p>}
             <div className="mt-4 flex justify-end gap-2">
