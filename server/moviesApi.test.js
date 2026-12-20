@@ -98,9 +98,35 @@ describe('TMDB movie API proxy', () => {
     const body = await response.json();
 
     expect(response.status).toBe(503);
-    expect(body.error).toBe('TMDB_AUTH_FAILED');
+    expect(body).toEqual({
+      ok: false,
+      provider: 'tmdb',
+      configured: true,
+      reachable: true,
+      error: 'TMDB_AUTH_FAILED',
+    });
     expect(JSON.stringify(body)).not.toContain('bad-token');
     expect(JSON.stringify(body)).not.toContain('invalid token details');
+  });
+
+  it('reports upstream network failures with a structured, sanitized status', async () => {
+    const fetchImpl = vi.fn(async () => {
+      throw new Error('private network diagnostic');
+    });
+    const base = await startServer({ token: 'test-token', fetchImpl });
+    const response = await fetch(`${base}/status`);
+    const body = await response.json();
+
+    expect(response.status).toBe(503);
+    expect(body).toEqual({
+      ok: false,
+      provider: 'tmdb',
+      configured: true,
+      reachable: false,
+      error: 'TMDB_UPSTREAM_UNAVAILABLE',
+    });
+    expect(JSON.stringify(body)).not.toContain('test-token');
+    expect(JSON.stringify(body)).not.toContain('private network diagnostic');
   });
 
   it('enforces a local per-IP request limit', async () => {

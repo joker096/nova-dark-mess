@@ -204,16 +204,21 @@ export function createMoviesRouter({
         reachable: true,
       });
     } catch (error) {
-      if (error?.code === 'TMDB_AUTH_FAILED') {
-        return res.status(503).json({
-          ok: false,
-          provider: 'tmdb',
-          configured: true,
-          reachable: true,
-          error: 'TMDB_AUTH_FAILED',
-        });
-      }
-      return sendUpstreamError(res, error);
+      const reachable = !['TMDB_UPSTREAM_UNAVAILABLE', 'TMDB_FETCH_UNAVAILABLE'].includes(error?.code);
+      const errorCode = error?.code === 'TMDB_AUTH_FAILED'
+        ? 'TMDB_AUTH_FAILED'
+        : error?.code === 'TMDB_UPSTREAM_RATE_LIMITED'
+          ? 'TMDB_UPSTREAM_RATE_LIMITED'
+          : error?.code === 'TMDB_INVALID_RESPONSE'
+            ? 'TMDB_INVALID_RESPONSE'
+            : 'TMDB_UPSTREAM_UNAVAILABLE';
+      return res.status(503).json({
+        ok: false,
+        provider: 'tmdb',
+        configured: true,
+        reachable,
+        error: errorCode,
+      });
     }
   });
 

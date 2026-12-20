@@ -183,7 +183,7 @@ describe('EncryptedBotStorage', () => {
 });
 
 describe('BotRuntime first-party movie catalogue capability', () => {
-  it('exposes the narrow TMDB API only to the Movie Catalog bot', () => {
+  it('exposes the narrow TMDB API only to the bundled first-party entrypoint', () => {
     const movieBot: InstalledBot = {
       manifest: movieCatalogBotManifest,
       grantedPermissions: [...movieCatalogBotManifest.requestedPermissions],
@@ -192,9 +192,17 @@ describe('BotRuntime first-party movie catalogue capability', () => {
     };
     const movieContext = new BotRuntime(movieBot, makeSink(), new InMemoryBotStorage()).createContext();
     const ordinaryContext = new BotRuntime(makeInstalledBot(), makeSink(), new InMemoryBotStorage()).createContext();
+    const spoofedContext = new BotRuntime({
+      ...movieBot,
+      manifest: {
+        ...movieCatalogBotManifest,
+        entryPoint: '/examples/bots/echo/index.ts',
+      },
+    }, makeSink(), new InMemoryBotStorage()).createContext();
 
     expect(movieContext.movieCatalog).toBeDefined();
     expect(ordinaryContext.movieCatalog).toBeUndefined();
+    expect(spoofedContext.movieCatalog).toBeUndefined();
   });
 });
 

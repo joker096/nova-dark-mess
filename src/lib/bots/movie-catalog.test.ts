@@ -112,7 +112,7 @@ describe('Movie Catalog bot', () => {
           data: { genres: [{ id: 18, name: 'Drama' }] },
         }), { status: 200, headers: { 'Content-Type': 'application/json' } });
       }
-      if (url.includes('/movie/550?')) {
+      if (url.includes('/api/movies/550?')) {
         return new Response(JSON.stringify({
           ok: true,
           data: {
@@ -132,7 +132,7 @@ describe('Movie Catalog bot', () => {
           },
         }), { status: 200, headers: { 'Content-Type': 'application/json' } });
       }
-      if (url.includes('/movie/550/providers?region=GE')) {
+      if (url.includes('/api/movies/550/providers?region=GE')) {
         return new Response(JSON.stringify({
           ok: true,
           data: {
@@ -179,7 +179,7 @@ describe('Movie Catalog bot', () => {
       expect(buttonLabels.some((label) => label.includes('Where to watch'))).toBe(true);
       expect(buttonLabels.some((label) => label.includes('TMDB'))).toBe(true);
       expect(buttonLabels.some((label) => label.includes('Archive'))).toBe(false);
-      expect(fetchMock.mock.calls.some(([input]) => String(input).includes('/movie/550/providers?region=GE'))).toBe(true);
+      expect(fetchMock.mock.calls.some(([input]) => String(input).includes('/api/movies/550/providers?region=GE'))).toBe(true);
     } finally {
       vi.unstubAllGlobals();
     }

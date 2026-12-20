@@ -429,7 +429,14 @@ export class BotRuntime {
     };
     return {
       manifest,
-      movieCatalog: manifest.id === 'movie_catalog' ? createMovieCatalogApi() : undefined,
+      // Only the bundled first-party Movie Catalog module may receive this
+      // host-mediated network capability. A third-party module cannot gain it
+      // merely by choosing the reserved bot id.
+      movieCatalog:
+        manifest.id === 'movie_catalog' &&
+        manifest.entryPoint?.replace(/^\.?\//, '') === 'examples/bots/movie-catalog/index.ts'
+          ? createMovieCatalogApi()
+          : undefined,
       storage: {
         get: async (key) => {
           try {
