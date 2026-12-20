@@ -839,7 +839,7 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
               inputMode="numeric"
               maxLength={6}
               autoFocus
-              className="w-full px-4 py-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20 text-center font-mono tracking-widest"
+              className="w-full min-w-0 min-h-11 px-3 py-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20 text-center font-mono tracking-widest"
             />
             {(showPinModal === 'set' || showPinModal === 'change') && (
               <input
@@ -849,7 +849,7 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
                 placeholder={t('privacy.confirmPin')}
                 inputMode="numeric"
                 maxLength={6}
-                className="w-full px-4 py-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20 text-center font-mono tracking-widest"
+                className="w-full min-w-0 min-h-11 px-3 py-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20 text-center font-mono tracking-widest"
               />
             )}
             {pinError && <p className="text-sm text-red-400 text-center">{pinError}</p>}
@@ -891,14 +891,14 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
               onChange={(e) => { setBackupPassphrase(e.target.value); setBackupError(''); }}
               placeholder={t('privacy.enterPassphrase')}
               autoFocus
-              className="w-full px-4 py-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20"
+              className="w-full min-w-0 min-h-11 px-3 py-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20"
             />
             <input
               type="password"
               value={backupPassphraseConfirm}
               onChange={(e) => { setBackupPassphraseConfirm(e.target.value); setBackupError(''); }}
               placeholder={t('privacy.confirmPassphrase')}
-              className="w-full px-4 py-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20"
+              className="w-full min-w-0 min-h-11 px-3 py-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20"
             />
             {backupError && <p className="text-sm text-red-400">{backupError}</p>}
             <p className="text-xs text-[var(--text-tertiary)]">{t('privacy.passphraseHint')}</p>
@@ -948,7 +948,7 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
               onChange={(e) => { setBackupPassphrase(e.target.value); setBackupError(''); }}
               placeholder={t('privacy.enterPassphrase')}
               autoFocus
-              className="w-full px-4 py-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20"
+              className="w-full min-w-0 min-h-11 px-3 py-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20"
             />
             {backupError && <p className="text-sm text-red-400">{backupError}</p>}
             <div className="flex gap-2">
@@ -989,7 +989,7 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
                   placeholder={t('privacy.enterRecoveryPhrase')}
                   rows={4}
                   autoFocus
-                  className="w-full px-4 py-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20 font-mono text-sm resize-none"
+                  className="w-full min-w-0 min-h-28 px-3 py-2.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20 font-mono resize-none"
                 />
                 {recoveryError && <p className="text-sm text-red-400">{recoveryError}</p>}
                 <div className="flex gap-2">
@@ -1028,7 +1028,7 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
                   onChange={(e) => { setBackupPassphrase(e.target.value); setRecoveryError(''); }}
                   placeholder={t('privacy.enterPassphrase')}
                   autoFocus
-                  className="w-full px-4 py-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20"
+                  className="w-full min-w-0 min-h-11 px-3 py-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20"
                 />
                 {recoveryError && <p className="text-sm text-red-400">{recoveryError}</p>}
                 <div className="flex gap-2">
@@ -1103,7 +1103,7 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
               value={resetConfirm}
               onChange={(e) => setResetConfirm(e.target.value)}
               placeholder="DELETE"
-              className="w-full px-4 py-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20 text-center font-mono tracking-widest text-lg"
+              className="w-full min-w-0 min-h-11 px-3 py-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20 text-center font-mono tracking-widest text-lg"
             />
             <p className="text-xs text-[var(--text-tertiary)] text-center">{t('privacy.typeDeleteToConfirm')}</p>
             <div className="flex gap-2">

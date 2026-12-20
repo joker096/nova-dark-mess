@@ -1523,7 +1523,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               autoComplete="off"
               autoCapitalize="none"
               spellCheck={false}
-              className="w-full rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] px-3 py-2 text-xs font-mono text-[var(--nova-text-primary)]"
+              className="w-full min-w-0 min-h-10 rounded-lg border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] px-3 py-2 text-sm font-mono text-[var(--nova-text-primary)]"
             />
             <button
               type="button"
@@ -1856,20 +1856,20 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   </div>
                 ))}
               </div>
-              <div className="flex gap-1 pt-1">
+              <div className="flex flex-col sm:flex-row gap-1.5 pt-1">
                 <input
                   type="url"
                   placeholder={t('settings.relayUrl')}
                   value={newRelayUrl}
                   onChange={(e) => setNewRelayUrl(e.target.value)}
-                  className="flex-1 px-2 py-1.5 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] text-[11px] text-[var(--nova-text-primary)] placeholder-[#6b7280] focus:outline-none focus:border-[var(--nova-accent-color)]/50"
+                  className="w-full min-w-0 flex-1 min-h-9 px-2.5 py-1.5 rounded-lg border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] text-xs text-[var(--nova-text-primary)] placeholder-[#6b7280] focus:outline-none focus:border-[var(--nova-accent-color)]/50"
                 />
                 <input
                   type="text"
                   placeholder={t('settings.relayOperator')}
                   value={newRelayOperator}
                   onChange={(e) => setNewRelayOperator(e.target.value)}
-                  className="flex-1 px-2 py-1.5 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] text-[11px] text-[var(--nova-text-primary)] placeholder-[#6b7280] focus:outline-none focus:border-[var(--nova-accent-color)]/50"
+                  className="w-full min-w-0 flex-1 min-h-9 px-2.5 py-1.5 rounded-lg border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] text-xs text-[var(--nova-text-primary)] placeholder-[#6b7280] focus:outline-none focus:border-[var(--nova-accent-color)]/50"
                 />
                 <button
                   type="button"
@@ -1933,28 +1933,28 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   placeholder={t('settings.turnServerUrlPlaceholder')}
                   value={newTurnServerUrl}
                   onChange={(e) => setNewTurnServerUrl(e.target.value)}
-                  className="flex-1 px-2 py-1.5 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] text-[11px] text-[var(--nova-text-primary)] placeholder-[#6b7280] focus:outline-none focus:border-[var(--nova-accent-color)]/50"
+                  className="w-full min-w-0 flex-1 min-h-9 px-2.5 py-1.5 rounded-lg border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] text-xs text-[var(--nova-text-primary)] placeholder-[#6b7280] focus:outline-none focus:border-[var(--nova-accent-color)]/50"
                 />
                 <input
                   type="text"
                   placeholder={t('settings.turnUsernameLabel')}
                   value={newTurnServerUsername}
                   onChange={(e) => setNewTurnServerUsername(e.target.value)}
-                  className="px-2 py-1.5 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] text-[11px] text-[var(--nova-text-primary)] placeholder-[#6b7280] focus:outline-none focus:border-[var(--nova-accent-color)]/50"
+                  className="w-full min-w-0 min-h-9 px-2.5 py-1.5 rounded-lg border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] text-xs text-[var(--nova-text-primary)] placeholder-[#6b7280] focus:outline-none focus:border-[var(--nova-accent-color)]/50"
                 />
                 <input
                   type="password"
                   placeholder={t('settings.turnPasswordLabel')}
                   value={newTurnServerPassword}
                   onChange={(e) => setNewTurnServerPassword(e.target.value)}
-                  className="px-2 py-1.5 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] text-[11px] text-[var(--nova-text-primary)] placeholder-[#6b7280] focus:outline-none focus:border-[var(--nova-accent-color)]/50"
+                  className="w-full min-w-0 min-h-9 px-2.5 py-1.5 rounded-lg border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] text-xs text-[var(--nova-text-primary)] placeholder-[#6b7280] focus:outline-none focus:border-[var(--nova-accent-color)]/50"
                 />
                 <input
                   type="text"
                   placeholder={t('settings.turnRealmLabel')}
                   value={newTurnServerRealm}
                   onChange={(e) => setNewTurnServerRealm(e.target.value)}
-                  className="px-2 py-1.5 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] text-[11px] text-[var(--nova-text-primary)] placeholder-[#6b7280] focus:outline-none focus:border-[var(--nova-accent-color)]/50"
+                  className="w-full min-w-0 min-h-9 px-2.5 py-1.5 rounded-lg border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] text-xs text-[var(--nova-text-primary)] placeholder-[#6b7280] focus:outline-none focus:border-[var(--nova-accent-color)]/50"
                 />
                 <button
                   type="button"
@@ -1999,7 +1999,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       });
                     }
                   }}
-                  className="w-20 px-2 py-1.5 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] text-[11px] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)]/50"
+                  className="w-20 w-full min-w-0 min-h-9 px-2.5 py-1.5 rounded-lg border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] text-xs text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)]/50"
                 />
                 <button
                   type="button"
@@ -2296,7 +2296,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   value={pinInput}
                   onChange={(e) => setPinInput(e.target.value.replace(/\D/g, '').slice(0, 6))}
                   maxLength={6}
-                  className="w-[70px] bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] rounded-xl px-2 py-1.5 text-[12px] text-[var(--nova-text-primary)] text-center focus:outline-none focus:border-[var(--nova-accent-color)] transition"
+                  className="w-[76px] min-h-10 bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] rounded-lg px-2 py-2 text-sm text-[var(--nova-text-primary)] text-center focus:outline-none focus:border-[var(--nova-accent-color)] transition"
                   placeholder="0000"
                 />
               </div>
@@ -2411,7 +2411,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   maxLength={6}
                   value={otpInput}
                   onChange={(e) => setOtpInput(e.target.value.replace(/\D/g, ''))}
-                  className="w-[70px] bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] rounded-xl px-2 py-1.5 text-[12px] text-[var(--nova-text-primary)] text-center focus:outline-none focus:border-[var(--nova-accent-color)] transition"
+                  className="w-[76px] min-h-10 bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] rounded-lg px-2 py-2 text-sm text-[var(--nova-text-primary)] text-center focus:outline-none focus:border-[var(--nova-accent-color)] transition"
                   placeholder="000000"
                 />
               </div>
@@ -2569,7 +2569,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       type="password"
                       value={exportPassphrase}
                       onChange={(e) => setExportPassphrase(e.target.value)}
-                      className="w-full bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] rounded-xl px-3 py-1.5 text-[11px] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition"
+                      className="w-full min-w-0 min-h-10 bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] rounded-lg px-3 py-2 text-sm text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition"
                       placeholder="••••••••"
                     />
                   </div>
@@ -2667,7 +2667,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     value={clearDataPin}
                     onChange={(e) => setClearDataPin(e.target.value.replace(/\D/g, ''))}
                     placeholder="0000"
-                    className="w-[70px] bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] rounded-xl px-2 py-1.5 text-[12px] text-[var(--nova-text-primary)] text-center focus:outline-none focus:border-[var(--nova-accent-color)] transition"
+                    className="w-[76px] min-h-10 bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] rounded-lg px-2 py-2 text-sm text-[var(--nova-text-primary)] text-center focus:outline-none focus:border-[var(--nova-accent-color)] transition"
                   />
                 )}
                 <div className="flex gap-2">
@@ -3339,7 +3339,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     value={devName}
                     onChange={(e) => setDevName(e.target.value)}
                     placeholder="My Bot"
-                    className="w-full py-1.5 px-2 rounded-lg bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[11px] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition"
+                    className="w-full min-w-0 min-h-9 px-2.5 py-1.5 rounded-lg bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-xs text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition"
                   />
                 </div>
                 <div>
@@ -3348,7 +3348,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     value={devUsername}
                     onChange={(e) => setDevUsername(e.target.value)}
                     placeholder="mybot"
-                    className="w-full py-1.5 px-2 rounded-lg bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[11px] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition"
+                    className="w-full min-w-0 min-h-9 px-2.5 py-1.5 rounded-lg bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-xs text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition"
                   />
                 </div>
                 <div>
@@ -3357,7 +3357,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     value={devDesc}
                     onChange={(e) => setDevDesc(e.target.value)}
                     placeholder="Optional description"
-                    className="w-full py-1.5 px-2 rounded-lg bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[11px] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition"
+                    className="w-full min-w-0 min-h-9 px-2.5 py-1.5 rounded-lg bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-xs text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition"
                   />
                 </div>
               </div>
