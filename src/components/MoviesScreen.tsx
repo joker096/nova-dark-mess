@@ -30,10 +30,15 @@ interface TmdbMovie {
 }
 const LIST_KEY = 'nova.movies.watchlist.v2';
 const HISTORY_KEY = 'nova.movies.history.v2';
+const CACHE_KEY = 'nova.movies.cache.v2';
 const LANGS: Record<string, string> = { ru: 'ru-RU', en: 'en-US', uk: 'uk-UA', de: 'de-DE', fr: 'fr-FR', es: 'es-ES', it: 'it-IT', pt: 'pt-PT', pl: 'pl-PL', tr: 'tr-TR', ja: 'ja-JP', ko: 'ko-KR', zh: 'zh-CN' };
 
 function readIds(key: string): string[] {
   try { const value = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : []; }
+  catch { return []; }
+}
+function readMovieCache(): Movie[] {
+  try { const value = JSON.parse(localStorage.getItem(CACHE_KEY) || '[]'); return Array.isArray(value) ? value.filter((item) => item && typeof item.id === 'string') as Movie[] : []; }
   catch { return []; }
 }
 function toMovie(raw: TmdbMovie): Movie {
@@ -95,6 +100,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
   const [query, setQuery] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [movies, setMovies] = useState<Movie[]>([]);
+  const [movieCache, setMovieCache] = useState<Movie[]>(() => readMovieCache());
   const [genres, setGenres] = useState<Genre[]>([]);
   const [genreId, setGenreId] = useState<number | null>(null);
   const [page, setPage] = useState(1);
@@ -129,6 +135,13 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
       const data = await catalogFetch<{ results: TmdbMovie[]; totalPages: number }>(`/api/movies?${params.toString()}`);
       const incoming = (data.results || []).map(toMovie);
       setMovies((previous) => append ? [...previous, ...incoming] : incoming);
+      setMovieCache((previous) => {
+        const byId = new Map(previous.map((movie) => [movie.id, movie]));
+        incoming.forEach((movie) => byId.set(movie.id, { ...byId.get(movie.id), ...movie }));
+        const next = Array.from(byId.values()).slice(-250);
+        localStorage.setItem(CACHE_KEY, JSON.stringify(next));
+        return next;
+      });
       setPage(nextPage);
       setTotalPages(data.totalPages || 1);
       setError(null);
@@ -145,9 +158,9 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
   useEffect(() => { void load(1, false); }, [load]);
 
   const visibleMovies = useMemo(() => {
-    const filtered = movies.map((movie) => ({ ...movie, genres: movie.genres.length ? movie.genres : movie.genreIds.map((id) => genres.find((genre) => genre.id === id)?.name).filter((name): name is string => Boolean(name)) })).filter((movie) => genreId === null || movie.genreIds.includes(genreId));
-    return showWatchlist ? filtered.filter((movie) => watchlist.includes(movie.id)) : filtered;
-  }, [movies, genres, genreId, showWatchlist, watchlist]);
+    const source = showWatchlist ? movieCache.filter((movie) => watchlist.includes(movie.id)) : movies;
+    return source.map((movie) => ({ ...movie, genres: movie.genres.length ? movie.genres : movie.genreIds.map((id) => genres.find((genre) => genre.id === id)?.name).filter((name): name is string => Boolean(name)) })).filter((movie) => genreId === null || movie.genreIds.includes(genreId));
+  }, [movies, movieCache, genres, genreId, showWatchlist, watchlist]);
 
   const toggleWatchlist = (movie: Movie) => {
     triggerHaptic('light');
@@ -167,7 +180,13 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
     localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
     try {
       const raw = await catalogFetch<TmdbMovie>(`/api/movies/${encodeURIComponent(movie.id)}?language=${encodeURIComponent(apiLanguage)}`);
-      setSelected((current) => current?.id === movie.id ? { ...movie, ...toMovie(raw) } : current);
+      const detailed = { ...movie, ...toMovie(raw) };
+      setSelected((current) => current?.id === movie.id ? detailed : current);
+      setMovieCache((previous) => {
+        const next = previous.filter((item) => item.id !== movie.id).concat(detailed).slice(-250);
+        localStorage.setItem(CACHE_KEY, JSON.stringify(next));
+        return next;
+      });
     } catch { /* Keep the useful list-card details if the detail endpoint is offline. */ }
     finally { setDetailLoading(false); }
   };
@@ -248,7 +267,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
               {page < totalPages && !showWatchlist && <div className="flex justify-center py-8"><button type="button" disabled={loadingMore} onClick={() => void load(page + 1, true)} className="inline-flex h-10 items-center gap-2 rounded-lg border border-[var(--nova-border)] bg-[var(--nova-surface)] px-4 text-sm font-semibold disabled:opacity-50">{loadingMore && <LoaderCircle size={15} className="animate-spin"/>}{labels.more}</button></div>}
             </>
           )}
-          {history.length > 0 && !loading && !showWatchlist && <section className="mt-8 border-t border-[var(--nova-border)] pt-4"><h2 className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--nova-text-muted)]"><Clock3 size={13}/>{labels.history}</h2><div className="flex flex-wrap gap-2">{history.slice(0, 8).map((id) => { const movie = movies.find((item) => item.id === id); return movie ? <button key={id} type="button" onClick={() => void openMovie(movie)} className="rounded-md border border-[var(--nova-border)] bg-[var(--nova-surface)] px-2.5 py-2 text-xs">{movie.title}</button> : null; })}</div></section>}
+          {history.length > 0 && !loading && !showWatchlist && <section className="mt-8 border-t border-[var(--nova-border)] pt-4"><h2 className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--nova-text-muted)]"><Clock3 size={13}/>{labels.history}</h2><div className="flex flex-wrap gap-2">{history.slice(0, 8).map((id) => { const movie = movieCache.find((item) => item.id === id); return movie ? <button key={id} type="button" onClick={() => void openMovie(movie)} className="rounded-md border border-[var(--nova-border)] bg-[var(--nova-surface)] px-2.5 py-2 text-xs">{movie.title}</button> : null; })}</div></section>}
           <footer className="mt-10 flex items-center gap-3 border-t border-[var(--nova-border)] py-4 text-[10px] text-[var(--nova-text-muted)]"><img src="https://www.themoviedb.org/assets/2/v4/logos/v2/blue_square_2-d537fb228cf3ded904ef09b136fe3fec72548ebc1fea3fbbd1ad9e36364db38.svg" alt="TMDB" className="h-8 w-auto shrink-0 object-contain" loading="lazy"/><div><p>{labels.tmdb}</p><p className="mt-1">{labels.attribution} <a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer" className="underline">TMDB</a></p></div></footer>
         </div>
       </div>
