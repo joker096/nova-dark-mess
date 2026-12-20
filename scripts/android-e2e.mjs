@@ -1235,8 +1235,18 @@ async function main() {
             const emptyState = Boolean(Array.from(document.querySelectorAll('[data-testid="chats-empty-state"]')).some(isVisible));
             const viewportWidth = document.documentElement.clientWidth;
             const overlap = Boolean(fab && nav && fab.bottom > nav.top - 6);
-            const headerOverflow = Boolean(header && (header.left < 0 || header.right > viewportWidth)) ||
-              headerActions.some((action) => action.left < 0 || action.right > viewportWidth);
+            // getBoundingClientRect() returns fractional CSS pixels while
+            // documentElement.clientWidth is integer-valued. Allow at most one
+            // CSS pixel for rounding; visible controls and document overflow
+            // are still checked independently below.
+            const geometryTolerance = 1;
+            const headerOverflow = Boolean(header && (
+              header.left < -geometryTolerance ||
+              header.right > viewportWidth + geometryTolerance
+            )) || headerActions.some((action) =>
+              action.left < -geometryTolerance ||
+              action.right > viewportWidth + geometryTolerance
+            );
             const headerCollision = headerActions.length !== 2 || (headerActions.length === 2 &&
               Math.max(headerActions[0].left, headerActions[1].left) < Math.min(headerActions[0].right, headerActions[1].right) &&
               Math.max(headerActions[0].top, headerActions[1].top) < Math.min(headerActions[0].bottom, headerActions[1].bottom));
