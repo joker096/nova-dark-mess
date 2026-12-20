@@ -126,9 +126,9 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
   useEffect(() => { void load(1, false); }, [load]);
 
   const visibleMovies = useMemo(() => {
-    const filtered = movies.filter((movie) => genreId === null || movie.genreIds.includes(genreId));
+    const filtered = movies.map((movie) => ({ ...movie, genres: movie.genres.length ? movie.genres : movie.genreIds.map((id) => genres.find((genre) => genre.id === id)?.name).filter((name): name is string => Boolean(name)) })).filter((movie) => genreId === null || movie.genreIds.includes(genreId));
     return showWatchlist ? filtered.filter((movie) => watchlist.includes(movie.id)) : filtered;
-  }, [movies, genreId, showWatchlist, watchlist]);
+  }, [movies, genres, genreId, showWatchlist, watchlist]);
 
   const toggleWatchlist = (movie: Movie) => {
     triggerHaptic('light');

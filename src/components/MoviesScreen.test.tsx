@@ -34,7 +34,7 @@ describe('MoviesScreen', () => {
 
   it('opens details, shows metadata, and links out to Lampa', async () => {
     render(<MoviesScreen />);
-    fireEvent.click(await screen.findByTestId('movie-card-550'));
+    fireEvent.click((await screen.findByTestId('movie-card-550')).querySelector('button')!);
     expect(await screen.findByTestId('movie-detail')).toBeTruthy();
     expect(await screen.findByText('Дэвид Финчер')).toBeTruthy();
     expect(screen.getByRole('link', { name: /Открыть в Lampa/i })).toHaveAttribute('href', 'https://lampa.mx');
@@ -44,7 +44,8 @@ describe('MoviesScreen', () => {
     render(<MoviesScreen />);
     fireEvent.click(await screen.findByLabelText('В мой список'));
     expect(JSON.parse(localStorage.getItem('nova.movies.watchlist.v2') || '[]')).toEqual(['550']);
-    fireEvent.click(screen.getByText('Мой список'));
+    const listLabels = screen.getAllByText('Мой список');
+    fireEvent.click(listLabels[listLabels.length - 1]);
     await waitFor(() => expect(screen.getByTestId('movie-card-550')).toBeTruthy());
   });
 

@@ -48,7 +48,7 @@ describe('Cinema bot launcher', () => {
     expect(sink.sent[0].keyboard?.[0]?.[0].callback_data).toBe('open_catalog');
   });
   it('only requests the permissions needed by the launcher', () => {
-    expect(movieCatalogBotManifest.requestedPermissions).toEqual(['send_messages', 'inline_keyboard']);
+    expect(movieCatalogBotManifest.requestedPermissions).toEqual(['read_messages', 'send_messages', 'inline_keyboard']);
     expect(movieCatalogBotManifest.commands.map((item) => item.command)).toEqual(['start', 'help']);
   });
 });

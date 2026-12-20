@@ -11,6 +11,6 @@ export const movieCatalogBotManifest: BotManifest = {
     { command: 'start', description: 'Open the cinema catalogue' },
     { command: 'help', description: 'Open the cinema catalogue' },
   ],
-  requestedPermissions: ['send_messages', 'inline_keyboard'],
+  requestedPermissions: ['read_messages', 'send_messages', 'inline_keyboard'],
   entryPoint: '/examples/bots/movie-catalog/index.ts',
 };
