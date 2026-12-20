@@ -65,6 +65,8 @@ import {
 } from '../lib/anon/relayHealth';
 import { DummyTrafficScheduler } from '../lib/anon/jitter';
 import { planRelayEndpoints, relayEndpointsFromEnv } from '../lib/anon/relayEndpoints';
+import { isRetiredRelayUrl } from '../lib/network/relayEndpointPolicy';
+import { resolvePublicAppUrl } from '../lib/network/publicAppUrl';
 import {
   coverTrafficIntervalMs,
   loadPrivacyPrefs,
@@ -77,7 +79,7 @@ import {
 const STORAGE_KEY = 'anon_messenger_state_v1';
 const FAILURES_KEY = 'anon_relay_failures_v1';
 const MAX_STORED_MESSAGES = 500;
-const DEFAULT_PUBLIC_APP_URL = (import.meta.env.VITE_PUBLIC_APP_URL as string | undefined) || 'https://mess.cvr.name';
+const DEFAULT_PUBLIC_APP_URL = resolvePublicAppUrl(import.meta.env.VITE_PUBLIC_APP_URL as string | undefined);
 /**
  * Build-time relay override; without it the messenger runs local-only.
  *
@@ -87,14 +89,23 @@ const DEFAULT_PUBLIC_APP_URL = (import.meta.env.VITE_PUBLIC_APP_URL as string | 
  * blocked or dead host moves new queues to the next one instead of stopping the
  * messenger.
  */
-const BUILD_RELAY_URL = (import.meta.env.VITE_ANON_RELAY_URL ?? '').trim();
-const BUILD_RELAY_FALLBACK_URLS = relayEndpointsFromEnv(
+const BUILD_RELAY_URL_RAW = (import.meta.env.VITE_ANON_RELAY_URL ?? '').trim();
+const BUILD_RELAY_URL = isRetiredRelayUrl(BUILD_RELAY_URL_RAW)
+  ? 'https://130.49.175.224.nip.io'
+  : BUILD_RELAY_URL_RAW;
+const configuredBuildRelayEndpoints = relayEndpointsFromEnv(
   BUILD_RELAY_URL,
   ...(
     ((import.meta.env as unknown as { VITE_ANON_RELAY_FALLBACK_URLS?: string })
       .VITE_ANON_RELAY_FALLBACK_URLS ?? '') as string
   ).split(','),
 );
+const BUILD_RELAY_FALLBACK_URLS = BUILD_RELAY_URL && configuredBuildRelayEndpoints.length < 2
+  ? relayEndpointsFromEnv(
+      ...configuredBuildRelayEndpoints.map((endpoint) => endpoint.url),
+      'https://p01--profound-hill--97yk4ph4sg85.code.run',
+    )
+  : configuredBuildRelayEndpoints;
 /** Marker used inside local invitations; never contacted over the network. */
 const LOCAL_RELAY_URL = 'https://local.invalid';
 
@@ -202,7 +213,7 @@ function relayEndpoints(settings: RelaySettings): RelayEndpoint[] {
   const endpoints: RelayEndpoint[] = [...BUILD_RELAY_FALLBACK_URLS];
   for (const url of [settings.relayUrl, ...splitRelays(settings.extraRelays)]) {
     const trimmed = url.trim();
-    if (!trimmed || !isAllowedRelayUrl(trimmed)) continue;
+    if (!trimmed || isRetiredRelayUrl(trimmed) || !isAllowedRelayUrl(trimmed)) continue;
     if (endpoints.some((endpoint) => endpoint.url === trimmed)) continue;
     endpoints.push({ id: trimmed, url: trimmed });
   }
@@ -212,7 +223,7 @@ function relayEndpoints(settings: RelaySettings): RelayEndpoint[] {
 function isValidSettings(settings: RelaySettings): boolean {
   const relayUrl = settings.relayUrl.trim();
   const extraRelays = splitRelays(settings.extraRelays);
-  if (extraRelays.some((url) => !isAllowedRelayUrl(url))) return false;
+  if (isRetiredRelayUrl(relayUrl) || extraRelays.some((url) => isRetiredRelayUrl(url) || !isAllowedRelayUrl(url))) return false;
 
   if (settings.tor) {
     if (
@@ -255,7 +266,7 @@ function defaultRelayUrl(): string {
 
 function publicAppUrl(): string {
   const configured = (import.meta.env.VITE_PUBLIC_APP_URL as string | undefined)?.trim();
-  if (configured) return configured;
+  if (configured) return resolvePublicAppUrl(configured);
   if (typeof window === 'undefined') return DEFAULT_PUBLIC_APP_URL;
   const { hostname, origin, protocol } = window.location;
   if (
@@ -263,9 +274,9 @@ function publicAppUrl(): string {
     hostname === '127.0.0.1' ||
     hostname === '[::1]'
   ) {
-    return origin;
+    return resolvePublicAppUrl(origin);
   }
-  if (protocol === 'https:' && !hostname.endsWith('.localhost')) return origin;
+  if (protocol === 'https:' && !hostname.endsWith('.localhost')) return resolvePublicAppUrl(origin);
   return DEFAULT_PUBLIC_APP_URL;
 }
 
@@ -610,18 +621,56 @@ export const AnonymousMessengerScreen: React.FC<{
         const storedSettings =
           stored && Array.isArray(stored.contacts) ? stored.settings : undefined;
         let mergedSettings = { ...defaultSettings, ...(storedSettings ?? {}) };
-        // Older builds stored the landing origin as the relay. It has no
-        // /api/anon endpoints, so drop it instead of retrying it on every
-        // action; the user can still enter a real relay in the advanced form.
+        // Remove the retired relay host from saved settings. Existing contact
+        // inboxes are intentionally not rewritten: their queue IDs belong to
+        // the original host and require the explicit queue-migration protocol.
+        const configuredExtras = splitRelays(mergedSettings.extraRelays);
+        const activeExtras = configuredExtras.filter((url) => !isRetiredRelayUrl(url));
+        const primaryWasRetired = isRetiredRelayUrl(mergedSettings.relayUrl);
+        if (primaryWasRetired || activeExtras.length !== configuredExtras.length) {
+          mergedSettings = {
+            ...mergedSettings,
+            relayUrl: primaryWasRetired ? defaultRelayUrl() : mergedSettings.relayUrl,
+            extraRelays: activeExtras.join(','),
+          };
+        }
+        // Older builds could store the public landing origin as the relay.
         if (
           !BUILD_RELAY_URL &&
           mergedSettings.relayUrl.replace(/\/+$/, '') === DEFAULT_PUBLIC_APP_URL
         ) {
           mergedSettings = { ...mergedSettings, relayUrl: '', extraRelays: '' };
         }
+        const activeMigrationRelays = relayEndpoints(mergedSettings).filter(
+          (relay) => !mergedSettings.tor || isOnionUrl(relay.url),
+        );
+        const migrationRelays = !mergedSettings.tor && activeMigrationRelays.length < 2
+          ? relayEndpointsFromEnv(
+              'https://130.49.175.224.nip.io',
+              'https://p01--profound-hill--97yk4ph4sg85.code.run',
+            )
+          : activeMigrationRelays;
+        const moveRetiredInboxRoute = (inbox?: LocalInbox): LocalInbox | undefined => {
+          if (!inbox || !isRetiredRelayUrl(inbox.relayUrl)) return inbox;
+          // Keep the existing queue ID and tokens until a replacement queue is
+          // successfully created. Only refresh the candidate list used by the
+          // explicit failover flow; never pretend an old queue lives on a new host.
+          return { ...inbox, relays: migrationRelays };
+        };
         const next =
           stored && Array.isArray(stored.contacts)
-            ? { ...stored, settings: mergedSettings }
+            ? {
+                ...stored,
+                settings: mergedSettings,
+                pendingInbox: moveRetiredInboxRoute(stored.pendingInbox),
+                contacts: stored.contacts.map((entry) => ({
+                  ...entry,
+                  contact: {
+                    ...entry.contact,
+                    inbox: moveRetiredInboxRoute(entry.contact.inbox) ?? entry.contact.inbox,
+                  },
+                })),
+              }
             : { ...EMPTY_STATE, settings: mergedSettings };
         if (next.pendingTransfers) {
           const cutoff = Date.now() - 24 * 60 * 60 * 1000;
@@ -691,7 +740,12 @@ export const AnonymousMessengerScreen: React.FC<{
     transportCacheRef.current.clear();
   }, [configuredSettings]);
   const getTransport = (relayUrl: string) => {
-    if (!configuredSettings || !isValidSettings(configuredSettings)) return null;
+    if (
+      !configuredSettings ||
+      !isValidSettings(configuredSettings) ||
+      isRetiredRelayUrl(relayUrl) ||
+      (configuredSettings.tor && !isOnionUrl(relayUrl))
+    ) return null;
     const cached = transportCacheRef.current.get(relayUrl);
     if (cached) return cached;
     const built = transportFor(configuredSettings, relayUrl);
@@ -1047,6 +1101,11 @@ export const AnonymousMessengerScreen: React.FC<{
       return false;
     }
     if (!migration) return false;
+    if (migration.failed > 0) {
+      setError(isRussian
+        ? `Очередь перенесена, но ${migration.failed} контактов ещё не получили новое приглашение. Проверьте их резервные relay или отправьте приглашение повторно.`
+        : `The queue moved, but ${migration.failed} contacts have not received the replacement invite. Check their standby relay or resend the invite.`);
+    }
     relayFailuresRef.current = noteRelaySuccess(relayFailuresRef.current, inbox.relayUrl);
     const latest = stateRef.current;
     await persist({
@@ -1180,6 +1239,9 @@ export const AnonymousMessengerScreen: React.FC<{
         const inboxTransport = getTransport(inbox.relayUrl);
         if (!inboxTransport) {
           setError(labels.relayUnavailable);
+          if (!standby && isRetiredRelayUrl(inbox.relayUrl)) {
+            stalledQueues.add(owner.queueId);
+          }
           continue;
         }
         let packets: Awaited<ReturnType<typeof receiveInboxPackets>>;

@@ -18,6 +18,7 @@ import {
 import { useAccount } from '../hooks/useAccount';
 import { useLanguage } from '../context/LanguageContext';
 import { LazyMedia } from './LazyMedia';
+import { useFocusTrap } from '../lib/ui/useFocusTrap';
 
 interface VideoCallOverlayProps {
   isOpen: boolean;
@@ -93,6 +94,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
   const remoteVideoRef = useRef<HTMLVideoElement | null>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const controlsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const callDialogRef = useFocusTrap<HTMLDivElement>(isOpen && !isMinimized);
 
   // Bind real media streams (when a P2P call is active).
   useEffect(() => {
@@ -224,7 +226,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
       case 'studio':
         return 'contrast-[1.1] saturate-[1.2] brightness-[1.05] shadow-[inset_0_0_80px_rgba(255,200,150,0.15)]';
       case 'cyber':
-        return 'contrast-[1.2] saturate-[1.4] hue-rotate-[15deg] shadow-[inset_0_0_80px_rgba(255,78,24,0.2)]';
+        return 'contrast-[1.2] saturate-[1.4] hue-rotate-[15deg] shadow-[inset_0_0_80px_color-mix(in_srgb,var(--nova-accent-color,#881337)_20%,transparent)]';
       case 'noir':
         return 'grayscale contrast-[1.3] brightness-[0.95]';
       default:
@@ -311,6 +313,11 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
   // 2. FULL-SCREEN VIDEO CALL OVERLAY
   return (
     <div
+      ref={callDialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label={t('videoCall.activeCall', { defaultValue: `${isVoiceCall ? 'Voice' : 'Video'} call with ${name}` })}
+      tabIndex={-1}
       onClick={resetControlsTimeout}
       data-theme-preserve="dark"
       className="absolute inset-0 z-50 bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] flex flex-col justify-between overflow-hidden select-none animate-in fade-in zoom-in-95 duration-300"
@@ -407,8 +414,8 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
             </div>
           ) : callStatus === 'connecting' ? (
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[var(--nova-accent-color,#ff4e18)] animate-ping" />
-              <span className="text-xs font-medium text-[var(--nova-accent-color,#ff4e18)]">Connecting...</span>
+              <span className="w-2 h-2 rounded-full bg-[var(--nova-accent-color,#881337)] animate-ping" />
+              <span className="text-xs font-medium text-[var(--nova-accent-color,#881337)]">Connecting...</span>
             </div>
           ) : (
             <div className="flex items-center gap-1.5 font-mono text-xs font-semibold tracking-wide text-[var(--nova-text-primary)]">

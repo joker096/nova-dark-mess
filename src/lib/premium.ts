@@ -1,3 +1,5 @@
+import { apiBasesFromConfig } from './premiumApiConfig';
+
 const PREMIUM_KEY = 'nova_premium_active';
 const PREMIUM_EXPIRY_KEY = 'nova_premium_expiry';
 const PREMIUM_FREE_UNTIL_KEY = 'nova_premium_free_until';
@@ -195,7 +197,14 @@ export function canUseFeature(feature: PremiumFeature): boolean {
   return isPremium();
 }
 
-const REMOTE_API_BASE = (import.meta.env.VITE_PUBLIC_APP_URL as string | undefined) || 'https://mess.cvr.name';
+const DEFAULT_NOVA_API_BASE = 'https://130.49.175.224.nip.io';
+const DEFAULT_NOVA_API_FALLBACKS = 'https://p01--profound-hill--97yk4ph4sg85.code.run';
+const configuredNovaApiBase =
+  apiBasesFromConfig(import.meta.env.VITE_NOVA_API_URL as string | undefined, '')[0] ?? '';
+const configuredNovaApiFallbacks =
+  (import.meta.env.VITE_NOVA_API_FALLBACK_URLS as string | undefined)?.trim() ||
+  DEFAULT_NOVA_API_FALLBACKS;
+const REMOTE_API_BASE = configuredNovaApiBase || DEFAULT_NOVA_API_BASE;
 
 /** True inside the Tauri webview, where location.origin is not a reachable API host. */
 function isDesktopShell(): boolean {
@@ -206,7 +215,7 @@ function isDesktopShell(): boolean {
 }
 
 export function getApiBase(): string {
-  const envUrl = (import.meta.env.VITE_NOVA_API_URL as string | undefined) || '';
+  const envUrl = configuredNovaApiBase;
   if (envUrl) return envUrl.replace(/\/+$/, '');
   if (typeof window === 'undefined' || isDesktopShell()) return REMOTE_API_BASE;
   // In dev the Vite server proxies /api to the local backend, so use a
@@ -218,7 +227,9 @@ export function getApiBase(): string {
     window.location.hostname !== 'localhost' &&
     window.location.hostname !== '127.0.0.1'
   ) {
-    return window.location.origin;
+    // The retired landing host still serves public pages, but its API returns
+    // 502. Never route native/web API calls back to that origin.
+    return apiBasesFromConfig(window.location.origin, '')[0] ?? DEFAULT_NOVA_API_BASE;
   }
   return 'http://localhost:8080';
 }
@@ -230,24 +241,52 @@ interface ApiResponse {
 }
 
 async function apiFetch(path: string, init?: RequestInit): Promise<ApiResponse> {
-  let response: Response;
-  try {
-    response = await fetch(`${getApiBase()}${path}`, {
-      ...init,
-      headers: {
-        'Content-Type': 'application/json',
-        ...(init?.headers || {}),
-      },
-    });
-  } catch {
-    return { ok: false, status: 0, json: {} };
+  const method = (init?.method ?? 'GET').toUpperCase();
+  // Only idempotent reads may fail over automatically. Replaying a POST after
+  // a lost response can create duplicate orders or gifts on another provider.
+  const bases = method === 'GET' && !import.meta.env.DEV
+    ? [...new Set([
+        getApiBase(),
+        ...apiBasesFromConfig(configuredNovaApiBase, configuredNovaApiFallbacks),
+      ])]
+    : [getApiBase()];
+
+  let lastResponse: ApiResponse = { ok: false, status: 0, json: {} };
+  for (let index = 0; index < bases.length; index += 1) {
+    let response: Response;
+    try {
+      response = await fetch(`${bases[index]}${path}`, {
+        ...init,
+        headers: {
+          'Content-Type': 'application/json',
+          ...(init?.headers || {}),
+        },
+      });
+    } catch {
+      // Network/CORS/TLS failure: try the next independent host for GET only.
+      if (method === 'GET' && index < bases.length - 1) continue;
+      return lastResponse;
+    }
+
+    let json: Record<string, unknown> = {};
+    let parsedJson = false;
+    try {
+      const parsed = await response.json();
+      parsedJson = Boolean(parsed && typeof parsed === 'object');
+      json = parsedJson ? (parsed as Record<string, unknown>) : {};
+    } catch { /* an HTML fallback page is not a successful API read */ }
+    lastResponse = { ok: response.ok, status: response.status, json };
+
+    // A 5xx or a non-JSON success page indicates a failing/misrouted provider.
+    // Retry GET only; a POST is never replayed on another host.
+    const failedRead = response.status >= 500 || (response.ok && !parsedJson);
+    if (method === 'GET' && failedRead && index < bases.length - 1) {
+      continue;
+    }
+    return lastResponse;
   }
-  let json: Record<string, unknown> = {};
-  try {
-    const parsed = await response.json();
-    json = parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : {};
-  } catch { /* ignore */ }
-  return { ok: response.ok, status: response.status, json };
+
+  return lastResponse;
 }
 
 export interface PendingOrder {

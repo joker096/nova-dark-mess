@@ -16,7 +16,9 @@ jobs:
   widget-e2e:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -41,16 +43,21 @@ jobs:
         working-directory: packages/widget
         run: npm run test:e2e
 
-      # ── Secret scanning ──────────────────────────────────────────────────
-      # gitleaks-action's tags are plain version numbers (`v2`), so the old
-      # `@v1.18.0` reference made every widget run fail while resolving the
-      # action, before any test executed. The rule set and the allowlist are
-      # shared with the main CI job through `.gitleaks.toml`.
-      - name: Scan for secrets (gitleaks)
-        uses: gitleaks/gitleaks-action@v2
-        env:
-          GITLEAKS_CONFIG: ${{ github.workspace }}/.gitleaks.toml
-        with:
-          command: detect
-          flags: --no-git --source packages/widget --config ${{ github.workspace }}/.gitleaks.toml --exit-code 1
-          report: true
+      # Use the same checksum-pinned, filesystem-mode scanner as the main CI.
+      # --no-git avoids shallow PR merge-ref failures; --all keeps the full
+      # tracked-source scan and uses the repository's shared allowlist.
+      - name: Install gitleaks
+        run: |
+          set -euo pipefail
+          asset="gitleaks_8.18.4_linux_x64.tar.gz"
+          base="https://github.com/gitleaks/gitleaks/releases/download/v8.18.4"
+          curl -sSfL "$base/$asset" -o "$RUNNER_TEMP/$asset"
+          curl -sSfL "$base/gitleaks_8.18.4_checksums.txt" -o "$RUNNER_TEMP/gitleaks_checksums.txt"
+          grep "$asset$" "$RUNNER_TEMP/gitleaks_checksums.txt" > "$RUNNER_TEMP/gitleaks.sha256"
+          (cd "$RUNNER_TEMP" && sha256sum --check gitleaks.sha256)
+          tar -xzf "$RUNNER_TEMP/$asset" -C "$RUNNER_TEMP" gitleaks
+          install -m 0755 "$RUNNER_TEMP/gitleaks" /usr/local/bin/gitleaks
+          gitleaks version
+
+      - name: Scan all tracked files for secrets
+        run: npm run check:secrets -- --all

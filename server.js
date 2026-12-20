@@ -1,10 +1,9 @@
 /**
  * Mess&Anger — site root + PaymentO IPN server.
  *
- * Serves the static promo landing (./landing) at the site root
- * (https://mess.cvr.name/) and exposes the PaymentO IPN endpoint
- * (https://mess.cvr.name/api/paymento/ipn) required by the PaymentO store
- * settings ("Mess&Anger user" → IPN URL HTTP POST).
+ * Serves the static promo landing (./landing) at its configured site root
+ * and exposes the PaymentO IPN endpoint at `/api/paymento/ipn` required by
+ * the PaymentO store settings ("Mess&Anger user" → IPN URL HTTP POST).
  *
  * Design constraints (see ROADMAP.md "Guiding constraints"):
  *   - No PII collection: the IPN handler stores only a signed, hash-chained
@@ -38,6 +37,7 @@ import {
   sealRoutingEnvelope,
 } from './src/lib/anon/routing.js';
 import { isQueuePublicKey, verifyQueueCommand } from './src/lib/anon/signing.js';
+import { corsOriginsFromEnv } from './server/corsOrigins.js';
 import {
   isInviteToken,
   isPowChallenge,
@@ -73,25 +73,7 @@ if (process.env.TRUST_PROXY === '1') app.set('trust proxy', 1);
 // Browser clients (Tauri webview, local dev server, landing) call these APIs
 // from a different origin. Only those origins are reflected back: a wildcard
 // would let any page on the internet read relay/presence/premium responses.
-const CORS_ORIGINS = new Set(
-  (
-    process.env.CORS_ORIGINS ||
-    [
-      'tauri://localhost',
-      'http://tauri.localhost',
-      'https://tauri.localhost',
-      'https://mess.cvr.name',
-      'https://app.130.49.175.224.nip.io',
-      'http://localhost:3000',
-      'http://127.0.0.1:3000',
-      'http://localhost:1420',
-      'http://127.0.0.1:1420',
-    ].join(',')
-  )
-    .split(',')
-    .map((origin) => origin.trim().replace(/\/+$/, ''))
-    .filter(Boolean),
-);
+const CORS_ORIGINS = corsOriginsFromEnv(process.env.CORS_ORIGINS);
 
 /**
  * Local Vite ports change (3000, 3002, 1420, ...), and a hard-coded list makes
@@ -227,7 +209,7 @@ function resolveReturnUrl(req) {
   if (IS_PRODUCTION && PAYMENTO_RETURN_URL) return PAYMENTO_RETURN_URL;
   const origin = String(req.headers.origin || '').replace(/\/+$/, '');
   if (isAllowedCorsOrigin(origin)) return `${origin}/premium.html`;
-  return 'https://mess.cvr.name/premium.html';
+  return 'https://app.130.49.175.224.nip.io/premium.html';
 }
 
 // The license key signs temporary premium grants. Derive a separate key from
@@ -300,7 +282,7 @@ function requireAdmin(req, res, next) {
 // by default, so this file needs an explicit route.
 app.get('/.well-known/assetlinks.json', (_req, res) => {
   res.type('application/json');
-  res.sendFile(path.join(__dirname, 'landing', '.well-known', 'assetlinks.json'));
+  res.sendFile(path.join(__dirname, 'public', '.well-known', 'assetlinks.json'));
 });
 
 // Serve the landing (static promo) at the site root.

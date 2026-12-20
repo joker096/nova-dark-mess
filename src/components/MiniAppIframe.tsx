@@ -136,7 +136,7 @@ export const MiniAppIframe: React.FC<MiniAppIframeProps> = ({
   // re-renders when it wants to show/hide the button — we pass through via
   // a data attribute read by an effect. Simpler: parent calls post via ref.
   return (
-    <div className="relative flex flex-col h-full w-full bg-[#0b0c10]">
+    <div className="relative flex flex-col h-full w-full bg-[var(--nova-canvas)]">
       {/* Mini App header bar — the only chrome the app cannot remove. */}
       <div className="flex items-center justify-between px-4 py-2.5 border-b border-[var(--fixed-white-10)] bg-[#0f1117]/80 backdrop-blur z-10 shrink-0">
         <div className="flex items-center gap-2">
@@ -161,7 +161,7 @@ export const MiniAppIframe: React.FC<MiniAppIframeProps> = ({
       </div>
 
       {/* Sandboxed iframe — no allow-same-origin. */}
-      <div className="flex-1 min-h-0 relative overflow-hidden bg-[#0b0c10]">
+      <div className="flex-1 min-h-0 relative overflow-hidden bg-[var(--nova-canvas)]">
         {origin && allowed ? (
           <iframe
             ref={iframeRef}
@@ -193,7 +193,7 @@ export const MiniAppIframe: React.FC<MiniAppIframeProps> = ({
             onMainButtonClick?.();
             post({ type: 'mini_app.main_button', action: 'hide' });
           }}
-          className="w-full flex items-center justify-center gap-2 bg-[#ff4e18] text-[var(--fixed-white-100)] font-semibold px-4 py-2.5 rounded-none hover:bg-[#e64a16] active:scale-[0.98] transition"
+          className="w-full flex items-center justify-center gap-2 bg-[var(--nova-action-color)] text-[var(--nova-on-action)] font-semibold px-4 py-2.5 rounded-none hover:bg-[var(--nova-action-color-hover)] active:scale-[0.98] transition"
           disabled={!readyRef.current}
         >
           <Send size={16} strokeWidth={2} />

@@ -159,7 +159,7 @@ export const PollCreateModal: React.FC<PollCreateModalProps> = ({
               if (error) setError(null);
             }}
             placeholder={t('poll.questionPlaceholder', 'Ask a question...')}
-            className="w-full bg-[#11121a] border border-[var(--fixed-white-10)] focus:border-[var(--nova-accent-color,#ff4e18)] rounded-xl px-3.5 py-2.5 text-sm text-[var(--fixed-white-100)] placeholder-[var(--fixed-white-30)] focus:outline-none transition shadow-inner"
+            className="w-full bg-[var(--nova-surface-raised)] border border-[var(--fixed-white-10)] focus:border-[var(--nova-accent-color,#881337)] rounded-xl px-3.5 py-2.5 text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] focus:outline-none transition shadow-inner"
             maxLength={250}
             autoFocus
           />
@@ -203,7 +203,7 @@ export const PollCreateModal: React.FC<PollCreateModalProps> = ({
                     count: idx + 1,
                     defaultValue: `Option ${idx + 1}`,
                   })}
-                  className="flex-1 bg-[#11121a] border border-[var(--fixed-white-10)] focus:border-[var(--nova-accent-color,#ff4e18)] rounded-xl px-3.5 py-2 text-sm text-[var(--fixed-white-100)] placeholder-[var(--fixed-white-30)] focus:outline-none transition"
+                  className="flex-1 bg-[var(--nova-surface-raised)] border border-[var(--fixed-white-10)] focus:border-[var(--nova-accent-color,#881337)] rounded-xl px-3.5 py-2 text-sm text-[var(--fixed-white-100)] placeholder-[var(--fixed-white-30)] focus:outline-none transition"
                   maxLength={100}
                 />
 
@@ -225,7 +225,7 @@ export const PollCreateModal: React.FC<PollCreateModalProps> = ({
             <button
               type="button"
               onClick={handleAddOption}
-              className="flex items-center gap-1.5 text-xs font-semibold text-[var(--nova-accent-color,#ff4e18)] hover:underline pt-1 cursor-pointer"
+              className="flex items-center gap-1.5 text-xs font-semibold text-[var(--nova-accent-color,#881337)] hover:underline pt-1 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>{t('poll.addOption', 'Add an option')}</span>
@@ -248,7 +248,7 @@ export const PollCreateModal: React.FC<PollCreateModalProps> = ({
               type="checkbox"
               checked={isAnonymous}
               onChange={(e) => setIsAnonymous(e.target.checked)}
-              className="w-4 h-4 rounded border-[var(--fixed-white-20)] accent-[var(--nova-accent-color,#ff4e18)] cursor-pointer"
+              className="w-4 h-4 rounded border-[var(--fixed-white-20)] accent-[var(--nova-accent-color,#881337)] cursor-pointer"
             />
           </div>
 
@@ -262,7 +262,7 @@ export const PollCreateModal: React.FC<PollCreateModalProps> = ({
               checked={allowsMultiple}
               disabled={isQuiz}
               onChange={(e) => handleToggleMultiple(e.target.checked)}
-              className="w-4 h-4 rounded border-[var(--fixed-white-20)] accent-[var(--nova-accent-color,#ff4e18)] cursor-pointer disabled:opacity-30"
+              className="w-4 h-4 rounded border-[var(--fixed-white-20)] accent-[var(--nova-accent-color,#881337)] cursor-pointer disabled:opacity-30"
             />
           </div>
 
@@ -292,7 +292,7 @@ export const PollCreateModal: React.FC<PollCreateModalProps> = ({
                 onChange={(e) => setExplanation(e.target.value)}
                 placeholder={t('poll.explanationPlaceholder', 'Users will see this explanation after choosing an answer...')}
                 rows={2}
-                className="w-full bg-[#11121a] border border-amber-500/30 focus:border-amber-400 rounded-xl p-2.5 text-xs text-[var(--fixed-white-100)] placeholder-[var(--fixed-white-30)] focus:outline-none"
+                className="w-full bg-[var(--nova-surface-raised)] border border-amber-500/30 focus:border-amber-400 rounded-xl p-2.5 text-xs text-[var(--fixed-white-100)] placeholder-[var(--fixed-white-30)] focus:outline-none"
               />
             </div>
           )}
@@ -309,7 +309,7 @@ export const PollCreateModal: React.FC<PollCreateModalProps> = ({
           </button>
           <button
             type="submit"
-            className="flex items-center px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--nova-accent-color,#ff4e18)] hover:brightness-110 text-[var(--fixed-white-100)] shadow-md transition cursor-pointer active:scale-95"
+            className="flex items-center px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--nova-accent-color,#881337)] hover:brightness-110 text-[var(--fixed-white-100)] shadow-md transition cursor-pointer active:scale-95"
           >
             <BarChart2 className="w-4 h-4 mr-1.5" />
             {t('poll.createButton', 'Create Poll')}

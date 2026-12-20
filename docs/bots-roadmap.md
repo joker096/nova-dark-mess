@@ -37,7 +37,7 @@ own:
 Non-goals for v1:
 
 - a hosted bot directory / bot store with a central registry;
-- server-side bot token verification on `mess.cvr.name` (that server stays
+- server-side bot token verification on `app.130.49.175.224.nip.io` (that server stays
   stateless relay + PaymentO only);
 - Mini Apps in the first release (see Phase 5 — deliberately deferred).
 
@@ -278,20 +278,18 @@ the bot's private key):
       installs are backfilled. The app receives the signature, never the secret.
 - [x] iframe uses `sandbox="allow-scripts allow-forms"` — **no
       `allow-same-origin`** — and only HTTPS URLs are accepted.
-- [x] `frame-src` is restricted to an operator allowlist, not arbitrary
-      `https:`. Decision: Mini Apps live under the app's landing host, one path per bot
-      (`https://mess.cvr.name/mini-apps/<bot>/`), because CSP is document-wide
-      and per-bot hosts cannot be expressed dynamically. This deployment
-      defaults to `https://mess.cvr.name`; `VITE_MINI_APP_ORIGINS` overrides it
-      and an empty value denies every remote Mini App. The Tauri CSP carries
-      the same default alongside the `{{MINI_APP_ORIGINS}}` placeholder. The allowlist feeds every CSP surface: `vite.config.ts`
-      (browser build) and `src-tauri/tauri.conf.json`, whose `csp`/`devCsp`
-      `frame-src` use the `{{MINI_APP_ORIGINS}}` placeholder that Tauri
-      substitutes at build time. `MiniAppIframe` also refuses any URL whose
-      exact origin is not listed
-      (`src/lib/bots/miniAppOrigins.ts`). With no env value, every remote Mini
-      App is denied and only `'self'`/`blob:` remain. Tests cover parsing,
-      exact-origin matching and the refused iframe.
+- [x] `frame-src` is restricted to an explicit operator allowlist, not arbitrary
+      `https:`. There is no implicit Mini App host in shipped defaults: neither
+      the public app shell nor the legal host currently serves verified Mini App
+      bundles. Configure a dedicated HTTPS origin with `VITE_MINI_APP_ORIGINS`
+      only after it serves the actual bot bundles. An empty value denies every
+      remote Mini App. The Tauri CSP carries only the `{{MINI_APP_ORIGINS}}`
+      placeholder; the Android release resolver exports an empty value unless
+      an explicit, valid origin is configured. The allowlist feeds every CSP
+      surface: `vite.config.ts` and `src-tauri/tauri.conf.json`; 
+      `MiniAppIframe` also refuses any URL whose exact origin is not listed
+      (`src/lib/bots/miniAppOrigins.ts`). Tests cover parsing, exact-origin
+      matching and the refused iframe.
 - [x] `web_app` button type opens the Mini App; `inline_query` updates are
       accepted by the runtime and routed from the bridge.
 
@@ -363,7 +361,7 @@ depends on stable `P2PManager` bundle/transport APIs. B5 depends on B4 only.
 
 - A hosted/central bot platform operated by the project (violates the
   "no extra servers for core functionality" constraint).
-- Server-side bot message routing or storage on `mess.cvr.name`.
+- Server-side bot message routing or storage on `app.130.49.175.224.nip.io`.
 - Bot access to contact lists, presence of other users, or analytics.
 - Ads inside bots (see the monetization track's guardrails; rewarded ads in
   mini-apps belong to monetization Phase C and inherit its rules).

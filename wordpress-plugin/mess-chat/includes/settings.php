@@ -86,7 +86,7 @@ if ( ! class_exists( 'Mess_Chat_Settings' ) ) {
 
 			$connect_url = add_query_arg( array(
 				'return' => urlencode( admin_url( 'options-general.php?page=mess-chat&connected=1' ) ),
-			), 'https://mess.cvr.name/connect' );
+			), 'https://app.130.49.175.224.nip.io/connect' );
 
 			?>
 			<div class="wrap">
@@ -142,7 +142,7 @@ if ( ! class_exists( 'Mess_Chat_Settings' ) ) {
 							<th scope="row"><?php _e( 'Proxy URL', 'mess-chat' ); ?></th>
 							<td>
 								<input type="url" name="<?php echo esc_attr( self::OPTION_PROXY_URL ); ?>" value="<?php echo esc_attr( $proxy_url ); ?>" class="regular-text" />
-								<p class="description"><?php printf( __( 'Your first-party proxy base URL (no trailing slash), e.g. <code>https://chat.%1$s</code>. Leave empty to use %2$s.', 'mess-chat' ), esc_html( get_bloginfo( 'domain' ) ), esc_html( 'https://mess.cvr.name/widget/loader.js' ) ); ?></p>
+								<p class="description"><?php printf( __( 'Your first-party proxy base URL (no trailing slash), e.g. <code>https://chat.%1$s</code>. Leave empty to use %2$s.', 'mess-chat' ), esc_html( get_bloginfo( 'domain' ) ), esc_html( 'https://app.130.49.175.224.nip.io/widget/loader.js' ) ); ?></p>
 							</td>
 						</tr>
 					</table>

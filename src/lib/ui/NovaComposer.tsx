@@ -73,6 +73,8 @@ export const NovaComposer = forwardRef<NovaComposerHandle, NovaComposerProps>(
     };
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+      const nativeEvent = e.nativeEvent;
+      if (nativeEvent.isComposing || nativeEvent.keyCode === 229) return;
       if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
         if (value.trim()) onSend();
@@ -107,7 +109,7 @@ export const NovaComposer = forwardRef<NovaComposerHandle, NovaComposerProps>(
 
     return (
       <div
-        className={`relative flex flex-col items-stretch gap-2 px-[var(--space-screen)] py-3 bg-[var(--bg-screen)] border-t border-[var(--border-divider)] ${className ?? ''}`}
+        className={`nova-composer-shell relative flex flex-col items-stretch gap-2 px-[var(--space-screen)] py-3 bg-[var(--bg-screen)] border-t border-[var(--border-divider)] ${className ?? ''}`}
         style={style}
         {...props}
       >
@@ -161,13 +163,14 @@ export const NovaComposer = forwardRef<NovaComposerHandle, NovaComposerProps>(
           <div className="flex-1 relative">
             <textarea
               ref={textareaRef}
+              dir="auto"
               value={value}
               onChange={handleChange}
               onKeyDown={handleKeyDown}
               placeholder={placeholder}
               disabled={disabled}
               rows={1}
-              className="w-full min-h-11 rounded-2xl border border-[var(--border)] bg-[var(--bg-field)] px-4 py-2.5 pr-12 text-base leading-6 text-[var(--text-primary)] placeholder-[var(--text-secondary)] outline-none focus:border-[var(--nova-accent-color)] focus:ring-2 focus:ring-[var(--nova-accent-color)]/20 resize-none transition-[border-color,box-shadow] duration-150"
+              className="nova-composer-input w-full min-w-0 min-h-11 rounded-2xl border border-[var(--border)] bg-[var(--bg-field)] px-4 py-2.5 pr-12 text-base leading-6 text-[var(--text-primary)] placeholder-[var(--text-secondary)] outline-none focus:border-[var(--nova-accent-color)] focus:ring-2 focus:ring-[var(--nova-accent-color)]/20 resize-none transition-[border-color,box-shadow] duration-150"
               style={{
                 height: `${height}px`,
                 maxHeight: `${44 * maxLines}px`,

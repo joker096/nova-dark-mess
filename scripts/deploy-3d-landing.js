@@ -11,8 +11,8 @@
  *   node scripts/deploy-3d-landing.js --dry-run       # show plan only
  *
  * Environment:
- *   LANDING_HOST       host to deploy to, e.g. "deploy@mess.cvr.name"
- *   LANDING_REMOTE     remote path, default "/var/www/mess.cvr.name"
+ *   LANDING_HOST       explicit SSH destination, e.g. deploy@<current-host>
+ *   LANDING_REMOTE     explicit remote path (required when deploying)
  *   LANDING_SSH_PORT   default 22
  *   LANDING_SSH_KEY    path to SSH private key
  */
@@ -118,7 +118,12 @@ const count = fs.readdirSync(OUT).length;
 ok(`Staged ${count} top-level entries`);
 
 // ── 3. Deploy ────────────────────────────────────────────────────────
-const remote = (process.env.LANDING_REMOTE || '/var/www/mess.cvr.name').replace(/\/+$/, '');
+const remote = (process.env.LANDING_REMOTE || '').replace(/\/+$/, '');
+const retiredHost = /(^|[.@/])(?:[a-z0-9-]+\.)*mess\.cvr\.name(?=[:/]|$)/i;
+if (deployHost && !remote) fail('Set LANDING_REMOTE explicitly before deploying to a configured host.');
+if (deployHost && (retiredHost.test(deployHost) || retiredHost.test(remote))) {
+  fail('The legacy landing host is retired. Choose an active deployment destination.');
+}
 const sshPort = process.env.LANDING_SSH_PORT || '22';
 const sshKey = (process.env.LANDING_SSH_KEY || '').trim();
 
@@ -133,7 +138,7 @@ const verifyCmd = sshCmd(`test -f "${remote}/landing/index.html" && test -f "${r
 
 if (!deployFlag) {
   console.log('\nBundle ready. To deploy manually:');
-  console.log(`  scp -r ${q(path.join(OUT, 'landing'))} <user@host>:${remote}/`);
+  console.log(`  scp -r ${q(path.join(OUT, 'landing'))} <user@host>:<remote-path>/`);
   console.log('\nOr run: node scripts/deploy-3d-landing.js --deploy <user@host>');
 } else if (!deployHost) {
   fail('--deploy requires a host argument (user@host) or LANDING_HOST env');

@@ -5,7 +5,12 @@ import { ChatFolder, ChatItem } from '../types/messenger';
 
 vi.mock('../context/LanguageContext', () => ({
   useLanguage: () => ({
-    t: (key: string) => key,
+    t: (key: string, options?: Record<string, unknown>) => {
+      if (key === 'foldersObj.chatsIncluded') {
+        return `${String(options?.count ?? '{{count}}')} chats included`;
+      }
+      return key;
+    },
     language: 'en',
     changeLanguage: vi.fn(),
     languages: [],
@@ -76,6 +81,16 @@ describe('FolderModal - open/close', () => {
     render(<FolderModal isOpen folders={[]} chats={[]} editingFolder={null} onSave={vi.fn()} onDelete={vi.fn()} onClose={onClose} />);
     fireEvent.click(screen.getByLabelText('common.close'));
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('interpolates the selected chat count instead of showing a raw placeholder', () => {
+    renderModal();
+    expect(screen.getByText('0 chats included')).toBeInTheDocument();
+    const katieRow = screen.getByRole('checkbox', { name: 'Katie' });
+    expect(katieRow).toHaveAttribute('aria-checked', 'false');
+    fireEvent.click(katieRow);
+    expect(katieRow).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByText('1 chats included')).toBeInTheDocument();
   });
 
   it('renders the icon picker as a horizontally scrollable list', () => {

@@ -69,7 +69,8 @@ describe('BotSession — blocked and disabled bots', () => {
     });
   });
 
-  it('replaces the message sink without dropping loaded bot handlers', async () => {
+  it('updates the chat sink without dropping already registered bot handlers', async () => {
+    const storage = new InMemoryBotStorage();
     const previousMessages: BotOutgoingMessage[] = [];
     const nextMessages: BotOutgoingMessage[] = [];
     const createSink = (messages: BotOutgoingMessage[]): MessageSink => ({
@@ -79,10 +80,11 @@ describe('BotSession — blocked and disabled bots', () => {
       answerCallback: async () => undefined,
       sendTyping: async () => undefined,
     });
-
-    const session = new BotSession(new InMemoryBotStorage(), createSink(previousMessages));
+    const session = new BotSession(storage, createSink(previousMessages));
     await session.ensureReady();
 
+    // Chat mounting changes the delivery target. It must not replace a loaded
+    // runtime or lose its registered onUpdate handlers.
     session.setMessageSink(createSink(nextMessages));
     expect(session.deliverUpdate('echo', messageUpdate())).toBe(true);
 

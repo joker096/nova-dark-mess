@@ -91,6 +91,7 @@ export const NovaIconButton = forwardRef<HTMLButtonElement, NovaIconButtonProps>
         'disabled:opacity-45 disabled:cursor-not-allowed disabled:active:scale-100 disabled:shadow-none',
         SIZES[size],
         VARIANTS[variant],
+        variant === 'primary' ? 'nova-action-cta' : '',
         active && variant === 'ghost' ? 'text-[var(--text-primary)] bg-[var(--bg-surface-2)]' : '',
         showShortcut && shortcutLabel ? 'px-3 w-auto' : '',
         className,

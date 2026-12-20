@@ -70,8 +70,11 @@ jobs:
       - name: Generate and audit all platform icons
         run: npm run icons:generate && npm run check:android-icons
 
-      - name: Build and sync Android WebView assets
-        run: npm run build && node scripts/sync-android-assets.mjs
+      - name: Build and verify web assets, then sync Android WebView
+        run: npm run build && node scripts/check-assetlinks-build.mjs && node scripts/sync-android-assets.mjs
+
+      - name: Build relay-only Docker image (no deployment)
+        run: docker build --tag nova-mess-relay:ci .
 
       - name: Check per-locale bundle budget
         run: npm run check:locale-chunks
@@ -106,21 +109,27 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Parse Google Play release PowerShell script
+      - name: Parse Android release PowerShell scripts
         shell: pwsh
         run: |
-          $tokens = $null
-          $errors = $null
-          [System.Management.Automation.Language.Parser]::ParseFile(
-            (Join-Path $PWD 'scripts/deploy-android.ps1'),
-            [ref]$tokens,
-            [ref]$errors
-          ) | Out-Null
-          if ($errors.Count -gt 0) {
-            $errors | ForEach-Object { Write-Error $_.Message }
-            exit 1
+          $scripts = @(
+            'scripts/deploy-android.ps1',
+            'scripts/resolve-network-endpoints.ps1'
+          )
+          foreach ($script in $scripts) {
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile(
+              (Join-Path $PWD $script),
+              [ref]$tokens,
+              [ref]$errors
+            ) | Out-Null
+            if ($errors.Count -gt 0) {
+              $errors | ForEach-Object { Write-Error "$script : $($_.Message)" }
+              exit 1
+            }
+            Write-Host "PowerShell syntax is valid: $script"
           }
-          Write-Host "Android release script syntax is valid."
 
   ios-simulator:
     if: ${{ vars.ENABLE_IOS_CI == 'true' }}
@@ -170,6 +179,29 @@ jobs:
       - name: Build unsigned iOS Simulator app
         run: npx tauri ios build --debug --target aarch64-sim
 
+      - name: Test native Dynamic Type scaling on iOS Simulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          DEVICE_UDID="$(python3 - <<'PY'
+          import json, subprocess
+          data = json.loads(subprocess.check_output(
+              ["xcrun", "simctl", "list", "devices", "available", "-j"], text=True
+          ))
+          for runtime_devices in data["devices"].values():
+              for device in runtime_devices:
+                  if device["name"].startswith("iPhone") and device["isAvailable"]:
+                      print(device["udid"])
+                      raise SystemExit(0)
+          raise SystemExit("No available iPhone Simulator runtime is installed")
+          PY
+          )"
+          cd src-tauri/plugins/tauri-plugin-nova-dynamic-type/ios
+          xcodebuild test \
+            -scheme tauri-plugin-nova-dynamic-type \
+            -destination "platform=iOS Simulator,id=$DEVICE_UDID" \
+            -derivedDataPath "$RUNNER_TEMP/nova-dynamic-type-tests"
+
       - name: Install and launch on an iOS Simulator
         shell: bash
         run: |
@@ -197,8 +229,155 @@ jobs:
           xcrun simctl boot "$DEVICE_UDID" 2>/dev/null || true
           xcrun simctl bootstatus "$DEVICE_UDID" -b
           xcrun simctl install "$DEVICE_UDID" "$APP_PATH"
+          mkdir -p artifacts/ios-simulator/dynamic-type
+
+          # Keep the runner's initial text size and always restore it, even if
+          # the app launch, screenshot, or assertion below fails.
+          ORIGINAL_CONTENT_SIZE="$(xcrun simctl ui "$DEVICE_UDID" content_size)"
+          case "$ORIGINAL_CONTENT_SIZE" in
+            extra-small|small|medium|large|extra-large|extra-extra-large|extra-extra-extra-large|accessibility-medium|accessibility-large|accessibility-extra-large|accessibility-extra-extra-large|accessibility-extra-extra-extra-large) ;;
+            *)
+              echo "Unexpected original Simulator content size: $ORIGINAL_CONTENT_SIZE" >&2
+              exit 1
+              ;;
+          esac
+          restore_content_size() {
+            xcrun simctl ui "$DEVICE_UDID" content_size "$ORIGINAL_CONTENT_SIZE" || true
+          }
+          trap restore_content_size EXIT
+
+          # Exercise a normal size, a large standard size, and the largest
+          # Accessibility size against the real app WebView.
+          for CATEGORY in large extra-extra-extra-large accessibility-extra-extra-extra-large; do
+            echo "Testing iOS Dynamic Type category: $CATEGORY"
+            xcrun simctl ui "$DEVICE_UDID" content_size "$CATEGORY"
+            xcrun simctl terminate "$DEVICE_UDID" "$BUNDLE_ID" >/dev/null 2>&1 || true
+            xcrun simctl launch "$DEVICE_UDID" "$BUNDLE_ID"
+            sleep 5
+            xcrun simctl io "$DEVICE_UDID" screenshot "artifacts/ios-simulator/dynamic-type/$CATEGORY.png"
+          done
+
+          # Confirm the native plugin successfully evaluated its CSS update
+          # for all three launched categories, rather than merely taking photos.
+          APPLIED_LOG=""
+          for ATTEMPT in $(seq 1 20); do
+            APPLIED_LOG="$(xcrun simctl spawn "$DEVICE_UDID" log show --last 5m --style compact --predicate 'eventMessage CONTAINS "[Nova Dynamic Type] applied"' 2>/dev/null || true)"
+            if printf '%s\n' "$APPLIED_LOG" | grep -Fq 'category=UICTContentSizeCategoryL' &&
+               printf '%s\n' "$APPLIED_LOG" | grep -Fq 'category=UICTContentSizeCategoryXXXL' &&
+               printf '%s\n' "$APPLIED_LOG" | grep -Fq 'category=UICTContentSizeCategoryAccessibilityXXXL'; then
+              break
+            fi
+            echo "Waiting for native Dynamic Type WebView updates for all three categories (attempt $ATTEMPT/20)."
+            sleep 1
+          done
+          printf '%s\n' "$APPLIED_LOG" | tee artifacts/ios-simulator/dynamic-type/native-application.log
+          APPLIED_LOG="$APPLIED_LOG" python3 - <<'PY'
+          import json
+          import os
+          import re
+          import sys
+
+          pattern = re.compile(
+              r'\[Nova Dynamic Type\] applied category=([^\s]+) factor=([0-9.]+) metrics=(\{.*\})'
+          )
+          def diagnostic_quality(metrics):
+              quality = 1 if float(metrics.get("viewportWidth", 0) or 0) > 0 else 0
+              if isinstance(metrics.get("onboardingWelcome"), dict):
+                  quality += 2
+              return quality
+
+          applied = {}
+          for line in os.environ.get("APPLIED_LOG", "").splitlines():
+              match = pattern.search(line)
+              if not match:
+                  continue
+              category, factor_text, metrics_text = match.groups()
+              try:
+                  candidate = {
+                      "factor": float(factor_text),
+                      "metrics": json.loads(metrics_text),
+                  }
+                  previous = applied.get(category)
+                  # A WebView can emit an early document-start diagnostic and
+                  # later emit another record after React has mounted. Keep the
+                  # most complete record, not a newer but partial null snapshot.
+                  if previous is None or diagnostic_quality(candidate["metrics"]) >= diagnostic_quality(previous["metrics"]):
+                      applied[category] = candidate
+              except (ValueError, json.JSONDecodeError):
+                  print(f"Invalid Dynamic Type diagnostic: {line}", file=sys.stderr)
+                  sys.exit(1)
+
+          expected = (
+              "UICTContentSizeCategoryL",
+              "UICTContentSizeCategoryXXXL",
+              "UICTContentSizeCategoryAccessibilityXXXL",
+          )
+          missing = [category for category in expected if category not in applied]
+          if missing:
+              print(f"Missing native Dynamic Type categories: {missing}; found={sorted(applied)}", file=sys.stderr)
+              sys.exit(1)
+
+          baseline = applied["UICTContentSizeCategoryL"]
+          standard = applied["UICTContentSizeCategoryXXXL"]
+          accessibility = applied["UICTContentSizeCategoryAccessibilityXXXL"]
+          if abs(baseline["factor"] - 1.0) > 0.01:
+              print(f"iOS large category is not the 100% baseline: {baseline}", file=sys.stderr)
+              sys.exit(1)
+          if not (standard["factor"] > baseline["factor"] and accessibility["factor"] > standard["factor"]):
+              print(f"iOS Dynamic Type factors did not increase across categories: {applied}", file=sys.stderr)
+              sys.exit(1)
+
+          for category in expected:
+              record = applied[category]
+              metrics = record["metrics"]
+              try:
+                  root_size = float(str(metrics["rootFontSize"]).removesuffix("px"))
+                  viewport_width = float(metrics["viewportWidth"])
+                  content_width = float(metrics["contentWidth"])
+                  system_scale = float(metrics["systemScale"])
+              except (KeyError, TypeError, ValueError):
+                  print(f"Incomplete layout metrics for {category}: {metrics}", file=sys.stderr)
+                  sys.exit(1)
+              if abs(system_scale - record["factor"]) > 0.002:
+                  print(f"CSS system scale differs from UIKit factor for {category}: {record}", file=sys.stderr)
+                  sys.exit(1)
+              if root_size <= 0 or viewport_width <= 0:
+                  print(f"Invalid WebView dimensions for {category}: {metrics}", file=sys.stderr)
+                  sys.exit(1)
+              if metrics.get("horizontalOverflow") is not False or content_width > viewport_width + 1:
+                  print(f"Horizontal overflow at iOS Dynamic Type category {category}: {metrics}", file=sys.stderr)
+                  sys.exit(1)
+
+              if category == "UICTContentSizeCategoryAccessibilityXXXL":
+                  welcome = metrics.get("onboardingWelcome")
+                  if not isinstance(welcome, dict):
+                      print(f"Missing Welcome scroll diagnostics at maximum Accessibility Dynamic Type: {metrics}", file=sys.stderr)
+                      sys.exit(1)
+                  if not welcome.get("canScrollVertically"):
+                      print(f"Welcome does not expose vertical scrolling at maximum Accessibility Dynamic Type: {welcome}", file=sys.stderr)
+                      sys.exit(1)
+                  if not welcome.get("createReachableAtEnd") or not welcome.get("restoreReachableAtEnd"):
+                      print(f"Welcome actions are not both reachable after scrolling to the end: {welcome}", file=sys.stderr)
+                      sys.exit(1)
+                  print(
+                      "Verified maximum Accessibility Welcome scrolling: "
+                      f"scrollHeight={welcome.get('scrollHeight')}, "
+                      f"clientHeight={welcome.get('clientHeight')}, "
+                      "Create and Restore actions reachable"
+                  )
+
+              print(
+                  f"Verified {category}: factor={record['factor']:.4f}, "
+                  f"root={root_size}px, viewport={viewport_width}px, content={content_width}px"
+              )
+          PY
+
+          # Return to the standard size for the primary launch preview. The EXIT
+          # trap below restores the simulator's original environment afterwards.
+          xcrun simctl ui "$DEVICE_UDID" content_size large
+          xcrun simctl terminate "$DEVICE_UDID" "$BUNDLE_ID" >/dev/null 2>&1 || true
           xcrun simctl launch "$DEVICE_UDID" "$BUNDLE_ID"
-          mkdir -p artifacts/ios-simulator
+          sleep 5
           xcrun simctl io "$DEVICE_UDID" screenshot artifacts/ios-simulator/launch.png
           ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" artifacts/ios-simulator/unsigned-simulator-app.zip
           shasum -a 256 artifacts/ios-simulator/unsigned-simulator-app.zip

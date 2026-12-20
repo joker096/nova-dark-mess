@@ -14,10 +14,9 @@
 //       Where-Object { $_ -match '^https?://[^/@?#]+$' }) -join ' '
 //   npx tauri build
 //
-// The config already pins the deployment default `https://mess.cvr.name`
-// beside the placeholder. The env list adds more origins; an invalid list
-// leaves only the default, `'self'` and `blob:`. `miniAppOrigins.ts` enforces
-// the same allowlist at runtime.
+// No remote Mini App origin is enabled by default. An explicit normalized
+// allowlist is required at build time; an empty list leaves only `'self'` and
+// `blob:`. `miniAppOrigins.ts` enforces the same allowlist at runtime.
 
 fn main() {
   println!("cargo:rerun-if-env-changed=MINI_APP_ORIGINS");

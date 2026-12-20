@@ -1,6 +1,7 @@
 name: Android Build & Deploy
 
 permissions:
+  actions: read
   contents: read
 
 on:
@@ -115,6 +116,82 @@ jobs:
           if (-not $env:ANDROID_KEY_PASSWORD) { throw "ANDROID_KEY_PASSWORD is not set." }
           "ANDROID_KEYSTORE_PATH=$path" >> $env:GITHUB_ENV
 
+      - name: Resolve active relay endpoints
+        if: ${{ github.event.inputs.channel != 'debug' }}
+        shell: pwsh
+        env:
+          VITE_ANON_RELAY_URL: ${{ vars.VITE_ANON_RELAY_URL }}
+          VITE_ANON_RELAY_FALLBACK_URLS: ${{ vars.VITE_ANON_RELAY_FALLBACK_URLS }}
+          VITE_SIGNALING_URL: ${{ vars.VITE_SIGNALING_URL }}
+          VITE_SIGNALING_FALLBACK_URLS: ${{ vars.VITE_SIGNALING_FALLBACK_URLS }}
+          VITE_NOVA_API_URL: ${{ vars.VITE_NOVA_API_URL }}
+          VITE_NOVA_API_FALLBACK_URLS: ${{ vars.VITE_NOVA_API_FALLBACK_URLS }}
+          VITE_MINI_APP_ORIGINS: ${{ vars.VITE_MINI_APP_ORIGINS }}
+        run: .\scripts\resolve-network-endpoints.ps1
+
+      - name: Verify anonymous queue relay failover endpoints
+        if: ${{ github.event.inputs.channel != 'debug' }}
+        shell: pwsh
+        run: |
+          if (-not $env:VITE_ANON_RELAY_URL -or -not $env:VITE_ANON_RELAY_FALLBACK_URLS) {
+            throw "Release needs VITE_ANON_RELAY_URL and at least one VITE_ANON_RELAY_FALLBACK_URLS endpoint."
+          }
+          $urls = @($env:VITE_ANON_RELAY_URL) + @($env:VITE_ANON_RELAY_FALLBACK_URLS -split ',')
+          $hosts = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+          foreach ($raw in $urls) {
+            $value = $raw.Trim()
+            if (-not $value) { continue }
+            $endpoint = [Uri]$value
+            if ($endpoint.Scheme -ne 'https' -or $endpoint.AbsolutePath -notin @('', '/')) {
+              throw "Anonymous queue relay must be a base HTTPS URL without a path: $value"
+            }
+            [void]$hosts.Add($endpoint.Host)
+            $healthUri = [UriBuilder]::new('https', $endpoint.Host, -1, '/api/health').Uri.AbsoluteUri
+            try {
+              $health = Invoke-RestMethod -Uri $healthUri -Method Get -TimeoutSec 15
+            } catch {
+              throw "Anonymous queue relay health check failed for $healthUri : $($_.Exception.Message)"
+            }
+            if (-not $health.ok) { throw "Anonymous queue relay did not return ok=true: $healthUri" }
+            Write-Host "Healthy anonymous queue relay: $($endpoint.Host)"
+          }
+          if ($hosts.Count -lt 2) {
+            throw "Release requires at least two independent anonymous queue relay hostnames."
+          }
+
+      - name: Verify signaling failover endpoints
+        if: ${{ github.event.inputs.channel != 'debug' }}
+        shell: pwsh
+        run: |
+          if (-not $env:VITE_SIGNALING_URL -or -not $env:VITE_SIGNALING_FALLBACK_URLS) {
+            throw "Release needs VITE_SIGNALING_URL and at least one VITE_SIGNALING_FALLBACK_URLS entry. Deploy the free Cloudflare relay first."
+          }
+          $urls = @($env:VITE_SIGNALING_URL) + @($env:VITE_SIGNALING_FALLBACK_URLS -split ',')
+          $hosts = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+          foreach ($raw in $urls) {
+            $value = $raw.Trim()
+            if (-not $value) { continue }
+            $endpoint = [Uri]$value
+            if ($endpoint.Scheme -notin @('wss','https')) {
+              throw "Production signaling endpoint must use WSS/HTTPS: $value"
+            }
+            if ($endpoint.AbsolutePath -ne '/api/signaling') {
+              throw "Signaling endpoint must end in /api/signaling: $value"
+            }
+            [void]$hosts.Add($endpoint.Host)
+            $healthUri = [UriBuilder]::new('https', $endpoint.Host, -1, '/api/health').Uri.AbsoluteUri
+            try {
+              $health = Invoke-RestMethod -Uri $healthUri -Method Get -TimeoutSec 15
+            } catch {
+              throw "Signaling relay health check failed for $healthUri : $($_.Exception.Message)"
+            }
+            if (-not $health.ok) { throw "Signaling relay did not return ok=true: $healthUri" }
+            Write-Host "Healthy signaling relay: $($endpoint.Host)"
+          }
+          if ($hosts.Count -lt 2) {
+            throw "Release requires at least two independent signaling hostnames so a single-domain block does not disable P2P setup."
+          }
+
       - name: Build Android (AAB/APK)
         shell: pwsh
         env:
@@ -172,11 +249,11 @@ jobs:
             }
 
       - name: Publish signed AAB to Google Play Production
-        if: ${{ github.event_name == 'workflow_dispatch' && github.actor == 'github-actions[bot]' && github.event.inputs.publishToPlay == 'true' && github.event.inputs.channel == 'release' }}
+        if: ${{ github.event_name == 'workflow_dispatch' && github.actor == github.repository_owner && github.event.inputs.publishToPlay == 'true' && github.event.inputs.channel == 'release' }}
         uses: r0adkll/upload-google-play@935ef9c68bb393a8e6116b1575626a7f5be3a7fb # v1.1.3
         with:
           serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: ${{ vars.ANDROID_APPLICATION_ID }}
+          packageName: ${{ vars.ANDROID_APPLICATION_ID || 'com.messanger.e2e' }}
           releaseFiles: dist/android/*.aab
           track: production
           status: completed

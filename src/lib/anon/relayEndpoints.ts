@@ -1,5 +1,6 @@
 import type { RelayEndpoint } from './relays';
 import { isAllowedRelayUrl } from './session';
+import { isRetiredRelayUrl } from '../network/relayEndpointPolicy';
 
 /**
  * Relay endpoints the build ships with, primary first.
@@ -17,7 +18,7 @@ export function relayEndpointsFromEnv(...urls: Array<string | undefined | null>)
   for (const raw of urls) {
     if (typeof raw !== 'string') continue;
     const url = raw.trim().replace(/\/+$/, '');
-    if (!url || seen.has(url) || !isAllowedRelayUrl(url)) continue;
+    if (!url || seen.has(url) || isRetiredRelayUrl(url) || !isAllowedRelayUrl(url)) continue;
     seen.add(url);
     endpoints.push({ id: url, url });
   }

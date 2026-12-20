@@ -87,6 +87,7 @@ import {
   applyAccentColor,
   applyAppTheme,
   applyFontSize,
+  SYSTEM_FONT_SCALE_EVENT,
   readAppTheme,
   readFontSize,
 } from './lib/ui/appearance';
@@ -145,6 +146,24 @@ export default function App() {
 
   const premium = isPremium();
   const [onboardingDone, setOnboardingDone] = useState(() => isOnboardingComplete());
+  const [isDesktopLayout, setIsDesktopLayout] = useState(() => (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(min-width: 1024px)').matches
+  ));
+
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+    const query = window.matchMedia('(min-width: 1024px)');
+    const updateLayout = () => setIsDesktopLayout(query.matches);
+    updateLayout();
+    if (typeof query.addEventListener === 'function') {
+      query.addEventListener('change', updateLayout);
+      return () => query.removeEventListener('change', updateLayout);
+    }
+    query.addListener(updateLayout);
+    return () => query.removeListener(updateLayout);
+  }, []);
 
   // Retry durable chat-deletion cleanup after the encrypted vault is unlocked.
   // Failed jobs remain encrypted in IndexedDB and are safe to retry on next boot.
@@ -211,7 +230,7 @@ export default function App() {
       ]);
       if (cancelled) return;
       const { P2PSignalingClient } = signalingModule;
-      const { resolveSignalingUrl } = signalingConfig;
+      const { resolveSignalingUrls } = signalingConfig;
       const { identityPrivateKeys } = identityCrypto;
       const { bufferToBase64 } = aesCrypto;
       const { MeshRelay } = relayModule;
@@ -222,7 +241,7 @@ export default function App() {
         ? privacyPrefs.turnServers
         : resolveTurnServers();
       signaling = new P2PSignalingClient({
-        url: resolveSignalingUrl(),
+        urls: resolveSignalingUrls(),
         registerFingerprint: identity.fingerprint,
         signingPrivateKey: identity.privateKeyRaw ? bufferToBase64(identityPrivateKeys(identity).ed25519Secret) : undefined,
         signingPublicKey: identity.signingPublicKey,
@@ -753,6 +772,12 @@ export default function App() {
     applyContactOverrides();
   }, []);
 
+  useEffect(() => {
+    const applySystemFontScale = () => applyFontSize(readFontSize());
+    window.addEventListener(SYSTEM_FONT_SCALE_EVENT, applySystemFontScale);
+    return () => window.removeEventListener(SYSTEM_FONT_SCALE_EVENT, applySystemFontScale);
+  }, []);
+
   const openProfile = (profileId: string) => {
     navigate('profile-katie', { profileId });
   };
@@ -1067,6 +1092,7 @@ export default function App() {
       case 'chats':
         return (
           <ChatsScreen
+            showGettingStartedOnMount={!isDesktopLayout}
             onSelectChat={(id) => {
               navigate('chat-katie', { chatId: id });
             }}
@@ -1240,7 +1266,7 @@ export default function App() {
         <PinLockScreen onUnlock={unlock} />
       ) : (
         <SanctionGate>
-        <div className="h-screen h-[100dvh] w-screen overflow-hidden bg-[var(--bg-app)] text-[var(--text-primary)] flex flex-col lg:flex-row font-sans selection:bg-[var(--nova-accent-color)]/30 select-none safe-area-screen">
+        <div className="h-screen h-[100dvh] w-screen overflow-hidden bg-[var(--bg-app)] text-[var(--text-primary)] flex flex-col lg:flex-row font-sans selection:bg-[var(--nova-accent-color)]/30 select-none safe-area-screen vow-design-system vow-app-bg">
       {/* ======================================================== */}
       {/* 1. DESKTOP LAYOUT (>= 768px md: breakpoint)               */}
       {/* ======================================================== */}
@@ -1376,6 +1402,7 @@ export default function App() {
             has a live ref (it used to go dead on the Channels screen). */}
         <ChatsScreen
           ref={foldersRef}
+          showGettingStartedOnMount={isDesktopLayout}
           onSelectChat={(id) => {
             navigate('chat-katie', { chatId: id });
           }}

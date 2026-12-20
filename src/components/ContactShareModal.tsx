@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Check, Copy, ShieldCheck, Share2 } from 'lucide-react';
 import { NovaModal } from '../lib/ui/NovaModal';
 import { useLanguage } from '../context/LanguageContext';
+import { createInviteUrl } from '../lib/deeplinks';
 
 interface ContactShareModalProps {
   isOpen: boolean;
@@ -31,7 +32,9 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
     }
   }, [isOpen]);
 
-  const buildNovaLink = () => `nova://${contactName.replace('@', '').toLowerCase().replace(/\s+/g, '').slice(0, 12)}`;
+  const inviteUrl = /^nova_pk_[0-9a-f]{16}$/i.test(contactId)
+    ? createInviteUrl({ fingerprint: contactId })
+    : null;
 
   const copyContactId = async () => {
     try {
@@ -46,7 +49,8 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
   };
 
   const copyNovaLink = async () => {
-    const link = buildNovaLink();
+    if (!inviteUrl) return;
+    const link = inviteUrl;
     try {
       if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(link);
@@ -59,12 +63,12 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
   };
 
   const handleShare = async () => {
-    const link = buildNovaLink();
+    if (!inviteUrl) return;
+    const link = inviteUrl;
     try {
       if (typeof navigator !== 'undefined' && navigator.share) {
         await navigator.share({
           title: t('contact.shareTitle', 'Share contact'),
-          text: `${t('contact.name', 'Contact')}: ${contactName}`,
           url: link,
         });
       } else {
@@ -120,13 +124,13 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
             </div>
           </div>
 
-          <div>
+          {inviteUrl && <div>
             <p className="text-[11px] font-semibold text-[#6a6f7b] uppercase tracking-wider mb-1">
               {t('contact.appLink', 'App Link')}
             </p>
             <div className="flex items-center gap-2">
               <span className="flex-1 truncate text-xs text-[var(--fixed-white-100)] font-mono bg-[#101118] px-2.5 py-1.5 rounded border border-[var(--fixed-white-10)]">
-                {buildNovaLink()}
+                {inviteUrl}
               </span>
               <button
                 type="button"
@@ -142,7 +146,7 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
                 )}
               </button>
             </div>
-          </div>
+          </div>}
         </div>
 
         <label
@@ -161,6 +165,8 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
           </span>
         </label>
 
+        {!inviteUrl && <p className="text-xs text-amber-300">{t('gettingStarted.inviteUnavailable')}</p>}
+
         <div className="flex items-center gap-2 pt-2">
           <button
             type="button"
@@ -172,7 +178,7 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
           <button
             type="button"
             onClick={() => void handleShare()}
-            disabled={!consentGiven}
+            disabled={!consentGiven || !inviteUrl}
             className="flex-1 min-h-[44px] px-4 py-2 rounded-xl bg-[var(--nova-accent-color)] text-xs font-semibold text-[var(--fixed-white-100)] disabled:opacity-40 disabled:pointer-events-none transition hover:brightness-110 active:scale-95 cursor-pointer"
           >
             <Share2 className="w-4 h-4 mr-1" />

@@ -26,13 +26,16 @@ vi.mock('../context/LanguageContext', () => ({
   }),
 }));
 
+const TEST_ID = 'nova_pk_0123456789abcdef';
+const TEST_INVITE = 'nova://invite?fp=nova_pk_0123456789abcdef';
+
 const renderModal = (overrides: { onClose?: () => void; onShared?: (id: string) => void } = {}) =>
   render(
     <ContactShareModal
       isOpen
       onClose={overrides.onClose ?? vi.fn()}
       contactName="Katie Rogers"
-      contactId="katie"
+      contactId={TEST_ID}
       onShared={overrides.onShared ?? vi.fn()}
     />,
   );
@@ -55,7 +58,7 @@ afterEach(() => {
 describe('ContactShareModal - privacy & consent', () => {
   it('renders contact ID only, not phone or email', () => {
     renderModal();
-    expect(screen.getByText('katie')).toBeInTheDocument();
+    expect(screen.getByText(TEST_ID)).toBeInTheDocument();
     expect(screen.getByText('ID only')).toBeInTheDocument();
     expect(screen.queryByText(/^\+/)).toBeNull();
     expect(screen.queryByText(/@/)).toBeNull();
@@ -64,7 +67,16 @@ describe('ContactShareModal - privacy & consent', () => {
   it('renders app link (nova:// deep link)', () => {
     renderModal();
     expect(screen.getByText('App Link')).toBeInTheDocument();
-    expect(screen.getByText('nova://katierogers')).toBeInTheDocument();
+    expect(screen.getByText(TEST_INVITE)).toBeInTheDocument();
+  });
+
+  it('does not offer an invite link for a profile without a Nova fingerprint', () => {
+    render(
+      <ContactShareModal isOpen onClose={vi.fn()} contactName="Katie" contactId="katie" />,
+    );
+    expect(screen.queryByText('App Link')).not.toBeInTheDocument();
+    expect(screen.getByText('gettingStarted.inviteUnavailable')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Share/ })).toBeDisabled();
   });
 
   it('requires consent before sharing but always allows cancelling', () => {
@@ -102,10 +114,10 @@ describe('ContactShareModal - privacy & consent', () => {
     await waitFor(() => {
       expect(navigator.share).toHaveBeenCalledWith(
         expect.objectContaining({
-          url: 'nova://katierogers',
+          url: TEST_INVITE,
         }),
       );
-      expect(onShared).toHaveBeenCalledWith('katie');
+      expect(onShared).toHaveBeenCalledWith(TEST_ID);
       expect(onClose).toHaveBeenCalledTimes(1);
     });
     expect(navigator.clipboard.writeText).not.toHaveBeenCalledWith(
@@ -122,7 +134,7 @@ describe('ContactShareModal - privacy & consent', () => {
     fireEvent.click(copyButtons[0]);
 
     await waitFor(() => {
-      expect(navigator.clipboard.writeText).toHaveBeenCalledWith('katie');
+      expect(navigator.clipboard.writeText).toHaveBeenCalledWith(TEST_ID);
     });
     expect(onShared).not.toHaveBeenCalled();
   });
@@ -136,7 +148,7 @@ describe('ContactShareModal - privacy & consent', () => {
     fireEvent.click(copyButtons[1]);
 
     await waitFor(() => {
-      expect(navigator.clipboard.writeText).toHaveBeenCalledWith('nova://katierogers');
+      expect(navigator.clipboard.writeText).toHaveBeenCalledWith(TEST_INVITE);
     });
     expect(onShared).not.toHaveBeenCalled();
   });
@@ -159,7 +171,7 @@ describe('ContactShareModal - privacy & consent', () => {
     fireEvent.click(screen.getByLabelText(/I agree to share/));
     fireEvent.click(screen.getByRole('button', { name: /Share/ }));
     await waitFor(() => {
-      expect(onShared).toHaveBeenCalledWith('katie');
+      expect(onShared).toHaveBeenCalledWith(TEST_ID);
     });
   });
 
@@ -174,10 +186,10 @@ describe('ContactShareModal - privacy & consent', () => {
     await waitFor(() => {
       expect(navigator.share).toHaveBeenCalledWith(
         expect.objectContaining({
-          url: 'nova://katierogers',
+          url: TEST_INVITE,
         }),
       );
-      expect(onShared).toHaveBeenCalledWith('katie');
+      expect(onShared).toHaveBeenCalledWith(TEST_ID);
       expect(onClose).toHaveBeenCalledTimes(1);
     });
   });
@@ -195,8 +207,8 @@ describe('ContactShareModal - privacy & consent', () => {
     fireEvent.click(screen.getByRole('button', { name: /Share/ }));
 
     await waitFor(() => {
-      expect(navigator.clipboard.writeText).toHaveBeenCalledWith('nova://katierogers');
-      expect(onShared).toHaveBeenCalledWith('katie');
+      expect(navigator.clipboard.writeText).toHaveBeenCalledWith(TEST_INVITE);
+      expect(onShared).toHaveBeenCalledWith(TEST_ID);
       expect(onClose).toHaveBeenCalledTimes(1);
     });
   });

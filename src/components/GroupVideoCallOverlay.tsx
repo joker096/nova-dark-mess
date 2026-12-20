@@ -26,6 +26,7 @@ import { useAccount } from '../hooks/useAccount';
 import { useLanguage } from '../context/LanguageContext';
 import { LazyMedia } from './LazyMedia';
 import { GroupCallManager, GroupCallParticipant, GroupCallStatus } from '../lib/p2p/groupCall';
+import { useFocusTrap } from '../lib/ui/useFocusTrap';
 
 interface GroupVideoCallOverlayProps {
   isOpen: boolean;
@@ -84,6 +85,23 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
   const controlsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const audioLevelIntervalsRef = useRef<Map<string, NodeJS.Timeout>>(new Map());
   const [audioLevels, setAudioLevels] = useState<Map<string, number>>(new Map());
+  const handleCallEscape = () => {
+    if (showSettings) {
+      setShowSettings(false);
+      return;
+    }
+    if (showParticipantList) {
+      setShowParticipantList(false);
+      return;
+    }
+    // Escape must never end a live call. Collapse it to PiP instead.
+    onMinimize?.();
+  };
+  const callDialogRef = useFocusTrap<HTMLDivElement>(isOpen && !isMinimized, handleCallEscape);
+  const expandedParticipantDialogRef = useFocusTrap<HTMLDivElement>(
+    isOpen && !isMinimized && Boolean(expandedParticipant),
+    () => setExpandedParticipant(null),
+  );
 
   // Sync with callManager
   useEffect(() => {
@@ -402,6 +420,11 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
 
   return (
     <div
+      ref={callDialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label={t('groupCall.activeCall', { defaultValue: `${isVoiceCall ? 'Group voice' : 'Group video'} call` })}
+      tabIndex={-1}
       onClick={resetControlsTimeout}
       data-theme-preserve="dark"
       className="absolute inset-0 z-50 bg-[#08090d] text-[var(--fixed-white-100)] flex flex-col overflow-hidden select-none animate-in fade-in zoom-in-95 duration-300"
@@ -474,7 +497,7 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
             ) : callStatus === 'connecting' ? (
               <div className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" /><span className="text-xs font-medium text-amber-200">Connecting...</span></div>
             ) : callStatus === 'requesting-media' ? (
-              <div className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-blue-400 animate-ping" /><span className="text-xs font-medium text-blue-200">Requesting media...</span></div>
+              <div className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" /><span className="text-xs font-medium text-amber-200">Requesting media...</span></div>
             ) : (
               <div className="flex items-center gap-1.5 font-mono text-xs font-semibold tracking-wide text-[var(--fixed-white-100)]">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
@@ -664,7 +687,15 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
 
       {/* EXPANDED PARTICIPANT OVERLAY */}
       {expandedParticipant && (
-        <div className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center" onClick={() => setExpandedParticipant(null)}>
+        <div
+          ref={expandedParticipantDialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label={t('groupCall.expandedParticipant', { defaultValue: 'Expanded participant video' })}
+          tabIndex={-1}
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center"
+          onClick={() => setExpandedParticipant(null)}
+        >
           {mainParticipant && renderParticipantVideo(mainParticipant, true, 'main')}
           <button onClick={(e) => { e.stopPropagation(); setExpandedParticipant(null); }} aria-label="Close expanded participant" className="absolute top-4 right-4 w-12 h-12 rounded-full bg-[var(--nova-canvas)]/60 hover:bg-[var(--nova-canvas)]/80 text-[var(--nova-text-primary)] flex items-center justify-center transition">
             <Maximize2 className="w-5 h-5" />

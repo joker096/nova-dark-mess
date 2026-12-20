@@ -123,11 +123,11 @@ export interface ThemeParams {
 
 /** Default dark theme matching Nova's palette. */
 export const DEFAULT_THEME_PARAMS: ThemeParams = {
-  bg_color: '#0b0c10',
+  bg_color: '#071321',
   text_color: '#f1f2f6',
   hint_color: '#9aa0a6',
-  link_color: '#ff4e18',
-  button_color: '#ff4e18',
+  link_color: '#318bb9',
+  button_color: '#d98246',
   button_text_color: '#ffffff',
 };
 

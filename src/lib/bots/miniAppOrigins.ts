@@ -1,3 +1,5 @@
+import { isRetiredRelayUrl } from '../network/relayEndpointPolicy';
+
 /**
  * Mini App origin allowlist (Phase B7).
  *
@@ -6,14 +8,14 @@
  * therefore an operator-controlled list of Mini App hosts, configured at build
  * time with `VITE_MINI_APP_ORIGINS`. Each bot
  * gets a path under one of those origins (for example `/mini-apps/echo/`), not
- * its own host. This deployment defaults to `VITE_PUBLIC_APP_URL` (the app's
- * landing host); an operator can override it with the env variable, and an
- * explicitly empty value means "deny every remote Mini App".
+ * its own host. There is no default remote host. An operator must configure a dedicated bundle-serving origin explicitly; an
+ * empty value means "deny every remote Mini App".
  */
 
 /** Normalize a configured origin; returns null for anything but http(s). */
 export function normalizeMiniAppOrigin(value: string): string | null {
   try {
+    if (isRetiredRelayUrl(value)) return null;
     const url = new URL(value.trim());
     if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
     if (url.username || url.password) return null;
@@ -32,8 +34,8 @@ export function parseMiniAppOrigins(raw: string | undefined): string[] {
   return [...new Set(origins)];
 }
 
-/** Deployment default: the landing host, overridable via the build env. */
-export const DEFAULT_MINI_APP_ORIGIN = (import.meta.env.VITE_PUBLIC_APP_URL as string | undefined) || 'https://mess.cvr.name';
+/** No remote Mini App host is enabled until a dedicated origin serves its bundles. */
+export const DEFAULT_MINI_APP_ORIGIN = '';
 
 /** Origins allowed to be framed, from the build environment. */
 export const MINI_APP_ORIGINS: readonly string[] = parseMiniAppOrigins(
