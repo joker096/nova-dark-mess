@@ -75,6 +75,18 @@ describe('MoviesCatalogScreen', () => {
     expect(screen.getByText('TMDB · GE')).toBeInTheDocument();
   });
 
+  it('does not request region or movie data from the hidden responsive screen', async () => {
+    const api = createApi();
+    const { rerender } = render(<MoviesCatalogScreen onBack={vi.fn()} api={api as unknown as MovieCatalogApi} active={false} />);
+
+    expect(api.detectRegion).not.toHaveBeenCalled();
+    expect(api.popular).not.toHaveBeenCalled();
+
+    rerender(<MoviesCatalogScreen onBack={vi.fn()} api={api as unknown as MovieCatalogApi} active />);
+    expect(await screen.findByTestId('movie-card-603')).toBeInTheDocument();
+    expect(api.detectRegion).toHaveBeenCalledTimes(1);
+  });
+
   it('detects the visitor country automatically and uses it for regional popular titles', async () => {
     const api = createApi();
     render(<MoviesCatalogScreen onBack={vi.fn()} api={api as unknown as MovieCatalogApi} />);
