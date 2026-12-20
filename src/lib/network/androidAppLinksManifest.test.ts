@@ -17,18 +17,21 @@ describe('Android App Links manifest', () => {
     expect(androidManifest).toContain('android:windowSoftInputMode="adjustResize"');
   });
 
-  it('applies the IME bottom inset to the edge-to-edge WebView content', () => {
+  it('keeps IME insets available to WebView while applying native safe-area padding', () => {
+    expect(androidMainActivity).toContain('val safeAreaTypes =');
     expect(androidMainActivity).toContain(
-      'insets.getInsets(WindowInsetsCompat.Type.ime())',
-    );
-    expect(androidMainActivity).toContain('val decor = window.decorView');
-    expect(androidMainActivity).toContain(
-      'ViewCompat.setOnApplyWindowInsetsListener(decor)',
+      'WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()',
     );
     expect(androidMainActivity).toContain(
-      'maxOf(bars.bottom, cutout.bottom, ime.bottom)',
+      'WindowInsetsCompat.Builder(insets)',
     );
-    expect(androidMainActivity).toContain('WindowInsetsCompat.CONSUMED');
+    expect(androidMainActivity).toContain(
+      '.setInsets(safeAreaTypes, Insets.NONE)',
+    );
+    expect(androidMainActivity).not.toContain(
+      'WindowInsetsCompat.Type.ime()',
+    );
+    expect(androidMainActivity).not.toContain('WindowInsetsCompat.CONSUMED');
   });
 
   it('uses the canonical app host and never claims the retired domain', () => {
