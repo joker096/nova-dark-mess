@@ -18,6 +18,7 @@ import {
   updateBotPermissions,
 } from './runtime';
 import type { BotManifest, BotOutgoingMessage } from './types';
+import { movieCatalogBotManifest } from '../../../examples/bots/movie-catalog/manifest';
 
 const manifest: BotManifest = {
   id: 'echo',
@@ -178,6 +179,22 @@ describe('EncryptedBotStorage', () => {
     const storage = new EncryptedBotStorage(store);
     expect(await storage.load()).toEqual(emptyBotRegistry());
     await expect(installBot(manifest, [], storage)).rejects.toThrow();
+  });
+});
+
+describe('BotRuntime first-party movie catalogue capability', () => {
+  it('exposes the narrow TMDB API only to the Movie Catalog bot', () => {
+    const movieBot: InstalledBot = {
+      manifest: movieCatalogBotManifest,
+      grantedPermissions: [...movieCatalogBotManifest.requestedPermissions],
+      installedAt: Date.now(),
+      enabled: true,
+    };
+    const movieContext = new BotRuntime(movieBot, makeSink(), new InMemoryBotStorage()).createContext();
+    const ordinaryContext = new BotRuntime(makeInstalledBot(), makeSink(), new InMemoryBotStorage()).createContext();
+
+    expect(movieContext.movieCatalog).toBeDefined();
+    expect(ordinaryContext.movieCatalog).toBeUndefined();
   });
 });
 
