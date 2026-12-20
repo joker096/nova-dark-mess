@@ -675,7 +675,7 @@ const FAQ_DATA: FAQEntry[] = [
   {
     category: 'getting_started',
     question: 'Is this bot free to use?',
-    answer: 'Yes, completely free. The bot only provides links to legal free streaming sources (ad-supported or public domain). We don\'t charge anything and don\'t host any content.'
+    answer: 'The catalogue itself is free to browse. TMDB supplies movie data and ratings; viewing services may be paid or unavailable in your region. Nova does not host video.'
   },
   {
     category: 'getting_started',
@@ -685,12 +685,12 @@ const FAQ_DATA: FAQEntry[] = [
   {
     category: 'watching',
     question: 'How do I watch a movie?',
-    answer: '1. Find a movie via Popular, Genres, Search, or Random\n2. Tap the movie title to see details\n3. Click a source button (▶️ YouTube, 📚 Archive.org, 📺 Tubi, etc.)\n4. The link opens in your browser/app — no download needed.'
+    answer: '1. Find a movie via Popular, Genres, Search, or Random\n2. Tap the title to see its TMDB details\n3. Review regional provider availability or open Lampa.mx, an external catalogue\n4. Check terms and availability on the provider site. Nova does not host video.'
   },
   {
     category: 'watching',
     question: 'Why are there ads when I watch?',
-    answer: 'All sources are legal free services that are ad-supported (YouTube Movies, Tubi, Pluto TV, Crackle, Plex Free). Ads support the content creators and platforms. Public domain films on Archive.org have no ads.'
+    answer: 'TMDB may list subscription, rental, purchase, ad-supported or free providers. Availability depends on country and can change. Check the selected provider for current terms and price.'
   },
   {
     category: 'watching',
@@ -700,7 +700,7 @@ const FAQ_DATA: FAQEntry[] = [
   {
     category: 'watching',
     question: 'The link doesn\'t work / video unavailable',
-    answer: 'Streaming availability changes by region and time. Try a different source for the same movie (multiple sources listed when available). If all fail, the movie may no longer be free — try another title.'
+    answer: 'Streaming availability changes by region and time. Check the provider link again or use the TMDB watch-provider page for your country. A listing does not guarantee that a title is currently available.'
   },
   {
     category: 'features',
@@ -730,12 +730,12 @@ const FAQ_DATA: FAQEntry[] = [
   {
     category: 'legal_safety',
     question: 'Is this legal?',
-    answer: 'Yes. We only index links to authorized free sources: YouTube Movies (Free), Internet Archive (Public Domain), Tubi, Pluto TV, Crackle, Plex Free. No pirated, torrent, or unauthorized streams.'
+    answer: 'Nova uses TMDB for metadata and provider listings. We do not verify ownership or availability of third-party streams; check the provider and applicable rights in your territory. Nova does not host movies.'
   },
   {
     category: 'legal_safety',
     question: 'Do you host the movies?',
-    answer: 'No. We only provide curated links to the official platforms. All content is hosted by YouTube, Archive.org, Tubi, Pluto TV, Crackle, or Plex.'
+    answer: 'No. Nova does not host or stream movies. It displays metadata from TMDB and links to external catalogues or provider information; each external service controls its own content.'
   },
   {
     category: 'legal_safety',
@@ -760,7 +760,7 @@ const FAQ_DATA: FAQEntry[] = [
   {
     category: 'troubleshooting',
     question: 'Movie not found in search',
-    answer: 'Our catalog focuses on legally free movies. Many recent/popular films aren\'t free legally. Try genre browsing or random for discoveries.'
+    answer: 'Search uses TMDB movie metadata. Some titles may not have provider availability in your region; try another search term or explore genres.'
   },
 ];
 
@@ -781,9 +781,9 @@ type SupportedLang = 'en' | 'ru' | 'uk' | 'de' | 'es' | 'tr' | 'id' | 'vi' | 'ar
 const TRANSLATIONS: Record<string, Record<SupportedLang, string>> = {
   // Main Menu
   'welcome': {
-    en: '🎬 <b>Welcome to Movie Catalog Bot!</b>\n\nBrowse <b>free & legal</b> movies from verified sources:\n• YouTube Movies (Free with ads)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nAll links are manually verified for safety. No pirated content.',
-    ru: '🎬 <b>Добро пожаловать в Movie Catalog Bot!</b>\n\nСмотрите <b>бесплатные и законные</b> фильмы из проверенных источников:\n• YouTube Movies (Бесплатно с рекламой)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nВсе ссылки проверены вручную. Никакого пиратского контента.',
-    uk: '🎬 <b>Ласкаво просимо до Movie Catalog Bot!</b>\n\nПереглядайте <b>безкоштовні та легальні</b> фільми з перевірених джерел:\n• YouTube Movies (Безкоштовно з рекламою)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nУсі посилання перевірені вручну. Жодного піратського контенту.',
+    en: '🎬 <b>Welcome to Movie Catalog Bot!</b>\n\nSearch movies using live TMDB data:\n• Current titles, posters, ratings and descriptions\n• Regional availability from viewing providers\n• Lampa.mx as an external catalogue\n\nViewing services set their own terms and availability. Nova does not host video.',
+    ru: '🎬 <b>Добро пожаловать в Movie Catalog Bot!</b>\n\nИщите фильмы по актуальным данным TMDB:\n• Названия, постеры, рейтинги и описания\n• Доступность у видеопровайдеров в вашем регионе\n• Lampa.mx как внешний каталог\n\nУсловия просмотра устанавливают сторонние сервисы. Nova не размещает видео.',
+    uk: '🎬 <b>Ласкаво просимо до Movie Catalog Bot!</b>\n\nШукайте фільми за актуальними даними TMDB:\n• Назви, постери, рейтинги й описи\n• Доступність у відеосервісах вашого регіону\n• Lampa.mx як зовнішній каталог\n\nУмови перегляду визначають сторонні сервіси. Nova не розміщує відео.',
     de: '🎬 <b>Willkommen beim Movie Catalog Bot!</b>\n\nDurchsuchen Sie <b>kostenlose & legale</b> Filme aus verifizierten Quellen:\n• YouTube Movies (Kostenlos mit Werbung)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nAlle Links sind manuell geprüft. Keine piratierten Inhalte.',
     es: '🎬 <b>¡Bienvenido a Movie Catalog Bot!</b>\n\nExplora <b>películas gratis y legales</b> de fuentes verificadas:\n• YouTube Movies (Gratis con anuncios)\n• Internet Archive (Dominio público)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nTodos los enlaces están verificados manualmente. Sin contenido pirateado.',
     tr: '🎬 <b>Movie Catalog Bot\'a Hoş Geldiniz!</b>\n\nDoğrulanmış kaynaklardan <b>ücretsiz ve yasal</b> filmler göz atın:\n• YouTube Movies (Reklamlı Ücretsiz)\n• Internet Archive (Kamu Malı)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nTüm linkler manuel olarak doğrulandı. Hızır içerik yok.',
@@ -803,9 +803,9 @@ const TRANSLATIONS: Record<string, Record<SupportedLang, string>> = {
     hi: '🎬 <b>Movie Catalog Bot में आपका स्वागत है!</b>\n\nसत्यापित स्रोतों से <b>मुफ़्त और कानूनी</b> फिल्में ब्राउज़ करें:\n• YouTube Movies (विज्ञापन के साथ मुफ़्त)\n• Internet Archive (पब्लिक डोमेन)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nसभी लिंक मैन्युअली वेरिफाइड हैं। कोई पायरेटेड कंटेंट नहीं।',
   },
   'help': {
-    en: '🎬 <b>Movie Catalog Bot — Commands</b>\n\n/start — Open main menu\n/popular — Top rated movies\n/genres — Browse by genre\n/search <query> — Search movies\n/random — Random recommendation\n/watchlist — Your saved movies\n/history — Recently viewed\n/faq — FAQ & Help\n/help — This help\n\n💡 <b>Inline mode:</b> Type @moviecatalog_bot <query> in any chat\n\n⚖️ <b>Legal notice:</b> All links point to authorized free sources. We don\'t host content — we only index legal free streams.',
-    ru: '🎬 <b>Movie Catalog Bot — Команды</b>\n\n/start — Главное меню\n/popular — Топ фильмов\n/genres — По жанрам\n/search <запрос> — Поиск\n/random — Случайная рекомендация\n/watchlist — Ваши сохраненные фильмы\n/history — История просмотров\n/faq — FAQ и помощь\n/help — Эта помощь\n\n💡 <b>Инлайн-режим:</b> Напишите @moviecatalog_bot <запрос> в любом чате\n\n⚖️ <b>Юридическое уведомление:</b> Все ссылки ведут на авторизованные бесплатные источники. Мы не хостим контент — только индексируем легальные бесплатные стримы.',
-    uk: '🎬 <b>Movie Catalog Bot — Команди</b>\n\n/start — Головне меню\n/popular — Топ фільмів\n/genres — За жанрами\n/search <запит> — Пошук\n/random — Випадкова рекомендація\n/watchlist — Ваші збережені фільми\n/history — Історія переглядів\n/faq — FAQ та допомога\n/help — Ця довідка\n\n💡 <b>Інлайн-режим:</b> Напишіть @moviecatalog_bot <запит> у будь-якому чаті\n\n⚖️ <b>Правове повідомлення:</b> Усі посилання ведуть на авторизовані безкоштовні джерела. Ми не хостимо контент — лише індексуємо легальні безкоштовні стріми.',
+    en: '🎬 <b>Movie Catalog Bot — Commands</b>\n\n/start — Open main menu\n/popular — Popular movies\n/genres — Browse by genre\n/search <query> — Search movies\n/random — Random recommendation\n/watchlist — Your saved movies\n/history — Recently viewed\n/faq — FAQ & Help\n/about — Data sources and TMDB attribution\n/help — This help\n\n💡 <b>Inline mode:</b> Type @moviecatalog_bot <query> in any chat\n\nTMDB provides metadata; external services control viewing availability and terms.',
+    ru: '🎬 <b>Movie Catalog Bot — Команды</b>\n\n/start — Главное меню\n/popular — Популярные фильмы\n/genres — По жанрам\n/search <запрос> — Поиск фильмов\n/random — Случайная рекомендация\n/watchlist — Сохранённые фильмы\n/history — История просмотров\n/faq — Вопросы и ответы\n/about — Источники данных и атрибуция TMDB\n/help — Эта справка\n\n💡 <b>Инлайн-режим:</b> Напишите @moviecatalog_bot <запрос> в любом чате\n\nTMDB предоставляет метаданные; условия и доступность просмотра определяют сторонние сервисы.',
+    uk: '🎬 <b>Movie Catalog Bot — Команди</b>\n\n/start — Головне меню\n/popular — Популярні фільми\n/genres — За жанрами\n/search <запит> — Пошук фільмів\n/random — Випадкова рекомендація\n/watchlist — Збережені фільми\n/history — Історія переглядів\n/faq — Запитання та відповіді\n/about — Джерела даних та атрибуція TMDB\n/help — Ця довідка\n\n💡 <b>Інлайн-режим:</b> Напишіть @moviecatalog_bot <запит> у будь-якому чаті\n\nTMDB надає метадані; умови й доступність перегляду визначають сторонні сервіси.',
     de: '🎬 <b>Movie Catalog Bot — Befehle</b>\n\n/start — Hauptmenü\n/popular — Top-Filme\n/genres — Nach Genre\n/search <query> — Suchen\n/random — Zufällige Empfehlung\n/watchlist — Ihre gespeicherten Filme\n/history — Kürzlich angesehen\n/faq — FAQ & Hilfe\n/help — Diese Hilfe\n\n💡 <b>Inline-Modus:</b> @moviecatalog_bot <query> in jedem Chat eingeben\n\n⚖️ <b>Rechtlicher Hinweis:</b> Alle Links verweisen auf autorisierte kostenlose Quellen. Wir hosten keine Inhalte — wir indexieren nur legale kostenlose Streams.',
     es: '🎬 <b>Movie Catalog Bot — Comandos</b>\n\n/start — Menú principal\n/popular — Películas mejor valoradas\n/genres — Por género\n/search <consulta> — Buscar\n/random — Recomendación aleatoria\n/watchlist — Tus películas guardadas\n/history — Vistos recientemente\n/faq — FAQ y Ayuda\n/help — Esta ayuda\n\n💡 <b>Modo Inline:</b> Escribe @moviecatalog_bot <consulta> en cualquier chat\n\n⚖️ <b>Aviso legal:</b> Todos los enlaces apuntan a fuentes gratuitas autorizadas. No alojamos contenido — solo indexamos streams legales gratuitos.',
     tr: '🎬 <b>Movie Catalog Bot — Komutlar</b>\n\n/start — Ana menü\n/popular — En popüler filmler\n/genres — Türüne göre\n/search <sorgu> — Ara\n/random — Rastgele öneri\n/watchlist — Kaydedilen filmleriniz\n/history — Son izlenenler\n/faq — SSS ve Yardım\n/help — Bu yardım\n\n💡 <b>Inline Modu:</b> Herhangi bir sohbette @moviecatalog_bot <sorgu> yazın\n\n⚖️ <b>Yasal Uyarı:</b> Tüm linkler yetkili ücretsiz kaynakları işaret eder. İçerik barındırmazız — sadece yasal ücretsiz yayınları indeksleriz.',
