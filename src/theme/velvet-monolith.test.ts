@@ -87,9 +87,9 @@ const presetRules = [
 
 describe('Velvet Monolith canonical design tokens', () => {
   it('normalizes Windows and legacy line endings before structural CSS assertions', () => {
-    expect(normalizeLineEndings('one\\r\\ntwo\\rthree\\n')).toBe('one\\ntwo\\nthree\\n');
-    expect(css).not.toContain('\\r');
-    expect(indexCss).not.toContain('\\r');
+    expect(normalizeLineEndings('one\r\ntwo\rthree\n')).toBe('one\ntwo\nthree\n');
+    expect(css).not.toContain('\r');
+    expect(indexCss).not.toContain('\r');
   });
   it('defines warm dark and light surfaces without external font dependencies', () => {
     expect(css).toContain('--nova-font-sans: -apple-system');
