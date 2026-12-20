@@ -51,7 +51,6 @@ describe('buildGlobalSearchIndex', () => {
           time: `10:0${index}`,
         })),
       },
-      kinds: ['message'] as const,
     };
     let yields = 0;
     const asyncItems = await buildGlobalSearchIndexAsync(input, {
@@ -74,7 +73,6 @@ describe('buildGlobalSearchIndex', () => {
           time: `10:0${index}`,
         })),
       },
-      kinds: ['message'] as const,
     };
 
     const items = await buildGlobalSearchIndexAsync(input, {
