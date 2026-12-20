@@ -174,6 +174,23 @@ describe('MoviesCatalogScreen', () => {
     expect(screen.getByTestId('movie-region-source')).toHaveTextContent('Selected manually');
   });
 
+  it('does not reuse an IP-detected country after switching app accounts', async () => {
+    const api = createApi();
+    api.detectRegion.mockResolvedValueOnce({ countryCode: 'IT', source: 'ip' });
+    const { rerender } = render(<MoviesCatalogScreen onBack={vi.fn()} api={api as unknown as MovieCatalogApi} />);
+
+    await waitFor(() => expect(screen.getByTestId('movie-region-select')).toHaveValue('IT'));
+    const callsBeforeSwitch = api.popular.mock.calls.length;
+
+    accountState.id = 'movie-test-account-b';
+    rerender(<MoviesCatalogScreen onBack={vi.fn()} api={api as unknown as MovieCatalogApi} />);
+    await waitFor(() => expect(screen.getByTestId('movie-region-select')).toHaveValue('GE'));
+
+    const callsAfterSwitch = api.popular.mock.calls.slice(callsBeforeSwitch);
+    expect(callsAfterSwitch.some(([options]) => options?.region === 'IT')).toBe(false);
+    expect(callsAfterSwitch.some(([options]) => options?.region === 'GE')).toBe(true);
+  });
+
   it('submits search without losing the current screen', async () => {
     const api = createApi();
     render(<MoviesCatalogScreen onBack={vi.fn()} api={api as unknown as MovieCatalogApi} region="GE" />);
