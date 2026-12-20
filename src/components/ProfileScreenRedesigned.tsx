@@ -1067,7 +1067,7 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
 
       {/* Content */}
       <div className="flex-1 overflow-y-auto">
-        <div className="px-4 pb-4">
+        <div className="px-4 pb-28">
           {renderPremiumCard()}
 
           {/* Tab Bar */}

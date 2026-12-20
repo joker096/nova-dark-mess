@@ -1508,6 +1508,7 @@ export default function App() {
         <ChatsScreen
           ref={foldersRef}
           showGettingStartedOnMount={isDesktopLayout}
+          showPrimaryNavigation={false}
           onSelectChat={(id) => {
             navigate('chat-katie', { chatId: id });
           }}
