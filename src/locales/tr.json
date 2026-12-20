@@ -88,7 +88,10 @@
     "enable": "Olanak vermek",
     "notInstalled": "Bot yüklü değil. Lütfen önce yükleyin.",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "namePlaceholder": "Botum",
+    "usernamePlaceholder": "botum",
+    "descriptionPlaceholder": "İsteğe bağlı açıklama"
   },
   "moderation": {
     "title": "Moderasyon ve itirazlar",
@@ -689,7 +692,10 @@
     "networkProfileInvalid": "Invalid profile format",
     "privacyCenter": "Open Privacy Center",
     "privacyCenterDesc": "App lock, biometrics, visibility, encrypted backups and local data",
-    "searchPlaceholder": "Search settings..."
+    "searchPlaceholder": "Search settings...",
+    "connected": "Bağlandı",
+    "backups": "Yedekler",
+    "noBackups": "Henüz yedek yok"
   },
   "profile": {
     "title": "Profil",
@@ -1457,7 +1463,8 @@
     "anonymousChat": "Anonim sohbet",
     "anonymousChatDescription": "Ayrı anonim mesajlaşma modunu aç.",
     "inviteUnavailable": "Bu profilde kişisel sohbet daveti için geçerli bir Nova ID yok.",
-    "invalidInviteInput": "Bu Nova ID veya davet bağlantısı geçerli değil. Kontrol edip tekrar deneyin."
+    "invalidInviteInput": "Bu Nova ID veya davet bağlantısı geçerli değil. Kontrol edip tekrar deneyin.",
+    "selfChatNotAllowed": "Kendinizle sohbet başlatamazsınız."
   },
   "privacy": {
     "title": "Privacy Center",
@@ -1560,5 +1567,8 @@
     "resetPin": "Reset PIN",
     "resetAccountWarning": "This will erase all local data on this device. Type DELETE to confirm.",
     "typeDeleteToConfirm": "Type DELETE to confirm"
+  },
+  "movies": {
+    "title": "Sinema"
   }
 }

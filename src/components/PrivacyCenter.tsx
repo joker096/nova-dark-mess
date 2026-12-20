@@ -756,7 +756,7 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
         <button
           type="button"
           onClick={() => { setShowResetModal(true); setResetConfirm(''); triggerHaptic('heavy'); }}
-          className="w-full px-4 py-3 rounded-xl bg-red-500/20 text-red-300 font-semibold border border-red-500/40 hover:bg-red-500/30 transition flex items-center justify-center gap-2"
+          className="w-full min-h-11 px-3 py-2 rounded-lg bg-red-500/20 text-red-300 font-semibold border border-red-500/40 hover:bg-red-500/30 transition flex items-center justify-center gap-2"
         >
           <AlertCircle className="w-5 h-5" />
           {t('privacy.resetAccount')}
@@ -839,7 +839,7 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
               inputMode="numeric"
               maxLength={6}
               autoFocus
-              className="w-full px-4 py-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20 text-center font-mono tracking-widest"
+              className="w-full min-w-0 min-h-11 px-3 py-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20 text-center font-mono tracking-widest"
             />
             {(showPinModal === 'set' || showPinModal === 'change') && (
               <input
@@ -849,7 +849,7 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
                 placeholder={t('privacy.confirmPin')}
                 inputMode="numeric"
                 maxLength={6}
-                className="w-full px-4 py-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20 text-center font-mono tracking-widest"
+                className="w-full min-w-0 min-h-11 px-3 py-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20 text-center font-mono tracking-widest"
               />
             )}
             {pinError && <p className="text-sm text-red-400 text-center">{pinError}</p>}
@@ -857,14 +857,14 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
               <button
                 type="button"
                 onClick={() => { setShowPinModal(null); setPinInput(''); setPinConfirm(''); setPinError(''); }}
-                className="flex-1 px-4 py-3 rounded-xl border border-[var(--border)] text-[var(--text-primary)] font-semibold"
+                className="flex-1 min-h-11 px-3 py-2 rounded-lg border border-[var(--border)] text-[var(--text-primary)] font-semibold"
               >
                 {t('common.cancel')}
               </button>
               <button
                 type="button"
                 onClick={() => handlePinAction(showPinModal)}
-                className="flex-1 px-4 py-3 rounded-xl bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] font-semibold"
+                className="flex-1 min-h-11 px-3 py-2 rounded-lg bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] font-semibold"
               >
                 {showPinModal === 'verify' ? t('privacy.verify') :
                  showPinModal === 'remove' ? t('privacy.remove') :
@@ -891,14 +891,14 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
               onChange={(e) => { setBackupPassphrase(e.target.value); setBackupError(''); }}
               placeholder={t('privacy.enterPassphrase')}
               autoFocus
-              className="w-full px-4 py-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20"
+              className="w-full min-w-0 min-h-11 px-3 py-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20"
             />
             <input
               type="password"
               value={backupPassphraseConfirm}
               onChange={(e) => { setBackupPassphraseConfirm(e.target.value); setBackupError(''); }}
               placeholder={t('privacy.confirmPassphrase')}
-              className="w-full px-4 py-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20"
+              className="w-full min-w-0 min-h-11 px-3 py-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20"
             />
             {backupError && <p className="text-sm text-red-400">{backupError}</p>}
             <p className="text-xs text-[var(--text-tertiary)]">{t('privacy.passphraseHint')}</p>
@@ -906,14 +906,14 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
               <button
                 type="button"
                 onClick={() => { setShowBackupModal(null); setBackupPassphrase(''); setBackupPassphraseConfirm(''); setBackupError(''); }}
-                className="flex-1 px-4 py-3 rounded-xl border border-[var(--border)] text-[var(--text-primary)] font-semibold"
+                className="flex-1 min-h-11 px-3 py-2 rounded-lg border border-[var(--border)] text-[var(--text-primary)] font-semibold"
               >
                 {t('common.cancel')}
               </button>
               <button
                 type="button"
                 onClick={handleBackupExport}
-                className="flex-1 px-4 py-3 rounded-xl bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] font-semibold"
+                className="flex-1 min-h-11 px-3 py-2 rounded-lg bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] font-semibold"
               >
                 {t('privacy.export')}
               </button>
@@ -932,7 +932,7 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
         >
           <div className="space-y-4">
             <p className="text-sm text-[var(--text-secondary)]">{t('privacy.importBackupDesc')}</p>
-            <label className="w-full px-4 py-3 rounded-xl border border-[var(--border)] bg-[var(--bg-surface)] text-center cursor-pointer hover:bg-[var(--bg-hover)] transition">
+            <label className="w-full min-h-11 px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] text-center cursor-pointer hover:bg-[var(--bg-hover)] transition">
               <input
                 type="file"
                 accept=".nova-backup"
@@ -948,21 +948,21 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
               onChange={(e) => { setBackupPassphrase(e.target.value); setBackupError(''); }}
               placeholder={t('privacy.enterPassphrase')}
               autoFocus
-              className="w-full px-4 py-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20"
+              className="w-full min-w-0 min-h-11 px-3 py-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20"
             />
             {backupError && <p className="text-sm text-red-400">{backupError}</p>}
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => { setShowBackupModal(null); setBackupPassphrase(''); setBackupPassphraseConfirm(''); setBackupFile(null); setBackupError(''); }}
-                className="flex-1 px-4 py-3 rounded-xl border border-[var(--border)] text-[var(--text-primary)] font-semibold"
+                className="flex-1 min-h-11 px-3 py-2 rounded-lg border border-[var(--border)] text-[var(--text-primary)] font-semibold"
               >
                 {t('common.cancel')}
               </button>
               <button
                 type="button"
                 onClick={handleBackupImport}
-                className="flex-1 px-4 py-3 rounded-xl bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] font-semibold"
+                className="flex-1 min-h-11 px-3 py-2 rounded-lg bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] font-semibold"
               >
                 {t('privacy.import')}
               </button>
@@ -989,21 +989,21 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
                   placeholder={t('privacy.enterRecoveryPhrase')}
                   rows={4}
                   autoFocus
-                  className="w-full px-4 py-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20 font-mono text-sm resize-none"
+                  className="w-full min-w-0 min-h-28 px-3 py-2.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20 font-mono resize-none"
                 />
                 {recoveryError && <p className="text-sm text-red-400">{recoveryError}</p>}
                 <div className="flex gap-2">
                   <button
                     type="button"
                     onClick={() => { setShowRecoveryModal(null); setRecoveryPhrase(''); setRecoveryError(''); }}
-                    className="flex-1 px-4 py-3 rounded-xl border border-[var(--border)] text-[var(--text-primary)] font-semibold"
+                    className="flex-1 min-h-11 px-3 py-2 rounded-lg border border-[var(--border)] text-[var(--text-primary)] font-semibold"
                   >
                     {t('common.cancel')}
                   </button>
                   <button
                     type="button"
                     onClick={handleRecoveryMnemonic}
-                    className="flex-1 px-4 py-3 rounded-xl bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] font-semibold"
+                    className="flex-1 min-h-11 px-3 py-2 rounded-lg bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] font-semibold"
                   >
                     {t('privacy.recover')}
                   </button>
@@ -1012,7 +1012,7 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
             ) : (
               <>
                 <p className="text-sm text-[var(--text-secondary)]">{t('privacy.recoverWithBackupDesc')}</p>
-                <label className="w-full px-4 py-3 rounded-xl border border-[var(--border)] bg-[var(--bg-surface)] text-center cursor-pointer hover:bg-[var(--bg-hover)] transition">
+                <label className="w-full min-h-11 px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] text-center cursor-pointer hover:bg-[var(--bg-hover)] transition">
                   <input
                     type="file"
                     accept=".nova-backup"
@@ -1028,21 +1028,21 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
                   onChange={(e) => { setBackupPassphrase(e.target.value); setRecoveryError(''); }}
                   placeholder={t('privacy.enterPassphrase')}
                   autoFocus
-                  className="w-full px-4 py-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20"
+                  className="w-full min-w-0 min-h-11 px-3 py-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20"
                 />
                 {recoveryError && <p className="text-sm text-red-400">{recoveryError}</p>}
                 <div className="flex gap-2">
                   <button
                     type="button"
                     onClick={() => { setShowRecoveryModal(null); setBackupFile(null); setBackupPassphrase(''); setRecoveryError(''); }}
-                    className="flex-1 px-4 py-3 rounded-xl border border-[var(--border)] text-[var(--text-primary)] font-semibold"
+                    className="flex-1 min-h-11 px-3 py-2 rounded-lg border border-[var(--border)] text-[var(--text-primary)] font-semibold"
                   >
                     {t('common.cancel')}
                   </button>
                   <button
                     type="button"
                     onClick={handleRecoveryBackup}
-                    className="flex-1 px-4 py-3 rounded-xl bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] font-semibold"
+                    className="flex-1 min-h-11 px-3 py-2 rounded-lg bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] font-semibold"
                   >
                     {t('privacy.recover')}
                   </button>
@@ -1069,7 +1069,7 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
               <button
                 type="button"
                 onClick={() => { setShowPinResetModal(false); }}
-                className="flex-1 px-4 py-3 rounded-xl border border-[var(--border)] text-[var(--text-primary)] font-semibold"
+                className="flex-1 min-h-11 px-3 py-2 rounded-lg border border-[var(--border)] text-[var(--text-primary)] font-semibold"
               >
                 {t('common.close')}
               </button>
@@ -1077,7 +1077,7 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
                 <button
                   type="button"
                   onClick={handlePinReset}
-                  className="flex-1 px-4 py-3 rounded-xl bg-red-500 text-[var(--text-on-accent)] font-semibold"
+                  className="flex-1 min-h-11 px-3 py-2 rounded-lg bg-red-500 text-[var(--text-on-accent)] font-semibold"
                 >
                   {t('privacy.resetPin')}
                 </button>
@@ -1103,14 +1103,14 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
               value={resetConfirm}
               onChange={(e) => setResetConfirm(e.target.value)}
               placeholder="DELETE"
-              className="w-full px-4 py-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20 text-center font-mono tracking-widest text-lg"
+              className="w-full min-w-0 min-h-11 px-3 py-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20 text-center font-mono tracking-widest text-lg"
             />
             <p className="text-xs text-[var(--text-tertiary)] text-center">{t('privacy.typeDeleteToConfirm')}</p>
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => { setShowResetModal(false); setResetConfirm(''); }}
-                className="flex-1 px-4 py-3 rounded-xl border border-[var(--border)] text-[var(--text-primary)] font-semibold"
+                className="flex-1 min-h-11 px-3 py-2 rounded-lg border border-[var(--border)] text-[var(--text-primary)] font-semibold"
               >
                 {t('common.cancel')}
               </button>
@@ -1118,7 +1118,7 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
                 type="button"
                 onClick={handleResetAccount}
                 disabled={resetConfirm !== 'DELETE'}
-                className="flex-1 px-4 py-3 rounded-xl bg-red-500 text-[var(--text-on-accent)] font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 min-h-11 px-3 py-2 rounded-lg bg-red-500 text-[var(--text-on-accent)] font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {t('privacy.erase')}
               </button>

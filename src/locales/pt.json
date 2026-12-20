@@ -88,7 +88,10 @@
     "enable": "Habilitar",
     "notInstalled": "Bot não instalado. Instale-o primeiro.",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "namePlaceholder": "O meu bot",
+    "usernamePlaceholder": "omeubot",
+    "descriptionPlaceholder": "Descrição opcional"
   },
   "moderation": {
     "title": "Moderação e apelações",
@@ -610,7 +613,10 @@
     "networkProfileInvalid": "Invalid profile format",
     "privacyCenter": "Open Privacy Center",
     "privacyCenterDesc": "App lock, biometrics, visibility, encrypted backups and local data",
-    "searchPlaceholder": "Search settings..."
+    "searchPlaceholder": "Search settings...",
+    "connected": "Ligado",
+    "backups": "Cópias de segurança",
+    "noBackups": "Ainda não existem cópias de segurança"
   },
   "profile": {
     "title": "Perfil",
@@ -1457,7 +1463,8 @@
     "anonymousChat": "Chat anônimo",
     "anonymousChatDescription": "Abra o modo separado de mensagens anônimas.",
     "inviteUnavailable": "Este perfil não tem uma Nova ID válida para um convite de conversa pessoal.",
-    "invalidInviteInput": "Esta Nova ID ou link de convite não é válido. Verifique e tente novamente."
+    "invalidInviteInput": "Esta Nova ID ou link de convite não é válido. Verifique e tente novamente.",
+    "selfChatNotAllowed": "Não é possível iniciar uma conversa consigo mesmo."
   },
   "privacy": {
     "title": "Privacy Center",
@@ -1560,5 +1567,8 @@
     "resetPin": "Reset PIN",
     "resetAccountWarning": "This will erase all local data on this device. Type DELETE to confirm.",
     "typeDeleteToConfirm": "Type DELETE to confirm"
+  },
+  "movies": {
+    "title": "Cinema"
   }
 }

@@ -25,6 +25,8 @@ import { EncryptedBotStorage } from './lib/bots/runtime';
 import { dbInstance } from './lib/storage/db';
 import { botSession } from './lib/bots/session';
 import { ThreadSidebar } from './components/ThreadSidebar';
+import { PrimaryNavigation, type PrimaryNavItem } from './components/ChatsMobileNavigation';
+import { NovaChatGlyph, NovaChannelGlyph, NovaMoviesGlyph, NovaProfileGlyph } from './lib/ui/NovaTabIcons';
 
 // ChatScreen and ChatsScreen are the two heaviest entry points; load them on
 // demand so the initial bundle stays small. MeshMap, Settings, Profile and
@@ -111,7 +113,7 @@ import {
   nextJoinOutboxDelay,
 } from './lib/social/joinRequestRelay';
 import { chatRepository } from './lib/chats/chatRepository';
-import { listDirectChats } from './lib/chats/directChatsStore';
+import { createOrGetDirectChat, listDirectChats } from './lib/chats/directChatsStore';
 import { persistIncomingDirectMessageWhileLifecycleLocked, resolveIncomingDirectChatId } from './lib/chats/incomingDirectMessage';
 import { isOnboardingComplete } from './lib/onboarding';
 import { useFocusTrap } from './lib/ui/useFocusTrap';
@@ -584,6 +586,7 @@ export default function App() {
     null,
   );
   const [pendingContactInvite, setPendingContactInvite] = useState<string | null>(null);
+  const [pendingDirectInvite, setPendingDirectInvite] = useState<string | null>(null);
   const [pendingSiteHandoff, setPendingSiteHandoff] = useState<SiteHandoff | null>(null);
   const [pendingBotStart, setPendingBotStart] = useState<{ chatId: string; payload: string } | null>(null);
   const [pendingBotInstall, setPendingBotInstall] = useState<{ id: string; startPayload?: string } | null>(null);
@@ -613,9 +616,14 @@ export default function App() {
     void waitForVault();
     return () => { cancelled = true; };
   }, [botsEnabled, getBotSession, onboardingDone, dbAvailable, secureStorage, isLocked]);
+  const openMoviesRef = useRef<() => void>(() => {});
   const handleBotCallback = useCallback(
     (botId: string, chatId: string, messageId: string, callbackData: string) => {
       if (!botsEnabled) return false;
+      if (botId === 'movie_catalog' && callbackData === 'open_catalog') {
+        openMoviesRef.current();
+        return true;
+      }
       return getBotSession().dispatchCallback(botId, chatId, messageId, callbackData);
     },
     [botsEnabled, getBotSession],
@@ -850,6 +858,11 @@ export default function App() {
         return;
       }
 
+      if (target.type === 'direct-invite') {
+        setPendingDirectInvite(target.fingerprint);
+        return;
+      }
+
       if (target.type === 'chat') {
         // An invite link asks first: joining a group is never silent.
         if (/(?:\?|&)invite=([a-f0-9]+)/i.test(link)) {
@@ -901,14 +914,14 @@ export default function App() {
   useEffect(() => {
     const applyDeepLink = () => {
       const hash = window.location.hash;
-      const locationKey = window.location.pathname + hash;
+      const locationKey = window.location.pathname + window.location.search + hash;
       // `/c/<token>#<key>` handoff links carry the key in the fragment only.
       const pathMatch = /^\/c\/([A-Za-z0-9_-]{16,256})/.exec(window.location.pathname);
       const target =
         parseDeepLinkFromHash(hash) ??
         (pathMatch
           ? parseDeepLink(`nova://site-handoff/${pathMatch[1]}#${hash.replace(/^#/, '')}`)
-          : null);
+          : parseDeepLink(window.location.href));
       if (!target || locationKey === handledDeepLinkRef.current) return;
       handledDeepLinkRef.current = locationKey;
       handleTarget(target, locationKey);
@@ -937,6 +950,38 @@ export default function App() {
       unsubscribe?.();
     };
   }, [handleTarget]);
+
+  // Complete contact invites only after the encrypted vault is available.
+  // A link opened on the lock screen stays pending until the user unlocks.
+  useEffect(() => {
+    if (
+      !pendingDirectInvite || !onboardingDone || !isInitialized || !dbAvailable ||
+      !secureStorage || isLocked || !identity?.fingerprint || !dbInstance.isReady()
+    ) return;
+
+    let cancelled = false;
+    const fingerprint = pendingDirectInvite;
+    if (fingerprint === identity.fingerprint.toLowerCase()) {
+      setPendingDirectInvite(null);
+      navigate('profile-katie', { profileId: account.id });
+      return;
+    }
+
+    void createOrGetDirectChat(fingerprint, identity.fingerprint)
+      .then((chat) => {
+        if (cancelled) return;
+        setPendingDirectInvite(null);
+        navigate('chat-katie', { chatId: chat.id });
+      })
+      .catch((error) => {
+        if (cancelled) return;
+        setPendingDirectInvite(null);
+        console.warn('[Contact invite] Could not add contact from link:', error);
+        navigate('chats');
+      });
+
+    return () => { cancelled = true; };
+  }, [pendingDirectInvite, onboardingDone, isInitialized, dbAvailable, secureStorage, isLocked, identity?.fingerprint, account.id, navigate]);
 
   const handleDeleteChannel = (channelId: string) => {
     deleteChannel(channelId);
@@ -1071,6 +1116,8 @@ export default function App() {
   const openMovies = useCallback(() => {
     navigate('movies');
   }, [navigate]);
+  openMoviesRef.current = openMovies;
+
 
   const openProfile = useCallback((profileId?: string) => {
     if (profileId) {
@@ -1109,6 +1156,7 @@ export default function App() {
         return (
           <ChatsScreen
             showGettingStartedOnMount={!isDesktopLayout}
+            showPrimaryNavigation={false}
             onSelectChat={(id) => {
               navigate('chat-katie', { chatId: id });
             }}
@@ -1216,6 +1264,39 @@ export default function App() {
    const isDesktopChannelActive = currentScreen === 'channel-kyiv' || currentScreen === 'channels';
    const totalUnreadChats = chatRepository.listChats().reduce((acc, chat) => acc + (isChatHidden(chat.id) ? 0 : chat.unreadCount || 0), 0);
    const totalUnreadChannels = channels.reduce((acc, channel) => acc + (channel.unreadCount || 0), 0);
+  const primaryNavItems: PrimaryNavItem[] = [
+    {
+      key: 'chats',
+      label: t('chats.title'),
+      icon: NovaChatGlyph,
+      active: currentScreen === 'chats',
+      onClick: () => navigate('chats'),
+      badge: totalUnreadChats,
+    },
+    {
+      key: 'channels',
+      label: t('channels'),
+      icon: NovaChannelGlyph,
+      active: currentScreen === 'channels',
+      onClick: () => navigate('channels'),
+      badge: totalUnreadChannels,
+    },
+    {
+      key: 'movies',
+      label: t('movies.title'),
+      icon: NovaMoviesGlyph,
+      active: currentScreen === 'movies' || currentScreen === 'movie-detail',
+      onClick: () => navigate('movies'),
+    },
+    {
+      key: 'profile',
+      label: t('profile.title'),
+      icon: NovaProfileGlyph,
+      active: currentScreen === 'profile' || currentScreen === 'profile-katie',
+      onClick: () => openProfile(account.id),
+    },
+  ];
+  const showMobilePrimaryNavigation = ['chats', 'channels', 'movies', 'movie-detail', 'profile', 'profile-katie'].includes(currentScreen);
 
   // A fresh install has no setup record yet, so it goes through the wizard
   // instead of landing on a pre-filled "Hello, Joseph" profile.
@@ -1427,6 +1508,7 @@ export default function App() {
         <ChatsScreen
           ref={foldersRef}
           showGettingStartedOnMount={isDesktopLayout}
+          showPrimaryNavigation={false}
           onSelectChat={(id) => {
             navigate('chat-katie', { chatId: id });
           }}
@@ -1489,6 +1571,7 @@ export default function App() {
       {/* ======================================================== */}
         <div className="flex-1 w-full h-full lg:hidden overflow-hidden flex flex-col relative bg-[var(--bg-app)]">
         <Suspense fallback={<ScreenFallback />}>{renderMobileScreen()}</Suspense>
+        {showMobilePrimaryNavigation && <PrimaryNavigation items={primaryNavItems} />}
       </div>
 
 

@@ -49,7 +49,7 @@ export const NovaComposer = forwardRef<NovaComposerHandle, NovaComposerProps>(
     ref
   ) => {
     const textareaRef = useRef<HTMLTextAreaElement>(null);
-    const [height, setHeight] = useState(44);
+    const [height, setHeight] = useState(40);
     const [isRecording, setIsRecording] = useState(false);
     const [showEmojiPicker, setShowEmojiPicker] = useState(false);
     const recordingRef = useRef(false);
@@ -62,7 +62,7 @@ export const NovaComposer = forwardRef<NovaComposerHandle, NovaComposerProps>(
     useEffect(() => {
       if (textareaRef.current) {
         textareaRef.current.style.height = 'auto';
-        const newHeight = Math.min(textareaRef.current.scrollHeight, 44 * maxLines);
+        const newHeight = Math.min(textareaRef.current.scrollHeight, 40 * maxLines);
         setHeight(newHeight);
         textareaRef.current.style.height = `${newHeight}px`;
       }
@@ -109,7 +109,7 @@ export const NovaComposer = forwardRef<NovaComposerHandle, NovaComposerProps>(
 
     return (
       <div
-        className={`nova-composer-shell relative flex flex-col items-stretch gap-2 px-[var(--space-screen)] py-3 bg-[var(--bg-screen)] border-t border-[var(--border-divider)] ${className ?? ''}`}
+        className={`nova-composer-shell relative flex flex-col items-stretch gap-1.5 px-[var(--space-screen)] py-2 bg-[var(--bg-screen)] border-t border-[var(--border-divider)] ${className ?? ''}`}
         style={style}
         {...props}
       >
@@ -137,7 +137,7 @@ export const NovaComposer = forwardRef<NovaComposerHandle, NovaComposerProps>(
                 <button
                   type="button"
                   onClick={isEditing ? onCancelEdit : onCancelReply}
-                  className="flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-soft)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
+                  className="flex h-10 w-10 min-h-10 min-w-10 shrink-0 items-center justify-center rounded-lg text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-soft)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
                   aria-label={isEditing ? 'Cancel editing' : 'Cancel reply'}
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
@@ -153,7 +153,7 @@ export const NovaComposer = forwardRef<NovaComposerHandle, NovaComposerProps>(
               type="button"
               onClick={onAttach}
               disabled={disabled}
-              className="flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl text-[var(--text-control-primary)] transition-colors hover:bg-[var(--bg-field)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-45"
+              className="flex h-10 w-10 min-h-10 min-w-10 shrink-0 items-center justify-center rounded-lg text-[var(--text-control-primary)] transition-colors hover:bg-[var(--bg-field)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-45"
               aria-label="Attach"
             >
               <Paperclip className="h-5 w-5" aria-hidden="true" />
@@ -170,10 +170,10 @@ export const NovaComposer = forwardRef<NovaComposerHandle, NovaComposerProps>(
               placeholder={placeholder}
               disabled={disabled}
               rows={1}
-              className="nova-composer-input w-full min-w-0 min-h-11 rounded-2xl border border-[var(--border)] bg-[var(--bg-field)] px-4 py-2.5 pr-12 text-base leading-6 text-[var(--text-primary)] placeholder-[var(--text-secondary)] outline-none focus:border-[var(--nova-accent-color)] focus:ring-2 focus:ring-[var(--nova-accent-color)]/20 resize-none transition-[border-color,box-shadow] duration-150"
+              className="nova-composer-input w-full min-w-0 min-h-10 rounded-xl border border-[var(--border)] bg-[var(--bg-field)] px-3 py-2 pr-11 text-sm leading-5 text-[var(--text-primary)] placeholder-[var(--text-secondary)] outline-none focus:border-[var(--nova-accent-color)] focus:ring-2 focus:ring-[var(--nova-accent-color)]/20 resize-none transition-[border-color,box-shadow] duration-150"
               style={{
                 height: `${height}px`,
-                maxHeight: `${44 * maxLines}px`,
+                maxHeight: `${40 * maxLines}px`,
               } as React.CSSProperties}
               aria-label={placeholder}
               data-inline-focus="true"
@@ -187,7 +187,7 @@ export const NovaComposer = forwardRef<NovaComposerHandle, NovaComposerProps>(
                 aria-label="Emoji"
                 aria-expanded={showEmojiPicker}
                 aria-controls="nova-composer-emoji-picker"
-                className="flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-xl text-[var(--text-control-primary)] transition-colors hover:bg-[var(--bg-soft)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] disabled:cursor-not-allowed disabled:opacity-45"
+                className="flex h-10 w-10 min-h-10 min-w-10 items-center justify-center rounded-xl text-[var(--text-control-primary)] transition-colors hover:bg-[var(--bg-soft)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] disabled:cursor-not-allowed disabled:opacity-45"
               >
                 <Smile className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -199,7 +199,7 @@ export const NovaComposer = forwardRef<NovaComposerHandle, NovaComposerProps>(
               type="button"
               onClick={onSend}
               disabled={disabled}
-              className="flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--c-primary)] text-[var(--c-on-primary)] shadow-sm transition-[filter,transform,box-shadow] duration-150 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 active:scale-95 disabled:cursor-not-allowed disabled:opacity-45"
+              className="flex h-10 w-10 min-h-10 min-w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--c-primary)] text-[var(--c-on-primary)] shadow-sm transition-[filter,transform,box-shadow] duration-150 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 active:scale-95 disabled:cursor-not-allowed disabled:opacity-45"
               aria-label="Send"
             >
               <Send className="h-5 w-5" aria-hidden="true" />
@@ -217,7 +217,7 @@ export const NovaComposer = forwardRef<NovaComposerHandle, NovaComposerProps>(
               disabled={disabled}
               aria-label={isRecording ? 'Stop voice message' : 'Voice message'}
               aria-pressed={isRecording}
-              className={`flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl transition-[background-color,color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-45 ${
+              className={`flex h-10 w-10 min-h-10 min-w-10 shrink-0 items-center justify-center rounded-lg transition-[background-color,color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-45 ${
                 isRecording
                   ? 'bg-[var(--danger-soft)] text-[var(--danger)]'
                   : 'text-[var(--text-control-primary)] hover:bg-[var(--bg-field)] hover:text-[var(--text-primary)]'
@@ -229,7 +229,7 @@ export const NovaComposer = forwardRef<NovaComposerHandle, NovaComposerProps>(
         </div>
 
         {showEmojiPicker && (
-          <div id="nova-composer-emoji-picker" role="group" aria-label="Emoji picker" className="absolute bottom-full left-0 right-0 z-20 mb-2 rounded-2xl border border-[var(--border-divider)] bg-[var(--bg-card)] p-2 shadow-lg">
+          <div id="nova-composer-emoji-picker" role="group" aria-label="Emoji picker" className="absolute bottom-full left-0 right-0 z-20 mb-2 rounded-xl border border-[var(--border-divider)] bg-[var(--bg-card)] p-2 shadow-lg">
             <div className="flex flex-wrap gap-1 justify-center">
               {['😀', '😂', '😍', '😎', '🤔', '😭', '😡', '👍', '👎', '❤️', '🔥', '🎉', '🙏', '🤝', '✅', '❌'].map((emoji) => (
                 <button
@@ -240,7 +240,7 @@ export const NovaComposer = forwardRef<NovaComposerHandle, NovaComposerProps>(
                     setShowEmojiPicker(false);
                     textareaRef.current?.focus();
                   }}
-                  className="flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-xl bg-[var(--bg-field)] text-xl transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
+                  className="flex h-10 w-10 min-h-10 min-w-10 items-center justify-center rounded-xl bg-[var(--bg-field)] text-xl transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
                   aria-label={emoji}
                 >
                   {emoji}

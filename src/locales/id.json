@@ -88,7 +88,10 @@
     "enable": "Aktifkan",
     "notInstalled": "Bot belum dipasang. Pasang dulu.",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "namePlaceholder": "Bot saya",
+    "usernamePlaceholder": "botSaya",
+    "descriptionPlaceholder": "Deskripsi opsional"
   },
   "moderation": {
     "title": "Moderasi & banding",
@@ -689,7 +692,10 @@
     "networkProfileInvalid": "Invalid profile format",
     "privacyCenter": "Open Privacy Center",
     "privacyCenterDesc": "App lock, biometrics, visibility, encrypted backups and local data",
-    "searchPlaceholder": "Search settings..."
+    "searchPlaceholder": "Search settings...",
+    "connected": "Terhubung",
+    "backups": "Cadangan",
+    "noBackups": "Belum ada cadangan"
   },
   "profile": {
     "title": "Profil",
@@ -1457,7 +1463,8 @@
     "anonymousChat": "Chat anonim",
     "anonymousChatDescription": "Buka mode pesan anonim yang terpisah.",
     "inviteUnavailable": "Profil ini tidak memiliki Nova ID valid untuk undangan chat pribadi.",
-    "invalidInviteInput": "Nova ID atau tautan undangan ini tidak valid. Periksa lalu coba lagi."
+    "invalidInviteInput": "Nova ID atau tautan undangan ini tidak valid. Periksa lalu coba lagi.",
+    "selfChatNotAllowed": "Anda tidak dapat memulai obrolan dengan diri sendiri."
   },
   "privacy": {
     "title": "Privacy Center",
@@ -1560,5 +1567,8 @@
     "resetPin": "Reset PIN",
     "resetAccountWarning": "This will erase all local data on this device. Type DELETE to confirm.",
     "typeDeleteToConfirm": "Type DELETE to confirm"
+  },
+  "movies": {
+    "title": "Sinema"
   }
 }

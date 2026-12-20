@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Check, Copy, ShieldCheck, Share2 } from 'lucide-react';
 import { NovaModal } from '../lib/ui/NovaModal';
 import { useLanguage } from '../context/LanguageContext';
@@ -12,73 +12,48 @@ interface ContactShareModalProps {
   onShared?: (contactId: string) => void;
 }
 
+/** One action, one universal link. Opening it adds this identity to the receiver's chats. */
 export const ContactShareModal: React.FC<ContactShareModalProps> = ({
   isOpen,
   onClose,
   contactId,
-  contactName,
   onShared,
 }) => {
   const { t } = useLanguage();
-  const [consentGiven, setConsentGiven] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [copiedLink, setCopiedLink] = useState(false);
+  const [sharing, setSharing] = useState(false);
 
-  useEffect(() => {
-    if (isOpen) {
-      setConsentGiven(false);
-      setCopied(false);
-      setCopiedLink(false);
-    }
-  }, [isOpen]);
-
-  const inviteUrl = /^nova_pk_[0-9a-f]{16}$/i.test(contactId)
-    ? createInviteUrl({ fingerprint: contactId })
+  const canonicalContactId = /^nova_pk_[0-9a-f]{16}$/i.test(contactId) ? contactId.toLowerCase() : null;
+  const inviteUrl = canonicalContactId
+    ? createInviteUrl({ fingerprint: canonicalContactId })
     : null;
 
-  const copyContactId = async () => {
+  const shareInvite = async () => {
+    if (!canonicalContactId || !inviteUrl || sharing) return;
+    setSharing(true);
     try {
-      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(contactId);
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+        try {
+          await navigator.share({
+            title: t('contact.shareTitle', 'Share contact'),
+            url: inviteUrl,
+          });
+          onShared?.(canonicalContactId);
+          onClose();
+          return;
+        } catch (error) {
+          if (error && typeof error === 'object' && 'name' in error && error.name === 'AbortError') return;
+        }
       }
-    } catch {
-      void 0;
-    }
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1800);
-  };
 
-  const copyNovaLink = async () => {
-    if (!inviteUrl) return;
-    const link = inviteUrl;
-    try {
       if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(link);
+        await navigator.clipboard.writeText(inviteUrl);
+        setCopied(true);
+        onShared?.(canonicalContactId);
       }
-    } catch {
-      void 0;
+    } finally {
+      setSharing(false);
     }
-    setCopiedLink(true);
-    setTimeout(() => setCopiedLink(false), 1800);
-  };
-
-  const handleShare = async () => {
-    if (!inviteUrl) return;
-    const link = inviteUrl;
-    try {
-      if (typeof navigator !== 'undefined' && navigator.share) {
-        await navigator.share({
-          title: t('contact.shareTitle', 'Share contact'),
-          url: link,
-        });
-      } else {
-        await copyNovaLink();
-      }
-    } catch {
-      await copyNovaLink();
-    }
-    onShared?.(contactId);
-    onClose();
   };
 
   return (
@@ -89,102 +64,41 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
       maxWidth="sm"
     >
       <div className="space-y-4">
-        <div className="flex items-center gap-3 p-3 rounded-xl border border-[var(--fixed-white-10)] bg-[var(--fixed-white-5)]">
-          <ShieldCheck className="w-5 h-5 text-[var(--nova-accent-color)] shrink-0" />
-          <div>
-            <p className="text-xs font-semibold text-[var(--fixed-white-100)]">{t('contact.idOnly', 'ID only')}</p>
-            <p className="text-[11px] text-[#868b98]">
-              {t('contact.idOnlyDesc', 'Only the contact ID is shared. No phone, email, or other personal data is revealed.')}
+        <div className="flex items-start gap-3 rounded-lg border border-[var(--fixed-white-10)] bg-[var(--fixed-white-5)] p-3">
+          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[var(--nova-accent-color)]" />
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-[var(--fixed-white-100)]">
+              {t('contact.idOnly', 'Private contact link')}
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-[#868b98]">
+              {t('contact.idOnlyDesc', 'The link contains your Nova ID only. No phone number or email is shared.')}
             </p>
           </div>
         </div>
 
-        <div className="bg-[#171820]/90 border border-[var(--fixed-white-5)] rounded-xl p-3 space-y-3">
-          <div>
-            <p className="text-[11px] font-semibold text-[#6a6f7b] uppercase tracking-wider mb-1">
-              {t('contact.contactId', 'Contact ID')}
-            </p>
-            <div className="flex items-center gap-2">
-              <span className="flex-1 truncate text-xs text-[var(--fixed-white-100)] font-mono bg-[#101118] px-2.5 py-1.5 rounded border border-[var(--fixed-white-10)]">
-                {contactId}
-              </span>
-              <button
-                type="button"
-                onClick={() => void copyContactId()}
-                className="w-11 h-11 rounded-lg flex items-center justify-center border border-[var(--fixed-white-10)] bg-[var(--fixed-white-5)] text-[10px] font-semibold text-[var(--fixed-white-100)] transition hover:bg-[var(--fixed-white-10)] active:scale-95 cursor-pointer"
-                title={t('common.copy')}
-                aria-label={t('common.copy')}
-              >
-                {copied ? (
-                  <Check className="w-4 h-4 text-[var(--nova-accent-color)]" />
-                ) : (
-                  <Copy className="w-4 h-4" />
-                )}
-              </button>
-            </div>
-          </div>
-
-          {inviteUrl && <div>
-            <p className="text-[11px] font-semibold text-[#6a6f7b] uppercase tracking-wider mb-1">
-              {t('contact.appLink', 'App Link')}
-            </p>
-            <div className="flex items-center gap-2">
-              <span className="flex-1 truncate text-xs text-[var(--fixed-white-100)] font-mono bg-[#101118] px-2.5 py-1.5 rounded border border-[var(--fixed-white-10)]">
+        {inviteUrl ? (
+          <>
+            <div className="flex min-w-0 items-center gap-2 rounded-lg border border-[var(--fixed-white-10)] bg-[#101118] px-3 py-2">
+              <span className="min-w-0 flex-1 break-all font-mono text-xs text-[var(--fixed-white-80)]">
                 {inviteUrl}
               </span>
-              <button
-                type="button"
-                onClick={() => void copyNovaLink()}
-                className="w-11 h-11 rounded-lg flex items-center justify-center border border-[var(--fixed-white-10)] bg-[var(--fixed-white-5)] text-[10px] font-semibold text-[var(--fixed-white-100)] transition hover:bg-[var(--fixed-white-10)] active:scale-95 cursor-pointer"
-                title={t('common.copy')}
-                aria-label={t('common.copy')}
-              >
-                {copiedLink ? (
-                  <Check className="w-4 h-4 text-[var(--nova-accent-color)]" />
-                ) : (
-                  <Copy className="w-4 h-4" />
-                )}
-              </button>
+              {copied && <Check className="h-4 w-4 shrink-0 text-[var(--nova-accent-color)]" aria-label={t('common.copied', 'Copied')} />}
             </div>
-          </div>}
-        </div>
-
-        <label
-          htmlFor="contact-share-consent"
-          className="flex items-center gap-3 min-h-[44px] cursor-pointer select-none"
-        >
-          <input
-            id="contact-share-consent"
-            type="checkbox"
-            checked={consentGiven}
-            onChange={(e) => setConsentGiven(e.target.checked)}
-            className="w-5 h-5 rounded border border-[var(--fixed-white-10)] bg-[#101118] text-[var(--nova-accent-color)] focus:ring-0 cursor-pointer accent-[var(--nova-accent-color)]"
-          />
-          <span className="text-[11px] text-[var(--fixed-white-80)]">
-            {t('contact.consent', 'I agree to share only this contact ID')}
-          </span>
-        </label>
-
-        {!inviteUrl && <p className="text-xs text-amber-300">{t('gettingStarted.inviteUnavailable')}</p>}
-
-        <div className="flex items-center gap-2 pt-2">
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex-1 min-h-[44px] px-4 py-2 rounded-xl border border-[var(--fixed-white-10)] text-xs font-semibold text-[var(--fixed-white-70)] transition hover:bg-[var(--fixed-white-3)] cursor-pointer"
-          >
-            {t('common.cancel')}
-          </button>
-          <button
-            type="button"
-            onClick={() => void handleShare()}
-            disabled={!consentGiven || !inviteUrl}
-            className="flex-1 min-h-[44px] px-4 py-2 rounded-xl bg-[var(--nova-accent-color)] text-xs font-semibold text-[var(--fixed-white-100)] disabled:opacity-40 disabled:pointer-events-none transition hover:brightness-110 active:scale-95 cursor-pointer"
-          >
-            <Share2 className="w-4 h-4 mr-1" />
-            {t('contact.share', 'Share')}
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={() => void shareInvite()}
+              disabled={sharing}
+              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[var(--nova-accent-color)] px-4 py-2 text-sm font-semibold text-[var(--fixed-white-100)] transition hover:brightness-110 disabled:opacity-50"
+            >
+              {copied ? <Copy className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}
+              {copied ? t('common.copied', 'Copied') : t('contact.share', 'Share contact')}
+            </button>
+          </>
+        ) : (
+          <p role="alert" className="text-xs text-amber-300">
+            {t('gettingStarted.inviteUnavailable', 'This profile has no shareable Nova ID.')}
+          </p>
+        )}
       </div>
     </NovaModal>
   );

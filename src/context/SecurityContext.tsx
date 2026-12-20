@@ -184,14 +184,17 @@ function base64ToBytes(value: string): Uint8Array {
   return bytes;
 }
 
-async function initializeVaultDatabase(passphrase: string, salt: Uint8Array): Promise<void> {
+async function initializeVaultDatabase(passphrase: string, salt: Uint8Array, localFingerprint?: string): Promise<void> {
   const masterKey = await deriveKeyFromRandomSecret(passphrase, salt);
   dbInstance.close();
   resetDirectChatsStore();
   await dbInstance.initializeWithKey(masterKey);
+  // Resolve the persisted identity for PIN unlock and other re-open paths too.
+  // A freshly erased vault has no identity yet and is cleared before onboarding.
+  const activeFingerprint = localFingerprint ?? (await loadStoredIdentity())?.fingerprint;
   // Load user-created groups from the vault and migrate legacy plaintext copies.
   await hydrateCreatedGroups(dbInstance).catch(() => undefined);
-  await hydrateDirectChats().catch(() => undefined);
+  await hydrateDirectChats(activeFingerprint).catch(() => undefined);
   await hydrateChatListState(dbInstance).catch(() => undefined);
   await hydrateHiddenChats(dbInstance).catch(() => undefined);
   await hydrateImportedContacts(dbInstance).catch(() => undefined);
@@ -465,7 +468,7 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           throw new Error('PIN verifier exists but the original vault master key is missing.');
         }
         const { passphrase, salt } = await getOrCreateStorageCredentials();
-        await initializeVaultDatabase(passphrase, salt);
+        await initializeVaultDatabase(passphrase, salt, currentIdentity.fingerprint);
         storageReadyRef.current = true;
         dbUnavailableRef.current = false;
         setDbAvailableState(true);
@@ -755,7 +758,7 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       // Rebuild it only after the encrypted restore/clear has committed.
       resetDirectChatsStore();
       if (restored.data && storageReadyRef.current) {
-        await hydrateDirectChats().catch(() => undefined);
+        await hydrateDirectChats(restored.identity.fingerprint).catch(() => undefined);
       }
 
       await saveStoredIdentity(restored.identity);

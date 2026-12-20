@@ -98,69 +98,30 @@ The system is designed so that **a bot chat is indistinguishable from a human ch
 
 ---
 
-## 3. Movie Catalog Bot — Reference Implementation
+## 3. Cinema Catalogue — Native App Feature
 
-### Overview
-A fully-featured **L1 local bot** demonstrating the platform's capabilities. Free, legal movie catalog with verified streaming links.
+The former static movie-bot demo has been replaced by the native Cinema screen in `src/components/MoviesScreen.tsx`. The bot is now a lightweight launcher only; it no longer contains a hard-coded list of movies or claims that unverified links are free/legal.
 
-### Features Implemented
+### Current catalogue
+- Live trending, popular, top-rated and upcoming movie lists from TMDB.
+- Search, genre filters, pagination, poster/backdrop artwork, ratings and vote counts.
+- Movie details with runtime, director and cast where TMDB provides them.
+- Device-local watchlist, recently viewed history and a bounded metadata cache.
+- A separate external action opens `https://lampa.mx`; the app does not host video or invent undocumented Lampa deep links.
+- Movie cards can be shared through the platform share sheet (or copied when the share sheet is unavailable).
 
-#### Core Catalog
-- **15 curated movies** (public domain + YouTube Movies Free + Archive.org)
-- **Legal sources only**: YouTube Movies (Free), Internet Archive, Tubi, Pluto TV, Crackle, Plex Free
-- **URL safety validation** — all links checked against allowlisted domains
-- **Public domain classics**: Metropolis, Nosferatu, Chaplin/Keaton films, etc.
+### Data service
+- Client: `src/components/MoviesScreen.tsx`
+- Server proxy: `GET /api/movies`, `GET /api/movies/genres`, `GET /api/movies/:id` in `server.js`
+- Server-only credential: `TMDB_API_READ_ACCESS_TOKEN`
+- Five-minute metadata cache and per-IP request limiting.
+- Missing credentials and upstream failures are shown explicitly; there is no fabricated movie fallback.
 
-#### User Features
-- `/start` — Main menu with categories
-- `/popular` — Top-rated movies with pagination
-- `/genres` — Browse 22 genres with pagination
-- `/search <query>` — Search by title, genre, description, director, actor
-- `/random` — Random pick; supports `/random genre:comedy`
-- `/watchlist` — Personal saved movies (persisted)
-- `/history` — Recently viewed with dates (persisted)
-- `/faq` — 21 questions in 5 categories
-- **Inline mode** — `@moviecatalog_bot <query>` in any chat
+### Localization
+The native catalogue interface has translations for all 20 application locales: English, Russian, Ukrainian, German, Spanish, Turkish, Indonesian, Vietnamese, Arabic, Thai, French, Portuguese, Italian, Polish, Dutch, Swedish, Chinese, Japanese, Korean and Hindi.
 
-#### Advanced Search Operators
-```
-/search director:nolan
-/search actor:dicaprio action
-/search year:1994 rating:8.5
-/search action 2020 rating:8+
-```
-
-#### Filters (Year & Rating)
-- Year: 2020+, 2010-2019, 2000-2009, <2000
-- Rating: 8.5+, 8.0+, 7.5+, 7.0+
-- Preserved across pagination
-
-#### Localization (20 Languages)
-English, Russian, Ukrainian, German, Spanish, Turkish, Indonesian, Vietnamese, Arabic, Thai, French, Portuguese, Italian, Polish, Dutch, Swedish, Chinese, Japanese, Korean, Hindi
-
-**All UI text localized:**
-- Menu buttons, FAQ categories & 21 questions
-- Movie titles, descriptions, genres (all 15 movies)
-- Callback responses, pagination, inline results
-
-#### Persistence
-- Per-user encrypted storage via `BotContext.storage`
-- Keys: `movie_catalog_user_<userId>` → `{ watchlist, history, preferences }`
-- Survives app restarts, updates, device sync (via encrypted backup)
-
-#### Rich Media (uses `media` permission)
-- Movie posters sent as photos with caption + inline keyboard
-- `sendMovieAsPhoto()` helper for consistent photo+text delivery
-
-#### FAQ System
-5 categories, 21 questions:
-1. **Getting Started** (3) — how to use, free, no account
-2. **Watching Movies** (4) — how to watch, ads, offline, broken links
-3. **Features** (5) — watchlist, history, search, inline mode, notifications
-4. **Legal & Safety** (4) — legality, hosting, privacy, link safety
-5. **Troubleshooting** (5) — bot not responding, data lost, not found
-
----
+### Licensing
+TMDB's free developer API is for non-commercial use and requires its logo and attribution notice. If Mess&Anger is operated commercially, obtain written confirmation or a commercial license before enabling the catalogue in production. See `docs/movie-catalog.md`.
 
 ## 4. Technical Advantages
 
@@ -230,32 +191,25 @@ B8 after each tier it gates
 
 ---
 
-## 6. Movie Catalog Bot — Data for Article
+## 6. Cinema Catalogue — Data for Article
 
-### Movie List (15 films)
-| ID | Title | Year | Genre | Rating | Director | Actors |
-|----|-------|------|-------|--------|----------|--------|
-| 1 | The Shawshank Redemption | 1994 | Drama | 9.3 | Frank Darabont | Tim Robbins, Morgan Freeman |
-| 2 | The Godfather | 1972 | Crime, Drama | 9.2 | Francis Ford Coppola | Marlon Brando, Al Pacino |
-| 3 | Night of the Living Dead | 1968 | Horror, Thriller | 7.9 | George A. Romero | Duane Jones, Judith O'Dea |
-| 4 | His Girl Friday | 1940 | Comedy, Romance | 8.0 | Howard Hawks | Cary Grant, Rosalind Russell |
-| 5 | The Great Dictator | 1940 | Comedy, Drama, War | 8.4 | Charlie Chaplin | Charlie Chaplin, Paulette Goddard |
-| 6 | Metropolis | 1927 | Sci-Fi, Drama | 8.3 | Fritz Lang | Brigitte Helm, Alfred Abel |
-| 7 | Nosferatu | 1922 | Horror, Fantasy | 8.0 | F.W. Murnau | Max Schreck, Gustav von Wangenheim |
-| 8 | The General | 1926 | Action, Comedy, War | 8.2 | Buster Keaton | Buster Keaton, Marion Mack |
-| 9 | Safety Last! | 1923 | Comedy, Thriller | 8.1 | Fred C. Newmeyer | Harold Lloyd, Mildred Davis |
-| 10 | The Kid | 1921 | Comedy, Drama, Family | 8.2 | Charlie Chaplin | Charlie Chaplin, Jackie Coogan |
-| 11 | Sherlock Jr. | 1924 | Comedy, Mystery | 8.2 | Buster Keaton | Buster Keaton, Kathryn McGuire |
-| 12 | The Gold Rush | 1925 | Comedy, Adventure | 8.1 | Charlie Chaplin | Charlie Chaplin, Mack Swain |
-| 13 | Modern Times | 1936 | Comedy, Drama | 8.5 | Charlie Chaplin | Charlie Chaplin, Paulette Goddard |
-| 14 | City Lights | 1931 | Comedy, Romance, Drama | 8.5 | Charlie Chaplin | Charlie Chaplin, Virginia Cherrill |
-| 15 | Duck Soup | 1933 | Comedy, War | 7.7 | Leo McCarey | Groucho Marx, Harpo Marx |
+### Product behavior
 
-### Streaming Sources (per movie)
-Each movie has 1-2 verified sources:
-- **YouTube Movies (Free)** — ad-supported, official
-- **Internet Archive** — public domain, no ads
-- **Tubi / Pluto TV / Crackle / Plex Free** — ad-supported, official (for applicable titles)
+Mess&Anger uses a native **Cinema** screen rather than a chat bot that sends a static list of movie titles or streaming URLs.
+
+- **Discovery:** live trending, popular, top-rated and upcoming film collections, plus title search.
+- **Movie cards:** TMDB poster artwork, localized title, release year, genre, rating and vote count.
+- **Details:** overview, genres, runtime, director and cast credits when TMDB supplies them.
+- **Personal lists:** a local watchlist and recently viewed history stored on the device.
+- **Sharing:** send a movie card into a Mess&Anger chat or use the device share sheet.
+- **External catalogue:** the **Open in Lampa** action opens [lampa.mx](https://lampa.mx). The app does not invent title-specific Lampa URLs or claim that every title is available there.
+
+### Data sources and limitations
+
+- TMDB supplies discovery metadata, localized titles and overviews, poster images, genres, ratings, vote counts and credits through a server-side proxy. The API token is never bundled into the browser or Android package.
+- Mess&Anger does not host movie files and does not present unverified streaming links. Availability, playback and content terms are controlled by the external service.
+- The catalogue does not describe a title as free or legal to stream merely because it appears in TMDB.
+- TMDB's free developer API is for non-commercial use and requires attribution. Obtain the appropriate commercial permission before using it in a commercial product; see [TMDB API FAQ](https://developer.themoviedb.org/docs/faq) and [API getting started](https://developer.themoviedb.org/docs/getting-started).
 
 ### Supported Languages (20)
 | Code | Language | Native Name | Flag |
@@ -282,6 +236,7 @@ Each movie has 1-2 verified sources:
 | hi | Hindi | हिन्दी | 🇮🇳 |
 
 ---
+
 
 ## 7. Key Differentiators vs Telegram/WhatsApp Bots
 
@@ -331,7 +286,7 @@ Each movie has 1-2 verified sources:
 ## 10. Quick-Start for Article
 
 ### For Users
-> "Open Nova Dark Messenger → Settings → Bots → Install Movie Catalog → `/start` → Browse 15 free legal movies in your language."
+> "Open Mess&Anger → Cinema → browse live movie collections, search titles, open details, save films to your watchlist and use Open in Lampa to continue on the external catalogue."
 
 ### For Developers
 > "Create `manifest.ts` + `index.ts` → Implement `BotModule.init(ctx)` → Use `ctx.onUpdate()` → `ctx.sendMessage()` with inline keyboard → Package as `nova://bot/...` link."

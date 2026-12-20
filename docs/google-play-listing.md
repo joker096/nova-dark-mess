@@ -40,7 +40,7 @@ identity is a cryptographic key, not a phone number.
 NO PHONE NUMBER OR CONTACT UPLOAD
 • Register with a self-generated keypair (BIP-39 seed phrase you keep)
 • Find people by fingerprint, QR code or a nova:// invite link
-• Human-readable handles derived from your public key — no central registry
+• Share your cryptographic Nova ID or its QR / app invite link — no phone number or central registry
 • No phone numbers, emails or contact lists are ever requested or uploaded
 
 END-TO-END ENCRYPTED, LOCAL-FIRST

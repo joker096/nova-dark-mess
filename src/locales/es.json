@@ -88,7 +88,10 @@
     "enable": "Habilitar",
     "notInstalled": "Bot no instalado. Instálalo primero.",
     "blocked": "Bloqueado",
-    "unblock": "Desbloquear"
+    "unblock": "Desbloquear",
+    "namePlaceholder": "Mi bot",
+    "usernamePlaceholder": "mibot",
+    "descriptionPlaceholder": "Descripción opcional"
   },
   "moderation": {
     "title": "Moderación y apelaciones",
@@ -690,7 +693,10 @@
     "networkProfileInvalid": "Invalid profile format",
     "privacyCenter": "Open Privacy Center",
     "privacyCenterDesc": "App lock, biometrics, visibility, encrypted backups and local data",
-    "searchPlaceholder": "Search settings..."
+    "searchPlaceholder": "Search settings...",
+    "connected": "Conectado",
+    "backups": "Copias de seguridad",
+    "noBackups": "Aún no hay copias de seguridad"
   },
   "profile": {
     "title": "Perfil",
@@ -1460,7 +1466,8 @@
     "anonymousChat": "Chat anónimo",
     "anonymousChatDescription": "Abre el modo independiente de mensajería anónima.",
     "inviteUnavailable": "Este perfil no tiene un Nova ID válido para invitar a un chat personal.",
-    "invalidInviteInput": "Ese Nova ID o enlace de invitación no es válido. Compruébalo e inténtalo de nuevo."
+    "invalidInviteInput": "Ese Nova ID o enlace de invitación no es válido. Compruébalo e inténtalo de nuevo.",
+    "selfChatNotAllowed": "No puedes iniciar un chat contigo mismo."
   },
   "privacy": {
     "title": "Privacy Center",
@@ -1563,5 +1570,8 @@
     "resetPin": "Reset PIN",
     "resetAccountWarning": "This will erase all local data on this device. Type DELETE to confirm.",
     "typeDeleteToConfirm": "Type DELETE to confirm"
+  },
+  "movies": {
+    "title": "Cine"
   }
 }

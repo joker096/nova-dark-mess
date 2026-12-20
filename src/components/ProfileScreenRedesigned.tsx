@@ -47,7 +47,7 @@ import {
   Wifi,
   Fingerprint,
 } from 'lucide-react';
-import { CURRENT_USER } from '../data/mockMessengerData';
+import { isLocalSessionOnline, matchesOwnProfileId } from '../lib/account/profileIdentity';
 import { chatRepository } from '../lib/chats/chatRepository';
 import type { ChatMessage, ContactProfile, SharedMediaItem } from '../types/messenger';
 import {
@@ -71,7 +71,6 @@ import {
   parseDeviceLinkOffer,
   parseDeviceLinkResponse,
 } from '../lib/p2p/deviceLinking';
-import { createHandle } from '../lib/crypto/handles';
 import { isPremium } from '../lib/premium';
 import { LazyMedia } from './LazyMedia';
 import { ProfileAudioCallOverlay } from './profile/ProfileAudioCallOverlay';
@@ -170,8 +169,11 @@ const SETTINGS_SECTIONS: SettingsSection[] = [
 
 export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }: ProfileScreenProps) {
   const { t } = useLanguage();
-  const isOwnProfile = profileId === CURRENT_USER.id;
   const { account, updateAccount } = useAccount();
+  const { identity, p2pManager, isLocked, isInitialized, dbAvailable } = useSecurity();
+  const isOwnProfile = matchesOwnProfileId(profileId, account.id, identity?.fingerprint);
+  const isLocalOnline = isLocalSessionOnline(identity?.fingerprint, isInitialized, dbAvailable, isLocked);
+  const shareableContactId = isOwnProfile ? identity?.fingerprint ?? '' : profileId;
 
   const emptyProfile: ContactProfile = {
     name: isOwnProfile ? account.displayName || t('common.you') : t('chat.newConversation'),
@@ -199,7 +201,7 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
         nickname: account.nickname,
         phone: account.phone,
         avatar: account.avatar,
-        status: account.status,
+        status: isLocalOnline ? t('common.online', { defaultValue: 'Online' }) : t('common.offline'),
       }
     : { ...baseProfile, ...(contactOverride ?? {}) };
   const initials = profile.name
@@ -210,11 +212,6 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
     .toUpperCase()
     .slice(0, 2);
   const premium = isPremium();
-  const { identity, p2pManager } = useSecurity();
-  const ownHandle = identity
-    ? createHandle(identity.signingPublicKey, account.displayName).handle
-    : null;
-
   const safetySource = isOwnProfile ? (identity?.fingerprint || '') : profile.nickname;
   const safetyEmoji = safetySource
     .split('')
@@ -561,7 +558,7 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
               }}
               autoFocus
               aria-label={t('profile.name')}
-              className="w-44 px-3 py-1.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--nova-accent-color)]/50 text-sm font-semibold text-[var(--text-primary)] text-center outline-none"
+              className="w-full max-w-72 min-w-0 h-10 px-3 rounded-[var(--nova-radius-md)] bg-[var(--bg-surface)] border border-[var(--nova-accent-color)]/50 text-sm font-semibold text-[var(--text-primary)] text-center outline-none"
             />
             <button
               type="button"
@@ -602,9 +599,6 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
           </div>
         )}
         <p className="text-sm text-[var(--text-secondary)] mt-1">{profile.status || t('common.offline')}</p>
-        {isOwnProfile && profile.nickname && (
-          <p className="text-xs text-[var(--text-tertiary)] mt-0.5">@{profile.nickname}</p>
-        )}
       </div>
 
       {/* Safety Emoji */}
@@ -617,7 +611,7 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
       )}
 
       {/* Quick Actions Row */}
-      <div className="mt-5 grid grid-cols-4 gap-2 max-w-[360px] mx-auto">
+      <div data-testid="profile-quick-actions" className="mt-5 grid grid-cols-4 gap-2 max-w-[360px] mx-auto">
         {!isOwnProfile && (
           <button
             onClick={onOpenChat}
@@ -683,7 +677,9 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
                     key: 'copy-id',
                     label: t('profile.copyId'),
                     icon: <Copy />,
-                    onSelect: () => copyToClipboard(profileId, 'contact-id', t('profile.contactIdCopied')),
+                    onSelect: () => {
+                      if (shareableContactId) copyToClipboard(shareableContactId, 'contact-id', t('profile.contactIdCopied'));
+                    },
                   },
                 ]
           }
@@ -1053,14 +1049,15 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
   };
 
   return (
-    <div className="flex h-full w-full flex-col bg-[var(--bg-app)]">
+    <div data-testid="profile-screen" className="flex h-full w-full flex-col bg-[var(--bg-app)]">
       {/* Header */}
-      <header className="flex items-center justify-between px-4 py-3 border-b border-[var(--border)] shrink-0 bg-[var(--bg-app)]/80 backdrop-blur-[10px] sticky top-0 z-20">
+      <header data-testid="profile-header" className="flex items-center justify-between px-4 py-3 border-b border-[var(--border)] shrink-0 bg-[var(--bg-app)]/80 backdrop-blur-[10px] sticky top-0 z-20">
         <button
           type="button"
           onClick={onBack}
-          className="w-10 h-10 min-w-10 min-h-10 rounded-xl bg-[var(--bg-surface)]/90 hover:bg-[var(--bg-hover)] border border-[var(--border)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
+          className="w-11 h-11 min-w-11 min-h-11 rounded-lg bg-[var(--bg-surface)]/90 hover:bg-[var(--bg-hover)] border border-[var(--border)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
           aria-label={t('common.back')}
+          data-testid="profile-back-button"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
@@ -1070,7 +1067,7 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
 
       {/* Content */}
       <div className="flex-1 overflow-y-auto">
-        <div className="px-4 pb-4">
+        <div className="px-4 pb-28">
           {renderPremiumCard()}
 
           {/* Tab Bar */}
@@ -1241,7 +1238,7 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
                     value={deviceLinkReplyInput}
                     onChange={(e) => setDeviceLinkReplyInput(e.target.value)}
                     placeholder={t('profile.enterLinkCode')}
-                    className="w-full px-4 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20"
+                    className="w-full min-w-0 h-10 px-3 rounded-[var(--nova-radius-md)] bg-[var(--bg-surface)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20"
                   />
                   <button
                     type="button"
@@ -1270,20 +1267,20 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
               value={contactDraft.name}
               onChange={(e) => setContactDraft(prev => ({ ...prev, name: e.target.value }))}
               placeholder={t('profile.name')}
-              className="w-full px-4 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20"
+              className="w-full min-w-0 h-10 px-3 rounded-[var(--nova-radius-md)] bg-[var(--bg-surface)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20"
             />
             <input
               value={contactDraft.nickname}
               onChange={(e) => setContactDraft(prev => ({ ...prev, nickname: e.target.value }))}
               placeholder={t('profile.nickname')}
-              className="w-full px-4 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20"
+              className="w-full min-w-0 h-10 px-3 rounded-[var(--nova-radius-md)] bg-[var(--bg-surface)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20"
             />
             <input
               value={contactDraft.phone}
               onChange={(e) => setContactDraft(prev => ({ ...prev, phone: e.target.value }))}
               placeholder={t('profile.phone')}
               inputMode="tel"
-              className="w-full px-4 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20"
+              className="w-full min-w-0 h-10 px-3 rounded-[var(--nova-radius-md)] bg-[var(--bg-surface)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]/20"
             />
             <div className="flex gap-2 pt-2">
               <button
@@ -1316,7 +1313,7 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
         <ContactShareModal
           isOpen={shareContactOpen}
           onClose={() => setShareContactOpen(false)}
-          contactId={profileId}
+          contactId={shareableContactId}
           contactName={profile.name}
         />
       )}

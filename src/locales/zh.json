@@ -88,7 +88,10 @@
     "enable": "使能够",
     "notInstalled": "未安装机器人。请先安装。",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "namePlaceholder": "我的机器人",
+    "usernamePlaceholder": "mybot",
+    "descriptionPlaceholder": "可选描述"
   },
   "moderation": {
     "title": "审核和上诉",
@@ -610,7 +613,10 @@
     "networkProfileInvalid": "Invalid profile format",
     "privacyCenter": "Open Privacy Center",
     "privacyCenterDesc": "App lock, biometrics, visibility, encrypted backups and local data",
-    "searchPlaceholder": "Search settings..."
+    "searchPlaceholder": "Search settings...",
+    "connected": "已连接",
+    "backups": "备份",
+    "noBackups": "暂无备份"
   },
   "profile": {
     "title": "公司简介",
@@ -1457,7 +1463,8 @@
     "anonymousChat": "匿名聊天",
     "anonymousChatDescription": "打开独立的匿名消息模式。",
     "inviteUnavailable": "此个人资料没有可用于个人聊天邀请的有效 Nova ID。",
-    "invalidInviteInput": "此 Nova ID 或邀请链接无效。请检查后重试。"
+    "invalidInviteInput": "此 Nova ID 或邀请链接无效。请检查后重试。",
+    "selfChatNotAllowed": "不能与自己发起聊天。"
   },
   "privacy": {
     "title": "Privacy Center",
@@ -1560,5 +1567,8 @@
     "resetPin": "Reset PIN",
     "resetAccountWarning": "This will erase all local data on this device. Type DELETE to confirm.",
     "typeDeleteToConfirm": "Type DELETE to confirm"
+  },
+  "movies": {
+    "title": "电影"
   }
 }

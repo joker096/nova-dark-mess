@@ -88,7 +88,10 @@
     "enable": "تمكين",
     "notInstalled": "البوت غير مثبت. يرجى تثبيته أولاً.",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "namePlaceholder": "الروبوت الخاص بي",
+    "usernamePlaceholder": "mybot",
+    "descriptionPlaceholder": "وصف اختياري"
   },
   "moderation": {
     "title": "الإشراف والاستئناف",
@@ -693,7 +696,10 @@
     "networkProfileInvalid": "Invalid profile format",
     "privacyCenter": "Open Privacy Center",
     "privacyCenterDesc": "App lock, biometrics, visibility, encrypted backups and local data",
-    "searchPlaceholder": "Search settings..."
+    "searchPlaceholder": "Search settings...",
+    "connected": "متصل",
+    "backups": "النسخ الاحتياطية",
+    "noBackups": "لا توجد نسخ احتياطية بعد"
   },
   "profile": {
     "title": "الملف الشخصي",
@@ -1469,7 +1475,8 @@
     "anonymousChat": "محادثة مجهولة",
     "anonymousChatDescription": "افتح وضع المراسلة المجهولة المنفصل.",
     "inviteUnavailable": "لا يحتوي هذا الملف الشخصي على Nova ID صالح لدعوة محادثة شخصية.",
-    "invalidInviteInput": "معرّف Nova ID أو رابط الدعوة غير صالح. تحقّق منه وحاول مرة أخرى."
+    "invalidInviteInput": "معرّف Nova ID أو رابط الدعوة غير صالح. تحقّق منه وحاول مرة أخرى.",
+    "selfChatNotAllowed": "لا يمكنك بدء محادثة مع نفسك."
   },
   "privacy": {
     "title": "Privacy Center",
@@ -1572,5 +1579,8 @@
     "resetPin": "Reset PIN",
     "resetAccountWarning": "This will erase all local data on this device. Type DELETE to confirm.",
     "typeDeleteToConfirm": "Type DELETE to confirm"
+  },
+  "movies": {
+    "title": "السينما"
   }
 }

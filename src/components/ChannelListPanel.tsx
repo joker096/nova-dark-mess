@@ -173,7 +173,7 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
       </div>
 
       {selectionMode ? (
-        <div className="flex-1 space-y-1.5 overflow-y-auto px-3 pb-4 pt-2">
+        <div className="flex-1 space-y-1.5 overflow-y-auto px-3 pb-28 pt-2">
           <div className="mb-1 flex items-center justify-between rounded-xl border border-[var(--nova-border-color)] bg-[var(--nova-surface)] px-3 py-2">
             <span className="text-[11px] font-semibold text-[var(--nova-text-secondary)]">
               {selectedIds.length} / {ownedChannels.length}
@@ -255,7 +255,7 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
         </div>
       </div>
 
-      <div className="flex-1 space-y-1.5 overflow-y-auto px-3 pb-4 pt-2">
+      <div className="flex-1 space-y-1.5 overflow-y-auto px-3 pb-28 pt-2">
         {privateChannels.length > 0 && (
           <section className="mb-3">
             <h2 className="mb-1.5 flex items-center gap-1.5 px-2 text-[10px] font-semibold uppercase tracking-wider text-[var(--nova-text-muted)]">

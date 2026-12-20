@@ -53,7 +53,6 @@ import {
   parseDeviceLinkOffer,
   parseDeviceLinkResponse,
 } from '../lib/p2p/deviceLinking';
-import { createHandle } from '../lib/crypto/handles';
 import { isPremium } from '../lib/premium';
 import { LazyMedia } from './LazyMedia';
 import { ProfileAudioCallOverlay } from './profile/ProfileAudioCallOverlay';
@@ -118,10 +117,6 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     .slice(0, 2);
   const premium = isPremium();
   const { identity, p2pManager } = useSecurity();
-  const ownHandle = identity
-    ? createHandle(identity.signingPublicKey, account.displayName).handle
-    : null;
-  
   const safetySource = isOwnProfile ? (identity?.fingerprint || '') : profile.nickname;
   const safetyEmoji = safetySource
     .split('')
@@ -1070,44 +1065,6 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             </div>
           </div>
 
-          {/* Handle row */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3.5">
-              <div className="w-10 h-10 rounded-full bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-accent-color)] font-semibold text-sm">
-                @
-              </div>
-              <div>
-                <p className="text-[12px] text-[var(--nova-text-muted)] font-normal leading-tight">
-                  {t('profile.handle')}
-                </p>
-                <p className="text-[14px] font-semibold text-[var(--nova-text-primary)] tracking-wide mt-0.5">
-                  {isOwnProfile && ownHandle
-                    ? ownHandle
-                    : `nova://${(profile.nickname || profile.name).replace('@', '').toLowerCase().slice(0, 12)}`}
-                </p>
-              </div>
-            </div>
-            <button
-              onClick={() =>
-                copyToClipboard(
-                  isOwnProfile && ownHandle
-                    ? ownHandle
-                    : `nova://${(profile.nickname || profile.name).replace('@', '').toLowerCase().slice(0, 12)}`,
-                  'handle'
-                )
-              }
-              className="p-2.5 text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
-              title={t('common.copy')}
-              aria-label={t('common.copy')}
-            >
-              {copiedField === 'handle' ? (
-                <Check className="w-4 h-4 text-[var(--nova-accent-color)]" />
-              ) : (
-                <Copy className="w-4 h-4" />
-              )}
-            </button>
-          </div>
-
           {/* Crypto ID row */}
           {isOwnProfile && identity && (
             <div className="flex items-center justify-between">
@@ -1120,7 +1077,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                     {t('profile.cryptoId')}
                   </p>
                   <p className="text-[14px] font-semibold text-[var(--nova-text-primary)] tracking-wide mt-0.5 truncate max-w-[200px]">
-                    {`nova_pk_${identity.fingerprint.slice(0, 8)}...${identity.fingerprint.slice(-8)}`}
+                    {`${identity.fingerprint.slice(0, 14)}…${identity.fingerprint.slice(-8)}`}
                   </p>
                 </div>
               </div>

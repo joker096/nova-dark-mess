@@ -88,7 +88,10 @@
     "enable": "を無効にする",
     "notInstalled": "ボットがインストールされていません。先にインストールしてください。",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "namePlaceholder": "マイボット",
+    "usernamePlaceholder": "mybot",
+    "descriptionPlaceholder": "任意の説明"
   },
   "moderation": {
     "title": "モデレーションと異議申し立て",
@@ -610,7 +613,10 @@
     "networkProfileInvalid": "Invalid profile format",
     "privacyCenter": "Open Privacy Center",
     "privacyCenterDesc": "App lock, biometrics, visibility, encrypted backups and local data",
-    "searchPlaceholder": "Search settings..."
+    "searchPlaceholder": "Search settings...",
+    "connected": "接続済み",
+    "backups": "バックアップ",
+    "noBackups": "バックアップはまだありません"
   },
   "profile": {
     "title": "プロフィール",
@@ -1457,7 +1463,8 @@
     "anonymousChat": "匿名チャット",
     "anonymousChatDescription": "別の匿名メッセージ機能を開きます。",
     "inviteUnavailable": "このプロフィールには個人チャット招待に使える有効な Nova ID がありません。",
-    "invalidInviteInput": "この Nova ID または招待リンクは無効です。確認してもう一度お試しください。"
+    "invalidInviteInput": "この Nova ID または招待リンクは無効です。確認してもう一度お試しください。",
+    "selfChatNotAllowed": "自分自身とのチャットは開始できません。"
   },
   "privacy": {
     "title": "Privacy Center",
@@ -1560,5 +1567,8 @@
     "resetPin": "Reset PIN",
     "resetAccountWarning": "This will erase all local data on this device. Type DELETE to confirm.",
     "typeDeleteToConfirm": "Type DELETE to confirm"
+  },
+  "movies": {
+    "title": "映画"
   }
 }

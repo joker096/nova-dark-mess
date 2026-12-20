@@ -76,12 +76,20 @@ describe('directChatsStore encrypted persistence', () => {
     vi.spyOn(dbInstance, 'isReady').mockReturnValue(true);
     const saveChat = vi.spyOn(dbInstance, 'saveChat').mockResolvedValue(undefined);
 
-    const chat = await createOrGetDirectChat(fingerprint);
+    const chat = await createOrGetDirectChat(fingerprint, localFingerprint);
 
     expect(chat.id).toBe(fingerprint);
     expect(chat.type).toBe('direct');
     expect(saveChat).toHaveBeenCalledWith(`direct:${fingerprint}`, chat);
     expect(listDirectChats()).toEqual([chat]);
+  });
+
+  it('rejects creating a direct chat with the local identity before writing anything', async () => {
+    vi.spyOn(dbInstance, 'isReady').mockReturnValue(true);
+    const saveChat = vi.spyOn(dbInstance, 'saveChat').mockResolvedValue(undefined);
+    await expect(createOrGetDirectChat(fingerprint, fingerprint)).rejects.toThrow('SELF_CHAT_NOT_ALLOWED');
+    expect(saveChat).not.toHaveBeenCalled();
+    expect(listDirectChats()).toEqual([]);
   });
 
   it('reuses a durable contact created in another tab before local hydration', async () => {
@@ -99,7 +107,7 @@ describe('directChatsStore encrypted persistence', () => {
     vi.spyOn(dbInstance, 'loadChat').mockResolvedValue(persisted);
     const saveChat = vi.spyOn(dbInstance, 'saveChat').mockResolvedValue(undefined);
 
-    const chat = await createOrGetDirectChat(fingerprint);
+    const chat = await createOrGetDirectChat(fingerprint, localFingerprint);
 
     expect(chat).toEqual(persisted);
     expect(saveChat).not.toHaveBeenCalled();
@@ -113,8 +121,8 @@ describe('directChatsStore encrypted persistence', () => {
       () => new Promise<void>((resolve) => { finishSave = resolve; }),
     );
 
-    const first = createOrGetDirectChat(fingerprint);
-    const second = createOrGetDirectChat(`nova://invite?fp=${fingerprint}`);
+    const first = createOrGetDirectChat(fingerprint, localFingerprint);
+    const second = createOrGetDirectChat(`nova://invite?fp=${fingerprint}`, localFingerprint);
     await vi.waitFor(() => expect(saveChat).toHaveBeenCalledTimes(1));
 
     finishSave();
@@ -131,7 +139,7 @@ describe('directChatsStore encrypted persistence', () => {
       () => new Promise<void>((resolve) => { finishSave = resolve; }),
     );
 
-    const creation = createOrGetDirectChat(fingerprint);
+    const creation = createOrGetDirectChat(fingerprint, localFingerprint);
     await vi.waitFor(() => expect(saveChat).toHaveBeenCalledTimes(1));
     resetDirectChatsStore();
     finishSave();
@@ -152,7 +160,7 @@ describe('directChatsStore encrypted persistence', () => {
     );
 
     const hydration = hydrateDirectChats();
-    const creation = createOrGetDirectChat(fingerprint);
+    const creation = createOrGetDirectChat(fingerprint, localFingerprint);
     finishLoad([]);
     await hydration;
     await vi.waitFor(() => expect(saveChat).toHaveBeenCalledTimes(1));
@@ -160,6 +168,20 @@ describe('directChatsStore encrypted persistence', () => {
 
     await expect(creation).resolves.toMatchObject({ id: fingerprint, type: 'direct' });
     expect(listDirectChats().map((chat) => chat.id)).toEqual([fingerprint]);
+  });
+
+  it('does not hydrate the local identity as a direct contact', async () => {
+    const remoteFingerprint = 'nova_pk_fedcba9876543210';
+    const record = (id: string, name: string) => ({
+      id: `direct:${id}`,
+      value: { id, name, avatar: '', snippet: '', time: '', unreadCount: 0, type: 'direct', category: 'Personal' },
+    });
+    vi.spyOn(dbInstance, 'isReady').mockReturnValue(true);
+    vi.spyOn(dbInstance, 'loadChats').mockResolvedValue([
+      record(localFingerprint, 'Self'), record(remoteFingerprint, 'Remote peer'),
+    ] as never);
+    await hydrateDirectChats(localFingerprint);
+    expect(listDirectChats().map((chat) => chat.id)).toEqual([remoteFingerprint]);
   });
 
   it('does not let a stale hydration snapshot erase a chat created while it was loading', async () => {
@@ -171,7 +193,7 @@ describe('directChatsStore encrypted persistence', () => {
     vi.spyOn(dbInstance, 'saveChat').mockResolvedValue(undefined);
 
     const hydration = hydrateDirectChats();
-    const created = await createOrGetDirectChat(fingerprint);
+    const created = await createOrGetDirectChat(fingerprint, localFingerprint);
     finishLoad([]);
     await hydration;
 
@@ -182,9 +204,9 @@ describe('directChatsStore encrypted persistence', () => {
     vi.spyOn(dbInstance, 'isReady').mockReturnValue(true);
     const saveChat = vi.spyOn(dbInstance, 'saveChat').mockResolvedValue(undefined);
 
-    const first = await createOrGetDirectChat(fingerprint);
+    const first = await createOrGetDirectChat(fingerprint, localFingerprint);
     vi.spyOn(dbInstance, 'loadChat').mockResolvedValue(first);
-    const second = await createOrGetDirectChat(`nova://invite?fp=${fingerprint}`);
+    const second = await createOrGetDirectChat(`nova://invite?fp=${fingerprint}`, localFingerprint);
 
     expect(second).toBe(first);
     expect(saveChat).toHaveBeenCalledTimes(1);
@@ -194,12 +216,12 @@ describe('directChatsStore encrypted persistence', () => {
     vi.spyOn(dbInstance, 'isReady').mockReturnValue(true);
     const saveChat = vi.spyOn(dbInstance, 'saveChat').mockResolvedValue(undefined);
 
-    const first = await createOrGetDirectChat(fingerprint);
+    const first = await createOrGetDirectChat(fingerprint, localFingerprint);
     // Simulate another tab deleting the encrypted index entry while this tab's
     // in-memory map still contains the old decrypted contact.
     vi.spyOn(dbInstance, 'loadChat').mockResolvedValue(null);
 
-    const recreated = await createOrGetDirectChat(fingerprint);
+    const recreated = await createOrGetDirectChat(fingerprint, localFingerprint);
 
     expect(recreated).not.toBe(first);
     expect(saveChat).toHaveBeenCalledTimes(2);
@@ -242,7 +264,7 @@ describe('directChatsStore encrypted persistence', () => {
     const deleteChat = vi.spyOn(dbInstance, 'deleteChatData').mockResolvedValue(undefined);
     const lockRequest = vi.fn(async (_name: string, callback: () => Promise<unknown>) => callback());
     vi.stubGlobal('navigator', { locks: { request: lockRequest } });
-    await createOrGetDirectChat(fingerprint);
+    await createOrGetDirectChat(fingerprint, localFingerprint);
     lockRequest.mockClear();
 
     await expect(deleteDirectChat(fingerprint, localFingerprint)).resolves.toBe(true);
@@ -258,8 +280,8 @@ describe('directChatsStore encrypted persistence', () => {
     vi.spyOn(dbInstance, 'isReady').mockReturnValue(true);
     vi.spyOn(dbInstance, 'saveChat').mockResolvedValue(undefined);
     const deleteChat = vi.spyOn(dbInstance, 'deleteChatData').mockResolvedValue(undefined);
-    await createOrGetDirectChat(fingerprint);
-    const other = await createOrGetDirectChat(otherFingerprint);
+    await createOrGetDirectChat(fingerprint, localFingerprint);
+    const other = await createOrGetDirectChat(otherFingerprint, localFingerprint);
 
     await deleteDirectChat(fingerprint, localFingerprint);
 
@@ -276,7 +298,7 @@ describe('directChatsStore encrypted persistence', () => {
     );
     const deleteChat = vi.spyOn(dbInstance, 'deleteChatData').mockResolvedValue(undefined);
 
-    const creation = createOrGetDirectChat(fingerprint);
+    const creation = createOrGetDirectChat(fingerprint, localFingerprint);
     await vi.waitFor(() => expect(saveChat).toHaveBeenCalledTimes(1));
     const deletion = deleteDirectChat(fingerprint, localFingerprint);
     await Promise.resolve();
@@ -298,7 +320,7 @@ describe('directChatsStore encrypted persistence', () => {
       () => new Promise((resolve) => { finishLoad = resolve; }),
     );
 
-    await createOrGetDirectChat(fingerprint);
+    await createOrGetDirectChat(fingerprint, localFingerprint);
     const hydration = hydrateDirectChats();
     await deleteDirectChat(fingerprint, localFingerprint);
     finishLoad([{
@@ -327,10 +349,10 @@ describe('directChatsStore encrypted persistence', () => {
       () => new Promise<void>((resolve) => { finishDelete = resolve; }),
     );
 
-    await createOrGetDirectChat(fingerprint);
+    await createOrGetDirectChat(fingerprint, localFingerprint);
     const deletion = deleteDirectChat(fingerprint, localFingerprint);
     await vi.waitFor(() => expect(deleteChatData).toHaveBeenCalledTimes(1));
-    const recreation = createOrGetDirectChat(fingerprint);
+    const recreation = createOrGetDirectChat(fingerprint, localFingerprint);
     finishDelete();
     await deletion;
     await expect(recreation).resolves.toMatchObject({ id: fingerprint, type: 'direct' });
@@ -342,7 +364,7 @@ describe('directChatsStore encrypted persistence', () => {
     vi.spyOn(dbInstance, 'isReady').mockReturnValue(true);
     vi.spyOn(dbInstance, 'saveChat').mockResolvedValue(undefined);
     const deleteChat = vi.spyOn(dbInstance, 'deleteChatData').mockResolvedValue(undefined);
-    await createOrGetDirectChat(fingerprint);
+    await createOrGetDirectChat(fingerprint, localFingerprint);
 
     const order: string[] = [];
     let finishPrepare!: () => void;
@@ -379,7 +401,7 @@ describe('directChatsStore encrypted persistence', () => {
     vi.spyOn(dbInstance, 'isReady').mockReturnValue(true);
     vi.spyOn(dbInstance, 'saveChat').mockResolvedValue(undefined);
     vi.spyOn(dbInstance, 'deleteChatData').mockRejectedValue(new Error('transaction aborted'));
-    const chat = await createOrGetDirectChat(fingerprint);
+    const chat = await createOrGetDirectChat(fingerprint, localFingerprint);
 
     await expect(deleteDirectChat(fingerprint, localFingerprint)).rejects.toThrow(/transaction aborted/i);
     expect(listDirectChats()).toEqual([chat]);
@@ -389,7 +411,7 @@ describe('directChatsStore encrypted persistence', () => {
     vi.spyOn(dbInstance, 'isReady').mockReturnValue(true);
     const saveChat = vi.spyOn(dbInstance, 'saveChat').mockResolvedValue(undefined);
     vi.stubGlobal('navigator', {});
-    await expect(createOrGetDirectChat(fingerprint)).rejects.toThrow(/cross-context chat lifecycle locking/i);
+    await expect(createOrGetDirectChat(fingerprint, localFingerprint)).rejects.toThrow(/cross-context chat lifecycle locking/i);
     expect(saveChat).not.toHaveBeenCalled();
     expect(listDirectChats()).toEqual([]);
 
@@ -398,7 +420,7 @@ describe('directChatsStore encrypted persistence', () => {
         request: async <T>(_name: string, callback: () => Promise<T> | T): Promise<T> => callback(),
       },
     });
-    await createOrGetDirectChat(fingerprint);
+    await createOrGetDirectChat(fingerprint, localFingerprint);
     const deleteChatData = vi.spyOn(dbInstance, 'deleteChatData').mockResolvedValue(undefined);
     vi.stubGlobal('navigator', {});
     await expect(deleteDirectChat(fingerprint, localFingerprint)).rejects.toThrow(/cross-context chat lifecycle locking/i);
@@ -408,7 +430,7 @@ describe('directChatsStore encrypted persistence', () => {
 
   it('fails closed when the encrypted vault is unavailable', async () => {
     vi.spyOn(dbInstance, 'isReady').mockReturnValue(false);
-    await expect(createOrGetDirectChat(fingerprint)).rejects.toThrow(/vault/i);
+    await expect(createOrGetDirectChat(fingerprint, localFingerprint)).rejects.toThrow(/vault/i);
     expect(listDirectChats()).toEqual([]);
   });
 });

@@ -88,7 +88,10 @@
     "enable": "Inschakelen",
     "notInstalled": "Bot niet geïnstalleerd. Installeer hem eerst.",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "namePlaceholder": "Mijn bot",
+    "usernamePlaceholder": "mijnbot",
+    "descriptionPlaceholder": "Optionele beschrijving"
   },
   "moderation": {
     "title": "Moderatie en bezwaar",
@@ -610,7 +613,10 @@
     "networkProfileInvalid": "Invalid profile format",
     "privacyCenter": "Open Privacy Center",
     "privacyCenterDesc": "App lock, biometrics, visibility, encrypted backups and local data",
-    "searchPlaceholder": "Search settings..."
+    "searchPlaceholder": "Search settings...",
+    "connected": "Verbonden",
+    "backups": "Back-ups",
+    "noBackups": "Nog geen back-ups"
   },
   "profile": {
     "title": "Profiel",
@@ -1457,7 +1463,8 @@
     "anonymousChat": "Anonieme chat",
     "anonymousChatDescription": "Open de aparte modus voor anonieme berichten.",
     "inviteUnavailable": "Dit profiel heeft geen geldige Nova-ID voor een uitnodiging voor een persoonlijke chat.",
-    "invalidInviteInput": "Deze Nova-ID of uitnodigingslink is ongeldig. Controleer de invoer en probeer het opnieuw."
+    "invalidInviteInput": "Deze Nova-ID of uitnodigingslink is ongeldig. Controleer de invoer en probeer het opnieuw.",
+    "selfChatNotAllowed": "Je kunt geen chat met jezelf starten."
   },
   "privacy": {
     "title": "Privacy Center",
@@ -1560,5 +1567,8 @@
     "resetPin": "Reset PIN",
     "resetAccountWarning": "This will erase all local data on this device. Type DELETE to confirm.",
     "typeDeleteToConfirm": "Type DELETE to confirm"
+  },
+  "movies": {
+    "title": "Cinema"
   }
 }

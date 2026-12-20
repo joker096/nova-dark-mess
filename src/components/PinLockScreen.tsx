@@ -160,7 +160,7 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({ onUnlock, onSetPin
           type="button"
           onClick={() => void handleUnlock()}
           disabled={pin.length < dots || isLockedOut || isVerifying}
-          className="w-full rounded-2xl bg-[var(--nova-accent-color)] py-3 text-sm font-semibold text-[var(--fixed-white-100)] transition hover:brightness-110 active:scale-[0.99] disabled:opacity-35 disabled:pointer-events-none"
+          className="w-full min-h-11 rounded-lg bg-[var(--nova-accent-color)] px-3 py-2.5 text-sm font-semibold text-[var(--fixed-white-100)] transition hover:brightness-110 active:scale-[0.99] disabled:opacity-35 disabled:pointer-events-none"
         >
           {t('common.unlock')}
         </button>
@@ -541,7 +541,7 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({ onUnlock, onSetPin
   const numpadButton =
     'w-full h-14 rounded-2xl bg-[var(--fixed-white-4)] border border-[var(--fixed-white-6)] flex items-center justify-center text-xl font-light tracking-wide text-[var(--fixed-white-100)] hover:bg-[var(--fixed-white-9)] transition active:scale-95 disabled:opacity-35 disabled:pointer-events-none';
   const textInput =
-    'w-full bg-[#171821] border border-[var(--fixed-white-10)] focus:border-[var(--nova-accent-color)] rounded-2xl px-4 py-2.5 text-sm text-[var(--fixed-white-100)] placeholder-[var(--fixed-white-30)] outline-none transition';
+    'w-full min-w-0 min-h-11 bg-[#171821] border border-[var(--fixed-white-10)] focus:border-[var(--nova-accent-color)] rounded-lg px-3 py-2.5 text-sm text-[var(--fixed-white-100)] placeholder-[var(--fixed-white-30)] outline-none transition';
 
 return (
     <div data-testid="pin-lock-screen" className="fixed inset-0 z-50 bg-[#0b0c10] flex flex-col items-center justify-center overflow-y-auto no-scrollbar p-6 text-[var(--fixed-white-100)] backdrop-blur-sm">

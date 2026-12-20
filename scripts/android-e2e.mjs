@@ -1315,6 +1315,19 @@ async function main() {
     await waitForVisibleTestId('chats-screen', 'Chats screen after returning from Channels', 20000);
 
 
+    // Cinema is a first-class app destination, not a bot-message shortcut.
+    await clickTestId('primary-nav-movies');
+    await waitForVisibleTestId('movies-screen', 'Cinema catalogue from primary navigation', 20000);
+    await waitForVisibleTestId('movies-search', 'Cinema search control', 10000);
+    const moviesTabActive = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `document.querySelector('[data-testid="primary-nav-movies"]')?.getAttribute('aria-current') === 'page'`,
+    );
+    if (!moviesTabActive) fail('Cinema tab did not become the active primary navigation destination');
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movies-catalog.png', 'Cinema catalogue from primary navigation');
+    await clickTestId('primary-nav-chats');
+    await waitForVisibleTestId('chats-screen', 'Chats screen after leaving Cinema', 15000);
+
     // Exercise Folders and Settings as modal destinations too. Each tap must
     // open a real accessible dialog, and Escape must close it without trapping
     // the app behind an overlay.
@@ -1572,11 +1585,11 @@ async function main() {
     const expectedLightTheme = {
       theme: 'light',
       stored: 'light',
-      canvas: '#fafaf9',
-      surface: '#ffffff',
-      text: '#1c1917',
-      action: '#9f1239',
-      onAction: '#ffffff',
+      canvas: '#f3eee8',
+      surface: '#faf7f3',
+      text: '#171314',
+      action: '#93162b',
+      onAction: '#faf6f2',
     };
     if (
       normalizedLightThemeState?.error ||
@@ -1610,11 +1623,11 @@ async function main() {
     const expectedDarkTheme = {
       theme: 'dark',
       stored: 'dark',
-      canvas: '#0c0a09',
-      surface: '#1c1917',
-      text: '#f5f5f4',
-      action: '#9f1239',
-      onAction: '#ffffff',
+      canvas: '#090708',
+      surface: '#131012',
+      text: '#f5efea',
+      action: '#a81b33',
+      onAction: '#faf5f2',
     };
     if (
       normalizedDarkThemeState?.error ||
@@ -2018,10 +2031,14 @@ async function main() {
       'Settings dialog dismissal with Escape',
       10000,
     );
-    // Settings is opened from Profile; closing it returns to the same Profile
-    // screen, whose Back action returns to the Chats list.
+    // A full WebView reload returns the app to its main Chats destination;
+    // re-enter Profile explicitly before checking its Back action. Do not assume
+    // a transient screen selection survives a native Dynamic Type reload.
+    await waitForVisibleTestId('chats-screen', 'Chats screen after Settings and PIN restore', 10000);
+    await clickTestId('primary-nav-profile');
+    await waitForVisibleTestId('profile-header', 'Profile screen after PIN-protected settings reload', 15000);
     await clickTestId('profile-back-button');
-    await waitForVisibleTestId('chats-screen', 'Chats screen after returning from Settings', 10000);
+    await waitForVisibleTestId('chats-screen', 'Chats screen after returning from Profile', 10000);
     log('four primary navigation destinations and the Profile > Settings / folder-row actions open and close correctly');
     log('onboarding completed and rendered the expected main chats list');
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-chats.png', 'main chats list after onboarding', 2_500);

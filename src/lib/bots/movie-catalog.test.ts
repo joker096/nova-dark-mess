@@ -3,120 +3,52 @@ import { movieCatalogBotManifest } from '../../../examples/bots/movie-catalog/ma
 import { BotRuntime, InMemoryBotStorage, type InstalledBot, type MessageSink } from './runtime';
 import type { BotOutgoingMessage, BotUpdate } from './types';
 
-function makeSink(): MessageSink & { sent: BotOutgoingMessage[]; edited: string[] } {
+function makeSink(): MessageSink & { sent: BotOutgoingMessage[] } {
   return {
     sent: [],
-    edited: [],
-    async send(message) {
-      this.sent.push(message);
-    },
-    async edit(edit) {
-      this.edited.push(edit.text);
-      return true;
-    },
-    async del() {
-      return false;
-    },
-    async answerCallback() {
-      /* no-op */
-    },
-    async sendTyping() {
-      /* no-op */
-    },
+    async send(message) { this.sent.push(message); },
+    async edit() { return false; },
+    async del() { return false; },
+    async answerCallback() {},
+    async sendTyping() {},
   };
 }
-
-function command(text: string, name: string): BotUpdate {
+function command(name: string): BotUpdate {
   return {
     type: 'message',
     payload: {
-      messageId: `m_${name}`,
-      chat: { id: 'chat_movies', kind: 'direct' },
-      text,
-      command: name,
-      isCommand: true,
-      mentionsBot: true,
-      from: 'fp_movie_fan',
-      timestamp: Date.now(),
+      messageId: `m_${name}`, chat: { id: 'chat_movies', kind: 'direct' },
+      text: `/${name}`, command: name, isCommand: true, mentionsBot: true,
+      from: 'fp_movie_fan', timestamp: Date.now(), language: 'ru',
     },
   };
 }
-
 function setup() {
   const sink = makeSink();
   const installed: InstalledBot = {
-    manifest: movieCatalogBotManifest,
-    grantedPermissions: [...movieCatalogBotManifest.requestedPermissions],
-    installedAt: Date.now(),
-    enabled: true,
+    manifest: movieCatalogBotManifest, grantedPermissions: [...movieCatalogBotManifest.requestedPermissions],
+    installedAt: Date.now(), enabled: true,
   };
-  const runtime = new BotRuntime(installed, sink, new InMemoryBotStorage());
-  return { sink, runtime };
+  return { sink, runtime: new BotRuntime(installed, sink, new InMemoryBotStorage()) };
 }
-
-describe('Movie Catalog bot', () => {
-  it('loads its bundled module and answers /start', async () => {
+describe('Cinema bot launcher', () => {
+  it('opens the native cinema catalogue from /start', async () => {
     const { sink, runtime } = setup();
     await runtime.loadModule();
-
-    expect(await runtime.deliverUpdate(command('/start', 'start'))).toBe(true);
-    await vi.waitFor(() => {
-      expect(sink.sent.length).toBeGreaterThan(0);
-    });
-    expect(sink.sent[0].text).toContain('Movie');
-    expect(sink.sent[0].keyboard?.length).toBeGreaterThan(0);
+    expect(await runtime.deliverUpdate(command('start'))).toBe(true);
+    await vi.waitFor(() => expect(sink.sent.length).toBe(1));
+    expect(sink.sent[0].text).toContain('Кино');
+    expect(sink.sent[0].keyboard?.[0]?.[0]).toEqual({ text: '🎬 Открыть каталог', callback_data: 'open_catalog' });
   });
-
-  it('advertises every implemented top-level command to the composer', () => {
-    expect(movieCatalogBotManifest.commands.map((item) => item.command)).toEqual([
-      'start',
-      'popular',
-      'genres',
-      'search',
-      'random',
-      'watchlist',
-      'history',
-      'faq',
-      'help',
-    ]);
-  });
-
-  it('answers watchlist and history commands', async () => {
+  it('routes legacy movie commands to the same native catalogue launcher', async () => {
     const { sink, runtime } = setup();
     await runtime.loadModule();
-
-    expect(await runtime.deliverUpdate(command('/watchlist', 'watchlist'))).toBe(true);
-    await vi.waitFor(() => {
-      expect(sink.sent[0].text).toContain('Your Watchlist');
-    });
-
-    expect(await runtime.deliverUpdate(command('/history', 'history'))).toBe(true);
-    await vi.waitFor(() => {
-      expect(sink.sent.some((message) => message.text.includes('Viewing History'))).toBe(true);
-    });
+    expect(await runtime.deliverUpdate(command('help'))).toBe(true);
+    await vi.waitFor(() => expect(sink.sent.length).toBe(1));
+    expect(sink.sent[0].keyboard?.[0]?.[0].callback_data).toBe('open_catalog');
   });
-
-  it('renders a FAQ answer for a faq_q callback', async () => {
-    const { sink, runtime } = setup();
-    await runtime.loadModule();
-
-    const delivered = await runtime.deliverUpdate({
-      type: 'callback_query',
-      payload: {
-        id: 'cb_faq',
-        chat: { id: 'chat_movies', kind: 'direct' },
-        messageId: 'm_faq',
-        data: 'faq_q:getting_started:0',
-        from: 'fp_movie_fan',
-        timestamp: Date.now(),
-        language: 'ru',
-      },
-    } as BotUpdate);
-
-    expect(delivered).toBe(true);
-    await vi.waitFor(() => {
-      expect(sink.edited.length).toBeGreaterThan(0);
-    });
-    expect(sink.edited[0]).toContain('Question 1/');
+  it('only requests the permissions needed by the launcher', () => {
+    expect(movieCatalogBotManifest.requestedPermissions).toEqual(['read_messages', 'send_messages', 'inline_keyboard']);
+    expect(movieCatalogBotManifest.commands.map((item) => item.command)).toEqual(['start', 'help']);
   });
 });

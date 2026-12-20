@@ -12,6 +12,7 @@ process.env.PAYMENTO_API_URL = 'https://paymento.test';
 process.env.PAYMENTO_VERIFY_URL = 'https://paymento.test/v1/payment/verify';
 process.env.PAYMENTO_API_KEY = 'test';
 process.env.PREMIUM_PURCHASES_ENABLED = 'true';
+process.env.TMDB_API_READ_ACCESS_TOKEN = '';
 process.env.ADMIN_TOKEN = '';
 
 import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from 'vitest';
@@ -1298,6 +1299,24 @@ describe('server: Premium gift redemption', () => {
       paymentoVerifyStatusOverride = null;
       paymentoVerifyOrderIdOverride = null;
     }
+  });
+});
+
+describe('server: movie catalog API', () => {
+  it('fails clearly when the server-side TMDB token is not configured', async () => {
+    const response = await call('GET', '/api/movies?category=popular&language=ru-RU');
+    expect(response.status).toBe(503);
+    expect(response.json.error).toBe('MOVIE_CATALOG_NOT_CONFIGURED');
+  });
+
+  it('rejects unsupported categories and malformed movie ids', async () => {
+    const category = await call('GET', '/api/movies?category=streaming');
+    expect(category.status).toBe(400);
+    expect(category.json.error).toBe('INVALID_CATEGORY');
+
+    const movie = await call('GET', '/api/movies/not-a-number');
+    expect(movie.status).toBe(400);
+    expect(movie.json.error).toBe('INVALID_MOVIE_ID');
   });
 });
 

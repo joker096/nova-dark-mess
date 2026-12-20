@@ -13,6 +13,7 @@ describe('NovaSearchField', () => {
     fireEvent.change(input, { target: { value: 'Katie' } });
     expect(onChange).toHaveBeenCalledWith('Katie');
     expect(input).toHaveAttribute('enterkeyhint', 'search');
+    expect(input.parentElement).toHaveClass('h-10', 'min-h-10', 'rounded-[var(--nova-radius-md)]');
   });
 
   it('shows a thumb-sized clear action only when there is a query', () => {
@@ -21,7 +22,7 @@ describe('NovaSearchField', () => {
     expect(screen.queryByRole('button', { name: 'Clear search' })).toBeNull();
     rerender(<NovaSearchField value="Katie" onChange={onChange} />);
     const clear = screen.getByRole('button', { name: 'Clear search' });
-    expect(clear).toHaveClass('min-h-12', 'min-w-12');
+    expect(clear).toHaveClass('min-h-10', 'min-w-10');
     fireEvent.click(clear);
     expect(onChange).toHaveBeenCalledWith('');
   });
@@ -57,7 +58,7 @@ describe('NovaSearchField', () => {
     expect(trailing).toHaveClass('flex', 'shrink-0');
     expect(clear.parentElement).toBe(trailing);
     expect(cancel.parentElement).toBe(trailing);
-    expect(clear).toHaveClass('shrink-0', 'min-w-12');
+    expect(clear).toHaveClass('shrink-0', 'min-w-10');
     expect(cancel).toHaveClass('shrink-0');
     expect(clear).not.toHaveClass('absolute');
     fireEvent.click(clear);

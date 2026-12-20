@@ -353,12 +353,10 @@ describe('ProfileScreen - inline field editing', () => {
     expect(screen.queryByText('Discarded')).toBeNull();
   });
 
-  it('copies the handle to the clipboard', async () => {
+  it('does not render a synthetic username URL for contact sharing', () => {
     renderProfile('katie');
-    fireEvent.click(screen.getByRole('button', { name: 'common.copy' }));
-    await waitFor(() => {
-      expect(navigator.clipboard.writeText).toHaveBeenCalledWith('nova://katie_rogers');
-    });
+    expect(screen.queryByText('nova://katie_rogers')).toBeNull();
+    expect(screen.queryByText('profile.handle')).toBeNull();
   });
 });
 

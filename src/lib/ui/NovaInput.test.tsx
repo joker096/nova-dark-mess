@@ -52,6 +52,19 @@ describe('NovaInput', () => {
     expect(screen.getByRole('textbox').closest('div')).toHaveClass('my-input-class');
   });
 
+  it('offers compact, regular, and comfortable densities for different screens', () => {
+    render(
+      <>
+        <NovaInput label="Compact field" density="compact" />
+        <NovaInput label="Regular field" />
+        <NovaInput label="Comfortable field" density="comfortable" />
+      </>,
+    );
+    expect(screen.getByLabelText('Compact field').parentElement).toHaveClass('min-h-9', 'rounded-lg');
+    expect(screen.getByLabelText('Regular field').parentElement).toHaveClass('min-h-10', 'rounded-[var(--nova-radius-md)]');
+    expect(screen.getByLabelText('Comfortable field').parentElement).toHaveClass('min-h-11', 'rounded-[var(--nova-radius-lg)]');
+  });
+
   it('is disabled when disabled prop is set', () => {
     render(<NovaInput disabled />);
     expect(screen.getByRole('textbox')).toBeDisabled();

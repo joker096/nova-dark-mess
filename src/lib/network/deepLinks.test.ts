@@ -10,6 +10,23 @@ import {
 import { DeviceLinkManager, encodeDeviceLinkOffer } from '../p2p/deviceLinking';
 
 describe('parseDeepLink', () => {
+  it('builds direct contact invite links from the parsed target', () => {
+    const fingerprint = 'nova_pk_0123456789abcdef';
+    const link = buildDeepLink({ type: 'direct-invite', fingerprint });
+    expect(link).toBe(`nova://invite?fp=${fingerprint}`);
+    expect(parseDeepLink(link)).toEqual({ type: 'direct-invite', fingerprint });
+  });
+
+  it('parses direct contact invites from app and universal links', () => {
+    const fingerprint = 'nova_pk_0123456789abcdef';
+    expect(parseDeepLink(`nova://invite?fp=${fingerprint}`)).toEqual({ type: 'direct-invite', fingerprint });
+    expect(parseDeepLink(`https://nova.app/invite?fp=${fingerprint}`)).toEqual({ type: 'direct-invite', fingerprint });
+    expect(parseDeepLink(`https://app.130.49.175.224.nip.io/invite?fp=${fingerprint}`)).toEqual({ type: 'direct-invite', fingerprint });
+    expect(parseDeepLink(`https://invite.nova.app/invite?fp=${fingerprint}`)).toEqual({ type: 'direct-invite', fingerprint });
+    expect(parseDeepLink('nova://invite?fp=not-a-nova-id')).toBeNull();
+    expect(parseDeepLink('https://nova.app/invite?fp=')).toBeNull();
+  });
+
   it('parses chat, channel and profile links', () => {
     expect(parseDeepLink('nova://chat/katie')).toEqual({ type: 'chat', id: 'katie' });
     expect(parseDeepLink('nova://channel/channel-kyiv')).toEqual({

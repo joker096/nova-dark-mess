@@ -88,7 +88,10 @@
     "enable": "Activer",
     "notInstalled": "Bot non installé. Veuillez d'abord l'installer.",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "namePlaceholder": "Mon bot",
+    "usernamePlaceholder": "monbot",
+    "descriptionPlaceholder": "Description facultative"
   },
   "moderation": {
     "title": "Modération et appels",
@@ -610,7 +613,10 @@
     "networkProfileInvalid": "Invalid profile format",
     "privacyCenter": "Open Privacy Center",
     "privacyCenterDesc": "App lock, biometrics, visibility, encrypted backups and local data",
-    "searchPlaceholder": "Search settings..."
+    "searchPlaceholder": "Search settings...",
+    "connected": "Connecté",
+    "backups": "Sauvegardes",
+    "noBackups": "Aucune sauvegarde pour le moment"
   },
   "profile": {
     "title": "Profil",
@@ -1457,7 +1463,8 @@
     "anonymousChat": "Chat anonyme",
     "anonymousChatDescription": "Ouvrez le mode séparé de messagerie anonyme.",
     "inviteUnavailable": "Ce profil ne possède pas de Nova ID valide pour une invitation à une discussion privée.",
-    "invalidInviteInput": "Ce Nova ID ou lien d’invitation n’est pas valide. Vérifiez-le et réessayez."
+    "invalidInviteInput": "Ce Nova ID ou lien d’invitation n’est pas valide. Vérifiez-le et réessayez.",
+    "selfChatNotAllowed": "Vous ne pouvez pas démarrer une conversation avec vous-même."
   },
   "privacy": {
     "title": "Privacy Center",
@@ -1560,5 +1567,8 @@
     "resetPin": "Reset PIN",
     "resetAccountWarning": "This will erase all local data on this device. Type DELETE to confirm.",
     "typeDeleteToConfirm": "Type DELETE to confirm"
+  },
+  "movies": {
+    "title": "Cinéma"
   }
 }

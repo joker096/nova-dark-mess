@@ -38,7 +38,7 @@ describe('createInviteUrl', () => {
   });
 
   it('supports the https fallback host', () => {
-    expect(createInviteUrl(baseInvite, true)).toBe('https://nova.app/invite?fp=nova_pk_abc123');
+    expect(createInviteUrl(baseInvite, true)).toBe('https://app.130.49.175.224.nip.io/invite?fp=nova_pk_abc123');
   });
 
   it('keeps the fallback opt-in: default scheme is nova://', () => {
@@ -50,6 +50,10 @@ describe('parseInviteUrl (positive cases)', () => {
   it('round-trips a nova:// invite', () => {
     const invite: NovaInvite = { fingerprint: 'FP', handle: 'bob', chatId: 'chat-9', nonce: 'n' };
     expect(parseInviteUrl(createInviteUrl(invite))).toEqual(invite);
+  });
+
+  it('accepts the canonical public app host invite URL', () => {
+    expect(parseInviteUrl('https://app.130.49.175.224.nip.io/invite?fp=x')?.fingerprint).toBe('x');
   });
 
   it('accepts https://nova.app/invite', () => {

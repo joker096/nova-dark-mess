@@ -962,7 +962,10 @@
     "removeTurnServer": "Remove TURN server",
     "privacyCenter": "Open Privacy Center",
     "privacyCenterDesc": "App lock, biometrics, visibility, encrypted backups and local data",
-    "searchPlaceholder": "Search settings..."
+    "searchPlaceholder": "Search settings...",
+    "connected": "Connected",
+    "backups": "Backups",
+    "noBackups": "No backups yet"
   },
   "wallpaper": {
     "title": "Chat Wallpaper",
@@ -1357,7 +1360,10 @@
     "enable": "Enable",
     "notInstalled": "Bot not installed. Please install it first.",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "namePlaceholder": "My Bot",
+    "usernamePlaceholder": "mybot",
+    "descriptionPlaceholder": "Optional description"
   },
   "sites": {
     "title": "Sites",
@@ -1457,7 +1463,8 @@
     "anonymousChat": "Anonymous chat",
     "anonymousChatDescription": "Open the separate anonymous messaging mode.",
     "inviteUnavailable": "This profile does not have a valid Nova ID for a personal-chat invite.",
-    "invalidInviteInput": "That Nova ID or invite link is not valid. Check it and try again."
+    "invalidInviteInput": "That Nova ID or invite link is not valid. Check it and try again.",
+    "selfChatNotAllowed": "You cannot start a chat with your own Nova ID."
   },
   "privacy": {
     "title": "Privacy Center",
@@ -1560,5 +1567,8 @@
     "resetPin": "Reset PIN",
     "resetAccountWarning": "This will erase all local data on this device. Type DELETE to confirm.",
     "typeDeleteToConfirm": "Type DELETE to confirm"
+  },
+  "movies": {
+    "title": "Cinema"
   }
 }

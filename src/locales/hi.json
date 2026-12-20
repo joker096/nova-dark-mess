@@ -88,7 +88,10 @@
     "enable": "सक्षम",
     "notInstalled": "बॉट इंस्टॉल नहीं है। कृपया पहले इसे इंस्टॉल करें।",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "namePlaceholder": "मेरा बॉट",
+    "usernamePlaceholder": "मेराबॉट",
+    "descriptionPlaceholder": "वैकल्पिक विवरण"
   },
   "moderation": {
     "title": "मॉडरेशन और अपील",
@@ -610,7 +613,10 @@
     "networkProfileInvalid": "Invalid profile format",
     "privacyCenter": "Open Privacy Center",
     "privacyCenterDesc": "App lock, biometrics, visibility, encrypted backups and local data",
-    "searchPlaceholder": "Search settings..."
+    "searchPlaceholder": "Search settings...",
+    "connected": "कनेक्ट है",
+    "backups": "बैकअप",
+    "noBackups": "अभी तक कोई बैकअप नहीं"
   },
   "profile": {
     "title": "प्रोफाइल",
@@ -1457,7 +1463,8 @@
     "anonymousChat": "गुमनाम चैट",
     "anonymousChatDescription": "अलग गुमनाम संदेश मोड खोलें।",
     "inviteUnavailable": "इस प्रोफ़ाइल में निजी चैट आमंत्रण के लिए मान्य Nova ID नहीं है।",
-    "invalidInviteInput": "यह Nova ID या आमंत्रण लिंक मान्य नहीं है। जाँचकर फिर कोशिश करें।"
+    "invalidInviteInput": "यह Nova ID या आमंत्रण लिंक मान्य नहीं है। जाँचकर फिर कोशिश करें।",
+    "selfChatNotAllowed": "आप स्वयं के साथ चैट शुरू नहीं कर सकते।"
   },
   "privacy": {
     "title": "Privacy Center",
@@ -1560,5 +1567,8 @@
     "resetPin": "Reset PIN",
     "resetAccountWarning": "This will erase all local data on this device. Type DELETE to confirm.",
     "typeDeleteToConfirm": "Type DELETE to confirm"
+  },
+  "movies": {
+    "title": "सिनेमा"
   }
 }

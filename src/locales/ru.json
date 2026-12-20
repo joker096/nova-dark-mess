@@ -88,7 +88,10 @@
     "enable": "Включить",
     "notInstalled": "Бот не установлен. Пожалуйста, установите его сначала.",
     "blocked": "Заблокирован",
-    "unblock": "Разблокировать"
+    "unblock": "Разблокировать",
+    "namePlaceholder": "Мой бот",
+    "usernamePlaceholder": "мойбот",
+    "descriptionPlaceholder": "Описание (необязательно)"
   },
   "moderation": {
     "title": "Модерация и апелляции",
@@ -952,7 +955,10 @@
     "turnServerInvalid": "Invalid TURN server URL format",
     "privacyCenter": "Открыть центр приватности",
     "privacyCenterDesc": "Блокировка, биометрия, видимость, шифрованные копии и локальные данные",
-    "searchPlaceholder": "Поиск в настройках..."
+    "searchPlaceholder": "Поиск в настройках...",
+    "connected": "Подключено",
+    "backups": "Резервные копии",
+    "noBackups": "Резервных копий пока нет"
   },
   "profile": {
     "title": "Профиль",
@@ -1463,7 +1469,8 @@
     "anonymousChat": "Анонимный чат",
     "anonymousChatDescription": "Откройте отдельный режим анонимного общения.",
     "inviteUnavailable": "В этом профиле нет действительного Nova ID для приглашения в личный чат.",
-    "invalidInviteInput": "Этот Nova ID или ссылка-приглашение недействительны. Проверьте данные и попробуйте ещё раз."
+    "invalidInviteInput": "Этот Nova ID или ссылка-приглашение недействительны. Проверьте данные и попробуйте ещё раз.",
+    "selfChatNotAllowed": "Нельзя начать личный чат с самим собой."
   },
   "privacy": {
     "title": "Центр приватности",
@@ -1566,5 +1573,8 @@
     "resetPin": "Сбросить PIN",
     "resetAccountWarning": "Это удалит все локальные данные на устройстве. Введите DELETE для подтверждения.",
     "typeDeleteToConfirm": "Введите DELETE для подтверждения"
+  },
+  "movies": {
+    "title": "Кино"
   }
 }

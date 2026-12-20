@@ -173,7 +173,7 @@ export class P2PManager {
     });
 
     this.relay?.onDeliver((envelope) => {
-      if (envelope.sealed) {
+      if (envelope.sealed && envelope.origin.toLowerCase() !== this.identity.fingerprint.toLowerCase()) {
         void this.enqueueIncomingPayload(
           envelope.origin,
           envelope.payload as RatchetMessagePayload
@@ -282,6 +282,9 @@ export class P2PManager {
 
   private getPeer(fingerprint: string): PeerRecord {
     if (this.closed) throw new Error('P2P manager is closed.');
+    if (fingerprint.toLowerCase() === this.identity.fingerprint.toLowerCase()) {
+      throw new Error('A Nova identity cannot open a P2P chat with itself.');
+    }
     if (this.blockedPeers.has(fingerprint)) {
       throw new Error('This P2P contact has been removed. Add the contact again before messaging.');
     }
@@ -313,7 +316,11 @@ export class P2PManager {
   }
 
   public registerPeerBundle(fingerprint: string, bundle: PreKeyBundle): boolean {
-    if (this.closed || this.blockedPeers.has(fingerprint)) return false;
+    if (
+      this.closed ||
+      this.blockedPeers.has(fingerprint) ||
+      fingerprint.toLowerCase() === this.identity.fingerprint.toLowerCase()
+    ) return false;
     if (!verifyPreKeyBundle(bundle)) {
       this.onError?.(new Error('Peer prekey bundle verification failed'), fingerprint);
       return false;
@@ -518,7 +525,10 @@ export class P2PManager {
   }
 
   private async handleSignalingMessage(message: SignalingMessage): Promise<void> {
-    if (message.targetFingerprint !== this.identity.fingerprint) return;
+    if (
+      message.targetFingerprint !== this.identity.fingerprint ||
+      message.senderFingerprint.toLowerCase() === this.identity.fingerprint.toLowerCase()
+    ) return;
 
     if (message.type === 'prekey_request') {
       const bundle = await this.getPreKeyBundle();

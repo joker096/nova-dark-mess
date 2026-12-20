@@ -11,10 +11,11 @@ Mess&Anger does not require a phone number or email address to add a P2P contact
 ## 2. Add someone and start a personal chat
 
 1. Ask the other person to open their profile in Mess&Anger.
-2. In their profile, they should choose **Share contact** and send you their Nova ID or invite link.
-3. Open **Chats** and tap the **+** button.
-4. Choose **Add by Nova ID or invite link**.
-5. Paste the ID (it looks like `nova_pk_…`) or the invite link, then tap **Open personal chat**.
+2. They tap **Share contact** and send you the invite link.
+3. Open the link on the device where Mess&Anger is installed.
+4. Mess&Anger adds that Nova ID to your contacts and opens the personal chat automatically. If the vault is locked, unlock it first and the invite will finish automatically.
+
+You do not need to copy or type a username, phone number, or Nova ID. The link contains only the public cryptographic Nova ID.
 
 The personal chat will appear in your chat list. A phone number or email address alone is not enough to create a P2P chat: the other person must share their Nova ID or invite link.
 

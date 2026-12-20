@@ -88,7 +88,10 @@
     "enable": "Cho phép",
     "notInstalled": "Bot chưa được cài đặt. Vui lòng cài đặt trước.",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "namePlaceholder": "Bot của tôi",
+    "usernamePlaceholder": "botcuatoi",
+    "descriptionPlaceholder": "Mô tả không bắt buộc"
   },
   "moderation": {
     "title": "Kiểm duyệt và khiếu nại",
@@ -689,7 +692,10 @@
     "networkProfileInvalid": "Invalid profile format",
     "privacyCenter": "Open Privacy Center",
     "privacyCenterDesc": "App lock, biometrics, visibility, encrypted backups and local data",
-    "searchPlaceholder": "Search settings..."
+    "searchPlaceholder": "Search settings...",
+    "connected": "Đã kết nối",
+    "backups": "Bản sao lưu",
+    "noBackups": "Chưa có bản sao lưu"
   },
   "profile": {
     "title": "Hồ sơ",
@@ -1457,7 +1463,8 @@
     "anonymousChat": "Trò chuyện ẩn danh",
     "anonymousChatDescription": "Mở chế độ nhắn tin ẩn danh riêng biệt.",
     "inviteUnavailable": "Hồ sơ này không có Nova ID hợp lệ để mời trò chuyện cá nhân.",
-    "invalidInviteInput": "Nova ID hoặc liên kết mời này không hợp lệ. Hãy kiểm tra và thử lại."
+    "invalidInviteInput": "Nova ID hoặc liên kết mời này không hợp lệ. Hãy kiểm tra và thử lại.",
+    "selfChatNotAllowed": "Bạn không thể bắt đầu cuộc trò chuyện với chính mình."
   },
   "privacy": {
     "title": "Privacy Center",
@@ -1560,5 +1567,8 @@
     "resetPin": "Reset PIN",
     "resetAccountWarning": "This will erase all local data on this device. Type DELETE to confirm.",
     "typeDeleteToConfirm": "Type DELETE to confirm"
+  },
+  "movies": {
+    "title": "Điện ảnh"
   }
 }
