@@ -165,8 +165,8 @@ class MainActivity : TauriActivity() {
     // Chrome WebViews before 140 report zero for env(safe-area-inset-*), so the
     // shell applies the same insets natively and the CSS side zeroes its own
     // safe-area variables (see native-safe-insets in index.css).
-    val content = findViewById<View>(android.R.id.content)
-    ViewCompat.setOnApplyWindowInsetsListener(content) { view, insets ->
+    val decor = window.decorView
+    ViewCompat.setOnApplyWindowInsetsListener(decor) { view, insets ->
       val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
       val cutout = insets.getInsets(WindowInsetsCompat.Type.displayCutout())
       val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
@@ -174,12 +174,13 @@ class MainActivity : TauriActivity() {
         maxOf(bars.left, cutout.left),
         maxOf(bars.top, cutout.top),
         maxOf(bars.right, cutout.right),
-        // Edge-to-edge disables the legacy resize path on recent Android versions.
-        // Include the IME bottom inset so the Tauri WebView is actually resized.
+        // On Android 15+ edge-to-edge is enforced. Apply IME insets to the root
+        // decor view so the embedded Tauri WebView is laid out above the keyboard.
         maxOf(bars.bottom, cutout.bottom, ime.bottom),
       )
-      insets
+      // The root view has applied the insets; stop duplicate padding in WebView.
+      WindowInsetsCompat.CONSUMED
     }
-    content.requestApplyInsets()
+    ViewCompat.requestApplyInsets(decor)
   }
 }
