@@ -81,7 +81,7 @@ async function verifyOnboardingTheme(wsUrl, theme) {
     const rootStyles = getComputedStyle(document.documentElement);
     const wizardStyles = getComputedStyle(wizard);
     const welcome = Array.from(wizard.querySelectorAll('[data-testid="onboarding-welcome"]')).find(isVisible);
-    const title = welcome?.querySelector('h1');
+    const title = welcome?.querySelector('h1') ?? wizard.querySelector('h1, h2, h3');
     const wizardComputed = getComputedStyle(wizard);
     return {
       theme: document.documentElement.dataset.theme,
@@ -856,11 +856,14 @@ async function main() {
       if (!filled) fail(`could not fill visible input ${testId}`);
     };
 
-    // Exercise the real fresh-install path instead of stopping at the
-    // Welcome screen: nickname, recovery phrase confirmation, security,
-    // backup choice, account persistence, chat and chat-list navigation.
+    // Exercise the active V2 fresh-install path using native Android touch:
+    // language -> name -> avatar -> recovery identity -> PIN -> QR share ->
+    // contact choice -> optional encrypted backup -> messaging.
     await clickTestId('onboarding-create');
-    await waitForTestId('onboarding-nickname', 'nickname step');
+    await waitForTestId('onboarding-language', 'language selection step');
+    await clickTestId('onboarding-language-continue');
+
+    await waitForTestId('onboarding-name-step', 'nickname step');
     await setInputTestId('onboarding-name', 'Android CI');
     await verifyOnboardingTheme(targets.webSocketDebuggerUrl, 'dark');
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-nickname.png', 'Nickname · Dark obsidian');
@@ -877,59 +880,39 @@ async function main() {
     log(`Android Light nickname input verified: ${JSON.stringify(lightNicknameInput)}`);
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-nickname-light.png', 'Nickname · Light warm ivory');
     await verifyOnboardingTheme(targets.webSocketDebuggerUrl, 'dark');
-    await clickTestId('onboarding-nickname-continue');
-    await waitForTestId('onboarding-seed', 'recovery phrase step');
-    await clickTestId('onboarding-saved-phrase');
+    await clickTestId('onboarding-name-continue');
 
-    for (let round = 0; round < 3; round += 1) {
-      await waitFor(
-        async () => {
-          const currentRound = await cdpEvaluate(
-            targets.webSocketDebuggerUrl,
-            `document.querySelector('[data-testid="onboarding-phrase-check"]')?.getAttribute('data-round') ?? null`,
-          );
-          return currentRound === String(round) ? currentRound : '';
-        },
-        `recovery phrase confirmation round ${round + 1}`,
-        30000,
-      );
-      for (let attempt = 0; attempt < 6; attempt += 1) {
-        const clicked = await cdpEvaluate(
-          targets.webSocketDebuggerUrl,
-          `(() => {
-            const panel = document.querySelector('[data-testid="onboarding-phrase-check"]');
-            if (!panel || panel.getAttribute('data-round') !== '${round}') return 'advanced';
-            const options = Array.from(panel.querySelectorAll('[data-testid="phrase-check-option"]'));
-            const option = options[${attempt}];
-            if (!option) return 'missing';
-            option.click();
-            return 'clicked';
-          })()`,
-        );
-        if (clicked === 'advanced' || clicked === 'missing') break;
-        await sleep(120);
-        const currentRound = await cdpEvaluate(
-          targets.webSocketDebuggerUrl,
-          `document.querySelector('[data-testid="onboarding-phrase-check"]')?.getAttribute('data-round') ?? null`,
-        );
-        if (currentRound !== String(round)) break;
-      }
-      const afterRound = await cdpEvaluate(
-        targets.webSocketDebuggerUrl,
-        `document.querySelector('[data-testid="onboarding-phrase-check"]')?.getAttribute('data-round') ?? null`,
-      );
-      if (afterRound === String(round)) {
-        fail(`recovery phrase confirmation did not advance from round ${round + 1}`);
-      }
+    await waitForTestId('onboarding-avatar', 'avatar setup step');
+    await clickTestId('onboarding-avatar-skip');
+
+    await waitForTestId('onboarding-identity', 'recovery identity step');
+    const recoveryWordCount = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `document.querySelectorAll('[data-testid="onboarding-identity-word"]').length`,
+    );
+    if (recoveryWordCount !== 24) {
+      fail(`Android V2 recovery identity did not expose all 24 phrase words: found ${recoveryWordCount}`);
     }
+    log('Android V2 recovery identity displays all 24 phrase words');
+    await clickTestId('onboarding-identity-continue');
 
     await waitForTestId('onboarding-security', 'security setup step');
     await setInputTestId('onboarding-pin', E2E_PIN);
     await setInputTestId('onboarding-pin-confirm', E2E_PIN);
     await clickTestId('onboarding-security-continue');
+
+    await waitForTestId('onboarding-qr-share', 'QR invite sharing step');
+    await clickTestId('onboarding-qr-share-continue');
+
+    await waitForTestId('onboarding-add-contact', 'add-contact choice step');
+    await clickTestId('onboarding-add-contact-skip');
+
+    await waitForTestId('onboarding-done', 'onboarding completion step');
+    await clickTestId('onboarding-backup-open');
     await waitForTestId('onboarding-backup', 'encrypted backup setup step');
     await clickTestId('onboarding-backup-skip');
-    await waitForTestId('onboarding-done', 'onboarding completion step');
+    await waitForTestId('onboarding-done', 'onboarding completion after optional backup');
+
     await clickTestId('onboarding-start-messaging');
     const inspectOnboardingFinish = () => cdpEvaluate(
       targets.webSocketDebuggerUrl,
@@ -958,8 +941,11 @@ async function main() {
           doneVisible: Boolean(done),
           finishButtonDisabled: finishButton instanceof HTMLButtonElement ? finishButton.disabled : null,
           finishError: error?.textContent?.trim().slice(0, 240) ?? null,
-          visibleSteps: ['onboarding-nickname','onboarding-seed','onboarding-security','onboarding-backup','onboarding-done']
-            .filter((id) => Boolean(byId(id))),
+          visibleSteps: [
+            'onboarding-language','onboarding-name-step','onboarding-avatar',
+            'onboarding-identity','onboarding-security','onboarding-qr-share',
+            'onboarding-add-contact','onboarding-backup','onboarding-done'
+          ].filter((id) => Boolean(byId(id))),
           alerts: Array.from(document.querySelectorAll('[role="alert"]'))
             .filter(visible)
             .map((item) => item.textContent?.trim().slice(0, 180) ?? '')
