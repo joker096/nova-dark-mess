@@ -3720,6 +3720,9 @@ async function main() {
       'android-e2e-movies-catalog.png',
       'Standalone Movies catalogue using default region while auto detection runs',
     );
+    const manualRequestBaseline = movieApiMock.requests.filter((request) =>
+      request.path === '/api/movies/popular' && (request.region === 'US' || request.region === 'CA'),
+    ).length;
     const selectedManualRegion = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
@@ -3737,9 +3740,6 @@ async function main() {
       })()`,
     );
     if (selectedManualRegion !== 'US' && selectedManualRegion !== 'CA') fail('Movies catalogue did not expose a working alternate country selector');
-    const previousSelectedRegionRequests = movieApiMock.requests.filter((request) =>
-      request.path === '/api/movies/popular' && request.region === selectedManualRegion,
-    ).length;
     const immediateManualRegionSnapshot = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
@@ -3783,7 +3783,7 @@ async function main() {
     await waitFor(
       () => movieApiMock.requests.filter((request) =>
         request.path === '/api/movies/popular' && request.region === selectedManualRegion,
-      ).length > previousSelectedRegionRequests,
+      ).length > manualRequestBaseline,
       'fixture API receives a new popular request with the manually selected country',
       8000,
       200,
