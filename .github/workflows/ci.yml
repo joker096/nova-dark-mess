@@ -132,7 +132,8 @@ jobs:
           }
 
   ios-simulator:
-    if: ${{ vars.ENABLE_IOS_CI == 'true' }}
+    # The Android production release gate requires iOS Simulator coverage on the exact main SHA.
+    if: ${{ github.ref == 'refs/heads/main' || vars.ENABLE_IOS_CI == 'true' }}
     runs-on: macos-15
     timeout-minutes: 60
     steps:
