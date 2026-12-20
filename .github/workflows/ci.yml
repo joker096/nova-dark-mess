@@ -62,7 +62,7 @@ jobs:
           node --check scripts/sync-android-assets.mjs
 
       - name: Run tests
-        run: npx vitest run
+        run: npm test
 
       - name: i18n audit
         run: npm run audit:i18n
