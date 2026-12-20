@@ -11,6 +11,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts
 
 COPY server.js ./
+COPY server ./server
 COPY server/corsOrigins.js ./server/corsOrigins.js
 COPY src/lib/anon ./src/lib/anon
 COPY public/.well-known/assetlinks.json ./public/.well-known/assetlinks.json
