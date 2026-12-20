@@ -159,7 +159,8 @@ export function createMoviesRouter({
   router.use((req, res, next) => {
     res.setHeader('Vary', 'Origin');
     res.setHeader('Cache-Control', 'no-store, max-age=0');
-    const result = limitRequest(clientKey(req));
+    const limiterKey = createHash('sha256').update(clientKey(req)).digest('hex');
+    const result = limitRequest(limiterKey);
     if (!result.allowed) {
       res.setHeader('Retry-After', String(result.retryAfterSeconds));
       return res.status(429).json({ ok: false, error: 'MOVIE_API_RATE_LIMITED' });
