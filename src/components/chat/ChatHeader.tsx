@@ -473,7 +473,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                   type="button"
                   data-testid="e2ee-badge"
                   onClick={() => onOpenProtection?.()}
-                  className="hidden @min-[380px]:inline-flex h-11 w-11 shrink-0 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 items-center justify-center transition cursor-pointer active:scale-95"
+                  className="hidden @min-[380px]:inline-flex h-10 w-10 shrink-0 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 items-center justify-center transition cursor-pointer active:scale-95"
                   title={t('chat.e2eeBadgeTitle')}
                   aria-label={t('chat.e2eeCardTitle')}
                 >

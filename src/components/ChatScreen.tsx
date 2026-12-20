@@ -3978,7 +3978,7 @@ const longPressTimerRef = useRef<number | null>(null);
       {edgeSwipeOffset > 10 && (
         <div
           style={{ opacity: Math.min(1, edgeSwipeOffset / 50) }}
-          className="fixed left-3 top-1/2 -translate-y-1/2 z-50 w-11 h-11 rounded-full bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] shadow-2xl flex items-center justify-center pointer-events-none transition-opacity"
+          className="fixed left-3 top-1/2 -translate-y-1/2 z-50 w-11 h-11 rounded-lg bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] shadow-2xl flex items-center justify-center pointer-events-none transition-opacity"
         >
           <ArrowLeft className="w-5 h-5 stroke-[2.5]" />
         </div>
@@ -4131,7 +4131,7 @@ const longPressTimerRef = useRef<number | null>(null);
               <button
                 type="button"
                 onClick={() => setIsProtectionOpen(false)}
-                className="w-11 h-11 shrink-0 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                className="w-11 h-11 shrink-0 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
                 title={t('common.close')}
                 aria-label={t('common.close')}
               >
@@ -4277,26 +4277,26 @@ const longPressTimerRef = useRef<number | null>(null);
                   <>
                     <button
                       onClick={handlePrevPin}
-                      className="group flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
+                      className="group flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-lg bg-transparent cursor-pointer sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
                       title={t('common.previous')}
                     >
-                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] transition group-hover:bg-[var(--nova-overlay-medium)] group-hover:text-[var(--nova-text-primary)]"><ChevronLeft className="w-3.5 h-3.5" /></span>
+                      <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] transition group-hover:bg-[var(--nova-overlay-medium)] group-hover:text-[var(--nova-text-primary)]"><ChevronLeft className="w-3.5 h-3.5" /></span>
                     </button>
                     <button
                       onClick={handleNextPin}
-                      className="group flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
+                      className="group flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-lg bg-transparent cursor-pointer sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
                       title={t('common.next')}
                     >
-                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] transition group-hover:bg-[var(--nova-overlay-medium)] group-hover:text-[var(--nova-text-primary)]"><ChevronRight className="w-3.5 h-3.5" /></span>
+                      <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] transition group-hover:bg-[var(--nova-overlay-medium)] group-hover:text-[var(--nova-text-primary)]"><ChevronRight className="w-3.5 h-3.5" /></span>
                     </button>
                   </>
                 )}
                 <button
                   onClick={() => setIsPinnedCarouselOpen(false)}
-                  className="group ml-1 flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
+                  className="group ml-1 flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-lg bg-transparent cursor-pointer sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
                   title={t('common.close')}
                 >
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] transition group-hover:bg-[var(--nova-overlay-medium)] group-hover:text-[var(--nova-text-primary)]"><X className="w-3.5 h-3.5" /></span>
+                  <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] transition group-hover:bg-[var(--nova-overlay-medium)] group-hover:text-[var(--nova-text-primary)]"><X className="w-3.5 h-3.5" /></span>
                 </button>
               </div>
             </div>
@@ -5236,7 +5236,7 @@ const longPressTimerRef = useRef<number | null>(null);
             const node = messagesScrollRef.current;
             if (node) node.scrollTo({ top: node.scrollHeight, behavior: 'smooth' });
           }}
-          className="absolute bottom-20 right-4 z-30 flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] shadow-lg shadow-[var(--nova-accent-color,#881337)]/30 transition hover:brightness-110 active:scale-95"
+          className="absolute bottom-20 right-4 z-30 flex h-10 w-10 min-h-10 min-w-10 items-center justify-center rounded-lg bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] shadow-lg shadow-[var(--nova-accent-color,#881337)]/30 transition hover:brightness-110 active:scale-95"
           aria-label={`Scroll to ${unreadCount} new message${unreadCount === 1 ? '' : 's'}`}
           title="Scroll to latest messages"
         >
@@ -5723,7 +5723,7 @@ const longPressTimerRef = useRef<number | null>(null);
                   if (e.detail === 0) handleSendMessage();
                 }}
                 style={{ touchAction: 'manipulation' }}
-                className="nova-action-cta w-11 h-11 rounded-full active:scale-90 flex items-center justify-center shadow-lg transition cursor-pointer relative group select-none animate-in zoom-in-75 fade-in duration-150"
+                className="nova-action-cta w-10 h-10 rounded-lg active:scale-90 flex items-center justify-center shadow-lg transition cursor-pointer relative group select-none animate-in zoom-in-75 fade-in duration-150"
                 title={t('common.send')}
                 aria-haspopup="menu"
                 aria-expanded={isSendOptionsOpen}
@@ -5959,7 +5959,7 @@ const longPressTimerRef = useRef<number | null>(null);
               <h3 id="chat-report-bot-title" className="font-bold text-sm text-[var(--nova-text-primary)]">{t('chat.reportBot', { defaultValue: 'Report bot' })}</h3>
               <button
                 onClick={() => setIsReportBotOpen(false)}
-                className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                className="h-10 w-10 min-h-10 min-w-10 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
                 aria-label={t('common.close')}
               >
                 <X className="w-4 h-4" />
@@ -6017,7 +6017,7 @@ const longPressTimerRef = useRef<number | null>(null);
               <h3 id="chat-block-bot-title" className="font-bold text-sm text-[var(--nova-text-primary)]">{t('chat.blockBot', { defaultValue: 'Block bot' })}</h3>
               <button
                 onClick={() => setIsBlockBotConfirm(false)}
-                className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                className="h-10 w-10 min-h-10 min-w-10 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
                 aria-label={t('common.close')}
               >
                 <X className="w-4 h-4" />
@@ -6236,7 +6236,7 @@ const longPressTimerRef = useRef<number | null>(null);
               <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">Thread</h3>
               <button
                 onClick={() => setActiveThreadRootId(null)}
-                className="h-11 w-11 shrink-0 rounded-full flex items-center justify-center text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                className="h-10 w-10 shrink-0 rounded-lg flex items-center justify-center text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
                 aria-label="Close thread"
               >
                 <X className="w-4 h-4" />

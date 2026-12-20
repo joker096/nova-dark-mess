@@ -1188,38 +1188,38 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                             <button
                               type="button"
                               onClick={(e) => { e.stopPropagation(); handlePinToggle(chat.id); resetSwipe(); }}
-                              className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer"
+                              className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-lg bg-transparent cursor-pointer"
                               aria-label={pinnedChatIds.has(chat.id) ? t('common.unpin') : t('common.pin')}
                               title={pinnedChatIds.has(chat.id) ? 'Unpin' : 'Pin'}
                             >
-                              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-500/20 text-amber-400 transition group-hover:bg-amber-500/30"><Pin className={`w-4 h-4 ${pinnedChatIds.has(chat.id) ? 'fill-current' : ''}`} /></span>
+                              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500/20 text-amber-400 transition group-hover:bg-amber-500/30"><Pin className={`w-4 h-4 ${pinnedChatIds.has(chat.id) ? 'fill-current' : ''}`} /></span>
                             </button>
                             <button
                               type="button"
                               onClick={(e) => { e.stopPropagation(); handleArchiveToggle(chat.id); resetSwipe(); }}
-                              className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer"
+                              className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-lg bg-transparent cursor-pointer"
                               aria-label={archivedChatIds.has(chat.id) ? t('actions.unarchive') : t('actions.archive')}
                               title={archivedChatIds.has(chat.id) ? 'Unarchive' : 'Archive'}
                             >
-                              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-500/20 text-blue-400 transition group-hover:bg-blue-500/30"><Archive className={`w-4 h-4 ${archivedChatIds.has(chat.id) ? 'rotate-180' : ''}`} /></span>
+                              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-500/20 text-blue-400 transition group-hover:bg-blue-500/30"><Archive className={`w-4 h-4 ${archivedChatIds.has(chat.id) ? 'rotate-180' : ''}`} /></span>
                             </button>
                             <button
                               type="button"
                               onClick={(e) => { e.stopPropagation(); handleDeleteChat(chat.id); resetSwipe(); }}
-                              className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer"
+                              className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-lg bg-transparent cursor-pointer"
                               aria-label={t('common.delete', { defaultValue: 'Delete' })}
                               title="Delete"
                             >
-                              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-red-500/20 text-red-400 transition group-hover:bg-red-500/30"><Trash2 className="w-4 h-4" /></span>
+                              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-red-500/20 text-red-400 transition group-hover:bg-red-500/30"><Trash2 className="w-4 h-4" /></span>
                             </button>
                             <button
                               type="button"
                               onClick={(e) => { e.stopPropagation(); handleMuteToggle(chat.id); resetSwipe(); }}
-                              className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer"
+                              className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-lg bg-transparent cursor-pointer"
                               aria-label={t('common.mute', { defaultValue: 'Mute' })}
                               title="Mute"
                             >
-                              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-500/20 text-gray-400 transition group-hover:bg-gray-500/30"><VolumeX className="w-4 h-4" /></span>
+                              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-gray-500/20 text-gray-400 transition group-hover:bg-gray-500/30"><VolumeX className="w-4 h-4" /></span>
                             </button>
                           </div>
 
@@ -1638,38 +1638,38 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); handlePinToggle(chat.id); resetSwipe(); }}
-                      className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer"
+                      className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-lg bg-transparent cursor-pointer"
                       aria-label={pinnedChatIds.has(chat.id) ? t('common.unpin') : t('common.pin')}
                       title={pinnedChatIds.has(chat.id) ? 'Unpin' : 'Pin'}
                     >
-                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-500/20 text-amber-400 transition group-hover:bg-amber-500/30"><Pin className={`w-4 h-4 ${pinnedChatIds.has(chat.id) ? 'fill-current' : ''}`} /></span>
+                      <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500/20 text-amber-400 transition group-hover:bg-amber-500/30"><Pin className={`w-4 h-4 ${pinnedChatIds.has(chat.id) ? 'fill-current' : ''}`} /></span>
                     </button>
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); handleArchiveToggle(chat.id); resetSwipe(); }}
-                      className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer"
+                      className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-lg bg-transparent cursor-pointer"
                       aria-label={archivedChatIds.has(chat.id) ? t('actions.unarchive') : t('actions.archive')}
                       title={archivedChatIds.has(chat.id) ? 'Unarchive' : 'Archive'}
                     >
-                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-500/20 text-blue-400 transition group-hover:bg-blue-500/30"><Archive className={`w-4 h-4 ${archivedChatIds.has(chat.id) ? 'rotate-180' : ''}`} /></span>
+                      <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-500/20 text-blue-400 transition group-hover:bg-blue-500/30"><Archive className={`w-4 h-4 ${archivedChatIds.has(chat.id) ? 'rotate-180' : ''}`} /></span>
                     </button>
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); handleDeleteChat(chat.id); resetSwipe(); }}
-                      className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer"
+                      className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-lg bg-transparent cursor-pointer"
                       aria-label={t('common.delete', { defaultValue: 'Delete' })}
                       title="Delete"
                     >
-                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-red-500/20 text-red-400 transition group-hover:bg-red-500/30"><Trash2 className="w-4 h-4" /></span>
+                      <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-red-500/20 text-red-400 transition group-hover:bg-red-500/30"><Trash2 className="w-4 h-4" /></span>
                     </button>
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); handleMuteToggle(chat.id); resetSwipe(); }}
-                      className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer"
+                      className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-lg bg-transparent cursor-pointer"
                       aria-label={t('common.mute', { defaultValue: 'Mute' })}
                       title="Mute"
                     >
-                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-500/20 text-gray-400 transition group-hover:bg-gray-500/30"><VolumeX className="w-4 h-4" /></span>
+                      <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-gray-500/20 text-gray-400 transition group-hover:bg-gray-500/30"><VolumeX className="w-4 h-4" /></span>
                     </button>
                   </div>
 
@@ -1684,11 +1684,11 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); handleReadUnreadToggle(chat.id); resetSwipe(); }}
-                      className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer"
+                      className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-lg bg-transparent cursor-pointer"
                       aria-label={readChats.has(chat.id) ? t('chat.markUnread') : t('chat.markRead')}
                       title={readChats.has(chat.id) ? 'Mark unread' : 'Mark read'}
                     >
-                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-green-500/20 text-green-400 transition group-hover:bg-green-500/30">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-green-500/20 text-green-400 transition group-hover:bg-green-500/30">
                         <Check className="w-4 h-4" />
                       </span>
                     </button>

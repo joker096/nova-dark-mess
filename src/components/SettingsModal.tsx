@@ -1274,7 +1274,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+            className="h-11 w-11 min-h-11 min-w-11 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
             aria-label={t('common.close')}
             title={t('common.close')}
           >
@@ -1848,10 +1848,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <button
                       type="button"
                       onClick={() => removeRelay(relay.id)}
-                      className="group flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
+                      className="group flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-lg bg-transparent cursor-pointer sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
                       aria-label={t('settings.removeRelay')}
                     >
-                      <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[var(--nova-border-subtle)] text-[var(--nova-text-muted)] transition group-hover:text-[var(--nova-text-primary)] group-hover:bg-[var(--nova-overlay-weak)]"><X className="w-3 h-3" /></span>
+                      <span className="flex h-6 w-6 items-center justify-center rounded-md border border-[var(--nova-border-subtle)] text-[var(--nova-text-muted)] transition group-hover:text-[var(--nova-text-primary)] group-hover:bg-[var(--nova-overlay-weak)]"><X className="w-3 h-3" /></span>
                     </button>
                   </div>
                 ))}
@@ -1919,10 +1919,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <button
                       type="button"
                       onClick={() => removeTurnServer(index)}
-                      className="group flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
+                      className="group flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-lg bg-transparent cursor-pointer sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
                       aria-label={t('settings.removeTurnServer')}
                     >
-                      <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[var(--nova-border-subtle)] text-[var(--nova-text-muted)] transition group-hover:text-[var(--nova-text-primary)] group-hover:bg-[var(--nova-overlay-weak)]"><X className="w-3 h-3" /></span>
+                      <span className="flex h-6 w-6 items-center justify-center rounded-md border border-[var(--nova-border-subtle)] text-[var(--nova-text-muted)] transition group-hover:text-[var(--nova-text-primary)] group-hover:bg-[var(--nova-overlay-weak)]"><X className="w-3 h-3" /></span>
                     </button>
                   </div>
                 ))}
@@ -2860,7 +2860,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <h3 id="settings-seed-phrase-title" className="font-bold text-sm text-[var(--nova-text-primary)]">{t('settings.showSeedPhrase')}</h3>
               <button
                 onClick={() => setShowSeedPhraseModal(false)}
-                className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                className="h-11 w-11 min-h-11 min-w-11 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
                 aria-label={t('common.close')}
               >
                 <X className="w-4 h-4" />
@@ -2921,7 +2921,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <h3 id="settings-blocked-users-title" className="font-bold text-sm text-[var(--nova-text-primary)]">{t('settings.blockedUsers')}</h3>
               <button
                 onClick={() => setBlockedUsersOpen(false)}
-                className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                className="h-11 w-11 min-h-11 min-w-11 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
                 aria-label={t('common.close')}
               >
                 <X className="w-4 h-4" />
@@ -3010,7 +3010,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('bot.title')}</h3>
               <button
                 onClick={() => setBotsOpen(false)}
-                className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                className="h-11 w-11 min-h-11 min-w-11 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
                 aria-label={t('common.close')}
               >
                 <X className="w-4 h-4" />
@@ -3104,7 +3104,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                               <button
                                 type="button"
                                 onClick={() => toggleBot(bot.manifest.id, !bot.enabled)}
-                                className="group flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer active:scale-95 sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
+                                className="group flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-lg bg-transparent cursor-pointer active:scale-95 sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
                                 title={bot.enabled ? t('bot.disable') : t('bot.enable')}
                               >
                                 <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[var(--nova-border-subtle)] transition group-hover:bg-[var(--nova-overlay-weak)]">{bot.enabled ? <Ban className="w-3 h-3 text-red-400" /> : <Check className="w-3 h-3 text-emerald-400" />}</span>
@@ -3112,7 +3112,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                               <button
                                 type="button"
                                 onClick={() => uninstallBot(bot.manifest.id)}
-                                className="group flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer active:scale-95 text-red-400 hover:text-red-300 sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
+                                className="group flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-lg bg-transparent cursor-pointer active:scale-95 text-red-400 hover:text-red-300 sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
                                 title={t('bot.revoke')}
                               >
                                 <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[var(--nova-border-subtle)] transition group-hover:bg-[var(--nova-overlay-weak)]"><X className="w-3 h-3" /></span>
@@ -3219,7 +3219,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('bot.install')}</h3>
               <button
                 onClick={() => setInstallOpen(false)}
-                className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                className="h-11 w-11 min-h-11 min-w-11 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
                 aria-label={t('common.close')}
               >
                 <X className="w-4 h-4" />
@@ -3322,7 +3322,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <h3 id="settings-bot-developer-title" className="font-bold text-sm text-[var(--nova-text-primary)]">{t('bot.devRegistryTitle', { defaultValue: 'Developer registry' })}</h3>
               <button
                 onClick={() => setDevRegistryOpen(false)}
-                className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                className="h-11 w-11 min-h-11 min-w-11 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
                 aria-label={t('common.close')}
               >
                 <X className="w-4 h-4" />
@@ -3406,7 +3406,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <h3 id="settings-bot-import-title" className="font-bold text-sm text-[var(--nova-text-primary)]">{t('bot.installFileTitle', { defaultValue: 'Install from file' })}</h3>
               <button
                 onClick={() => setInstallFromFile(false)}
-                className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                className="h-11 w-11 min-h-11 min-w-11 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
                 aria-label={t('common.close')}
               >
                 <X className="w-4 h-4" />
