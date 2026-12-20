@@ -51,7 +51,7 @@ The Docker healthcheck remains `/api/health`; it deliberately measures Relay pro
 The Movie Catalog client must display TMDB attribution and link to TMDB. The Developer API is available for non-commercial use with attribution; products whose primary purpose is to generate revenue require a commercial license or written agreement. A developer token alone does not grant commercial-use permission.
 
 Official documentation:
-- https://developer.themovied.org/docs/authentication-application
-- https://developer.themovied.org/docs/faq
+- https://developer.themoviedb.org/docs/authentication-application
+- https://developer.themoviedb.org/docs/faq
 - https://www.themoviedb.org/about/logos-attribution
-- https://developer.themovied.org/docs/search-and-query-for-details
+- https://developer.themoviedb.org/docs/search-and-query-for-details
