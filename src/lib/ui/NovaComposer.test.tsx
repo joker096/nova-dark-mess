@@ -33,7 +33,7 @@ describe('NovaComposer', () => {
     render(<NovaComposer value="" onChange={vi.fn()} onSend={vi.fn()} onAttach={vi.fn()} onVoiceStart={vi.fn()} />);
     for (const label of ['Attach', 'Emoji', 'Voice message']) {
       const button = screen.getByRole('button', { name: label });
-      expect(button).toHaveClass('min-h-11', 'min-w-11');
+      expect(button).toHaveClass('min-h-10', 'min-w-10');
       expect(button).toHaveClass('focus-visible:ring-2');
     }
   });

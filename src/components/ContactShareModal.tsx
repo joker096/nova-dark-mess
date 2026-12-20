@@ -32,11 +32,11 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
     }
   }, [isOpen]);
 
-  const inviteUrl = /^nova_pk_[0-9a-f]{16}$/i.test(contactId)
-    ? createInviteUrl({ fingerprint: contactId })
-    : null;
+  const canonicalContactId = /^nova_pk_[0-9a-f]{16}$/i.test(contactId) ? contactId : null;
+  const inviteUrl = canonicalContactId ? createInviteUrl({ fingerprint: canonicalContactId }) : null;
 
   const copyContactId = async () => {
+    if (!canonicalContactId) return;
     try {
       if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(contactId);
@@ -99,6 +99,7 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
           </div>
         </div>
 
+        {canonicalContactId && (
         <div className="bg-[#171820]/90 border border-[var(--fixed-white-5)] rounded-xl p-3 space-y-3">
           <div>
             <p className="text-[11px] font-semibold text-[#6a6f7b] uppercase tracking-wider mb-1">
@@ -148,6 +149,7 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
             </div>
           </div>}
         </div>
+        )}
 
         <label
           htmlFor="contact-share-consent"

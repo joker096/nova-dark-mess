@@ -76,6 +76,8 @@ describe('ContactShareModal - privacy & consent', () => {
     );
     expect(screen.queryByText('App Link')).not.toBeInTheDocument();
     expect(screen.getByText('gettingStarted.inviteUnavailable')).toBeInTheDocument();
+    expect(screen.queryByText('katie')).not.toBeInTheDocument();
+    expect(screen.queryByText('Contact ID')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Share/ })).toBeDisabled();
   });
 
