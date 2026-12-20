@@ -19,6 +19,7 @@ class MainActivity : TauriActivity() {
   private var appWebView: WebView? = null
   private val fontScaleMonitorHandler = Handler(Looper.getMainLooper())
   private var fontScaleMonitor: Runnable? = null
+  private val fontScaleMonitorIntervalMs = 2_000L
 
   private val trustedAppWebViewHosts = setOf(
     "tauri.localhost",
@@ -74,7 +75,7 @@ class MainActivity : TauriActivity() {
           if (needsUpdate == "true") {
             applySystemFontScale(webView, safeScale)
           }
-          fontScaleMonitorHandler.postDelayed(this, 750L)
+          fontScaleMonitorHandler.postDelayed(this, fontScaleMonitorIntervalMs)
         }
       }
     }
