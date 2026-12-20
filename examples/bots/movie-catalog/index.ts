@@ -1500,6 +1500,14 @@ const movieCatalogBot: BotModule = {
           return;
         }
 
+        if (cmd === 'about') {
+          await ctx.sendMessage(chatId,
+            `🎬 <b>Movie Catalog</b>\n\nMovie titles, descriptions, posters, ratings and provider availability are supplied by TMDB. Availability is territory-dependent and can change. Lampa.mx is an external catalogue link; Nova does not host or guarantee streams.\n\n${attributionLine()}\n\n<a href="https://www.themoviedb.org/">The Movie Database (TMDB)</a>`,
+            { keyboard: [[{ text: t('main_menu', lang), callback_data: 'main_menu' }]] }
+          );
+          return;
+        }
+
         if (cmd === 'popular') {
           if (ctx.movieCatalog) {
             try {
@@ -2023,6 +2031,19 @@ const movieCatalogBot: BotModule = {
               const details = await ctx.movieCatalog.details(movieId, tmdbLanguage(lang));
               const names = await tmdbGenreNames(ctx, lang);
               movie = movieFromTmdb(details, names);
+              try {
+                const providers = await ctx.movieCatalog.providers(movieId, tmdbRegion(lang));
+                const groups = [
+                  ...(providers?.free || []),
+                  ...(providers?.ads || []),
+                  ...(providers?.flatrate || []),
+                  ...(providers?.rent || []),
+                  ...(providers?.buy || []),
+                ];
+                movie.watchProviders = [...new Set(groups.map((provider) => provider.provider_name).filter(Boolean))];
+              } catch {
+                // Provider availability is optional and may vary by territory.
+              }
               LIVE_MOVIES.set(movie.id, movie);
             } catch {
               // The last search/popular result is still usable offline.
