@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef, useEffect, forwardRef, useImperativeHandle, useCallback } from 'react';
+import React, { useState, useMemo, useRef, useEffect, forwardRef, useImperativeHandle, useCallback, useDeferredValue } from 'react';
 import { FOLDERS_STORAGE_KEY, CHAT_SEARCH_CHIPS } from './chats/constants';
 import { LazyMedia } from './LazyMedia';
 import { getImportedContacts, setImportedContacts } from '../lib/contacts/importedContactsStore';
@@ -62,8 +62,8 @@ import {
 import { isGroupAdmin, loadGroupRoles } from '../lib/social/groupRoles';
 import { decideJoinRequest } from '../lib/social/joinDecisions';
 import { JOIN_REQUESTS_CHANGED_EVENT } from '../lib/social/joinRequestRelay';
-import { buildGlobalSearchIndex } from '../lib/search/buildSearchIndex';
-import { searchGlobal } from '../lib/search/globalSearch';
+import { buildGlobalSearchIndexAsync } from '../lib/search/buildSearchIndex';
+import { searchGlobal, type GlobalSearchItem } from '../lib/search/globalSearch';
 import { useLanguage } from '../context/LanguageContext';
 import { muteContact, getNotificationPrefs } from '../lib/notifications/notificationPrefs';
 import { CHAT_READ_EVENT, loadReadChats, markChatRead } from '../lib/messaging/unread';
@@ -414,6 +414,8 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
   };
 
   const [searchQuery, setSearchQuery] = useState('');
+  const deferredSearchQuery = useDeferredValue(searchQuery);
+  const [searchIndex, setSearchIndex] = useState<GlobalSearchItem[]>([]);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [searchFilter, setSearchFilter] = useState<'all' | 'chats' | 'messages'>('all');
   const [storyViewerIndex, setStoryViewerIndex] = useState<number | null>(null);
@@ -612,41 +614,57 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
     return null;
   };
 
-  // Search through chats (by contact name OR message preview / conversation history)
+  const isSearching = searchQuery.trim().length > 0;
+
+  // Build the full local history index outside the render path and yield
+  // between bounded batches. A first keystroke must never synchronously scan
+  // every decrypted message while Android is dispatching native IME events.
+  useEffect(() => {
+    const controller = new AbortController();
+    if (!isSearching) {
+      setSearchIndex([]);
+      return () => controller.abort();
+    }
+
+    setSearchIndex([]);
+    const schedule = window.setTimeout(() => {
+      void buildGlobalSearchIndexAsync(
+        { chats: listChats(), histories: chatRepository.getHistories(), kinds: ['message'] },
+        { batchSize: 128, signal: controller.signal },
+      ).then((items) => {
+        if (!controller.signal.aborted) setSearchIndex(items);
+      }).catch(() => {
+        if (!controller.signal.aborted) setSearchIndex([]);
+      });
+    }, 0);
+
+    return () => {
+      window.clearTimeout(schedule);
+      controller.abort();
+    };
+  }, [isSearching, groupVersion, hiddenIds, hiddenRevealed, hiddenEnabled]);
+
+  // Search through chats (by contact name OR message preview / conversation history).
+  // Results follow the deferred query so rapid IME keystrokes stay responsive.
   const matchedChats = useMemo(() => {
-    if (!searchQuery.trim()) return [];
-    const query = searchQuery.toLowerCase().trim();
+    if (!searchQuery.trim() || !deferredSearchQuery.trim()) return [];
+    const query = deferredSearchQuery.toLowerCase().trim();
     return listChats().filter((chat) => {
-      // 1. Matches contact / channel / group name
       const nameMatch = chat.name.toLowerCase().includes(query);
-      // 2. Matches message preview snippet
       const snippetMatch = chat.snippet.toLowerCase().includes(query);
-      // 3. Matches any message in conversation history
       const historyMessages = chatRepository.getMessages(chat.id);
       const historyMatch = historyMessages.some((m) =>
         m.text?.toLowerCase().includes(query)
       );
       return nameMatch || snippetMatch || historyMatch;
     });
-  }, [searchQuery, groupVersion, hiddenIds, hiddenRevealed, hiddenEnabled]);
+  }, [searchQuery, deferredSearchQuery, groupVersion, hiddenIds, hiddenRevealed, hiddenEnabled]);
 
-  const isSearching = searchQuery.trim().length > 0;
-
-  // Local search index across all conversation history (text, documents,
-  // polls, locations, media captions). Build it only after the user starts
-  // searching so opening Chats does not scan the full history on low-end phones.
-  const searchIndex = useMemo(
-    () => isSearching
-      ? buildGlobalSearchIndex({ chats: listChats(), histories: chatRepository.getHistories(), kinds: ['message'] })
-      : [],
-    [isSearching, groupVersion, hiddenIds, hiddenRevealed, hiddenEnabled],
-  );
-
-  // Search through deep conversation history across all chats
+  // Search through deep conversation history across all chats.
   const matchedMessages = useMemo<MessageSearchResult[]>(() => {
-    if (!searchQuery.trim()) return [];
+    if (!searchQuery.trim() || !deferredSearchQuery.trim()) return [];
 
-    return searchGlobal(searchIndex, searchQuery, { kinds: ['message'], limit: 150 }).map((result) => {
+    return searchGlobal(searchIndex, deferredSearchQuery, { kinds: ['message'], limit: 150 }).map((result) => {
       const chat = listChats().find((c) => c.id === result.chatId);
       const messagePrefix = `chat:${result.chatId}:`;
       const messageId = result.id.startsWith(messagePrefix)
@@ -665,7 +683,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
         senderName: result.senderName ?? result.chatName,
       };
     });
-  }, [searchQuery, searchIndex]);
+  }, [searchQuery, deferredSearchQuery, searchIndex]);
 
   const totalResults = matchedChats.length + matchedMessages.length;
 
