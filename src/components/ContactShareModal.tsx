@@ -42,7 +42,7 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
           onClose();
           return;
         } catch (error) {
-          if (error instanceof Error && error.name === 'AbortError') return;
+          if (error && typeof error === 'object' && 'name' in error && error.name === 'AbortError') return;
         }
       }
 

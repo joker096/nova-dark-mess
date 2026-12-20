@@ -611,7 +611,7 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
       )}
 
       {/* Quick Actions Row */}
-      <div className="mt-5 grid grid-cols-4 gap-2 max-w-[360px] mx-auto">
+      <div data-testid="profile-quick-actions" className="mt-5 grid grid-cols-4 gap-2 max-w-[360px] mx-auto">
         {!isOwnProfile && (
           <button
             onClick={onOpenChat}
@@ -1049,14 +1049,15 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
   };
 
   return (
-    <div className="flex h-full w-full flex-col bg-[var(--bg-app)]">
+    <div data-testid="profile-screen" className="flex h-full w-full flex-col bg-[var(--bg-app)]">
       {/* Header */}
-      <header className="flex items-center justify-between px-4 py-3 border-b border-[var(--border)] shrink-0 bg-[var(--bg-app)]/80 backdrop-blur-[10px] sticky top-0 z-20">
+      <header data-testid="profile-header" className="flex items-center justify-between px-4 py-3 border-b border-[var(--border)] shrink-0 bg-[var(--bg-app)]/80 backdrop-blur-[10px] sticky top-0 z-20">
         <button
           type="button"
           onClick={onBack}
-          className="w-10 h-10 min-w-10 min-h-10 rounded-xl bg-[var(--bg-surface)]/90 hover:bg-[var(--bg-hover)] border border-[var(--border)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
+          className="w-11 h-11 min-w-11 min-h-11 rounded-lg bg-[var(--bg-surface)]/90 hover:bg-[var(--bg-hover)] border border-[var(--border)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
           aria-label={t('common.back')}
+          data-testid="profile-back-button"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>

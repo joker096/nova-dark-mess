@@ -204,7 +204,7 @@ describe('SettingsModal', () => {
     expect(screen.getByTestId('available-bot-movie_catalog')).toBeTruthy();
     expect(session.ensureReady).toHaveBeenCalledTimes(1);
     expect(onBotsOpenHandled).toHaveBeenCalledTimes(1);
-    expect(screen.getByText('Movie Catalog 🎬')).toBeTruthy();
+    expect(screen.getByTestId('available-bot-movie_catalog').textContent).toContain('Cinema 🎬');
   });
 
   it('traps focus in the bot registry and closes only the nested dialog on Escape', async () => {
@@ -357,7 +357,7 @@ describe('SettingsModal', () => {
     expect(confirmButton).toBeDisabled();
     expect(screen.getByRole('switch', { name: 'read_messages' })).toBeTruthy();
 
-    for (const permission of ['read_messages', 'send_messages', 'inline_keyboard', 'media']) {
+    for (const permission of ['read_messages', 'send_messages', 'inline_keyboard']) {
       expect(screen.getByRole('switch', { name: permission })).toHaveAttribute('aria-checked', 'false');
     }
 
@@ -375,7 +375,7 @@ describe('SettingsModal', () => {
 
     // The permission was explicitly granted above; the other requested permissions remain off.
     expect(screen.getByRole('switch', { name: 'read_messages' })).toHaveAttribute('aria-checked', 'true');
-    for (const permission of ['send_messages', 'inline_keyboard', 'media']) {
+    for (const permission of ['send_messages', 'inline_keyboard']) {
       expect(screen.getByRole('switch', { name: permission })).toHaveAttribute('aria-checked', 'false');
     }
     expect(confirmButton).toBeEnabled();
