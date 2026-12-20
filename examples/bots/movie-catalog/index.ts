@@ -5,6 +5,7 @@
  */
 import type { BotContext, BotModule } from '../../../src/lib/bots/runtime';
 import { movieCatalogBotManifest } from './manifest';
+import type { TmdbMovie, TmdbMovieDetails } from '../../../src/lib/bots/movieCatalogApi';
 
 export const manifest = movieCatalogBotManifest;
 
@@ -21,6 +22,7 @@ interface Movie {
   description: string;
   posterUrl?: string;
   streamUrls: StreamSource[];
+  tmdbUrl?: string;
   director?: string;
   actors?: string[];
   // Localized content (optional)
@@ -30,8 +32,8 @@ interface Movie {
 interface StreamSource {
   name: string;
   url: string;
-  source: 'youtube' | 'archive' | 'tubi' | 'pluto' | 'crackle' | 'plex' | 'public_domain';
-  verified: boolean; // only true for manually verified legal sources
+  source: 'youtube' | 'archive' | 'tubi' | 'pluto' | 'crackle' | 'plex' | 'public_domain' | 'lampa';
+  verified: boolean; // false for discovery links whose title-specific availability has not been verified
 }
 
 interface UserData {
@@ -256,6 +258,124 @@ const MOVIES: Movie[] = [
   },
 ];
 
+const LIVE_MOVIES = new Map<string, Movie>();
+const TMDB_GENRE_NAMES = new Map<string, Map<number, string>>();
+const TMDB_GENRE_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+const TMDB_GENRE_CACHE_TIME = new Map<string, number>();
+
+const TMDB_LANGUAGE_BY_APP_LANGUAGE: Record<string, string> = {
+  en: 'en-US', ru: 'ru-RU', uk: 'uk-UA', de: 'de-DE', es: 'es-ES',
+  tr: 'tr-TR', id: 'id-ID', vi: 'vi-VN', ar: 'ar-SA', th: 'th-TH',
+  fr: 'fr-FR', pt: 'pt-BR', it: 'it-IT', pl: 'pl-PL', nl: 'nl-NL',
+  sv: 'sv-SE', zh: 'zh-CN', ja: 'ja-JP', ko: 'ko-KR', hi: 'hi-IN',
+};
+
+function tmdbLanguage(lang: string): string {
+  return TMDB_LANGUAGE_BY_APP_LANGUAGE[lang] || 'en-US';
+}
+
+function tmdbRegion(lang: string): string {
+  return tmdbLanguage(lang).split('-')[1]?.toUpperCase() || 'US';
+}
+
+function escapeMovieText(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+async function tmdbGenreNames(ctx: BotContext, lang: string): Promise<Map<number, string>> {
+  const language = tmdbLanguage(lang);
+  const cached = TMDB_GENRE_NAMES.get(language);
+  const cachedAt = TMDB_GENRE_CACHE_TIME.get(language) || 0;
+  if (cached && Date.now() - cachedAt < TMDB_GENRE_CACHE_TTL_MS) return cached;
+  if (!ctx.movieCatalog) return cached || new Map();
+  try {
+    const response = await ctx.movieCatalog.genres(language);
+    const names = new Map(response.genres.map((genre) => [genre.id, genre.name]));
+    TMDB_GENRE_NAMES.set(language, names);
+    TMDB_GENRE_CACHE_TIME.set(language, Date.now());
+    return names;
+  } catch {
+    return cached || new Map();
+  }
+}
+
+function movieFromTmdb(record: TmdbMovie | TmdbMovieDetails, genreNames: Map<number, string> = new Map()): Movie {
+  const id = String(record.id);
+  const posterPath = typeof record.poster_path === 'string' && /^\/[a-zA-Z0-9._-]+$/.test(record.poster_path)
+    ? record.poster_path
+    : '';
+  const details = record as TmdbMovieDetails;
+  const genres = details.genres?.map((genre) => genre.name).filter(Boolean) ??
+    (record.genre_ids || []).map((genreId) => genreNames.get(genreId)).filter((name): name is string => Boolean(name));
+  const director = details.credits?.crew?.find((member) => member.job === 'Director')?.name;
+  const actors = details.credits?.cast?.slice(0, 5).map((member) => member.name).filter(Boolean);
+  const year = Number(String(record.release_date || '').slice(0, 4)) || 0;
+  return {
+    id,
+    title: String(record.title || record.original_title || 'Untitled'),
+    year,
+    genre: genres,
+    rating: Number.isFinite(record.vote_average) ? Number(record.vote_average) : 0,
+    description: String(record.overview || ''),
+    posterUrl: posterPath ? `https://image.tmdb.org/t/p/w500${posterPath}` : undefined,
+    tmdbUrl: `https://www.themoviedb.org/movie/${id}`,
+    streamUrls: [{
+      name: 'Lampa.mx',
+      url: 'https://lampa.mx/',
+      source: 'lampa',
+      verified: false,
+    }],
+    director,
+    actors,
+  };
+}
+
+async function mapTmdbMovies(
+  ctx: BotContext,
+  records: TmdbMovie[],
+  lang: string,
+): Promise<Movie[]> {
+  const names = await tmdbGenreNames(ctx, lang);
+  const movies = records.map((record) => movieFromTmdb(record, names));
+  for (const movie of movies) LIVE_MOVIES.set(movie.id, movie);
+  return movies;
+}
+
+function findMovieById(id: string): Movie | undefined {
+  return LIVE_MOVIES.get(id) || MOVIES.find((movie) => movie.id === id);
+}
+
+function createTmdbPopularKeyboard(movies: Movie[], page: number, totalPages: number, lang: string): any[][] {
+  const keyboard: any[][] = [];
+  movies.forEach((movie) => {
+    keyboard.push([{ text: `🎬 ${movie.title} (${movie.year || '—'}) ⭐${movie.rating.toFixed(1)}`, callback_data: `movie:${movie.id}` }]);
+  });
+  const nav: any[] = [];
+  if (page > 1) nav.push({ text: '⬅️ Prev', callback_data: `popular_page:${page - 1}` });
+  if (page < totalPages) nav.push({ text: 'Next ➡️', callback_data: `popular_page:${page + 1}` });
+  if (nav.length) keyboard.push(nav);
+  keyboard.push([{ text: t('main_menu', lang), callback_data: 'main_menu' }]);
+  return keyboard;
+}
+
+function createTmdbSearchKeyboard(movies: Movie[], query: string, page: number, totalPages: number, lang: string): any[][] {
+  const keyboard: any[][] = [];
+  movies.forEach((movie) => {
+    keyboard.push([{ text: `🎬 ${movie.title} (${movie.year || '—'}) ⭐${movie.rating.toFixed(1)}`, callback_data: `movie:${movie.id}` }]);
+  });
+  const nav: any[] = [];
+  if (page > 1) nav.push({ text: '⬅️ Prev', callback_data: `search_page:${page - 1}:${encodeURIComponent(query)}` });
+  if (page < totalPages) nav.push({ text: 'Next ➡️', callback_data: `search_page:${page + 1}:${encodeURIComponent(query)}` });
+  if (nav.length) keyboard.push(nav);
+  keyboard.push([{ text: t('main_menu', lang), callback_data: 'main_menu' }]);
+  return keyboard;
+}
+
 const GENRES = [
   'Action', 'Adventure', 'Animation', 'Biography', 'Comedy', 'Crime',
   'Documentary', 'Drama', 'Family', 'Fantasy', 'Film-Noir', 'History',
@@ -280,6 +400,10 @@ const ALLOWED_DOMAINS = new Set([
   'www.crackle.com',
   'watch.plex.tv',
   'plex.tv',
+  'lampa.mx',
+  'www.lampa.mx',
+  'themoviedb.org',
+  'www.themoviedb.org',
 ]);
 
 function isSafeUrl(url: string): boolean {
@@ -294,7 +418,7 @@ function isSafeUrl(url: string): boolean {
 
 function sanitizeStreamSources(sources: StreamSource[]): StreamSource[] {
   return sources
-    .filter(s => s.verified && isSafeUrl(s.url))
+    .filter(s => (s.verified || s.source === 'lampa') && isSafeUrl(s.url))
     .map(s => ({ ...s, url: s.url })); // ensure clean URL
 }
 
@@ -1010,6 +1134,10 @@ function createLocalizedMovieKeyboard(movie: Movie, lang: SupportedLang): any[][
                  source.source === 'public_domain' ? '🆓' : '📺';
     keyboard.push([{ text: `${icon} ${source.name}`, url: source.url }]);
   });
+
+  if (movie.tmdbUrl) {
+    keyboard.push([{ text: 'ℹ️ TMDB', url: movie.tmdbUrl }]);
+  }
 
   keyboard.push([
     { text: t('watchlist_btn', lang), callback_data: `watchlist_add:${movie.id}` },
