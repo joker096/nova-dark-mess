@@ -55,6 +55,7 @@ function normalizeThemeColor(value) {
 }
 
 async function verifyOnboardingTheme(wsUrl, theme) {
+  const wizardSelector = `html[data-theme="${theme}"] body [data-testid="onboarding-wizard"].nova-onboarding-wizard`;
   const state = await cdpEvaluate(wsUrl, `(async () => {
     localStorage.setItem('nova_app_theme', ${JSON.stringify(theme)});
     localStorage.setItem('nova_accent_color', '#881337');
@@ -100,7 +101,7 @@ async function verifyOnboardingTheme(wsUrl, theme) {
       wizardInlineBackgroundPriority: wizard.style.getPropertyPriority('background-color'),
       wizardInlineColor: wizard.style.getPropertyValue('color'),
       wizardInlineColorPriority: wizard.style.getPropertyPriority('color'),
-      wizardSelectorMatches: document.querySelector("html[data-theme='" + theme + "'] body [data-testid='onboarding-wizard'].nova-onboarding-wizard") === wizard,
+      wizardSelectorMatches: document.querySelector(${JSON.stringify(wizardSelector)}) === wizard,
       wizardCount: wizardInstances.length,
       wizardInstances: wizardInstances.map((element) => {
         const styles = getComputedStyle(element);
