@@ -7,10 +7,23 @@ const androidManifest = readFileSync(
   resolve(process.cwd(), 'src-tauri/gen/android/app/src/main/AndroidManifest.xml'),
   'utf8',
 );
+const androidMainActivity = readFileSync(
+  resolve(process.cwd(), 'src-tauri/gen/android/app/src/main/java/com/messanger/e2e/MainActivity.kt'),
+  'utf8',
+);
 
 describe('Android App Links manifest', () => {
   it('requests Android window resize for native keyboard insets', () => {
     expect(androidManifest).toContain('android:windowSoftInputMode="adjustResize"');
+  });
+
+  it('applies the IME bottom inset to the edge-to-edge WebView content', () => {
+    expect(androidMainActivity).toContain(
+      'insets.getInsets(WindowInsetsCompat.Type.ime())',
+    );
+    expect(androidMainActivity).toContain(
+      'maxOf(bars.bottom, cutout.bottom, ime.bottom)',
+    );
   });
 
   it('uses the canonical app host and never claims the retired domain', () => {
