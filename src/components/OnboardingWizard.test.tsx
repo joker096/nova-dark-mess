@@ -132,6 +132,50 @@ describe('OnboardingWizard', () => {
   });
 
 
+  it('runs the active V2 create flow through language, PIN and backup before finishing', async () => {
+    const onDone = vi.fn();
+    render(<OnboardingWizardV2 onDone={onDone} />);
+
+    fireEvent.click(screen.getByTestId('onboarding-create'));
+    expect(screen.getByTestId('onboarding-language')).toBeTruthy();
+
+    fireEvent.click(screen.getByTestId('onboarding-language-continue'));
+    expect(screen.getByTestId('onboarding-name-step')).toBeTruthy();
+    fireEvent.change(screen.getByTestId('onboarding-name'), {
+      target: { value: 'Mirai V2' },
+    });
+    fireEvent.click(screen.getByTestId('onboarding-name-continue'));
+
+    expect(screen.getByTestId('onboarding-avatar')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('onboarding-avatar-skip'));
+    expect(screen.getByTestId('onboarding-identity')).toBeTruthy();
+    expect(screen.getAllByTestId('onboarding-identity-word')).toHaveLength(24);
+
+    fireEvent.click(screen.getByTestId('onboarding-identity-continue'));
+    expect(screen.getByTestId('onboarding-security')).toBeTruthy();
+    fireEvent.change(screen.getByTestId('onboarding-pin'), {
+      target: { value: '2468' },
+    });
+    fireEvent.change(screen.getByTestId('onboarding-pin-confirm'), {
+      target: { value: '2468' },
+    });
+    fireEvent.click(screen.getByTestId('onboarding-security-continue'));
+
+    expect(screen.getByTestId('onboarding-qr-share')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('onboarding-qr-share-continue'));
+    expect(screen.getByTestId('onboarding-add-contact')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('onboarding-add-contact-skip'));
+
+    expect(screen.getByTestId('onboarding-done')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('onboarding-backup-open'));
+    expect(screen.getByTestId('onboarding-backup')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('onboarding-backup-skip'));
+
+    fireEvent.click(screen.getByTestId('onboarding-start-messaging'));
+    await waitFor(() => expect(securityMocks.setPin).toHaveBeenCalledWith('2468'));
+    await waitFor(() => expect(onDone).toHaveBeenCalledTimes(1));
+  });
+
   beforeEach(() => {
     localStorage.clear();
     securityMocks.secureStorage = true;
