@@ -82,6 +82,109 @@ describe('Movie Catalog bot', () => {
     ]);
   });
 
+  it('uses live TMDB results and shows regional providers without Archive links', async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes('/popular?')) {
+        return new Response(JSON.stringify({
+          ok: true,
+          data: {
+            page: 1,
+            results: [{
+              id: 550,
+              title: 'Fight Club',
+              original_title: 'Fight Club',
+              overview: 'An office worker forms an underground club.',
+              release_date: '1999-10-15',
+              vote_average: 8.4,
+              vote_count: 27000,
+              poster_path: '/poster.jpg',
+              genre_ids: [18],
+            }],
+            total_pages: 1,
+            total_results: 1,
+          },
+        }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      if (url.includes('/genres?')) {
+        return new Response(JSON.stringify({
+          ok: true,
+          data: { genres: [{ id: 18, name: 'Drama' }] },
+        }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      if (url.includes('/movie/550?')) {
+        return new Response(JSON.stringify({
+          ok: true,
+          data: {
+            id: 550,
+            title: 'Fight Club',
+            original_title: 'Fight Club',
+            overview: 'An office worker forms an underground club.',
+            release_date: '1999-10-15',
+            vote_average: 8.4,
+            vote_count: 27000,
+            poster_path: '/poster.jpg',
+            genres: [{ id: 18, name: 'Drama' }],
+            credits: {
+              crew: [{ id: 1, name: 'David Fincher', job: 'Director', department: 'Directing' }],
+              cast: [{ id: 2, name: 'Edward Norton', character: 'The Narrator' }],
+            },
+          },
+        }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      if (url.includes('/movie/550/providers?region=GE')) {
+        return new Response(JSON.stringify({
+          ok: true,
+          data: {
+            link: 'https://www.themoviedb.org/movie/550/watch',
+            flatrate: [{ provider_id: 8, provider_name: 'Netflix', logo_path: '/netflix.png' }],
+          },
+        }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      throw new Error(`Unexpected movie API request: ${url}`);
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    try {
+      const { sink, runtime } = setup();
+      await runtime.loadModule();
+
+      expect(await runtime.deliverUpdate(command('/popular', 'popular'))).toBe(true);
+      await vi.waitFor(() => expect(sink.sent.length).toBeGreaterThan(0));
+      expect(sink.sent[0].text).toContain('Popular movies from TMDB');
+      expect(sink.sent[0].keyboard?.[0]?.[0]?.callback_data).toBe('movie:tmdb_550');
+
+      expect(await runtime.deliverUpdate({
+        type: 'callback_query',
+        payload: {
+          id: 'cb_movie_tmdb',
+          chat: { id: 'chat_movies', kind: 'direct' },
+          messageId: 'm_movie_tmdb',
+          data: 'movie:tmdb_550',
+          from: 'fp_movie_fan',
+          timestamp: Date.now(),
+        },
+      } as BotUpdate)).toBe(true);
+
+      await vi.waitFor(() => {
+        expect(sink.sent.some((message) => message.text.includes('Edward Norton'))).toBe(true);
+      });
+      const detailMessage = sink.sent.find((message) => message.text.includes('Edward Norton'));
+      expect(detailMessage?.text).toContain('8.4/10');
+      expect(detailMessage?.text).toContain('Netflix');
+      expect(detailMessage?.text).toContain('This product uses the TMDB API');
+      const viewingMessage = sink.sent[sink.sent.length - 1];
+      const buttonLabels = viewingMessage.keyboard?.flat().map((button) => button.text) || [];
+      expect(buttonLabels.some((label) => label.includes('Lampa.mx'))).toBe(true);
+      expect(buttonLabels.some((label) => label.includes('Where to watch'))).toBe(true);
+      expect(buttonLabels.some((label) => label.includes('TMDB'))).toBe(true);
+      expect(buttonLabels.some((label) => label.includes('Archive'))).toBe(false);
+      expect(fetchMock.mock.calls.some(([input]) => String(input).includes('/movie/550/providers?region=GE'))).toBe(true);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('answers watchlist and history commands', async () => {
     const { sink, runtime } = setup();
     await runtime.loadModule();
