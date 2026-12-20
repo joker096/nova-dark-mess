@@ -256,6 +256,7 @@ async function captureScreen(wsUrl, filename, description, settleMs = 1_000) {
   assertPng(captured.png, description);
   writeFileSync(screenshotPath(filename), captured.png);
   log(`captured ${description} screenshot from ${captured.source} (${captured.png.length} bytes)`);
+  return captured.png;
 }
 
 async function captureAndroidFramebufferScreen(wsUrl, filename, description, settleMs = 1_000) {
@@ -270,6 +271,7 @@ async function captureAndroidFramebufferScreen(wsUrl, filename, description, set
   assertPng(png, description);
   writeFileSync(screenshotPath(filename), png);
   log(`captured ${description} screenshot from Android emulator framebuffer (${png.length} bytes)`);
+  return png;
 }
 
 const PACKAGE_PATTERN = PACKAGE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -3426,13 +3428,28 @@ async function main() {
         } catch { return false; }
       }).length`,
     );
+    const visibleMovieCatalogExpression = `(() => {
+      const isVisible = (element) => {
+        if (!(element instanceof HTMLElement)) return false;
+        for (let node = element; node; node = node.parentElement) {
+          const style = getComputedStyle(node);
+          if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+        }
+        const rect = element.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.right > 0 &&
+          rect.top < window.innerHeight && rect.left < window.innerWidth;
+      };
+      return Array.from(document.querySelectorAll('.movie-catalog')).find(isVisible) ?? null;
+    })()`;
     await clickTestId('chats-mobile-nav-movies');
     await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
-        `Boolean(document.querySelector('.movie-catalog') &&
-          document.querySelector('[data-testid="movie-region-select"]') &&
-          document.querySelector('[data-testid="movie-search-form"]'))`,
+        `(() => {
+          const root = ${visibleMovieCatalogExpression};
+          return Boolean(root && root.querySelector('[data-testid="movie-region-select"]') &&
+            root.querySelector('[data-testid="movie-search-form"]'));
+        })()`,
       ),
       'standalone Movies catalogue screen from mobile navigation',
       20000,
@@ -3441,7 +3458,19 @@ async function main() {
     const movieScreenState = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
-        const root = document.querySelector('.movie-catalog');
+        const isVisible = (element) => {
+          if (!(element instanceof HTMLElement)) return false;
+          for (let node = element; node; node = node.parentElement) {
+            const style = getComputedStyle(node);
+            if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+          }
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.right > 0 &&
+            rect.top < window.innerHeight && rect.left < window.innerWidth;
+        };
+        const roots = Array.from(document.querySelectorAll('.movie-catalog'));
+        const visibleRoots = roots.filter(isVisible);
+        const root = visibleRoots[0];
         const select = root?.querySelector('[data-testid="movie-region-select"]');
         const privacy = root?.innerText || '';
         const rect = root?.getBoundingClientRect();
@@ -3454,6 +3483,10 @@ async function main() {
           viewportWidth: document.documentElement.clientWidth,
           documentWidth: document.documentElement.scrollWidth,
           rootWidth: rect ? Math.round(rect.width) : 0,
+          totalCatalogInstances: roots.length,
+          visibleCatalogInstances: visibleRoots.length,
+          hasMovieGrid: Boolean(root?.querySelector('[data-testid="movie-grid"]')),
+          hasCatalogError: Boolean(root?.querySelector('[role="alert"]')),
         };
       })()`,
     );
@@ -3462,6 +3495,8 @@ async function main() {
       !movieScreenState.search ||
       !movieScreenState.privacyMentionsIp ||
       !movieScreenState.privacyMentionsNoGps ||
+      movieScreenState.rootWidth <= 0 ||
+      movieScreenState.visibleCatalogInstances !== 1 ||
       movieScreenState.documentWidth > movieScreenState.viewportWidth + 1
     ) {
       fail(`Standalone Movies screen or its region/privacy layout is invalid: ${JSON.stringify(movieScreenState)}`);
@@ -3473,7 +3508,7 @@ async function main() {
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
         `(() => {
-          const root = document.querySelector('.movie-catalog');
+          const root = ${visibleMovieCatalogExpression};
           const select = root?.querySelector('[data-testid="movie-region-select"]');
           const requestedCount = performance.getEntriesByType('resource').filter((entry) => {
             try {
@@ -3489,11 +3524,16 @@ async function main() {
       12000,
       200,
     );
-    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movies-catalog.png', 'Standalone Movies catalogue using default region while auto detection runs');
+    const defaultRegionScreenshot = await captureAndroidFramebufferScreen(
+      targets.webSocketDebuggerUrl,
+      'android-e2e-movies-catalog.png',
+      'Standalone Movies catalogue using default region while auto detection runs',
+    );
     const selectedManualRegion = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
-        const select = document.querySelector('.movie-catalog [data-testid="movie-region-select"]');
+        const root = ${visibleMovieCatalogExpression};
+        const select = root?.querySelector('[data-testid="movie-region-select"]');
         if (!(select instanceof HTMLSelectElement)) return '';
         const target = select.value === 'US' ? 'CA' : 'US';
         if (!Array.from(select.options).some((option) => option.value === target)) return '';
@@ -3509,11 +3549,12 @@ async function main() {
     const immediateManualRegionSnapshot = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
-        const select = document.querySelector('.movie-catalog [data-testid="movie-region-select"]');
+        const root = ${visibleMovieCatalogExpression};
+        const select = root?.querySelector('[data-testid="movie-region-select"]');
         const tracker = select?._valueTracker;
         return {
           selected: select?.value || '',
-          source: document.querySelector('.movie-catalog [data-testid="movie-region-source"]')?.textContent || '',
+          source: root?.querySelector('[data-testid="movie-region-source"]')?.textContent || '',
           tracker: tracker && typeof tracker.getValue === 'function' ? tracker.getValue() : null,
           savedKeys: Object.keys(localStorage).filter((key) => key.startsWith('nova_movie_region_v1:')).map((key) => [key, localStorage.getItem(key)]),
         };
@@ -3524,8 +3565,9 @@ async function main() {
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
         `(() => {
-          const select = document.querySelector('.movie-catalog [data-testid="movie-region-select"]');
-          const source = document.querySelector('.movie-catalog [data-testid="movie-region-source"]')?.textContent || '';
+          const root = ${visibleMovieCatalogExpression};
+          const select = root?.querySelector('[data-testid="movie-region-select"]');
+          const source = root?.querySelector('[data-testid="movie-region-source"]')?.textContent || '';
           return select instanceof HTMLSelectElement && select.value === '${selectedManualRegion}' &&
             source.includes('Selected manually');
         })()`,
@@ -3546,14 +3588,24 @@ async function main() {
     );
     const manualRegionSnapshot = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
-      `(() => ({
-        selected: document.querySelector('.movie-catalog [data-testid="movie-region-select"]')?.value || '',
-        source: document.querySelector('.movie-catalog [data-testid="movie-region-source"]')?.textContent || '',
-        savedKeys: Object.keys(localStorage).filter((key) => key.startsWith('nova_movie_region_v1:') && localStorage.getItem(key) === '${selectedManualRegion}'),
-      }))()`,
+      `(() => {
+        const root = ${visibleMovieCatalogExpression};
+        return {
+          selected: root?.querySelector('[data-testid="movie-region-select"]')?.value || '',
+          source: root?.querySelector('[data-testid="movie-region-source"]')?.textContent || '',
+          savedKeys: Object.keys(localStorage).filter((key) => key.startsWith('nova_movie_region_v1:') && localStorage.getItem(key) === '${selectedManualRegion}'),
+        };
+      })()`,
     );
     log(`manual Movies region verified: ${JSON.stringify(manualRegionSnapshot)}`);
-    await captureAndroidFramebufferScreen(targets.webSocketDebuggerUrl, 'android-e2e-movies-catalog-manual-region.png', `Movies catalogue with persisted manual ${selectedManualRegion} region`);
+    const manualRegionScreenshot = await captureAndroidFramebufferScreen(
+      targets.webSocketDebuggerUrl,
+      'android-e2e-movies-catalog-manual-region.png',
+      `Movies catalogue with persisted manual ${selectedManualRegion} region`,
+    );
+    if (defaultRegionScreenshot.equals(manualRegionScreenshot)) {
+      fail('Visible Movies catalogue did not visually update after the manual region selection');
+    }
     await clickTestId('movie-catalog-back-button');
     await waitForVisibleTestId('chats-screen', 'Chats screen after standalone Movies catalogue', 15000);
     log(`Movie Catalog bot and standalone Movies screen flows pass on Android emulator: ${JSON.stringify(movieScreenState)}`);
