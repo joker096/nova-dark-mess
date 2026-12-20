@@ -615,6 +615,10 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
   };
 
   const isSearching = searchQuery.trim().length > 0;
+  const searchableChats = useMemo(
+    () => listChats(),
+    [groupVersion, hiddenIds, hiddenRevealed, hiddenEnabled],
+  );
 
   // Build the full local history index outside the render path and yield
   // between bounded batches. A first keystroke must never synchronously scan
@@ -629,7 +633,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
     setSearchIndex([]);
     const schedule = window.setTimeout(() => {
       void buildGlobalSearchIndexAsync(
-        { chats: listChats(), histories: chatRepository.getHistories(), kinds: ['message'] },
+        { chats: searchableChats, histories: chatRepository.getHistories(), kinds: ['message'] },
         { batchSize: 128, signal: controller.signal },
       ).then((items) => {
         if (!controller.signal.aborted) setSearchIndex(items);
@@ -642,14 +646,14 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
       window.clearTimeout(schedule);
       controller.abort();
     };
-  }, [isSearching, groupVersion, hiddenIds, hiddenRevealed, hiddenEnabled]);
+  }, [isSearching, searchableChats]);
 
   // Search through chats (by contact name OR message preview / conversation history).
   // Results follow the deferred query so rapid IME keystrokes stay responsive.
   const matchedChats = useMemo(() => {
     if (!searchQuery.trim() || !deferredSearchQuery.trim()) return [];
     const query = deferredSearchQuery.toLowerCase().trim();
-    return listChats().filter((chat) => {
+    return searchableChats.filter((chat) => {
       const nameMatch = chat.name.toLowerCase().includes(query);
       const snippetMatch = chat.snippet.toLowerCase().includes(query);
       const historyMessages = chatRepository.getMessages(chat.id);
@@ -658,14 +662,14 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
       );
       return nameMatch || snippetMatch || historyMatch;
     });
-  }, [searchQuery, deferredSearchQuery, groupVersion, hiddenIds, hiddenRevealed, hiddenEnabled]);
+  }, [searchQuery, deferredSearchQuery, searchableChats]);
 
   // Search through deep conversation history across all chats.
   const matchedMessages = useMemo<MessageSearchResult[]>(() => {
     if (!searchQuery.trim() || !deferredSearchQuery.trim()) return [];
 
     return searchGlobal(searchIndex, deferredSearchQuery, { kinds: ['message'], limit: 150 }).map((result) => {
-      const chat = listChats().find((c) => c.id === result.chatId);
+      const chat = searchableChats.find((c) => c.id === result.chatId);
       const messagePrefix = `chat:${result.chatId}:`;
       const messageId = result.id.startsWith(messagePrefix)
         ? result.id.slice(messagePrefix.length)
@@ -683,7 +687,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
         senderName: result.senderName ?? result.chatName,
       };
     });
-  }, [searchQuery, deferredSearchQuery, searchIndex]);
+  }, [searchQuery, deferredSearchQuery, searchIndex, searchableChats]);
 
   const totalResults = matchedChats.length + matchedMessages.length;
 
