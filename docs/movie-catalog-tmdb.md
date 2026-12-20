@@ -28,7 +28,8 @@ The proxy validates query values, uses fixed upstream TMDB paths, times out requ
 
 1. Merge this server-only PR into the branch currently configured as the Northflank service source, then deploy the new revision. Restarting a container built from the old Relay-only image will not add the routes.
 2. Keep the existing Relay/P2P environment variables and persistent volume unchanged.
-3. Check the proxy without exposing any secret:
+3. Keep `TRUST_PROXY=1` for the Northflank public ingress (the Docker image sets this default). Northflank appends the connecting client IP to the right side of `X-Forwarded-For`; Express trusts exactly one ingress hop so the per-IP limiter sees the client address. For a direct host with no trusted reverse proxy, override it to `0`. Do not trust every forwarded hop.
+4. Check the proxy without exposing any secret:
 
    ```sh
    curl -i https://p01--profound-hill--97yk4ph4sg85.code.run/api/movies/status
@@ -36,13 +37,13 @@ The proxy validates query values, uses fixed upstream TMDB paths, times out requ
 
    Expected success: HTTP 200 and `{"ok":true,"provider":"tmdb","configured":true,"reachable":true}`. `TMDB_NOT_CONFIGURED` means the runtime variable is absent from the running process; `TMDB_AUTH_FAILED` means TMDB rejected the stored token; `TMDB_UPSTREAM_UNAVAILABLE` means the process could not reach TMDB.
 
-4. Verify a real search response:
+5. Verify a real search response:
 
    ```sh
    curl -fsS 'https://p01--profound-hill--97yk4ph4sg85.code.run/api/movies/search?query=The%20Matrix&language=en-US'
    ```
 
-5. Only after those checks pass should the app/client build be pointed at this API host. The client must never receive the TMDB token.
+6. Only after those checks pass should the app/client build be pointed at this API host. The client must never receive the TMDB token.
 
 The Docker healthcheck remains `/api/health`; it deliberately measures Relay process health independently of the external TMDB service.
 
