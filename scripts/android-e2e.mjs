@@ -2539,8 +2539,8 @@ async function main() {
       chatPalette.headerName !== 'rgb(245, 245, 244)' ||
       !chatPalette.headerBackground.startsWith('rgba(28, 25, 23, 0.92)') ||
       chatPalette.composerBackground !== 'rgb(41, 37, 36)' ||
-      !chatPalette.attachBackground.includes('rgb(182, 27, 69)') ||
-      !chatPalette.attachBackground.includes('rgb(136, 19, 55)') ||
+      !chatPalette.attachBackground.includes('rgb(251, 113, 133)') ||
+      !chatPalette.attachBackground.includes('rgb(76, 5, 25)') ||
       chatPalette.attachBackground.includes('244, 161, 53')
     ) {
       fail(`P2P chat still contains legacy amber/graphite controls instead of Obsidian-Crimson: ${JSON.stringify(chatPalette)}`);
