@@ -20,10 +20,10 @@ describe('Android App Links manifest', () => {
     expect(androidManifest).toContain('android:windowSoftInputMode="adjustResize"');
   });
 
-  it('applies IME and safe-area insets to the window decor view', () => {
-    expect(androidMainActivity).toContain('val decor = window.decorView');
+  it('applies IME and safe-area insets to the Activity content root without consuming child insets', () => {
+    expect(androidMainActivity).toContain('val content = findViewById<android.view.View>(android.R.id.content)');
     expect(androidMainActivity).toContain(
-      'ViewCompat.setOnApplyWindowInsetsListener(decor)',
+      'ViewCompat.setOnApplyWindowInsetsListener(content)',
     );
     expect(androidMainActivity).toContain('val safeAreaTypes =');
     expect(androidMainActivity).toContain(
@@ -39,7 +39,7 @@ describe('Android App Links manifest', () => {
       'maxOf(safeAreas.bottom, imeInsets.bottom)',
     );
     expect(androidMainActivity).toContain('view.setPadding(');
-    expect(androidMainActivity).toContain('WindowInsetsCompat.CONSUMED');
+    expect(androidMainActivity).toContain('      insets\n    }');
   });
 
   it('uses the canonical app host and never claims the retired domain', () => {
