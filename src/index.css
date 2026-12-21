@@ -1761,7 +1761,7 @@ html[data-theme='light'] .nova-chat-list-row {
   overflow-wrap: anywhere;
   word-break: break-word;
 }
-.nova-message-bubble-out :where(p, span, strong, em, code, a) {
+.nova-message-bubble-out :where(p, span, strong, em, code, a):not(.nova-link-preview *) {
   color: var(--bubble-out-text, #ffffff);
 }
 .nova-message-bubble-in :where(p, span, strong, em, code, a) {

@@ -1196,6 +1196,17 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                         m.text?.toLowerCase().includes(query)
                       );
                       const isSwipingThis = swipingChatId === chat.id;
+                      const previewText = snippetMatches
+                        ? chat.snippet
+                        : matchingHistMsg?.text || chat.snippet;
+                      const rowA11yLabel = [
+                        chat.name,
+                        nameMatches ? t('contact.name') : null,
+                        isBotChat(chat.id) ? t('bot.badge') : null,
+                        chat.time,
+                        previewText,
+                        unreadCount > 0 ? t('chats.unreadBadge', { count: unreadCount }) : null,
+                      ].filter(Boolean).join(', ');
 
                       return (
                         <div
@@ -1258,7 +1269,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                             role="button"
                             onKeyDown={activateButtonLikeRowOnKeyDown}
                             onKeyUp={activateButtonLikeRowOnKeyUp}
-                            aria-label={`Chat with ${chat.name}`}
+                            aria-label={rowA11yLabel}
                             tabIndex={0}
                             className={`nova-chat-list-row group relative z-10 overflow-hidden border rounded-[20px] p-3.5 transition-all duration-200 cursor-pointer flex items-center gap-3.5 shadow-[0_8px_24px_rgba(0,0,0,0.12)] hover:-translate-y-px ${
                               isSelected
@@ -1444,7 +1455,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                   data-testid={`story-item-${story.id}`}
                   onClick={() => setStoryViewerIndex(index)}
                   className="w-[76px] h-[96px] shrink-0 flex flex-col items-center gap-1.5 group focus:outline-none active:scale-95 transition cursor-pointer"
-                  aria-label={`Story from ${story.name}`}
+                  aria-label={`${story.name}${isStoryScheduled(story, now) ? `, ${t('stories.scheduled')}` : story.unreadCount > 0 ? `, ${t('chats.unreadBadge', { count: story.unreadCount })}` : ''}`}
                 >
                   <span className="relative block w-[68px] h-[68px] rounded-full p-[2px] bg-gradient-to-br from-[#f4a135] via-[#e8942a] to-[#f4a135] shadow-[0_3px_14px_rgba(244,161,53,0.28)]">
                     <span className="relative block w-full h-full rounded-full overflow-hidden border-2 border-[var(--nova-canvas)] bg-[var(--nova-surface-high)]">
@@ -1482,7 +1493,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                         ? 'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] shadow-md shadow-[var(--nova-accent-color)]/25'
                         : 'bg-[var(--bg-surface-2)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] border border-[var(--border-strong)]'
                     }`}
-                    aria-label={`Folder ${folder.name}${isActive ? ', active' : ''}`}
+                    aria-label={`Folder ${folder.name}${badge ? `, ${badge}` : ''}${isActive ? ', active' : ''}`}
                   >
                     <span>{folder.name}</span>
                     {badge && (
@@ -1646,6 +1657,28 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                 const isSelected = activeChatId === chat.id;
                 const unreadCount = readChats.has(chat.id) ? 0 : chat.unreadCount || 0;
                 const isSwipingThis = swipingChatId === chat.id;
+                const previewText = drafts[chat.id]
+                  ? `${t('chat.draft')}: ${drafts[chat.id]}`
+                  : chat.isTyping
+                    ? `${chat.name} ${t('chat.typing')}`
+                    : chat.lastMessageType === 'voice'
+                      ? t('chat.voiceMessage')
+                      : chat.lastMessageType === 'image'
+                        ? t('chat.photo')
+                        : chat.lastMessageType === 'file'
+                          ? t('chat.file')
+                          : chat.snippet;
+                const rowA11yLabel = [
+                  chat.name,
+                  chat.time,
+                  previewText,
+                  isBotChat(chat.id) ? t('bot.badge') : null,
+                  joinIndicators[chat.id]?.pending > 0
+                    ? t('chats.joinRequestsBadge', { count: joinIndicators[chat.id].pending })
+                    : null,
+                  joinIndicators[chat.id]?.membership === 'pending' ? t('chats.joinWaiting') : null,
+                  unreadCount > 0 ? t('chats.unreadBadge', { count: unreadCount }) : null,
+                ].filter(Boolean).join(', ');
                 return (
                 <div
                   key={chat.id}
@@ -1745,7 +1778,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                     role="button"
                     onKeyDown={activateButtonLikeRowOnKeyDown}
                     onKeyUp={activateButtonLikeRowOnKeyUp}
-                    aria-label={`Chat with ${chat.name}, ${chat.time}`}
+                    aria-label={rowA11yLabel}
                     tabIndex={0}
                     className={`group relative z-10 overflow-hidden border rounded-lg p-2.5 transition-all duration-200 cursor-pointer flex items-center gap-2.5 hover:bg-[var(--bg-surface)] active:bg-[var(--bg-hover)] border-[var(--border)] hover:border-[var(--nova-accent-color)]/30 ${
                       isSelected

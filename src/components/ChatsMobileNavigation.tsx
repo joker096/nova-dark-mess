@@ -9,6 +9,7 @@ export type PrimaryNavItem = {
   active: boolean;
   onClick?: () => void;
   badge?: number;
+  badgeLabel?: string;
 };
 
 interface PrimaryNavigationProps {
@@ -35,7 +36,7 @@ export function PrimaryNavigation({ items }: PrimaryNavigationProps) {
             type="button"
             onClick={onClick}
             disabled={!onClick}
-            aria-label={label}
+            aria-label={badge !== undefined && badge > 0 && badgeLabel ? `${label}, ${badgeLabel}` : label}
             aria-current={active ? 'page' : undefined}
             className={`group relative flex flex-col items-center justify-center h-[56px] min-h-[56px] min-w-[56px] gap-1 rounded-[var(--radius-xl)] border transition-[background,border-color,color,box-shadow,transform] duration-200 motion-reduce:transition-none cursor-pointer active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-text,var(--nova-accent-color))] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas)] disabled:cursor-not-allowed disabled:opacity-45 ${
               active
@@ -58,7 +59,7 @@ export function PrimaryNavigation({ items }: PrimaryNavigationProps) {
             {badge && badge > 0 && (
               <span
                 className="absolute -top-1 -right-1 min-w-[16px] h-[16px] items-center justify-center rounded-full bg-[var(--unread-badge-bg)] text-[var(--unread-badge-text)] text-[10px] font-bold px-1.5"
-                aria-label={`${badge} unread`}
+                aria-hidden="true"
               >
                 {badge > 99 ? '99+' : badge}
               </span>

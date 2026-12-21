@@ -194,7 +194,10 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     renderChats({ onSelectChat });
 
     expect(screen.getByTestId('unread-katie').textContent).toBe('1');
-    fireEvent.click(screen.getByRole('button', { name: /Chat with Katie Rogers/ }));
+    const chatRow = screen.getByTestId('chat-row-katie');
+    expect(chatRow).toHaveAccessibleName(expect.stringContaining('Katie Rogers'));
+    expect(chatRow).toHaveAccessibleName(expect.stringContaining('chats.unreadBadge'));
+    fireEvent.click(chatRow);
 
     expect(screen.queryByTestId('unread-katie')).toBeNull();
     expect(localStorage.getItem('nova_read_chats_v1')).toContain('katie');

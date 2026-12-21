@@ -99,6 +99,7 @@ describe('PrimaryNavigation', () => {
     render(<PrimaryNavigation items={itemsWithBadge} />);
 
     const chatsButton = screen.getByRole('button', { name: 'Chats' });
-    expect(chatsButton.querySelector('span[aria-label="5 unread"]')).toBeInTheDocument();
+    expect(chatsButton).toHaveAccessibleName('Chats, 5 unread');
+    expect(chatsButton.querySelector('span[aria-hidden="true"]')).toBeInTheDocument();
   });
 });
