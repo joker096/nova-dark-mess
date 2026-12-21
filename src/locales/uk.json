@@ -88,7 +88,28 @@
     "enable": "Увімкнути",
     "notInstalled": "Бот не встановлено. Спочатку встановіть його.",
     "blocked": "Заблоковано",
-    "unblock": "Розблокувати"
+    "unblock": "Розблокувати",
+    "availableTitle": "Available bots",
+    "builtin": "Built-in",
+    "callbackAction": "Sends: {{action}}",
+    "chooseFile": "Choose manifest file",
+    "commands": "Bot commands",
+    "continueInstall": "Continue install",
+    "createLocal": "Create local bot",
+    "creating": "Creating…",
+    "description": "Description",
+    "devRegistryDesc": "Create a local L1 bot. A keypair is generated in your vault and never leaves this device.",
+    "devRegistryTitle": "Developer registry",
+    "disabled": "Disabled",
+    "installFile": "Install from file",
+    "installFileDesc": "Select a bot manifest JSON file to install.",
+    "installFileTitle": "Install from file",
+    "name": "Name",
+    "openChat": "Open chat",
+    "openChatHint": "Open a bot chat here. Send /start or tap the bot icon in the message field to see its commands.",
+    "openFailed": "Unable to open bot registry",
+    "savePermissions": "Save permissions",
+    "username": "Username"
   },
   "moderation": {
     "title": "Модерація та звернення",
@@ -169,7 +190,8 @@
     "howStep2": "Модератор переглядає його; термінові справи мають пріоритет.",
     "howStep3": "Ви можете оскаржити санкцію один раз у додатку без електронної пошти.",
     "noIdentityNote": "Mess&Anger ніколи не вимагає телефону, електронної пошти чи ідентифікатора для модерації. Санкції застосовуються до псевдонімного ключа, а не до юридичної особи.",
-    "footer": "Чати з наскрізним шифруванням ніколи не скануються."
+    "footer": "Чати з наскрізним шифруванням ніколи не скануються.",
+    "appealClosedBody": "The appeal is closed. The decision is final."
   },
   "ads": {
     "label": "оголошення",
@@ -240,7 +262,33 @@
     "phraseCheckPrompt": "Виберіть слово №{{position}}",
     "phraseCheckWrong": "Неправильне слово. Перевірте записану фразу та спробуйте ще раз.",
     "backupReminder": "Ви ще не зберегли резервну копію. Без неї чати, що зберігаються на цьому пристрої, не відновити в разі втрати телефона.",
-    "backupNow": "Створити копію"
+    "backupNow": "Створити копію",
+    "nameBody": "This name is shown to your contacts. You can change it later in your profile.",
+    "avatarBody": "Add a photo so contacts can recognize you. You can skip this step.",
+    "novaId": "Nova ID",
+    "novaIdDesc": "Share this ID so a contact can find you. Never share your recovery phrase.",
+    "addContactBody": "Find a contact by Nova ID or add one manually.",
+    "addContactManual": "Add contact manually",
+    "addContactTitle": "Add your first contact",
+    "contactAdded": "Contact added",
+    "contactId": "Nova ID",
+    "contactName": "Contact name",
+    "inviteLink": "Invite link",
+    "linkCopied": "Link copied",
+    "qrDesc": "Scan the QR code to add me",
+    "scanQr": "Scan QR code",
+    "scanQrDesc": "Add a contact by QR code",
+    "searchById": "Search by Nova ID",
+    "searchByIdDesc": "Find a user by their ID",
+    "shareBody": "Show the QR code or send the link so others can reach you.",
+    "shareMyId": "Share my ID",
+    "shareMyIdDesc": "Copy my ID and send it",
+    "shareText": "Add me on Mess&Anger: {{name}}",
+    "shareTitle": "Share your profile",
+    "shareViaEmail": "Via email",
+    "skipForNow": "Skip for now",
+    "useInviteLink": "Use invite link",
+    "useInviteLinkDesc": "Paste an invite link or code"
   },
   "legal": {
     "lastUpdated": "Оновлено",
@@ -373,7 +421,8 @@
     "votesCount_one": "{{count}} голос",
     "votesCount_few": "{{count}} голоси",
     "votesCount_many": "{{count}} голосів",
-    "votesCount_other": "{{count}} голосу"
+    "votesCount_other": "{{count}} голосу",
+    "votesCount": "{{count}} votes"
   },
   "location": {
     "shareTitle": "Поділитися місцезнаходженням",
@@ -544,7 +593,17 @@
     "adminRole": "Administrator",
     "demote": "Demote",
     "addAdmin": "Add",
-    "addAdminPlaceholder": "User ID or @username"
+    "addAdminPlaceholder": "User ID or @username",
+    "adminAdded": "Added as admin",
+    "adminDemoted": "Removed from admins",
+    "mediaViewer": "Channel media viewer",
+    "post": "Post",
+    "postPinned": "Post pinned",
+    "postUnpinned": "Post unpinned",
+    "postsCount": "{{count}} posts",
+    "replyPreviewTitle": "Replying to post",
+    "replyingTo": "Replying to",
+    "subscribersCompact": "{{value}} subscribers"
   },
   "schedule": {
     "title": "Час публікації",
@@ -700,7 +759,8 @@
     "addParticipant": "Додати учасника",
     "screenShare": "Демонстрацiя екрану",
     "record": "Запис",
-    "stopRecording": "Зупинити запис"
+    "stopRecording": "Зупинити запис",
+    "activeCall": "Call with {{name}}"
   },
   "wallpaper": {
     "title": "Облiйки чату",
@@ -912,7 +972,31 @@
     "networkProfileInvalid": "Invalid profile format",
     "privacyCenter": "Open Privacy Center",
     "privacyCenterDesc": "App lock, biometrics, visibility, encrypted backups and local data",
-    "searchPlaceholder": "Search settings..."
+    "searchPlaceholder": "Search settings...",
+    "bots": "Bots",
+    "calls": "Calls",
+    "channels": "Channels",
+    "defaultNotifications": "Default notifications",
+    "groupsAndChannels": "Groups and channels",
+    "mutedContacts": "Muted contacts",
+    "noBlockedUsers": "No blocked users",
+    "notificationSettings": "Notifications",
+    "notificationSettingsDesc": "Choose where notifications show by default.",
+    "phoneNumber": "Phone number",
+    "pinResetCalculating": "Calculating time…",
+    "pinResetDescription": "Recover PIN access with your recovery phrase.",
+    "pinResetFailed": "Could not reset PIN",
+    "pinResetNotAllowed": "PIN reset is not allowed yet",
+    "pinResetNow": "Reset PIN",
+    "pinResetRequest": "Request PIN reset",
+    "pinResetRequested": "Request accepted. Please wait.",
+    "priorityContacts": "Priority contacts",
+    "privateChats": "Private chats",
+    "searchEmpty": "Nothing found",
+    "socialPrivacy": "Social privacy",
+    "socialPrivacyDesc": "Who can see your profile, status and last seen.",
+    "unblock": "Unblock",
+    "unblockedUser": "{{name}} is unblocked"
   },
   "profile": {
     "title": "Профіль",
@@ -978,7 +1062,35 @@
     "thisDevice": "This device",
     "newDevice": "New device",
     "scanQrWithCamera": "Scan QR with camera",
-    "stopCameraScan": "Stop camera scan"
+    "stopCameraScan": "Stop camera scan",
+    "addPhoto": "Add photo",
+    "profile": "Profile",
+    "myProfile": "My profile",
+    "about": "About",
+    "aboutPlaceholder": "Tell a few words about yourself",
+    "statusAvailable": "Available",
+    "photosTitle": "Photos",
+    "saveProfile": "Save",
+    "profileSaved": "Profile updated",
+    "nicknameReadOnly": "Nickname is used as your sign-in handle",
+    "avatarChooseImage": "Choose an image file.",
+    "avatarProcessing": "Preparing photo…",
+    "avatarSaveFailed": "Could not save the photo.",
+    "enterLinkCode": "Enter link code",
+    "joinExisting": "Join existing account",
+    "mediaViewer": "Profile media viewer",
+    "myQR": "My QR code",
+    "noFiles": "No files yet",
+    "noLinks": "No links yet",
+    "noSharedFiles": "No shared files yet",
+    "noSharedLinks": "No shared links yet",
+    "noSharedVoice": "No voice messages yet",
+    "noVoice": "No voice messages yet",
+    "safetyNumberDesc": "Compare the safety number with your contact to verify the encryption is not compromised.",
+    "safetyNumberVerify": "The codes must match on both devices.",
+    "saveFailed": "Could not save changes.",
+    "shareQRCode": "Show this QR code to your contact.",
+    "viewAvatar": "View profile photo"
   },
   "stories": {
     "title": "Сторіз",
@@ -1188,7 +1300,24 @@
       "poll": "Poll",
       "stickers": "Stickers",
       "voice": "Voice Memo"
-    }
+    },
+    "draft": "Draft",
+    "file": "File",
+    "fileUnavailableOnDevice": "File is not available on this device",
+    "location": "Location",
+    "markRead": "Mark read",
+    "markUnread": "Mark unread",
+    "messageList": "Message list",
+    "messages": "messages",
+    "noThreadMessages": "No messages in this thread yet",
+    "noThreadMessagesDesc": "Reply to a message to start a thread.",
+    "photo": "Photo",
+    "poll": "Poll",
+    "sticker": "Sticker",
+    "thread": "Thread",
+    "threadMessages": "Thread messages",
+    "typing": "is typing...",
+    "you": "You"
   },
   "chats": {
     "joinRequestNotice": "{{who}} просить долучитися",
@@ -1240,7 +1369,10 @@
     "swipeHintDismiss": "Got it",
     "folderEmpty": "У цій папці поки немає чатів",
     "folderEmptySubtitle": "Перемістіть сюди чат або почніть нову розмову.",
-    "manageFolderChats": "Керувати чатами папки"
+    "manageFolderChats": "Керувати чатами папки",
+    "chatsTab": "Chats",
+    "callsTab": "Calls",
+    "newAction": "New action"
   },
   "channels": "Канали",
   "common": {
@@ -1370,7 +1502,15 @@
     "pinResetCalculating": "Calculating...",
     "pinResetNotAllowed": "PIN reset not yet allowed. Wait 7 days.",
     "pinResetFailed": "PIN reset failed. Try again.",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "busy": "Busy",
+    "clear": "Clear",
+    "connect": "Connect",
+    "endCall": "End call",
+    "filter": "Filter",
+    "noResults": "Nothing found",
+    "results": "results",
+    "saved": "Saved"
   },
   "meshMap": {
     "title": "Меш-карта",
@@ -1381,7 +1521,8 @@
     "hideSample": "Сховати приклад",
     "noPeers": "Поки немає вузлів у мережі. Відкрий чат з онлайн-співрозмовником або поділись геопозицією.",
     "locationPermissionDenied": "Mess&Anger не має доступу до геопозиції. Дозвольте доступ до місцезнаходження в налаштуваннях Android і спробуйте ще раз.",
-    "locationError": "Не вдалося визначити місцезнаходження. Перевірте, чи ввімкнено геолокацію та чи має Mess&Anger дозвіл, і спробуйте ще раз."
+    "locationError": "Не вдалося визначити місцезнаходження. Перевірте, чи ввімкнено геолокацію та чи має Mess&Anger дозвіл, і спробуйте ще раз.",
+    "subtitle": "Visual radar of nearby relay nodes"
   },
   "app": {
     "name": "Mess&Anger",
@@ -1432,7 +1573,8 @@
     "mutedUntil": "Muted until {{time}}",
     "notificationLevel": "Level: {{level}}",
     "noCustomFolders": "No custom folders yet",
-    "createFolderFirst": "Create a folder first to configure its notifications"
+    "createFolderFirst": "Create a folder first to configure its notifications",
+    "mute24h": "Mute for 24 hours"
   },
   "gettingStarted": {
     "eyebrow": "ПОЧАТОК РОБОТИ",
@@ -1568,5 +1710,59 @@
     "resetPin": "Reset PIN",
     "resetAccountWarning": "This will erase all local data on this device. Type DELETE to confirm.",
     "typeDeleteToConfirm": "Type DELETE to confirm"
+  },
+  "movies": {
+    "title": "Movies"
+  },
+  "calls": {
+    "title": "Call",
+    "missed": "Missed call",
+    "incoming": "Incoming call",
+    "outgoing": "Outgoing call",
+    "calling": "Calling...",
+    "speaker": "Speaker",
+    "mute": "Mute microphone",
+    "unmute": "Unmute microphone",
+    "newCall": "New call",
+    "pickContact": "Call",
+    "searchPlaceholder": "Search contacts",
+    "startGroup": "Start a group call",
+    "empty": "No calls yet"
+  },
+  "contacts": {
+    "import": "Import contacts (.vcf)"
+  },
+  "actions": {
+    "archive": "Archive",
+    "unarchive": "Unarchive",
+    "pin": "Pin chat",
+    "unpin": "Unpin chat"
+  },
+  "group": {
+    "addMember": "Add member",
+    "admin": "Admin",
+    "confirmDelete": "Delete this group?",
+    "create": "Create group",
+    "dangerZone": "Danger zone",
+    "deleteGroup": "Delete group",
+    "exportImport": "Export and import",
+    "exportKey": "Export key",
+    "importKey": "Import key",
+    "importPrompt": "Paste the group key",
+    "manage": "Manage",
+    "members": "Members",
+    "name": "Group name",
+    "p2pNote": "This group works peer-to-peer, without a server.",
+    "relayUrl": "Relay URL",
+    "removeMember": "Remove member",
+    "rotateKey": "Rotate key",
+    "sendTestMessage": "Send test message",
+    "session": "Session",
+    "settings": "Group settings",
+    "you": "You"
+  },
+  "groupCall": {
+    "activeCall": "Group call",
+    "expandedParticipant": "Expanded participant video"
   }
 }

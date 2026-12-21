@@ -88,7 +88,28 @@
     "enable": "할 수 있게 하다",
     "notInstalled": "봇이 설치되지 않았습니다. 먼저 설치하세요.",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "availableTitle": "Available bots",
+    "builtin": "Built-in",
+    "callbackAction": "Sends: {{action}}",
+    "chooseFile": "Choose manifest file",
+    "commands": "Bot commands",
+    "continueInstall": "Continue install",
+    "createLocal": "Create local bot",
+    "creating": "Creating…",
+    "description": "Description",
+    "devRegistryDesc": "Create a local L1 bot. A keypair is generated in your vault and never leaves this device.",
+    "devRegistryTitle": "Developer registry",
+    "disabled": "Disabled",
+    "installFile": "Install from file",
+    "installFileDesc": "Select a bot manifest JSON file to install.",
+    "installFileTitle": "Install from file",
+    "name": "Name",
+    "openChat": "Open chat",
+    "openChatHint": "Open a bot chat here. Send /start or tap the bot icon in the message field to see its commands.",
+    "openFailed": "Unable to open bot registry",
+    "savePermissions": "Save permissions",
+    "username": "Username"
   },
   "moderation": {
     "title": "검토 및 항소",
@@ -169,7 +190,8 @@
     "howStep2": "중재자가 이를 검토합니다. 긴급한 경우가 우선적으로 처리됩니다.",
     "howStep3": "이메일 없이 앱에서 제재에 대해 한 번만 이의를 제기할 수 있습니다.",
     "noIdentityNote": "Mess&Anger는 중재를 위해 전화, 이메일 또는 ID를 절대 요구하지 않습니다. 제재는 법적 신원이 아닌 가명 키에 적용됩니다.",
-    "footer": "종단 간 암호화된 채팅은 검사되지 않습니다."
+    "footer": "종단 간 암호화된 채팅은 검사되지 않습니다.",
+    "appealClosedBody": "The appeal is closed. The decision is final."
   },
   "ads": {
     "label": "광고",
@@ -240,7 +262,33 @@
     "phraseCheckPrompt": "{{position}}번째 단어 선택",
     "phraseCheckWrong": "틀린 단어입니다. 적어 둔 문구를 확인하고 다시 시도하세요.",
     "backupReminder": "아직 백업을 저장하지 않았습니다. 백업이 없으면 휴대폰을 잃어버렸을 때 이 기기에만 저장된 채팅을 복원할 수 없습니다.",
-    "backupNow": "백업 만들기"
+    "backupNow": "백업 만들기",
+    "nameBody": "This name is shown to your contacts. You can change it later in your profile.",
+    "avatarBody": "Add a photo so contacts can recognize you. You can skip this step.",
+    "novaId": "Nova ID",
+    "novaIdDesc": "Share this ID so a contact can find you. Never share your recovery phrase.",
+    "addContactBody": "Find a contact by Nova ID or add one manually.",
+    "addContactManual": "Add contact manually",
+    "addContactTitle": "Add your first contact",
+    "contactAdded": "Contact added",
+    "contactId": "Nova ID",
+    "contactName": "Contact name",
+    "inviteLink": "Invite link",
+    "linkCopied": "Link copied",
+    "qrDesc": "Scan the QR code to add me",
+    "scanQr": "Scan QR code",
+    "scanQrDesc": "Add a contact by QR code",
+    "searchById": "Search by Nova ID",
+    "searchByIdDesc": "Find a user by their ID",
+    "shareBody": "Show the QR code or send the link so others can reach you.",
+    "shareMyId": "Share my ID",
+    "shareMyIdDesc": "Copy my ID and send it",
+    "shareText": "Add me on Mess&Anger: {{name}}",
+    "shareTitle": "Share your profile",
+    "shareViaEmail": "Via email",
+    "skipForNow": "Skip for now",
+    "useInviteLink": "Use invite link",
+    "useInviteLinkDesc": "Paste an invite link or code"
   },
   "legal": {
     "lastUpdated": "마지막 업데이트",
@@ -398,7 +446,8 @@
     "addParticipant": "참가자 추가",
     "screenShare": "화면 공유",
     "record": "기록",
-    "stopRecording": "녹음 중지"
+    "stopRecording": "녹음 중지",
+    "activeCall": "Call with {{name}}"
   },
   "wallpaper": {
     "title": "채팅 배경화면",
@@ -610,7 +659,31 @@
     "networkProfileInvalid": "Invalid profile format",
     "privacyCenter": "Open Privacy Center",
     "privacyCenterDesc": "App lock, biometrics, visibility, encrypted backups and local data",
-    "searchPlaceholder": "Search settings..."
+    "searchPlaceholder": "Search settings...",
+    "bots": "Bots",
+    "calls": "Calls",
+    "channels": "Channels",
+    "defaultNotifications": "Default notifications",
+    "groupsAndChannels": "Groups and channels",
+    "mutedContacts": "Muted contacts",
+    "noBlockedUsers": "No blocked users",
+    "notificationSettings": "Notifications",
+    "notificationSettingsDesc": "Choose where notifications show by default.",
+    "phoneNumber": "Phone number",
+    "pinResetCalculating": "Calculating time…",
+    "pinResetDescription": "Recover PIN access with your recovery phrase.",
+    "pinResetFailed": "Could not reset PIN",
+    "pinResetNotAllowed": "PIN reset is not allowed yet",
+    "pinResetNow": "Reset PIN",
+    "pinResetRequest": "Request PIN reset",
+    "pinResetRequested": "Request accepted. Please wait.",
+    "priorityContacts": "Priority contacts",
+    "privateChats": "Private chats",
+    "searchEmpty": "Nothing found",
+    "socialPrivacy": "Social privacy",
+    "socialPrivacyDesc": "Who can see your profile, status and last seen.",
+    "unblock": "Unblock",
+    "unblockedUser": "{{name}} is unblocked"
   },
   "profile": {
     "title": "프로필",
@@ -676,7 +749,35 @@
     "thisDevice": "This device",
     "newDevice": "New device",
     "scanQrWithCamera": "Scan QR with camera",
-    "stopCameraScan": "Stop camera scan"
+    "stopCameraScan": "Stop camera scan",
+    "addPhoto": "Add photo",
+    "profile": "Profile",
+    "myProfile": "My profile",
+    "about": "About",
+    "aboutPlaceholder": "Tell a few words about yourself",
+    "statusAvailable": "Available",
+    "photosTitle": "Photos",
+    "saveProfile": "Save",
+    "profileSaved": "Profile updated",
+    "nicknameReadOnly": "Nickname is used as your sign-in handle",
+    "avatarChooseImage": "Choose an image file.",
+    "avatarProcessing": "Preparing photo…",
+    "avatarSaveFailed": "Could not save the photo.",
+    "enterLinkCode": "Enter link code",
+    "joinExisting": "Join existing account",
+    "mediaViewer": "Profile media viewer",
+    "myQR": "My QR code",
+    "noFiles": "No files yet",
+    "noLinks": "No links yet",
+    "noSharedFiles": "No shared files yet",
+    "noSharedLinks": "No shared links yet",
+    "noSharedVoice": "No voice messages yet",
+    "noVoice": "No voice messages yet",
+    "safetyNumberDesc": "Compare the safety number with your contact to verify the encryption is not compromised.",
+    "safetyNumberVerify": "The codes must match on both devices.",
+    "saveFailed": "Could not save changes.",
+    "shareQRCode": "Show this QR code to your contact.",
+    "viewAvatar": "View profile photo"
   },
   "stories": {
     "title": "스토리",
@@ -886,7 +987,24 @@
       "poll": "Poll",
       "stickers": "Stickers",
       "voice": "Voice Memo"
-    }
+    },
+    "draft": "Draft",
+    "file": "File",
+    "fileUnavailableOnDevice": "File is not available on this device",
+    "location": "Location",
+    "markRead": "Mark read",
+    "markUnread": "Mark unread",
+    "messageList": "Message list",
+    "messages": "messages",
+    "noThreadMessages": "No messages in this thread yet",
+    "noThreadMessagesDesc": "Reply to a message to start a thread.",
+    "photo": "Photo",
+    "poll": "Poll",
+    "sticker": "Sticker",
+    "thread": "Thread",
+    "threadMessages": "Thread messages",
+    "typing": "is typing...",
+    "you": "You"
   },
   "analytics": {
     "title": "분석 대시보드",
@@ -1008,7 +1126,8 @@
     "errorOptionsRequired": "옵션을 2개 이상 입력하세요.",
     "errorSelectCorrectOption": "퀴즈의 정답을 선택해주세요",
     "votesCount_one": "{{count}} 투표",
-    "votesCount_other": "{{count}}표"
+    "votesCount_other": "{{count}}표",
+    "votesCount": "{{count}} votes"
   },
   "location": {
     "shareTitle": "위치 공유",
@@ -1173,7 +1292,19 @@
     "adminRole": "Administrator",
     "demote": "Demote",
     "addAdmin": "Add",
-    "addAdminPlaceholder": "User ID or @username"
+    "addAdminPlaceholder": "User ID or @username",
+    "adminAdded": "Added as admin",
+    "adminDemoted": "Removed from admins",
+    "mediaViewer": "Channel media viewer",
+    "notificationsDisabled": "Channel notifications off",
+    "notificationsEnabled": "Channel notifications on",
+    "post": "Post",
+    "postPinned": "Post pinned",
+    "postUnpinned": "Post unpinned",
+    "postsCount": "{{count}} posts",
+    "replyPreviewTitle": "Replying to post",
+    "replyingTo": "Replying to",
+    "subscribersCompact": "{{value}} subscribers"
   },
   "schedule": {
     "title": "게시 시간",
@@ -1232,7 +1363,10 @@
     "swipeHintDismiss": "Got it",
     "folderEmpty": "이 폴더에 대화가 없습니다",
     "folderEmptySubtitle": "채팅을 여기로 옮기거나 새 대화를 시작하세요.",
-    "manageFolderChats": "폴더 채팅 관리"
+    "manageFolderChats": "폴더 채팅 관리",
+    "chatsTab": "Chats",
+    "callsTab": "Calls",
+    "newAction": "New action"
   },
   "channels": "채널",
   "common": {
@@ -1362,7 +1496,15 @@
     "pinResetCalculating": "Calculating...",
     "pinResetNotAllowed": "PIN reset not yet allowed. Wait 7 days.",
     "pinResetFailed": "PIN reset failed. Try again.",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "busy": "Busy",
+    "clear": "Clear",
+    "connect": "Connect",
+    "endCall": "End call",
+    "filter": "Filter",
+    "noResults": "Nothing found",
+    "results": "results",
+    "saved": "Saved"
   },
   "meshMap": {
     "title": "메쉬 맵",
@@ -1373,7 +1515,8 @@
     "hideSample": "샘플 숨기기",
     "noPeers": "아직 실시간 동료가 없습니다. 온라인 동료와 채팅을 시작하거나 실시간 위치를 공유하세요.",
     "locationPermissionDenied": "Mess&Anger가 위치에 접근할 수 없습니다. Android 설정에서 위치 접근을 허용한 뒤 다시 시도하세요.",
-    "locationError": "위치를 확인할 수 없습니다. 위치가 켜져 있고 Mess&Anger에 권한이 있는지 확인한 뒤 다시 시도하세요."
+    "locationError": "위치를 확인할 수 없습니다. 위치가 켜져 있고 Mess&Anger에 권한이 있는지 확인한 뒤 다시 시도하세요.",
+    "subtitle": "Visual radar of nearby relay nodes"
   },
   "app": {
     "name": "Mess&Anger",
@@ -1424,7 +1567,8 @@
     "mutedUntil": "Muted until {{time}}",
     "notificationLevel": "Level: {{level}}",
     "noCustomFolders": "No custom folders yet",
-    "createFolderFirst": "Create a folder first to configure its notifications"
+    "createFolderFirst": "Create a folder first to configure its notifications",
+    "mute24h": "Mute for 24 hours"
   },
   "gettingStarted": {
     "eyebrow": "시작하기",
@@ -1560,5 +1704,59 @@
     "resetPin": "Reset PIN",
     "resetAccountWarning": "This will erase all local data on this device. Type DELETE to confirm.",
     "typeDeleteToConfirm": "Type DELETE to confirm"
+  },
+  "movies": {
+    "title": "Movies"
+  },
+  "calls": {
+    "title": "Call",
+    "missed": "Missed call",
+    "incoming": "Incoming call",
+    "outgoing": "Outgoing call",
+    "calling": "Calling...",
+    "speaker": "Speaker",
+    "mute": "Mute microphone",
+    "unmute": "Unmute microphone",
+    "newCall": "New call",
+    "pickContact": "Call",
+    "searchPlaceholder": "Search contacts",
+    "startGroup": "Start a group call",
+    "empty": "No calls yet"
+  },
+  "contacts": {
+    "import": "Import contacts (.vcf)"
+  },
+  "actions": {
+    "archive": "Archive",
+    "unarchive": "Unarchive",
+    "pin": "Pin chat",
+    "unpin": "Unpin chat"
+  },
+  "group": {
+    "addMember": "Add member",
+    "admin": "Admin",
+    "confirmDelete": "Delete this group?",
+    "create": "Create group",
+    "dangerZone": "Danger zone",
+    "deleteGroup": "Delete group",
+    "exportImport": "Export and import",
+    "exportKey": "Export key",
+    "importKey": "Import key",
+    "importPrompt": "Paste the group key",
+    "manage": "Manage",
+    "members": "Members",
+    "name": "Group name",
+    "p2pNote": "This group works peer-to-peer, without a server.",
+    "relayUrl": "Relay URL",
+    "removeMember": "Remove member",
+    "rotateKey": "Rotate key",
+    "sendTestMessage": "Send test message",
+    "session": "Session",
+    "settings": "Group settings",
+    "you": "You"
+  },
+  "groupCall": {
+    "activeCall": "Group call",
+    "expandedParticipant": "Expanded participant video"
   }
 }

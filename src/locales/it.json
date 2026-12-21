@@ -88,7 +88,28 @@
     "enable": "Abilita",
     "notInstalled": "Bot non installato. Installalo prima.",
     "blocked": "Blocked",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "availableTitle": "Available bots",
+    "builtin": "Built-in",
+    "callbackAction": "Sends: {{action}}",
+    "chooseFile": "Choose manifest file",
+    "commands": "Bot commands",
+    "continueInstall": "Continue install",
+    "createLocal": "Create local bot",
+    "creating": "Creating…",
+    "description": "Description",
+    "devRegistryDesc": "Create a local L1 bot. A keypair is generated in your vault and never leaves this device.",
+    "devRegistryTitle": "Developer registry",
+    "disabled": "Disabled",
+    "installFile": "Install from file",
+    "installFileDesc": "Select a bot manifest JSON file to install.",
+    "installFileTitle": "Install from file",
+    "name": "Name",
+    "openChat": "Open chat",
+    "openChatHint": "Open a bot chat here. Send /start or tap the bot icon in the message field to see its commands.",
+    "openFailed": "Unable to open bot registry",
+    "savePermissions": "Save permissions",
+    "username": "Username"
   },
   "moderation": {
     "title": "Moderazione e ricorsi",
@@ -169,7 +190,8 @@
     "howStep2": "Un moderatore lo esamina; viene data priorità ai casi urgenti.",
     "howStep3": "Puoi presentare ricorso contro una sanzione una sola volta, nell'app, senza e-mail.",
     "noIdentityNote": "Mess&Anger non chiede mai telefono, email o ID per la moderazione. Le sanzioni si applicano a una chiave pseudonima, non a un'identità legale.",
-    "footer": "Le chat crittografate end-to-end non vengono mai scansionate."
+    "footer": "Le chat crittografate end-to-end non vengono mai scansionate.",
+    "appealClosedBody": "The appeal is closed. The decision is final."
   },
   "ads": {
     "label": "Annuncio",
@@ -240,7 +262,33 @@
     "phraseCheckPrompt": "Scegli la parola n. {{position}}",
     "phraseCheckWrong": "Parola errata. Controlla la frase annotata e riprova.",
     "backupReminder": "Non hai ancora salvato un backup. Senza di esso, le chat memorizzate su questo dispositivo non potranno essere ripristinate se perdi il telefono.",
-    "backupNow": "Crea backup"
+    "backupNow": "Crea backup",
+    "nameBody": "This name is shown to your contacts. You can change it later in your profile.",
+    "avatarBody": "Add a photo so contacts can recognize you. You can skip this step.",
+    "novaId": "Nova ID",
+    "novaIdDesc": "Share this ID so a contact can find you. Never share your recovery phrase.",
+    "addContactBody": "Find a contact by Nova ID or add one manually.",
+    "addContactManual": "Add contact manually",
+    "addContactTitle": "Add your first contact",
+    "contactAdded": "Contact added",
+    "contactId": "Nova ID",
+    "contactName": "Contact name",
+    "inviteLink": "Invite link",
+    "linkCopied": "Link copied",
+    "qrDesc": "Scan the QR code to add me",
+    "scanQr": "Scan QR code",
+    "scanQrDesc": "Add a contact by QR code",
+    "searchById": "Search by Nova ID",
+    "searchByIdDesc": "Find a user by their ID",
+    "shareBody": "Show the QR code or send the link so others can reach you.",
+    "shareMyId": "Share my ID",
+    "shareMyIdDesc": "Copy my ID and send it",
+    "shareText": "Add me on Mess&Anger: {{name}}",
+    "shareTitle": "Share your profile",
+    "shareViaEmail": "Via email",
+    "skipForNow": "Skip for now",
+    "useInviteLink": "Use invite link",
+    "useInviteLinkDesc": "Paste an invite link or code"
   },
   "legal": {
     "lastUpdated": "Ultimo aggiornamento",
@@ -398,7 +446,8 @@
     "addParticipant": "Aggiungi partecipante",
     "screenShare": "Condivisione dello schermo",
     "record": "Registra",
-    "stopRecording": "Interrompi la registrazione"
+    "stopRecording": "Interrompi la registrazione",
+    "activeCall": "Call with {{name}}"
   },
   "wallpaper": {
     "title": "Sfondo della chat",
@@ -610,7 +659,31 @@
     "networkProfileInvalid": "Invalid profile format",
     "privacyCenter": "Open Privacy Center",
     "privacyCenterDesc": "App lock, biometrics, visibility, encrypted backups and local data",
-    "searchPlaceholder": "Search settings..."
+    "searchPlaceholder": "Search settings...",
+    "bots": "Bots",
+    "calls": "Calls",
+    "channels": "Channels",
+    "defaultNotifications": "Default notifications",
+    "groupsAndChannels": "Groups and channels",
+    "mutedContacts": "Muted contacts",
+    "noBlockedUsers": "No blocked users",
+    "notificationSettings": "Notifications",
+    "notificationSettingsDesc": "Choose where notifications show by default.",
+    "phoneNumber": "Phone number",
+    "pinResetCalculating": "Calculating time…",
+    "pinResetDescription": "Recover PIN access with your recovery phrase.",
+    "pinResetFailed": "Could not reset PIN",
+    "pinResetNotAllowed": "PIN reset is not allowed yet",
+    "pinResetNow": "Reset PIN",
+    "pinResetRequest": "Request PIN reset",
+    "pinResetRequested": "Request accepted. Please wait.",
+    "priorityContacts": "Priority contacts",
+    "privateChats": "Private chats",
+    "searchEmpty": "Nothing found",
+    "socialPrivacy": "Social privacy",
+    "socialPrivacyDesc": "Who can see your profile, status and last seen.",
+    "unblock": "Unblock",
+    "unblockedUser": "{{name}} is unblocked"
   },
   "profile": {
     "title": "Profilo",
@@ -676,7 +749,35 @@
     "thisDevice": "This device",
     "newDevice": "New device",
     "scanQrWithCamera": "Scan QR with camera",
-    "stopCameraScan": "Stop camera scan"
+    "stopCameraScan": "Stop camera scan",
+    "addPhoto": "Add photo",
+    "profile": "Profile",
+    "myProfile": "My profile",
+    "about": "About",
+    "aboutPlaceholder": "Tell a few words about yourself",
+    "statusAvailable": "Available",
+    "photosTitle": "Photos",
+    "saveProfile": "Save",
+    "profileSaved": "Profile updated",
+    "nicknameReadOnly": "Nickname is used as your sign-in handle",
+    "avatarChooseImage": "Choose an image file.",
+    "avatarProcessing": "Preparing photo…",
+    "avatarSaveFailed": "Could not save the photo.",
+    "enterLinkCode": "Enter link code",
+    "joinExisting": "Join existing account",
+    "mediaViewer": "Profile media viewer",
+    "myQR": "My QR code",
+    "noFiles": "No files yet",
+    "noLinks": "No links yet",
+    "noSharedFiles": "No shared files yet",
+    "noSharedLinks": "No shared links yet",
+    "noSharedVoice": "No voice messages yet",
+    "noVoice": "No voice messages yet",
+    "safetyNumberDesc": "Compare the safety number with your contact to verify the encryption is not compromised.",
+    "safetyNumberVerify": "The codes must match on both devices.",
+    "saveFailed": "Could not save changes.",
+    "shareQRCode": "Show this QR code to your contact.",
+    "viewAvatar": "View profile photo"
   },
   "stories": {
     "title": "Storie",
@@ -886,7 +987,24 @@
       "poll": "Poll",
       "stickers": "Stickers",
       "voice": "Voice Memo"
-    }
+    },
+    "draft": "Draft",
+    "file": "File",
+    "fileUnavailableOnDevice": "File is not available on this device",
+    "location": "Location",
+    "markRead": "Mark read",
+    "markUnread": "Mark unread",
+    "messageList": "Message list",
+    "messages": "messages",
+    "noThreadMessages": "No messages in this thread yet",
+    "noThreadMessagesDesc": "Reply to a message to start a thread.",
+    "photo": "Photo",
+    "poll": "Poll",
+    "sticker": "Sticker",
+    "thread": "Thread",
+    "threadMessages": "Thread messages",
+    "typing": "is typing...",
+    "you": "You"
   },
   "analytics": {
     "title": "Pannello di analisi",
@@ -1008,7 +1126,8 @@
     "errorOptionsRequired": "Si prega di fornire almeno 2 opzioni",
     "errorSelectCorrectOption": "Scegli la risposta corretta al quiz",
     "votesCount_one": "{{count}} voto",
-    "votesCount_other": "{{count}} voti"
+    "votesCount_other": "{{count}} voti",
+    "votesCount": "{{count}} votes"
   },
   "location": {
     "shareTitle": "Condividi posizione",
@@ -1173,7 +1292,19 @@
     "adminRole": "Administrator",
     "demote": "Demote",
     "addAdmin": "Add",
-    "addAdminPlaceholder": "User ID or @username"
+    "addAdminPlaceholder": "User ID or @username",
+    "adminAdded": "Added as admin",
+    "adminDemoted": "Removed from admins",
+    "mediaViewer": "Channel media viewer",
+    "notificationsDisabled": "Channel notifications off",
+    "notificationsEnabled": "Channel notifications on",
+    "post": "Post",
+    "postPinned": "Post pinned",
+    "postUnpinned": "Post unpinned",
+    "postsCount": "{{count}} posts",
+    "replyPreviewTitle": "Replying to post",
+    "replyingTo": "Replying to",
+    "subscribersCompact": "{{value}} subscribers"
   },
   "schedule": {
     "title": "Pubblica l'ora",
@@ -1232,7 +1363,10 @@
     "swipeHintDismiss": "Got it",
     "folderEmpty": "Nessuna conversazione in questa cartella",
     "folderEmptySubtitle": "Sposta qui una chat o avvia una nuova conversazione.",
-    "manageFolderChats": "Gestisci le chat della cartella"
+    "manageFolderChats": "Gestisci le chat della cartella",
+    "chatsTab": "Chats",
+    "callsTab": "Calls",
+    "newAction": "New action"
   },
   "channels": "Canali",
   "common": {
@@ -1362,7 +1496,15 @@
     "pinResetCalculating": "Calculating...",
     "pinResetNotAllowed": "PIN reset not yet allowed. Wait 7 days.",
     "pinResetFailed": "PIN reset failed. Try again.",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "busy": "Busy",
+    "clear": "Clear",
+    "connect": "Connect",
+    "endCall": "End call",
+    "filter": "Filter",
+    "noResults": "Nothing found",
+    "results": "results",
+    "saved": "Saved"
   },
   "meshMap": {
     "title": "Mappa a maglie",
@@ -1373,7 +1515,8 @@
     "hideSample": "Nascondi campione",
     "noPeers": "Nessun peer live ancora. Apri una chat con un collega online o condividi la posizione dal vivo.",
     "locationPermissionDenied": "Mess&Anger non può accedere alla tua posizione. Consenti l’accesso alla posizione nelle impostazioni Android e riprova.",
-    "locationError": "Impossibile determinare la posizione. Verifica che la posizione sia attiva e che Mess&Anger abbia l’autorizzazione, poi riprova."
+    "locationError": "Impossibile determinare la posizione. Verifica che la posizione sia attiva e che Mess&Anger abbia l’autorizzazione, poi riprova.",
+    "subtitle": "Visual radar of nearby relay nodes"
   },
   "app": {
     "name": "Mess&Anger",
@@ -1424,7 +1567,8 @@
     "mutedUntil": "Muted until {{time}}",
     "notificationLevel": "Level: {{level}}",
     "noCustomFolders": "No custom folders yet",
-    "createFolderFirst": "Create a folder first to configure its notifications"
+    "createFolderFirst": "Create a folder first to configure its notifications",
+    "mute24h": "Mute for 24 hours"
   },
   "gettingStarted": {
     "eyebrow": "PER INIZIARE",
@@ -1560,5 +1704,59 @@
     "resetPin": "Reset PIN",
     "resetAccountWarning": "This will erase all local data on this device. Type DELETE to confirm.",
     "typeDeleteToConfirm": "Type DELETE to confirm"
+  },
+  "movies": {
+    "title": "Movies"
+  },
+  "calls": {
+    "title": "Call",
+    "missed": "Missed call",
+    "incoming": "Incoming call",
+    "outgoing": "Outgoing call",
+    "calling": "Calling...",
+    "speaker": "Speaker",
+    "mute": "Mute microphone",
+    "unmute": "Unmute microphone",
+    "newCall": "New call",
+    "pickContact": "Call",
+    "searchPlaceholder": "Search contacts",
+    "startGroup": "Start a group call",
+    "empty": "No calls yet"
+  },
+  "contacts": {
+    "import": "Import contacts (.vcf)"
+  },
+  "actions": {
+    "archive": "Archive",
+    "unarchive": "Unarchive",
+    "pin": "Pin chat",
+    "unpin": "Unpin chat"
+  },
+  "group": {
+    "addMember": "Add member",
+    "admin": "Admin",
+    "confirmDelete": "Delete this group?",
+    "create": "Create group",
+    "dangerZone": "Danger zone",
+    "deleteGroup": "Delete group",
+    "exportImport": "Export and import",
+    "exportKey": "Export key",
+    "importKey": "Import key",
+    "importPrompt": "Paste the group key",
+    "manage": "Manage",
+    "members": "Members",
+    "name": "Group name",
+    "p2pNote": "This group works peer-to-peer, without a server.",
+    "relayUrl": "Relay URL",
+    "removeMember": "Remove member",
+    "rotateKey": "Rotate key",
+    "sendTestMessage": "Send test message",
+    "session": "Session",
+    "settings": "Group settings",
+    "you": "You"
+  },
+  "groupCall": {
+    "activeCall": "Group call",
+    "expandedParticipant": "Expanded participant video"
   }
 }
