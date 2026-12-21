@@ -2526,7 +2526,9 @@ async function main() {
     if (!composerStatusBarFrame) fail('Could not determine status-bar inset before tapping the native composer');
     const composerScale = originalDisplay.density / 160;
     const composerTapX = Math.round(nativeComposerTarget.x * composerScale);
-    const composerTapY = Math.round(nativeComposerTarget.y * composerScale) + Number(composerStatusBarFrame[1]);
+    const composerStatusBarOffset = Number(composerStatusBarFrame[1]);
+    const composerTapY = Math.round(nativeComposerTarget.y * composerScale) + composerStatusBarOffset;
+    log(`native composer tap mapping: ${JSON.stringify({ target: nativeComposerTarget, densityScale: composerScale, statusBarOffset: composerStatusBarOffset, tapX: composerTapX, tapY: composerTapY, display: originalDisplay })}`);
     adb(['shell', 'input', 'tap', String(composerTapX), String(composerTapY)]);
     await waitFor(
       () => cdpEvaluate(
