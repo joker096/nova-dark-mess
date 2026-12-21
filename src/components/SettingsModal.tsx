@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react';
 import { X, Check, Bell, Lock, Database, Palette, Info, Languages, Download, Upload, FileText, Copy, AlertTriangle, Send, BarChart3, ChevronRight, ShieldAlert, Megaphone, RotateCcw, Ban, Settings, Hand, MapPin, Plus, Film, Bot, Cloud, HardDrive, Trash2, Globe, UserRound, Users, Phone, Clock, ShieldCheck, MessageSquare, VolumeX, Star, Search } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSecurity } from '../hooks/useSecurity';
@@ -265,6 +265,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [installingBot, setInstallingBot] = useState<{ manifest: InstalledBot['manifest']; granted: BotPermission[]; existingGrants?: BotPermission[] } | null>(null);
   const botsDialogRef = useFocusTrap<HTMLDivElement>(botsOpen, () => setBotsOpen(false));
   const botInstallDialogRef = useFocusTrap<HTMLDivElement>(installOpen && Boolean(installingBot), () => setInstallOpen(false));
+  const permissionFocusRef = useRef<BotPermission | null>(null);
   const [installError, setInstallError] = useState<string | null>(null);
   /** Developer registry: create a local L1 bot manifest + keypair in the vault. */
   const [devRegistryOpen, setDevRegistryOpen] = useState(false);
@@ -510,6 +511,20 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     if (!dialog || dialog.contains(document.activeElement)) return;
     dialog.focus({ preventScroll: true });
   }, [installOpen]);
+
+  // A permission switch updates the consent model and re-renders the list.
+  // Restore focus after the DOM commit so keyboard users remain on the switch
+  // they just changed, even if React recreated the dialog's button subtree.
+  useLayoutEffect(() => {
+    const permission = permissionFocusRef.current;
+    if (!permission || !installOpen) return;
+    const dialog = botInstallDialogRef.current;
+    if (!dialog) return;
+    const target = Array.from(dialog.querySelectorAll<HTMLButtonElement>('[role="switch"]'))
+      .find((element) => element.dataset.testid === `bot-permission-${permission}`);
+    permissionFocusRef.current = null;
+    target?.focus({ preventScroll: true });
+  }, [installingBot?.granted, installOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -3244,6 +3259,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     role="switch"
                     aria-checked={installingBot.granted.includes(perm)}
                     onClick={() => {
+                      permissionFocusRef.current = perm;
                       setInstallingBot((prev) => {
                         if (!prev) return null;
                         const granted = prev.granted.includes(perm)
