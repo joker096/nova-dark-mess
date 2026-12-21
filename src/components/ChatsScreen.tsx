@@ -1673,17 +1673,6 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                         : chat.lastMessageType === 'file'
                           ? t('chat.file')
                           : chat.snippet;
-                const rowA11yLabel = [
-                  `Chat with ${chat.name}`,
-                  chat.time,
-                  previewText,
-                  isBotChat(chat.id) ? t('bot.badge') : null,
-                  joinIndicators[chat.id]?.pending > 0
-                    ? t('chats.joinRequestsBadge', { count: joinIndicators[chat.id].pending })
-                    : null,
-                  joinIndicators[chat.id]?.membership === 'pending' ? t('chats.joinWaiting') : null,
-                  unreadCount > 0 ? t('chats.unreadBadge', { count: unreadCount }) : null,
-                ].filter(Boolean).join(', ');
                 return (
                 <div
                   key={chat.id}
