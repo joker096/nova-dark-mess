@@ -1,0 +1,53 @@
+import React from 'react';
+import { X } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
+import { useFocusTrap } from '../../lib/ui/useFocusTrap';
+import { getThreadMessages } from '../../lib/messaging/threads';
+import type { ChatMessage } from '../../types/messenger';
+
+interface ChatThreadDialogProps {
+  activeThreadRootId: string | null;
+  messages: ChatMessage[];
+  onClose: () => void;
+}
+
+export const ChatThreadDialog: React.FC<ChatThreadDialogProps> = ({
+  activeThreadRootId,
+  messages,
+  onClose,
+}) => {
+  const { t } = useLanguage();
+  const dialogRef = useFocusTrap<HTMLDivElement>(Boolean(activeThreadRootId), onClose);
+
+  if (!activeThreadRootId) return null;
+
+  return (
+    <div
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Thread"
+      className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-6 animate-in fade-in"
+    >
+      <div className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-3xl p-5 max-w-md w-full shadow-2xl space-y-3 max-h-[70vh] max-h-[calc(100dvh-3rem)] min-h-0 overflow-y-auto overscroll-contain">
+        <div className="flex items-center justify-between">
+          <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">Thread</h3>
+          <button
+            onClick={onClose}
+            className="h-11 w-11 shrink-0 rounded-full flex items-center justify-center text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+            aria-label="Close thread"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+        <div className="space-y-2">
+          {getThreadMessages(messages, activeThreadRootId).map((m) => (
+            <div key={m.id} className="px-3 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-xs text-[var(--nova-text-primary)]">
+              {m.text || (m.deleted ? t('chat.messageDeleted') : '…')}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};

@@ -22,8 +22,6 @@ import {
   Palette,
   Search,
   Clock,
-  Video,
-  Phone,
   Image as ImageIcon,
   Heart,
   MessageCircle,
@@ -64,7 +62,6 @@ import {
   syncBotGroupPeers,
   unregisterBotGroupPeer,
 } from '../lib/bots/groupPeers';
-import { BOT_REPORT_REASONS, recordBotReport, type BotReportReason } from '../lib/bots/reports';
 import { DoodleBackground } from './DoodleBackground';
 import { AudioWaveformPlayer } from './AudioWaveformPlayer';
 import { VirtualizedList } from './VirtualizedList';
@@ -78,6 +75,11 @@ import { FileSelectionModal } from './FileSelectionModal';
 import { PollCreateModal } from './PollCreateModal';
 import { MessageInlineKeyboard } from './MessageInlineKeyboard';
 import { ChatMiniAppOverlay } from './chat/ChatMiniAppOverlay';
+import { ChatReportBotModal } from './chat/ChatReportBotModal';
+import { ChatBlockBotConfirmModal } from './chat/ChatBlockBotConfirmModal';
+import { ChatIncomingCallDialog } from './chat/ChatIncomingCallDialog';
+import { ChatForwardRecipientModal } from './chat/ChatForwardRecipientModal';
+import { ChatThreadDialog } from './chat/ChatThreadDialog';
 import { MessageTextHighlight } from './chat/MessageTextHighlight';
 import { CommandMenu } from './chat/CommandMenu';
 import { ChatHeader } from './chat/ChatHeader';
@@ -168,7 +170,6 @@ import {
 import { FileTransferManager } from '../lib/p2p/fileTransfer';
 import { ReceiptManager, type ReceiptSignal } from '../lib/p2p/receipts';
 import { enqueueJoinPayload, JOIN_REQUESTS_CHANGED_EVENT } from '../lib/social/joinRequestRelay';
-import { getThreadMessages } from '../lib/messaging/threads';
 import { editMessage } from '../lib/messaging/messageLifecycle';
 import { markChatRead } from '../lib/messaging/unread';
 import { playSound, vibrate } from '../lib/notifications/sounds';
@@ -1682,9 +1683,6 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const groupMembersRef = useFocusTrap<HTMLDivElement>(isGroupMembersOpen, () =>
     setIsGroupMembersOpen(false),
   );
-  const threadRef = useFocusTrap<HTMLDivElement>(Boolean(activeThreadRootId), () =>
-    setActiveThreadRootId(null),
-  );
   const [isFileModalOpen, setIsFileModalOpen] = useState(false);
   const [isPollModalOpen, setIsPollModalOpen] = useState(false);
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
@@ -2614,11 +2612,6 @@ const longPressTimerRef = useRef<number | null>(null);
     };
     setMessages((prev) => [...prev, callRecordMsg]);
   };
-
-  const reportBotDialogRef = useFocusTrap<HTMLDivElement>(isReportBotOpen, () => setIsReportBotOpen(false));
-  const blockBotConfirmDialogRef = useFocusTrap<HTMLDivElement>(isBlockBotConfirm, () => setIsBlockBotConfirm(false));
-  const incomingCallDialogRef = useFocusTrap<HTMLDivElement>(Boolean(incomingCall), handleDeclineIncomingGroupCall);
-  const forwardDialogRef = useFocusTrap<HTMLDivElement>(isForwardModalOpen, () => setIsForwardModalOpen(false));
 
   useEffect(() => {
     return () => {
@@ -5942,164 +5935,32 @@ const longPressTimerRef = useRef<number | null>(null);
       />
 
       {/* REPORT BOT MODAL */}
-      {isReportBotOpen && (
-        <div
-          onClick={(e) => e.stopPropagation()}
-          className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
-        >
-          <div
-            ref={reportBotDialogRef}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="chat-report-bot-title"
-            tabIndex={-1}
-            className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden"
-          >
-            <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
-              <h3 id="chat-report-bot-title" className="font-bold text-sm text-[var(--nova-text-primary)]">{t('chat.reportBot', { defaultValue: 'Report bot' })}</h3>
-              <button
-                onClick={() => setIsReportBotOpen(false)}
-                className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
-                aria-label={t('common.close')}
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="p-4 space-y-4">
-              <p className="text-[13px] text-[var(--nova-text-secondary)]">
-                {t('chat.reportBotDesc', { defaultValue: 'Report this bot for spam, abuse, or violating terms. Your report will be reviewed.' })}
-              </p>
-              <div className="space-y-2">
-                {BOT_REPORT_REASONS.map((reason: BotReportReason) => (
-                  <button
-                    key={reason}
-                    type="button"
-                    onClick={() => {
-                      if (botId) recordBotReport(botId, reason);
-                      showToast(`${t('chat.reportSubmitted', { defaultValue: 'Report submitted: ' })}${reason}`);
-                      setIsReportBotOpen(false);
-                    }}
-                    className="w-full py-2 rounded-lg bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
-                  >
-                    {reason.charAt(0).toUpperCase() + reason.slice(1)}
-                  </button>
-                ))}
-              </div>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => setIsReportBotOpen(false)}
-                  className="flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--fixed-white-10)] transition cursor-pointer"
-                >
-                  {t('common.cancel')}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      <ChatReportBotModal
+        isOpen={isReportBotOpen}
+        botId={botId}
+        onClose={() => setIsReportBotOpen(false)}
+        showToast={showToast}
+      />
 
       {/* BLOCK BOT CONFIRM MODAL */}
-      {isBlockBotConfirm && (
-        <div
-          onClick={(e) => e.stopPropagation()}
-          className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
-        >
-          <div
-            ref={blockBotConfirmDialogRef}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="chat-block-bot-title"
-            tabIndex={-1}
-            className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden"
-          >
-            <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
-              <h3 id="chat-block-bot-title" className="font-bold text-sm text-[var(--nova-text-primary)]">{t('chat.blockBot', { defaultValue: 'Block bot' })}</h3>
-              <button
-                onClick={() => setIsBlockBotConfirm(false)}
-                className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
-                aria-label={t('common.close')}
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="p-4 space-y-4">
-              <p className="text-[13px] text-[var(--nova-text-secondary)]">
-                {t('chat.blockBotConfirm', { defaultValue: 'Block this bot? You will no longer receive messages from it.' })}
-              </p>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsBlockBotConfirm(false);
-                    if (!botId || !getBotSession) return;
-                    void getBotSession()
-                      .setBlocked(botId, true)
-                      .then(() => {
-                        setBotBlocked(true);
-                        setBotTyping(false);
-                        showToast(t('chat.botBlocked', { defaultValue: 'Bot blocked' }));
-                      })
-                      .catch(() => {
-                        showToast(t('chat.botBlockFailed', { defaultValue: 'Could not block bot' }));
-                      });
-                  }}
-                  className="flex-1 py-2 rounded-xl bg-red-500/20 border border-red-500/30 text-red-400 font-medium hover:bg-red-500/30 transition cursor-pointer"
-                >
-                  {t('chat.block', { defaultValue: 'Block' })}
-                </button>
-                    <button
-                      type="button"
-                      onClick={() => setIsBlockBotConfirm(false)}
-                      className="flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
-                    >
-                  {t('common.cancel')}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      <ChatBlockBotConfirmModal
+        isOpen={isBlockBotConfirm}
+        botId={botId}
+        getBotSession={getBotSession}
+        onClose={() => setIsBlockBotConfirm(false)}
+        onBlocked={() => {
+          setBotBlocked(true);
+          setBotTyping(false);
+        }}
+        showToast={showToast}
+      />
 
-      {incomingCall && (
-        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/70 backdrop-blur-sm p-6">
-          <div
-            ref={incomingCallDialogRef}
-            role="alertdialog"
-            aria-modal="true"
-            aria-labelledby="chat-incoming-call-title"
-            tabIndex={-1}
-            className="w-full max-w-sm rounded-3xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] p-6 text-center shadow-2xl"
-          >
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[var(--nova-accent-color,#881337)]/15 text-[var(--nova-accent-color,#881337)]">
-              {incomingCall.mode === 'video' ? <Video className="h-7 w-7" /> : <Phone className="h-7 w-7" />}
-            </div>
-            <p className="text-xs uppercase tracking-widest text-[var(--nova-text-muted)]">
-              {t('videoCall.incomingCall')}
-            </p>
-            <h3 id="chat-incoming-call-title" className="mt-1 text-lg font-semibold text-[var(--nova-text-primary)]">{profile.name}</h3>
-            <p className="mt-1 text-xs text-[var(--nova-text-muted)]">
-              {incomingCall.mode === 'video' ? 'Video call' : 'Voice call'}
-            </p>
-            <div className="mt-6 flex gap-3">
-              <button
-                type="button"
-                onClick={handleDeclineIncomingGroupCall}
-                className="flex-1 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] py-2.5 text-sm font-medium text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)]"
-              >
-                {t('videoCall.decline')}
-              </button>
-              <button
-                type="button"
-                onClick={handleAcceptIncomingCall}
-                className="flex-1 rounded-xl bg-emerald-500 py-2.5 text-sm font-semibold text-[var(--nova-on-accent)] transition hover:bg-emerald-400"
-              >
-                {t('videoCall.accept')}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ChatIncomingCallDialog
+        incomingCall={incomingCall}
+        profileName={profile.name}
+        onAccept={handleAcceptIncomingCall}
+        onDecline={handleDeclineIncomingGroupCall}
+      />
 
       {/* FULL-SCREEN MEDIA CALL OVERLAY */}
       <VideoCallOverlay
@@ -6177,81 +6038,17 @@ const longPressTimerRef = useRef<number | null>(null);
       />
 
       {/* FORWARD RECIPIENT MODAL */}
-      {isForwardModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={() => setIsForwardModalOpen(false)}>
-          <div
-            ref={forwardDialogRef}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="chat-forward-title"
-            tabIndex={-1}
-            className="w-full max-w-sm mx-4 bg-[var(--nova-surface)]/98 border border-[var(--nova-border-color)] rounded-3xl shadow-2xl shadow-black/80 overflow-hidden animate-in zoom-in-95 fade-in duration-200"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="p-4 border-b border-[var(--nova-border-subtle)] flex items-center justify-between">
-              <h3 id="chat-forward-title" className="font-bold text-lg text-[var(--nova-text-primary)]">Forward to</h3>
-              <button
-                onClick={() => setIsForwardModalOpen(false)}
-                className="p-1.5 rounded-full text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
-                aria-label="Close forward dialog"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="max-h-[300px] overflow-y-auto">
-              {chatRepository.listChats().filter((c) => c.id !== chatId && c.type !== 'channel').map((chat) => (
-                <button
-                  key={chat.id}
-                  onClick={() => handleForwardToChat(chat.id)}
-                  className="w-full flex items-center gap-3 p-3 hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
-                >
-                  <LazyMedia
-                    src={chat.avatar}
-                    alt=""
-                    className="w-10 h-10 rounded-full object-cover ring-1 ring-[var(--nova-border-subtle)]"
-                  />
-                  <div className="text-left min-w-0 flex-1">
-                    <p className="text-sm font-semibold text-[var(--nova-text-primary)] truncate">{chat.name}</p>
-                    <p className="text-[12px] text-[var(--nova-text-muted)]">
-                      {chat.type === 'group' ? 'Group' : 'Direct'}
-                    </p>
-                  </div>
-                  <Forward className="w-4 h-4 text-[var(--nova-accent-color,#881337)] shrink-0" />
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-      {activeThreadRootId && (
-        <div
-          ref={threadRef}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Thread"
-          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-6 animate-in fade-in"
-        >
-          <div className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-3xl p-5 max-w-md w-full shadow-2xl space-y-3 max-h-[70vh] max-h-[calc(100dvh-3rem)] min-h-0 overflow-y-auto overscroll-contain">
-            <div className="flex items-center justify-between">
-              <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">Thread</h3>
-              <button
-                onClick={() => setActiveThreadRootId(null)}
-                className="h-11 w-11 shrink-0 rounded-full flex items-center justify-center text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
-                aria-label="Close thread"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="space-y-2">
-              {getThreadMessages(messages, activeThreadRootId).map((m) => (
-                  <div key={m.id} className="px-3 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-xs text-[var(--nova-text-primary)]">
-                    {m.text || (m.deleted ? t('chat.messageDeleted') : '…')}
-                  </div>
-                ))}
-            </div>
-          </div>
-        </div>
-      )}
+      <ChatForwardRecipientModal
+        isOpen={isForwardModalOpen}
+        chatId={chatId}
+        onClose={() => setIsForwardModalOpen(false)}
+        onForwardToChat={handleForwardToChat}
+      />
+      <ChatThreadDialog
+        activeThreadRootId={activeThreadRootId}
+        messages={messages}
+        onClose={() => setActiveThreadRootId(null)}
+      />
       {isMoreMenuOpen &&
         createPortal(
           <>

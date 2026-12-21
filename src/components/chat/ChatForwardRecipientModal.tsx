@@ -1,0 +1,70 @@
+import React from 'react';
+import { Forward, X } from 'lucide-react';
+import { useFocusTrap } from '../../lib/ui/useFocusTrap';
+import { chatRepository } from '../../lib/chats/chatRepository';
+import { LazyMedia } from '../LazyMedia';
+
+interface ChatForwardRecipientModalProps {
+  isOpen: boolean;
+  chatId: string;
+  onClose: () => void;
+  onForwardToChat: (targetChatId: string) => void;
+}
+
+export const ChatForwardRecipientModal: React.FC<ChatForwardRecipientModalProps> = ({
+  isOpen,
+  chatId,
+  onClose,
+  onForwardToChat,
+}) => {
+  const dialogRef = useFocusTrap<HTMLDivElement>(isOpen, onClose);
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="chat-forward-title"
+        tabIndex={-1}
+        className="w-full max-w-sm mx-4 bg-[var(--nova-surface)]/98 border border-[var(--nova-border-color)] rounded-3xl shadow-2xl shadow-black/80 overflow-hidden animate-in zoom-in-95 fade-in duration-200"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="p-4 border-b border-[var(--nova-border-subtle)] flex items-center justify-between">
+          <h3 id="chat-forward-title" className="font-bold text-lg text-[var(--nova-text-primary)]">Forward to</h3>
+          <button
+            onClick={onClose}
+            className="p-1.5 rounded-full text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
+            aria-label="Close forward dialog"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+        <div className="max-h-[300px] overflow-y-auto">
+          {chatRepository.listChats().filter((c) => c.id !== chatId && c.type !== 'channel').map((chat) => (
+            <button
+              key={chat.id}
+              onClick={() => onForwardToChat(chat.id)}
+              className="w-full flex items-center gap-3 p-3 hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
+            >
+              <LazyMedia
+                src={chat.avatar}
+                alt=""
+                className="w-10 h-10 rounded-full object-cover ring-1 ring-[var(--nova-border-subtle)]"
+              />
+              <div className="text-left min-w-0 flex-1">
+                <p className="text-sm font-semibold text-[var(--nova-text-primary)] truncate">{chat.name}</p>
+                <p className="text-[12px] text-[var(--nova-text-muted)]">
+                  {chat.type === 'group' ? 'Group' : 'Direct'}
+                </p>
+              </div>
+              <Forward className="w-4 h-4 text-[var(--nova-accent-color,#881337)] shrink-0" />
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
