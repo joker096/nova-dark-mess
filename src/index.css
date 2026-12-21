@@ -2888,9 +2888,9 @@ html[data-theme='dark'] .nova-chat-header [data-testid="chat-header-name"] {
   filter: none;
 }
 
-/* Amber ring around avatars, as in the kit. */
+/* Avatar rings follow the selected accent across themes and presets. */
 .nova-avatar-ring {
-  outline: 2px solid #f4a135;
+  outline: 2px solid var(--nova-accent-color);
   outline-offset: 2px;
   border-radius: 9999px;
 }
@@ -2982,10 +2982,10 @@ html[data-theme='dark'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([d
   background: #4d4d4d !important;
 }
 
-/* Round chat-row avatars with an amber ring. */
+/* Round chat-row avatars with the active theme accent. */
 html[data-theme='dark'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]) > div:first-child > div {
   border-radius: 9999px !important;
-  outline: 2px solid #f4a135;
+  outline: 2px solid var(--nova-accent-color);
   outline-offset: 2px;
   border: 0 !important;
   box-shadow: none !important;
