@@ -1125,7 +1125,9 @@
     "thread": "Thread",
     "threadMessages": "Thread messages",
     "typing": "is typing...",
-    "you": "You"
+    "you": "You",
+    "groupChat": "محادثة جماعية",
+    "directChat": "محادثة مباشرة"
   },
   "analytics": {
     "title": "لوحة التحليلات",
