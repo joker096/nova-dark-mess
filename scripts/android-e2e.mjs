@@ -2014,8 +2014,17 @@ async function main() {
       'Settings dialog dismissal with Escape',
       10000,
     );
-    // Settings is opened from Profile; closing it returns to the same Profile
-    // screen, whose Back action returns to the Chats list.
+    // A Dynamic Type reload can re-enter the persisted PIN gate and restore
+    // the app to Chats after unlock. Re-establish the Profile destination before
+    // asserting its Back action instead of assuming the pre-reload screen survived.
+    const profileStillVisible = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      visibleTestIdExpression('profile-header'),
+    );
+    if (!profileStillVisible) {
+      await clickTestId('primary-nav-profile');
+      await waitForVisibleTestId('profile-header', 'Profile screen after Settings scale reload and PIN unlock', 15000);
+    }
     await clickTestId('profile-back-button');
     await waitForVisibleTestId('chats-screen', 'Chats screen after returning from Settings', 10000);
     log('four primary navigation destinations and the Profile > Settings / folder-row actions open and close correctly');
