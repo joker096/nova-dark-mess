@@ -396,3 +396,10 @@ describe('Velvet Monolith geometry and density', () => {
   });
 
 });
+
+
+describe('Velvet Monolith legacy foreground compatibility', () => {
+  it('maps the former amber foreground token to the active accent foreground', () => {
+    expect(css).toContain('--nova-on-amber: var(--nova-text-on-accent);');
+  });
+});

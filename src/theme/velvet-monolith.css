@@ -595,3 +595,11 @@ html[data-theme="light"] .vow-modal-backdrop [role="dialog"] {
 html[data-theme] .vow-read-receipt--read {
   color: var(--nova-status-online);
 }
+/* Compatibility alias for components extracted from the legacy UI kit.
+   In the active Obsidian-Crimson palette, filled accent surfaces use the
+   canonical high-contrast foreground rather than the former amber ink. */
+:root,
+html[data-theme="dark"],
+html[data-theme="light"] {
+  --nova-on-amber: var(--nova-text-on-accent);
+}

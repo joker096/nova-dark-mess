@@ -1761,7 +1761,7 @@ html[data-theme='light'] .nova-chat-list-row {
   overflow-wrap: anywhere;
   word-break: break-word;
 }
-.nova-message-bubble-out :where(p, span, strong, em, code, a) {
+.nova-message-bubble-out :where(p, span, strong, em, code, a):not(.nova-link-preview *) {
   color: var(--bubble-out-text, #ffffff);
 }
 .nova-message-bubble-in :where(p, span, strong, em, code, a) {
@@ -2780,7 +2780,7 @@ html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-search-bar-co
 }
 
 html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] input::placeholder {
-  color: #b5b5b5;
+  color: #d0d0d0;
 }
 
 html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] > div {
@@ -2793,7 +2793,7 @@ html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-search-bar-c
 
 html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] > div > span:first-child {
   background: transparent !important;
-  color: #8a8a8a !important;
+  color: #707070 !important;
   width: 28px;
   height: 28px;
 }
@@ -2915,8 +2915,8 @@ html[data-theme='dark'] .nova-chat-header [data-testid="chat-header-name"] {
   filter: none !important;
 }
 
-.nova-primary-nav button:not([aria-current="page"]) {
-  color: #8a8a8a !important;
+ .nova-primary-nav button:not([aria-current="page"]) {
+  color: var(--text-tertiary) !important;
 }
 
 html[data-theme='light'] .nova-primary-nav {
@@ -3226,14 +3226,14 @@ html[data-theme='light'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([
 html[data-theme='dark'] .nova-message-bubble-out .nova-link-preview {
   --nova-text-primary: #e6e6e6;
   --nova-text-secondary: #b5b5b5;
-  --nova-text-muted: #9a9a9a;
+  --nova-text-muted: #b0b0b0;
   --nova-border: #5a5a5a;
   --nova-surface-raised: #3a3a3a;
 }
 html[data-theme='light'] .nova-message-bubble-out .nova-link-preview {
   --nova-text-primary: #2b2b2b;
   --nova-text-secondary: #5c5c5c;
-  --nova-text-muted: #8a8a8a;
+  --nova-text-muted: #707070;
   --nova-border: #d9d9d9;
   --nova-surface-raised: #f5f5f5;
 }
@@ -3457,8 +3457,8 @@ html[data-theme='light'] .nova-search-pill {
   color: #e6e6e6 !important;
 }
 html[data-theme='light'] .nova-search-pill input { color: var(--nova-text-primary) !important; }
-.nova-search-pill input::placeholder { color: #b5b5b5 !important; opacity: 1 !important; }
-html[data-theme='light'] .nova-search-pill input::placeholder { color: #8a8a8a !important; }
+.nova-search-pill input::placeholder { color: #d0d0d0 !important; opacity: 1 !important; }
+html[data-theme='light'] .nova-search-pill input::placeholder { color: #707070 !important; }
 
 /* Profile tabs fit on a 390px phone without a cut-off tab. */
 [data-testid="profile-tabs"] button {
@@ -3688,4 +3688,13 @@ body [data-testid='onboarding-wizard'] :where(input, textarea):focus {
 }
 .nova-search-pill input::placeholder {
   color: var(--nova-text-muted) !important;
+}
+
+/* Decorative initials and unread counters are exposed visually without
+   contaminating the accessible names of their parent controls. */
+.avatar-initials::before {
+  content: attr(data-initials);
+}
+.badge-count::after {
+  content: attr(data-count);
 }
