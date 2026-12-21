@@ -268,6 +268,11 @@ function processDiagnostics() {
     .filter((line) => /topResumedActivity|mResumedActivity|mFocusedActivity|Hist #0|ResumedActivity/i.test(line))
     .slice(0, 20);
   const exits = adbQuiet(['shell', 'dumpsys', 'activity', 'exit-info', PACKAGE]);
+  const windowDump = adbQuiet(['shell', 'dumpsys', 'window', 'windows']).split(/\r?\n/);
+  const appWindowIndex = windowDump.findIndex((line) => line.includes(PACKAGE) && /Window\{|mAttrs=/.test(line));
+  const appWindow = appWindowIndex >= 0
+    ? windowDump.slice(Math.max(0, appWindowIndex - 3), Math.min(windowDump.length, appWindowIndex + 12))
+    : windowDump.filter((line) => /mCurrentFocus|mFocusedApp|softInputMode|mAttrs=/.test(line)).slice(0, 20);
   const recentLog = adbQuiet(['logcat', '-d', '-t', '500'])
     .split(/\r?\n/)
     .filter((line) => /ActivityManager|ActivityTaskManager|AndroidRuntime|FATAL EXCEPTION|ANR in|Process .* (died|has died)|Killing .*com\\.messanger/i.test(line))
