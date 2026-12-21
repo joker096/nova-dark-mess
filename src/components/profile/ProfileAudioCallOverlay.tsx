@@ -52,7 +52,7 @@ export const ProfileAudioCallOverlay: React.FC<ProfileAudioCallOverlayProps> = (
       <div className="nova-call-scrim pointer-events-none absolute inset-0" />
 
       <div className="relative z-10 mt-6 flex flex-col items-center gap-3">
-        <div className="h-36 w-36 overflow-hidden rounded-full border-2 border-[var(--nova-accent-color)]/70 shadow-2xl">
+        <div className="h-36 w-36 overflow-hidden rounded-full border-2 border-[#f4a135] shadow-2xl">
           {avatar ? (
             <LazyMedia src={avatar} alt="" className="h-full w-full rounded-full object-cover" eager />
           ) : (

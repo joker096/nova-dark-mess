@@ -711,7 +711,7 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
               data-testid="profile-open-settings"
             >
               <div className="w-12 h-12 rounded-full bg-[var(--bg-surface)] group-hover:bg-[var(--bg-hover)] border border-[var(--border)] flex items-center justify-center transition duration-200 active:scale-95">
-                <MoreHorizontal className="w-5 h-5 text-[var(--text-primary)]" />
+                <Settings className="w-5 h-5 text-[var(--text-primary)]" />
               </div>
               <span className="text-xs font-medium text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition">
                 {isOwnProfile ? t('settings.title') : t('common.more')}
@@ -726,7 +726,7 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
   const renderMediaTab = () => (
     <div className="space-y-4">
       {/* Sub-filters */}
-      <div className="flex items-center justify-between pb-1">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
         <div className="flex items-center gap-1.5 bg-[var(--bg-surface)] p-1 rounded-xl border border-[var(--border)]">
           <button
             onClick={() => setMediaFilter('all')}
@@ -1123,42 +1123,50 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
 
           {/* Tab Bar */}
           <div className="mt-4 sticky top-[56px] z-10 bg-[var(--bg-app)]/80 backdrop-blur-[10px] border-b border-[var(--border)]">
-            <ScrollableRow ref={profileTabsRef} wheelScroll={true} gap="1" className="px-4 py-2" data-testid="profile-tabs">
+            <ScrollableRow ref={profileTabsRef} wheelScroll={true} gap="1" className="px-3 py-2" data-testid="profile-tabs">
               <NovaSelectableButton
                 selected={activeTab === 'media'}
                 onClick={() => { setActiveTab('media'); triggerHaptic('selection'); }}
               >
                 {t('common.media')}
-                <span className={`text-[11px] px-1.5 py-0.2 rounded-full ${activeTab === 'media' ? 'bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)]' : 'text-[var(--text-tertiary)]'}`}>
-                  {allMediaItems.length}
-                </span>
+                {allMediaItems.length > 0 && (
+                  <span className={`text-[11px] px-1.5 py-0.2 rounded-full ${activeTab === 'media' ? 'bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)]' : 'text-[var(--text-tertiary)]'}`}>
+                    {allMediaItems.length}
+                  </span>
+                )}
               </NovaSelectableButton>
               <NovaSelectableButton
                 selected={activeTab === 'files'}
                 onClick={() => { setActiveTab('files'); triggerHaptic('selection'); }}
               >
                 {t('common.files')}
-                <span className={`text-[11px] px-1.5 py-0.2 rounded-full ${activeTab === 'files' ? 'bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)]' : 'text-[var(--text-tertiary)]'}`}>
-                  {extractedFiles.length}
-                </span>
+                {extractedFiles.length > 0 && (
+                  <span className={`text-[11px] px-1.5 py-0.2 rounded-full ${activeTab === 'files' ? 'bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)]' : 'text-[var(--text-tertiary)]'}`}>
+                    {extractedFiles.length}
+                  </span>
+                )}
               </NovaSelectableButton>
               <NovaSelectableButton
                 selected={activeTab === 'links'}
                 onClick={() => { setActiveTab('links'); triggerHaptic('selection'); }}
               >
                 {t('common.links')}
-                <span className={`text-[11px] px-1.5 py-0.2 rounded-full ${activeTab === 'links' ? 'bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)]' : 'text-[var(--text-tertiary)]'}`}>
-                  {extractedLinks.length}
-                </span>
+                {extractedLinks.length > 0 && (
+                  <span className={`text-[11px] px-1.5 py-0.2 rounded-full ${activeTab === 'links' ? 'bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)]' : 'text-[var(--text-tertiary)]'}`}>
+                    {extractedLinks.length}
+                  </span>
+                )}
               </NovaSelectableButton>
               <NovaSelectableButton
                 selected={activeTab === 'voice'}
                 onClick={() => { setActiveTab('voice'); triggerHaptic('selection'); }}
               >
                 {t('common.voice')}
-                <span className={`text-[11px] px-1.5 py-0.2 rounded-full ${activeTab === 'voice' ? 'bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)]' : 'text-[var(--text-tertiary)]'}`}>
-                  {extractedVoice.length}
-                </span>
+                {extractedVoice.length > 0 && (
+                  <span className={`text-[11px] px-1.5 py-0.2 rounded-full ${activeTab === 'voice' ? 'bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)]' : 'text-[var(--text-tertiary)]'}`}>
+                    {extractedVoice.length}
+                  </span>
+                )}
               </NovaSelectableButton>
               <NovaSelectableButton
                 selected={activeTab === 'settings'}

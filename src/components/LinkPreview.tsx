@@ -112,13 +112,13 @@ export function LinkPreview({ url, onClose }: LinkPreviewProps) {
 
   if (loading) {
     return (
-      <div className="w-full max-w-xs mx-auto my-2 rounded-xl border border-[var(--fixed-white-10)] bg-[#181922] overflow-hidden animate-pulse">
-        <div className="aspect-video w-full bg-[var(--fixed-white-5)]" />
+      <div className="nova-link-preview w-full max-w-xs mx-auto my-2 rounded-xl border border-[var(--nova-border)] bg-[var(--nova-surface-raised)] overflow-hidden animate-pulse">
+        <div className="aspect-video w-full bg-[var(--nova-overlay-weak)]" />
         <div className="p-3 space-y-2">
-          <div className="h-3 w-1/3 bg-[var(--fixed-white-5)] rounded" />
-          <div className="h-4 w-3/4 bg-[var(--fixed-white-5)] rounded" />
-          <div className="h-3 w-full bg-[var(--fixed-white-5)] rounded" />
-          <div className="h-3 w-1/2 bg-[var(--fixed-white-5)] rounded" />
+          <div className="h-3 w-1/3 bg-[var(--nova-overlay-weak)] rounded" />
+          <div className="h-4 w-3/4 bg-[var(--nova-overlay-weak)] rounded" />
+          <div className="h-3 w-full bg-[var(--nova-overlay-weak)] rounded" />
+          <div className="h-3 w-1/2 bg-[var(--nova-overlay-weak)] rounded" />
         </div>
       </div>
     );
@@ -131,7 +131,7 @@ export function LinkPreview({ url, onClose }: LinkPreviewProps) {
   const { title, description, image, siteName, favicon } = data;
 
   return (
-    <div className="relative group w-full max-w-xs mx-auto my-2 rounded-xl border border-[var(--fixed-white-10)] bg-[#181922] overflow-hidden shadow-lg hover:shadow-xl transition-shadow">
+    <div className="nova-link-preview relative group w-full max-w-xs mx-auto my-2 rounded-xl border border-[var(--nova-border)] bg-[var(--nova-surface-raised)] overflow-hidden transition-shadow">
       {onClose && (
         <button
           type="button"
@@ -155,16 +155,16 @@ export function LinkPreview({ url, onClose }: LinkPreviewProps) {
       )}
 
       <div className="p-3">
-        <div className="flex items-center gap-2 text-[11px] text-[var(--fixed-white-50)] mb-1.5">
+        <div className="flex items-center gap-2 text-[11px] text-[var(--nova-text-muted)] mb-1.5">
           <img src={favicon} alt="" className="w-3 h-3 rounded" onError={(e) => { e.currentTarget.src = `https://www.google.com/s2/favicons?domain=${siteName}&sz=32`; }} />
           <span className="font-medium truncate">{siteName}</span>
           <ExternalLink className="h-3 w-3 flex-shrink-0" />
         </div>
-        <h4 className="font-semibold text-[var(--fixed-white-100)] text-[13px] line-clamp-2 mb-1">{title}</h4>
+        <h4 className="font-semibold text-[var(--nova-text-primary)] text-[13px] line-clamp-2 mb-1">{title}</h4>
         {description && (
-          <p className="text-[var(--fixed-white-70)] text-[12px] line-clamp-3">{description}</p>
+          <p className="text-[var(--nova-text-secondary)] text-[12px] line-clamp-3">{description}</p>
         )}
-        <div className="mt-2 text-[10px] text-[var(--fixed-white-40)] font-mono truncate">{url}</div>
+        <div className="mt-2 text-[10px] text-[var(--nova-text-muted)] font-mono truncate">{url}</div>
       </div>
     </div>
   );

@@ -92,7 +92,7 @@ describe('UI visual snapshot - NovaAvatar', () => {
 
   it('matches initials avatar visual snapshot', () => {
     const { container } = renderWithLanguage(<NovaAvatar name="Katie Rogers" size="xl" />);
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<div data-testid="avatar-wrapper" class="relative inline-flex shrink-0 " style="width: 120px; height: 120px;"><div class="w-full h-full rounded-full flex items-center justify-center font-semibold select-none" style="background-color: var(--c-name-3); color: var(--c-on-primary); font-size: 48px;">KR</div></div>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<div data-testid="avatar-wrapper" class="nova-avatar-ring relative inline-flex shrink-0 " style="width: 120px; height: 120px;"><div class="w-full h-full rounded-full flex items-center justify-center font-semibold select-none" style="background-color: var(--c-name-3); color: var(--c-on-primary); font-size: 48px;">KR</div></div>"`);
     expect(screen.getByText('KR')).toBeInTheDocument();
     const avatar = screen.getByTestId('avatar-wrapper');
     expect(avatar).toHaveStyle({ width: '120px', height: '120px' });
@@ -102,7 +102,7 @@ describe('UI visual snapshot - NovaAvatar', () => {
     const { container } = renderWithLanguage(
       <NovaAvatar src="https://example.com/a.jpg" name="Katie" size="sm" status="online" showStatus />,
     );
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<div data-testid="avatar-wrapper" class="relative inline-flex shrink-0 " style="width: 36px; height: 36px;"><div class="w-full h-full rounded-full object-cover" role="img" aria-label="Katie"></div><span class="absolute bottom-0 right-0 rounded-full border-2 border-[var(--bg-surface)] flex items-center justify-center" style="width: 10px; height: 10px; background-color: var(--online);" aria-label="Status: online"></span></div>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<div data-testid="avatar-wrapper" class="nova-avatar-ring relative inline-flex shrink-0 " style="width: 36px; height: 36px;"><div class="w-full h-full rounded-full object-cover" role="img" aria-label="Katie"></div><span class="absolute bottom-0 right-0 rounded-full border-2 border-[var(--bg-surface)] flex items-center justify-center" style="width: 10px; height: 10px; background-color: var(--online);" aria-label="Status: online"></span></div>"`);
     expect(screen.getByRole('img', { name: 'Katie' })).toBeInTheDocument();
     expect(screen.getByLabelText('Status: online').className).toContain('border-[var(--bg-surface)]');
   });

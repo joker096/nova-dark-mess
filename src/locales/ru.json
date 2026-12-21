@@ -88,7 +88,28 @@
     "enable": "Включить",
     "notInstalled": "Бот не установлен. Пожалуйста, установите его сначала.",
     "blocked": "Заблокирован",
-    "unblock": "Разблокировать"
+    "unblock": "Разблокировать",
+    "availableTitle": "Доступные боты",
+    "builtin": "Встроенный",
+    "callbackAction": "Отправит: {{action}}",
+    "chooseFile": "Выбрать файл манифеста",
+    "commands": "Команды бота",
+    "continueInstall": "Продолжить установку",
+    "createLocal": "Создать локального бота",
+    "creating": "Создание…",
+    "description": "Описание",
+    "devRegistryDesc": "Создайте локального бота L1. Пара ключей создаётся в вашем хранилище и не покидает это устройство.",
+    "devRegistryTitle": "Реестр разработчика",
+    "disabled": "Отключён",
+    "installFile": "Установить из файла",
+    "installFileDesc": "Выберите JSON-файл манифеста бота для установки.",
+    "installFileTitle": "Установка из файла",
+    "name": "Имя",
+    "openChat": "Открыть чат",
+    "openChatHint": "Откройте чат с ботом здесь. Отправьте /start или нажмите значок бота в поле ввода, чтобы увидеть его команды.",
+    "openFailed": "Не удалось открыть реестр ботов",
+    "savePermissions": "Сохранить разрешения",
+    "username": "Имя пользователя"
   },
   "moderation": {
     "title": "Модерация и апелляции",
@@ -169,7 +190,8 @@
     "howStep2": "Модератор просматривает; приоритет отдается неотложным делам.",
     "howStep3": "Вы можете один раз обжаловать санкцию в приложении без использования электронной почты.",
     "noIdentityNote": "Mess&Anger никогда не запрашивает телефон, адрес электронной почты или идентификатор для модерации. Санкции применяются к псевдонимному ключу, а не к юридическому лицу.",
-    "footer": "Чаты со сквозным шифрованием никогда не сканируются."
+    "footer": "Чаты со сквозным шифрованием никогда не сканируются.",
+    "appealClosedBody": "Апелляция закрыта. Решение окончательное."
   },
   "ads": {
     "label": "Объявление",
@@ -242,8 +264,31 @@
     "backupReminder": "Вы ещё не сохранили резервную копию. Без неё чаты, хранящиеся на этом устройстве, не восстановить при потере телефона.",
     "backupNow": "Создать копию",
     "nameBody": "Это имя видят ваши контакты. Его можно изменить позже в профиле.",
+    "avatarBody": "Добавьте фото — его увидят ваши контакты. Этот шаг можно пропустить.",
     "novaId": "Nova ID",
-    "novaIdDesc": "Поделитесь этим ID, чтобы контакт смог вас найти. Никому не показывайте фразу восстановления."
+    "novaIdDesc": "Поделитесь этим ID, чтобы контакт смог вас найти. Никому не показывайте фразу восстановления.",
+    "addContactBody": "Найдите контакт по Nova ID или добавьте его вручную.",
+    "addContactManual": "Добавить контакт вручную",
+    "addContactTitle": "Добавьте первый контакт",
+    "contactAdded": "Контакт добавлен",
+    "contactId": "Nova ID",
+    "contactName": "Имя контакта",
+    "inviteLink": "Ссылка-приглашение",
+    "linkCopied": "Ссылка скопирована",
+    "qrDesc": "Отсканируйте QR-код, чтобы добавить меня",
+    "scanQr": "Сканировать QR-код",
+    "scanQrDesc": "Добавить контакт по QR-коду",
+    "searchById": "Найти по Nova ID",
+    "searchByIdDesc": "Найти пользователя по его ID",
+    "shareBody": "Покажите QR-код или отправьте ссылку, чтобы с вами могли связаться.",
+    "shareMyId": "Поделиться своим ID",
+    "shareMyIdDesc": "Скопировать ID и отправить",
+    "shareText": "Добавьте меня в Mess&Anger: {{name}}",
+    "shareTitle": "Поделитесь профилем",
+    "shareViaEmail": "По почте",
+    "skipForNow": "Пропустить пока",
+    "useInviteLink": "Использовать ссылку-приглашение",
+    "useInviteLinkDesc": "Вставить ссылку или код приглашения"
   },
   "legal": {
     "lastUpdated": "Обновлено",
@@ -376,7 +421,8 @@
     "votesCount_one": "{{count}} голос",
     "votesCount_few": "{{count}} голоса",
     "votesCount_many": "{{count}} голосов",
-    "votesCount_other": "{{count}} голоса"
+    "votesCount_other": "{{count}} голоса",
+    "votesCount": "Голосов: {{count}}"
   },
   "location": {
     "shareTitle": "Поделиться местоположением",
@@ -545,7 +591,19 @@
     "adminRole": "Administrator",
     "demote": "Demote",
     "addAdmin": "Add",
-    "addAdminPlaceholder": "User ID or @username"
+    "addAdminPlaceholder": "User ID or @username",
+    "adminAdded": "Назначен администратором",
+    "adminDemoted": "Снят с должности администратора",
+    "mediaViewer": "Просмотр медиа канала",
+    "notificationsDisabled": "Уведомления канала выключены",
+    "notificationsEnabled": "Уведомления канала включены",
+    "post": "Публикация",
+    "postPinned": "Публикация закреплена",
+    "postUnpinned": "Публикация откреплена",
+    "postsCount": "Публикаций: {{count}}",
+    "replyPreviewTitle": "Ответ на публикацию",
+    "replyingTo": "Ответ",
+    "subscribersCompact": "{{value}} подписчиков"
   },
   "schedule": {
     "title": "Время публикации",
@@ -675,7 +733,8 @@
     "mutedUntil": "Заглушено до {{time}}",
     "notificationLevel": "Уровень: {{level}}",
     "noCustomFolders": "Пользовательских папок нет",
-    "createFolderFirst": "Создайте папку, чтобы настроить её уведомления"
+    "createFolderFirst": "Создайте папку, чтобы настроить её уведомления",
+    "mute24h": "Без звука на 24 часа"
   },
   "errors": {
     "networkError": "Ошибка сети. Проверьте подключение.",
@@ -743,7 +802,8 @@
     "addParticipant": "Добавить участника",
     "screenShare": "Демонстрация экрана",
     "record": "Запись",
-    "stopRecording": "Остановить запись"
+    "stopRecording": "Остановить запись",
+    "activeCall": "Звонок с {{name}}"
   },
   "wallpaper": {
     "title": "Обои чата",
@@ -890,7 +950,7 @@
     },
     "chatColors": "Цвета сообщений",
     "chatColorsDesc": "Выберите цвет исходящих сообщений (премиум)",
-    "chatColorDefault": "Бордовый (по умолчанию)",
+    "chatColorDefault": "Янтарный (по умолчанию)",
     "chatColorSapphire": "Сапфир",
     "chatColorAmethyst": "Аметист",
     "chatColorEmerald": "Изумруд",
@@ -955,7 +1015,31 @@
     "turnServerInvalid": "Invalid TURN server URL format",
     "privacyCenter": "Открыть центр приватности",
     "privacyCenterDesc": "Блокировка, биометрия, видимость, шифрованные копии и локальные данные",
-    "searchPlaceholder": "Поиск в настройках..."
+    "searchPlaceholder": "Поиск в настройках...",
+    "bots": "Боты",
+    "calls": "Звонки",
+    "channels": "Каналы",
+    "defaultNotifications": "Уведомления по умолчанию",
+    "groupsAndChannels": "Группы и каналы",
+    "mutedContacts": "Отключённые уведомления",
+    "noBlockedUsers": "Заблокированных пользователей нет",
+    "notificationSettings": "Уведомления",
+    "notificationSettingsDesc": "Выберите, где показывать уведомления по умолчанию.",
+    "phoneNumber": "Номер телефона",
+    "pinResetCalculating": "Подсчёт времени…",
+    "pinResetDescription": "Восстановите доступ к PIN с помощью кода восстановления.",
+    "pinResetFailed": "Не удалось сбросить PIN",
+    "pinResetNotAllowed": "Сброс PIN пока недоступен",
+    "pinResetNow": "Сбросить PIN",
+    "pinResetRequest": "Запросить сброс PIN",
+    "pinResetRequested": "Запрос принят. Подождите немного.",
+    "priorityContacts": "Приоритетные контакты",
+    "privateChats": "Личные чаты",
+    "searchEmpty": "Ничего не найдено",
+    "socialPrivacy": "Социальная приватность",
+    "socialPrivacyDesc": "Кто видит ваш профиль, статус и последнее посещение.",
+    "unblock": "Разблокировать",
+    "unblockedUser": "Пользователь {{name}} разблокирован"
   },
   "profile": {
     "title": "Профиль",
@@ -967,6 +1051,7 @@
     "email": "Электронная почта",
     "status": "Статус",
     "avatar": "Аватар",
+    "addPhoto": "Добавить фото",
     "changeAvatar": "Сменить аватар",
     "removeAvatar": "Удалить аватар",
     "notifications": "Уведомления",
@@ -1030,7 +1115,25 @@
     "photosTitle": "Фото",
     "saveProfile": "Сохранить",
     "profileSaved": "Профиль обновлён",
-    "nicknameReadOnly": "Никнейм служит вашим именем для входа"
+    "nicknameReadOnly": "Никнейм служит вашим именем для входа",
+    "avatarChooseImage": "Выберите файл изображения.",
+    "avatarProcessing": "Подготовка фото…",
+    "avatarSaveFailed": "Не удалось сохранить фото.",
+    "enterLinkCode": "Введите код привязки",
+    "joinExisting": "Присоединиться к аккаунту",
+    "mediaViewer": "Просмотр медиа профиля",
+    "myQR": "Мой QR-код",
+    "noFiles": "Файлов пока нет",
+    "noLinks": "Ссылок пока нет",
+    "noSharedFiles": "Пока нет общих файлов",
+    "noSharedLinks": "Пока нет общих ссылок",
+    "noSharedVoice": "Пока нет голосовых сообщений",
+    "noVoice": "Голосовых пока нет",
+    "safetyNumberDesc": "Сравните код безопасности с собеседником, чтобы убедиться, что шифрование не скомпрометировано.",
+    "safetyNumberVerify": "Коды должны совпадать у обоих.",
+    "saveFailed": "Не удалось сохранить изменения.",
+    "shareQRCode": "Покажите этот QR-код собеседнику.",
+    "viewAvatar": "Открыть фото профиля"
   },
   "stories": {
     "title": "Истории",
@@ -1240,7 +1343,24 @@
       "poll": "Опрос",
       "stickers": "Стикеры",
       "voice": "Голосовое сообщение"
-    }
+    },
+    "draft": "Черновик",
+    "file": "Файл",
+    "fileUnavailableOnDevice": "Файл недоступен на этом устройстве",
+    "location": "Геолокация",
+    "markRead": "Отметить прочитанным",
+    "markUnread": "Отметить непрочитанным",
+    "messageList": "Список сообщений",
+    "messages": "сообщений",
+    "noThreadMessages": "В ветке пока нет сообщений",
+    "noThreadMessagesDesc": "Ответьте на сообщение, чтобы начать ветку.",
+    "photo": "Фото",
+    "poll": "Опрос",
+    "sticker": "Стикер",
+    "thread": "Ветка",
+    "threadMessages": "Сообщения ветки",
+    "typing": "печатает...",
+    "you": "Вы"
   },
   "chats": {
     "joinRequestNotice": "{{who}} просит вступить",
@@ -1294,7 +1414,8 @@
     "folderEmptySubtitle": "Переместите сюда чат или начните новый разговор.",
     "manageFolderChats": "Управление чатами папки",
     "chatsTab": "Чаты",
-    "callsTab": "Звонки"
+    "callsTab": "Звонки",
+    "newAction": "Новое действие"
   },
   "channels": "Каналы",
   "common": {
@@ -1424,7 +1545,15 @@
     "pinResetNotAllowed": "Сброс PIN пока недоступен. Подождите 7 дней.",
     "pinResetFailed": "Сброс PIN не удался. Попробуйте снова.",
     "copyFailed": "Could not copy",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "busy": "Занят",
+    "clear": "Очистить",
+    "connect": "Подключить",
+    "endCall": "Завершить звонок",
+    "filter": "Фильтр",
+    "noResults": "Ничего не найдено",
+    "results": "результатов",
+    "saved": "Сохранено"
   },
   "meshMap": {
     "title": "Меш-карта",
@@ -1435,7 +1564,8 @@
     "hideSample": "Скрыть пример",
     "noPeers": "Пока нет узлов в сети. Открой чат с онлайн-собеседником или поделись геопозицией.",
     "locationPermissionDenied": "Mess&Anger не может получить доступ к геопозиции. Разрешите доступ к местоположению в настройках Android и попробуйте снова.",
-    "locationError": "Не удалось определить местоположение. Проверьте, что геолокация включена и Mess&Anger разрешён доступ, затем попробуйте снова."
+    "locationError": "Не удалось определить местоположение. Проверьте, что геолокация включена и Mess&Anger разрешён доступ, затем попробуйте снова.",
+    "subtitle": "Радар ближайших узлов релея"
   },
   "app": {
     "name": "Mess&Anger",
@@ -1596,9 +1726,43 @@
     "newCall": "Новый звонок",
     "pickContact": "Звонок",
     "searchPlaceholder": "Поиск контактов",
-    "startGroup": "Начать групповой звонок"
+    "startGroup": "Начать групповой звонок",
+    "empty": "Звонков пока нет"
   },
   "contacts": {
     "import": "Импорт контактов (.vcf)"
+  },
+  "actions": {
+    "archive": "Архивировать",
+    "unarchive": "Разархивировать",
+    "pin": "Закрепить чат",
+    "unpin": "Открепить чат"
+  },
+  "group": {
+    "addMember": "Добавить участника",
+    "admin": "Администратор",
+    "confirmDelete": "Удалить группу?",
+    "create": "Создать группу",
+    "dangerZone": "Опасная зона",
+    "deleteGroup": "Удалить группу",
+    "exportImport": "Экспорт и импорт",
+    "exportKey": "Экспортировать ключ",
+    "importKey": "Импортировать ключ",
+    "importPrompt": "Вставьте ключ группы",
+    "manage": "Управление",
+    "members": "Участники",
+    "name": "Название группы",
+    "p2pNote": "Группа работает напрямую, без сервера.",
+    "relayUrl": "Адрес релея",
+    "removeMember": "Удалить участника",
+    "rotateKey": "Сменить ключ",
+    "sendTestMessage": "Отправить тестовое сообщение",
+    "session": "Сессия",
+    "settings": "Настройки группы",
+    "you": "Вы"
+  },
+  "groupCall": {
+    "activeCall": "Групповой звонок",
+    "expandedParticipant": "Развёрнутое видео участника"
   }
 }

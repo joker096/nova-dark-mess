@@ -227,6 +227,7 @@ export const AudioWaveformPlayer: React.FC<AudioWaveformPlayerProps> = ({
 
   return (
     <div
+      style={{ minWidth: 210 }}
       className={`flex min-w-0 max-w-full items-center gap-2.5 select-none ${
         compact ? 'py-0.5' : 'py-1'
       }`}
@@ -236,15 +237,15 @@ export const AudioWaveformPlayer: React.FC<AudioWaveformPlayerProps> = ({
         onClick={togglePlay}
         className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition active:scale-90 cursor-pointer shadow-md ${
           isMe
-            ? 'bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color, ff5f2b)] text-[var(--fixed-white-100)] shadow-[var(--nova-accent-color)]/25'
-            : 'bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color, ff5f2b)] text-[var(--fixed-white-100)] shadow-black/40'
+            ? 'bg-[#1a1a1a] hover:bg-[#2b2b2b] text-[#f4a135]'
+            : 'bg-[var(--nova-accent-color)] hover:brightness-110 text-[#1a1a1a]'
         }`}
         aria-label={isPlaying ? 'Pause voice message' : 'Play voice message'}
       >
         {isPlaying ? (
-          <Pause className="w-4 h-4 fill-[var(--fixed-white-100)]" />
+          <Pause className="w-4 h-4 fill-current" />
         ) : (
-          <Play className="w-4 h-4 fill-[var(--fixed-white-100)] ml-0.5" />
+          <Play className="w-4 h-4 fill-current ml-0.5" />
         )}
       </button>
 
@@ -277,7 +278,10 @@ export const AudioWaveformPlayer: React.FC<AudioWaveformPlayerProps> = ({
                 <div
                   style={{
                     height: `${normalizedHeight}%`,
-                    backgroundColor: isPlayed ? accentColor : isMe ? 'rgba(255,255,255,0.22)' : 'var(--nova-surface-high)',  // nova-color-ok: canvas-like waveform bar colors
+                    backgroundColor: isMe
+                      ? (isPlayed ? '#1a1a1a' : 'rgba(26,26,26,0.32)')
+                      : (isPlayed ? accentColor : 'var(--nova-text-muted)'),  // nova-color-ok: canvas-like waveform bar colors
+                    opacity: isMe ? 1 : (isPlayed ? 1 : 0.55),
                   }}
                   className={`w-full rounded-full transition-colors duration-100 ${
                     isPlayed ? 'shadow-[0_0_6px_color-mix(in_srgb,var(--nova-accent-color,#881337)_40%,transparent)]' : ''

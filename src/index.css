@@ -2813,7 +2813,7 @@ html[data-theme='dark'] .nova-message-bubble-out {
   border-radius: 16px;
   border-end-end-radius: 4px;
   box-shadow: none;
-  color: #ffffff;
+  color: #1a1a1a;
 }
 
 html[data-theme='light'] .nova-message-bubble-in {
@@ -2830,7 +2830,7 @@ html[data-theme='light'] .nova-message-bubble-out {
   border-radius: 16px;
   border-end-end-radius: 4px;
   box-shadow: none;
-  color: #ffffff;
+  color: #1a1a1a;
 }
 
 /* Composer: flat bar with a pill input. */
@@ -3211,21 +3211,31 @@ html[data-theme='light'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([
   .nova-chat-composer .nova-action-cta { width: 44px !important; height: 44px !important; border-radius: 9999px !important; }
 }
 
-/* Outgoing amber bubble: light ink for every nested label and a tinted link card. */
+/* Outgoing amber bubble: dark ink for every nested label, graphite link card. */
 .nova-message-bubble-out {
-  --nova-text-primary: #fff8ee;
-  --nova-text-secondary: #ffeed8;
-  --nova-text-tertiary: #ffe2be;
-  --nova-text-muted: #ffd7a6;
-  --text-primary: #fff8ee;
-  --text-secondary: #ffeed8;
-  --text-tertiary: #ffe2be;
-  --text-disabled: #ffd7a6;
-  --bubble-meta: #fff1dc;
+  --nova-text-primary: #1a1a1a;
+  --nova-text-secondary: #2b2114;
+  --nova-text-tertiary: #3a2c18;
+  --nova-text-muted: #3a2c18;
+  --text-primary: #1a1a1a;
+  --text-secondary: #2b2114;
+  --text-tertiary: #3a2c18;
+  --text-disabled: #3a2c18;
+  --bubble-meta: #2b2114;
 }
-.nova-message-bubble-out [class*="bg-[#181922]"] {
-  background-color: rgb(26 26 26 / 22%) !important;
-  border-color: rgb(255 255 255 / 20%) !important;
+html[data-theme='dark'] .nova-message-bubble-out .nova-link-preview {
+  --nova-text-primary: #e6e6e6;
+  --nova-text-secondary: #b5b5b5;
+  --nova-text-muted: #9a9a9a;
+  --nova-border: #5a5a5a;
+  --nova-surface-raised: #3a3a3a;
+}
+html[data-theme='light'] .nova-message-bubble-out .nova-link-preview {
+  --nova-text-primary: #2b2b2b;
+  --nova-text-secondary: #5c5c5c;
+  --nova-text-muted: #8a8a8a;
+  --nova-border: #d9d9d9;
+  --nova-surface-raised: #f5f5f5;
 }
 
 /* One clean input focus: no inner/outer double ring. */
@@ -3388,7 +3398,7 @@ body [data-testid='onboarding-wizard'] .nova-action-cta {
 .nova-profile-edit h2.nova-profile-edit-label { margin-bottom: 12px !important; }
 
 /* Outgoing amber bubble: every nested label inherits the light ink. */
-.nova-message-bubble-out :where(span, p, time, small, strong, em, a, div) {
+.nova-message-bubble-out :where(span, p, time, small, strong, em, a, div):not(.nova-link-preview *) {
   color: inherit !important;
 }
 
@@ -3402,7 +3412,57 @@ body [data-testid='onboarding-wizard'] :where(input, textarea):focus {
 }
 
 /* Outgoing amber bubble: keep small labels fully opaque so they stay readable. */
-.nova-message-bubble-out :where(span, p, time, small, strong, em, a) {
+.nova-message-bubble-out :where(span, p, time, small, strong, em, a):not(.nova-link-preview *) {
   color: inherit !important;
   opacity: 1 !important;
+}
+
+/* Search pill used on Channels, Movies and Settings: same look as the chat list. */
+.nova-search-pill {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  padding: 4px 16px !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  line-height: 1.4 !important;
+  background: #595959 !important;
+  box-shadow: none !important;
+}
+html[data-theme='light'] .nova-search-pill {
+  background: #ffffff !important;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 6%) !important;
+}
+.nova-search-pill:focus-within {
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+.nova-search-pill input {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  height: auto !important;
+  padding: 0 !important;
+  font-size: 14px !important;
+  color: #e6e6e6 !important;
+}
+html[data-theme='light'] .nova-search-pill input { color: var(--nova-text-primary) !important; }
+.nova-search-pill input::placeholder { color: #b5b5b5 !important; opacity: 1 !important; }
+html[data-theme='light'] .nova-search-pill input::placeholder { color: #8a8a8a !important; }
+
+/* Profile tabs fit on a 390px phone without a cut-off tab. */
+[data-testid="profile-tabs"] button {
+  padding: 8px 5px !important;
+  gap: 3px !important;
+  font-size: 12px !important;
 }

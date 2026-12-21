@@ -1284,7 +1284,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
         <div data-testid="settings-scroll-content" className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] px-4 py-3 space-y-1">
           <div className="sticky top-0 z-10 -mx-1 bg-[var(--nova-surface)] px-1 pb-2">
-            <label className="flex h-11 items-center gap-2 rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] px-3 focus-within:border-[var(--nova-accent-color)]/60">
+            <label className="nova-search-pill flex items-center gap-2">
               <Search className="h-4 w-4 shrink-0 text-[var(--nova-text-muted)]" />
               <input
                 data-testid="settings-search"

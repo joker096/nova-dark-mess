@@ -42,7 +42,7 @@ export const MOVIES: Movie[] = [
     duration: '2h 14m',
     description: 'A lone navigator crosses a silent ocean of ice to bring a lost signal home.',
     descriptionRu: 'Одинокий штурман пересекает ледяной океан, чтобы вернуть домой потерянный сигнал.',
-    palette: ['#3b1d5e', '#7c3aed', '#f472b6'],
+    palette: ['#262626', '#4a3a22', '#b9791f'],
     glyph: '✦',
   },
   {
@@ -331,9 +331,6 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
     <main
       data-testid="movies-screen"
       className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-[var(--nova-canvas)] text-[var(--nova-text-primary)]"
-      style={{
-        backgroundImage: 'radial-gradient(120% 50% at 50% 0%, color-mix(in srgb, var(--nova-accent-color) 12%, transparent), transparent 70%)',
-      }}
     >
       <header className="shrink-0 px-4 pt-[max(0.75rem,var(--nova-safe-top))] pb-3 sm:px-6">
         <div className="flex items-center gap-2">
@@ -342,7 +339,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
               type="button"
               onClick={onBack}
               aria-label={t('common.back')}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-secondary)] transition active:scale-95"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)]/80 text-[var(--nova-text-secondary)] transition active:scale-95"
             >
               <ArrowLeft className="h-5 w-5" />
             </button>
@@ -352,7 +349,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
               <Film className="h-3 w-3" />
               <span>NOVA Cinema</span>
             </div>
-            <h1 className="truncate font-serif text-2xl font-bold tracking-tight">
+            <h1 className="truncate text-[17px] font-bold leading-tight tracking-tight">
               {ru ? 'Кино' : 'Movies'}
             </h1>
           </div>
@@ -376,7 +373,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
           </button>
         </div>
 
-        <label className="mt-3 flex h-11 items-center gap-2 rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] px-3 focus-within:border-[var(--nova-accent-color)]/60">
+        <label className="nova-search-pill mt-3 flex items-center gap-2">
           <Search className="h-4 w-4 shrink-0 text-[var(--nova-text-muted)]" />
           <input
             data-testid="movies-search"
@@ -443,12 +440,13 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                 <button
                   key={movie.id}
                   type="button"
+                  data-theme-preserve="dark"
                   onClick={() => openMovie(movie)}
                   className="relative w-44 shrink-0 overflow-hidden rounded-2xl border border-[var(--nova-border-subtle)] text-left"
                   style={{ background: `linear-gradient(135deg, ${movie.palette[0]}, ${movie.palette[1]})` }}
                 >
                   <div className="flex h-24 items-end p-3">
-                    <span className="font-serif text-sm font-bold text-white drop-shadow">{ru ? movie.titleRu : movie.title}</span>
+                    <span className="text-sm font-bold text-white drop-shadow">{ru ? movie.titleRu : movie.title}</span>
                   </div>
                   <div className="h-1 w-full bg-black/35">
                     <div
@@ -477,7 +475,8 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
           <>
             <article
               data-testid={`movie-hero-${heroMovie.id}`}
-              className="relative mb-5 overflow-hidden rounded-[28px] border border-[var(--nova-border-subtle)] shadow-[var(--shadow-2)]"
+              data-theme-preserve="dark"
+              className="relative mb-5 overflow-hidden rounded-2xl border border-[var(--nova-border-subtle)] shadow-[var(--shadow-2)]"
               style={{
                 background: `linear-gradient(135deg, ${heroMovie.palette[0]} 0%, ${heroMovie.palette[1]} 58%, ${heroMovie.palette[2]} 130%)`,
               }}
@@ -488,10 +487,10 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                   <span className="rounded-full border border-white/25 bg-black/25 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white/90 backdrop-blur">
                     {ru ? 'Главное сейчас' : 'Featured now'}
                   </span>
-                  <span className="font-serif text-4xl leading-none text-white/45 sm:text-5xl">{heroMovie.glyph}</span>
+                  <span className="text-4xl leading-none text-white/45 sm:text-5xl">{heroMovie.glyph}</span>
                 </div>
                 <div>
-                  <h2 className="max-w-lg font-serif text-3xl font-bold leading-tight text-white sm:text-4xl">
+                  <h2 className="max-w-lg text-3xl font-bold leading-tight text-white sm:text-4xl">
                     {ru ? heroMovie.titleRu : heroMovie.title}
                   </h2>
                   <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-medium text-white/85">
@@ -501,7 +500,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                     <span>·</span>
                     <span>{heroMovie.duration}</span>
                     <span className="ml-1 inline-flex items-center gap-1 rounded-full bg-black/25 px-2 py-0.5">
-                      <Star className="h-3 w-3 fill-current text-amber-300" />
+                      <Star className="h-3 w-3 fill-current text-[var(--nova-accent-color)]" />
                       {heroMovie.rating.toFixed(1)}
                     </span>
                   </div>
@@ -513,7 +512,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                       type="button"
                       data-testid={`movie-open-${heroMovie.id}`}
                       onClick={() => openMovie(heroMovie)}
-                      className="inline-flex h-10 items-center gap-1.5 rounded-2xl bg-white px-4 text-xs font-bold text-slate-950 transition active:scale-95"
+                      className="inline-flex h-10 items-center gap-1.5 rounded-2xl bg-[var(--nova-accent-color)] px-4 text-xs font-bold text-[#1a1a1a] transition active:scale-95"
                     >
                       {ru ? 'Подробнее' : 'Details'}
                     </button>
@@ -524,7 +523,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                       onClick={() => toggleFavorite(heroMovie)}
                       className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/30 bg-black/25 text-white backdrop-blur transition active:scale-95"
                     >
-                      <Heart className={`h-4 w-4 ${favorites.has(heroMovie.id) ? 'fill-current text-rose-400' : ''}`} />
+                      <Heart className={`h-4 w-4 ${favorites.has(heroMovie.id) ? 'fill-current text-[var(--nova-accent-color)]' : ''}`} />
                     </button>
                     <button
                       type="button"
@@ -558,14 +557,15 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                   >
                     <button
                       type="button"
+                      data-theme-preserve="dark"
                       onClick={() => openMovie(movie)}
                       className="relative block w-full text-left"
                       style={{ background: `linear-gradient(150deg, ${movie.palette[0]}, ${movie.palette[1]})` }}
                       aria-label={ru ? movie.titleRu : movie.title}
                     >
                       <div className="flex aspect-[2/3] flex-col justify-between p-3">
-                        <span className="self-end font-serif text-3xl leading-none text-white/35">{movie.glyph}</span>
-                        <span className="font-serif text-base font-bold leading-tight text-white drop-shadow">
+                        <span className="self-end text-3xl leading-none text-white/35">{movie.glyph}</span>
+                        <span className="text-base font-bold leading-tight text-white drop-shadow">
                           {ru ? movie.titleRu : movie.title}
                         </span>
                       </div>
@@ -573,7 +573,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                     <div className="p-2.5">
                       <div className="flex items-center justify-between gap-1">
                         <span className="truncate text-[11px] font-semibold">{movie.year}</span>
-                        <span className="inline-flex shrink-0 items-center gap-0.5 text-[10px] font-semibold text-amber-400">
+                        <span className="inline-flex shrink-0 items-center gap-0.5 text-[10px] font-semibold text-[var(--nova-accent-color)]">
                           <Star className="h-2.5 w-2.5 fill-current" />
                           {movie.rating.toFixed(1)}
                         </span>
@@ -589,7 +589,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                           data-testid={`movie-favorite-${movie.id}`}
                           className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-weak)]"
                         >
-                          <Heart className={`h-3.5 w-3.5 ${favorites.has(movie.id) ? 'fill-current text-rose-400' : ''}`} />
+                          <Heart className={`h-3.5 w-3.5 ${favorites.has(movie.id) ? 'fill-current text-[var(--nova-accent-color)]' : ''}`} />
                         </button>
                       </div>
                     </div>
@@ -656,11 +656,12 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
             className="flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] shadow-[var(--shadow-2)] sm:rounded-3xl"
           >
             <div
+              data-theme-preserve="dark"
               className="relative flex min-h-[190px] flex-col justify-between p-5"
               style={{ background: `linear-gradient(135deg, ${selectedMovie.palette[0]}, ${selectedMovie.palette[1]})` }}
             >
               <div className="flex items-start justify-between">
-                <span className="font-serif text-5xl leading-none text-white/40">{selectedMovie.glyph}</span>
+                <span className="text-5xl leading-none text-white/40">{selectedMovie.glyph}</span>
                 <button
                   type="button"
                   onClick={() => setSelectedMovie(null)}
@@ -671,7 +672,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                 </button>
               </div>
               <div>
-                <h2 id="movie-detail-title" className="font-serif text-2xl font-bold text-white">
+                <h2 id="movie-detail-title" className="text-2xl font-bold text-white">
                   {ru ? selectedMovie.titleRu : selectedMovie.title}
                 </h2>
                 <div className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] font-medium text-white/85">
@@ -681,7 +682,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                   <span>·</span>
                   <span>{selectedMovie.duration}</span>
                   <span className="inline-flex items-center gap-1">
-                    <Star className="h-3 w-3 fill-current text-amber-300" />
+                    <Star className="h-3 w-3 fill-current text-[var(--nova-accent-color)]" />
                     {selectedMovie.rating.toFixed(1)}
                   </span>
                 </div>
@@ -698,7 +699,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                   onClick={() => toggleFavorite(selectedMovie)}
                   className="inline-flex h-11 items-center justify-center gap-1.5 rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] text-xs font-semibold"
                 >
-                  <Heart className={`h-4 w-4 ${favorites.has(selectedMovie.id) ? 'fill-current text-rose-400' : ''}`} />
+                  <Heart className={`h-4 w-4 ${favorites.has(selectedMovie.id) ? 'fill-current text-[var(--nova-accent-color)]' : ''}`} />
                   {favorites.has(selectedMovie.id)
                     ? (ru ? 'В избранном' : 'In favorites')
                     : (ru ? 'В избранное' : 'Favorite')}

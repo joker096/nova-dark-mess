@@ -36,7 +36,7 @@ describe('AudioWaveformPlayer visual snapshot', () => {
     const btn = container.querySelector('button')!;
     expect(btn.className).toContain('w-9 h-9 rounded-full');
     expect(btn.className).toContain('bg-[var(--nova-accent-color)]');
-    expect(btn.className).toContain('text-[var(--fixed-white-100)]');
+    expect(btn.className).toContain('text-[#1a1a1a]');
     expect(btn).toHaveAttribute('aria-label', 'Play voice message');
   });
 
@@ -46,10 +46,11 @@ describe('AudioWaveformPlayer visual snapshot', () => {
     expect(btn.getAttribute('aria-label')).toBe('Pause voice message');
   });
 
-  it('renders isMe variant with accent shadow', () => {
+  it('renders isMe variant with dark button and amber icon', () => {
     const { container } = render(<AudioWaveformPlayer voiceNote={voiceNote} isMe />);
     const btn = container.querySelector('button')!;
-    expect(btn.className).toContain('shadow-[var(--nova-accent-color)]/25');
+    expect(btn.className).toContain('bg-[#1a1a1a]');
+    expect(btn.className).toContain('text-[#f4a135]');
   });
 
   it('renders 20 waveform bars', () => {
@@ -61,12 +62,12 @@ describe('AudioWaveformPlayer visual snapshot', () => {
   it('applies default bar color to not-played bars', () => {
     const { container } = render(<AudioWaveformPlayer voiceNote={voiceNote} />);
     // last bar is not played (activeBarIndex === 0 initially)
-    expect(barColor(container, 19)).toBe('var(--nova-surface-high)');
+    expect(barColor(container, 19)).toBe('var(--nova-text-muted)');
   });
 
-  it('applies isMe bars in white/22 when not played', () => {
+  it('applies isMe bars in dark ink when not played', () => {
     const { container } = render(<AudioWaveformPlayer voiceNote={voiceNote} isMe />);
-    expect(barColor(container, 19)).toBe('rgba(255, 255, 255, 0.22)');
+    expect(barColor(container, 19)).toBe('rgba(26, 26, 26, 0.32)');
   });
 
   it('renders time labels as mono text', () => {
