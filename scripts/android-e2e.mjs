@@ -1305,7 +1305,7 @@ async function main() {
     const channelBackClicked = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
-        const button = document.querySelector('[data-testid="channel-back-button"]');
+        const button = document.querySelector('[data-testid="channel-list-back-button"]');
         if (!button) return false;
         button.click();
         return true;
@@ -2311,7 +2311,7 @@ async function main() {
       );
 
 
-      await clickTestId('channel-list-back-button');
+      await clickTestId('channel-back-button');
       await waitForVisibleTestId('chats-screen', 'Chats screen after Channels accessibility audit', 10000);
       await clickTestId('chats-new-chat-button');
       await waitForVisibleTestId('new-conversation-dialog', 'New Conversation dialog at Android system fontScale 130%', 10000);
