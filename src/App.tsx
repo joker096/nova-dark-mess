@@ -1014,7 +1014,7 @@ export default function App() {
         );
       case 'movies':
       case 'movie-detail':
-        return <MoviesScreen onBack={goBack} />;
+        return <MoviesScreen onBack={goBack} active={!isDesktopLayout} />;
       case 'analytics':
         return <AnalyticsScreen onBack={goBack} />;
       case 'sites':
@@ -1159,6 +1159,7 @@ export default function App() {
         return (
           <MoviesScreen
             onBack={goBack}
+            active={isDesktopLayout}
           />
         );
       case 'profile':
