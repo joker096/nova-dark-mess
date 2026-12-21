@@ -2,6 +2,7 @@
 /// <reference types="@testing-library/jest-dom" />
 
 import { describe, it, expect, vi, afterEach } from 'vitest';
+import { createRef } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import axe from 'axe-core';
 import type { ChatMessage } from '../../types/messenger';
@@ -235,7 +236,7 @@ describe('chat panels accessibility', () => {
       <ChatMoreMenu
         isMoreMenuOpen
         setIsMoreMenuOpen={vi.fn()}
-        moreMenuPanelRef={{ current: null }}
+        moreMenuPanelRef
         moreMenuPosition={{ top: 8, left: 8 }}
         onOpenProfile={vi.fn()}
         isGroupChat={false}
@@ -260,6 +261,7 @@ describe('chat panels accessibility', () => {
 
   it('ChatMoreMenu supports arrow, Home, End and Escape keyboard controls', () => {
     const setIsMoreMenuOpen = vi.fn();
+    const moreMenuPanelRef = createRef<HTMLDivElement>();
     render(
       <ChatMoreMenu
         isMoreMenuOpen
