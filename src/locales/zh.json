@@ -80,6 +80,7 @@
     "noBots": "没有安装机器人",
     "installDesc": "从 nova://bot/... 链接或本地清单文件安装机器人",
     "permissionsRequired": "该机器人请求以下权限：",
+    "reviewPermissions": "查看权限",
     "grantAll": "授予全部",
     "cancel": "取消",
     "commandMenu": "机器人命令",

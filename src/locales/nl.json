@@ -80,6 +80,7 @@
     "noBots": "Geen bots geïnstalleerd",
     "installDesc": "Installeer een bot via een nova://bot/... link of een lokaal manifestbestand",
     "permissionsRequired": "Deze bot vraagt ​​de volgende machtigingen:",
+    "reviewPermissions": "Machtigingen bekijken",
     "grantAll": "Alles verlenen",
     "cancel": "Annuleren",
     "commandMenu": "Botopdrachten",

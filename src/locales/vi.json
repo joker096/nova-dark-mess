@@ -80,6 +80,7 @@
     "noBots": "Không có bot nào được cài đặt",
     "installDesc": "Cài đặt bot từ liên kết nova://bot/... hoặc tệp kê khai cục bộ",
     "permissionsRequired": "Bot này yêu cầu các quyền sau:",
+    "reviewPermissions": "Xem lại quyền",
     "grantAll": "Cấp tất cả",
     "cancel": "Hủy bỏ",
     "commandMenu": "Lệnh bot",

@@ -80,6 +80,7 @@
     "noBots": "Nenhum bot instalado",
     "installDesc": "Instale um bot a partir de um link nova://bot/... ou de um arquivo de manifesto local",
     "permissionsRequired": "Este bot solicita as seguintes permissões:",
+    "reviewPermissions": "Rever permissões",
     "grantAll": "Conceder todos",
     "cancel": "Cancelar",
     "commandMenu": "Comandos do bot",

@@ -80,6 +80,7 @@
     "noBots": "Inga bots installerade",
     "installDesc": "Installera en bot från en nova://bot/...-länk eller en lokal manifestfil",
     "permissionsRequired": "Den här boten begär följande behörigheter:",
+    "reviewPermissions": "Granska behörigheter",
     "grantAll": "Ge alla",
     "cancel": "Avboka",
     "commandMenu": "Bot kommandon",

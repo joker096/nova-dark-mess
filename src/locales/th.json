@@ -80,6 +80,7 @@
     "noBots": "ไม่มีการติดตั้งบอท",
     "installDesc": "ติดตั้งบอทจากลิงก์ nova://bot/... หรือไฟล์รายการในเครื่อง",
     "permissionsRequired": "บอทนี้ขอสิทธิ์ต่อไปนี้:",
+    "reviewPermissions": "ตรวจสอบสิทธิ์",
     "grantAll": "ให้ทั้งหมด",
     "cancel": "ยกเลิก",
     "commandMenu": "คำสั่งบอท",

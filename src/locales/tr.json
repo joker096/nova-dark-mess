@@ -80,6 +80,7 @@
     "noBots": "Hiçbir bot yüklü değil",
     "installDesc": "Bir nova://bot/... bağlantısından veya yerel bildirim dosyasından bir bot yükleyin",
     "permissionsRequired": "Bu bot aşağıdaki izinleri istiyor:",
+    "reviewPermissions": "İzinleri gözden geçir",
     "grantAll": "Tümüne izin ver",
     "cancel": "İptal etmek",
     "commandMenu": "Bot komutları",
