@@ -80,6 +80,7 @@
     "noBots": "لم يتم تثبيت روبوتات",
     "installDesc": "تثبيت روبوت من nova://bot/... رابط أو ملف بيان محلي",
     "permissionsRequired": "يطلب هذا الروبوت الأذونات التالية:",
+    "reviewPermissions": "مراجعة الأذونات",
     "grantAll": "منح الكل",
     "cancel": "إلغاء",
     "commandMenu": "أوامر الروبوت",

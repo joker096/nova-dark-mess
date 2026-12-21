@@ -80,6 +80,7 @@
     "noBots": "ボットはインストールされていません",
     "installDesc": "nova://bot/... リンクまたはローカル マニフェスト ファイル",
     "permissionsRequired": "このボットは次の権限を要求します:",
+    "reviewPermissions": "権限を確認",
     "grantAll": "すべての",
     "cancel": "を付与する",
     "commandMenu": "ボット コマンド",

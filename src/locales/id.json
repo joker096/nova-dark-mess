@@ -80,6 +80,7 @@
     "noBots": "Tidak ada bot yang diinstal",
     "installDesc": "Instal bot dari tautan nova://bot/... atau file manifes lokal",
     "permissionsRequired": "Bot ini meminta izin berikut:",
+    "reviewPermissions": "Tinjau izin",
     "grantAll": "Berikan semua",
     "cancel": "Batalkan",
     "commandMenu": "Perintah bot",

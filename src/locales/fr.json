@@ -80,6 +80,7 @@
     "noBots": "Aucun robot installé",
     "installDesc": "Installer un robot à partir d'un lien nova://bot/... ou d'un fichier manifeste local",
     "permissionsRequired": "Ce robot demande les autorisations suivantes :",
+    "reviewPermissions": "Vérifier les autorisations",
     "grantAll": "Accorder tout",
     "cancel": "Annuler",
     "commandMenu": "Commandes du bot",

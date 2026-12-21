@@ -1472,6 +1472,7 @@
     "noBots": "No bots installed",
     "installDesc": "Install a bot from a nova://bot/... link or a local manifest file",
     "permissionsRequired": "This bot requests the following permissions:",
+    "reviewPermissions": "Review permissions",
     "grantAll": "Grant all",
     "cancel": "Cancel",
     "commandMenu": "Bot commands",

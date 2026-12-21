@@ -80,6 +80,7 @@
     "noBots": "설치된 봇 없음",
     "installDesc": "nova://bot/... 링크 또는 로컬 매니페스트 파일에서 봇 설치",
     "permissionsRequired": "bot은 다음 권한을 요청합니다.",
+    "reviewPermissions": "권한 검토",
     "grantAll": "모두 부여",
     "cancel": "취소",
     "commandMenu": "Bot 명령",
