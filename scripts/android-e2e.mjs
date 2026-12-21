@@ -620,6 +620,16 @@ async function main() {
   }
   log('camera and microphone runtime permissions granted');
 
+  // The hosted emulator exposes a hardware keyboard. Explicitly allow the
+  // software IME alongside it so the native keyboard-resize check exercises
+  // a real on-screen keyboard rather than only an IME-visible bookkeeping flag.
+  adb(['shell', 'settings', 'put', 'secure', 'show_ime_with_hard_keyboard', '1']);
+  const showImeWithHardwareKeyboard = adbQuiet(['shell', 'settings', 'get', 'secure', 'show_ime_with_hard_keyboard']).trim();
+  if (showImeWithHardwareKeyboard !== '1') {
+    fail(`could not enable the software IME with the emulator hardware keyboard (setting=${showImeWithHardwareKeyboard || 'null'})`);
+  }
+  log('software IME enabled alongside the emulator hardware keyboard');
+
   adb(['logcat', '-c']);
   adb(['shell', 'am', 'force-stop', PACKAGE]);
 
