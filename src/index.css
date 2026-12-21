@@ -1231,7 +1231,7 @@ html[data-theme='dark'] {
   --border: rgb(255 255 255 / 12%);
   --border-divider: rgb(255 255 255 / 9%);
   --border-strong: rgb(255 255 255 / 18%);
-  --focus-ring: #fb7185;
+  --focus-ring: #ff5252;
   --accent: var(--nova-accent-color);
   --accent-hover: #b61b45;
   --accent-soft: rgb(225 29 72 / 18%);
@@ -3532,7 +3532,7 @@ html[data-theme='light'] {
   --c-primary: var(--nova-accent-color);
   --c-primary-soft: var(--nova-accent-soft, rgb(136 19 55 / 16%));
   --text-link: var(--nova-accent-text, var(--nova-accent-color));
-  --focus-ring: var(--nova-focus-ring, #fb7185);
+  --focus-ring: var(--nova-focus-ring, #ff5252);
   --bubble-out-bg: var(--nova-bubble-out-from, #9f1239);
   --bubble-out-border: var(--nova-bubble-out-edge, #e11d48);
   --chat-theme-default-from: var(--nova-bubble-out-from, #9f1239);
@@ -3579,7 +3579,7 @@ html[data-theme='light'] {
 }
 .nova-primary-nav button[aria-current='page'],
 .nova-primary-nav button[aria-selected='true'] {
-  color: var(--nova-accent-text, #fb7185) !important;
+  color: var(--nova-accent-text, #ff5252) !important;
 }
 .nova-primary-nav button[aria-current='page'] :is(svg, span),
 .nova-primary-nav button[aria-selected='true'] :is(svg, span) {

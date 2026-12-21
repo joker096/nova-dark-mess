@@ -142,10 +142,10 @@ describe('Velvet Monolith canonical design tokens', () => {
     expect(css).toContain('--nova-relay-accent: #966619');
   });
 
-  it('keeps the dark default preset on the graphite amber accent', () => {
+  it('keeps the dark default preset on the Obsidian-Crimson accent', () => {
     expect(css).toContain('--nova-accent: #881337;');
-    expect(css).toContain('--nova-accent-bright: #FB7185;');
-    expect(css).toContain('--nova-focus-ring: color-mix(in srgb, #fb7185 78%, transparent);');
+    expect(css).toContain('--nova-accent-bright: #FF5252;');
+    expect(css).toContain('--nova-focus-ring: color-mix(in srgb, #ff5252 78%, transparent);');
   });
 
   it('uses compact motion and accessible touch/safe-area tokens', () => {
