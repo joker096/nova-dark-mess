@@ -1121,7 +1121,9 @@
     "thread": "Thread",
     "threadMessages": "Thread messages",
     "typing": "is typing...",
-    "you": "You"
+    "you": "You",
+    "groupChat": "แชทกลุ่ม",
+    "directChat": "แชทส่วนตัว"
   },
   "analytics": {
     "title": "แดชบอร์ดวิเคราะห์ข้อมูล",
