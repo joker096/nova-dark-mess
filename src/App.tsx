@@ -1402,7 +1402,7 @@ export default function App() {
               />
             )}
             {(!account.avatar || avatarLoadFailed) && (
-              <div className="w-full h-full bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] font-bold text-xs flex items-center justify-center">
+              <div className="w-full h-full bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)] font-bold text-xs flex items-center justify-center">
                 {account.displayName.slice(0, 2).toUpperCase()}
               </div>
             )}
@@ -1466,7 +1466,7 @@ export default function App() {
       </section>
 
       {/* Right Main Content Stage (Desktop Only) */}
-      <main className="hidden lg:flex flex-1 min-w-0 h-full overflow-hidden bg-[#090a0e] flex-col relative">
+      <main id={isDesktopLayout ? 'main-content' : undefined} className="hidden lg:flex flex-1 min-w-0 h-full overflow-hidden bg-[#090a0e] flex-col relative">
         <Suspense fallback={<ScreenFallback />}>{renderDesktopMainScreen()}</Suspense>
       </main>
 
@@ -1489,9 +1489,9 @@ export default function App() {
       {/* ======================================================== */}
       {/* 2. MOBILE VIEW (< 768px md: breakpoint)                   */}
       {/* ======================================================== */}
-        <div className="flex-1 w-full h-full lg:hidden overflow-hidden flex flex-col relative bg-[var(--bg-app)]">
+        <main id={isDesktopLayout ? undefined : 'main-content'} className="flex-1 w-full h-full lg:hidden overflow-hidden flex flex-col relative bg-[var(--bg-app)]">
         <Suspense fallback={<ScreenFallback />}>{renderMobileScreen()}</Suspense>
-      </div>
+      </main>
 
 
 

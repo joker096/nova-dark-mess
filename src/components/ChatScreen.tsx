@@ -1,55 +1,14 @@
 import React, { useState, useRef, useEffect, useLayoutEffect, useMemo, useCallback } from 'react';
-import { createPortal } from 'react-dom';
 import { useWheelScroll } from '../lib/ui/useWheelScroll';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import {
   ArrowLeft,
-  Plus,
-  Send,
-  Check,
-  CheckCheck,
-  Copy,
-  Reply,
-  Pin,
-  PinOff,
-  ChevronLeft,
-  ChevronRight,
-  ChevronUp,
   ChevronDown,
-  ListFilter,
-  Lock,
-  MoreHorizontal,
-  Palette,
   Search,
   Clock,
-  Image as ImageIcon,
-  Heart,
-  MessageCircle,
-  Download,
-  Forward,
-  Eye,
-  Pencil,
-  Trash2,
-  Users,
-  ShieldCheck,
-  VolumeX,
-  Bell,
-  ShieldAlert,
-  Flag,
-  Bot,
-  Share2,
-  ZoomIn,
-  ZoomOut,
-  Languages,
-  Loader2,
-  X,
-  FileText,
-  Mic,
-  Smile,
 } from 'lucide-react';
 import { KATIE_SHARED_MEDIA, loadCreatedGroups, registerCreatedGroups, saveCreatedGroups } from '../data/mockMessengerData';
 import { chatRepository } from '../lib/chats/chatRepository';
-import { LinkPreview, extractLinkPreviewUrls } from './LinkPreview';
 import { ChatMessage, VoiceNoteData, DocumentAttachment, PollData, StickerData, LocationData } from '../types/messenger';
 import { translateText, getUserPreferredLanguage } from '../lib/translation/translate';
 import type { BotCommand } from '../lib/bots/types';
@@ -63,57 +22,46 @@ import {
   unregisterBotGroupPeer,
 } from '../lib/bots/groupPeers';
 import { DoodleBackground } from './DoodleBackground';
-import { AudioWaveformPlayer } from './AudioWaveformPlayer';
-import { VirtualizedList } from './VirtualizedList';
-import { LazyMedia } from './LazyMedia';
-import { VoiceMemoInput, VoiceMemoInputHandle } from './VoiceMemoInput';
+import { VoiceMemoInputHandle } from './VoiceMemoInput';
 import { WallpaperSettingsModal } from './WallpaperSettingsModal';
 import { ScheduleMessageModal } from './ScheduleMessageModal';
 import { VideoCallOverlay } from './VideoCallOverlay';
 import { SharedMediaSection } from './SharedMediaSection';
 import { FileSelectionModal } from './FileSelectionModal';
 import { PollCreateModal } from './PollCreateModal';
-import { MessageInlineKeyboard } from './MessageInlineKeyboard';
 import { ChatMiniAppOverlay } from './chat/ChatMiniAppOverlay';
 import { ChatReportBotModal } from './chat/ChatReportBotModal';
 import { ChatBlockBotConfirmModal } from './chat/ChatBlockBotConfirmModal';
 import { ChatIncomingCallDialog } from './chat/ChatIncomingCallDialog';
 import { ChatForwardRecipientModal } from './chat/ChatForwardRecipientModal';
 import { ChatThreadDialog } from './chat/ChatThreadDialog';
-import { MessageTextHighlight } from './chat/MessageTextHighlight';
-import { CommandMenu } from './chat/CommandMenu';
+import { ChatMessageList } from './chat/ChatMessageList';
+import { ChatComposer } from './chat/ChatComposer';
+import type { ChatRenderItem, ScheduledMessageItem } from './chat/types';
+import { ChatProtectionCard } from './chat/ChatProtectionCard';
+import { ChatPinnedCarousel } from './chat/ChatPinnedCarousel';
+import { ChatSearchNavigator } from './chat/ChatSearchNavigator';
+import { ChatForwardToolbar } from './chat/ChatForwardToolbar';
+import { ChatReplyBanner } from './chat/ChatReplyBanner';
+import { ChatScheduledBanner } from './chat/ChatScheduledBanner';
+import { ChatMoreMenu } from './chat/ChatMoreMenu';
+import { ChatMediaLightbox } from './chat/ChatMediaLightbox';
 import { ChatHeader } from './chat/ChatHeader';
-import { ChatAttachmentMenu } from './chat/ChatAttachmentMenu';
-import { ChatEmojiQuickBar } from './chat/ChatEmojiQuickBar';
 import { parseDeletedChatMessageTombstone, parsePersistedChatMessage, serializeDeletedChatMessageTombstone } from './chat/messagePersistence';
 import { cleanupExpiredChatMessage, recoverExpiredChatMessages } from './chat/expiredMessageCleanup';
-import { ChatTimelineDivider } from './chat/ChatTimelineDivider';
-import { ChatMessageStateRow } from './chat/ChatMessageStateRow';
-import { MessageStatus } from './chat/MessageStatus';
 import { TextSelectionMenu } from './chat/TextSelectionMenu';
-import { MessageMedia } from './chat/MessageMedia';
 import { GroupMembersPanel } from './chat/GroupMembersPanel';
-import { MessageEditForm } from './chat/MessageEditForm';
-import { MessageReplyPreview } from './chat/MessageReplyPreview';
-import { MessageReactionActions } from './chat/MessageReactionActions';
 import { useBotChatBridge } from './chat/useBotChatBridge';
 import { useManagedTimeouts } from './chat/useManagedTimeouts';
 import { useChatSearch } from './chat/useChatSearch';
-import { EMOJI_OPTIONS, QUICK_SEARCH_CHIPS, isVideoMediaUrl, PREMIUM_THEMES, CHAT_THEME_KEY } from './chat/constants';
+import { QUICK_SEARCH_CHIPS, PREMIUM_THEMES, CHAT_THEME_KEY } from './chat/constants';
 import {
   isNotificationsEnabled,
   setNotificationsEnabledForChannel,
 } from '../lib/social/channelSubscriptions';
-import { renderMarkdown } from '../lib/markdown';
-import { NovaIconButton, NovaMenu, NovaTooltip } from '../lib/ui';
-import { PollBubble } from './chat/PollBubble';
 import { LocationPickerModal } from './LocationPickerModal';
-import { LocationBubble } from './chat/LocationBubble';
 import { ACCENT_COLORS, applyAccentColor } from '../lib/ui/appearance';
-import { Avatar } from '../lib/ui';
 import { useAccount } from '../hooks/useAccount';
-import { StickerPickerDrawer } from './chat/StickerPickerDrawer';
-import { StickerMedia } from './chat/StickerMedia';
 import {
   MEDIA_PREFERENCES_EVENT,
   loadMediaPreferences,
@@ -121,7 +69,7 @@ import {
   type MediaPreferences,
 } from '../lib/ui/mediaPreferences';
 import { secureWipeMessage } from '../lib/security/secureWipe';
-import { getDraft, setDraft, clearDraft } from '../lib/messaging/drafts';
+import { getDraft, clearDraft } from '../lib/messaging/drafts';
 import { dbInstance } from '../lib/storage/db';
 import { EncryptedFileTransferPersistence } from '../lib/storage/encryptedFileTransferPersistence';
 import { processPendingChatDeletionCleanups, withReceivedAttachmentCleanupIntent } from '../lib/storage/chatDeletionCleanup';
@@ -216,14 +164,6 @@ interface ChatScreenProps {
   onThreadRootChange?: (threadRootId: string | null) => void;
   /** Callback to request scrolling to a message in the thread. */
   onScrollToThreadMessage?: (msgId: string) => void;
-}
-
-interface ScheduledMessageItem {
-  id: string;
-  text?: string;
-  voiceNote?: VoiceNoteData;
-  targetTimestamp: number;
-  formattedTime: string;
 }
 
 
@@ -1978,11 +1918,6 @@ const longPressTimerRef = useRef<number | null>(null);
   // Groups consecutive messages from the same sender into visual blocks and
   // inserts day separators ("Today", "Yesterday", DD.MM.YYYY). In search
   // mode grouping is disabled so every match keeps its full context.
-  type ChatRenderItem =
-    | { type: 'message'; msg: ChatMessage; groupStart: boolean }
-    | { type: 'date'; label: string }
-    | { type: 'unread'; label: string };
-
   // First message the contact sent that hasn't been read yet. Everything from
   // that point on (inclusive) is "new" for this session and gets an unread
   // divider so the user can see where they left off.
@@ -3966,6 +3901,7 @@ const longPressTimerRef = useRef<number | null>(null);
       data-testid="chat-screen"
       className="nova-chat-surface flex flex-col h-full bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] relative overflow-hidden"
     >
+      <h1 className="sr-only">{profile.name}</h1>
       {/* Edge Swipe Back Gesture Indicator for One-Handed Operation */}
       {edgeSwipeOffset > 10 && (
         <div
@@ -4095,299 +4031,32 @@ const longPressTimerRef = useRef<number | null>(null);
         </div>
       )}
 
-      {/* DISMISSIBLE PINNED MESSAGES CAROUSEL */}
-      {isProtectionOpen && (
-        <div
-          ref={protectionDialogRef}
-          data-testid="protection-card"
-          className="fixed inset-0 z-40 flex items-end justify-center sm:items-center px-0 sm:px-4 pb-0 sm:pb-0"
-          role="dialog"
-          aria-modal="true"
-          aria-label={t('chat.e2eeCardTitle')}
-          onClick={() => setIsProtectionOpen(false)}
-        >
-          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-sm bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-border-subtle)] rounded-t-2xl sm:rounded-2xl p-4 shadow-2xl shadow-black/70 animate-in fade-in slide-in-from-bottom-2 duration-200"
-          >
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-full bg-emerald-500/15 flex items-center justify-center text-emerald-300">
-                  <ShieldCheck className="w-4 h-4" />
-                </div>
-                <span className="text-sm font-bold text-[var(--nova-text-primary)] tracking-tight">
-                  {t('chat.e2eeCardTitle')}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsProtectionOpen(false)}
-                className="w-11 h-11 shrink-0 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
-                title={t('common.close')}
-                aria-label={t('common.close')}
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+      <ChatProtectionCard
+        isProtectionOpen={isProtectionOpen}
+        setIsProtectionOpen={setIsProtectionOpen}
+        protectionDialogRef={protectionDialogRef}
+        chatId={chatId}
+        isDemoPeer={isDemoPeer}
+        profile={profile}
+        peerFingerprint={peerFingerprint}
+        peerKeyChanges={peerKeyChanges}
+        keyChangedLabel={keyChangedLabel}
+        disappearAfter={disappearAfter}
+      />
 
-            {/* End-to-end encryption status */}
-            <div className="flex items-start gap-3 p-3 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] mb-2">
-              <div className="w-8 h-8 rounded-lg bg-emerald-500/15 flex items-center justify-center text-emerald-300 shrink-0">
-                <Lock className="w-4 h-4" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-xs font-semibold text-[var(--nova-text-primary)]">
-                  {t('chat.e2eeEncrypted')}
-                </p>
-                <p className="text-[12px] text-[var(--nova-text-muted)] mt-0.5">
-                  {t('chat.e2eeEncryptedDesc', { name: profile.name })}
-                </p>
-              </div>
-            </div>
-
-            {/* Contact verification */}
-            <div className="flex items-start gap-3 p-3 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] mb-2">
-              <div className="w-8 h-8 rounded-lg bg-[var(--nova-accent-color,#881337)]/15 flex items-center justify-center text-[var(--nova-accent-color,#881337)] shrink-0">
-                <ShieldCheck className="w-4 h-4" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div
-                  className="flex items-center gap-2"
-                  data-testid="safety-number-row"
-                  data-demo-peer={isDemoPeer(chatId) ? 'true' : 'false'}
-                >
-                  <p className="text-xs font-semibold text-[var(--nova-text-primary)]">
-                    {t('chat.e2eeVerification')}
-                  </p>
-                  {isDemoPeer(chatId) && (
-                    <span
-                      data-testid="demo-peer-badge"
-                      title={t('chat.demoPeerTitle')}
-                      className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)] border border-[var(--nova-border-color)]"
-                    >
-                      {t('chat.demoPeer')}
-                    </span>
-                  )}
-                  <span
-                    data-testid="protection-verified"
-                    className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-[var(--nova-warning-text)] border border-amber-500/30"
-                  >
-                    {t('chat.e2eeUnverified')}
-                  </span>
-                </div>
-                <p className="text-[12px] text-[var(--nova-text-muted)] mt-0.5">
-                  {t('chat.e2eeVerifyDesc')}
-                </p>
-                <p className="text-[11px] font-mono text-[var(--text-tertiary)] mt-1 break-all">
-                  {peerFingerprint ?? '—'}
-                </p>
-              </div>
-            </div>
-
-            {peerKeyChanges.length > 0 && (
-              <div
-                data-testid="peer-key-change-history"
-                className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 mb-2"
-              >
-                <p className="text-xs font-semibold text-[var(--text-secondary)] mb-2">
-                  {keyChangedLabel}
-                </p>
-                <div className="space-y-2 max-h-32 overflow-y-auto">
-                  {[...peerKeyChanges].reverse().map((change) => (
-                    <div
-                      key={change.id}
-                      data-testid="peer-key-change-entry"
-                      className="text-[11px] text-[var(--text-secondary)]"
-                    >
-                      <p>{new Date(change.changedAt).toLocaleString()}</p>
-                      <p className="font-mono break-all">
-                        {change.previousFingerprint} → {change.currentFingerprint}
-                      </p>
-                      {change.previousSigningKeyId !== change.currentSigningKeyId && (
-                        <p className="font-mono break-all text-[var(--text-tertiary)]">
-                          {change.previousSigningKeyId} → {change.currentSigningKeyId}
-                        </p>
-                      )}
-                      {change.previousIdentityKeyId !== change.currentIdentityKeyId && (
-                        <p className="font-mono break-all text-[var(--text-tertiary)]">
-                          {change.previousIdentityKeyId} → {change.currentIdentityKeyId}
-                        </p>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Disappearing messages / key status */}
-            <div className="flex items-start gap-3 p-3 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)]">
-              <div className="w-8 h-8 rounded-lg bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] shrink-0">
-                <Clock className="w-4 h-4" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center justify-between">
-                  <p className="text-xs font-semibold text-[var(--nova-text-primary)]">
-                    {t('chat.e2eeDisappearing')}
-                  </p>
-                  <span
-                    data-testid="protection-disappearing"
-                    className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)]"
-                  >
-                    {disappearAfter > 0
-                      ? t('chat.sendOptions.seconds', { count: disappearAfter })
-                      : t('chat.e2eeDisappearingOff')}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {isPinnedCarouselOpen && (
-        <div className="px-3 -mt-1 mb-2 shrink-0 relative z-30 animate-in slide-in-from-top-2 fade-in duration-200">
-          <div className="bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-border-subtle)] rounded-2xl p-2.5 shadow-2xl shadow-black/70">
-            {/* Header row of carousel */}
-            <div className="flex items-center justify-between pb-1.5 border-b border-[var(--nova-border-subtle)] px-1">
-              <div className="flex items-center gap-1.5">
-                <div className="w-5 h-5 rounded-full bg-[var(--nova-accent-color,#881337)]/20 flex items-center justify-center text-[var(--nova-accent-color,#881337)]">
-                  <Pin className="w-3 h-3 fill-current" />
-                </div>
-                <span className="text-xs font-bold text-[var(--nova-text-primary)] tracking-wide">
-                  Pinned Messages
-                </span>
-                {pinnedMessages.length > 0 && (
-                  <span className="text-[11px] text-[var(--nova-text-muted)] px-1.5 py-0.2 rounded-full bg-[var(--nova-overlay-weak)] font-mono">
-                    {currentPinIndex + 1}/{pinnedMessages.length}
-                  </span>
-                )}
-              </div>
-
-              <div className="flex items-center gap-1">
-                {pinnedMessages.length > 1 && (
-                  <>
-                    <button
-                      onClick={handlePrevPin}
-                      className="group flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
-                      title={t('common.previous')}
-                    >
-                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] transition group-hover:bg-[var(--nova-overlay-medium)] group-hover:text-[var(--nova-text-primary)]"><ChevronLeft className="w-3.5 h-3.5" /></span>
-                    </button>
-                    <button
-                      onClick={handleNextPin}
-                      className="group flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
-                      title={t('common.next')}
-                    >
-                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] transition group-hover:bg-[var(--nova-overlay-medium)] group-hover:text-[var(--nova-text-primary)]"><ChevronRight className="w-3.5 h-3.5" /></span>
-                    </button>
-                  </>
-                )}
-                <button
-                  onClick={() => setIsPinnedCarouselOpen(false)}
-                  className="group ml-1 flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
-                  title={t('common.close')}
-                >
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] transition group-hover:bg-[var(--nova-overlay-medium)] group-hover:text-[var(--nova-text-primary)]"><X className="w-3.5 h-3.5" /></span>
-                </button>
-              </div>
-            </div>
-
-            {/* Current Pinned Message Card */}
-            {currentPinnedMsg ? (
-              <div
-                onClick={() => handleJumpToMessage(currentPinnedMsg.id)}
-                className="mt-2 p-2 rounded-xl bg-[var(--nova-surface-high)]/90 hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] transition cursor-pointer group flex items-start justify-between gap-2.5 active:scale-[0.99]"
-                title={t('chat.replyingTo')}
-              >
-                <div className="flex items-start gap-2.5 min-w-0 flex-1">
-                  {currentPinnedMsg.images && currentPinnedMsg.images.length > 0 ? (
-                    <div className="w-9 h-9 rounded-lg overflow-hidden shrink-0 border border-[var(--nova-border-subtle)]">
-                      <LazyMedia
-                        src={currentPinnedMsg.images[0]}
-                        alt=""
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                  ) : currentPinnedMsg.voiceNote ? (
-                    <div className="w-9 h-9 rounded-lg bg-[var(--nova-accent-color,#881337)]/15 border border-[var(--nova-accent-color,#881337)]/30 flex items-center justify-center text-[var(--nova-accent-color,#881337)] shrink-0">
-                      <Mic className="w-4 h-4" />
-                    </div>
-                  ) : (
-                    <div className="w-9 h-9 rounded-lg bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-xs font-bold text-[var(--nova-text-secondary)] shrink-0">
-                      {currentPinnedMsg.senderId === 'me' ? t('common.you') : profile.name}
-                    </div>
-                  )}
-
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-[12px] font-semibold text-[var(--nova-accent-color,#881337)]">
-                        {currentPinnedMsg.senderId === 'me' ? t('common.you') : profile.name}
-                      </span>
-                      <span className="text-[11px] text-[var(--nova-text-muted)]">
-                        {currentPinnedMsg.time}
-                      </span>
-                      {currentPinnedMsg.pinnedNote && (
-                        <span className="text-[11px] text-[var(--nova-text-muted)] truncate hidden sm:inline">
-                          · {currentPinnedMsg.pinnedNote}
-                        </span>
-                      )}
-                    </div>
-
-                    <p className="text-xs text-[var(--nova-text-primary)] truncate mt-0.5 font-normal">
-                      {currentPinnedMsg.voiceNote
-                        ? t('voiceMessage', { duration: currentPinnedMsg.voiceNote.duration })
-                        : currentPinnedMsg.text || t('chat.photoAttachment')}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-1 shrink-0 self-center">
-                  <button
-                    onClick={(e) => handleUnpinMessage(currentPinnedMsg.id, e)}
-                    className="p-1 rounded-md text-[var(--nova-text-muted)] hover:text-red-400 hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
-                    title={t('common.unpin')}
-                  >
-                    <PinOff className="w-3.5 h-3.5" />
-                  </button>
-                  <span className="text-[11px] text-[var(--nova-accent-color,#881337)] font-medium group-hover:underline flex items-center gap-0.5">
-                    Jump
-                  </span>
-                </div>
-              </div>
-            ) : (
-              <div className="py-3 text-center text-xs text-[var(--nova-text-muted)]">
-                No pinned messages yet. Long-press any message to pin it.
-              </div>
-            )}
-
-            {/* Pagination indicator dots */}
-            {pinnedMessages.length > 1 && (
-              <div className="flex items-center justify-center gap-1.5 mt-2">
-                {pinnedMessages.map((_, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => setCurrentPinIndex(idx)}
-                    className="relative inline-flex h-11 w-11 min-h-11 min-w-11 items-center justify-center cursor-pointer"
-                    aria-label={`Go to pinned message ${idx + 1}`} 
-                    title={`Go to pinned message ${idx + 1}`}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={`block transition-all duration-200 ${
-                        idx === currentPinIndex
-                          ? 'w-4 h-1 rounded-full bg-[var(--nova-accent-color,#881337)]'
-                          : 'w-1.5 h-1 rounded-full bg-[var(--nova-overlay-strong)] hover:bg-[var(--nova-overlay-strong)]'
-                      }`}
-                    />
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
+      <ChatPinnedCarousel
+        isPinnedCarouselOpen={isPinnedCarouselOpen}
+        setIsPinnedCarouselOpen={setIsPinnedCarouselOpen}
+        pinnedMessages={pinnedMessages}
+        currentPinIndex={currentPinIndex}
+        setCurrentPinIndex={setCurrentPinIndex}
+        currentPinnedMsg={currentPinnedMsg}
+        profile={profile}
+        handlePrevPin={handlePrevPin}
+        handleNextPin={handleNextPin}
+        handleJumpToMessage={handleJumpToMessage}
+        handleUnpinMessage={handleUnpinMessage}
+      />
 
       {/* Date Pill Divider */}
       <div className="sticky top-0 z-20 flex justify-center my-1 shrink-0 bg-[var(--nova-canvas)]/70 backdrop-blur-sm py-1">
@@ -4452,774 +4121,69 @@ const longPressTimerRef = useRef<number | null>(null);
         )}
       </div>
 
-      {/* Messages Scroll Area (virtualized) */}
-      <div ref={messagesListWrapperRef} className="flex-1 flex flex-col min-h-0 relative z-10">
-        {messages.length === 0 ? (
-          <div
-            data-testid="chat-empty-state"
-            className="flex flex-1 flex-col items-center justify-center gap-3 px-8 py-10 text-center"
-          >
-            <div className="flex h-16 w-16 items-center justify-center rounded-3xl border border-[var(--nova-accent-color,#881337)]/20 bg-[var(--nova-accent-color,#881337)]/10 shadow-sm">
-              <MessageCircle className="h-7 w-7 text-[var(--nova-accent-color,#881337)]" />
-            </div>
-            <div className="max-w-[260px] space-y-1.5">
-              <h3 className="text-sm font-semibold text-[var(--nova-text-primary)]">{t('chat.noMessages')}</h3>
-              <p className="text-xs leading-relaxed text-[var(--nova-text-muted)]">{t('chat.startConversation')}</p>
-            </div>
-          </div>
-        ) : (
-          <VirtualizedList
-            items={renderedMessages}
-            ariaLabel={t('chat.messageList')}
-            itemHeight={72}
-          height={messagesViewportHeight}
-          containerRef={messagesScrollRef}
-          onScroll={(event) => {
-            const node = event.currentTarget;
-            const distanceFromBottom = node.scrollHeight - node.scrollTop - node.clientHeight;
-            setShowScrollToBottom(distanceFromBottom > 120);
-          }}
-          onClick={() => setActiveReactionMsgId(null)}
-          className="flex-1 px-4 py-2 space-y-3 no-scrollbar"
-          getItemKey={(it) =>
-            it.type === 'date'
-              ? `date-${it.label}`
-              : it.type === 'unread'
-                ? 'unread'
-                : `msg-${it.msg.id}`
-          }
-          renderItem={(item, _idx) => {
-          if (item.type === 'date') return <ChatTimelineDivider kind="date" label={item.label} />;
+      <ChatMessageList
+        account={account}
+        profile={profile}
+        messages={messages}
+        renderedMessages={renderedMessages}
+        messagesListWrapperRef={messagesListWrapperRef}
+        messagesScrollRef={messagesScrollRef}
+        messagesViewportHeight={messagesViewportHeight}
+        setShowScrollToBottom={setShowScrollToBottom}
+        activeReactionMsgId={activeReactionMsgId}
+        setActiveReactionMsgId={setActiveReactionMsgId}
+        highlightedMsgId={highlightedMsgId}
+        isSearchOpen={isSearchOpen}
+        searchQuery={searchQuery}
+        matchingMessages={matchingMessages}
+        activeMatchIndex={activeMatchIndex}
+        matchingMessageIds={matchingMessageIds}
+        swipingMsgId={swipingMsgId}
+        swipeOffset={swipeOffset}
+        deletingMsgId={deletingMsgId}
+        isDraggingRef={isDraggingRef}
+        pickerPosition={pickerPosition}
+        pickerTriggerRef={pickerTriggerRef}
+        copiedMsgId={copiedMsgId}
+        translatingMsgId={translatingMsgId}
+        translationResult={translationResult}
+        setTranslationResult={setTranslationResult}
+        editingMsgId={editingMsgId}
+        editingText={editingText}
+        setEditingText={setEditingText}
+        isForwardSelecting={isForwardSelecting}
+        forwardSelectedIds={forwardSelectedIds}
+        stickerPx={stickerPx}
+        isTyping={isTyping}
+        typingActivity={typingActivity}
+        handlePointerDown={handlePointerDown}
+        handlePointerMove={handlePointerMove}
+        handlePointerUp={handlePointerUp}
+        handlePointerCancel={handlePointerCancel}
+        handleSelectReaction={handleSelectReaction}
+        handleReplyMessage={handleReplyMessage}
+        handleTogglePinMessage={handleTogglePinMessage}
+        handlePinMessage={handlePinMessage}
+        handleCopyMessage={handleCopyMessage}
+        handleTranslateMessage={handleTranslateMessage}
+        handleStartForward={handleStartForward}
+        handleStartEdit={handleStartEdit}
+        handleDeleteMessage={handleDeleteMessage}
+        handleJumpToMessage={handleJumpToMessage}
+        handleVotePoll={handleVotePoll}
+        handleRetractVote={handleRetractVote}
+        handleDownloadDocument={handleDownloadDocument}
+        handleBotCallback={handleBotCallback}
+        handleOpenWebApp={handleOpenWebApp}
+        handleRetrySend={handleRetrySend}
+        handleSaveEdit={handleSaveEdit}
+        handleCancelEdit={handleCancelEdit}
+        setActiveThreadRootId={setActiveThreadRootId}
+        setMediaLightbox={setMediaLightbox}
+        setTextSelection={setTextSelection}
+        triggerPinnedToast={triggerPinnedToast}
+      />
 
-          if (item.type === 'unread') return <ChatTimelineDivider kind="unread" label={item.label} />;
-
-          const msg = item.msg;
-          const isMine = msg.senderId === 'me';
-          const isPickerOpen = activeReactionMsgId === msg.id;
-          const isHighlighted = highlightedMsgId === msg.id;
-          const isCurrentSearchMatch =
-            isSearchOpen &&
-            searchQuery.trim().length > 0 &&
-            matchingMessages[activeMatchIndex]?.id === msg.id;
-          const hasWordMatch =
-            isSearchOpen &&
-            searchQuery.trim().length > 0 &&
-            matchingMessageIds.has(msg.id);
-
-          const isThisSwiping = swipingMsgId === msg.id;
-          const currentOffset = isThisSwiping ? swipeOffset : 0;
-          const isThresholdReached = currentOffset >= 42;
-          const isDeleting = deletingMsgId === msg.id;
-
-          if (msg.system || msg.deleted) {
-            return (
-              <ChatMessageStateRow
-                message={msg}
-                isDeleting={isDeleting}
-                deletedLabel={t('chat.messageDeleted', 'This message was deleted')}
-              />
-            );
-          }
-
-          return (
-            <div
-              id={`msg-${msg.id}`}
-              className={`flex flex-col relative transition-all duration-300 ${item.groupStart ? 'mt-2' : 'mt-0'} ${
-                isMine ? 'items-end' : 'items-start'
-              } ${isDeleting ? 'msg-deleting' : ''}`}
-            >
-              {/* Sender avatar at the start of a message group, so the other
-                  person's picture is visible in the conversation itself. */}
-              {item.groupStart && (
-                <div className={`mb-1 flex items-center ${isMine ? 'justify-end' : 'justify-start'}`}>
-                  <Avatar
-                    name={isMine ? account.displayName : profile.name}
-                    src={isMine ? account.avatar : profile.avatar}
-                    size="sm"
-                  />
-                </div>
-              )}
-
-              {/* Swipe-to-reply background indicator icon */}
-              {isThisSwiping && currentOffset > 4 && (
-                <div
-                  data-testid="swipe-reply-indicator"
-                  style={{
-                    opacity: Math.min(1, currentOffset / 28),
-                    transform: `translateY(-50%) scale(${Math.min(1.18, 0.6 + currentOffset / 52)})`,
-                  }}
-                  className={`absolute left-0 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center transition-colors pointer-events-none z-0 ${
-                    isThresholdReached
-                      ? 'bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] shadow-lg shadow-[var(--nova-accent-color,#881337)]/50 ring-2 ring-[var(--nova-border-color)]'
-                      : 'bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)]'
-                  }`}
-                >
-                  <Reply
-                    className={`w-4 h-4 transition-transform duration-150 ${
-                      isThresholdReached ? 'rotate-[-12deg] scale-110' : ''
-                    }`}
-                  />
-                </div>
-              )}
-
-              {/* Live Reply Preview during swipe (Telegram-style) */}
-              {isThisSwiping && isThresholdReached && (
-                <div
-                  className="absolute right-0 top-1/2 -translate-y-1/2 -mr-10 w-64 bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-accent-color,#881337)]/40 rounded-xl p-2 text-xs z-10 pointer-events-none animate-in fade-in slide-in-from-right-2 duration-100"
-                  style={{ opacity: Math.min(1, (currentOffset - 42) / 30) }}
-                >
-                  <div className="flex items-center gap-1.5 text-[var(--nova-accent-color,#881337)] font-bold mb-1">
-                    <Reply className="w-3 h-3" />
-                    <span>Replying to {msg.senderId === 'me' ? 'Yourself' : profile.name}</span>
-                  </div>
-                  <p className="text-[var(--nova-text-secondary)] truncate text-[12px]">
-                    {msg.text || (msg.voiceNote ? t('voiceMessage', { duration: msg.voiceNote.duration }) : t('chat.photoAttachment'))}
-                  </p>
-                  <div className="mt-1 flex items-center gap-1 text-[11px] text-[var(--nova-text-muted)]">
-                    <X className="w-3 h-3" />
-                    <span>Release to cancel</span>
-                  </div>
-                </div>
-              )}
-
-              {/* Context Floating Reaction & Actions Picker Capsule */}
-              {isPickerOpen && (
-                <MessageReactionActions
-                  message={msg}
-                  emojis={EMOJI_OPTIONS}
-                  position={pickerPosition ?? {}}
-                  copied={copiedMsgId === msg.id}
-                  translating={translatingMsgId === msg.id}
-                  translate={t}
-                  onDismiss={() => setActiveReactionMsgId(null)}
-                  onSelectReaction={handleSelectReaction}
-                  onReply={handleReplyMessage}
-                  onTogglePin={handleTogglePinMessage}
-                  onCopy={handleCopyMessage}
-                  onTranslate={handleTranslateMessage}
-                  onForward={handleStartForward}
-                />
-              )}
-
-              {/* Active Search Match Indicator Badge */}
-              {isCurrentSearchMatch && (
-                <div
-                  className={`flex items-center gap-1 text-[11px] font-bold text-[var(--nova-accent-color,#881337)] mb-1 px-1 animate-in fade-in slide-in-from-top-1 ${
-                    isMine ? 'justify-end' : 'justify-start'
-                  }`}
-                >
-                  <span className="bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] px-2 py-0.5 rounded-full shadow-md shadow-[var(--nova-accent-color,#881337)]/40 flex items-center gap-1 tracking-tight font-sans">
-                    <Search className="w-2.5 h-2.5" />
-                    Match {activeMatchIndex + 1} of {matchingMessages.length}
-                  </span>
-                </div>
-              )}
-
-              {msg.expiresAt && (
-                <div className={`text-[10px] text-amber-400/80 mb-0.5 px-1 ${isMine ? 'text-right' : 'text-left'}`}>
-                  ⏱ disappears in {Math.max(0, Math.ceil((msg.expiresAt - Date.now()) / 1000))}s
-                </div>
-              )}
-              {msg.viewOnce && (
-                <div className={`text-[10px] text-[var(--nova-accent-text)] mb-0.5 px-1 ${isMine ? 'text-right' : 'text-left'}`}>
-                  👁 view once
-                </div>
-              )}
-              <div className={`flex items-center max-w-full group/row relative ${isMine ? 'justify-end' : 'justify-start'}`}>
-                {/* Message Bubble Container with Touch and Pointer Handlers */}
-                <div
-                  data-testid={`bubble-${msg.id}`}
-                  onPointerDown={(e) => handlePointerDown(e, msg.id)}
-                  onPointerMove={(e) => handlePointerMove(e, msg)}
-                  onPointerUp={(e) => handlePointerUp(e, msg)}
-                  onPointerCancel={handlePointerCancel}
-                  onContextMenu={(e) => {
-                    e.preventDefault();
-                    setActiveReactionMsgId(msg.id);
-                  }}
-                  style={{
-                    transform: isThisSwiping ? `translateX(${currentOffset}px)` : 'translateX(0px)',
-                    transition:
-                      isThisSwiping && isDraggingRef.current
-                        ? 'none'
-                        : 'transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1)',
-                    touchAction: 'pan-y',
-                  }}
-                  className={`relative group touch-manipulation cursor-pointer transition-all duration-150 active:scale-[0.99] ${
-                    isCurrentSearchMatch
-                      ? 'ring-2 ring-[var(--nova-accent-color,#881337)] shadow-[0_0_24px_color-mix(in_srgb,var(--nova-accent-color,#881337)_55%,transparent)] rounded-[24px]'
-                      : isHighlighted
-                      ? 'shadow-[0_0_18px_color-mix(in_srgb,var(--nova-accent-color,#881337)_24%,transparent)] rounded-[24px]'
-                      : hasWordMatch
-                      ? 'ring-1 ring-[var(--nova-accent-color,#881337)]/40 rounded-[24px]'
-                      : ''
-                  }`}
-                >
-                  {/* Quick Action Pill on hover (Desktop) attached directly to the message bubble */}
-                  <div
-                    onPointerDown={(e) => e.stopPropagation()}
-                    className={`absolute -top-3.5 ${isMine ? 'left-3' : 'right-3'} z-20 hidden sm:flex items-center gap-1 bg-[var(--nova-surface)]/95 border border-[var(--nova-border-color)] backdrop-blur-xl rounded-full px-2 py-0.5 shadow-xl shadow-black/80 opacity-0 transition-all duration-150 scale-95 select-none hidden`}
-                  >
-                    <NovaTooltip label="Add reaction (emoji popup)">
-                      <NovaIconButton
-                        ref={pickerTriggerRef}
-                        label="Add reaction (emoji popup)"
-                        icon={<Heart className="fill-[#b77a4b]/45" />}
-                        size={32}
-                        className="text-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color)]/15"
-                        onPointerDown={(e) => e.stopPropagation()}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setActiveReactionMsgId((curr) => (curr === msg.id ? null : msg.id));
-                        }}
-                      />
-                    </NovaTooltip>
-                    <NovaTooltip label="Reply to message">
-                      <NovaIconButton
-                        label="Reply to message"
-                        icon={<Reply />}
-                        size={32}
-                        className="text-[var(--nova-accent-color,#881337)]"
-                        onPointerDown={(e) => e.stopPropagation()}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleReplyMessage(msg);
-                        }}
-                      />
-                    </NovaTooltip>
-                    <NovaTooltip label="Forward message">
-                      <NovaIconButton
-                        label="Forward message"
-                        icon={<Forward />}
-                        size={32}
-                        className="text-[var(--nova-accent-color,#881337)]"
-                        onPointerDown={(e) => e.stopPropagation()}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleStartForward(msg.id);
-                        }}
-                      />
-                    </NovaTooltip>
-                    <NovaTooltip label={msg.isPinned ? t('chat.messageActions.unpin') : t('chat.messageActions.pin')}>
-                      <NovaIconButton
-                        label={msg.isPinned ? t('chat.messageActions.unpin') : t('chat.messageActions.pin')}
-                        icon={<Pin />}
-                        size={32}
-                        active={msg.isPinned}
-                        className="text-[var(--nova-accent-color,#881337)]"
-                        onPointerDown={(e) => e.stopPropagation()}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handlePinMessage(msg.id);
-                        }}
-                      />
-                    </NovaTooltip>
-                    <div className="w-[1px] h-4 bg-[var(--nova-overlay-medium)]" />
-                    <NovaMenu
-                      label={t('common.more')}
-                      trigger={
-                        <NovaIconButton
-                          label={t('common.more')}
-                          icon={<MoreHorizontal />}
-                          size={32}
-                          onPointerDown={(e) => e.stopPropagation()}
-                        />
-                      }
-                      items={[
-                        ...(msg.text
-                          ? [
-                              {
-                                key: 'copy',
-                                label: t('chat.messageActions.copy'),
-                                icon: <Copy />,
-                                shortcut: 'mod+c',
-                                onSelect: () => handleCopyMessage(msg),
-                              },
-                            ]
-                          : []),
-                        ...(isMine && msg.text
-                          ? [
-                              {
-                                key: 'edit',
-                                label: t('chat.messageActions.edit'),
-                                icon: <Pencil />,
-                                onSelect: () => handleStartEdit(msg),
-                              },
-                            ]
-                          : []),
-                        ...(messages.some((m) => m.replyTo?.id === msg.id)
-                          ? [
-                              {
-                                key: 'thread',
-                                label: 'Thread',
-                                icon: <Reply />,
-                                onSelect: () => setActiveThreadRootId(msg.id),
-                              },
-                            ]
-                          : []),
-                        ...(isMine
-                          ? [
-                              {
-                                key: 'delete',
-                                label: t('chat.messageActions.delete'),
-                                icon: <Trash2 />,
-                                danger: true,
-                                separatorBefore: true,
-                                onSelect: () => handleDeleteMessage(msg.id),
-                              },
-                            ]
-                          : []),
-                      ]}
-                    />
-                  </div>
-                  {/* Forward Selection Checkmark Overlay */}
-                  {isForwardSelecting && (
-                    <div
-                      onPointerDown={(e) => e.stopPropagation()}
-                      className={`absolute top-2 ${isMine ? 'right-2' : 'left-2'} z-30 w-6 h-6 rounded-full flex items-center justify-center transition-all duration-150 ${
-                        forwardSelectedIds.has(msg.id)
-                          ? 'bg-[var(--nova-accent-color,#881337)] scale-100'
-                          : 'bg-[var(--nova-overlay-strong)] hover:bg-[var(--nova-overlay-strong)] scale-95'
-                      }`}
-                    >
-                      {forwardSelectedIds.has(msg.id) ? (
-                        <Check className="w-4 h-4 text-[var(--nova-text-primary)] stroke-[3]" />
-                      ) : (
-                        <div className="w-4 h-4 rounded-full border-2 border-[var(--border-strong)]" />
-                      )}
-                    </div>
-                  )}
-                  {/* Pinned Message Indicator Badge on the bubble */}
-                  {msg.isPinned && (
-                    <div
-                      className={`flex items-center gap-1 text-[11px] font-semibold text-[var(--nova-accent-color,#881337)] mb-1 px-1 ${
-                        isMine ? 'justify-end' : 'justify-start'
-                      }`}
-                    >
-                      <Pin className="w-2.5 h-2.5 fill-current" />
-                      <span>Pinned</span>
-                      {msg.pinnedNote && (
-                        <span className="opacity-90 font-normal">
-                          • <MessageTextHighlight text={msg.pinnedNote} query={searchQuery} isActiveMessageMatch={isCurrentSearchMatch} />
-                        </span>
-                      )}
-                    </div>
-                  )}
-
-                  {isMine ? (
-                    msg.sticker ? (
-                      <div className="relative group/sticker flex flex-col items-end my-1">
-                        {msg.replyTo && <MessageReplyPreview reply={msg.replyTo} variant="outgoing-compact" onJump={handleJumpToMessage} />}
-                        <div style={{ width: stickerPx, height: stickerPx }} className="flex items-center justify-center p-1 transition hover:scale-105 active:scale-95 duration-200">
-                          <StickerMedia
-                            sticker={msg.sticker}
-                            className="w-full h-full object-contain filter drop-shadow-[0_6px_18px_rgba(0,0,0,0.6)]"
-                            emojiClassName="text-5xl"
-                          />
-                        </div>
-                        <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-[11px] text-[var(--nova-text-secondary)] mt-1 border border-[var(--nova-border-subtle)] shadow-md">
-                          <span className="font-mono">{msg.time}</span>
-                          {msg.isRead ? (
-                            <CheckCheck className="w-3.5 h-3.5 inline text-[var(--nova-accent-text,var(--nova-accent-color))] stroke-[2.5]" />
-                          ) : (
-                            <Check className="w-3.5 h-3.5 inline text-[var(--nova-text-secondary)] stroke-[2]" />
-                          )}
-                        </div>
-                      </div>
-                    ) : msg.poll ? (
-                      <div className={`bg-gradient-to-br from-[var(--chat-theme-default-from)] to-[var(--chat-theme-default-to)] text-[var(--text-on-accent)] rounded-[var(--radius-bubble)] rounded-br-[var(--radius-bubble-tail)] p-4 max-w-[82%] shadow-[0_4px_16px_rgba(0,0,0,0.25)] border border-[var(--bubble-out-border)]`}>
-                        {msg.replyTo && <MessageReplyPreview reply={msg.replyTo} variant="outgoing" onJump={handleJumpToMessage} />}
-                        <PollBubble
-                          poll={msg.poll}
-                          onVote={handleVotePoll}
-                          onRetractVote={handleRetractVote}
-                        />
-                        <div className="flex items-center justify-end gap-1.5 text-[11px] text-[var(--nova-text-secondary)] mt-2 font-mono">
-                          <span>{msg.time}</span>
-
-                          {msg.isRead ? (
-                            <CheckCheck className="w-3.5 h-3.5 text-[var(--nova-accent-text,var(--nova-accent-color))] stroke-[2.5]" />
-                          ) : (
-                            <Check className="w-3.5 h-3.5 text-[var(--nova-text-secondary)] stroke-[2]" />
-                          )}
-                        </div>
-                      </div>
-                      ) : msg.location ? (
-                        <div className={`bg-gradient-to-br from-[var(--chat-theme-default-from)] to-[var(--chat-theme-default-to)] text-[var(--text-on-accent)] rounded-[var(--radius-bubble)] rounded-br-[var(--radius-bubble-tail)] p-3 max-w-[82%] shadow-[0_4px_16px_rgba(0,0,0,0.25)] border border-[var(--bubble-out-border)]`}>
-                        <LocationBubble location={msg.location} />
-                        <div className="flex items-center justify-end gap-1.5 text-[11px] text-[var(--nova-text-secondary)] mt-2 font-mono">
-                          <span>{msg.time}</span>
-                          {msg.isRead ? (
-                            <CheckCheck className="w-3.5 h-3.5 text-[var(--nova-accent-text,var(--nova-accent-color))] stroke-[2.5]" />
-                          ) : (
-                            <Check className="w-3.5 h-3.5 text-[var(--nova-text-secondary)] stroke-[2]" />
-                          )}
-                        </div>
-                      </div>
-                      ) : msg.voiceNote ? (
-                        <div className={`bg-gradient-to-br from-[var(--chat-theme-default-from)] to-[var(--chat-theme-default-to)] text-[var(--text-on-accent)] rounded-[var(--radius-bubble)] rounded-br-[var(--radius-bubble-tail)] p-3 max-w-[82%] shadow-[0_4px_16px_rgba(0,0,0,0.25)] border border-[var(--bubble-out-border)]`}>
-                        {msg.forwardedFrom && (
-                          <div className="mb-2 flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/25 border-l-2 border-[var(--nova-accent-color,#881337)]/70 text-[11px] text-[var(--nova-text-secondary)]">
-                            <Forward className="w-2.5 h-2.5 text-[var(--nova-accent-color,#881337)]/70" />
-                            <span>{t('chat.forwardedFrom')} {msg.forwardedFrom}</span>
-                          </div>
-                        )}
-                        {msg.replyTo && <MessageReplyPreview reply={msg.replyTo} variant="outgoing-with-icon" onJump={handleJumpToMessage} title={t("chat.replyingTo")} />}
-                        <AudioWaveformPlayer
-                          voiceNote={msg.voiceNote}
-                          isMe={true}
-                          accentColor="var(--nova-accent-color,#881337)"
-                        />
-                        <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--nova-text-secondary)] mt-1.5 font-medium select-none">
-                          <button
-                            type="button"
-                            onPointerDown={(e) => e.stopPropagation()}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleReplyMessage(msg);
-                            }}
-                            className="min-h-10 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-[var(--nova-overlay-medium)] cursor-pointer transition active:scale-90"
-                            title={t('common.reply')}
-                          >
-                            <Reply className="w-2.5 h-2.5" />
-                            <span className="text-[11px]">Reply</span>
-                          </button>
-                            <div className="flex items-center gap-1.5">
-                              <span className="text-[11px] text-[var(--nova-text-secondary)] font-mono">{msg.time}</span>
-                              <MessageStatus message={msg} translate={t} onRetry={handleRetrySend} />
-                            </div>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className={`nova-message-bubble-out bg-gradient-to-br from-[var(--chat-theme-default-from)] to-[var(--chat-theme-default-to)] text-[var(--text-on-accent)] rounded-[var(--radius-bubble)] rounded-br-[var(--radius-bubble-tail)] px-4 py-3 max-w-[82%] shadow-[0_4px_16px_rgba(0,0,0,0.25)] border border-[var(--bubble-out-border)] text-[15px] leading-relaxed select-text`}>
-                        {msg.forwardedFrom && (
-                          <div className="mb-2 flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/25 border-l-2 border-[var(--border-strong)] text-[11px] text-[var(--nova-text-secondary)]">
-                            <Forward className="w-2.5 h-2.5 text-[var(--nova-text-secondary)]" />
-                            <span>{t('chat.forwardedFrom')} {msg.forwardedFrom}</span>
-                          </div>
-                        )}
-                        {msg.replyTo && <MessageReplyPreview reply={msg.replyTo} variant="outgoing-with-icon" onJump={handleJumpToMessage} title={t("chat.replyingTo")} />}
-                        <MessageMedia messageId={msg.id} urls={msg.images} onOpen={(urls, index) => setMediaLightbox({ urls: [...urls], index })} />
-                        {msg.document && (
-                          <div className="flex items-center gap-3 p-3 bg-black/25 rounded-2xl border border-[var(--nova-border-subtle)] mb-2">
-                            <div className="w-10 h-10 rounded-xl bg-[var(--nova-overlay-medium)] flex items-center justify-center shrink-0">
-                              <FileText className="w-5 h-5 text-[var(--nova-text-primary)]" />
-                            </div>
-                            <div className="min-w-0 flex-1">
-                              <p className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">{msg.document.name}</p>
-                              <p className="text-[11px] text-[var(--nova-text-secondary)] mt-0.5">{msg.document.size}</p>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={() => handleDownloadDocument(msg.document!)}
-                              className="p-1.5 rounded-lg bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] transition cursor-pointer active:scale-95"
-                              title="Download document"
-                            >
-                              <Download className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        )}
-                        {editingMsgId === msg.id ? (
-<MessageEditForm value={editingText} translate={t} onChange={setEditingText} onSave={handleSaveEdit} onCancel={handleCancelEdit} />
-                        ) : (
-                          <div
-                            className="min-w-0 max-w-full break-words [&>*:first-child]:mt-0 [&>*:last-child]:mb-0 select-text"
-                            onContextMenu={(e) => {
-                              const selection = window.getSelection();
-                              if (selection && selection.toString().trim()) {
-                                e.preventDefault();
-                                const range = selection.getRangeAt(0);
-                                const rect = range.getBoundingClientRect();
-                                setTextSelection({
-                                  messageId: msg.id,
-                                  text: selection.toString(),
-                                  position: { x: rect.left + rect.width / 2, y: rect.top },
-                                });
-                              }
-                            }}
-                          >
-                            {isSearchOpen && searchQuery.trim().length > 0
-                              ? <MessageTextHighlight text={msg.text} query={searchQuery} isActiveMessageMatch={isCurrentSearchMatch} />
-                              : renderMarkdown({ text: msg.text })}
-                            {msg.editedAt && (
-                              <span className="ml-1.5 text-[10px] italic text-[var(--nova-text-secondary)]">
-                                {t('chat.edited')}
-                              </span>
-                            )}
-
-                            {/* Translation Result */}
-                            {translationResult?.msgId === msg.id && translationResult.translatedText && (
-                              <div className="mt-2 p-2 rounded-xl bg-[var(--nova-accent-color,#881337)]/10 border border-[var(--nova-accent-color,#881337)]/30 animate-in fade-in slide-in-from-top-1">
-                                <div className="flex items-center gap-1.5 mb-1">
-                                  <Languages className="w-3 h-3 text-[var(--nova-accent-color,#881337)]" />
-                                  <span className="text-[11px] font-semibold text-[var(--nova-accent-color,#881337)]">
-                                    {t('chat.translation', 'Translation')}
-                                  </span>
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setTranslationResult(null);
-                                      triggerPinnedToast('Translation dismissed');
-                                    }}
-                                    className="ml-auto p-0.5 text-[var(--nova-text-secondary)] hover:text-[var(--fixed-white-100)] rounded transition cursor-pointer"
-                                    title={t('common.dismiss', 'Dismiss')}
-                                  >
-                                    <X className="w-3 h-3" />
-                                  </button>
-                                </div>
-                                <p className="text-[12px] text-[var(--nova-text-primary)]">{translationResult.translatedText}</p>
-                              </div>
-                            )}
-
-                            {/* Link Previews */}
-                            {msg.text && (() => {
-                              const urls = extractLinkPreviewUrls(msg.text);
-                              if (urls.length > 0) {
-                                return (
-                                  <div className="mt-2 flex flex-col gap-1.5" role="list" aria-label="Link previews">
-                                    {urls.slice(0, 3).map((url) => (
-                                        <LinkPreview key={url} url={url} />
-                                    ))}
-                                  </div>
-                                );
-                              }
-                              return null;
-                            })()}
-                          </div>
-                        )}
-                        <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--nova-text-secondary)] mt-1.5 font-medium select-none">
-                          <div className="flex items-center gap-1">
-                            <button
-                              type="button"
-                              onPointerDown={(e) => e.stopPropagation()}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleReplyMessage(msg);
-                              }}
-                              aria-label={t('common.reply')}
-                              className="min-h-10 shrink-0 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-[var(--nova-overlay-medium)] cursor-pointer transition active:scale-90"
-                              title={t('common.reply')}
-                            >
-                              <Reply className="w-2.5 h-2.5" />
-                              <span className="sr-only sm:not-sr-only text-[11px]">Reply</span>
-                            </button>
-                            <button
-                              type="button"
-                              onPointerDown={(e) => e.stopPropagation()}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleStartEdit(msg);
-                              }}
-                              aria-label={t('chat.messageActions.edit')}
-                              className="min-h-10 shrink-0 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-[var(--nova-overlay-medium)] cursor-pointer transition active:scale-90"
-                              title={t('chat.messageActions.edit')}
-                            >
-                              <Pencil className="w-2.5 h-2.5" />
-                              <span className="sr-only sm:not-sr-only text-[11px]">{t('chat.messageActions.edit')}</span>
-                            </button>
-                          </div>
-                          <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
-                            <span className="shrink-0 whitespace-nowrap text-[11px] text-[var(--nova-text-secondary)] font-mono">{msg.time}</span>
-                            <MessageStatus message={msg} translate={t} onRetry={handleRetrySend} />
-                          </div>
-                        </div>
-                      </div>
-                    )
-                  ) : (
-                    msg.sticker ? (
-                      <div className="relative group/sticker flex flex-col items-start my-1">
-                        {msg.replyTo && <MessageReplyPreview reply={msg.replyTo} variant="incoming-compact" onJump={handleJumpToMessage} />}
-                        <div style={{ width: stickerPx, height: stickerPx }} className="flex items-center justify-center p-1 transition hover:scale-105 active:scale-95 duration-200">
-                          <StickerMedia
-                            sticker={msg.sticker}
-                            className="w-full h-full object-contain filter drop-shadow-[0_6px_18px_rgba(0,0,0,0.6)]"
-                            emojiClassName="text-5xl"
-                          />
-                        </div>
-                        <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-[11px] text-[var(--nova-text-secondary)] mt-1 border border-[var(--nova-border-subtle)] shadow-md">
-                          <span className="font-mono">{msg.time}</span>
-                        </div>
-                      </div>
-                    ) : msg.poll ? (
-                      <div className="bg-[var(--bubble-in-bg)] text-[var(--bubble-in-text)] rounded-[var(--radius-bubble)] rounded-tl-[var(--radius-bubble-tail)] p-4 max-w-[82%] shadow-[0_2px_8px_rgba(0,0,0,0.15)]">
-                        {msg.replyTo && <MessageReplyPreview reply={msg.replyTo} variant="incoming-compact" onJump={handleJumpToMessage} />}
-                        <PollBubble
-                          poll={msg.poll}
-                          onVote={handleVotePoll}
-                          onRetractVote={handleRetractVote}
-                        />
-                        <div className="flex items-center justify-end text-[11px] text-[var(--nova-text-muted)] mt-2 font-mono">
-                          <span>{msg.time}</span>
-                        </div>
-                      </div>
-                    ) : msg.location ? (
-
-                      <div className="bg-[var(--bubble-in-bg)] text-[var(--bubble-in-text)] rounded-[var(--radius-bubble)] rounded-tl-[var(--radius-bubble-tail)] p-3 max-w-[82%] shadow-[0_2px_8px_rgba(0,0,0,0.15)]">
-                        <LocationBubble location={msg.location} />
-                        <div className="flex items-center justify-end text-[11px] text-[var(--nova-text-muted)] mt-2 font-mono">
-                          <span>{msg.time}</span>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="nova-message-bubble-in bg-[var(--bubble-in-bg)] text-[var(--bubble-in-text)] rounded-[var(--radius-bubble)] rounded-tl-[var(--radius-bubble-tail)] p-3 max-w-[82%] shadow-[0_2px_8px_rgba(0,0,0,0.15)] text-[15px] leading-relaxed select-text">
-                      {msg.forwardedFrom && (
-                        <div className="mb-2 flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] border-l-2 border-[var(--nova-accent-color,#881337)]/70 text-[11px] text-[var(--nova-text-muted)]">
-                          <Forward className="w-2.5 h-2.5 text-[var(--nova-accent-color,#881337)]/70" />
-                          <span>{t('chat.forwardedFrom')} {msg.forwardedFrom}</span>
-                        </div>
-                      )}
-                      {msg.replyTo && <MessageReplyPreview reply={msg.replyTo} variant="incoming-compact" onJump={handleJumpToMessage} title={t("chat.replyingTo")} />}
-                      <MessageMedia messageId={msg.id} urls={msg.images} onOpen={(urls, index) => setMediaLightbox({ urls: [...urls], index })} />
-
-                      {msg.voiceNote && (
-                        <div className="mb-1">
-                          <AudioWaveformPlayer
-                            voiceNote={msg.voiceNote}
-                            isMe={false}
-                            accentColor="var(--nova-accent-color,#881337)"
-                          />
-                        </div>
-                      )}
-
-                      {msg.document && (
-                        <div className="flex items-center gap-3 p-3 bg-[var(--nova-overlay-weak)] rounded-2xl border border-[var(--nova-border-subtle)] mb-2">
-                          <div className="w-10 h-10 rounded-xl bg-[var(--nova-overlay-medium)] flex items-center justify-center shrink-0">
-                            <FileText className="w-5 h-5 text-[var(--nova-accent-color,#881337)]" />
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <p className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">{msg.document.name}</p>
-                            <p className="text-[11px] text-[var(--nova-text-muted)] mt-0.5">{msg.document.size}</p>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => handleDownloadDocument(msg.document!)}
-                            className="p-1.5 rounded-lg bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:scale-95"
-                            title="Download document"
-                          >
-                            <Download className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      )}
-
-                      {msg.text && (
-                        <div className="min-w-0 max-w-full break-words [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
-                          {isSearchOpen && searchQuery.trim().length > 0
-                            ? <MessageTextHighlight text={msg.text} query={searchQuery} isActiveMessageMatch={isCurrentSearchMatch} />
-                            : renderMarkdown({ text: msg.text })}
-                          {msg.editedAt && (
-                            <span className="ml-1.5 text-[10px] italic text-[var(--nova-text-muted)]">{t('chat.edited')}</span>
-                          )}
-                        </div>
-                      )}
-
-                      <div className="flex items-center justify-between gap-1 text-[11px] text-[var(--nova-text-muted)] mt-1.5 font-medium select-none">
-                        <div className="flex items-center gap-1">
-                          <button
-                            type="button"
-                            onPointerDown={(e) => e.stopPropagation()}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleReplyMessage(msg);
-                            }}
-                            className="min-h-10 text-[var(--nova-accent-color,#881337)] hover:text-[var(--nova-accent-text)] flex items-center gap-1 py-0.5 px-1.5 rounded-md hover:bg-[var(--nova-overlay-weak)] cursor-pointer transition active:scale-90"
-                            title="Reply to this message"
-                          >
-                            <Reply className="w-3 h-3" />
-                            <span className="text-[11px] font-semibold">Reply</span>
-                          </button>
-                          <button
-                            type="button"
-                            onPointerDown={(e) => e.stopPropagation()}
-                            onMouseDown={(event) => event.preventDefault()}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setActiveReactionMsgId((curr) => (curr === msg.id ? null : msg.id));
-                            }}
-                            className="min-w-10 min-h-10 text-[var(--nova-text-muted)] hover:text-[var(--nova-accent-color)] p-1 rounded-md hover:bg-[var(--nova-overlay-weak)] transition active:scale-90 cursor-pointer"
-                            title="Add reaction"
-                          >
-                            <Heart className="w-3 h-3" />
-                          </button>
-                        </div>
-                        <span>{msg.time}</span>
-                      </div>
-                    </div>
-                  ))}
-
-                  {/* Selected Emoji Reactions Display at Bottom of Bubble */}
-                  {msg.reactions && msg.reactions.length > 0 && (
-                    <div
-                      className={`flex items-center gap-1.5 -mt-2.5 relative z-10 animate-in zoom-in-90 fade-in duration-150 ${
-                        isMine ? 'justify-end pr-2' : 'justify-start pl-2'
-                      }`}
-                    >
-                      {msg.reactions.map((r, i) => (
-                        <button
-                          key={i}
-                          onMouseDown={(event) => event.preventDefault()}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleSelectReaction(msg.id, r.emoji);
-                          }}
-                          className={`flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs transition-all duration-200 cursor-pointer active:scale-90 shadow-lg ${
-                            r.fromMe
-                              ? 'bg-[var(--nova-surface-high)]/95 border border-[var(--nova-accent-color,#881337)]/70 text-[var(--nova-text-primary)] font-bold ring-1 ring-[var(--nova-accent-color,#881337)]/40 shadow-[var(--nova-accent-color,#881337)]/25'
-                              : 'bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-high)]'
-                          }`}
-                        >
-                          <span>{r.emoji}</span>
-                          <span className="text-[11px] opacity-75">{r.count}</span>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-
-                  {/* Bot inline keyboard (docs/bots-roadmap.md §B2) — rendered from the message itself. */}
-                  {msg.botKeyboard && msg.botKeyboard.length > 0 && msg.botId && (
-                    <MessageInlineKeyboard
-                      keyboard={msg.botKeyboard}
-                      botId={msg.botId}
-                      messageId={msg.id}
-                      onCallback={handleBotCallback}
-                      onOpenWebApp={handleOpenWebApp}
-                    />
-                  )}
-                </div>
-              </div>
-            </div>
-          );
-          }}
-          />
-        )}
-
-        {isTyping && (
-          <div className="flex items-start animate-in fade-in duration-200">
-            <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-accent-color,#881337)]/25 rounded-2xl px-4 py-2.5 flex items-center gap-2.5 shadow-md shadow-black/50">
-              {typingActivity === 'recording' ? (
-                <>
-                  <Mic className="w-3.5 h-3.5 text-[var(--nova-accent-color,#881337)] animate-pulse" />
-                  <span className="text-xs text-[var(--nova-accent-color,#881337)] font-semibold">Katie is recording audio</span>
-                  <div className="flex items-center gap-0.5 h-2.5">
-                    <span className="w-0.5 bg-[var(--nova-accent-color,#881337)] rounded-full animate-[pulse_0.8s_ease-in-out_infinite] h-1" />
-                    <span className="w-0.5 bg-[var(--nova-accent-color,#881337)] rounded-full animate-[pulse_0.8s_ease-in-out_0.2s_infinite] h-2.5" />
-                    <span className="w-0.5 bg-[var(--nova-accent-color,#881337)] rounded-full animate-[pulse_0.8s_ease-in-out_0.4s_infinite] h-1.5" />
-                    <span className="w-0.5 bg-[var(--nova-accent-color,#881337)] rounded-full animate-[pulse_0.8s_ease-in-out_0.1s_infinite] h-2" />
-                  </div>
-                </>
-              ) : (
-                <>
-                  <span className="text-xs text-[var(--nova-accent-color,#881337)] font-semibold">Katie is typing</span>
-                  <div className="flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--nova-accent-color,#881337)] animate-bounce [animation-delay:-0.32s]" />
-                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--nova-accent-color,#881337)] animate-bounce [animation-delay:-0.16s]" />
-                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--nova-accent-color,#881337)] animate-bounce" />
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-        )}
-      </div>
 
       {showScrollToBottom && (
         <button
@@ -5245,598 +4209,93 @@ const longPressTimerRef = useRef<number | null>(null);
         </button>
       )}
 
-      {/* FLOATING IN-CHAT SEARCH MATCH NAVIGATOR */}
-      {isSearchOpen && searchQuery.trim() && matchingMessages.length > 0 && (
-        <div data-testid="chat-search-result-navigator" className="mx-4 mb-2 z-20 flex shrink-0 flex-col items-stretch gap-2 rounded-2xl border border-[var(--nova-accent-color,#881337)]/40 bg-[var(--nova-surface)]/95 px-3 py-2 shadow-2xl shadow-black/80 backdrop-blur-xl animate-in fade-in slide-in-from-bottom-2 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex min-w-0 items-center gap-2">
-            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color,#881337)]/20 text-[var(--nova-accent-color,#881337)]">
-              <Search className="h-3.5 w-3.5" />
-            </div>
-            <div className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate text-xs font-semibold text-[var(--nova-text-primary)]">
-                Word: <span className="text-[var(--nova-accent-color,#881337)]">&quot;{searchQuery}&quot;</span>
-              </span>
-              <span className="truncate text-[11px] text-[var(--nova-text-muted)]">
-                Match {activeMatchIndex + 1} of {matchingMessages.length} •{' '}
-                {searchFilterMode === 'filtered' ? 'Filtered view' : 'In conversation stream'}
-              </span>
-            </div>
-          </div>
+      <ChatSearchNavigator
+        isSearchOpen={isSearchOpen}
+        searchQuery={searchQuery}
+        matchingMessages={matchingMessages}
+        activeMatchIndex={activeMatchIndex}
+        searchFilterMode={searchFilterMode}
+        handlePrevMatch={handlePrevMatch}
+        handleNextMatch={handleNextMatch}
+      />
 
-          <div className="grid shrink-0 grid-cols-2 gap-1.5 sm:flex">
-            <button
-              onClick={handlePrevMatch}
-              className="flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-lg bg-[var(--nova-overlay-weak)] px-2 text-xs font-medium text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] cursor-pointer active:scale-95 sm:px-3"
-              title={t('common.previous')}
-            >
-              <ChevronUp className="h-3.5 w-3.5 shrink-0 text-[var(--nova-accent-color,#881337)]" />
-              <span className="truncate text-[12px] font-semibold">{t('common.previous')}</span>
-            </button>
-            <button
-              onClick={handleNextMatch}
-              className="flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-lg border border-[var(--nova-accent-color,#881337)]/40 bg-[var(--nova-accent-color,#881337)]/20 px-2 text-xs font-medium text-[var(--nova-accent-color,#881337)] transition hover:bg-[var(--nova-accent-color,#881337)]/30 cursor-pointer active:scale-95 sm:px-3"
-              title={t('common.next')}
-            >
-              <span className="truncate text-[12px] font-semibold">{t('common.next')}</span>
-              <ChevronDown className="h-3.5 w-3.5 shrink-0" />
-            </button>
-          </div>
-        </div>
-      )}
+      <ChatForwardToolbar
+        isForwardSelecting={isForwardSelecting}
+        forwardSelectedIds={forwardSelectedIds}
+        handleOpenForwardModal={handleOpenForwardModal}
+        handleCancelForward={handleCancelForward}
+      />
 
-      {/* FORWARD SELECTION TOOLBAR */}
-      {isForwardSelecting && (
-        <div className="px-4 py-2.5 bg-[var(--nova-surface-raised)]/95 border-t border-b border-[var(--nova-accent-color,#881337)]/40 flex items-center justify-between z-20 backdrop-blur-xl shadow-lg animate-in slide-in-from-bottom-2 duration-150">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-7 h-7 rounded-full bg-[var(--nova-accent-color,#881337)]/20 flex items-center justify-center text-[var(--nova-accent-color,#881337)] shrink-0 border border-[var(--nova-accent-color,#881337)]/30">
-              <Forward className="w-4 h-4" />
-            </div>
-            <div className="min-w-0">
-              <span className="text-xs font-semibold text-[var(--nova-text-primary)]">
-                {forwardSelectedIds.size} message{forwardSelectedIds.size > 1 ? 's' : ''} selected
-              </span>
-              <p className="text-[11px] text-[var(--nova-text-muted)]">Tap messages to select or deselect</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              onClick={handleOpenForwardModal}
-              className="px-3 py-1.5 rounded-full bg-[var(--nova-accent-color,#881337)] hover:brightness-110 text-[var(--nova-on-accent)] text-xs font-semibold transition cursor-pointer shadow-md shadow-[var(--nova-accent-color,#881337)]/30 active:scale-95 flex items-center gap-1.5"
-            >
-              <Forward className="w-3.5 h-3.5" />
-              <span>{t('common.forward')}</span>
-            </button>
-            <button
-              onClick={handleCancelForward}
-              className="inline-flex min-h-11 items-center justify-center px-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition flex items-center gap-1 text-[12px] font-semibold cursor-pointer active:scale-95"
-              title={t('common.cancel')}
-            >
-              <X className="w-3.5 h-3.5 text-[var(--nova-text-secondary)]" />
-              <span>{t('common.cancel')}</span>
-            </button>
-          </div>
-        </div>
-      )}
+      <ChatReplyBanner
+        replyingTo={replyingTo}
+        profile={profile}
+        handleJumpToMessage={handleJumpToMessage}
+        setReplyingTo={setReplyingTo}
+        triggerPinnedToast={triggerPinnedToast}
+      />
 
-      {/* Reply Preview Banner */}
-      {replyingTo && (
-        <div className="px-4 py-2 bg-[var(--nova-surface-raised)]/95 border-t border-b border-[var(--nova-accent-color,#881337)]/40 flex items-center justify-between text-xs z-20 backdrop-blur-xl shadow-lg animate-in slide-in-from-bottom-2 duration-150">
-          <div
-            onClick={() => handleJumpToMessage(replyingTo.id)}
-            className="flex items-center gap-2.5 truncate cursor-pointer group flex-1 mr-2"
-            title={t('chat.replyingTo')}
-          >
-            <div className="w-6 h-6 rounded-full bg-[var(--nova-accent-color,#881337)]/20 flex items-center justify-center text-[var(--nova-accent-color,#881337)] shrink-0 border border-[var(--nova-accent-color,#881337)]/30">
-              <Reply className="w-3.5 h-3.5" />
-            </div>
-            <div className="truncate flex-1">
-              <div className="flex items-center gap-1.5">
-                <span className="text-[var(--nova-accent-color,#881337)] font-bold text-[12px] group-hover:underline">
-                  Replying to {replyingTo.senderId === 'me' ? 'Yourself' : profile.name}
-                </span>
-                <span className="text-[11px] text-[var(--nova-text-muted)]">· Click to jump</span>
-              </div>
-              <p className="text-[var(--nova-text-muted)] truncate text-[12px] mt-0.5 font-normal">
-                {replyingTo.text || (replyingTo.voiceNote ? t('voiceMessage', { duration: replyingTo.voiceNote.duration }) : t('chat.photoAttachment'))}
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={() => {
-              setReplyingTo(null);
-              triggerPinnedToast('Reply cancelled');
-            }}
-            className="inline-flex min-h-11 items-center justify-center px-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition flex items-center gap-1 text-[12px] font-semibold cursor-pointer shrink-0 active:scale-95"
-            title={t('common.cancel')}
-          >
-            <X className="w-3.5 h-3.5 text-[var(--nova-text-secondary)]" />
-            <span>Cancel</span>
-          </button>
-        </div>
-      )}
+      <ChatScheduledBanner
+        scheduledMessages={scheduledMessages}
+        setScheduledMessages={setScheduledMessages}
+        setMessages={setMessages}
+        triggerPinnedToast={triggerPinnedToast}
+      />
 
-      {/* SCHEDULED MESSAGES QUEUE BANNER */}
-      {scheduledMessages.length > 0 && (
-        <div className="px-4 py-1.5 bg-[var(--nova-surface)]/95 backdrop-blur-md border-t border-[var(--nova-accent-color,#881337)]/30 flex items-center justify-between text-xs z-20 animate-in fade-in slide-in-from-bottom-1">
-          <div className="flex items-center gap-2 truncate">
-            <Clock className="w-3.5 h-3.5 text-[var(--nova-accent-color,#881337)] shrink-0 animate-pulse" />
-            <span className="text-[var(--nova-text-secondary)] truncate text-[12px]">
-              <strong className="text-[var(--nova-accent-color,#881337)] font-semibold">
-                {scheduledMessages.length}
-              </strong>{' '}
-              {scheduledMessages.length === 1 ? 'message scheduled' : 'messages scheduled'} (
-              {scheduledMessages[0].formattedTime})
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2.5">
-            <button
-              onClick={() => {
-                const item = scheduledMessages[0];
-                setScheduledMessages((prev) => prev.slice(1));
-                const newMsg: ChatMessage = {
-                  id: 'm-' + Date.now(),
-                  senderId: 'me',
-                  text: item.text,
-                  voiceNote: item.voiceNote,
-                  time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                  isRead: true,
-                };
-                setMessages((msgs) => [...msgs, newMsg]);
-                triggerPinnedToast('Sent scheduled message now');
-              }}
-              className="text-[11px] text-[var(--nova-accent-color,#881337)] hover:text-[var(--nova-accent-text)] font-semibold hover:underline cursor-pointer"
-            >
-              Send Now
-            </button>
-            <button
-              onClick={() => {
-                setScheduledMessages([]);
-                triggerPinnedToast('Scheduled messages cancelled');
-              }}
-              className="text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] p-0.5 cursor-pointer text-xs"
-              title={t('common.cancel')}
-            >
-              ✕
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* BOTTOM INPUT AREA — pinned to the bottom of the column, carries the
-          bottom safe area so it never sits under the gesture bar. */}
-      <div className="chat-composer nova-chat-composer p-3 pt-1 space-y-2">
-        <ChatAttachmentMenu
-          isOpen={isAttachmentMenuOpen}
-          menuRef={attachmentMenuRef}
-          onAttach={handleAttachItem}
-          onClose={() => setIsAttachmentMenuOpen(false)}
-          t={t}
-        />
-
-        <ChatEmojiQuickBar
-          isOpen={isEmojiPickerOpen}
-          emojiBarRef={emojiBarRef}
-          onSelect={(emoji) => {
-            setInputText((prev) => prev + emoji);
-            mainInputRef.current?.focus();
-          }}
-          onClose={() => setIsEmojiPickerOpen(false)}
-        />
-
-        {/* STICKERS / EMOJI / GIF DRAWER */}
-        <StickerPickerDrawer
-          isOpen={isStickerDrawerOpen}
-          onClose={() => setIsStickerDrawerOpen(false)}
-          onSelectEmoji={(emoji) => {
-            setInputText((prev) => prev + emoji);
-            mainInputRef.current?.focus();
-          }}
-          onSendSticker={handleSendSticker}
-          onSendGif={handleSendGif}
-          onSelectStickerText={handleInsertStickerText}
-          stickerSize={mediaPreferences.stickerSize}
-          insertInsteadOfSend={mediaPreferences.stickerInsertInsteadOfSend}
-          onPreferencesChange={(change) =>
-            setMediaPreferences((prev) => ({
-              ...prev,
-              ...(change.stickerSize ? { stickerSize: change.stickerSize } : {}),
-              ...(typeof change.insertInsteadOfSend === 'boolean'
-                ? { stickerInsertInsteadOfSend: change.insertInsteadOfSend }
-                : {}),
-            }))
-          }
-        />
-
-        
-        {/* STAGED ATTACHMENT PREVIEW CHIP */}
-        {stagedAttachment && (
-          <div className="flex items-center justify-between gap-2.5 p-2 bg-[var(--nova-surface-raised)]/95 backdrop-blur-xl border border-[var(--nova-accent-color,#881337)]/40 rounded-2xl shadow-xl animate-in slide-in-from-bottom-2 duration-150">
-            {stagedAttachment.images && stagedAttachment.images.length > 0 && (
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="flex items-center -space-x-2.5 overflow-hidden py-0.5 pl-1 shrink-0">
-                  {stagedAttachment.images.slice(0, 3).map((url, i) => (
-                    <LazyMedia
-                      key={i}
-                      src={url}
-                      alt=""
-                      className="w-10 h-10 rounded-xl object-cover border-2 border-[var(--nova-border-color)] shadow-md"
-                    />
-                  ))}
-                </div>
-                <div className="flex flex-col min-w-0">
-                  <span className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">
-                    {stagedAttachment.images.length}{' '}
-                    {stagedAttachment.images.length === 1 ? 'photo attached' : 'photos attached'}
-                  </span>
-                  <span className="text-[11px] text-[var(--nova-text-muted)]">Ready to send with your message</span>
-                </div>
-              </div>
-            )}
-
-            {stagedAttachment.document && (
-              <div className="flex items-center gap-2.5 pl-1 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-accent-color,#881337)] shrink-0">
-                  <FileText className="w-4 h-4" />
-                </div>
-                <div className="flex flex-col min-w-0">
-                  <span className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">
-                    {stagedAttachment.document.name}
-                  </span>
-                  <span className="text-[11px] text-[var(--nova-text-muted)]">{stagedAttachment.document.size}</span>
-                </div>
-              </div>
-            )}
-
-            <button
-              type="button"
-              onClick={() => setStagedAttachment(null)}
-              className="p-1.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] transition cursor-pointer shrink-0 ml-auto"
-              title="Remove attachment"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        )}
-
-        <div className="relative flex items-center gap-2" data-testid="chat-composer-row">
-          {/* The row keeps a single left control: attachments. Disappearing
-              messages and view-once live in the send options menu. */}
-          <button
-            type="button"
-            onClick={(event) => openSendOptions(event.currentTarget)}
-            className={`relative w-11 h-11 shrink-0 rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md ${
-              disappearAfter > 0 || viewOnceMode
-                ? 'bg-[var(--nova-accent-color,#881337)]/20 border-[var(--nova-accent-color,#881337)]/50 text-[var(--nova-accent-color,#881337)]'
-                : 'bg-[var(--nova-surface-raised)]/95 hover:bg-[var(--nova-surface-high)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
-            }`}
-            title={t('chat.sendOptions.title')}
-            aria-label={t('chat.sendOptions.title')}
-            aria-haspopup="menu"
-            aria-expanded={isSendOptionsOpen}
-          >
-            <Clock className="w-4 h-4" />
-            {(disappearAfter > 0 || viewOnceMode) && (
-              <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[var(--nova-accent-color,#881337)] shadow" />
-            )}
-          </button>
-          {/* Paperclip Button opening Simulated File Selection Menu */}
-          <button
-            type="button"
-            onClick={() => {
-              setIsAttachmentMenuOpen((prev) => !prev);
-              setIsEmojiPickerOpen(false);
-              setIsFileModalOpen(false);
-            }}
-            className={`w-11 h-11 rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
-              isFileModalOpen || stagedAttachment
-                ? 'bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] border-[var(--nova-accent-color,#881337)] shadow-[var(--nova-accent-color,#881337)]/30'
-                : 'bg-[var(--nova-surface-raised)]/95 hover:bg-[var(--nova-surface-high)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
-            }`}
-            title={t('common.attach')}
-            aria-label={t('common.attach')}
-          >
-            <Plus className="w-5 h-5 stroke-[2.5]" />
-          </button>
-
-          {/* Formatting buttons stay on desktop; on phones they pushed the
-              message field down to almost nothing, so the row keeps only the
-              controls needed to write and send. */}
-          <button
-            type="button"
-            onClick={() => wrapSelection('**', '**')}
-            className={`hidden xl:flex w-9 h-9 rounded-full border items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
-              formatState.bold
-                ? 'bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] border-[var(--nova-accent-color,#881337)]'
-                : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
-            }`}
-            title={t('chat.format.bold', 'Bold')}
-            aria-label={t('chat.format.bold', 'Bold')}
-          >
-            <span className="font-bold text-xs">B</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => wrapSelection('*', '*')}
-            className={`hidden xl:flex w-9 h-9 rounded-full border items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
-              formatState.italic
-                ? 'bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] border-[var(--nova-accent-color,#881337)]'
-                : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
-            }`}
-            title={t('chat.format.italic', 'Italic')}
-            aria-label={t('chat.format.italic', 'Italic')}
-          >
-            <span className="italic text-xs">I</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => wrapSelection('`', '`')}
-            className={`hidden xl:flex w-9 h-9 rounded-full border items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
-              formatState.code
-                ? 'bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] border-[var(--nova-accent-color,#881337)]'
-                : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
-            }`}
-            title={t('chat.format.code', 'Code')}
-            aria-label={t('chat.format.code', 'Code')}
-          >
-            <span className="text-xs font-mono">`</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => wrapSelection('~~', '~~')}
-            className={`hidden xl:flex w-9 h-9 rounded-full border items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
-              formatState.strike
-                ? 'bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] border-[var(--nova-accent-color,#881337)]'
-                : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
-            }`}
-            title={t('chat.format.strike', 'Strikethrough')}
-            aria-label={t('chat.format.strike', 'Strikethrough')}
-          >
-            <span className="text-xs line-through">S</span>
-          </button>
-
-          <div className="nova-chat-input flex-1 bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] focus-within:border-[var(--nova-accent-color,#881337)]/60 rounded-2xl pl-4 pr-1.5 max-[360px]:pl-2 max-[360px]:pr-1 py-2 flex items-center transition shadow-md min-w-0">
-            <textarea
-              ref={mainInputRef}
-              dir="auto"
-              rows={1}
-              value={inputText}
-              onChange={(e) => {
-                const val = e.target.value;
-                setInputText(val);
-                setDraft(chatId, val);
-                if (val) {
-                  void receiptManager.sendReceipt(chatId, chatId, 'typing');
-                } else {
-                  void receiptManager.sendReceipt(chatId, chatId, 'typing_stop');
-                }
-              }}
-              onKeyDown={(e) => {
-                const nativeEvent = e.nativeEvent;
-                if (nativeEvent.isComposing || nativeEvent.keyCode === 229) return;
-                if (e.key === 'Enter' && !e.shiftKey) {
-                  e.preventDefault();
-                  if (commandMenuOpen) return;
-                  handleSendMessage();
-                }
-                if (e.key === '/' && !inputText && !commandMenuOpen && botId) {
-                  e.preventDefault();
-                  setCommandMenuOpen(true);
-                  return;
-                }
-                if (e.key === 'Escape' && commandMenuOpen) {
-                  e.preventDefault();
-                  setCommandMenuOpen(false);
-                  return;
-                }
-                if (commandMenuOpen && e.key === 'ArrowDown') {
-                  e.preventDefault();
-                }
-              }}
-              placeholder={replyingTo ? t('chat.replyingToName', { name: replyingTo.senderId === 'me' ? t('common.you') : profile.name }) : t('chat.typeMessage')}
-              data-testid="chat-message-input"
-              data-inline-focus
-              className="flex-1 w-0 max-h-36 resize-none overflow-y-hidden bg-transparent text-sm leading-5 text-[color:var(--nova-text-primary)] placeholder-[color:var(--nova-text-muted)] focus:outline-none py-1 min-w-0 max-[360px]:!px-0 max-[360px]:text-[14px]"
-            />
-            {commandMenuOpen && botCommands?.length && (
-              <CommandMenu
-                commands={botCommands}
-                isOpen={commandMenuOpen}
-                onSelect={(command) => {
-                  setInputText(`/${command} `);
-                  setCommandMenuOpen(false);
-                  void mainInputRef.current?.focus();
-                }}
-                onClose={() => setCommandMenuOpen(false)}
-              />
-            )}
-
-            {/* Bot commands: makes the slash menu discoverable instead of
-                requiring people to guess that typing "/" does something. */}
-            {botId && (
-              <button
-                type="button"
-                onClick={() => {
-                  if (botCommands?.length) {
-                    setCommandMenuOpen((prev) => !prev);
-                  } else {
-                    setInputText((prev) => (prev.startsWith('/') ? prev : `/${prev}`));
-                  }
-                  mainInputRef.current?.focus();
-                }}
-                className={`p-1.5 rounded-full transition cursor-pointer shrink-0 active:scale-90 ${
-                  commandMenuOpen
-                    ? 'text-[var(--nova-accent-color,#881337)] bg-[var(--nova-overlay-medium)]'
-                    : 'text-[var(--nova-text-muted)] hover:text-[var(--nova-accent-color,#881337)] hover:bg-[var(--nova-overlay-medium)]'
-                }`}
-                title={t('bot.commands', { defaultValue: 'Bot commands' })}
-                aria-label={t('bot.commands', { defaultValue: 'Bot commands' })}
-              >
-                <Bot className="w-4 h-4" />
-              </button>
-            )}
-
-            {/* Emoji Picker Button inside input field */}
-            <button
-              type="button"
-              onClick={() => {
-                setIsEmojiPickerOpen((prev) => !prev);
-                setIsAttachmentMenuOpen(false);
-              }}
-              className={`p-1.5 rounded-full transition cursor-pointer shrink-0 active:scale-90 ${
-                isEmojiPickerOpen
-                  ? 'text-[var(--nova-accent-color,#881337)] bg-[var(--nova-overlay-medium)]'
-                  : 'text-[var(--nova-text-muted)] hover:text-[var(--nova-accent-color,#881337)] hover:bg-[var(--nova-overlay-medium)]'
-              }`}
-              title={t('common.react')}
-            >
-              <Smile className="w-4 h-4" />
-            </button>
-          </div>
-
-          {inputText.trim() ? (
-            <div className="relative shrink-0">
-              {scheduledMessages.length > 0 && (
-                <span
-                  className="absolute -top-1.5 -left-1 z-10 w-4 h-4 rounded-full bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] text-[10px] font-bold flex items-center justify-center shadow-md"
-                  title={`${scheduledMessages.length} scheduled`}
-                >
-                  {scheduledMessages.length}
-                </span>
-              )}
-              <button
-                type="button"
-                onPointerDown={handleSendPointerDown}
-                onPointerUp={handleSendPointerUp}
-                onPointerLeave={handleSendPointerCancel}
-                onPointerCancel={handleSendPointerCancel}
-                onClick={(e) => {
-                  // Pointer activation is handled by pointer-up (including long press).
-                  // Click is retained only for keyboard and assistive-technology activation.
-                  if (e.detail === 0) handleSendMessage();
-                }}
-                style={{ touchAction: 'manipulation' }}
-                className="nova-action-cta w-11 h-11 rounded-full active:scale-90 flex items-center justify-center shadow-lg transition cursor-pointer relative group select-none animate-in zoom-in-75 fade-in duration-150"
-                title={t('common.send')}
-                aria-haspopup="menu"
-                aria-expanded={isSendOptionsOpen}
-              >
-                <Send className="w-4 h-4 ml-0.5" />
-                {/* Hold hint badge */}
-                <div className="absolute -top-7 right-0 bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] text-[10px] px-2 py-0.5 rounded-full border border-[var(--nova-border-subtle)] opacity-0 group-hover:opacity-100 transition whitespace-nowrap pointer-events-none shadow-md">
-                  {t('chat.sendOptions.hold')}
-                </div>
-              </button>
-
-            </div>
-          ) : (
-            <VoiceMemoInput
-              ref={voiceMemoRef}
-              onSendVoiceMemo={handleSendVoiceNote}
-              onScheduleVoiceMemo={(note) => {
-                setRecordedVoiceNote(note);
-                setIsScheduleModalOpen(true);
-              }}
-              disabled={isSearchOpen}
-            />
-          )}
-        </div>
-
-        {/* One send-options sheet for both the clock button and the send
-            button, so the composer row only carries the mic/send switch. */}
-        {isSendOptionsOpen &&
-          createPortal(
-          <>
-            <div className="fixed inset-0 z-[70]" onClick={() => setIsSendOptionsOpen(false)} />
-            <div
-              ref={sendOptionsPanelRef}
-              role="menu"
-              aria-label={t('chat.sendOptions.title')}
-              style={{
-                top: sendOptionsPosition?.top,
-                bottom: sendOptionsPosition?.bottom,
-                left: sendOptionsPosition?.left ?? 8,
-              }}
-              className="fixed z-[75] w-64 overflow-hidden rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)]/98 shadow-2xl shadow-black/80 backdrop-blur-xl animate-in fade-in slide-in-from-bottom-1 duration-150"
-            >
-              <div className="border-b border-[var(--nova-border-subtle)] px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-[var(--nova-text-muted)]">
-                {t('chat.sendOptions.title')}
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setSendSilently((prev) => !prev);
-                  triggerPinnedToast(sendSilently ? t('chat.sendOptions.silentOff') : t('chat.sendOptions.silentOn'));
-                  setIsSendOptionsOpen(false);
-                }}
-                className="flex w-full items-center justify-between gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] cursor-pointer"
-              >
-                <span className="flex items-center gap-2.5">
-                  <VolumeX className="h-3.5 w-3.5 text-[var(--nova-accent-color)]" />
-                  <span>{t('chat.sendOptions.silent')}</span>
-                </span>
-                {sendSilently && <Check className="h-3.5 w-3.5 text-[var(--nova-accent-color)]" />}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setIsSendOptionsOpen(false);
-                  setIsScheduleModalOpen(true);
-                }}
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] cursor-pointer"
-              >
-                <Clock className="h-3.5 w-3.5 text-[var(--nova-accent-color)]" />
-                <span>{t('chat.sendOptions.schedule')}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setViewOnceMode((prev) => !prev);
-                  setIsSendOptionsOpen(false);
-                }}
-                className="flex w-full items-center justify-between gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] cursor-pointer"
-              >
-                <span className="flex items-center gap-2.5">
-                  <Eye className="h-3.5 w-3.5 text-[var(--nova-accent-color)]" />
-                  <span>{t('chat.sendOptions.viewOnce')}</span>
-                </span>
-                {viewOnceMode && <Check className="h-3.5 w-3.5 text-[var(--nova-accent-color)]" />}
-              </button>
-              <div className="my-1 h-px bg-[var(--nova-overlay-medium)]" role="separator" />
-              <div className="px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--nova-text-muted)]">
-                {t('chat.sendOptions.disappearing')}
-              </div>
-              <div className="flex flex-wrap gap-1.5 px-3 pb-2.5 pt-1">
-                {[
-                  { value: 0, label: t('chat.sendOptions.off') },
-                  { value: 5, label: t('chat.sendOptions.seconds', { count: 5 }) },
-                  { value: 10, label: t('chat.sendOptions.seconds', { count: 10 }) },
-                  { value: 30, label: t('chat.sendOptions.seconds', { count: 30 }) },
-                  { value: 60, label: t('chat.sendOptions.minute') },
-                ].map((option) => (
-                  <button
-                    key={option.value}
-                    type="button"
-                    onClick={() => {
-                      setDisappearAfter(option.value);
-                      setIsSendOptionsOpen(false);
-                    }}
-                    aria-pressed={disappearAfter === option.value}
-                    className={`rounded-full px-2.5 py-1 text-[12px] font-semibold transition cursor-pointer ${
-                      disappearAfter === option.value
-                        ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)]'
-                        : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]'
-                    }`}
-                  >
-                    {option.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </>,
-          document.body,
-          )}
-      </div>
+      <ChatComposer
+        chatId={chatId}
+        profile={profile}
+        botId={botId}
+        botCommands={botCommands}
+        receiptManager={receiptManager}
+        mainInputRef={mainInputRef}
+        voiceMemoRef={voiceMemoRef}
+        attachmentMenuRef={attachmentMenuRef}
+        emojiBarRef={emojiBarRef}
+        sendOptionsPanelRef={sendOptionsPanelRef}
+        sendOptionsPosition={sendOptionsPosition}
+        isSendOptionsOpen={isSendOptionsOpen}
+        setIsSendOptionsOpen={setIsSendOptionsOpen}
+        openSendOptions={openSendOptions}
+        sendSilently={sendSilently}
+        setSendSilently={setSendSilently}
+        disappearAfter={disappearAfter}
+        setDisappearAfter={setDisappearAfter}
+        viewOnceMode={viewOnceMode}
+        setViewOnceMode={setViewOnceMode}
+        isAttachmentMenuOpen={isAttachmentMenuOpen}
+        setIsAttachmentMenuOpen={setIsAttachmentMenuOpen}
+        isEmojiPickerOpen={isEmojiPickerOpen}
+        setIsEmojiPickerOpen={setIsEmojiPickerOpen}
+        isFileModalOpen={isFileModalOpen}
+        setIsFileModalOpen={setIsFileModalOpen}
+        isStickerDrawerOpen={isStickerDrawerOpen}
+        setIsStickerDrawerOpen={setIsStickerDrawerOpen}
+        mediaPreferences={mediaPreferences}
+        setMediaPreferences={setMediaPreferences}
+        stagedAttachment={stagedAttachment}
+        setStagedAttachment={setStagedAttachment}
+        inputText={inputText}
+        setInputText={setInputText}
+        replyingTo={replyingTo}
+        commandMenuOpen={commandMenuOpen}
+        setCommandMenuOpen={setCommandMenuOpen}
+        formatState={formatState}
+        wrapSelection={wrapSelection}
+        scheduledMessages={scheduledMessages}
+        setIsScheduleModalOpen={setIsScheduleModalOpen}
+        setRecordedVoiceNote={setRecordedVoiceNote}
+        isSearchOpen={isSearchOpen}
+        handleAttachItem={handleAttachItem}
+        handleSendSticker={handleSendSticker}
+        handleSendGif={handleSendGif}
+        handleInsertStickerText={handleInsertStickerText}
+        handleSendVoiceNote={handleSendVoiceNote}
+        handleSendMessage={handleSendMessage}
+        handleSendPointerDown={handleSendPointerDown}
+        handleSendPointerUp={handleSendPointerUp}
+        handleSendPointerCancel={handleSendPointerCancel}
+        triggerPinnedToast={triggerPinnedToast}
+      />
         </>
       )}
 
@@ -6049,359 +4508,43 @@ const longPressTimerRef = useRef<number | null>(null);
         messages={messages}
         onClose={() => setActiveThreadRootId(null)}
       />
-      {isMoreMenuOpen &&
-        createPortal(
-          <>
-            <div className="fixed inset-0 z-40" onClick={() => setIsMoreMenuOpen(false)} />
-            <div
-              ref={moreMenuPanelRef}
-              role="menu"
-              aria-label={t('chat.chatActions')}
-              style={{ top: moreMenuPosition?.top ?? 8, left: moreMenuPosition?.left ?? 8 }}
-              className="fixed z-50 max-h-[calc(100dvh-1rem)] w-64 overflow-y-auto rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)]/[0.98] shadow-[var(--shadow-2)] backdrop-blur-xl animate-in fade-in slide-in-from-top-1 duration-150"
-            >
-              <div className="px-3 py-2 border-b border-[var(--border-strong)] text-[11px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
-                {t('chat.chatActions')}
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  onOpenProfile();
-                  setIsMoreMenuOpen(false);
-                }}
-                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
-              >
-                <Users className="w-3.5 h-3.5 text-[var(--nova-accent-color,#881337)]" />
-                <span>{t('chat.contactInfo')}</span>
-              </button>
-              {isGroupChat && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsGroupMembersOpen(true);
-                    setIsMoreMenuOpen(false);
-                  }}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
-                >
-                  <Users className="w-3.5 h-3.5 text-[var(--nova-accent-color,#881337)]" />
-                  <span>{t('chat.groupMembers')}</span>
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveHeaderTab('gallery');
-                  setIsMoreMenuOpen(false);
-                }}
-                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
-              >
-                <ImageIcon className="w-3.5 h-3.5 text-[var(--nova-accent-color,#881337)]" />
-                <span>{t('chat.mediaLinks')}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setIsWallpaperModalOpen(true);
-                  setIsMoreMenuOpen(false);
-                }}
-                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
-              >
-                <Palette className="w-3.5 h-3.5 text-[var(--nova-accent-color,#881337)]" />
-                <span>{t('chat.appearance')}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  handleCycleChatTheme();
-                  setIsMoreMenuOpen(false);
-                }}
-                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
-              >
-                <Palette className="w-3.5 h-3.5 text-[var(--nova-accent-color,#881337)]" />
-                <span>{t('chat.chatTheme')}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  toggleChatNotifications();
-                  setIsMoreMenuOpen(false);
-                }}
-                className={`w-full flex items-center gap-2.5 px-3 py-2 text-xs transition cursor-pointer ${
-                  chatNotificationsEnabled
-                    ? 'text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)]'
-                    : 'text-[var(--nova-text-muted)] hover:bg-[var(--nova-overlay-weak)]'
-                }`}
-              >
-                <Bell className="w-3.5 h-3.5" />
-                <span>
-                  {chatNotificationsEnabled
-                    ? t('chat.disableNotifications')
-                    : t('chat.enableNotifications')}
-                </span>
-              </button>
-              {scheduledMessages.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsScheduleModalOpen(true);
-                    setIsMoreMenuOpen(false);
-                  }}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
-                >
-                  <Clock className="w-3.5 h-3.5 text-[var(--nova-accent-color,#881337)]" />
-                  <span>{t('chat.scheduledCount', { count: scheduledMessages.length })}</span>
-                </button>
-              )}
-              {botId && (
-                <>
-                  <div className="h-px bg-[var(--nova-overlay-medium)] my-1" />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsMoreMenuOpen(false);
-                      setIsReportBotOpen(true);
-                    }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-red-400 hover:bg-red-400/10 transition cursor-pointer"
-                  >
-                    <ShieldAlert className="w-3.5 h-3.5" />
-                    <span>{t('chat.reportBot', { defaultValue: 'Report bot' })}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsMoreMenuOpen(false);
-                      if (botBlocked) {
-                        if (!botId || !getBotSession) return;
-                        void getBotSession()
-                          .setBlocked(botId, false)
-                          .then(() => {
-                            setBotBlocked(false);
-                            showToast(t('chat.botUnblocked', { defaultValue: 'Bot unblocked' }));
-                          })
-                          .catch(() => {
-                            showToast(t('chat.botUnblockFailed', { defaultValue: 'Could not unblock bot' }));
-                          });
-                        return;
-                      }
-                      setIsBlockBotConfirm(true);
-                    }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-red-400 hover:bg-red-400/10 transition cursor-pointer"
-                  >
-                    <Flag className="w-3.5 h-3.5" />
-                    <span>
-                      {botBlocked
-                        ? t('chat.unblockBot', { defaultValue: 'Unblock bot' })
-                        : t('chat.blockBot', { defaultValue: 'Block bot' })}
-                    </span>
-                  </button>
-                </>
-              )}
-              <div className="h-px bg-[var(--nova-overlay-medium)] my-1" />
-              <button
-                type="button"
-                onClick={() => setIsMoreMenuOpen(false)}
-                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
-              >
-                <X className="w-3.5 h-3.5" />
-                <span>{t('common.close')}</span>
-              </button>
-            </div>
-          </>,
-          document.body,
-        )}
-      {mediaLightbox &&
-        createPortal(
-          <div
-            ref={mediaLightboxRef}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Media viewer"
-            data-theme-preserve="dark"
-            tabIndex={-1}
-            className="fixed inset-0 z-[80] flex items-center justify-center bg-black/95 p-4 text-[var(--nova-text-primary)] backdrop-blur-md"
-          >
-            <button
-              type="button"
-              aria-label="Close media viewer"
-              onClick={() => { setMediaLightbox(null); setMediaScale(1); setMediaPosition({ x: 0, y: 0 }); }}
-              className="absolute right-4 top-4 z-20 rounded-full bg-[var(--nova-overlay-medium)] p-2 text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-strong)] cursor-pointer"
-            >
-              <X className="h-5 w-5" />
-            </button>
-            <div className="absolute inset-0" onClick={() => { setMediaLightbox(null); setMediaScale(1); setMediaPosition({ x: 0, y: 0 }); }} />
-            <div className="relative z-10 flex max-h-full max-w-full items-center gap-3" onClick={(event) => event.stopPropagation()}>
-              {mediaLightbox.urls.length > 1 && (
-                <button
-                  type="button"
-                  aria-label="Previous media"
-                  onClick={() => {
-                    setMediaLightbox((current) =>
-                      current
-                        ? { ...current, index: (current.index - 1 + current.urls.length) % current.urls.length }
-                        : current,
-                    );
-                    setMediaScale(1);
-                    setMediaPosition({ x: 0, y: 0 });
-                  }}
-                  className="absolute left-2 top-1/2 z-20 -translate-y-1/2 rounded-full bg-black/50 p-2 hover:bg-black/75 cursor-pointer sm:static sm:translate-y-0"
-                >
-                  <ChevronLeft className="h-5 w-5" />
-                </button>
-              )}
-              {isVideoMediaUrl(mediaLightbox.urls[mediaLightbox.index]) ? (
-                <video
-                  src={mediaLightbox.urls[mediaLightbox.index]}
-                  controls
-                  playsInline
-                  aria-label={`Media ${mediaLightbox.index + 1}`}
-                  className="max-h-[85vh] max-w-[85vw] rounded-xl bg-black"
-                />
-              ) : (
-                <div
-                  className="relative"
-                  onWheel={(e) => {
-                    e.preventDefault();
-                    if (e.ctrlKey || e.metaKey) {
-                      setMediaScale((s) => Math.max(0.5, Math.min(4, s - e.deltaY * 0.005)));
-                    }
-                  }}
-                  onTouchStart={(e) => {
-                    if (e.touches.length === 2) {
-                      const touch1 = e.touches[0];
-                      const touch2 = e.touches[1];
-                      const distance = Math.hypot(touch1.clientX - touch2.clientX, touch1.clientY - touch2.clientY);
-                      mediaTouchStartRef.current = { x: (touch1.clientX + touch2.clientX) / 2, y: (touch1.clientY + touch2.clientY) / 2, distance, scale: mediaScale };
-                    } else if (e.touches.length === 1 && mediaScale > 1) {
-                      mediaTouchStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, distance: 0, scale: mediaScale };
-                    }
-                  }}
-                  onTouchMove={(e) => {
-                    if (!mediaTouchStartRef.current) return;
-                    if (e.touches.length === 2) {
-                      const touch1 = e.touches[0];
-                      const touch2 = e.touches[1];
-                      const distance = Math.hypot(touch1.clientX - touch2.clientX, touch1.clientY - touch2.clientY);
-                      const newScale = Math.max(0.5, Math.min(4, mediaTouchStartRef.current.scale * (distance / mediaTouchStartRef.current.distance)));
-                      setMediaScale(newScale);
-                    } else if (e.touches.length === 1 && mediaScale > 1) {
-                      const dx = e.touches[0].clientX - mediaTouchStartRef.current.x;
-                      const dy = e.touches[0].clientY - mediaTouchStartRef.current.y;
-                      setMediaPosition((p) => ({ x: p.x + dx, y: p.y + dy }));
-                      mediaTouchStartRef.current = { ...mediaTouchStartRef.current, x: e.touches[0].clientX, y: e.touches[0].clientY };
-                    }
-                  }}
-                  onTouchEnd={() => {
-                    mediaTouchStartRef.current = null;
-                  }}
-                >
-                  <LazyMedia
-                    src={mediaLightbox.urls[mediaLightbox.index]}
-                    alt={`Media ${mediaLightbox.index + 1}`}
-                    eager
-                    className="max-h-[85vh] max-w-[85vw] rounded-xl object-contain shadow-2xl"
-                    style={{
-                      transform: `translate(${mediaPosition.x}px, ${mediaPosition.y}px) scale(${mediaScale})`,
-                      transformOrigin: 'center center',
-                      transition: mediaScale > 1 ? 'none' : 'transform 0.2s ease-out',
-                    }}
-                  />
-                </div>
-              )}
-              {mediaLightbox.urls.length > 1 && (
-                <button
-                  type="button"
-                  aria-label="Next media"
-                  onClick={() => {
-                    setMediaLightbox((current) =>
-                      current
-                        ? { ...current, index: (current.index + 1) % current.urls.length }
-                        : current,
-                    );
-                    setMediaScale(1);
-                    setMediaPosition({ x: 0, y: 0 });
-                  }}
-                  className="absolute right-2 top-1/2 z-20 -translate-y-1/2 rounded-full bg-black/50 p-2 hover:bg-black/75 cursor-pointer sm:static sm:translate-y-0"
-                >
-                  <ChevronRight className="h-5 w-5" />
-                </button>
-              )}
-            </div>
-            {mediaLightbox.urls.length > 1 && (
-              <span className="absolute bottom-5 z-20 text-xs text-[var(--nova-text-secondary)]">
-                {mediaLightbox.index + 1} / {mediaLightbox.urls.length}
-              </span>
-            )}
+      <ChatMoreMenu
+        isMoreMenuOpen={isMoreMenuOpen}
+        setIsMoreMenuOpen={setIsMoreMenuOpen}
+        moreMenuPanelRef={moreMenuPanelRef}
+        moreMenuPosition={moreMenuPosition}
+        onOpenProfile={onOpenProfile}
+        isGroupChat={isGroupChat}
+        setIsGroupMembersOpen={setIsGroupMembersOpen}
+        setActiveHeaderTab={setActiveHeaderTab}
+        setIsWallpaperModalOpen={setIsWallpaperModalOpen}
+        handleCycleChatTheme={handleCycleChatTheme}
+        chatNotificationsEnabled={chatNotificationsEnabled}
+        toggleChatNotifications={toggleChatNotifications}
+        scheduledMessages={scheduledMessages}
+        setIsScheduleModalOpen={setIsScheduleModalOpen}
+        botId={botId}
+        setIsReportBotOpen={setIsReportBotOpen}
+        botBlocked={botBlocked}
+        getBotSession={getBotSession}
+        setBotBlocked={setBotBlocked}
+        setIsBlockBotConfirm={setIsBlockBotConfirm}
+        showToast={showToast}
+      />
 
-            {/* Zoom controls & actions */}
-            {!isVideoMediaUrl(mediaLightbox.urls[mediaLightbox.index]) && mediaScale > 1 && (
-              <div className="absolute bottom-16 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 bg-black/70 backdrop-blur-sm rounded-full px-3 py-1.5">
-                <button
-                  type="button"
-                  aria-label="Zoom out"
-                  onClick={() => setMediaScale((s) => Math.max(1, s - 0.5))}
-                  className="p-1.5 text-[var(--nova-text-primary)] hover:text-[var(--nova-accent-color)] cursor-pointer"
-                >
-                  <ZoomOut className="h-5 w-5" />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Reset zoom"
-                  onClick={() => { setMediaScale(1); setMediaPosition({ x: 0, y: 0 }); }}
-                  className="px-2 py-1.5 text-xs font-medium text-[var(--nova-text-secondary)] bg-[var(--nova-overlay-medium)] rounded-full hover:bg-[var(--nova-overlay-strong)] cursor-pointer"
-                >
-                  100%
-                </button>
-                <button
-                  type="button"
-                  aria-label="Zoom in"
-                  onClick={() => setMediaScale((s) => Math.min(4, s + 0.5))}
-                  className="p-1.5 text-[var(--nova-text-primary)] hover:text-[var(--nova-accent-color)] cursor-pointer"
-                >
-                  <ZoomIn className="h-5 w-5" />
-                </button>
-              </div>
-            )}
+      <ChatMediaLightbox
+        mediaLightbox={mediaLightbox}
+        setMediaLightbox={setMediaLightbox}
+        mediaLightboxRef={mediaLightboxRef}
+        mediaScale={mediaScale}
+        setMediaScale={setMediaScale}
+        mediaPosition={mediaPosition}
+        setMediaPosition={setMediaPosition}
+        mediaTouchStartRef={mediaTouchStartRef}
+        triggerPinnedToast={triggerPinnedToast}
+      />
 
-            {/* Share & Save actions */}
-            <div className="absolute bottom-16 right-4 z-20 flex items-center gap-2">
-              <button
-                type="button"
-                aria-label="Share"
-                onClick={async () => {
-                  const url = mediaLightbox.urls[mediaLightbox.index];
-                  if (navigator.share) {
-                    await navigator.share({ title: 'Media', url });
-                  } else {
-                    await navigator.clipboard.writeText(url);
-                    triggerPinnedToast('Link copied');
-                  }
-                }}
-                className="p-2 bg-black/70 backdrop-blur-sm rounded-full text-[var(--nova-text-primary)] hover:text-[var(--nova-accent-color)] cursor-pointer"
-              >
-                <Share2 className="h-5 w-5" />
-              </button>
-              <button
-                type="button"
-                aria-label="Download"
-                onClick={() => {
-                  const url = mediaLightbox.urls[mediaLightbox.index];
-                  const a = document.createElement('a');
-                  a.href = url;
-                  a.download = `media-${Date.now()}`;
-                  a.rel = 'noopener';
-                  document.body.appendChild(a);
-                  a.click();
-                  a.remove();
-                  triggerPinnedToast('Download started');
-                }}
-                className="p-2 bg-black/70 backdrop-blur-sm rounded-full text-[var(--nova-text-primary)] hover:text-[var(--nova-accent-color)] cursor-pointer"
-              >
-                <Download className="h-5 w-5" />
-              </button>
-            </div>
-          </div>,
-          document.body,
-        )}
+
         {/* Mini App overlay (Phase B7) — opens on top of the chat when a `web_app` button is pressed. */}
         {textSelection && (
           <TextSelectionMenu

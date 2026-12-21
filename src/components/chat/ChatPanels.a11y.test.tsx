@@ -1,0 +1,208 @@
+/// <reference types="vitest/globals" />
+/// <reference types="@testing-library/jest-dom" />
+
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { cleanup, render } from '@testing-library/react';
+import axe from 'axe-core';
+import type { ChatMessage } from '../../types/messenger';
+import { AudioWaveformPlayer } from '../AudioWaveformPlayer';
+import { ChatProtectionCard } from './ChatProtectionCard';
+import { ChatPinnedCarousel } from './ChatPinnedCarousel';
+import { ChatSearchNavigator } from './ChatSearchNavigator';
+import { ChatForwardToolbar } from './ChatForwardToolbar';
+import { ChatReplyBanner } from './ChatReplyBanner';
+import { ChatScheduledBanner } from './ChatScheduledBanner';
+import { ChatMoreMenu } from './ChatMoreMenu';
+import { ChatMediaLightbox } from './ChatMediaLightbox';
+
+vi.mock('../../context/LanguageContext', () => ({
+  useLanguage: () => ({
+    t: (key: string) => key,
+    language: 'en',
+    changeLanguage: vi.fn(),
+    languages: [],
+  }),
+}));
+
+const message: ChatMessage = {
+  id: 'm1',
+  senderId: 'other',
+  text: 'Hello there',
+  time: '10:00',
+  isRead: true,
+  isPinned: true,
+};
+
+// Page-level landmark and color rules do not apply to a single component
+// rendered without the app shell, and jsdom does not compute real colors.
+const axeOptions: axe.RunOptions = {
+  rules: {
+    'color-contrast': { enabled: false },
+    region: { enabled: false },
+    'landmark-one-main': { enabled: false },
+    'page-has-heading-one': { enabled: false },
+    'skip-link': { enabled: false },
+  },
+};
+
+async function expectNoViolations() {
+  const results = await axe.run(document.body, axeOptions);
+  expect(
+    results.violations.map((violation) => `${violation.id}: ${violation.help}`),
+  ).toEqual([]);
+}
+
+afterEach(() => {
+  cleanup();
+});
+
+describe('chat panels accessibility', () => {
+  it('ChatProtectionCard has no axe violations', async () => {
+    render(
+      <ChatProtectionCard
+        isProtectionOpen
+        setIsProtectionOpen={vi.fn()}
+        protectionDialogRef={{ current: null }}
+        chatId="katie"
+        isDemoPeer={() => false}
+        profile={{ name: 'Katie' }}
+        peerFingerprint="abc123"
+        peerKeyChanges={[]}
+        keyChangedLabel="Key changed"
+        disappearAfter={0}
+      />,
+    );
+    await expectNoViolations();
+  });
+
+  it('ChatPinnedCarousel has no axe violations', async () => {
+    render(
+      <ChatPinnedCarousel
+        isPinnedCarouselOpen
+        setIsPinnedCarouselOpen={vi.fn()}
+        pinnedMessages={[message]}
+        currentPinIndex={0}
+        setCurrentPinIndex={vi.fn()}
+        currentPinnedMsg={message}
+        profile={{ name: 'Katie' }}
+        handlePrevPin={vi.fn()}
+        handleNextPin={vi.fn()}
+        handleJumpToMessage={vi.fn()}
+        handleUnpinMessage={vi.fn()}
+      />,
+    );
+    await expectNoViolations();
+  });
+
+  it('ChatSearchNavigator has no axe violations', async () => {
+    render(
+      <ChatSearchNavigator
+        isSearchOpen
+        searchQuery="hello"
+        matchingMessages={[message]}
+        activeMatchIndex={0}
+        searchFilterMode="context"
+        handlePrevMatch={vi.fn()}
+        handleNextMatch={vi.fn()}
+      />,
+    );
+    await expectNoViolations();
+  });
+
+  it('ChatForwardToolbar has no axe violations', async () => {
+    render(
+      <ChatForwardToolbar
+        isForwardSelecting
+        forwardSelectedIds={new Set(['m1'])}
+        handleOpenForwardModal={vi.fn()}
+        handleCancelForward={vi.fn()}
+      />,
+    );
+    await expectNoViolations();
+  });
+
+  it('ChatReplyBanner has no axe violations', async () => {
+    render(
+      <ChatReplyBanner
+        replyingTo={message}
+        profile={{ name: 'Katie' }}
+        handleJumpToMessage={vi.fn()}
+        setReplyingTo={vi.fn()}
+        triggerPinnedToast={vi.fn()}
+      />,
+    );
+    await expectNoViolations();
+  });
+
+  it('ChatScheduledBanner has no axe violations', async () => {
+    render(
+      <ChatScheduledBanner
+        scheduledMessages={[
+          { id: 's1', text: 'Later', targetTimestamp: Date.now(), formattedTime: '10:00' },
+        ]}
+        setScheduledMessages={vi.fn()}
+        setMessages={vi.fn()}
+        triggerPinnedToast={vi.fn()}
+      />,
+    );
+    await expectNoViolations();
+  });
+
+  it('ChatMoreMenu has no axe violations', async () => {
+    render(
+      <ChatMoreMenu
+        isMoreMenuOpen
+        setIsMoreMenuOpen={vi.fn()}
+        moreMenuPanelRef={{ current: null }}
+        moreMenuPosition={{ top: 8, left: 8 }}
+        onOpenProfile={vi.fn()}
+        isGroupChat={false}
+        setIsGroupMembersOpen={vi.fn()}
+        setActiveHeaderTab={vi.fn()}
+        setIsWallpaperModalOpen={vi.fn()}
+        handleCycleChatTheme={vi.fn()}
+        chatNotificationsEnabled
+        toggleChatNotifications={vi.fn()}
+        scheduledMessages={[]}
+        setIsScheduleModalOpen={vi.fn()}
+        botId="echo_bot"
+        setIsReportBotOpen={vi.fn()}
+        botBlocked={false}
+        setBotBlocked={vi.fn()}
+        setIsBlockBotConfirm={vi.fn()}
+        showToast={vi.fn()}
+      />,
+    );
+    await expectNoViolations();
+  });
+
+  it('ChatMediaLightbox has no axe violations', async () => {
+    render(
+      <ChatMediaLightbox
+        mediaLightbox={{ urls: ['https://example.com/a.png'], index: 0 }}
+        setMediaLightbox={vi.fn()}
+        mediaLightboxRef={{ current: null }}
+        mediaScale={1}
+        setMediaScale={vi.fn()}
+        mediaPosition={{ x: 0, y: 0 }}
+        setMediaPosition={vi.fn()}
+        mediaTouchStartRef={{ current: null }}
+        triggerPinnedToast={vi.fn()}
+      />,
+    );
+    await expectNoViolations();
+  });
+
+  it('AudioWaveformPlayer exposes a name for its play control and seek bars', async () => {
+    render(
+      <AudioWaveformPlayer
+        voiceNote={{
+          duration: '0:10',
+          durationSeconds: 10,
+          waveform: [20, 35, 50, 70, 90, 60, 40, 65, 80, 95],
+        }}
+      />,
+    );
+    await expectNoViolations();
+  });
+});

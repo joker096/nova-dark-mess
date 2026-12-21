@@ -154,7 +154,7 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     renderChats();
 
     expect(screen.queryByTestId('chats-account-nickname')).toBeNull();
-    expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveClass('sr-only');
     expect(screen.queryByText('chats.greeting')).toBeNull();
     expect(screen.queryByText('chats.unreadCount')).toBeNull();
     expect(screen.getByRole('button', { name: 'profile.title' })).toBeTruthy();
