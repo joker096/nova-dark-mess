@@ -1,7 +1,6 @@
 # Nova Dark Messenger — Roadmap
 
-Last updated: 2026-11-18 (repository audit turned into a fix roadmap; no
-product scope change)
+Last updated: 2026-12-17 (ordered product roadmap added; bot and release claims reconciled)
 
 ## Where the hardening plan stands (quick index)
 
@@ -19,6 +18,9 @@ product scope change)
 - ⬜ Monetization track (ads + affiliate) — plan only; phases A–D and the
   pre-launch checklist live in `docs/monetization-roadmap.md`;
   rules/sanctions/auction contracts in [`docs/moderation-and-ads-plan.md`](docs/moderation-and-ads-plan.md).
+- 🟡 **Ordered product roadmap (2026-12-17)** — starts with Movie Catalog discovery
+  and repair, then the core messaging reliability gate, Mini App, performance,
+  new features and release verification. Detailed bot work: `docs/bots-roadmap.md`.
 
 ## Release & CI (GitHub Actions)
 
@@ -54,20 +56,30 @@ links on-device — the generated shell in `src-tauri/gen/` is currently a bare
 4. **Open, auditable crypto.** Only well-reviewed primitives already in the stack
    (X25519, Ed25519, AES-256-GCM, Double Ratchet, X3DH).
 
-These constraints deliberately exclude several Telegram/WhatsApp features (phone
-registration, server-side contact discovery, cloud message storage, push-notification
-services, centralized bot platforms). Where a feature needs a server, we either drop
-it, replace it with a P2P equivalent, or make it an opt-in self-hosted add-on.
+These constraints deliberately exclude phone-number registration, server-side
+contact discovery, centralized message storage and a project-operated hosted bot
+directory/runtime. **Local bots (L1) and optional self-hosted bot gateways (L2/L3)
+are in scope** under `docs/bots-roadmap.md`; a bot sees only the chat content that
+the user explicitly grants it permission to receive. Where another feature needs
+a server, it must remain optional, self-hostable where practical, and outside the
+core message-delivery path.
 
 ## Where we are today
 
-Already shipped (see `ARCHITECTURE.md`): 1:1 encrypted chats, channels & channel
-posts, stories, folders, reactions, replies, voice memos, stickers & emoji, polls,
-location sharing, message scheduling, search, themes, PIN lock, TOTP 2FA, seed-phrase
-recovery, encrypted `.nova-backup` export/import, local analytics, WebRTC P2P messaging and
-audio/video calls with signaling fallback, animated message deletion, an online/offline
-mesh map (OSM tiles when connected, dark map + markers/links offline), and Tauri
-v2 desktop/Android/iOS shells with `nova://` deep links built by GitHub Actions.
+Already present (see `ARCHITECTURE.md`): the chat UI and E2EE/P2P building
+blocks, channels & channel posts, stories, folders, reactions, replies, voice memos,
+stickers & emoji, polls, location sharing, message scheduling, local search, themes,
+PIN lock, TOTP 2FA, seed-phrase recovery, encrypted `.nova-backup` export/import,
+local analytics, WebRTC/media-call components, animated message deletion, an
+online/offline mesh map, and Tauri v2 desktop/Android/iOS shells with `nova://`
+deep links built by GitHub Actions.
+
+**Important release caveat:** the presence of ratchet, P2P and WebRTC components
+is not by itself proof that the user-facing live 1:1 path works end to end. The
+current fix tracker still lists `docs/fix-roadmap.md` F1.1 as a release gate; do
+not describe live 1:1 delivery as complete until two independent app contexts
+exchange and decrypt real transported messages (and the corresponding file
+transfer test passes).
 
 ## Comparison: Telegram / WhatsApp vs Nova Dark Messenger
 
@@ -97,7 +109,7 @@ Legend: ✅ shipped · 🟡 partial · ❌ missing · ➖ out of scope (violates
 | Search (global) | ✅ | ✅ | ✅ (local chat/channel/media search) | No server index by design |
 | Folders / labels | ✅ | ❌ | ✅ | |
 | Scheduled messages | ✅ | ❌ | ✅ | |
-| Bots / API | ✅ | ✅ (Business API) | ➖ out of scope | No centralized bot platform |
+| Bots / API | ✅ | ✅ (Business API) | 🟡 local bots + optional self-hosted gateway | Runtime, bot management, group routing and Mini App bridge exist; hosted central bot directory remains out of scope |
 | Payments | ❌ (P2P crypto) | ✅ | 🟡 Premium micro-subscription | PaymentO checkout at $3.90 / 30 days; direct purchases issue a device-bound `MA1.<payload>.<sig>` license, while gifts use a one-time code redeemed on the recipient's device (no PII, no crypto wallets) |
 | Usernames | ✅ | ❌ | ✅ deterministic handles | Human-readable handles derived from public key (`nova://<short-id>`); no central registry |
 | Premium tier | ✅ | ✅ (Meta Verified) | ✅ local `usePremium` gating | Themes, premium wallpapers, premium sticker packs and channel publish-time picking gated locally; safety features (calls, live location, disappearing messages) stay free on purpose |
@@ -516,7 +528,7 @@ premium payment flow are now marked `[x]`.
 - Phone-number or email registration and server-side contact discovery.
 - Centralized cloud storage of plaintext or ciphertext messages.
 - Push notifications via third-party services (FCM/APNs) — replaced by in-app polling over P2P or user-opt-in self-hosted gateways.
-- A bot/API platform requiring a central server (a local webhook/plugin model may be explored later).
+- A project-operated hosted bot directory/runtime or server-side plaintext bot routing. Built-in local bots and optional self-hosted encrypted gateways are in scope; see `docs/bots-roadmap.md`.
 - Crypto wallets, on-chain payments, or blockchain in-app purchases. (A single flat **Premium micro-subscription** via PaymentO is in scope — see Phase 5; it collects no PII and stores no message content.)
 
 ## Success metrics
@@ -608,3 +620,208 @@ attribution either.
 Guardrails that roll an ad load back: holdout group without ads (D30 retention
 delta > 0.5 pp), hide rate > 1% of impressions, ad complaints > 0.1%, admin
 churn > 5%/month, subscriber unsubscribes at 2× baseline.
+
+
+## Ordered product roadmap — 2026-12-17
+
+This is the execution order for the next product cycle. It deliberately starts
+with the built-in Movie Catalog because the bot framework already exists but
+the catalog is difficult to discover and its current sample data needs work.
+Do not create a second bot platform or duplicate the runtime.
+
+### Execution rules
+
+- Work one phase at a time. Keep each implementation in a focused branch and
+  Draft PR; never push roadmap work directly to `main`.
+- Preserve the local-first and E2EE model. Bot permissions are explicit,
+  deny-by-default and revocable; do not grant `read_messages` broadly just to
+  make a search interaction convenient.
+- Do not silently install a bot or approve its permissions. A visible
+  recommendation and one-tap consent flow are acceptable.
+- No unlicensed movie files, torrents, scraped streams or proxying of video.
+  The catalog stores metadata and links to official/legal providers only.
+- A phase is complete only when its acceptance checks pass on the exact PR
+  HEAD. Android emulator evidence is required for mobile UI work.
+
+### P0 — Make Movie Catalog discoverable and launchable
+
+- [ ] Add a visible **Bots / Services** entry to the primary app navigation;
+  keep Settings → Bots as the management surface, not the only way to discover
+  bots.
+- [ ] Feature Movie Catalog with a proper icon, concise description, language
+  support, permission summary and clear Install / Open states.
+- [ ] Add an optional first-run or home-screen recommendation. Installation
+  must remain an explicit user action followed by per-permission consent.
+- [ ] Make the bot conversation reachable from the directory and from a
+  deep-link; after installation, open the conversation and offer `/start`.
+- [ ] Preserve install, enabled/blocked state and bot-scoped data across app
+  restarts and encrypted-storage initialization.
+- [ ] Reconcile the bot manifest command list with the commands actually
+  handled by Movie Catalog (including help/FAQ, watchlist and history), and
+  make the composer command menu reflect that list.
+- [ ] Add automated flows for discover → consent → install → open → `/start`
+  → disable/re-enable → restart → revoke.
+
+**Acceptance:** a new Android emulator profile can find the catalog without
+opening Settings, install it with a clear consent screen, use it, restart the
+app and still see the correct state. No permission is silently granted.
+
+### P1 — Repair Movie Catalog data, search and recommendations
+
+- [ ] Replace the tiny hard-coded demonstration list with a provider-backed
+  metadata layer. Keep provider access behind an interface so the data source
+  can be changed without rewriting bot commands or UI.
+- [ ] Audit every movie record: canonical title, localized title/overview,
+  year, genre, runtime, country, cast, director, age rating, poster and
+  attribution. Remove placeholder poster URLs; verify that different records
+  do not accidentally share the same image.
+- [ ] Keep ratings separate by provider and show their source. Never present a
+  provider rating as a universal score.
+- [ ] Separate **movie metadata** from **where to watch** availability. Show
+  country/region, provider, free/ad-supported/subscription status and the date
+  availability was checked. A domain allowlist alone is not proof that a
+  particular title is available or that a link is currently valid.
+- [ ] Use only official/legal availability links; do not host or relay film
+  streams. If availability cannot be verified, show the title details without
+  a Watch button.
+- [ ] Fix search normalization and matching for localized titles, alternate
+  titles, transliteration, actor/director names and common typos.
+- [ ] Fix combined filters so genre/year/rating/provider filters intersect the
+  original search results. Preserve all active filters while paging forward
+  and backward; provide a visible Clear filters action.
+- [ ] Add sorting (relevance, rating by selected source, release year,
+  recently added) and useful empty/error/loading states.
+- [ ] Add tests for search, query operators, combined filters, page boundaries,
+  localized titles, missing posters, malformed URLs, unavailable providers
+  and stale availability data.
+
+**Acceptance:** the catalog no longer looks like a 15-item demo; every visible
+poster and Watch action is checked, search and filters compose correctly, and
+the tests prove that pagination does not drop filters.
+
+### P2 — Close the core messaging reliability and security gate
+
+This work may proceed in parallel with P0/P1, but it must be closed before
+claiming that the product's core 1:1 messaging is production-ready or expanding
+the public release.
+
+- [ ] Re-audit and close `docs/fix-roadmap.md` F1.1 against the current code:
+  two independent app contexts must exchange ciphertext through the configured
+  transport and decrypt it on the receiving side. No local demo peer or
+  simulated receipt may count as delivery.
+- [ ] Verify offline outbox recovery, FIFO ordering, ACK/retry and deduplication
+  after app restart and after contact removal/re-registration.
+- [ ] Verify attachment send/receive, resume, cancel and SHA-256 integrity across
+  two independent clients, including restart and interrupted network.
+- [ ] Finish the mobile secure-storage gap: master-key protection in Android/iOS
+  OS credential storage, PIN/key wrapping, platform backup policy and restore
+  failure safety. Do not erase local state before the backup is authenticated.
+- [ ] Verify real call negotiation and clearly distinguish connected calls
+  from UI/demo fallback. Record connection/quality/error states.
+- [ ] Decide on native push as a separate privacy design: opt-in transport,
+  opaque payloads only, no message plaintext or contact list sent to a push
+  provider. Do not call push complete while native registration/background
+  delivery is disabled.
+
+**Acceptance:** two-client Android E2E tests cover message and file delivery,
+recovery and key changes; security tests prove fail-closed behavior; no fake
+delivery/read state is shown.
+
+### P3 — Build the Movie Catalog Mini App
+
+- [ ] Use the existing B7 Mini App bridge and approved origin allowlist; do
+  not weaken iframe sandboxing or add `allow-same-origin`.
+- [ ] Create a cinematic, responsive catalog home: hero feature, trending,
+  new releases, genres, curated collections and continue browsing.
+- [ ] Create rich movie detail pages with poster/backdrop, synopsis, cast,
+  crew, runtime, release year, provider ratings and verified legal viewing
+  options.
+- [ ] Add search, filter chips, sorting, pagination/infinite scroll, skeletons,
+  retry states and graceful offline/stale-data behavior.
+- [ ] Wire Add to watchlist, Watched, Rate, Share to chat and Open bot chat to
+  the existing encrypted bot/user storage APIs.
+- [ ] Keep the dark graphite visual language with restrained burgundy accents,
+  readable typography, compact mobile spacing and accessible controls.
+
+**Acceptance:** the Mini App works in Android WebView and desktop, renders no
+broken poster placeholders, respects CSP/origin rules and can share a film
+into an E2EE chat without exposing private chat data to the catalog provider.
+
+### P4 — Make Movie Catalog social and personal
+
+- [ ] Add personal states: Want to watch, Watched, Favorites, Not interested
+  and user-created collections.
+- [ ] Add recommendations based on explicitly selected genres and local
+  watchlist/rating signals. Keep personal taste data local by default.
+- [ ] Add mood-based discovery (for example: light, tense, thoughtful, family)
+  and a random pick with filters.
+- [ ] Add group film voting: share a shortlist into a group, collect votes and
+  show the result in the chat. The catalog bot must not read unrelated group
+  messages; use commands/mentions and explicit bot actions.
+- [ ] Add optional new-release alerts only after native push/background
+  delivery is implemented and the user opts in.
+
+**Acceptance:** watchlist and preferences survive restart and encrypted backup;
+recommendations can be explained from the user's chosen preferences; group
+voting is transparent and uses the existing chat permission model.
+
+### P5 — Messenger UX and performance
+
+- [ ] Finish the search and message composer as first-class mobile controls:
+  keyboard resize/insets, Enter vs Shift+Enter, multiline drafts, paste,
+  selection, accessibility labels and focus behavior.
+- [ ] Audit the chat list, folders, message list, reply/thread UI and channel
+  feed for consistent spacing, scroll restoration, empty/loading/error states
+  and touch targets.
+- [ ] Improve media lifecycle: thumbnail-first loading, bounded cache,
+  cancellation, Blob URL cleanup, memory-pressure eviction and reliable
+  lightbox/video controls.
+- [ ] Measure startup time, time-to-open-chat, memory use and large-history
+  scrolling on low-end Android. Set budgets and compare before/after rather
+  than accepting subjective "faster" claims.
+- [ ] Keep localization parity across all supported locales, including RTL and
+  text expansion; do not introduce hard-coded UI strings.
+
+**Acceptance:** visual/regression E2E tests pass on Android emulator, no
+unbounded media cache or leaked Blob URLs remain, and performance reports
+include reproducible before/after measurements.
+
+### P6 — Add new features only after the foundations are stable
+
+- [ ] Saved Messages / personal vault for notes, files, links and forwarded
+  messages, with local encryption and optional device-link sync.
+- [ ] Encrypted cross-device drafts and saved-message synchronization through
+  the existing device-linking model; no plaintext cloud storage.
+- [ ] Optional on-device speech-to-text for voice messages; external
+  transcription must be opt-in and clearly disclose the provider.
+- [ ] Local-first translation improvements and private assistant workflows
+  that do not silently upload message content.
+- [ ] Expand the bot ecosystem with useful built-ins (translator, reminders,
+  notes) only after the Movie Catalog permission, lifecycle and discovery
+  patterns are proven.
+- [ ] Consider further channel/community features only when they have clear
+  user value and testable acceptance criteria.
+
+**Acceptance:** each new feature has a privacy review, explicit permissions
+where needed, localization, unit tests and Android E2E coverage.
+
+### P7 — Release and distribution discipline
+
+- [ ] Treat the signed Android 1.0.88 artifact as a build artifact until the
+  operator completes Play Console upload, review and rollout; a successful
+  GitHub workflow is not proof of store publication.
+- [ ] For every release, verify package ID, monotonically increasing
+  `versionCode`, upload-key certificate, app-signing compatibility and
+  artifact checksum.
+- [ ] Install the **release APK** on an Android emulator and run a release
+  smoke flow; do not substitute a debug E2E result for release-APK testing.
+- [ ] Keep iOS verification on the later track until Android release checks
+  are stable, then verify signed IPA, deep links, permissions, storage and
+  push behavior separately.
+- [ ] Publish only after all required checks pass on the exact release commit
+  and the release notes match the actual changes.
+
+**Acceptance:** release artifacts are traceable to an exact commit and SHA;
+release APK smoke tests, CI, signing and Play Console review are all recorded.
+Production publication remains a separate, explicit operator action.
+
