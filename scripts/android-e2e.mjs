@@ -1573,7 +1573,7 @@ async function main() {
       canvas: '#fafaf9',
       surface: '#ffffff',
       text: '#1c1917',
-      action: '#9f1239',
+      action: '#881337',
       onAction: '#ffffff',
     };
     if (
