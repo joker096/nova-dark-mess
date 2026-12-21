@@ -714,6 +714,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
       active: activeNavTab === 'chats',
       onClick: () => setActiveFolderId('all'),
       badge: totalUnreadChats,
+      badgeLabel: totalUnreadChats > 0 ? t('chats.unreadBadge', { count: totalUnreadChats }) : undefined,
     },
     {
       key: 'channels',
@@ -722,6 +723,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
       active: activeNavTab === 'channels',
       onClick: () => onOpenChannel?.(),
       badge: totalUnreadChannels,
+      badgeLabel: totalUnreadChannels > 0 ? t('chats.unreadBadge', { count: totalUnreadChannels }) : undefined,
     },
     {
       key: 'movies',

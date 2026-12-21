@@ -94,11 +94,11 @@ describe('PrimaryNavigation', () => {
 
   it('shows unread badge when badge prop is provided', () => {
     const itemsWithBadge = createItems().map(item =>
-      item.key === 'chats' ? { ...item, badge: 5 } : item
+      item.key === 'chats' ? { ...item, badge: 5, badgeLabel: '5 unread' } : item
     );
     render(<PrimaryNavigation items={itemsWithBadge} />);
 
-    const chatsButton = screen.getByRole('button', { name: 'Chats' });
+    const chatsButton = screen.getByRole('button', { name: 'Chats, 5 unread' });
     expect(chatsButton).toHaveAccessibleName('Chats, 5 unread');
     expect(chatsButton.querySelector('span[aria-hidden="true"]')).toBeInTheDocument();
   });
