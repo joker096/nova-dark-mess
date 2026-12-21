@@ -404,7 +404,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               <div className="flex items-center gap-2 min-w-0 flex-1">
                 <div
                   onClick={onOpenProfile}
-                  className="flex flex-col items-center min-w-0 cursor-pointer focus:outline-none group"
+                  className="flex flex-col items-center flex-1 max-w-full min-w-0 cursor-pointer focus:outline-none group"
                   role="button"
                   tabIndex={0}
                   onKeyDown={(e) => {
