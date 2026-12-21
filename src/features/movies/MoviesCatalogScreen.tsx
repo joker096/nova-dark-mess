@@ -202,7 +202,7 @@ function MoviePosterCard({
       onClick={() => onOpen(movie)}
       className="group min-w-0 text-left focus-visible:outline-none"
     >
-      <div className="relative aspect-[2/3] overflow-hidden rounded-[18px] border border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)] shadow-[0_12px_30px_-22px_rgba(0,0,0,.75)] transition duration-200 group-hover:-translate-y-1 group-hover:border-[color-mix(in_srgb,var(--nova-accent-color)_45%,var(--nova-border-color))] group-hover:shadow-[0_18px_38px_-22px_rgba(0,0,0,.8)]">
+      <div className="relative aspect-[2/3] overflow-hidden rounded-[10px] border border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)] shadow-[0_12px_30px_-22px_rgba(0,0,0,.75)] transition duration-200 group-hover:-translate-y-1 group-hover:border-[color-mix(in_srgb,var(--nova-accent-color)_45%,var(--nova-border-color))] group-hover:shadow-[0_18px_38px_-22px_rgba(0,0,0,.8)]">
         <div className="absolute inset-0 flex items-center justify-center text-[var(--nova-text-muted)]">
           <Clapperboard className="h-8 w-8 opacity-40" aria-hidden="true" />
         </div>
@@ -579,7 +579,7 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
 
       <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <div className="mx-auto w-full max-w-[1500px] space-y-6 px-3 pb-10 pt-4 sm:space-y-7 sm:px-5 sm:pt-6 xl:px-8">
-          <section className="relative isolate min-h-[190px] overflow-hidden rounded-[24px] border border-[var(--nova-border-color)] bg-[linear-gradient(120deg,color-mix(in_srgb,var(--nova-accent-color)_22%,var(--nova-surface)),var(--nova-surface)_62%,var(--nova-surface-raised))] shadow-[0_18px_48px_-34px_rgba(0,0,0,.8)] sm:min-h-[220px] sm:rounded-[30px]">
+          <section className="relative isolate min-h-[190px] overflow-hidden rounded-[14px] border border-[var(--nova-border-color)] bg-[linear-gradient(120deg,color-mix(in_srgb,var(--nova-accent-color)_22%,var(--nova-surface)),var(--nova-surface)_62%,var(--nova-surface-raised))] shadow-[0_18px_48px_-34px_rgba(0,0,0,.8)] sm:min-h-[220px] sm:rounded-[14px]">
             {heroBackdrop && (
               <img
                 src={heroBackdrop}
@@ -639,7 +639,7 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
             <form
               data-testid="movie-search-form"
               onSubmit={handleSearch}
-              className="flex min-w-0 items-center gap-2 rounded-2xl border border-[var(--nova-field-border,var(--nova-border-color))] bg-[var(--nova-field-bg,var(--nova-surface))] p-1.5 shadow-[inset_0_1px_2px_rgba(0,0,0,.12),0_12px_28px_-24px_rgba(0,0,0,.7)] transition focus-within:border-[var(--nova-accent-color)] focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--nova-accent-color)_16%,transparent)]"
+              className="flex min-w-0 items-center gap-2 rounded-xl border border-[var(--nova-field-border,var(--nova-border-color))] bg-[var(--nova-field-bg,var(--nova-surface))] p-1.5 shadow-[inset_0_1px_2px_rgba(0,0,0,.12),0_12px_28px_-24px_rgba(0,0,0,.7)] transition focus-within:border-[var(--nova-accent-color)] focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--nova-accent-color)_16%,transparent)]"
             >
               <Search className="ml-2 h-5 w-5 shrink-0 text-[var(--nova-text-muted)]" aria-hidden="true" />
               <input
@@ -713,7 +713,7 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
             </div>
 
             {error && (
-              <div role="alert" className="flex flex-col items-start gap-3 rounded-2xl border border-red-500/25 bg-red-500/5 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div role="alert" className="flex flex-col items-start gap-3 rounded-xl border border-red-500/25 bg-red-500/5 p-4 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-sm text-[var(--nova-text-secondary)]">{copy.error}</p>
                 <button type="button" onClick={retry} className="rounded-xl border border-[var(--nova-border-color)] px-3 py-2 text-xs font-semibold text-[var(--nova-text-primary)] hover:border-[var(--nova-accent-color)]/45">
                   {copy.retry}
@@ -724,7 +724,7 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
             {loading && movies.length === 0 ? (
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 2xl:grid-cols-5">
                 {Array.from({ length: 8 }, (_, index) => (
-                  <div key={index} className="aspect-[2/3] animate-pulse rounded-[18px] border border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)]" />
+                  <div key={index} className="aspect-[2/3] animate-pulse rounded-[10px] border border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)]" />
                 ))}
               </div>
             ) : movies.length > 0 ? (
@@ -734,7 +734,7 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
                 ))}
               </div>
             ) : !error ? (
-              <div data-testid="movie-grid-empty" className="flex flex-col items-center justify-center rounded-[22px] border border-dashed border-[var(--nova-border-color)] bg-[var(--nova-surface)]/55 px-5 py-14 text-center">
+              <div data-testid="movie-grid-empty" className="flex flex-col items-center justify-center rounded-[12px] border border-dashed border-[var(--nova-border-color)] bg-[var(--nova-surface)]/55 px-5 py-14 text-center">
                 <Film className="mb-3 h-8 w-8 text-[var(--nova-text-muted)]" aria-hidden="true" />
                 <h3 className="text-sm font-bold">{copy.empty}</h3>
                 <p className="mt-1 max-w-sm text-xs leading-relaxed text-[var(--nova-text-muted)]">{copy.emptyHint}</p>
@@ -776,7 +776,7 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
             aria-modal="true"
             aria-label={copy.details}
             tabIndex={-1}
-            className="relative flex max-h-[min(92dvh,900px)] w-full max-w-4xl flex-col overflow-hidden rounded-[24px] border border-white/10 bg-[var(--nova-surface)] text-[var(--nova-text-primary)] shadow-[0_32px_100px_rgba(0,0,0,.65)] outline-none sm:rounded-[30px]"
+            className="relative flex max-h-[min(92dvh,900px)] w-full max-w-4xl flex-col overflow-hidden rounded-[14px] border border-white/10 bg-[var(--nova-surface)] text-[var(--nova-text-primary)] shadow-[0_32px_100px_rgba(0,0,0,.65)] outline-none sm:rounded-[14px]"
           >
             <button
               type="button"
@@ -859,7 +859,7 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
                 </div>
 
                 <aside className="space-y-4">
-                  <section className="rounded-2xl border border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)]/70 p-4">
+                  <section className="rounded-xl border border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)]/70 p-4">
                     <h3 className="mb-3 text-[10px] font-bold uppercase tracking-[.16em] text-[var(--nova-accent-color)]">{copy.providers}</h3>
                     {providerList.length > 0 ? (
                       <>
