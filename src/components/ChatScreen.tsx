@@ -3966,6 +3966,7 @@ const longPressTimerRef = useRef<number | null>(null);
       data-testid="chat-screen"
       className="nova-chat-surface flex flex-col h-full bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] relative overflow-hidden"
     >
+      <h1 className="sr-only">{profile.name}</h1>
       {/* Edge Swipe Back Gesture Indicator for One-Handed Operation */}
       {edgeSwipeOffset > 10 && (
         <div

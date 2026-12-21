@@ -468,7 +468,7 @@ export default function SitesScreen({
               {unreadCount > 0 && <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#ff4e18]" aria-hidden="true" />}
             </button>
           </header>
-          <main className="flex-1 overflow-y-auto p-4">
+          <div className="flex-1 overflow-y-auto p-4">
             {loading && <div className="text-center py-10 text-[#8c919d] text-xs">{t('common.loading')}</div>}
             {error && <div className="p-4 rounded-xl bg-red/10 border border-red/30 text-red text-xs">{error}</div>}
             {!loading && !error && sites.length === 0 && (
@@ -514,7 +514,7 @@ export default function SitesScreen({
                 </button>
               </div>
             )}
-          </main>
+          </div>
         </div>
         {wizardOpen && wizardContent}
       </>
@@ -541,7 +541,7 @@ export default function SitesScreen({
               <BarChart3 size={18} />
             </button>
           </header>
-          <main className="flex-1 overflow-y-auto p-4">
+          <div className="flex-1 overflow-y-auto p-4">
             {threads.length === 0 && (
               <div className="flex flex-col items-center justify-center py-20 text-center">
                 <MessageSquare className="w-12 h-12 text-[var(--text-tertiary)] mb-3" />
@@ -567,7 +567,7 @@ export default function SitesScreen({
                 </button>
               ))}
             </div>
-          </main>
+          </div>
         </div>
         {wizardOpen && wizardContent}
         {notifPanelOpen && (
@@ -720,7 +720,7 @@ export default function SitesScreen({
             </div>
           )}
         </header>
-        <main className="flex-1 overflow-y-auto p-4">
+        <div className="flex-1 overflow-y-auto p-4">
           <div className="flex flex-col gap-3">
             {messages.map((m) => {
               const mine = m.sender === 'owner';
@@ -736,7 +736,7 @@ export default function SitesScreen({
             })}
           </div>
           {!online && <div className="text-center py-4 text-[#8c919d] text-xs">{t('sites.ownerOffline')}</div>}
-        </main>
+        </div>
         <form onSubmit={handleSend} className="p-4 border-t border-[var(--border-strong)] bg-[var(--bg-app)] shrink-0">
           <div className="flex gap-2">
             <input

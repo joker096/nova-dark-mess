@@ -328,7 +328,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
   };
 
   return (
-    <main
+    <div
       data-testid="movies-screen"
       className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-[var(--nova-canvas)] text-[var(--nova-text-primary)]"
     >
@@ -742,7 +742,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
           {toast}
         </div>
       )}
-    </main>
+    </div>
   );
 };
 
