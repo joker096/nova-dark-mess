@@ -162,7 +162,7 @@ export const ChatStatusBanners: React.FC<ChatStatusBannersProps> = ({
               <span className="text-[10px] text-[var(--nova-text-muted)]">· {t('chat.jumpToMessage')}</span>
             </div>
             <p className="text-[var(--nova-text-muted)] truncate text-[11px] mt-0.5 font-normal">
-              {replyingTo.text || (replyingTo.voiceNote ? t('chat.voiceMessage', { duration: replyingTo.voiceNote.duration }) : t('chat.photoAttachment'))}
+              {replyingTo.text || (replyingTo.voiceNote ? t('chat.voiceMessage') + ' (' + replyingTo.voiceNote.duration + ')' : t('chat.photoAttachment'))}
             </p>
           </div>
         </div>
