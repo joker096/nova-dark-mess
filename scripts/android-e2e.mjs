@@ -3953,6 +3953,79 @@ async function main() {
     if (defaultRegionScreenshot.equals(manualRegionScreenshot)) {
       fail('Visible Movies catalogue did not visually update after the manual region selection');
     }
+
+    // Exercise the complete movie-detail surface on the emulator, not only the
+    // catalogue grid. The fixture returns deterministic credits, trailer and
+    // region-specific provider data so this remains independent of upstream
+    // TMDB availability while still validating the real Android UI flow.
+    await clickTestId('movie-card-603');
+    const movieDetailsState = await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const text = document.body.innerText || '';
+          const providerLink = Array.from(document.querySelectorAll('a[href]'))
+            .find((link) => link.href === 'https://www.themoviedb.org/movie/603/watch');
+          const trailerLink = Array.from(document.querySelectorAll('a[href]'))
+            .find((link) => link.href === 'https://www.youtube.com/watch?v=fixture123');
+          return text.includes('A computer programmer discovers the nature of reality.') &&
+            text.includes('Keanu Reeves') && text.includes('Lana Wachowski') &&
+            text.includes('Netflix') && Boolean(providerLink) && Boolean(trailerLink)
+            ? {
+                title: text.includes('The Matrix'),
+                overview: true,
+                cast: true,
+                director: true,
+                provider: providerLink.href,
+                trailer: trailerLink.href,
+                lampa: Array.from(document.querySelectorAll('a[href]')).some((link) => link.href === 'https://lampa.mx/'),
+              }
+            : null;
+        })()`,
+      ),
+      'movie details, credits, trailer and regional provider links',
+      12000,
+      200,
+    );
+    if (!movieDetailsState?.title || !movieDetailsState?.overview || !movieDetailsState?.cast ||
+        !movieDetailsState?.director || !movieDetailsState?.provider || !movieDetailsState?.trailer ||
+        !movieDetailsState?.lampa) {
+      fail(`Movie details screen did not render all expected content: ${JSON.stringify(movieDetailsState)}`);
+    }
+    const detailRequests = movieApiMock.requests.filter((request) =>
+      request.path === '/api/movies/603' ||
+      (request.path === '/api/movies/603/providers' && request.region === selectedManualRegion),
+    );
+    if (!detailRequests.some((request) => request.path === '/api/movies/603') ||
+        !detailRequests.some((request) => request.path === '/api/movies/603/providers' && request.region === selectedManualRegion)) {
+      fail(`Movie detail requests did not use the selected regional provider context: ${JSON.stringify(detailRequests)}`);
+    }
+    log(`Android movie details verified: ${JSON.stringify(movieDetailsState)}`);
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movie-details.png', 'Movie details with cast, trailer and regional provider');
+    const closeDetails = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const button = Array.from(document.querySelectorAll('button'))
+          .find((element) => element.getAttribute('aria-label') === 'Close');
+        if (!button) return false;
+        button.click();
+        return true;
+      })()`,
+    );
+    if (!closeDetails) fail('Movie details close button was not available');
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `!Array.from(document.querySelectorAll('button[aria-label="Close"]')).some((button) => {
+          const rect = button.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        })`,
+      ),
+      'movie details dialog to close and return to catalogue',
+      8000,
+      200,
+    );
+
     await movieApiMock.close();
     movieApiMock = null;
     await clickTestId('movie-catalog-back-button');
