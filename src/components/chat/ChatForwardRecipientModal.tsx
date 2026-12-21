@@ -35,7 +35,7 @@ export const ChatForwardRecipientModal: React.FC<ChatForwardRecipientModalProps>
         onClick={(e) => e.stopPropagation()}
       >
         <div className="p-4 border-b border-[var(--nova-border-subtle)] flex items-center justify-between">
-          <h3 id="chat-forward-title" className="font-bold text-lg text-[var(--nova-text-primary)]">{t('chat.forwardTo')}</h3>
+          <h3 id="chat-forward-title" className="font-bold text-lg text-[var(--nova-text-primary)]">{t('common.forward')}</h3>
           <button
             type="button"
             onClick={onClose}
