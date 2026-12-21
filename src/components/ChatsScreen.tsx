@@ -649,6 +649,20 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
     return null;
   };
 
+  // Default folder names come from the active locale; user-created names remain user-authored.
+  const getFolderLabel = (folder: ChatFolder) => {
+    if (!folder.isDefault) return folder.name;
+    const translationKey: Record<string, string> = {
+      all: 'chats.folders.all',
+      personal: 'chats.folders.personal',
+      work: 'chats.folders.work',
+      favorites: 'stickers.favorites',
+      archive: 'common.archived',
+    };
+    const key = translationKey[folder.id];
+    return key ? t(key, { defaultValue: folder.name }) : folder.name;
+  };
+
   // Search through chats (by contact name OR message preview / conversation history)
   const matchedChats = useMemo(() => {
     if (!searchQuery.trim()) return [];
@@ -1201,15 +1215,6 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                       const previewText = snippetMatches
                         ? chat.snippet
                         : matchingHistMsg?.text || chat.snippet;
-                      const rowA11yLabel = [
-                        `Chat with ${chat.name}`,
-                        nameMatches ? t('contact.name') : null,
-                        isBotChat(chat.id) ? t('bot.badge') : null,
-                        chat.time,
-                        previewText,
-                        unreadCount > 0 ? t('chats.unreadBadge', { count: unreadCount }) : null,
-                      ].filter(Boolean).join(', ');
-
                       return (
                         <div
                           key={chat.id}
@@ -1271,7 +1276,6 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                             role="button"
                             onKeyDown={activateButtonLikeRowOnKeyDown}
                             onKeyUp={activateButtonLikeRowOnKeyUp}
-                            aria-label={rowA11yLabel}
                             tabIndex={0}
                             className={`nova-chat-list-row group relative z-10 overflow-hidden border rounded-[20px] p-3.5 transition-all duration-200 cursor-pointer flex items-center gap-3.5 shadow-[0_8px_24px_rgba(0,0,0,0.12)] hover:-translate-y-px ${
                               isSelected
@@ -1388,7 +1392,6 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                         role="button"
                         onKeyDown={activateButtonLikeRowOnKeyDown}
                         onKeyUp={activateButtonLikeRowOnKeyUp}
-                        aria-label={`Message from ${match.chatName} by ${match.senderName}`}
                         tabIndex={0}
                         className="group bg-[var(--nova-surface-raised)]/90 hover:bg-[var(--nova-surface-raised)] active:bg-[var(--nova-surface-high)] border border-[var(--nova-border-color)] rounded-2xl p-3 transition cursor-pointer flex items-start gap-3 shadow-sm"
                       >
@@ -1442,7 +1445,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                 className="w-[76px] h-[96px] shrink-0 flex flex-col items-center gap-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] active:scale-95 transition cursor-pointer"
                 aria-label={t('stories.addStory')}
               >
-                <span className="w-[68px] h-[68px] rounded-full border-2 border-dashed border-[var(--nova-accent-color)]/70 bg-[var(--nova-accent-color)]/10 flex items-center justify-center shadow-[0_0_0_3px_rgba(49,139,185,0.1)]">
+                <span className="w-[68px] h-[68px] rounded-full border-2 border-dashed border-[var(--nova-accent-color)]/70 bg-[var(--nova-accent-color)]/10 flex items-center justify-center shadow-[0_0_0_3px_color-mix(in_srgb,var(--nova-accent-color)_12%,transparent)]">
                   <span className="w-9 h-9 rounded-full bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/50 flex items-center justify-center">
                     <Plus className="w-4 h-4" />
                   </span>
@@ -1459,7 +1462,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                   className="w-[76px] h-[96px] shrink-0 flex flex-col items-center gap-1.5 group focus:outline-none active:scale-95 transition cursor-pointer"
                   aria-label={`${story.name}${isStoryScheduled(story, now) ? `, ${t('stories.scheduled')}` : story.unreadCount > 0 ? `, ${t('chats.unreadBadge', { count: story.unreadCount })}` : ''}`}
                 >
-                  <span className="relative block w-[68px] h-[68px] rounded-full p-[2px] bg-gradient-to-br from-[var(--nova-accent-color)] via-[var(--nova-accent-bright)] to-[var(--nova-accent-color)] shadow-[0_3px_14px_color-mix(in_srgb,var(--nova-accent-color)_28%,transparent)]">
+                  <span className="relative block w-[68px] h-[68px] rounded-full p-[2px] bg-[var(--nova-accent-color)] shadow-[0_3px_14px_color-mix(in_srgb,var(--nova-accent-color)_14%,transparent)]">
                     <span className="relative block w-full h-full rounded-full overflow-hidden border-2 border-[var(--nova-canvas)] bg-[var(--nova-surface-high)]">
                       <LazyMedia
                         src={story.coverImage}
@@ -1497,7 +1500,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                     }`}
                     aria-current={isActive ? 'page' : undefined}
                   >
-                    <span>{folder.name}</span>
+                    <span>{getFolderLabel(folder)}</span>
                     {badge && (
                       <span
                         className={`text-[11px] px-1.5 py-0.2 rounded-full ${
@@ -1780,7 +1783,6 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                     role="button"
                     onKeyDown={activateButtonLikeRowOnKeyDown}
                     onKeyUp={activateButtonLikeRowOnKeyUp}
-                    aria-label={rowA11yLabel}
                     tabIndex={0}
                     className={`group relative z-10 overflow-hidden border rounded-lg p-2.5 transition-all duration-200 cursor-pointer flex items-center gap-2.5 hover:bg-[var(--bg-surface)] active:bg-[var(--bg-hover)] border-[var(--border)] hover:border-[var(--nova-accent-color)]/30 ${
                       isSelected
