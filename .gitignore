@@ -41,3 +41,7 @@ android-e2e-*.png
 
 *storybook.log
 storybook-static
+# Design kit archives (local reference only)
+examples/mess_ui_kit.zip
+examples/Powerful Chat & Video Messenger UI Kit (Community).zip
+examples/mess_ui_kit_extracted/
