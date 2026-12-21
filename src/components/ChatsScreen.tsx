@@ -1308,7 +1308,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                                 {chat.avatar ? (
                                   <LazyMedia
                                     src={chat.avatar}
-                                    alt={chat.name}
+                                    alt=""
                                     className="w-full h-full object-cover"
                                     placeholder={<span className="flex h-full w-full items-center justify-center bg-[var(--bg-surface-2)] text-xs font-bold text-[var(--text-tertiary)]">{chat.name.slice(0, 2).toUpperCase()}</span>}
                                   />
@@ -1812,7 +1812,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                       <div className="w-12 h-12 rounded-[var(--radius-lg)] overflow-hidden border border-[var(--border-strong)] bg-[var(--bg-surface-2)] relative shadow-[0_2px_8px_rgba(0,0,0,0.2)] ring-2 ring-[var(--fixed-white-3)]">
                         <LazyMedia
                           src={chat.avatar}
-                          alt={chat.name}
+                          alt=""
                           className="w-full h-full object-cover"
                           placeholder={<span className="flex h-full w-full items-center justify-center bg-[var(--bg-surface-2)] text-xs font-bold text-[var(--text-tertiary)]">{chat.name.slice(0, 2).toUpperCase()}</span>}
                         />
