@@ -1,6 +1,7 @@
 import React from 'react';
 import { Forward, X } from 'lucide-react';
 import { useFocusTrap } from '../../lib/ui/useFocusTrap';
+import { useLanguage } from '../../context/LanguageContext';
 import { chatRepository } from '../../lib/chats/chatRepository';
 import { LazyMedia } from '../LazyMedia';
 
@@ -17,6 +18,7 @@ export const ChatForwardRecipientModal: React.FC<ChatForwardRecipientModalProps>
   onClose,
   onForwardToChat,
 }) => {
+  const { t } = useLanguage();
   const dialogRef = useFocusTrap<HTMLDivElement>(isOpen, onClose);
 
   if (!isOpen) return null;
@@ -33,11 +35,13 @@ export const ChatForwardRecipientModal: React.FC<ChatForwardRecipientModalProps>
         onClick={(e) => e.stopPropagation()}
       >
         <div className="p-4 border-b border-[var(--nova-border-subtle)] flex items-center justify-between">
-          <h3 id="chat-forward-title" className="font-bold text-lg text-[var(--nova-text-primary)]">Forward to</h3>
+          <h3 id="chat-forward-title" className="font-bold text-lg text-[var(--nova-text-primary)]">{t('chat.forwardTo')}</h3>
           <button
+            type="button"
             onClick={onClose}
             className="p-1.5 rounded-full text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
-            aria-label="Close forward dialog"
+            aria-label={t('common.close')}
+            title={t('common.close')}
           >
             <X className="w-4 h-4" />
           </button>
@@ -46,8 +50,10 @@ export const ChatForwardRecipientModal: React.FC<ChatForwardRecipientModalProps>
           {chatRepository.listChats().filter((c) => c.id !== chatId && c.type !== 'channel').map((chat) => (
             <button
               key={chat.id}
+              type="button"
               onClick={() => onForwardToChat(chat.id)}
               className="w-full flex items-center gap-3 p-3 hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
+              aria-label={chat.name}
             >
               <LazyMedia
                 src={chat.avatar}
@@ -57,10 +63,10 @@ export const ChatForwardRecipientModal: React.FC<ChatForwardRecipientModalProps>
               <div className="text-left min-w-0 flex-1">
                 <p className="text-sm font-semibold text-[var(--nova-text-primary)] truncate">{chat.name}</p>
                 <p className="text-[12px] text-[var(--nova-text-muted)]">
-                  {chat.type === 'group' ? 'Group' : 'Direct'}
+                  {t(chat.type === 'group' ? 'chat.groupChat' : 'chat.directChat')}
                 </p>
               </div>
-              <Forward className="w-4 h-4 text-[var(--nova-accent-color,#881337)] shrink-0" />
+              <Forward className="w-4 h-4 text-[var(--nova-accent-color,#881337)] shrink-0" aria-hidden="true" />
             </button>
           ))}
         </div>
