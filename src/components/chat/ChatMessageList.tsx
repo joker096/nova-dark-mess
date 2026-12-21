@@ -851,7 +851,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
                             title={t('common.reply')}
                           >
                             <Reply className="w-3 h-3" />
-                            <span className="text-[11px] font-semibold">Reply</span>
+                            <span className="text-[11px] font-semibold">{t('common.reply')}</span>
                           </button>
                           <button
                             type="button"
