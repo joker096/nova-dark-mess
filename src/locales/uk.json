@@ -1354,7 +1354,9 @@
     "thread": "Thread",
     "threadMessages": "Thread messages",
     "typing": "is typing...",
-    "you": "You"
+    "you": "You",
+    "groupChat": "Груповий чат",
+    "directChat": "Особистий чат"
   },
   "chats": {
     "joinRequestNotice": "{{who}} просить долучитися",
