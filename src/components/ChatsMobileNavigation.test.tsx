@@ -138,11 +138,10 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
       const button = screen.getByTestId(`primary-nav-${key}`);
       expect(button.textContent?.trim()).toContain(label.split('.').pop() || '');
       expect(button.getAttribute('aria-label')).toContain(label);
-    }
-    expect(screen.getByTestId('primary-nav-chats').getAttribute('aria-label')).toContain('chats.unreadBadge');
       expect(button.querySelector('svg')).toHaveAttribute('fill', 'none');
       expect(button.querySelector('svg')).toHaveAttribute('stroke-width');
     }
+    expect(screen.getByTestId('primary-nav-chats').getAttribute('aria-label')).toContain('chats.unreadBadge');
     const activeTab = screen.getByTestId('primary-nav-chats');
     expect(activeTab).toHaveAttribute('aria-current', 'page');
     expect(activeTab.className).toContain('bg-[var(--accent-soft)]');
