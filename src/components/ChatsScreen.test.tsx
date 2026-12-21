@@ -110,7 +110,7 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
 
   it('renders four primary-nav tabs with localized keys', () => {
     renderChats();
-    expect(screen.getByRole('button', { name: 'chats.title' })).toBeTruthy();
+    expect(screen.getByTestId('primary-nav-chats')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'channels' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'movies.title' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'profile.title' })).toBeTruthy();
@@ -128,14 +128,21 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
 
   it('renders the primary navigation with labels and accessible names', () => {
     renderChats();
-    for (const label of ['chats.title', 'channels', 'movies.title', 'profile.title']) {
-      const button = screen.getByRole('button', { name: label });
+    const navItems = [
+      ['chats.title', 'chats'],
+      ['channels', 'channels'],
+      ['movies.title', 'movies'],
+      ['profile.title', 'profile'],
+    ] as const;
+    for (const [label, key] of navItems) {
+      const button = screen.getByTestId(`primary-nav-${key}`);
       expect(button.textContent?.trim()).toContain(label.split('.').pop() || '');
-      expect(button.getAttribute('aria-label')).toBe(label);
+      expect(button.getAttribute('aria-label')).toContain(label);
       expect(button.querySelector('svg')).toHaveAttribute('fill', 'none');
       expect(button.querySelector('svg')).toHaveAttribute('stroke-width');
     }
-    const activeTab = screen.getByRole('button', { name: 'chats.title' });
+    expect(screen.getByTestId('primary-nav-chats').getAttribute('aria-label')).toContain('chats.unreadBadge');
+    const activeTab = screen.getByTestId('primary-nav-chats');
     expect(activeTab).toHaveAttribute('aria-current', 'page');
     expect(activeTab.className).toContain('bg-[var(--accent-soft)]');
     expect(screen.getByTestId('primary-navigation')).toBeTruthy();
