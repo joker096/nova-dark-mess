@@ -1611,7 +1611,7 @@ async function main() {
       canvas: '#0c0a09',
       surface: '#1c1917',
       text: '#f5f5f4',
-      action: '#9f1239',
+      action: '#881337',
       onAction: '#ffffff',
     };
     if (
