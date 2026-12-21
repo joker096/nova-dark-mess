@@ -1121,7 +1121,9 @@
     "thread": "Thread",
     "threadMessages": "Thread messages",
     "typing": "is typing...",
-    "you": "You"
+    "you": "You",
+    "groupChat": "Trò chuyện nhóm",
+    "directChat": "Trò chuyện trực tiếp"
   },
   "analytics": {
     "title": "Bảng điều khiển phân tích",
