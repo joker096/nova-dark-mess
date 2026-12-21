@@ -20,29 +20,26 @@ describe('Android App Links manifest', () => {
     expect(androidManifest).toContain('android:windowSoftInputMode="adjustResize"');
   });
 
-  it('applies IME and safe-area insets to the edge-to-edge content view', () => {
+  it('applies IME and safe-area insets to the window decor view', () => {
+    expect(androidMainActivity).toContain('val decor = window.decorView');
     expect(androidMainActivity).toContain(
-      'val content = findViewById<android.view.View>(android.R.id.content)',
-    );
-    expect(androidMainActivity).toContain(
-      'ViewCompat.setOnApplyWindowInsetsListener(content)',
+      'ViewCompat.setOnApplyWindowInsetsListener(decor)',
     );
     expect(androidMainActivity).toContain('val safeAreaTypes =');
     expect(androidMainActivity).toContain(
       'WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()',
     );
-    expect(androidMainActivity).toContain('val imeType = WindowInsetsCompat.Type.ime()');
-    expect(androidMainActivity).toContain('val imeInsets = insets.getInsets(imeType)');
+    expect(androidMainActivity).toContain(
+      'insets.getInsets(WindowInsetsCompat.Type.ime())',
+    );
+    expect(androidMainActivity).toContain(
+      'insets.isVisible(WindowInsetsCompat.Type.ime())',
+    );
     expect(androidMainActivity).toContain(
       'maxOf(safeAreas.bottom, imeInsets.bottom)',
     );
-    expect(androidMainActivity).toContain(
-      '.setInsets(safeAreaTypes, Insets.NONE)',
-    );
-    expect(androidMainActivity).toContain(
-      '.setInsets(imeType, Insets.NONE)',
-    );
-    expect(androidMainActivity).not.toContain('WindowInsetsCompat.CONSUMED');
+    expect(androidMainActivity).toContain('view.setPadding(');
+    expect(androidMainActivity).toContain('WindowInsetsCompat.CONSUMED');
   });
 
   it('uses the canonical app host and never claims the retired domain', () => {
