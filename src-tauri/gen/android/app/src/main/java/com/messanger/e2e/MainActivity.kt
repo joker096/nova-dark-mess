@@ -2,7 +2,6 @@ package com.messanger.e2e
 
 import android.content.res.Configuration
 import android.graphics.Color
-import android.graphics.Rect
 import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.os.Bundle
@@ -179,74 +178,33 @@ class MainActivity : TauriActivity() {
       show(WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.navigationBars())
     }
 
-    // Keep the webview out from under the status bar, cutout and gesture bar.
-    // Chrome WebViews before 140 report zero for env(safe-area-inset-*), so the
-    // shell applies the same insets natively and the CSS side zeroes its own
-    // safe-area variables (see native-safe-insets in index.css).
-    val content = findViewById<android.view.View>(android.R.id.content)
+    // Android 15+ enforces edge-to-edge for targetSdk 35+. Tauri's WebView
+    // does not receive a resized visual viewport automatically, so apply the
+    // system-bar and IME insets to the window decor view itself. Attaching the
+    // listener to android.R.id.content can miss IME updates in Tauri's view tree.
+    val decor = window.decorView
     val safeAreaTypes =
       WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
-    var lastSafeAreas = Insets.NONE
-    ViewCompat.setOnApplyWindowInsetsListener(content) { view, insets ->
+    ViewCompat.setOnApplyWindowInsetsListener(decor) { view, insets ->
       val safeAreas = insets.getInsets(safeAreaTypes)
-      lastSafeAreas = safeAreas
-      val imeType = WindowInsetsCompat.Type.ime()
-      val imeInsets = insets.getInsets(imeType)
-      Log.d("NovaImeInsets", "safeBottom=${safeAreas.bottom} imeBottom=${imeInsets.bottom} content=${view.width}x${view.height}")
-      // With edge-to-edge enabled, Android 15+ reports IME insets instead of
-      // shrinking the content automatically. Apply the larger bottom inset to
-      // the native container so the WebView viewport moves above the keyboard.
+      val imeInsets = insets.getInsets(WindowInsetsCompat.Type.ime())
+      val imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime())
+      val bottom = maxOf(safeAreas.bottom, imeInsets.bottom)
       view.setPadding(
         safeAreas.left,
         safeAreas.top,
         safeAreas.right,
-        maxOf(safeAreas.bottom, imeInsets.bottom),
+        bottom,
       )
-      // Zero every inset already applied natively before dispatching to WebView;
-      // this prevents duplicate safe-area/IME padding while preserving updates.
-      WindowInsetsCompat.Builder(insets)
-        .setInsets(safeAreaTypes, Insets.NONE)
-        .setInsets(imeType, Insets.NONE)
-        .build()
-    }
-    content.post { ViewCompat.requestApplyInsets(content) }
-
-    // Some Android 15 emulator/device combinations report zero IME insets
-    // while the keyboard is visibly overlaying an edge-to-edge activity.
-    // Fall back to the window's visible display frame so the WebView still
-    // receives a smaller content area and keeps the composer above the IME.
-    val decor = window.decorView
-    val visibleFrame = Rect()
-    decor.viewTreeObserver.addOnGlobalLayoutListener {
-      if (!decor.isAttachedToWindow || !content.isAttachedToWindow) return@addOnGlobalLayoutListener
-
-      decor.getWindowVisibleDisplayFrame(visibleFrame)
-      val rootHeight = decor.rootView.height
-      val overlap = (rootHeight - visibleFrame.bottom).coerceAtLeast(0)
-      val keyboardThreshold = (rootHeight * 0.15f).toInt()
-      val keyboardOverlap = if (overlap > keyboardThreshold) overlap else 0
-      val currentInsets = ViewCompat.getRootWindowInsets(decor)
-      val currentSafeAreas = currentInsets?.getInsets(safeAreaTypes) ?: lastSafeAreas
-      val currentImeBottom = currentInsets?.getInsets(WindowInsetsCompat.Type.ime())?.bottom ?: 0
-      val bottom = maxOf(currentSafeAreas.bottom, currentImeBottom, keyboardOverlap)
-      if (
-        content.paddingLeft != currentSafeAreas.left ||
-        content.paddingTop != currentSafeAreas.top ||
-        content.paddingRight != currentSafeAreas.right ||
-        content.paddingBottom != bottom
-      ) {
-        content.setPadding(
-          currentSafeAreas.left,
-          currentSafeAreas.top,
-          currentSafeAreas.right,
-          bottom,
-        )
-      }
       Log.d(
         "NovaImeInsets",
-        "rootHeight=" + rootHeight + " visibleBottom=" + visibleFrame.bottom +
-          " overlap=" + overlap + " imeBottom=" + currentImeBottom + " appliedBottom=" + bottom,
+        "decor=${view.width}x${view.height} safeBottom=${safeAreas.bottom} " +
+          "imeBottom=${imeInsets.bottom} imeVisible=${imeVisible} appliedBottom=${bottom}",
       )
+      // Insets are applied to the decor view above; don't let WebView apply
+      // the same system/IME padding a second time.
+      WindowInsetsCompat.CONSUMED
     }
+    ViewCompat.requestApplyInsets(decor)
   }
 }
