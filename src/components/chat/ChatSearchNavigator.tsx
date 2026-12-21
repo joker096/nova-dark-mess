@@ -35,11 +35,11 @@ export const ChatSearchNavigator: React.FC<ChatSearchNavigatorProps> = ({
             </div>
             <div className="flex min-w-0 flex-1 flex-col">
               <span className="truncate text-xs font-semibold text-[var(--nova-text-primary)]">
-                Word: <span className="text-[var(--nova-accent-color,#881337)]">&quot;{searchQuery}&quot;</span>
+                {t('chat.searchWordLabel')} <span className="text-[var(--nova-accent-color,#881337)]">&quot;{searchQuery}&quot;</span>
               </span>
               <span className="truncate text-[11px] text-[var(--nova-text-muted)]">
-                Match {activeMatchIndex + 1} of {matchingMessages.length} •{' '}
-                {searchFilterMode === 'filtered' ? 'Filtered view' : 'In conversation stream'}
+                {t('chat.searchMatchCount', { current: activeMatchIndex + 1, count: matchingMessages.length })} •{' '}
+                {searchFilterMode === 'filtered' ? t('chat.searchFilteredView') : t('chat.searchConversationStream')}
               </span>
             </div>
           </div>

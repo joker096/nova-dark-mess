@@ -217,9 +217,9 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
                 <div className="flex flex-col min-w-0">
                   <span className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">
                     {stagedAttachment.images.length}{' '}
-                    {stagedAttachment.images.length === 1 ? 'photo attached' : 'photos attached'}
+                    {stagedAttachment.images.length === 1 ? t('chat.photoAttached') : t('chat.photosAttached')}
                   </span>
-                  <span className="text-[11px] text-[var(--nova-text-muted)]">Ready to send with your message</span>
+                  <span className="text-[11px] text-[var(--nova-text-muted)]">{t('chat.attachmentReady')}</span>
                 </div>
               </div>
             )}
@@ -242,7 +242,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
               type="button"
               onClick={() => setStagedAttachment(null)}
               className="p-1.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] transition cursor-pointer shrink-0 ml-auto"
-              title="Remove attachment"
+              title={t('chat.removeAttachment')}
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -449,7 +449,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
               {scheduledMessages.length > 0 && (
                 <span
                   className="absolute -top-1.5 -left-1 z-10 w-4 h-4 rounded-full bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] text-[10px] font-bold flex items-center justify-center shadow-md"
-                  title={`${scheduledMessages.length} scheduled`}
+                  title={t('chat.scheduledCount', { count: scheduledMessages.length })}
                 >
                   {scheduledMessages.length}
                 </span>

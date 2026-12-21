@@ -28,9 +28,9 @@ export const ChatForwardToolbar: React.FC<ChatForwardToolbarProps> = ({
             </div>
             <div className="min-w-0">
               <span className="text-xs font-semibold text-[var(--nova-text-primary)]">
-                {forwardSelectedIds.size} message{forwardSelectedIds.size > 1 ? 's' : ''} selected
+                {forwardSelectedIds.size === 1 ? t('chat.oneMessageSelected', { count: forwardSelectedIds.size }) : t('chat.manyMessagesSelected', { count: forwardSelectedIds.size })}
               </span>
-              <p className="text-[11px] text-[var(--nova-text-muted)]">Tap messages to select or deselect</p>
+              <p className="text-[11px] text-[var(--nova-text-muted)]">{t('chat.tapMessagesToSelect')}</p>
             </div>
           </div>
           <div className="flex items-center gap-2 shrink-0">

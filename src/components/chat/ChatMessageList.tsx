@@ -296,14 +296,14 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
                 >
                   <div className="flex items-center gap-1.5 text-[var(--nova-accent-color,#881337)] font-bold mb-1">
                     <Reply className="w-3 h-3" />
-                    <span>Replying to {msg.senderId === 'me' ? 'Yourself' : profile.name}</span>
+                    <span>{t('chat.replyingTo')} {msg.senderId === 'me' ? t('chat.yourself') : profile.name}</span>
                   </div>
                   <p className="text-[var(--nova-text-secondary)] truncate text-[12px]">
                     {msg.text || (msg.voiceNote ? t('voiceMessage', { duration: msg.voiceNote.duration }) : t('chat.photoAttachment'))}
                   </p>
                   <div className="mt-1 flex items-center gap-1 text-[11px] text-[var(--nova-text-muted)]">
                     <X className="w-3 h-3" />
-                    <span>Release to cancel</span>
+                    <span>{t('voiceMemo.releaseToCancel')}</span>
                   </div>
                 </div>
               )}
@@ -386,10 +386,10 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
                     onPointerDown={(e) => e.stopPropagation()}
                     className={`absolute -top-3.5 ${isMine ? 'left-3' : 'right-3'} z-20 hidden sm:flex items-center gap-1 bg-[var(--nova-surface)]/95 border border-[var(--nova-border-color)] backdrop-blur-xl rounded-full px-2 py-0.5 shadow-xl shadow-black/80 opacity-0 transition-all duration-150 scale-95 select-none hidden`}
                   >
-                    <NovaTooltip label="Add reaction (emoji popup)">
+                    <NovaTooltip label={t('common.customReaction')}>
                       <NovaIconButton
                         ref={pickerTriggerRef}
-                        label="Add reaction (emoji popup)"
+                        label={t('common.customReaction')}
                         icon={<Heart className="fill-[#b77a4b]/45" />}
                         size={32}
                         className="text-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color)]/15"
@@ -400,9 +400,9 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
                         }}
                       />
                     </NovaTooltip>
-                    <NovaTooltip label="Reply to message">
+                    <NovaTooltip label={t('common.reply')}>
                       <NovaIconButton
-                        label="Reply to message"
+                        label={t('common.reply')}
                         icon={<Reply />}
                         size={32}
                         className="text-[var(--nova-accent-color,#881337)]"
@@ -413,9 +413,9 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
                         }}
                       />
                     </NovaTooltip>
-                    <NovaTooltip label="Forward message">
+                    <NovaTooltip label={t('common.forward')}>
                       <NovaIconButton
-                        label="Forward message"
+                        label={t('common.forward')}
                         icon={<Forward />}
                         size={32}
                         className="text-[var(--nova-accent-color,#881337)]"
@@ -523,7 +523,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
                       }`}
                     >
                       <Pin className="w-2.5 h-2.5 fill-current" />
-                      <span>Pinned</span>
+                      <span>{t('common.pinned')}</span>
                       {msg.pinnedNote && (
                         <span className="opacity-90 font-normal">
                           • <MessageTextHighlight text={msg.pinnedNote} query={searchQuery} isActiveMessageMatch={isCurrentSearchMatch} />
@@ -608,7 +608,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
                             title={t('common.reply')}
                           >
                             <Reply className="w-2.5 h-2.5" />
-                            <span className="text-[11px]">Reply</span>
+                            <span className="text-[11px]">{t('common.reply')}</span>
                           </button>
                             <div className="flex items-center gap-1.5">
                               <span className="text-[11px] text-[var(--nova-text-secondary)] font-mono">{msg.time}</span>
@@ -639,7 +639,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
                               type="button"
                               onClick={() => handleDownloadDocument(msg.document!)}
                               className="p-1.5 rounded-lg bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] transition cursor-pointer active:scale-95"
-                              title="Download document"
+                              title={t('chat.downloadDocument')}
                             >
                               <Download className="w-3.5 h-3.5" />
                             </button>
@@ -702,7 +702,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
                               const urls = extractLinkPreviewUrls(msg.text);
                               if (urls.length > 0) {
                                 return (
-                                  <div className="mt-2 flex flex-col gap-1.5" role="list" aria-label="Link previews">
+                                  <div className="mt-2 flex flex-col gap-1.5" role="list" aria-label={t('chat.linkPreviews')}>
                                     {urls.slice(0, 3).map((url) => (
                                         <LinkPreview key={url} url={url} />
                                     ))}
@@ -727,7 +727,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
                               title={t('common.reply')}
                             >
                               <Reply className="w-2.5 h-2.5" />
-                              <span className="sr-only sm:not-sr-only text-[11px]">Reply</span>
+                              <span className="sr-only sm:not-sr-only text-[11px]">{t('common.reply')}</span>
                             </button>
                             <button
                               type="button"
@@ -820,7 +820,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
                             type="button"
                             onClick={() => handleDownloadDocument(msg.document!)}
                             className="p-1.5 rounded-lg bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:scale-95"
-                            title="Download document"
+                            title={t('chat.downloadDocument')}
                           >
                             <Download className="w-3.5 h-3.5" />
                           </button>
@@ -848,7 +848,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
                               handleReplyMessage(msg);
                             }}
                             className="min-h-10 text-[var(--nova-accent-color,#881337)] hover:text-[var(--nova-accent-text)] flex items-center gap-1 py-0.5 px-1.5 rounded-md hover:bg-[var(--nova-overlay-weak)] cursor-pointer transition active:scale-90"
-                            title="Reply to this message"
+                            title={t('common.reply')}
                           >
                             <Reply className="w-3 h-3" />
                             <span className="text-[11px] font-semibold">Reply</span>
@@ -862,7 +862,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
                               setActiveReactionMsgId((curr) => (curr === msg.id ? null : msg.id));
                             }}
                             className="min-w-10 min-h-10 text-[var(--nova-text-muted)] hover:text-[var(--nova-accent-color)] p-1 rounded-md hover:bg-[var(--nova-overlay-weak)] transition active:scale-90 cursor-pointer"
-                            title="Add reaction"
+                            title={t('common.customReaction')}
                           >
                             <Heart className="w-3 h-3" />
                           </button>
@@ -924,7 +924,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
               {typingActivity === 'recording' ? (
                 <>
                   <Mic className="w-3.5 h-3.5 text-[var(--nova-accent-color,#881337)] animate-pulse" />
-                  <span className="text-xs text-[var(--nova-accent-color,#881337)] font-semibold">Katie is recording audio</span>
+                  <span className="text-xs text-[var(--nova-accent-color,#881337)] font-semibold">{t('chat.isRecordingAudio', { name: profile.name })}</span>
                   <div className="flex items-center gap-0.5 h-2.5">
                     <span className="w-0.5 bg-[var(--nova-accent-color,#881337)] rounded-full animate-[pulse_0.8s_ease-in-out_infinite] h-1" />
                     <span className="w-0.5 bg-[var(--nova-accent-color,#881337)] rounded-full animate-[pulse_0.8s_ease-in-out_0.2s_infinite] h-2.5" />
@@ -934,7 +934,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
                 </>
               ) : (
                 <>
-                  <span className="text-xs text-[var(--nova-accent-color,#881337)] font-semibold">Katie is typing</span>
+                  <span className="text-xs text-[var(--nova-accent-color,#881337)] font-semibold">{t('chat.isTyping', { name: profile.name })}</span>
                   <div className="flex items-center gap-1">
                     <span className="w-1.5 h-1.5 rounded-full bg-[var(--nova-accent-color,#881337)] animate-bounce [animation-delay:-0.32s]" />
                     <span className="w-1.5 h-1.5 rounded-full bg-[var(--nova-accent-color,#881337)] animate-bounce [animation-delay:-0.16s]" />

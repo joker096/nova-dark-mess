@@ -91,6 +91,7 @@ describe('chat panels accessibility', () => {
         handleUnpinMessage={vi.fn()}
       />,
     );
+    expect(screen.getByText('chat.pinnedMessages')).toBeTruthy();
     await expectNoViolations();
   });
 
@@ -106,6 +107,7 @@ describe('chat panels accessibility', () => {
         handleNextMatch={vi.fn()}
       />,
     );
+    expect(screen.getByText(/chat.searchMatchCount/)).toBeTruthy();
     await expectNoViolations();
   });
 
@@ -190,6 +192,8 @@ describe('chat panels accessibility', () => {
         triggerPinnedToast={vi.fn()}
       />,
     );
+    expect(screen.getByRole('dialog', { name: 'chat.mediaViewer' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'chat.closeMediaViewer' })).toBeTruthy();
     await expectNoViolations();
   });
 

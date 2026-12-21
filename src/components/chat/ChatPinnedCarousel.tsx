@@ -45,7 +45,7 @@ export const ChatPinnedCarousel: React.FC<ChatPinnedCarouselProps> = ({
                   <Pin className="w-3 h-3 fill-current" />
                 </div>
                 <span className="text-xs font-bold text-[var(--nova-text-primary)] tracking-wide">
-                  Pinned Messages
+                  {t('chat.pinnedMessages')}
                 </span>
                 {pinnedMessages.length > 0 && (
                   <span className="text-[11px] text-[var(--nova-text-muted)] px-1.5 py-0.2 rounded-full bg-[var(--nova-overlay-weak)] font-mono">
@@ -141,13 +141,13 @@ export const ChatPinnedCarousel: React.FC<ChatPinnedCarouselProps> = ({
                     <PinOff className="w-3.5 h-3.5" />
                   </button>
                   <span className="text-[11px] text-[var(--nova-accent-color,#881337)] font-medium group-hover:underline flex items-center gap-0.5">
-                    Jump
+                    {t('chat.jump')}
                   </span>
                 </div>
               </div>
             ) : (
               <div className="py-3 text-center text-xs text-[var(--nova-text-muted)]">
-                No pinned messages yet. Long-press any message to pin it.
+                {t('chat.noPinnedMessages')} {t('chat.noPinnedMessagesHint')}
               </div>
             )}
 
@@ -160,8 +160,8 @@ export const ChatPinnedCarousel: React.FC<ChatPinnedCarouselProps> = ({
                     type="button"
                     onClick={() => setCurrentPinIndex(idx)}
                     className="relative inline-flex h-11 w-11 min-h-11 min-w-11 items-center justify-center cursor-pointer"
-                    aria-label={`Go to pinned message ${idx + 1}`} 
-                    title={`Go to pinned message ${idx + 1}`}
+                    aria-label={t('chat.goToPinnedMessage', { count: idx + 1 })} 
+                    title={t('chat.goToPinnedMessage', { count: idx + 1 })}
                   >
                     <span
                       aria-hidden="true"

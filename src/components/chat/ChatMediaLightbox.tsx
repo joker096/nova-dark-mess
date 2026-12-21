@@ -1,4 +1,5 @@
 import React from 'react';
+import { useLanguage } from '../../context/LanguageContext';
 import { createPortal } from 'react-dom';
 import {
   ChevronLeft,
@@ -42,6 +43,8 @@ export const ChatMediaLightbox: React.FC<ChatMediaLightboxProps> = ({
   mediaTouchStartRef,
   triggerPinnedToast,
 }) => {
+  const { t } = useLanguage();
+
   return (
     <>
       {mediaLightbox &&
@@ -50,14 +53,14 @@ export const ChatMediaLightbox: React.FC<ChatMediaLightboxProps> = ({
             ref={mediaLightboxRef}
             role="dialog"
             aria-modal="true"
-            aria-label="Media viewer"
+            aria-label={t('chat.mediaViewer')}
             data-theme-preserve="dark"
             tabIndex={-1}
             className="fixed inset-0 z-[80] flex items-center justify-center bg-black/95 p-4 text-[var(--nova-text-primary)] backdrop-blur-md"
           >
             <button
               type="button"
-              aria-label="Close media viewer"
+              aria-label={t('chat.closeMediaViewer')}
               onClick={() => { setMediaLightbox(null); setMediaScale(1); setMediaPosition({ x: 0, y: 0 }); }}
               className="absolute right-4 top-4 z-20 rounded-full bg-[var(--nova-overlay-medium)] p-2 text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-strong)] cursor-pointer"
             >
@@ -68,7 +71,7 @@ export const ChatMediaLightbox: React.FC<ChatMediaLightboxProps> = ({
               {mediaLightbox.urls.length > 1 && (
                 <button
                   type="button"
-                  aria-label="Previous media"
+                  aria-label={t('chat.previousMedia')}
                   onClick={() => {
                     setMediaLightbox((current) =>
                       current
@@ -88,7 +91,7 @@ export const ChatMediaLightbox: React.FC<ChatMediaLightboxProps> = ({
                   src={mediaLightbox.urls[mediaLightbox.index]}
                   controls
                   playsInline
-                  aria-label={`Media ${mediaLightbox.index + 1}`}
+                  aria-label={t('chat.mediaNumber', { count: mediaLightbox.index + 1 })}
                   className="max-h-[85vh] max-w-[85vw] rounded-xl bg-black"
                 />
               ) : (
@@ -131,7 +134,7 @@ export const ChatMediaLightbox: React.FC<ChatMediaLightboxProps> = ({
                 >
                   <LazyMedia
                     src={mediaLightbox.urls[mediaLightbox.index]}
-                    alt={`Media ${mediaLightbox.index + 1}`}
+                    alt={t('chat.mediaNumber', { count: mediaLightbox.index + 1 })}
                     eager
                     className="max-h-[85vh] max-w-[85vw] rounded-xl object-contain shadow-2xl"
                     style={{
@@ -145,7 +148,7 @@ export const ChatMediaLightbox: React.FC<ChatMediaLightboxProps> = ({
               {mediaLightbox.urls.length > 1 && (
                 <button
                   type="button"
-                  aria-label="Next media"
+                  aria-label={t('chat.nextMedia')}
                   onClick={() => {
                     setMediaLightbox((current) =>
                       current
@@ -172,7 +175,7 @@ export const ChatMediaLightbox: React.FC<ChatMediaLightboxProps> = ({
               <div className="absolute bottom-16 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 bg-black/70 backdrop-blur-sm rounded-full px-3 py-1.5">
                 <button
                   type="button"
-                  aria-label="Zoom out"
+                  aria-label={t('chat.zoomOut')}
                   onClick={() => setMediaScale((s) => Math.max(1, s - 0.5))}
                   className="p-1.5 text-[var(--nova-text-primary)] hover:text-[var(--nova-accent-color)] cursor-pointer"
                 >
@@ -180,7 +183,7 @@ export const ChatMediaLightbox: React.FC<ChatMediaLightboxProps> = ({
                 </button>
                 <button
                   type="button"
-                  aria-label="Reset zoom"
+                  aria-label={t('chat.resetZoom')}
                   onClick={() => { setMediaScale(1); setMediaPosition({ x: 0, y: 0 }); }}
                   className="px-2 py-1.5 text-xs font-medium text-[var(--nova-text-secondary)] bg-[var(--nova-overlay-medium)] rounded-full hover:bg-[var(--nova-overlay-strong)] cursor-pointer"
                 >
@@ -188,7 +191,7 @@ export const ChatMediaLightbox: React.FC<ChatMediaLightboxProps> = ({
                 </button>
                 <button
                   type="button"
-                  aria-label="Zoom in"
+                  aria-label={t('chat.zoomIn')}
                   onClick={() => setMediaScale((s) => Math.min(4, s + 0.5))}
                   className="p-1.5 text-[var(--nova-text-primary)] hover:text-[var(--nova-accent-color)] cursor-pointer"
                 >
@@ -201,14 +204,14 @@ export const ChatMediaLightbox: React.FC<ChatMediaLightboxProps> = ({
             <div className="absolute bottom-16 right-4 z-20 flex items-center gap-2">
               <button
                 type="button"
-                aria-label="Share"
+                aria-label={t('common.share')}
                 onClick={async () => {
                   const url = mediaLightbox.urls[mediaLightbox.index];
                   if (navigator.share) {
-                    await navigator.share({ title: 'Media', url });
+                    await navigator.share({ title: t('common.media'), url });
                   } else {
                     await navigator.clipboard.writeText(url);
-                    triggerPinnedToast('Link copied');
+                    triggerPinnedToast(t('common.copied'));
                   }
                 }}
                 className="p-2 bg-black/70 backdrop-blur-sm rounded-full text-[var(--nova-text-primary)] hover:text-[var(--nova-accent-color)] cursor-pointer"
@@ -217,7 +220,7 @@ export const ChatMediaLightbox: React.FC<ChatMediaLightboxProps> = ({
               </button>
               <button
                 type="button"
-                aria-label="Download"
+                aria-label={t('chat.downloadMedia')}
                 onClick={() => {
                   const url = mediaLightbox.urls[mediaLightbox.index];
                   const a = document.createElement('a');
@@ -227,7 +230,7 @@ export const ChatMediaLightbox: React.FC<ChatMediaLightboxProps> = ({
                   document.body.appendChild(a);
                   a.click();
                   a.remove();
-                  triggerPinnedToast('Download started');
+                  triggerPinnedToast(t('chat.downloadStarted'));
                 }}
                 className="p-2 bg-black/70 backdrop-blur-sm rounded-full text-[var(--nova-text-primary)] hover:text-[var(--nova-accent-color)] cursor-pointer"
               >
