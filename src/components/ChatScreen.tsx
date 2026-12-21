@@ -1835,18 +1835,14 @@ const longPressTimerRef = useRef<number | null>(null);
   useEffect(() => {
     if (!mediaLightbox) return;
     const handleMediaKeys = (event: KeyboardEvent) => {
-      if (event.key === 'ArrowLeft') {
-        setMediaLightbox((current) =>
-          current
-            ? { ...current, index: (current.index - 1 + current.urls.length) % current.urls.length }
-            : current,
-        );
-      } else if (event.key === 'ArrowRight') {
-        setMediaLightbox((current) =>
-          current
-            ? { ...current, index: (current.index + 1) % current.urls.length }
-            : current,
-        );
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        setMediaLightbox((current) => {
+          if (!current || current.urls.length < 2) return current;
+          const offset = event.key === 'ArrowLeft' ? -1 : 1;
+          return { ...current, index: (current.index + offset + current.urls.length) % current.urls.length };
+        });
+        setMediaScale(1);
+        setMediaPosition({ x: 0, y: 0 });
       }
     };
     window.addEventListener('keydown', handleMediaKeys);
