@@ -426,6 +426,7 @@ describe('SettingsModal', () => {
 
     await waitFor(() => expect(screen.getByTestId('installed-bot-movie_catalog')).toBeTruthy());
     expect(screen.getByTestId('open-bot-chat-movie_catalog')).toBeTruthy();
+    expect(screen.getByTestId('bot-permissions-required-movie_catalog')).toHaveTextContent('bot.reviewPermissions');
 
     fireEvent.click(screen.getByTestId('bot-permissions-required-movie_catalog'));
     expect(screen.getByRole('switch', { name: 'bot.readMessages' })).toHaveAttribute('aria-checked', 'true');

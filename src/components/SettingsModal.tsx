@@ -3082,9 +3082,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                 type="button"
                                 data-testid={`bot-permissions-required-${bot.manifest.id}`}
                                 onClick={() => requestInstall(bot.manifest)}
-                                className="min-h-11 px-2 py-2 rounded-lg bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/30 text-[10px] font-medium hover:bg-[var(--nova-accent-color)]/20 transition active:scale-95"
+                                className="min-h-11 shrink-0 whitespace-nowrap px-2 py-2 rounded-lg bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/30 text-[10px] font-medium hover:bg-[var(--nova-accent-color)]/20 transition active:scale-95"
                               >
-                                {t('bot.permissionsRequired')}
+                                {t('bot.reviewPermissions')}
                               </button>
                               {onOpenBotChat && (
                                 <button
@@ -3095,7 +3095,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                     onClose();
                                     onOpenBotChat(bot.manifest.id);
                                   }}
-                                  className="inline-flex min-h-11 items-center justify-center px-3 py-2 rounded-lg border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/10 text-[10px] font-medium sm:min-h-0 sm:px-2 sm:py-1 text-[var(--nova-accent-color)] transition hover:bg-[var(--nova-accent-color)]/20 active:scale-95"
+                                  className="inline-flex min-h-11 shrink-0 whitespace-nowrap items-center justify-center px-3 py-2 rounded-lg border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/10 text-[10px] font-medium sm:min-h-0 sm:px-2 sm:py-1 text-[var(--nova-accent-color)] transition hover:bg-[var(--nova-accent-color)]/20 active:scale-95"
                                   title={t('bot.openChat', { defaultValue: 'Open chat' })}
                                 >
                                   {t('bot.openChat', { defaultValue: 'Open chat' })}
