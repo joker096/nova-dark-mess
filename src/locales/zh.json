@@ -1041,7 +1041,9 @@
     "thread": "Thread",
     "threadMessages": "Thread messages",
     "typing": "is typing...",
-    "you": "You"
+    "you": "You",
+    "groupChat": "群聊",
+    "directChat": "私聊"
   },
   "analytics": {
     "title": "分析仪表板",
