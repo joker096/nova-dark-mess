@@ -1375,6 +1375,29 @@ async function main() {
       10000,
     );
 
+    // The folder-name input can open Android's software keyboard. Escape closes
+    // the React dialog but does not guarantee that the native IME has finished
+    // hiding; wait for the WebView viewport to return to its full-height layout
+    // before calculating coordinates for the bottom navigation.
+    await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const active = document.activeElement;
+        if (active instanceof HTMLElement) active.blur();
+        return true;
+      })()`,
+    );
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `window.innerHeight >= 700 &&
+          (!window.visualViewport || window.visualViewport.height >= 700)`,
+      ),
+      'Android software keyboard dismissal and full-height WebView viewport after Folders dialog',
+      10000,
+      250,
+    );
+
     // Capture WebView-side failures around the lazy SettingsModal mount. A React render
     // exception can blank the root without producing a native Android crash.
     await cdpEvaluate(
