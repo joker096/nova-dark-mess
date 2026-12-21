@@ -280,6 +280,7 @@ function processDiagnostics() {
   return [
     'process table:\n' + (matchingProcesses.join('\n') || '(no matching process)'),
     'activity state:\n' + (activities.join('\n') || '(no resumed activity details)'),
+    'native window state:\n' + (appWindow.join('\n') || '(no window details)'),
     'application exit info:\n' + (exits || '(unavailable)'),
     'recent lifecycle log:\n' + (recentLog.join('\n') || '(no matching lifecycle lines)'),
   ].join('\n\n');
