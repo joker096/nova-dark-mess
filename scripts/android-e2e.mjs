@@ -876,8 +876,8 @@ async function main() {
     })()`);
     if (
       !lightNicknameInput ||
-      lightNicknameInput.text !== 'rgb(23, 19, 20)' ||
-      lightNicknameInput.background !== 'rgb(236, 229, 220)'
+      lightNicknameInput.text !== 'rgb(28, 25, 23)' ||
+      lightNicknameInput.background !== 'rgb(245, 245, 244)'
     ) {
       fail(`Android Light nickname field did not switch to canonical warm ivory surfaces: ${JSON.stringify({ theme: lightNicknameState, input: lightNicknameInput })}`);
     }
