@@ -503,6 +503,17 @@ describe('ChatsScreen - horizontal lists hide scrollbar', () => {
     expect(screen.getByRole('button', { name: /Chats filter/ }).className).toContain('min-h-11');
   });
 
+  it('uses visible message details as the accessible name for history results', () => {
+    renderChats();
+    const search = screen.getByTestId('chats-search-bar-container').querySelector('input') as HTMLInputElement;
+    fireEvent.change(search, { target: { value: 'wireframes' } });
+    fireEvent.click(screen.getByRole('button', { name: /Messages filter/ }));
+
+    const historyRow = screen.getByRole('button', { name: /wireframes/i });
+    expect(historyRow).not.toHaveAttribute('aria-label');
+    expect(historyRow.textContent).toContain('wireframes');
+  });
+
   it('gives focused quick-search chips a comfortable touch height', () => {
     renderChats();
     fireEvent.focus(screen.getByTestId('chats-search-bar-container').querySelector('input')!);
