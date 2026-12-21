@@ -2,7 +2,7 @@
 /// <reference types="@testing-library/jest-dom" />
 
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import axe from 'axe-core';
 import type { ChatMessage } from '../../types/messenger';
 import { AudioWaveformPlayer } from '../AudioWaveformPlayer';
@@ -256,6 +256,44 @@ describe('chat panels accessibility', () => {
       />,
     );
     await expectNoViolations();
+  });
+
+  it('ChatMoreMenu supports arrow, Home, End and Escape keyboard controls', () => {
+    const setIsMoreMenuOpen = vi.fn();
+    render(
+      <ChatMoreMenu
+        isMoreMenuOpen
+        setIsMoreMenuOpen={setIsMoreMenuOpen}
+        moreMenuPanelRef={{ current: null }}
+        moreMenuPosition={{ top: 8, left: 8 }}
+        onOpenProfile={vi.fn()}
+        isGroupChat={false}
+        setIsGroupMembersOpen={vi.fn()}
+        setActiveHeaderTab={vi.fn()}
+        setIsWallpaperModalOpen={vi.fn()}
+        handleCycleChatTheme={vi.fn()}
+        chatNotificationsEnabled
+        toggleChatNotifications={vi.fn()}
+        scheduledMessages={[]}
+        setIsScheduleModalOpen={vi.fn()}
+        setIsReportBotOpen={vi.fn()}
+        botBlocked={false}
+        setBotBlocked={vi.fn()}
+        setIsBlockBotConfirm={vi.fn()}
+        showToast={vi.fn()}
+      />,
+    );
+    const menu = screen.getByRole('menu', { name: 'chat.chatActions' });
+    const items = screen.getAllByRole('menuitem');
+    expect(items[0]).toHaveFocus();
+    fireEvent.keyDown(menu, { key: 'End' });
+    expect(items[items.length - 1]).toHaveFocus();
+    fireEvent.keyDown(menu, { key: 'Home' });
+    expect(items[0]).toHaveFocus();
+    fireEvent.keyDown(menu, { key: 'ArrowDown' });
+    expect(items[1]).toHaveFocus();
+    fireEvent.keyDown(menu, { key: 'Escape' });
+    expect(setIsMoreMenuOpen).toHaveBeenCalledWith(false);
   });
 
   it('ChatMediaLightbox has no axe violations', async () => {
