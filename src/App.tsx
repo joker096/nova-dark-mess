@@ -1491,7 +1491,7 @@ export default function App() {
       {/* ======================================================== */}
         <main id={isDesktopLayout ? undefined : 'main-content'} className="flex-1 w-full h-full lg:hidden overflow-hidden flex flex-col relative bg-[var(--bg-app)]">
         <Suspense fallback={<ScreenFallback />}>{renderMobileScreen()}</Suspense>
-      </div>
+      </main>
 
 
 
