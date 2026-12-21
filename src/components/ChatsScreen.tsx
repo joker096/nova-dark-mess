@@ -1202,7 +1202,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                         ? chat.snippet
                         : matchingHistMsg?.text || chat.snippet;
                       const rowA11yLabel = [
-                        chat.name,
+                        `Chat with ${chat.name}`,
                         nameMatches ? t('contact.name') : null,
                         isBotChat(chat.id) ? t('bot.badge') : null,
                         chat.time,
@@ -1671,7 +1671,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                           ? t('chat.file')
                           : chat.snippet;
                 const rowA11yLabel = [
-                  chat.name,
+                  `Chat with ${chat.name}`,
                   chat.time,
                   previewText,
                   isBotChat(chat.id) ? t('bot.badge') : null,
