@@ -1121,7 +1121,9 @@
     "thread": "Thread",
     "threadMessages": "Thread messages",
     "typing": "is typing...",
-    "you": "You"
+    "you": "You",
+    "groupChat": "Grup sohbeti",
+    "directChat": "Birebir sohbet"
   },
   "analytics": {
     "title": "Analitik Paneli",
