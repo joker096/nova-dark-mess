@@ -2312,7 +2312,9 @@ async function main() {
 
 
       await clickTestId('channel-back-button');
-      await waitForVisibleTestId('chats-screen', 'Chats screen after Channels accessibility audit', 10000);
+      await waitForVisibleTestId('channel-list-screen', 'Channels list after leaving channel detail', 10000);
+      await clickTestId('channel-list-back-button');
+      await waitForVisibleTestId('chats-screen', 'Chats screen after leaving Channels', 10000);
       await clickTestId('chats-new-chat-button');
       await waitForVisibleTestId('new-conversation-dialog', 'New Conversation dialog at Android system fontScale 130%', 10000);
       const newConversationScaleAudit = await cdpEvaluate(
