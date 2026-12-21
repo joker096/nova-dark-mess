@@ -158,7 +158,8 @@ class MainActivity : TauriActivity() {
     // Android 15 otherwise may leave the WebView at its pre-IME height.
     window.clearFlags(
       WindowManager.LayoutParams.FLAG_FULLSCREEN or
-        WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM,
+        WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM or
+        WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
     )
     window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
     Log.d(
@@ -175,6 +176,7 @@ class MainActivity : TauriActivity() {
     WindowInsetsControllerCompat(window, window.decorView).apply {
       isAppearanceLightStatusBars = false
       isAppearanceLightNavigationBars = false
+      show(WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.navigationBars())
     }
 
     // Keep the webview out from under the status bar, cutout and gesture bar.
