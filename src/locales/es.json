@@ -1122,7 +1122,9 @@
     "thread": "Thread",
     "threadMessages": "Thread messages",
     "typing": "is typing...",
-    "you": "You"
+    "you": "You",
+    "groupChat": "Chat de grupo",
+    "directChat": "Chat directo"
   },
   "analytics": {
     "title": "Panel de analítica",
