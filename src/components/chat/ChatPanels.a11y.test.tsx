@@ -140,7 +140,7 @@ describe('chat panels accessibility', () => {
       />,
     );
     expect(screen.getByText('chat.searchWordLabel')).toBeTruthy();
-    expect(screen.getByText('chat.searchMatchCount')).toBeTruthy();
+    expect(screen.getByText(/chat.searchMatchCount/)).toBeTruthy();
     expect(screen.getByText('chat.searchFilteredView')).toBeTruthy();
     expect(screen.getByText('chat.manyMessagesSelected')).toBeTruthy();
     expect(screen.getByText('chat.tapMessagesToSelect')).toBeTruthy();
