@@ -4235,7 +4235,24 @@ async function main() {
       fail(`search field did not receive touch focus after PIN unlock: ${JSON.stringify(focusDiagnostic)}`);
     }
     log('native Android touch focused the search field after PIN unlock');
-    adb(['shell', 'input', 'text', 'android']);
+    // Send text as paced native IME input rather than one burst. Android's
+    // emulator input service can drop trailing key events when a multi-character
+    // input command follows a cold PIN unlock; verify each committed character
+    // before sending the next one so this remains a real native-input check.
+    const searchQuery = 'android';
+    for (const [index, character] of Array.from(searchQuery).entries()) {
+      adb(['shell', 'input', 'text', character]);
+      await waitFor(
+        () => cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          `(${visibleSearchInputExpression})?.value === ${JSON.stringify(searchQuery.slice(0, index + 1))}`,
+        ),
+        `controlled search input to reflect native character ${index + 1}/${searchQuery.length}`,
+        3000,
+        100,
+      );
+      await sleep(120);
+    }
     try {
       await waitFor(
         () => cdpEvaluate(
@@ -4243,8 +4260,8 @@ async function main() {
           `(${visibleSearchInputExpression})?.value === 'android'`,
         ),
         'controlled search input to reflect Android-entered text',
-        10000,
-        250,
+        3000,
+        150,
       );
     } catch (error) {
       const diagnostic = await cdpEvaluate(
