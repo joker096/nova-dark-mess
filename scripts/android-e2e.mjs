@@ -2511,6 +2511,41 @@ async function main() {
     );
     if (!composerLayout) fail('Message composer did not become measurable in the visible P2P chat screen');
     log(`visible P2P composer geometry: ${JSON.stringify(composerLayout)}`);
+
+    const chatPalette = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        });
+        if (!screen) return null;
+        const headerName = screen.querySelector('.nova-chat-header [data-testid="chat-header-name"]');
+        const headerSurface = screen.querySelector('.nova-chat-header > .nova-glass-surface');
+        const composerInput = screen.querySelector('.nova-chat-input');
+        const attachButton = screen.querySelector('[data-testid="chat-composer-row"] > button:nth-of-type(2)');
+        if (!headerName || !headerSurface || !composerInput || !attachButton) return null;
+        return {
+          headerName: getComputedStyle(headerName).color,
+          headerBackground: getComputedStyle(headerSurface).backgroundColor,
+          composerBackground: getComputedStyle(composerInput).backgroundColor,
+          attachBackground: getComputedStyle(attachButton).backgroundImage,
+          attachColor: getComputedStyle(attachButton).color,
+        };
+      })()`,
+    );
+    if (
+      !chatPalette ||
+      chatPalette.headerName !== 'rgb(245, 245, 244)' ||
+      chatPalette.headerBackground !== 'rgb(28, 25, 23)' ||
+      chatPalette.composerBackground !== 'rgb(41, 37, 36)' ||
+      !chatPalette.attachBackground.includes('rgb(182, 27, 69)') ||
+      !chatPalette.attachBackground.includes('rgb(136, 19, 55)') ||
+      chatPalette.attachBackground.includes('244, 161, 53')
+    ) {
+      fail(`P2P chat still contains legacy amber/graphite controls instead of Obsidian-Crimson: ${JSON.stringify(chatPalette)}`);
+    }
+    log(`P2P chat Obsidian-Crimson controls verified: ${JSON.stringify(chatPalette)}`);
     const longComposerDraft = 'A long message draft used to verify that the composer remains usable on narrow Android screens without overflowing its rounded input surface.';
     await setInputTestId('chat-message-input', longComposerDraft);
     const composerValue = await cdpEvaluate(
