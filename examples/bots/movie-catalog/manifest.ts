@@ -8,7 +8,7 @@ export const movieCatalogBotManifest: BotManifest = {
   id: 'movie_catalog',
   name: 'Movie Catalog 🎬',
   username: 'moviecatalog_bot',
-  description: 'Free movie catalog with streaming links. Search, browse genres, and watch movies online.',
+  description: 'TMDB-powered movie catalogue with posters, ratings, search, genres and regional provider availability.',
   version: '1.0.0',
   commands: [
     { command: 'start', description: 'Open main menu with categories' },
@@ -20,6 +20,7 @@ export const movieCatalogBotManifest: BotManifest = {
     { command: 'history', description: 'Show recently viewed movies' },
     { command: 'faq', description: 'Browse movie catalog help and FAQ' },
     { command: 'help', description: 'Show help and commands' },
+    { command: 'about', description: 'Show movie data sources and attribution' },
   ],
   requestedPermissions: ['read_messages', 'send_messages', 'inline_keyboard', 'media'],
   entryPoint: '/examples/bots/movie-catalog/index.ts',

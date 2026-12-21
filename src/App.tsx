@@ -10,6 +10,7 @@ import {
   MapPin,
   ArrowLeft,
   Crown,
+  Film,
 } from 'lucide-react';
 import {
   NovaIconButton,
@@ -59,6 +60,9 @@ const AnonymousMessengerScreen = lazy(() =>
 );
 const SitesScreen = lazy(() =>
   import('./features/sites/SitesScreen').then((m) => ({ default: m.default })),
+);
+const MoviesCatalogScreen = lazy(() =>
+  import('./features/movies/MoviesCatalogScreen').then((m) => ({ default: m.MoviesCatalogScreen })),
 );
 const ScreenFallback: React.FC = () => (
       <div className="flex h-full w-full items-center justify-center bg-[var(--bg-app)]">
@@ -116,7 +120,7 @@ const OnboardingWizard = lazy(() =>
   import('./components/OnboardingWizard').then((m) => ({ default: m.OnboardingWizard })),
 );
 
-type ScreenId = 'chats' | 'chat-katie' | 'channel-kyiv' | 'profile-katie' | 'analytics' | 'mesh-map' | 'anonymous' | 'sites';
+type ScreenId = 'chats' | 'chat-katie' | 'channel-kyiv' | 'profile-katie' | 'analytics' | 'mesh-map' | 'anonymous' | 'sites' | 'movies';
 
 export default function App() {
   const { t, language } = useLanguage();
@@ -1015,6 +1019,8 @@ export default function App() {
         return <AnalyticsScreen onBack={goBack} />;
       case 'sites':
         return <SitesScreen onBack={goBack} />;
+      case 'movies':
+        return <MoviesCatalogScreen key={account.id} active={isDesktopLayout} onBack={goBack} />;
       case 'mesh-map':
         return (
           <div className="w-full h-full p-4">
@@ -1101,6 +1107,7 @@ export default function App() {
             onOpenAnonymous={() => navigate('anonymous')}
             onOpenSettings={() => setIsSettingsOpen(true)}
             onOpenBots={botsEnabled ? openBotDirectory : undefined}
+            onOpenMovies={() => navigate('movies')}
             pinEnabled={pinEnabled}
             onVerifyPin={verifyPin}
             activeChatId={activeChatId}
@@ -1151,6 +1158,8 @@ export default function App() {
         return <AnalyticsScreen onBack={goBack} />;
       case 'sites':
         return <SitesScreen onBack={goBack} />;
+      case 'movies':
+        return <MoviesCatalogScreen key={account.id} active={!isDesktopLayout} onBack={goBack} />;
       case 'mesh-map':
         return (
           <div className="flex h-full w-full flex-col bg-[var(--nova-canvas)]">
@@ -1190,6 +1199,7 @@ export default function App() {
     }
   };   const isDesktopChatActive = currentScreen === 'chats' || currentScreen === 'chat-katie' || currentScreen === 'anonymous';
    const isDesktopChannelActive = currentScreen === 'channel-kyiv';
+   const isDesktopMoviesActive = currentScreen === 'movies';
    const totalUnreadChats = chatRepository.listChats().reduce((acc, chat) => acc + (isChatHidden(chat.id) ? 0 : chat.unreadCount || 0), 0);
    const totalUnreadChannels = channels.reduce((acc, channel) => acc + (channel.unreadCount || 0), 0);
 
@@ -1322,6 +1332,27 @@ export default function App() {
           </button>
           </NovaTooltip>
 
+          {/* Movie catalogue */}
+          <NovaTooltip label={language === 'ru' ? 'Фильмы' : 'Movies'}>
+            <button
+              type="button"
+              data-testid="desktop-open-movies"
+              aria-label={language === 'ru' ? 'Фильмы' : 'Movies'}
+              onClick={() => navigate('movies')}
+              className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group ${
+                isDesktopMoviesActive
+                  ? 'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-2)]'
+              }`}
+              title={language === 'ru' ? 'Фильмы' : 'Movies'}
+            >
+              <Film className="w-5 h-5" />
+              {isDesktopMoviesActive && (
+                <span className="absolute -left-2 w-1 h-5 rounded-r-full bg-[var(--nova-accent-color)]" />
+              )}
+            </button>
+          </NovaTooltip>
+
           {/* Bots entry */}
           {botsEnabled && (
             <NovaTooltip label={t('bot.title')}>
@@ -1411,6 +1442,7 @@ export default function App() {
           onOpenAnonymous={() => navigate('anonymous')}
           onOpenSettings={() => setIsSettingsOpen(true)}
           onOpenBots={botsEnabled ? openBotDirectory : undefined}
+          onOpenMovies={() => navigate('movies')}
           pinEnabled={pinEnabled}
           onVerifyPin={verifyPin}
           activeChatId={activeChatId}

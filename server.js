@@ -38,6 +38,7 @@ import {
 } from './src/lib/anon/routing.js';
 import { isQueuePublicKey, verifyQueueCommand } from './src/lib/anon/signing.js';
 import { corsOriginsFromEnv } from './server/corsOrigins.js';
+import { createMoviesRouter } from './server/moviesApi.js';
 import {
   isInviteToken,
   isPowChallenge,
@@ -906,6 +907,10 @@ app.get('/api/premium/status', (req, res) => {
 // ───────────────────────────────────────────────────────────────────────────
 // Health + admin
 // ───────────────────────────────────────────────────────────────────────────
+app.use('/api/movies', createMoviesRouter({
+  token: process.env.TMDB_API_READ_ACCESS_TOKEN || '',
+}));
+
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true, ts: new Date().toISOString() });
 });

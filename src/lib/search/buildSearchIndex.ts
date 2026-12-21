@@ -47,8 +47,7 @@ function postSearchText(post: ChannelPost): string {
   return parts.filter(Boolean).join(' ');
 }
 
-export function buildGlobalSearchIndex(input: SearchIndexInput): GlobalSearchItem[] {
-  const items: GlobalSearchItem[] = [];
+function* iterateGlobalSearchIndex(input: SearchIndexInput): Generator<GlobalSearchItem[]> {
   const chatById = new Map((input.chats ?? []).map((chat) => [chat.id, chat]));
   const channelById = new Map((input.channels ?? []).map((channel) => [channel.id, channel]));
   const includesKind = (kind: GlobalSearchKind) => !input.kinds || input.kinds.includes(kind);
@@ -62,12 +61,22 @@ export function buildGlobalSearchIndex(input: SearchIndexInput): GlobalSearchIte
     const chatName = chat?.name ?? chatId;
 
     for (const message of messages) {
-      if (message.deleted || message.wiped) continue;
-      if (!includeMessages && !(includeMedia && message.images?.length) && !(includeFiles && message.document)) continue;
+      const batch: GlobalSearchItem[] = [];
+      if (message.deleted || message.wiped) {
+        yield batch;
+        continue;
+      }
+      if (!includeMessages && !(includeMedia && message.images?.length) && !(includeFiles && message.document)) {
+        yield batch;
+        continue;
+      }
       const text = messageSearchText(message).trim();
-      if (!text) continue;
+      if (!text) {
+        yield batch;
+        continue;
+      }
 
-      if (includeMessages) items.push({
+      if (includeMessages) batch.push({
         id: `chat:${chatId}:${message.id}`,
         chatId,
         chatName,
@@ -78,28 +87,27 @@ export function buildGlobalSearchIndex(input: SearchIndexInput): GlobalSearchIte
         time: message.time,
       });
 
-      if (includeMedia && message.images?.length) {
-        items.push({
-          id: `media:${chatId}:${message.id}`,
-          chatId,
-          chatName,
-          chatAvatar: chat?.avatar,
-          kind: 'media',
-          text: text,
-          time: message.time,
-        });
-      }
-      if (includeFiles && message.document) {
-        items.push({
-          id: `file:${chatId}:${message.id}`,
-          chatId,
-          chatName,
-          chatAvatar: chat?.avatar,
-          kind: 'file',
-          text: text,
-          time: message.time,
-        });
-      }
+      if (includeMedia && message.images?.length) batch.push({
+        id: `media:${chatId}:${message.id}`,
+        chatId,
+        chatName,
+        chatAvatar: chat?.avatar,
+        kind: 'media',
+        text,
+        time: message.time,
+      });
+
+      if (includeFiles && message.document) batch.push({
+        id: `file:${chatId}:${message.id}`,
+        chatId,
+        chatName,
+        chatAvatar: chat?.avatar,
+        kind: 'file',
+        text,
+        time: message.time,
+      });
+
+      yield batch;
     }
   }
 
@@ -107,9 +115,7 @@ export function buildGlobalSearchIndex(input: SearchIndexInput): GlobalSearchIte
     const channelId = post.channelId ?? 'channels';
     const channel = channelById.get(channelId);
     const text = postSearchText(post).trim();
-    if (!text) continue;
-
-    items.push({
+    yield text ? [{
       id: `post:${post.id}`,
       chatId: channelId,
       chatName: channel?.name ?? 'Channel',
@@ -119,8 +125,54 @@ export function buildGlobalSearchIndex(input: SearchIndexInput): GlobalSearchIte
       senderName: post.authorName,
       time: post.time,
       timestamp: post.createdAt,
-    });
+    }] : [];
+  }
+}
+
+export function buildGlobalSearchIndex(input: SearchIndexInput): GlobalSearchItem[] {
+  const items: GlobalSearchItem[] = [];
+  for (const batch of iterateGlobalSearchIndex(input)) {
+    items.push(...batch);
+  }
+  return items;
+}
+
+export interface AsyncSearchIndexBuildOptions {
+  /** Yield to the UI event loop after this many messages/posts. */
+  batchSize?: number;
+  /** Cancel a build when the query is cleared or the screen is unmounted. */
+  signal?: AbortSignal;
+  /** Injectable scheduler for deterministic tests. */
+  yieldControl?: () => Promise<void>;
+}
+
+function yieldToEventLoop(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 0));
+}
+
+/**
+ * Builds the same local search index as buildGlobalSearchIndex, but yields
+ * periodically so large histories cannot monopolize the WebView event loop
+ * while the user types into a controlled input.
+ */
+export async function buildGlobalSearchIndexAsync(
+  input: SearchIndexInput,
+  options: AsyncSearchIndexBuildOptions = {},
+): Promise<GlobalSearchItem[]> {
+  const batchSize = Math.max(1, Math.floor(options.batchSize ?? 128));
+  const yieldControl = options.yieldControl ?? yieldToEventLoop;
+  const items: GlobalSearchItem[] = [];
+  let processed = 0;
+
+  for (const batch of iterateGlobalSearchIndex(input)) {
+    if (options.signal?.aborted) return [];
+    items.push(...batch);
+    processed += 1;
+    if (processed % batchSize === 0) {
+      await yieldControl();
+      if (options.signal?.aborted) return [];
+    }
   }
 
-  return items;
+  return options.signal?.aborted ? [] : items;
 }

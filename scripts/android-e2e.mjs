@@ -256,6 +256,22 @@ async function captureScreen(wsUrl, filename, description, settleMs = 1_000) {
   assertPng(captured.png, description);
   writeFileSync(screenshotPath(filename), captured.png);
   log(`captured ${description} screenshot from ${captured.source} (${captured.png.length} bytes)`);
+  return captured.png;
+}
+
+async function captureAndroidFramebufferScreen(wsUrl, filename, description, settleMs = 1_000) {
+  // Wait for React and the WebView compositor to commit the changed state, then
+  // capture the real Android display rather than a potentially stale CDP surface.
+  await cdpEvaluate(
+    wsUrl,
+    `new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))`,
+  );
+  await sleep(settleMs);
+  const png = execFileSync(ADB, ['exec-out', 'screencap', '-p'], { maxBuffer: 32 * 1024 * 1024 });
+  assertPng(png, description);
+  writeFileSync(screenshotPath(filename), png);
+  log(`captured ${description} screenshot from Android emulator framebuffer (${png.length} bytes)`);
+  return png;
 }
 
 const PACKAGE_PATTERN = PACKAGE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -419,6 +435,221 @@ function cdpCommand(wsUrl, method, params = {}, timeoutMs = 15000) {
     socket.onerror = () => {
       clearTimeout(timer);
       reject(new Error(`CDP websocket error during ${method}`));
+    };
+  });
+}
+
+function startMovieApiCdpMock(wsUrl) {
+  return new Promise((resolve, reject) => {
+    const socket = new WebSocket(wsUrl);
+    const requests = [];
+    let nextId = 1000;
+    const timer = setTimeout(() => {
+      try { socket.close(); } catch {}
+      reject(new Error('CDP movie API mock setup timed out'));
+    }, 15000);
+
+    const jsonResponse = (data) => ({
+      responseCode: 200,
+      responsePhrase: 'OK',
+      responseHeaders: [
+        { name: 'Content-Type', value: 'application/json; charset=utf-8' },
+        { name: 'Access-Control-Allow-Origin', value: '*' },
+        { name: 'Access-Control-Allow-Methods', value: 'GET, OPTIONS' },
+        { name: 'Access-Control-Allow-Headers', value: 'Accept, Content-Type' },
+        { name: 'Cache-Control', value: 'no-store' },
+      ],
+      body: Buffer.from(JSON.stringify({ ok: true, data })).toString('base64'),
+    });
+    const posterResponse = (title, subtitle, accent, secondary) => {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="500" height="750" viewBox="0 0 500 750"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#100b10"/><stop offset="0.55" stop-color="${accent}"/><stop offset="1" stop-color="#08090d"/></linearGradient><radialGradient id="glow"><stop offset="0" stop-color="${secondary}" stop-opacity=".65"/><stop offset="1" stop-color="${secondary}" stop-opacity="0"/></radialGradient></defs><rect width="500" height="750" fill="url(#bg)"/><circle cx="350" cy="270" r="240" fill="url(#glow)"/><path d="M0 535 L500 390 L500 750 L0 750Z" fill="#08090d" fill-opacity=".72"/><path d="M45 60H455V690H45Z" fill="none" stroke="#ffffff" stroke-opacity=".25" stroke-width="2"/><text x="250" y="115" text-anchor="middle" fill="#ffffff" fill-opacity=".68" font-family="Arial,sans-serif" font-size="17" letter-spacing="7">MESS&amp;ANGER CINEMA</text><text x="250" y="535" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-size="46" font-weight="700" letter-spacing="2">${title}</text><text x="250" y="580" text-anchor="middle" fill="#ffffff" fill-opacity=".78" font-family="Arial,sans-serif" font-size="19" letter-spacing="4">${subtitle}</text><circle cx="250" cy="345" r="88" fill="none" stroke="#ffffff" stroke-opacity=".7" stroke-width="3"/><path d="M218 345h64M250 313v64" stroke="#ffffff" stroke-opacity=".7" stroke-width="3"/></svg>`;
+      return {
+        responseCode: 200,
+        responsePhrase: 'OK',
+        responseHeaders: [
+          { name: 'Content-Type', value: 'image/svg+xml; charset=utf-8' },
+          { name: 'Access-Control-Allow-Origin', value: '*' },
+          { name: 'Cache-Control', value: 'no-store' },
+        ],
+        body: Buffer.from(svg).toString('base64'),
+      };
+    };
+
+    const moviesPage = {
+      page: 1,
+      results: [
+        {
+          id: 603,
+          title: 'The Matrix',
+          original_title: 'The Matrix',
+          overview: 'A computer programmer discovers the nature of reality.',
+          release_date: '1999-03-31',
+          vote_average: 8.7,
+          vote_count: 24000,
+          poster_path: '/matrix-poster.jpg',
+          backdrop_path: '/matrix-backdrop.jpg',
+          genre_ids: [28, 878],
+        },
+        {
+          id: 550,
+          title: 'Fight Club',
+          original_title: 'Fight Club',
+          overview: 'An office worker forms an underground club.',
+          release_date: '1999-10-15',
+          vote_average: 8.4,
+          vote_count: 27000,
+          poster_path: '/fight-club-poster.jpg',
+          backdrop_path: '/fight-club-backdrop.jpg',
+          genre_ids: [18],
+        },
+      ],
+      total_pages: 2,
+      total_results: 2,
+    };
+
+    socket.onopen = () => {
+      socket.send(JSON.stringify({
+        id: 1,
+        method: 'Fetch.enable',
+        params: {
+          patterns: [
+            { urlPattern: '*://*/api/movies/*', requestStage: 'Request' },
+            { urlPattern: '*://image.tmdb.org/t/p/*', requestStage: 'Request' },
+          ],
+        },
+      }));
+    };
+
+    socket.onmessage = (event) => {
+      let message;
+      try {
+        message = JSON.parse(String(event.data));
+      } catch {
+        return;
+      }
+
+      if (message.id === 1) {
+        clearTimeout(timer);
+        if (message.error) {
+          try { socket.close(); } catch {}
+          reject(new Error(`CDP could not enable movie API interception: ${JSON.stringify(message.error)}`));
+          return;
+        }
+        log('Android E2E uses an isolated CDP fixture for /api/movies/*; production endpoints are not modified');
+        resolve({
+          requests,
+          async close() {
+            if (socket.readyState !== WebSocket.OPEN) return;
+            socket.send(JSON.stringify({ id: nextId++, method: 'Fetch.disable', params: {} }));
+            await new Promise((done) => setTimeout(done, 100));
+            try { socket.close(); } catch {}
+          },
+        });
+        return;
+      }
+
+      if (message.method !== 'Fetch.requestPaused') return;
+      const paused = message.params;
+      const request = paused.request || {};
+      let url;
+      try {
+        url = new URL(request.url);
+      } catch {
+        socket.send(JSON.stringify({
+          id: nextId++,
+          method: 'Fetch.continueRequest',
+          params: { requestId: paused.requestId },
+        }));
+        return;
+      }
+
+      const path = url.pathname;
+      if (url.hostname === 'image.tmdb.org' && request.method === 'GET') {
+        const isMatrix = path.endsWith('/matrix-poster.jpg');
+        const isFightClub = path.endsWith('/fight-club-poster.jpg');
+        if (isMatrix || isFightClub) {
+          const poster = isMatrix
+            ? posterResponse('THE MATRIX', 'REALITY IS A CHOICE', '#5b1732', '#b91c4b')
+            : posterResponse('FIGHT CLUB', 'FIRST RULE: NO SPOILERS', '#253247', '#a12b3d');
+          socket.send(JSON.stringify({
+            id: nextId++,
+            method: 'Fetch.fulfillRequest',
+            params: { requestId: paused.requestId, ...poster },
+          }));
+          return;
+        }
+      }
+      const region = url.searchParams.get('region');
+      requests.push({
+        method: request.method,
+        path,
+        region,
+        query: Object.fromEntries(url.searchParams.entries()),
+      });
+
+      if (request.method === 'OPTIONS') {
+        socket.send(JSON.stringify({
+          id: nextId++,
+          method: 'Fetch.fulfillRequest',
+          params: {
+            requestId: paused.requestId,
+            responseCode: 204,
+            responseHeaders: [
+              { name: 'Access-Control-Allow-Origin', value: '*' },
+              { name: 'Access-Control-Allow-Methods', value: 'GET, OPTIONS' },
+              { name: 'Access-Control-Allow-Headers', value: 'Accept, Content-Type' },
+            ],
+          },
+        }));
+        return;
+      }
+
+      let data;
+      if (path === '/api/movies/region') {
+        data = { countryCode: 'GE', source: 'ip' };
+      } else if (path === '/api/movies/status') {
+        data = { ok: true, provider: 'tmdb', configured: true, reachable: true };
+      } else if (path === '/api/movies/popular' || path === '/api/movies/discover') {
+        data = moviesPage;
+      } else if (path === '/api/movies/genres') {
+        data = { genres: [{ id: 28, name: 'Action' }, { id: 18, name: 'Drama' }, { id: 878, name: 'Science Fiction' }] };
+      } else if (/^\/api\/movies\/\d+\/providers$/.test(path)) {
+        data = {
+          link: 'https://www.themoviedb.org/movie/603/watch',
+          flatrate: [{ provider_id: 8, provider_name: 'Netflix', logo_path: '/netflix.png' }],
+        };
+      } else if (/^\/api\/movies\/\d+$/.test(path)) {
+        data = {
+          ...moviesPage.results[0],
+          runtime: 136,
+          genres: [{ id: 28, name: 'Action' }, { id: 878, name: 'Science Fiction' }],
+          credits: {
+            cast: [{ id: 1, name: 'Keanu Reeves', character: 'Neo' }],
+            crew: [{ id: 2, name: 'Lana Wachowski', job: 'Director', department: 'Directing' }],
+          },
+          videos: { results: [{ id: 'fixture-trailer', key: 'fixture123', site: 'YouTube', type: 'Trailer' }] },
+        };
+      } else if (path === '/api/movies/search') {
+        data = { ...moviesPage, results: moviesPage.results.filter((movie) => movie.title.toLowerCase().includes((url.searchParams.get('query') || '').toLowerCase())) };
+      } else {
+        socket.send(JSON.stringify({
+          id: nextId++,
+          method: 'Fetch.continueRequest',
+          params: { requestId: paused.requestId },
+        }));
+        return;
+      }
+
+      socket.send(JSON.stringify({
+        id: nextId++,
+        method: 'Fetch.fulfillRequest',
+        params: { requestId: paused.requestId, ...jsonResponse(data) },
+      }));
+    };
+
+    socket.onerror = () => {
+      clearTimeout(timer);
+      reject(new Error('CDP websocket error while setting up the movie API mock'));
     };
   });
 }
@@ -699,6 +930,7 @@ async function main() {
   log(`forwarding webview devtools socket for pid ${pid}`);
   adb(['forward', `tcp:${devtoolsPort}`, `localabstract:webview_devtools_remote_${pid}`]);
 
+  let movieApiMock = null;
   try {
     // The first target a fresh WebView exposes is often the blank document it
     // is about to navigate away from; attaching to it fails with
@@ -1148,20 +1380,24 @@ async function main() {
         node.role?.value === 'button' && node.name?.value === label,
       ).length,
     }));
+    const expectedMobileNavLabels = ['Chats', 'Channels', 'Movies', 'Bots', 'Folders', 'Settings'];
+    const actualMobileNavLabelSet = new Set(accessibleMobileNavLabels);
     if (
       primaryNavigationNodes.length !== 1 ||
-      accessibleMobileNavLabels.length !== 5 ||
+      accessibleMobileNavLabels.length !== expectedMobileNavLabels.length ||
+      expectedMobileNavLabels.some((label) => !actualMobileNavLabelSet.has(label)) ||
       accessibleMobileNavLabels.some((label) => !label) ||
       accessibleButtons.some((button) => button.matches !== 1)
     ) {
-      fail(`Android WebView accessibility tree did not expose one labelled navigation landmark and five named buttons: ${JSON.stringify({
+      fail(`Android WebView accessibility tree did not expose one labelled navigation landmark and all six expected named buttons: ${JSON.stringify({
         navLandmarkCount: primaryNavigationNodes.length,
+        expectedNavLabels: expectedMobileNavLabels,
         navLabels: accessibleMobileNavLabels,
         buttonMatches: accessibleButtons,
         exposedNodeCount: exposedAxNodes.length,
       })}`);
     }
-    log(`Android WebView accessibility tree exposes Primary navigation and five uniquely named buttons: ${JSON.stringify(accessibleButtons)}`);
+    log(`Android WebView accessibility tree exposes Primary navigation and six uniquely named buttons: ${JSON.stringify(accessibleButtons)}`);
 
     const navigationTabStops = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
@@ -1182,10 +1418,10 @@ async function main() {
       })()`,
     );
     if (
-      navigationTabStops.length !== 5 ||
+      navigationTabStops.length !== expectedMobileNavLabels.length ||
       navigationTabStops.some((button) => !button.label || button.tabIndex < 0)
     ) {
-      fail(`Android mobile navigation does not expose five keyboard-focusable buttons: ${JSON.stringify(navigationTabStops)}`);
+      fail(`Android mobile navigation does not expose six keyboard-focusable buttons: ${JSON.stringify(navigationTabStops)}`);
     }
     const firstNavButtonFocused = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
@@ -1225,7 +1461,7 @@ async function main() {
           return rect.width > 0 && rect.height > 0 && getComputedStyle(node).display !== 'none';
         });
         const buttons = nav ? Array.from(nav.querySelectorAll('button')) : [];
-        return buttons.length === 5 && document.activeElement === buttons[1];
+        return buttons.length === 6 && document.activeElement === buttons[1];
       })()`,
     );
     if (!tabAdvancedToNextButton) {
@@ -1718,7 +1954,7 @@ async function main() {
         entry.settingsContentClientWidth <= 0 ||
         entry.settingsContentScrollWidth > entry.settingsContentClientWidth + 1 ||
         entry.viewportScrollWidth > entry.viewportClientWidth + 1 ||
-        entry.navTargetHeights.length !== 5 ||
+        entry.navTargetHeights.length !== 6 ||
         entry.navTargetHeights.some((height) => height < 44)
       )
     ) {
@@ -1987,7 +2223,7 @@ async function main() {
           option.labelLeft < option.buttonLeft - 1 ||
           option.labelRight > option.buttonRight + 1
         ) ||
-        nativeFontScaleResult?.visibleNavTargetHeights?.length !== 5 ||
+        nativeFontScaleResult?.visibleNavTargetHeights?.length !== 6 ||
         nativeFontScaleResult.visibleNavTargetHeights.some((height) => height < 44)
       ) {
         fail(`Android system fontScale layout check failed: ${JSON.stringify(nativeFontScaleResult)}`);
@@ -2063,7 +2299,7 @@ async function main() {
               // Navigation may be hidden by the restored screen/lock state after a
               // full document reload. When it is visible, its targets stay 44px.
               (navTargets.length === 0 ||
-                (navTargets.length === 5 &&
+                (navTargets.length === 6 &&
                   navTargets.every((button) => Math.abs(button.getBoundingClientRect().height - 44) < 0.5))) &&
               document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1;
           })()`,
@@ -2090,7 +2326,7 @@ async function main() {
         reloadLayout?.rootFontSize !== '31.2px' ||
         reloadLayout?.viewportScrollWidth > reloadLayout?.viewportClientWidth + 1 ||
         (reloadLayout?.navTargetHeights?.length > 0 &&
-          (reloadLayout.navTargetHeights.length !== 5 ||
+          (reloadLayout.navTargetHeights.length !== 6 ||
             reloadLayout.navTargetHeights.some((height) => height < 44)))
       ) {
         fail(`Persisted Dynamic Type reload or layout check failed: ${JSON.stringify(reloadLayout)}`);
@@ -3390,7 +3626,411 @@ async function main() {
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movie-catalog-chat.png', 'Movie Catalog /start response in chat');
     await clickTestId('chat-header-back-button');
     await waitForVisibleTestId('chats-screen', 'Chats screen after leaving Movie Catalog', 15000);
-    log('Movie Catalog install/consent/chat flow passes on Android emulator');
+
+    // Exercise the first-class Movies destination independently from the
+    // Movie Catalog bot chat, including its manual-region fallback.
+    // Ensure this isolated emulator session exercises the automatic/default path
+    // instead of inheriting any prior manual selection from a previous test run.
+    await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `Object.keys(localStorage).filter((key) => key.startsWith('nova_movie_region_v1:')).forEach((key) => localStorage.removeItem(key))`,
+    );
+    movieApiMock = await startMovieApiCdpMock(targets.webSocketDebuggerUrl);
+    const previousGeRequests = movieApiMock.requests.filter((request) =>
+      request.path === '/api/movies/popular' && request.region === 'GE',
+    ).length;
+    const visibleMovieCatalogExpression = `(() => {
+      const isVisible = (element) => {
+        if (!(element instanceof HTMLElement)) return false;
+        for (let node = element; node; node = node.parentElement) {
+          const style = getComputedStyle(node);
+          if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+        }
+        const rect = element.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.right > 0 &&
+          rect.top < window.innerHeight && rect.left < window.innerWidth;
+      };
+      return Array.from(document.querySelectorAll('.movie-catalog')).find(isVisible) ?? null;
+    })()`;
+    await clickTestId('chats-mobile-nav-movies');
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const root = ${visibleMovieCatalogExpression};
+          return Boolean(root && root.querySelector('[data-testid="movie-region-select"]') &&
+            root.querySelector('[data-testid="movie-search-form"]'));
+        })()`,
+      ),
+      'standalone Movies catalogue screen from mobile navigation',
+      20000,
+      150,
+    );
+    const movieScreenState = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const isVisible = (element) => {
+          if (!(element instanceof HTMLElement)) return false;
+          for (let node = element; node; node = node.parentElement) {
+            const style = getComputedStyle(node);
+            if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+          }
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.right > 0 &&
+            rect.top < window.innerHeight && rect.left < window.innerWidth;
+        };
+        const roots = Array.from(document.querySelectorAll('.movie-catalog'));
+        const visibleRoots = roots.filter(isVisible);
+        const root = visibleRoots[0];
+        const select = root?.querySelector('[data-testid="movie-region-select"]');
+        const privacy = root?.innerText || '';
+        const rect = root?.getBoundingClientRect();
+        return {
+          title: root?.querySelector('header h1')?.textContent?.trim() || '',
+          regionSelector: select instanceof HTMLSelectElement,
+          search: Boolean(root?.querySelector('[data-testid="movie-search-form"]')),
+          privacyMentionsIp: /IPWhois|public IP/i.test(privacy),
+          privacyMentionsNoGps: /GPS.*(не запраш|not accessed|not used)/i.test(privacy),
+          viewportWidth: document.documentElement.clientWidth,
+          documentWidth: document.documentElement.scrollWidth,
+          rootWidth: rect ? Math.round(rect.width) : 0,
+          totalCatalogInstances: roots.length,
+          visibleCatalogInstances: visibleRoots.length,
+          hasMovieGrid: Boolean(root?.querySelector('[data-testid="movie-grid"]')),
+          hasCatalogError: Boolean(root?.querySelector('[role="alert"]')),
+        };
+      })()`,
+    );
+    if (
+      !movieScreenState.regionSelector ||
+      !movieScreenState.search ||
+      !movieScreenState.privacyMentionsIp ||
+      !movieScreenState.privacyMentionsNoGps ||
+      movieScreenState.rootWidth <= 0 ||
+      movieScreenState.visibleCatalogInstances !== 1 ||
+      movieScreenState.documentWidth > movieScreenState.viewportWidth + 1
+    ) {
+      fail(`Standalone Movies screen or its region/privacy layout is invalid: ${JSON.stringify(movieScreenState)}`);
+    }
+    // The fallback country is selected immediately; the optional IP request may
+    // still be in flight against an unavailable backend. Verify that the initial
+    // catalogue request starts with GE without waiting for either network response.
+    await waitFor(
+      async () => {
+        const state = await cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          `(() => {
+            const root = ${visibleMovieCatalogExpression};
+            const select = root?.querySelector('[data-testid="movie-region-select"]');
+            return select instanceof HTMLSelectElement && select.value === 'GE';
+          })()`,
+        );
+        const requested = movieApiMock.requests.filter((request) =>
+          request.path === '/api/movies/popular' && request.region === 'GE',
+        ).length > previousGeRequests;
+        return state && requested ? state : '';
+      },
+      'default GE region selected and sent to Movies API while IP lookup may still be pending',
+      12000,
+      200,
+    );
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const root = ${visibleMovieCatalogExpression};
+          return Boolean(root?.querySelector('[data-testid="movie-grid"]')) && !root?.querySelector('[role="alert"]');
+        })()`,
+      ),
+      'fixture-backed popular movie cards to render without catalogue errors',
+      12000,
+      200,
+    );
+    const defaultCatalogueState = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const root = ${visibleMovieCatalogExpression};
+        const ids = ['603', '550'];
+        const cards = ids.map((id) => {
+          const card = root?.querySelector('[data-testid="movie-card-' + id + '"]');
+          return card ? {
+            id,
+            label: card.getAttribute('aria-label') || '',
+            hasRating: Boolean(card.querySelector('span.tabular-nums')),
+          } : null;
+        });
+        return {
+          cardCount: cards.filter(Boolean).length,
+          cards,
+          hasMovieGrid: Boolean(root?.querySelector('[data-testid="movie-grid"]')),
+          hasCatalogError: Boolean(root?.querySelector('[role="alert"]')),
+        };
+      })()`,
+    );
+    if (
+      defaultCatalogueState.cardCount !== 2 ||
+      defaultCatalogueState.cards.some((card) => !card || !/The Matrix|Fight Club/.test(card.label)) ||
+      defaultCatalogueState.hasCatalogError
+    ) {
+      fail(`Default-region catalogue cards did not render correctly: ${JSON.stringify(defaultCatalogueState)}`);
+    }
+    log(`default Movies catalogue cards verified: ${JSON.stringify(defaultCatalogueState)}`);
+    await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const root = ${visibleMovieCatalogExpression};
+        for (const image of root?.querySelectorAll('[data-testid^="movie-card-"] img') || []) image.loading = 'eager';
+        return true;
+      })()`,
+    );
+    const defaultPosterState = await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const root = ${visibleMovieCatalogExpression};
+          const images = ['603', '550'].map((id) => {
+            const image = root?.querySelector('[data-testid="movie-card-' + id + '"] img');
+            return image ? {
+              id,
+              complete: image.complete,
+              naturalWidth: image.naturalWidth,
+              source: image.currentSrc || image.src,
+            } : null;
+          });
+          return images.every((image) => image && image.complete && image.naturalWidth > 0) ? images : null;
+        })()`,
+      ),
+      'both deterministic movie poster images to load',
+      10000,
+      200,
+    );
+    log(`default Movies posters verified: ${JSON.stringify(defaultPosterState)}`);
+    const defaultRegionScreenshot = await captureAndroidFramebufferScreen(
+      targets.webSocketDebuggerUrl,
+      'android-e2e-movies-catalog.png',
+      'Standalone Movies catalogue using default region while auto detection runs',
+    );
+    const manualRequestBaseline = movieApiMock.requests.filter((request) =>
+      request.path === '/api/movies/popular' && (request.region === 'US' || request.region === 'CA'),
+    ).length;
+    const selectedManualRegion = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const root = ${visibleMovieCatalogExpression};
+        const select = root?.querySelector('[data-testid="movie-region-select"]');
+        if (!(select instanceof HTMLSelectElement)) return '';
+        const target = select.value === 'US' ? 'CA' : 'US';
+        if (!Array.from(select.options).some((option) => option.value === target)) return '';
+        const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')?.set;
+        if (!setter) return '';
+        setter.call(select, target);
+        select._valueTracker?.setValue('');
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+        return target;
+      })()`,
+    );
+    if (selectedManualRegion !== 'US' && selectedManualRegion !== 'CA') fail('Movies catalogue did not expose a working alternate country selector');
+    const immediateManualRegionSnapshot = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const root = ${visibleMovieCatalogExpression};
+        const select = root?.querySelector('[data-testid="movie-region-select"]');
+        const tracker = select?._valueTracker;
+        return {
+          selected: select?.value || '',
+          source: root?.querySelector('[data-testid="movie-region-source"]')?.textContent || '',
+          tracker: tracker && typeof tracker.getValue === 'function' ? tracker.getValue() : null,
+          savedKeys: Object.keys(localStorage).filter((key) => key.startsWith('nova_movie_region_v1:')).map((key) => [key, localStorage.getItem(key)]),
+        };
+      })()`,
+    );
+    log(`manual Movies region immediately after native change event: ${JSON.stringify(immediateManualRegionSnapshot)}`);
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const root = ${visibleMovieCatalogExpression};
+          const select = root?.querySelector('[data-testid="movie-region-select"]');
+          const source = root?.querySelector('[data-testid="movie-region-source"]')?.textContent || '';
+          return select instanceof HTMLSelectElement && select.value === '${selectedManualRegion}' &&
+            source.includes('Selected manually');
+        })()`,
+      ),
+      'React state updated to the alternate manual Movies region',
+      8000,
+      200,
+    );
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `Object.keys(localStorage).some((key) =>
+          key.startsWith('nova_movie_region_v1:') && localStorage.getItem(key) === '${selectedManualRegion}')`,
+      ),
+      'manual Movies region persisted for the active app account',
+      5000,
+      200,
+    );
+    await waitFor(
+      () => movieApiMock.requests.filter((request) =>
+        request.path === '/api/movies/popular' && request.region === selectedManualRegion,
+      ).length > manualRequestBaseline,
+      'fixture API receives a new popular request with the manually selected country',
+      8000,
+      200,
+    );
+    const manualRegionSnapshot = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const root = ${visibleMovieCatalogExpression};
+        return {
+          selected: root?.querySelector('[data-testid="movie-region-select"]')?.value || '',
+          source: root?.querySelector('[data-testid="movie-region-source"]')?.textContent || '',
+          savedKeys: Object.keys(localStorage).filter((key) => key.startsWith('nova_movie_region_v1:') && localStorage.getItem(key) === '${selectedManualRegion}'),
+        };
+      })()`,
+    );
+    log(`manual Movies region verified: ${JSON.stringify(manualRegionSnapshot)}`);
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const root = ${visibleMovieCatalogExpression};
+          return Boolean(root?.querySelector('[data-testid="movie-card-603"]') &&
+            root?.querySelector('[data-testid="movie-card-550"]') &&
+            !root?.querySelector('[role="alert"]'));
+        })()`,
+      ),
+      `manual ${selectedManualRegion} catalogue cards to render after the regional request`,
+      8000,
+      200,
+    );
+    const manualCatalogueState = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const root = ${visibleMovieCatalogExpression};
+        const select = root?.querySelector('[data-testid="movie-region-select"]');
+        const cards = ['603', '550'].map((id) => {
+          const card = root?.querySelector('[data-testid="movie-card-' + id + '"]');
+          return card ? { id, label: card.getAttribute('aria-label') || '' } : null;
+        });
+        return {
+          region: select?.value || '',
+          source: root?.querySelector('[data-testid="movie-region-source"]')?.textContent || '',
+          cardCount: cards.filter(Boolean).length,
+          cards,
+          hasCatalogError: Boolean(root?.querySelector('[role="alert"]')),
+        };
+      })()`,
+    );
+    if (
+      manualCatalogueState.region !== selectedManualRegion ||
+      manualCatalogueState.cardCount !== 2 ||
+      manualCatalogueState.cards.some((card) => !card || !/The Matrix|Fight Club/.test(card.label)) ||
+      manualCatalogueState.hasCatalogError
+    ) {
+      fail(`Manual-region catalogue did not retain its cards: ${JSON.stringify(manualCatalogueState)}`);
+    }
+    log(`manual Movies catalogue cards verified: ${JSON.stringify(manualCatalogueState)}`);
+    const manualPosterState = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const root = ${visibleMovieCatalogExpression};
+        return ['603', '550'].map((id) => {
+          const image = root?.querySelector('[data-testid="movie-card-' + id + '"] img');
+          return image ? { id, complete: image.complete, naturalWidth: image.naturalWidth } : null;
+        });
+      })()`,
+    );
+    if (!Array.isArray(manualPosterState) || manualPosterState.some((image) => !image || !image.complete || image.naturalWidth <= 0)) {
+      fail(`Manual-region catalogue lost its poster images: ${JSON.stringify(manualPosterState)}`);
+    }
+    log(`manual Movies posters verified: ${JSON.stringify(manualPosterState)}`);
+    const manualRegionScreenshot = await captureAndroidFramebufferScreen(
+      targets.webSocketDebuggerUrl,
+      'android-e2e-movies-catalog-manual-region.png',
+      `Movies catalogue with persisted manual ${selectedManualRegion} region`,
+    );
+    if (defaultRegionScreenshot.equals(manualRegionScreenshot)) {
+      fail('Visible Movies catalogue did not visually update after the manual region selection');
+    }
+
+    // Exercise the complete movie-detail surface on the emulator, not only the
+    // catalogue grid. The fixture returns deterministic credits, trailer and
+    // region-specific provider data so this remains independent of upstream
+    // TMDB availability while still validating the real Android UI flow.
+    await clickTestId('movie-card-603');
+    const movieDetailsState = await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const text = document.body.innerText || '';
+          const providerLink = Array.from(document.querySelectorAll('a[href]'))
+            .find((link) => link.href === 'https://www.themoviedb.org/movie/603/watch');
+          const trailerLink = Array.from(document.querySelectorAll('a[href]'))
+            .find((link) => link.href === 'https://www.youtube.com/watch?v=fixture123');
+          return text.includes('A computer programmer discovers the nature of reality.') &&
+            text.includes('Keanu Reeves') && text.includes('Lana Wachowski') &&
+            text.includes('Netflix') && Boolean(providerLink) && Boolean(trailerLink)
+            ? {
+                title: text.includes('The Matrix'),
+                overview: true,
+                cast: true,
+                director: true,
+                provider: providerLink.href,
+                trailer: trailerLink.href,
+                lampa: Array.from(document.querySelectorAll('a[href]')).some((link) => link.href === 'https://lampa.mx/'),
+              }
+            : null;
+        })()`,
+      ),
+      'movie details, credits, trailer and regional provider links',
+      12000,
+      200,
+    );
+    if (!movieDetailsState?.title || !movieDetailsState?.overview || !movieDetailsState?.cast ||
+        !movieDetailsState?.director || !movieDetailsState?.provider || !movieDetailsState?.trailer ||
+        !movieDetailsState?.lampa) {
+      fail(`Movie details screen did not render all expected content: ${JSON.stringify(movieDetailsState)}`);
+    }
+    const detailRequests = movieApiMock.requests.filter((request) =>
+      request.path === '/api/movies/603' ||
+      (request.path === '/api/movies/603/providers' && request.region === selectedManualRegion),
+    );
+    if (!detailRequests.some((request) => request.path === '/api/movies/603') ||
+        !detailRequests.some((request) => request.path === '/api/movies/603/providers' && request.region === selectedManualRegion)) {
+      fail(`Movie detail requests did not use the selected regional provider context: ${JSON.stringify(detailRequests)}`);
+    }
+    log(`Android movie details verified: ${JSON.stringify(movieDetailsState)}`);
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movie-details.png', 'Movie details with cast, trailer and regional provider');
+    const closeDetails = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const button = Array.from(document.querySelectorAll('button'))
+          .find((element) => element.getAttribute('aria-label') === 'Close');
+        if (!button) return false;
+        button.click();
+        return true;
+      })()`,
+    );
+    if (!closeDetails) fail('Movie details close button was not available');
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `!Array.from(document.querySelectorAll('button[aria-label="Close"]')).some((button) => {
+          const rect = button.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        })`,
+      ),
+      'movie details dialog to close and return to catalogue',
+      8000,
+      200,
+    );
+
+    await movieApiMock.close();
+    movieApiMock = null;
+    await clickTestId('chats-mobile-nav-chats');
+    await waitForVisibleTestId('chats-screen', 'Chats screen after standalone Movies catalogue', 15000);
+    log(`Movie Catalog bot and standalone Movies screen flows pass on Android emulator: ${JSON.stringify(movieScreenState)}`);
 
     assertNoCrashes('onboarding, P2P and Movie Catalog flows');
     await assertProcessAlive(pid, 'onboarding, P2P and Movie Catalog flows');
@@ -3668,7 +4308,24 @@ async function main() {
       fail(`search field did not receive touch focus after PIN unlock: ${JSON.stringify(focusDiagnostic)}`);
     }
     log('native Android touch focused the search field after PIN unlock');
-    adb(['shell', 'input', 'text', 'android']);
+    // Send text as paced native IME input rather than one burst. Android's
+    // emulator input service can drop trailing key events when a multi-character
+    // input command follows a cold PIN unlock; verify each committed character
+    // before sending the next one so this remains a real native-input check.
+    const searchQuery = 'android';
+    for (const [index, character] of Array.from(searchQuery).entries()) {
+      adb(['shell', 'input', 'text', character]);
+      await waitFor(
+        () => cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          `(${visibleSearchInputExpression})?.value === ${JSON.stringify(searchQuery.slice(0, index + 1))}`,
+        ),
+        `controlled search input to reflect native character ${index + 1}/${searchQuery.length}`,
+        3000,
+        100,
+      );
+      await sleep(120);
+    }
     try {
       await waitFor(
         () => cdpEvaluate(
@@ -3676,8 +4333,8 @@ async function main() {
           `(${visibleSearchInputExpression})?.value === 'android'`,
         ),
         'controlled search input to reflect Android-entered text',
-        10000,
-        250,
+        3000,
+        150,
       );
     } catch (error) {
       const diagnostic = await cdpEvaluate(
@@ -3784,6 +4441,9 @@ async function main() {
     assertNoCrashes('camera/microphone probe');
     await assertProcessAlive(pid, 'camera/microphone probe');
   } finally {
+    if (movieApiMock) {
+      await movieApiMock.close().catch((error) => log(`movie API mock cleanup failed: ${error.message}`));
+    }
     if (originalShowImeWithHardKeyboard !== null) {
       if (originalShowImeWithHardKeyboard === '' || originalShowImeWithHardKeyboard === 'null') {
         adbQuiet(['shell', 'settings', 'delete', 'secure', 'show_ime_with_hard_keyboard']);

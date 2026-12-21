@@ -73,6 +73,13 @@ vi.mock('./components/ProfileScreen', () => ({
 vi.mock('./components/AnalyticsScreen', () => ({
   AnalyticsScreen: vi.fn(() => <div data-testid="analytics-screen" />),
 }));
+vi.mock('./features/movies/MoviesCatalogScreen', () => ({
+  MoviesCatalogScreen: vi.fn(({ onBack }: { onBack?: () => void }) => (
+    <div data-testid="movies-catalog-screen">
+      <button type="button" aria-label="common.back" onClick={onBack}>Back</button>
+    </div>
+  )),
+}));
 vi.mock('./components/MeshMap', () => ({
   default: vi.fn(() => <div data-testid="mesh-map-screen" />),
   MeshMap: vi.fn(({ nodes, links }: { nodes?: unknown[]; links?: unknown[] }) => (
@@ -208,6 +215,15 @@ describe('App - desktop navigation rail', () => {
     expect(screen.queryByTestId('chats-screen')).toBeNull();
     expect((screen.getByTestId('onboarding-create') as HTMLButtonElement).disabled).toBe(true);
     expect((screen.getByRole('button', { name: 'onboarding.restoreOption' }) as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it('opens the native movie catalogue from the desktop navigation rail', async () => {
+    render(<App />);
+    fireEvent.click(await screen.findByTestId('desktop-open-movies'));
+    expect((await screen.findAllByTestId('movies-catalog-screen')).length).toBeGreaterThan(0);
+    const backButtons = screen.getAllByRole('button', { name: 'common.back' });
+    fireEvent.click(backButtons[0]);
+    expect(screen.queryByTestId('movies-catalog-screen')).toBeNull();
   });
 
   it('renders a Folders button in the desktop rail', async () => {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildGlobalSearchIndex } from './buildSearchIndex';
+import { buildGlobalSearchIndex, buildGlobalSearchIndexAsync } from './buildSearchIndex';
 
 describe('buildGlobalSearchIndex', () => {
   it('indexes chat text, media and files', () => {
@@ -38,6 +38,50 @@ describe('buildGlobalSearchIndex', () => {
       kinds: ['message'],
     });
     expect(items.map((item) => item.kind)).toEqual(['message', 'message']);
+  });
+
+  it('builds the same index asynchronously while yielding between message batches', async () => {
+    const input = {
+      chats: [{ id: 'c1', name: 'Alice', avatar: 'a.png', snippet: '', time: '', type: 'direct' as const }],
+      histories: {
+        c1: Array.from({ length: 5 }, (_, index) => ({
+          id: `m${index + 1}`,
+          senderId: index % 2 === 0 ? ('me' as const) : ('other' as const),
+          text: `message number ${index + 1}`,
+          time: `10:0${index}`,
+        })),
+      },
+    };
+    let yields = 0;
+    const asyncItems = await buildGlobalSearchIndexAsync(input, {
+      batchSize: 2,
+      yieldControl: async () => { yields += 1; },
+    });
+
+    expect(asyncItems).toEqual(buildGlobalSearchIndex(input));
+    expect(yields).toBe(2);
+  });
+
+  it('cancels a chunked index build without returning a partial index', async () => {
+    const controller = new AbortController();
+    const input = {
+      histories: {
+        c1: Array.from({ length: 4 }, (_, index) => ({
+          id: `m${index + 1}`,
+          senderId: 'me' as const,
+          text: `message number ${index + 1}`,
+          time: `10:0${index}`,
+        })),
+      },
+    };
+
+    const items = await buildGlobalSearchIndexAsync(input, {
+      batchSize: 1,
+      signal: controller.signal,
+      yieldControl: async () => { controller.abort(); },
+    });
+
+    expect(items).toEqual([]);
   });
 
   it('indexes channel posts with comments and polls', () => {

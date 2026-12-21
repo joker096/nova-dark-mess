@@ -1,5 +1,6 @@
-# Relay-only image for a free always-on Node host (Northflank Sandbox, Oracle
-# Cloud, or any Docker host). The client and Tauri build are not included.
+# Relay + server-side Movie Catalog API image for a free always-on Node host
+# (Northflank Sandbox, Oracle Cloud, or any Docker host). Client and Tauri
+# build assets are intentionally not included.
 FROM node:22-alpine AS runtime
 
 WORKDIR /app
@@ -11,6 +12,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts
 
 COPY server.js ./
+COPY server/moviesApi.js ./server/moviesApi.js
 COPY server/corsOrigins.js ./server/corsOrigins.js
 COPY src/lib/anon ./src/lib/anon
 COPY public/.well-known/assetlinks.json ./public/.well-known/assetlinks.json

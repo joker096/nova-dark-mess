@@ -5,6 +5,9 @@
  */
 import type { BotContext, BotModule } from '../../../src/lib/bots/runtime';
 import { movieCatalogBotManifest } from './manifest';
+import type { TmdbMovie, TmdbMovieDetails } from '../../../src/lib/bots/movieCatalogApi';
+import { getActiveAccount } from '../../../src/lib/account/multiAccount';
+import { isMovieRegionCode } from '../../../src/features/movies/movieRegions';
 
 export const manifest = movieCatalogBotManifest;
 
@@ -21,6 +24,9 @@ interface Movie {
   description: string;
   posterUrl?: string;
   streamUrls: StreamSource[];
+  tmdbUrl?: string;
+  watchProvidersUrl?: string;
+  watchProviders?: string[];
   director?: string;
   actors?: string[];
   // Localized content (optional)
@@ -30,8 +36,8 @@ interface Movie {
 interface StreamSource {
   name: string;
   url: string;
-  source: 'youtube' | 'archive' | 'tubi' | 'pluto' | 'crackle' | 'plex' | 'public_domain';
-  verified: boolean; // only true for manually verified legal sources
+  source: 'youtube' | 'archive' | 'tubi' | 'pluto' | 'crackle' | 'plex' | 'public_domain' | 'lampa';
+  verified: boolean; // false for discovery links whose title-specific availability has not been verified
 }
 
 interface UserData {
@@ -256,6 +262,211 @@ const MOVIES: Movie[] = [
   },
 ];
 
+const LIVE_MOVIES = new Map<string, Movie>();
+const TMDB_SEARCH_QUERIES = new Map<string, string>();
+let TMDB_SEARCH_QUERY_SEQUENCE = 0;
+
+function rememberTmdbSearchQuery(query: string): string {
+  const id = `${Date.now().toString(36)}-${(++TMDB_SEARCH_QUERY_SEQUENCE).toString(36)}`;
+  TMDB_SEARCH_QUERIES.set(id, query);
+  while (TMDB_SEARCH_QUERIES.size > 256) {
+    const oldest = TMDB_SEARCH_QUERIES.keys().next().value;
+    if (oldest === undefined) break;
+    TMDB_SEARCH_QUERIES.delete(oldest);
+  }
+  return id;
+}
+
+const TMDB_GENRE_NAMES = new Map<string, Map<number, string>>();
+const TMDB_GENRE_IDS = new Map<string, number>();
+const TMDB_GENRE_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+const TMDB_GENRE_CACHE_TIME = new Map<string, number>();
+
+const TMDB_LANGUAGE_BY_APP_LANGUAGE: Record<string, string> = {
+  en: 'en-US', ru: 'ru-RU', uk: 'uk-UA', de: 'de-DE', es: 'es-ES',
+  tr: 'tr-TR', id: 'id-ID', vi: 'vi-VN', ar: 'ar-SA', th: 'th-TH',
+  fr: 'fr-FR', pt: 'pt-BR', it: 'it-IT', pl: 'pl-PL', nl: 'nl-NL',
+  sv: 'sv-SE', zh: 'zh-CN', ja: 'ja-JP', ko: 'ko-KR', hi: 'hi-IN',
+};
+
+function tmdbLanguage(lang: string): string {
+  return TMDB_LANGUAGE_BY_APP_LANGUAGE[lang] || 'en-US';
+}
+
+async function tmdbRegion(ctx: BotContext): Promise<string> {
+  // Use the exact same per-account preference as the standalone Movies screen.
+  // A manual choice always wins; otherwise resolve the visitor's country via
+  // the server's IP lookup and only then use the build-time fallback.
+  const accountId = getActiveAccount()?.id || 'default';
+  try {
+    const manual = localStorage.getItem(`nova_movie_region_v1:${accountId}`);
+    if (isMovieRegionCode(manual)) return manual;
+  } catch {
+    // Storage may be unavailable in restricted browser contexts.
+  }
+
+  try {
+    const detected = await ctx.movieCatalog?.detectRegion();
+    if (isMovieRegionCode(detected?.countryCode)) return detected.countryCode;
+  } catch {
+    // Geo lookup is optional; retain a working catalogue with a fallback.
+  }
+
+  const configured = String((import.meta.env.VITE_MOVIE_CATALOG_REGION as string | undefined) || 'GE')
+    .trim()
+    .toUpperCase();
+  return isMovieRegionCode(configured) ? configured : 'GE';
+}
+
+function escapeMovieText(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+async function tmdbGenreNames(ctx: BotContext, lang: string): Promise<Map<number, string>> {
+  const language = tmdbLanguage(lang);
+  const cached = TMDB_GENRE_NAMES.get(language);
+  const cachedAt = TMDB_GENRE_CACHE_TIME.get(language) || 0;
+  if (cached && Date.now() - cachedAt < TMDB_GENRE_CACHE_TTL_MS) return cached;
+  if (!ctx.movieCatalog) return cached || new Map();
+  try {
+    const response = await ctx.movieCatalog.genres(language);
+    const names = new Map(response.genres.map((genre) => [genre.id, genre.name]));
+    TMDB_GENRE_NAMES.set(language, names);
+    TMDB_GENRE_IDS.clear();
+    for (const genre of response.genres) TMDB_GENRE_IDS.set(genre.name.toLowerCase(), genre.id);
+    TMDB_GENRE_CACHE_TIME.set(language, Date.now());
+    return names;
+  } catch {
+    return cached || new Map();
+  }
+}
+
+async function loadTmdbGenres(ctx: BotContext, lang: string) {
+  if (!ctx.movieCatalog) return null;
+  try {
+    const response = await ctx.movieCatalog.genres(tmdbLanguage(lang));
+    const ids = response.genres.map((genre) => ({ id: genre.id, name: genre.name }));
+    TMDB_GENRE_NAMES.set(tmdbLanguage(lang), new Map(ids.map((genre) => [genre.id, genre.name])));
+    TMDB_GENRE_IDS.clear();
+    for (const genre of ids) TMDB_GENRE_IDS.set(genre.name.toLowerCase(), genre.id);
+    TMDB_GENRE_CACHE_TIME.set(tmdbLanguage(lang), Date.now());
+    return ids;
+  } catch {
+    return null;
+  }
+}
+
+function createTmdbGenresKeyboard(genres: Array<{ id: number; name: string }>, page: number, lang: string): any[][] {
+  const perPage = 12;
+  const start = (page - 1) * perPage;
+  const visible = genres.slice(start, start + perPage);
+  const keyboard: any[][] = [];
+  for (let index = 0; index < visible.length; index += 2) {
+    keyboard.push(visible.slice(index, index + 2).map((genre) => ({
+      text: genre.name,
+      callback_data: `tmdb_genre:${genre.id}`,
+    })));
+  }
+  const nav: any[] = [];
+  if (page > 1) nav.push({ text: '⬅️ Prev', callback_data: `tmdb_genres_page:${page - 1}` });
+  if (start + perPage < genres.length) nav.push({ text: 'Next ➡️', callback_data: `tmdb_genres_page:${page + 1}` });
+  if (nav.length) keyboard.push(nav);
+  keyboard.push([{ text: t('main_menu', lang), callback_data: 'main_menu' }]);
+  return keyboard;
+}
+
+function createTmdbGenreMoviesKeyboard(movies: Movie[], genreId: number, page: number, totalPages: number, lang: string): any[][] {
+  const keyboard: any[][] = [];
+  movies.forEach((movie) => {
+    keyboard.push([{ text: `🎬 ${movie.title} (${movie.year || '—'}) ⭐${movie.rating.toFixed(1)}`, callback_data: `movie:${movie.id}` }]);
+  });
+  const nav: any[] = [];
+  if (page > 1) nav.push({ text: '⬅️ Prev', callback_data: `tmdb_genre_page:${genreId}:${page - 1}` });
+  if (page < totalPages) nav.push({ text: 'Next ➡️', callback_data: `tmdb_genre_page:${genreId}:${page + 1}` });
+  if (nav.length) keyboard.push(nav);
+  keyboard.push([{ text: '⬅️ Genres', callback_data: 'genres' }]);
+  keyboard.push([{ text: t('main_menu', lang), callback_data: 'main_menu' }]);
+  return keyboard;
+}
+
+function movieFromTmdb(record: TmdbMovie | TmdbMovieDetails, genreNames: Map<number, string> = new Map()): Movie {
+  const id = `tmdb_${record.id}`;
+  const posterPath = typeof record.poster_path === 'string' && /^\/[a-zA-Z0-9._-]+$/.test(record.poster_path)
+    ? record.poster_path
+    : '';
+  const details = record as TmdbMovieDetails;
+  const genres = details.genres?.map((genre) => genre.name).filter(Boolean) ??
+    (record.genre_ids || []).map((genreId) => genreNames.get(genreId)).filter((name): name is string => Boolean(name));
+  const director = details.credits?.crew?.find((member) => member.job === 'Director')?.name;
+  const actors = details.credits?.cast?.slice(0, 5).map((member) => member.name).filter(Boolean);
+  const year = Number(String(record.release_date || '').slice(0, 4)) || 0;
+  return {
+    id,
+    title: String(record.title || record.original_title || 'Untitled'),
+    year,
+    genre: genres,
+    rating: Number.isFinite(record.vote_average) ? Number(record.vote_average) : 0,
+    description: String(record.overview || ''),
+    posterUrl: posterPath ? `https://image.tmdb.org/t/p/w500${posterPath}` : undefined,
+    tmdbUrl: `https://www.themoviedb.org/movie/${record.id}`,
+    streamUrls: [{
+      name: 'Lampa.mx',
+      url: 'https://lampa.mx/',
+      source: 'lampa',
+      verified: false,
+    }],
+    director,
+    actors,
+  };
+}
+
+async function mapTmdbMovies(
+  ctx: BotContext,
+  records: TmdbMovie[],
+  lang: string,
+): Promise<Movie[]> {
+  const names = await tmdbGenreNames(ctx, lang);
+  const movies = records.map((record) => movieFromTmdb(record, names));
+  for (const movie of movies) LIVE_MOVIES.set(movie.id, movie);
+  return movies;
+}
+
+function findMovieById(id: string): Movie | undefined {
+  return LIVE_MOVIES.get(id) || MOVIES.find((movie) => movie.id === id);
+}
+
+function createTmdbPopularKeyboard(movies: Movie[], page: number, totalPages: number, lang: string): any[][] {
+  const keyboard: any[][] = [];
+  movies.forEach((movie) => {
+    keyboard.push([{ text: `🎬 ${movie.title} (${movie.year || '—'}) ⭐${movie.rating.toFixed(1)}`, callback_data: `movie:${movie.id}` }]);
+  });
+  const nav: any[] = [];
+  if (page > 1) nav.push({ text: '⬅️ Prev', callback_data: `popular_page:${page - 1}` });
+  if (page < totalPages) nav.push({ text: 'Next ➡️', callback_data: `popular_page:${page + 1}` });
+  if (nav.length) keyboard.push(nav);
+  keyboard.push([{ text: t('main_menu', lang), callback_data: 'main_menu' }]);
+  return keyboard;
+}
+
+function createTmdbSearchKeyboard(movies: Movie[], query: string, page: number, totalPages: number, lang: string): any[][] {
+  const keyboard: any[][] = [];
+  movies.forEach((movie) => {
+    keyboard.push([{ text: `🎬 ${movie.title} (${movie.year || '—'}) ⭐${movie.rating.toFixed(1)}`, callback_data: `movie:${movie.id}` }]);
+  });
+  const queryId = rememberTmdbSearchQuery(query);
+  const nav: any[] = [];
+  if (page > 1) nav.push({ text: '⬅️ Prev', callback_data: `tmdb_search_page:${page - 1}:${queryId}` });
+  if (page < totalPages) nav.push({ text: 'Next ➡️', callback_data: `tmdb_search_page:${page + 1}:${queryId}` });
+  if (nav.length) keyboard.push(nav);
+  keyboard.push([{ text: t('main_menu', lang), callback_data: 'main_menu' }]);
+  return keyboard;
+}
+
 const GENRES = [
   'Action', 'Adventure', 'Animation', 'Biography', 'Comedy', 'Crime',
   'Documentary', 'Drama', 'Family', 'Fantasy', 'Film-Noir', 'History',
@@ -280,6 +491,10 @@ const ALLOWED_DOMAINS = new Set([
   'www.crackle.com',
   'watch.plex.tv',
   'plex.tv',
+  'lampa.mx',
+  'www.lampa.mx',
+  'themoviedb.org',
+  'www.themoviedb.org',
 ]);
 
 function isSafeUrl(url: string): boolean {
@@ -294,16 +509,37 @@ function isSafeUrl(url: string): boolean {
 
 function sanitizeStreamSources(sources: StreamSource[]): StreamSource[] {
   return sources
-    .filter(s => s.verified && isSafeUrl(s.url))
+    .filter(s => s.source !== 'archive' && s.source !== 'public_domain')
+    .filter(s => (s.verified || s.source === 'lampa') && isSafeUrl(s.url))
     .map(s => ({ ...s, url: s.url })); // ensure clean URL
 }
+
+function displayedMovieSources(movie: Movie): StreamSource[] {
+  const sources = sanitizeStreamSources(movie.streamUrls);
+  if (!sources.some((source) => source.source === 'lampa')) {
+    sources.push({
+      name: 'Lampa.mx',
+      url: 'https://lampa.mx/',
+      source: 'lampa',
+      verified: false,
+    });
+  }
+  return sources;
+}
+
+function attributionLine(): string {
+  return 'This product uses the TMDB API but is not endorsed or certified by TMDB.';
+}
+
+const TMDB_APPROVED_LOGO_URL = 'https://www.themoviedb.org/assets/v4/logos/v2/blue_long_2-9665a76b1ae401a510ec1e0ca40ddcb3b0cfe45f1d51b77a308fea0845885648.svg';
 
 // ──────────────────────────────────────────────────────────────────────────────
 // Helpers
 // ──────────────────────────────────────────────────────────────────────────────
 
 function getRandomMovie(): Movie {
-  return MOVIES[Math.floor(Math.random() * MOVIES.length)];
+  const pool = [...MOVIES, ...LIVE_MOVIES.values()];
+  return pool[Math.floor(Math.random() * pool.length)];
 }
 
 function searchMovies(query: string): Movie[] {
@@ -478,7 +714,7 @@ const FAQ_DATA: FAQEntry[] = [
   {
     category: 'getting_started',
     question: 'Is this bot free to use?',
-    answer: 'Yes, completely free. The bot only provides links to legal free streaming sources (ad-supported or public domain). We don\'t charge anything and don\'t host any content.'
+    answer: 'The catalogue itself is free to browse. TMDB supplies movie data and ratings; viewing services may be paid or unavailable in your region. Nova does not host video.'
   },
   {
     category: 'getting_started',
@@ -488,12 +724,12 @@ const FAQ_DATA: FAQEntry[] = [
   {
     category: 'watching',
     question: 'How do I watch a movie?',
-    answer: '1. Find a movie via Popular, Genres, Search, or Random\n2. Tap the movie title to see details\n3. Click a source button (▶️ YouTube, 📚 Archive.org, 📺 Tubi, etc.)\n4. The link opens in your browser/app — no download needed.'
+    answer: '1. Find a movie via Popular, Genres, Search, or Random\n2. Tap the title to see its TMDB details\n3. Review regional provider availability or open Lampa.mx, an external catalogue\n4. Check terms and availability on the provider site. Nova does not host video.'
   },
   {
     category: 'watching',
     question: 'Why are there ads when I watch?',
-    answer: 'All sources are legal free services that are ad-supported (YouTube Movies, Tubi, Pluto TV, Crackle, Plex Free). Ads support the content creators and platforms. Public domain films on Archive.org have no ads.'
+    answer: 'TMDB may list subscription, rental, purchase, ad-supported or free providers. Availability depends on country and can change. Check the selected provider for current terms and price.'
   },
   {
     category: 'watching',
@@ -503,7 +739,7 @@ const FAQ_DATA: FAQEntry[] = [
   {
     category: 'watching',
     question: 'The link doesn\'t work / video unavailable',
-    answer: 'Streaming availability changes by region and time. Try a different source for the same movie (multiple sources listed when available). If all fail, the movie may no longer be free — try another title.'
+    answer: 'Streaming availability changes by region and time. Check the provider link again or use the TMDB watch-provider page for your country. A listing does not guarantee that a title is currently available.'
   },
   {
     category: 'features',
@@ -533,12 +769,12 @@ const FAQ_DATA: FAQEntry[] = [
   {
     category: 'legal_safety',
     question: 'Is this legal?',
-    answer: 'Yes. We only index links to authorized free sources: YouTube Movies (Free), Internet Archive (Public Domain), Tubi, Pluto TV, Crackle, Plex Free. No pirated, torrent, or unauthorized streams.'
+    answer: 'Nova uses TMDB for metadata and provider listings. We do not verify ownership or availability of third-party streams; check the provider and applicable rights in your territory. Nova does not host movies.'
   },
   {
     category: 'legal_safety',
     question: 'Do you host the movies?',
-    answer: 'No. We only provide curated links to the official platforms. All content is hosted by YouTube, Archive.org, Tubi, Pluto TV, Crackle, or Plex.'
+    answer: 'No. Nova does not host or stream movies. It displays metadata from TMDB and links to external catalogues or provider information; each external service controls its own content.'
   },
   {
     category: 'legal_safety',
@@ -563,7 +799,7 @@ const FAQ_DATA: FAQEntry[] = [
   {
     category: 'troubleshooting',
     question: 'Movie not found in search',
-    answer: 'Our catalog focuses on legally free movies. Many recent/popular films aren\'t free legally. Try genre browsing or random for discoveries.'
+    answer: 'Search uses TMDB movie metadata. Some titles may not have provider availability in your region; try another search term or explore genres.'
   },
 ];
 
@@ -584,9 +820,9 @@ type SupportedLang = 'en' | 'ru' | 'uk' | 'de' | 'es' | 'tr' | 'id' | 'vi' | 'ar
 const TRANSLATIONS: Record<string, Record<SupportedLang, string>> = {
   // Main Menu
   'welcome': {
-    en: '🎬 <b>Welcome to Movie Catalog Bot!</b>\n\nBrowse <b>free & legal</b> movies from verified sources:\n• YouTube Movies (Free with ads)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nAll links are manually verified for safety. No pirated content.',
-    ru: '🎬 <b>Добро пожаловать в Movie Catalog Bot!</b>\n\nСмотрите <b>бесплатные и законные</b> фильмы из проверенных источников:\n• YouTube Movies (Бесплатно с рекламой)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nВсе ссылки проверены вручную. Никакого пиратского контента.',
-    uk: '🎬 <b>Ласкаво просимо до Movie Catalog Bot!</b>\n\nПереглядайте <b>безкоштовні та легальні</b> фільми з перевірених джерел:\n• YouTube Movies (Безкоштовно з рекламою)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nУсі посилання перевірені вручну. Жодного піратського контенту.',
+    en: '🎬 <b>Welcome to Movie Catalog Bot!</b>\n\nSearch movies using live TMDB data:\n• Current titles, posters, ratings and descriptions\n• Regional availability from viewing providers\n• Lampa.mx as an external catalogue\n\nViewing services set their own terms and availability. Nova does not host video.',
+    ru: '🎬 <b>Добро пожаловать в Movie Catalog Bot!</b>\n\nИщите фильмы по актуальным данным TMDB:\n• Названия, постеры, рейтинги и описания\n• Доступность у видеопровайдеров в вашем регионе\n• Lampa.mx как внешний каталог\n\nУсловия просмотра устанавливают сторонние сервисы. Nova не размещает видео.',
+    uk: '🎬 <b>Ласкаво просимо до Movie Catalog Bot!</b>\n\nШукайте фільми за актуальними даними TMDB:\n• Назви, постери, рейтинги й описи\n• Доступність у відеосервісах вашого регіону\n• Lampa.mx як зовнішній каталог\n\nУмови перегляду визначають сторонні сервіси. Nova не розміщує відео.',
     de: '🎬 <b>Willkommen beim Movie Catalog Bot!</b>\n\nDurchsuchen Sie <b>kostenlose & legale</b> Filme aus verifizierten Quellen:\n• YouTube Movies (Kostenlos mit Werbung)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nAlle Links sind manuell geprüft. Keine piratierten Inhalte.',
     es: '🎬 <b>¡Bienvenido a Movie Catalog Bot!</b>\n\nExplora <b>películas gratis y legales</b> de fuentes verificadas:\n• YouTube Movies (Gratis con anuncios)\n• Internet Archive (Dominio público)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nTodos los enlaces están verificados manualmente. Sin contenido pirateado.',
     tr: '🎬 <b>Movie Catalog Bot\'a Hoş Geldiniz!</b>\n\nDoğrulanmış kaynaklardan <b>ücretsiz ve yasal</b> filmler göz atın:\n• YouTube Movies (Reklamlı Ücretsiz)\n• Internet Archive (Kamu Malı)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nTüm linkler manuel olarak doğrulandı. Hızır içerik yok.',
@@ -606,9 +842,9 @@ const TRANSLATIONS: Record<string, Record<SupportedLang, string>> = {
     hi: '🎬 <b>Movie Catalog Bot में आपका स्वागत है!</b>\n\nसत्यापित स्रोतों से <b>मुफ़्त और कानूनी</b> फिल्में ब्राउज़ करें:\n• YouTube Movies (विज्ञापन के साथ मुफ़्त)\n• Internet Archive (पब्लिक डोमेन)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nसभी लिंक मैन्युअली वेरिफाइड हैं। कोई पायरेटेड कंटेंट नहीं।',
   },
   'help': {
-    en: '🎬 <b>Movie Catalog Bot — Commands</b>\n\n/start — Open main menu\n/popular — Top rated movies\n/genres — Browse by genre\n/search <query> — Search movies\n/random — Random recommendation\n/watchlist — Your saved movies\n/history — Recently viewed\n/faq — FAQ & Help\n/help — This help\n\n💡 <b>Inline mode:</b> Type @moviecatalog_bot <query> in any chat\n\n⚖️ <b>Legal notice:</b> All links point to authorized free sources. We don\'t host content — we only index legal free streams.',
-    ru: '🎬 <b>Movie Catalog Bot — Команды</b>\n\n/start — Главное меню\n/popular — Топ фильмов\n/genres — По жанрам\n/search <запрос> — Поиск\n/random — Случайная рекомендация\n/watchlist — Ваши сохраненные фильмы\n/history — История просмотров\n/faq — FAQ и помощь\n/help — Эта помощь\n\n💡 <b>Инлайн-режим:</b> Напишите @moviecatalog_bot <запрос> в любом чате\n\n⚖️ <b>Юридическое уведомление:</b> Все ссылки ведут на авторизованные бесплатные источники. Мы не хостим контент — только индексируем легальные бесплатные стримы.',
-    uk: '🎬 <b>Movie Catalog Bot — Команди</b>\n\n/start — Головне меню\n/popular — Топ фільмів\n/genres — За жанрами\n/search <запит> — Пошук\n/random — Випадкова рекомендація\n/watchlist — Ваші збережені фільми\n/history — Історія переглядів\n/faq — FAQ та допомога\n/help — Ця довідка\n\n💡 <b>Інлайн-режим:</b> Напишіть @moviecatalog_bot <запит> у будь-якому чаті\n\n⚖️ <b>Правове повідомлення:</b> Усі посилання ведуть на авторизовані безкоштовні джерела. Ми не хостимо контент — лише індексуємо легальні безкоштовні стріми.',
+    en: '🎬 <b>Movie Catalog Bot — Commands</b>\n\n/start — Open main menu\n/popular — Popular movies\n/genres — Browse by genre\n/search <query> — Search movies\n/random — Random recommendation\n/watchlist — Your saved movies\n/history — Recently viewed\n/faq — FAQ & Help\n/about — Data sources and TMDB attribution\n/help — This help\n\n💡 <b>Inline mode:</b> Type @moviecatalog_bot <query> in any chat\n\nTMDB provides metadata; external services control viewing availability and terms.',
+    ru: '🎬 <b>Movie Catalog Bot — Команды</b>\n\n/start — Главное меню\n/popular — Популярные фильмы\n/genres — По жанрам\n/search <запрос> — Поиск фильмов\n/random — Случайная рекомендация\n/watchlist — Сохранённые фильмы\n/history — История просмотров\n/faq — Вопросы и ответы\n/about — Источники данных и атрибуция TMDB\n/help — Эта справка\n\n💡 <b>Инлайн-режим:</b> Напишите @moviecatalog_bot <запрос> в любом чате\n\nTMDB предоставляет метаданные; условия и доступность просмотра определяют сторонние сервисы.',
+    uk: '🎬 <b>Movie Catalog Bot — Команди</b>\n\n/start — Головне меню\n/popular — Популярні фільми\n/genres — За жанрами\n/search <запит> — Пошук фільмів\n/random — Випадкова рекомендація\n/watchlist — Збережені фільми\n/history — Історія переглядів\n/faq — Запитання та відповіді\n/about — Джерела даних та атрибуція TMDB\n/help — Ця довідка\n\n💡 <b>Інлайн-режим:</b> Напишіть @moviecatalog_bot <запит> у будь-якому чаті\n\nTMDB надає метадані; умови й доступність перегляду визначають сторонні сервіси.',
     de: '🎬 <b>Movie Catalog Bot — Befehle</b>\n\n/start — Hauptmenü\n/popular — Top-Filme\n/genres — Nach Genre\n/search <query> — Suchen\n/random — Zufällige Empfehlung\n/watchlist — Ihre gespeicherten Filme\n/history — Kürzlich angesehen\n/faq — FAQ & Hilfe\n/help — Diese Hilfe\n\n💡 <b>Inline-Modus:</b> @moviecatalog_bot <query> in jedem Chat eingeben\n\n⚖️ <b>Rechtlicher Hinweis:</b> Alle Links verweisen auf autorisierte kostenlose Quellen. Wir hosten keine Inhalte — wir indexieren nur legale kostenlose Streams.',
     es: '🎬 <b>Movie Catalog Bot — Comandos</b>\n\n/start — Menú principal\n/popular — Películas mejor valoradas\n/genres — Por género\n/search <consulta> — Buscar\n/random — Recomendación aleatoria\n/watchlist — Tus películas guardadas\n/history — Vistos recientemente\n/faq — FAQ y Ayuda\n/help — Esta ayuda\n\n💡 <b>Modo Inline:</b> Escribe @moviecatalog_bot <consulta> en cualquier chat\n\n⚖️ <b>Aviso legal:</b> Todos los enlaces apuntan a fuentes gratuitas autorizadas. No alojamos contenido — solo indexamos streams legales gratuitos.',
     tr: '🎬 <b>Movie Catalog Bot — Komutlar</b>\n\n/start — Ana menü\n/popular — En popüler filmler\n/genres — Türüne göre\n/search <sorgu> — Ara\n/random — Rastgele öneri\n/watchlist — Kaydedilen filmleriniz\n/history — Son izlenenler\n/faq — SSS ve Yardım\n/help — Bu yardım\n\n💡 <b>Inline Modu:</b> Herhangi bir sohbette @moviecatalog_bot <sorgu> yazın\n\n⚖️ <b>Yasal Uyarı:</b> Tüm linkler yetkili ücretsiz kaynakları işaret eder. İçerik barındırmazız — sadece yasal ücretsiz yayınları indeksleriz.',
@@ -990,19 +1226,24 @@ function getLocalizedMovie(movie: Movie, lang: SupportedLang): { title: string; 
 
 function formatLocalizedMovieCard(movie: Movie, lang: SupportedLang): string {
   const localized = getLocalizedMovie(movie, lang);
-  const genres = localized.genre.join(', ');
-  const sources = movie.streamUrls.filter(s => s.verified).map(s => `✅ ${s.name}`).join('\n');
+  const sources = displayedMovieSources(movie).map(s => `• ${escapeMovieText(s.name)}`).join('\n');
   const posterLine = movie.posterUrl ? `🖼 <a href="${movie.posterUrl}">${t('poster', lang)}</a>\n` : '';
-  return `🎬 <b>${localized.title}</b> (${movie.year})\n` +
-    `⭐ ${movie.rating}/10 | ${genres}\n` +
-    `📖 ${localized.description}\n` +
+  const details = [
+    movie.director ? `🎬 Director: ${escapeMovieText(movie.director)}` : '',
+    movie.actors?.length ? `👥 Cast: ${movie.actors.slice(0, 5).map(escapeMovieText).join(', ')}` : '',
+    movie.watchProviders?.length ? `📺 Where to watch: ${escapeMovieText(movie.watchProviders.slice(0, 6).join(', '))}` : '',
+  ].filter(Boolean).join('\n');
+  return `🎬 <b>${escapeMovieText(localized.title)}</b> (${movie.year || '—'})\n` +
+    `⭐ ${movie.rating.toFixed(1)}/10 | ${localized.genre.map(escapeMovieText).join(', ')}\n` +
+    `📖 ${escapeMovieText(localized.description)}\n` +
+    (details ? `${details}\n` : '') +
     posterLine +
-    `🔗 <b>${t('legalSources', lang)}</b>\n${sources}`;
+    `🔗 <b>Open movie catalogue</b>\n${sources}\n\n${attributionLine()}`;
 }
 
 function createLocalizedMovieKeyboard(movie: Movie, lang: SupportedLang): any[][] {
   const keyboard: any[][] = [];
-  const safeSources = sanitizeStreamSources(movie.streamUrls);
+  const safeSources = displayedMovieSources(movie);
 
   safeSources.forEach(source => {
     const icon = source.source === 'youtube' ? '▶️' :
@@ -1010,6 +1251,13 @@ function createLocalizedMovieKeyboard(movie: Movie, lang: SupportedLang): any[][
                  source.source === 'public_domain' ? '🆓' : '📺';
     keyboard.push([{ text: `${icon} ${source.name}`, url: source.url }]);
   });
+
+  if (movie.watchProvidersUrl && movie.watchProviders?.length) {
+    keyboard.push([{ text: '📺 Where to watch', url: movie.watchProvidersUrl }]);
+  }
+  if (movie.tmdbUrl) {
+    keyboard.push([{ text: 'ℹ️ TMDB', url: movie.tmdbUrl }]);
+  }
 
   keyboard.push([
     { text: t('watchlist_btn', lang), callback_data: `watchlist_add:${movie.id}` },
@@ -1026,11 +1274,17 @@ function createLocalizedMovieKeyboard(movie: Movie, lang: SupportedLang): any[][
 function formatMovieCaption(movie: Movie, lang: SupportedLang): string {
   const localized = getLocalizedMovie(movie, lang);
   const genres = localized.genre.join(', ');
-  const sources = movie.streamUrls.filter(s => s.verified).map(s => `✅ ${s.name}`).join('\n');
-  return `🎬 <b>${localized.title}</b> (${movie.year})\n` +
-    `⭐ ${movie.rating}/10 | ${genres}\n` +
-    `📖 ${localized.description}\n\n` +
-    `🔗 <b>${t('legalSources', lang)}</b>\n${sources}`;
+  const sources = displayedMovieSources(movie).map(s => `• ${escapeMovieText(s.name)}`).join('\n');
+  const details = [
+    movie.director ? `🎬 Director: ${escapeMovieText(movie.director)}` : '',
+    movie.actors?.length ? `👥 Cast: ${movie.actors.slice(0, 5).map(escapeMovieText).join(', ')}` : '',
+    movie.watchProviders?.length ? `📺 Where to watch: ${escapeMovieText(movie.watchProviders.slice(0, 6).join(', '))}` : '',
+  ].filter(Boolean).join('\n');
+  return `🎬 <b>${escapeMovieText(localized.title)}</b> (${movie.year || '—'})\n` +
+    `⭐ ${movie.rating.toFixed(1)}/10 | ${localized.genre.map(escapeMovieText).join(', ')}\n` +
+    `📖 ${escapeMovieText(localized.description)}\n` +
+    (details ? `${details}\n` : '') +
+    `🔗 <b>Open movie catalogue</b>\n${sources}\n\n${attributionLine()}`;
 }
 
 async function sendMovieAsPhoto(ctx: BotContext, chatId: string, movie: Movie, lang: SupportedLang): Promise<void> {
@@ -1104,7 +1358,7 @@ function createTranslatedWatchlistKeyboard(watchlist: string[], lang: string): a
   }
   const keyboard: any[][] = [];
   watchlist.slice(0, 10).forEach(id => {
-    const movie = MOVIES.find(m => m.id === id);
+    const movie = findMovieById(id);
     if (movie) {
       keyboard.push([{ text: `⭐ ${movie.title} (${movie.year})`, callback_data: `movie:${movie.id}` }]);
     }
@@ -1120,7 +1374,7 @@ function createTranslatedHistoryKeyboard(history: HistoryEntry[], lang: string):
   }
   const keyboard: any[][] = [];
   [...history].reverse().slice(0, 10).forEach(entry => {
-    const movie = MOVIES.find(m => m.id === entry.movieId);
+    const movie = findMovieById(entry.movieId);
     if (movie) {
       const date = new Date(entry.timestamp).toLocaleDateString(lang);
       keyboard.push([{ text: `📜 ${movie.title} (${movie.year}) — ${date}`, callback_data: `movie:${movie.id}` }]);
@@ -1290,18 +1544,49 @@ const movieCatalogBot: BotModule = {
           return;
         }
 
-        if (cmd === 'popular') {
+        if (cmd === 'about') {
           await ctx.sendMessage(chatId,
-            `${t('popular_btn', lang)} <b>Movies</b>\n\nTop rated free movies:`,
+            `🎬 <b>Movie Catalog</b>\n\nMovie titles, descriptions, posters, ratings and provider availability are supplied by TMDB. Availability is territory-dependent and can change. Lampa.mx is an external catalogue link; Nova does not host or guarantee streams.\n\n${attributionLine()}\n\n<a href="https://www.themoviedb.org/">The Movie Database (TMDB)</a>`,
+            {
+              photo: TMDB_APPROVED_LOGO_URL,
+              keyboard: [[{ text: t('main_menu', lang), callback_data: 'main_menu' }]],
+            }
+          );
+          return;
+        }
+
+        if (cmd === 'popular') {
+          if (ctx.movieCatalog) {
+            try {
+              const result = await ctx.movieCatalog.popular({
+                page: 1,
+                language: tmdbLanguage(lang),
+                region: await tmdbRegion(ctx),
+              });
+              const movies = await mapTmdbMovies(ctx, result.results, lang);
+              await ctx.sendMessage(chatId,
+                `${t('popular_btn', lang)} <b>Movies</b>\n\nPopular movies from TMDB:`,
+                { keyboard: createTmdbPopularKeyboard(movies, 1, result.total_pages, lang) }
+              );
+              return;
+            } catch {
+              // The curated list remains available when the remote service is offline.
+            }
+          }
+          await ctx.sendMessage(chatId,
+            `${t('popular_btn', lang)} <b>Movies</b>\n\nCurated fallback list (live catalogue unavailable):`,
             { keyboard: createTranslatedPopularKeyboard(0, lang) }
           );
           return;
         }
 
         if (cmd === 'genres') {
+          const liveGenres = await loadTmdbGenres(ctx, lang);
           await ctx.sendMessage(chatId,
             `${t('genres_btn', lang)} <b>Browse by Genre</b>\n\nSelect a genre:`,
-            { keyboard: createTranslatedGenresKeyboard(0, lang) }
+            { keyboard: liveGenres
+              ? createTmdbGenresKeyboard(liveGenres, 1, lang)
+              : createTranslatedGenresKeyboard(0, lang) }
           );
           return;
         }
@@ -1315,17 +1600,30 @@ const movieCatalogBot: BotModule = {
             );
             return;
           }
-          const results = searchMovies(query);
+          let results: Movie[] = [];
+          let livePage: { total_pages: number } | null = null;
+          if (ctx.movieCatalog) {
+            try {
+              const response = await ctx.movieCatalog.search(query, { page: 1, language: tmdbLanguage(lang) });
+              results = await mapTmdbMovies(ctx, response.results, lang);
+              livePage = { total_pages: response.total_pages };
+            } catch {
+              // Fall back to the local catalogue without exposing the upstream error.
+            }
+          }
+          if (!livePage) results = searchMovies(query);
           if (results.length === 0) {
             await ctx.sendMessage(chatId,
-              `🔍 No results for "<b>${query}</b>"\n\nTry a different search term.`,
+              `🔍 No results for "<b>${escapeMovieText(query)}</b>"\n\nTry a different search term.`,
               { keyboard: [[{ text: '🔍 Search Again', callback_data: 'search' }, { text: '🏠 Main Menu', callback_data: 'main_menu' }]] }
             );
             return;
           }
           await ctx.sendMessage(chatId,
-            `🔍 <b>Search Results for "${query}"</b> (${results.length} found):`,
-            { keyboard: createSearchResultsKeyboard(results, query, 0) }
+            `🔍 <b>Search Results for "${escapeMovieText(query)}"</b> (${results.length} found):`,
+            { keyboard: livePage
+              ? createTmdbSearchKeyboard(results, query, 1, livePage.total_pages, lang)
+              : createSearchResultsKeyboard(results, query, 0) }
           );
           return;
         }
@@ -1379,15 +1677,28 @@ const movieCatalogBot: BotModule = {
       if (update.type === 'message') {
         const text = update.payload.text.trim();
         if (text.length > 0) {
-          const results = searchMovies(text);
+          let results: Movie[] = [];
+          let livePage: { total_pages: number } | null = null;
+          if (ctx.movieCatalog) {
+            try {
+              const response = await ctx.movieCatalog.search(text, { page: 1, language: tmdbLanguage(lang) });
+              results = await mapTmdbMovies(ctx, response.results, lang);
+              livePage = { total_pages: response.total_pages };
+            } catch {
+              // Use the local catalogue if TMDB cannot be reached.
+            }
+          }
+          if (!livePage) results = searchMovies(text);
           if (results.length > 0) {
             await ctx.sendMessage(chatId,
-              `🔍 <b>Search Results for "${text}"</b> (${results.length} found):`,
-              { keyboard: createTranslatedSearchResultsKeyboard(results, text, 0, lang) }
+              `🔍 <b>Search Results for "${escapeMovieText(text)}"</b> (${results.length} found):`,
+              { keyboard: livePage
+                ? createTmdbSearchKeyboard(results, text, 1, livePage.total_pages, lang)
+                : createTranslatedSearchResultsKeyboard(results, text, 0, lang) }
             );
           } else {
             await ctx.sendMessage(chatId,
-              `No movies found for "<b>${text}</b>". Try /popular or /genres.`,
+              `No movies found for "<b>${escapeMovieText(text)}</b>". Try /popular or /genres.`,
               { keyboard: createTranslatedMainKeyboard(lang) }
             );
           }
@@ -1410,8 +1721,26 @@ const movieCatalogBot: BotModule = {
         }
 
         if (data === 'popular') {
+          if (ctx.movieCatalog) {
+            try {
+              const result = await ctx.movieCatalog.popular({
+                page: 1,
+                language: tmdbLanguage(lang),
+                region: await tmdbRegion(ctx),
+              });
+              const movies = await mapTmdbMovies(ctx, result.results, lang);
+              await ctx.editMessage(chat.id, messageId,
+                `${t('popular_btn', lang)} <b>Movies</b>\n\nPopular movies from TMDB:`,
+                { keyboard: createTmdbPopularKeyboard(movies, 1, result.total_pages, lang) }
+              );
+              await ctx.answerCallbackQuery(queryId);
+              return;
+            } catch {
+              // Fall through to the curated fallback list.
+            }
+          }
           await ctx.editMessage(chat.id, messageId,
-            `${t('popular_btn', lang)} <b>Movies</b>\n\nTop rated free movies:`,
+            `${t('popular_btn', lang)} <b>Movies</b>\n\nCurated fallback list (live catalogue unavailable):`,
             { keyboard: createTranslatedPopularKeyboard(0, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1419,10 +1748,88 @@ const movieCatalogBot: BotModule = {
         }
 
         if (data === 'genres') {
+          const liveGenres = await loadTmdbGenres(ctx, lang);
           await ctx.editMessage(chat.id, messageId,
             `${t('genres_btn', lang)} <b>Browse by Genre</b>\n\nSelect a genre:`,
-            { keyboard: createTranslatedGenresKeyboard(0, lang) }
+            { keyboard: liveGenres
+              ? createTmdbGenresKeyboard(liveGenres, 1, lang)
+              : createTranslatedGenresKeyboard(0, lang) }
           );
+          await ctx.answerCallbackQuery(queryId);
+          return;
+        }
+
+        if (data.startsWith('tmdb_genres_page:')) {
+          const page = Number.parseInt(data.split(':')[1], 10);
+          if (!Number.isInteger(page) || page < 1 || page > 20) {
+            await ctx.answerCallbackQuery(queryId, { text: 'Invalid page', showAlert: true });
+            return;
+          }
+          const genres = await loadTmdbGenres(ctx, lang);
+          if (!genres) {
+            await ctx.answerCallbackQuery(queryId, { text: 'Movie catalogue is unavailable', showAlert: true });
+            return;
+          }
+          await ctx.editMessage(chat.id, messageId,
+            `${t('genres_btn', lang)} <b>Browse by Genre</b> · ${page}`,
+            { keyboard: createTmdbGenresKeyboard(genres, page, lang) }
+          );
+          await ctx.answerCallbackQuery(queryId);
+          return;
+        }
+
+        if (data.startsWith('tmdb_genre_page:')) {
+          const [, genreIdText, pageText] = data.split(':');
+          const genreId = Number.parseInt(genreIdText, 10);
+          const page = Number.parseInt(pageText, 10);
+          if (!Number.isInteger(genreId) || genreId < 1 || !Number.isInteger(page) || page < 1 || page > 500 || !ctx.movieCatalog) {
+            await ctx.answerCallbackQuery(queryId, { text: 'Invalid genre page', showAlert: true });
+            return;
+          }
+          try {
+            const result = await ctx.movieCatalog.discover({
+              page,
+              genreId,
+              language: tmdbLanguage(lang),
+              region: await tmdbRegion(ctx),
+            });
+            const movies = await mapTmdbMovies(ctx, result.results, lang);
+            const genre = (await tmdbGenreNames(ctx, lang)).get(genreId) || 'Genre';
+            await ctx.editMessage(chat.id, messageId,
+              `🎭 <b>${escapeMovieText(genre)}</b> · ${page}/${result.total_pages}`,
+              { keyboard: createTmdbGenreMoviesKeyboard(movies, genreId, page, result.total_pages, lang) }
+            );
+          } catch {
+            await ctx.answerCallbackQuery(queryId, { text: 'Movie catalogue is temporarily unavailable', showAlert: true });
+            return;
+          }
+          await ctx.answerCallbackQuery(queryId);
+          return;
+        }
+
+        if (data.startsWith('tmdb_genre:')) {
+          const genreId = Number.parseInt(data.slice('tmdb_genre:'.length), 10);
+          if (!Number.isInteger(genreId) || genreId < 1 || !ctx.movieCatalog) {
+            await ctx.answerCallbackQuery(queryId, { text: 'Invalid genre', showAlert: true });
+            return;
+          }
+          try {
+            const result = await ctx.movieCatalog.discover({
+              page: 1,
+              genreId,
+              language: tmdbLanguage(lang),
+              region: await tmdbRegion(ctx),
+            });
+            const movies = await mapTmdbMovies(ctx, result.results, lang);
+            const genre = (await tmdbGenreNames(ctx, lang)).get(genreId) || 'Genre';
+            await ctx.editMessage(chat.id, messageId,
+              `🎭 <b>${escapeMovieText(genre)}</b> (${result.total_results} found)`,
+              { keyboard: createTmdbGenreMoviesKeyboard(movies, genreId, 1, result.total_pages, lang) }
+            );
+          } catch {
+            await ctx.answerCallbackQuery(queryId, { text: 'Movie catalogue is temporarily unavailable', showAlert: true });
+            return;
+          }
           await ctx.answerCallbackQuery(queryId);
           return;
         }
@@ -1536,14 +1943,32 @@ const movieCatalogBot: BotModule = {
 
         if (data.startsWith('popular_page:')) {
           const parts = data.split(':');
-          const page = parseInt(parts[1], 10);
+          const page = Number.parseInt(parts[1], 10);
+          if (ctx.movieCatalog && Number.isInteger(page) && page >= 1 && page <= 500 && parts.length === 2) {
+            try {
+              const result = await ctx.movieCatalog.popular({
+                page,
+                language: tmdbLanguage(lang),
+                region: await tmdbRegion(ctx),
+              });
+              const movies = await mapTmdbMovies(ctx, result.results, lang);
+              await ctx.editMessage(chat.id, messageId,
+                `${t('popular_btn', lang)} <b>Movies</b> · ${page}/${result.total_pages}\n\nPopular movies from TMDB:`,
+                { keyboard: createTmdbPopularKeyboard(movies, page, result.total_pages, lang) }
+              );
+              await ctx.answerCallbackQuery(queryId);
+              return;
+            } catch {
+              // The local list remains available if the upstream API is offline.
+            }
+          }
           const filters: { year?: string; rating?: number } = {};
           if (parts[2] === 'filter') {
             if (parts[3] === 'year' && parts[4] !== 'all') filters.year = parts[4];
             if (parts[3] === 'rating' && parts[4] !== 'all') filters.rating = parseFloat(parts[4]);
           }
           await ctx.editMessage(chat.id, messageId,
-            `${t('popular_btn', lang)} <b>Movies</b>\n\nTop rated free movies:`,
+            `${t('popular_btn', lang)} <b>Movies</b>\n\nCurated fallback list:`,
             { keyboard: createPopularKeyboard(page, filters, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1574,10 +1999,59 @@ const movieCatalogBot: BotModule = {
           return;
         }
 
+        if (data.startsWith('tmdb_search_page:')) {
+          const parts = data.split(':');
+          const page = Number.parseInt(parts[1], 10);
+          const query = TMDB_SEARCH_QUERIES.get(parts[2] || '');
+          if (
+            !ctx.movieCatalog ||
+            parts.length !== 3 ||
+            !Number.isInteger(page) ||
+            page < 1 ||
+            page > 500 ||
+            !query
+          ) {
+            await ctx.answerCallbackQuery(queryId, {
+              text: 'Search session expired. Run /search again.',
+              showAlert: true,
+            });
+            return;
+          }
+          try {
+            const response = await ctx.movieCatalog.search(query, { page, language: tmdbLanguage(lang) });
+            const results = await mapTmdbMovies(ctx, response.results, lang);
+            await ctx.editMessage(chat.id, messageId,
+              `🔍 <b>Search Results for "${escapeMovieText(query)}"</b> (${response.total_results} found) · ${page}/${response.total_pages}:`,
+              { keyboard: createTmdbSearchKeyboard(results, query, page, response.total_pages, lang) }
+            );
+            await ctx.answerCallbackQuery(queryId);
+          } catch {
+            await ctx.answerCallbackQuery(queryId, {
+              text: 'Movie catalogue is temporarily unavailable',
+              showAlert: true,
+            });
+          }
+          return;
+        }
+
         if (data.startsWith('search_page:')) {
           const parts = data.split(':');
-          const page = parseInt(parts[1], 10);
-          const query = decodeURIComponent(parts[2]);
+          const page = Number.parseInt(parts[1], 10);
+          const query = decodeURIComponent(parts[2] || '');
+          if (ctx.movieCatalog && Number.isInteger(page) && page >= 1 && page <= 500 && query.length > 0 && query.length <= 120 && parts.length === 3) {
+            try {
+              const response = await ctx.movieCatalog.search(query, { page, language: tmdbLanguage(lang) });
+              const results = await mapTmdbMovies(ctx, response.results, lang);
+              await ctx.editMessage(chat.id, messageId,
+                `🔍 <b>Search Results for "${escapeMovieText(query)}"</b> (${response.total_results} found) · ${page}/${response.total_pages}:`,
+                { keyboard: createTmdbSearchKeyboard(results, query, page, response.total_pages, lang) }
+              );
+              await ctx.answerCallbackQuery(queryId);
+              return;
+            } catch {
+              // Fall back to the locally curated search results.
+            }
+          }
           const filters: { year?: string; rating?: number } = {};
           if (parts[3] === 'filter') {
             if (parts[4] === 'year' && parts[5] !== 'all') filters.year = parts[5];
@@ -1585,8 +2059,8 @@ const movieCatalogBot: BotModule = {
           }
           const results = searchMovies(query);
           await ctx.editMessage(chat.id, messageId,
-            `🔍 <b>Search Results for "${query}"</b> (${results.length} found):`,
-            { keyboard: createSearchResultsKeyboard(results, query, page, filters, lang) }
+            `🔍 <b>Search Results for "${escapeMovieText(query)}"</b> (${results.length} found):`,
+            { keyboard: createSearchResultsKeyboard(results, query, Math.max(0, page - 1), filters, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
           return;
@@ -1628,12 +2102,42 @@ const movieCatalogBot: BotModule = {
         }
 
         if (data.startsWith('movie:')) {
-          const movieId = data.split(':')[1];
-          const movie = MOVIES.find(m => m.id === movieId);
+          const movieId = data.slice('movie:'.length);
+          const isTmdbMovie = /^tmdb_\d{1,9}$/.test(movieId);
+          if (!isTmdbMovie && !/^\d{1,9}$/.test(movieId)) {
+            await ctx.answerCallbackQuery(queryId, { text: 'Movie not found', showAlert: true });
+            return;
+          }
+          let movie = findMovieById(movieId);
+          if (ctx.movieCatalog && isTmdbMovie) {
+            try {
+              const tmdbId = movieId.slice('tmdb_'.length);
+              const details = await ctx.movieCatalog.details(tmdbId, tmdbLanguage(lang));
+              const names = await tmdbGenreNames(ctx, lang);
+              movie = movieFromTmdb(details, names);
+              try {
+                const providers = await ctx.movieCatalog.providers(tmdbId, await tmdbRegion(ctx));
+                const groups = [
+                  ...(providers?.free || []),
+                  ...(providers?.ads || []),
+                  ...(providers?.flatrate || []),
+                  ...(providers?.rent || []),
+                  ...(providers?.buy || []),
+                ];
+                movie.watchProviders = [...new Set(groups.map((provider) => provider.provider_name).filter(Boolean))];
+                movie.watchProvidersUrl = providers?.link;
+              } catch {
+                // Provider availability is optional and may vary by territory.
+              }
+              LIVE_MOVIES.set(movie.id, movie);
+            } catch {
+              // The last search/popular result is still usable offline.
+            }
+          }
           if (movie) {
             await addToHistory(ctx, userId, movie.id);
             await sendMovieAsPhoto(ctx, chat.id, movie, lang);
-            await ctx.sendMessage(chat.id, '▶️ <b>Select a legal source to watch:</b>', { keyboard: createLocalizedMovieKeyboard(movie, lang) });
+            await ctx.sendMessage(chat.id, '▶️ <b>Open a viewing platform or movie details:</b>', { keyboard: createLocalizedMovieKeyboard(movie, lang) });
           } else {
             await ctx.answerCallbackQuery(queryId, { text: 'Movie not found', showAlert: true });
           }
