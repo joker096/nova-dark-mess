@@ -45,7 +45,7 @@ export const ChatIncomingCallDialog: React.FC<ChatIncomingCallDialogProps> = ({
         </p>
         <h3 id="chat-incoming-call-title" className="mt-1 text-lg font-semibold text-[var(--nova-text-primary)]">{profileName}</h3>
         <p className="mt-1 text-xs text-[var(--nova-text-muted)]">
-          {incomingCall.mode === 'video' ? 'Video call' : 'Voice call'}
+          {t(incomingCall.mode === 'video' ? 'chat.videoCall' : 'chat.voiceCall')}
         </p>
         <div className="mt-6 flex gap-3">
           <button
