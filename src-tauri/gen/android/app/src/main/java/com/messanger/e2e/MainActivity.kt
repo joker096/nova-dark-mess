@@ -7,6 +7,8 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
+import android.view.WindowManager
 import android.webkit.WebView
 import java.util.Locale
 import androidx.activity.enableEdgeToEdge
@@ -151,6 +153,9 @@ class MainActivity : TauriActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
+    // Keep the activity in resize mode even when edge-to-edge is enabled.
+    // Android 15 otherwise may leave the WebView at its pre-IME height.
+    window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
 
     // Status/navigation bar strips inherit the window background.
     window.setBackgroundDrawable(ColorDrawable(Color.parseColor("#090A0E")))
@@ -173,6 +178,7 @@ class MainActivity : TauriActivity() {
       val safeAreas = insets.getInsets(safeAreaTypes)
       val imeType = WindowInsetsCompat.Type.ime()
       val imeInsets = insets.getInsets(imeType)
+      Log.d("NovaImeInsets", "safeBottom=${safeAreas.bottom} imeBottom=${imeInsets.bottom} content=${view.width}x${view.height}")
       // With edge-to-edge enabled, Android 15+ reports IME insets instead of
       // shrinking the content automatically. Apply the larger bottom inset to
       // the native container so the WebView viewport moves above the keyboard.
@@ -189,6 +195,6 @@ class MainActivity : TauriActivity() {
         .setInsets(imeType, Insets.NONE)
         .build()
     }
-    content.requestApplyInsets()
+    content.post { ViewCompat.requestApplyInsets(content) }
   }
 }
