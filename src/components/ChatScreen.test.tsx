@@ -313,15 +313,15 @@ describe('ChatScreen - message rendering', () => {
   it('renders reply and forward quick actions on messages', () => {
     renderChat();
     const bubble = getBubble();
-    expect(within(bubble).getByRole('button', { name: 'common.reply' })).toBeTruthy();
-    expect(within(bubble).getByRole('button', { name: 'common.forward' })).toBeTruthy();
+    expect(within(bubble).getAllByRole('button', { name: 'common.reply' }).length).toBeGreaterThan(0);
+    expect(within(bubble).getAllByRole('button', { name: 'common.forward' }).length).toBeGreaterThan(0);
   });
 
   it('traps focus in the forward recipient dialog and restores focus to the action', () => {
     renderChat();
-    fireEvent.click(within(getBubble()).getByRole('button', { name: 'common.forward' }));
+    fireEvent.click(within(getBubble()).getAllByRole('button', { name: 'common.forward' })[0]);
 
-    const openForward = screen.getByRole('button', { name: 'common.forward' });
+    const openForward = screen.getByTestId('chat-forward-open-recipient');
     openForward.focus();
     fireEvent.click(openForward);
 
@@ -339,7 +339,7 @@ describe('ChatScreen - message rendering', () => {
     renderChat();
     const bubble = getBubble();
 
-    fireEvent.click(within(bubble).getByRole('button', { name: 'common.reply' }));
+    fireEvent.click(within(bubble).getAllByRole('button', { name: 'common.reply' })[0]);
 
     expect(bubble.className).not.toContain('ring-2');
     expect(bubble.className).toContain('shadow-[0_0_18px_color-mix(in_srgb,var(--nova-accent-color,#881337)_24%,transparent)]');

@@ -35,6 +35,8 @@ export const ChatForwardToolbar: React.FC<ChatForwardToolbarProps> = ({
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <button
+              type="button"
+              data-testid="chat-forward-open-recipient"
               onClick={handleOpenForwardModal}
               className="px-3 py-1.5 rounded-full bg-[var(--nova-accent-color,#881337)] hover:brightness-110 text-[var(--nova-on-accent)] text-xs font-semibold transition cursor-pointer shadow-md shadow-[var(--nova-accent-color,#881337)]/30 active:scale-95 flex items-center gap-1.5"
             >
