@@ -1397,7 +1397,9 @@
     "thread": "Ветка",
     "threadMessages": "Сообщения ветки",
     "typing": "печатает...",
-    "you": "Вы"
+    "you": "Вы",
+    "groupChat": "Групповой чат",
+    "directChat": "Личный чат"
   },
   "chats": {
     "joinRequestNotice": "{{who}} просит вступить",
