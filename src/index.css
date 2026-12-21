@@ -1761,7 +1761,7 @@ html[data-theme='light'] .nova-chat-list-row {
   overflow-wrap: anywhere;
   word-break: break-word;
 }
-.nova-message-bubble-out :where(p, span, strong, em, code, a) {
+.nova-message-bubble-out :where(p, span, strong, em, code, a):not(.nova-link-preview *) {
   color: var(--bubble-out-text, #ffffff);
 }
 .nova-message-bubble-in :where(p, span, strong, em, code, a) {
@@ -2644,7 +2644,7 @@ html[data-theme='light'] {
   --nova-surface-high: #ebebeb;
   --nova-text-primary: #2b2b2b;
   --nova-text-secondary: #5c5c5c;
-  --nova-text-muted: #8a8a8a;
+  --nova-text-muted: #707070;
   --nova-border-color: rgb(0 0 0 / 8%);
   --nova-border-subtle: rgb(0 0 0 / 6%);
   --nova-field-bg: #ffffff;
@@ -2674,7 +2674,7 @@ html[data-theme='light'] {
   --bg-quote: #f5f5f5;
   --text-primary: #2b2b2b;
   --text-secondary: #5c5c5c;
-  --text-tertiary: #8a8a8a;
+  --text-tertiary: #707070;
   --text-link: #d96a12;
   --focus-ring: #f4a135;
   --accent: #f15223;
@@ -2780,7 +2780,7 @@ html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-search-bar-co
 }
 
 html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] input::placeholder {
-  color: #b5b5b5;
+  color: #d0d0d0;
 }
 
 html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] > div {
@@ -2793,7 +2793,7 @@ html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-search-bar-c
 
 html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] > div > span:first-child {
   background: transparent !important;
-  color: #8a8a8a !important;
+  color: #707070 !important;
   width: 28px;
   height: 28px;
 }
@@ -2916,7 +2916,7 @@ html[data-theme='dark'] .nova-chat-header [data-testid="chat-header-name"] {
 }
 
 .nova-primary-nav button:not([aria-current="page"]) {
-  color: #8a8a8a !important;
+  color: #707070 !important;
 }
 
 html[data-theme='light'] .nova-primary-nav {
@@ -2926,7 +2926,7 @@ html[data-theme='light'] .nova-primary-nav {
 }
 
 html[data-theme='light'] .nova-primary-nav button:not([aria-current="page"]) {
-  color: #8a8a8a !important;
+  color: #707070 !important;
 }
 
 /* Onboarding wizard follows the graphite canvas. */
@@ -3207,7 +3207,7 @@ html[data-theme='light'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([
     box-shadow: 0 6px 16px -8px rgb(244 161 53 / 65%) !important;
   }
   [data-testid="chat-composer-row"] .nova-chat-input textarea { font-size: 15px; }
-  [data-testid="chat-composer-row"] .nova-chat-input button { color: #b5b5b5; }
+  [data-testid="chat-composer-row"] .nova-chat-input button { color: #d0d0d0; }
   .nova-chat-composer .nova-action-cta { width: 44px !important; height: 44px !important; border-radius: 9999px !important; }
 }
 
@@ -3225,7 +3225,7 @@ html[data-theme='light'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([
 }
 html[data-theme='dark'] .nova-message-bubble-out .nova-link-preview {
   --nova-text-primary: #e6e6e6;
-  --nova-text-secondary: #b5b5b5;
+  --nova-text-secondary: #d0d0d0;
   --nova-text-muted: #9a9a9a;
   --nova-border: #5a5a5a;
   --nova-surface-raised: #3a3a3a;
@@ -3233,7 +3233,7 @@ html[data-theme='dark'] .nova-message-bubble-out .nova-link-preview {
 html[data-theme='light'] .nova-message-bubble-out .nova-link-preview {
   --nova-text-primary: #2b2b2b;
   --nova-text-secondary: #5c5c5c;
-  --nova-text-muted: #8a8a8a;
+  --nova-text-muted: #707070;
   --nova-border: #d9d9d9;
   --nova-surface-raised: #f5f5f5;
 }
@@ -3457,8 +3457,8 @@ html[data-theme='light'] .nova-search-pill {
   color: #e6e6e6 !important;
 }
 html[data-theme='light'] .nova-search-pill input { color: var(--nova-text-primary) !important; }
-.nova-search-pill input::placeholder { color: #b5b5b5 !important; opacity: 1 !important; }
-html[data-theme='light'] .nova-search-pill input::placeholder { color: #8a8a8a !important; }
+.nova-search-pill input::placeholder { color: #d0d0d0 !important; opacity: 1 !important; }
+html[data-theme='light'] .nova-search-pill input::placeholder { color: #707070 !important; }
 
 /* Profile tabs fit on a 390px phone without a cut-off tab. */
 [data-testid="profile-tabs"] button {
@@ -3689,3 +3689,8 @@ body [data-testid='onboarding-wizard'] :where(input, textarea):focus {
 .nova-search-pill input::placeholder {
   color: var(--nova-text-muted) !important;
 }
+
+
+/* Decorative metadata is generated from adjacent accessible labels. */
+.avatar-initials::before { content: attr(data-initials); }
+.badge-count::after { content: attr(data-count); }

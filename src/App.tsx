@@ -1310,7 +1310,7 @@ export default function App() {
             }}
               className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group ${
                 isDesktopChatActive
-                  ? 'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30'
+                  ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-2)]'
               }`}
             title={t('common.chats')}
@@ -1466,7 +1466,7 @@ export default function App() {
       </section>
 
       {/* Right Main Content Stage (Desktop Only) */}
-      <main className="hidden lg:flex flex-1 min-w-0 h-full overflow-hidden bg-[#090a0e] flex-col relative">
+      <main id={isDesktopLayout ? 'main-content' : undefined} className="hidden lg:flex flex-1 min-w-0 h-full overflow-hidden bg-[#090a0e] flex-col relative">
         <Suspense fallback={<ScreenFallback />}>{renderDesktopMainScreen()}</Suspense>
       </main>
 
@@ -1489,9 +1489,9 @@ export default function App() {
       {/* ======================================================== */}
       {/* 2. MOBILE VIEW (< 768px md: breakpoint)                   */}
       {/* ======================================================== */}
-        <div className="flex-1 w-full h-full lg:hidden overflow-hidden flex flex-col relative bg-[var(--bg-app)]">
+        <main id={isDesktopLayout ? undefined : 'main-content'} className="flex-1 w-full h-full lg:hidden overflow-hidden flex flex-col relative bg-[var(--bg-app)]">
         <Suspense fallback={<ScreenFallback />}>{renderMobileScreen()}</Suspense>
-      </div>
+      </main>
 
 
 
