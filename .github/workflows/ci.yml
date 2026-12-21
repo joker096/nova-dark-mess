@@ -64,6 +64,9 @@ jobs:
       - name: Run tests
         run: npm test
 
+      - name: Verify live TMDB Movie Catalog API and fallback routing
+        run: node scripts/verify-movie-api-live.mjs
+
       - name: i18n audit
         run: npm run audit:i18n
 
