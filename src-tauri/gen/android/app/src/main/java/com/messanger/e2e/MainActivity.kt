@@ -7,6 +7,8 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
+import android.view.WindowManager
 import android.webkit.WebView
 import java.util.Locale
 import androidx.activity.enableEdgeToEdge
@@ -151,6 +153,19 @@ class MainActivity : TauriActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
+    // Keep the activity in resize mode even when edge-to-edge is enabled.
+    // Android 15 otherwise may leave the WebView at its pre-IME height.
+    window.clearFlags(
+      WindowManager.LayoutParams.FLAG_FULLSCREEN or
+        WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM or
+        WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+    )
+    window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+    Log.d(
+      "NovaImeInsets",
+      "windowFlags=" + window.attributes.flags +
+        " softInputMode=" + window.attributes.softInputMode,
+    )
 
     // Status/navigation bar strips inherit the window background.
     window.setBackgroundDrawable(ColorDrawable(Color.parseColor("#090A0E")))
@@ -160,35 +175,33 @@ class MainActivity : TauriActivity() {
     WindowInsetsControllerCompat(window, window.decorView).apply {
       isAppearanceLightStatusBars = false
       isAppearanceLightNavigationBars = false
+      show(WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.navigationBars())
     }
 
-    // Keep the webview out from under the status bar, cutout and gesture bar.
-    // Chrome WebViews before 140 report zero for env(safe-area-inset-*), so the
-    // shell applies the same insets natively and the CSS side zeroes its own
-    // safe-area variables (see native-safe-insets in index.css).
+    // Android 15+ enforces edge-to-edge for targetSdk 35+. Apply system
+    // and IME insets to the Activity content root, then dispatch the original
+    // insets to Tauri's child WebView instead of consuming them at decor level.
     val content = findViewById<android.view.View>(android.R.id.content)
+    val safeAreaTypes =
+      WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
     ViewCompat.setOnApplyWindowInsetsListener(content) { view, insets ->
-      val safeAreaTypes =
-        WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
       val safeAreas = insets.getInsets(safeAreaTypes)
-      val imeType = WindowInsetsCompat.Type.ime()
-      val imeInsets = insets.getInsets(imeType)
-      // With edge-to-edge enabled, Android 15+ reports IME insets instead of
-      // shrinking the content automatically. Apply the larger bottom inset to
-      // the native container so the WebView viewport moves above the keyboard.
+      val imeInsets = insets.getInsets(WindowInsetsCompat.Type.ime())
+      val imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime())
+      val bottom = maxOf(safeAreas.bottom, imeInsets.bottom)
       view.setPadding(
         safeAreas.left,
         safeAreas.top,
         safeAreas.right,
-        maxOf(safeAreas.bottom, imeInsets.bottom),
+        bottom,
       )
-      // Zero every inset already applied natively before dispatching to WebView;
-      // this prevents duplicate safe-area/IME padding while preserving updates.
-      WindowInsetsCompat.Builder(insets)
-        .setInsets(safeAreaTypes, Insets.NONE)
-        .setInsets(imeType, Insets.NONE)
-        .build()
+      Log.d(
+        "NovaImeInsets",
+        "content=${view.width}x${view.height} safeBottom=${safeAreas.bottom} " +
+          "imeBottom=${imeInsets.bottom} imeVisible=${imeVisible} appliedBottom=${bottom}",
+      )
+      insets
     }
-    content.requestApplyInsets()
+    ViewCompat.requestApplyInsets(content)
   }
 }

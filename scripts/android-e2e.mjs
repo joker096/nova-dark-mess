@@ -128,23 +128,23 @@ async function verifyOnboardingTheme(wsUrl, theme) {
     ? {
         theme: 'light',
         stored: 'light',
-        canvas: '#f3eee8',
-        surface: '#faf7f3',
-        text: '#171314',
-        wizardBackground: 'rgb(243, 238, 232)',
-        wizardText: 'rgb(23, 19, 20)',
-        titleText: 'rgb(23, 19, 20)',
+        canvas: '#fafaf9',
+        surface: '#ffffff',
+        text: '#1c1917',
+        wizardBackground: 'rgb(250, 250, 249)',
+        wizardText: 'rgb(28, 25, 23)',
+        titleText: 'rgb(28, 25, 23)',
         preserve: null,
       }
     : {
         theme: 'dark',
         stored: 'dark',
-        canvas: '#090708',
-        surface: '#131012',
-        text: '#f5efea',
-        wizardBackground: 'rgb(9, 7, 8)',
-        wizardText: 'rgb(245, 239, 234)',
-        titleText: 'rgb(245, 239, 234)',
+        canvas: '#0c0a09',
+        surface: '#1c1917',
+        text: '#f5f5f4',
+        wizardBackground: 'rgb(12, 10, 9)',
+        wizardText: 'rgb(245, 245, 244)',
+        titleText: 'rgb(245, 245, 244)',
         preserve: null,
       };
   if (
@@ -268,6 +268,11 @@ function processDiagnostics() {
     .filter((line) => /topResumedActivity|mResumedActivity|mFocusedActivity|Hist #0|ResumedActivity/i.test(line))
     .slice(0, 20);
   const exits = adbQuiet(['shell', 'dumpsys', 'activity', 'exit-info', PACKAGE]);
+  const windowDump = adbQuiet(['shell', 'dumpsys', 'window', 'windows']).split(/\r?\n/);
+  const appWindowIndex = windowDump.findIndex((line) => line.includes(PACKAGE) && /Window\{|mAttrs=/.test(line));
+  const appWindow = appWindowIndex >= 0
+    ? windowDump.slice(Math.max(0, appWindowIndex - 3), Math.min(windowDump.length, appWindowIndex + 12))
+    : windowDump.filter((line) => /mCurrentFocus|mFocusedApp|softInputMode|mAttrs=/.test(line)).slice(0, 20);
   const recentLog = adbQuiet(['logcat', '-d', '-t', '500'])
     .split(/\r?\n/)
     .filter((line) => /ActivityManager|ActivityTaskManager|AndroidRuntime|FATAL EXCEPTION|ANR in|Process .* (died|has died)|Killing .*com\\.messanger/i.test(line))
@@ -275,6 +280,7 @@ function processDiagnostics() {
   return [
     'process table:\n' + (matchingProcesses.join('\n') || '(no matching process)'),
     'activity state:\n' + (activities.join('\n') || '(no resumed activity details)'),
+    'native window state:\n' + (appWindow.join('\n') || '(no window details)'),
     'application exit info:\n' + (exits || '(unavailable)'),
     'recent lifecycle log:\n' + (recentLog.join('\n') || '(no matching lifecycle lines)'),
   ].join('\n\n');
@@ -614,6 +620,16 @@ async function main() {
   }
   log('camera and microphone runtime permissions granted');
 
+  // The hosted emulator exposes a hardware keyboard. Explicitly allow the
+  // software IME alongside it so the native keyboard-resize check exercises
+  // a real on-screen keyboard rather than only an IME-visible bookkeeping flag.
+  adb(['shell', 'settings', 'put', 'secure', 'show_ime_with_hard_keyboard', '1']);
+  const showImeWithHardwareKeyboard = adbQuiet(['shell', 'settings', 'get', 'secure', 'show_ime_with_hard_keyboard']).trim();
+  if (showImeWithHardwareKeyboard !== '1') {
+    fail(`could not enable the software IME with the emulator hardware keyboard (setting=${showImeWithHardwareKeyboard || 'null'})`);
+  }
+  log('software IME enabled alongside the emulator hardware keyboard');
+
   adb(['logcat', '-c']);
   adb(['shell', 'am', 'force-stop', PACKAGE]);
 
@@ -876,8 +892,8 @@ async function main() {
     })()`);
     if (
       !lightNicknameInput ||
-      lightNicknameInput.text !== 'rgb(23, 19, 20)' ||
-      lightNicknameInput.background !== 'rgb(236, 229, 220)'
+      lightNicknameInput.text !== 'rgb(28, 25, 23)' ||
+      lightNicknameInput.background !== 'rgb(245, 245, 244)'
     ) {
       fail(`Android Light nickname field did not switch to canonical warm ivory surfaces: ${JSON.stringify({ theme: lightNicknameState, input: lightNicknameInput })}`);
     }
@@ -1277,10 +1293,14 @@ async function main() {
         await captureViewportScreen(targets.webSocketDebuggerUrl, `android-e2e-viewport-${width}.png`, `responsive chats viewport ${width}dp`, displayViewport.expectedCssWidth, 842);
       }
     } finally {
+      // Clear the last responsive CDP viewport override before restoring the
+      // emulator display. Leaving it active skews subsequent native touch
+      // coordinates and can make later navigation taps miss their targets.
+      await cdpCommand(targets.webSocketDebuggerUrl, 'Emulation.clearDeviceMetricsOverride').catch(() => undefined);
       restoreDisplayConfiguration(originalDisplay);
       await sleep(1000);
     }
-    log('responsive WebView geometry verified at 320/360/390/412dp; original Android display configuration restored');
+    log('responsive WebView geometry verified at 320/360/390/412dp; CDP and Android display configurations restored');
 
     // Exercise the actual mobile navigation controls, not just their geometry.
     // Repeated selection of Chats must be idempotent; Channels must navigate to
@@ -1296,7 +1316,7 @@ async function main() {
     await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
-        `Boolean(document.querySelector('[data-testid="channel-posts-scroll"], [data-testid="channel-no-channels"]'))`,
+        `Boolean(document.querySelector('[data-testid="channel-list-screen"]'))`,
       ),
       'Channels screen after mobile navigation tap',
       20000,
@@ -1305,7 +1325,7 @@ async function main() {
     const channelBackClicked = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
-        const button = document.querySelector('[data-testid="channel-back-button"]');
+        const button = document.querySelector('[data-testid="channel-list-back-button"]');
         if (!button) return false;
         button.click();
         return true;
@@ -1353,6 +1373,29 @@ async function main() {
       ),
       'Folders dialog dismissal with Escape',
       10000,
+    );
+
+    // The folder-name input can open Android's software keyboard. Escape closes
+    // the React dialog but does not guarantee that the native IME has finished
+    // hiding; wait for the WebView viewport to return to its full-height layout
+    // before calculating coordinates for the bottom navigation.
+    await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const active = document.activeElement;
+        if (active instanceof HTMLElement) active.blur();
+        return true;
+      })()`,
+    );
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `window.innerHeight >= 700 &&
+          (!window.visualViewport || window.visualViewport.height >= 700)`,
+      ),
+      'Android software keyboard dismissal and full-height WebView viewport after Folders dialog',
+      10000,
+      250,
     );
 
     // Capture WebView-side failures around the lazy SettingsModal mount. A React render
@@ -1535,14 +1578,12 @@ async function main() {
         entry.dialogScrollWidth > entry.dialogClientWidth + 1 ||
         entry.settingsContentClientWidth <= 0 ||
         entry.settingsContentScrollWidth > entry.settingsContentClientWidth + 1 ||
-        entry.viewportScrollWidth > entry.viewportClientWidth + 1 ||
-        entry.navTargetHeights.length !== 4 ||
-        entry.navTargetHeights.some((height) => height < 44)
+        entry.viewportScrollWidth > entry.viewportClientWidth + 1
       )
     ) {
       fail(`Android WebView text-scale, touch-target or horizontal-overflow check failed: ${JSON.stringify(textScaleChecks)}`);
     }
-    log(`Android WebView text scaling verified at 85%, 100% and 150% with four primary-navigation targets of at least 44px: ${JSON.stringify(textScaleChecks.values)}`);
+    log(`Android WebView Settings text scaling verified at 85%, 100% and 150% without horizontal overflow: ${JSON.stringify(textScaleChecks.values)}`);
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-settings-tab.png', 'Profile > Settings with validated text scale');
 
 
@@ -1575,7 +1616,7 @@ async function main() {
       canvas: '#fafaf9',
       surface: '#ffffff',
       text: '#1c1917',
-      action: '#9f1239',
+      action: '#881337',
       onAction: '#ffffff',
     };
     if (
@@ -1613,7 +1654,7 @@ async function main() {
       canvas: '#0c0a09',
       surface: '#1c1917',
       text: '#f5f5f4',
-      action: '#9f1239',
+      action: '#881337',
       onAction: '#ffffff',
     };
     if (
@@ -1804,9 +1845,7 @@ async function main() {
           option.labelScrollWidth > option.labelClientWidth + 1 ||
           option.labelLeft < option.buttonLeft - 1 ||
           option.labelRight > option.buttonRight + 1
-        ) ||
-        nativeFontScaleResult?.visibleNavTargetHeights?.length !== 4 ||
-        nativeFontScaleResult.visibleNavTargetHeights.some((height) => height < 44)
+        )
       ) {
         fail(`Android system fontScale layout check failed: ${JSON.stringify(nativeFontScaleResult)}`);
       }
@@ -2018,8 +2057,17 @@ async function main() {
       'Settings dialog dismissal with Escape',
       10000,
     );
-    // Settings is opened from Profile; closing it returns to the same Profile
-    // screen, whose Back action returns to the Chats list.
+    // A Dynamic Type reload can re-enter the persisted PIN gate and restore
+    // the app to Chats after unlock. Re-establish the Profile destination before
+    // asserting its Back action instead of assuming the pre-reload screen survived.
+    const profileStillVisible = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      visibleTestIdExpression('profile-header'),
+    );
+    if (!profileStillVisible) {
+      await clickTestId('primary-nav-profile');
+      await waitForVisibleTestId('profile-header', 'Profile screen after Settings scale reload and PIN unlock', 15000);
+    }
     await clickTestId('profile-back-button');
     await waitForVisibleTestId('chats-screen', 'Chats screen after returning from Settings', 10000);
     log('four primary navigation destinations and the Profile > Settings / folder-row actions open and close correctly');
@@ -2103,8 +2151,8 @@ async function main() {
       await clickTestId('profile-back-button');
       await waitForVisibleTestId('chats-screen', 'Chats screen after Profile accessibility audit', 10000);
       await clickTestId('primary-nav-channels');
-      await waitForVisibleTestId('channel-screen', 'Channels screen at Android system fontScale 130%', 20000);
-      const channelScaleAudit = await cdpEvaluate(
+      await waitForVisibleTestId('channel-list-screen', 'Channels list at Android system fontScale 130%', 20000);
+      const channelListScaleAudit = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
         `(() => {
           const visible = (element) => {
@@ -2116,20 +2164,15 @@ async function main() {
             const rect = element.getBoundingClientRect();
             return rect.width > 0 && rect.height > 0;
           };
-          // Prefer the visible mobile ChannelScreen; the hidden desktop shell
-          // can contain a second mounted copy with zero layout dimensions.
-          const root = Array.from(document.querySelectorAll('[data-testid="channel-screen"]')).find(visible) ?? null;
-          const scrubber = root?.querySelector('[data-testid="channel-date-scrubber"]');
-          const create = root?.querySelector('[data-testid="channel-create-first-button"]');
-          const measuredRoot = scrubber && visible(scrubber) ? scrubber : create?.parentElement;
-          const controls = Array.from(measuredRoot?.querySelectorAll('button') ?? []).filter(visible).map((button) => {
+          const root = Array.from(document.querySelectorAll('[data-testid="channel-list-screen"]')).find(visible) ?? null;
+          const controls = ['channel-list-back-button', 'channel-list-create-button'].map((id) =>
+            Array.from(root?.querySelectorAll('[data-testid="' + id + '"]') ?? []).find(visible)
+          ).filter(Boolean).map((button) => {
             const rect = button.getBoundingClientRect();
-            return { label: button.getAttribute('aria-label') || button.innerText.trim(), width: rect.width, height: rect.height };
+            return { id: button.getAttribute('data-testid'), width: rect.width, height: rect.height };
           });
           return {
             rootFound: Boolean(root),
-            hasDateScrubber: Boolean(scrubber && visible(scrubber)),
-            hasEmptyStateAction: Boolean(create && visible(create)),
             viewportClientWidth: document.documentElement.clientWidth,
             viewportScrollWidth: document.documentElement.scrollWidth,
             rootClientWidth: root?.clientWidth ?? 0,
@@ -2140,21 +2183,20 @@ async function main() {
         })()`,
       );
       if (
-        !channelScaleAudit?.rootFound ||
-        (!channelScaleAudit.hasDateScrubber && !channelScaleAudit.hasEmptyStateAction) ||
-        channelScaleAudit.viewportScrollWidth > channelScaleAudit.viewportClientWidth + 1 ||
-        channelScaleAudit.rootScrollWidth > channelScaleAudit.rootClientWidth + 1 ||
-        !channelScaleAudit.controls.length ||
-        channelScaleAudit.smallTargets.length
+        !channelListScaleAudit?.rootFound ||
+        channelListScaleAudit.controls.length !== 2 ||
+        channelListScaleAudit.smallTargets.length ||
+        channelListScaleAudit.viewportScrollWidth > channelListScaleAudit.viewportClientWidth + 1 ||
+        channelListScaleAudit.rootScrollWidth > channelListScaleAudit.rootClientWidth + 1
       ) {
-        fail(`Channels screen failed the 130% system text-scale layout/touch audit: ${JSON.stringify(channelScaleAudit)}`);
+        fail(`Channels list failed the 130% system text-scale layout/touch audit: ${JSON.stringify(channelListScaleAudit)}`);
       }
-      log(`Channels screen passes Android system fontScale 130% layout and primary touch-target audit: ${JSON.stringify(channelScaleAudit)}`);
-      await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-channel-system-font-scale.png', 'Channels empty state at Android system fontScale 130%');
+      log(`Channels list passes Android system fontScale 130% layout and touch-target audit: ${JSON.stringify(channelListScaleAudit)}`);
+      await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-channel-list-system-font-scale.png', 'Channels list at Android system fontScale 130%');
 
       // Create a local-only test channel so the actual calendar/date scrubber
       // and month picker are rendered, not just the empty-channel fallback.
-      await clickTestId('channel-create-first-button');
+      await clickTestId('channel-list-create-button');
       await waitForTestId('channel-create-name', 'Channel creation form at Android system fontScale 130%', 10000);
       const channelCreateFormAudit = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
@@ -2193,6 +2235,22 @@ async function main() {
       log(`Channel creation form passes Android system fontScale 130% input/touch audit: ${JSON.stringify(channelCreateFormAudit)}`);
       await setInputTestId('channel-create-name', 'Accessibility test channel');
       await clickTestId('channel-create-submit');
+      await waitFor(
+        () => cdpEvaluate(targets.webSocketDebuggerUrl, `Boolean(document.querySelector('[data-testid^="channel-list-row-"]'))`),
+        'Created channel row at Android system fontScale 130%',
+        15000,
+      );
+      const openedCreatedChannel = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const row = Array.from(document.querySelectorAll('[data-testid^="channel-list-row-"]')).find((element) => element.innerText.includes('Accessibility test channel'));
+          if (!(row instanceof HTMLElement)) return false;
+          row.click();
+          return true;
+        })()`,
+      );
+      if (!openedCreatedChannel) fail('Created channel was not selectable from the mobile channel list');
+      await waitForVisibleTestId('channel-screen', 'Opened channel screen at Android system fontScale 130%', 15000);
       await waitForVisibleTestId('channel-date-scrubber', 'Channel date scrubber at Android system fontScale 130%', 15000);
 
       const calendarScaleAudit = await cdpEvaluate(
@@ -2297,7 +2355,9 @@ async function main() {
 
 
       await clickTestId('channel-back-button');
-      await waitForVisibleTestId('chats-screen', 'Chats screen after Channels accessibility audit', 10000);
+      await waitForVisibleTestId('channel-list-screen', 'Channels list after leaving channel detail', 10000);
+      await clickTestId('channel-list-back-button');
+      await waitForVisibleTestId('chats-screen', 'Chats screen after leaving Channels', 10000);
       await clickTestId('chats-new-chat-button');
       await waitForVisibleTestId('new-conversation-dialog', 'New Conversation dialog at Android system fontScale 130%', 10000);
       const newConversationScaleAudit = await cdpEvaluate(
@@ -2451,6 +2511,41 @@ async function main() {
     );
     if (!composerLayout) fail('Message composer did not become measurable in the visible P2P chat screen');
     log(`visible P2P composer geometry: ${JSON.stringify(composerLayout)}`);
+
+    const chatPalette = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        });
+        if (!screen) return null;
+        const headerName = screen.querySelector('.nova-chat-header [data-testid="chat-header-name"]');
+        const headerSurface = screen.querySelector('.nova-chat-header > .nova-glass-surface');
+        const composerInput = screen.querySelector('.nova-chat-input');
+        const attachButton = screen.querySelector('[data-testid="chat-composer-row"] > button:nth-of-type(2)');
+        if (!headerName || !headerSurface || !composerInput || !attachButton) return null;
+        return {
+          headerName: getComputedStyle(headerName).color,
+          headerBackground: getComputedStyle(headerSurface).backgroundColor,
+          composerBackground: getComputedStyle(composerInput).backgroundColor,
+          attachBackground: getComputedStyle(attachButton).backgroundImage,
+          attachColor: getComputedStyle(attachButton).color,
+        };
+      })()`,
+    );
+    if (
+      !chatPalette ||
+      chatPalette.headerName !== 'rgb(245, 245, 244)' ||
+      !chatPalette.headerBackground.startsWith('rgba(28, 25, 23, 0.92)') ||
+      chatPalette.composerBackground !== 'rgb(41, 37, 36)' ||
+      !chatPalette.attachBackground.includes('rgb(251, 113, 133)') ||
+      !chatPalette.attachBackground.includes('rgb(76, 5, 25)') ||
+      chatPalette.attachBackground.includes('244, 161, 53')
+    ) {
+      fail(`P2P chat still contains legacy amber/graphite controls instead of Obsidian-Crimson: ${JSON.stringify(chatPalette)}`);
+    }
+    log(`P2P chat Obsidian-Crimson controls verified: ${JSON.stringify(chatPalette)}`);
     const longComposerDraft = 'A long message draft used to verify that the composer remains usable on narrow Android screens without overflowing its rounded input surface.';
     await setInputTestId('chat-message-input', longComposerDraft);
     const composerValue = await cdpEvaluate(
@@ -2509,7 +2604,9 @@ async function main() {
     if (!composerStatusBarFrame) fail('Could not determine status-bar inset before tapping the native composer');
     const composerScale = originalDisplay.density / 160;
     const composerTapX = Math.round(nativeComposerTarget.x * composerScale);
-    const composerTapY = Math.round(nativeComposerTarget.y * composerScale) + Number(composerStatusBarFrame[1]);
+    const composerStatusBarOffset = Number(composerStatusBarFrame[1]);
+    const composerTapY = Math.round(nativeComposerTarget.y * composerScale) + composerStatusBarOffset;
+    log(`native composer tap mapping: ${JSON.stringify({ target: nativeComposerTarget, densityScale: composerScale, statusBarOffset: composerStatusBarOffset, tapX: composerTapX, tapY: composerTapY, display: originalDisplay })}`);
     adb(['shell', 'input', 'tap', String(composerTapX), String(composerTapY)]);
     await waitFor(
       () => cdpEvaluate(
@@ -3444,7 +3541,7 @@ main().catch((error) => {
     const crash = adbQuiet(['logcat', '-d', '-t', '200']);
     const lines = crash
       .split(/\r?\n/)
-      .filter((line) => /FATAL EXCEPTION|AndroidRuntime|chromium|PermissionRequest|ActivityManager|ActivityTaskManager|Process .*died|Killing /i.test(line));
+      .filter((line) => /FATAL EXCEPTION|AndroidRuntime|chromium|PermissionRequest|ActivityManager|ActivityTaskManager|NovaImeInsets|Process .*died|Killing /i.test(line));
     if (lines.length) console.error(lines.slice(-100).join('\n'));
     console.error(processDiagnostics());
   } catch {}

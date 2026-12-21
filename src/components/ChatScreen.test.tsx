@@ -743,6 +743,12 @@ describe('ChatScreen - long press and double tap', () => {
 });
 
 describe('ChatScreen - horizontal lists hide scrollbar', () => {
+  it('keeps the in-chat search action available at mobile widths', () => {
+    renderChat();
+    const searchButton = screen.getByTestId('chat-search-open');
+    expect(searchButton.className).not.toContain('max-sm:hidden');
+  });
+
   it('quick search chips list uses no-scrollbar when search opened', () => {
     renderChat();
     fireEvent.click(screen.getByTitle('common.search'));
