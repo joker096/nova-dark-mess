@@ -2539,7 +2539,7 @@ async function main() {
       chatPalette.headerName !== 'rgb(245, 245, 244)' ||
       !chatPalette.headerBackground.startsWith('rgba(28, 25, 23, 0.92)') ||
       chatPalette.composerBackground !== 'rgb(41, 37, 36)' ||
-      !chatPalette.attachBackground.includes('rgb(251, 113, 133)') ||
+      !chatPalette.attachBackground.includes('rgb(255, 82, 82)') ||
       !chatPalette.attachBackground.includes('rgb(76, 5, 25)') ||
       chatPalette.attachBackground.includes('244, 161, 53')
     ) {
