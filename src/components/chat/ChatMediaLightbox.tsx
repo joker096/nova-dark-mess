@@ -119,8 +119,10 @@ export const ChatMediaLightbox: React.FC<ChatMediaLightboxProps> = ({
                       const touch1 = e.touches[0];
                       const touch2 = e.touches[1];
                       const distance = Math.hypot(touch1.clientX - touch2.clientX, touch1.clientY - touch2.clientY);
-                      const newScale = Math.max(0.5, Math.min(4, mediaTouchStartRef.current.scale * (distance / mediaTouchStartRef.current.distance)));
-                      setMediaScale(newScale);
+                      const startDistance = mediaTouchStartRef.current.distance;
+                      if (startDistance <= 0 || !Number.isFinite(distance)) return;
+                      const newScale = Math.max(0.5, Math.min(4, mediaTouchStartRef.current.scale * (distance / startDistance)));
+                      if (Number.isFinite(newScale)) setMediaScale(newScale);
                     } else if (e.touches.length === 1 && mediaScale > 1) {
                       const dx = e.touches[0].clientX - mediaTouchStartRef.current.x;
                       const dy = e.touches[0].clientY - mediaTouchStartRef.current.y;
