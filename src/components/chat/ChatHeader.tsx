@@ -504,7 +504,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                   >
                     <ImageIcon className="w-2.5 h-2.5" />
                     <span>Gallery</span>
-                    <span className="text-[11px] opacity-80 font-mono">({sharedMediaCount})</span>
+                    <span className="text-[11px] font-mono">({sharedMediaCount})</span>
                   </button>
                 </div>
               </div>
