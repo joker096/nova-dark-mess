@@ -111,7 +111,7 @@ vi.mock('./DoodleBackground', () => ({
 // Group members moved into the chat "..." menu.
 const openGroupMembers = () => {
   fireEvent.click(screen.getByRole('button', { name: 'chat.chatActions' }));
-  fireEvent.click(screen.getByRole('button', { name: 'chat.groupMembers' }));
+  fireEvent.click(screen.getByRole('menuitem', { name: 'chat.groupMembers' }));
 };
 
 const baseProps = {
@@ -306,7 +306,7 @@ describe('ChatScreen - message rendering', () => {
     expect(menu.parentElement).toBe(document.body);
     expect(menu.className).toContain('fixed');
     expect(menu.className).toContain('z-50');
-    fireEvent.click(within(menu).getByRole('button', { name: 'common.close' }));
+    fireEvent.click(within(menu).getByRole('menuitem', { name: 'common.close' }));
     expect(screen.queryByRole('menu', { name: 'chat.chatActions' })).toBeNull();
   });
 
