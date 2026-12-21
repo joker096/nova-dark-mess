@@ -96,8 +96,9 @@ async function main() {
       'Movie details response is missing video data.');
   });
   await check('regional watch providers', '/603/providers?region=GE', (body) => {
-    assert(body.data && typeof body.data === 'object' && !Array.isArray(body.data),
-      'Watch-provider response is not an object (empty object is valid when no providers exist in the region).');
+    // TMDB legitimately returns null when no providers are listed for a region.
+    assert(body.data === null || (typeof body.data === 'object' && !Array.isArray(body.data)),
+      'Watch-provider response has an invalid shape.');
   });
 
   console.log('All live Movie Catalog API checks passed. No TMDB credential was requested or exposed.');
