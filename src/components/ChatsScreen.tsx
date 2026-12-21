@@ -1235,7 +1235,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                               aria-label={pinnedChatIds.has(chat.id) ? t('common.unpin') : t('common.pin')}
                               title={pinnedChatIds.has(chat.id) ? 'Unpin' : 'Pin'}
                             >
-                              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-500/20 text-amber-400 transition group-hover:bg-amber-500/30"><Pin className={`w-4 h-4 ${pinnedChatIds.has(chat.id) ? 'fill-current' : ''}`} /></span>
+                              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-text)] transition group-hover:bg-[var(--nova-accent-color)]/30"><Pin className={`w-4 h-4 ${pinnedChatIds.has(chat.id) ? 'fill-current' : ''}`} /></span>
                             </button>
                             <button
                               type="button"
@@ -1244,7 +1244,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                               aria-label={archivedChatIds.has(chat.id) ? t('actions.unarchive') : t('actions.archive')}
                               title={archivedChatIds.has(chat.id) ? 'Unarchive' : 'Archive'}
                             >
-                              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-500/20 text-blue-400 transition group-hover:bg-blue-500/30"><Archive className={`w-4 h-4 ${archivedChatIds.has(chat.id) ? 'rotate-180' : ''}`} /></span>
+                              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--bg-surface-2)] text-[var(--text-secondary)] transition group-hover:bg-[var(--bg-hover)] group-hover:text-[var(--text-primary)]"><Archive className={`w-4 h-4 ${archivedChatIds.has(chat.id) ? 'rotate-180' : ''}`} /></span>
                             </button>
                             <button
                               type="button"
@@ -1707,7 +1707,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                       aria-label={pinnedChatIds.has(chat.id) ? t('common.unpin') : t('common.pin')}
                       title={pinnedChatIds.has(chat.id) ? 'Unpin' : 'Pin'}
                     >
-                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-500/20 text-amber-400 transition group-hover:bg-amber-500/30"><Pin className={`w-4 h-4 ${pinnedChatIds.has(chat.id) ? 'fill-current' : ''}`} /></span>
+                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-text)] transition group-hover:bg-[var(--nova-accent-color)]/30"><Pin className={`w-4 h-4 ${pinnedChatIds.has(chat.id) ? 'fill-current' : ''}`} /></span>
                     </button>
                     <button
                       type="button"
@@ -1716,7 +1716,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                       aria-label={archivedChatIds.has(chat.id) ? t('actions.unarchive') : t('actions.archive')}
                       title={archivedChatIds.has(chat.id) ? 'Unarchive' : 'Archive'}
                     >
-                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-500/20 text-blue-400 transition group-hover:bg-blue-500/30"><Archive className={`w-4 h-4 ${archivedChatIds.has(chat.id) ? 'rotate-180' : ''}`} /></span>
+                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--bg-surface-2)] text-[var(--text-secondary)] transition group-hover:bg-[var(--bg-hover)] group-hover:text-[var(--text-primary)]"><Archive className={`w-4 h-4 ${archivedChatIds.has(chat.id) ? 'rotate-180' : ''}`} /></span>
                     </button>
                     <button
                       type="button"
@@ -2079,7 +2079,7 @@ onClick={() => {
                 }}
                 className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left text-xs font-semibold text-[var(--nova-text-primary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition cursor-pointer"
               >
-                <div className="w-8 h-8 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-text)] flex items-center justify-center">
                   <Upload className="w-4 h-4" />
                 </div>
                 <span>{t('contacts.import', { defaultValue: 'Import VCF' })}</span>
