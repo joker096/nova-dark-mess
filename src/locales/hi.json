@@ -1041,7 +1041,9 @@
     "thread": "Thread",
     "threadMessages": "Thread messages",
     "typing": "is typing...",
-    "you": "You"
+    "you": "You",
+    "groupChat": "समूह चैट",
+    "directChat": "सीधी चैट"
   },
   "analytics": {
     "title": "एनालिटिक्स डैशबोर्ड",
