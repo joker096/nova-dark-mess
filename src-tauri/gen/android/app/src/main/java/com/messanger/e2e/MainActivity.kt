@@ -178,14 +178,13 @@ class MainActivity : TauriActivity() {
       show(WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.navigationBars())
     }
 
-    // Android 15+ enforces edge-to-edge for targetSdk 35+. Tauri's WebView
-    // does not receive a resized visual viewport automatically, so apply the
-    // system-bar and IME insets to the window decor view itself. Attaching the
-    // listener to android.R.id.content can miss IME updates in Tauri's view tree.
-    val decor = window.decorView
+    // Android 15+ enforces edge-to-edge for targetSdk 35+. Apply system
+    // and IME insets to the Activity content root, then dispatch the original
+    // insets to Tauri's child WebView instead of consuming them at decor level.
+    val content = findViewById<android.view.View>(android.R.id.content)
     val safeAreaTypes =
       WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
-    ViewCompat.setOnApplyWindowInsetsListener(decor) { view, insets ->
+    ViewCompat.setOnApplyWindowInsetsListener(content) { view, insets ->
       val safeAreas = insets.getInsets(safeAreaTypes)
       val imeInsets = insets.getInsets(WindowInsetsCompat.Type.ime())
       val imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime())
@@ -198,13 +197,11 @@ class MainActivity : TauriActivity() {
       )
       Log.d(
         "NovaImeInsets",
-        "decor=${view.width}x${view.height} safeBottom=${safeAreas.bottom} " +
+        "content=${view.width}x${view.height} safeBottom=${safeAreas.bottom} " +
           "imeBottom=${imeInsets.bottom} imeVisible=${imeVisible} appliedBottom=${bottom}",
       )
-      // Insets are applied to the decor view above; don't let WebView apply
-      // the same system/IME padding a second time.
-      WindowInsetsCompat.CONSUMED
+      insets
     }
-    ViewCompat.requestApplyInsets(decor)
+    ViewCompat.requestApplyInsets(content)
   }
 }
