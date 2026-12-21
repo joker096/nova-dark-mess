@@ -173,10 +173,12 @@ class MainActivity : TauriActivity() {
     // shell applies the same insets natively and the CSS side zeroes its own
     // safe-area variables (see native-safe-insets in index.css).
     val content = findViewById<android.view.View>(android.R.id.content)
+    val safeAreaTypes =
+      WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+    var lastSafeAreas = Insets.NONE
     ViewCompat.setOnApplyWindowInsetsListener(content) { view, insets ->
-      val safeAreaTypes =
-        WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
       val safeAreas = insets.getInsets(safeAreaTypes)
+      lastSafeAreas = safeAreas
       val imeType = WindowInsetsCompat.Type.ime()
       val imeInsets = insets.getInsets(imeType)
       Log.d("NovaImeInsets", "safeBottom=${safeAreas.bottom} imeBottom=${imeInsets.bottom} content=${view.width}x${view.height}")
@@ -213,7 +215,7 @@ class MainActivity : TauriActivity() {
       val keyboardThreshold = (rootHeight * 0.15f).toInt()
       val keyboardOverlap = if (overlap > keyboardThreshold) overlap else 0
       val currentInsets = ViewCompat.getRootWindowInsets(decor)
-      val currentSafeAreas = currentInsets?.getInsets(safeAreaTypes) ?: safeAreas
+      val currentSafeAreas = currentInsets?.getInsets(safeAreaTypes) ?: lastSafeAreas
       val currentImeBottom = currentInsets?.getInsets(WindowInsetsCompat.Type.ime())?.bottom ?: 0
       val bottom = maxOf(currentSafeAreas.bottom, currentImeBottom, keyboardOverlap)
       if (
