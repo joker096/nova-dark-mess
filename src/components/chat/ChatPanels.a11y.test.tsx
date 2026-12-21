@@ -14,6 +14,10 @@ import { ChatReplyBanner } from './ChatReplyBanner';
 import { ChatScheduledBanner } from './ChatScheduledBanner';
 import { ChatMoreMenu } from './ChatMoreMenu';
 import { ChatMediaLightbox } from './ChatMediaLightbox';
+import { ChatStatusBanners } from './ChatStatusBanners';
+import { ChatThreadDialog } from './ChatThreadDialog';
+import { TextSelectionMenu } from './TextSelectionMenu';
+import { ChatIncomingCallDialog } from './ChatIncomingCallDialog';
 
 vi.mock('../../context/LanguageContext', () => ({
   useLanguage: () => ({
@@ -108,6 +112,82 @@ describe('chat panels accessibility', () => {
       />,
     );
     expect(screen.getByText(/chat.searchMatchCount/)).toBeTruthy();
+    await expectNoViolations();
+  });
+
+  it('ChatStatusBanners exposes localized search and forwarding labels', async () => {
+    render(
+      <ChatStatusBanners
+        isSearchOpen
+        searchQuery="hello"
+        matchingMessages={[message]}
+        activeMatchIndex={0}
+        searchFilterMode="filtered"
+        handlePrevMatch={vi.fn()}
+        handleNextMatch={vi.fn()}
+        isForwardSelecting
+        forwardSelectedIds={new Set(['m1', 'm2'])}
+        handleOpenForwardModal={vi.fn()}
+        handleCancelForward={vi.fn()}
+        replyingTo={message}
+        setReplyingTo={vi.fn()}
+        handleJumpToMessage={vi.fn()}
+        scheduledMessages={[]}
+        setScheduledMessages={vi.fn()}
+        setMessages={vi.fn()}
+        triggerPinnedToast={vi.fn()}
+        profile={{ name: 'Katie' }}
+      />,
+    );
+    expect(screen.getByText('chat.searchWordLabel')).toBeTruthy();
+    expect(screen.getByText('chat.searchMatchCount')).toBeTruthy();
+    expect(screen.getByText('chat.searchFilteredView')).toBeTruthy();
+    expect(screen.getByText('chat.manyMessagesSelected')).toBeTruthy();
+    expect(screen.getByText('chat.tapMessagesToSelect')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'common.forward' })).toBeTruthy();
+    await expectNoViolations();
+  });
+
+  it('ChatThreadDialog uses a localized dialog name and close action', async () => {
+    render(
+      <ChatThreadDialog
+        activeThreadRootId="m1"
+        messages={[message]}
+        onClose={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole('dialog', { name: 'chat.thread' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'common.close' })).toBeTruthy();
+    await expectNoViolations();
+  });
+
+  it('TextSelectionMenu exposes localized copy and translate actions', async () => {
+    render(
+      <TextSelectionMenu
+        position={{ x: 100, y: 100 }}
+        onClose={vi.fn()}
+        onCopy={vi.fn()}
+        onTranslate={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole('group', { name: 'chat.messageActions' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'common.copy' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'chat.translate' })).toBeTruthy();
+    await expectNoViolations();
+  });
+
+  it('ChatIncomingCallDialog localizes the call mode and actions', async () => {
+    render(
+      <ChatIncomingCallDialog
+        incomingCall={{ callId: 'call-1', mode: 'video', from: 'peer-1' }}
+        profileName="Katie"
+        onAccept={vi.fn()}
+        onDecline={vi.fn()}
+      />,
+    );
+    expect(screen.getByText('chat.videoCall')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'videoCall.decline' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'videoCall.accept' })).toBeTruthy();
     await expectNoViolations();
   });
 
