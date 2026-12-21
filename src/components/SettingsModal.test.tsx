@@ -355,9 +355,9 @@ describe('SettingsModal', () => {
     expect(screen.getByRole('dialog', { name: 'bot.install' })).toHaveAttribute('aria-modal', 'true');
     const confirmButton = screen.getByTestId('bot-install-confirm');
     expect(confirmButton).toBeDisabled();
-    expect(screen.getByRole('switch', { name: 'read_messages' })).toBeTruthy();
+    expect(screen.getByRole('switch', { name: 'bot.readMessages' })).toBeTruthy();
 
-    for (const permission of ['read_messages', 'send_messages', 'inline_keyboard', 'media']) {
+    for (const permission of ['bot.readMessages', 'bot.sendMessages', 'bot.inlineKeyboard', 'bot.media']) {
       expect(screen.getByRole('switch', { name: permission })).toHaveAttribute('aria-checked', 'false');
     }
 
@@ -367,15 +367,15 @@ describe('SettingsModal', () => {
 
     // Updating the permission selection must not move keyboard focus away
     // from the control the user is operating.
-    const readMessagesSwitch = screen.getByRole('switch', { name: 'read_messages' });
+    const readMessagesSwitch = screen.getByRole('switch', { name: 'bot.readMessages' });
     readMessagesSwitch.focus();
     fireEvent.click(readMessagesSwitch);
     expect(document.activeElement).toBe(readMessagesSwitch);
     expect(readMessagesSwitch).toHaveAttribute('aria-checked', 'true');
 
     // The permission was explicitly granted above; the other requested permissions remain off.
-    expect(screen.getByRole('switch', { name: 'read_messages' })).toHaveAttribute('aria-checked', 'true');
-    for (const permission of ['send_messages', 'inline_keyboard', 'media']) {
+    expect(screen.getByRole('switch', { name: 'bot.readMessages' })).toHaveAttribute('aria-checked', 'true');
+    for (const permission of ['bot.sendMessages', 'bot.inlineKeyboard', 'bot.media']) {
       expect(screen.getByRole('switch', { name: permission })).toHaveAttribute('aria-checked', 'false');
     }
     expect(confirmButton).toBeEnabled();
@@ -397,7 +397,7 @@ describe('SettingsModal', () => {
         username: 'moviecatalog_bot',
         version: '1.0.0',
         commands: [],
-        requestedPermissions: ['read_messages', 'send_messages', 'inline_keyboard', 'media'],
+        requestedPermissions: ['bot.readMessages', 'bot.sendMessages', 'bot.inlineKeyboard', 'bot.media'],
         entryPoint: '/examples/bots/movie-catalog/index.ts',
       },
       grantedPermissions: ['read_messages'],
@@ -425,14 +425,14 @@ describe('SettingsModal', () => {
     expect(screen.getByTestId('open-bot-chat-movie_catalog')).toBeTruthy();
 
     fireEvent.click(screen.getByTestId('bot-permissions-required-movie_catalog'));
-    expect(screen.getByRole('switch', { name: 'read_messages' })).toHaveAttribute('aria-checked', 'true');
-    for (const permission of ['send_messages', 'inline_keyboard', 'media']) {
+    expect(screen.getByRole('switch', { name: 'bot.readMessages' })).toHaveAttribute('aria-checked', 'true');
+    for (const permission of ['bot.sendMessages', 'bot.inlineKeyboard', 'bot.media']) {
       expect(screen.getByRole('switch', { name: permission })).toHaveAttribute('aria-checked', 'false');
     }
 
     const saveButton = screen.getByTestId('bot-install-confirm');
     expect(saveButton).toBeDisabled();
-    fireEvent.click(screen.getByRole('switch', { name: 'send_messages' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'bot.sendMessages' }));
     expect(saveButton).toBeEnabled();
     fireEvent.click(saveButton);
 
