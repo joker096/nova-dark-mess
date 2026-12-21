@@ -1041,7 +1041,9 @@
     "thread": "Thread",
     "threadMessages": "Thread messages",
     "typing": "is typing...",
-    "you": "You"
+    "you": "You",
+    "groupChat": "그룹 채팅",
+    "directChat": "일대일 채팅"
   },
   "analytics": {
     "title": "분석 대시보드",
