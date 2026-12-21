@@ -957,6 +957,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
 
   return (
     <div data-testid="chats-screen" className="nova-chat-list-screen flex flex-col h-full bg-[var(--bg-app)] text-[var(--text-primary)] relative select-none">
+      <h1 className="sr-only">{t('chats.title')}</h1>
       {/* Toast Notification */}
       {folderToast && (
         <div className="fixed top-14 left-1/2 -translate-x-1/2 z-50 bg-[var(--bg-surface)]/[0.95] border border-[var(--nova-accent-color)]/50 text-[var(--text-primary)] text-xs px-3.5 py-1.5 rounded-full shadow-[var(--shadow-2)] backdrop-blur-md flex items-center gap-2 animate-in fade-in slide-in-from-top-2">

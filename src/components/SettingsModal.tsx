@@ -1272,7 +1272,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <Palette className="w-4 h-4" />
             </div>
             <div>
-              <h3 id="settings-title" className="font-bold text-sm text-[var(--nova-text-primary)] leading-tight">{t('settings.title')}</h3>
+              <h2 id="settings-title" className="font-bold text-sm text-[var(--nova-text-primary)] leading-tight">{t('settings.title')}</h2>
               <p className="text-[10.5px] text-[var(--nova-text-muted)]">{t('app.name')}</p>
             </div>
           </div>
@@ -2390,10 +2390,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <button
             onClick={handleShowSeedPhrase}
             disabled={!identity}
-            className="w-full min-h-11 flex items-center justify-between py-2 px-3 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            className="w-full min-h-11 flex items-center justify-between gap-2 py-2 px-3 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            <span className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.showSeedPhrase')}</span>
-            <span className="px-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] text-[10px] font-semibold text-[var(--nova-accent-color)]">
+            <span className="min-w-0 text-left text-[13px] text-[var(--nova-text-primary)]">{t('settings.showSeedPhrase')}</span>
+            <span className="shrink-0 px-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] text-[10px] font-semibold text-[var(--nova-accent-color)]">
               {t('settings.recoveryPhrase')}
             </span>
           </button>
