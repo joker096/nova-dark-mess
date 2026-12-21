@@ -1041,7 +1041,9 @@
     "thread": "Thread",
     "threadMessages": "Thread messages",
     "typing": "is typing...",
-    "you": "You"
+    "you": "You",
+    "groupChat": "グループチャット",
+    "directChat": "個人チャット"
   },
   "analytics": {
     "title": "分析ダッシュボード",
