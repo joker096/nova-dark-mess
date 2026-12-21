@@ -53,7 +53,6 @@ export const ChatForwardRecipientModal: React.FC<ChatForwardRecipientModalProps>
               type="button"
               onClick={() => onForwardToChat(chat.id)}
               className="w-full flex items-center gap-3 p-3 hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
-              aria-label={chat.name}
             >
               <LazyMedia
                 src={chat.avatar}
