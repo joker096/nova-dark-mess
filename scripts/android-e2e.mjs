@@ -4028,7 +4028,7 @@ async function main() {
 
     await movieApiMock.close();
     movieApiMock = null;
-    await clickTestId('movie-catalog-back-button');
+    await clickTestId('chats-mobile-nav-chats');
     await waitForVisibleTestId('chats-screen', 'Chats screen after standalone Movies catalogue', 15000);
     log(`Movie Catalog bot and standalone Movies screen flows pass on Android emulator: ${JSON.stringify(movieScreenState)}`);
 
