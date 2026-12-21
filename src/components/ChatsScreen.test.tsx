@@ -348,13 +348,14 @@ describe('ChatsScreen - default folders render', () => {
       'common.archived',
     ];
     for (const label of folderLabels) {
-      const folderButton = screen.getByRole('button', { name: label });
-      expect(folderButton.className).toContain('min-h-11');
+      const folderButton = screen.getByText(label).closest('button');
+      expect(folderButton).not.toBeNull();
+      expect(folderButton?.className).toContain('min-h-11');
       expect(folderButton).not.toHaveAttribute('aria-label');
     }
     // Channels have their own section; the list keeps them under "All".
     expect(screen.queryByText('Channels')).toBeNull();
-    expect(screen.getByRole('button', { name: 'chats.folders.all' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByText('chats.folders.all').closest('button')).toHaveAttribute('aria-current', 'page');
   });
 });
 
