@@ -236,7 +236,7 @@ describe('chat panels accessibility', () => {
       <ChatMoreMenu
         isMoreMenuOpen
         setIsMoreMenuOpen={vi.fn()}
-        moreMenuPanelRef
+        moreMenuPanelRef={createRef<HTMLDivElement>()}
         moreMenuPosition={{ top: 8, left: 8 }}
         onOpenProfile={vi.fn()}
         isGroupChat={false}
@@ -266,7 +266,7 @@ describe('chat panels accessibility', () => {
       <ChatMoreMenu
         isMoreMenuOpen
         setIsMoreMenuOpen={setIsMoreMenuOpen}
-        moreMenuPanelRef={{ current: null }}
+        moreMenuPanelRef={moreMenuPanelRef}
         moreMenuPosition={{ top: 8, left: 8 }}
         onOpenProfile={vi.fn()}
         isGroupChat={false}
