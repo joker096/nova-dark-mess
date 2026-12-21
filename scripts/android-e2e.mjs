@@ -1312,6 +1312,48 @@ async function main() {
       `document.querySelector('[data-testid="primary-nav-chats"]')?.getAttribute('aria-current') === 'page'`,
     );
     if (!chatsTabActive) fail('repeated Chats tab activation did not preserve the active state');
+
+    // Exercise the real Movie Catalog destination in primary navigation. The
+    // bot-install flow below is a separate legacy feature and does not cover
+    // the standalone TMDB catalogue screen.
+    await clickTestId('primary-nav-movies');
+    await waitForTestId('movie-search-form', 'TMDB Movie Catalog search form', 20000);
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `Boolean(document.querySelector('[data-testid="movie-grid"]') ||
+          document.querySelector('[data-testid="movie-grid-empty"]') ||
+          document.querySelector('.movie-catalog [role="alert"]'))`,
+      ),
+      'TMDB Movie Catalog results, empty state, or API error state',
+      30000,
+    );
+    const movieCatalogSurface = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `({
+        search: Boolean(document.querySelector('[data-testid="movie-search-form"]')),
+        region: Boolean(document.querySelector('[data-testid="movie-region-select"]')),
+        grid: Boolean(document.querySelector('[data-testid="movie-grid"]')),
+        cards: document.querySelectorAll('[data-testid^="movie-card-"]').length,
+        empty: Boolean(document.querySelector('[data-testid="movie-grid-empty"]')),
+        apiError: Boolean(document.querySelector('.movie-catalog [role="alert"]'))
+      })`,
+    );
+    if (!movieCatalogSurface.search || !movieCatalogSurface.region) {
+      fail(`TMDB Movie Catalog did not render its primary controls: ${JSON.stringify(movieCatalogSurface)}`);
+    }
+    if (!movieCatalogSurface.grid && !movieCatalogSurface.empty && !movieCatalogSurface.apiError) {
+      fail(`TMDB Movie Catalog did not reach a stable results state: ${JSON.stringify(movieCatalogSurface)}`);
+    }
+    await captureScreen(
+      targets.webSocketDebuggerUrl,
+      'android-e2e-movie-catalog-screen.png',
+      `Standalone TMDB Movie Catalog · ${movieCatalogSurface.cards} poster cards`,
+      2500,
+    );
+    await clickTestId('movie-catalog-back-button');
+    await waitForVisibleTestId('chats-screen', 'Chats screen after leaving TMDB Movie Catalog', 20000);
+
     await clickTestId('primary-nav-channels');
     await waitFor(
       () => cdpEvaluate(
