@@ -2,6 +2,7 @@ package com.messanger.e2e
 
 import android.content.res.Configuration
 import android.graphics.Color
+import android.graphics.Rect
 import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.os.Bundle
@@ -196,5 +197,43 @@ class MainActivity : TauriActivity() {
         .build()
     }
     content.post { ViewCompat.requestApplyInsets(content) }
+
+    // Some Android 15 emulator/device combinations report zero IME insets
+    // while the keyboard is visibly overlaying an edge-to-edge activity.
+    // Fall back to the window's visible display frame so the WebView still
+    // receives a smaller content area and keeps the composer above the IME.
+    val decor = window.decorView
+    val visibleFrame = Rect()
+    decor.viewTreeObserver.addOnGlobalLayoutListener {
+      if (!decor.isAttachedToWindow || !content.isAttachedToWindow) return@addOnGlobalLayoutListener
+
+      decor.getWindowVisibleDisplayFrame(visibleFrame)
+      val rootHeight = decor.rootView.height
+      val overlap = (rootHeight - visibleFrame.bottom).coerceAtLeast(0)
+      val keyboardThreshold = (rootHeight * 0.15f).toInt()
+      val keyboardOverlap = if (overlap > keyboardThreshold) overlap else 0
+      val currentInsets = ViewCompat.getRootWindowInsets(decor)
+      val currentSafeAreas = currentInsets?.getInsets(safeAreaTypes) ?: safeAreas
+      val currentImeBottom = currentInsets?.getInsets(WindowInsetsCompat.Type.ime())?.bottom ?: 0
+      val bottom = maxOf(currentSafeAreas.bottom, currentImeBottom, keyboardOverlap)
+      if (
+        content.paddingLeft != currentSafeAreas.left ||
+        content.paddingTop != currentSafeAreas.top ||
+        content.paddingRight != currentSafeAreas.right ||
+        content.paddingBottom != bottom
+      ) {
+        content.setPadding(
+          currentSafeAreas.left,
+          currentSafeAreas.top,
+          currentSafeAreas.right,
+          bottom,
+        )
+      }
+      Log.d(
+        "NovaImeInsets",
+        "rootHeight=" + rootHeight + " visibleBottom=" + visibleFrame.bottom +
+          " overlap=" + overlap + " imeBottom=" + currentImeBottom + " appliedBottom=" + bottom,
+      )
+    }
   }
 }
