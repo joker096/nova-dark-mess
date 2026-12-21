@@ -29,7 +29,7 @@ export function PrimaryNavigation({ items }: PrimaryNavigationProps) {
         aria-label="Primary navigation"
         className="nova-primary-nav pointer-events-auto grid w-full max-w-xl grid-cols-4 gap-1 p-1.5"
       >
-        {items.map(({ key, label, icon: Icon, active, onClick, badge }) => (
+        {items.map(({ key, label, icon: Icon, active, onClick, badge, badgeLabel }) => (
           <button
             key={key}
             data-testid={`primary-nav-${key}`}
