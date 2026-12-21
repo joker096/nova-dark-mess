@@ -360,6 +360,9 @@ describe('SettingsModal', () => {
     for (const permission of ['bot.readMessages', 'bot.sendMessages', 'bot.inlineKeyboard', 'bot.media']) {
       expect(screen.getByRole('switch', { name: permission })).toHaveAttribute('aria-checked', 'false');
     }
+    for (const rawPermission of ['read_messages', 'send_messages', 'inline_keyboard', 'media']) {
+      expect(screen.queryByText(rawPermission)).toBeNull();
+    }
 
     // An empty consent set cannot be confirmed or installed.
     fireEvent.click(confirmButton);
@@ -397,7 +400,7 @@ describe('SettingsModal', () => {
         username: 'moviecatalog_bot',
         version: '1.0.0',
         commands: [],
-        requestedPermissions: ['bot.readMessages', 'bot.sendMessages', 'bot.inlineKeyboard', 'bot.media'],
+        requestedPermissions: ['read_messages', 'send_messages', 'inline_keyboard', 'media'],
         entryPoint: '/examples/bots/movie-catalog/index.ts',
       },
       grantedPermissions: ['read_messages'],
