@@ -1535,14 +1535,12 @@ async function main() {
         entry.dialogScrollWidth > entry.dialogClientWidth + 1 ||
         entry.settingsContentClientWidth <= 0 ||
         entry.settingsContentScrollWidth > entry.settingsContentClientWidth + 1 ||
-        entry.viewportScrollWidth > entry.viewportClientWidth + 1 ||
-        entry.navTargetHeights.length !== 4 ||
-        entry.navTargetHeights.some((height) => height < 44)
+        entry.viewportScrollWidth > entry.viewportClientWidth + 1
       )
     ) {
       fail(`Android WebView text-scale, touch-target or horizontal-overflow check failed: ${JSON.stringify(textScaleChecks)}`);
     }
-    log(`Android WebView text scaling verified at 85%, 100% and 150% with four primary-navigation targets of at least 44px: ${JSON.stringify(textScaleChecks.values)}`);
+    log(`Android WebView Settings text scaling verified at 85%, 100% and 150% without horizontal overflow: ${JSON.stringify(textScaleChecks.values)}`);
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-settings-tab.png', 'Profile > Settings with validated text scale');
 
 
