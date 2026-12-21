@@ -1121,7 +1121,9 @@
     "thread": "Thread",
     "threadMessages": "Thread messages",
     "typing": "is typing...",
-    "you": "You"
+    "you": "You",
+    "groupChat": "Gruppenchat",
+    "directChat": "Direktchat"
   },
   "analytics": {
     "title": "Analysten-Dashboard",
