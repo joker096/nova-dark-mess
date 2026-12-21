@@ -274,12 +274,12 @@ describe('ChatScreen - message rendering', () => {
     renderChat();
     fireEvent.click(screen.getByTestId('chat-media-m2-0'));
 
-    const viewer = screen.getByRole('dialog', { name: 'Media viewer' });
-    expect(within(viewer).getByRole('img', { name: 'Media 1' })).toBeTruthy();
-    fireEvent.click(within(viewer).getByRole('button', { name: 'Next media' }));
-    expect(within(viewer).getByRole('img', { name: 'Media 2' })).toBeTruthy();
-    fireEvent.click(within(viewer).getByRole('button', { name: 'Close media viewer' }));
-    expect(screen.queryByRole('dialog', { name: 'Media viewer' })).toBeNull();
+    const viewer = screen.getByRole('dialog', { name: 'chat.mediaViewer' });
+    expect(within(viewer).getByRole('img', { name: 'chat.mediaNumber' })).toBeTruthy();
+    fireEvent.click(within(viewer).getByRole('button', { name: 'chat.nextMedia' }));
+    expect(within(viewer).getByRole('img', { name: 'chat.mediaNumber' })).toBeTruthy();
+    fireEvent.click(within(viewer).getByRole('button', { name: 'chat.closeMediaViewer' }));
+    expect(screen.queryByRole('dialog', { name: 'chat.mediaViewer' })).toBeNull();
   });
 
   it('opens video attachments with native playback controls', () => {
@@ -291,7 +291,7 @@ describe('ChatScreen - message rendering', () => {
     try {
       renderChat();
       fireEvent.click(screen.getByTestId('chat-media-m2-0'));
-      expect(screen.getByRole('dialog', { name: 'Media viewer' }).querySelector('video[controls]')).toBeTruthy();
+      expect(screen.getByRole('dialog', { name: 'chat.mediaViewer' }).querySelector('video[controls]')).toBeTruthy();
     } finally {
       imageMessage.images = originalImages;
     }
@@ -313,13 +313,13 @@ describe('ChatScreen - message rendering', () => {
   it('renders reply and forward quick actions on messages', () => {
     renderChat();
     const bubble = getBubble();
-    expect(within(bubble).getByTitle('Reply to message')).toBeTruthy();
-    expect(within(bubble).getByTitle('Forward message')).toBeTruthy();
+    expect(within(bubble).getByRole('button', { name: 'common.reply' })).toBeTruthy();
+    expect(within(bubble).getByRole('button', { name: 'common.forward' })).toBeTruthy();
   });
 
   it('traps focus in the forward recipient dialog and restores focus to the action', () => {
     renderChat();
-    fireEvent.click(within(getBubble()).getByTitle('Forward message'));
+    fireEvent.click(within(getBubble()).getByRole('button', { name: 'common.forward' }));
 
     const openForward = screen.getByRole('button', { name: 'common.forward' });
     openForward.focus();
@@ -339,7 +339,7 @@ describe('ChatScreen - message rendering', () => {
     renderChat();
     const bubble = getBubble();
 
-    fireEvent.click(within(bubble).getByTitle('Reply to message'));
+    fireEvent.click(within(bubble).getByRole('button', { name: 'common.reply' }));
 
     expect(bubble.className).not.toContain('ring-2');
     expect(bubble.className).toContain('shadow-[0_0_18px_color-mix(in_srgb,var(--nova-accent-color,#881337)_24%,transparent)]');
@@ -413,7 +413,7 @@ describe('ChatScreen - swipe-to-reply gesture', () => {
     renderChat();
     const bubble = getBubble();
 
-    fireEvent.click(within(bubble).getByTitle('Forward message'));
+    fireEvent.click(within(bubble).getByRole('button', { name: 'common.forward' }));
     pointer(bubble, 'pointerDown', 100, 200);
     pointer(bubble, 'pointerMove', 220, 200);
     pointer(bubble, 'pointerUp', 220, 200);
@@ -659,7 +659,7 @@ describe('ChatScreen - long press and double tap', () => {
     renderChat();
     const bubble = getBubble();
 
-    fireEvent.click(within(bubble).getByTitle('Forward message'));
+    fireEvent.click(within(bubble).getByRole('button', { name: 'common.forward' }));
     pointer(bubble, 'pointerDown', 100, 200);
     act(() => {
       vi.advanceTimersByTime(420);
@@ -688,7 +688,7 @@ describe('ChatScreen - long press and double tap', () => {
   it('ignores taps that land on interactive message controls', () => {
     renderChat();
     const bubble = getBubble();
-    const forwardButton = within(bubble).getByTitle('Forward message');
+    const forwardButton = within(bubble).getByRole('button', { name: 'common.forward' });
 
     fireEvent.pointerUp(forwardButton);
     fireEvent.pointerUp(forwardButton);
