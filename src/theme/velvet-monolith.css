@@ -2,7 +2,7 @@
    NOVA / Mess&Anger — Messenger UI Kit Design Tokens
    Single canonical visual spec.
    Warm obsidian canvas + restrained crimson accent (dark) / warm ivory (light).
-   Accent presets: crimson slot = amber default, sapphire, amethyst, emerald.
+   Accent presets: crimson default, sapphire, amethyst, emerald.
    Loaded after legacy and compatibility styles; aliases below map legacy names.
 ============================================================================ */
 
@@ -69,9 +69,9 @@ html[data-theme="dark"] {
   --nova-status-online: #4ADE80;
   --nova-status-danger: #FF9D85;
 
-  /* Canonical outgoing chat theme gradients — Graphite & Amber. */
-  --chat-theme-default-from: #f4a135;
-  --chat-theme-default-to: #e8942a;
+  /* Canonical outgoing chat theme gradients — Obsidian & Crimson. */
+  --chat-theme-default-from: #9f1239;
+  --chat-theme-default-to: #4c0519;
   --chat-theme-sapphire-from: #1E3E70;
   --chat-theme-sapphire-to: #122647;
   --chat-theme-amethyst-from: #4B2C78;
@@ -120,9 +120,9 @@ html[data-theme="light"] {
   --nova-status-online: #047857;
   --nova-status-danger: #B91C1C;
 
-  /* Canonical outgoing chat theme gradients — Graphite & Amber. */
-  --chat-theme-default-from: #f4a135;
-  --chat-theme-default-to: #e8942a;
+  /* Canonical outgoing chat theme gradients — Obsidian & Crimson. */
+  --chat-theme-default-from: #9f1239;
+  --chat-theme-default-to: #4c0519;
   --chat-theme-sapphire-from: #27569C;
   --chat-theme-sapphire-to: #193A6E;
   --chat-theme-amethyst-from: #7042AD;
