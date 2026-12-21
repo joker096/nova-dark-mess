@@ -156,7 +156,16 @@ class MainActivity : TauriActivity() {
     super.onCreate(savedInstanceState)
     // Keep the activity in resize mode even when edge-to-edge is enabled.
     // Android 15 otherwise may leave the WebView at its pre-IME height.
+    window.clearFlags(
+      WindowManager.LayoutParams.FLAG_FULLSCREEN or
+        WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM,
+    )
     window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+    Log.d(
+      "NovaImeInsets",
+      "windowFlags=" + window.attributes.flags +
+        " softInputMode=" + window.attributes.softInputMode,
+    )
 
     // Status/navigation bar strips inherit the window background.
     window.setBackgroundDrawable(ColorDrawable(Color.parseColor("#090A0E")))
