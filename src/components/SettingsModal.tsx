@@ -87,6 +87,15 @@ import { movieCatalogBotManifest } from '../../examples/bots/movie-catalog/manif
 import { novafatherManifest } from '../../examples/bots/novafather/manifest';
 import { echoBotManifest } from '../../examples/bots/echo/manifest';
 
+const BOT_PERMISSION_LABEL_KEYS: Record<BotPermission, string> = {
+  read_messages: 'bot.readMessages',
+  send_messages: 'bot.sendMessages',
+  inline_keyboard: 'bot.inlineKeyboard',
+  media: 'bot.media',
+  mention_only: 'bot.mentionOnly',
+  manage_bots: 'bot.permission',
+};
+
 const AVAILABLE_BUILTIN_BOTS: BotManifest[] = [
   movieCatalogBotManifest,
   novafatherManifest,
@@ -3274,7 +3283,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         : 'bg-[var(--nova-overlay-weak)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
                     }`}
                   >
-                    <span className="text-[11px]">{perm}</span>
+                    <span className="text-[11px]">{t(BOT_PERMISSION_LABEL_KEYS[perm])}</span>
                     {installingBot.granted.includes(perm) ? (
                       <Check className="w-3 h-3 shrink-0" />
                     ) : (
