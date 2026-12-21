@@ -202,8 +202,8 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
 
     expect(screen.getByTestId('unread-katie').textContent).toBe('1');
     const chatRow = screen.getByTestId('chat-row-katie');
-    expect(chatRow.getAttribute('aria-label')).toContain('Katie Rogers');
-    expect(chatRow.getAttribute('aria-label')).toContain('chats.unreadBadge');
+    expect(chatRow).not.toHaveAttribute('aria-label');
+    expect(screen.getByRole('button', { name: /Katie Rogers/ })).toBe(chatRow);
     fireEvent.click(chatRow);
 
     expect(screen.queryByTestId('unread-katie')).toBeNull();
