@@ -31,6 +31,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
+import { createMoviesRouter } from './server/moviesApi.js';
 import {
   generateRoutingKeyPair,
   openRoutingEnvelope,
@@ -897,6 +898,10 @@ app.get('/api/premium/status', (req, res) => {
 // ───────────────────────────────────────────────────────────────────────────
 // Health + admin
 // ───────────────────────────────────────────────────────────────────────────
+app.use('/api/movies', createMoviesRouter({
+  token: process.env.TMDB_API_READ_ACCESS_TOKEN || '',
+}));
+
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true, ts: new Date().toISOString() });
 });
