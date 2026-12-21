@@ -495,7 +495,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   // the parent Settings surface while the nested focus trap is mounting.
   useEffect(() => {
     if (!botsOpen) return;
-    botsDialogRef.current?.focus({ preventScroll: true });
+    const dialog = botsDialogRef.current;
+    if (!dialog || dialog.contains(document.activeElement)) return;
+    dialog.focus({ preventScroll: true });
   }, [botsOpen]);
 
   // When the consent dialog is opened together with the registry (for example
@@ -504,7 +506,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   // not steal focus from the switch the user is operating.
   useEffect(() => {
     if (!installOpen) return;
-    botInstallDialogRef.current?.focus({ preventScroll: true });
+    const dialog = botInstallDialogRef.current;
+    if (!dialog || dialog.contains(document.activeElement)) return;
+    dialog.focus({ preventScroll: true });
   }, [installOpen]);
 
   useEffect(() => {

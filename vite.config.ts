@@ -188,11 +188,12 @@ export default defineConfig(({ mode, command }) => {
     },
     test: {
       environment: 'jsdom',
+      // Worker threads start faster than forked processes on every platform.
+      pool: 'threads',
       // Keep the full suite reliable on CI runners with constrained memory.
-      // Two isolated workers retain file-level parallelism without spawning
-      // one jsdom environment per available host CPU.
+      // Local machines use four isolated workers; CI uses two.
       minWorkers: 1,
-      maxWorkers: 2,
+      maxWorkers: process.env.CI ? 2 : 4,
       include: ['src/**/*.test.{ts,tsx}', 'packages/**/*.test.{ts,tsx}'],
       setupFiles: ['./src/test/setup.ts'],
       globals: true,

@@ -46,8 +46,12 @@ export function useFocusTrap<T extends HTMLElement>(
       return visible.length > 0 ? visible : Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
     };
 
-    const initial = focusable()[0] ?? container;
-    initial.focus({ preventScroll: true });
+    // Do not move focus that is already inside the dialog (for example when
+    // the dialog mounted asynchronously and the user focused a control first).
+    if (!container.contains(document.activeElement)) {
+      const initial = focusable()[0] ?? container;
+      initial.focus({ preventScroll: true });
+    }
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (trapStack[trapStack.length - 1] !== id) return;
