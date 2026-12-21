@@ -3461,7 +3461,7 @@ main().catch((error) => {
     const crash = adbQuiet(['logcat', '-d', '-t', '200']);
     const lines = crash
       .split(/\r?\n/)
-      .filter((line) => /FATAL EXCEPTION|AndroidRuntime|chromium|PermissionRequest|ActivityManager|ActivityTaskManager|Process .*died|Killing /i.test(line));
+      .filter((line) => /FATAL EXCEPTION|AndroidRuntime|chromium|PermissionRequest|ActivityManager|ActivityTaskManager|NovaImeInsets|Process .*died|Killing /i.test(line));
     if (lines.length) console.error(lines.slice(-100).join('\n'));
     console.error(processDiagnostics());
   } catch {}
