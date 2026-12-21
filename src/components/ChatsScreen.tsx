@@ -1459,7 +1459,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                   className="w-[76px] h-[96px] shrink-0 flex flex-col items-center gap-1.5 group focus:outline-none active:scale-95 transition cursor-pointer"
                   aria-label={`${story.name}${isStoryScheduled(story, now) ? `, ${t('stories.scheduled')}` : story.unreadCount > 0 ? `, ${t('chats.unreadBadge', { count: story.unreadCount })}` : ''}`}
                 >
-                  <span className="relative block w-[68px] h-[68px] rounded-full p-[2px] bg-gradient-to-br from-[#f4a135] via-[#e8942a] to-[#f4a135] shadow-[0_3px_14px_rgba(244,161,53,0.28)]">
+                  <span className="relative block w-[68px] h-[68px] rounded-full p-[2px] bg-gradient-to-br from-[var(--nova-accent-color)] via-[var(--nova-accent-bright)] to-[var(--nova-accent-color)] shadow-[0_3px_14px_color-mix(in_srgb,var(--nova-accent-color)_28%,transparent)]">
                     <span className="relative block w-full h-full rounded-full overflow-hidden border-2 border-[var(--nova-canvas)] bg-[var(--nova-surface-high)]">
                       <LazyMedia
                         src={story.coverImage}
@@ -1495,7 +1495,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                         ? 'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] shadow-md shadow-[var(--nova-accent-color)]/25'
                         : 'bg-[var(--bg-surface-2)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] border border-[var(--border-strong)]'
                     }`}
-                    aria-label={`Folder ${folder.name}${badge ? `, ${badge}` : ''}${isActive ? ', active' : ''}`}
+                    aria-current={isActive ? 'page' : undefined}
                   >
                     <span>{folder.name}</span>
                     {badge && (

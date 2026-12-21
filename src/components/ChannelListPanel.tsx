@@ -219,7 +219,7 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
                   <span className="block truncate text-[13px] font-semibold text-[var(--nova-text-primary)]">
                     {channel.name}
                   </span>
-<p className="truncate text-[10.5px] text-[var(--nova-text-secondary)]">
+<p className="truncate text-[11px] text-[var(--nova-text-secondary)]">
                     {channel.description ||
                       t('channel.subscribersCompact', {
                         value: formatSubscribers(channel.subscribers),
@@ -298,7 +298,7 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
                         <span className="truncate text-[13px] font-semibold text-[var(--nova-text-primary)]">{channel.name}</span>
                         {channel.isOwned && <span className="shrink-0 rounded-full border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/15 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wide text-[var(--nova-accent-color)]">{t('channel.owned')}</span>}
                       </div>
-                      <p className="truncate text-[10.5px] text-[var(--nova-text-secondary)]">{channel.lastPostPreview || channel.description || t('channel.subscribersCompact', { value: formatSubscribers(channel.subscribers), count: channel.subscribers })}</p>
+                      <p className="truncate text-[11px] text-[var(--nova-text-secondary)]">{channel.lastPostPreview || channel.description || t('channel.subscribersCompact', { value: formatSubscribers(channel.subscribers), count: channel.subscribers })}</p>
                       <div className="mt-1 flex items-center gap-2">
                         {previewTime && <span className="text-[9px] tabular-nums text-[var(--nova-text-secondary)]">{previewTime}</span>}
                         {channel.unreadCount && channel.unreadCount > 0 && <NovaBadge value={channel.unreadCount} max={99} variant={channel.muted ? 'muted' : 'danger'} />}
@@ -327,7 +327,7 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
                         {channel.isPopular && <Star className="w-3.5 h-3.5 fill-[var(--nova-accent-color)] text-[var(--nova-accent-color)] shrink-0" aria-label={t('channel.popular', 'Popular')} />}
                         {channel.isOwned && <span className="shrink-0 rounded-full border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/15 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wide text-[var(--nova-accent-color)]">{t('channel.owned')}</span>}
                       </div>
-                      <p className="truncate text-[10.5px] text-[var(--nova-text-secondary)]">{channel.lastPostPreview || channel.description || t('channel.subscribersCompact', { value: formatSubscribers(channel.subscribers), count: channel.subscribers })}</p>
+                      <p className="truncate text-[11px] text-[var(--nova-text-secondary)]">{channel.lastPostPreview || channel.description || t('channel.subscribersCompact', { value: formatSubscribers(channel.subscribers), count: channel.subscribers })}</p>
                       <div className="mt-1 flex items-center gap-2">
                         {previewTime && <span className="text-[9px] tabular-nums text-[var(--nova-text-secondary)]">{previewTime}</span>}
                         {channel.unreadCount && channel.unreadCount > 0 && <NovaBadge value={channel.unreadCount} max={99} variant={channel.muted ? 'muted' : 'danger'} />}
