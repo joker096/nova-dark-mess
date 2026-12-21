@@ -325,13 +325,13 @@ describe('ChatScreen - message rendering', () => {
     openForward.focus();
     fireEvent.click(openForward);
 
-    const dialog = screen.getByRole('dialog', { name: 'Forward to' });
+    const dialog = screen.getByRole('dialog', { name: 'common.forward' });
     expect(dialog.getAttribute('aria-modal')).toBe('true');
     expect(dialog.contains(document.activeElement)).toBe(true);
 
     fireEvent.keyDown(document, { key: 'Escape' });
 
-    expect(screen.queryByRole('dialog', { name: 'Forward to' })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: 'common.forward' })).toBeNull();
     expect(document.activeElement).toBe(openForward);
   });
 
