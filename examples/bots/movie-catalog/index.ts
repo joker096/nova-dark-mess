@@ -990,7 +990,7 @@ function createLocalizedMovieKeyboard(movie: Movie, lang: SupportedLang): any[][
 
   safeSources.forEach(source => {
     const icon = source.source === 'youtube' ? '▶️' :
-                 source.source === 'archive' ? '📚' :
+                 source.source === 'youtube' ? '▶️' :
                  source.source === 'youtube' ? '🆓' : '📺';
     keyboard.push([{ text: `${icon} ${source.name}`, url: source.url }]);
   });
