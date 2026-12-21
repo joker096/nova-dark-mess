@@ -328,7 +328,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
   };
 
   return (
-    <main
+    <div
       data-testid="movies-screen"
       className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-[var(--nova-canvas)] text-[var(--nova-text-primary)]"
     >
@@ -402,7 +402,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
             onClick={() => setActiveGenre('all')}
             className={`shrink-0 rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${
               activeGenre === 'all'
-                ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)]'
+                ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-amber)]'
                 : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)]'
             }`}
           >
@@ -419,7 +419,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
               }}
               className={`shrink-0 rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${
                 activeGenre === genre
-                  ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)]'
+                  ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-amber)]'
                   : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)]'
               }`}
             >
@@ -723,7 +723,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                   type="button"
                   data-testid="movie-detail-send"
                   onClick={() => void sendToChat(selectedMovie)}
-                  className="col-span-2 inline-flex h-11 items-center justify-center gap-1.5 rounded-2xl bg-[var(--nova-accent-color)] text-xs font-bold text-[var(--nova-on-accent)]"
+                  className="col-span-2 inline-flex h-11 items-center justify-center gap-1.5 rounded-2xl bg-[var(--nova-accent-color)] text-xs font-bold text-[var(--nova-on-amber)]"
                 >
                   <Send className="h-4 w-4" />
                   {ru ? 'Отправить карточку в переписку' : 'Send card to chat'}
@@ -742,7 +742,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
           {toast}
         </div>
       )}
-    </main>
+    </div>
   );
 };
 

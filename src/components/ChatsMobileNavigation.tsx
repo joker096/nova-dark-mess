@@ -54,14 +54,13 @@ export function PrimaryNavigation({ items }: PrimaryNavigationProps) {
             />
             <span className={`text-[11px] font-medium leading-none transition-opacity duration-150 ${active ? 'opacity-100' : 'opacity-100'}`}>
               {label}
-            </span>
-            {badge && badge > 0 && (
+            </span>{' '}
+            {badge !== undefined && badge > 0 && (
               <span
-                className="absolute -top-1 -right-1 min-w-[16px] h-[16px] items-center justify-center rounded-full bg-[var(--unread-badge-bg)] text-[var(--unread-badge-text)] text-[10px] font-bold px-1.5"
+                data-count={badge > 99 ? '99+' : String(badge)}
+                className="badge-count absolute -top-1 -right-1 min-w-[16px] h-[16px] items-center justify-center rounded-full bg-[var(--unread-badge-bg)] text-[var(--unread-badge-text)] text-[10px] font-bold px-1.5"
                 aria-label={`${badge} unread`}
-              >
-                {badge > 99 ? '99+' : badge}
-              </span>
+              />
             )}
           </button>
         ))}

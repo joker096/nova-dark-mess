@@ -207,7 +207,7 @@ describe('Velvet Monolith canonical design tokens', () => {
       '--accent: var(--nova-accent)',
       '--bubble-in-bg: var(--nova-bubble-in-bg)',
       '--bubble-out-bg: var(--nova-bubble-out-bg)',
-      '--bubble-out-text: var(--nova-text-on-accent)',
+      '--bubble-out-text: var(--nova-on-amber)',
       '--c-forward: var(--nova-relay-accent)',
     ]) {
       expect(css).toContain(alias);

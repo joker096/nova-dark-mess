@@ -63,11 +63,12 @@ html[data-theme="dark"] {
   --nova-inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 
   --nova-text-primary: #D9D9D9;
-  --nova-text-secondary: #A8A8A8;
-  --nova-text-muted: #8C8C8C;
+  --nova-text-secondary: #BDBDBD;
+  --nova-text-muted: #B0B0B0;
   --nova-text-on-accent: #FFFFFF;
   --nova-status-online: #4ADE80;
   --nova-status-danger: #FF9D85;
+  --nova-danger-soft: #4A2418;
 
   /* Canonical outgoing chat theme gradients — Graphite & Amber. */
   --chat-theme-default-from: #f4a135;
@@ -115,10 +116,11 @@ html[data-theme="light"] {
 
   --nova-text-primary: #2B2B2B;
   --nova-text-secondary: #5C5C5C;
-  --nova-text-muted: #8A8A8A;
+  --nova-text-muted: #707070;
   --nova-text-on-accent: #FFFFFF;
   --nova-status-online: #047857;
   --nova-status-danger: #B91C1C;
+  --nova-danger-soft: #FEE2E2;
 
   /* Canonical outgoing chat theme gradients — Graphite & Amber. */
   --chat-theme-default-from: #f4a135;
@@ -151,9 +153,12 @@ html[data-theme="light"] {
   --nova-shadow-bubble: 0 6px 16px color-mix(in srgb, var(--nova-accent) 18%, transparent);
 }
 
-/* ACCENT PRESETS — user-selectable and independent from light/dark mode. */
+/* ACCENT PRESETS — user-selectable and independent from light/dark mode.
+   --nova-on-amber is the ink colour for text and icons on a filled accent
+   surface: dark ink on amber, white on the deep presets. */
 :root,
 [data-preset="crimson"] {
+  --nova-on-amber: #1a1a1a;
   --nova-accent: #f4a135;
   --nova-accent-bright: #FFB84D;
   --nova-accent-deep: #C27C1F;
@@ -175,6 +180,7 @@ html[data-theme="light"]:not([data-preset]) {
 
 /* Sapphire. */
 html[data-preset="sapphire"] {
+  --nova-on-amber: #ffffff;
   --nova-accent: #2C5EA8;
   --nova-accent-bright: #9CC0FF;
   --nova-accent-deep: #183663;
@@ -192,6 +198,7 @@ html[data-theme="light"][data-preset="sapphire"] {
 
 /* Amethyst. */
 html[data-preset="amethyst"] {
+  --nova-on-amber: #ffffff;
   --nova-accent: #7A4BB8;
   --nova-accent-bright: #D2B8FF;
   --nova-accent-deep: #482973;
@@ -209,6 +216,7 @@ html[data-theme="light"][data-preset="amethyst"] {
 
 /* Emerald. */
 html[data-preset="emerald"] {
+  --nova-on-amber: #ffffff;
   --nova-accent: #1E825E;
   --nova-accent-bright: #6EE7B7;
   --nova-accent-deep: #104D37;
@@ -303,8 +311,8 @@ html[data-theme="light"] {
   --bubble-in-bg: var(--nova-bubble-in-bg);
   --bubble-in-text: var(--nova-text-primary);
   --bubble-out-bg: var(--nova-bubble-out-bg);
-  --bubble-out-text: var(--nova-text-on-accent);
-  --bubble-meta: color-mix(in srgb, var(--nova-text-on-accent) 78%, transparent);
+  --bubble-out-text: var(--nova-on-amber);
+  --bubble-meta: color-mix(in srgb, var(--nova-on-amber) 78%, transparent);
 
   /* Older elevation/motion tokens map onto canonical Monolith values. */
   --nova-elev-1: 0 3px 10px color-mix(in srgb, var(--nova-text-primary) 8%, transparent);
@@ -349,13 +357,13 @@ html[data-theme="light"] {
   --c-forward: var(--nova-relay-accent);
 
   --danger: var(--nova-status-danger);
-  --danger-soft: color-mix(in srgb, var(--nova-status-danger) 15%, transparent);
+  --danger-soft: var(--nova-danger-soft);
   --success: var(--nova-status-online);
   --success-soft: color-mix(in srgb, var(--nova-status-online) 15%, transparent);
   --warning: var(--nova-relay-accent);
   --warning-soft: var(--nova-relay-soft);
   --unread-badge-bg: var(--nova-accent);
-  --unread-badge-text: var(--nova-text-on-accent);
+  --unread-badge-text: var(--nova-on-amber);
   --online: var(--nova-status-online);
 
   /* Vow-compatible variables are aliases of Velvet, never a second palette. */
@@ -594,4 +602,9 @@ html[data-theme="light"] .vow-modal-backdrop [role="dialog"] {
 
 html[data-theme] .vow-read-receipt--read {
   color: var(--nova-status-online);
+}
+
+/* Dark theme: avatar initials sit on pastel name colours, so use dark ink. */
+html[data-theme="dark"] {
+  --c-on-primary: #1a1a1a;
 }

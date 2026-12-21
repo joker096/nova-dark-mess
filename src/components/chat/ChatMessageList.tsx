@@ -189,7 +189,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
               <MessageCircle className="h-7 w-7 text-[var(--nova-accent-color,#881337)]" />
             </div>
             <div className="max-w-[260px] space-y-1.5">
-              <h3 className="text-sm font-semibold text-[var(--nova-text-primary)]">{t('chat.noMessages')}</h3>
+              <h2 className="text-sm font-semibold text-[var(--nova-text-primary)]">{t('chat.noMessages')}</h2>
               <p className="text-xs leading-relaxed text-[var(--nova-text-muted)]">{t('chat.startConversation')}</p>
             </div>
           </div>

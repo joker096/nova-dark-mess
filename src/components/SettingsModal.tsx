@@ -1272,7 +1272,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <Palette className="w-4 h-4" />
             </div>
             <div>
-              <h3 id="settings-title" className="font-bold text-sm text-[var(--nova-text-primary)] leading-tight">{t('settings.title')}</h3>
+              <h2 id="settings-title" className="font-bold text-sm text-[var(--nova-text-primary)] leading-tight">{t('settings.title')}</h2>
               <p className="text-[10.5px] text-[var(--nova-text-muted)]">{t('app.name')}</p>
             </div>
           </div>

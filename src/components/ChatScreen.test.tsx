@@ -854,7 +854,7 @@ describe('ChatScreen - group chat and P2P wiring', () => {
       onBack: vi.fn(),
       onOpenProfile: vi.fn(),
     });
-    expect(screen.getByText('Thailand Trip')).toBeTruthy();
+    expect(screen.getByTestId('chat-header-name')).toHaveTextContent('Thailand Trip');
     expect(screen.getByText(/Group/i)).toBeTruthy();
   });
 
