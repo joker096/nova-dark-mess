@@ -253,6 +253,17 @@ describe('Velvet Monolith geometry and density', () => {
     expect(indexCss).not.toContain('border-radius: 1.2rem;');
   });
 
+  it('overrides legacy graphite and amber chat chrome with Obsidian-Crimson surfaces', () => {
+    const finalSweep = indexCss.slice(indexCss.lastIndexOf('/* Final Obsidian-Crimson component sweep.'));
+    expect(finalSweep).toContain('.nova-chat-header [data-testid="chat-header-name"]');
+    expect(finalSweep).toContain('color: var(--nova-text-primary) !important;');
+    expect(finalSweep).toContain('background: var(--nova-surface-raised) !important;');
+    expect(finalSweep).toContain('[data-testid="chat-composer-row"] > button:nth-of-type(2)');
+    expect(finalSweep).toContain('linear-gradient(135deg, var(--nova-accent-gradient-from');
+    expect(finalSweep).toContain('border-bottom-color: var(--nova-accent-color) !important;');
+    expect(finalSweep).not.toContain('#f4a135');
+  });
+
   it('uses compact theme-scoped search and low-elevation chat row styles', () => {
     const searchStart = indexCss.indexOf('.nova-chat-list-screen [data-testid="chats-search-bar-container"] > .group');
     const searchEnd = indexCss.indexOf('}', searchStart);
