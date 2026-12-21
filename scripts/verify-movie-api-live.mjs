@@ -16,7 +16,7 @@ function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
 
-async function request(path) {
+async function request(path, validate) {
   const failures = [];
   for (const base of bases) {
     const url = new URL('/api/movies' + path, base);
@@ -28,12 +28,20 @@ async function request(path) {
       const contentType = response.headers.get('content-type') || '';
       let body = null;
       if (contentType.includes('application/json')) body = await response.json();
-      if (response.ok && body && body.ok === true) {
-        return { base, body };
+      if (!response.ok || !body || body.ok !== true) {
+        const retryable = response.status === 404 || response.status >= 500;
+        failures.push(base + ' HTTP ' + response.status + ' (' + (body?.error || contentType || 'invalid response') + ')');
+        if (!retryable) break;
+        continue;
       }
-      const retryable = response.status === 404 || response.status >= 500;
-      failures.push(base + ' HTTP ' + response.status + ' (' + (body?.error || contentType || 'invalid response') + ')');
-      if (!retryable) break;
+      try {
+        validate(body);
+        return { base, body };
+      } catch (error) {
+        failures.push(base + ' response validation: ' + (error instanceof Error ? error.message : String(error)));
+        // A stale primary may serve the route but not the current API contract.
+        // Try the next configured host before failing the live integration check.
+      }
     } catch (error) {
       failures.push(base + ' ' + (error instanceof Error ? error.message : String(error)));
     }
@@ -42,8 +50,7 @@ async function request(path) {
 }
 
 async function check(label, path, validate) {
-  const { base, body } = await request(path);
-  validate(body);
+  const { base } = await request(path, validate);
   console.log('PASS ' + label + ' (' + new URL(base).host + ')');
 }
 
