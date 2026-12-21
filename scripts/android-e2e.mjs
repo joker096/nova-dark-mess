@@ -1293,10 +1293,14 @@ async function main() {
         await captureViewportScreen(targets.webSocketDebuggerUrl, `android-e2e-viewport-${width}.png`, `responsive chats viewport ${width}dp`, displayViewport.expectedCssWidth, 842);
       }
     } finally {
+      // Clear the last responsive CDP viewport override before restoring the
+      // emulator display. Leaving it active skews subsequent native touch
+      // coordinates and can make later navigation taps miss their targets.
+      await cdpCommand(targets.webSocketDebuggerUrl, 'Emulation.clearDeviceMetricsOverride').catch(() => undefined);
       restoreDisplayConfiguration(originalDisplay);
       await sleep(1000);
     }
-    log('responsive WebView geometry verified at 320/360/390/412dp; original Android display configuration restored');
+    log('responsive WebView geometry verified at 320/360/390/412dp; CDP and Android display configurations restored');
 
     // Exercise the actual mobile navigation controls, not just their geometry.
     // Repeated selection of Chats must be idempotent; Channels must navigate to
