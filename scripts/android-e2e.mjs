@@ -564,20 +564,21 @@ function startMovieApiCdpMock(wsUrl) {
       }
 
       const path = url.pathname;
-      if (url.hostname === 'image.tmdb.org' && request.method === 'GET') {
-        const isMatrix = path.endsWith('/matrix-poster.jpg');
-        const isFightClub = path.endsWith('/fight-club-poster.jpg');
-        if (isMatrix || isFightClub) {
-          const poster = isMatrix
-            ? posterResponse('THE MATRIX', 'REALITY IS A CHOICE', '#5b1732', '#b91c4b')
-            : posterResponse('FIGHT CLUB', 'FIRST RULE: NO SPOILERS', '#253247', '#a12b3d');
-          socket.send(JSON.stringify({
-            id: nextId++,
-            method: 'Fetch.fulfillRequest',
-            params: { requestId: paused.requestId, ...poster },
-          }));
-          return;
-        }
+      if (url.hostname === 'image.tmdb.org' && request.method === 'GET' && path.startsWith('/t/p/')) {
+        // Keep every TMDB CDN asset deterministic in E2E: posters, detail backdrops,
+        // and watch-provider logos all use image.tmdb.org, but have different paths.
+        const asset = path.toLowerCase();
+        const poster = asset.includes('matrix')
+          ? posterResponse('THE MATRIX', 'REALITY IS A CHOICE', '#5b1732', '#b91c4b')
+          : asset.includes('fight-club')
+            ? posterResponse('FIGHT CLUB', 'FIRST RULE: NO SPOILERS', '#253247', '#a12b3d')
+            : posterResponse('NETFLIX', 'WATCH PROVIDER', '#5b101b', '#e50914');
+        socket.send(JSON.stringify({
+          id: nextId++,
+          method: 'Fetch.fulfillRequest',
+          params: { requestId: paused.requestId, ...poster },
+        }));
+        return;
       }
       const region = url.searchParams.get('region');
       requests.push({
@@ -3968,9 +3969,12 @@ async function main() {
             .find((link) => link.href === 'https://www.themoviedb.org/movie/603/watch');
           const trailerLink = Array.from(document.querySelectorAll('a[href]'))
             .find((link) => link.href === 'https://www.youtube.com/watch?v=fixture123');
+          const detailImages = Array.from(document.querySelectorAll('[role="dialog"] img'));
+          const loadedDetailImages = detailImages.filter((image) => image.complete && image.naturalWidth > 0);
           return text.includes('A computer programmer discovers the nature of reality.') &&
             text.includes('Keanu Reeves') && text.includes('Lana Wachowski') &&
-            text.includes('Netflix') && Boolean(providerLink) && Boolean(trailerLink)
+            text.includes('Netflix') && Boolean(providerLink) && Boolean(trailerLink) &&
+            detailImages.length >= 2 && loadedDetailImages.length === detailImages.length
             ? {
                 title: text.includes('The Matrix'),
                 overview: true,
@@ -3979,6 +3983,7 @@ async function main() {
                 provider: providerLink.href,
                 trailer: trailerLink.href,
                 lampa: Array.from(document.querySelectorAll('a[href]')).some((link) => link.href === 'https://lampa.mx/'),
+                images: loadedDetailImages.map((image) => ({ alt: image.alt, width: image.naturalWidth, height: image.naturalHeight })),
               }
             : null;
         })()`,
