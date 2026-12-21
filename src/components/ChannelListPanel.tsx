@@ -210,7 +210,7 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
                 onClick={() => toggleSelected(channel.id)}
                 className={`flex w-full items-center gap-3 rounded-2xl border p-2.5 text-left transition active:scale-[0.99] ${
                   isSelected
-                    ? 'border-red-500/50 bg-red-500/10'
+                    ? 'border-[var(--nova-accent-color)]/50 bg-[var(--nova-accent-color)]/10'
                     : 'border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)] hover:border-[var(--nova-border-color)] hover:bg-[var(--nova-surface-high)]'
                 }`}
               >
@@ -230,7 +230,7 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
                 <span
                   className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-md border ${
                     isSelected
-                      ? 'border-red-400 bg-red-500 text-[var(--nova-on-accent)]'
+                      ? 'border-[var(--nova-accent-color)] bg-[var(--nova-accent-color)] text-[var(--text-on-accent)]'
                       : 'border-[var(--nova-border-color)] text-transparent'
                   }`}
                 >
