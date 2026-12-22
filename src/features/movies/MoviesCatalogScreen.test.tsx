@@ -93,6 +93,8 @@ describe('MoviesCatalogScreen', () => {
     await screen.findByTestId('movie-genre-filter');
     const genres = screen.getByTestId('movie-genre-filter');
 
+    expect(hero.className).toContain('var(--nova-text-primary)_4%');
+    expect(hero.className).not.toContain('var(--nova-accent-color)_10%');
     expect(searchPanel.compareDocumentPosition(hero) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(hero.compareDocumentPosition(genres) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
