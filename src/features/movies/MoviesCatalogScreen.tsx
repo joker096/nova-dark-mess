@@ -202,7 +202,7 @@ function MoviePosterCard({
       onClick={() => onOpen(movie)}
       className="group min-w-0 text-left focus-visible:outline-none"
     >
-      <div className="relative aspect-[2/3] overflow-hidden rounded-[10px] border border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)] shadow-[0_12px_30px_-22px_rgba(0,0,0,.75)] transition duration-200 group-hover:-translate-y-1 group-hover:border-[color-mix(in_srgb,var(--nova-accent-color)_45%,var(--nova-border-color))] group-hover:shadow-[0_18px_38px_-22px_rgba(0,0,0,.8)]">
+      <div data-theme-preserve="dark" className="relative aspect-[2/3] overflow-hidden rounded-[10px] border border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)] shadow-[0_12px_30px_-22px_rgba(0,0,0,.75)] transition duration-200 group-hover:-translate-y-1 group-hover:border-[color-mix(in_srgb,var(--nova-accent-color)_45%,var(--nova-border-color))] group-hover:shadow-[0_18px_38px_-22px_rgba(0,0,0,.8)]">
         <div className="absolute inset-0 flex items-center justify-center text-[var(--nova-text-muted)]">
           <Clapperboard className="h-8 w-8 opacity-40" aria-hidden="true" />
         </div>
