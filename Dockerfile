@@ -12,6 +12,7 @@ RUN npm ci --omit=dev --ignore-scripts
 
 COPY server.js ./
 COPY server/corsOrigins.js ./server/corsOrigins.js
+COPY server/movieCatalog.js ./server/movieCatalog.js
 COPY src/lib/anon ./src/lib/anon
 COPY public/.well-known/assetlinks.json ./public/.well-known/assetlinks.json
 
