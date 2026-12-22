@@ -83,12 +83,25 @@ async function verifyOnboardingTheme(wsUrl, theme) {
     const welcome = Array.from(wizard.querySelectorAll('[data-testid="onboarding-welcome"]')).find(isVisible);
     const title = welcome?.querySelector('h1') ?? wizard.querySelector('h1, h2, h3');
     const wizardComputed = getComputedStyle(wizard);
+    // Compare the wizard against the active document tokens rather than
+    // hard-coding one palette here. Stacked UI PRs can change the canonical
+    // colors independently; this E2E check owns token propagation, not palette
+    // selection (the design-token tests cover the palette itself).
+    const paintProbe = document.createElement('div');
+    paintProbe.style.backgroundColor = rootStyles.getPropertyValue('--nova-canvas').trim();
+    paintProbe.style.color = rootStyles.getPropertyValue('--nova-text-primary').trim();
+    document.body.appendChild(paintProbe);
+    const canvasPaint = getComputedStyle(paintProbe).backgroundColor;
+    const primaryTextPaint = getComputedStyle(paintProbe).color;
+    paintProbe.remove();
     return {
       theme: document.documentElement.dataset.theme,
       stored: localStorage.getItem('nova_app_theme'),
       canvas: rootStyles.getPropertyValue('--nova-canvas').trim().toLowerCase(),
       surface: rootStyles.getPropertyValue('--nova-surface').trim().toLowerCase(),
       text: rootStyles.getPropertyValue('--nova-text-primary').trim().toLowerCase(),
+      canvasPaint,
+      primaryTextPaint,
       wizardBackground: wizardStyles.backgroundColor,
       wizardText: wizardStyles.color,
       titleText: title ? getComputedStyle(title).color : null,
@@ -124,32 +137,20 @@ async function verifyOnboardingTheme(wsUrl, theme) {
     surface: normalizeThemeColor(state?.surface),
     text: normalizeThemeColor(state?.text),
   };
-  const expected = theme === 'light'
-    ? {
-        theme: 'light',
-        stored: 'light',
-        canvas: '#f3eee8',
-        surface: '#faf7f3',
-        text: '#171314',
-        wizardBackground: 'rgb(243, 238, 232)',
-        wizardText: 'rgb(23, 19, 20)',
-        titleText: 'rgb(23, 19, 20)',
-        preserve: null,
-      }
-    : {
-        theme: 'dark',
-        stored: 'dark',
-        canvas: '#090708',
-        surface: '#131012',
-        text: '#f5efea',
-        wizardBackground: 'rgb(9, 7, 8)',
-        wizardText: 'rgb(245, 239, 234)',
-        titleText: 'rgb(245, 239, 234)',
-        preserve: null,
-      };
+  const expected = {
+    theme,
+    stored: theme,
+    preserve: null,
+  };
   if (
     normalized?.error ||
-    Object.entries(expected).some(([key, value]) => normalized?.[key] !== value)
+    !normalized?.canvas ||
+    !normalized?.surface ||
+    !normalized?.text ||
+    Object.entries(expected).some(([key, value]) => normalized?.[key] !== value) ||
+    normalized?.wizardBackground !== normalized?.canvasPaint ||
+    normalized?.wizardText !== normalized?.primaryTextPaint ||
+    normalized?.titleText !== normalized?.primaryTextPaint
   ) {
     fail(`Android onboarding ${theme} theme did not apply its semantic surfaces/text: ${JSON.stringify(normalized)}`);
   }
