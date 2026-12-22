@@ -616,7 +616,7 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
             </form>
           </section>
 
-          <section data-testid="movie-featured-hero" className="relative isolate min-h-[190px] overflow-hidden rounded-[14px] border border-[var(--nova-border-color)] bg-[linear-gradient(120deg,color-mix(in_srgb,var(--nova-accent-color)_10%,var(--nova-surface)),var(--nova-surface)_62%,var(--nova-surface-raised))] shadow-[0_18px_48px_-34px_rgba(0,0,0,.8)] sm:min-h-[220px] sm:rounded-[14px]">
+          <section data-testid="movie-featured-hero" className="relative isolate min-h-[190px] overflow-hidden rounded-[14px] border border-[var(--nova-border-color)] bg-[linear-gradient(120deg,color-mix(in_srgb,var(--nova-text-primary)_4%,var(--nova-surface)),var(--nova-surface)_62%,var(--nova-surface-raised))] shadow-[0_18px_48px_-34px_rgba(0,0,0,.8)] sm:min-h-[220px] sm:rounded-[14px]">
             {heroBackdrop && (
               <img
                 src={heroBackdrop}
@@ -626,7 +626,7 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
               />
             )}
             <div className="absolute inset-0 bg-[linear-gradient(90deg,var(--nova-surface)_0%,color-mix(in_srgb,var(--nova-surface)_92%,transparent)_55%,transparent_100%)]" />
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_85%_0%,color-mix(in_srgb,var(--nova-accent-color)_14%,transparent),transparent_55%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_85%_0%,color-mix(in_srgb,var(--nova-text-primary)_5%,transparent),transparent_55%)]" />
             <div className="relative z-[1] flex min-h-[190px] max-w-3xl flex-col justify-center p-5 sm:min-h-[220px] sm:p-8">
               <span className="mb-3 inline-flex w-fit items-center gap-2 rounded-full border border-[color-mix(in_srgb,var(--nova-accent-color)_35%,transparent)] bg-[color-mix(in_srgb,var(--nova-accent-color)_12%,transparent)] px-3 py-1 text-[9px] font-bold tracking-[.18em] text-[var(--nova-accent-color)]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--nova-accent-color)] shadow-[0_0_10px_var(--nova-accent-color)]" />
