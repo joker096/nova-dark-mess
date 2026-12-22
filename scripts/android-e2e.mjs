@@ -58,15 +58,13 @@ async function verifyOnboardingTheme(wsUrl, theme) {
   const wizardSelector = `html[data-theme="${theme}"] body [data-testid="onboarding-wizard"].nova-onboarding-wizard`;
   const state = await cdpEvaluate(wsUrl, `(async () => {
     localStorage.setItem('nova_app_theme', ${JSON.stringify(theme)});
-    localStorage.setItem('nova_accent_color', '#881337');
+    localStorage.setItem('nova_accent_color', '#8F142D');
     document.documentElement.dataset.theme = ${JSON.stringify(theme)};
+    document.documentElement.dataset.preset = 'crimson';
     document.documentElement.style.colorScheme = ${JSON.stringify(theme)};
-    document.documentElement.style.setProperty(
-      '--nova-accent-color',
-      ${JSON.stringify(theme === 'light' ? '#9f1239' : '#881337')},
-    );
+    document.documentElement.style.removeProperty('--nova-accent-color');
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', ${JSON.stringify(theme === 'light' ? '#fafaf9' : '#0c0a09')});
+    if (meta) meta.setAttribute('content', ${JSON.stringify(theme === 'light' ? '#F3ECE4' : '#100D0B')});
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     const wizardInstances = Array.from(document.querySelectorAll('[data-testid="onboarding-wizard"]'));
     const isVisible = (element) => {
@@ -85,7 +83,9 @@ async function verifyOnboardingTheme(wsUrl, theme) {
     const wizardComputed = getComputedStyle(wizard);
     return {
       theme: document.documentElement.dataset.theme,
+      preset: document.documentElement.dataset.preset,
       stored: localStorage.getItem('nova_app_theme'),
+      metaThemeColor: document.querySelector('meta[name="theme-color"]')?.content ?? null,
       canvas: rootStyles.getPropertyValue('--nova-canvas').trim().toLowerCase(),
       surface: rootStyles.getPropertyValue('--nova-surface').trim().toLowerCase(),
       text: rootStyles.getPropertyValue('--nova-text-primary').trim().toLowerCase(),
@@ -127,24 +127,28 @@ async function verifyOnboardingTheme(wsUrl, theme) {
   const expected = theme === 'light'
     ? {
         theme: 'light',
+        preset: 'crimson',
         stored: 'light',
-        canvas: '#fafaf9',
-        surface: '#ffffff',
-        text: '#1c1917',
-        wizardBackground: 'rgb(250, 250, 249)',
-        wizardText: 'rgb(28, 25, 23)',
-        titleText: 'rgb(28, 25, 23)',
+        metaThemeColor: '#F3ECE4',
+        canvas: '#f3ece4',
+        surface: '#fbf7f1',
+        text: '#241b18',
+        wizardBackground: 'rgb(243, 236, 228)',
+        wizardText: 'rgb(36, 27, 24)',
+        titleText: 'rgb(36, 27, 24)',
         preserve: null,
       }
     : {
         theme: 'dark',
+        preset: 'crimson',
         stored: 'dark',
-        canvas: '#0c0a09',
-        surface: '#1c1917',
-        text: '#f5f5f4',
-        wizardBackground: 'rgb(12, 10, 9)',
-        wizardText: 'rgb(245, 245, 244)',
-        titleText: 'rgb(245, 245, 244)',
+        metaThemeColor: '#100D0B',
+        canvas: '#100d0b',
+        surface: '#1b1714',
+        text: '#f3ece4',
+        wizardBackground: 'rgb(16, 13, 11)',
+        wizardText: 'rgb(243, 236, 228)',
+        titleText: 'rgb(243, 236, 228)',
         preserve: null,
       };
   if (
@@ -548,6 +552,175 @@ async function captureViewportScreen(wsUrl, filename, description, width, height
   log(`captured ${description} at ${viewport.width}x${viewport.height} CSS px from ${captured.source} (${captured.png.length} bytes)`);
 }
 
+async function captureMovieCatalogVisualMatrix(wsUrl) {
+  const originalDisplay = readDisplayConfiguration();
+  const original = await cdpEvaluate(wsUrl, `({
+    width: window.innerWidth,
+    height: window.innerHeight,
+    theme: document.documentElement.dataset.theme || 'dark'
+  })`);
+  const widths = [320, 360, 390, 412];
+  const themes = ['dark', 'light'];
+  const results = [];
+
+  try {
+    for (const theme of themes) {
+      await cdpEvaluate(wsUrl, `(() => {
+        localStorage.setItem('nova_app_theme', ${JSON.stringify(theme)});
+        localStorage.setItem('nova_accent_color', '#8F142D');
+        document.documentElement.dataset.theme = ${JSON.stringify(theme)};
+        document.documentElement.dataset.preset = 'crimson';
+        document.documentElement.style.colorScheme = ${JSON.stringify(theme)};
+        document.documentElement.style.removeProperty('--nova-accent-color');
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', ${JSON.stringify(theme === 'light' ? '#F3ECE4' : '#100D0B')});
+        return true;
+      })()`);
+      await sleep(500);
+
+      for (const width of widths) {
+        const display = setDisplayViewport(width, 842, originalDisplay.density);
+        await cdpCommand(wsUrl, 'Emulation.clearDeviceMetricsOverride').catch(() => undefined);
+        await sleep(1200);
+        await cdpEvaluate(wsUrl, `(() => {
+          const isVisible = (node) => {
+            if (!(node instanceof HTMLElement)) return false;
+            for (let parent = node; parent; parent = parent.parentElement) {
+              const style = getComputedStyle(parent);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = node.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const root = Array.from(document.querySelectorAll('.movie-catalog')).find(isVisible);
+          root?.querySelector('main')?.scrollTo({ top: 0, behavior: 'instant' });
+          return true;
+        })()`);
+        await waitFor(
+          () => cdpEvaluate(wsUrl, `(() => {
+            const root = [...document.querySelectorAll('.movie-catalog')].find((node) =>
+              node instanceof HTMLElement && node.getBoundingClientRect().width > 0 && getComputedStyle(node).display !== 'none'
+            );
+            const image = root?.querySelector('[data-testid="movie-featured-poster"]');
+            return image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0;
+          })()`),
+          `featured TMDB poster to load at ${width}dp / ${theme}`,
+          15000,
+          250,
+        );
+        const state = await cdpEvaluate(wsUrl, `(() => {
+          const isVisible = (node) => {
+            if (!(node instanceof HTMLElement)) return false;
+            for (let parent = node; parent; parent = parent.parentElement) {
+              const style = getComputedStyle(parent);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = node.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const root = Array.from(document.querySelectorAll('.movie-catalog')).find(isVisible);
+          const search = root && Array.from(root.querySelectorAll('input[type="search"], input[placeholder]')).find(isVisible);
+          const grid = root?.querySelector('[data-testid="movie-grid"]') ||
+            root?.querySelector('.movie-grid, [class*="movie-grid"], [class*="grid"]');
+          const cards = grid ? Array.from(grid.children).filter(isVisible) : [];
+          const recentRail = root?.querySelector('[data-testid="movie-recent-rail"]');
+          const recentRailCards = recentRail ? Array.from(recentRail.querySelectorAll('[data-testid^="movie-recent-card-"]')) : [];
+          const auditNow = Date.now();
+          const popularGridReleaseDateSample = cards.slice(0, 12).map((card) => ({
+            id: card.getAttribute('data-testid') || '',
+            date: card.getAttribute('data-release-date') || '',
+          }));
+          const recentRailReleaseDateSample = recentRailCards.map((card) => ({
+            id: card.getAttribute('data-testid') || '',
+            date: card.getAttribute('data-release-date') || '',
+          }));
+          const recentReleaseCutoff = auditNow - 548 * 24 * 60 * 60 * 1000;
+          const recentRailReleaseDateChecks = recentRailReleaseDateSample.map(({ date }) => {
+            const parts = date.split('-').map((part) => Number(part));
+            const timestamp = parts.length === 3 && parts.every(Number.isInteger)
+              ? Date.UTC(parts[0], parts[1] - 1, parts[2])
+              : Number.NaN;
+            const normalized = Number.isFinite(timestamp) ? new Date(timestamp).toISOString().slice(0, 10) : '';
+            const valid = normalized === date && timestamp <= auditNow && timestamp >= recentReleaseCutoff;
+            return { date, normalized, timestamp, valid };
+          });
+          const recentRailReleaseDatesValid = recentRailReleaseDateChecks.length > 0 &&
+            recentRailReleaseDateChecks.every(({ valid }) => valid);
+          const rootRect = root?.getBoundingClientRect();
+          const hero = root?.querySelector('[data-testid="movie-featured-hero"]');
+          const heroRect = hero?.getBoundingClientRect();
+          const gridStyle = grid ? getComputedStyle(grid) : null;
+          const searchRect = search?.getBoundingClientRect();
+          const featuredPoster = root?.querySelector('[data-testid="movie-featured-poster"]');
+          const featuredTitle = root?.querySelector('[data-testid="movie-featured-title"]');
+          const featuredDetails = root?.querySelector('[data-testid="movie-featured-details"]');
+          const posterRect = featuredPoster?.getBoundingClientRect();
+          const titleRect = featuredTitle?.getBoundingClientRect();
+          const detailsRect = featuredDetails?.getBoundingClientRect();
+          const heroGlow = hero?.querySelector('[data-testid="movie-featured-hero-glow"]');
+          const heroNeutralSurface = Boolean(hero && hero.className.includes('var(--nova-text-primary)_4%') && !hero.className.includes('var(--nova-accent-color)_10%') && heroGlow?.className.includes('var(--nova-text-primary)_5%') && !heroGlow.className.includes('var(--nova-accent-color)'));
+          const overlaps = (a, b) => Boolean(a && b && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top);
+          return {
+            width: document.documentElement.clientWidth,
+            innerWidth: window.innerWidth,
+            rootWidth: rootRect?.width ?? 0,
+            rootScrollWidth: root?.scrollWidth ?? 0,
+            searchRight: searchRect?.right ?? 0,
+            searchPlaceholder: search?.getAttribute('placeholder') || '',
+            columns: gridStyle ? gridStyle.gridTemplateColumns.split(' ').length : 0,
+            cards: cards.length,
+            auditTimestamp: new Date().toISOString(),
+            recentRailVisible: Boolean(recentRail && isVisible(recentRail)),
+            recentRailCards: recentRailCards.length,
+            recentRailReleaseDatesValid,
+            recentRailReleaseDateSample,
+            recentRailReleaseDateChecks,
+            recentReleaseCutoff: new Date(recentReleaseCutoff).toISOString(),
+            popularGridReleaseDateSample,
+            featuredPosterVisible: Boolean(featuredPoster && isVisible(featuredPoster)),
+            featuredPosterLoaded: Boolean(featuredPoster instanceof HTMLImageElement && featuredPoster.complete && featuredPoster.naturalWidth > 0),
+            featuredPosterWidth: posterRect?.width ?? 0,
+            featuredPosterInsideHero: Boolean(posterRect && heroRect && posterRect.left >= heroRect.left && posterRect.right <= heroRect.right),
+            featuredTitleVisible: Boolean(featuredTitle && isVisible(featuredTitle)),
+            featuredDetailsVisible: Boolean(featuredDetails && isVisible(featuredDetails)),
+            heroNeutralSurface,
+            featuredTitlePosterOverlap: overlaps(titleRect, posterRect),
+            featuredDetailsPosterOverlap: overlaps(detailsRect, posterRect),
+            theme: document.documentElement.dataset.theme,
+          };
+        })()`);
+        if (state.width !== display.expectedCssWidth || state.innerWidth !== display.expectedCssWidth ||
+            state.rootWidth <= 0 || state.rootScrollWidth > display.expectedCssWidth + 1 ||
+            state.searchRight > display.expectedCssWidth + 1 || state.cards === 0 || state.columns !== 2 ||
+            !state.featuredPosterVisible || !state.featuredPosterLoaded || state.featuredPosterWidth <= 0 ||
+            !state.featuredPosterInsideHero || !state.featuredTitleVisible || !state.featuredDetailsVisible ||
+            !state.heroNeutralSurface || state.featuredTitlePosterOverlap || state.featuredDetailsPosterOverlap ||
+            (state.recentRailVisible && !state.recentRailReleaseDatesValid) ||
+            state.searchPlaceholder !== 'Movie or actor') {
+          fail(`Movie Catalog visual layout failed at ${width}dp / ${theme}: expected CSS width ${display.expectedCssWidth}; ${JSON.stringify(state)}`);
+        }
+        const filename = `android-e2e-movie-catalog-${theme}-${width}.png`;
+        const captured = await capturePng(wsUrl, `Movie Catalog ${theme} ${width}dp`);
+        assertPng(captured.png, `Movie Catalog ${theme} ${width}dp`);
+        writeFileSync(screenshotPath(filename), captured.png);
+        results.push({ ...state, filename });
+        log(`captured Movie Catalog ${theme} ${width}dp visual audit: ${JSON.stringify(state)}`);
+      }
+    }
+  } finally {
+    await cdpCommand(wsUrl, 'Emulation.clearDeviceMetricsOverride').catch(() => undefined);
+    restoreDisplayConfiguration(originalDisplay);
+    await sleep(1000);
+    await cdpEvaluate(wsUrl, `(() => {
+      localStorage.setItem('nova_app_theme', ${JSON.stringify(original.theme)});
+      document.documentElement.dataset.theme = ${JSON.stringify(original.theme)};
+      document.documentElement.style.colorScheme = ${JSON.stringify(original.theme)};
+      return true;
+    })()`);
+  }
+  return results;
+}
+
 async function main() {
   if (!/^\d{4}$/.test(E2E_PIN) || E2E_PIN === '0000') {
     fail('ANDROID_E2E_PIN must be a non-zero four-digit test PIN');
@@ -892,8 +1065,8 @@ async function main() {
     })()`);
     if (
       !lightNicknameInput ||
-      lightNicknameInput.text !== 'rgb(28, 25, 23)' ||
-      lightNicknameInput.background !== 'rgb(245, 245, 244)'
+      lightNicknameInput.text !== 'rgb(36, 27, 24)' ||
+      lightNicknameInput.background !== 'rgb(234, 225, 215)'
     ) {
       fail(`Android Light nickname field did not switch to canonical warm ivory surfaces: ${JSON.stringify({ theme: lightNicknameState, input: lightNicknameInput })}`);
     }
@@ -1312,6 +1485,151 @@ async function main() {
       `document.querySelector('[data-testid="primary-nav-chats"]')?.getAttribute('aria-current') === 'page'`,
     );
     if (!chatsTabActive) fail('repeated Chats tab activation did not preserve the active state');
+
+    // Exercise the real Movie Catalog destination in primary navigation. The
+    // bot-install flow below is a separate legacy feature and does not cover
+    // the standalone TMDB catalogue screen.
+    await clickTestId('primary-nav-movies');
+    await waitForTestId('movie-search-form', 'TMDB Movie Catalog search form', 20000);
+    const activeMovieCatalogState = await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const isVisible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const surface = [...document.querySelectorAll('.movie-catalog')].find(isVisible);
+          if (!surface) return null;
+          const hasVisible = (selector) => [...surface.querySelectorAll(selector)].some(isVisible);
+          const alert = [...surface.querySelectorAll('[role="alert"]')].find(isVisible);
+          return {
+            search: hasVisible('[data-testid="movie-search-form"]'),
+            region: hasVisible('[data-testid="movie-region-select"]'),
+            card: hasVisible('[data-testid^="movie-card-"]'),
+            empty: hasVisible('[data-testid="movie-grid-empty"]'),
+            apiError: Boolean(alert),
+            apiErrorText: alert?.textContent?.trim().slice(0, 240) || '',
+            loading: hasVisible('.animate-pulse'),
+          };
+        })()`,
+      ).then((state) => state && (state.card || state.empty || state.apiError) ? state : null),
+      'active TMDB Movie Catalog results, empty state, or API error state',
+      30000,
+    );
+    if (!activeMovieCatalogState.card) {
+      fail(`active TMDB Movie Catalog did not render poster cards: ${JSON.stringify(activeMovieCatalogState)}`);
+    }
+    // Force the first result row into the real viewport so loading="lazy"
+    // images are requested before we capture the catalogue. Without this,
+    // the test can pass with 20 poster elements that have never loaded.
+    const posterViewport = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const isVisible = (element) => {
+          if (!(element instanceof HTMLElement)) return false;
+          for (let node = element; node; node = node.parentElement) {
+            const style = getComputedStyle(node);
+            if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+          }
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        };
+        // Responsive app shells can keep an inactive catalogue tree mounted.
+        // Never select its first (hidden) card: lazy images there will remain
+        // pending forever even while the visible catalogue is on screen.
+        const surface = [...document.querySelectorAll('.movie-catalog')].find(isVisible);
+        const firstCard = surface && [...surface.querySelectorAll('[data-testid^="movie-card-"]')].find(isVisible);
+        if (!firstCard) return null;
+        firstCard.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+        const rect = firstCard.getBoundingClientRect();
+        return { x: Math.round(rect.left), y: Math.round(rect.top), width: Math.round(rect.width), height: Math.round(rect.height) };
+      })()`,
+    );
+    if (!posterViewport) fail('could not locate a visible TMDB poster card in the active catalogue surface');
+    log(`scrolled the active TMDB catalogue card into view: ${JSON.stringify(posterViewport)}`);
+    await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))`,
+    );
+    const posterSettleDeadline = Date.now() + 12000;
+    let visiblePosterRequestsSettled = false;
+    while (Date.now() < posterSettleDeadline) {
+      visiblePosterRequestsSettled = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const visibleCards = [...document.querySelectorAll('[data-testid^="movie-card-"]')]
+            .filter((card) => {
+              const rect = card.getBoundingClientRect();
+              return rect.width > 0 && rect.height > 0 &&
+                rect.top < window.innerHeight && rect.bottom > 0;
+            })
+            .slice(0, 6);
+          if (!visibleCards.length) return true;
+          const images = visibleCards.map((card) => card.querySelector('img')).filter(Boolean);
+          return !images.length || images.every((image) => image.complete);
+        })()`,
+      );
+      if (visiblePosterRequestsSettled) break;
+      await sleep(500);
+    }
+    const movieCatalogSurface = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const cards = [...document.querySelectorAll('[data-testid^="movie-card-"]')];
+        const images = cards.map((card) => card.querySelector('img')).filter(Boolean);
+        const visibleImages = images.filter((image) => {
+          const rect = image.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0 &&
+            rect.top < window.innerHeight && rect.bottom > 0;
+        });
+        return {
+          search: Boolean(document.querySelector('[data-testid="movie-search-form"]')),
+          region: Boolean(document.querySelector('[data-testid="movie-region-select"]')),
+          grid: Boolean(document.querySelector('[data-testid="movie-grid"]')),
+          cards: cards.length,
+          posterImages: images.length,
+          postersLoaded: images.filter((image) => image.complete && image.naturalWidth > 0).length,
+          postersFailed: images.filter((image) => image.complete && image.naturalWidth === 0).length,
+          postersPending: images.filter((image) => !image.complete).length,
+          postersMissing: cards.length - images.length,
+          visiblePosterImages: visibleImages.length,
+          visiblePostersLoaded: visibleImages.filter((image) => image.complete && image.naturalWidth > 0).length,
+          visiblePostersFailed: visibleImages.filter((image) => image.complete && image.naturalWidth === 0).length,
+          visiblePostersPending: visibleImages.filter((image) => !image.complete).length,
+          visiblePosterRequestsSettled: ${visiblePosterRequestsSettled},
+          empty: Boolean(document.querySelector('[data-testid="movie-grid-empty"]')),
+          apiError: Boolean(document.querySelector('.movie-catalog [role="alert"]'))
+        };
+      })()`,
+    );
+    if (!movieCatalogSurface.search || !movieCatalogSurface.region) {
+      fail(`TMDB Movie Catalog did not render its primary controls: ${JSON.stringify(movieCatalogSurface)}`);
+    }
+    if (!movieCatalogSurface.grid && !movieCatalogSurface.empty && !movieCatalogSurface.apiError) {
+      fail(`TMDB Movie Catalog did not reach a stable results state: ${JSON.stringify(movieCatalogSurface)}`);
+    }
+    if (movieCatalogSurface.cards > 0 && movieCatalogSurface.posterImages > 0 &&
+        movieCatalogSurface.postersLoaded === 0) {
+      fail(`TMDB Movie Catalog rendered cards but no poster image loaded after scrolling into view: ${JSON.stringify(movieCatalogSurface)}`);
+    }
+    log(`TMDB Movie Catalog Android poster diagnostics: ${JSON.stringify(movieCatalogSurface)}`);
+    const movieCatalogVisualMatrix = await captureMovieCatalogVisualMatrix(targets.webSocketDebuggerUrl);
+    log(`TMDB Movie Catalog responsive visual matrix passed: ${JSON.stringify(movieCatalogVisualMatrix)}`);
+    await captureScreen(
+      targets.webSocketDebuggerUrl,
+      'android-e2e-movie-catalog-screen.png',
+      `Standalone TMDB Movie Catalog · ${movieCatalogSurface.cards} cards · ${movieCatalogSurface.postersLoaded} loaded · ${movieCatalogSurface.postersFailed} failed · ${movieCatalogSurface.postersPending} pending · ${movieCatalogSurface.postersMissing} missing · visible ${movieCatalogSurface.visiblePostersLoaded}/${movieCatalogSurface.visiblePosterImages} loaded`,
+      2500,
+    );
+    await clickTestId('movie-catalog-back-button');
+    await waitForVisibleTestId('chats-screen', 'Chats screen after leaving TMDB Movie Catalog', 20000);
+
     await clickTestId('primary-nav-channels');
     await waitFor(
       () => cdpEvaluate(
@@ -1613,11 +1931,11 @@ async function main() {
     const expectedLightTheme = {
       theme: 'light',
       stored: 'light',
-      canvas: '#fafaf9',
-      surface: '#ffffff',
-      text: '#1c1917',
-      action: '#881337',
-      onAction: '#ffffff',
+      canvas: '#f3ece4',
+      surface: '#fbf7f1',
+      text: '#241b18',
+      action: '#8f142d',
+      onAction: '#fff9f5',
     };
     if (
       normalizedLightThemeState?.error ||
@@ -1651,11 +1969,11 @@ async function main() {
     const expectedDarkTheme = {
       theme: 'dark',
       stored: 'dark',
-      canvas: '#0c0a09',
-      surface: '#1c1917',
-      text: '#f5f5f4',
-      action: '#881337',
-      onAction: '#ffffff',
+      canvas: '#100d0b',
+      surface: '#1b1714',
+      text: '#f3ece4',
+      action: '#8f142d',
+      onAction: '#fff9f5',
     };
     if (
       normalizedDarkThemeState?.error ||
@@ -2536,11 +2854,11 @@ async function main() {
     );
     if (
       !chatPalette ||
-      chatPalette.headerName !== 'rgb(245, 245, 244)' ||
-      !chatPalette.headerBackground.startsWith('rgba(28, 25, 23, 0.92)') ||
-      chatPalette.composerBackground !== 'rgb(41, 37, 36)' ||
-      !chatPalette.attachBackground.includes('rgb(255, 82, 82)') ||
-      !chatPalette.attachBackground.includes('rgb(76, 5, 25)') ||
+      chatPalette.headerName !== 'rgb(243, 236, 228)' ||
+      chatPalette.headerBackground !== 'rgb(27, 23, 20)' ||
+      chatPalette.composerBackground !== 'rgb(39, 33, 30)' ||
+      !chatPalette.attachBackground.includes('rgb(158, 26, 56)') ||
+      !chatPalette.attachBackground.includes('rgb(95, 16, 33)') ||
       chatPalette.attachBackground.includes('244, 161, 53')
     ) {
       fail(`P2P chat still contains legacy amber/graphite controls instead of Obsidian-Crimson: ${JSON.stringify(chatPalette)}`);
@@ -2607,16 +2925,23 @@ async function main() {
     const composerStatusBarOffset = Number(composerStatusBarFrame[1]);
     const composerTapY = Math.round(nativeComposerTarget.y * composerScale) + composerStatusBarOffset;
     log(`native composer tap mapping: ${JSON.stringify({ target: nativeComposerTarget, densityScale: composerScale, statusBarOffset: composerStatusBarOffset, tapX: composerTapX, tapY: composerTapY, display: originalDisplay })}`);
-    adb(['shell', 'input', 'tap', String(composerTapX), String(composerTapY)]);
-    await waitFor(
-      () => cdpEvaluate(
-        targets.webSocketDebuggerUrl,
-        "(() => { const screen = Array.from(document.querySelectorAll('[data-testid=chat-screen]')).find((element) => { const rect = element.getBoundingClientRect(); return rect.width > 0 && rect.height > 0; }); const input = screen?.querySelector('[data-testid=chat-message-input]'); return input instanceof HTMLTextAreaElement && document.activeElement === input; })()",
-      ),
-      'native Android touch to focus the visible composer',
-      5000,
-      200,
-    );
+    const composerFocusedExpression = "(() => { const screen = Array.from(document.querySelectorAll('[data-testid=chat-screen]')).find((element) => { const rect = element.getBoundingClientRect(); return rect.width > 0 && rect.height > 0; }); const input = screen?.querySelector('[data-testid=chat-message-input]'); return input instanceof HTMLTextAreaElement && document.activeElement === input; })()";
+    let composerFocused = false;
+    for (let attempt = 1; attempt <= 3 && !composerFocused; attempt += 1) {
+      adb(['shell', 'input', 'tap', String(composerTapX), String(composerTapY)]);
+      try {
+        composerFocused = Boolean(await waitFor(
+          () => cdpEvaluate(targets.webSocketDebuggerUrl, composerFocusedExpression),
+          `native Android touch to focus the visible composer (attempt ${attempt}/3)`,
+          1800,
+          200,
+        ));
+      } catch (error) {
+        if (attempt === 3) throw error;
+        log(`native composer tap did not focus the input on attempt ${attempt}; retrying the same verified visible target`);
+      }
+    }
+    if (!composerFocused) fail('Native Android touch did not focus the visible composer after 3 attempts');
     await waitFor(
       () => /mInputShown=true|mIsInputViewShown=true/.test(adbQuiet(['shell', 'dumpsys', 'input_method'])),
       'native Android IME to open for the composer',
@@ -3194,7 +3519,7 @@ async function main() {
           });
           if (!screen) return null;
           const style = getComputedStyle(screen);
-          return style.backgroundColor === 'rgb(11, 12, 16)' ? {
+          return style.backgroundColor === 'rgb(16, 13, 11)' ? {
             background: style.backgroundColor,
             width: Math.round(screen.getBoundingClientRect().width),
             height: Math.round(screen.getBoundingClientRect().height),

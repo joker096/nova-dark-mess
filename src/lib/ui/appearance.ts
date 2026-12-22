@@ -49,7 +49,7 @@ export function saveFabSide(side: FabSide): void {
  * JavaScript only selects the preset so inline styles cannot override it.
  */
 export const ACCENT_COLORS: Record<'default' | 'sapphire' | 'amethyst' | 'emerald', string> = {
-  default: '#f4a135',
+  default: '#8F142D',
   sapphire: '#2C5EA8',
   amethyst: '#7A4BB8',
   emerald: '#1E825E',
@@ -62,28 +62,28 @@ const ACCENT_PRESET_BY_COLOR: Record<string, keyof typeof ACCENT_COLORS> = {
   '#93162b': 'default',
   '#ad1d35': 'default',
   '#881337': 'default',
+  '#8f142d': 'default',
   '#9f1239': 'default',
   '#b61b45': 'default',
+  '#a51b3b': 'default',
   '#2c5ea8': 'sapphire',
   '#234f91': 'sapphire',
   '#286f98': 'sapphire',
   '#205b7d': 'sapphire',
   '#7a4bb8': 'amethyst',
   '#683ca3': 'amethyst',
-  '#b7794b': 'amethyst',
-  '#925c35': 'amethyst',
-  '#b77a4b': 'amethyst',
+  '#b7794b': 'default',
+  '#925c35': 'default',
+  '#b77a4b': 'default',
   '#1e825e': 'emerald',
   '#176e4e': 'emerald',
   '#4f9472': 'emerald',
   '#367252': 'emerald',
 };
 
-// Migrate retired blue, teal and pink defaults to Mess&Anger's obsidian-crimson identity.
-// Named Sapphire, Amethyst and Emerald presets remain available; legacy orange maps to warm Amethyst.
+// Migrate historical default accents to Obsidian-Crimson. Exact named presets remain opt-in.
 const LEGACY_ACCENT_COLORS: Record<string, string> = {
   '#318bb9': ACCENT_COLORS.default,
-  '#205b7d': ACCENT_COLORS.sapphire,
   '#287da8': ACCENT_COLORS.default,
   '#3d9ccf': ACCENT_COLORS.default,
   '#326c70': ACCENT_COLORS.default,
@@ -92,23 +92,25 @@ const LEGACY_ACCENT_COLORS: Record<string, string> = {
   '#a52e50': ACCENT_COLORS.default,
   '#db2777': ACCENT_COLORS.default,
   '#c81e45': ACCENT_COLORS.default,
-  '#d98246': ACCENT_COLORS.amethyst,
-  '#a85c2c': ACCENT_COLORS.amethyst,
-  '#c66b34': ACCENT_COLORS.amethyst,
-  '#ff4e18': ACCENT_COLORS.amethyst,
-  '#ff3b00': ACCENT_COLORS.amethyst,
-  '#ff521a': ACCENT_COLORS.amethyst,
-  '#e64a16': ACCENT_COLORS.amethyst,
-  '#668da0': ACCENT_COLORS.sapphire,
-  '#b77a4b': ACCENT_COLORS.amethyst,
-  '#54836d': ACCENT_COLORS.emerald,
+  '#d98246': ACCENT_COLORS.default,
+  '#a85c2c': ACCENT_COLORS.default,
+  '#c66b34': ACCENT_COLORS.default,
+  '#ff4e18': ACCENT_COLORS.default,
+  '#ff3b00': ACCENT_COLORS.default,
+  '#ff521a': ACCENT_COLORS.default,
+  '#e64a16': ACCENT_COLORS.default,
+  '#f4a135': ACCENT_COLORS.default,
+  '#f15223': ACCENT_COLORS.default,
   '#f472b6': ACCENT_COLORS.default,
+  '#b77a4b': ACCENT_COLORS.default,
+  '#b7794b': ACCENT_COLORS.default,
   '#881337': ACCENT_COLORS.default,
   '#9f1239': ACCENT_COLORS.default,
   '#b61b45': ACCENT_COLORS.default,
+  '#668da0': ACCENT_COLORS.sapphire,
   '#286f98': ACCENT_COLORS.sapphire,
-  '#b7794b': ACCENT_COLORS.amethyst,
-  '#4f9472': ACCENT_COLORS.emerald,
+  '#205b7d': ACCENT_COLORS.sapphire,
+  '#54836d': ACCENT_COLORS.emerald,
 };
 
 let selectedTheme: AppTheme = 'dark';
@@ -216,7 +218,7 @@ export function applyAppTheme(theme: AppTheme): void {
   root.setAttribute('data-theme', effectiveTheme);
   root.style.colorScheme = effectiveTheme;
   const themeColorMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-  themeColorMeta?.setAttribute('content', effectiveTheme === 'light' ? '#fafafa' : '#3f3f3f');
+  themeColorMeta?.setAttribute('content', effectiveTheme === 'light' ? '#F3ECE4' : '#100D0B');
   body.className =
     'antialiased selection:bg-[var(--nova-accent-color)]/30 selection:text-[var(--fixed-white-100)]';
   body.style.backgroundColor = 'var(--nova-canvas)';

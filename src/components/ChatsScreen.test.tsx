@@ -4,6 +4,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, act, waitFor } from '@testing-library/react';
 import { getImportedContacts, resetImportedContactsStore } from '../lib/contacts/importedContactsStore';
 import { ChatsScreen } from './ChatsScreen';
+import { PrimaryNavigation } from './ChatsMobileNavigation';
 
 vi.mock('../context/LanguageContext', () => ({
   useLanguage: () => ({
@@ -42,6 +43,43 @@ const renderChats = (extra: Record<string, unknown> = {}) =>
       {...extra}
     />,
   );
+
+describe('PrimaryNavigation - unread counters', () => {
+  const TestIcon = () => <svg aria-hidden="true" />;
+
+  it('does not render zero values in the bottom navigation', () => {
+    render(
+      <PrimaryNavigation
+        items={[
+          { key: 'chats', label: 'Chats', icon: TestIcon, active: true, badge: 0 },
+          { key: 'channels', label: 'Channels', icon: TestIcon, active: false, badge: 0 },
+          { key: 'movies', label: 'Movies', icon: TestIcon, active: false },
+          { key: 'profile', label: 'Profile', icon: TestIcon, active: false },
+        ]}
+      />,
+    );
+
+    expect(screen.getByTestId('primary-nav-chats').textContent?.trim()).toBe('Chats');
+    expect(screen.getByTestId('primary-nav-channels').textContent?.trim()).toBe('Channels');
+    expect(screen.queryByText('0')).toBeNull();
+  });
+
+  it('shows actual unread counts and caps large counts at 99+', () => {
+    render(
+      <PrimaryNavigation
+        items={[
+          { key: 'chats', label: 'Chats', icon: TestIcon, active: true, badge: 3 },
+          { key: 'channels', label: 'Channels', icon: TestIcon, active: false, badge: 120 },
+          { key: 'movies', label: 'Movies', icon: TestIcon, active: false },
+          { key: 'profile', label: 'Profile', icon: TestIcon, active: false },
+        ]}
+      />,
+    );
+
+    expect(screen.getByTestId('primary-nav-chats').textContent).toContain('3');
+    expect(screen.getByTestId('primary-nav-channels').textContent).toContain('99+');
+  });
+});
 
 describe('ChatsScreen - VCF contact import', () => {
   it('imports same-name contacts with different phone numbers as distinct list entries', async () => {
