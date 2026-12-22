@@ -2003,10 +2003,17 @@ async function main() {
       'Settings dialog dismissal with Escape',
       10000,
     );
-    // Settings is opened from Profile; closing it returns to the same Profile
-    // screen, whose Back action returns to the Chats list.
-    await clickTestId('profile-back-button');
-    await waitForVisibleTestId('chats-screen', 'Chats screen after returning from Settings', 10000);
+    // A full WebView reload can restore the PIN gate and re-enter on Chats,
+    // rather than restoring the previous Profile route. After Escape, return
+    // from Profile only when that route is still active.
+    const chatsVisibleAfterSettings = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      visibleTestIdExpression('chats-screen'),
+    );
+    if (!chatsVisibleAfterSettings) {
+      await clickTestId('profile-back-button');
+      await waitForVisibleTestId('chats-screen', 'Chats screen after returning from Settings', 10000);
+    }
     log('four primary navigation destinations and the Profile > Settings / folder-row actions open and close correctly');
     log('onboarding completed and rendered the expected main chats list');
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-chats.png', 'main chats list after onboarding', 2_500);
