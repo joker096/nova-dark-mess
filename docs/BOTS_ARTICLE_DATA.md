@@ -106,8 +106,8 @@ A fully-featured **L1 local bot** demonstrating the platform's capabilities. Fre
 ### Features Implemented
 
 #### Core Catalog
-- **15 curated movies** (public domain + YouTube Movies Free + Archive.org)
-- **Legal sources only**: YouTube Movies (Free), Internet Archive, Tubi, Pluto TV, Crackle, Plex Free
+- **15 curated movies** (TMDB catalogue with verified external viewing options)
+- **Viewing destinations**: Lampa.mx external catalogue and available official services surfaced by TMDB (where supported)
 - **URL safety validation** — all links checked against allowlisted domains
 - **Public domain classics**: Metropolis, Nosferatu, Chaplin/Keaton films, etc.
 
