@@ -90,6 +90,7 @@ describe('MoviesCatalogScreen', () => {
     await screen.findByTestId('movie-card-603');
     const searchPanel = screen.getByTestId('movie-search-panel');
     const hero = screen.getByTestId('movie-featured-hero');
+    await screen.findByTestId('movie-genre-filter');
     const genres = screen.getByTestId('movie-genre-filter');
 
     expect(searchPanel.compareDocumentPosition(hero) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
