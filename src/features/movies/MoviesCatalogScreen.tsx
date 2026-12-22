@@ -626,7 +626,7 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
               />
             )}
             <div className="absolute inset-0 bg-[linear-gradient(90deg,var(--nova-surface)_0%,color-mix(in_srgb,var(--nova-surface)_92%,transparent)_55%,transparent_100%)]" />
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_85%_0%,color-mix(in_srgb,var(--nova-text-primary)_5%,transparent),transparent_55%)]" />
+            <div data-testid="movie-featured-hero-glow" className="absolute inset-0 bg-[radial-gradient(ellipse_at_85%_0%,color-mix(in_srgb,var(--nova-text-primary)_5%,transparent),transparent_55%)]" />
             <div className="relative z-[1] flex min-h-[190px] max-w-3xl flex-col justify-center p-5 sm:min-h-[220px] sm:p-8">
               <span className="mb-3 inline-flex w-fit items-center gap-2 rounded-full border border-[color-mix(in_srgb,var(--nova-accent-color)_35%,transparent)] bg-[color-mix(in_srgb,var(--nova-accent-color)_12%,transparent)] px-3 py-1 text-[9px] font-bold tracking-[.18em] text-[var(--nova-accent-color)]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--nova-accent-color)] shadow-[0_0_10px_var(--nova-accent-color)]" />
