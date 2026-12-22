@@ -59,11 +59,9 @@ async function verifyOnboardingTheme(wsUrl, theme) {
   const state = await cdpEvaluate(wsUrl, `(async () => {
     localStorage.setItem('nova_app_theme', ${JSON.stringify(theme)});
     localStorage.setItem('nova_accent_color', '#8F142D');
-    document.documentElement.dataset.preset = 'crimson';
-    document.documentElement.style.removeProperty('--nova-accent-color');
     document.documentElement.dataset.theme = ${JSON.stringify(theme)};
-    document.documentElement.style.colorScheme = ${JSON.stringify(theme)};
     document.documentElement.dataset.preset = 'crimson';
+    document.documentElement.style.colorScheme = ${JSON.stringify(theme)};
     document.documentElement.style.removeProperty('--nova-accent-color');
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', ${JSON.stringify(theme === 'light' ? '#F3ECE4' : '#100D0B')});
