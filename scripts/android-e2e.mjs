@@ -2476,6 +2476,13 @@ async function main() {
     if (!composerStatusBarFrame) fail('Could not determine status-bar inset before tapping the native composer');
     const composerScale = originalDisplay.density / 160;
     const composerTapX = Math.round(nativeComposerTarget.x * composerScale);
+    const originalShowImeWithHardKeyboard = adbQuiet(['shell', 'settings', 'get', 'secure', 'show_ime_with_hard_keyboard']).trim();
+    // The Android emulator exposes a hardware keyboard by default. Explicitly
+    // allow Gboard to appear so this check measures a real visible IME window,
+    // rather than accepting InputMethodManager's show-request flag alone.
+    adb(['shell', 'settings', 'put', 'secure', 'show_ime_with_hard_keyboard', '1']);
+    const showImeWithHardKeyboard = adbQuiet(['shell', 'settings', 'get', 'secure', 'show_ime_with_hard_keyboard']).trim();
+    if (showImeWithHardKeyboard !== '1') fail(`Could not enable the Android emulator software keyboard: ${showImeWithHardKeyboard}`);
     const composerTapY = Math.round(nativeComposerTarget.y * composerScale) + Number(composerStatusBarFrame[1]);
     adb(['shell', 'input', 'tap', String(composerTapX), String(composerTapY)]);
     await waitFor(
@@ -2488,9 +2495,9 @@ async function main() {
       200,
     );
     await waitFor(
-      () => /mInputShown=true|mIsInputViewShown=true/.test(adbQuiet(['shell', 'dumpsys', 'input_method'])),
-      'native Android IME to open for the composer',
-      8000,
+      () => /mIsInputViewShown=true/.test(adbQuiet(['shell', 'dumpsys', 'input_method'])),
+      'visible native Android IME view to open for the composer',
+      10000,
       250,
     );
     adb(['shell', 'input', 'text', 'composercheck']);
@@ -2532,6 +2539,11 @@ async function main() {
       250,
     );
     log('native Android IME closed after clearing the composer draft');
+    if (originalShowImeWithHardKeyboard === 'null' || originalShowImeWithHardKeyboard === '') {
+      adb(['shell', 'settings', 'delete', 'secure', 'show_ime_with_hard_keyboard']);
+    } else {
+      adb(['shell', 'settings', 'put', 'secure', 'show_ime_with_hard_keyboard', originalShowImeWithHardKeyboard]);
+    }
 
 
     // Add one real message so the narrow search test covers the results state,
