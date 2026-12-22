@@ -588,7 +588,7 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         </button>
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[color-mix(in_srgb,var(--nova-accent-color)_35%,transparent)] bg-[color-mix(in_srgb,var(--nova-accent-color)_14%,transparent)] text-[var(--nova-accent-color)] shadow-[inset_0_1px_0_rgba(255,255,255,.08)]">
+        <div data-testid="movie-catalog-mark" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)] text-[var(--nova-accent-color)] shadow-[inset_0_1px_0_rgba(255,255,255,.08)]">
           <Film className="h-5 w-5" aria-hidden="true" />
         </div>
         <div className="min-w-0 flex-1">
@@ -656,7 +656,7 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
             <div className="absolute inset-0 bg-[linear-gradient(90deg,var(--nova-surface)_0%,color-mix(in_srgb,var(--nova-surface)_92%,transparent)_55%,transparent_100%)]" />
             <div data-testid="movie-featured-hero-glow" className="absolute inset-0 bg-[radial-gradient(ellipse_at_85%_0%,color-mix(in_srgb,var(--nova-text-primary)_5%,transparent),transparent_55%)]" />
             <div className="relative z-[1] flex min-h-[190px] max-w-3xl flex-col justify-center p-5 sm:min-h-[220px] sm:p-8">
-              <span className="mb-3 inline-flex w-fit items-center gap-2 rounded-full border border-[color-mix(in_srgb,var(--nova-accent-color)_35%,transparent)] bg-[color-mix(in_srgb,var(--nova-accent-color)_12%,transparent)] px-3 py-1 text-[9px] font-bold tracking-[.18em] text-[var(--nova-accent-color)]">
+              <span data-testid="movie-featured-eyebrow" className="mb-3 inline-flex w-fit items-center gap-2 rounded-full border border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)] px-3 py-1 text-[9px] font-bold tracking-[.18em] text-[var(--nova-accent-color)]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--nova-accent-color)] shadow-[0_0_10px_var(--nova-accent-color)]" />
                 {copy.eyebrow}
               </span>
@@ -739,7 +739,7 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
                   onClick={() => handleGenre(null)}
                   aria-pressed={selectedGenre === null && mode !== 'search'}
                   className={`shrink-0 rounded-full border px-3.5 py-2 text-[11px] font-semibold transition ${selectedGenre === null && mode !== 'search'
-                    ? 'border-[var(--nova-accent-color)]/60 bg-[var(--nova-accent-color)]/14 text-[var(--nova-accent-color)]'
+                    ? 'border-[var(--nova-accent-color)]/65 bg-[var(--nova-surface-raised)] text-[var(--nova-accent-color)]'
                     : 'border-[var(--nova-border-color)] bg-[var(--nova-surface)] text-[var(--nova-text-secondary)] hover:border-[var(--nova-accent-color)]/35'}`}
                 >
                   {copy.allGenres}
@@ -752,7 +752,7 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
                     onClick={() => handleGenre(genre.id)}
                     aria-pressed={selectedGenre === genre.id}
                     className={`shrink-0 rounded-full border px-3.5 py-2 text-[11px] font-semibold transition ${selectedGenre === genre.id
-                      ? 'border-[var(--nova-accent-color)]/60 bg-[var(--nova-accent-color)]/14 text-[var(--nova-accent-color)]'
+                      ? 'border-[var(--nova-accent-color)]/65 bg-[var(--nova-surface-raised)] text-[var(--nova-accent-color)]'
                       : 'border-[var(--nova-border-color)] bg-[var(--nova-surface)] text-[var(--nova-text-secondary)] hover:border-[var(--nova-accent-color)]/35'}`}
                   >
                     {genre.name}
