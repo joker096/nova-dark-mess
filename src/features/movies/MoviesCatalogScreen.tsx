@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { useTranslation } from 'react-i18next';
 import {
   movieCatalogApi,
   type MovieCatalogApi,
@@ -25,6 +26,7 @@ import { useAccount } from '../../hooks/useAccount';
 import { isMovieRegionCode, MOVIE_REGION_CODES, movieRegionFlag, movieRegionName } from './movieRegions';
 
 type CatalogMode = 'popular' | 'search' | 'genre';
+type CatalogCopy = Record<string, string>;
 
 interface MoviesCatalogScreenProps {
   onBack: () => void;
@@ -59,115 +61,6 @@ function readManualRegion(key: string): string | null {
     return null;
   }
 }
-
-const COPY = {
-  ru: {
-    title: 'Кино',
-    eyebrow: 'КИНОТЕКА MESS&ANGER',
-    headline: 'Что посмотрим сегодня?',
-    subtitle: 'Ищите фильмы, изучайте оценки и смотрите, где они доступны.',
-    search: 'Название фильма или актёр',
-    searchCompact: 'Фильм или актёр',
-    searchLabel: 'Поиск фильмов',
-    searchAction: 'Найти',
-    popular: 'Популярное',
-    allGenres: 'Все фильмы',
-    loading: 'Загружаем фильмы…',
-    loadingMore: 'Загружаем ещё…',
-    loadMore: 'Показать ещё',
-    empty: 'Ничего не найдено',
-    emptyHint: 'Попробуйте другое название или выберите жанр.',
-    error: 'Не удалось загрузить каталог',
-    retry: 'Повторить',
-    rating: 'Рейтинг TMDB',
-    details: 'О фильме',
-    overview: 'Описание',
-    noOverview: 'Описание пока недоступно.',
-    cast: 'В ролях',
-    director: 'Режиссёр',
-    runtime: 'Продолжительность',
-    minutes: 'мин',
-    release: 'Премьера',
-    providers: 'Где смотреть',
-    providersMissing: 'Данные о доступности для этого региона не найдены.',
-    watchOptions: 'Открыть варианты просмотра',
-    trailer: 'Трейлер',
-    lampa: 'Открыть Lampa.mx',
-    lampaHint: 'Внешний каталог Lampa',
-    close: 'Закрыть',
-    tmdbNote: 'Данные о фильмах и оценки предоставлены TMDB. Mess&Anger не связан с TMDB.',
-    featured: 'ВЫБОР КАТАЛОГА',
-    movies: 'фильмов',
-    searchResults: 'Результаты поиска',
-    genreResults: 'Подборка по жанру',
-    region: 'Страна каталога',
-    regionDetected: 'Определена автоматически по IP',
-    regionManual: 'Выбрана вручную',
-    regionConfigured: 'Заданная страна каталога',
-    regionFallback: 'Автоопределение недоступно · резервная страна каталога',
-    regionLoading: 'Определяем страну…',
-    regionSelect: 'Выберите страну',
-    regionUnavailable: 'Не удалось определить страну автоматически. Используется резервная страна каталога.',
-    useAutomatic: 'Определять автоматически',
-    regionPrivacy: 'Страна оценивается по публичному IP через IPWhois.io. GPS не запрашивается.',
-    recentPopularEyebrow: 'СВЕЖЕЕ ИЗ ПОПУЛЯРНОГО',
-    recentPopular: 'Недавние премьеры',
-    recentPopularHint: 'Популярные фильмы TMDB с датой выхода за последние 18 месяцев.',
-  },
-  en: {
-    title: 'Movies',
-    eyebrow: 'MESS&ANGER CINEMA',
-    headline: 'What are we watching today?',
-    subtitle: 'Explore movies, compare ratings and find where they are available.',
-    search: 'Movie title or actor',
-    searchCompact: 'Movie or actor',
-    searchLabel: 'Search movies',
-    searchAction: 'Search',
-    popular: 'Popular',
-    allGenres: 'All movies',
-    loading: 'Loading movies…',
-    loadingMore: 'Loading more…',
-    loadMore: 'Show more',
-    empty: 'No movies found',
-    emptyHint: 'Try another title or choose a genre.',
-    error: 'Could not load the catalogue',
-    retry: 'Try again',
-    rating: 'TMDB rating',
-    details: 'Movie details',
-    overview: 'Overview',
-    noOverview: 'No overview is available yet.',
-    cast: 'Cast',
-    director: 'Director',
-    runtime: 'Runtime',
-    minutes: 'min',
-    release: 'Release',
-    providers: 'Where to watch',
-    providersMissing: 'No availability data was found for this region.',
-    watchOptions: 'Open watch options',
-    trailer: 'Trailer',
-    lampa: 'Open Lampa.mx',
-    lampaHint: 'External catalogue by Lampa',
-    close: 'Close',
-    tmdbNote: 'Movie data and ratings are provided by TMDB. Mess&Anger is not endorsed by TMDB.',
-    featured: 'CATALOG SPOTLIGHT',
-    movies: 'movies',
-    searchResults: 'Search results',
-    genreResults: 'Genre collection',
-    region: 'Catalogue country',
-    regionDetected: 'Detected automatically by IP',
-    regionManual: 'Selected manually',
-    regionConfigured: 'Configured catalogue country',
-    regionFallback: 'IP detection unavailable · using default catalogue country',
-    regionLoading: 'Detecting country…',
-    regionSelect: 'Select a country',
-    regionUnavailable: 'Could not detect your country automatically. Using the default catalogue country.',
-    useAutomatic: 'Use automatic detection',
-    regionPrivacy: 'Your country is estimated from your public IP by IPWhois.io. GPS is not accessed.',
-    recentPopularEyebrow: 'LATEST FROM POPULAR',
-    recentPopular: 'Recent releases',
-    recentPopularHint: 'TMDB Popular titles released within the last 18 months.',
-  },
-} as const;
 
 function posterUrl(path: string | null | undefined, size = 'w500'): string | null {
   return typeof path === 'string' && path.startsWith('/')
@@ -211,7 +104,7 @@ function MoviePosterCard({
 }: {
   movie: TmdbMovie;
   onOpen: (movie: TmdbMovie) => void;
-  copy: (typeof COPY)['en'] | (typeof COPY)['ru'];
+  copy: CatalogCopy;
   testIdPrefix?: string;
 }) {
   const image = posterUrl(movie.poster_path);
@@ -281,8 +174,9 @@ function getProviders(providers: TmdbWatchProviders | null): Array<{ provider_id
 
 export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, active = true }: MoviesCatalogScreenProps) {
   const { language } = useLanguage();
+  const { t } = useTranslation();
   const { account } = useAccount();
-  const copy = language === 'ru' ? COPY.ru : COPY.en;
+  const copy: CatalogCopy = Object.fromEntries(["title","eyebrow","headline","subtitle","search","searchCompact","searchLabel","searchAction","popular","allGenres","loading","loadingMore","loadMore","empty","emptyHint","error","retry","rating","details","overview","noOverview","cast","director","runtime","minutes","release","providers","providersMissing","watchOptions","trailer","lampa","lampaHint","close","tmdbNote","featured","movies","searchResults","genreResults","region","regionDetected","regionManual","regionConfigured","regionFallback","regionLoading","regionSelect","regionUnavailable","useAutomatic","regionPrivacy","recentPopularEyebrow","recentPopular","recentPopularHint"].map((key) => [key, t(`movieCatalog.${key}`)]));
   const apiLanguage = ({
     en: 'en-US',
     ru: 'ru-RU',
