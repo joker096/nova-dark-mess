@@ -97,7 +97,8 @@ describe('PinLockScreen visual snapshot', () => {
     expect(dots).toHaveLength(4);
     dots.forEach((dot) => {
       expect(dot.className).toContain('bg-[var(--nova-accent-color)]/12');
-      expect(dot.className).not.toContain('bg-[var(--nova-accent-color)]');
+      expect(dot.className).not.toContain('scale-110');
+      expect(dot.className).not.toContain('shadow-[0_0_10px_var(--nova-accent-color)]');
     });
   });
 
@@ -116,8 +117,11 @@ describe('PinLockScreen visual snapshot', () => {
     const dotsRow = findByClass(document, 'gap-2.5')!;
     const dots = Array.from(dotsRow.children).filter((c) => c instanceof HTMLElement) as HTMLElement[];
     expect(dots[0].className).toContain('bg-[var(--nova-accent-color)]');
+    expect(dots[0].className).toContain('scale-110');
+    expect(dots[0].className).toContain('shadow-[0_0_10px_var(--nova-accent-color)]');
     expect(dots[0].className).not.toContain('bg-[var(--nova-accent-color)]/12');
     expect(dots[1].className).toContain('bg-[var(--nova-accent-color)]/12');
+    expect(dots[1].className).not.toContain('scale-110');
   });
 
   it('shows a fingerprint button only when biometric unlock is enabled', async () => {
