@@ -1328,28 +1328,42 @@ async function main() {
       'TMDB Movie Catalog results, empty state, or API error state',
       30000,
     );
-    // Wait for the first visible poster images to settle before taking the
-    // review screenshot. A fixed short delay can capture placeholder tiles
-    // while image.tmdb.org is still loading, hiding a healthy catalogue.
-    await waitFor(
-      () => cdpEvaluate(
+    // Give posters currently visible on screen a short chance to load, but
+    // never fail the whole Android E2E suite because a third-party image CDN
+    // is slow or unavailable. Cards below the fold use loading="lazy" and
+    // must not hold up the screenshot while their requests are intentionally
+    // deferred by the browser.
+    const posterSettleDeadline = Date.now() + 8000;
+    let visiblePosterRequestsSettled = false;
+    while (Date.now() < posterSettleDeadline) {
+      visiblePosterRequestsSettled = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
         `(() => {
-          const cards = [...document.querySelectorAll('[data-testid^="movie-card-"]')];
-          if (!cards.length) return true;
-          const images = cards.slice(0, 6).map((card) => card.querySelector('img')).filter(Boolean);
-          return images.length > 0 && images.every((image) => image.complete);
+          const visibleCards = [...document.querySelectorAll('[data-testid^="movie-card-"]')]
+            .filter((card) => {
+              const rect = card.getBoundingClientRect();
+              return rect.width > 0 && rect.height > 0 &&
+                rect.top < window.innerHeight && rect.bottom > 0;
+            })
+            .slice(0, 6);
+          if (!visibleCards.length) return true;
+          const images = visibleCards.map((card) => card.querySelector('img')).filter(Boolean);
+          return !images.length || images.every((image) => image.complete);
         })()`,
-      ),
-      'visible TMDB poster image requests to settle',
-      15000,
-      500,
-    );
+      );
+      if (visiblePosterRequestsSettled) break;
+      await sleep(500);
+    }
     const movieCatalogSurface = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
         const cards = [...document.querySelectorAll('[data-testid^="movie-card-"]')];
         const images = cards.map((card) => card.querySelector('img')).filter(Boolean);
+        const visibleImages = images.filter((image) => {
+          const rect = image.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0 &&
+            rect.top < window.innerHeight && rect.bottom > 0;
+        });
         return {
           search: Boolean(document.querySelector('[data-testid="movie-search-form"]')),
           region: Boolean(document.querySelector('[data-testid="movie-region-select"]')),
@@ -1358,7 +1372,13 @@ async function main() {
           posterImages: images.length,
           postersLoaded: images.filter((image) => image.complete && image.naturalWidth > 0).length,
           postersFailed: images.filter((image) => image.complete && image.naturalWidth === 0).length,
+          postersPending: images.filter((image) => !image.complete).length,
           postersMissing: cards.length - images.length,
+          visiblePosterImages: visibleImages.length,
+          visiblePostersLoaded: visibleImages.filter((image) => image.complete && image.naturalWidth > 0).length,
+          visiblePostersFailed: visibleImages.filter((image) => image.complete && image.naturalWidth === 0).length,
+          visiblePostersPending: visibleImages.filter((image) => !image.complete).length,
+          visiblePosterRequestsSettled: PLACEHOLDER,
           empty: Boolean(document.querySelector('[data-testid="movie-grid-empty"]')),
           apiError: Boolean(document.querySelector('.movie-catalog [role="alert"]'))
         };
