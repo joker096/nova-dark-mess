@@ -38,6 +38,7 @@ import {
 } from './src/lib/anon/routing.js';
 import { isQueuePublicKey, verifyQueueCommand } from './src/lib/anon/signing.js';
 import { corsOriginsFromEnv } from './server/corsOrigins.js';
+import { createMovieCatalogRouter } from './server/movieCatalog.js';
 import {
   isInviteToken,
   isPowChallenge,
@@ -131,6 +132,9 @@ app.use((req, res, next) => {
   }
   next();
 });
+
+// TMDB credentials stay server-side; the router exposes a bounded read-only API.
+app.use('/api/movies', createMovieCatalogRouter());
 
 // Store-and-forward relay: encrypted envelopes only, never content or identity.
 const RELAY_DIR = process.env.RELAY_DIR

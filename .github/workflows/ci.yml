@@ -53,8 +53,9 @@ jobs:
       - name: Audit button accessible names
         run: npm run audit:buttons
 
-      - name: Validate release and icon scripts
+      - name: Validate Android E2E, release and icon scripts
         run: |
+          node --check scripts/android-e2e.mjs
           node --check scripts/copy-android-bundle.mjs
           node --check scripts/bump-android-version.mjs
           node --check scripts/generate-android-icons.mjs
