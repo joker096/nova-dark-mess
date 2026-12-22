@@ -47,19 +47,19 @@ function rateLimit(ip, now = Date.now()) {
   return true;
 }
 
-function cacheGet(key) {
-  const item = cache.get(key);
+function cacheGet(store, key) {
+  const item = store.get(key);
   if (!item) return undefined;
   if (item.expiresAt <= Date.now()) {
-    cache.delete(key);
+    store.delete(key);
     return undefined;
   }
   return item.value;
 }
 
-function cacheSet(key, value) {
-  if (cache.size >= 500) cache.delete(cache.keys().next().value);
-  cache.set(key, { value, expiresAt: Date.now() + CACHE_TTL_MS });
+function cacheSet(store, key, value) {
+  if (store.size >= 500) store.delete(store.keys().next().value);
+  store.set(key, { value, expiresAt: Date.now() + CACHE_TTL_MS });
 }
 
 function sendError(res, status, error) {
@@ -72,6 +72,7 @@ export function createMovieCatalogRouter({
   trustRegionHeaders = process.env.TRUST_PROXY === '1' && process.env.MOVIE_REGION_TRUST_CLOUDFLARE === '1',
 } = {}) {
   const router = express.Router();
+  const cache = new Map();
 
   router.use((req, res, next) => {
     if (!rateLimit(req.ip)) return sendError(res, 429, 'MOVIE_RATE_LIMITED');
@@ -89,7 +90,7 @@ export function createMovieCatalogRouter({
       if (value !== undefined && value !== null && value !== '') url.searchParams.set(key, String(value));
     }
     const key = url.toString();
-    const cached = cacheGet(key);
+    const cached = cacheGet(cache, key);
     if (cached !== undefined) return cached;
     let response;
     try {
@@ -119,12 +120,20 @@ export function createMovieCatalogRouter({
       throw error;
     }
     const data = await response.json();
-    cacheSet(key, data);
+    cacheSet(cache, key, data);
     return data;
   }
 
-  router.get('/status', (_req, res) => {
-    res.json({ ok: true, data: { ok: true, provider: 'tmdb', configured: Boolean(token), reachable: Boolean(token) } });
+  router.get('/status', async (_req, res) => {
+    if (!token) {
+      return res.json({ ok: true, data: { ok: true, provider: 'tmdb', configured: false, reachable: false } });
+    }
+    try {
+      await tmdb('/configuration');
+      return res.json({ ok: true, data: { ok: true, provider: 'tmdb', configured: true, reachable: true } });
+    } catch {
+      return res.json({ ok: true, data: { ok: true, provider: 'tmdb', configured: true, reachable: false } });
+    }
   });
 
   router.get('/region', (req, res) => {
