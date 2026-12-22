@@ -67,6 +67,7 @@ const COPY = {
     headline: 'Что посмотрим сегодня?',
     subtitle: 'Ищите фильмы, изучайте оценки и смотрите, где они доступны.',
     search: 'Название фильма или актёр',
+    searchCompact: 'Фильм или актёр',
     searchLabel: 'Поиск фильмов',
     searchAction: 'Найти',
     popular: 'Популярное',
@@ -116,6 +117,7 @@ const COPY = {
     headline: 'What are we watching today?',
     subtitle: 'Explore movies, compare ratings and find where they are available.',
     search: 'Movie title or actor',
+    searchCompact: 'Movie or actor',
     searchLabel: 'Search movies',
     searchAction: 'Search',
     popular: 'Popular',
@@ -603,7 +605,7 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
                     data-testid="movie-featured-poster"
                     loading="lazy"
                     decoding="async"
-                    className="order-2 hidden aspect-[2/3] w-[clamp(88px,22vw,148px)] shrink-0 rounded-[10px] border border-white/15 object-cover shadow-[0_18px_38px_-18px_rgba(0,0,0,.9)] sm:block"
+                    className="order-2 aspect-[2/3] w-[clamp(76px,22vw,148px)] shrink-0 rounded-[10px] border border-white/15 object-cover shadow-[0_18px_38px_-18px_rgba(0,0,0,.9)]"
                   />
                 )}
                 <div className="min-w-0 flex-1">
@@ -678,7 +680,7 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
                 value={searchText}
                 onChange={(event) => setSearchText(event.target.value)}
                 aria-label={copy.searchLabel}
-                placeholder={copy.search}
+                placeholder={copy.searchCompact}
                 autoComplete="off"
                 className="h-10 min-w-0 flex-1 border-0 bg-transparent px-1 text-sm text-[var(--nova-text-primary)] outline-none placeholder:text-[var(--nova-text-muted)] focus:ring-0"
               />
