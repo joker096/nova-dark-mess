@@ -2477,9 +2477,18 @@ async function main() {
     const composerScale = originalDisplay.density / 160;
     const composerTapX = Math.round(nativeComposerTarget.x * composerScale);
     const originalShowImeWithHardKeyboard = adbQuiet(['shell', 'settings', 'get', 'secure', 'show_ime_with_hard_keyboard']).trim();
-    // The Android emulator exposes a hardware keyboard by default. Explicitly
-    // allow Gboard to appear so this check measures a real visible IME window,
-    // rather than accepting InputMethodManager's show-request flag alone.
+    // Select and explicitly enable the AOSP Latin IME on the emulator. A
+    // focused WebView input can otherwise report a show request without an
+    // actual software keyboard view being attached to the Android window.
+    const availableImes = adb(['shell', 'ime', 'list', '-s']).split(/\r?\n/).map((ime) => ime.trim()).filter(Boolean);
+    const latinIme = availableImes.find((ime) => ime.includes('com.android.inputmethod.latin') && /LatinIME/.test(ime));
+    if (!latinIme) fail(`Android emulator does not expose the AOSP Latin IME: ${JSON.stringify(availableImes)}`);
+    adb(['shell', 'ime', 'enable', latinIme]);
+    adb(['shell', 'ime', 'set', latinIme]);
+    const selectedIme = adbQuiet(['shell', 'settings', 'get', 'secure', 'default_input_method']).trim();
+    if (selectedIme !== latinIme) fail(`Could not select the AOSP software keyboard: ${JSON.stringify({ latinIme, selectedIme, availableImes })}`);
+    // Also allow a software IME if the emulator framework reports a hardware
+    // keyboard capability. The original secure setting is restored below.
     adb(['shell', 'settings', 'put', 'secure', 'show_ime_with_hard_keyboard', '1']);
     const showImeWithHardKeyboard = adbQuiet(['shell', 'settings', 'get', 'secure', 'show_ime_with_hard_keyboard']).trim();
     if (showImeWithHardKeyboard !== '1') fail(`Could not enable the Android emulator software keyboard: ${showImeWithHardKeyboard}`);
@@ -2494,12 +2503,29 @@ async function main() {
       5000,
       200,
     );
-    await waitFor(
-      () => /mIsInputViewShown=true/.test(adbQuiet(['shell', 'dumpsys', 'input_method'])),
-      'visible native Android IME view to open for the composer',
-      10000,
-      250,
-    );
+    try {
+      await waitFor(
+        () => /mIsInputViewShown=true/.test(adbQuiet(['shell', 'dumpsys', 'input_method'])),
+        'visible native Android IME view to open for the composer',
+        10000,
+        250,
+      );
+    } catch (error) {
+      const imeDump = adbQuiet(['shell', 'dumpsys', 'input_method']).slice(-7000);
+      const windowImeState = adbQuiet(['shell', 'dumpsys', 'window', 'windows'])
+        .split(/\r?\n/)
+        .filter((line) => /InputMethod|mCurrentFocus|mFocusedApp|imeLayeringTarget|imeInputTarget|mAttrs=/.test(line))
+        .slice(-35);
+      fail(`Visible Android IME did not open after selecting the software keyboard: ${JSON.stringify({
+        error: error instanceof Error ? error.message : String(error),
+        availableImes,
+        latinIme,
+        selectedIme,
+        showImeWithHardKeyboard,
+        inputMethod: imeDump,
+        windowImeState,
+      })}`);
+    }
     adb(['shell', 'input', 'text', 'composercheck']);
     await waitFor(
       () => cdpEvaluate(
