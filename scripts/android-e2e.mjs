@@ -627,6 +627,7 @@ async function captureMovieCatalogVisualMatrix(wsUrl) {
           const posterRect = featuredPoster?.getBoundingClientRect();
           const titleRect = featuredTitle?.getBoundingClientRect();
           const detailsRect = featuredDetails?.getBoundingClientRect();
+          const heroNeutralSurface = Boolean(hero && hero.className.includes('var(--nova-text-primary)_4%') && hero.className.includes('var(--nova-text-primary)_5%') && !hero.className.includes('var(--nova-accent-color)_10%'));
           const overlaps = (a, b) => Boolean(a && b && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top);
           return {
             width: document.documentElement.clientWidth,
@@ -643,6 +644,7 @@ async function captureMovieCatalogVisualMatrix(wsUrl) {
             featuredPosterInsideHero: Boolean(posterRect && heroRect && posterRect.left >= heroRect.left && posterRect.right <= heroRect.right),
             featuredTitleVisible: Boolean(featuredTitle && isVisible(featuredTitle)),
             featuredDetailsVisible: Boolean(featuredDetails && isVisible(featuredDetails)),
+            heroNeutralSurface,
             featuredTitlePosterOverlap: overlaps(titleRect, posterRect),
             featuredDetailsPosterOverlap: overlaps(detailsRect, posterRect),
             theme: document.documentElement.dataset.theme,
@@ -653,7 +655,7 @@ async function captureMovieCatalogVisualMatrix(wsUrl) {
             state.searchRight > display.expectedCssWidth + 1 || state.cards === 0 || state.columns !== 2 ||
             !state.featuredPosterVisible || !state.featuredPosterLoaded || state.featuredPosterWidth <= 0 ||
             !state.featuredPosterInsideHero || !state.featuredTitleVisible || !state.featuredDetailsVisible ||
-            state.featuredTitlePosterOverlap || state.featuredDetailsPosterOverlap ||
+            !state.heroNeutralSurface || state.featuredTitlePosterOverlap || state.featuredDetailsPosterOverlap ||
             state.searchPlaceholder !== 'Movie or actor') {
           fail(`Movie Catalog visual layout failed at ${width}dp / ${theme}: expected CSS width ${display.expectedCssWidth}; ${JSON.stringify(state)}`);
         }
