@@ -262,11 +262,15 @@ describe('chat panels accessibility', () => {
   it('ChatMoreMenu supports arrow, Home, End and Escape keyboard controls', () => {
     const setIsMoreMenuOpen = vi.fn();
     const moreMenuPanelRef = createRef<HTMLDivElement>();
+    const moreMenuAnchorRef = createRef<HTMLButtonElement>();
     render(
-      <ChatMoreMenu
+      <>
+        <button ref={moreMenuAnchorRef} type="button">Chat actions trigger</button>
+        <ChatMoreMenu
         isMoreMenuOpen
         setIsMoreMenuOpen={setIsMoreMenuOpen}
         moreMenuPanelRef={moreMenuPanelRef}
+        moreMenuAnchorRef={moreMenuAnchorRef}
         moreMenuPosition={{ top: 8, left: 8 }}
         onOpenProfile={vi.fn()}
         isGroupChat={false}
@@ -283,7 +287,8 @@ describe('chat panels accessibility', () => {
         setBotBlocked={vi.fn()}
         setIsBlockBotConfirm={vi.fn()}
         showToast={vi.fn()}
-      />,
+        />
+      </>,
     );
     const menu = screen.getByRole('menu', { name: 'chat.chatActions' });
     const items = screen.getAllByRole('menuitem');
@@ -296,6 +301,7 @@ describe('chat panels accessibility', () => {
     expect(items[1]).toHaveFocus();
     fireEvent.keyDown(menu, { key: 'Escape' });
     expect(setIsMoreMenuOpen).toHaveBeenCalledWith(false);
+    expect(moreMenuAnchorRef.current).toHaveFocus();
   });
 
   it('ChatMediaLightbox has no axe violations', async () => {
