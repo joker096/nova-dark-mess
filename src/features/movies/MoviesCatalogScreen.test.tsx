@@ -79,6 +79,17 @@ describe('MoviesCatalogScreen', () => {
     expect(screen.getByText('TMDB · GE')).toBeInTheDocument();
   });
 
+  it('preserves white poster-overlay labels in the light theme', async () => {
+    const api = createApi();
+    render(<MoviesCatalogScreen onBack={vi.fn()} api={api as unknown as MovieCatalogApi} region="GE" />);
+
+    const card = await screen.findByTestId('movie-card-603');
+    const posterSurface = card.querySelector('[data-theme-preserve="dark"]');
+
+    expect(posterSurface).toBeInTheDocument();
+    expect(posterSurface?.querySelector('.text-white')).toBeInTheDocument();
+  });
+
   it('does not request region or movie data from the hidden responsive screen', async () => {
     const api = createApi();
     const { rerender } = render(<MoviesCatalogScreen onBack={vi.fn()} api={api as unknown as MovieCatalogApi} active={false} />);
