@@ -2726,16 +2726,23 @@ async function main() {
     const composerStatusBarOffset = Number(composerStatusBarFrame[1]);
     const composerTapY = Math.round(nativeComposerTarget.y * composerScale) + composerStatusBarOffset;
     log(`native composer tap mapping: ${JSON.stringify({ target: nativeComposerTarget, densityScale: composerScale, statusBarOffset: composerStatusBarOffset, tapX: composerTapX, tapY: composerTapY, display: originalDisplay })}`);
-    adb(['shell', 'input', 'tap', String(composerTapX), String(composerTapY)]);
-    await waitFor(
-      () => cdpEvaluate(
-        targets.webSocketDebuggerUrl,
-        "(() => { const screen = Array.from(document.querySelectorAll('[data-testid=chat-screen]')).find((element) => { const rect = element.getBoundingClientRect(); return rect.width > 0 && rect.height > 0; }); const input = screen?.querySelector('[data-testid=chat-message-input]'); return input instanceof HTMLTextAreaElement && document.activeElement === input; })()",
-      ),
-      'native Android touch to focus the visible composer',
-      5000,
-      200,
-    );
+    const composerFocusedExpression = "(() => { const screen = Array.from(document.querySelectorAll('[data-testid=chat-screen]')).find((element) => { const rect = element.getBoundingClientRect(); return rect.width > 0 && rect.height > 0; }); const input = screen?.querySelector('[data-testid=chat-message-input]'); return input instanceof HTMLTextAreaElement && document.activeElement === input; })()";
+    let composerFocused = false;
+    for (let attempt = 1; attempt <= 3 && !composerFocused; attempt += 1) {
+      adb(['shell', 'input', 'tap', String(composerTapX), String(composerTapY)]);
+      try {
+        composerFocused = Boolean(await waitFor(
+          () => cdpEvaluate(targets.webSocketDebuggerUrl, composerFocusedExpression),
+          `native Android touch to focus the visible composer (attempt ${attempt}/3)`,
+          1800,
+          200,
+        ));
+      } catch (error) {
+        if (attempt === 3) throw error;
+        log(`native composer tap did not focus the input on attempt ${attempt}; retrying the same verified visible target`);
+      }
+    }
+    if (!composerFocused) fail('Native Android touch did not focus the visible composer after 3 attempts');
     await waitFor(
       () => /mInputShown=true|mIsInputViewShown=true/.test(adbQuiet(['shell', 'dumpsys', 'input_method'])),
       'native Android IME to open for the composer',
