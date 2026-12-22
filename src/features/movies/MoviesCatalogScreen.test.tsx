@@ -116,6 +116,14 @@ describe('MoviesCatalogScreen', () => {
     const hero = screen.getByTestId('movie-featured-hero');
     await screen.findByTestId('movie-genre-filter');
     const genres = screen.getByTestId('movie-genre-filter');
+    const catalogMark = screen.getByTestId('movie-catalog-mark');
+    const featuredEyebrow = screen.getByTestId('movie-featured-eyebrow');
+    const allMovies = screen.getByRole('button', { name: 'All movies' });
+    expect(catalogMark.className).toContain('bg-[var(--nova-surface-raised)]');
+    expect(catalogMark.className).not.toContain('bg-[color-mix(in_srgb,var(--nova-accent-color)');
+    expect(featuredEyebrow.className).toContain('bg-[var(--nova-surface-raised)]');
+    expect(allMovies.className).toContain('bg-[var(--nova-surface-raised)]');
+    expect(allMovies.className).not.toContain('bg-[var(--nova-accent-color)]/14');
 
     const heroGlow = screen.getByTestId('movie-featured-hero-glow');
     expect(hero.className).toContain('var(--nova-text-primary)_4%');
