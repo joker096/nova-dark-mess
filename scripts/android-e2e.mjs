@@ -1752,19 +1752,6 @@ async function main() {
                 buttonRight: buttonRect.right,
               };
             }),
-            visibleNavTargetHeights: Array.from(document.querySelectorAll('[data-testid="primary-navigation"] button'))
-              .filter((button) => {
-                if (!(button instanceof HTMLElement)) return false;
-                const rect = button.getBoundingClientRect();
-                const style = getComputedStyle(button);
-                const nav = button.closest('[data-testid="primary-navigation"]');
-                const navRect = nav?.getBoundingClientRect();
-                const navStyle = nav ? getComputedStyle(nav) : null;
-                return rect.width > 0 && rect.height > 0 &&
-                  style.display !== 'none' && style.visibility !== 'hidden' && Number(style.opacity) > 0 &&
-                  Boolean(navRect && navRect.width > 0 && navRect.height > 0) &&
-                  Boolean(navStyle && navStyle.display !== 'none' && navStyle.visibility !== 'hidden' && Number(navStyle.opacity) > 0);
-              }).map((button) => button.getBoundingClientRect().height),
           };
         })()`,
       );
@@ -1773,6 +1760,8 @@ async function main() {
         'android-e2e-system-font-scale-overflow.png',
         'Settings with Android system font scale 130% and app scale 150%',
       );
+      // Profile > Settings intentionally omits Chats' primary navigation.
+      // Its touch targets are audited on the Chats route at 320/360/390/412dp above.
       if (
         Math.abs(Number(nativeFontScaleResult?.systemScale) - 1.3) >= 0.01 ||
         Math.abs(Number(nativeFontScaleResult?.appScale) - 1.5) >= 0.01 ||
@@ -1803,8 +1792,6 @@ async function main() {
           option.labelLeft < option.buttonLeft - 1 ||
           option.labelRight > option.buttonRight + 1
         ) ||
-        nativeFontScaleResult?.visibleNavTargetHeights?.length !== 4 ||
-        nativeFontScaleResult.visibleNavTargetHeights.some((height) => height < 44)
       ) {
         fail(`Android system fontScale layout check failed: ${JSON.stringify(nativeFontScaleResult)}`);
       }
