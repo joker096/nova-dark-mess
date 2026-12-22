@@ -5,7 +5,6 @@ const COUNTRY_CODE = /^[A-Z]{2}$/;
 const LANGUAGE_CODE = /^[a-z]{2,3}(?:-[A-Z]{2})?$/;
 const MAX_PAGE = 500;
 const CACHE_TTL_MS = 60_000;
-const rateBuckets = new Map();
 
 function boundedString(value, fallback, maxLength = 32) {
   return typeof value === 'string' && value.trim() && value.length <= maxLength
@@ -14,8 +13,10 @@ function boundedString(value, fallback, maxLength = 32) {
 }
 
 function positiveInt(value, fallback = 1, max = MAX_PAGE) {
-  const parsed = Number.parseInt(String(value ?? ''), 10);
-  return Number.isInteger(parsed) && parsed >= 1 ? Math.min(parsed, max) : fallback;
+  const raw = String(value ?? '');
+  if (!/^\\d+$/.test(raw)) return fallback;
+  const parsed = Number(raw);
+  return Number.isSafeInteger(parsed) && parsed >= 1 ? Math.min(parsed, max) : fallback;
 }
 
 function languageParam(value) {
@@ -28,17 +29,17 @@ function regionParam(value) {
   return COUNTRY_CODE.test(region) ? region : 'US';
 }
 
-function rateLimit(ip, now = Date.now()) {
+function rateLimit(buckets, ip, now = Date.now()) {
   const key = ip || 'unknown';
-  const current = rateBuckets.get(key);
+  const current = buckets.get(key);
   if (!current || now >= current.resetAt) {
-    if (!current && rateBuckets.size >= 5000) {
-      for (const [candidate, bucket] of rateBuckets) {
-        if (now >= bucket.resetAt) rateBuckets.delete(candidate);
+    if (!current && buckets.size >= 5000) {
+      for (const [candidate, bucket] of buckets) {
+        if (now >= bucket.resetAt) buckets.delete(candidate);
       }
-      if (rateBuckets.size >= 5000) return false;
+      if (buckets.size >= 5000) return false;
     }
-    rateBuckets.set(key, { count: 1, resetAt: now + 60_000 });
+    buckets.set(key, { count: 1, resetAt: now + 60_000 });
     return true;
   }
   if (current.count >= 60) return false;
@@ -72,9 +73,10 @@ export function createMovieCatalogRouter({
 } = {}) {
   const router = express.Router();
   const cache = new Map();
+  const rateBuckets = new Map();
 
   router.use((req, res, next) => {
-    if (!rateLimit(req.ip)) return sendError(res, 429, 'MOVIE_RATE_LIMITED');
+    if (!rateLimit(rateBuckets, req.ip)) return sendError(res, 429, 'MOVIE_RATE_LIMITED');
     next();
   });
 
