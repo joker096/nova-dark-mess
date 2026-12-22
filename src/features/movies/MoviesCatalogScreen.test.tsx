@@ -36,6 +36,18 @@ vi.mock('../../context/LanguageContext', () => ({
   }),
 }));
 
+vi.mock('react-i18next', async () => {
+  const { default: englishLocale } = await import('../../locales/en.json');
+  return {
+    useTranslation: () => ({
+      t: (key: string) => {
+        const catalogKey = key.replace(/^movieCatalog\\./, '') as keyof typeof englishLocale.movieCatalog;
+        return englishLocale.movieCatalog[catalogKey] ?? key;
+      },
+    }),
+  };
+});
+
 const accountState = vi.hoisted(() => ({ id: 'movie-test-user' }));
 
 vi.mock('../../hooks/useAccount', () => ({
