@@ -1564,13 +1564,15 @@ async function main() {
       })()`,
     );
     const normalizedLightThemeState = normalizeThemeTokens(lightThemeState);
+    // Match the canonical velvet-monolith.css Light + default Crimson-slot
+    // tokens. The theme stylesheet is loaded after legacy index.css aliases.
     const expectedLightTheme = {
       theme: 'light',
       stored: 'light',
-      canvas: '#fafaf9',
+      canvas: '#fafafa',
       surface: '#ffffff',
-      text: '#1c1917',
-      action: '#9f1239',
+      text: '#2b2b2b',
+      action: '#f15223',
       onAction: '#ffffff',
     };
     if (
@@ -1579,7 +1581,7 @@ async function main() {
     ) {
       fail(`Android WebView Light theme tokens or persistence failed: ${JSON.stringify(normalizedLightThemeState)}`);
     }
-    log(`Android WebView Light theme semantic tokens verified: ${JSON.stringify(normalizedLightThemeState)}`);
+    log(`Android WebView Light theme semantic tokens verified against velvet-monolith.css: ${JSON.stringify(normalizedLightThemeState)}`);
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-settings-light.png', 'Settings dialog in Light warm-ivory theme');
 
     const darkThemeState = await cdpEvaluate(
@@ -1602,13 +1604,14 @@ async function main() {
       })()`,
     );
     const normalizedDarkThemeState = normalizeThemeTokens(darkThemeState);
+    // Match the canonical velvet-monolith.css Dark + default preset tokens.
     const expectedDarkTheme = {
       theme: 'dark',
       stored: 'dark',
-      canvas: '#0c0a09',
-      surface: '#1c1917',
-      text: '#f5f5f4',
-      action: '#9f1239',
+      canvas: '#3f3f3f',
+      surface: '#404040',
+      text: '#d9d9d9',
+      action: '#f4a135',
       onAction: '#ffffff',
     };
     if (
@@ -1617,7 +1620,7 @@ async function main() {
     ) {
       fail(`Android WebView Dark theme tokens or persistence failed: ${JSON.stringify(normalizedDarkThemeState)}`);
     }
-    log(`Android WebView Dark theme semantic tokens verified: ${JSON.stringify(normalizedDarkThemeState)}`);
+    log(`Android WebView Dark theme semantic tokens verified against velvet-monolith.css: ${JSON.stringify(normalizedDarkThemeState)}`);
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-settings-dark.png', 'Settings dialog in Dark obsidian-crimson theme');
 
     // Exercise Android's real Configuration.fontScale, then restore the runner.
