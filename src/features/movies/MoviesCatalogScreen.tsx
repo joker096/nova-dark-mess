@@ -581,7 +581,42 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
 
       <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <div className="mx-auto w-full max-w-[1500px] space-y-6 px-3 pb-10 pt-4 sm:space-y-7 sm:px-5 sm:pt-6 xl:px-8">
-          <section className="relative isolate min-h-[190px] overflow-hidden rounded-[14px] border border-[var(--nova-border-color)] bg-[linear-gradient(120deg,color-mix(in_srgb,var(--nova-accent-color)_22%,var(--nova-surface)),var(--nova-surface)_62%,var(--nova-surface-raised))] shadow-[0_18px_48px_-34px_rgba(0,0,0,.8)] sm:min-h-[220px] sm:rounded-[14px]">
+          <section className="space-y-4" data-testid="movie-search-panel">
+            <form
+              data-testid="movie-search-form"
+              onSubmit={handleSearch}
+              className="flex min-w-0 items-center gap-2 rounded-xl border border-[var(--nova-field-border,var(--nova-border-color))] bg-[var(--nova-field-bg,var(--nova-surface))] p-1.5 shadow-[inset_0_1px_2px_rgba(0,0,0,.12),0_12px_28px_-24px_rgba(0,0,0,.7)] transition focus-within:border-[var(--nova-accent-color)] focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--nova-accent-color)_16%,transparent)]"
+            >
+              <Search className="ml-2 h-5 w-5 shrink-0 text-[var(--nova-text-muted)]" aria-hidden="true" />
+              <input
+                type="search"
+                value={searchText}
+                onChange={(event) => setSearchText(event.target.value)}
+                aria-label={copy.searchLabel}
+                placeholder={copy.searchCompact}
+                autoComplete="off"
+                className="h-10 min-w-0 flex-1 border-0 bg-transparent px-1 text-sm text-[var(--nova-text-primary)] outline-none placeholder:text-[var(--nova-text-muted)] focus:ring-0"
+              />
+              {searchText && (
+                <button
+                  type="button"
+                  onClick={() => { setSearchText(''); if (submittedQuery) handlePopular(); }}
+                  aria-label={copy.close}
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[var(--nova-text-muted)] hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)]"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+              <button
+                type="submit"
+                className="flex h-10 shrink-0 items-center gap-2 rounded-xl bg-[var(--nova-accent-color)] px-4 text-xs font-bold text-[var(--nova-on-action,#fff)] shadow-[0_7px_18px_color-mix(in_srgb,var(--nova-accent-color)_26%,transparent)] transition hover:brightness-110 active:scale-[.98]"
+              >
+                {copy.searchAction}
+              </button>
+            </form>
+          </section>
+
+          <section data-testid="movie-featured-hero" className="relative isolate min-h-[190px] overflow-hidden rounded-[14px] border border-[var(--nova-border-color)] bg-[linear-gradient(120deg,color-mix(in_srgb,var(--nova-accent-color)_10%,var(--nova-surface)),var(--nova-surface)_62%,var(--nova-surface-raised))] shadow-[0_18px_48px_-34px_rgba(0,0,0,.8)] sm:min-h-[220px] sm:rounded-[14px]">
             {heroBackdrop && (
               <img
                 src={heroBackdrop}
@@ -591,7 +626,7 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
               />
             )}
             <div className="absolute inset-0 bg-[linear-gradient(90deg,var(--nova-surface)_0%,color-mix(in_srgb,var(--nova-surface)_92%,transparent)_55%,transparent_100%)]" />
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_85%_0%,color-mix(in_srgb,var(--nova-accent-color)_25%,transparent),transparent_55%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_85%_0%,color-mix(in_srgb,var(--nova-accent-color)_14%,transparent),transparent_55%)]" />
             <div className="relative z-[1] flex min-h-[190px] max-w-3xl flex-col justify-center p-5 sm:min-h-[220px] sm:p-8">
               <span className="mb-3 inline-flex w-fit items-center gap-2 rounded-full border border-[color-mix(in_srgb,var(--nova-accent-color)_35%,transparent)] bg-[color-mix(in_srgb,var(--nova-accent-color)_12%,transparent)] px-3 py-1 text-[9px] font-bold tracking-[.18em] text-[var(--nova-accent-color)]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--nova-accent-color)] shadow-[0_0_10px_var(--nova-accent-color)]" />
@@ -669,41 +704,10 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
           </section>
 
           <section className="space-y-4">
-            <form
-              data-testid="movie-search-form"
-              onSubmit={handleSearch}
-              className="flex min-w-0 items-center gap-2 rounded-xl border border-[var(--nova-field-border,var(--nova-border-color))] bg-[var(--nova-field-bg,var(--nova-surface))] p-1.5 shadow-[inset_0_1px_2px_rgba(0,0,0,.12),0_12px_28px_-24px_rgba(0,0,0,.7)] transition focus-within:border-[var(--nova-accent-color)] focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--nova-accent-color)_16%,transparent)]"
-            >
-              <Search className="ml-2 h-5 w-5 shrink-0 text-[var(--nova-text-muted)]" aria-hidden="true" />
-              <input
-                type="search"
-                value={searchText}
-                onChange={(event) => setSearchText(event.target.value)}
-                aria-label={copy.searchLabel}
-                placeholder={copy.searchCompact}
-                autoComplete="off"
-                className="h-10 min-w-0 flex-1 border-0 bg-transparent px-1 text-sm text-[var(--nova-text-primary)] outline-none placeholder:text-[var(--nova-text-muted)] focus:ring-0"
-              />
-              {searchText && (
-                <button
-                  type="button"
-                  onClick={() => { setSearchText(''); if (submittedQuery) handlePopular(); }}
-                  aria-label={copy.close}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[var(--nova-text-muted)] hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)]"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              )}
-              <button
-                type="submit"
-                className="flex h-10 shrink-0 items-center gap-2 rounded-xl bg-[var(--nova-accent-color)] px-4 text-xs font-bold text-[var(--nova-on-action,#fff)] shadow-[0_7px_18px_color-mix(in_srgb,var(--nova-accent-color)_26%,transparent)] transition hover:brightness-110 active:scale-[.98]"
-              >
-                {copy.searchAction}
-              </button>
-            </form>
+            
 
             {genres.length > 0 && (
-              <div className="flex min-w-0 items-center gap-2 overflow-x-auto pb-1 no-scrollbar" aria-label={copy.genreResults}>
+              <div data-testid="movie-genre-filter" className="flex min-w-0 items-center gap-2 overflow-x-auto pb-1 no-scrollbar" aria-label={copy.genreResults}>
                 <button
                   type="button"
                   onClick={() => handleGenre(null)}
