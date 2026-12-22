@@ -24,8 +24,13 @@ const jsonResponse = (data, status = 200) => new Response(JSON.stringify(data), 
 describe('Movie Catalog API router', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('reports whether the server-side TMDB token is configured without exposing it', async () => {
-    await withServer(createMovieCatalogRouter({ token: 'server-secret-token' }), async (base) => {
+  it('probes TMDB before reporting the provider as reachable without exposing its token', async () => {
+    const fetchImpl = vi.fn(async (url, init) => {
+      expect(String(url)).toBe('https://api.themoviedb.org/3/configuration');
+      expect(init.headers.Authorization).toBe('Bearer server-secret-token');
+      return jsonResponse({ images: { secure_base_url: 'https://image.tmdb.org/t/p/' } });
+    });
+    await withServer(createMovieCatalogRouter({ token: 'server-secret-token', fetchImpl }), async (base) => {
       const response = await fetch(`${base}/api/movies/status`);
       const body = await response.json();
       expect(response.status).toBe(200);
@@ -36,6 +41,19 @@ describe('Movie Catalog API router', () => {
         reachable: true,
       });
       expect(JSON.stringify(body)).not.toContain('server-secret-token');
+      expect(fetchImpl).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('reports configured but unreachable when the TMDB connectivity probe fails', async () => {
+    const fetchImpl = vi.fn(async () => { throw new Error('network unavailable'); });
+    await withServer(createMovieCatalogRouter({ token: 'configured-token', fetchImpl }), async (base) => {
+      const response = await fetch(`${base}/api/movies/status`);
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ ok: true, data: {
+        ok: true, provider: 'tmdb', configured: true, reachable: false,
+      } });
+      expect(fetchImpl).toHaveBeenCalledTimes(1);
     });
   });
 
