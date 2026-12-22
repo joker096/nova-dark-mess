@@ -1378,7 +1378,7 @@ async function main() {
           visiblePostersLoaded: visibleImages.filter((image) => image.complete && image.naturalWidth > 0).length,
           visiblePostersFailed: visibleImages.filter((image) => image.complete && image.naturalWidth === 0).length,
           visiblePostersPending: visibleImages.filter((image) => !image.complete).length,
-          visiblePosterRequestsSettled: PLACEHOLDER,
+          visiblePosterRequestsSettled: ${visiblePosterRequestsSettled},
           empty: Boolean(document.querySelector('[data-testid="movie-grid-empty"]')),
           apiError: Boolean(document.querySelector('.movie-catalog [role="alert"]'))
         };
