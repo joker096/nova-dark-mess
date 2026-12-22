@@ -218,16 +218,16 @@ function MoviePosterCard({
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/5 to-black/10" />
         {rating && (
-          <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-lg border border-white/15 bg-black/65 px-2 py-1 text-[11px] font-bold tabular-nums text-white shadow-lg backdrop-blur-md">
+          <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-lg border border-white/15 bg-black/80 px-2 py-1 text-[11px] font-bold tabular-nums !text-white shadow-lg backdrop-blur-md">
             <Star className="h-3 w-3 fill-amber-300 text-amber-300" aria-hidden="true" />
             {rating}
           </span>
         )}
         <span className="absolute inset-x-0 bottom-0 p-3">
-          <span className="block line-clamp-2 text-[13px] font-semibold leading-snug text-white sm:text-sm">
+          <span className="block line-clamp-2 text-[13px] font-semibold leading-snug !text-white sm:text-sm">
             {movie.title}
           </span>
-          <span className="mt-1 block text-[11px] font-medium text-white/65">
+          <span className="mt-1 block text-[11px] font-medium !text-white/80">
             {releaseYear(movie.release_date) || '—'}
           </span>
         </span>
