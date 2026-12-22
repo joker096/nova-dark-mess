@@ -77,6 +77,8 @@ describe('MoviesCatalogScreen', () => {
     expect(api.popular).toHaveBeenCalledWith({ page: 1, language: 'en-US', region: 'GE' });
     expect(screen.getByText('MESS&ANGER CINEMA')).toBeInTheDocument();
     expect(screen.getByText('TMDB · GE')).toBeInTheDocument();
+    expect(screen.getByTestId('movie-featured-title')).toHaveTextContent('The Matrix');
+    expect(screen.getByTestId('movie-featured-details')).toBeInTheDocument();
   });
 
   it('preserves white poster-overlay labels in the light theme', async () => {
