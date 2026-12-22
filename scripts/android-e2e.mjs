@@ -1328,16 +1328,41 @@ async function main() {
       'TMDB Movie Catalog results, empty state, or API error state',
       30000,
     );
+    // Wait for the first visible poster images to settle before taking the
+    // review screenshot. A fixed short delay can capture placeholder tiles
+    // while image.tmdb.org is still loading, hiding a healthy catalogue.
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const cards = [...document.querySelectorAll('[data-testid^="movie-card-"]')];
+          if (!cards.length) return true;
+          const images = cards.slice(0, 6).map((card) => card.querySelector('img')).filter(Boolean);
+          return images.length > 0 && images.every((image) => image.complete);
+        })()`,
+      ),
+      'visible TMDB poster image requests to settle',
+      15000,
+      500,
+    );
     const movieCatalogSurface = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
-      `({
-        search: Boolean(document.querySelector('[data-testid="movie-search-form"]')),
-        region: Boolean(document.querySelector('[data-testid="movie-region-select"]')),
-        grid: Boolean(document.querySelector('[data-testid="movie-grid"]')),
-        cards: document.querySelectorAll('[data-testid^="movie-card-"]').length,
-        empty: Boolean(document.querySelector('[data-testid="movie-grid-empty"]')),
-        apiError: Boolean(document.querySelector('.movie-catalog [role="alert"]'))
-      })`,
+      `(() => {
+        const cards = [...document.querySelectorAll('[data-testid^="movie-card-"]')];
+        const images = cards.map((card) => card.querySelector('img')).filter(Boolean);
+        return {
+          search: Boolean(document.querySelector('[data-testid="movie-search-form"]')),
+          region: Boolean(document.querySelector('[data-testid="movie-region-select"]')),
+          grid: Boolean(document.querySelector('[data-testid="movie-grid"]')),
+          cards: cards.length,
+          posterImages: images.length,
+          postersLoaded: images.filter((image) => image.complete && image.naturalWidth > 0).length,
+          postersFailed: images.filter((image) => image.complete && image.naturalWidth === 0).length,
+          postersMissing: cards.length - images.length,
+          empty: Boolean(document.querySelector('[data-testid="movie-grid-empty"]')),
+          apiError: Boolean(document.querySelector('.movie-catalog [role="alert"]'))
+        };
+      })()`,
     );
     if (!movieCatalogSurface.search || !movieCatalogSurface.region) {
       fail(`TMDB Movie Catalog did not render its primary controls: ${JSON.stringify(movieCatalogSurface)}`);
@@ -1348,7 +1373,7 @@ async function main() {
     await captureScreen(
       targets.webSocketDebuggerUrl,
       'android-e2e-movie-catalog-screen.png',
-      `Standalone TMDB Movie Catalog · ${movieCatalogSurface.cards} poster cards`,
+      `Standalone TMDB Movie Catalog · ${movieCatalogSurface.cards} cards · ${movieCatalogSurface.postersLoaded} posters loaded · ${movieCatalogSurface.postersFailed} failed · ${movieCatalogSurface.postersMissing} missing`,
       2500,
     );
     await clickTestId('movie-catalog-back-button');
