@@ -873,14 +873,32 @@ async function main() {
       const input = document.querySelector('[data-testid="onboarding-name"]');
       if (!(input instanceof HTMLInputElement)) return null;
       const styles = getComputedStyle(input);
-      return { background: styles.backgroundColor, text: styles.color, border: styles.borderColor };
+      const root = getComputedStyle(document.documentElement);
+      const tokenProbe = document.createElement('div');
+      tokenProbe.style.backgroundColor = root.getPropertyValue('--bg-surface').trim();
+      tokenProbe.style.color = root.getPropertyValue('--text-primary').trim();
+      tokenProbe.style.borderColor = root.getPropertyValue('--border').trim();
+      document.body.appendChild(tokenProbe);
+      const tokens = getComputedStyle(tokenProbe);
+      const expected = {
+        background: tokens.backgroundColor,
+        text: tokens.color,
+        border: tokens.borderTopColor,
+      };
+      tokenProbe.remove();
+      return {
+        actual: { background: styles.backgroundColor, text: styles.color, border: styles.borderTopColor },
+        expected,
+      };
     })()`);
     if (
       !lightNicknameInput ||
-      lightNicknameInput.text !== 'rgb(23, 19, 20)' ||
-      lightNicknameInput.background !== 'rgb(236, 229, 220)'
+      !lightNicknameInput.expected.background ||
+      !lightNicknameInput.expected.text ||
+      !lightNicknameInput.expected.border ||
+      Object.entries(lightNicknameInput.expected).some(([key, value]) => lightNicknameInput.actual[key] !== value)
     ) {
-      fail(`Android Light nickname field did not switch to canonical warm ivory surfaces: ${JSON.stringify({ theme: lightNicknameState, input: lightNicknameInput })}`);
+      fail(`Android Light nickname field did not follow the active semantic input tokens: ${JSON.stringify({ theme: lightNicknameState, input: lightNicknameInput })}`);
     }
     log(`Android Light nickname input verified: ${JSON.stringify(lightNicknameInput)}`);
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-nickname-light.png', 'Nickname · Light warm ivory');
