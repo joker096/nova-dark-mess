@@ -575,6 +575,32 @@ async function captureMovieCatalogVisualMatrix(wsUrl) {
         const display = setDisplayViewport(width, 842, originalDisplay.density);
         await cdpCommand(wsUrl, 'Emulation.clearDeviceMetricsOverride').catch(() => undefined);
         await sleep(1200);
+        await cdpEvaluate(wsUrl, `(() => {
+          const isVisible = (node) => {
+            if (!(node instanceof HTMLElement)) return false;
+            for (let parent = node; parent; parent = parent.parentElement) {
+              const style = getComputedStyle(parent);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = node.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const root = Array.from(document.querySelectorAll('.movie-catalog')).find(isVisible);
+          root?.querySelector('main')?.scrollTo({ top: 0, behavior: 'instant' });
+          return true;
+        })()`);
+        await waitFor(
+          () => cdpEvaluate(wsUrl, `(() => {
+            const root = [...document.querySelectorAll('.movie-catalog')].find((node) =>
+              node instanceof HTMLElement && node.getBoundingClientRect().width > 0 && getComputedStyle(node).display !== 'none'
+            );
+            const image = root?.querySelector('[data-testid="movie-featured-poster"]');
+            return image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0;
+          })()`),
+          `featured TMDB poster to load at ${width}dp / ${theme}`,
+          15000,
+          250,
+        );
         const state = await cdpEvaluate(wsUrl, `(() => {
           const isVisible = (node) => {
             if (!(node instanceof HTMLElement)) return false;
@@ -586,13 +612,13 @@ async function captureMovieCatalogVisualMatrix(wsUrl) {
             return rect.width > 0 && rect.height > 0;
           };
           const root = Array.from(document.querySelectorAll('.movie-catalog')).find(isVisible);
-          const main = root?.querySelector('main');
-          if (main) main.scrollTo({ top: 0, behavior: 'instant' });
           const search = root && Array.from(root.querySelectorAll('input[type="search"], input[placeholder]')).find(isVisible);
           const grid = root?.querySelector('[data-testid="movie-grid"]') ||
             root?.querySelector('.movie-grid, [class*="movie-grid"], [class*="grid"]');
           const cards = grid ? Array.from(grid.children).filter(isVisible) : [];
-          const rect = root?.getBoundingClientRect();
+          const rootRect = root?.getBoundingClientRect();
+          const hero = root?.querySelector('main > div > section');
+          const heroRect = hero?.getBoundingClientRect();
           const gridStyle = grid ? getComputedStyle(grid) : null;
           const searchRect = search?.getBoundingClientRect();
           const featuredPoster = root?.querySelector('[data-testid="movie-featured-poster"]');
@@ -605,7 +631,7 @@ async function captureMovieCatalogVisualMatrix(wsUrl) {
           return {
             width: document.documentElement.clientWidth,
             innerWidth: window.innerWidth,
-            rootWidth: rect?.width ?? 0,
+            rootWidth: rootRect?.width ?? 0,
             rootScrollWidth: root?.scrollWidth ?? 0,
             searchRight: searchRect?.right ?? 0,
             searchPlaceholder: search?.getAttribute('placeholder') || '',
@@ -614,7 +640,7 @@ async function captureMovieCatalogVisualMatrix(wsUrl) {
             featuredPosterVisible: Boolean(featuredPoster && isVisible(featuredPoster)),
             featuredPosterLoaded: Boolean(featuredPoster instanceof HTMLImageElement && featuredPoster.complete && featuredPoster.naturalWidth > 0),
             featuredPosterWidth: posterRect?.width ?? 0,
-            featuredPosterInsideHero: Boolean(posterRect && rect && posterRect.left >= rect.left && posterRect.right <= rect.right),
+            featuredPosterInsideHero: Boolean(posterRect && heroRect && posterRect.left >= heroRect.left && posterRect.right <= heroRect.right),
             featuredTitleVisible: Boolean(featuredTitle && isVisible(featuredTitle)),
             featuredDetailsVisible: Boolean(featuredDetails && isVisible(featuredDetails)),
             featuredTitlePosterOverlap: overlaps(titleRect, posterRect),
