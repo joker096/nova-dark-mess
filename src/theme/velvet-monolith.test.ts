@@ -248,6 +248,12 @@ describe('Velvet Monolith geometry and density', () => {
     const canonical = main.indexOf("import './theme/velvet-monolith.css';");
     expect(canonical).toBeGreaterThan(compatibility);
   });
+  it('styles the Chats/Calls selector with the compact semantic segmented system', () => {
+    expect(css).toContain('.nova-list-switch button[aria-selected="true"]');
+    expect(css).toContain('background: color-mix(in srgb, var(--nova-accent) 12%, var(--nova-surface));');
+    expect(css).toContain('color: var(--nova-accent-bright);');
+  });
+
   it('keeps chat list chrome, mobile dock and composer within the compact geometry scale', () => {
     expect(indexCss).toContain('.nova-chat-list-screen > .nova-chats-header {');
     expect(indexCss).toContain('border-bottom: 1px solid var(--nova-border-subtle);');
