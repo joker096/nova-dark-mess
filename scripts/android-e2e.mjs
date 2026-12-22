@@ -1328,12 +1328,18 @@ async function main() {
       'TMDB Movie Catalog results, empty state, or API error state',
       30000,
     );
-    // Give posters currently visible on screen a short chance to load, but
-    // never fail the whole Android E2E suite because a third-party image CDN
-    // is slow or unavailable. Cards below the fold use loading="lazy" and
-    // must not hold up the screenshot while their requests are intentionally
-    // deferred by the browser.
-    const posterSettleDeadline = Date.now() + 8000;
+    // Force the first result row into the real viewport so loading="lazy"
+    // images are requested before we capture the catalogue. Without this,
+    // the test can pass with 20 poster elements that have never loaded.
+    await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const firstCard = document.querySelector('[data-testid^="movie-card-"]');
+        firstCard?.scrollIntoView({ block: 'center', inline: 'nearest' });
+        return Boolean(firstCard);
+      })()`,
+    );
+    const posterSettleDeadline = Date.now() + 12000;
     let visiblePosterRequestsSettled = false;
     while (Date.now() < posterSettleDeadline) {
       visiblePosterRequestsSettled = await cdpEvaluate(
@@ -1389,6 +1395,10 @@ async function main() {
     }
     if (!movieCatalogSurface.grid && !movieCatalogSurface.empty && !movieCatalogSurface.apiError) {
       fail(`TMDB Movie Catalog did not reach a stable results state: ${JSON.stringify(movieCatalogSurface)}`);
+    }
+    if (movieCatalogSurface.cards > 0 && movieCatalogSurface.posterImages > 0 &&
+        movieCatalogSurface.postersLoaded === 0) {
+      fail(`TMDB Movie Catalog rendered cards but no poster image loaded after scrolling into view: ${JSON.stringify(movieCatalogSurface)}`);
     }
     log(`TMDB Movie Catalog Android poster diagnostics: ${JSON.stringify(movieCatalogSurface)}`);
     await captureScreen(
