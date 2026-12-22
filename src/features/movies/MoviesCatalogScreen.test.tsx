@@ -5,9 +5,11 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import type { MovieCatalogApi, TmdbMovie, TmdbPage } from '../../lib/bots/movieCatalogApi';
 import { MoviesCatalogScreen } from './MoviesCatalogScreen';
 
+const languageState = vi.hoisted(() => ({ language: 'en' }));
+
 vi.mock('../../context/LanguageContext', () => ({
   useLanguage: () => ({
-    language: 'en',
+    language: languageState.language,
     t: (key: string) => key,
     changeLanguage: vi.fn(),
     languages: [],
@@ -65,6 +67,7 @@ describe('MoviesCatalogScreen', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     accountState.id = 'movie-test-user';
+    languageState.language = 'en';
     localStorage.removeItem('nova_movie_region_v1:movie-test-user');
     localStorage.removeItem('nova_movie_region_v1:movie-test-account-b');
   });
@@ -330,6 +333,28 @@ describe('MoviesCatalogScreen', () => {
     const lampaLinks = screen.getAllByRole('link', { name: /Open Lampa.mx/i });
     expect(lampaLinks.length).toBeGreaterThan(0);
     expect(lampaLinks[0]).toHaveAttribute('href', 'https://lampa.mx/');
+  });
+
+  it('requests localized TMDB results for all 20 supported app languages', async () => {
+    const languageTags: Record<string, string> = {
+      en: 'en-US', ru: 'ru-RU', uk: 'uk-UA', de: 'de-DE', es: 'es-ES',
+      tr: 'tr-TR', id: 'id-ID', vi: 'vi-VN', ar: 'ar-SA', th: 'th-TH',
+      fr: 'fr-FR', pt: 'pt-BR', it: 'it-IT', pl: 'pl-PL', nl: 'nl-NL',
+      sv: 'sv-SE', zh: 'zh-CN', ja: 'ja-JP', ko: 'ko-KR', hi: 'hi-IN',
+    };
+
+    for (const [language, expectedTag] of Object.entries(languageTags)) {
+      languageState.language = language;
+      const api = createApi();
+      const view = render(
+        <MoviesCatalogScreen onBack={vi.fn()} api={api as unknown as MovieCatalogApi} region="GE" />,
+      );
+
+      await waitFor(() => {
+        expect(api.popular).toHaveBeenCalledWith({ page: 1, language: expectedTag, region: 'GE' });
+      });
+      view.unmount();
+    }
   });
 
   it('loads a genre collection through discover', async () => {
