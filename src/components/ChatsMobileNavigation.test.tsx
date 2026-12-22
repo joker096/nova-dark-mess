@@ -4,6 +4,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, act, waitFor } from '@testing-library/react';
 import { getImportedContacts, resetImportedContactsStore } from '../lib/contacts/importedContactsStore';
 import { ChatsScreen } from './ChatsScreen';
+import { PrimaryNavigation } from './ChatsMobileNavigation';
+import { NovaChatGlyph, NovaChannelGlyph, NovaMoviesGlyph, NovaProfileGlyph } from '../lib/ui/NovaTabIcons';
 
 vi.mock('../context/LanguageContext', () => ({
   useLanguage: () => ({
@@ -98,6 +100,26 @@ describe('ChatsScreen - getting started help', () => {
     renderChats();
     fireEvent.click(screen.getByTestId('chats-help-button'));
     expect(await screen.findByRole('dialog', { name: 'gettingStarted.step1Title' })).toBeInTheDocument();
+  });
+});
+
+describe('PrimaryNavigation - unread badges', () => {
+  it('does not render zero unread counts as visible text', () => {
+    render(
+      <PrimaryNavigation
+        items={[
+          { key: 'chats', label: 'Chats', icon: NovaChatGlyph, active: true, badge: 0, badgeLabel: '0 unread' },
+          { key: 'channels', label: 'Channels', icon: NovaChannelGlyph, active: false, badge: 0, badgeLabel: '0 unread' },
+          { key: 'movies', label: 'Movies', icon: NovaMoviesGlyph, active: false },
+          { key: 'profile', label: 'Profile', icon: NovaProfileGlyph, active: false },
+        ]}
+      />,
+    );
+
+    expect(screen.getByTestId('primary-nav-chats')).toHaveTextContent(/^Chats$/);
+    expect(screen.getByTestId('primary-nav-channels')).toHaveTextContent(/^Channels$/);
+    expect(screen.getByTestId('primary-nav-chats')).toHaveAttribute('aria-label', 'Chats');
+    expect(screen.getByTestId('primary-nav-channels')).toHaveAttribute('aria-label', 'Channels');
   });
 });
 
