@@ -155,12 +155,12 @@ html[data-theme="light"] {
 :root,
 [data-preset="crimson"] {
   --nova-accent: #8F142D;
-  --nova-accent-bright: #D94A5D;
+  --nova-accent-bright: #E05A6C;
   --nova-accent-deep: #4C0519;
   --nova-accent-soft: color-mix(in srgb, #8F142D 16%, transparent);
   --nova-bubble-out-bg: linear-gradient(155deg, #8F142D 0%, #5F1021 100%);
   --nova-bubble-out-edge: #B94A5B;
-  --nova-focus-ring: color-mix(in srgb, #D94A5D 78%, transparent);
+  --nova-focus-ring: color-mix(in srgb, #E05A6C 78%, transparent);
 }
 
 html[data-theme="light"][data-preset="crimson"],
@@ -676,12 +676,12 @@ html[data-theme="light"] {
 :root,
 [data-preset="crimson"] {
   --nova-accent: #8F142D;
-  --nova-accent-bright: #D94A5D;
+  --nova-accent-bright: #E05A6C;
   --nova-accent-deep: #5F1021;
   --nova-accent-soft: color-mix(in srgb, #8F142D 16%, transparent);
   --nova-bubble-out-bg: linear-gradient(145deg, #9E1A38 0%, #5F1021 100%);
   --nova-bubble-out-edge: #B94A5B;
-  --nova-focus-ring: color-mix(in srgb, #D94A5D 76%, transparent);
+  --nova-focus-ring: color-mix(in srgb, #E05A6C 76%, transparent);
 }
 html[data-theme="light"][data-preset="crimson"],
 html[data-theme="light"]:not([data-preset]) {
