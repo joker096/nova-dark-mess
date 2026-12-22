@@ -595,12 +595,43 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--nova-accent-color)] shadow-[0_0_10px_var(--nova-accent-color)]" />
                 {copy.eyebrow}
               </span>
-              <h2 className="max-w-xl text-[clamp(1.7rem,4vw,2.8rem)] font-black leading-[1.05] tracking-tight text-[var(--nova-text-primary)]">
-                {copy.headline}
-              </h2>
-              <p className="mt-3 max-w-lg text-[13px] leading-relaxed text-[var(--nova-text-secondary)] sm:text-sm">
-                {copy.subtitle}
-              </p>
+              <div className="flex min-w-0 items-center gap-4 sm:gap-6">
+                {heroMovie && mode === 'popular' && posterUrl(heroMovie.poster_path) && (
+                  <img
+                    src={posterUrl(heroMovie.poster_path)!}
+                    alt={heroMovie.title + ' poster'}
+                    data-testid="movie-featured-poster"
+                    loading="lazy"
+                    decoding="async"
+                    className="order-2 hidden aspect-[2/3] w-[clamp(88px,22vw,148px)] shrink-0 rounded-[10px] border border-white/15 object-cover shadow-[0_18px_38px_-18px_rgba(0,0,0,.9)] sm:block"
+                  />
+                )}
+                <div className="min-w-0 flex-1">
+                  <h2 data-testid="movie-featured-title" className="max-w-xl text-[clamp(1.55rem,4vw,2.8rem)] font-black leading-[1.05] tracking-tight text-[var(--nova-text-primary)]">
+                    {heroMovie && mode === 'popular' ? heroMovie.title : copy.headline}
+                  </h2>
+                  <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-semibold text-[var(--nova-text-secondary)] sm:text-xs">
+                    {heroMovie && mode === 'popular' ? (
+                      <>
+                        <span>{releaseYear(heroMovie.release_date) || '—'}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{copy.rating} {heroMovie.vote_average > 0 ? heroMovie.vote_average.toFixed(1) : '—'}</span>
+                      </>
+                    ) : copy.subtitle}
+                  </p>
+                  {heroMovie && mode === 'popular' && (
+                    <button
+                      type="button"
+                      data-testid="movie-featured-details"
+                      onClick={() => setSelectedMovie(heroMovie)}
+                      className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-[8px] bg-[var(--nova-accent-color)] px-4 text-xs font-bold text-[var(--nova-on-action,#fff)] shadow-[0_8px_20px_color-mix(in_srgb,var(--nova-accent-color)_24%,transparent)] transition hover:brightness-110 active:scale-[.98]"
+                    >
+                      {copy.details}
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+              </div>
               <div className="mt-5 flex flex-wrap items-center gap-2 text-[10px] text-[var(--nova-text-muted)]">
                 <span className="rounded-lg border border-[var(--nova-border-color)] bg-black/10 px-2.5 py-1.5">{copy.rating}</span>
                 <label className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-[var(--nova-border-color)] bg-black/10 px-2.5 py-1.5">
