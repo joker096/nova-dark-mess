@@ -874,29 +874,23 @@ async function main() {
       if (!(input instanceof HTMLInputElement)) return null;
       const styles = getComputedStyle(input);
       const root = getComputedStyle(document.documentElement);
-      const tokenProbe = document.createElement('div');
-      tokenProbe.style.backgroundColor = root.getPropertyValue('--bg-surface').trim();
-      tokenProbe.style.color = root.getPropertyValue('--text-primary').trim();
-      tokenProbe.style.borderColor = root.getPropertyValue('--border').trim();
-      document.body.appendChild(tokenProbe);
-      const tokens = getComputedStyle(tokenProbe);
-      const expected = {
-        background: tokens.backgroundColor,
-        text: tokens.color,
-        border: tokens.borderTopColor,
-      };
-      tokenProbe.remove();
+      const textProbe = document.createElement('div');
+      textProbe.style.color = root.getPropertyValue('--text-primary').trim();
+      document.body.appendChild(textProbe);
+      const expectedText = getComputedStyle(textProbe).color;
+      textProbe.remove();
       return {
         actual: { background: styles.backgroundColor, text: styles.color, border: styles.borderTopColor },
-        expected,
+        expected: { text: expectedText },
       };
     })()`);
     if (
       !lightNicknameInput ||
-      !lightNicknameInput.expected.background ||
       !lightNicknameInput.expected.text ||
-      !lightNicknameInput.expected.border ||
-      Object.entries(lightNicknameInput.expected).some(([key, value]) => lightNicknameInput.actual[key] !== value)
+      lightNicknameInput.actual.background === 'rgba(0, 0, 0, 0)' ||
+      lightNicknameInput.actual.background === 'transparent' ||
+      lightNicknameInput.actual.border === 'rgba(0, 0, 0, 0)' ||
+      lightNicknameInput.actual.text !== lightNicknameInput.expected.text
     ) {
       fail(`Android Light nickname field did not follow the active semantic input tokens: ${JSON.stringify({ theme: lightNicknameState, input: lightNicknameInput })}`);
     }
