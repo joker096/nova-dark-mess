@@ -586,6 +586,8 @@ async function captureMovieCatalogVisualMatrix(wsUrl) {
             return rect.width > 0 && rect.height > 0;
           };
           const root = Array.from(document.querySelectorAll('.movie-catalog')).find(isVisible);
+          const main = root?.querySelector('main');
+          if (main) main.scrollTo({ top: 0, behavior: 'instant' });
           const search = root && Array.from(root.querySelectorAll('input[type="search"], input[placeholder]')).find(isVisible);
           const grid = root?.querySelector('[data-testid="movie-grid"]') ||
             root?.querySelector('.movie-grid, [class*="movie-grid"], [class*="grid"]');
@@ -593,20 +595,40 @@ async function captureMovieCatalogVisualMatrix(wsUrl) {
           const rect = root?.getBoundingClientRect();
           const gridStyle = grid ? getComputedStyle(grid) : null;
           const searchRect = search?.getBoundingClientRect();
+          const featuredPoster = root?.querySelector('[data-testid="movie-featured-poster"]');
+          const featuredTitle = root?.querySelector('[data-testid="movie-featured-title"]');
+          const featuredDetails = root?.querySelector('[data-testid="movie-featured-details"]');
+          const posterRect = featuredPoster?.getBoundingClientRect();
+          const titleRect = featuredTitle?.getBoundingClientRect();
+          const detailsRect = featuredDetails?.getBoundingClientRect();
+          const overlaps = (a, b) => Boolean(a && b && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top);
           return {
             width: document.documentElement.clientWidth,
             innerWidth: window.innerWidth,
             rootWidth: rect?.width ?? 0,
             rootScrollWidth: root?.scrollWidth ?? 0,
             searchRight: searchRect?.right ?? 0,
+            searchPlaceholder: search?.getAttribute('placeholder') || '',
             columns: gridStyle ? gridStyle.gridTemplateColumns.split(' ').length : 0,
             cards: cards.length,
+            featuredPosterVisible: Boolean(featuredPoster && isVisible(featuredPoster)),
+            featuredPosterLoaded: Boolean(featuredPoster instanceof HTMLImageElement && featuredPoster.complete && featuredPoster.naturalWidth > 0),
+            featuredPosterWidth: posterRect?.width ?? 0,
+            featuredPosterInsideHero: Boolean(posterRect && rect && posterRect.left >= rect.left && posterRect.right <= rect.right),
+            featuredTitleVisible: Boolean(featuredTitle && isVisible(featuredTitle)),
+            featuredDetailsVisible: Boolean(featuredDetails && isVisible(featuredDetails)),
+            featuredTitlePosterOverlap: overlaps(titleRect, posterRect),
+            featuredDetailsPosterOverlap: overlaps(detailsRect, posterRect),
             theme: document.documentElement.dataset.theme,
           };
         })()`);
         if (state.width !== display.expectedCssWidth || state.innerWidth !== display.expectedCssWidth ||
             state.rootWidth <= 0 || state.rootScrollWidth > display.expectedCssWidth + 1 ||
-            state.searchRight > display.expectedCssWidth + 1 || state.cards === 0 || state.columns !== 2) {
+            state.searchRight > display.expectedCssWidth + 1 || state.cards === 0 || state.columns !== 2 ||
+            !state.featuredPosterVisible || !state.featuredPosterLoaded || state.featuredPosterWidth <= 0 ||
+            !state.featuredPosterInsideHero || !state.featuredTitleVisible || !state.featuredDetailsVisible ||
+            state.featuredTitlePosterOverlap || state.featuredDetailsPosterOverlap ||
+            state.searchPlaceholder !== 'Movie or actor') {
           fail(`Movie Catalog visual layout failed at ${width}dp / ${theme}: expected CSS width ${display.expectedCssWidth}; ${JSON.stringify(state)}`);
         }
         const filename = `android-e2e-movie-catalog-${theme}-${width}.png`;
@@ -1401,16 +1423,40 @@ async function main() {
     // the standalone TMDB catalogue screen.
     await clickTestId('primary-nav-movies');
     await waitForTestId('movie-search-form', 'TMDB Movie Catalog search form', 20000);
-    await waitFor(
+    const activeMovieCatalogState = await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
-        `Boolean(document.querySelector('[data-testid^="movie-card-"]') ||
-          document.querySelector('[data-testid="movie-grid-empty"]') ||
-          document.querySelector('.movie-catalog [role="alert"]'))`,
-      ),
-      'TMDB Movie Catalog results, empty state, or API error state',
+        `(() => {
+          const isVisible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const surface = [...document.querySelectorAll('.movie-catalog')].find(isVisible);
+          if (!surface) return null;
+          const hasVisible = (selector) => [...surface.querySelectorAll(selector)].some(isVisible);
+          const alert = [...surface.querySelectorAll('[role="alert"]')].find(isVisible);
+          return {
+            search: hasVisible('[data-testid="movie-search-form"]'),
+            region: hasVisible('[data-testid="movie-region-select"]'),
+            card: hasVisible('[data-testid^="movie-card-"]'),
+            empty: hasVisible('[data-testid="movie-grid-empty"]'),
+            apiError: Boolean(alert),
+            apiErrorText: alert?.textContent?.trim().slice(0, 240) || '',
+            loading: hasVisible('.animate-pulse'),
+          };
+        })()`,
+      ).then((state) => state && (state.card || state.empty || state.apiError) ? state : null),
+      'active TMDB Movie Catalog results, empty state, or API error state',
       30000,
     );
+    if (!activeMovieCatalogState.card) {
+      fail(`active TMDB Movie Catalog did not render poster cards: ${JSON.stringify(activeMovieCatalogState)}`);
+    }
     // Force the first result row into the real viewport so loading="lazy"
     // images are requested before we capture the catalogue. Without this,
     // the test can pass with 20 poster elements that have never loaded.
