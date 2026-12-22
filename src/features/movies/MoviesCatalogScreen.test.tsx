@@ -83,6 +83,30 @@ describe('MoviesCatalogScreen', () => {
     expect(screen.getByRole('searchbox', { name: 'Search movies' })).toHaveAttribute('placeholder', 'Movie or actor');
   });
 
+  it('shows a localized recent-release rail from popular titles only', async () => {
+    const now = Date.now();
+    const dateFromDaysAgo = (days: number) => new Date(now - days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const recentOlder: TmdbMovie = { ...matrix, id: 701, title: 'Recent older', release_date: dateFromDaysAgo(300) };
+    const recentNewer: TmdbMovie = { ...matrix, id: 702, title: 'Recent newer', release_date: dateFromDaysAgo(20) };
+    const futureRelease: TmdbMovie = { ...matrix, id: 703, title: 'Future release', release_date: dateFromDaysAgo(-10) };
+    const oldRelease: TmdbMovie = { ...matrix, id: 704, title: 'Old release', release_date: '2010-01-01' };
+    const api = createApi();
+    api.popular.mockResolvedValueOnce(page([recentOlder, futureRelease, oldRelease, recentNewer]));
+    const { container } = render(<MoviesCatalogScreen onBack={vi.fn()} api={api as unknown as MovieCatalogApi} region="GE" />);
+
+    const rail = await screen.findByTestId('movie-recent-rail');
+    const recentCards = within(rail).getAllByTestId(/^movie-recent-card-/);
+    expect(recentCards.map((card) => card.getAttribute('data-testid'))).toEqual([
+      'movie-recent-card-702',
+      'movie-recent-card-701',
+    ]);
+    expect(within(rail).queryByText('Future release')).not.toBeInTheDocument();
+    expect(within(rail).queryByText('Old release')).not.toBeInTheDocument();
+
+    fireEvent.click(await screen.findByTestId('movie-genre-28'));
+    expect(container.querySelector('[data-testid="movie-recent-rail"]')).not.toBeInTheDocument();
+  });
+
   it('places search above the featured movie and genre collections below it', async () => {
     const api = createApi();
     render(<MoviesCatalogScreen onBack={vi.fn()} api={api as unknown as MovieCatalogApi} region="GE" />);
