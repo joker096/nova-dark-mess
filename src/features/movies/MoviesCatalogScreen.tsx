@@ -704,8 +704,6 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
           </section>
 
           <section className="space-y-4">
-            
-
             {genres.length > 0 && (
               <div data-testid="movie-genre-filter" className="flex min-w-0 items-center gap-2 overflow-x-auto pb-1 no-scrollbar" aria-label={copy.genreResults}>
                 <button
