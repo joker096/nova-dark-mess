@@ -119,7 +119,7 @@ function MoviePosterCard({
       data-release-date={movie.release_date ?? ''}
       aria-label={copy.details + ': ' + movie.title}
       onClick={() => onOpen(movie)}
-      className="group block w-full min-w-0 text-left focus-visible:outline-none"
+      className="group block w-full min-w-0 text-start focus-visible:outline-none"
     >
       <div data-theme-preserve="dark" className="relative aspect-[2/3] overflow-hidden rounded-[10px] border border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)] shadow-[0_12px_30px_-22px_rgba(0,0,0,.75)] transition duration-200 group-hover:-translate-y-1 group-hover:border-[color-mix(in_srgb,var(--nova-accent-color)_45%,var(--nova-border-color))] group-hover:shadow-[0_18px_38px_-22px_rgba(0,0,0,.8)]">
         <div className="absolute inset-0 flex items-center justify-center text-[var(--nova-text-muted)]">
@@ -137,7 +137,7 @@ function MoviePosterCard({
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/5 to-black/10" />
         {rating && (
-          <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-lg border border-white/15 bg-black/80 px-2 py-1 text-[11px] font-bold tabular-nums !text-white shadow-lg backdrop-blur-md">
+          <span className="absolute end-2 top-2 inline-flex items-center gap-1 rounded-lg border border-white/15 bg-black/80 px-2 py-1 text-[11px] font-bold tabular-nums !text-white shadow-lg backdrop-blur-md">
             <Star className="h-3 w-3 fill-amber-300 text-amber-300" aria-hidden="true" />
             {rating}
           </span>
@@ -502,7 +502,7 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
           aria-label={copy.close}
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)] text-[var(--nova-text-secondary)] transition hover:text-[var(--nova-text-primary)] active:scale-95"
         >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
         </button>
         <div data-testid="movie-catalog-mark" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)] text-[var(--nova-accent-color)] shadow-[inset_0_1px_0_rgba(255,255,255,.08)]">
           <Film className="h-5 w-5" aria-hidden="true" />
@@ -531,7 +531,7 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
               onSubmit={handleSearch}
               className="flex min-w-0 items-center gap-2 rounded-xl border border-[var(--nova-field-border,var(--nova-border-color))] bg-[var(--nova-field-bg,var(--nova-surface))] p-1.5 shadow-[inset_0_1px_2px_rgba(0,0,0,.12),0_12px_28px_-24px_rgba(0,0,0,.7)] transition focus-within:border-[var(--nova-accent-color)] focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--nova-accent-color)_16%,transparent)]"
             >
-              <Search className="ml-2 h-5 w-5 shrink-0 text-[var(--nova-text-muted)]" aria-hidden="true" />
+              <Search className="ms-2 h-5 w-5 shrink-0 text-[var(--nova-text-muted)]" aria-hidden="true" />
               <input
                 type="search"
                 value={searchText}
@@ -781,7 +781,7 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
               type="button"
               onClick={() => setSelectedMovie(null)}
               aria-label={copy.close}
-              className="absolute right-3 top-3 z-20 flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-black/55 text-white backdrop-blur-md transition hover:bg-black/75"
+              className="absolute end-3 top-3 z-20 flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-black/55 text-white backdrop-blur-md transition hover:bg-black/75"
             >
               <X className="h-4 w-4" />
             </button>
