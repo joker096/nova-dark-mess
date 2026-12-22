@@ -14,7 +14,7 @@ function boundedString(value, fallback, maxLength = 32) {
 
 function positiveInt(value, fallback = 1, max = MAX_PAGE) {
   const raw = String(value ?? '');
-  if (!/^\\d+$/.test(raw)) return fallback;
+  if (!/^\d+$/.test(raw)) return fallback;
   const parsed = Number(raw);
   return Number.isSafeInteger(parsed) && parsed >= 1 ? Math.min(parsed, max) : fallback;
 }
