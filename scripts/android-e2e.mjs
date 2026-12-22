@@ -616,6 +616,12 @@ async function captureMovieCatalogVisualMatrix(wsUrl) {
           const grid = root?.querySelector('[data-testid="movie-grid"]') ||
             root?.querySelector('.movie-grid, [class*="movie-grid"], [class*="grid"]');
           const cards = grid ? Array.from(grid.children).filter(isVisible) : [];
+          const recentRail = root?.querySelector('[data-testid="movie-recent-rail"]');
+          const recentRailCards = recentRail ? Array.from(recentRail.querySelectorAll('[data-testid^="movie-recent-card-"]')) : [];
+          const releaseDateSample = cards.slice(0, 12).map((card) => ({
+            id: card.getAttribute('data-testid') || '',
+            date: card.getAttribute('data-release-date') || '',
+          }));
           const rootRect = root?.getBoundingClientRect();
           const hero = root?.querySelector('[data-testid="movie-featured-hero"]');
           const heroRect = hero?.getBoundingClientRect();
@@ -639,6 +645,10 @@ async function captureMovieCatalogVisualMatrix(wsUrl) {
             searchPlaceholder: search?.getAttribute('placeholder') || '',
             columns: gridStyle ? gridStyle.gridTemplateColumns.split(' ').length : 0,
             cards: cards.length,
+            auditTimestamp: new Date().toISOString(),
+            recentRailVisible: Boolean(recentRail && isVisible(recentRail)),
+            recentRailCards: recentRailCards.length,
+            releaseDateSample,
             featuredPosterVisible: Boolean(featuredPoster && isVisible(featuredPoster)),
             featuredPosterLoaded: Boolean(featuredPoster instanceof HTMLImageElement && featuredPoster.complete && featuredPoster.naturalWidth > 0),
             featuredPosterWidth: posterRect?.width ?? 0,
