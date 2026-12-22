@@ -133,7 +133,7 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
             onClick={onBack}
             data-testid="channel-list-back-button"
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)]/80 text-[var(--nova-text-secondary)] hover:bg-[var(--nova-surface-high)] hover:text-[var(--nova-text-primary)] transition active:scale-95"
-            aria-label={t('common.back', 'Back')
+            aria-label={t('common.back', 'Back')}
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
@@ -249,7 +249,7 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
           <input
             type="text"
             data-testid="channel-list-search"
-            placeholder={t('channel.searchChannels', 'Search channels...')
+            placeholder={t('channel.searchChannels', 'Search channels...')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full bg-transparent pl-9 pr-3 text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] outline-none"
