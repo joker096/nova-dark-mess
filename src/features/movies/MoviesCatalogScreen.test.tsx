@@ -354,7 +354,7 @@ describe('MoviesCatalogScreen', () => {
 
     fireEvent.click(await screen.findByTestId('movie-card-603'));
 
-    expect(await screen.findByRole('dialog', { name: 'Movie details' })).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'The Matrix' })).toBeInTheDocument();
     expect(await screen.findByText('Lana Wachowski')).toBeInTheDocument();
     expect(screen.getByText('Keanu Reeves')).toBeInTheDocument();
     expect(screen.getByText('Netflix')).toBeInTheDocument();
