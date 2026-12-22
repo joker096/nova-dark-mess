@@ -627,7 +627,8 @@ async function captureMovieCatalogVisualMatrix(wsUrl) {
           const posterRect = featuredPoster?.getBoundingClientRect();
           const titleRect = featuredTitle?.getBoundingClientRect();
           const detailsRect = featuredDetails?.getBoundingClientRect();
-          const heroNeutralSurface = Boolean(hero && hero.className.includes('var(--nova-text-primary)_4%') && hero.className.includes('var(--nova-text-primary)_5%') && !hero.className.includes('var(--nova-accent-color)_10%'));
+          const heroGlow = hero?.querySelector('[data-testid="movie-featured-hero-glow"]');
+          const heroNeutralSurface = Boolean(hero && hero.className.includes('var(--nova-text-primary)_4%') && !hero.className.includes('var(--nova-accent-color)_10%') && heroGlow?.className.includes('var(--nova-text-primary)_5%') && !heroGlow.className.includes('var(--nova-accent-color)'));
           const overlaps = (a, b) => Boolean(a && b && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top);
           return {
             width: document.documentElement.clientWidth,
