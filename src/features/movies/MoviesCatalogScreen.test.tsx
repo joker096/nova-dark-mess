@@ -428,5 +428,22 @@ describe('MoviesCatalogScreen', () => {
       }
     }
   });
+  it('uses logical alignment and positioning in RTL layouts', async () => {
+    languageState.language = 'ar';
+    document.documentElement.dir = 'rtl';
+    const api = createApi();
+    render(<MoviesCatalogScreen onBack={vi.fn()} api={api as unknown as MovieCatalogApi} region="GE" />);
+
+    const card = await screen.findByTestId('movie-card-603');
+    expect(card).toHaveClass('text-start');
+    expect(screen.getByTestId('movie-catalog-back-button').querySelector('svg')).toHaveClass('rtl:rotate-180');
+    expect(screen.getByTestId('movie-search-form').querySelector('svg')).toHaveClass('ms-2');
+    expect(card.querySelector('[data-theme-preserve="dark"] span.absolute')).toHaveClass('end-2');
+
+    fireEvent.click(card);
+    const dialog = await screen.findByRole('dialog', { name: 'Movie details' });
+    expect(within(dialog).getByRole('button', { name: 'Close' })).toHaveClass('end-3');
+  });
+
 
 });
