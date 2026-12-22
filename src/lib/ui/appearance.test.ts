@@ -44,7 +44,7 @@ describe('default app theme', () => {
       applyAccentColor(retiredPink);
       expect(document.documentElement.dataset.preset).toBe('crimson');
       expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('');
-      expect(localStorage.getItem('nova_accent_color')).toBe('#f4a135');
+      expect(localStorage.getItem('nova_accent_color')).toBe('#8F142D');
     }
 
     for (const legacyWarm of ['#ff4e18', '#ff3b00', '#ff521a', '#e64a16', '#d98246', '#f4a135']) {
@@ -68,7 +68,7 @@ describe('default app theme', () => {
   it('migrates saved legacy accents when the app theme is applied', () => {
     localStorage.setItem('nova_accent_color', '#318bb9');
     applyAppTheme('dark');
-    expect(localStorage.getItem('nova_accent_color')).toBe('#f4a135');
+    expect(localStorage.getItem('nova_accent_color')).toBe('#8F142D');
     expect(document.documentElement.dataset.preset).toBe('crimson');
     expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('');
 
@@ -99,9 +99,9 @@ describe('default app theme', () => {
     document.head.append(meta);
 
     applyAppTheme('dark');
-    expect(meta.content).toBe('#3f3f3f');
+    expect(meta.content).toBe('#100D0B');
     applyAppTheme('light');
-    expect(meta.content).toBe('#fafafa');
+    expect(meta.content).toBe('#F3ECE4');
 
     meta.remove();
   });
