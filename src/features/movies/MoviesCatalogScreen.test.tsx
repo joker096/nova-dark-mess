@@ -79,6 +79,8 @@ describe('MoviesCatalogScreen', () => {
     expect(screen.getByText('TMDB · GE')).toBeInTheDocument();
     expect(screen.getByTestId('movie-featured-title')).toHaveTextContent('The Matrix');
     expect(screen.getByTestId('movie-featured-details')).toBeInTheDocument();
+    expect(screen.getByTestId('movie-featured-poster')).toBeInTheDocument();
+    expect(screen.getByRole('searchbox', { name: 'Search movies' })).toHaveAttribute('placeholder', 'Movie or actor');
   });
 
   it('preserves white poster-overlay labels in the light theme', async () => {
