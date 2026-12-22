@@ -441,7 +441,7 @@ describe('MoviesCatalogScreen', () => {
     expect(card.querySelector('[data-theme-preserve="dark"] span.absolute')).toHaveClass('end-2');
 
     fireEvent.click(card);
-    const dialog = await screen.findByRole('dialog', { name: 'Movie details' });
+    const dialog = await screen.findByRole('dialog', { name: 'The Matrix' });
     expect(within(dialog).getByRole('button', { name: 'Close' })).toHaveClass('end-3');
   });
 
