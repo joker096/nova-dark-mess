@@ -549,6 +549,7 @@ async function captureViewportScreen(wsUrl, filename, description, width, height
 }
 
 async function captureMovieCatalogVisualMatrix(wsUrl) {
+  const originalDisplay = readDisplayConfiguration();
   const original = await cdpEvaluate(wsUrl, `({
     width: window.innerWidth,
     height: window.innerHeight,
@@ -558,70 +559,75 @@ async function captureMovieCatalogVisualMatrix(wsUrl) {
   const themes = ['dark', 'light'];
   const results = [];
 
-  for (const theme of themes) {
+  try {
+    for (const theme of themes) {
+      await cdpEvaluate(wsUrl, `(() => {
+        localStorage.setItem('nova_app_theme', ${JSON.stringify(theme)});
+        document.documentElement.dataset.theme = ${JSON.stringify(theme)};
+        document.documentElement.style.colorScheme = ${JSON.stringify(theme)};
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', ${JSON.stringify(theme === 'light' ? '#fafaf9' : '#0c0a09')});
+        return true;
+      })()`);
+      await sleep(500);
+
+      for (const width of widths) {
+        const display = setDisplayViewport(width, 842, originalDisplay.density);
+        await cdpCommand(wsUrl, 'Emulation.clearDeviceMetricsOverride').catch(() => undefined);
+        await sleep(1200);
+        const state = await cdpEvaluate(wsUrl, `(() => {
+          const isVisible = (node) => {
+            if (!(node instanceof HTMLElement)) return false;
+            for (let parent = node; parent; parent = parent.parentElement) {
+              const style = getComputedStyle(parent);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = node.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const root = Array.from(document.querySelectorAll('.movie-catalog')).find(isVisible);
+          const search = root && Array.from(root.querySelectorAll('input[type="search"], input[placeholder]')).find(isVisible);
+          const grid = root?.querySelector('[data-testid="movie-grid"]') ||
+            root?.querySelector('.movie-grid, [class*="movie-grid"], [class*="grid"]');
+          const cards = grid ? Array.from(grid.children).filter(isVisible) : [];
+          const rect = root?.getBoundingClientRect();
+          const gridStyle = grid ? getComputedStyle(grid) : null;
+          const searchRect = search?.getBoundingClientRect();
+          return {
+            width: document.documentElement.clientWidth,
+            innerWidth: window.innerWidth,
+            rootWidth: rect?.width ?? 0,
+            rootScrollWidth: root?.scrollWidth ?? 0,
+            searchRight: searchRect?.right ?? 0,
+            columns: gridStyle ? gridStyle.gridTemplateColumns.split(' ').length : 0,
+            cards: cards.length,
+            theme: document.documentElement.dataset.theme,
+          };
+        })()`);
+        if (state.width !== display.expectedCssWidth || state.innerWidth !== display.expectedCssWidth ||
+            state.rootWidth <= 0 || state.rootScrollWidth > display.expectedCssWidth + 1 ||
+            state.searchRight > display.expectedCssWidth + 1 || state.cards === 0 || state.columns !== 2) {
+          fail(`Movie Catalog visual layout failed at ${width}dp / ${theme}: expected CSS width ${display.expectedCssWidth}; ${JSON.stringify(state)}`);
+        }
+        const filename = `android-e2e-movie-catalog-${theme}-${width}.png`;
+        const captured = await capturePng(wsUrl, `Movie Catalog ${theme} ${width}dp`);
+        assertPng(captured.png, `Movie Catalog ${theme} ${width}dp`);
+        writeFileSync(screenshotPath(filename), captured.png);
+        results.push({ ...state, filename });
+        log(`captured Movie Catalog ${theme} ${width}dp visual audit: ${JSON.stringify(state)}`);
+      }
+    }
+  } finally {
+    await cdpCommand(wsUrl, 'Emulation.clearDeviceMetricsOverride').catch(() => undefined);
+    restoreDisplayConfiguration(originalDisplay);
+    await sleep(1000);
     await cdpEvaluate(wsUrl, `(() => {
-      localStorage.setItem('nova_app_theme', ${JSON.stringify(theme)});
-      document.documentElement.dataset.theme = ${JSON.stringify(theme)};
-      document.documentElement.style.colorScheme = ${JSON.stringify(theme)};
-      const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', ${JSON.stringify(theme === 'light' ? '#fafaf9' : '#0c0a09')});
-      const scroller = document.querySelector('.movie-catalog main');
-      if (scroller) scroller.scrollTop = 0;
+      localStorage.setItem('nova_app_theme', ${JSON.stringify(original.theme)});
+      document.documentElement.dataset.theme = ${JSON.stringify(original.theme)};
+      document.documentElement.style.colorScheme = ${JSON.stringify(original.theme)};
       return true;
     })()`);
-    await sleep(250);
-
-    for (const width of widths) {
-      await cdpCommand(wsUrl, 'Emulation.setDeviceMetricsOverride', {
-        width, height: original.height, deviceScaleFactor: 1, mobile: true,
-        screenWidth: width, screenHeight: original.height,
-      });
-      await cdpCommand(wsUrl, 'Emulation.setTouchEmulationEnabled', { enabled: true });
-      await sleep(300);
-      const state = await cdpEvaluate(wsUrl, `(() => {
-        const root = document.querySelector('.movie-catalog');
-        const search = root?.querySelector('[data-testid="movie-search-form"]');
-        const grid = root?.querySelector('[data-testid="movie-grid"]');
-        const cards = grid ? Array.from(grid.children) : [];
-        const rect = root?.getBoundingClientRect();
-        const gridStyle = grid ? getComputedStyle(grid) : null;
-        const searchRect = search?.getBoundingClientRect();
-        return {
-          width: document.documentElement.clientWidth,
-          rootWidth: rect?.width ?? 0,
-          rootScrollWidth: root?.scrollWidth ?? 0,
-          searchRight: searchRect?.right ?? 0,
-          columns: gridStyle ? gridStyle.gridTemplateColumns.split(' ').length : 0,
-          cards: cards.length,
-          theme: document.documentElement.dataset.theme,
-        };
-      })()`);
-      if (state.width !== width || state.rootWidth <= 0 || state.rootScrollWidth > width + 1 ||
-          state.searchRight > width + 1 || (state.cards > 0 && state.columns !== 2)) {
-        fail(`Movie Catalog visual layout failed at ${width}dp / ${theme}: ${JSON.stringify(state)}`);
-      }
-      const filename = `android-e2e-movie-catalog-${theme}-${width}.png`;
-      const captured = await capturePng(wsUrl, `Movie Catalog ${theme} ${width}dp`);
-      assertPng(captured.png, `Movie Catalog ${theme} ${width}dp`);
-      writeFileSync(screenshotPath(filename), captured.png);
-      results.push({ ...state, filename });
-      log(`captured Movie Catalog ${theme} ${width}dp visual audit: ${JSON.stringify(state)}`);
-    }
   }
-
-  await cdpCommand(wsUrl, 'Emulation.setDeviceMetricsOverride', {
-    width: original.width, height: original.height, deviceScaleFactor: 1, mobile: true,
-    screenWidth: original.width, screenHeight: original.height,
-  });
-  await cdpEvaluate(wsUrl, `(() => {
-    localStorage.setItem('nova_app_theme', ${JSON.stringify(original.theme)});
-    document.documentElement.dataset.theme = ${JSON.stringify(original.theme)};
-    document.documentElement.style.colorScheme = ${JSON.stringify(original.theme)};
-    const scroller = document.querySelector('.movie-catalog main');
-    if (scroller) scroller.scrollTop = 0;
-    return true;
-  })()`);
-  await sleep(250);
   return results;
 }
 
