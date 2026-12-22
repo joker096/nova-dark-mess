@@ -904,3 +904,52 @@ html[data-theme="light"]:not([data-preset]) {
     animation: none !important;
   }
 }
+
+/* Important compatibility overrides for the legacy !important layer in index.css. */
+html[data-theme] .nova-chat-list-screen .nova-chat-list-row {
+  background: transparent !important;
+  border-bottom: 1px solid var(--nova-border-subtle) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+html[data-theme] .nova-chat-list-screen .nova-chat-list-row[aria-selected="true"],
+html[data-theme] .nova-chat-list-screen .nova-chat-list-row[data-active="true"] {
+  background: color-mix(in srgb, var(--nova-accent) 9%, var(--nova-surface)) !important;
+  box-shadow: inset 3px 0 0 var(--nova-accent) !important;
+}
+html[data-theme] .nova-chat-surface .nova-message-bubble-in {
+  background: var(--nova-bubble-in-bg) !important;
+  color: var(--nova-text-primary) !important;
+  border: 1px solid var(--nova-bubble-in-border) !important;
+}
+html[data-theme] .nova-chat-surface .nova-message-bubble-out {
+  background: var(--nova-bubble-out-bg) !important;
+  border: 1px solid var(--nova-bubble-out-edge) !important;
+  color: var(--nova-text-on-accent) !important;
+}
+html[data-theme] .nova-action-cta,
+html[data-theme] [data-testid="chat-composer-row"] > button:nth-of-type(2) {
+  background: var(--nova-accent) !important;
+  background-image: var(--nova-bubble-out-bg) !important;
+  border-color: var(--nova-accent) !important;
+  color: var(--nova-text-on-accent) !important;
+  box-shadow: var(--nova-shadow-accent) !important;
+}
+html[data-theme] .nova-primary-nav button[aria-current="page"],
+html[data-theme] .nova-primary-nav button[aria-selected="true"] {
+  background: color-mix(in srgb, var(--nova-accent) 12%, var(--nova-surface)) !important;
+  color: var(--nova-accent-bright) !important;
+}
+[data-testid="channel-screen"] article,
+[data-testid="profile-screen"] [data-testid="profile-quick-actions"] button {
+  border-color: var(--nova-border);
+  background-color: var(--nova-surface);
+  border-radius: 12px;
+  box-shadow: none;
+}
+[data-testid="settings-dialog"] [data-testid="settings-section-header"] > div:first-child {
+  background: color-mix(in srgb, var(--nova-accent) 12%, var(--nova-surface));
+  border-color: color-mix(in srgb, var(--nova-accent) 24%, var(--nova-border));
+  color: var(--nova-accent-bright);
+}
