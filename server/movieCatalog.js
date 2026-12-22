@@ -5,7 +5,6 @@ const COUNTRY_CODE = /^[A-Z]{2}$/;
 const LANGUAGE_CODE = /^[a-z]{2,3}(?:-[A-Z]{2})?$/;
 const MAX_PAGE = 500;
 const CACHE_TTL_MS = 60_000;
-const cache = new Map();
 const rateBuckets = new Map();
 
 function boundedString(value, fallback, maxLength = 32) {
