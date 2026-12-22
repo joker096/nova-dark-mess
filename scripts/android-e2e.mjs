@@ -1404,7 +1404,7 @@ async function main() {
     await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
-        `Boolean(document.querySelector('[data-testid="movie-grid"]') ||
+        `Boolean(document.querySelector('[data-testid^="movie-card-"]') ||
           document.querySelector('[data-testid="movie-grid-empty"]') ||
           document.querySelector('.movie-catalog [role="alert"]'))`,
       ),
