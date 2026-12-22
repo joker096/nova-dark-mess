@@ -629,7 +629,7 @@ async function captureMovieCatalogVisualMatrix(wsUrl) {
           }));
           const recentRailReleaseDatesValid = recentRailReleaseDateSample.every(({ date }) => {
             if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
-            const timestamp = Date.parse(`${date}T00:00:00.000Z`);
+            const timestamp = Date.parse(date + 'T00:00:00.000Z');
             return Number.isFinite(timestamp) && timestamp <= auditNow && timestamp >= auditNow - 548 * 24 * 60 * 60 * 1000;
           });
           const rootRect = root?.getBoundingClientRect();
