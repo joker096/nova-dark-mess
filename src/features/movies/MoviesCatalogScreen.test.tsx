@@ -4,6 +4,26 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { MovieCatalogApi, TmdbMovie, TmdbPage } from '../../lib/bots/movieCatalogApi';
 import { MoviesCatalogScreen } from './MoviesCatalogScreen';
+import enLocale from '../../locales/en.json';
+import ruLocale from '../../locales/ru.json';
+import ukLocale from '../../locales/uk.json';
+import deLocale from '../../locales/de.json';
+import esLocale from '../../locales/es.json';
+import trLocale from '../../locales/tr.json';
+import idLocale from '../../locales/id.json';
+import viLocale from '../../locales/vi.json';
+import arLocale from '../../locales/ar.json';
+import thLocale from '../../locales/th.json';
+import frLocale from '../../locales/fr.json';
+import ptLocale from '../../locales/pt.json';
+import itLocale from '../../locales/it.json';
+import plLocale from '../../locales/pl.json';
+import nlLocale from '../../locales/nl.json';
+import svLocale from '../../locales/sv.json';
+import zhLocale from '../../locales/zh.json';
+import jaLocale from '../../locales/ja.json';
+import koLocale from '../../locales/ko.json';
+import hiLocale from '../../locales/hi.json';
 
 const languageState = vi.hoisted(() => ({ language: 'en' }));
 
@@ -371,4 +391,30 @@ describe('MoviesCatalogScreen', () => {
       });
     });
   });
+
+  it('provides the same complete Movie Catalog translation keys in all 20 locales', () => {
+    const locales = ["en","ru","uk","de","es","tr","id","vi","ar","th","fr","pt","it","pl","nl","sv","zh","ja","ko","hi"].map((language) => ({
+      language,
+      copy: ({en: enLocale, ru: ruLocale, uk: ukLocale, de: deLocale, es: esLocale, tr: trLocale, id: idLocale, vi: viLocale, ar: arLocale, th: thLocale, fr: frLocale, pt: ptLocale, it: itLocale, pl: plLocale, nl: nlLocale, sv: svLocale, zh: zhLocale, ja: jaLocale, ko: koLocale, hi: hiLocale} as const)[language as 'en' | 'ru' | 'uk' | 'de' | 'es' | 'tr' | 'id' | 'vi' | 'ar' | 'th' | 'fr' | 'pt' | 'it' | 'pl' | 'nl' | 'sv' | 'zh' | 'ja' | 'ko' | 'hi'].movieCatalog,
+    }));
+    const expectedKeys = [
+      'title', 'eyebrow', 'headline', 'subtitle', 'search', 'searchCompact', 'searchLabel',
+      'searchAction', 'popular', 'allGenres', 'loading', 'loadingMore', 'loadMore', 'empty',
+      'emptyHint', 'error', 'retry', 'rating', 'details', 'overview', 'noOverview', 'cast',
+      'director', 'runtime', 'minutes', 'release', 'providers', 'providersMissing', 'watchOptions',
+      'trailer', 'lampa', 'lampaHint', 'close', 'tmdbNote', 'featured', 'movies', 'searchResults',
+      'genreResults', 'region', 'regionDetected', 'regionManual', 'regionConfigured', 'regionFallback',
+      'regionLoading', 'regionSelect', 'regionUnavailable', 'useAutomatic', 'regionPrivacy',
+      'recentPopularEyebrow', 'recentPopular', 'recentPopularHint',
+    ].sort();
+
+    for (const { language, copy } of locales) {
+      expect(Object.keys(copy).sort(), language).toEqual(expectedKeys);
+      for (const [key, value] of Object.entries(copy)) {
+        expect(typeof value, `${language}.${key}`).toBe('string');
+        expect(value.trim(), `${language}.${key}`).not.toBe('');
+      }
+    }
+  });
+
 });
