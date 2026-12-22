@@ -792,11 +792,11 @@ export default function App() {
   };
 
   const openChannel = (channelId?: string) => {
-    if (typeof channelId === 'string' && channelId) {
-      setActiveChannelId(channelId);
-    }
     setPendingCommentsPostId(null);
-    navigate('channels');
+    // Mobile uses a single-pane channel list and then a separate detail route.
+    // Desktop keeps the split list/detail layout on the "channels" route.
+    const nextScreen = channelId && !isDesktopLayout ? 'channel-kyiv' : 'channels';
+    navigate(nextScreen, channelId ? { channelId } : undefined);
   };
 
   // Central navigation: push the current view onto the history stack, then
