@@ -1390,10 +1390,11 @@ async function main() {
     if (!movieCatalogSurface.grid && !movieCatalogSurface.empty && !movieCatalogSurface.apiError) {
       fail(`TMDB Movie Catalog did not reach a stable results state: ${JSON.stringify(movieCatalogSurface)}`);
     }
+    log(`TMDB Movie Catalog Android poster diagnostics: ${JSON.stringify(movieCatalogSurface)}`);
     await captureScreen(
       targets.webSocketDebuggerUrl,
       'android-e2e-movie-catalog-screen.png',
-      `Standalone TMDB Movie Catalog · ${movieCatalogSurface.cards} cards · ${movieCatalogSurface.postersLoaded} posters loaded · ${movieCatalogSurface.postersFailed} failed · ${movieCatalogSurface.postersMissing} missing`,
+      `Standalone TMDB Movie Catalog · ${movieCatalogSurface.cards} cards · ${movieCatalogSurface.postersLoaded} loaded · ${movieCatalogSurface.postersFailed} failed · ${movieCatalogSurface.postersPending} pending · ${movieCatalogSurface.postersMissing} missing · visible ${movieCatalogSurface.visiblePostersLoaded}/${movieCatalogSurface.visiblePosterImages} loaded`,
       2500,
     );
     await clickTestId('movie-catalog-back-button');
