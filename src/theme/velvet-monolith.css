@@ -953,3 +953,39 @@ html[data-theme] .nova-primary-nav button[aria-selected="true"] {
   border-color: color-mix(in srgb, var(--nova-accent) 24%, var(--nova-border));
   color: var(--nova-accent-bright);
 }
+
+/* Compact warm segmented switch on Chats; selected state follows the accent system. */
+.nova-list-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  margin: 4px 12px 8px;
+  padding: 3px;
+  border: 1px solid var(--nova-border);
+  border-radius: 10px;
+  background: var(--nova-surface-elevated);
+  box-shadow: none;
+}
+.nova-list-switch button {
+  min-height: 40px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--nova-text-secondary);
+  font-size: 13px;
+  font-weight: 650;
+  box-shadow: none;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+.nova-list-switch button[aria-selected="true"] {
+  border-color: color-mix(in srgb, var(--nova-accent) 24%, transparent);
+  background: color-mix(in srgb, var(--nova-accent) 12%, var(--nova-surface));
+  color: var(--nova-accent-bright);
+  box-shadow: none;
+}
+@media (max-width: 380px) {
+  .nova-list-switch { margin-inline: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nova-list-switch button { transition: none !important; }
+}
