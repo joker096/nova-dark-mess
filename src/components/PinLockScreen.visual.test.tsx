@@ -63,13 +63,18 @@ describe('PinLockScreen visual snapshot', () => {
     securityMock.unlockWithBiometric.mockResolvedValue(true);
   });
 
-  it('renders lock screen container with dark bg, blur and center layout', () => {
+  it('renders lock screen container with semantic canvas and compact centered surface', () => {
     render(<PinLockScreen onUnlock={vi.fn()} />);
     const heading = screen.getByText('settings.passcodeLock');
     const container = heading.closest('div.fixed')!;
-    expect(container.className).toContain('bg-[#0b0c10]');
-    expect(container.className).toContain('backdrop-blur-sm');
+    expect(container.className).toContain('bg-[var(--nova-canvas)]');
+    expect(container.className).toContain('text-[var(--nova-text-primary)]');
     expect(container.className).toContain('flex flex-col items-center justify-center');
+    expect(container.className).not.toContain('backdrop-blur');
+    const surface = container.querySelector('.max-w-sm')!;
+    expect(surface.className).toContain('bg-[var(--nova-surface)]');
+    expect(surface.className).toContain('border-[var(--nova-border)]');
+    expect(surface.className).toContain('rounded-[14px]');
   });
 
   it('renders lock icon chip with accent color', () => {
@@ -91,7 +96,7 @@ describe('PinLockScreen visual snapshot', () => {
     const dots = Array.from(row.children).filter((c) => c instanceof HTMLElement) as HTMLElement[];
     expect(dots).toHaveLength(4);
     dots.forEach((dot) => {
-      expect(dot.className).toContain('bg-[var(--fixed-white-15)]');
+      expect(dot.className).toContain('bg-[var(--nova-accent-color)]/12');
       expect(dot.className).not.toContain('bg-[var(--nova-accent-color)]');
     });
   });
@@ -111,8 +116,8 @@ describe('PinLockScreen visual snapshot', () => {
     const dotsRow = findByClass(document, 'gap-2.5')!;
     const dots = Array.from(dotsRow.children).filter((c) => c instanceof HTMLElement) as HTMLElement[];
     expect(dots[0].className).toContain('bg-[var(--nova-accent-color)]');
-    expect(dots[0].className).not.toContain('bg-[var(--fixed-white-15)]');
-    expect(dots[1].className).toContain('bg-[var(--fixed-white-15)]');
+    expect(dots[0].className).not.toContain('bg-[var(--nova-accent-color)]/12');
+    expect(dots[1].className).toContain('bg-[var(--nova-accent-color)]/12');
   });
 
   it('shows a fingerprint button only when biometric unlock is enabled', async () => {
