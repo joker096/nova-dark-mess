@@ -773,7 +773,7 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
             ref={detailDialogRef}
             role="dialog"
             aria-modal="true"
-            aria-label={copy.details}
+            aria-labelledby="movie-details-title"
             tabIndex={-1}
             className="relative flex max-h-[min(92dvh,900px)] w-full max-w-4xl flex-col overflow-hidden rounded-[14px] border border-white/10 bg-[var(--nova-surface)] text-[var(--nova-text-primary)] shadow-[0_32px_100px_rgba(0,0,0,.65)] outline-none sm:rounded-[14px]"
           >
@@ -806,7 +806,7 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
                 </div>
                 <div className="min-w-0 flex-1 pb-1">
                   <p className="mb-2 text-[9px] font-bold uppercase tracking-[.2em] text-[var(--nova-accent-color)]">{copy.details}</p>
-                  <h2 className="max-w-2xl text-2xl font-black leading-tight tracking-tight text-white drop-shadow sm:text-4xl">{details?.title ?? selectedMovie.title}</h2>
+                  <h2 id="movie-details-title" className="max-w-2xl text-2xl font-black leading-tight tracking-tight text-white drop-shadow sm:text-4xl">{details?.title ?? selectedMovie.title}</h2>
                   <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-[11px] font-medium text-white/80">
                     <span>{releaseYear(details?.release_date ?? selectedMovie.release_date) || '—'}</span>
                     {details?.runtime ? <span>{details.runtime} {copy.minutes}</span> : null}
