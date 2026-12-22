@@ -18,6 +18,7 @@ interface ChatMoreMenuProps {
   isMoreMenuOpen: boolean;
   setIsMoreMenuOpen: React.Dispatch<React.SetStateAction<boolean>>;
   moreMenuPanelRef: React.RefObject<HTMLDivElement | null>;
+  moreMenuAnchorRef?: React.RefObject<HTMLButtonElement | null>;
   moreMenuPosition: { top: number; left: number } | null;
   onOpenProfile: () => void;
   isGroupChat: boolean;
@@ -42,6 +43,7 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
   isMoreMenuOpen,
   setIsMoreMenuOpen,
   moreMenuPanelRef,
+  moreMenuAnchorRef,
   moreMenuPosition,
   onOpenProfile,
   isGroupChat,
@@ -62,6 +64,10 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
   showToast,
 }) => {
   const { t } = useLanguage();
+  const closeMenu = () => {
+    setIsMoreMenuOpen(false);
+    moreMenuAnchorRef?.current?.focus();
+  };
 
   React.useEffect(() => {
     if (!isMoreMenuOpen) return;
@@ -82,7 +88,7 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
     else if (event.key === 'End') nextIndex = items.length - 1;
     else if (event.key === 'Escape') {
       event.preventDefault();
-      setIsMoreMenuOpen(false);
+      closeMenu();
       return;
     }
     if (nextIndex !== null) {
@@ -96,7 +102,7 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
       {isMoreMenuOpen &&
         createPortal(
           <>
-            <div className="fixed inset-0 z-40" onClick={() => setIsMoreMenuOpen(false)} />
+            <div className="fixed inset-0 z-40" onClick={() => closeMenu()} />
             <div
               ref={moreMenuPanelRef}
               role="menu"
@@ -113,7 +119,7 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
                 role="menuitem"
                 onClick={() => {
                   onOpenProfile();
-                  setIsMoreMenuOpen(false);
+                  closeMenu();
                 }}
                 className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
               >
@@ -126,7 +132,7 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
                   role="menuitem"
                   onClick={() => {
                     setIsGroupMembersOpen(true);
-                    setIsMoreMenuOpen(false);
+                    closeMenu();
                   }}
                   className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
                 >
@@ -139,7 +145,7 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
                 role="menuitem"
                 onClick={() => {
                   setActiveHeaderTab('gallery');
-                  setIsMoreMenuOpen(false);
+                  closeMenu();
                 }}
                 className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
               >
@@ -151,7 +157,7 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
                 role="menuitem"
                 onClick={() => {
                   setIsWallpaperModalOpen(true);
-                  setIsMoreMenuOpen(false);
+                  closeMenu();
                 }}
                 className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
               >
@@ -163,7 +169,7 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
                 role="menuitem"
                 onClick={() => {
                   handleCycleChatTheme();
-                  setIsMoreMenuOpen(false);
+                  closeMenu();
                 }}
                 className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
               >
@@ -175,7 +181,7 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
                 role="menuitem"
                 onClick={() => {
                   toggleChatNotifications();
-                  setIsMoreMenuOpen(false);
+                  closeMenu();
                 }}
                 className={`w-full flex items-center gap-2.5 px-3 py-2 text-xs transition cursor-pointer ${
                   chatNotificationsEnabled
@@ -196,7 +202,7 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
                   role="menuitem"
                   onClick={() => {
                     setIsScheduleModalOpen(true);
-                    setIsMoreMenuOpen(false);
+                    closeMenu();
                   }}
                   className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
                 >
@@ -211,7 +217,7 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
                     type="button"
                     role="menuitem"
                     onClick={() => {
-                      setIsMoreMenuOpen(false);
+                      closeMenu();
                       setIsReportBotOpen(true);
                     }}
                     className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-red-400 hover:bg-red-400/10 transition cursor-pointer"
@@ -223,7 +229,7 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
                     type="button"
                     role="menuitem"
                     onClick={() => {
-                      setIsMoreMenuOpen(false);
+                      closeMenu();
                       if (botBlocked) {
                         if (!botId || !getBotSession) return;
                         void getBotSession()
@@ -254,7 +260,7 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
               <button
                 type="button"
                 role="menuitem"
-                onClick={() => setIsMoreMenuOpen(false)}
+                onClick={() => closeMenu()}
                 className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
