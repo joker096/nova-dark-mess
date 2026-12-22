@@ -152,8 +152,8 @@ describe('Velvet Monolith canonical design tokens', () => {
 
   it('keeps the dark default preset on the Obsidian-Crimson accent', () => {
     expect(css).toContain('--nova-accent: #8F142D;');
-    expect(css).toContain('--nova-accent-bright: #D94A5D;');
-    expect(css).toContain('--nova-focus-ring: color-mix(in srgb, #D94A5D 76%, transparent);');
+    expect(css).toContain('--nova-accent-bright: #E05A6C;');
+    expect(css).toContain('--nova-focus-ring: color-mix(in srgb, #E05A6C 76%, transparent);');
   });
 
   it('uses compact motion and accessible touch/safe-area tokens', () => {
