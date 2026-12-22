@@ -4508,6 +4508,7 @@ const longPressTimerRef = useRef<number | null>(null);
         isMoreMenuOpen={isMoreMenuOpen}
         setIsMoreMenuOpen={setIsMoreMenuOpen}
         moreMenuPanelRef={moreMenuPanelRef}
+        moreMenuAnchorRef={moreMenuAnchorRef}
         moreMenuPosition={moreMenuPosition}
         onOpenProfile={onOpenProfile}
         isGroupChat={isGroupChat}
