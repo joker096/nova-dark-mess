@@ -87,7 +87,7 @@ describe('MoviesCatalogScreen', () => {
     const posterSurface = card.querySelector('[data-theme-preserve="dark"]');
 
     expect(posterSurface).toBeInTheDocument();
-    expect(posterSurface?.querySelector('.text-white')).toBeInTheDocument();
+    expect(posterSurface?.querySelector('[class~="!text-white"]')).toBeInTheDocument();
   });
 
   it('does not request region or movie data from the hidden responsive screen', async () => {
