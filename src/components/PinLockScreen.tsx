@@ -539,12 +539,12 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({ onUnlock, onSetPin
   const digits = '123456789'.split('');
 
   const numpadButton =
-    'w-full h-14 rounded-2xl bg-[var(--nova-surface-elevated)] border border-[var(--nova-border)] flex items-center justify-center text-xl font-light tracking-wide text-[var(--nova-text-primary)] hover:bg-[var(--fixed-white-9)] transition active:scale-95 disabled:opacity-35 disabled:pointer-events-none';
+    'w-full h-14 rounded-xl bg-[var(--nova-surface-elevated)] border border-[var(--nova-border)] flex items-center justify-center text-xl font-light tracking-wide text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-hover)] transition active:scale-95 disabled:opacity-35 disabled:pointer-events-none';
   const textInput =
     'w-full bg-[var(--nova-surface-elevated)] border border-[var(--nova-border)] focus:border-[var(--nova-accent-color)] rounded-lg px-4 py-2.5 text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] outline-none transition';
 
 return (
-    <div data-testid="pin-lock-screen" className="fixed inset-0 z-50 bg-[var(--nova-canvas)] flex flex-col items-center justify-center overflow-y-auto no-scrollbar p-6 text-[var(--nova-text-primary)] ">
+    <div data-testid="pin-lock-screen" className="fixed inset-0 z-50 bg-[var(--nova-canvas)] flex flex-col items-center justify-center overflow-y-auto no-scrollbar p-6 text-[var(--nova-text-primary)]">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-24 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-[var(--nova-accent-color)]/20 blur-3xl"
@@ -554,7 +554,7 @@ return (
         className="pointer-events-none absolute bottom-0 right-0 h-56 w-56 translate-x-1/3 translate-y-1/3 rounded-full bg-[var(--nova-accent-color)]/10 blur-3xl"
       />
 
-      <div className="relative flex w-full max-w-sm flex-col items-center gap-5 rounded-3xl border border-[var(--nova-border)] bg-[var(--nova-surface)] p-6 shadow-[var(--nova-design-shadow-card)] ">
+      <div className="relative flex w-full max-w-sm flex-col items-center gap-5 rounded-[14px] border border-[var(--nova-border)] bg-[var(--nova-surface)] p-6 shadow-[var(--nova-design-shadow-card)]">
         {showRecovery ? renderRecoveryUI() : renderPinUI()}
       </div>
 
