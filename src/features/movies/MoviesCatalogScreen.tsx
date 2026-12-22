@@ -223,6 +223,7 @@ function MoviePosterCard({
     <button
       type="button"
       data-testid={`${testIdPrefix}-${movie.id}`}
+      data-release-date={movie.release_date ?? ''}
       aria-label={copy.details + ': ' + movie.title}
       onClick={() => onOpen(movie)}
       className="group block w-full min-w-0 text-left focus-visible:outline-none"
