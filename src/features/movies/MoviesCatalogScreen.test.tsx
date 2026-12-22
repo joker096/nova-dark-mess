@@ -214,7 +214,17 @@ describe('MoviesCatalogScreen', () => {
     api.detectRegion.mockResolvedValueOnce({ countryCode: 'IT', source: 'ip' });
     const { rerender } = render(<MoviesCatalogScreen onBack={vi.fn()} api={api as unknown as MovieCatalogApi} />);
 
-    await waitFor(() => expect(screen.getByTestId('movie-region-select')).toHaveValue('IT'));
+    await waitFor(() => {
+      expect(screen.getByTestId('movie-region-select')).toHaveValue('IT');
+      expect(api.popular).toHaveBeenCalledWith({ page: 1, language: 'en-US', region: 'IT' });
+    });
+    // Wait for the region-triggered catalogue request to settle before taking
+    // the baseline; otherwise its deferred React effect can be misattributed
+    // to the next account after the test switches accounts.
+    await waitFor(() => {
+      const lastCall = api.popular.mock.calls.at(-1) as [{ page: number; language: string; region: string }] | undefined;
+      expect(lastCall?.[0].region).toBe('IT');
+    });
     const callsBeforeSwitch = api.popular.mock.calls.length;
 
     accountState.id = 'movie-test-account-b';
