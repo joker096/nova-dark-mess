@@ -617,7 +617,7 @@ async function captureMovieCatalogVisualMatrix(wsUrl) {
             root?.querySelector('.movie-grid, [class*="movie-grid"], [class*="grid"]');
           const cards = grid ? Array.from(grid.children).filter(isVisible) : [];
           const rootRect = root?.getBoundingClientRect();
-          const hero = root?.querySelector('main > div > section');
+          const hero = root?.querySelector('[data-testid="movie-featured-hero"]');
           const heroRect = hero?.getBoundingClientRect();
           const gridStyle = grid ? getComputedStyle(grid) : null;
           const searchRect = search?.getBoundingClientRect();
