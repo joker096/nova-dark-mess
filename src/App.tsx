@@ -1161,7 +1161,7 @@ export default function App() {
         return (
           <MoviesScreen
             onBack={goBack}
-            active={isDesktopLayout}
+            active={!isDesktopLayout}
           />
         );
       case 'profile':
