@@ -110,6 +110,9 @@ const COPY = {
     regionUnavailable: 'Не удалось определить страну автоматически. Используется резервная страна каталога.',
     useAutomatic: 'Определять автоматически',
     regionPrivacy: 'Страна оценивается по публичному IP через IPWhois.io. GPS не запрашивается.',
+    recentPopularEyebrow: 'СВЕЖЕЕ ИЗ ПОПУЛЯРНОГО',
+    recentPopular: 'Недавние премьеры',
+    recentPopularHint: 'Популярные фильмы TMDB с датой выхода за последние 18 месяцев.',
   },
   en: {
     title: 'Movies',
@@ -160,6 +163,9 @@ const COPY = {
     regionUnavailable: 'Could not detect your country automatically. Using the default catalogue country.',
     useAutomatic: 'Use automatic detection',
     regionPrivacy: 'Your country is estimated from your public IP by IPWhois.io. GPS is not accessed.',
+    recentPopularEyebrow: 'LATEST FROM POPULAR',
+    recentPopular: 'Recent releases',
+    recentPopularHint: 'TMDB Popular titles released within the last 18 months.',
   },
 } as const;
 
@@ -171,6 +177,21 @@ function posterUrl(path: string | null | undefined, size = 'w500'): string | nul
 
 function releaseYear(date?: string): string {
   return typeof date === 'string' && /^\d{4}/.test(date) ? date.slice(0, 4) : '';
+}
+
+const RECENT_RELEASE_WINDOW_MS = 548 * 24 * 60 * 60 * 1000;
+
+function getRecentPopularMovies(items: TmdbMovie[], now = Date.now()): TmdbMovie[] {
+  const cutoff = now - RECENT_RELEASE_WINDOW_MS;
+  return items
+    .filter((movie) => {
+      const releaseDate = movie.release_date;
+      if (!releaseDate || !/^\\d{4}-\\d{2}-\\d{2}$/.test(releaseDate)) return false;
+      const timestamp = Date.parse(`${releaseDate}T00:00:00.000Z`);
+      return Number.isFinite(timestamp) && timestamp >= cutoff && timestamp <= now;
+    })
+    .sort((left, right) => Date.parse(`${right.release_date}T00:00:00.000Z`) - Date.parse(`${left.release_date}T00:00:00.000Z`))
+    .slice(0, 8);
 }
 
 function uniqueMovies(items: TmdbMovie[]): TmdbMovie[] {
@@ -186,10 +207,12 @@ function MoviePosterCard({
   movie,
   onOpen,
   copy,
+  testIdPrefix = 'movie-card',
 }: {
   movie: TmdbMovie;
   onOpen: (movie: TmdbMovie) => void;
   copy: (typeof COPY)['en'] | (typeof COPY)['ru'];
+  testIdPrefix?: string;
 }) {
   const image = posterUrl(movie.poster_path);
   const rating = typeof movie.vote_average === 'number' && movie.vote_average > 0
@@ -199,10 +222,10 @@ function MoviePosterCard({
   return (
     <button
       type="button"
-      data-testid={`movie-card-${movie.id}`}
+      data-testid={`${testIdPrefix}-${movie.id}`}
       aria-label={copy.details + ': ' + movie.title}
       onClick={() => onOpen(movie)}
-      className="group min-w-0 text-left focus-visible:outline-none"
+      className="group block w-full min-w-0 text-left focus-visible:outline-none"
     >
       <div data-theme-preserve="dark" className="relative aspect-[2/3] overflow-hidden rounded-[10px] border border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)] shadow-[0_12px_30px_-22px_rgba(0,0,0,.75)] transition duration-200 group-hover:-translate-y-1 group-hover:border-[color-mix(in_srgb,var(--nova-accent-color)_45%,var(--nova-border-color))] group-hover:shadow-[0_18px_38px_-22px_rgba(0,0,0,.8)]">
         <div className="absolute inset-0 flex items-center justify-center text-[var(--nova-text-muted)]">
@@ -446,6 +469,11 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
 
     return () => { isCurrent = false; };
   }, [active, api, apiLanguage, catalogRegion, selectedMovie]);
+
+  const recentPopularMovies = useMemo(
+    () => mode === 'popular' ? getRecentPopularMovies(movies) : [],
+    [mode, movies],
+  );
 
   const heroMovie = movies[0];
   const heroBackdrop = posterUrl(heroMovie?.backdrop_path, 'w1280');
@@ -733,6 +761,26 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
               </div>
             )}
           </section>
+
+          {recentPopularMovies.length > 0 && (
+            <section data-testid="movie-recent-rail" className="min-w-0 space-y-3">
+              <div className="space-y-1">
+                <p className="text-[9px] font-bold uppercase tracking-[.2em] text-[var(--nova-accent-color)]">{copy.recentPopularEyebrow}</p>
+                <div className="flex items-end justify-between gap-3">
+                  <h2 className="truncate text-lg font-bold tracking-tight sm:text-xl">{copy.recentPopular}</h2>
+                  <span className="shrink-0 text-[10px] font-medium tabular-nums text-[var(--nova-text-muted)]">{recentPopularMovies.length} {copy.movies}</span>
+                </div>
+                <p className="text-[10px] leading-relaxed text-[var(--nova-text-muted)]">{copy.recentPopularHint}</p>
+              </div>
+              <div className="flex min-w-0 snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain pb-2 no-scrollbar" aria-label={copy.recentPopular}>
+                {recentPopularMovies.map((movie) => (
+                  <div key={movie.id} className="w-[112px] shrink-0 snap-start sm:w-[136px]">
+                    <MoviePosterCard movie={movie} onOpen={setSelectedMovie} copy={copy} testIdPrefix="movie-recent-card" />
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
 
           <section className="space-y-4">
             <div className="flex items-end justify-between gap-3">
