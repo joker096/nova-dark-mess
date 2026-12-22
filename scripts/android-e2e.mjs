@@ -634,11 +634,18 @@ async function captureMovieCatalogVisualMatrix(wsUrl) {
             id: card.getAttribute('data-testid') || '',
             date: card.getAttribute('data-release-date') || '',
           }));
-          const recentRailReleaseDatesValid = recentRailReleaseDateSample.every(({ date }) => {
-            if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
-            const timestamp = Date.parse(date + 'T00:00:00.000Z');
-            return Number.isFinite(timestamp) && timestamp <= auditNow && timestamp >= auditNow - 548 * 24 * 60 * 60 * 1000;
+          const recentReleaseCutoff = auditNow - 548 * 24 * 60 * 60 * 1000;
+          const recentRailReleaseDateChecks = recentRailReleaseDateSample.map(({ date }) => {
+            const parts = date.split('-').map((part) => Number(part));
+            const timestamp = parts.length === 3 && parts.every(Number.isInteger)
+              ? Date.UTC(parts[0], parts[1] - 1, parts[2])
+              : Number.NaN;
+            const normalized = Number.isFinite(timestamp) ? new Date(timestamp).toISOString().slice(0, 10) : '';
+            const valid = normalized === date && timestamp <= auditNow && timestamp >= recentReleaseCutoff;
+            return { date, normalized, timestamp, valid };
           });
+          const recentRailReleaseDatesValid = recentRailReleaseDateChecks.length > 0 &&
+            recentRailReleaseDateChecks.every(({ valid }) => valid);
           const rootRect = root?.getBoundingClientRect();
           const hero = root?.querySelector('[data-testid="movie-featured-hero"]');
           const heroRect = hero?.getBoundingClientRect();
@@ -667,6 +674,8 @@ async function captureMovieCatalogVisualMatrix(wsUrl) {
             recentRailCards: recentRailCards.length,
             recentRailReleaseDatesValid,
             recentRailReleaseDateSample,
+            recentRailReleaseDateChecks,
+            recentReleaseCutoff: new Date(recentReleaseCutoff).toISOString(),
             popularGridReleaseDateSample,
             featuredPosterVisible: Boolean(featuredPoster && isVisible(featuredPoster)),
             featuredPosterLoaded: Boolean(featuredPoster instanceof HTMLImageElement && featuredPoster.complete && featuredPoster.naturalWidth > 0),
