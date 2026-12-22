@@ -618,10 +618,20 @@ async function captureMovieCatalogVisualMatrix(wsUrl) {
           const cards = grid ? Array.from(grid.children).filter(isVisible) : [];
           const recentRail = root?.querySelector('[data-testid="movie-recent-rail"]');
           const recentRailCards = recentRail ? Array.from(recentRail.querySelectorAll('[data-testid^="movie-recent-card-"]')) : [];
-          const releaseDateSample = cards.slice(0, 12).map((card) => ({
+          const auditNow = Date.now();
+          const popularGridReleaseDateSample = cards.slice(0, 12).map((card) => ({
             id: card.getAttribute('data-testid') || '',
             date: card.getAttribute('data-release-date') || '',
           }));
+          const recentRailReleaseDateSample = recentRailCards.map((card) => ({
+            id: card.getAttribute('data-testid') || '',
+            date: card.getAttribute('data-release-date') || '',
+          }));
+          const recentRailReleaseDatesValid = recentRailReleaseDateSample.every(({ date }) => {
+            if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) return false;
+            const timestamp = Date.parse(`${date}T00:00:00.000Z`);
+            return Number.isFinite(timestamp) && timestamp <= auditNow && timestamp >= auditNow - 548 * 24 * 60 * 60 * 1000;
+          });
           const rootRect = root?.getBoundingClientRect();
           const hero = root?.querySelector('[data-testid="movie-featured-hero"]');
           const heroRect = hero?.getBoundingClientRect();
@@ -648,7 +658,9 @@ async function captureMovieCatalogVisualMatrix(wsUrl) {
             auditTimestamp: new Date().toISOString(),
             recentRailVisible: Boolean(recentRail && isVisible(recentRail)),
             recentRailCards: recentRailCards.length,
-            releaseDateSample,
+            recentRailReleaseDatesValid,
+            recentRailReleaseDateSample,
+            popularGridReleaseDateSample,
             featuredPosterVisible: Boolean(featuredPoster && isVisible(featuredPoster)),
             featuredPosterLoaded: Boolean(featuredPoster instanceof HTMLImageElement && featuredPoster.complete && featuredPoster.naturalWidth > 0),
             featuredPosterWidth: posterRect?.width ?? 0,
@@ -667,6 +679,7 @@ async function captureMovieCatalogVisualMatrix(wsUrl) {
             !state.featuredPosterVisible || !state.featuredPosterLoaded || state.featuredPosterWidth <= 0 ||
             !state.featuredPosterInsideHero || !state.featuredTitleVisible || !state.featuredDetailsVisible ||
             !state.heroNeutralSurface || state.featuredTitlePosterOverlap || state.featuredDetailsPosterOverlap ||
+            (state.recentRailVisible && !state.recentRailReleaseDatesValid) ||
             state.searchPlaceholder !== 'Movie or actor') {
           fail(`Movie Catalog visual layout failed at ${width}dp / ${theme}: expected CSS width ${display.expectedCssWidth}; ${JSON.stringify(state)}`);
         }
