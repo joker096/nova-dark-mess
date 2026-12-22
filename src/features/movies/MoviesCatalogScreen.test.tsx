@@ -222,8 +222,7 @@ describe('MoviesCatalogScreen', () => {
     // the baseline; otherwise its deferred React effect can be misattributed
     // to the next account after the test switches accounts.
     await waitFor(() => {
-      const lastCall = api.popular.mock.calls.at(-1) as [{ page: number; language: string; region: string }] | undefined;
-      expect(lastCall?.[0].region).toBe('IT');
+      expect(api.popular).toHaveBeenLastCalledWith({ page: 1, language: 'en-US', region: 'IT' });
     });
     const callsBeforeSwitch = api.popular.mock.calls.length;
 
