@@ -100,6 +100,19 @@ describe('Movie Catalog API router', () => {
     });
   });
 
+  it('rejects malformed numeric movie IDs and genre IDs before contacting TMDB', async () => {
+    const fetchImpl = vi.fn();
+    await withServer(createMovieCatalogRouter({ token: 'test', fetchImpl }), async (base) => {
+      const invalidMovie = await fetch(`${base}/api/movies/123abc`);
+      const invalidProviders = await fetch(`${base}/api/movies/12.3/providers`);
+      const invalidGenre = await fetch(`${base}/api/movies/discover?genre=42x`);
+      expect(invalidMovie.status).toBe(400);
+      expect(invalidProviders.status).toBe(400);
+      expect(invalidGenre.status).toBe(400);
+      expect(fetchImpl).not.toHaveBeenCalled();
+    });
+  });
+
   it('returns null when TMDB has no providers for the requested region', async () => {
     const fetchImpl = vi.fn(async () => jsonResponse({ results: { US: { link: 'https://example.test' } } }));
     await withServer(createMovieCatalogRouter({ token: 'test', fetchImpl }), async (base) => {
