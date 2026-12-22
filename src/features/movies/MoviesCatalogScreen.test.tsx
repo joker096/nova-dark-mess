@@ -41,7 +41,7 @@ vi.mock('react-i18next', async () => {
   return {
     useTranslation: () => ({
       t: (key: string) => {
-        const catalogKey = key.replace(/^movieCatalog\\./, '') as keyof typeof englishLocale.movieCatalog;
+        const catalogKey = (key.startsWith('movieCatalog.') ? key.slice('movieCatalog.'.length) : key) as keyof typeof englishLocale.movieCatalog;
         return englishLocale.movieCatalog[catalogKey] ?? key;
       },
     }),
