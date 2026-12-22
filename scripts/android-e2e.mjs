@@ -1331,13 +1331,34 @@ async function main() {
     // Force the first result row into the real viewport so loading="lazy"
     // images are requested before we capture the catalogue. Without this,
     // the test can pass with 20 poster elements that have never loaded.
-    await cdpEvaluate(
+    const posterViewport = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
-        const firstCard = document.querySelector('[data-testid^="movie-card-"]');
-        firstCard?.scrollIntoView({ block: 'center', inline: 'nearest' });
-        return Boolean(firstCard);
+        const isVisible = (element) => {
+          if (!(element instanceof HTMLElement)) return false;
+          for (let node = element; node; node = node.parentElement) {
+            const style = getComputedStyle(node);
+            if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+          }
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        };
+        // Responsive app shells can keep an inactive catalogue tree mounted.
+        // Never select its first (hidden) card: lazy images there will remain
+        // pending forever even while the visible catalogue is on screen.
+        const surface = [...document.querySelectorAll('.movie-catalog')].find(isVisible);
+        const firstCard = surface && [...surface.querySelectorAll('[data-testid^="movie-card-"]')].find(isVisible);
+        if (!firstCard) return null;
+        firstCard.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+        const rect = firstCard.getBoundingClientRect();
+        return { x: Math.round(rect.left), y: Math.round(rect.top), width: Math.round(rect.width), height: Math.round(rect.height) };
       })()`,
+    );
+    if (!posterViewport) fail('could not locate a visible TMDB poster card in the active catalogue surface');
+    log(`scrolled the active TMDB catalogue card into view: ${JSON.stringify(posterViewport)}`);
+    await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))`,
     );
     const posterSettleDeadline = Date.now() + 12000;
     let visiblePosterRequestsSettled = false;
