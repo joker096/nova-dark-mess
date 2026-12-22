@@ -72,9 +72,9 @@ const ACCENT_PRESET_BY_COLOR: Record<string, keyof typeof ACCENT_COLORS> = {
   '#205b7d': 'sapphire',
   '#7a4bb8': 'amethyst',
   '#683ca3': 'amethyst',
-  '#b7794b': 'amethyst',
-  '#925c35': 'amethyst',
-  '#b77a4b': 'amethyst',
+  '#b7794b': 'default',
+  '#925c35': 'default',
+  '#b77a4b': 'default',
   '#1e825e': 'emerald',
   '#176e4e': 'emerald',
   '#4f9472': 'emerald',
@@ -218,7 +218,7 @@ export function applyAppTheme(theme: AppTheme): void {
   root.setAttribute('data-theme', effectiveTheme);
   root.style.colorScheme = effectiveTheme;
   const themeColorMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-  themeColorMeta?.setAttribute('content', effectiveTheme === 'light' ? '#fafafa' : '#3f3f3f');
+  themeColorMeta?.setAttribute('content', effectiveTheme === 'light' ? '#F3ECE4' : '#100D0B');
   body.className =
     'antialiased selection:bg-[var(--nova-accent-color)]/30 selection:text-[var(--fixed-white-100)]';
   body.style.backgroundColor = 'var(--nova-canvas)';
