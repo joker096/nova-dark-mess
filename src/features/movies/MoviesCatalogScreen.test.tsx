@@ -83,6 +83,19 @@ describe('MoviesCatalogScreen', () => {
     expect(screen.getByRole('searchbox', { name: 'Search movies' })).toHaveAttribute('placeholder', 'Movie or actor');
   });
 
+  it('places search above the featured movie and genre collections below it', async () => {
+    const api = createApi();
+    render(<MoviesCatalogScreen onBack={vi.fn()} api={api as unknown as MovieCatalogApi} region="GE" />);
+
+    await screen.findByTestId('movie-card-603');
+    const searchPanel = screen.getByTestId('movie-search-panel');
+    const hero = screen.getByTestId('movie-featured-hero');
+    const genres = screen.getByTestId('movie-genre-filter');
+
+    expect(searchPanel.compareDocumentPosition(hero) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(hero.compareDocumentPosition(genres) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('preserves white poster-overlay labels in the light theme', async () => {
     const api = createApi();
     render(<MoviesCatalogScreen onBack={vi.fn()} api={api as unknown as MovieCatalogApi} region="GE" />);
