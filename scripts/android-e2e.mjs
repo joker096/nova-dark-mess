@@ -58,15 +58,15 @@ async function verifyOnboardingTheme(wsUrl, theme) {
   const wizardSelector = `html[data-theme="${theme}"] body [data-testid="onboarding-wizard"].nova-onboarding-wizard`;
   const state = await cdpEvaluate(wsUrl, `(async () => {
     localStorage.setItem('nova_app_theme', ${JSON.stringify(theme)});
-    localStorage.setItem('nova_accent_color', '#881337');
+    localStorage.setItem('nova_accent_color', '#8F142D');
+    document.documentElement.dataset.preset = 'crimson';
+    document.documentElement.style.removeProperty('--nova-accent-color');
     document.documentElement.dataset.theme = ${JSON.stringify(theme)};
     document.documentElement.style.colorScheme = ${JSON.stringify(theme)};
-    document.documentElement.style.setProperty(
-      '--nova-accent-color',
-      ${JSON.stringify(theme === 'light' ? '#9f1239' : '#881337')},
-    );
+    document.documentElement.dataset.preset = 'crimson';
+    document.documentElement.style.removeProperty('--nova-accent-color');
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', ${JSON.stringify(theme === 'light' ? '#fafaf9' : '#0c0a09')});
+    if (meta) meta.setAttribute('content', ${JSON.stringify(theme === 'light' ? '#F3ECE4' : '#100D0B')});
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     const wizardInstances = Array.from(document.querySelectorAll('[data-testid="onboarding-wizard"]'));
     const isVisible = (element) => {
@@ -85,7 +85,9 @@ async function verifyOnboardingTheme(wsUrl, theme) {
     const wizardComputed = getComputedStyle(wizard);
     return {
       theme: document.documentElement.dataset.theme,
+      preset: document.documentElement.dataset.preset,
       stored: localStorage.getItem('nova_app_theme'),
+      metaThemeColor: document.querySelector('meta[name="theme-color"]')?.content ?? null,
       canvas: rootStyles.getPropertyValue('--nova-canvas').trim().toLowerCase(),
       surface: rootStyles.getPropertyValue('--nova-surface').trim().toLowerCase(),
       text: rootStyles.getPropertyValue('--nova-text-primary').trim().toLowerCase(),
@@ -127,24 +129,28 @@ async function verifyOnboardingTheme(wsUrl, theme) {
   const expected = theme === 'light'
     ? {
         theme: 'light',
+        preset: 'crimson',
         stored: 'light',
-        canvas: '#fafaf9',
-        surface: '#ffffff',
-        text: '#1c1917',
-        wizardBackground: 'rgb(250, 250, 249)',
-        wizardText: 'rgb(28, 25, 23)',
-        titleText: 'rgb(28, 25, 23)',
+        metaThemeColor: '#F3ECE4',
+        canvas: '#f3ece4',
+        surface: '#fbf7f1',
+        text: '#241b18',
+        wizardBackground: 'rgb(243, 236, 228)',
+        wizardText: 'rgb(36, 27, 24)',
+        titleText: 'rgb(36, 27, 24)',
         preserve: null,
       }
     : {
         theme: 'dark',
+        preset: 'crimson',
         stored: 'dark',
-        canvas: '#0c0a09',
-        surface: '#1c1917',
-        text: '#f5f5f4',
-        wizardBackground: 'rgb(12, 10, 9)',
-        wizardText: 'rgb(245, 245, 244)',
-        titleText: 'rgb(245, 245, 244)',
+        metaThemeColor: '#100D0B',
+        canvas: '#100d0b',
+        surface: '#1b1714',
+        text: '#f3ece4',
+        wizardBackground: 'rgb(16, 13, 11)',
+        wizardText: 'rgb(243, 236, 228)',
+        titleText: 'rgb(243, 236, 228)',
         preserve: null,
       };
   if (
@@ -563,10 +569,13 @@ async function captureMovieCatalogVisualMatrix(wsUrl) {
     for (const theme of themes) {
       await cdpEvaluate(wsUrl, `(() => {
         localStorage.setItem('nova_app_theme', ${JSON.stringify(theme)});
+        localStorage.setItem('nova_accent_color', '#8F142D');
         document.documentElement.dataset.theme = ${JSON.stringify(theme)};
+        document.documentElement.dataset.preset = 'crimson';
         document.documentElement.style.colorScheme = ${JSON.stringify(theme)};
+        document.documentElement.style.removeProperty('--nova-accent-color');
         const meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', ${JSON.stringify(theme === 'light' ? '#fafaf9' : '#0c0a09')});
+        if (meta) meta.setAttribute('content', ${JSON.stringify(theme === 'light' ? '#F3ECE4' : '#100D0B')});
         return true;
       })()`);
       await sleep(500);
@@ -1049,8 +1058,8 @@ async function main() {
     })()`);
     if (
       !lightNicknameInput ||
-      lightNicknameInput.text !== 'rgb(28, 25, 23)' ||
-      lightNicknameInput.background !== 'rgb(245, 245, 244)'
+      lightNicknameInput.text !== 'rgb(36, 27, 24)' ||
+      lightNicknameInput.background !== 'rgb(234, 225, 215)'
     ) {
       fail(`Android Light nickname field did not switch to canonical warm ivory surfaces: ${JSON.stringify({ theme: lightNicknameState, input: lightNicknameInput })}`);
     }
@@ -1915,11 +1924,11 @@ async function main() {
     const expectedLightTheme = {
       theme: 'light',
       stored: 'light',
-      canvas: '#fafaf9',
-      surface: '#ffffff',
-      text: '#1c1917',
-      action: '#881337',
-      onAction: '#ffffff',
+      canvas: '#f3ece4',
+      surface: '#fbf7f1',
+      text: '#241b18',
+      action: '#8f142d',
+      onAction: '#fff9f5',
     };
     if (
       normalizedLightThemeState?.error ||
@@ -1953,11 +1962,11 @@ async function main() {
     const expectedDarkTheme = {
       theme: 'dark',
       stored: 'dark',
-      canvas: '#0c0a09',
-      surface: '#1c1917',
-      text: '#f5f5f4',
-      action: '#881337',
-      onAction: '#ffffff',
+      canvas: '#100d0b',
+      surface: '#1b1714',
+      text: '#f3ece4',
+      action: '#8f142d',
+      onAction: '#fff9f5',
     };
     if (
       normalizedDarkThemeState?.error ||
@@ -2838,11 +2847,11 @@ async function main() {
     );
     if (
       !chatPalette ||
-      chatPalette.headerName !== 'rgb(245, 245, 244)' ||
-      !chatPalette.headerBackground.startsWith('rgba(28, 25, 23, 0.92)') ||
-      chatPalette.composerBackground !== 'rgb(41, 37, 36)' ||
-      !chatPalette.attachBackground.includes('rgb(255, 82, 82)') ||
-      !chatPalette.attachBackground.includes('rgb(76, 5, 25)') ||
+      chatPalette.headerName !== 'rgb(243, 236, 228)' ||
+      chatPalette.headerBackground !== 'rgb(27, 23, 20)' ||
+      chatPalette.composerBackground !== 'rgb(39, 33, 30)' ||
+      !chatPalette.attachBackground.includes('rgb(158, 26, 56)') ||
+      !chatPalette.attachBackground.includes('rgb(95, 16, 33)') ||
       chatPalette.attachBackground.includes('244, 161, 53')
     ) {
       fail(`P2P chat still contains legacy amber/graphite controls instead of Obsidian-Crimson: ${JSON.stringify(chatPalette)}`);
@@ -3503,7 +3512,7 @@ async function main() {
           });
           if (!screen) return null;
           const style = getComputedStyle(screen);
-          return style.backgroundColor === 'rgb(11, 12, 16)' ? {
+          return style.backgroundColor === 'rgb(16, 13, 11)' ? {
             background: style.backgroundColor,
             width: Math.round(screen.getBoundingClientRect().width),
             height: Math.round(screen.getBoundingClientRect().height),
