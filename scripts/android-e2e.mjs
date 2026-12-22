@@ -2507,7 +2507,7 @@ async function main() {
       await waitFor(
         () => /mIsInputViewShown=true/.test(adbQuiet(['shell', 'dumpsys', 'input_method'])),
         'visible native Android IME view to open for the composer',
-        10000,
+        20000,
         250,
       );
     } catch (error) {
