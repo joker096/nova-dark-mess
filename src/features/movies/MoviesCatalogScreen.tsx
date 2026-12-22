@@ -283,7 +283,28 @@ export function MoviesCatalogScreen({ onBack, api = movieCatalogApi, region, act
   const { language } = useLanguage();
   const { account } = useAccount();
   const copy = language === 'ru' ? COPY.ru : COPY.en;
-  const apiLanguage = language === 'ru' ? 'ru-RU' : 'en-US';
+  const apiLanguage = ({
+    en: 'en-US',
+    ru: 'ru-RU',
+    uk: 'uk-UA',
+    de: 'de-DE',
+    es: 'es-ES',
+    tr: 'tr-TR',
+    id: 'id-ID',
+    vi: 'vi-VN',
+    ar: 'ar-SA',
+    th: 'th-TH',
+    fr: 'fr-FR',
+    pt: 'pt-BR',
+    it: 'it-IT',
+    pl: 'pl-PL',
+    nl: 'nl-NL',
+    sv: 'sv-SE',
+    zh: 'zh-CN',
+    ja: 'ja-JP',
+    ko: 'ko-KR',
+    hi: 'hi-IN',
+  } as const)[language] ?? 'en-US';
   const regionStorageKey = `nova_movie_region_v1:${account.id || 'default'}`;
   const [manualRegionState, setManualRegionState] = useState<{ key: string; value: string | null }>(() => ({
     key: regionStorageKey,
