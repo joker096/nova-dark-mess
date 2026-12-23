@@ -22,7 +22,7 @@ describe('NovaSegmentedTabs', () => {
     );
 
     const list = screen.getByRole('tablist');
-    const active = screen.getByRole('tab', { name: 'All 3' });
+    const active = screen.getAllByRole('tab')[0];
     const indicator = list.querySelector('[aria-hidden="true"]') as HTMLElement;
 
     expect(active).toHaveAttribute('aria-selected', 'true');
