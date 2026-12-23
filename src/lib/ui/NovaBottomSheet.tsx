@@ -1,4 +1,5 @@
 import { forwardRef, type HTMLAttributes, useEffect, useRef, useState } from 'react';
+import { useReducedMotion } from 'motion/react';
 import { createPortal } from 'react-dom';
 import { X, Minus } from 'lucide-react';
 import { useFocusTrap } from './useFocusTrap';
@@ -35,7 +36,7 @@ export const NovaBottomSheet = forwardRef<HTMLDivElement, NovaBottomSheetProps>(
     },
     ref
   ) => {
-    const sheetRef = useRef<HTMLDivElement>(null);
+    const reduceMotion = useReducedMotion();
     const contentRef = useRef<HTMLDivElement>(null);
     const focusTrapRef = useFocusTrap<HTMLDivElement>(isOpen, onClose);
     const [dragPosition, setDragPosition] = useState(0);
@@ -107,40 +108,45 @@ export const NovaBottomSheet = forwardRef<HTMLDivElement, NovaBottomSheetProps>(
 
     const sheetContent = (
       <div
-        ref={sheetRef}
-        className="fixed inset-0 z-50 flex items-end"
+        className={`fixed inset-0 z-50 flex items-end ${reduceMotion ? '' : 'animate-in fade-in duration-150'}`}
         onClick={onClose}
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? 'sheet-title' : undefined}
       >
         <div
-          className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
+          className={`absolute inset-0 bg-black/60 backdrop-blur-sm ${reduceMotion ? "transition-none" : "transition-opacity"}`}
           aria-hidden="true"
         />
 
         <div
-          ref={(el) => {
-            contentRef.current = el;
-            focusTrapRef.current = el;
-          }}
-          className={`relative w-full bg-[var(--bg-screen)] border-t border-[var(--border-divider)] rounded-t-[var(--radius-sheet)] shadow-xl max-h-[${maxHeight}] overflow-hidden flex flex-col ${className ?? ''}`}
-          style={{
-            ...(style as React.CSSProperties),
-            transform: `translateY(${dragPosition}px)`,
-            transition: isDragging ? 'none' : 'transform 0.2s cubic-bezier(0.22, 0.8, 0.24, 1)',
-          } as React.CSSProperties}
-          onClick={(e) => e.stopPropagation()}
-          onTouchStart={handleTouchStart}
-          onTouchMove={handleTouchMove}
-          onTouchEnd={handleTouchEnd}
-          onMouseDown={handleMouseDown}
-          {...props}
+          className="relative w-full"
+          onClick={(event) => event.stopPropagation()}
         >
+          <div
+            ref={(el) => {
+              contentRef.current = el;
+              focusTrapRef.current = el;
+              if (typeof ref === 'function') ref(el);
+              else if (ref) ref.current = el;
+            }}
+            className={`relative w-full bg-[var(--bg-screen)] border-t border-[var(--border-divider)] rounded-t-[var(--radius-sheet)] shadow-xl max-h-[${maxHeight}] overflow-hidden flex flex-col ${className ?? ''}`}
+            style={{
+              ...(style as React.CSSProperties),
+              transform: `translateY(${dragPosition}px)`,
+              transition: isDragging || reduceMotion ? 'none' : 'transform 0.2s cubic-bezier(0.22, 0.8, 0.24, 1)',
+            } as React.CSSProperties}
+            onClick={(e) => e.stopPropagation()}
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
+            onMouseDown={handleMouseDown}
+            {...props}
+          >
           {showHandle && (
             <div className="flex items-center justify-center pt-3 pb-2">
               <div
-                className="w-10 h-1.5 rounded-full bg-[var(--text-secondary)] transition-transform"
+                className={`w-10 h-1.5 rounded-full bg-[var(--text-secondary)] ${reduceMotion ? '' : 'transition-transform'}`}
                 style={{
                   transform: isDragging ? 'scaleX(1.5)' : 'scaleX(1)',
                 } as React.CSSProperties}
@@ -170,7 +176,7 @@ export const NovaBottomSheet = forwardRef<HTMLDivElement, NovaBottomSheetProps>(
                 <button
                   type="button"
                   onClick={onClose}
-                  className="w-10 h-10 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-field)] transition-colors"
+                  className={`w-10 h-10 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-field)] ${reduceMotion ? "transition-none" : "transition-colors"}`}
                   aria-label={closeLabel}
                 >
                   <X className="w-5 h-5" />
@@ -181,6 +187,7 @@ export const NovaBottomSheet = forwardRef<HTMLDivElement, NovaBottomSheetProps>(
 
           <div className="flex-1 overflow-y-auto">
             {children}
+          </div>
           </div>
         </div>
       </div>
