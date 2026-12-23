@@ -1,6 +1,9 @@
 /// <reference types="vitest/globals" />
 
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const motionPreference = vi.hoisted(() => ({ reduced: true }));
+vi.mock('motion/react', () => ({ useReducedMotion: () => motionPreference.reduced }));
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { ChannelComment, ChannelPost } from '../types/messenger';
 import { PostCommentsSheet } from './PostCommentsSheet';
@@ -42,6 +45,54 @@ const COMMENTS: ChannelComment[] = [
 ];
 
 describe('PostCommentsSheet', () => {
+  beforeEach(() => { motionPreference.reduced = true; });
+  it('removes sheet entrance and control transitions when reduced motion is preferred', () => {
+    render(
+      <PostCommentsSheet
+        post={POST}
+        comments={COMMENTS}
+        draft="Nice"
+        onDraftChange={vi.fn()}
+        onAddComment={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    );
+
+    const dialog = screen.getByRole('dialog');
+    const backdrop = dialog.parentElement as HTMLElement;
+    const close = screen.getByRole('button', { name: 'Close' });
+    const send = screen.getByRole('button', { name: 'Send comment' });
+
+    expect(backdrop.className).not.toContain('animate-in');
+    expect(close.className).not.toContain('transition');
+    expect(send.className).not.toContain('transition');
+    expect(send.className).not.toContain('active:scale');
+  });
+
+  it('keeps the standard sheet entrance and send feedback when motion is allowed', () => {
+    motionPreference.reduced = false;
+    render(
+      <PostCommentsSheet
+        post={POST}
+        comments={COMMENTS}
+        draft="Nice"
+        onDraftChange={vi.fn()}
+        onAddComment={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    );
+
+    const dialog = screen.getByRole('dialog');
+    const backdrop = dialog.parentElement as HTMLElement;
+    const close = screen.getByRole('button', { name: 'Close' });
+    const send = screen.getByRole('button', { name: 'Send comment' });
+
+    expect(backdrop.className).toContain('animate-in fade-in');
+    expect(close.className).toContain('transition');
+    expect(send.className).toContain('transition');
+    expect(send.className).toContain('active:scale-95');
+  });
+
   it('lists the comments and counts them in the title', () => {
     render(
       <PostCommentsSheet
