@@ -68,6 +68,7 @@ describe('ProfileAudioCallOverlay', () => {
     const dialog = screen.getByRole('dialog');
     const speaker = screen.getByRole('button', { name: 'Speaker' });
     const endCall = screen.getByRole('button', { name: 'End call' });
+    const microphone = screen.getByRole('button', { name: 'Mute microphone' });
 
     expect(dialog.className).toContain('animate-in fade-in');
     expect(speaker.className).toContain('transition active:scale-95');
