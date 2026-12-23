@@ -6,6 +6,12 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { StickerPickerDrawer } from './StickerPickerDrawer';
 import { STICKER_PACKS, MOCK_GIFS } from '../../data/stickers';
 
+const motionPreference = vi.hoisted(() => ({ reduced: true }));
+vi.mock('motion/react', async () => {
+  const actual = await vi.importActual<typeof import('motion/react')>('motion/react');
+  return { ...actual, useReducedMotion: () => motionPreference.reduced };
+});
+
 vi.mock('../../context/LanguageContext', () => ({
   useLanguage: () => ({ t: (key: string, fallback?: string) => fallback ?? key }),
 }));
@@ -70,6 +76,7 @@ function stickerButton(name: string): HTMLButtonElement {
 
 describe('StickerPickerDrawer', () => {
   beforeEach(() => {
+    motionPreference.reduced = true;
     localStorage.clear();
     vi.clearAllMocks();
   });
@@ -83,6 +90,38 @@ describe('StickerPickerDrawer', () => {
     const { container } = render(<StickerPickerDrawer {...defaultProps} isOpen={false} />);
     expect(container.innerHTML).toBe('');
     expect(screen.queryByTestId('sticker-drawer')).toBeNull();
+  });
+
+  it('closes from the drawer header using an accessible close label', () => {
+    const onClose = vi.fn();
+    render(<StickerPickerDrawer {...defaultProps} onClose={onClose} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('disables sticker-picker transitions and press scaling for reduced motion', () => {
+    render(<StickerPickerDrawer {...defaultProps} />);
+
+    const close = screen.getByRole('button', { name: 'Close' });
+    const filter = screen.getByRole('button', { name: 'Premium' });
+    const sticker = stickerButton(firstSticker.name);
+
+    expect(close.className).toContain('motion-reduce:transition-none');
+    expect(filter.className).toContain('motion-reduce:transition-none');
+    expect(sticker.className).toContain('motion-reduce:transition-none');
+    expect(sticker.className).toContain('motion-reduce:active:scale-100');
+  });
+
+  it('keeps sticker-picker feedback when reduced motion is not preferred', () => {
+    motionPreference.reduced = false;
+    render(<StickerPickerDrawer {...defaultProps} />);
+
+    const filter = screen.getByRole('button', { name: 'Premium' });
+    const sticker = stickerButton(firstSticker.name);
+    expect(filter.className).toContain('transition');
+    expect(sticker.className).toContain('transition');
   });
 
   it('sends a sticker on tap by default', () => {
