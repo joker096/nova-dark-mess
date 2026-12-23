@@ -48,10 +48,10 @@ describe('MessageReactionActions', () => {
   });
 
   it('disables decorative motion for reaction and message action controls', () => {
-    renderActions({ translating: true });
+    renderActions({ translating: true, message: message({ isPinned: true }) });
     const emoji = screen.getByRole('button', { name: 'React with: ❤️' });
     const reply = screen.getByRole('button', { name: 'Reply' });
-    const pin = screen.getByRole('button', { name: 'Pin message' });
+    const pin = screen.getByRole('button', { name: 'Unpin message' });
     const copy = screen.getByRole('button', { name: 'Copy' });
     const translateButton = screen.getByRole('button', { name: 'Translate' });
     const forward = screen.getByRole('button', { name: 'Forward message' });
