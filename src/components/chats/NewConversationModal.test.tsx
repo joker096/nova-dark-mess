@@ -3,7 +3,13 @@
 
 import React, { createRef } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+const motionPreference = vi.hoisted(() => ({ reduced: true }));
+vi.mock('motion/react', async () => {
+  const actual = await vi.importActual<typeof import('motion/react')>('motion/react');
+  return { ...actual, useReducedMotion: () => motionPreference.reduced };
+});
+
 import { NewConversationModal } from './NewConversationModal';
 
 const baseProps = {
@@ -33,6 +39,7 @@ const baseProps = {
 };
 
 describe('NewConversationModal', () => {
+  beforeEach(() => { motionPreference.reduced = true; });
   it('uses a lightweight animated backdrop while preserving the dialog target', () => {
     render(<NewConversationModal {...baseProps} onClose={vi.fn()} />);
 
@@ -43,6 +50,17 @@ describe('NewConversationModal', () => {
     expect(overlay.className).not.toContain('animate-in');
     expect(dialog).toHaveAttribute('role', 'dialog');
     expect(dialog.className).toContain('max-h-[calc(100dvh-2rem)]');
+  });
+
+  it('disables modal and action transitions for reduced-motion users', () => {
+    render(<NewConversationModal {...baseProps} onClose={vi.fn()} />);
+
+    expect(screen.getByTestId('new-conversation-overlay').className)
+      .toContain('backdrop-blur-sm');
+    for (const label of ['Add by fingerprint or link', 'New group', 'Import address book (.vcf)', 'Cancel']) {
+      expect(screen.getByRole('button', { name: label }).className)
+        .toContain('motion-reduce:transition-none');
+    }
   });
 
   it('renders the dialog and its available actions', () => {
