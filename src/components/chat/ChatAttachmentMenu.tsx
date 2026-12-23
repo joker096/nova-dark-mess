@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { useReducedMotion } from 'motion/react';
 import type { RefObject } from 'react';
 import type { TFunction } from 'i18next';
 import { BarChart2, FileText, MapPin, Mic, Smile, X, Image } from 'lucide-react';
@@ -24,8 +25,8 @@ interface ChatAttachmentMenuProps {
   onOpenGallery?: () => void;
 }
 
-const actionClassName = 'flex flex-col items-center gap-1 px-2 py-2 rounded-lg bg-[var(--bg-surface)]/90 hover:bg-[var(--accent-soft)] text-[var(--text-secondary)] hover:text-[var(--nova-accent-color)] transition cursor-pointer text-[11px] font-medium shrink-0 min-w-[56px] border border-[var(--border)] active:scale-95';
-const mediaThumbClassName = 'relative w-14 h-14 rounded-lg overflow-hidden bg-[var(--bg-surface-2)] border border-[var(--border)] shrink-0 active:scale-[0.96] transition-transform';
+const actionClassName = 'flex flex-col items-center gap-1 px-2 py-2 rounded-lg bg-[var(--bg-surface)]/90 hover:bg-[var(--accent-soft)] text-[var(--text-secondary)] hover:text-[var(--nova-accent-color)] transition motion-reduce:transition-none cursor-pointer text-[11px] font-medium shrink-0 min-w-[56px] border border-[var(--border)] active:scale-95 motion-reduce:active:scale-100';
+const mediaThumbClassName = 'relative w-14 h-14 rounded-lg overflow-hidden bg-[var(--bg-surface-2)] border border-[var(--border)] shrink-0 active:scale-[0.96] transition-transform motion-reduce:transition-none motion-reduce:active:scale-100';
 
 export function ChatAttachmentMenu({
   isOpen,
@@ -36,6 +37,7 @@ export function ChatAttachmentMenu({
   recentMedia = [],
   onOpenGallery,
 }: ChatAttachmentMenuProps) {
+  const reduceMotion = useReducedMotion();
   const recentImages = useMemo(() =>
     recentMedia
       .filter(m => m.type === 'image')
@@ -47,7 +49,7 @@ export function ChatAttachmentMenu({
   return (
     <div
       ref={menuRef}
-      className="flex flex-col gap-2 p-2.5 bg-[var(--bg-app)]/95 backdrop-blur-xl border border-[var(--nova-accent-color)]/30 rounded-lg shadow-[0_16px_48px_rgba(0,0,0,0.35)] animate-in slide-in-from-bottom-2 duration-150"
+      className={`flex flex-col gap-2 p-2.5 bg-[var(--bg-app)]/95 ${reduceMotion ? 'backdrop-blur-sm' : 'backdrop-blur-xl'} border border-[var(--nova-accent-color)]/30 rounded-lg shadow-[0_16px_48px_rgba(0,0,0,0.35)] ${reduceMotion ? '' : 'animate-in slide-in-from-bottom-2 duration-150'}`}
       data-testid="chat-attachment-menu"
     >
       {/* Recent Media Section */}
@@ -182,7 +184,7 @@ export function ChatAttachmentMenu({
       <button
         type="button"
         onClick={onClose}
-        className="p-1.5 rounded-xl text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition mt-1 shrink-0"
+        className="p-1.5 rounded-xl text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition motion-reduce:transition-none mt-1 shrink-0"
         title={t('common.close', 'Close')}
         aria-label={t('common.close', 'Close')}
       >
