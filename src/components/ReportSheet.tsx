@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -65,6 +66,7 @@ const TARGET_TITLES: Record<ReportTarget['type'], string> = {
  */
 export const ReportSheet: React.FC<ReportSheetProps> = ({ target, onClose, onSubmitted }) => {
   const { t } = useLanguage();
+  const reduceMotion = useReducedMotion();
   const dialogRef = useFocusTrap<HTMLDivElement>(true, onClose);
   const [reason, setReason] = useState<ReportReasonId | null>(null);
   const [details, setDetails] = useState('');
@@ -86,12 +88,18 @@ export const ReportSheet: React.FC<ReportSheetProps> = ({ target, onClose, onSub
   };
 
   return (
-    <div
-      className="fixed inset-0 z-[95] flex items-end justify-center bg-black/80 p-2 backdrop-blur-md animate-in fade-in sm:items-center sm:p-4"
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: reduceMotion ? 0.1 : 0.16 }}
+      className="fixed inset-0 z-[95] flex items-end justify-center bg-black/80 p-2 backdrop-blur-sm sm:items-center sm:p-4"
       onClick={onClose}
       data-testid="report-sheet"
     >
-      <div
+      <motion.div
+        initial={{ opacity: 0, y: reduceMotion ? 0 : 12, scale: reduceMotion ? 1 : 0.99 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: reduceMotion ? 0.1 : 0.2, ease: [0.22, 1, 0.36, 1] }}
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
@@ -268,7 +276,7 @@ export const ReportSheet: React.FC<ReportSheetProps> = ({ target, onClose, onSub
             </div>
           </>
         )}
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };
