@@ -34,8 +34,12 @@ describe('NovaReactionPicker', () => {
     fireEvent.click(screen.getByRole('button', { name: 'React' }));
 
     const picker = screen.getByRole('dialog', { name: 'Reactions' });
+    const heart = screen.getByRole('button', { name: '❤️' });
     expect(picker.className).not.toContain('animate-in');
-    expect(screen.getByRole('button', { name: '❤️' })).toBeInTheDocument();
+    expect(heart.className).toContain('motion-reduce:transition-none');
+    expect(heart.className).toContain('motion-reduce:active:scale-100');
+
+    const withCustom = screen.getByRole('button', { name: 'React' });
   });
 
   it('uses a short fade and scale entrance when motion is allowed', () => {
@@ -45,6 +49,21 @@ describe('NovaReactionPicker', () => {
 
     expect(screen.getByRole('dialog', { name: 'Reactions' }).className)
       .toContain('animate-in fade-in-20 zoom-in-95 duration-150');
+  });
+
+  it('makes the custom emoji submit control transition-safe', () => {
+    motionPreference.reduced = true;
+    render(
+      <NovaReactionPicker
+        trigger={<button type="button">React</button>}
+        label="Reactions"
+        emojis={['❤️']}
+        onSelect={vi.fn()}
+        allowCustom
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'React' }));
+    expect(screen.getByRole('button', { name: 'Add' }).className).toContain('motion-reduce:transition-none');
   });
 
   it('selects a reaction and returns focus to the trigger', () => {
