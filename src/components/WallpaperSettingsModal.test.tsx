@@ -37,6 +37,23 @@ beforeEach(() => {
 });
 
 describe('WallpaperSettingsModal premium gating', () => {
+  it('closes from the accessible close control', () => {
+    const onClose = vi.fn();
+    render(
+      <WallpaperSettingsModal
+        isOpen
+        currentWallpaper="neon-nebula"
+        onSelect={vi.fn()}
+        onCycle={vi.fn()}
+        onClose={onClose}
+      />,
+    );
+
+    fireEvent.click(screen.getByTestId('wallpaper-modal-close'));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it('keeps premium wallpapers locked without opening checkout', () => {
     const onSelect = renderModal();
 
