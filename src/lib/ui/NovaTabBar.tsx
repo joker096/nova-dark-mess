@@ -32,7 +32,7 @@ export const NovaTabBar = forwardRef<HTMLDivElement, NovaTabBarProps>(
         tabIndex={selectedTabIndex === index ? 0 : -1}
         onClick={() => onTabChange(tab.key)}
         title={tab.label}
-        className={`flex h-12 min-w-0 flex-1 items-center justify-center rounded-full p-2 transition-all duration-200 cursor-pointer ${
+        className={`flex h-12 min-w-0 flex-1 items-center justify-center rounded-full p-2 transition-all duration-200 motion-reduce:transition-none cursor-pointer ${
           selectedTabIndex === index
             ? 'text-[var(--c-primary)] bg-[var(--c-primary)]/10'
             : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--fixed-white-4)]'
@@ -92,7 +92,7 @@ export const NovaTabBar = forwardRef<HTMLDivElement, NovaTabBarProps>(
           {selectedTabIndex >= 0 && tabs.length > 0 && (
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
               <div
-                className="h-[44px] rounded-full bg-[var(--c-primary)] opacity-15 transition-transform duration-200"
+                className="h-[44px] rounded-full bg-[var(--c-primary)] opacity-15 transition-transform duration-200 motion-reduce:transition-none"
                 style={indicatorStyle}
                 aria-hidden="true"
               />
