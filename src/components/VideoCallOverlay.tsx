@@ -391,7 +391,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
                 e.stopPropagation();
                 onMinimize();
               }}
-              className="w-9 h-9 rounded-full bg-[var(--nova-canvas)]/40 hover:bg-[var(--nova-canvas)]/60 backdrop-blur-md border border-[var(--nova-border-color)] text-[var(--nova-text-primary)]/80 hover:text-[var(--nova-text-primary)] flex items-center justify-center transition active:scale-95 cursor-pointer"
+              className={`w-9 h-9 rounded-full bg-[var(--nova-canvas)]/40 hover:bg-[var(--nova-canvas)]/60 backdrop-blur-md border border-[var(--nova-border-color)] text-[var(--nova-text-primary)]/80 hover:text-[var(--nova-text-primary)] flex items-center justify-center cursor-pointer ${reduceMotion ? '' : 'transition active:scale-95'}`}
               title="Minimize to Picture-in-Picture"
             >
               <Minimize2 className="w-4 h-4" />
