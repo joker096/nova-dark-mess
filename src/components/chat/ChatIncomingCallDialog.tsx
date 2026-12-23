@@ -28,7 +28,7 @@ export const ChatIncomingCallDialog: React.FC<ChatIncomingCallDialogProps> = ({
   const dialogRef = useFocusTrap<HTMLDivElement>(isOpen, onDecline);
   const prefersReducedMotion = useReducedMotion();
   const transition = prefersReducedMotion
-    ? { duration: 0.01 }
+    ? { duration: 0 }
     : { duration: 0.16, ease: 'easeOut' as const };
 
   return (
@@ -36,10 +36,11 @@ export const ChatIncomingCallDialog: React.FC<ChatIncomingCallDialogProps> = ({
       {incomingCall && (
         <motion.div
           key={`incoming-call-overlay-${incomingCall.callId}`}
-          initial={{ opacity: 0 }}
+          initial={prefersReducedMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
+          exit={prefersReducedMotion ? undefined : { opacity: 0 }}
           transition={transition}
+          data-reduced-motion={prefersReducedMotion ? 'true' : 'false'}
           data-testid="chat-incoming-call-overlay"
           className="fixed inset-0 z-[80] flex items-center justify-center bg-black/70 backdrop-blur-sm p-6"
         >
@@ -50,9 +51,9 @@ export const ChatIncomingCallDialog: React.FC<ChatIncomingCallDialogProps> = ({
             aria-labelledby="chat-incoming-call-title"
             data-testid="chat-incoming-call-dialog"
             tabIndex={-1}
-            initial={{ opacity: 0, scale: prefersReducedMotion ? 1 : 0.985 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.985 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: prefersReducedMotion ? 1 : 0.99 }}
+            exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.99 }}
             transition={transition}
             className="w-full max-w-sm rounded-3xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] p-6 text-center shadow-2xl"
           >
@@ -70,14 +71,14 @@ export const ChatIncomingCallDialog: React.FC<ChatIncomingCallDialogProps> = ({
               <button
                 type="button"
                 onClick={onDecline}
-                className="min-h-11 flex-1 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] py-2.5 text-sm font-medium text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)]"
+                className="min-h-11 flex-1 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] py-2.5 text-sm font-medium text-[var(--nova-text-secondary)] transition motion-reduce:transition-none hover:bg-[var(--nova-overlay-medium)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)]"
               >
                 {t('videoCall.decline')}
               </button>
               <button
                 type="button"
                 onClick={onAccept}
-                className="min-h-11 flex-1 rounded-xl bg-emerald-500 py-2.5 text-sm font-semibold text-[var(--nova-on-accent)] transition hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="min-h-11 flex-1 rounded-xl bg-emerald-500 py-2.5 text-sm font-semibold text-[var(--nova-on-accent)] transition motion-reduce:transition-none hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 {t('videoCall.accept')}
               </button>
