@@ -7,6 +7,9 @@ import { usePremium } from '../hooks/usePremium';
 import { ACCENT_COLORS } from '../lib/ui/appearance';
 import { PIN_ENABLED_KEY, PIN_HASH_KEY } from '../context/SecurityContext';
 
+const motionPreference = vi.hoisted(() => ({ reduced: true }));
+vi.mock('motion/react', () => ({ useReducedMotion: () => motionPreference.reduced }));
+
 const languageMock = vi.hoisted(() => ({
   changeLanguage: vi.fn(),
   onClose: vi.fn(),
@@ -91,6 +94,7 @@ const renderSettings = (onClose = vi.fn(), onOpenAnalytics?: () => void) => {
 describe('SettingsModal', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    motionPreference.reduced = true;
     localStorage.clear();
     document.documentElement.removeAttribute('data-theme');
     document.documentElement.removeAttribute('data-preset');
@@ -123,6 +127,50 @@ describe('SettingsModal', () => {
     const closeButton = screen.getByRole('button', { name: 'common.close' });
     expect(closeButton.className).toContain('min-w-11');
     expect(closeButton.className).toContain('min-h-11');
+  });
+
+  it('removes decorative modal entrance effects when reduced motion is preferred', () => {
+    renderSettings();
+    const dialog = screen.getByTestId('settings-dialog');
+    const backdrop = dialog.parentElement as HTMLElement;
+
+    expect(backdrop.className).toContain('backdrop-blur-sm');
+    expect(backdrop.className).not.toContain('animate-in');
+    expect(dialog.className).not.toContain('animate-in');
+  });
+
+  it('disables transitions on SettingsModal-owned controls for reduced-motion users', () => {
+    renderSettings();
+    const close = screen.getByRole('button', { name: 'common.close' });
+    expect(close.className).toContain('motion-reduce:transition-none');
+
+    const themeButtons = screen.getByText('settings.theme').parentElement?.querySelectorAll('button') ?? [];
+    expect(themeButtons.length).toBeGreaterThan(0);
+    for (const button of themeButtons) {
+      expect(button.className).toContain('motion-reduce:transition-none');
+    }
+
+    const privacyButtons = screen.getAllByTestId('privacy-scope-selector')
+      .flatMap((selector) => Array.from(selector.querySelectorAll('button')));
+    expect(privacyButtons.length).toBeGreaterThan(0);
+    for (const button of privacyButtons) {
+      expect(button.className).toContain('motion-reduce:transition-none');
+    }
+
+    const destructiveAction = screen.getByRole('button', { name: /settings.clearAllData/ });
+    expect(destructiveAction.className).toContain('motion-reduce:transition-none');
+    expect(destructiveAction.className).toContain('motion-reduce:active:scale-100');
+  });
+
+  it('keeps the standard settings entrance when motion is allowed', () => {
+    motionPreference.reduced = false;
+    renderSettings();
+    const dialog = screen.getByTestId('settings-dialog');
+    const backdrop = dialog.parentElement as HTMLElement;
+
+    expect(backdrop.className).toContain('backdrop-blur-md');
+    expect(backdrop.className).toContain('animate-in fade-in duration-200');
+    expect(dialog.className).toContain('animate-in slide-in-from-bottom-4 duration-300');
   });
 
   it('keeps compact appearance and language controls at the standard touch height', () => {
