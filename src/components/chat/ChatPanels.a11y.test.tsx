@@ -172,7 +172,7 @@ describe('chat panels accessibility', () => {
         onTranslate={vi.fn()}
       />,
     );
-    expect(screen.getByRole('group', { name: 'chat.messageActions' })).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'chat.chatActions' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'common.copy' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'chat.translate' })).toBeTruthy();
     await expectNoViolations();
