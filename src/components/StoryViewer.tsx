@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { useReducedMotion } from 'motion/react';
 import { ChevronLeft, ChevronRight, Clock, Trash2, X } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { isStoryScheduled, storyPublishAt } from '../lib/social/store';
@@ -31,6 +32,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
   now = Date.now(),
 }) => {
   const { t, language } = useLanguage();
+  const reduceMotion = useReducedMotion();
   const dialogRef = useFocusTrap<HTMLDivElement>(true, onClose);
   const [index, setIndex] = useState(() =>
     Math.max(0, Math.min(initialIndex, stories.length - 1)),
@@ -132,7 +134,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
   return (
     <div
       ref={dialogRef}
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-[var(--nova-canvas)]/95 backdrop-blur-xl animate-in fade-in"
+      className={`fixed inset-0 z-[60] flex items-center justify-center bg-[var(--nova-canvas)]/95 ${reduceMotion ? 'backdrop-blur-sm' : 'backdrop-blur-xl'} ${reduceMotion ? '' : 'animate-in fade-in duration-200'}`}
       role="dialog"
       aria-modal="true"
       aria-label={t('stories.viewStory')}
