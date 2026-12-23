@@ -435,7 +435,7 @@ describe('chat panels accessibility', () => {
       />,
     );
     expect(screen.getByRole('group', { name: 'chat.messageActions' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'React with 😊' }));
+    fireEvent.click(screen.getByRole('button', { name: 'chat.messageActions.react: 😊' }));
     expect(onSelectReaction).toHaveBeenCalledWith('m1', '😊');
     fireEvent.click(screen.getByRole('button', { name: 'common.close' }));
     expect(onDismiss).toHaveBeenCalledTimes(1);
