@@ -33,11 +33,11 @@ export function NovaReactionChips({
           key={`${reaction.emoji}-${index}`}
           type="button"
           onClick={() => onReactionClick?.(reaction.emoji)}
-          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] font-medium transition-all duration-150 ${
+          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] font-medium transition-all duration-150 motion-reduce:transition-none ${
             reaction.fromMe
               ? 'bg-[var(--bg-field)] border border-[var(--c-primary)] text-[var(--c-primary)]'
               : 'bg-[var(--bg-field)] text-[var(--text-primary)]'
-          } hover:scale-[1.05] active:scale-[0.95] cursor-pointer`}
+          } hover:scale-[1.05] active:scale-[0.95] motion-reduce:hover:scale-100 motion-reduce:active:scale-100 cursor-pointer`}
           aria-label={`${reaction.emoji} ${reaction.count} ${reaction.count === 1 ? 'reaction' : 'reactions'}`}
           aria-pressed={reaction.fromMe}
         >
