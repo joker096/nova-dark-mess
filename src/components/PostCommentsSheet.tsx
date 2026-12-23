@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { useReducedMotion } from 'motion/react';
 import { MessageCircle, Send, X } from 'lucide-react';
 import type { ChannelComment, ChannelPost } from '../types/messenger';
 import { useLanguage } from '../context/LanguageContext';
@@ -31,6 +32,7 @@ export const PostCommentsSheet: React.FC<PostCommentsSheetProps> = ({
   returnFocusTo,
 }) => {
   const { t, language } = useLanguage();
+  const reduceMotion = useReducedMotion();
   const inputRef = useRef<HTMLInputElement | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const dialogRef = useFocusTrap<HTMLDivElement>(true, onClose);
@@ -56,7 +58,7 @@ export const PostCommentsSheet: React.FC<PostCommentsSheetProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-end justify-center bg-black/70 backdrop-blur-sm animate-in fade-in md:items-stretch md:justify-end"
+      className={`fixed inset-0 z-[70] flex items-end justify-center bg-black/70 backdrop-blur-sm md:items-stretch md:justify-end ${reduceMotion ? '' : 'animate-in fade-in'}`}
       onClick={onClose}
     >
       <div
@@ -83,7 +85,7 @@ export const PostCommentsSheet: React.FC<PostCommentsSheetProps> = ({
             ref={closeRef}
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-surface-high)] hover:text-[var(--nova-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
+            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--nova-text-muted)] hover:bg-[var(--nova-surface-high)] hover:text-[var(--nova-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] ${reduceMotion ? '' : 'transition'}`}
             aria-label={t('common.close')}
             title={t('common.close')}
           >
@@ -145,7 +147,7 @@ export const PostCommentsSheet: React.FC<PostCommentsSheetProps> = ({
             type="button"
             onClick={submit}
             disabled={!draft.trim()}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] transition hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40 ${reduceMotion ? '' : 'transition active:scale-95'}`}
             aria-label={t('channel.sendComment')}
             title={t('channel.sendComment')}
           >
