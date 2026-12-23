@@ -2595,7 +2595,25 @@ async function main() {
     // Verify the native Android IME changes the real WebView viewport, not just the DOM value.
     const nativeComposerTarget = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
-      "(() => { const screen = Array.from(document.querySelectorAll('[data-testid=chat-screen]')).find((element) => { const rect = element.getBoundingClientRect(); return rect.width > 0 && rect.height > 0; }); const input = screen?.querySelector('[data-testid=chat-message-input]'); if (!(input instanceof HTMLTextAreaElement)) return null; const rect = input.getBoundingClientRect(); return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, viewportHeight: window.visualViewport?.height ?? window.innerHeight }; })()",
+      `(() => {
+        const isVisible = (element) => {
+          if (!(element instanceof HTMLElement)) return false;
+          for (let node = element; node; node = node.parentElement) {
+            const style = getComputedStyle(node);
+            if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+          }
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        };
+        const screens = Array.from(document.querySelectorAll('[data-testid="chat-screen"]'));
+        const screen = screens.find(isVisible);
+        const input = screen && Array.from(screen.querySelectorAll('[data-testid="chat-message-input"]')).find((item) =>
+          item instanceof HTMLTextAreaElement && isVisible(item) && !item.disabled && !item.readOnly
+        );
+        if (!input) return null;
+        const rect = input.getBoundingClientRect();
+        return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, viewportHeight: window.visualViewport?.height ?? window.innerHeight, visibleScreenCount: screens.filter(isVisible).length };
+      })()`,
     );
     if (!nativeComposerTarget) fail('Could not locate the live composer for native Android keyboard coverage');
     const composerWindowLines = adb(['shell', 'dumpsys', 'window', 'displays']).split(/\r?\n/);
@@ -2611,7 +2629,22 @@ async function main() {
     await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
-        "(() => { const screen = Array.from(document.querySelectorAll('[data-testid=chat-screen]')).find((element) => { const rect = element.getBoundingClientRect(); return rect.width > 0 && rect.height > 0; }); const input = screen?.querySelector('[data-testid=chat-message-input]'); return input instanceof HTMLTextAreaElement && document.activeElement === input; })()",
+        `(() => {
+          const isVisible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find(isVisible);
+          const input = screen && Array.from(screen.querySelectorAll('[data-testid="chat-message-input"]')).find((item) =>
+            item instanceof HTMLTextAreaElement && isVisible(item) && !item.disabled && !item.readOnly
+          );
+          return Boolean(input && document.activeElement === input);
+        })()`,
       ),
       'native Android touch to focus the visible composer',
       5000,
@@ -2627,7 +2660,20 @@ async function main() {
     await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
-        "Array.from(document.querySelectorAll('[data-testid=chat-screen]')).some((screen) => { const input = screen.querySelector('[data-testid=chat-message-input]'); return input instanceof HTMLTextAreaElement && input.value === 'composercheck'; })",
+        `(() => {
+          const isVisible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find(isVisible);
+          const input = screen && Array.from(screen.querySelectorAll('[data-testid="chat-message-input"]')).find(isVisible);
+          return input instanceof HTMLTextAreaElement && input.value === 'composercheck';
+        })()`,
       ),
       'native Android keyboard text to reach the composer',
       8000,
@@ -2640,7 +2686,22 @@ async function main() {
     const nativeKeyboardLayout = await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
-        "(() => { const screen = Array.from(document.querySelectorAll('[data-testid=chat-screen]')).find((element) => { const rect = element.getBoundingClientRect(); return rect.width > 0 && rect.height > 0; }); const input = screen?.querySelector('[data-testid=chat-message-input]'); if (!(input instanceof HTMLTextAreaElement) || !window.visualViewport) return null; const rect = input.getBoundingClientRect(); return { viewportHeight: window.visualViewport.height, innerHeight: window.innerHeight, composerBottom: rect.bottom, value: input.value }; })()",
+        `(() => {
+          const isVisible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find(isVisible);
+          const input = screen && Array.from(screen.querySelectorAll('[data-testid="chat-message-input"]')).find(isVisible);
+          if (!(input instanceof HTMLTextAreaElement) || !window.visualViewport) return null;
+          const rect = input.getBoundingClientRect();
+          return { viewportHeight: window.visualViewport.height, innerHeight: window.innerHeight, composerBottom: rect.bottom, value: input.value };
+        })()`,
       ),
       'composer layout after native IME resize',
       5000,
