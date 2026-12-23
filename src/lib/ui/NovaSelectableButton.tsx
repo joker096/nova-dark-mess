@@ -10,7 +10,7 @@ interface NovaSelectableButtonProps extends ButtonHTMLAttributes<HTMLButtonEleme
 }
 
 const BASE =
-  'relative flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl border px-2.5 py-2 text-xs font-medium transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas,#0c0d11)] motion-reduce:transition-none active:scale-[0.98] disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-45';
+  'relative flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl border px-2.5 py-2 text-xs font-medium transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas,#0c0d11)] motion-reduce:transition-none active:scale-[0.98] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-45';
 
 const VARIANT_CONFIG = {
   selectedAccent:
