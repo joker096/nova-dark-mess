@@ -41,6 +41,20 @@ describe('NovaContextMenu', () => {
     expect(menu.className).not.toContain('animate-in');
   });
 
+  it('disables context-menu item transitions for reduced-motion users', () => {
+    render(
+      <NovaContextMenu
+        isOpen
+        onClose={vi.fn()}
+        items={createItems()}
+        position={{ x: 16, y: 24 }}
+      />,
+    );
+
+    expect(screen.getByRole('menuitem', { name: 'Reply' }).className)
+      .toContain('motion-reduce:transition-none');
+  });
+
   it('uses the restrained entrance when motion is allowed', () => {
     motionPreference.reduced = false;
     render(
