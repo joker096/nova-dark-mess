@@ -1,4 +1,5 @@
 import { forwardRef, type HTMLAttributes, useEffect, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { createPortal } from 'react-dom';
 import { X, Minus } from 'lucide-react';
 import { useFocusTrap } from './useFocusTrap';
@@ -35,6 +36,7 @@ export const NovaBottomSheet = forwardRef<HTMLDivElement, NovaBottomSheetProps>(
     },
     ref
   ) => {
+    const reduceMotion = useReducedMotion();
     const sheetRef = useRef<HTMLDivElement>(null);
     const contentRef = useRef<HTMLDivElement>(null);
     const focusTrapRef = useFocusTrap<HTMLDivElement>(isOpen, onClose);
@@ -106,8 +108,11 @@ export const NovaBottomSheet = forwardRef<HTMLDivElement, NovaBottomSheetProps>(
     if (!isOpen) return null;
 
     const sheetContent = (
-      <div
+      <motion.div
         ref={sheetRef}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: reduceMotion ? 0.01 : 0.16 }}
         className="fixed inset-0 z-50 flex items-end"
         onClick={onClose}
         role="dialog"
@@ -119,11 +124,14 @@ export const NovaBottomSheet = forwardRef<HTMLDivElement, NovaBottomSheetProps>(
           aria-hidden="true"
         />
 
-        <div
+        <motion.div
           ref={(el) => {
             contentRef.current = el;
             focusTrapRef.current = el;
           }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: reduceMotion ? 0.01 : 0.2 }}
           className={`relative w-full bg-[var(--bg-screen)] border-t border-[var(--border-divider)] rounded-t-[var(--radius-sheet)] shadow-xl max-h-[${maxHeight}] overflow-hidden flex flex-col ${className ?? ''}`}
           style={{
             ...(style as React.CSSProperties),
@@ -182,8 +190,8 @@ export const NovaBottomSheet = forwardRef<HTMLDivElement, NovaBottomSheetProps>(
           <div className="flex-1 overflow-y-auto">
             {children}
           </div>
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
     );
 
     return createPortal(sheetContent, document.body);
