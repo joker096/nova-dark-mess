@@ -452,7 +452,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
               </button>
               <button
                 onClick={() => { setErrorMsg(''); setSuccessMsg(''); onClose(); }}
-                className="flex-1 py-2.5 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] font-semibold text-sm rounded-xl transition"
+                className="flex-1 py-2.5 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] font-semibold text-sm rounded-xl transition motion-reduce:transition-none"
               >
                 Cancel
               </button>
@@ -543,7 +543,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                   </button>
                   <button
                     onClick={() => handleSendMessage('Test message')}
-                    className="flex-1 py-2 bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-semibold text-sm rounded-xl transition"
+                    className="flex-1 py-2 bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-semibold text-sm rounded-xl transition motion-reduce:transition-none"
                   >
                     {t('group.sendTestMessage')}
                   </button>
@@ -587,7 +587,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                       setSuccessMsg('Group data copied to clipboard!');
                     }
                   }}
-                  className="w-full py-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] font-semibold text-sm rounded-xl transition"
+                  className="w-full py-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] font-semibold text-sm rounded-xl transition motion-reduce:transition-none"
                 >
                   <Key className="w-4 h-4 inline mr-2" /> {t('group.exportKey')}
                 </button>
@@ -603,7 +603,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                       }
                     }
                   }}
-                  className="w-full py-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] font-semibold text-sm rounded-xl transition"
+                  className="w-full py-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] font-semibold text-sm rounded-xl transition motion-reduce:transition-none"
                 >
                   <Send className="w-4 h-4 inline mr-2" /> {t('group.importKey')}
                 </button>
