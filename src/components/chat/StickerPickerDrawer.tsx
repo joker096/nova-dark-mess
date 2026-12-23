@@ -1,4 +1,5 @@
 ﻿import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   Smile,
   Film,
@@ -89,6 +90,10 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
   onPreferencesChange,
 }) => {
   const { t } = useLanguage();
+  const prefersReducedMotion = useReducedMotion();
+  const transition = prefersReducedMotion
+    ? { duration: 0.01 }
+    : { type: 'spring' as const, stiffness: 420, damping: 36, mass: 0.6 };
   const { premium } = usePremium();
   const [localPrefs, setLocalPrefs] = useState(loadMediaPreferences);
   const [activeTab, setActiveTab] = useState<'emoji' | 'stickers' | 'gifs'>('stickers');
@@ -235,7 +240,6 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
     }
   }, [gifLoading, gifHasMore, gifOffset, gifCategory, gifSearch]);
 
-  if (!isOpen) return null;
 
   const handlePickSticker = (entry: StickerEntry) => {
     if (isStickerLocked(entry.sticker, entry.pack, premium)) return;
@@ -402,10 +406,17 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
   );
 
   return (
-    <div
-      data-testid="sticker-drawer"
-      className="p-2.5 bg-[#141520]/98 backdrop-blur-2xl border border-[var(--fixed-white-10)] rounded-3xl shadow-2xl animate-in slide-in-from-bottom-2 duration-150 select-none overflow-hidden max-w-full no-scrollbar"
-    >
+    <AnimatePresence initial={false}>
+      {isOpen && (
+        <motion.div
+          key="sticker-picker-drawer"
+          initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: prefersReducedMotion ? 0 : 4 }}
+          transition={transition}
+          data-testid="sticker-drawer"
+          className="p-2.5 bg-[#141520]/98 backdrop-blur-md border border-[var(--fixed-white-10)] rounded-3xl shadow-xl select-none overflow-hidden max-w-full no-scrollbar"
+        >
       {/* Top Header & Tab Switcher */}
       <div className="flex items-center justify-between pb-2 mb-2 border-b border-[var(--fixed-white-10)] gap-2">
         <div className="flex items-center gap-1 bg-[#10111a] p-1 rounded-2xl border border-[var(--fixed-white-5)]">
@@ -462,8 +473,9 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl text-[var(--fixed-white-40)] hover:text-[var(--fixed-white-100)] hover:bg-[var(--fixed-white-10)] transition cursor-pointer"
+            className="p-1.5 rounded-xl text-[var(--fixed-white-40)] hover:text-[var(--fixed-white-100)] hover:bg-[var(--fixed-white-10)] transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)]"
             title={t('common.close', 'Close')}
+            aria-label={t('common.close', 'Close')}
           >
             <X className="w-4 h-4" />
           </button>
@@ -876,6 +888,8 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
           </div>
         </div>
       )}
-    </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };
