@@ -1008,7 +1008,7 @@
     "ipVisibleTitle": "सीधा P2P मीडिया स्ट्रीम: पीयर आपका आईपी देख सकता है। सेटिंग्स → प्राइवेसी में 'कॉल में मेरा आईपी छिपाएं' सक्षम करके मीडिया को TURN के माध्यम से रूट करें।",
     "demoPeer": "Demo",
     "demoPeerTitle": "Demo contact: the safety number below belongs to a key this device generated, it is not a real peer key.",
-    "translate": "Translate",
+    "translate": "अनुवाद करें",
     "translation": "Translation",
     "translateFailed": "Translation failed",
     "dismiss": "Dismiss",
