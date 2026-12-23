@@ -139,20 +139,27 @@ describe('SettingsModal', () => {
     expect(dialog.className).not.toContain('animate-in');
   });
 
-  it('disables settings button transitions and press scaling for reduced-motion users', () => {
+  it('disables transitions on SettingsModal-owned controls for reduced-motion users', () => {
     renderSettings();
-    const dialog = screen.getByTestId('settings-dialog');
-    const transitionButtons = Array.from(dialog.querySelectorAll('button'))
-      .filter((button) => button.className.includes('transition'));
-    expect(transitionButtons.length).toBeGreaterThan(0);
-    for (const button of transitionButtons) {
+    const close = screen.getByRole('button', { name: 'common.close' });
+    expect(close.className).toContain('motion-reduce:transition-none');
+
+    const themeButtons = screen.getByText('settings.theme').parentElement?.querySelectorAll('button') ?? [];
+    expect(themeButtons.length).toBeGreaterThan(0);
+    for (const button of themeButtons) {
       expect(button.className).toContain('motion-reduce:transition-none');
     }
-    const pressButtons = Array.from(dialog.querySelectorAll('button'))
-      .filter((button) => /active:scale-/.test(button.className));
-    for (const button of pressButtons) {
-      expect(button.className).toContain('motion-reduce:active:scale-100');
+
+    const privacyButtons = screen.getAllByTestId('privacy-scope-selector')
+      .flatMap((selector) => Array.from(selector.querySelectorAll('button')));
+    expect(privacyButtons.length).toBeGreaterThan(0);
+    for (const button of privacyButtons) {
+      expect(button.className).toContain('motion-reduce:transition-none');
     }
+
+    const destructiveAction = screen.getByRole('button', { name: /settings.clearAllData/ });
+    expect(destructiveAction.className).toContain('motion-reduce:transition-none');
+    expect(destructiveAction.className).toContain('motion-reduce:active:scale-100');
   });
 
   it('keeps the standard settings entrance when motion is allowed', () => {
