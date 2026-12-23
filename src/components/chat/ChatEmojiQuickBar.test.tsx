@@ -28,6 +28,19 @@ describe('ChatEmojiQuickBar', () => {
     expect(screen.queryByTestId('emoji-bar')).not.toBeInTheDocument();
   });
 
+  it('keeps the supplied ref on the animated toolbar', () => {
+    const emojiBarRef = createRef<HTMLDivElement>();
+    render(
+      <ChatEmojiQuickBar
+        isOpen
+        emojiBarRef={emojiBarRef}
+        onSelect={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    );
+    expect(emojiBarRef.current).toBe(screen.getByTestId('emoji-bar'));
+  });
+
   it('selects an emoji and closes with localized accessible labels', () => {
     const onSelect = vi.fn();
     const onClose = vi.fn();
