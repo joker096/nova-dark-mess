@@ -244,7 +244,7 @@ export const NovaMessage = forwardRef<HTMLDivElement, NovaMessageProps>(
               className="absolute inset-0 flex items-center justify-center"
               aria-label="Play video"
             >
-              <div className="w-16 h-16 rounded-full bg-[var(--text-primary)]/10 backdrop-blur-sm flex items-center justify-center text-[var(--text-primary)] transition-transform hover:scale-110">
+              <div className="w-16 h-16 rounded-full bg-[var(--text-primary)]/10 backdrop-blur-sm flex items-center justify-center text-[var(--text-primary)] transition-transform motion-reduce:transition-none hover:scale-110 motion-reduce:hover:scale-100">
                 <Play className="w-6 h-6 ml-1" aria-hidden="true" />
               </div>
             </button>
