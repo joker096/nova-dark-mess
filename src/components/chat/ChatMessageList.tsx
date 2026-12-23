@@ -1,4 +1,5 @@
 import React from 'react';
+import { AnimatePresence } from 'motion/react';
 import {
   Check,
   CheckCheck,
@@ -309,7 +310,8 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
               )}
 
               {/* Context Floating Reaction & Actions Picker Capsule */}
-              {isPickerOpen && (
+              <AnimatePresence initial={false}>
+                {isPickerOpen && (
                 <MessageReactionActions
                   message={msg}
                   emojis={EMOJI_OPTIONS}
@@ -325,7 +327,8 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
                   onTranslate={handleTranslateMessage}
                   onForward={handleStartForward}
                 />
-              )}
+                )}
+              </AnimatePresence>
 
               {/* Active Search Match Indicator Badge */}
               {isCurrentSearchMatch && (
