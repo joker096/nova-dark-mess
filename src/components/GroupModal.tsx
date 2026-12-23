@@ -290,6 +290,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
   return (
     <motion.div
       data-testid="group-modal-backdrop"
+      data-reduced-motion={reduceMotion ? "true" : "false"}
       onClick={() => onClose()}
       className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
     >
@@ -299,9 +300,9 @@ export const GroupModal: React.FC<GroupModalProps> = ({
         aria-modal="true"
         aria-labelledby="group-modal-title"
         data-testid="group-modal-dialog"
-        initial={{ y: reduceMotion ? 0 : 12 }}
+        initial={reduceMotion ? false : { y: 12 }}
         animate={{ y: 0 }}
-        transition={{ duration: reduceMotion ? 0.01 : 0.2, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: reduceMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
         onClick={(e) => e.stopPropagation()}
         className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-3xl p-5 max-w-2xl w-full max-h-[90vh] shadow-2xl"
       >
@@ -333,7 +334,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
         <div className="flex gap-1 border-b border-[var(--nova-border-subtle)] mb-4">
           <button
             onClick={() => setActiveTab('create')}
-            className={`px-3 py-2 text-sm font-medium border-b-2 transition ${
+            className={`px-3 py-2 text-sm font-medium border-b-2 transition motion-reduce:transition-none ${
               activeTab === 'create'
                 ? 'border-[var(--nova-accent-color)] text-[var(--nova-accent-color)]'
                 : 'border-transparent text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)]'
@@ -344,7 +345,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
           </button>
           <button
             onClick={() => setActiveTab('members')}
-            className={`px-3 py-2 text-sm font-medium border-b-2 transition ${
+            className={`px-3 py-2 text-sm font-medium border-b-2 transition motion-reduce:transition-none ${
               activeTab === 'members'
                 ? 'border-[var(--nova-accent-color)] text-[var(--nova-accent-color)]'
                 : 'border-transparent text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)]'
@@ -355,7 +356,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
           </button>
           <button
             onClick={() => setActiveTab('manage')}
-            className={`px-3 py-2 text-sm font-medium border-b-2 transition ${
+            className={`px-3 py-2 text-sm font-medium border-b-2 transition motion-reduce:transition-none ${
               activeTab === 'manage'
                 ? 'border-[var(--nova-accent-color)] text-[var(--nova-accent-color)]'
                 : 'border-transparent text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)]'
@@ -445,7 +446,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
               <button
                 onClick={handleCreateGroup}
                 disabled={isCreating || !groupName.trim() || members.length < 2}
-                className="flex-1 py-2.5 bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-semibold text-sm rounded-xl transition disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 py-2.5 bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-semibold text-sm rounded-xl transition motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isCreating ? 'Creating...' : t('group.create')}
               </button>
@@ -506,7 +507,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                       <button
                         onClick={() => handleRemoveMember(member.memberId)}
                         disabled={isRotating}
-                        className="p-1.5 rounded-lg text-[var(--nova-text-muted)] hover:text-red-400 hover:bg-red-500/10 transition disabled:opacity-50"
+                        className="p-1.5 rounded-lg text-[var(--nova-text-muted)] hover:text-red-400 hover:bg-red-500/10 transition motion-reduce:transition-none disabled:opacity-50"
                         aria-label={t('group.removeMember')}
                       >
                         <UserX className="w-4 h-4" />
@@ -536,7 +537,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                   <button
                     onClick={handleRotateKey}
                     disabled={isRotating}
-                    className="flex-1 py-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] font-semibold text-sm rounded-xl transition disabled:opacity-50"
+                    className="flex-1 py-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] font-semibold text-sm rounded-xl transition motion-reduce:transition-none disabled:opacity-50"
                   >
                     {isRotating ? 'Rotating...' : t('group.rotateKey')}
                   </button>
@@ -566,7 +567,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                     onClose();
                   }
                 }}
-                className="w-full py-2 bg-red-500/20 text-red-400 font-semibold text-sm rounded-xl transition hover:bg-red-500/30"
+                className="w-full py-2 bg-red-500/20 text-red-400 font-semibold text-sm rounded-xl transition motion-reduce:transition-none hover:bg-red-500/30"
               >
                 <Trash2 className="w-4 h-4 inline mr-2" />
                 {t('group.deleteGroup')}
