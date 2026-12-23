@@ -1231,7 +1231,7 @@ html[data-theme='dark'] {
   --border: rgb(255 255 255 / 12%);
   --border-divider: rgb(255 255 255 / 9%);
   --border-strong: rgb(255 255 255 / 18%);
-  --focus-ring: #fb7185;
+  --focus-ring: #ff5252;
   --accent: var(--nova-accent-color);
   --accent-hover: #b61b45;
   --accent-soft: rgb(225 29 72 / 18%);
@@ -1761,7 +1761,7 @@ html[data-theme='light'] .nova-chat-list-row {
   overflow-wrap: anywhere;
   word-break: break-word;
 }
-.nova-message-bubble-out :where(p, span, strong, em, code, a) {
+.nova-message-bubble-out :where(p, span, strong, em, code, a):not(.nova-link-preview *) {
   color: var(--bubble-out-text, #ffffff);
 }
 .nova-message-bubble-in :where(p, span, strong, em, code, a) {
@@ -2644,7 +2644,7 @@ html[data-theme='light'] {
   --nova-surface-high: #ebebeb;
   --nova-text-primary: #2b2b2b;
   --nova-text-secondary: #5c5c5c;
-  --nova-text-muted: #8a8a8a;
+  --nova-text-muted: #707070;
   --nova-border-color: rgb(0 0 0 / 8%);
   --nova-border-subtle: rgb(0 0 0 / 6%);
   --nova-field-bg: #ffffff;
@@ -2674,7 +2674,7 @@ html[data-theme='light'] {
   --bg-quote: #f5f5f5;
   --text-primary: #2b2b2b;
   --text-secondary: #5c5c5c;
-  --text-tertiary: #8a8a8a;
+  --text-tertiary: #707070;
   --text-link: #d96a12;
   --focus-ring: #f4a135;
   --accent: #f15223;
@@ -2780,7 +2780,7 @@ html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-search-bar-co
 }
 
 html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] input::placeholder {
-  color: #b5b5b5;
+  color: #d0d0d0;
 }
 
 html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] > div {
@@ -2793,7 +2793,7 @@ html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-search-bar-c
 
 html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] > div > span:first-child {
   background: transparent !important;
-  color: #8a8a8a !important;
+  color: var(--text-tertiary) !important;
   width: 28px;
   height: 28px;
 }
@@ -2888,9 +2888,9 @@ html[data-theme='dark'] .nova-chat-header [data-testid="chat-header-name"] {
   filter: none;
 }
 
-/* Amber ring around avatars, as in the kit. */
+/* Avatar rings follow the selected accent across themes and presets. */
 .nova-avatar-ring {
-  outline: 2px solid #f4a135;
+  outline: 2px solid var(--nova-accent-color);
   outline-offset: 2px;
   border-radius: 9999px;
 }
@@ -2916,7 +2916,7 @@ html[data-theme='dark'] .nova-chat-header [data-testid="chat-header-name"] {
 }
 
 .nova-primary-nav button:not([aria-current="page"]) {
-  color: #8a8a8a !important;
+  color: var(--text-tertiary) !important;
 }
 
 html[data-theme='light'] .nova-primary-nav {
@@ -2926,7 +2926,7 @@ html[data-theme='light'] .nova-primary-nav {
 }
 
 html[data-theme='light'] .nova-primary-nav button:not([aria-current="page"]) {
-  color: #8a8a8a !important;
+  color: var(--text-tertiary) !important;
 }
 
 /* Onboarding wizard follows the graphite canvas. */
@@ -2982,10 +2982,10 @@ html[data-theme='dark'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([d
   background: #4d4d4d !important;
 }
 
-/* Round chat-row avatars with an amber ring. */
+/* Round chat-row avatars with the active theme accent. */
 html[data-theme='dark'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]) > div:first-child > div {
   border-radius: 9999px !important;
-  outline: 2px solid #f4a135;
+  outline: 2px solid var(--nova-accent-color);
   outline-offset: 2px;
   border: 0 !important;
   box-shadow: none !important;
@@ -3184,8 +3184,8 @@ html[data-theme='light'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([
   font-size: 13px !important;
 }
 [data-testid="profile-tabs"] button[aria-pressed="true"] {
-  border-bottom-color: #f4a135 !important;
-  color: #f4a135 !important;
+  border-bottom-color: var(--nova-accent-text, var(--nova-accent-color)) !important;
+  color: var(--nova-accent-text, var(--nova-accent-color)) !important;
 }
 [data-testid="profile-tabs"] button span {
   background: transparent !important;
@@ -3226,14 +3226,14 @@ html[data-theme='light'] .nova-chat-list-screen [data-testid^="chat-row-"]:not([
 html[data-theme='dark'] .nova-message-bubble-out .nova-link-preview {
   --nova-text-primary: #e6e6e6;
   --nova-text-secondary: #b5b5b5;
-  --nova-text-muted: #9a9a9a;
+  --nova-text-muted: #b0b0b0;
   --nova-border: #5a5a5a;
   --nova-surface-raised: #3a3a3a;
 }
 html[data-theme='light'] .nova-message-bubble-out .nova-link-preview {
   --nova-text-primary: #2b2b2b;
   --nova-text-secondary: #5c5c5c;
-  --nova-text-muted: #8a8a8a;
+  --nova-text-muted: #707070;
   --nova-border: #d9d9d9;
   --nova-surface-raised: #f5f5f5;
 }
@@ -3457,8 +3457,8 @@ html[data-theme='light'] .nova-search-pill {
   color: #e6e6e6 !important;
 }
 html[data-theme='light'] .nova-search-pill input { color: var(--nova-text-primary) !important; }
-.nova-search-pill input::placeholder { color: #b5b5b5 !important; opacity: 1 !important; }
-html[data-theme='light'] .nova-search-pill input::placeholder { color: #8a8a8a !important; }
+.nova-search-pill input::placeholder { color: #d0d0d0 !important; opacity: 1 !important; }
+html[data-theme='light'] .nova-search-pill input::placeholder { color: var(--text-tertiary) !important; }
 
 /* Profile tabs fit on a 390px phone without a cut-off tab. */
 [data-testid="profile-tabs"] button {
@@ -3532,7 +3532,7 @@ html[data-theme='light'] {
   --c-primary: var(--nova-accent-color);
   --c-primary-soft: var(--nova-accent-soft, rgb(136 19 55 / 16%));
   --text-link: var(--nova-accent-text, var(--nova-accent-color));
-  --focus-ring: var(--nova-focus-ring, #fb7185);
+  --focus-ring: var(--nova-focus-ring, #ff5252);
   --bubble-out-bg: var(--nova-bubble-out-from, #9f1239);
   --bubble-out-border: var(--nova-bubble-out-edge, #e11d48);
   --chat-theme-default-from: var(--nova-bubble-out-from, #9f1239);
@@ -3579,7 +3579,7 @@ html[data-theme='light'] {
 }
 .nova-primary-nav button[aria-current='page'],
 .nova-primary-nav button[aria-selected='true'] {
-  color: var(--nova-accent-text, #fb7185) !important;
+  color: var(--nova-accent-text, #ff5252) !important;
 }
 .nova-primary-nav button[aria-current='page'] :is(svg, span),
 .nova-primary-nav button[aria-selected='true'] :is(svg, span) {

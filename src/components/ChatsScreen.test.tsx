@@ -110,7 +110,7 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
 
   it('renders four primary-nav tabs with localized keys', () => {
     renderChats();
-    expect(screen.getByRole('button', { name: 'chats.title' })).toBeTruthy();
+    expect(screen.getByTestId('primary-nav-chats')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'channels' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'movies.title' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'profile.title' })).toBeTruthy();
@@ -128,14 +128,21 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
 
   it('renders the primary navigation with labels and accessible names', () => {
     renderChats();
-    for (const label of ['chats.title', 'channels', 'movies.title', 'profile.title']) {
-      const button = screen.getByRole('button', { name: label });
+    const navItems = [
+      ['chats.title', 'chats'],
+      ['channels', 'channels'],
+      ['movies.title', 'movies'],
+      ['profile.title', 'profile'],
+    ] as const;
+    for (const [label, key] of navItems) {
+      const button = screen.getByTestId(`primary-nav-${key}`);
       expect(button.textContent?.trim()).toContain(label.split('.').pop() || '');
-      expect(button.getAttribute('aria-label')).toBe(label);
+      expect(button.getAttribute('aria-label')).toContain(label);
       expect(button.querySelector('svg')).toHaveAttribute('fill', 'none');
       expect(button.querySelector('svg')).toHaveAttribute('stroke-width');
     }
-    const activeTab = screen.getByRole('button', { name: 'chats.title' });
+    expect(screen.getByTestId('primary-nav-chats').getAttribute('aria-label')).toContain('chats.unreadBadge');
+    const activeTab = screen.getByTestId('primary-nav-chats');
     expect(activeTab).toHaveAttribute('aria-current', 'page');
     expect(activeTab.className).toContain('bg-[var(--accent-soft)]');
     expect(screen.getByTestId('primary-navigation')).toBeTruthy();
@@ -194,7 +201,10 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     renderChats({ onSelectChat });
 
     expect(screen.getByTestId('unread-katie').textContent).toBe('1');
-    fireEvent.click(screen.getByRole('button', { name: /Chat with Katie Rogers/ }));
+    const chatRow = screen.getByTestId('chat-row-katie');
+    expect(chatRow).not.toHaveAttribute('aria-label');
+    expect(screen.getByRole('button', { name: /Katie Rogers/ })).toBe(chatRow);
+    fireEvent.click(chatRow);
 
     expect(screen.queryByTestId('unread-katie')).toBeNull();
     expect(localStorage.getItem('nova_read_chats_v1')).toContain('katie');
@@ -328,17 +338,24 @@ describe('ChatsScreen - forwardRef openFolderModal', () => {
 });
 
 describe('ChatsScreen - default folders render', () => {
-  it('renders default folder tabs without a Channels tab', () => {
+  it('uses localized visible names as folder tab accessible names', () => {
     renderChats();
-    expect(screen.getByText('All')).toBeTruthy();
-    expect(screen.getByText('Personal')).toBeTruthy();
-    expect(screen.getByText('Work')).toBeTruthy();
-    expect(screen.getByText('Favorites')).toBeTruthy();
+    const folderLabels = [
+      'chats.folders.all',
+      'chats.folders.personal',
+      'chats.folders.work',
+      'stickers.favorites',
+      'common.archived',
+    ];
+    for (const label of folderLabels) {
+      const folderButton = screen.getByText(label).closest('button');
+      expect(folderButton).not.toBeNull();
+      expect(folderButton?.className).toContain('min-h-11');
+      expect(folderButton).not.toHaveAttribute('aria-label');
+    }
     // Channels have their own section; the list keeps them under "All".
     expect(screen.queryByText('Channels')).toBeNull();
-    for (const label of [/Folder All/, /Folder Personal/, /Folder Work/, /Folder Favorites/, /Folder Archive/]) {
-      expect(screen.getByRole('button', { name: label }).className).toContain('min-h-11');
-    }
+    expect(screen.getByText('chats.folders.all').closest('button')).toHaveAttribute('aria-current', 'page');
   });
 });
 
@@ -487,6 +504,17 @@ describe('ChatsScreen - horizontal lists hide scrollbar', () => {
     expect(screen.getByRole('button', { name: /Chats filter/ }).className).toContain('min-h-11');
   });
 
+  it('uses visible message details as the accessible name for history results', () => {
+    renderChats();
+    const search = screen.getByTestId('chats-search-bar-container').querySelector('input') as HTMLInputElement;
+    fireEvent.change(search, { target: { value: 'wireframes' } });
+    fireEvent.click(screen.getByRole('button', { name: /Messages filter/ }));
+
+    const historyRow = screen.getByRole('button', { name: /wireframes/i });
+    expect(historyRow).not.toHaveAttribute('aria-label');
+    expect(historyRow.textContent).toContain('wireframes');
+  });
+
   it('gives focused quick-search chips a comfortable touch height', () => {
     renderChats();
     fireEvent.focus(screen.getByTestId('chats-search-bar-container').querySelector('input')!);
@@ -623,7 +651,7 @@ describe('ChatsScreen - hidden chats behind PIN', () => {
     try {
       const onVerifyPin = vi.fn(async (pin: string) => pin === '1234');
       renderChats({ pinEnabled: true, onVerifyPin });
-      expect(screen.queryByRole('button', { name: new RegExp(`Chat with ${target.name}`) })).toBeNull();
+      expect(screen.queryByRole('button', { name: new RegExp(target.name) })).toBeNull();
 
       const openHiddenChats = screen.getByTestId('hidden-chats-open');
       openHiddenChats.focus();
@@ -640,14 +668,14 @@ describe('ChatsScreen - hidden chats behind PIN', () => {
       fireEvent.change(screen.getByLabelText('chats.hidden_pinLabel'), { target: { value: '0000' } });
       await act(async () => { fireEvent.submit(screen.getByLabelText('chats.hidden_pinLabel').closest('form')!); });
       expect(screen.getByRole('alert')).toBeTruthy();
-      expect(screen.queryByRole('button', { name: new RegExp(`Chat with ${target.name}`) })).toBeNull();
+      expect(screen.queryByRole('button', { name: new RegExp(target.name) })).toBeNull();
 
       fireEvent.change(screen.getByLabelText('chats.hidden_pinLabel'), { target: { value: '1234' } });
       await act(async () => { fireEvent.submit(screen.getByLabelText('chats.hidden_pinLabel').closest('form')!); });
-      expect(screen.getByRole('button', { name: new RegExp(`Chat with ${target.name}`) })).toBeTruthy();
+      expect(screen.getByRole('button', { name: new RegExp(target.name) })).toBeTruthy();
 
       fireEvent.click(screen.getByTestId('hidden-chats-lock'));
-      expect(screen.queryByRole('button', { name: new RegExp(`Chat with ${target.name}`) })).toBeNull();
+      expect(screen.queryByRole('button', { name: new RegExp(target.name) })).toBeNull();
     } finally {
       resetHiddenChats();
     }
@@ -664,7 +692,7 @@ describe('ChatsScreen - hidden chats behind PIN', () => {
     });
     try {
       renderChats();
-      expect(screen.getByRole('button', { name: new RegExp(`Chat with ${target.name}`) })).toBeTruthy();
+      expect(screen.getByRole('button', { name: new RegExp(target.name) })).toBeTruthy();
       expect(screen.queryByTestId('hidden-chats-open')).toBeNull();
     } finally {
       resetHiddenChats();

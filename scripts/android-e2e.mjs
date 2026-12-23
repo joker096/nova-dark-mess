@@ -2539,7 +2539,7 @@ async function main() {
       chatPalette.headerName !== 'rgb(245, 245, 244)' ||
       !chatPalette.headerBackground.startsWith('rgba(28, 25, 23, 0.92)') ||
       chatPalette.composerBackground !== 'rgb(41, 37, 36)' ||
-      !chatPalette.attachBackground.includes('rgb(251, 113, 133)') ||
+      !chatPalette.attachBackground.includes('rgb(255, 82, 82)') ||
       !chatPalette.attachBackground.includes('rgb(76, 5, 25)') ||
       chatPalette.attachBackground.includes('244, 161, 53')
     ) {
@@ -3070,12 +3070,33 @@ async function main() {
     const selectedPermissions = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `Array.from(document.querySelectorAll('[data-testid="bot-install-consent-dialog"] [role="switch"]'))
-        .map((item) => ({ name: (item.textContent || '').trim(), checked: item.getAttribute('aria-checked') === 'true' }))`,
+        .map((item) => ({
+          id: (item.getAttribute('data-testid') || '').replace(/^bot-permission-/, ''),
+          name: (item.textContent || '').trim(),
+          checked: item.getAttribute('aria-checked') === 'true',
+          ariaLabel: item.getAttribute('aria-label')
+        }))`,
     );
-    const selectedNames = selectedPermissions.filter((permission) => permission.checked).map((permission) => permission.name).sort();
-    const expectedSelectedNames = ['inline_keyboard', 'read_messages', 'send_messages'];
-    if (selectedPermissions.length !== 4 || JSON.stringify(selectedNames) !== JSON.stringify(expectedSelectedNames)) {
-      fail(`Movie Catalog did not preserve selective consent: ${JSON.stringify(selectedPermissions)}`);
+    const selectedPermissionIds = selectedPermissions
+      .filter((permission) => permission.checked)
+      .map((permission) => permission.id)
+      .sort();
+    const expectedSelectedPermissionIds = ['inline_keyboard', 'read_messages', 'send_messages'];
+    const expectedPermissionLabels = {
+      read_messages: 'Read messages',
+      send_messages: 'Send messages',
+      inline_keyboard: 'Inline keyboard',
+      media: 'Media',
+    };
+    const visibleLabelsAreLocalized = selectedPermissions.length === 4 && selectedPermissions.every(
+      (permission) => expectedPermissionLabels[permission.id] === permission.name && permission.ariaLabel === null,
+    );
+    if (
+      selectedPermissions.length !== 4 ||
+      JSON.stringify(selectedPermissionIds) !== JSON.stringify(expectedSelectedPermissionIds) ||
+      !visibleLabelsAreLocalized
+    ) {
+      fail(`Movie Catalog did not preserve readable selective consent: ${JSON.stringify(selectedPermissions)}`);
     }
     const confirmEnabledAfterSelection = await cdpEvaluate(
       targets.webSocketDebuggerUrl,

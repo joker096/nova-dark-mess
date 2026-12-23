@@ -649,6 +649,20 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
     return null;
   };
 
+  // Default folder names come from the active locale; user-created names remain user-authored.
+  const getFolderLabel = (folder: ChatFolder) => {
+    if (!folder.isDefault) return folder.name;
+    const translationKey: Record<string, string> = {
+      all: 'chats.folders.all',
+      personal: 'chats.folders.personal',
+      work: 'chats.folders.work',
+      favorites: 'stickers.favorites',
+      archive: 'common.archived',
+    };
+    const key = translationKey[folder.id];
+    return key ? t(key, { defaultValue: folder.name }) : folder.name;
+  };
+
   // Search through chats (by contact name OR message preview / conversation history)
   const matchedChats = useMemo(() => {
     if (!searchQuery.trim()) return [];
@@ -714,6 +728,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
       active: activeNavTab === 'chats',
       onClick: () => setActiveFolderId('all'),
       badge: totalUnreadChats,
+      badgeLabel: totalUnreadChats > 0 ? t('chats.unreadBadge', { count: totalUnreadChats }) : undefined,
     },
     {
       key: 'channels',
@@ -722,6 +737,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
       active: activeNavTab === 'channels',
       onClick: () => onOpenChannel?.(),
       badge: totalUnreadChannels,
+      badgeLabel: totalUnreadChannels > 0 ? t('chats.unreadBadge', { count: totalUnreadChannels }) : undefined,
     },
     {
       key: 'movies',
@@ -1196,7 +1212,9 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                         m.text?.toLowerCase().includes(query)
                       );
                       const isSwipingThis = swipingChatId === chat.id;
-
+                      const previewText = snippetMatches
+                        ? chat.snippet
+                        : matchingHistMsg?.text || chat.snippet;
                       return (
                         <div
                           key={chat.id}
@@ -1222,7 +1240,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                               aria-label={pinnedChatIds.has(chat.id) ? t('common.unpin') : t('common.pin')}
                               title={pinnedChatIds.has(chat.id) ? 'Unpin' : 'Pin'}
                             >
-                              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-500/20 text-amber-400 transition group-hover:bg-amber-500/30"><Pin className={`w-4 h-4 ${pinnedChatIds.has(chat.id) ? 'fill-current' : ''}`} /></span>
+                              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-text)] transition group-hover:bg-[var(--nova-accent-color)]/30"><Pin className={`w-4 h-4 ${pinnedChatIds.has(chat.id) ? 'fill-current' : ''}`} /></span>
                             </button>
                             <button
                               type="button"
@@ -1231,7 +1249,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                               aria-label={archivedChatIds.has(chat.id) ? t('actions.unarchive') : t('actions.archive')}
                               title={archivedChatIds.has(chat.id) ? 'Unarchive' : 'Archive'}
                             >
-                              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-500/20 text-blue-400 transition group-hover:bg-blue-500/30"><Archive className={`w-4 h-4 ${archivedChatIds.has(chat.id) ? 'rotate-180' : ''}`} /></span>
+                              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--bg-surface-2)] text-[var(--text-secondary)] transition group-hover:bg-[var(--bg-hover)] group-hover:text-[var(--text-primary)]"><Archive className={`w-4 h-4 ${archivedChatIds.has(chat.id) ? 'rotate-180' : ''}`} /></span>
                             </button>
                             <button
                               type="button"
@@ -1258,7 +1276,6 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                             role="button"
                             onKeyDown={activateButtonLikeRowOnKeyDown}
                             onKeyUp={activateButtonLikeRowOnKeyUp}
-                            aria-label={`Chat with ${chat.name}`}
                             tabIndex={0}
                             className={`nova-chat-list-row group relative z-10 overflow-hidden border rounded-[20px] p-3.5 transition-all duration-200 cursor-pointer flex items-center gap-3.5 shadow-[0_8px_24px_rgba(0,0,0,0.12)] hover:-translate-y-px ${
                               isSelected
@@ -1291,7 +1308,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                                 {chat.avatar ? (
                                   <LazyMedia
                                     src={chat.avatar}
-                                    alt={chat.name}
+                                    alt=""
                                     className="w-full h-full object-cover"
                                     placeholder={<span className="flex h-full w-full items-center justify-center bg-[var(--bg-surface-2)] text-xs font-bold text-[var(--text-tertiary)]">{chat.name.slice(0, 2).toUpperCase()}</span>}
                                   />
@@ -1375,7 +1392,6 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                         role="button"
                         onKeyDown={activateButtonLikeRowOnKeyDown}
                         onKeyUp={activateButtonLikeRowOnKeyUp}
-                        aria-label={`Message from ${match.chatName} by ${match.senderName}`}
                         tabIndex={0}
                         className="group bg-[var(--nova-surface-raised)]/90 hover:bg-[var(--nova-surface-raised)] active:bg-[var(--nova-surface-high)] border border-[var(--nova-border-color)] rounded-2xl p-3 transition cursor-pointer flex items-start gap-3 shadow-sm"
                       >
@@ -1429,7 +1445,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                 className="w-[76px] h-[96px] shrink-0 flex flex-col items-center gap-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] active:scale-95 transition cursor-pointer"
                 aria-label={t('stories.addStory')}
               >
-                <span className="w-[68px] h-[68px] rounded-full border-2 border-dashed border-[var(--nova-accent-color)]/70 bg-[var(--nova-accent-color)]/10 flex items-center justify-center shadow-[0_0_0_3px_rgba(49,139,185,0.1)]">
+                <span className="w-[68px] h-[68px] rounded-full border-2 border-dashed border-[var(--nova-accent-color)]/70 bg-[var(--nova-accent-color)]/10 flex items-center justify-center shadow-[0_0_0_3px_color-mix(in_srgb,var(--nova-accent-color)_12%,transparent)]">
                   <span className="w-9 h-9 rounded-full bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/50 flex items-center justify-center">
                     <Plus className="w-4 h-4" />
                   </span>
@@ -1444,9 +1460,9 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                   data-testid={`story-item-${story.id}`}
                   onClick={() => setStoryViewerIndex(index)}
                   className="w-[76px] h-[96px] shrink-0 flex flex-col items-center gap-1.5 group focus:outline-none active:scale-95 transition cursor-pointer"
-                  aria-label={`Story from ${story.name}`}
+                  aria-label={`${story.name}${isStoryScheduled(story, now) ? `, ${t('stories.scheduled')}` : story.unreadCount > 0 ? `, ${t('chats.unreadBadge', { count: story.unreadCount })}` : ''}`}
                 >
-                  <span className="relative block w-[68px] h-[68px] rounded-full p-[2px] bg-gradient-to-br from-[#f4a135] via-[#e8942a] to-[#f4a135] shadow-[0_3px_14px_rgba(244,161,53,0.28)]">
+                  <span className="relative block w-[68px] h-[68px] rounded-full p-[2px] bg-[var(--nova-accent-color)] shadow-[0_3px_14px_color-mix(in_srgb,var(--nova-accent-color)_14%,transparent)]">
                     <span className="relative block w-full h-full rounded-full overflow-hidden border-2 border-[var(--nova-canvas)] bg-[var(--nova-surface-high)]">
                       <LazyMedia
                         src={story.coverImage}
@@ -1482,9 +1498,9 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                         ? 'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] shadow-md shadow-[var(--nova-accent-color)]/25'
                         : 'bg-[var(--bg-surface-2)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] border border-[var(--border-strong)]'
                     }`}
-                    aria-label={`Folder ${folder.name}${isActive ? ', active' : ''}`}
+                    aria-current={isActive ? 'page' : undefined}
                   >
-                    <span>{folder.name}</span>
+                    <span>{getFolderLabel(folder)}</span>
                     {badge && (
                       <span
                         className={`text-[11px] px-1.5 py-0.2 rounded-full ${
@@ -1646,6 +1662,17 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                 const isSelected = activeChatId === chat.id;
                 const unreadCount = readChats.has(chat.id) ? 0 : chat.unreadCount || 0;
                 const isSwipingThis = swipingChatId === chat.id;
+                const previewText = drafts[chat.id]
+                  ? `${t('chat.draft')}: ${drafts[chat.id]}`
+                  : chat.isTyping
+                    ? `${chat.name} ${t('chat.typing')}`
+                    : chat.lastMessageType === 'voice'
+                      ? t('chat.voiceMessage')
+                      : chat.lastMessageType === 'image'
+                        ? t('chat.photo')
+                        : chat.lastMessageType === 'file'
+                          ? t('chat.file')
+                          : chat.snippet;
                 return (
                 <div
                   key={chat.id}
@@ -1672,7 +1699,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                       aria-label={pinnedChatIds.has(chat.id) ? t('common.unpin') : t('common.pin')}
                       title={pinnedChatIds.has(chat.id) ? 'Unpin' : 'Pin'}
                     >
-                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-500/20 text-amber-400 transition group-hover:bg-amber-500/30"><Pin className={`w-4 h-4 ${pinnedChatIds.has(chat.id) ? 'fill-current' : ''}`} /></span>
+                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-text)] transition group-hover:bg-[var(--nova-accent-color)]/30"><Pin className={`w-4 h-4 ${pinnedChatIds.has(chat.id) ? 'fill-current' : ''}`} /></span>
                     </button>
                     <button
                       type="button"
@@ -1681,7 +1708,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                       aria-label={archivedChatIds.has(chat.id) ? t('actions.unarchive') : t('actions.archive')}
                       title={archivedChatIds.has(chat.id) ? 'Unarchive' : 'Archive'}
                     >
-                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-500/20 text-blue-400 transition group-hover:bg-blue-500/30"><Archive className={`w-4 h-4 ${archivedChatIds.has(chat.id) ? 'rotate-180' : ''}`} /></span>
+                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--bg-surface-2)] text-[var(--text-secondary)] transition group-hover:bg-[var(--bg-hover)] group-hover:text-[var(--text-primary)]"><Archive className={`w-4 h-4 ${archivedChatIds.has(chat.id) ? 'rotate-180' : ''}`} /></span>
                     </button>
                     <button
                       type="button"
@@ -1745,7 +1772,6 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                     role="button"
                     onKeyDown={activateButtonLikeRowOnKeyDown}
                     onKeyUp={activateButtonLikeRowOnKeyUp}
-                    aria-label={`Chat with ${chat.name}, ${chat.time}`}
                     tabIndex={0}
                     className={`group relative z-10 overflow-hidden border rounded-lg p-2.5 transition-all duration-200 cursor-pointer flex items-center gap-2.5 hover:bg-[var(--bg-surface)] active:bg-[var(--bg-hover)] border-[var(--border)] hover:border-[var(--nova-accent-color)]/30 ${
                       isSelected
@@ -1786,7 +1812,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                       <div className="w-12 h-12 rounded-[var(--radius-lg)] overflow-hidden border border-[var(--border-strong)] bg-[var(--bg-surface-2)] relative shadow-[0_2px_8px_rgba(0,0,0,0.2)] ring-2 ring-[var(--fixed-white-3)]">
                         <LazyMedia
                           src={chat.avatar}
-                          alt={chat.name}
+                          alt=""
                           className="w-full h-full object-cover"
                           placeholder={<span className="flex h-full w-full items-center justify-center bg-[var(--bg-surface-2)] text-xs font-bold text-[var(--text-tertiary)]">{chat.name.slice(0, 2).toUpperCase()}</span>}
                         />
@@ -2044,7 +2070,7 @@ onClick={() => {
                 }}
                 className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left text-xs font-semibold text-[var(--nova-text-primary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition cursor-pointer"
               >
-                <div className="w-8 h-8 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-text)] flex items-center justify-center">
                   <Upload className="w-4 h-4" />
                 </div>
                 <span>{t('contacts.import', { defaultValue: 'Import VCF' })}</span>

@@ -88,6 +88,27 @@ describe('ChannelListPanel', () => {
     expect(onSelectChannel).toHaveBeenCalledWith('kyiv-channel');
   });
 
+  it('uses the active theme accent for channel bulk-selection state', () => {
+    render(
+      <ChannelListPanel
+        channels={CHANNELS}
+        activeChannelId="my-channel"
+        onSelectChannel={vi.fn()}
+        onDeleteChannels={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'channel.deleteChannel' }));
+    const selectedRow = screen.getByRole('button', { name: /My Channel/ });
+    fireEvent.click(selectedRow);
+
+    expect(selectedRow.className).toContain('border-[var(--nova-accent-color)]/50');
+    expect(selectedRow.className).toContain('bg-[var(--nova-accent-color)]/10');
+    const checkIndicator = selectedRow.querySelector('span.flex.h-4.w-4');
+    expect(checkIndicator?.className).toContain('border-[var(--nova-accent-color)]');
+    expect(checkIndicator?.className).toContain('bg-[var(--nova-accent-color)]');
+  });
+
   it('renders recommended channels section with star badge', () => {
     render(
       <ChannelListPanel

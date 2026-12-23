@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react';
 import { X, Check, Bell, Lock, Database, Palette, Info, Languages, Download, Upload, FileText, Copy, AlertTriangle, Send, BarChart3, ChevronRight, ShieldAlert, Megaphone, RotateCcw, Ban, Settings, Hand, MapPin, Plus, Film, Bot, Cloud, HardDrive, Trash2, Globe, UserRound, Users, Phone, Clock, ShieldCheck, MessageSquare, VolumeX, Star, Search } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSecurity } from '../hooks/useSecurity';
@@ -86,6 +86,15 @@ import type { BotSession } from '../lib/bots/session';
 import { movieCatalogBotManifest } from '../../examples/bots/movie-catalog/manifest';
 import { novafatherManifest } from '../../examples/bots/novafather/manifest';
 import { echoBotManifest } from '../../examples/bots/echo/manifest';
+
+const BOT_PERMISSION_LABEL_KEYS: Record<BotPermission, string> = {
+  read_messages: 'bot.readMessages',
+  send_messages: 'bot.sendMessages',
+  inline_keyboard: 'bot.inlineKeyboard',
+  media: 'bot.media',
+  mention_only: 'bot.mentionOnly',
+  manage_bots: 'bot.permission',
+};
 
 const AVAILABLE_BUILTIN_BOTS: BotManifest[] = [
   movieCatalogBotManifest,
@@ -265,6 +274,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [installingBot, setInstallingBot] = useState<{ manifest: InstalledBot['manifest']; granted: BotPermission[]; existingGrants?: BotPermission[] } | null>(null);
   const botsDialogRef = useFocusTrap<HTMLDivElement>(botsOpen, () => setBotsOpen(false));
   const botInstallDialogRef = useFocusTrap<HTMLDivElement>(installOpen && Boolean(installingBot), () => setInstallOpen(false));
+  const permissionFocusRef = useRef<BotPermission | null>(null);
   const [installError, setInstallError] = useState<string | null>(null);
   /** Developer registry: create a local L1 bot manifest + keypair in the vault. */
   const [devRegistryOpen, setDevRegistryOpen] = useState(false);
@@ -510,6 +520,20 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     if (!dialog || dialog.contains(document.activeElement)) return;
     dialog.focus({ preventScroll: true });
   }, [installOpen]);
+
+  // A permission switch updates the consent model and re-renders the list.
+  // Restore focus after the DOM commit so keyboard users remain on the switch
+  // they just changed, even if React recreated the dialog's button subtree.
+  useLayoutEffect(() => {
+    const permission = permissionFocusRef.current;
+    if (!permission || !installOpen) return;
+    const dialog = botInstallDialogRef.current;
+    if (!dialog) return;
+    const target = Array.from(dialog.querySelectorAll<HTMLButtonElement>('[role="switch"]'))
+      .find((element) => element.dataset.testid === `bot-permission-${permission}`);
+    permissionFocusRef.current = null;
+    target?.focus({ preventScroll: true });
+  }, [installingBot?.granted, installOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -3058,9 +3082,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                 type="button"
                                 data-testid={`bot-permissions-required-${bot.manifest.id}`}
                                 onClick={() => requestInstall(bot.manifest)}
-                                className="min-h-11 px-2 py-2 rounded-lg bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/30 text-[10px] font-medium hover:bg-[var(--nova-accent-color)]/20 transition active:scale-95"
+                                className="min-h-11 shrink-0 whitespace-nowrap px-2 py-2 rounded-lg bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/30 text-[10px] font-medium hover:bg-[var(--nova-accent-color)]/20 transition active:scale-95"
                               >
-                                {t('bot.permissionsRequired')}
+                                {t('bot.reviewPermissions')}
                               </button>
                               {onOpenBotChat && (
                                 <button
@@ -3071,7 +3095,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                     onClose();
                                     onOpenBotChat(bot.manifest.id);
                                   }}
-                                  className="inline-flex min-h-11 items-center justify-center px-3 py-2 rounded-lg border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/10 text-[10px] font-medium sm:min-h-0 sm:px-2 sm:py-1 text-[var(--nova-accent-color)] transition hover:bg-[var(--nova-accent-color)]/20 active:scale-95"
+                                  className="inline-flex min-h-11 shrink-0 whitespace-nowrap items-center justify-center px-3 py-2 rounded-lg border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/10 text-[10px] font-medium sm:min-h-0 sm:px-2 sm:py-1 text-[var(--nova-accent-color)] transition hover:bg-[var(--nova-accent-color)]/20 active:scale-95"
                                   title={t('bot.openChat', { defaultValue: 'Open chat' })}
                                 >
                                   {t('bot.openChat', { defaultValue: 'Open chat' })}
@@ -3244,6 +3268,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     role="switch"
                     aria-checked={installingBot.granted.includes(perm)}
                     onClick={() => {
+                      permissionFocusRef.current = perm;
                       setInstallingBot((prev) => {
                         if (!prev) return null;
                         const granted = prev.granted.includes(perm)
@@ -3258,7 +3283,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         : 'bg-[var(--nova-overlay-weak)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
                     }`}
                   >
-                    <span className="text-[11px]">{perm}</span>
+                    <span className="text-[11px]">{t(BOT_PERMISSION_LABEL_KEYS[perm])}</span>
                     {installingBot.granted.includes(perm) ? (
                       <Check className="w-3 h-3 shrink-0" />
                     ) : (
