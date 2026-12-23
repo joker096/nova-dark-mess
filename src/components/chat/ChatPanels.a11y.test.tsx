@@ -482,7 +482,7 @@ describe('chat panels accessibility', () => {
         onForward={vi.fn()}
       />,
     );
-    expect(screen.getByRole('group', { name: 'chat.messageActions' })).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'chat.chatActions' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'chat.messageActions.react: 😊' }));
     expect(onSelectReaction).toHaveBeenCalledWith('m1', '😊');
     fireEvent.click(screen.getByRole('button', { name: 'common.close' }));
