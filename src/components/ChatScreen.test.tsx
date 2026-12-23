@@ -317,7 +317,7 @@ describe('ChatScreen - message rendering', () => {
     expect(within(bubble).getAllByRole('button', { name: 'common.forward' }).length).toBeGreaterThan(0);
   });
 
-  it('traps focus in the forward recipient dialog and restores focus to the action', () => {
+  it('traps focus in the forward recipient dialog and restores focus to the action', async () => {
     renderChat();
     fireEvent.click(within(getBubble()).getAllByRole('button', { name: 'common.forward' })[0]);
 
@@ -331,7 +331,9 @@ describe('ChatScreen - message rendering', () => {
 
     fireEvent.keyDown(document, { key: 'Escape' });
 
-    expect(screen.queryByRole('dialog', { name: 'common.forward' })).toBeNull();
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: 'common.forward' })).toBeNull();
+    });
     expect(document.activeElement).toBe(openForward);
   });
 
