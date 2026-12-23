@@ -47,6 +47,25 @@ describe('MessageReactionActions', () => {
     expect(screen.getByTestId('message-reaction-actions')).toHaveStyle({ left: '12px', top: '24px' });
   });
 
+  it('disables decorative motion for reaction and message action controls', () => {
+    renderActions({ translating: true });
+    const emoji = screen.getByRole('button', { name: 'React with: ❤️' });
+    const reply = screen.getByRole('button', { name: 'Reply' });
+    const pin = screen.getByRole('button', { name: 'Pin message' });
+    const copy = screen.getByRole('button', { name: 'Copy' });
+    const translateButton = screen.getByRole('button', { name: 'Translate' });
+    const forward = screen.getByRole('button', { name: 'Forward message' });
+
+    expect(emoji.className).toContain('motion-reduce:transition-none');
+    expect(emoji.className).toContain('motion-reduce:hover:scale-100');
+    expect(emoji.className).toContain('motion-reduce:active:scale-100');
+    for (const button of [reply, pin, copy, translateButton, forward]) {
+      expect(button.className).toContain('motion-reduce:transition-none');
+    }
+    expect(reply.className).toContain('motion-reduce:active:scale-100');
+    expect(translateButton.querySelector('svg')?.getAttribute('class')).toContain('motion-reduce:animate-none');
+  });
+
   it('dispatches reaction and message actions with the current message', () => {
     const { props } = renderActions({ message: message({ isPinned: true }) });
     fireEvent.click(screen.getByRole('button', { name: 'React with: 😂' }));
