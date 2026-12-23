@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useReducedMotion } from 'motion/react';
 import type { ReactElement } from 'react';
 import { usePlatform } from '../../hooks/usePlatform';
 import { formatShortcut } from '../../hooks/useShortcuts';
@@ -21,6 +22,7 @@ export interface NovaTooltipProps {
  * keyboard user actually needs it.
  */
 export function NovaTooltip({ label, shortcut, delay = 400, children }: NovaTooltipProps) {
+  const reduceMotion = useReducedMotion();
   const [visible, setVisible] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const tooltipId = useId();
@@ -69,7 +71,7 @@ export function NovaTooltip({ label, shortcut, delay = 400, children }: NovaTool
         <span
           id={tooltipId}
           role="tooltip"
-          className="pointer-events-none absolute left-1/2 top-full z-[60] mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-md bg-[var(--bg-surface)] px-2 py-1 text-[11px] font-medium text-[var(--text-primary)] shadow-[var(--shadow-2)] border border-[var(--border-strong)] animate-in fade-in duration-100"
+          className={`pointer-events-none absolute left-1/2 top-full z-[60] mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-md bg-[var(--bg-surface)] px-2 py-1 text-[11px] font-medium text-[var(--text-primary)] shadow-[var(--shadow-2)] border border-[var(--border-strong)] ${reduceMotion ? '' : 'animate-in fade-in duration-100'}`}
         >
           {label}
           {shortcut && (
