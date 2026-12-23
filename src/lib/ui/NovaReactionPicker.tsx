@@ -9,6 +9,7 @@ import {
 } from 'react';
 import type { ReactElement } from 'react';
 import { createPortal } from 'react-dom';
+import { useReducedMotion } from 'motion/react';
 import { Plus } from 'lucide-react';
 
 export interface NovaReactionPickerProps {
@@ -50,6 +51,7 @@ export function NovaReactionPicker({
   columns = 4,
   align = 'start',
 }: NovaReactionPickerProps) {
+  const reduceMotion = useReducedMotion();
   const [open, setOpen] = useState(false);
   const [custom, setCustom] = useState('');
   const [position, setPosition] = useState<{
@@ -178,7 +180,7 @@ export function NovaReactionPicker({
             role="dialog"
             aria-label={label}
             onKeyDown={onPickerKeyDown}
-            className="fixed z-[80] rounded-2xl border border-[var(--border)] bg-[var(--bg-surface)] p-1.5 shadow-[var(--shadow-2)]"
+            className={`fixed z-[80] rounded-2xl border border-[var(--border)] bg-[var(--bg-surface)] p-1.5 shadow-[var(--shadow-2)] ${reduceMotion ? '' : 'animate-in fade-in-20 zoom-in-95 duration-150'}`}
             style={{
               top: position.top,
               bottom: position.bottom,
