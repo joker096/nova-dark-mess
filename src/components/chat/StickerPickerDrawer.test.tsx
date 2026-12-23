@@ -2,6 +2,11 @@
 /// <reference types="@testing-library/jest-dom" />
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const motionPreference = vi.hoisted(() => ({ reduced: true }));
+vi.mock('motion/react', () => ({
+  useReducedMotion: () => motionPreference.reduced,
+}));
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { StickerPickerDrawer } from './StickerPickerDrawer';
 import { STICKER_PACKS, MOCK_GIFS } from '../../data/stickers';
@@ -70,6 +75,7 @@ function stickerButton(name: string): HTMLButtonElement {
 
 describe('StickerPickerDrawer', () => {
   beforeEach(() => {
+    motionPreference.reduced = true;
     localStorage.clear();
     vi.clearAllMocks();
   });
@@ -77,6 +83,55 @@ describe('StickerPickerDrawer', () => {
   afterEach(() => {
     cleanup();
     localStorage.clear();
+  });
+
+  it('renders the sticker drawer and picker controls without decorative motion when reduced motion is preferred', () => {
+    render(<StickerPickerDrawer {...defaultProps} />);
+
+    const drawer = screen.getByTestId('sticker-drawer');
+    const stickersTab = screen.getByText('Stickers').closest('button') as HTMLButtonElement;
+    const packButton = screen.getByRole('button', { name: STICKER_PACKS[0].name });
+    const sticker = stickerButton(firstSticker.name);
+    const stickerVisual = sticker.querySelector('[class*="group-hover"]') as HTMLElement;
+
+    expect(drawer.className).not.toContain('animate-in');
+    expect(drawer.className).toContain('backdrop-blur-sm');
+    expect(stickersTab.className).not.toContain('transition');
+    expect(packButton.className).not.toContain('transition');
+    expect(packButton.className).not.toContain('active:scale');
+    expect(sticker.className).not.toContain('transition');
+    expect(sticker.className).not.toContain('active:scale');
+    expect(stickerVisual.className).not.toContain('group-hover:scale');
+
+    fireEvent.click(screen.getByText('Emojis'));
+    const emoji = screen.getByTitle('Insert 😊');
+    expect(emoji.className).not.toContain('transition');
+    expect(emoji.className).not.toContain('hover:scale');
+    expect(emoji.className).not.toContain('active:scale');
+  });
+
+  it('keeps the normal drawer entrance and sticker/emoji feedback when motion is allowed', () => {
+    motionPreference.reduced = false;
+    render(<StickerPickerDrawer {...defaultProps} />);
+
+    const drawer = screen.getByTestId('sticker-drawer');
+    const stickersTab = screen.getByText('Stickers').closest('button') as HTMLButtonElement;
+    const packButton = screen.getByRole('button', { name: STICKER_PACKS[0].name });
+    const sticker = stickerButton(firstSticker.name);
+    const stickerVisual = sticker.querySelector('[class*="group-hover"]') as HTMLElement;
+
+    expect(drawer.className).toContain('animate-in slide-in-from-bottom-2 duration-150');
+    expect(drawer.className).toContain('backdrop-blur-2xl');
+    expect(stickersTab.className).toContain('transition');
+    expect(packButton.className).toContain('active:scale-95');
+    expect(sticker.className).toContain('transition duration-150');
+    expect(sticker.className).toContain('active:scale-95');
+    expect(stickerVisual.className).toContain('group-hover:scale-110');
+
+    fireEvent.click(screen.getByText('Emojis'));
+    const emoji = screen.getByTitle('Insert 😊');
+    expect(emoji.className).toContain('hover:scale-125');
+    expect(emoji.className).toContain('active:scale-90');
   });
 
   it('renders nothing when closed', () => {
