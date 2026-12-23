@@ -50,7 +50,7 @@ describe('ChatAttachmentMenu', () => {
       id: 'recent-image',
       type: 'image' as const,
       url: 'https://example.test/recent.jpg',
-      date: 'Today',
+      date: 1_766_505_600_000,
     }];
     render(
       <ChatAttachmentMenu
