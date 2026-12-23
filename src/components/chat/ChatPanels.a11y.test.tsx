@@ -19,6 +19,7 @@ import { ChatStatusBanners } from './ChatStatusBanners';
 import { ChatThreadDialog } from './ChatThreadDialog';
 import { TextSelectionMenu } from './TextSelectionMenu';
 import { ChatIncomingCallDialog } from './ChatIncomingCallDialog';
+import { MessageReactionActions } from './MessageReactionActions';
 
 vi.mock('../../context/LanguageContext', () => ({
   useLanguage: () => ({
@@ -413,4 +414,32 @@ describe('chat panels accessibility', () => {
     );
     await expectNoViolations();
   });
+  it('MessageReactionActions exposes an accessible reaction group and dismiss action', async () => {
+    const onSelectReaction = vi.fn();
+    const onDismiss = vi.fn();
+    render(
+      <MessageReactionActions
+        message={message}
+        emojis={['😊', '❤️']}
+        position={{ top: 12, left: 12 }}
+        copied={false}
+        translating={false}
+        translate={(key) => key}
+        onDismiss={onDismiss}
+        onSelectReaction={onSelectReaction}
+        onReply={vi.fn()}
+        onTogglePin={vi.fn()}
+        onCopy={vi.fn()}
+        onTranslate={vi.fn()}
+        onForward={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole('group', { name: 'chat.messageActions' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'React with 😊' }));
+    expect(onSelectReaction).toHaveBeenCalledWith('m1', '😊');
+    fireEvent.click(screen.getByRole('button', { name: 'common.close' }));
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+    await expectNoViolations();
+  });
+
 });
