@@ -56,7 +56,7 @@ describe('NovaComposer', () => {
 
     expect(attach.className).toContain('motion-reduce:transition-none');
     expect(emoji.className).toContain('motion-reduce:transition-none');
-    expect(emoji.className).toContain('motion-reduce:active:scale-100');
+    expect(attach.className).toContain('motion-reduce:active:scale-100');
     expect(voice.className).toContain('motion-reduce:transition-none');
     expect(input.className).toContain('motion-reduce:transition-none');
 
