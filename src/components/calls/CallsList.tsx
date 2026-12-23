@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useReducedMotion } from 'motion/react';
 import {
   ChevronRight,
   PhoneIncoming,
@@ -51,6 +52,7 @@ function formatDuration(seconds: number): string {
  */
 export function CallsList() {
   const { t } = useLanguage();
+  const reduceMotion = useReducedMotion();
   const [activeCall, setActiveCall] = useState<CallTarget | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -97,7 +99,7 @@ export function CallsList() {
           type="button"
           data-testid="calls-new-call"
           onClick={() => setPickerOpen(true)}
-          className="nova-call-row nova-call-new flex w-full items-center gap-3 px-3 py-3 text-left transition active:scale-[0.99] cursor-pointer"
+          className={`nova-call-row nova-call-new flex w-full items-center gap-3 px-3 py-3 text-left cursor-pointer ${reduceMotion ? '' : 'transition active:scale-[0.99]'}`}
         >
           <span className="nova-call-new-icon flex h-12 w-12 shrink-0 items-center justify-center rounded-full">
             <PhoneCall className="h-5 w-5" aria-hidden="true" />
@@ -127,7 +129,7 @@ export function CallsList() {
               type="button"
               data-testid={`call-row-${entry.chatId}`}
               onClick={() => startCall({ name: entry.name, avatar: entry.avatar })}
-              className="nova-call-row flex w-full items-center gap-3 px-3 py-3 text-left transition active:scale-[0.99] cursor-pointer"
+              className={`nova-call-row flex w-full items-center gap-3 px-3 py-3 text-left cursor-pointer ${reduceMotion ? '' : 'transition active:scale-[0.99]'}`}
               aria-label={`${entry.name}, ${label}, ${entry.time}`}
             >
               <span className="relative block h-12 w-12 shrink-0 overflow-hidden rounded-full bg-[var(--bg-surface-2)] nova-avatar-ring">
@@ -163,7 +165,7 @@ export function CallsList() {
       {/* Call_Create screen: contact picker before a call. */}
       {pickerOpen && (
         <div
-          className="nova-call-picker fixed inset-0 z-40 flex flex-col animate-in fade-in"
+          className={`nova-call-picker fixed inset-0 z-40 flex flex-col ${reduceMotion ? '' : 'animate-in fade-in'}`}
           role="dialog"
           aria-modal="true"
           aria-label={t('calls.pickContact', { defaultValue: 'Call' })}
@@ -215,7 +217,7 @@ export function CallsList() {
                     avatar: '',
                   })
                 }
-                className="nova-call-row flex w-full items-center gap-3 px-3 py-3 text-left transition active:scale-[0.99] cursor-pointer"
+                className={`nova-call-row flex w-full items-center gap-3 px-3 py-3 text-left cursor-pointer ${reduceMotion ? '' : 'transition active:scale-[0.99]'}`}
               >
                 <span className="nova-call-new-icon flex h-12 w-12 shrink-0 items-center justify-center rounded-full">
                   <Users className="h-5 w-5" aria-hidden="true" />
@@ -234,7 +236,7 @@ export function CallsList() {
                     type="button"
                     data-testid={`call-picker-row-${contact.id}`}
                     onClick={() => startCall({ name: contact.name, avatar: contact.avatar })}
-                    className="nova-call-row flex w-full items-center gap-3 px-3 py-3 text-left transition active:scale-[0.99] cursor-pointer"
+                    className={`nova-call-row flex w-full items-center gap-3 px-3 py-3 text-left cursor-pointer ${reduceMotion ? '' : 'transition active:scale-[0.99]'}`}
                   >
                     <span className="relative block h-12 w-12 shrink-0 overflow-hidden rounded-full bg-[var(--bg-surface-2)]">
                       <LazyMedia src={contact.avatar} alt="" className="h-full w-full object-cover" />
