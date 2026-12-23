@@ -1,4 +1,5 @@
 import { createPortal } from 'react-dom';
+import { useReducedMotion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { X, Reply, Share2, Copy, Edit2, Trash2, Forward, Pin, Flag } from 'lucide-react';
 
@@ -28,6 +29,7 @@ export function NovaContextMenu({
   position,
   triggerElement,
 }: NovaContextMenuProps) {
+  const reduceMotion = useReducedMotion();
   const menuRef = useRef<HTMLDivElement>(null);
   const [menuPosition, setMenuPosition] = useState({ x: 0, y: 0 });
 
@@ -93,7 +95,7 @@ export function NovaContextMenu({
   const menuContent = (
     <div
       ref={menuRef}
-      className="fixed z-[100] bg-[var(--bg-card)] border border-[var(--border-divider)] rounded-[var(--radius-card)] shadow-xl min-w-[180px] max-w-[280px] py-1 overflow-hidden animate-in fade-in-20 zoom-in-95 duration-150"
+      className={`fixed z-[100] bg-[var(--bg-card)] border border-[var(--border-divider)] rounded-[var(--radius-card)] shadow-xl min-w-[180px] max-w-[280px] py-1 overflow-hidden ${reduceMotion ? '' : 'animate-in fade-in-20 zoom-in-95 duration-150'}`}
       style={{
         left: menuPosition.x,
         top: menuPosition.y,
