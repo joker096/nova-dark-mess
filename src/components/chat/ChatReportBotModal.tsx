@@ -61,7 +61,7 @@ export const ChatReportBotModal: React.FC<ChatReportBotModalProps> = ({
                   showToast(`${t('chat.reportSubmitted', { defaultValue: 'Report submitted: ' })}${reason}`);
                   onClose();
                 }}
-                className="w-full py-2 rounded-lg bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] ${reduceMotion ? '' : 'transition'} cursor-pointer"
+                className={`w-full py-2 rounded-lg bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] ${reduceMotion ? '' : 'transition'} cursor-pointer`}
               >
                 {reason.charAt(0).toUpperCase() + reason.slice(1)}
               </button>
@@ -71,7 +71,7 @@ export const ChatReportBotModal: React.FC<ChatReportBotModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--fixed-white-10)] ${reduceMotion ? '' : 'transition'} cursor-pointer"
+              className={`flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--fixed-white-10)] ${reduceMotion ? '' : 'transition'} cursor-pointer`}
             >
               {t('common.cancel')}
             </button>
