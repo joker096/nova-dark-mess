@@ -12,6 +12,19 @@ vi.mock('../../components/LazyMedia', () => ({
 }));
 
 describe('NovaMessage reduced motion', () => {
+  it('renders ordinary text messages without requiring a forward envelope', () => {
+    render(
+      <NovaMessage
+        senderId="peer-1"
+        senderName="Taylor"
+        time="12:30"
+        text="A regular message"
+      />,
+    );
+
+    expect(screen.getByText('A regular message')).toBeInTheDocument();
+  });
+
   it('uses a reduced-motion-safe video play affordance while retaining media activation', () => {
     const onMediaClick = vi.fn();
     const video = {
