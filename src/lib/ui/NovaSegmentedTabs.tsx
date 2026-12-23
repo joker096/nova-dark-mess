@@ -35,7 +35,7 @@ export const NovaSegmentedTabs = forwardRef<HTMLDivElement, NovaSegmentedTabsPro
         aria-disabled={tab.disabled}
         onClick={() => !tab.disabled && onTabChange(tab.key)}
         disabled={tab.disabled}
-        className={`flex items-center justify-center gap-1.5 px-3 py-2.5 text-[15px] font-medium transition-all duration-200 ${
+        className={`flex items-center justify-center gap-1.5 px-3 py-2.5 text-[15px] font-medium transition-all duration-200 motion-reduce:transition-none ${
           variant === 'underline'
             ? activeTab === tab.key
               ? 'text-[var(--c-primary)]'
@@ -76,7 +76,7 @@ export const NovaSegmentedTabs = forwardRef<HTMLDivElement, NovaSegmentedTabsPro
         {variant === 'underline' && (
           <div className="relative h-0.5 w-full overflow-hidden">
             <div
-              className="absolute bottom-0 h-[3px] bg-[var(--c-primary)] rounded-full transition-transform duration-200"
+              className="absolute bottom-0 h-[3px] bg-[var(--c-primary)] rounded-full transition-transform duration-200 motion-reduce:transition-none"
               style={{
                 transform: `translateX(${tabs.findIndex(t => t.key === activeTab) * (100 / tabs.filter(t => !t.disabled).length)}%)`,
                 width: `${100 / tabs.filter(t => !t.disabled).length}%`,
