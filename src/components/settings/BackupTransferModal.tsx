@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import type { TFunction } from 'i18next';
 import { Download, FileText, X } from 'lucide-react';
 
@@ -47,6 +48,7 @@ export const BackupTransferModal: React.FC<BackupTransferModalProps> = ({
   onExport,
   onImport,
 }) => {
+  const reduceMotion = useReducedMotion();
   if (!mode) return null;
   const isImport = mode === 'import';
   const isExport = mode === 'export';
@@ -56,20 +58,33 @@ export const BackupTransferModal: React.FC<BackupTransferModalProps> = ({
     (!isExport || exportPassphrase.trim().length >= 8);
 
   return (
-    <div
+    <motion.div
+      initial={reduceMotion ? false : { opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: reduceMotion ? 0 : 0.16 }}
       onClick={(event) => event.stopPropagation()}
-      className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
+      className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
       data-testid="backup-transfer-modal"
+      data-reduced-motion={reduceMotion ? "true" : "false"}
     >
-      <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
+      <motion.div
+        initial={reduceMotion ? false : { opacity: 0, y: 8, scale: 0.99 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: reduceMotion ? 0 : 0.18, ease: [0.22, 1, 0.36, 1] }}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="backup-transfer-title"
+        data-testid="backup-transfer-dialog"
+        className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden"
+      >
         <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
-          <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">
+          <h3 id="backup-transfer-title" className="font-bold text-sm text-[var(--nova-text-primary)]">
             {isExport ? t('settings.exportBackup') : t('settings.importBackup')}
           </h3>
           <button
             type="button"
             onClick={onClose}
-            className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+            className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition motion-reduce:transition-none cursor-pointer"
             aria-label={t('common.close')}
           >
             <X className="w-4 h-4" />
@@ -89,7 +104,7 @@ export const BackupTransferModal: React.FC<BackupTransferModalProps> = ({
               onChange={(event) => isExport
                 ? onExportPassphraseChange(event.target.value)
                 : onImportPassphraseChange(event.target.value)}
-              className="w-full bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] rounded-xl px-3 py-2 text-[12px] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition"
+              className="w-full bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] rounded-xl px-3 py-2 text-[12px] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition motion-reduce:transition-none"
               placeholder="••••••••"
               aria-label="Passphrase"
             />
@@ -100,7 +115,7 @@ export const BackupTransferModal: React.FC<BackupTransferModalProps> = ({
               <button
                 type="button"
                 onClick={() => (document.getElementById('backup-file-input') as HTMLInputElement | null)?.click()}
-                className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color)]/20 border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color)]/20 border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition motion-reduce:transition-none cursor-pointer"
               >
                 <FileText className="w-4 h-4" />
                 <span>{importFile ? importFile.name : t('settings.importBackup')}</span>
@@ -126,7 +141,7 @@ export const BackupTransferModal: React.FC<BackupTransferModalProps> = ({
               type="url"
               value={cloudUrl}
               onChange={(event) => onCloudUrlChange(event.target.value)}
-              className="w-full bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] rounded-xl px-3 py-2 text-[12px] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition"
+              className="w-full bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] rounded-xl px-3 py-2 text-[12px] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition motion-reduce:transition-none"
               placeholder="https://your-webdav.example/nova-latest.nova-backup"
               aria-label="Cloud endpoint"
             />
@@ -134,7 +149,7 @@ export const BackupTransferModal: React.FC<BackupTransferModalProps> = ({
               type="password"
               value={cloudToken}
               onChange={(event) => onCloudTokenChange(event.target.value)}
-              className="w-full bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] rounded-xl px-3 py-2 text-[12px] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition"
+              className="w-full bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] rounded-xl px-3 py-2 text-[12px] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition motion-reduce:transition-none"
               placeholder="Bearer token (optional, kept in memory)"
               aria-label="Bearer token"
             />
@@ -144,7 +159,7 @@ export const BackupTransferModal: React.FC<BackupTransferModalProps> = ({
                 type="button"
                 onClick={onDownloadFromCloud}
                 disabled={backupBusy || !cloudUrl.trim()}
-                className={`w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl border text-[12px] font-medium transition cursor-pointer ${
+                className={`w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl border text-[12px] font-medium transition motion-reduce:transition-none cursor-pointer ${
                   backupBusy || !cloudUrl.trim()
                     ? 'bg-[var(--nova-overlay-weak)] border-[var(--nova-border-subtle)] text-[var(--nova-text-muted)] cursor-not-allowed'
                     : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color)]/20 border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
@@ -172,7 +187,7 @@ export const BackupTransferModal: React.FC<BackupTransferModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--fixed-white-10)] transition cursor-pointer"
+            className="flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--fixed-white-10)] transition motion-reduce:transition-none cursor-pointer"
           >
             Cancel
           </button>
@@ -180,7 +195,7 @@ export const BackupTransferModal: React.FC<BackupTransferModalProps> = ({
             type="button"
             onClick={isExport ? onExport : onImport}
             disabled={!canSubmit}
-            className={`flex-1 py-2 rounded-xl text-[12px] font-medium text-[var(--nova-text-primary)] transition cursor-pointer ${
+            className={`flex-1 py-2 rounded-xl text-[12px] font-medium text-[var(--nova-text-primary)] transition motion-reduce:transition-none cursor-pointer ${
               !canSubmit
                 ? 'bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-muted)] cursor-not-allowed'
                 : 'bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color, ff5f2e)] border border-[var(--nova-accent-color)]/30 shadow-md shadow-[var(--nova-accent-color)]/25'
@@ -189,7 +204,7 @@ export const BackupTransferModal: React.FC<BackupTransferModalProps> = ({
             {backupBusy ? 'Processing...' : isExport ? (cloudUrl.trim() ? 'Upload' : 'Export') : 'Import'}
           </button>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };

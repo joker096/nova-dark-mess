@@ -2,8 +2,14 @@
 /// <reference types="@testing-library/jest-dom" />
 
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TFunction } from 'i18next';
+const motionPreference = vi.hoisted(() => ({ reduced: true }));
+vi.mock('motion/react', async () => {
+  const actual = await vi.importActual<typeof import('motion/react')>('motion/react');
+  return { ...actual, useReducedMotion: () => motionPreference.reduced };
+});
+
 import { BackupTransferModal } from './BackupTransferModal';
 
 const translate = ((key: string) => key) as TFunction<'translation', undefined>;
@@ -29,6 +35,7 @@ const baseProps = {
 };
 
 describe('BackupTransferModal', () => {
+  beforeEach(() => { motionPreference.reduced = true; });
   it('renders nothing when no transfer mode is selected', () => {
     const { container } = render(<BackupTransferModal {...baseProps} mode={null} />);
     expect(container).toBeEmptyDOMElement();
@@ -50,6 +57,37 @@ describe('BackupTransferModal', () => {
     expect(exportButton).toBeEnabled();
     fireEvent.click(exportButton);
     expect(props.onExport).toHaveBeenCalledTimes(1);
+  });
+
+  it('uses a reduced-motion-aware entrance while keeping the sensitive backup dialog contained', () => {
+    const onClose = vi.fn();
+    render(<BackupTransferModal {...baseProps} onClose={onClose} mode="export" />);
+
+    const dialog = screen.getByRole('dialog', { name: 'settings.exportBackup' });
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(screen.getByTestId('backup-transfer-modal').className).toContain('backdrop-blur-sm');
+
+    fireEvent.click(dialog);
+    fireEvent.click(screen.getByTestId('backup-transfer-modal'));
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('disables backup modal and field transitions for reduced-motion users', () => {
+    render(<BackupTransferModal {...baseProps} mode="export" />);
+
+    expect(screen.getByTestId('backup-transfer-modal'))
+      .toHaveAttribute('data-reduced-motion', 'true');
+    for (const label of ['common.close', 'Cancel', 'Export']) {
+      expect(screen.getByRole('button', { name: label }).className)
+        .toContain('motion-reduce:transition-none');
+    }
+    expect(document.querySelector('input[type="password"]')?.getAttribute('class'))
+      .toContain('motion-reduce:transition-none');
+    for (const input of Array.from(document.querySelectorAll('input'))) {
+      if (input.className.includes('transition')) {
+        expect(input.className).toContain('motion-reduce:transition-none');
+      }
+    }
   });
 
   it('closes from the header control', () => {
