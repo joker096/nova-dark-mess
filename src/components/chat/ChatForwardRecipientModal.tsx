@@ -1,4 +1,5 @@
 import React from 'react';
+import { useReducedMotion } from 'motion/react';
 import { Forward, X } from 'lucide-react';
 import { useFocusTrap } from '../../lib/ui/useFocusTrap';
 import { useLanguage } from '../../context/LanguageContext';
@@ -19,6 +20,7 @@ export const ChatForwardRecipientModal: React.FC<ChatForwardRecipientModalProps>
   onForwardToChat,
 }) => {
   const { t } = useLanguage();
+  const reduceMotion = useReducedMotion();
   const dialogRef = useFocusTrap<HTMLDivElement>(isOpen, onClose);
 
   if (!isOpen) return null;
@@ -31,7 +33,7 @@ export const ChatForwardRecipientModal: React.FC<ChatForwardRecipientModalProps>
         aria-modal="true"
         aria-labelledby="chat-forward-title"
         tabIndex={-1}
-        className="w-full max-w-sm mx-4 bg-[var(--nova-surface)]/98 border border-[var(--nova-border-color)] rounded-3xl shadow-2xl shadow-black/80 overflow-hidden animate-in zoom-in-95 fade-in duration-200"
+        className={`w-full max-w-sm mx-4 bg-[var(--nova-surface)]/98 border border-[var(--nova-border-color)] rounded-3xl shadow-2xl shadow-black/80 overflow-hidden ${reduceMotion ? '' : 'animate-in zoom-in-95 fade-in duration-200'}`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="p-4 border-b border-[var(--nova-border-subtle)] flex items-center justify-between">
@@ -39,7 +41,7 @@ export const ChatForwardRecipientModal: React.FC<ChatForwardRecipientModalProps>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-full text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
+            className={`p-1.5 rounded-full text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] cursor-pointer ${reduceMotion ? '' : 'transition'}`}
             aria-label={t('common.close')}
             title={t('common.close')}
           >
@@ -52,7 +54,7 @@ export const ChatForwardRecipientModal: React.FC<ChatForwardRecipientModalProps>
               key={chat.id}
               type="button"
               onClick={() => onForwardToChat(chat.id)}
-              className="w-full flex items-center gap-3 p-3 hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
+              className={`w-full flex items-center gap-3 p-3 hover:bg-[var(--nova-overlay-weak)] cursor-pointer ${reduceMotion ? '' : 'transition'}`}
             >
               <LazyMedia
                 src={chat.avatar}
