@@ -1,4 +1,5 @@
 import React, { useRef, useEffect } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { BotCommand } from '../../lib/bots/types';
 import { useLanguage } from '../../context/LanguageContext';
 
@@ -28,25 +29,37 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
 }) => {
   const { t } = useLanguage();
   const menuRef = useRef<HTMLDivElement>(null);
+  const prefersReducedMotion = useReducedMotion();
+  const transition = prefersReducedMotion
+    ? { duration: 0.01 }
+    : { type: 'spring' as const, stiffness: 460, damping: 36, mass: 0.55 };
+  const isVisible = isOpen && commands.length > 0;
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isVisible) return;
     const node = menuRef.current;
     if (!node) return;
     // Focus the first command for keyboard navigation.
     const first = node.querySelector<HTMLElement>('[role="menuitem"]');
     first?.focus();
-  }, [isOpen]);
+  }, [isVisible, commands.length]);
 
-  if (!isOpen || commands.length === 0) return null;
 
   return (
-    <div
-      ref={menuRef}
-      role="menu"
-      aria-label={t('bot.commandMenu', { defaultValue: 'Bot commands' })}
-      className="z-50 w-[260px] bg-[#171825]/95 backdrop-blur-xl border border-[var(--fixed-white-10)] rounded-2xl shadow-2xl p-1.5 animate-in fade-in zoom-in-90 duration-150"
-    >
+    <AnimatePresence initial={false}>
+      {isVisible && (
+        <motion.div
+          ref={menuRef}
+          key="bot-command-menu"
+          initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 5, scale: prefersReducedMotion ? 1 : 0.99 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: prefersReducedMotion ? 0 : 3, scale: prefersReducedMotion ? 1 : 0.995 }}
+          transition={transition}
+          data-testid="bot-command-menu"
+          role="menu"
+          aria-label={t('bot.commandMenu', { defaultValue: 'Bot commands' })}
+          className="z-50 w-[260px] bg-[#171825]/95 backdrop-blur-sm border border-[var(--fixed-white-10)] rounded-2xl shadow-xl p-1.5"
+        >
       {commands.map((cmd) => (
         <button
           key={cmd.command}
@@ -62,6 +75,8 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
           <span className="flex-1 truncate text-xs text-[var(--fixed-white-70)]">{cmd.description}</span>
         </button>
       ))}
-    </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };
