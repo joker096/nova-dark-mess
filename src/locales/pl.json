@@ -462,7 +462,20 @@
     "intensity": "Intensywność",
     "blur": "Rozmycie",
     "brightness": "Jasność",
-    "preview": "Podgląd"
+    "preview": "Podgląd",
+    "subtitle": "Ciemne gradienty i wzory geometryczne",
+    "cycle": "Losuj",
+    "cycleHint": "Pokaż następną tapetę",
+    "active": "Aktywny",
+    "sampleIncoming": "Świetnie, spotkajmy się o 19:00!",
+    "sampleOutgoing": "Umowa! Do zobaczenia 🙌",
+    "allCount": "Wszystkie ({{count}})",
+    "gradientCategory": "Gradient",
+    "patternCategory": "Geometryczny",
+    "subtle": "Subtelny",
+    "vivid": "Żywy",
+    "savedAcrossSessions": "Zapisano na tym urządzeniu",
+    "patternGlowIntensity": "Intensywność wzoru i poświaty"
   },
   "settings": {
     "biometricUnlock": "Odblokowanie odciskiem palca",
