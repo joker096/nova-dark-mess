@@ -98,7 +98,7 @@ describe('ThreadSidebar reduced motion', () => {
     for (const card of threadCards) {
       expect(card.className).not.toContain('transition-all');
     }
-    expect(screen.getByText('The project is ready')).toBeInTheDocument();
+    expect(screen.getAllByText('The project is ready')).toHaveLength(2);
     expect(screen.getByText('Thanks, I will review it')).toBeInTheDocument();
   });
 
