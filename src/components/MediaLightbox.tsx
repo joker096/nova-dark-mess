@@ -92,7 +92,7 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
       >
         <div
           onClick={(event) => event.stopPropagation()}
-          className={`p-4 flex items-center justify-between border-b border-[var(--nova-border-color)] bg-[var(--nova-canvas)]/60 ${reduceMotion ? 'backdrop-blur-sm' : 'backdrop-blur-md'} relative z-10`
+          className={`p-4 flex items-center justify-between border-b border-[var(--nova-border-color)] bg-[var(--nova-canvas)]/60 ${reduceMotion ? 'backdrop-blur-sm' : 'backdrop-blur-md'} relative z-10`}
         >
           <div className="flex items-center gap-2.5">
             <div className="text-xs text-[var(--nova-text-primary)]/70 font-mono">
