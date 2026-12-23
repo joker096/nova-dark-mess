@@ -35,6 +35,23 @@ describe('NovaBottomSheet', () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
+  it('keeps native HTML drag callbacks on the sheet panel', () => {
+    const onDrag = vi.fn();
+    render(
+      <NovaBottomSheet
+        isOpen
+        onClose={vi.fn()}
+        data-testid="sheet-panel"
+        onDrag={onDrag}
+      >
+        <p>Drag-enabled content</p>
+      </NovaBottomSheet>,
+    );
+
+    fireEvent.drag(screen.getByTestId('sheet-panel'));
+    expect(onDrag).toHaveBeenCalledOnce();
+  });
+
   it('renders nothing while closed', () => {
     const { container } = render(
       <NovaBottomSheet isOpen={false} onClose={vi.fn()}>
