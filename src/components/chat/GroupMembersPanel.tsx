@@ -55,9 +55,10 @@ export function GroupMembersPanel({
 
   return (
     <motion.div
-      initial={{ opacity: 0 }}
+      initial={reduceMotion ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: reduceMotion ? 0.1 : 0.16 }}
+      transition={{ duration: reduceMotion ? 0 : 0.16 }}
+      data-reduced-motion={reduceMotion ? "true" : "false"}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
       onClick={onClose}
     >
@@ -67,9 +68,9 @@ export function GroupMembersPanel({
         aria-modal="true"
         aria-label={t('chat.groupMembers')}
         data-testid="group-members-dialog"
-        initial={{ opacity: 0, y: reduceMotion ? 0 : 10, scale: reduceMotion ? 1 : 0.985 }}
+        initial={reduceMotion ? false : { opacity: 0, y: 10, scale: 0.985 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: reduceMotion ? 0.1 : 0.2, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: reduceMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
         className="w-full max-w-sm mx-4 bg-[var(--nova-surface)]/98 border border-[var(--nova-border-color)] rounded-3xl shadow-2xl shadow-black/80 overflow-hidden"
         onClick={(event) => event.stopPropagation()}
       >
@@ -83,7 +84,7 @@ export function GroupMembersPanel({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-full text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
+            className="p-1.5 rounded-full text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition motion-reduce:transition-none cursor-pointer"
             aria-label={t('common.close')}
           >
             <X className="w-4 h-4" />
@@ -107,7 +108,7 @@ export function GroupMembersPanel({
                   type="button"
                   onClick={() => onApproveJoinRequest(request.fingerprint)}
                   aria-label={`${t('chat.approveJoinRequest')}: ${request.fingerprint}`}
-                  className="px-2.5 py-1 rounded-lg bg-[var(--nova-accent-color,#881337)]/20 border border-[var(--nova-accent-color,#881337)]/40 text-[10px] font-semibold text-[var(--nova-accent-color,#881337)] hover:bg-[var(--nova-accent-color,#881337)]/30 transition cursor-pointer shrink-0"
+                  className="px-2.5 py-1 rounded-lg bg-[var(--nova-accent-color,#881337)]/20 border border-[var(--nova-accent-color,#881337)]/40 text-[10px] font-semibold text-[var(--nova-accent-color,#881337)] hover:bg-[var(--nova-accent-color,#881337)]/30 transition motion-reduce:transition-none cursor-pointer shrink-0"
                 >
                   {t('chat.approveJoinRequest')}
                 </button>
@@ -115,7 +116,7 @@ export function GroupMembersPanel({
                   type="button"
                   onClick={() => onRejectJoinRequest(request.fingerprint)}
                   aria-label={`${t('chat.rejectJoinRequest')}: ${request.fingerprint}`}
-                  className="px-2.5 py-1 rounded-lg bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[10px] font-semibold text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition cursor-pointer shrink-0"
+                  className="px-2.5 py-1 rounded-lg bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[10px] font-semibold text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition motion-reduce:transition-none cursor-pointer shrink-0"
                 >
                   {t('chat.rejectJoinRequest')}
                 </button>
@@ -155,7 +156,7 @@ export function GroupMembersPanel({
                       type="button"
                       onClick={() => onToggleGroupRole(member)}
                       aria-label={`${t(isAdmin ? 'chat.makeMember' : 'chat.makeAdmin')}: ${member}`}
-                      className="w-7 h-7 rounded-full text-[var(--nova-text-muted)] hover:text-[var(--nova-accent-color,#881337)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center transition cursor-pointer"
+                      className="w-7 h-7 rounded-full text-[var(--nova-text-muted)] hover:text-[var(--nova-accent-color,#881337)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center transition motion-reduce:transition-none cursor-pointer"
                     >
                       <ShieldCheck className={`w-3.5 h-3.5 ${isAdmin ? 'text-current' : 'opacity-40'}`} />
                     </button>
@@ -166,7 +167,7 @@ export function GroupMembersPanel({
                     disabled={!currentUserIsGroupAdmin}
                     aria-label={`${t('chat.removeMember')}: ${member}`}
                     title={currentUserIsGroupAdmin ? undefined : t('chat.adminOnly')}
-                    className="w-7 h-7 rounded-full text-[var(--nova-text-muted)] hover:text-red-400 hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center transition cursor-pointer disabled:opacity-30 disabled:hover:text-[var(--nova-text-muted)] disabled:hover:bg-transparent disabled:cursor-not-allowed"
+                    className="w-7 h-7 rounded-full text-[var(--nova-text-muted)] hover:text-red-400 hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center transition motion-reduce:transition-none cursor-pointer disabled:opacity-30 disabled:hover:text-[var(--nova-text-muted)] disabled:hover:bg-transparent disabled:cursor-not-allowed"
                   >
                     <UserMinus className="w-3.5 h-3.5" />
                   </button>
@@ -187,7 +188,7 @@ export function GroupMembersPanel({
                 onClick={onRegenerateGroupInvite}
                 disabled={!currentUserIsGroupAdmin}
                 title={currentUserIsGroupAdmin ? undefined : t('chat.adminOnly')}
-                className="text-[10px] font-semibold text-[var(--nova-accent-color,#881337)] hover:underline transition cursor-pointer disabled:text-[var(--nova-text-muted)] disabled:no-underline disabled:cursor-not-allowed"
+                className="text-[10px] font-semibold text-[var(--nova-accent-color,#881337)] hover:underline transition motion-reduce:transition-none cursor-pointer disabled:text-[var(--nova-text-muted)] disabled:no-underline disabled:cursor-not-allowed"
               >
                 {t('chat.inviteRegenerate')}
               </button>
@@ -204,7 +205,7 @@ export function GroupMembersPanel({
                 type="button"
                 onClick={onCopyGroupInvite}
                 aria-label={t('chat.inviteCopy')}
-                className="px-3 py-2 rounded-xl bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] text-xs font-semibold hover:bg-[var(--nova-overlay-strong)] transition cursor-pointer shrink-0"
+                className="px-3 py-2 rounded-xl bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] text-xs font-semibold hover:bg-[var(--nova-overlay-strong)] transition motion-reduce:transition-none cursor-pointer shrink-0"
               >
                 {t('chat.inviteCopy')}
               </button>
@@ -230,7 +231,7 @@ export function GroupMembersPanel({
                 type="button"
                 onClick={onAddGroupMember}
                 disabled={!newMemberFingerprint.trim()}
-                className="px-3 py-2 rounded-xl bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[var(--nova-accent-color,#9f1239)] transition cursor-pointer shrink-0"
+                className="px-3 py-2 rounded-xl bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[var(--nova-accent-color,#9f1239)] transition motion-reduce:transition-none cursor-pointer shrink-0"
               >
                 {t('chat.addMember')}
               </button>
