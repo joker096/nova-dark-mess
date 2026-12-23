@@ -462,7 +462,20 @@
     "intensity": "Intensidade",
     "blur": "Desfoque",
     "brightness": "Brilho",
-    "preview": "Visualização"
+    "preview": "Visualização",
+    "subtitle": "Gradientes escuros e padrões geométricos",
+    "cycle": "Aleatório",
+    "cycleHint": "Mostrar próximo papel de parede",
+    "active": "Ativo",
+    "sampleIncoming": "Ótimo, vamos nos encontrar às 19h!",
+    "sampleOutgoing": "Combinado! Até lá 🙌",
+    "allCount": "Todos ({{count}})",
+    "gradientCategory": "Gradiente",
+    "patternCategory": "Geométrico",
+    "subtle": "Suave",
+    "vivid": "Vivo",
+    "savedAcrossSessions": "Salvo neste dispositivo",
+    "patternGlowIntensity": "Intensidade do padrão e brilho"
   },
   "settings": {
     "biometricUnlock": "Desbloqueio com digital",
