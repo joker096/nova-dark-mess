@@ -266,7 +266,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
 
         {/* Top Info */}
         <div className="relative z-10 p-2 flex items-center justify-between">
-          <span className={`text-[9.5px] font-mono text-[var(--nova-text-primary)]/90 bg-[var(--nova-canvas)]/60 ${reduceMotion ? 'backdrop-blur-sm' : 'backdrop-blur-md'} px-1.5 py-0.5 rounded-md flex items-center gap-1 font-semibold`}>
+          <span data-testid="call-pip-status" className={`text-[9.5px] font-mono text-[var(--nova-text-primary)]/90 bg-[var(--nova-canvas)]/60 ${reduceMotion ? 'backdrop-blur-sm' : 'backdrop-blur-md'} px-1.5 py-0.5 rounded-md flex items-center gap-1 font-semibold`}>
             <span className={`w-1.5 h-1.5 rounded-full bg-emerald-400 ${reduceMotion ? '' : 'animate-pulse'}`} />
             {formatTime(callDuration)}
           </span>
