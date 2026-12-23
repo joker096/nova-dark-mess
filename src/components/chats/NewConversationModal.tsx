@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Cloud, Fingerprint, UserRound, Users, ArrowLeft } from 'lucide-react';
 
 interface NewConversationModalProps {
@@ -55,12 +56,15 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
   onImportVCF,
   onAddDirectChat,
 }) => {
+  const prefersReducedMotion = useReducedMotion();
+  const transition = prefersReducedMotion
+    ? { duration: 0.01 }
+    : { type: 'spring' as const, stiffness: 420, damping: 36, mass: 0.6 };
   const [addingDirectChat, setAddingDirectChat] = useState(false);
   const [directChatInput, setDirectChatInput] = useState('');
   const [directChatError, setDirectChatError] = useState<string | null>(null);
   const [savingDirectChat, setSavingDirectChat] = useState(false);
 
-  if (!isOpen) return null;
 
   const close = () => {
     if (savingDirectChat) return;
@@ -89,20 +93,32 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
   };
 
   return (
-    <div
-      onClick={close}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md animate-in fade-in"
-    >
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="new-conversation-title"
-        data-testid="new-conversation-dialog"
-        tabIndex={-1}
-        onClick={(event) => event.stopPropagation()}
-        className="max-h-[calc(100dvh-2rem)] w-full max-w-xs space-y-4 overflow-y-auto overscroll-contain rounded-3xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] p-5 shadow-2xl outline-none"
-      >
+    <AnimatePresence initial={false}>
+      {isOpen && (
+        <motion.div
+          key="new-conversation-overlay"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={transition}
+          data-testid="new-conversation-overlay"
+          onClick={close}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+        >
+          <motion.div
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="new-conversation-title"
+            data-testid="new-conversation-dialog"
+            tabIndex={-1}
+            initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 8, scale: prefersReducedMotion ? 1 : 0.99 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: prefersReducedMotion ? 0 : 4, scale: prefersReducedMotion ? 1 : 0.995 }}
+            transition={transition}
+            onClick={(event) => event.stopPropagation()}
+            className="max-h-[calc(100dvh-2rem)] w-full max-w-xs space-y-4 overflow-y-auto overscroll-contain rounded-3xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] p-5 shadow-2xl outline-none"
+          >
         <div className="flex items-center gap-2">
           {addingDirectChat && (
             <button
@@ -258,7 +274,9 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
             </button>
           </>
         )}
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };
