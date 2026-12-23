@@ -432,7 +432,6 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
       onClick={resetControlsTimeout}
       data-theme-preserve="dark"
       data-testid="group-video-call-fullscreen"
-      data-testid="group-video-call-fullscreen"
       className={`absolute inset-0 z-50 bg-[#08090d] text-[var(--fixed-white-100)] flex flex-col overflow-hidden select-none ${reduceMotion ? '' : 'animate-in fade-in zoom-in-95 duration-300'}`}
     >
       {/* MAIN VIDEO AREA */}
