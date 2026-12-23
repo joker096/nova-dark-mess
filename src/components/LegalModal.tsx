@@ -48,7 +48,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({ docId, onClose }) => {
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-15)] flex items-center justify-center text-[var(--fixed-white-70)] hover:text-[var(--fixed-white-100)] transition cursor-pointer shrink-0"
+            className="w-8 h-8 rounded-full bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-15)] flex items-center justify-center text-[var(--fixed-white-70)] hover:text-[var(--fixed-white-100)] transition motion-reduce:transition-none cursor-pointer shrink-0"
             aria-label={t('common.close')}
           >
             <X className="w-4 h-4" />
@@ -89,7 +89,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({ docId, onClose }) => {
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-10)] text-xs font-semibold text-[var(--fixed-white-80)] transition cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-10)] text-xs font-semibold text-[var(--fixed-white-80)] transition motion-reduce:transition-none cursor-pointer"
           >
             {t('common.close')}
           </button>
