@@ -25,10 +25,9 @@ describe('MessageMedia', () => {
         onOpen={vi.fn()}
       />,
     );
-    expect(screen.getByTestId('chat-media-m1-0').querySelector('img')).toHaveAttribute(
-      'src',
-      'https://cdn.example/image.jpg',
-    );
+    const imagePreview = screen.getByTestId('chat-media-m1-0').querySelector('img');
+    expect(imagePreview).toHaveAttribute('src', 'https://cdn.example/image.jpg');
+    expect(imagePreview).toHaveClass('motion-reduce:transition-none', 'motion-reduce:hover:scale-100');
     expect(screen.getByTestId('chat-media-m1-1').querySelector('video')).toHaveAttribute(
       'src',
       'https://cdn.example/clip.mp4?token=1',
