@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useReducedMotion } from 'motion/react';
 import { Mic, MicOff, Phone, Volume2, VolumeX } from 'lucide-react';
 import { LazyMedia } from '../LazyMedia';
 import { useFocusTrap } from '../../lib/ui/useFocusTrap';
@@ -25,6 +26,7 @@ export const ProfileAudioCallOverlay: React.FC<ProfileAudioCallOverlayProps> = (
   onEndCall,
 }) => {
   const t = i18n.t.bind(i18n);
+  const reduceMotion = useReducedMotion();
   const dialogRef = useFocusTrap<HTMLDivElement>(isOpen);
   const [speakerOn, setSpeakerOn] = useState(true);
   const [micOn, setMicOn] = useState(true);
@@ -38,7 +40,7 @@ export const ProfileAudioCallOverlay: React.FC<ProfileAudioCallOverlayProps> = (
       aria-modal="true"
       aria-labelledby="profile-audio-call-title"
       tabIndex={-1}
-      className="nova-call-overlay fixed inset-0 z-50 flex flex-col items-center justify-between overflow-hidden px-6 py-14 animate-in fade-in"
+      className={`nova-call-overlay fixed inset-0 z-50 flex flex-col items-center justify-between overflow-hidden px-6 py-14 ${reduceMotion ? '' : 'animate-in fade-in'}`}
     >
       {/* Blurred contact photo as the backdrop, as in the kit. */}
       {avatar && (
@@ -76,7 +78,7 @@ export const ProfileAudioCallOverlay: React.FC<ProfileAudioCallOverlayProps> = (
           aria-pressed={speakerOn}
           aria-label={t('calls.speaker', { defaultValue: 'Speaker' })}
           title={t('calls.speaker', { defaultValue: 'Speaker' })}
-          className={`nova-call-control flex h-14 w-14 items-center justify-center rounded-full transition active:scale-95 cursor-pointer ${
+          className={`nova-call-control flex h-14 w-14 items-center justify-center rounded-full cursor-pointer ${reduceMotion ? '' : 'transition active:scale-95'} ${
             speakerOn ? 'is-on' : ''
           }`}
         >
@@ -86,7 +88,7 @@ export const ProfileAudioCallOverlay: React.FC<ProfileAudioCallOverlayProps> = (
         <button
           type="button"
           onClick={onEndCall}
-          className="nova-call-end flex h-16 w-16 items-center justify-center rounded-full text-white shadow-xl transition active:scale-95 cursor-pointer"
+          className={`nova-call-end flex h-16 w-16 items-center justify-center rounded-full text-white shadow-xl cursor-pointer ${reduceMotion ? '' : 'transition active:scale-95'}`}
           title={closeLabel}
           aria-label={closeLabel}
         >
@@ -103,7 +105,7 @@ export const ProfileAudioCallOverlay: React.FC<ProfileAudioCallOverlayProps> = (
           title={t(micOn ? 'calls.mute' : 'calls.unmute', {
             defaultValue: micOn ? 'Mute microphone' : 'Unmute microphone',
           })}
-          className={`nova-call-control flex h-14 w-14 items-center justify-center rounded-full transition active:scale-95 cursor-pointer ${
+          className={`nova-call-control flex h-14 w-14 items-center justify-center rounded-full cursor-pointer ${reduceMotion ? '' : 'transition active:scale-95'} ${
             micOn ? 'is-on' : ''
           }`}
         >
