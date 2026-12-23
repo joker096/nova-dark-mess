@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useReducedMotion } from 'motion/react';
 import {
   X,
   Check,
@@ -23,6 +24,7 @@ export const CryptoCheckoutModal: React.FC<CryptoCheckoutModalProps> = ({
   onSuccess,
 }) => {
   const { t } = useLanguage();
+  const reduceMotion = useReducedMotion();
   const dialogRef = useFocusTrap<HTMLDivElement>(isOpen, onClose);
   const [paying, setPaying] = useState(false);
   const [paid, setPaid] = useState(false);
@@ -69,7 +71,7 @@ export const CryptoCheckoutModal: React.FC<CryptoCheckoutModalProps> = ({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-[90] bg-black/85 backdrop-blur-md flex items-end sm:items-center justify-center p-3 animate-in fade-in duration-200"
+      className={`fixed inset-0 z-[90] bg-black/85 ${reduceMotion ? 'backdrop-blur-sm' : 'backdrop-blur-md'} flex items-end sm:items-center justify-center p-3 ${reduceMotion ? '' : 'animate-in fade-in duration-200'}`}
     >
       <div
         ref={dialogRef}
@@ -77,7 +79,7 @@ export const CryptoCheckoutModal: React.FC<CryptoCheckoutModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="crypto-checkout-title"
-        className="bg-[#151621] border border-[var(--fixed-white-10)] rounded-3xl w-full max-w-md text-[var(--fixed-white-100)] shadow-2xl flex flex-col max-h-[85vh] overflow-hidden animate-in slide-in-from-bottom-3 duration-250"
+        className={`bg-[#151621] border border-[var(--fixed-white-10)] rounded-3xl w-full max-w-md text-[var(--fixed-white-100)] shadow-2xl flex flex-col max-h-[85vh] overflow-hidden ${reduceMotion ? '' : 'animate-in slide-in-from-bottom-3 duration-250'}`}
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[var(--fixed-white-5)] pb-3 shrink-0 p-4">
@@ -96,7 +98,7 @@ export const CryptoCheckoutModal: React.FC<CryptoCheckoutModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-15)] flex items-center justify-center text-[var(--fixed-white-70)] hover:text-[var(--fixed-white-100)] transition cursor-pointer"
+            className={`w-8 h-8 rounded-full bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-15)] flex items-center justify-center text-[var(--fixed-white-70)] hover:text-[var(--fixed-white-100)] cursor-pointer ${reduceMotion ? '' : 'transition'}`}
             aria-label={t('common.close')}
           >
             <X className="w-4 h-4" />
@@ -134,7 +136,7 @@ export const CryptoCheckoutModal: React.FC<CryptoCheckoutModalProps> = ({
           >
             {paying ? (
               <>
-                <Clock className="w-4 h-4 animate-spin" />
+                <Clock className={`w-4 h-4 ${reduceMotion ? '' : 'animate-spin'}`} />
                 <span>{t('premium.checking')}</span>
               </>
             ) : paid ? (
