@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { Plus, Radio, MessagesSquare, ShieldCheck, X, Pencil, Trash2 } from 'lucide-react';
 import { ChannelInfo } from '../types/messenger';
 import { loadCreatedGroups } from '../data/mockMessengerData';
@@ -51,6 +52,7 @@ export function CommunitiesPanel({
   onOpenChat,
 }: CommunitiesPanelProps) {
   const { t } = useLanguage();
+  const reduceMotion = useReducedMotion();
   const [communities, setCommunities] = useState<Community[]>(() => listCommunities());
   const [isCreating, setIsCreating] = useState(false);
   const createDialogRef = useFocusTrap<HTMLDivElement>(isCreating, () => setIsCreating(false));
@@ -140,7 +142,7 @@ export function CommunitiesPanel({
           type="button"
           onClick={openCreate}
           aria-label={t('communities.create')}
-          className="h-7 w-7 shrink-0 rounded-full bg-[#20222b] hover:bg-[var(--nova-accent-color)] text-[var(--fixed-white-70)] hover:text-[var(--fixed-white-100)] flex items-center justify-center transition cursor-pointer"
+          className="h-7 w-7 shrink-0 rounded-full bg-[#20222b] hover:bg-[var(--nova-accent-color)] text-[var(--fixed-white-70)] hover:text-[var(--fixed-white-100)] flex items-center justify-center transition motion-reduce:transition-none cursor-pointer"
         >
           <Plus className="w-3.5 h-3.5" />
         </button>
@@ -171,7 +173,7 @@ export function CommunitiesPanel({
                     type="button"
                     onClick={() => openEdit(community)}
                     aria-label={`${t('communities.edit')}: ${community.name}`}
-                    className="h-6 w-6 shrink-0 rounded-full text-[var(--fixed-white-40)] hover:text-[var(--fixed-white-100)] hover:bg-[var(--fixed-white-10)] flex items-center justify-center transition cursor-pointer"
+                    className="h-6 w-6 shrink-0 rounded-full text-[var(--fixed-white-40)] hover:text-[var(--fixed-white-100)] hover:bg-[var(--fixed-white-10)] flex items-center justify-center transition motion-reduce:transition-none cursor-pointer"
                   >
                     <Pencil className="w-3 h-3" />
                   </button>
@@ -183,7 +185,7 @@ export function CommunitiesPanel({
                       )
                     }
                     aria-label={`${t('communities.delete')}: ${community.name}`}
-                    className="h-6 w-6 shrink-0 rounded-full text-[var(--fixed-white-40)] hover:text-red-400 hover:bg-[var(--fixed-white-10)] flex items-center justify-center transition cursor-pointer"
+                    className="h-6 w-6 shrink-0 rounded-full text-[var(--fixed-white-40)] hover:text-red-400 hover:bg-[var(--fixed-white-10)] flex items-center justify-center transition motion-reduce:transition-none cursor-pointer"
                   >
                     <Trash2 className="w-3 h-3" />
                   </button>
@@ -212,7 +214,7 @@ export function CommunitiesPanel({
                   <button
                     type="button"
                     onClick={() => onOpenChannel?.(community.channelId)}
-                    className="flex items-center gap-1 text-[10px] text-[var(--fixed-white-70)] hover:text-[var(--fixed-white-100)] bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-10)] rounded-full px-2 py-0.5 transition cursor-pointer"
+                    className="flex items-center gap-1 text-[10px] text-[var(--fixed-white-70)] hover:text-[var(--fixed-white-100)] bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-10)] rounded-full px-2 py-0.5 transition motion-reduce:transition-none cursor-pointer"
                     aria-label={`${t('communities.openChannel')}: ${
                       channelNames.get(community.channelId) ?? community.channelId
                     }`}
@@ -223,7 +225,7 @@ export function CommunitiesPanel({
                   <button
                     type="button"
                     onClick={() => onOpenChat?.(community.discussionGroupId)}
-                    className="flex items-center gap-1 text-[10px] text-[var(--fixed-white-70)] hover:text-[var(--fixed-white-100)] bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-10)] rounded-full px-2 py-0.5 transition cursor-pointer"
+                    className="flex items-center gap-1 text-[10px] text-[var(--fixed-white-70)] hover:text-[var(--fixed-white-100)] bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-10)] rounded-full px-2 py-0.5 transition motion-reduce:transition-none cursor-pointer"
                     aria-label={`${t('communities.openDiscussion')}: ${
                       discussionNames.get(community.discussionGroupId) ?? community.discussionGroupId
                     }`}
@@ -240,13 +242,25 @@ export function CommunitiesPanel({
       )}
 
       {isCreating && (
-        <div
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
+        <motion.div
+          initial={reduceMotion ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: reduceMotion ? 0 : 0.16 }}
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-label={t('communities.create')}
+          data-testid="communities-create-backdrop"
+          data-reduced-motion={reduceMotion ? "true" : "false"}
         >
-          <div ref={createDialogRef} className="bg-[#181922] border border-[var(--fixed-white-10)] rounded-3xl p-5 max-w-sm w-full shadow-2xl space-y-3">
+          <motion.div
+            ref={createDialogRef}
+            initial={reduceMotion ? false : { y: 10 }}
+            animate={{ y: 0 }}
+            transition={{ duration: reduceMotion ? 0 : 0.18, ease: [0.22, 1, 0.36, 1] }}
+            data-testid="communities-create-dialog"
+            className="bg-[#181922] border border-[var(--fixed-white-10)] rounded-3xl p-5 max-w-sm w-full shadow-2xl space-y-3"
+          >
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-base text-[var(--fixed-white-100)]">
                 {editingId ? t('communities.editTitle') : t('communities.create')}
@@ -255,7 +269,7 @@ export function CommunitiesPanel({
                 type="button"
                 onClick={() => setIsCreating(false)}
                 aria-label={t('common.cancel')}
-                className="text-[var(--fixed-white-50)] hover:text-[var(--fixed-white-100)] transition cursor-pointer"
+                className="text-[var(--fixed-white-50)] hover:text-[var(--fixed-white-100)] transition motion-reduce:transition-none cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -313,12 +327,12 @@ export function CommunitiesPanel({
             <button
               type="button"
               onClick={handleCreate}
-              className="w-full py-2.5 rounded-xl bg-[var(--nova-accent-color)] text-[var(--fixed-white-100)] text-xs font-semibold hover:opacity-90 transition cursor-pointer"
+              className="w-full py-2.5 rounded-xl bg-[var(--nova-accent-color)] text-[var(--fixed-white-100)] text-xs font-semibold hover:opacity-90 transition motion-reduce:transition-none cursor-pointer"
             >
               {editingId ? t('communities.save') : t('communities.createAction')}
             </button>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
     </section>
   );

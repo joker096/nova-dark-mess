@@ -2,6 +2,12 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
+const motionPreference = vi.hoisted(() => ({ reduced: true }));
+vi.mock('motion/react', async () => {
+  const actual = await vi.importActual<typeof import('motion/react')>('motion/react');
+  return { ...actual, useReducedMotion: () => motionPreference.reduced };
+});
+
 import { CommunitiesPanel } from './CommunitiesPanel';
 import type { ChannelInfo } from '../types/messenger';
 
@@ -43,6 +49,7 @@ function renderPanel(extra: Partial<Parameters<typeof CommunitiesPanel>[0]> = {}
 
 describe('CommunitiesPanel', () => {
   beforeEach(() => {
+    motionPreference.reduced = true;
     localStorage.clear();
   });
 
@@ -68,6 +75,32 @@ describe('CommunitiesPanel', () => {
     // Persisted on-device so the community survives a remount.
     const raw = localStorage.getItem('nova_communities');
     expect(raw).toContain('Kyiv Photo Club');
+  });
+
+  it('keeps the accessible community dialog open until explicitly cancelled', () => {
+    renderPanel();
+    fireEvent.click(screen.getByRole('button', { name: 'communities.create' }));
+
+    const dialog = screen.getByRole('dialog', { name: 'communities.create' });
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(dialog.className).toContain('backdrop-blur-sm');
+    fireEvent.click(screen.getByTestId('communities-create-dialog'));
+    expect(screen.getByRole('dialog', { name: 'communities.create' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'common.cancel' }));
+    expect(screen.queryByRole('dialog', { name: 'communities.create' })).toBeNull();
+  });
+
+  it('keeps community dialog immediate and disables its action transitions for reduced motion', () => {
+    renderPanel();
+    fireEvent.click(screen.getByRole('button', { name: 'communities.create' }));
+
+    expect(screen.getByTestId('communities-create-backdrop'))
+      .toHaveAttribute('data-reduced-motion', 'true');
+    expect(screen.getByRole('button', { name: 'common.cancel' }).className)
+      .toContain('motion-reduce:transition-none');
+    expect(screen.getByRole('button', { name: 'communities.createAction' }).className)
+      .toContain('motion-reduce:transition-none');
   });
 
   it('rejects an empty name without creating anything', () => {
