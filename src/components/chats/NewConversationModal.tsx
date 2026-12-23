@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Cloud, Fingerprint, UserRound, Users, ArrowLeft } from 'lucide-react';
 
 interface NewConversationModalProps {
@@ -55,12 +56,15 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
   onImportVCF,
   onAddDirectChat,
 }) => {
+  const prefersReducedMotion = useReducedMotion();
+  const transition = prefersReducedMotion
+    ? { duration: 0 }
+    : { type: 'spring' as const, stiffness: 420, damping: 36, mass: 0.6 };
   const [addingDirectChat, setAddingDirectChat] = useState(false);
   const [directChatInput, setDirectChatInput] = useState('');
   const [directChatError, setDirectChatError] = useState<string | null>(null);
   const [savingDirectChat, setSavingDirectChat] = useState(false);
 
-  if (!isOpen) return null;
 
   const close = () => {
     if (savingDirectChat) return;
@@ -89,20 +93,32 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
   };
 
   return (
-    <div
-      onClick={close}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md animate-in fade-in"
-    >
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="new-conversation-title"
-        data-testid="new-conversation-dialog"
-        tabIndex={-1}
-        onClick={(event) => event.stopPropagation()}
-        className="max-h-[calc(100dvh-2rem)] w-full max-w-xs space-y-4 overflow-y-auto overscroll-contain rounded-3xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] p-5 shadow-2xl outline-none"
-      >
+    <AnimatePresence initial={false}>
+      {isOpen && (
+        <motion.div
+          key="new-conversation-overlay"
+          initial={prefersReducedMotion ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={prefersReducedMotion ? undefined : { opacity: 0 }}
+          transition={transition}
+          data-testid="new-conversation-overlay"
+          onClick={close}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+        >
+          <motion.div
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="new-conversation-title"
+            data-testid="new-conversation-dialog"
+            tabIndex={-1}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 8, scale: 0.99 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={prefersReducedMotion ? undefined : { opacity: 0, y: 4, scale: 0.995 }}
+            transition={transition}
+            onClick={(event) => event.stopPropagation()}
+            className="max-h-[calc(100dvh-2rem)] w-full max-w-xs space-y-4 overflow-y-auto overscroll-contain rounded-3xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] p-5 shadow-2xl outline-none"
+          >
         <div className="flex items-center gap-2">
           {addingDirectChat && (
             <button
@@ -150,7 +166,7 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
               type="submit"
               data-testid="direct-chat-invite-submit"
               disabled={savingDirectChat || !directChatInput.trim()}
-              className="nova-action-cta min-h-11 w-full rounded-xl bg-[var(--nova-accent-color)] px-4 py-2 text-sm font-semibold transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+              className="nova-action-cta min-h-11 w-full rounded-xl bg-[var(--nova-accent-color)] px-4 py-2 text-sm font-semibold transition motion-reduce:transition-none hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {savingDirectChat ? '…' : directChatSubmitLabel}
             </button>
@@ -161,7 +177,7 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
               <button
                 type="button"
                 onClick={() => { setAddingDirectChat(true); setDirectChatError(null); }}
-                className="flex min-h-11 w-full items-center gap-3 rounded-xl border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/10 p-3 text-left text-sm font-semibold text-[var(--nova-text-primary)] transition hover:bg-[var(--nova-accent-color)]/15"
+                className="flex min-h-11 w-full items-center gap-3 rounded-xl border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/10 p-3 text-left text-sm font-semibold text-[var(--nova-text-primary)] transition motion-reduce:transition-none hover:bg-[var(--nova-accent-color)]/15"
                 aria-label={directChatLabel}
                 data-testid="new-conversation-add-direct"
               >
@@ -180,7 +196,7 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
                   close();
                   onCreateGroup();
                 }}
-                className="flex min-h-11 w-full items-center gap-3 rounded-xl bg-[var(--nova-surface-high)] p-3 text-left text-sm font-semibold text-[var(--nova-text-primary)] transition hover:bg-[var(--nova-overlay-medium)]"
+                className="flex min-h-11 w-full items-center gap-3 rounded-xl bg-[var(--nova-surface-high)] p-3 text-left text-sm font-semibold text-[var(--nova-text-primary)] transition motion-reduce:transition-none hover:bg-[var(--nova-overlay-medium)]"
                 aria-label={newGroupLabel}
               >
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)]">
@@ -199,7 +215,7 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
                   // Closing here would unmount it before Android dispatches change.
                   document.getElementById('vcf-file-input')?.click();
                 }}
-                className="flex min-h-11 w-full items-center gap-3 rounded-xl bg-[var(--nova-surface-high)] p-3 text-left text-sm font-semibold text-[var(--nova-text-primary)] transition hover:bg-[var(--nova-overlay-medium)]"
+                className="flex min-h-11 w-full items-center gap-3 rounded-xl bg-[var(--nova-surface-high)] p-3 text-left text-sm font-semibold text-[var(--nova-text-primary)] transition motion-reduce:transition-none hover:bg-[var(--nova-overlay-medium)]"
                 aria-label={contactsImportLabel}
               >
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)]">
@@ -219,7 +235,7 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
                   close();
                   onOpenAnonymous();
                 }}
-                className="flex min-h-11 w-full items-center gap-3 rounded-xl border border-[var(--nova-accent-color)]/40 bg-[var(--nova-accent-color)]/10 p-3 text-left transition hover:bg-[var(--nova-accent-color)]/20"
+                className="flex min-h-11 w-full items-center gap-3 rounded-xl border border-[var(--nova-accent-color)]/40 bg-[var(--nova-accent-color)]/10 p-3 text-left transition motion-reduce:transition-none hover:bg-[var(--nova-accent-color)]/20"
                 aria-label={anonymousLabel}
               >
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)]">
@@ -251,14 +267,16 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
             <button
               type="button"
               onClick={close}
-              className="min-h-11 w-full rounded-xl bg-[var(--nova-overlay-weak)] py-2 text-sm font-semibold text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)]"
+              className="min-h-11 w-full rounded-xl bg-[var(--nova-overlay-weak)] py-2 text-sm font-semibold text-[var(--nova-text-secondary)] transition motion-reduce:transition-none hover:bg-[var(--nova-overlay-medium)]"
               aria-label={cancelLabel}
             >
               {cancelLabel}
             </button>
           </>
         )}
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

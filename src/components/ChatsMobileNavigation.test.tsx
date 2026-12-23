@@ -295,12 +295,12 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     expect(onOpenAnonymous).not.toHaveBeenCalled();
   });
 
-  it('closes the new conversation dialog on Escape', () => {
+  it('closes the new conversation dialog on Escape after its exit transition', async () => {
     renderChats({ onOpenAnonymous: vi.fn() });
     fireEvent.click(screen.getByRole('button', { name: 'chats.newChat' }));
     expect(screen.getByRole('dialog', { name: 'chat.newConversation' })).toBeTruthy();
     fireEvent.keyDown(document, { key: 'Escape' });
-    expect(screen.queryByRole('dialog', { name: 'chat.newConversation' })).toBeNull();
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'chat.newConversation' })).toBeNull());
   });
 
 });

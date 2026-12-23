@@ -132,6 +132,19 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const [mediaFilter, setMediaFilter] = useState<'all' | 'photos' | 'videos'>('all');
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const profileTabsRef = useRef<HTMLDivElement>(null);
+  const copiedFieldTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const mediaToastTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => {
+    if (copiedFieldTimeoutRef.current !== null) {
+      clearTimeout(copiedFieldTimeoutRef.current);
+      copiedFieldTimeoutRef.current = null;
+    }
+    if (mediaToastTimeoutRef.current !== null) {
+      clearTimeout(mediaToastTimeoutRef.current);
+      mediaToastTimeoutRef.current = null;
+    }
+  }, []);
 
   // Extract shared content from conversation history
   const extractSharedContent = useCallback(() => {
@@ -416,13 +429,25 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       void 0;
     }
     setCopiedField(field);
-    setTimeout(() => setCopiedField(null), 1800);
+    if (copiedFieldTimeoutRef.current !== null) {
+      clearTimeout(copiedFieldTimeoutRef.current);
+    }
+    copiedFieldTimeoutRef.current = setTimeout(() => {
+      copiedFieldTimeoutRef.current = null;
+      setCopiedField(null);
+    }, 1800);
     if (message) triggerToast(message);
   };
 
   const triggerToast = (msg: string) => {
     setMediaToast(msg);
-    setTimeout(() => setMediaToast(null), 2200);
+    if (mediaToastTimeoutRef.current !== null) {
+      clearTimeout(mediaToastTimeoutRef.current);
+    }
+    mediaToastTimeoutRef.current = setTimeout(() => {
+      mediaToastTimeoutRef.current = null;
+      setMediaToast(null);
+    }, 2200);
   };
 
   // Secondary device: paste the primary's link, derive a reply to hand back.
