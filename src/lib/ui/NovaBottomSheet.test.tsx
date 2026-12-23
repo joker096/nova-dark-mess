@@ -49,6 +49,25 @@ describe('NovaBottomSheet', () => {
     expect((screen.getByTestId('sheet-panel') as HTMLDivElement).style.transition).toBe('none');
   });
 
+  it('disables backdrop and close-control transitions for reduced-motion users', () => {
+    render(
+      <NovaBottomSheet
+        isOpen
+        onClose={vi.fn()}
+        title="Reduced motion sheet"
+        showCloseButton
+        closeLabel="Close sheet"
+      >
+        <p>Content</p>
+      </NovaBottomSheet>,
+    );
+
+    expect(screen.getByRole('dialog', { name: 'Reduced motion sheet' }).querySelector('.absolute.inset-0')?.getAttribute('class'))
+      .toContain('transition-none');
+    expect(screen.getByRole('button', { name: 'Close sheet' }).className)
+      .toContain('transition-none');
+  });
+
   it('retains a short snap-back transition when motion is allowed', () => {
     motionPreference.reduced = false;
     render(
