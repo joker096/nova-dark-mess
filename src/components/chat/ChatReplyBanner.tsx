@@ -1,4 +1,5 @@
 import React from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Reply, X } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import type { ChatMessage } from '../../types/messenger';
@@ -19,45 +20,66 @@ export const ChatReplyBanner: React.FC<ChatReplyBannerProps> = ({
   triggerPinnedToast,
 }) => {
   const { t } = useLanguage();
+  const prefersReducedMotion = useReducedMotion();
+  const previewText = replyingTo
+    ? replyingTo.text ||
+      (replyingTo.voiceNote
+        ? t('voiceMessage', { duration: replyingTo.voiceNote.duration })
+        : t('chat.photoAttachment'))
+    : '';
+  const transition = prefersReducedMotion
+    ? { duration: 0.01 }
+    : { type: 'spring' as const, stiffness: 420, damping: 34, mass: 0.6 };
 
   return (
-    <>
-      {/* Reply Preview Banner */}
+    <AnimatePresence initial={false}>
       {replyingTo && (
-        <div className="px-4 py-2 bg-[var(--nova-surface-raised)]/95 border-t border-b border-[var(--nova-accent-color,#881337)]/40 flex items-center justify-between text-xs z-20 backdrop-blur-xl shadow-lg animate-in slide-in-from-bottom-2 duration-150">
-          <div
+        <motion.div
+          key={replyingTo.id}
+          initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: prefersReducedMotion ? 0 : 4 }}
+          transition={transition}
+          className="px-4 py-2 bg-[var(--nova-surface-raised)]/95 border-t border-b border-[var(--nova-accent-color,#881337)]/40 flex items-center justify-between text-xs z-20 shadow-md"
+          data-testid="chat-reply-banner"
+        >
+          <button
+            type="button"
             onClick={() => handleJumpToMessage(replyingTo.id)}
-            className="flex items-center gap-2.5 truncate cursor-pointer group flex-1 mr-2"
+            className="flex min-w-0 flex-1 mr-2 items-center gap-2.5 rounded-md bg-transparent p-0 text-left cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-surface-raised)]"
             title={t('chat.replyingTo')}
+            aria-label={`${t('chat.jumpToMessage')}: ${previewText}`}
           >
-            <div className="w-6 h-6 rounded-full bg-[var(--nova-accent-color,#881337)]/20 flex items-center justify-center text-[var(--nova-accent-color,#881337)] shrink-0 border border-[var(--nova-accent-color,#881337)]/30">
+            <span className="w-6 h-6 rounded-full bg-[var(--nova-accent-color,#881337)]/20 flex items-center justify-center text-[var(--nova-accent-color,#881337)] shrink-0 border border-[var(--nova-accent-color,#881337)]/30">
               <Reply className="w-3.5 h-3.5" />
-            </div>
-            <div className="truncate flex-1">
-              <div className="flex items-center gap-1.5">
+            </span>
+            <span className="truncate flex-1">
+              <span className="flex items-center gap-1.5">
                 <span className="text-[var(--nova-accent-color,#881337)] font-bold text-[12px] group-hover:underline">
                   {t('chat.replyingTo')} {replyingTo.senderId === 'me' ? t('chat.yourself') : profile.name}
                 </span>
                 <span className="text-[11px] text-[var(--nova-text-muted)]">· {t('chat.jumpToMessage')}</span>
-              </div>
-              <p className="text-[var(--nova-text-muted)] truncate text-[12px] mt-0.5 font-normal">
-                {replyingTo.text || (replyingTo.voiceNote ? t('voiceMessage', { duration: replyingTo.voiceNote.duration }) : t('chat.photoAttachment'))}
-              </p>
-            </div>
-          </div>
+              </span>
+              <span className="block text-[var(--nova-text-muted)] truncate text-[12px] mt-0.5 font-normal">
+                {previewText}
+              </span>
+            </span>
+          </button>
           <button
+            type="button"
             onClick={() => {
               setReplyingTo(null);
               triggerPinnedToast(t('chat.replyCancelled'));
             }}
-            className="inline-flex min-h-11 items-center justify-center px-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition flex items-center gap-1 text-[12px] font-semibold cursor-pointer shrink-0 active:scale-95"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1 rounded-lg bg-[var(--nova-overlay-weak)] px-2 py-1 text-[12px] font-semibold text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)]"
             title={t('common.cancel')}
+            aria-label={t('common.cancel')}
           >
             <X className="w-3.5 h-3.5 text-[var(--nova-text-secondary)]" />
             <span>{t('common.cancel')}</span>
           </button>
-        </div>
+        </motion.div>
       )}
-    </>
+    </AnimatePresence>
   );
 };
