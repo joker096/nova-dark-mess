@@ -1,5 +1,5 @@
 import { forwardRef, type HTMLAttributes, useEffect, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { useReducedMotion } from 'motion/react';
 import { createPortal } from 'react-dom';
 import { X, Minus } from 'lucide-react';
 import { useFocusTrap } from './useFocusTrap';
@@ -107,11 +107,8 @@ export const NovaBottomSheet = forwardRef<HTMLDivElement, NovaBottomSheetProps>(
     if (!isOpen) return null;
 
     const sheetContent = (
-      <motion.div
-        initial={reduceMotion ? false : { opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: reduceMotion ? 0 : 0.16 }}
-        className="fixed inset-0 z-50 flex items-end"
+      <div
+        className={`fixed inset-0 z-50 flex items-end ${reduceMotion ? '' : 'animate-in fade-in duration-150'}`}
         onClick={onClose}
         role="dialog"
         aria-modal="true"
@@ -122,10 +119,7 @@ export const NovaBottomSheet = forwardRef<HTMLDivElement, NovaBottomSheetProps>(
           aria-hidden="true"
         />
 
-        <motion.div
-          initial={reduceMotion ? false : { opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: reduceMotion ? 0 : 0.2 }}
+        <div
           className="relative w-full"
           onClick={(event) => event.stopPropagation()}
         >
@@ -195,8 +189,8 @@ export const NovaBottomSheet = forwardRef<HTMLDivElement, NovaBottomSheetProps>(
             {children}
           </div>
           </div>
-        </motion.div>
-      </motion.div>
+        </div>
+      </div>
     );
 
     return createPortal(sheetContent, document.body);
