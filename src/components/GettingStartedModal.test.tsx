@@ -1,15 +1,25 @@
 /// <reference types="vitest/globals" />
 
 import React from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { GettingStartedModal } from './GettingStartedModal';
+
+const motionPreference = vi.hoisted(() => ({ reduced: true }));
+
+vi.mock('motion/react', () => ({
+  useReducedMotion: () => motionPreference.reduced,
+}));
 
 vi.mock('../context/LanguageContext', () => ({
   useLanguage: () => ({ t: (key: string) => key }),
 }));
 
 describe('GettingStartedModal', () => {
+  beforeEach(() => {
+    motionPreference.reduced = true;
+  });
+
   it('walks through the four steps and can be closed', () => {
     const onClose = vi.fn();
     render(<GettingStartedModal isOpen onClose={onClose} onAddContact={vi.fn()} />);
@@ -44,5 +54,48 @@ describe('GettingStartedModal', () => {
     fireEvent.click(screen.getByRole('button', { name: /gettingStarted.next/ }));
     fireEvent.click(screen.getByRole('button', { name: 'gettingStarted.addFirstContact' }));
     expect(onAddContact).toHaveBeenCalledOnce();
+  });
+
+  it('disables entrance animation and heavy backdrop blur when reduced motion is preferred', () => {
+    render(<GettingStartedModal isOpen onClose={vi.fn()} onAddContact={vi.fn()} />);
+
+    const backdrop = screen.getByTestId('getting-started-backdrop');
+    const dialog = screen.getByTestId('getting-started-dialog');
+
+    expect(backdrop.className).toContain('backdrop-blur-sm');
+    expect(backdrop.className).not.toContain('animate-in');
+    expect(dialog.className).not.toContain('animate-in');
+  });
+
+  it('uses a compact entrance when motion is allowed', () => {
+    motionPreference.reduced = false;
+    render(<GettingStartedModal isOpen onClose={vi.fn()} onAddContact={vi.fn()} />);
+
+    const backdrop = screen.getByTestId('getting-started-backdrop');
+    const dialog = screen.getByTestId('getting-started-dialog');
+
+    expect(backdrop.className).toContain('backdrop-blur-md');
+    expect(backdrop.className).toContain('animate-in fade-in');
+    expect(dialog.className).toContain('animate-in slide-in-from-bottom-3');
+    expect(dialog.className).toContain('sm:zoom-in-95');
+  });
+
+  it('keeps clicks inside the guide contained and dismisses from the backdrop', () => {
+    const onClose = vi.fn();
+    render(<GettingStartedModal isOpen onClose={onClose} onAddContact={vi.fn()} />);
+
+    fireEvent.click(screen.getByTestId('getting-started-dialog'));
+    expect(onClose).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByTestId('getting-started-backdrop'));
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('moves back to the previous guide step', () => {
+    render(<GettingStartedModal isOpen onClose={vi.fn()} onAddContact={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: /gettingStarted.next/ }));
+    expect(screen.getByRole('heading', { name: 'gettingStarted.step2Title' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'gettingStarted.back' }));
+    expect(screen.getByRole('heading', { name: 'gettingStarted.step1Title' })).toBeInTheDocument();
   });
 });
