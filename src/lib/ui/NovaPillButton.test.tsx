@@ -15,7 +15,6 @@ describe('NovaPillButton', () => {
 
     expect(button).toBeDisabled();
     expect(button).toHaveAttribute('aria-busy', 'true');
-    expect(button.className).toContain('motion-reduce:active:scale-100');
     expect(spinner?.className.baseVal ?? spinner?.getAttribute('class')).toContain('motion-reduce:animate-none');
 
     fireEvent.click(button);
@@ -27,6 +26,7 @@ describe('NovaPillButton', () => {
     const { rerender } = render(<NovaPillButton onClick={onClick}>Join</NovaPillButton>);
     const normal = screen.getByRole('button', { name: 'Join' });
     expect(normal.className).toContain('motion-reduce:transition-none');
+    expect(normal.className).toContain('motion-reduce:active:scale-100');
     fireEvent.click(normal);
     expect(onClick).toHaveBeenCalledOnce();
 
