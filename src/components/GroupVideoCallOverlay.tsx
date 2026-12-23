@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { useReducedMotion } from 'motion/react';
 import {
   Video,
   VideoOff,
@@ -61,6 +62,7 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
 }) => {
   const { account } = useAccount();
   const { t } = useLanguage();
+  const reduceMotion = useReducedMotion();
   const isVoiceCall = mode === 'voice';
 
   // Call state
@@ -178,6 +180,13 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
     return `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
   };
 
+  // Defined before the minimized PiP early return so its hang-up control can call it.
+  const handleHangUp = () => {
+    const formatted = formatTime(callDuration);
+    onEndCall(formatted);
+    callManager?.end();
+  };
+
   const getFilterStyle = (filter: VideoFilter) => {
     switch (filter) {
       case 'studio': return 'contrast-[1.1] saturate-[1.2] brightness-[1.05] shadow-[inset_0_0_80px_rgba(255,200,150,0.15)]';
@@ -233,7 +242,8 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
     return (
       <div
         onClick={onMaximize}
-        className="fixed bottom-20 right-4 z-50 w-36 h-52 bg-[#12131c] rounded-2xl border-2 border-[var(--nova-accent-color)] shadow-2xl shadow-black/80 overflow-hidden cursor-pointer group animate-in slide-in-from-bottom-5 duration-300 select-none"
+        data-testid="group-video-call-pip"
+        className={`fixed bottom-20 right-4 z-50 w-36 h-52 bg-[#12131c] rounded-2xl border-2 border-[var(--nova-accent-color)] shadow-2xl shadow-black/80 overflow-hidden cursor-pointer group select-none ${reduceMotion ? '' : 'animate-in slide-in-from-bottom-5 duration-300'}`}
       >
         <div className="absolute inset-0">
           {mp?.screenStream ? (
@@ -249,11 +259,11 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
         </div>
 
         <div className="relative z-10 p-2 flex items-center justify-between">
-          <span className="text-[9.5px] font-mono text-[var(--fixed-white-90)] bg-black/60 backdrop-blur-md px-1.5 py-0.5 rounded-md flex items-center gap-1 font-semibold">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+          <span data-testid="call-pip-status" className={`text-[9.5px] font-mono text-[var(--fixed-white-90)] bg-black/60 ${reduceMotion ? 'backdrop-blur-sm' : 'backdrop-blur-md'} px-1.5 py-0.5 rounded-md flex items-center gap-1 font-semibold`}>
+            <span className={`w-1.5 h-1.5 rounded-full bg-emerald-400 ${reduceMotion ? '' : 'animate-pulse'}`} />
             {formatTime(callDuration)}
           </span>
-          <button onClick={(e) => { e.stopPropagation(); onMaximize?.(); }} className="w-5 h-5 rounded-full bg-black/60 hover:bg-[var(--fixed-white-20)] text-[var(--fixed-white-100)] flex items-center justify-center transition" title="Expand">
+          <button data-testid="group-video-call-pip-expand" onClick={(e) => { e.stopPropagation(); onMaximize?.(); }} className={`w-5 h-5 rounded-full bg-black/60 hover:bg-[var(--fixed-white-20)] text-[var(--fixed-white-100)] flex items-center justify-center ${reduceMotion ? '' : 'transition'}`} title="Expand">
             <Maximize2 className="w-2.5 h-2.5" />
           </button>
         </div>
@@ -263,7 +273,7 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
             <p className="text-[10px] font-bold text-[var(--fixed-white-100)] truncate">{mp?.name || 'Call'}</p>
             <p className="text-[8px] text-[var(--fixed-white-60)]">{isVoiceCall ? 'HD Audio' : 'HD Video'}</p>
           </div>
-          <button onClick={(e) => { e.stopPropagation(); handleHangUp(); }} className="w-6 h-6 rounded-full bg-red-500 hover:bg-red-600 text-[var(--fixed-white-100)] flex items-center justify-center shadow-md active:scale-90 transition shrink-0" title="End call">
+          <button data-testid="group-video-call-pip-hangup" onClick={(e) => { e.stopPropagation(); handleHangUp(); }} className={`w-6 h-6 rounded-full bg-red-500 hover:bg-red-600 text-[var(--fixed-white-100)] flex items-center justify-center shadow-md shrink-0 ${reduceMotion ? '' : 'active:scale-90 transition'}`} title="End call">
             <PhoneOff className="w-3 h-3" />
           </button>
         </div>
@@ -313,12 +323,6 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
   const handleStopScreenShare = async () => {
     await callManager?.stopScreenShare();
     resetControlsTimeout();
-  };
-
-  const handleHangUp = () => {
-    const formatted = formatTime(callDuration);
-    onEndCall(formatted);
-    callManager?.end();
   };
 
   const handleParticipantClick = (fp: string) => {

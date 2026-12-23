@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useReducedMotion } from 'motion/react';
 import {
   Video,
   VideoOff,
@@ -72,6 +73,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
 }) => {
   const { account } = useAccount();
   const { t } = useLanguage();
+  const reduceMotion = useReducedMotion();
   const name = contactName || 'Contact';
   const avatar = contactAvatar || '';
   const isVoiceCall = mode === 'voice';
@@ -239,7 +241,8 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
     return (
       <div
         onClick={onMaximize}
-        className="fixed bottom-20 right-4 z-50 w-36 h-52 bg-[#12131c] rounded-2xl border-2 border-[var(--nova-accent-color)] shadow-2xl shadow-black/80 overflow-hidden cursor-pointer group animate-in slide-in-from-bottom-5 duration-300 select-none"
+        data-testid="video-call-pip"
+        className={`fixed bottom-20 right-4 z-50 w-36 h-52 bg-[#12131c] rounded-2xl border-2 border-[var(--nova-accent-color)] shadow-2xl shadow-black/80 overflow-hidden cursor-pointer group select-none ${reduceMotion ? '' : 'animate-in slide-in-from-bottom-5 duration-300'}`}
       >
         {/* Remote Video Thumbnail */}
         <div className="absolute inset-0">
@@ -248,18 +251,14 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
               ref={remoteVideoRef}
               autoPlay
               playsInline
-              className={`w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ${getFilterStyle(
-                activeFilter
-              )}`}
+              className={`w-full h-full object-cover ${reduceMotion ? '' : 'group-hover:scale-105 transition-transform duration-500'} ${getFilterStyle(activeFilter)}`}
             />
           ) : (
             <LazyMedia
               src={avatar}
               alt={name}
               eager
-              className={`w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ${getFilterStyle(
-                activeFilter
-              )}`}
+              className={`w-full h-full object-cover ${reduceMotion ? '' : 'group-hover:scale-105 transition-transform duration-500'} ${getFilterStyle(activeFilter)}`}
             />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/40" />
@@ -267,8 +266,8 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
 
         {/* Top Info */}
         <div className="relative z-10 p-2 flex items-center justify-between">
-          <span className="text-[9.5px] font-mono text-[var(--nova-text-primary)]/90 bg-[var(--nova-canvas)]/60 backdrop-blur-md px-1.5 py-0.5 rounded-md flex items-center gap-1 font-semibold">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+          <span data-testid="call-pip-status" className={`text-[9.5px] font-mono text-[var(--nova-text-primary)]/90 bg-[var(--nova-canvas)]/60 ${reduceMotion ? 'backdrop-blur-sm' : 'backdrop-blur-md'} px-1.5 py-0.5 rounded-md flex items-center gap-1 font-semibold`}>
+            <span className={`w-1.5 h-1.5 rounded-full bg-emerald-400 ${reduceMotion ? '' : 'animate-pulse'}`} />
             {formatTime(callDuration)}
           </span>
 
@@ -277,7 +276,8 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
               e.stopPropagation();
               if (onMaximize) onMaximize();
             }}
-            className="w-5 h-5 rounded-full bg-[var(--nova-canvas)]/60 hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] flex items-center justify-center transition"
+            data-testid="video-call-pip-expand"
+            className={`w-5 h-5 rounded-full bg-[var(--nova-canvas)]/60 hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] flex items-center justify-center ${reduceMotion ? '' : 'transition'}`}
             title="Expand to full screen"
           >
             <Maximize2 className="w-2.5 h-2.5" />
@@ -300,7 +300,8 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
               e.stopPropagation();
               handleHangUp();
             }}
-            className="w-6 h-6 rounded-full bg-red-500 hover:bg-red-600 text-[var(--nova-text-primary)] flex items-center justify-center shadow-md active:scale-90 transition shrink-0"
+            data-testid="video-call-pip-hangup"
+            className={`w-6 h-6 rounded-full bg-red-500 hover:bg-red-600 text-[var(--nova-text-primary)] flex items-center justify-center shadow-md shrink-0 ${reduceMotion ? '' : 'active:scale-90 transition'}`}
             title="End call"
           >
             <PhoneOff className="w-3 h-3" />
