@@ -28,7 +28,7 @@ export const ChatReplyBanner: React.FC<ChatReplyBannerProps> = ({
         : t('chat.photoAttachment'))
     : '';
   const transition = prefersReducedMotion
-    ? { duration: 0.01 }
+    ? { duration: 0 }
     : { type: 'spring' as const, stiffness: 420, damping: 34, mass: 0.6 };
 
   return (
@@ -36,9 +36,9 @@ export const ChatReplyBanner: React.FC<ChatReplyBannerProps> = ({
       {replyingTo && (
         <motion.div
           key={replyingTo.id}
-          initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 8 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: prefersReducedMotion ? 0 : 4 }}
+          exit={prefersReducedMotion ? undefined : { opacity: 0, y: 4 }}
           transition={transition}
           className="px-4 py-2 bg-[var(--nova-surface-raised)]/95 border-t border-b border-[var(--nova-accent-color,#881337)]/40 flex items-center justify-between text-xs z-20 shadow-md"
           data-testid="chat-reply-banner"
@@ -71,7 +71,7 @@ export const ChatReplyBanner: React.FC<ChatReplyBannerProps> = ({
               setReplyingTo(null);
               triggerPinnedToast(t('chat.replyCancelled'));
             }}
-            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1 rounded-lg bg-[var(--nova-overlay-weak)] px-2 py-1 text-[12px] font-semibold text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)]"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1 rounded-lg bg-[var(--nova-overlay-weak)] px-2 py-1 text-[12px] font-semibold text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)]"
             title={t('common.cancel')}
             aria-label={t('common.cancel')}
           >
