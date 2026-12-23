@@ -2,9 +2,15 @@
 /// <reference types="@testing-library/jest-dom" />
 
 import React from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { ChatMessage } from '../../types/messenger';
+const motionPreference = vi.hoisted(() => ({ reduced: true }));
+vi.mock('motion/react', async () => {
+  const actual = await vi.importActual<typeof import('motion/react')>('motion/react');
+  return { ...actual, useReducedMotion: () => motionPreference.reduced };
+});
+
 import { ChatThreadDialog } from './ChatThreadDialog';
 
 vi.mock('../../context/LanguageContext', () => ({
@@ -24,6 +30,7 @@ const messages: ChatMessage[] = [
 ];
 
 describe('ChatThreadDialog', () => {
+  beforeEach(() => { motionPreference.reduced = true; });
   it('renders the root message and its replies in the accessible dialog', () => {
     render(<ChatThreadDialog activeThreadRootId="root" messages={messages} onClose={vi.fn()} />);
 
@@ -51,6 +58,15 @@ describe('ChatThreadDialog', () => {
   it('renders the empty-thread state when the root is missing', () => {
     render(<ChatThreadDialog activeThreadRootId="missing" messages={messages} onClose={vi.fn()} />);
     expect(screen.getByText('chat.noThreadMessages')).toBeInTheDocument();
+  });
+
+  it('keeps the thread dialog and close control static for reduced motion', () => {
+    render(<ChatThreadDialog activeThreadRootId="root" messages={messages} onClose={vi.fn()} />);
+
+    expect(screen.getByTestId('chat-thread-backdrop'))
+      .toHaveAttribute('data-reduced-motion', 'true');
+    expect(screen.getByRole('button', { name: 'common.close' }).className)
+      .toContain('motion-reduce:transition-none');
   });
 
   it('renders nothing when no thread is active', () => {
