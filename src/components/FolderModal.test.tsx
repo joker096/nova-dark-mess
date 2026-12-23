@@ -76,6 +76,28 @@ describe('FolderModal - open/close', () => {
     expect(closeButton.className).toContain('min-h-11');
   });
 
+  it('keeps backdrop dismissal separate from clicks inside the folder dialog', () => {
+    const onClose = vi.fn();
+    render(
+      <FolderModal
+        isOpen
+        folders={FOLDERS}
+        chats={CHATS}
+        editingFolder={null}
+        onSave={vi.fn()}
+        onDelete={vi.fn()}
+        onClose={onClose}
+      />,
+    );
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    fireEvent.click(dialog);
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId('folder-modal-backdrop'));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it('calls onClose when X close button clicked', () => {
     const onClose = vi.fn();
     render(<FolderModal isOpen folders={[]} chats={[]} editingFolder={null} onSave={vi.fn()} onDelete={vi.fn()} onClose={onClose} />);

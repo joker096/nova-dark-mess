@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import {
@@ -80,6 +81,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
   onClose,
 }) => {
   const { t } = useLanguage();
+  const reduceMotion = useReducedMotion();
   const dialogRef = useFocusTrap<HTMLDivElement>(isOpen, onClose);
   const [activeTab, setActiveTab] = useState<'create' | 'manage' | 'notifications'>(
     editingFolder ? 'create' : 'create'
@@ -438,18 +440,29 @@ export const FolderModal: React.FC<FolderModalProps> = ({
   })();
 
   return (
-    <div
+    <motion.div
+      initial={{ opacity: reduceMotion ? 1 : 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: reduceMotion ? 0 : 0.16 }}
       onClick={onClose}
-      className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 animate-in fade-in duration-200"
+      data-testid="folder-modal-backdrop"
+      className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3"
     >
-      <div
+      <motion.div
+        initial={{
+          opacity: reduceMotion ? 1 : 0,
+          y: reduceMotion ? 0 : 12,
+          scale: reduceMotion ? 1 : 0.99,
+        }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: reduceMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
         ref={dialogRef}
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="folder-modal-title"
         data-testid="folder-modal-dialog"
-        className="bg-[var(--nova-surface)] border border-[var(--nova-border)] rounded-3xl w-full max-w-lg p-4 text-[var(--nova-text-primary)] shadow-2xl space-y-4 max-h-[85vh] flex flex-col animate-in zoom-in-95 duration-200"
+        className="bg-[var(--nova-surface)] border border-[var(--nova-border)] rounded-3xl w-full max-w-lg p-4 text-[var(--nova-text-primary)] shadow-2xl space-y-4 max-h-[85vh] flex flex-col"
       >
         {/* Modal Header */}
         <div className="flex items-center justify-between border-b border-[var(--nova-border)] pb-3 shrink-0">
@@ -512,7 +525,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
           </div>
         )}
         {tabContent}
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };
