@@ -29,7 +29,7 @@ describe('LegalModal', () => {
     render(<LegalModal docId="terms" onClose={vi.fn()} />);
 
     expect(screen.getByRole('dialog', { name: 'Terms of Service' })).toBeInTheDocument();
-    expect(screen.getByText('legal.lastUpdated')).toBeInTheDocument();
+    expect(screen.getByText(/November 16, 2026/)).toBeInTheDocument();
     expect(screen.getByText(/Mess&Anger is a free, end-to-end encrypted peer-to-peer messenger/)).toBeInTheDocument();
   });
 
@@ -72,7 +72,7 @@ describe('LegalModal', () => {
     const onClose = vi.fn();
     render(<LegalModal docId="terms" onClose={onClose} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'common.close' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'common.close' })[0]);
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });
