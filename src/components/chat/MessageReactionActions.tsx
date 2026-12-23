@@ -80,8 +80,8 @@ export function MessageReactionActions({
               className={`shrink-0 text-xl p-1 rounded-full hover:scale-135 active:scale-95 transition-transform cursor-pointer relative group ${
                 selected ? 'bg-[var(--nova-overlay-strong)] scale-120' : 'hover:bg-[var(--nova-overlay-medium)]'
               }`}
-              title={`React with ${emoji}`}
-              aria-label={`React with ${emoji}`}
+              title={`${translate('chat.messageActions.react')}: ${emoji}`}
+              aria-label={`${translate('chat.messageActions.react')}: ${emoji}`}
             >
               <span className="select-none">{emoji}</span>
               {selected && (
@@ -106,7 +106,7 @@ export function MessageReactionActions({
             aria-label={translate('common.reply')}
           >
             <Reply className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Reply</span>
+            <span className="hidden sm:inline">{translate('chat.messageActions.reply')}</span>
           </button>
           <button
             type="button"
@@ -120,8 +120,8 @@ export function MessageReactionActions({
                 ? 'text-[var(--nova-accent-color,#881337)] bg-[var(--nova-accent-color,#881337)]/20 hover:bg-[var(--nova-accent-color,#881337)]/30'
                 : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)]'
             }`}
-            title={message.isPinned ? 'Unpin message' : 'Pin message'}
-            aria-label={message.isPinned ? 'Unpin message' : 'Pin message'}
+            title={translate(message.isPinned ? 'chat.messageActions.unpin' : 'chat.messageActions.pin')}
+            aria-label={translate(message.isPinned ? 'chat.messageActions.unpin' : 'chat.messageActions.pin')}
           >
             <Pin className={`w-3.5 h-3.5 ${message.isPinned ? 'fill-current' : ''}`} />
           </button>
@@ -172,8 +172,8 @@ export function MessageReactionActions({
               onForward(message.id);
             }}
             className="p-1.5 rounded-full text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
-            title="Forward message"
-            aria-label="Forward message"
+            title={translate('chat.messageActions.forward')}
+            aria-label={translate('chat.messageActions.forward')}
           >
             <Forward className="w-3.5 h-3.5" />
           </button>
