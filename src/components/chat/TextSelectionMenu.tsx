@@ -18,16 +18,17 @@ export function TextSelectionMenu({
 }: TextSelectionMenuProps) {
   const { t } = useLanguage();
   const prefersReducedMotion = useReducedMotion();
-  const transition = prefersReducedMotion ? { duration: 0.01 } : { duration: 0.14, ease: 'easeOut' as const };
+  const transition = prefersReducedMotion ? { duration: 0 } : { duration: 0.14, ease: 'easeOut' as const };
 
   return (
     <motion.div
       key="text-selection-overlay"
-      initial={{ opacity: 0 }}
+      initial={prefersReducedMotion ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
+      exit={prefersReducedMotion ? undefined : { opacity: 0 }}
       transition={transition}
       data-testid="text-selection-overlay"
+      data-reduced-motion={prefersReducedMotion ? "true" : "false"}
       className="fixed inset-0 z-[80]"
       onClick={onClose}
     >
@@ -35,9 +36,9 @@ export function TextSelectionMenu({
         role="group"
         aria-label={t('chat.chatActions')}
         data-testid="text-selection-menu"
-        initial={{ opacity: 0, scale: prefersReducedMotion ? 1 : 0.97, y: prefersReducedMotion ? 0 : 3 }}
+        initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.97, y: 3 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: prefersReducedMotion ? 1 : 0.985, y: prefersReducedMotion ? 0 : 2 }}
+        exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.985, y: 2 }}
         transition={transition}
         onClick={(event) => event.stopPropagation()}
         className="fixed z-[85] bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-xl p-2 shadow-[var(--shadow-2)] backdrop-blur-sm"
