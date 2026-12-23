@@ -703,7 +703,7 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
           onClick={() => setExpandedParticipant(null)}
         >
           {mainParticipant && renderParticipantVideo(mainParticipant, true, 'main')}
-          <button onClick={(e) => { e.stopPropagation(); setExpandedParticipant(null); }} aria-label="Close expanded participant" className="absolute top-4 right-4 w-12 h-12 rounded-full bg-[var(--nova-canvas)]/60 hover:bg-[var(--nova-canvas)]/80 text-[var(--nova-text-primary)] flex items-center justify-center transition">
+          <button onClick={(e) => { e.stopPropagation(); setExpandedParticipant(null); }} aria-label="Close expanded participant" className={`absolute top-4 right-4 w-12 h-12 rounded-full bg-[var(--nova-canvas)]/60 hover:bg-[var(--nova-canvas)]/80 text-[var(--nova-text-primary)] flex items-center justify-center ${reduceMotion ? '' : 'transition'}`}>
             <Maximize2 className="w-5 h-5" />
           </button>
         </div>
