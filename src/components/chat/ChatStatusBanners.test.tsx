@@ -104,13 +104,19 @@ describe('ChatStatusBanners reduced motion', () => {
     expect(props.handleOpenForwardModal).toHaveBeenCalledOnce();
 
     const cancelButtons = screen.getAllByRole('button', { name: 'common.cancel' });
+    fireEvent.click(cancelButtons[0]);
+    expect(props.handleCancelForward).toHaveBeenCalledOnce();
+
     fireEvent.click(cancelButtons[cancelButtons.length - 1]);
     expect(props.setReplyingTo).toHaveBeenCalledWith(null);
     expect(props.triggerPinnedToast).toHaveBeenCalledWith('chat.replyCancelled');
 
     fireEvent.click(screen.getByRole('button', { name: 'chat.sendNow' }));
-    expect(props.setScheduledMessages).toHaveBeenCalledOnce();
     expect(props.setMessages).toHaveBeenCalledOnce();
     expect(props.triggerPinnedToast).toHaveBeenCalledWith('chat.scheduledMessageSentNow');
+
+    fireEvent.click(screen.getByRole('button', { name: 'chat.scheduledMessagesCancelled' }));
+    expect(props.setScheduledMessages).toHaveBeenCalledTimes(2);
+    expect(props.triggerPinnedToast).toHaveBeenCalledWith('chat.scheduledMessagesCancelled');
   });
 });
