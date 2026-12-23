@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useReducedMotion } from 'motion/react';
 import { Sparkles } from 'lucide-react';
 import { NovaModal } from '../lib/ui/NovaModal';
 import { useLanguage } from '../context/LanguageContext';
@@ -25,6 +26,7 @@ export const StoryComposerModal: React.FC<StoryComposerModalProps> = ({
   onPublish,
 }) => {
   const { t } = useLanguage();
+  const reduceMotion = useReducedMotion();
   const [image, setImage] = useState<string | null>(null);
   const [caption, setCaption] = useState('');
   const [schedule, setSchedule] = useState<ScheduleSelection>({
@@ -104,7 +106,7 @@ export const StoryComposerModal: React.FC<StoryComposerModalProps> = ({
             onChange={(event) => setCaption(event.target.value)}
             placeholder={t('stories.captionPlaceholder')}
             rows={2}
-            className="w-full resize-none rounded-xl border border-[var(--nova-border-color)] bg-[var(--nova-surface-high)] px-3 py-2 text-xs text-[var(--nova-text-primary)] placeholder-[var(--nova-text-secondary)]/30 transition focus:border-[var(--nova-accent-color)]/60 focus:outline-none"
+            className={`w-full resize-none rounded-xl border border-[var(--nova-border-color)] bg-[var(--nova-surface-high)] px-3 py-2 text-xs text-[var(--nova-text-primary)] placeholder-[var(--nova-text-secondary)]/30 focus:border-[var(--nova-accent-color)]/60 focus:outline-none ${reduceMotion ? '' : 'transition'}`}
           />
         </div>
 
@@ -121,7 +123,7 @@ export const StoryComposerModal: React.FC<StoryComposerModalProps> = ({
             type="button"
             onClick={handleSubmit}
             disabled={!canSubmit}
-            className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[var(--nova-accent-color)] py-2.5 text-xs font-semibold text-[var(--fixed-white-100)] shadow-lg shadow-[var(--nova-accent-color)]/25 transition hover:brightness-110 active:scale-95 disabled:pointer-events-none disabled:opacity-40"
+            className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[var(--nova-accent-color)] py-2.5 text-xs font-semibold text-[var(--fixed-white-100)] shadow-lg shadow-[var(--nova-accent-color)]/25 hover:brightness-110 disabled:pointer-events-none disabled:opacity-40 ${reduceMotion ? '' : 'transition active:scale-95'}`}
           >
             <Sparkles className="h-3.5 w-3.5" />
             {schedule.mode === 'scheduled'
@@ -131,7 +133,7 @@ export const StoryComposerModal: React.FC<StoryComposerModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl bg-[var(--nova-overlay-weak)] px-4 py-2.5 text-xs font-semibold text-[var(--nova-text-primary)]/70 transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
+            className={`rounded-xl bg-[var(--nova-overlay-weak)] px-4 py-2.5 text-xs font-semibold text-[var(--nova-text-primary)]/70 hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] ${reduceMotion ? '' : 'transition'}`}
           >
             {t('common.cancel')}
           </button>
