@@ -150,6 +150,63 @@ describe('ScheduleMessageModal visual snapshot', () => {
     expect(document.querySelector('input[type="time"]')).toBeTruthy();
   });
 
+  it('defaults custom date and time to the next local hour across midnight', () => {
+    const now = new Date(2026, 6, 15, 23, 30, 0, 0);
+    const expected = new Date(now);
+    expected.setHours(now.getHours() + 1, 0, 0, 0);
+    vi.useFakeTimers();
+    vi.setSystemTime(now);
+
+    try {
+      render(
+        <ScheduleMessageModal
+          isOpen
+          messageText="hi"
+          onSchedule={vi.fn()}
+          onClose={vi.fn()}
+        />,
+      );
+      fireEvent.click(screen.getByRole('button', { name: /chat.customDateTime/ }));
+
+      const dateInput = screen.getByLabelText('chat.date') as HTMLInputElement;
+      const timeInput = screen.getByLabelText('chat.time') as HTMLInputElement;
+      const expectedDate = `${expected.getFullYear()}-${String(expected.getMonth() + 1).padStart(2, '0')}-${String(expected.getDate()).padStart(2, '0')}`;
+
+      expect(dateInput.value).toBe(expectedDate);
+      expect(timeInput.value).toBe('00:00');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('labels the 21:00 preset as tomorrow when selected after 21:00', () => {
+    const now = new Date(2026, 6, 15, 22, 15, 0, 0);
+    const onSchedule = vi.fn();
+    vi.useFakeTimers();
+    vi.setSystemTime(now);
+
+    try {
+      render(
+        <ScheduleMessageModal
+          isOpen
+          messageText="hi"
+          onSchedule={onSchedule}
+          onClose={vi.fn()}
+        />,
+      );
+
+      fireEvent.click(screen.getByRole('button', { name: 'chat.tonightAt21' }));
+      fireEvent.click(screen.getByRole('button', { name: 'chat.scheduleMessage' }));
+
+      const [scheduledDate, formattedLabel] = onSchedule.mock.calls[0];
+      expect(scheduledDate.getDate()).toBe(16);
+      expect(scheduledDate.getHours()).toBe(21);
+      expect(formattedLabel).toBe('chat.scheduledTomorrowAt');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('schedules the selected preset with a localized delivery label', () => {
     const onSchedule = vi.fn();
     const onClose = vi.fn();
