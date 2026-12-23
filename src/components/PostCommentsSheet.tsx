@@ -58,9 +58,9 @@ export const PostCommentsSheet: React.FC<PostCommentsSheetProps> = ({
 
   return (
     <motion.div
-      initial={{ opacity: 0 }}
+      initial={reduceMotion ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: reduceMotion ? 0.1 : 0.16 }}
+      transition={{ duration: reduceMotion ? 0 : 0.16 }}
       className="fixed inset-0 z-[70] flex items-end justify-center bg-black/70 backdrop-blur-sm md:items-stretch md:justify-end"
       onClick={onClose}
       data-testid="post-comments-backdrop"
@@ -71,9 +71,9 @@ export const PostCommentsSheet: React.FC<PostCommentsSheetProps> = ({
         aria-modal="true"
         aria-labelledby="post-comments-title"
         data-testid="post-comments-sheet"
-        initial={{ opacity: 0, y: reduceMotion ? 0 : 16 }}
+        initial={reduceMotion ? false : { opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: reduceMotion ? 0.1 : 0.2, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: reduceMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
         onClick={(event) => event.stopPropagation()}
         onKeyDown={(event) => {
           if (event.key === 'Escape') {
@@ -92,7 +92,7 @@ export const PostCommentsSheet: React.FC<PostCommentsSheetProps> = ({
             ref={closeRef}
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-surface-high)] hover:text-[var(--nova-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--nova-text-muted)] transition motion-reduce:transition-none hover:bg-[var(--nova-surface-high)] hover:text-[var(--nova-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
             aria-label={t('common.close')}
             title={t('common.close')}
           >
@@ -154,7 +154,7 @@ export const PostCommentsSheet: React.FC<PostCommentsSheetProps> = ({
             type="button"
             onClick={submit}
             disabled={!draft.trim()}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] transition hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] transition motion-reduce:transition-none hover:brightness-110 active:scale-95 motion-reduce:active:scale-100 disabled:cursor-not-allowed disabled:opacity-40"
             aria-label={t('channel.sendComment')}
             title={t('channel.sendComment')}
           >
