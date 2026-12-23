@@ -115,7 +115,7 @@ export const NovaBottomSheet = forwardRef<HTMLDivElement, NovaBottomSheetProps>(
         aria-labelledby={title ? 'sheet-title' : undefined}
       >
         <div
-          className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
+          className={`absolute inset-0 bg-black/60 backdrop-blur-sm ${reduceMotion ? "transition-none" : "transition-opacity"}`}
           aria-hidden="true"
         />
 
@@ -176,7 +176,7 @@ export const NovaBottomSheet = forwardRef<HTMLDivElement, NovaBottomSheetProps>(
                 <button
                   type="button"
                   onClick={onClose}
-                  className="w-10 h-10 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-field)] transition-colors"
+                  className={`w-10 h-10 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-field)] ${reduceMotion ? "transition-none" : "transition-colors"}`}
                   aria-label={closeLabel}
                 >
                   <X className="w-5 h-5" />
