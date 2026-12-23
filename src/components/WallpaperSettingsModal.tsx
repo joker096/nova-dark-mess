@@ -44,7 +44,7 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
   const { t } = useLanguage();
   const prefersReducedMotion = useReducedMotion();
   const transition = prefersReducedMotion
-    ? { duration: 0.01 }
+    ? { duration: 0 }
     : { type: 'spring' as const, stiffness: 420, damping: 36, mass: 0.6 };
   const [selectedCategory, setSelectedCategory] = useState<WallpaperCategory>('all');
   const [localIntensity, setLocalIntensity] = useState<number>(intensity);
@@ -74,9 +74,9 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
       {isOpen && (
         <motion.div
           key="wallpaper-settings-overlay"
-          initial={{ opacity: 0 }}
+          initial={prefersReducedMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
+          exit={prefersReducedMotion ? undefined : { opacity: 0 }}
           transition={transition}
           data-testid="wallpaper-settings-overlay"
           onClick={onClose}
@@ -85,9 +85,9 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
           <motion.div
             ref={dialogRef}
             data-testid="wallpaper-settings-modal"
-            initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 10, scale: prefersReducedMotion ? 1 : 0.99 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 10, scale: 0.99 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: prefersReducedMotion ? 0 : 5, scale: prefersReducedMotion ? 1 : 0.995 }}
+            exit={prefersReducedMotion ? undefined : { opacity: 0, y: 5, scale: 0.995 }}
             transition={transition}
             onClick={(e) => e.stopPropagation()}
             role="dialog"
@@ -117,7 +117,7 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
               type="button"
               onClick={onCycle}
               aria-label={t('wallpaper.cycle')}
-              className="px-2.5 py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--nova-on-accent)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] transition flex items-center gap-1.5 text-[11px] font-medium cursor-pointer active:scale-95"
+              className={`px-2.5 py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--nova-on-accent)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] flex items-center gap-1.5 text-[11px] font-medium cursor-pointer ${prefersReducedMotion ? '' : 'transition active:scale-95'}`}
               title={t('wallpaper.cycleHint')}
             >
               <RotateCw className="w-3 h-3" />
@@ -128,7 +128,7 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
               type="button"
               onClick={onClose}
               data-testid="wallpaper-modal-close"
-              className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+              className={`w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] cursor-pointer ${prefersReducedMotion ? '' : 'transition'}`}
               title={t('common.close')} aria-label={t('common.close')}
             >
               <X className="w-4 h-4" />
@@ -174,7 +174,7 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
         <div className="flex items-center gap-1 p-1 bg-[var(--nova-surface-raised)] rounded-xl border border-[var(--nova-border-subtle)]">
           <button
             onClick={() => setSelectedCategory('all')}
-            className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer flex items-center justify-center gap-1.5 ${
+            className={`flex-1 py-1.5 text-xs font-semibold rounded-lg ${prefersReducedMotion ? '' : 'transition'} cursor-pointer flex items-center justify-center gap-1.5 ${
               selectedCategory === 'all'
                 ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] shadow-sm shadow-[var(--nova-accent-color)]/30'
                 : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-weak)]'
@@ -234,7 +234,7 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
                   if (isLocked) return;
                   onSelect(item.id);
                 }}
-                className={`relative rounded-2xl overflow-hidden border p-3 cursor-pointer transition-all duration-200 flex flex-col justify-between min-h-[104px] group active:scale-[0.98] ${
+                className={`relative rounded-2xl overflow-hidden border p-3 cursor-pointer flex flex-col justify-between min-h-[104px] group ${prefersReducedMotion ? '' : 'transition-all duration-200 active:scale-[0.98]'} ${
                   isSelected
                     ? 'border-[var(--nova-accent-color)] ring-2 ring-[var(--nova-accent-color)]/40 shadow-lg shadow-[var(--nova-accent-color)]/15 bg-[var(--nova-surface-high)]'
                     : 'border-[var(--nova-border-subtle)] hover:border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)]'
@@ -264,7 +264,7 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
                     </span>
                   ) : (
                     isSelected && (
-                      <div className="w-5 h-5 rounded-full bg-[var(--nova-accent-color)] flex items-center justify-center text-[var(--nova-on-accent)] shadow-md shadow-[var(--nova-accent-color)]/50 animate-in zoom-in-75 duration-150">
+                      <div data-testid="wallpaper-selected-indicator" className={`w-5 h-5 rounded-full bg-[var(--nova-accent-color)] flex items-center justify-center text-[var(--nova-on-accent)] shadow-md shadow-[var(--nova-accent-color)]/50 ${prefersReducedMotion ? '' : 'animate-in zoom-in-75 duration-150'}`}>
                         <Check className="w-3 h-3 stroke-[3]" />
                       </div>
                     )
@@ -273,7 +273,7 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
 
                 {/* Bottom Title & Subtitle */}
                 <div className="relative z-10 mt-4">
-                  <p className="text-xs font-bold text-[var(--nova-text-primary)] truncate group-hover:text-[var(--nova-accent-color)] transition">
+                  <p className={`text-xs font-bold text-[var(--nova-text-primary)] truncate group-hover:text-[var(--nova-accent-color)] ${prefersReducedMotion ? '' : 'transition'}`}>
                     {item.name}
                   </p>
                   <p className="text-[9.5px] text-[var(--nova-text-muted)] truncate mt-0.5">
