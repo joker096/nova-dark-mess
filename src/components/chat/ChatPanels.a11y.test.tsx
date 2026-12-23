@@ -344,6 +344,44 @@ describe('chat panels accessibility', () => {
     expect(moreMenuAnchorRef.current).toHaveFocus();
   });
 
+  it('ChatMoreMenu closes on Tab and restores focus to its trigger', () => {
+    const setIsMoreMenuOpen = vi.fn();
+    const moreMenuPanelRef = createRef<HTMLDivElement>();
+    const moreMenuAnchorRef = createRef<HTMLButtonElement>();
+    render(
+      <>
+        <button ref={moreMenuAnchorRef} type="button">Chat actions trigger</button>
+        <ChatMoreMenu
+          isMoreMenuOpen
+          setIsMoreMenuOpen={setIsMoreMenuOpen}
+          moreMenuPanelRef={moreMenuPanelRef}
+          moreMenuAnchorRef={moreMenuAnchorRef}
+          moreMenuPosition={{ top: 8, left: 8 }}
+          onOpenProfile={vi.fn()}
+          isGroupChat={false}
+          setIsGroupMembersOpen={vi.fn()}
+          setActiveHeaderTab={vi.fn()}
+          setIsWallpaperModalOpen={vi.fn()}
+          handleCycleChatTheme={vi.fn()}
+          chatNotificationsEnabled
+          toggleChatNotifications={vi.fn()}
+          scheduledMessages={[]}
+          setIsScheduleModalOpen={vi.fn()}
+          setIsReportBotOpen={vi.fn()}
+          botBlocked={false}
+          setBotBlocked={vi.fn()}
+          setIsBlockBotConfirm={vi.fn()}
+          showToast={vi.fn()}
+        />
+      </>,
+    );
+
+    fireEvent.keyDown(screen.getByRole('menu', { name: 'chat.chatActions' }), { key: 'Tab' });
+
+    expect(setIsMoreMenuOpen).toHaveBeenCalledWith(false);
+    expect(moreMenuAnchorRef.current).toHaveFocus();
+  });
+
   it('ChatMediaLightbox has no axe violations', async () => {
     render(
       <ChatMediaLightbox
