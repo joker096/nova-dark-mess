@@ -5,6 +5,15 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { WallpaperSettingsModal } from './WallpaperSettingsModal';
 import { WALLPAPER_OPTIONS } from '../data/wallpapers';
 
+vi.mock('../context/LanguageContext', () => ({
+  useLanguage: () => ({
+    t: (key: string, options?: { defaultValue?: string }) => options?.defaultValue ?? key,
+    language: 'en',
+    changeLanguage: vi.fn(),
+    languages: [],
+  }),
+}));
+
 const premiumState = { allowed: false };
 vi.mock('../hooks/usePremium', () => ({
   usePremium: () => ({
