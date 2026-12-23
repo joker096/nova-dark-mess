@@ -30,15 +30,16 @@ export const ProfileQrCodeModal: React.FC<ProfileQrCodeModalProps> = ({
       aria-modal="true"
       aria-label="QR code"
       data-testid="profile-qr-dialog"
-      initial={{ opacity: 0 }}
+      data-reduced-motion={reduceMotion ? "true" : "false"}
+      initial={reduceMotion ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: reduceMotion ? 0.1 : 0.16 }}
+      transition={{ duration: reduceMotion ? 0 : 0.16 }}
       className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-6"
     >
       <motion.div
-        initial={{ opacity: 0, y: reduceMotion ? 0 : 10, scale: reduceMotion ? 1 : 0.99 }}
+        initial={reduceMotion ? false : { opacity: 0, y: 10, scale: 0.99 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: reduceMotion ? 0.1 : 0.2, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: reduceMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
         className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-3xl p-6 text-center max-w-xs w-full shadow-2xl space-y-4"
       >
         <h3 className="font-bold text-lg text-[var(--nova-text-primary)]">{profileName}'s QR Code</h3>
@@ -56,7 +57,7 @@ export const ProfileQrCodeModal: React.FC<ProfileQrCodeModalProps> = ({
         <button
           type="button"
           onClick={onClose}
-          className="w-full py-2.5 bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-semibold text-xs rounded-xl hover:bg-[var(--nova-accent-color, ff5f2e)] transition cursor-pointer"
+          className="w-full py-2.5 bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-semibold text-xs rounded-xl hover:bg-[var(--nova-accent-color, ff5f2e)] transition motion-reduce:transition-none cursor-pointer"
         >
           Close
         </button>
