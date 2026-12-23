@@ -32,15 +32,16 @@ export const ChatThreadDialog: React.FC<ChatThreadDialogProps> = ({
       aria-modal="true"
       aria-labelledby="chat-thread-title"
       data-testid="chat-thread-backdrop"
-      initial={{ opacity: 0 }}
+      data-reduced-motion={reduceMotion ? "true" : "false"}
+      initial={reduceMotion ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: reduceMotion ? 0.1 : 0.16 }}
+      transition={{ duration: reduceMotion ? 0 : 0.16 }}
       className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-6"
     >
       <motion.div
-        initial={{ opacity: 0, y: reduceMotion ? 0 : 10, scale: reduceMotion ? 1 : 0.99 }}
+        initial={reduceMotion ? false : { opacity: 0, y: 10, scale: 0.99 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: reduceMotion ? 0.1 : 0.2, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: reduceMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
         className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-3xl p-5 max-w-md w-full shadow-2xl space-y-3 max-h-[70vh] max-h-[calc(100dvh-3rem)] min-h-0 overflow-y-auto overscroll-contain"
       >
         <div className="flex items-center justify-between">
@@ -48,7 +49,7 @@ export const ChatThreadDialog: React.FC<ChatThreadDialogProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="h-11 w-11 shrink-0 rounded-full flex items-center justify-center text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+            className="h-11 w-11 shrink-0 rounded-full flex items-center justify-center text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] transition motion-reduce:transition-none cursor-pointer"
             aria-label={t('common.close')}
             title={t('common.close')}
           >
