@@ -1,4 +1,5 @@
 import React from 'react';
+import { useReducedMotion } from 'motion/react';
 import type { RefObject } from 'react';
 import { X } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
@@ -19,11 +20,12 @@ export const ChatEmojiQuickBar: React.FC<ChatEmojiQuickBarProps> = ({
   onClose,
 }) => {
   const { t } = useLanguage();
+  const reduceMotion = useReducedMotion();
 
   if (!isOpen) return null;
 
   return (
-    <div ref={emojiBarRef} className="flex items-center gap-1.5 p-2 bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-border-subtle)] rounded-2xl shadow-2xl animate-in slide-in-from-bottom-2 duration-150 overflow-x-auto no-scrollbar" data-testid="emoji-bar">
+    <div ref={emojiBarRef} className={`flex items-center gap-1.5 p-2 bg-[var(--nova-surface)]/95 ${reduceMotion ? 'backdrop-blur-sm' : 'backdrop-blur-xl'} border border-[var(--nova-border-subtle)] rounded-2xl shadow-2xl ${reduceMotion ? '' : 'animate-in slide-in-from-bottom-2 duration-150'} overflow-x-auto no-scrollbar`} data-testid="emoji-bar">
       <span className="text-[11px] text-[var(--nova-text-muted)] font-semibold px-1 shrink-0">{t('stickers.tapToInsert')}</span>
       {QUICK_EMOJIS.map((emoji) => {
         const label = t('stickers.tapToInsert') + ' ' + emoji;
