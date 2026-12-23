@@ -59,7 +59,7 @@ export function MessageReactionActions({
       />
       <motion.div
         role="group"
-        aria-label={translate('chat.messageActions')}
+        aria-label={translate('chat.chatActions')}
         onClick={(event) => event.stopPropagation()}
         initial={{ opacity: 0, scale: prefersReducedMotion ? 1 : 0.94, y: prefersReducedMotion ? 0 : 9 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
