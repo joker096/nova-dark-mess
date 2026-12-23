@@ -432,6 +432,27 @@ describe('ProfileScreen - contact options', () => {
     });
   });
 
+  it('clears copy and toast timers when the profile unmounts', async () => {
+    const timeoutSpy = vi.spyOn(globalThis, 'setTimeout');
+    const clearTimeoutSpy = vi.spyOn(globalThis, 'clearTimeout');
+    const { unmount } = renderProfile('katie');
+
+    fireEvent.click(screen.getByRole('button', { name: 'common.more' }));
+    fireEvent.click(screen.getByText('profile.copyId'));
+    await waitFor(() => expect(screen.getByText('profile.contactIdCopied')).toBeTruthy());
+
+    const timerIds = timeoutSpy.mock.calls.flatMap((call, index) =>
+      call[1] === 1800 || call[1] === 2200 ? [timeoutSpy.mock.results[index].value] : [],
+    );
+    expect(timerIds).toHaveLength(2);
+
+    unmount();
+
+    for (const timerId of timerIds) expect(clearTimeoutSpy).toHaveBeenCalledWith(timerId);
+    timeoutSpy.mockRestore();
+    clearTimeoutSpy.mockRestore();
+  });
+
   it('opens the share modal from the menu', () => {
     renderProfile('katie');
     fireEvent.click(screen.getByRole('button', { name: 'common.more' }));
