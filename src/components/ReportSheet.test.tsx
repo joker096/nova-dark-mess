@@ -18,6 +18,23 @@ describe('ReportSheet', () => {
     resetModerationState();
   });
 
+  it('keeps backdrop dismissal separate from clicks inside the report dialog', () => {
+    const onClose = vi.fn();
+    render(
+      <ReportSheet
+        target={{ type: 'post', id: 'post-2', channelId: 'channel-1' }}
+        onClose={onClose}
+      />,
+    );
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    fireEvent.click(dialog);
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId('report-sheet'));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it('requires a reason, then queues the report and shows the case id', () => {
     render(
       <ReportSheet
