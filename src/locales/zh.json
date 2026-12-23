@@ -462,7 +462,20 @@
     "intensity": "强度",
     "blur": "模糊",
     "brightness": "亮度",
-    "preview": "预览"
+    "preview": "预览",
+    "subtitle": "深色渐变与几何图案",
+    "cycle": "随机",
+    "cycleHint": "显示下一张壁纸",
+    "active": "已启用",
+    "sampleIncoming": "好啊，我们晚上七点见！",
+    "sampleOutgoing": "说定了！到时见 🙌",
+    "allCount": "全部 ({{count}})",
+    "gradientCategory": "渐变",
+    "patternCategory": "几何",
+    "subtle": "柔和",
+    "vivid": "鲜明",
+    "savedAcrossSessions": "已保存在此设备",
+    "patternGlowIntensity": "图案与光效强度"
   },
   "settings": {
     "biometricUnlock": "指纹解锁",

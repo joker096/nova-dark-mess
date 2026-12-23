@@ -1108,7 +1108,20 @@
     "intensity": "Intensity",
     "blur": "Blur",
     "brightness": "Brightness",
-    "preview": "Preview"
+    "preview": "Preview",
+    "subtitle": "Dark gradients and geometric patterns",
+    "cycle": "Shuffle",
+    "cycleHint": "Show next wallpaper",
+    "active": "Active",
+    "sampleIncoming": "Sounds good, let's meet at 7 pm!",
+    "sampleOutgoing": "Deal! See you there 🙌",
+    "allCount": "All ({{count}})",
+    "gradientCategory": "Gradient",
+    "patternCategory": "Geometric",
+    "subtle": "Subtle",
+    "vivid": "Vivid",
+    "savedAcrossSessions": "Saved on this device",
+    "patternGlowIntensity": "Pattern & glow intensity"
   },
   "videoCall": {
     "title": "Video Call",

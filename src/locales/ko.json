@@ -462,7 +462,20 @@
     "intensity": "강도",
     "blur": "흐림",
     "brightness": "밝기",
-    "preview": "미리보기"
+    "preview": "미리보기",
+    "subtitle": "어두운 그라데이션과 기하학 패턴",
+    "cycle": "섞기",
+    "cycleHint": "다음 배경화면 표시",
+    "active": "사용 중",
+    "sampleIncoming": "좋아요, 저녁 7시에 만나요!",
+    "sampleOutgoing": "좋아요! 그때 봐요 🙌",
+    "allCount": "전체 ({{count}})",
+    "gradientCategory": "그라데이션",
+    "patternCategory": "기하학",
+    "subtle": "은은하게",
+    "vivid": "선명하게",
+    "savedAcrossSessions": "이 기기에 저장됨",
+    "patternGlowIntensity": "패턴 및 발광 강도"
   },
   "settings": {
     "biometricUnlock": "지문 잠금 해제",

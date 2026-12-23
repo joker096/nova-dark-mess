@@ -542,7 +542,20 @@
     "intensity": "Yoğunluk",
     "blur": "Netlik",
     "brightness": "Parlaklık",
-    "preview": "Önizleme"
+    "preview": "Önizleme",
+    "subtitle": "Koyu degradeler ve geometrik desenler",
+    "cycle": "Karıştır",
+    "cycleHint": "Sonraki duvar kâğıdını göster",
+    "active": "Etkin",
+    "sampleIncoming": "Harika, saat 19.00'da buluşalım!",
+    "sampleOutgoing": "Anlaştık! Görüşürüz 🙌",
+    "allCount": "Tümü ({{count}})",
+    "gradientCategory": "Degrade",
+    "patternCategory": "Geometrik",
+    "subtle": "Hafif",
+    "vivid": "Canlı",
+    "savedAcrossSessions": "Bu cihazda kaydedildi",
+    "patternGlowIntensity": "Desen ve parlaklık yoğunluğu"
   },
   "settings": {
     "biometricUnlock": "Parmak iziyle kilit açma",

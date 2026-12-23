@@ -546,7 +546,20 @@
     "intensity": "الشدة",
     "blur": "ضبابية",
     "brightness": "السطوع",
-    "preview": "معاينة"
+    "preview": "معاينة",
+    "subtitle": "تدرجات داكنة وأنماط هندسية",
+    "cycle": "خلط",
+    "cycleHint": "عرض الخلفية التالية",
+    "active": "نشط",
+    "sampleIncoming": "رائع، لنلتقِ الساعة 7 مساءً!",
+    "sampleOutgoing": "اتفقنا! أراك هناك 🙌",
+    "allCount": "الكل ({{count}})",
+    "gradientCategory": "تدرج",
+    "patternCategory": "هندسي",
+    "subtle": "هادئ",
+    "vivid": "زاهي",
+    "savedAcrossSessions": "محفوظ على هذا الجهاز",
+    "patternGlowIntensity": "شدة النمط والتوهج"
   },
   "settings": {
     "biometricUnlock": "فتح القفل ببصمة الإصبع",

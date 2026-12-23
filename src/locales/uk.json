@@ -775,7 +775,20 @@
     "intensity": "Iнтенсивнiсть",
     "blur": "Розмиття",
     "brightness": "Яскравiсть",
-    "preview": "Попереднiй перегляд"
+    "preview": "Попереднiй перегляд",
+    "subtitle": "Темні градієнти та геометричні візерунки",
+    "cycle": "Перемішати",
+    "cycleHint": "Показати наступні шпалери",
+    "active": "Активно",
+    "sampleIncoming": "Чудово, зустріньмося о 19:00!",
+    "sampleOutgoing": "Домовились! До зустрічі 🙌",
+    "allCount": "Усі ({{count}})",
+    "gradientCategory": "Градієнт",
+    "patternCategory": "Геометрія",
+    "subtle": "Ледь помітно",
+    "vivid": "Яскраво",
+    "savedAcrossSessions": "Збережено на цьому пристрої",
+    "patternGlowIntensity": "Інтенсивність візерунка та сяйва"
   },
   "settings": {
     "biometricUnlock": "Розблокування відбитком",

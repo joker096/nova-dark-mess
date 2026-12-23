@@ -462,7 +462,20 @@
     "intensity": "Intensité",
     "blur": "Flou",
     "brightness": "Luminosité",
-    "preview": "Aperçu"
+    "preview": "Aperçu",
+    "subtitle": "Dégradés sombres et motifs géométriques",
+    "cycle": "Mélanger",
+    "cycleHint": "Afficher le fond suivant",
+    "active": "Actif",
+    "sampleIncoming": "Parfait, retrouvons-nous à 19 h !",
+    "sampleOutgoing": "Marché conclu ! À bientôt 🙌",
+    "allCount": "Tout ({{count}})",
+    "gradientCategory": "Dégradé",
+    "patternCategory": "Géométrique",
+    "subtle": "Discret",
+    "vivid": "Éclatant",
+    "savedAcrossSessions": "Enregistré sur cet appareil",
+    "patternGlowIntensity": "Intensité du motif et de la lueur"
   },
   "settings": {
     "biometricUnlock": "Déverrouillage par empreinte",

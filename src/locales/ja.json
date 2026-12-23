@@ -462,7 +462,20 @@
     "intensity": "強度",
     "blur": "ぼかし",
     "brightness": "明るさ",
-    "preview": "プレビュー"
+    "preview": "プレビュー",
+    "subtitle": "ダークグラデーションと幾何学模様",
+    "cycle": "シャッフル",
+    "cycleHint": "次の壁紙を表示",
+    "active": "使用中",
+    "sampleIncoming": "いいね、19時に会おう！",
+    "sampleOutgoing": "了解！またね 🙌",
+    "allCount": "すべて ({{count}})",
+    "gradientCategory": "グラデーション",
+    "patternCategory": "幾何学",
+    "subtle": "控えめ",
+    "vivid": "鮮やか",
+    "savedAcrossSessions": "この端末に保存済み",
+    "patternGlowIntensity": "模様と発光の強さ"
   },
   "settings": {
     "biometricUnlock": "指紋ロック解除",

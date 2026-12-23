@@ -462,7 +462,20 @@
     "intensity": "Intensitet",
     "blur": "Oskärpa",
     "brightness": "Ljusstyrka",
-    "preview": "Förhandsgranska"
+    "preview": "Förhandsgranska",
+    "subtitle": "Mörka gradienter och geometriska mönster",
+    "cycle": "Blanda",
+    "cycleHint": "Visa nästa bakgrund",
+    "active": "Aktiv",
+    "sampleIncoming": "Låter bra, vi ses klockan 19!",
+    "sampleOutgoing": "Då säger vi så! Vi ses 🙌",
+    "allCount": "Alla ({{count}})",
+    "gradientCategory": "Gradient",
+    "patternCategory": "Geometrisk",
+    "subtle": "Diskret",
+    "vivid": "Livfull",
+    "savedAcrossSessions": "Sparat på den här enheten",
+    "patternGlowIntensity": "Mönster- och glödintensitet"
   },
   "settings": {
     "biometricUnlock": "Upplåsning med fingeravtryck",

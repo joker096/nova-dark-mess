@@ -462,7 +462,20 @@
     "intensity": "Intensità",
     "blur": "Sfocatura",
     "brightness": "Luminosità",
-    "preview": "Anteprima"
+    "preview": "Anteprima",
+    "subtitle": "Sfumature scure e motivi geometrici",
+    "cycle": "Mescola",
+    "cycleHint": "Mostra lo sfondo successivo",
+    "active": "Attivo",
+    "sampleIncoming": "Perfetto, incontriamoci alle 19:00!",
+    "sampleOutgoing": "D'accordo! A presto 🙌",
+    "allCount": "Tutti ({{count}})",
+    "gradientCategory": "Sfumatura",
+    "patternCategory": "Geometrico",
+    "subtle": "Delicato",
+    "vivid": "Vivace",
+    "savedAcrossSessions": "Salvato su questo dispositivo",
+    "patternGlowIntensity": "Intensità del motivo e del bagliore"
   },
   "settings": {
     "biometricUnlock": "Sblocco con impronta",

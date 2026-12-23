@@ -462,7 +462,20 @@
     "intensity": "तीव्रता",
     "blur": "धुंधला",
     "brightness": "चमक",
-    "preview": "पूर्वावलोकन"
+    "preview": "पूर्वावलोकन",
+    "subtitle": "गहरे ग्रेडिएंट और ज्यामितीय पैटर्न",
+    "cycle": "बदलें",
+    "cycleHint": "अगला वॉलपेपर दिखाएँ",
+    "active": "सक्रिय",
+    "sampleIncoming": "बढ़िया, शाम 7 बजे मिलते हैं!",
+    "sampleOutgoing": "पक्का! वहाँ मिलते हैं 🙌",
+    "allCount": "सभी ({{count}})",
+    "gradientCategory": "ग्रेडिएंट",
+    "patternCategory": "ज्यामितीय",
+    "subtle": "हल्का",
+    "vivid": "चटकीला",
+    "savedAcrossSessions": "इस डिवाइस पर सहेजा गया",
+    "patternGlowIntensity": "पैटर्न और चमक की तीव्रता"
   },
   "settings": {
     "biometricUnlock": "फ़िंगरप्रिंट अनलॉक",

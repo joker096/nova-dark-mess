@@ -542,7 +542,20 @@
     "intensity": "ความเข้ม",
     "blur": "เบลอ",
     "brightness": "ความสว่าง",
-    "preview": "ตัวอย่าง"
+    "preview": "ตัวอย่าง",
+    "subtitle": "ไล่สีเข้มและลวดลายเรขาคณิต",
+    "cycle": "สุ่ม",
+    "cycleHint": "แสดงภาพพื้นหลังถัดไป",
+    "active": "ใช้งานอยู่",
+    "sampleIncoming": "ดีเลย เจอกันตอนหนึ่งทุ่มนะ!",
+    "sampleOutgoing": "ตกลง! แล้วเจอกัน 🙌",
+    "allCount": "ทั้งหมด ({{count}})",
+    "gradientCategory": "ไล่สี",
+    "patternCategory": "เรขาคณิต",
+    "subtle": "นุ่มนวล",
+    "vivid": "สดใส",
+    "savedAcrossSessions": "บันทึกไว้ในอุปกรณ์นี้",
+    "patternGlowIntensity": "ความเข้มของลวดลายและแสงเรือง"
   },
   "settings": {
     "biometricUnlock": "ปลดล็อกด้วยลายนิ้วมือ",
