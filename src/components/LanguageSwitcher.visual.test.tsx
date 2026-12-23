@@ -2,6 +2,9 @@
 /// <reference types="@testing-library/jest-dom" />
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+
+const motionPreference = vi.hoisted(() => ({ reduced: false }));
+vi.mock('motion/react', () => ({ useReducedMotion: () => motionPreference.reduced }));
 import { render, screen, fireEvent } from '@testing-library/react';
 import { LanguageSwitcher } from './LanguageSwitcher';
 
@@ -30,6 +33,7 @@ function findByClass(root: Element | Document, substring: string): HTMLElement |
 
 describe('LanguageSwitcher visual snapshot', () => {
   beforeEach(() => {
+    motionPreference.reduced = false;
     vi.clearAllMocks();
   });
 
@@ -45,6 +49,37 @@ describe('LanguageSwitcher visual snapshot', () => {
     expect(screen.getByText('English')).toBeInTheDocument();
     const chevron = btn.querySelector('svg')!;
     expect(chevron).toBeTruthy();
+  });
+
+  it('removes menu, chevron and option transitions when reduced motion is preferred', () => {
+    motionPreference.reduced = true;
+    render(<LanguageSwitcher />);
+
+    const trigger = screen.getByTitle('Change Language / Змінити мову / Сменить язык');
+    const chevron = trigger.querySelector('svg')!;
+    expect(trigger.className).not.toContain('transition-colors');
+    expect(chevron.getAttribute('class')).not.toContain('transition-transform');
+
+    fireEvent.click(trigger);
+    const dropdown = findByClass(document, 'bg-[var(--nova-surface)]')!;
+    const option = dropdown.querySelector('button')!;
+
+    expect(dropdown.className).not.toContain('animate-in');
+    expect(option.className).not.toContain('transition-colors');
+  });
+
+  it('keeps menu and language-option feedback when motion is allowed', () => {
+    motionPreference.reduced = false;
+    render(<LanguageSwitcher />);
+
+    const trigger = screen.getByTitle('Change Language / Змінити мову / Сменить язык');
+    expect(trigger.className).toContain('transition-colors');
+    expect(trigger.querySelector('svg')!.getAttribute('class')).toContain('transition-transform');
+
+    fireEvent.click(trigger);
+    const dropdown = findByClass(document, 'bg-[var(--nova-surface)]')!;
+    expect(dropdown.className).toContain('animate-in fade-in zoom-in-95');
+    expect(dropdown.querySelector('button')!.className).toContain('transition-colors');
   });
 
   it('applies compact variant classes', () => {
