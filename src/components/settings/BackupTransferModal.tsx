@@ -104,7 +104,7 @@ export const BackupTransferModal: React.FC<BackupTransferModalProps> = ({
               onChange={(event) => isExport
                 ? onExportPassphraseChange(event.target.value)
                 : onImportPassphraseChange(event.target.value)}
-              className="w-full bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] rounded-xl px-3 py-2 text-[12px] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition"
+              className="w-full bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] rounded-xl px-3 py-2 text-[12px] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition motion-reduce:transition-none"
               placeholder="••••••••"
               aria-label="Passphrase"
             />
@@ -141,7 +141,7 @@ export const BackupTransferModal: React.FC<BackupTransferModalProps> = ({
               type="url"
               value={cloudUrl}
               onChange={(event) => onCloudUrlChange(event.target.value)}
-              className="w-full bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] rounded-xl px-3 py-2 text-[12px] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition"
+              className="w-full bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] rounded-xl px-3 py-2 text-[12px] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition motion-reduce:transition-none"
               placeholder="https://your-webdav.example/nova-latest.nova-backup"
               aria-label="Cloud endpoint"
             />
@@ -149,7 +149,7 @@ export const BackupTransferModal: React.FC<BackupTransferModalProps> = ({
               type="password"
               value={cloudToken}
               onChange={(event) => onCloudTokenChange(event.target.value)}
-              className="w-full bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] rounded-xl px-3 py-2 text-[12px] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition"
+              className="w-full bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] rounded-xl px-3 py-2 text-[12px] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition motion-reduce:transition-none"
               placeholder="Bearer token (optional, kept in memory)"
               aria-label="Bearer token"
             />
