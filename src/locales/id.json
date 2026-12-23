@@ -542,7 +542,20 @@
     "intensity": "Intensitas",
     "blur": "Buram",
     "brightness": "Kecerahan",
-    "preview": "Pratinjau"
+    "preview": "Pratinjau",
+    "subtitle": "Gradien gelap dan pola geometris",
+    "cycle": "Acak",
+    "cycleHint": "Tampilkan wallpaper berikutnya",
+    "active": "Aktif",
+    "sampleIncoming": "Bagus, kita bertemu pukul 19.00!",
+    "sampleOutgoing": "Sepakat! Sampai jumpa 🙌",
+    "allCount": "Semua ({{count}})",
+    "gradientCategory": "Gradien",
+    "patternCategory": "Geometris",
+    "subtle": "Lembut",
+    "vivid": "Cerah",
+    "savedAcrossSessions": "Disimpan di perangkat ini",
+    "patternGlowIntensity": "Intensitas pola dan cahaya"
   },
   "settings": {
     "biometricUnlock": "Buka kunci dengan sidik jari",
