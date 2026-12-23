@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { RefObject } from 'react';
 import type { TFunction } from 'i18next';
 import { BarChart2, FileText, MapPin, Mic, Smile, X, Image } from 'lucide-react';
@@ -41,15 +42,24 @@ export function ChatAttachmentMenu({
       .filter(m => m.type === 'image')
       .slice(0, 6)
   , [recentMedia]);
-
-  if (!isOpen) return null;
+  const prefersReducedMotion = useReducedMotion();
+  const transition = prefersReducedMotion
+    ? { duration: 0.01 }
+    : { type: 'spring' as const, stiffness: 430, damping: 35, mass: 0.6 };
 
   return (
-    <div
-      ref={menuRef}
-      className="flex flex-col gap-2 p-2.5 bg-[var(--bg-app)]/95 backdrop-blur-xl border border-[var(--nova-accent-color)]/30 rounded-lg shadow-[0_16px_48px_rgba(0,0,0,0.35)] animate-in slide-in-from-bottom-2 duration-150"
-      data-testid="chat-attachment-menu"
-    >
+    <AnimatePresence initial={false}>
+      {isOpen && (
+        <motion.div
+          ref={menuRef}
+          key="chat-attachment-menu"
+          initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: prefersReducedMotion ? 0 : 4 }}
+          transition={transition}
+          className="flex flex-col gap-2 p-2.5 bg-[var(--bg-app)]/95 backdrop-blur-sm border border-[var(--nova-accent-color)]/30 rounded-lg shadow-[0_12px_32px_rgba(0,0,0,0.32)]"
+          data-testid="chat-attachment-menu"
+        >
       {/* Recent Media Section */}
       {recentImages.length > 0 && (
         <div className="flex items-center justify-between px-1">
@@ -188,6 +198,8 @@ export function ChatAttachmentMenu({
       >
         <X className="w-5 h-5" />
       </button>
-    </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
