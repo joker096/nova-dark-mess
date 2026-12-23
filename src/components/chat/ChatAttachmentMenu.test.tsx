@@ -45,6 +45,34 @@ describe('ChatAttachmentMenu', () => {
     expect(menu.className).toContain('backdrop-blur-xl');
     expect(menu.className).toContain('animate-in slide-in-from-bottom-2');
   });
+  it('disables attachment tile and action feedback for reduced-motion users', () => {
+    const recentMedia = [{
+      id: 'recent-image',
+      type: 'image' as const,
+      url: 'https://example.test/recent.jpg',
+      date: 'Today',
+    }];
+    render(
+      <ChatAttachmentMenu
+        isOpen
+        menuRef={createRef<HTMLDivElement>()}
+        recentMedia={recentMedia}
+        onAttach={vi.fn()}
+        onClose={vi.fn()}
+        t={translate}
+      />,
+    );
+
+    const action = screen.getByRole('button', { name: 'Photo' });
+    const recent = screen.getByRole('button', { name: /Recent/ });
+    const close = screen.getByRole('button', { name: 'Close' });
+    for (const button of [action, recent, close]) {
+      expect(button.className).toContain('motion-reduce:transition-none');
+    }
+    expect(action.className).toContain('motion-reduce:active:scale-100');
+    expect(recent.className).toContain('motion-reduce:active:scale-100');
+  });
+
   it('does not render while closed', () => {
     render(
       <ChatAttachmentMenu
