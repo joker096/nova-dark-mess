@@ -462,7 +462,20 @@
     "intensity": "Intensiteit",
     "blur": "Vervagen",
     "brightness": "Helderheid",
-    "preview": "Voorbeeld"
+    "preview": "Voorbeeld",
+    "subtitle": "Donkere kleurovergangen en geometrische patronen",
+    "cycle": "Willekeurig",
+    "cycleHint": "Volgende achtergrond tonen",
+    "active": "Actief",
+    "sampleIncoming": "Klinkt goed, laten we om 19.00 uur afspreken!",
+    "sampleOutgoing": "Afgesproken! Tot dan 🙌",
+    "allCount": "Alle ({{count}})",
+    "gradientCategory": "Kleurovergang",
+    "patternCategory": "Geometrisch",
+    "subtle": "Subtiel",
+    "vivid": "Levendig",
+    "savedAcrossSessions": "Op dit apparaat opgeslagen",
+    "patternGlowIntensity": "Intensiteit van patroon en gloed"
   },
   "settings": {
     "biometricUnlock": "Ontgrendelen met vingerafdruk",
