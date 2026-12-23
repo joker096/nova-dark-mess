@@ -3,6 +3,9 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
+const motionPreference = vi.hoisted(() => ({ reduced: false }));
+vi.mock('motion/react', () => ({ useReducedMotion: () => motionPreference.reduced }));
+
 import { ScheduleMessageModal } from './ScheduleMessageModal';
 
 vi.mock('../context/LanguageContext', () => ({
@@ -27,6 +30,7 @@ function findByClass(root: Element | Document, substring: string): HTMLElement |
 describe('ScheduleMessageModal visual snapshot', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    motionPreference.reduced = false;
   });
 
   it('renders nothing when isOpen false', () => {
@@ -173,5 +177,40 @@ describe('ScheduleMessageModal visual snapshot', () => {
     const cancel = screen.getByRole('button', { name: 'common.cancel' })!;
     expect(cancel.className).toContain('bg-[var(--nova-overlay-weak)]');
     expect(cancel.className).toContain('hover:bg-[var(--nova-overlay-medium)]');
+  });
+
+  it('removes custom-panel and control transitions when reduced motion is preferred', () => {
+    motionPreference.reduced = true;
+    render(
+      <ScheduleMessageModal isOpen messageText="hi" onSchedule={vi.fn()} onClose={vi.fn()} />,
+    );
+
+    const backdrop = screen.getByTestId('schedule-message-overlay');
+    const modal = screen.getByTestId('schedule-message-modal');
+    const close = screen.getByRole('button', { name: 'common.close' });
+    const confirm = screen.getByRole('button', { name: 'chat.scheduleMessage' });
+    const cancel = screen.getByRole('button', { name: 'common.cancel' });
+
+    expect(backdrop.className).not.toContain('animate-in');
+    expect(modal.className).not.toContain('animate-in');
+    expect(close.className).not.toContain('transition');
+    expect(confirm.className).not.toContain('transition');
+    expect(confirm.className).not.toContain('active:scale-95');
+    expect(cancel.className).not.toContain('transition');
+
+    fireEvent.click(screen.getByRole('button', { name: /chat.customDateTime/ }));
+    expect(screen.getByTestId('schedule-custom-panel').className).not.toContain('animate-in');
+  });
+
+  it('keeps the short feedback transitions when motion is allowed', () => {
+    motionPreference.reduced = false;
+    render(
+      <ScheduleMessageModal isOpen messageText="hi" onSchedule={vi.fn()} onClose={vi.fn()} />,
+    );
+
+    expect(screen.getByRole('button', { name: 'chat.scheduleMessage' }).className)
+      .toContain('active:scale-95');
+    expect(screen.getByRole('button', { name: 'common.close' }).className)
+      .toContain('transition');
   });
 });
