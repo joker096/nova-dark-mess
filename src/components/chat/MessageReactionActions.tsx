@@ -37,9 +37,9 @@ export function MessageReactionActions({
 }: MessageReactionActionsProps) {
   const prefersReducedMotion = useReducedMotion();
   const panelTransition = prefersReducedMotion
-    ? { duration: 0.01 }
+    ? { duration: 0 }
     : { type: 'spring' as const, stiffness: 440, damping: 32, mass: 0.55 };
-  const fadeTransition = { duration: prefersReducedMotion ? 0.01 : 0.14, ease: 'easeOut' as const };
+  const fadeTransition = { duration: prefersReducedMotion ? 0 : 0.14, ease: 'easeOut' as const };
 
   return (
     <>
@@ -50,9 +50,9 @@ export function MessageReactionActions({
           event.stopPropagation();
           onDismiss();
         }}
-        initial={{ opacity: 0 }}
+        initial={prefersReducedMotion ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
+        exit={prefersReducedMotion ? undefined : { opacity: 0 }}
         transition={fadeTransition}
         className="fixed inset-0 z-30 border-0 bg-black/35 p-0"
         data-testid="reaction-picker-backdrop"
@@ -61,9 +61,9 @@ export function MessageReactionActions({
         role="group"
         aria-label={translate('chat.chatActions')}
         onClick={(event) => event.stopPropagation()}
-        initial={{ opacity: 0, scale: prefersReducedMotion ? 1 : 0.94, y: prefersReducedMotion ? 0 : 9 }}
+        initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.94, y: 9 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: prefersReducedMotion ? 1 : 0.98, y: prefersReducedMotion ? 0 : 5 }}
+        exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.98, y: 5 }}
         transition={panelTransition}
         className="fixed z-40 flex max-w-[calc(100vw-1rem)] flex-nowrap items-center gap-1 overflow-x-auto overscroll-x-contain rounded-full border border-[var(--nova-border-color)] bg-[var(--nova-surface)]/98 px-2 py-1.5 no-scrollbar shadow-[0_12px_36px_rgba(0,0,0,0.55)] backdrop-blur-sm"
         style={{ ...position, touchAction: 'pan-x', transformOrigin: 'center center' }}
@@ -77,7 +77,7 @@ export function MessageReactionActions({
               type="button"
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => onSelectReaction(message.id, emoji)}
-              className={`shrink-0 text-xl p-1 rounded-full hover:scale-135 active:scale-95 transition-transform cursor-pointer relative group ${
+              className={`shrink-0 text-xl p-1 rounded-full hover:scale-135 active:scale-95 transition-transform motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100 cursor-pointer relative group ${
                 selected ? 'bg-[var(--nova-overlay-strong)] scale-120' : 'hover:bg-[var(--nova-overlay-medium)]'
               }`}
               title={`${translate('chat.messageActions.react')}: ${emoji}`}
@@ -101,7 +101,7 @@ export function MessageReactionActions({
               event.stopPropagation();
               onReply(message);
             }}
-            className="px-2 py-1 rounded-full bg-[var(--nova-accent-color,#881337)] hover:bg-[var(--nova-accent-color,#9f1239)] text-[var(--nova-on-accent)] flex items-center gap-1 text-[11px] font-semibold transition cursor-pointer shadow-md shadow-[var(--nova-accent-color,#881337)]/40 active:scale-95"
+            className="px-2 py-1 rounded-full bg-[var(--nova-accent-color,#881337)] hover:bg-[var(--nova-accent-color,#9f1239)] text-[var(--nova-on-accent)] flex items-center gap-1 text-[11px] font-semibold transition motion-reduce:transition-none cursor-pointer shadow-md shadow-[var(--nova-accent-color,#881337)]/40 active:scale-95 motion-reduce:active:scale-100"
             title={translate('common.reply')}
             aria-label={translate('common.reply')}
           >
@@ -115,7 +115,7 @@ export function MessageReactionActions({
               event.stopPropagation();
               onTogglePin(message.id);
             }}
-            className={`p-1.5 rounded-full transition cursor-pointer ${
+            className={`p-1.5 rounded-full transition motion-reduce:transition-none cursor-pointer ${
               message.isPinned
                 ? 'text-[var(--nova-accent-color,#881337)] bg-[var(--nova-accent-color,#881337)]/20 hover:bg-[var(--nova-accent-color,#881337)]/30'
                 : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)]'
@@ -132,7 +132,7 @@ export function MessageReactionActions({
               event.stopPropagation();
               onCopy(message);
             }}
-            className="p-1.5 rounded-full text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
+            className="p-1.5 rounded-full text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition motion-reduce:transition-none cursor-pointer"
             title={translate('common.copy')}
             aria-label={translate('common.copy')}
           >
@@ -159,7 +159,7 @@ export function MessageReactionActions({
             aria-label={translate('chat.translate')}
           >
             {translating ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin text-[var(--nova-accent-color)]" />
+              <Loader2 className="w-3.5 h-3.5 animate-spin motion-reduce:animate-none text-[var(--nova-accent-color)]" />
             ) : (
               <Languages className="w-3.5 h-3.5" />
             )}
