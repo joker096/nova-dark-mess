@@ -395,7 +395,8 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
                       )}
 
                       {/* Hover subtle gradient overlay */}
-                      <div className={`absolute inset-0 bg-gradient-to-t from-[var(--nova-canvas)]/60 via-transparent to-transparent ${reduceMotion ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 transition-opacity'} flex items-end p-1.5 pointer-events-none`}>
+                      <div data-testid="shared-media-caption-overlay"
+                        className={`absolute inset-0 bg-gradient-to-t from-[var(--nova-canvas)]/60 via-transparent to-transparent ${reduceMotion ? 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity'} flex items-end p-1.5 pointer-events-none`}>
                         <span className="text-[9px] text-[var(--nova-text-primary)] truncate font-medium">
                           {item.caption || item.date}
                         </span>
@@ -403,7 +404,8 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
 
                       {/* Zoom hint icon (photos) */}
                       {item.type === 'image' && (
-                        <div className={`absolute inset-0 flex items-center justify-center pointer-events-none ${reduceMotion ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 transition-opacity'}`}>
+                        <div data-testid="shared-media-zoom-overlay"
+                          className={`absolute inset-0 flex items-center justify-center pointer-events-none ${reduceMotion ? 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity'}`}>
                           <div className={`w-10 h-10 rounded-full bg-[var(--nova-canvas)]/60 ${reduceMotion ? 'backdrop-blur-sm' : 'backdrop-blur-md'} flex items-center justify-center text-[var(--nova-text-primary)] shadow-lg`}>
                             <Maximize2 className="w-4 h-4" />
                           </div>
