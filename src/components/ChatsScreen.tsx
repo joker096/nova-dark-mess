@@ -337,6 +337,16 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
     },
   }));
   const [folderToast, setFolderToast] = useState<string | null>(null);
+  const folderToastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (folderToastTimerRef.current) {
+        clearTimeout(folderToastTimerRef.current);
+        folderToastTimerRef.current = null;
+      }
+    };
+  }, []);
   const [swipeHintDismissed, setSwipeHintDismissed] = useState(() => {
     try {
       return localStorage.getItem('nova_chats_swipe_hint_dismissed') === 'true';
@@ -492,7 +502,11 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
 
   const triggerFolderToast = (msg: string) => {
     setFolderToast(msg);
-    setTimeout(() => setFolderToast(null), 2000);
+    if (folderToastTimerRef.current) clearTimeout(folderToastTimerRef.current);
+    folderToastTimerRef.current = setTimeout(() => {
+      folderToastTimerRef.current = null;
+      setFolderToast(null);
+    }, 2000);
   };
 
   const handleSaveFolder = (folderToSave: ChatFolder) => {
