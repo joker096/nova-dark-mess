@@ -71,14 +71,14 @@ export const ChatBlockBotConfirmModal: React.FC<ChatBlockBotConfirmModalProps> =
                     showToast(t('chat.botBlockFailed', { defaultValue: 'Could not block bot' }));
                   });
               }}
-              className="flex-1 py-2 rounded-xl bg-red-500/20 border border-red-500/30 text-red-400 font-medium hover:bg-red-500/30 ${reduceMotion ? '' : 'transition'} cursor-pointer"
+              className={`flex-1 py-2 rounded-xl bg-red-500/20 border border-red-500/30 text-red-400 font-medium hover:bg-red-500/30 ${reduceMotion ? '' : 'transition'} cursor-pointer`}
             >
               {t('chat.block', { defaultValue: 'Block' })}
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] ${reduceMotion ? '' : 'transition'} cursor-pointer"
+              className={`flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] ${reduceMotion ? '' : 'transition'} cursor-pointer`}
             >
               {t('common.cancel')}
             </button>
