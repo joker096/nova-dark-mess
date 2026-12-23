@@ -1088,7 +1088,7 @@
     "ipVisibleTitle": "Doğrudan P2P medya akışı: karşı taraf IP'nizi görebilir. Ayarlar → Gizlilik'te 'Aramalarda IP'mi Gizle'yi etkinleştirerek medyayı TURN üzerinden yönlendirin.",
     "demoPeer": "Demo",
     "demoPeerTitle": "Demo contact: the safety number below belongs to a key this device generated, it is not a real peer key.",
-    "translate": "Translate",
+    "translate": "Çevir",
     "translation": "Translation",
     "translateFailed": "Translation failed",
     "dismiss": "Dismiss",
