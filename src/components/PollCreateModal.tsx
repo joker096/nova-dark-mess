@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useReducedMotion } from 'motion/react';
 import { Plus, Trash2, HelpCircle, Check, BarChart2 } from 'lucide-react';
 import { NovaModal } from '../lib/ui/NovaModal';
 import { PollData, PollOption } from '../types/messenger';
@@ -16,6 +17,7 @@ export const PollCreateModal: React.FC<PollCreateModalProps> = ({
   onCreatePoll,
 }) => {
   const { t } = useLanguage();
+  const reduceMotion = useReducedMotion();
   const [question, setQuestion] = useState('');
   const [options, setOptions] = useState<string[]>(['', '']);
   const [isAnonymous, setIsAnonymous] = useState(true);
@@ -159,7 +161,7 @@ export const PollCreateModal: React.FC<PollCreateModalProps> = ({
               if (error) setError(null);
             }}
             placeholder={t('poll.questionPlaceholder', 'Ask a question...')}
-            className="w-full bg-[var(--nova-surface-raised)] border border-[var(--fixed-white-10)] focus:border-[var(--nova-accent-color,#881337)] rounded-xl px-3.5 py-2.5 text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] focus:outline-none transition shadow-inner"
+            className={`w-full bg-[var(--nova-surface-raised)] border border-[var(--fixed-white-10)] focus:border-[var(--nova-accent-color,#881337)] rounded-xl px-3.5 py-2.5 text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] focus:outline-none shadow-inner ${reduceMotion ? '' : 'transition'}`}
             maxLength={250}
             autoFocus
           />
@@ -181,7 +183,7 @@ export const PollCreateModal: React.FC<PollCreateModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setCorrectOptionIdx(idx)}
-                    className={`w-6 h-6 rounded-full border flex items-center justify-center shrink-0 transition cursor-pointer ${
+                    className={`w-6 h-6 rounded-full border flex items-center justify-center shrink-0 cursor-pointer ${reduceMotion ? '' : 'transition'} ${
                       correctOptionIdx === idx
                         ? 'border-emerald-400 bg-emerald-500 text-[var(--fixed-white-100)] shadow-md shadow-emerald-500/30'
                         : 'border-[var(--fixed-white-20)] hover:border-emerald-400/60 bg-[var(--fixed-white-5)]'
@@ -203,7 +205,7 @@ export const PollCreateModal: React.FC<PollCreateModalProps> = ({
                     count: idx + 1,
                     defaultValue: `Option ${idx + 1}`,
                   })}
-                  className="flex-1 bg-[var(--nova-surface-raised)] border border-[var(--fixed-white-10)] focus:border-[var(--nova-accent-color,#881337)] rounded-xl px-3.5 py-2 text-sm text-[var(--fixed-white-100)] placeholder-[var(--fixed-white-30)] focus:outline-none transition"
+                  className={`flex-1 bg-[var(--nova-surface-raised)] border border-[var(--fixed-white-10)] focus:border-[var(--nova-accent-color,#881337)] rounded-xl px-3.5 py-2 text-sm text-[var(--fixed-white-100)] placeholder-[var(--fixed-white-30)] focus:outline-none ${reduceMotion ? '' : 'transition'}`}
                   maxLength={100}
                 />
 
@@ -211,7 +213,7 @@ export const PollCreateModal: React.FC<PollCreateModalProps> = ({
                   <button
                     type="button"
                     onClick={() => handleRemoveOption(idx)}
-                    className="p-2 rounded-xl text-[var(--fixed-white-40)] hover:text-rose-400 hover:bg-rose-500/10 transition cursor-pointer shrink-0"
+                    className={`p-2 rounded-xl text-[var(--fixed-white-40)] hover:text-rose-400 hover:bg-rose-500/10 cursor-pointer shrink-0 ${reduceMotion ? '' : 'transition'}`}
                     title={t('common.remove', 'Remove option')}
                   >
                     <Trash2 className="w-4 h-4" />
@@ -283,7 +285,7 @@ export const PollCreateModal: React.FC<PollCreateModalProps> = ({
           </div>
 
           {isQuiz && (
-            <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 space-y-1.5 animate-in fade-in duration-200">
+            <div className={`p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 space-y-1.5 ${reduceMotion ? '' : 'animate-in fade-in duration-200'}`}>
               <label className="block text-xs font-semibold text-amber-300">
                 {t('poll.explanationLabel', 'Explanation (optional)')}
               </label>
@@ -303,13 +305,13 @@ export const PollCreateModal: React.FC<PollCreateModalProps> = ({
           <button
             type="button"
             onClick={handleClose}
-            className="px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-10)] border border-[var(--fixed-white-10)] text-[var(--fixed-white-70)] hover:text-[var(--fixed-white-100)] transition cursor-pointer active:scale-95"
+            className={`px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-10)] border border-[var(--fixed-white-10)] text-[var(--fixed-white-70)] hover:text-[var(--fixed-white-100)] cursor-pointer ${reduceMotion ? '' : 'transition active:scale-95'}`}
           >
             {t('common.cancel', 'Cancel')}
           </button>
           <button
             type="submit"
-            className="flex items-center px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--nova-accent-color,#881337)] hover:brightness-110 text-[var(--fixed-white-100)] shadow-md transition cursor-pointer active:scale-95"
+            className={`flex items-center px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--nova-accent-color,#881337)] hover:brightness-110 text-[var(--fixed-white-100)] shadow-md cursor-pointer ${reduceMotion ? '' : 'transition active:scale-95'}`}
           >
             <BarChart2 className="w-4 h-4 mr-1.5" />
             {t('poll.createButton', 'Create Poll')}
