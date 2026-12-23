@@ -105,7 +105,7 @@ export const ProfileAudioCallOverlay: React.FC<ProfileAudioCallOverlayProps> = (
           title={t(micOn ? 'calls.mute' : 'calls.unmute', {
             defaultValue: micOn ? 'Mute microphone' : 'Unmute microphone',
           })}
-          className={`nova-call-control flex h-14 w-14 items-center justify-center rounded-full transition active:scale-95 cursor-pointer ${
+          className={`nova-call-control flex h-14 w-14 items-center justify-center rounded-full cursor-pointer ${reduceMotion ? '' : 'transition active:scale-95'} ${
             micOn ? 'is-on' : ''
           }`}
         >
