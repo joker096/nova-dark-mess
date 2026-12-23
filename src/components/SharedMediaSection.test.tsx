@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+
+const motionPreference = vi.hoisted(() => ({ reduced: true }));
+vi.mock('motion/react', () => ({ useReducedMotion: () => motionPreference.reduced }));
 import { SharedMediaSection } from './SharedMediaSection';
 import { CONTACT_PROFILES, KATIE_SHARED_MEDIA } from '../data/mockMessengerData';
 
