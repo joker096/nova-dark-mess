@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { MessageCircle, Send, X } from 'lucide-react';
 import type { ChannelComment, ChannelPost } from '../types/messenger';
 import { useLanguage } from '../context/LanguageContext';
@@ -31,6 +32,7 @@ export const PostCommentsSheet: React.FC<PostCommentsSheetProps> = ({
   returnFocusTo,
 }) => {
   const { t, language } = useLanguage();
+  const reduceMotion = useReducedMotion();
   const inputRef = useRef<HTMLInputElement | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const dialogRef = useFocusTrap<HTMLDivElement>(true, onClose);
@@ -55,16 +57,23 @@ export const PostCommentsSheet: React.FC<PostCommentsSheetProps> = ({
     );
 
   return (
-    <div
-      className="fixed inset-0 z-[70] flex items-end justify-center bg-black/70 backdrop-blur-sm animate-in fade-in md:items-stretch md:justify-end"
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: reduceMotion ? 0.1 : 0.16 }}
+      className="fixed inset-0 z-[70] flex items-end justify-center bg-black/70 backdrop-blur-sm md:items-stretch md:justify-end"
       onClick={onClose}
+      data-testid="post-comments-backdrop"
     >
-      <div
+      <motion.div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="post-comments-title"
         data-testid="post-comments-sheet"
+        initial={{ opacity: 0, y: reduceMotion ? 0 : 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: reduceMotion ? 0.1 : 0.2, ease: [0.22, 1, 0.36, 1] }}
         onClick={(event) => event.stopPropagation()}
         onKeyDown={(event) => {
           if (event.key === 'Escape') {
@@ -152,7 +161,7 @@ export const PostCommentsSheet: React.FC<PostCommentsSheetProps> = ({
             <Send className="h-4 w-4" />
           </button>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };
