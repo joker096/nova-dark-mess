@@ -90,8 +90,7 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
       // Let the browser continue normal Tab order from the menu trigger.
       closeMenu();
       return;
-    }
-    else if (event.key === 'Escape') {
+    } else if (event.key === 'Escape') {
       event.preventDefault();
       closeMenu();
       return;
