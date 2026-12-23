@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+
+const motionPreference = vi.hoisted(() => ({ reduced: true }));
+vi.mock('motion/react', () => ({ useReducedMotion: () => motionPreference.reduced }));
 import { SharedMediaSection } from './SharedMediaSection';
 import { CONTACT_PROFILES, KATIE_SHARED_MEDIA } from '../data/mockMessengerData';
 
@@ -8,7 +11,7 @@ vi.mock('../lib/media/imageThumbnail', () => ({
 }));
 
 vi.mock('./LazyMedia', () => ({
-  LazyMedia: ({ src, alt }: { src: string; alt: string }) => <img src={src} alt={alt} />,
+  LazyMedia: ({ src, alt, className }: { src: string; alt: string; className?: string }) => <img src={src} alt={alt} className={className} />,
 }));
 
 vi.mock('../context/LanguageContext', () => ({
@@ -20,6 +23,7 @@ const originalKatieMedia = [...KATIE_SHARED_MEDIA];
 
 describe('SharedMediaSection without seeded demo contacts', () => {
   beforeEach(() => {
+    motionPreference.reduced = true;
     delete CONTACT_PROFILES.katie;
     KATIE_SHARED_MEDIA.splice(0);
   });
@@ -115,6 +119,53 @@ describe('SharedMediaSection without seeded demo contacts', () => {
 
     rerender(<SharedMediaSection messages={[]} contactId="unknown-contact" onClose={onClose} />);
     await waitFor(() => expect(screen.queryByText('1 / 1')).toBeNull());
+  });
+
+  it('removes gallery entrance and media-tile transitions when reduced motion is preferred', () => {
+    vi.stubEnv('PROD', true);
+    render(
+      <SharedMediaSection
+        messages={[{ id: 'message-1', images: ['https://cdn.example/photo.jpg'], time: '10:00' } as any]}
+        contactId="unknown-contact"
+        onClose={vi.fn()}
+      />,
+    );
+
+    const gallery = screen.getByTestId('shared-media-section');
+    const tile = screen.getByRole('button', { name: 'Open image 1: Shared photo in chat' });
+    const image = screen.getByAltText('Shared photo in chat');
+    const close = screen.getByTitle('Return to chat');
+    const filter = screen.getByRole('button', { name: /All \(1\)/ });
+
+    expect(gallery.className).not.toContain('animate-in');
+    expect(tile.className).not.toContain('transition-all');
+    expect(tile.className).not.toContain('active:scale');
+    expect(image.className).not.toContain('group-hover:scale-108');
+    expect(image.className).not.toContain('transition-transform');
+    expect(close.className).not.toContain('transition');
+    expect(filter.className).not.toContain('transition');
+  });
+
+  it('keeps the normal gallery entrance and media hover feedback when motion is allowed', () => {
+    vi.stubEnv('PROD', true);
+    motionPreference.reduced = false;
+    render(
+      <SharedMediaSection
+        messages={[{ id: 'message-1', images: ['https://cdn.example/photo.jpg'], time: '10:00' } as any]}
+        contactId="unknown-contact"
+        onClose={vi.fn()}
+      />,
+    );
+
+    const gallery = screen.getByTestId('shared-media-section');
+    const tile = screen.getByRole('button', { name: 'Open image 1: Shared photo in chat' });
+    const image = screen.getByAltText('Shared photo in chat');
+
+    expect(gallery.className).toContain('animate-in fade-in duration-200');
+    expect(tile.className).toContain('transition-all');
+    expect(tile.className).toContain('active:scale-[0.97]');
+    expect(image.className).toContain('group-hover:scale-108');
+    expect(image.className).toContain('transition-transform');
   });
 
   it('does not leak Katie demo media when the profile has no media in production mode', () => {
