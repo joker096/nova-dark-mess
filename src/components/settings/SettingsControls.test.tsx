@@ -3,7 +3,62 @@
 
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+
+const motionPreference = vi.hoisted(() => ({ reduced: true }));
+vi.mock('motion/react', () => ({
+  useReducedMotion: () => motionPreference.reduced,
+}));
 import { NotificationLevelSelector, PrivacyScopeSelector, SettingsSectionHeader, SettingsToggleRow } from './SettingsControls';
+
+describe('SettingsControls reduced motion', () => {
+  it('renders toggles and segmented selectors without transitions when reduced motion is preferred', () => {
+    motionPreference.reduced = true;
+    render(
+      <>
+        <SettingsToggleRow label="Read receipts" enabled onToggle={vi.fn()} />
+        <PrivacyScopeSelector value="contacts" onChange={vi.fn()} />
+        <NotificationLevelSelector value="all" onChange={vi.fn()} />
+      </>,
+    );
+
+    const toggle = screen.getByRole('switch', { name: 'Read receipts' });
+    expect(toggle.className).not.toContain('transition');
+    for (const track of Array.from(toggle.querySelectorAll('span'))) {
+      expect(track.className).not.toContain('transition');
+    }
+
+    const selectors = [screen.getByTestId('privacy-scope-selector'), screen.getByTestId('notification-level-selector')];
+    for (const selector of selectors) {
+      for (const button of Array.from(selector.querySelectorAll('button'))) {
+        expect(button.className).not.toContain('transition');
+      }
+    }
+  });
+
+  it('keeps switch and selector transitions when motion is allowed', () => {
+    motionPreference.reduced = false;
+    render(
+      <>
+        <SettingsToggleRow label="Read receipts" enabled onToggle={vi.fn()} />
+        <PrivacyScopeSelector value="contacts" onChange={vi.fn()} />
+        <NotificationLevelSelector value="all" onChange={vi.fn()} />
+      </>,
+    );
+
+    const toggle = screen.getByRole('switch', { name: 'Read receipts' });
+    expect(toggle.className).toContain('transition');
+    for (const track of Array.from(toggle.querySelectorAll('span'))) {
+      expect(track.className).toContain('transition');
+    }
+
+    const selectors = [screen.getByTestId('privacy-scope-selector'), screen.getByTestId('notification-level-selector')];
+    for (const selector of selectors) {
+      for (const button of Array.from(selector.querySelectorAll('button'))) {
+        expect(button.className).toContain('transition');
+      }
+    }
+  });
+});
 
 describe('SettingsControls', () => {
   it('wraps long section headings instead of widening the Settings content', () => {
