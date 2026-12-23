@@ -19,7 +19,7 @@ export const ChatForwardToolbar: React.FC<ChatForwardToolbarProps> = ({
   const { t } = useLanguage();
   const prefersReducedMotion = useReducedMotion();
   const transition = prefersReducedMotion
-    ? { duration: 0.01 }
+    ? { duration: 0 }
     : { type: 'spring' as const, stiffness: 420, damping: 34, mass: 0.6 };
 
   return (
@@ -27,9 +27,9 @@ export const ChatForwardToolbar: React.FC<ChatForwardToolbarProps> = ({
       {isForwardSelecting && (
         <motion.div
           key="chat-forward-toolbar"
-          initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 8 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: prefersReducedMotion ? 0 : 4 }}
+          exit={prefersReducedMotion ? undefined : { opacity: 0, y: 4 }}
           transition={transition}
           data-testid="chat-forward-toolbar"
           className="px-4 py-2.5 bg-[var(--nova-surface-raised)]/95 border-t border-b border-[var(--nova-accent-color,#881337)]/40 flex items-center justify-between z-20 shadow-md"
@@ -50,7 +50,7 @@ export const ChatForwardToolbar: React.FC<ChatForwardToolbarProps> = ({
               type="button"
               data-testid="chat-forward-open-recipient"
               onClick={handleOpenForwardModal}
-              className="px-3 py-1.5 rounded-full bg-[var(--nova-accent-color,#881337)] hover:brightness-110 text-[var(--nova-on-accent)] text-xs font-semibold transition cursor-pointer shadow-md shadow-[var(--nova-accent-color,#881337)]/30 active:scale-95 flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-full bg-[var(--nova-accent-color,#881337)] hover:brightness-110 text-[var(--nova-on-accent)] text-xs font-semibold transition cursor-pointer shadow-md shadow-[var(--nova-accent-color,#881337)]/30 active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 flex items-center gap-1.5"
             >
               <Forward className="w-3.5 h-3.5" />
               <span>{t('common.forward')}</span>
@@ -58,7 +58,7 @@ export const ChatForwardToolbar: React.FC<ChatForwardToolbarProps> = ({
             <button
               type="button"
               onClick={handleCancelForward}
-              className="inline-flex min-h-11 items-center justify-center px-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition flex items-center gap-1 text-[12px] font-semibold cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)]"
+              className="inline-flex min-h-11 items-center justify-center px-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition flex items-center gap-1 text-[12px] font-semibold cursor-pointer active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)]"
               title={t('common.cancel')}
               aria-label={t('common.cancel')}
             >
