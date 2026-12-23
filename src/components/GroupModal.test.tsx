@@ -100,7 +100,7 @@ describe('GroupModal', () => {
 
     expect(screen.getByTestId('group-modal-backdrop'))
       .toHaveAttribute('data-reduced-motion', 'true');
-    const transitionButtons = Array.from(document.querySelectorAll('button'))
+    const transitionButtons = Array.from(screen.getByTestId('group-modal-dialog').querySelectorAll('button'))
       .filter((button) => button.className.includes('transition'));
     expect(transitionButtons.length).toBeGreaterThan(0);
     for (const button of transitionButtons) {
