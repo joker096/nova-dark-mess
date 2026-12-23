@@ -2,7 +2,7 @@
 /// <reference types="@testing-library/jest-dom" />
 
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { recordBotReport } from '../../lib/bots/reports';
 import { ChatReportBotModal } from './ChatReportBotModal';
 
@@ -25,6 +25,8 @@ vi.mock('../../lib/bots/reports', () => ({
 }));
 
 describe('ChatReportBotModal', () => {
+  beforeEach(() => { motionPreference.reduced = true; vi.clearAllMocks(); });
+
   it('stays hidden when closed', () => {
     render(
       <ChatReportBotModal
@@ -36,6 +38,33 @@ describe('ChatReportBotModal', () => {
     );
 
     expect(screen.queryByTestId('chat-report-bot-dialog')).not.toBeInTheDocument();
+  });
+
+  it('keeps the report dialog static and light when reduced motion is preferred', () => {
+    motionPreference.reduced = true;
+    render(
+      <ChatReportBotModal isOpen botId="bot-1" onClose={vi.fn()} showToast={vi.fn()} />,
+    );
+
+    const overlay = screen.getByTestId('chat-report-bot-overlay');
+    expect(overlay.dataset.reducedMotion).toBe('true');
+    expect(overlay.className).toContain('backdrop-blur-sm');
+    expect(screen.getByRole('button', { name: 'common.close' }).className).not.toContain('transition');
+    expect(screen.getByRole('button', { name: 'Spam' }).className).not.toContain('transition');
+    expect(screen.getByRole('button', { name: 'common.cancel' }).className).not.toContain('transition');
+  });
+
+  it('keeps the standard report dialog feedback when motion is allowed', () => {
+    motionPreference.reduced = false;
+    render(
+      <ChatReportBotModal isOpen botId="bot-1" onClose={vi.fn()} showToast={vi.fn()} />,
+    );
+
+    const overlay = screen.getByTestId('chat-report-bot-overlay');
+    expect(overlay.dataset.reducedMotion).toBe('false');
+    expect(overlay.className).toContain('backdrop-blur-md');
+    expect(screen.getByRole('button', { name: 'common.close' }).className).toContain('transition');
+    expect(screen.getByRole('button', { name: 'Spam' }).className).toContain('transition');
   });
 
   it('records the chosen reason locally, shows confirmation, and closes', () => {
