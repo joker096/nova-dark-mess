@@ -16,6 +16,7 @@ import {
   UserRoundX,
   X,
 } from 'lucide-react';
+import { useReducedMotion } from 'motion/react';
 import { useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { submitReport } from '../lib/moderation/store';
@@ -65,6 +66,7 @@ const TARGET_TITLES: Record<ReportTarget['type'], string> = {
  */
 export const ReportSheet: React.FC<ReportSheetProps> = ({ target, onClose, onSubmitted }) => {
   const { t } = useLanguage();
+  const reduceMotion = useReducedMotion();
   const dialogRef = useFocusTrap<HTMLDivElement>(true, onClose);
   const [reason, setReason] = useState<ReportReasonId | null>(null);
   const [details, setDetails] = useState('');
@@ -87,7 +89,7 @@ export const ReportSheet: React.FC<ReportSheetProps> = ({ target, onClose, onSub
 
   return (
     <div
-      className="fixed inset-0 z-[95] flex items-end justify-center bg-black/80 p-2 backdrop-blur-md animate-in fade-in sm:items-center sm:p-4"
+      className={`fixed inset-0 z-[95] flex items-end justify-center bg-black/80 p-2 ${reduceMotion ? 'backdrop-blur-sm' : 'backdrop-blur-md animate-in fade-in'} sm:items-center sm:p-4`}
       onClick={onClose}
       data-testid="report-sheet"
     >
@@ -104,7 +106,7 @@ export const ReportSheet: React.FC<ReportSheetProps> = ({ target, onClose, onSub
             <button
               type="button"
               onClick={onClose}
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
+              className={`flex h-9 w-9 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] ${reduceMotion ? '' : 'transition'}`}
               aria-label={t('common.back')}
             >
               <ArrowLeft className="h-4 w-4" />
@@ -127,7 +129,7 @@ export const ReportSheet: React.FC<ReportSheetProps> = ({ target, onClose, onSub
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
+            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] ${reduceMotion ? '' : 'transition'}`}
             aria-label={t('common.close')}
           >
             <X className="h-4 w-4" />
@@ -157,7 +159,7 @@ export const ReportSheet: React.FC<ReportSheetProps> = ({ target, onClose, onSub
             <button
               type="button"
               onClick={onClose}
-              className="w-full rounded-2xl bg-[var(--nova-accent-color)] px-4 py-3 text-xs font-semibold text-[var(--nova-on-accent)] transition hover:brightness-110 active:scale-[0.99]"
+              className={`w-full rounded-2xl bg-[var(--nova-accent-color)] px-4 py-3 text-xs font-semibold text-[var(--nova-on-accent)] hover:brightness-110 ${reduceMotion ? '' : 'transition active:scale-[0.99]'}`}
             >
               {t('common.done')}
             </button>
@@ -187,7 +189,7 @@ export const ReportSheet: React.FC<ReportSheetProps> = ({ target, onClose, onSub
                       role="radio"
                       aria-checked={selected}
                       onClick={() => setReason(item.id)}
-                      className={`flex min-h-11 items-center gap-2.5 rounded-xl border px-3 py-2 text-left text-[11.5px] transition ${
+                      className={`flex min-h-11 items-center gap-2.5 rounded-xl border px-3 py-2 text-left text-[11.5px] ${reduceMotion ? '' : 'transition'} ${
                         selected
                           ? 'border-[var(--nova-accent-color)]/60 bg-[var(--nova-accent-color)]/15 text-[var(--nova-text-primary)]'
                           : 'border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:border-[var(--nova-border-color)] hover:bg-[var(--nova-overlay-medium)]'
@@ -261,7 +263,7 @@ export const ReportSheet: React.FC<ReportSheetProps> = ({ target, onClose, onSub
                 type="button"
                 disabled={!reason}
                 onClick={handleSubmit}
-                className="w-full rounded-2xl bg-[var(--nova-accent-color)] px-4 py-3 text-xs font-semibold text-[var(--nova-on-accent)] transition enabled:hover:brightness-110 enabled:active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-35"
+                className={`w-full rounded-2xl bg-[var(--nova-accent-color)] px-4 py-3 text-xs font-semibold text-[var(--nova-on-accent)] enabled:hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-35 ${reduceMotion ? '' : 'transition enabled:active:scale-[0.99]'}`}
               >
                 {t('moderation.submit')}
               </button>
