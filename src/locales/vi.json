@@ -542,7 +542,20 @@
     "intensity": "Độ mạnh",
     "blur": "Mờ",
     "brightness": "Độ sáng",
-    "preview": "Xem trước"
+    "preview": "Xem trước",
+    "subtitle": "Chuyển sắc tối và họa tiết hình học",
+    "cycle": "Xáo trộn",
+    "cycleHint": "Hiển thị hình nền tiếp theo",
+    "active": "Đang dùng",
+    "sampleIncoming": "Tuyệt, gặp nhau lúc 19:00 nhé!",
+    "sampleOutgoing": "Nhất trí! Hẹn gặp lại 🙌",
+    "allCount": "Tất cả ({{count}})",
+    "gradientCategory": "Chuyển sắc",
+    "patternCategory": "Hình học",
+    "subtle": "Nhẹ",
+    "vivid": "Rực rỡ",
+    "savedAcrossSessions": "Đã lưu trên thiết bị này",
+    "patternGlowIntensity": "Cường độ họa tiết và ánh sáng"
   },
   "settings": {
     "biometricUnlock": "Mở khóa bằng vân tay",
