@@ -76,11 +76,11 @@ describe('SharedMediaSection without seeded demo contacts', () => {
       />,
     );
 
-    const root = screen.getByText('No media found').closest('.flex.flex-col') as HTMLElement;
+    const rootEntrance = document.querySelector('.animate-in');
     const tile = screen.getByRole('button', { name: 'Open image 1: Shared photo in chat' });
     const image = screen.getByAltText('Shared photo in chat');
 
-    expect(root.className).not.toContain('animate-in');
+    expect(rootEntrance).toBeNull();
     expect(tile.className).not.toContain('transition-all');
     expect(tile.className).not.toContain('active:scale');
     expect(image.className).not.toContain('group-hover:scale-108');
@@ -101,7 +101,7 @@ describe('SharedMediaSection without seeded demo contacts', () => {
     const tile = screen.getByRole('button', { name: 'Open image 1: Shared photo in chat' });
     const image = screen.getByAltText('Shared photo in chat');
 
-    expect(tile.closest('.animate-in')).toBeNull();
+    expect(document.querySelector('.animate-in')).toBeInTheDocument();
     expect(image.className).toContain('group-hover:scale-108');
     expect(image.className).toContain('transition-transform duration-300');
     expect(tile.className).toContain('transition-all duration-200');
