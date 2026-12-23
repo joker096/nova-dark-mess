@@ -3,10 +3,17 @@
 
 import { fireEvent, render, screen } from '@testing-library/react';
 import React, { createRef } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+const motionPreference = vi.hoisted(() => ({ reduced: true }));
+vi.mock('motion/react', async () => {
+  const actual = await vi.importActual<typeof import('motion/react')>('motion/react');
+  return { ...actual, useReducedMotion: () => motionPreference.reduced };
+});
+
 import { ProfileQrCodeModal } from './ProfileQrCodeModal';
 
 describe('ProfileQrCodeModal', () => {
+  beforeEach(() => { motionPreference.reduced = true; });
   it('renders the QR contact details and closes on request', () => {
     const onClose = vi.fn();
     render(
@@ -46,6 +53,24 @@ describe('ProfileQrCodeModal', () => {
     expect(onClose).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('keeps the QR modal and close action static for reduced motion', () => {
+    render(
+      <ProfileQrCodeModal
+        isOpen
+        dialogRef={createRef<HTMLDivElement>()}
+        profileName="Alex"
+        nickname="@alex"
+        qrDataUrl={null}
+        onClose={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByTestId('profile-qr-dialog'))
+      .toHaveAttribute('data-reduced-motion', 'true');
+    expect(screen.getByRole('button', { name: 'Close' }).className)
+      .toContain('motion-reduce:transition-none');
   });
 
   it('renders nothing when closed', () => {
