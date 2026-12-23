@@ -40,7 +40,7 @@ export function MessageMedia({ messageId, urls, onOpen }: MessageMediaProps) {
               <LazyMedia
                 src={url}
                 alt=""
-                className="h-full w-full object-cover transition duration-300 hover:scale-105"
+                className="h-full w-full object-cover transition duration-300 motion-reduce:transition-none hover:scale-105 motion-reduce:hover:scale-100"
               />
             )}
           </button>
