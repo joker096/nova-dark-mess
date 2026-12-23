@@ -31,7 +31,7 @@ describe('ChatAttachmentMenu', () => {
 
     const menu = screen.getByTestId('chat-attachment-menu');
     const photo = screen.getByRole('button', { name: 'Photo' });
-    const recent = screen.getByRole('button', { name: 'chat.attachMenu.recent 123' });
+    const recent = screen.getByRole('listitem', { name: 'chat.attachMenu.recent 123' });
 
     expect(menu.className).not.toContain('animate-in');
     expect(menu.className).toContain('backdrop-blur-sm');
@@ -57,7 +57,7 @@ describe('ChatAttachmentMenu', () => {
 
     const menu = screen.getByTestId('chat-attachment-menu');
     const photo = screen.getByRole('button', { name: 'Photo' });
-    const recent = screen.getByRole('button', { name: 'chat.attachMenu.recent 123' });
+    const recent = screen.getByRole('listitem', { name: 'chat.attachMenu.recent 123' });
 
     expect(menu.className).toContain('animate-in slide-in-from-bottom-2 duration-150');
     expect(menu.className).toContain('backdrop-blur-xl');
@@ -82,7 +82,7 @@ describe('ChatAttachmentMenu', () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'All →' }));
+    fireEvent.click(screen.getByRole('button', { name: /All/ }));
     expect(onOpenGallery).toHaveBeenCalledOnce();
 
     fireEvent.click(screen.getByRole('button', { name: 'Photo' }));
