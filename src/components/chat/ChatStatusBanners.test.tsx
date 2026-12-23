@@ -5,7 +5,7 @@ import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { ChatMessage } from '../../types/messenger';
-import { ChatStatusBanners } from './ChatStatusBanners';
+import { ChatStatusBanners, type ScheduledMessageItem } from './ChatStatusBanners';
 
 const motionPreference = vi.hoisted(() => ({ reduced: true }));
 
@@ -51,7 +51,7 @@ const createProps = () => ({
       formattedTime: '17:30',
     },
   ],
-  setScheduledMessages: vi.fn() as unknown as React.Dispatch<React.SetStateAction<never[]>>,
+  setScheduledMessages: vi.fn() as unknown as React.Dispatch<React.SetStateAction<ScheduledMessageItem[]>>,
   setMessages: vi.fn() as unknown as React.Dispatch<React.SetStateAction<ChatMessage[]>>,
   triggerPinnedToast: vi.fn(),
   profile: { name: 'Taylor' },
