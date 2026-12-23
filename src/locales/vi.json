@@ -1088,7 +1088,7 @@
     "ipVisibleTitle": "Luồng Media P2P Trực Tiếp: đối tác có thể thấy IP của bạn. Bật 'Ẩn IP của tôi trong cuộc gọi' trong Cài đặt → Quyền Riêng Tư để định tuyến media qua TURN.",
     "demoPeer": "Demo",
     "demoPeerTitle": "Demo contact: the safety number below belongs to a key this device generated, it is not a real peer key.",
-    "translate": "Translate",
+    "translate": "Dịch",
     "translation": "Translation",
     "translateFailed": "Translation failed",
     "dismiss": "Dismiss",

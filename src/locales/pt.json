@@ -1008,7 +1008,7 @@
     "ipVisibleTitle": "Fluxo de Mídia P2P Direto: o par pode ver seu IP. Ative 'Ocultar meu IP em chamadas' em Configurações → Privacidade para rotear mídia via TURN.",
     "demoPeer": "Demo",
     "demoPeerTitle": "Demo contact: the safety number below belongs to a key this device generated, it is not a real peer key.",
-    "translate": "Translate",
+    "translate": "Traduzir",
     "translation": "Translation",
     "translateFailed": "Translation failed",
     "dismiss": "Dismiss",

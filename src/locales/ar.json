@@ -1092,7 +1092,7 @@
     "ipVisibleTitle": "تدفق وسائط P2P مباشر: الطرف الآخر يمكنه رؤية عنوان IP الخاص بك. فعّل 'إخفاء IP في المكالمات' في الإعدادات → الخصوصية لتوجيه الوسائط عبر TURN.",
     "demoPeer": "Demo",
     "demoPeerTitle": "Demo contact: the safety number below belongs to a key this device generated, it is not a real peer key.",
-    "translate": "Translate",
+    "translate": "ترجمة",
     "translation": "Translation",
     "translateFailed": "Translation failed",
     "dismiss": "Dismiss",

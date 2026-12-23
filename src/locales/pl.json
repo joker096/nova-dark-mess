@@ -1008,7 +1008,7 @@
     "ipVisibleTitle": "Bezpośredni strumień P2P: rozmówca widzi Twoje IP. Włącz 'Ukryj mój IP w rozmowach' w Ustawieniach → Prywatność, by kierować media przez TURN.",
     "demoPeer": "Demo",
     "demoPeerTitle": "Demo contact: the safety number below belongs to a key this device generated, it is not a real peer key.",
-    "translate": "Translate",
+    "translate": "Przetłumacz",
     "translation": "Translation",
     "translateFailed": "Translation failed",
     "dismiss": "Dismiss",

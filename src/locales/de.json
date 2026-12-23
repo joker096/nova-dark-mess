@@ -1088,7 +1088,7 @@
     "ipVisibleTitle": "Direkter P2P-Mediastream: der Peer sieht Ihre IP. Aktivieren Sie 'IP in Anrufen verbergen' in Einstellungen → Datenschutz, um Medien über TURN zu leiten.",
     "demoPeer": "Demo",
     "demoPeerTitle": "Demo contact: the safety number below belongs to a key this device generated, it is not a real peer key.",
-    "translate": "Translate",
+    "translate": "Übersetzen",
     "translation": "Translation",
     "translateFailed": "Translation failed",
     "dismiss": "Dismiss",

@@ -1008,7 +1008,7 @@
     "ipVisibleTitle": "直接P2Pメディアストリーム: 相手があなたのIPを見れます。設定→プライバシーの「通話でIPを隠す」を有効にして、メディアをTURN経由でルーティングしてください。",
     "demoPeer": "Demo",
     "demoPeerTitle": "Demo contact: the safety number below belongs to a key this device generated, it is not a real peer key.",
-    "translate": "Translate",
+    "translate": "翻訳",
     "translation": "Translation",
     "translateFailed": "Translation failed",
     "dismiss": "Dismiss",

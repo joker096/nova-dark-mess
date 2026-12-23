@@ -1321,7 +1321,7 @@
     "ipVisibleTitle": "Прямий P2P медіапотік: співрозмовник бачить ваш IP. Увімкніть 'Ховати IP у дзвінках' в Налаштуваннях → Приватність, щоб маршрутизувати медіа через TURN.",
     "demoPeer": "Demo",
     "demoPeerTitle": "Demo contact: the safety number below belongs to a key this device generated, it is not a real peer key.",
-    "translate": "Translate",
+    "translate": "Перекласти",
     "translation": "Translation",
     "translateFailed": "Translation failed",
     "dismiss": "Dismiss",
