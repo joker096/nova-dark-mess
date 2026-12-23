@@ -112,7 +112,7 @@ export function LinkPreview({ url, onClose }: LinkPreviewProps) {
 
   if (loading) {
     return (
-      <div className="nova-link-preview w-full max-w-xs mx-auto my-2 rounded-xl border border-[var(--nova-border)] bg-[var(--nova-surface-raised)] overflow-hidden animate-pulse">
+      <div className="nova-link-preview w-full max-w-xs mx-auto my-2 rounded-xl border border-[var(--nova-border)] bg-[var(--nova-surface-raised)] overflow-hidden animate-pulse motion-reduce:animate-none">
         <div className="aspect-video w-full bg-[var(--nova-overlay-weak)]" />
         <div className="p-3 space-y-2">
           <div className="h-3 w-1/3 bg-[var(--nova-overlay-weak)] rounded" />
@@ -131,12 +131,12 @@ export function LinkPreview({ url, onClose }: LinkPreviewProps) {
   const { title, description, image, siteName, favicon } = data;
 
   return (
-    <div className="nova-link-preview relative group w-full max-w-xs mx-auto my-2 rounded-xl border border-[var(--nova-border)] bg-[var(--nova-surface-raised)] overflow-hidden transition-shadow">
+    <div className="nova-link-preview relative group w-full max-w-xs mx-auto my-2 rounded-xl border border-[var(--nova-border)] bg-[var(--nova-surface-raised)] overflow-hidden transition-shadow motion-reduce:transition-none">
       {onClose && (
         <button
           type="button"
           onClick={(e) => { e.stopPropagation(); onClose?.(); }}
-          className="absolute right-2 top-2 z-10 rounded-full bg-black/50 p-1 text-[var(--fixed-white-60)] hover:text-[var(--fixed-white-100)] hover:bg-black/70 cursor-pointer opacity-0 group-hover:opacity-100 transition"
+          className="absolute right-2 top-2 z-10 rounded-full bg-black/50 p-1 text-[var(--fixed-white-60)] hover:text-[var(--fixed-white-100)] hover:bg-black/70 cursor-pointer opacity-0 group-hover:opacity-100 transition motion-reduce:transition-none"
           aria-label="Remove link preview"
         >
           <X className="h-3.5 w-3.5" />
@@ -148,7 +148,7 @@ export function LinkPreview({ url, onClose }: LinkPreviewProps) {
           <LazyMedia
             src={image}
             alt={title}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
             eager
           />
         </div>
