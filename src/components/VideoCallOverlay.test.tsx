@@ -63,6 +63,7 @@ describe('VideoCallOverlay minimized picture-in-picture', () => {
 
     const pip = screen.getByTestId('video-call-pip');
     const preview = screen.getByTestId('call-pip-preview');
+    const status = screen.getByTestId('call-pip-status');
     const pulse = pip.querySelector('.bg-emerald-400');
     const expand = screen.getByTestId('video-call-pip-expand');
     const hangup = screen.getByTestId('video-call-pip-hangup');
@@ -70,6 +71,7 @@ describe('VideoCallOverlay minimized picture-in-picture', () => {
     expect(pip.className).not.toContain('animate-in');
     expect(preview.className).not.toContain('group-hover:scale-105');
     expect(preview.className).not.toContain('transition-transform');
+    expect(status.className).toContain('backdrop-blur-sm');
     expect(pulse?.className).not.toContain('animate-pulse');
     expect(expand.className).not.toContain('transition');
     expect(hangup.className).not.toContain('active:scale-90');
@@ -82,12 +84,14 @@ describe('VideoCallOverlay minimized picture-in-picture', () => {
 
     const pip = screen.getByTestId('video-call-pip');
     const preview = screen.getByTestId('call-pip-preview');
+    const status = screen.getByTestId('call-pip-status');
     const pulse = pip.querySelector('.bg-emerald-400');
     const hangup = screen.getByTestId('video-call-pip-hangup');
 
     expect(pip.className).toContain('animate-in slide-in-from-bottom-5');
     expect(preview.className).toContain('group-hover:scale-105');
     expect(preview.className).toContain('transition-transform');
+    expect(status.className).toContain('backdrop-blur-md');
     expect(pulse?.className).toContain('animate-pulse');
     expect(hangup.className).toContain('active:scale-90');
   });
