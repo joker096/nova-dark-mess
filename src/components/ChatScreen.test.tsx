@@ -297,7 +297,7 @@ describe('ChatScreen - message rendering', () => {
     }
   });
 
-  it('renders chat action menu in a top-level portal and closes it from the menu', () => {
+  it('renders chat action menu in a top-level portal and closes it from the menu', async () => {
     // The "..." menu is a group-chat affordance; the 1:1 chat header has none.
     renderChat({ chatId: 'thailand', onBack: vi.fn(), onOpenProfile: vi.fn() });
     fireEvent.click(screen.getByRole('button', { name: 'chat.chatActions' }));
@@ -307,7 +307,9 @@ describe('ChatScreen - message rendering', () => {
     expect(menu.className).toContain('fixed');
     expect(menu.className).toContain('z-50');
     fireEvent.click(within(menu).getByRole('menuitem', { name: 'common.close' }));
-    expect(screen.queryByRole('menu', { name: 'chat.chatActions' })).toBeNull();
+    await waitFor(() => {
+      expect(screen.queryByRole('menu', { name: 'chat.chatActions' })).toBeNull();
+    });
   });
 
   it('renders reply and forward quick actions on messages', () => {

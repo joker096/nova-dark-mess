@@ -1,4 +1,5 @@
 import React from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { createPortal } from 'react-dom';
 import {
   Bell,
@@ -64,6 +65,10 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
   showToast,
 }) => {
   const { t } = useLanguage();
+  const prefersReducedMotion = useReducedMotion();
+  const transition = prefersReducedMotion
+    ? { duration: 0.01 }
+    : { type: 'spring' as const, stiffness: 460, damping: 36, mass: 0.55 };
   const closeMenu = () => {
     setIsMoreMenuOpen(false);
     moreMenuAnchorRef?.current?.focus();
@@ -101,20 +106,35 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
     }
   };
 
-  return (
-    <>
-      {isMoreMenuOpen &&
-        createPortal(
-          <>
-            <div className="fixed inset-0 z-40" onClick={() => closeMenu()} />
-            <div
-              ref={moreMenuPanelRef}
-              role="menu"
-              aria-label={t('chat.chatActions')}
-              onKeyDown={handleMenuKeyDown}
-              style={{ top: moreMenuPosition?.top ?? 8, left: moreMenuPosition?.left ?? 8 }}
-              className="fixed z-50 max-h-[calc(100dvh-1rem)] w-64 overflow-y-auto rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)]/[0.98] shadow-[var(--shadow-2)] backdrop-blur-xl animate-in fade-in slide-in-from-top-1 duration-150"
-            >
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
+    <AnimatePresence initial={false}>
+      {isMoreMenuOpen && [
+        <motion.div
+          key="chat-more-menu-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={transition}
+          className="fixed inset-0 z-40"
+          onClick={closeMenu}
+        />,
+        <motion.div
+          key="chat-more-menu-panel"
+          ref={moreMenuPanelRef}
+          role="menu"
+          aria-label={t('chat.chatActions')}
+          data-testid="chat-more-menu"
+          onKeyDown={handleMenuKeyDown}
+          onClick={(event) => event.stopPropagation()}
+          style={{ top: moreMenuPosition?.top ?? 8, left: moreMenuPosition?.left ?? 8 }}
+          initial={{ opacity: 0, y: prefersReducedMotion ? 0 : -4, scale: prefersReducedMotion ? 1 : 0.985 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: prefersReducedMotion ? 0 : -2, scale: prefersReducedMotion ? 1 : 0.99 }}
+          transition={transition}
+          className="fixed z-50 max-h-[calc(100dvh-1rem)] w-64 overflow-y-auto rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)]/[0.98] shadow-[var(--shadow-2)] backdrop-blur-sm"
+        >
               <div role="presentation" className="px-3 py-2 border-b border-[var(--border-strong)] text-[11px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
                 {t('chat.chatActions')}
               </div>
@@ -270,10 +290,10 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
                 <X className="w-3.5 h-3.5" />
                 <span>{t('common.close')}</span>
               </button>
-            </div>
-          </>,
-          document.body,
-        )}
-    </>
+
+        </motion.div>,
+      ]}
+    </AnimatePresence>,
+    document.body,
   );
 };
