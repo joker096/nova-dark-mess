@@ -542,7 +542,20 @@
     "intensity": "Intensität",
     "blur": "Unschärfe",
     "brightness": "Helligkeit",
-    "preview": "Vorschau"
+    "preview": "Vorschau",
+    "subtitle": "Dunkle Farbverläufe und geometrische Muster",
+    "cycle": "Mischen",
+    "cycleHint": "Nächstes Hintergrundbild anzeigen",
+    "active": "Aktiv",
+    "sampleIncoming": "Klingt gut, treffen wir uns um 19 Uhr!",
+    "sampleOutgoing": "Abgemacht! Bis dann 🙌",
+    "allCount": "Alle ({{count}})",
+    "gradientCategory": "Verlauf",
+    "patternCategory": "Geometrisch",
+    "subtle": "Dezent",
+    "vivid": "Lebendig",
+    "savedAcrossSessions": "Auf diesem Gerät gespeichert",
+    "patternGlowIntensity": "Muster- und Leuchtintensität"
   },
   "settings": {
     "biometricUnlock": "Entsperren per Fingerabdruck",
