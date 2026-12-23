@@ -2,10 +2,14 @@
 /// <reference types="@testing-library/jest-dom" />
 
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const motionPreference = vi.hoisted(() => ({ reduced: true }));
+vi.mock('motion/react', () => ({ useReducedMotion: () => motionPreference.reduced }));
 import { ProfileAudioCallOverlay } from './ProfileAudioCallOverlay';
 
 describe('ProfileAudioCallOverlay', () => {
+  beforeEach(() => { motionPreference.reduced = true; });
   it('shows the contact and ends the call when requested', () => {
     const onEndCall = vi.fn();
     render(
@@ -24,6 +28,50 @@ describe('ProfileAudioCallOverlay', () => {
     expect(dialog.contains(document.activeElement)).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'End call' }));
     expect(onEndCall).toHaveBeenCalledOnce();
+  });
+
+  it('removes the screen entrance and control scaling when reduced motion is preferred', () => {
+    render(
+      <ProfileAudioCallOverlay
+        isOpen
+        contactName="Alex"
+        avatar=""
+        closeLabel="End call"
+        onEndCall={vi.fn()}
+      />,
+    );
+
+    const dialog = screen.getByRole('dialog');
+    const speaker = screen.getByRole('button', { name: 'Speaker' });
+    const endCall = screen.getByRole('button', { name: 'End call' });
+    const microphone = screen.getByRole('button', { name: 'Mute microphone' });
+
+    expect(dialog.className).not.toContain('animate-in');
+    for (const control of [speaker, endCall, microphone]) {
+      expect(control.className).not.toContain('transition');
+      expect(control.className).not.toContain('active:scale-95');
+    }
+  });
+
+  it('keeps the standard entrance and control feedback when motion is allowed', () => {
+    motionPreference.reduced = false;
+    render(
+      <ProfileAudioCallOverlay
+        isOpen
+        contactName="Alex"
+        avatar=""
+        closeLabel="End call"
+        onEndCall={vi.fn()}
+      />,
+    );
+
+    const dialog = screen.getByRole('dialog');
+    const speaker = screen.getByRole('button', { name: 'Speaker' });
+    const endCall = screen.getByRole('button', { name: 'End call' });
+
+    expect(dialog.className).toContain('animate-in fade-in');
+    expect(speaker.className).toContain('transition active:scale-95');
+    expect(endCall.className).toContain('transition active:scale-95');
   });
 
   it('renders nothing while closed', () => {
