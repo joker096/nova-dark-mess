@@ -2,7 +2,7 @@
 /// <reference types="@testing-library/jest-dom" />
 
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ChatBlockBotConfirmModal } from './ChatBlockBotConfirmModal';
 
 vi.mock('../../context/LanguageContext', () => ({
@@ -19,6 +19,8 @@ vi.mock('../../lib/ui/useFocusTrap', () => ({
 }));
 
 describe('ChatBlockBotConfirmModal', () => {
+  beforeEach(() => { motionPreference.reduced = true; vi.clearAllMocks(); });
+
   it('stays hidden when closed', () => {
     render(
       <ChatBlockBotConfirmModal
@@ -31,6 +33,45 @@ describe('ChatBlockBotConfirmModal', () => {
     );
 
     expect(screen.queryByTestId('chat-block-bot-dialog')).not.toBeInTheDocument();
+  });
+
+  it('keeps the block dialog static and light when reduced motion is preferred', () => {
+    motionPreference.reduced = true;
+    render(
+      <ChatBlockBotConfirmModal
+        isOpen
+        botId="bot-1"
+        onClose={vi.fn()}
+        onBlocked={vi.fn()}
+        showToast={vi.fn()}
+      />,
+    );
+
+    const overlay = screen.getByTestId('chat-block-bot-overlay');
+    expect(overlay.dataset.reducedMotion).toBe('true');
+    expect(overlay.className).toContain('backdrop-blur-sm');
+    expect(screen.getByRole('button', { name: 'common.close' }).className).not.toContain('transition');
+    expect(screen.getByRole('button', { name: 'Block' }).className).not.toContain('transition');
+    expect(screen.getByRole('button', { name: 'common.cancel' }).className).not.toContain('transition');
+  });
+
+  it('keeps the standard block dialog feedback when motion is allowed', () => {
+    motionPreference.reduced = false;
+    render(
+      <ChatBlockBotConfirmModal
+        isOpen
+        botId="bot-1"
+        onClose={vi.fn()}
+        onBlocked={vi.fn()}
+        showToast={vi.fn()}
+      />,
+    );
+
+    const overlay = screen.getByTestId('chat-block-bot-overlay');
+    expect(overlay.dataset.reducedMotion).toBe('false');
+    expect(overlay.className).toContain('backdrop-blur-md');
+    expect(screen.getByRole('button', { name: 'common.close' }).className).toContain('transition');
+    expect(screen.getByRole('button', { name: 'Block' }).className).toContain('transition');
   });
 
   it('blocks the bot through the existing session action', async () => {
