@@ -289,9 +289,6 @@ export const GroupModal: React.FC<GroupModalProps> = ({
 
   return (
     <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: reduceMotion ? 0.1 : 0.16 }}
       data-testid="group-modal-backdrop"
       onClick={() => onClose()}
       className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
@@ -302,9 +299,9 @@ export const GroupModal: React.FC<GroupModalProps> = ({
         aria-modal="true"
         aria-labelledby="group-modal-title"
         data-testid="group-modal-dialog"
-        initial={{ opacity: 0, y: reduceMotion ? 0 : 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: reduceMotion ? 0.1 : 0.2, ease: [0.22, 1, 0.36, 1] }}
+        initial={{ y: reduceMotion ? 0 : 12 }}
+        animate={{ y: 0 }}
+        transition={{ duration: reduceMotion ? 0.01 : 0.2, ease: [0.22, 1, 0.36, 1] }}
         onClick={(e) => e.stopPropagation()}
         className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-3xl p-5 max-w-2xl w-full max-h-[90vh] shadow-2xl"
       >
