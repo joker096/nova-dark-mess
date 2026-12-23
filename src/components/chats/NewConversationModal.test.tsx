@@ -33,6 +33,18 @@ const baseProps = {
 };
 
 describe('NewConversationModal', () => {
+  it('uses a lightweight animated backdrop while preserving the dialog target', () => {
+    render(<NewConversationModal {...baseProps} onClose={vi.fn()} />);
+
+    const overlay = screen.getByTestId('new-conversation-overlay');
+    const dialog = screen.getByTestId('new-conversation-dialog');
+
+    expect(overlay.className).toContain('backdrop-blur-sm');
+    expect(overlay.className).not.toContain('animate-in');
+    expect(dialog).toHaveAttribute('role', 'dialog');
+    expect(dialog.className).toContain('max-h-[calc(100dvh-2rem)]');
+  });
+
   it('renders the dialog and its available actions', () => {
     render(<NewConversationModal {...baseProps} onClose={vi.fn()} />);
     expect(screen.getByRole('dialog', { name: 'New conversation' })).toBeInTheDocument();
