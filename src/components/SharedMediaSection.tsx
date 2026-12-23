@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
+import { useReducedMotion } from 'motion/react';
 import {
   Play,
   Image as ImageIcon,
@@ -35,6 +36,7 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
   onJumpToMessage,
 }) => {
   const { t } = useLanguage();
+  const reduceMotion = useReducedMotion();
   // A missing profile is normal for a new account and in production, where
   // demo contacts are removed. Never assume Katie's fixture is present.
   const profile = contactId
@@ -223,10 +225,10 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
   };
 
   return (
-    <div className="flex flex-col h-full bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] relative z-20 select-none overflow-hidden animate-in fade-in duration-200">
+    <div className={`flex flex-col h-full bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] relative z-20 select-none overflow-hidden ${reduceMotion ? '' : 'animate-in fade-in duration-200'}`}>
       {/* Toast */}
       {toastMessage && (
-        <div className="fixed top-14 left-1/2 -translate-x-1/2 z-50 bg-[var(--nova-surface-high)]/95 border border-[var(--nova-accent-color)]/50 text-[var(--nova-text-primary)] text-xs px-3.5 py-1.5 rounded-full shadow-2xl backdrop-blur-md flex items-center gap-2 animate-in fade-in slide-in-from-top-2">
+        <div className={`fixed top-14 left-1/2 -translate-x-1/2 z-50 bg-[var(--nova-surface-high)]/95 border border-[var(--nova-accent-color)]/50 text-[var(--nova-text-primary)] text-xs px-3.5 py-1.5 rounded-full shadow-2xl ${reduceMotion ? 'backdrop-blur-sm' : 'backdrop-blur-md'} flex items-center gap-2 ${reduceMotion ? '' : 'animate-in fade-in slide-in-from-top-2'}`}>
           <Sparkles className="w-3.5 h-3.5 text-[var(--nova-accent-color)]" />
           <span>{toastMessage}</span>
         </div>
@@ -253,7 +255,7 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
 
             <button
               onClick={onClose}
-              className="w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)]/70 hover:text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer active:scale-95"
+              className={`w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)]/70 hover:text-[var(--nova-text-primary)] flex items-center justify-center cursor-pointer ${reduceMotion ? '' : 'transition active:scale-95'}`}
               title="Return to chat"
             >
               <X className="w-4 h-4" />
@@ -366,21 +368,21 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
                       type="button"
                       aria-label={`Open ${item.type} ${globalIndex + 1}: ${item.caption || item.date}`}
                       onClick={() => setLightboxItemId(item.id)}
-                      className="group relative block w-full aspect-square rounded-xl overflow-hidden bg-[#181922] border border-[var(--fixed-white-5)] hover:border-[var(--nova-accent-color)]/60 cursor-pointer shadow-md transition-all duration-200 active:scale-[0.97] p-0 text-left"
+                      className={`group relative block w-full aspect-square rounded-xl overflow-hidden bg-[#181922] border border-[var(--fixed-white-5)] hover:border-[var(--nova-accent-color)]/60 cursor-pointer shadow-md p-0 text-left ${reduceMotion ? '' : 'transition-all duration-200 active:scale-[0.97]'}`}
                     >
                       {/* Media Image / Thumbnail */}
                       <LazyMedia
                         src={getThumbnailUrl(item)}
                         alt={item.caption || 'Shared media'}
-                        className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-300"
+                        className={`w-full h-full object-cover ${reduceMotion ? '' : 'group-hover:scale-108 transition-transform duration-300'}`}
                       />
 
                       {/* Video Indicator Overlay */}
                       {item.type === 'video' && (
                         <>
-                          <div className="absolute inset-0 bg-[var(--nova-canvas)]/30 group-hover:bg-[var(--nova-canvas)]/10 transition-colors" />
+                          <div className={`absolute inset-0 bg-[var(--nova-canvas)]/30 ${reduceMotion ? '' : 'group-hover:bg-[var(--nova-canvas)]/10 transition-colors'}`} />
                           <div className="absolute inset-0 flex items-center justify-center">
-                            <div className="w-8 h-8 rounded-full bg-[var(--nova-canvas)]/60 group-hover:bg-[var(--nova-accent-color)] backdrop-blur-md flex items-center justify-center text-[var(--nova-text-primary)] shadow-lg transition-colors">
+                            <div className={`w-8 h-8 rounded-full bg-[var(--nova-canvas)]/60 ${reduceMotion ? 'backdrop-blur-sm' : 'group-hover:bg-[var(--nova-accent-color)] backdrop-blur-md transition-colors'} flex items-center justify-center text-[var(--nova-text-primary)] shadow-lg`}>
                               <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
                             </div>
                           </div>
@@ -393,7 +395,8 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
                       )}
 
                       {/* Hover subtle gradient overlay */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-[var(--nova-canvas)]/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-1.5 pointer-events-none">
+                      <div data-testid="shared-media-caption-overlay"
+                        className={`absolute inset-0 bg-gradient-to-t from-[var(--nova-canvas)]/60 via-transparent to-transparent ${reduceMotion ? 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity'} flex items-end p-1.5 pointer-events-none`}>
                         <span className="text-[9px] text-[var(--nova-text-primary)] truncate font-medium">
                           {item.caption || item.date}
                         </span>
@@ -401,8 +404,9 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
 
                       {/* Zoom hint icon (photos) */}
                       {item.type === 'image' && (
-                        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-                          <div className="w-10 h-10 rounded-full bg-[var(--nova-canvas)]/60 backdrop-blur-md flex items-center justify-center text-[var(--nova-text-primary)] shadow-lg">
+                        <div data-testid="shared-media-zoom-overlay"
+                          className={`absolute inset-0 flex items-center justify-center pointer-events-none ${reduceMotion ? 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity'}`}>
+                          <div className={`w-10 h-10 rounded-full bg-[var(--nova-canvas)]/60 ${reduceMotion ? 'backdrop-blur-sm' : 'backdrop-blur-md'} flex items-center justify-center text-[var(--nova-text-primary)] shadow-lg`}>
                             <Maximize2 className="w-4 h-4" />
                           </div>
                         </div>
