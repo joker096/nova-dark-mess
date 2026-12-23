@@ -76,7 +76,7 @@ describe('StoryViewer', () => {
     expect(progress.className).toContain('transition-none');
 
     const close = screen.getByRole('button', { name: 'common.close' });
-    const reaction = screen.getByRole('button', { name: /common.react/ });
+    const reaction = screen.getAllByRole('button', { name: /common.react/ })[0];
     expect(close.className).toContain('motion-reduce:transition-none');
     expect(reaction.className).toContain('motion-reduce:transition-none');
     expect(reaction.className).toContain('motion-reduce:active:scale-100');
