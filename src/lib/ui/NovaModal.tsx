@@ -1,4 +1,5 @@
 import { forwardRef } from 'react';
+import { useReducedMotion } from 'motion/react';
 import type { HTMLAttributes } from 'react';
 import { X } from 'lucide-react';
 import { ModalOverlay } from '../../components/ModalOverlay';
@@ -20,7 +21,7 @@ const MAX_WIDTH_CONFIG: Record<string, string> = {
 };
 
 const MODAL_CONTENT =
-  'bg-[var(--bg-surface)]/[0.95] backdrop-blur-xl border border-[var(--border)] rounded-2xl shadow-[var(--shadow-2)] flex flex-col max-h-[90vh] max-h-[calc(100dvh-2rem)] overflow-hidden animate-in zoom-in-95 duration-200';
+  'bg-[var(--bg-surface)]/[0.95] backdrop-blur-sm border border-[var(--border)] rounded-2xl shadow-[var(--shadow-2)] flex flex-col max-h-[90vh] max-h-[calc(100dvh-2rem)] overflow-hidden';
 
 const MODAL_HEADER =
   'flex items-center justify-between px-4 py-3 border-b border-[var(--border-strong)]';
@@ -57,7 +58,7 @@ export const NovaModal = forwardRef<HTMLDivElement, NovaModalProps>(
       >
         <div
           ref={ref}
-          className={`${MODAL_CONTENT} ${MAX_WIDTH_CONFIG[maxWidth]} flex flex-col nova-modal-surface`}
+          className={`${MODAL_CONTENT} ${MAX_WIDTH_CONFIG[maxWidth]} flex flex-col nova-modal-surface ${reduceMotion ? '' : 'animate-in zoom-in-95 duration-200'}`}
         >
           {(title || showCloseButton) && (
             <div className={MODAL_HEADER}>
