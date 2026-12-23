@@ -65,11 +65,12 @@ describe('ChatForwardRecipientModal reduced motion', () => {
   });
 
   it('shows only eligible chats without entrance or control transitions when reduced motion is preferred', () => {
+    const onClose = vi.fn();
     render(
       <ChatForwardRecipientModal
         isOpen
         chatId="source"
-        onClose={vi.fn()}
+        onClose={onClose}
         onForwardToChat={vi.fn()}
       />,
     );
@@ -88,6 +89,7 @@ describe('ChatForwardRecipientModal reduced motion', () => {
     expect(screen.queryByText('News channel')).toBeNull();
 
     fireEvent.click(backdrop);
+    expect(onClose).toHaveBeenCalledOnce();
   });
 
   it('keeps the normal entrance and control feedback when motion is allowed', () => {
