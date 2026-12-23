@@ -46,11 +46,10 @@ describe('GroupMembersPanel', () => {
 
   it('closes from the backdrop but keeps clicks inside the dialog contained', () => {
     const { props } = renderPanel();
-    fireEvent.click(screen.getByTestId('group-members-dialog').parentElement!);
-    expect(props.onClose).toHaveBeenCalledTimes(1);
-    props.onClose.mockClear();
     fireEvent.click(screen.getByTestId('group-members-dialog'));
     expect(props.onClose).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId('group-members-dialog').parentElement!);
+    expect(props.onClose).toHaveBeenCalledTimes(1);
   });
 
   it('keeps roster mutations unavailable to non-admins', () => {
