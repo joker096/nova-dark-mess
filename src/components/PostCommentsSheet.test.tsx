@@ -1,8 +1,14 @@
 /// <reference types="vitest/globals" />
 
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { ChannelComment, ChannelPost } from '../types/messenger';
+const motionPreference = vi.hoisted(() => ({ reduced: true }));
+vi.mock('motion/react', async () => {
+  const actual = await vi.importActual<typeof import('motion/react')>('motion/react');
+  return { ...actual, useReducedMotion: () => motionPreference.reduced };
+});
+
 import { PostCommentsSheet } from './PostCommentsSheet';
 
 vi.mock('../context/LanguageContext', () => ({
@@ -42,6 +48,7 @@ const COMMENTS: ChannelComment[] = [
 ];
 
 describe('PostCommentsSheet', () => {
+  beforeEach(() => { motionPreference.reduced = true; });
   it('lists the comments and counts them in the title', () => {
     render(
       <PostCommentsSheet
@@ -95,6 +102,25 @@ describe('PostCommentsSheet', () => {
 
     expect(onAddComment).toHaveBeenCalledWith('Nice one');
     expect(onDraftChange).toHaveBeenCalledWith('');
+  });
+
+  it('disables comments sheet action transitions for reduced-motion users', () => {
+    render(
+      <PostCommentsSheet
+        post={POST}
+        comments={COMMENTS}
+        draft="Ready"
+        onDraftChange={vi.fn()}
+        onAddComment={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    );
+
+    const close = screen.getByRole('button', { name: 'Close' });
+    const send = screen.getByRole('button', { name: 'Send comment' });
+    expect(close.className).toContain('motion-reduce:transition-none');
+    expect(send.className).toContain('motion-reduce:transition-none');
+    expect(send.className).toContain('motion-reduce:active:scale-100');
   });
 
   it('keeps an empty draft from being sent', () => {
