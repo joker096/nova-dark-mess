@@ -4,6 +4,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, act, waitFor } from '@testing-library/react';
 import { getImportedContacts, resetImportedContactsStore } from '../lib/contacts/importedContactsStore';
 import { ChatsScreen } from './ChatsScreen';
+import type { ChatFolder } from '../types/messenger';
 import { PrimaryNavigation } from './ChatsMobileNavigation';
 import { NovaChatGlyph, NovaChannelGlyph, NovaMoviesGlyph, NovaProfileGlyph } from '../lib/ui/NovaTabIcons';
 
@@ -18,7 +19,30 @@ vi.mock('../context/LanguageContext', () => ({
 
 // Mock FolderModal to keep ChatsScreen tests focused on wiring.
 vi.mock('./FolderModal', () => ({
-  FolderModal: vi.fn(() => <div data-testid="folder-modal">FolderModal</div>),
+  FolderModal: ({
+    isOpen,
+    onSave,
+  }: {
+    isOpen: boolean;
+    onSave: (folder: ChatFolder) => void;
+  }) => isOpen ? (
+    <div data-testid="folder-modal">
+      <button
+        type="button"
+        data-testid="folder-modal-test-save"
+        onClick={() => onSave({
+          id: 'test-folder',
+          name: 'Test folder',
+          icon: 'folder',
+          chatIds: [],
+          filterType: 'custom',
+          isDefault: false,
+        })}
+      >
+        Save test folder
+      </button>
+    </div>
+  ) : null,
 }));
 
 // GroupModal depends on SecurityProvider; keep these tests focused on wiring.
@@ -321,6 +345,40 @@ describe('ChatsScreen - swipe actions layering', () => {
     expect(rightActions).toHaveAttribute('aria-hidden', 'true');
     expect(leftActions).toHaveStyle({ pointerEvents: 'none', visibility: 'hidden', opacity: '0' });
     expect(rightActions).toHaveStyle({ pointerEvents: 'none', visibility: 'hidden', opacity: '0' });
+  });
+});
+
+describe('ChatsScreen - transient folder toast lifecycle', () => {
+  it('clears the toast timeout when the screen unmounts', () => {
+    const refCallback = vi.fn();
+    const timeoutSpy = vi.spyOn(globalThis, 'setTimeout');
+    const clearTimeoutSpy = vi.spyOn(globalThis, 'clearTimeout');
+    const { unmount } = render(
+      <ChatsScreen
+        ref={refCallback as unknown as React.Ref<{ openFolderModal: () => void }>}
+        onSelectChat={vi.fn()}
+        onOpenChannel={vi.fn()}
+        onOpenProfile={vi.fn()}
+      />,
+    );
+
+    act(() => refCallback.mock.calls[0][0].openFolderModal());
+    fireEvent.click(screen.getByTestId('folder-modal-test-save'));
+
+    let toastTimer: ReturnType<typeof setTimeout> | undefined;
+    for (let index = timeoutSpy.mock.calls.length - 1; index >= 0; index -= 1) {
+      if (timeoutSpy.mock.calls[index][1] === 2000) {
+        toastTimer = timeoutSpy.mock.results[index].value;
+        break;
+      }
+    }
+    expect(toastTimer).toBeDefined();
+
+    unmount();
+
+    expect(clearTimeoutSpy).toHaveBeenCalledWith(toastTimer);
+    timeoutSpy.mockRestore();
+    clearTimeoutSpy.mockRestore();
   });
 });
 
