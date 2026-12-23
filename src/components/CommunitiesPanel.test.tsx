@@ -70,6 +70,20 @@ describe('CommunitiesPanel', () => {
     expect(raw).toContain('Kyiv Photo Club');
   });
 
+  it('keeps the accessible community dialog open until explicitly cancelled', () => {
+    renderPanel();
+    fireEvent.click(screen.getByRole('button', { name: 'communities.create' }));
+
+    const dialog = screen.getByRole('dialog', { name: 'communities.create' });
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(dialog.className).toContain('backdrop-blur-sm');
+    fireEvent.click(screen.getByTestId('communities-create-dialog'));
+    expect(screen.getByRole('dialog', { name: 'communities.create' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'common.cancel' }));
+    expect(screen.queryByRole('dialog', { name: 'communities.create' })).toBeNull();
+  });
+
   it('rejects an empty name without creating anything', () => {
     renderPanel();
     fireEvent.click(screen.getByRole('button', { name: 'communities.create' }));
