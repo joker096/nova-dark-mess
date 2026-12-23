@@ -4,8 +4,14 @@
 import { createRef } from 'react';
 import type { ComponentProps } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { GroupJoinRequest } from '../../lib/social/groupJoinRequests';
+const motionPreference = vi.hoisted(() => ({ reduced: true }));
+vi.mock('motion/react', async () => {
+  const actual = await vi.importActual<typeof import('motion/react')>('motion/react');
+  return { ...actual, useReducedMotion: () => motionPreference.reduced };
+});
+
 import { GroupMembersPanel } from './GroupMembersPanel';
 
 vi.mock('../../context/LanguageContext', () => ({
@@ -37,6 +43,7 @@ function renderPanel(overrides: Partial<ComponentProps<typeof GroupMembersPanel>
 }
 
 describe('GroupMembersPanel', () => {
+  beforeEach(() => { motionPreference.reduced = true; });
   it('renders the empty roster and admin add-member controls', () => {
     renderPanel();
     expect(screen.getByTestId('group-members-dialog')).toBeInTheDocument();
@@ -50,6 +57,30 @@ describe('GroupMembersPanel', () => {
     expect(props.onClose).not.toHaveBeenCalled();
     fireEvent.click(screen.getByTestId('group-members-dialog').parentElement!);
     expect(props.onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('disables entrance motion and action transitions for reduced-motion users', () => {
+    const { props } = renderPanel({
+      groupMembers: ['member-1'],
+      groupInvite: { token: 'token', link: 'nova://invite/token' },
+      pendingJoinRequests: [{ fingerprint: 'pending-1', status: 'pending', createdAt: 1 }],
+    });
+
+    const overlay = screen.getByTestId('group-members-dialog').parentElement;
+    expect(overlay).toHaveAttribute('data-reduced-motion', 'true');
+    expect(screen.getByRole('button', { name: 'common.close' }).className)
+      .toContain('motion-reduce:transition-none');
+    expect(screen.getByRole('button', { name: 'chat.approveJoinRequest: pending-1' }).className)
+      .toContain('motion-reduce:transition-none');
+    expect(screen.getByRole('button', { name: 'chat.removeMember: member-1' }).className)
+      .toContain('motion-reduce:transition-none');
+    expect(screen.getByRole('button', { name: 'chat.inviteRegenerate' }).className)
+      .toContain('motion-reduce:transition-none');
+    expect(screen.getByRole('button', { name: 'chat.inviteCopy' }).className)
+      .toContain('motion-reduce:transition-none');
+    expect(screen.getByRole('button', { name: 'chat.addMember' }).className)
+      .toContain('motion-reduce:transition-none');
+    expect(props.onClose).not.toHaveBeenCalled();
   });
 
   it('keeps roster mutations unavailable to non-admins', () => {
