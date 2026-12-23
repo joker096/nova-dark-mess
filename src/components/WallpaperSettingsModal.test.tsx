@@ -2,6 +2,9 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
+const motionPreference = vi.hoisted(() => ({ reduced: true }));
+vi.mock('motion/react', () => ({ useReducedMotion: () => motionPreference.reduced }));
+
 import { WallpaperSettingsModal } from './WallpaperSettingsModal';
 import { WALLPAPER_OPTIONS } from '../data/wallpapers';
 
@@ -43,6 +46,7 @@ const renderModal = (onSelect = vi.fn()) => {
 
 beforeEach(() => {
   premiumState.allowed = false;
+  motionPreference.reduced = true;
 });
 
 describe('WallpaperSettingsModal premium gating', () => {
@@ -91,5 +95,33 @@ describe('WallpaperSettingsModal premium gating', () => {
 
     fireEvent.click(unlocked);
     expect(onSelect).toHaveBeenCalledWith(premiumWallpaper.id);
+  });
+
+  it('removes modal, selection and press animations when reduced motion is preferred', () => {
+    renderModal();
+    const backdrop = screen.getByTestId('wallpaper-settings-overlay');
+    const selected = screen.getByTestId(`wallpaper-${freeWallpaper.id}`);
+    const indicator = screen.getByTestId('wallpaper-selected-indicator');
+    const cycleButton = screen.getByRole('button', { name: 'wallpaper.cycle' });
+
+    expect(backdrop.className).toContain('backdrop-blur-sm');
+    expect(selected.className).not.toContain('transition-all');
+    expect(selected.className).not.toContain('active:scale');
+    expect(indicator.className).not.toContain('animate-in');
+    expect(cycleButton.className).not.toContain('active:scale');
+    expect(cycleButton.className).not.toContain('transition');
+  });
+
+  it('retains the standard micro-interactions when motion is allowed', () => {
+    motionPreference.reduced = false;
+    renderModal();
+    const selected = screen.getByTestId(`wallpaper-${freeWallpaper.id}`);
+    const indicator = screen.getByTestId('wallpaper-selected-indicator');
+    const cycleButton = screen.getByRole('button', { name: 'wallpaper.cycle' });
+
+    expect(selected.className).toContain('transition-all');
+    expect(selected.className).toContain('active:scale-[0.98]');
+    expect(indicator.className).toContain('animate-in zoom-in-75');
+    expect(cycleButton.className).toContain('active:scale-95');
   });
 });
