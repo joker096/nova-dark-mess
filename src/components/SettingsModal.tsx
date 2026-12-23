@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react';
+import { useReducedMotion } from 'motion/react';
 import { X, Check, Bell, Lock, Database, Palette, Info, Languages, Download, Upload, FileText, Copy, AlertTriangle, Send, BarChart3, ChevronRight, ShieldAlert, Megaphone, RotateCcw, Ban, Settings, Hand, MapPin, Plus, Film, Bot, Cloud, HardDrive, Trash2, Globe, UserRound, Users, Phone, Clock, ShieldCheck, MessageSquare, VolumeX, Star, Search } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSecurity } from '../hooks/useSecurity';
@@ -157,6 +158,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onOpenMeshMap,
 }) => {
   const { t } = useLanguage();
+  const reduceMotion = useReducedMotion();
   const dialogRef = useFocusTrap<HTMLDivElement>(isOpen, onClose);
   const { canUse } = usePremium();
   const [prefs, setPrefs] = useState<Prefs>(loadPrefs);
@@ -1272,14 +1274,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     setSettingsQuery('');
     const target = typeof document !== 'undefined' ? document.getElementById(id) : null;
     if (target && typeof target.scrollIntoView === 'function') {
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
     }
   };
 
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-[80] bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-3 pt-[max(0.75rem,var(--nova-safe-top))] pb-[max(0.75rem,var(--nova-safe-bottom))] animate-in fade-in duration-200"
+      className={`fixed inset-0 z-[80] bg-black/80 ${reduceMotion ? 'backdrop-blur-sm' : 'backdrop-blur-md animate-in fade-in duration-200'} flex items-end sm:items-center justify-center p-3 pt-[max(0.75rem,var(--nova-safe-top))] pb-[max(0.75rem,var(--nova-safe-bottom))]`}
     >
       <div
         ref={dialogRef}
@@ -1288,7 +1290,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         aria-modal="true"
         aria-labelledby="settings-title"
         data-testid="settings-dialog"
-        className="nova-glass-surface bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md text-[var(--nova-text-primary)] shadow-2xl max-h-[calc(100dvh-2rem-var(--nova-safe-top)-var(--nova-safe-bottom))] sm:max-h-[88vh] flex flex-col animate-in slide-in-from-bottom-4 duration-300 overflow-hidden"
+        className={`nova-glass-surface bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md text-[var(--nova-text-primary)] shadow-2xl max-h-[calc(100dvh-2rem-var(--nova-safe-top)-var(--nova-safe-bottom))] sm:max-h-[88vh] flex flex-col overflow-hidden ${reduceMotion ? '' : 'animate-in slide-in-from-bottom-4 duration-300'}`}
       >
         <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-[var(--nova-border-subtle)] shrink-0">
           <div className="flex min-w-0 items-center gap-2.5">
@@ -2874,7 +2876,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       {showSeedPhraseModal && identity && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
+          className={`fixed inset-0 z-[90] bg-black/80 ${reduceMotion ? 'backdrop-blur-sm' : 'backdrop-blur-md animate-in fade-in'} flex items-center justify-center p-4`}
         >
           <div
             ref={seedPhraseDialogRef}
@@ -2935,7 +2937,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       {blockedUsersOpen && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
+          className={`fixed inset-0 z-[90] bg-black/80 ${reduceMotion ? 'backdrop-blur-sm' : 'backdrop-blur-md animate-in fade-in'} flex items-center justify-center p-4`}
         >
           <div
             ref={blockedUsersDialogRef}
@@ -3023,7 +3025,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       {botsOpen && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
+          className={`fixed inset-0 z-[90] bg-black/80 ${reduceMotion ? 'backdrop-blur-sm' : 'backdrop-blur-md animate-in fade-in'} flex items-center justify-center p-4`}
         >
           <div
             ref={botsDialogRef}
@@ -3232,7 +3234,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       {installOpen && installingBot && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
+          className={`fixed inset-0 z-[90] bg-black/80 ${reduceMotion ? 'backdrop-blur-sm' : 'backdrop-blur-md animate-in fade-in'} flex items-center justify-center p-4`}
         >
           <div
             ref={botInstallDialogRef}
@@ -3337,7 +3339,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       {devRegistryOpen && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
+          className={`fixed inset-0 z-[90] bg-black/80 ${reduceMotion ? 'backdrop-blur-sm' : 'backdrop-blur-md animate-in fade-in'} flex items-center justify-center p-4`}
         >
           <div
             ref={devRegistryDialogRef}
@@ -3421,7 +3423,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       {installFromFile && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
+          className={`fixed inset-0 z-[90] bg-black/80 ${reduceMotion ? 'backdrop-blur-sm' : 'backdrop-blur-md animate-in fade-in'} flex items-center justify-center p-4`}
         >
           <div
             ref={installFromFileDialogRef}
@@ -3500,7 +3502,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     )}
     {toastMessage && (
       <div
-        className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 bg-[var(--nova-surface-high)]/95 border border-[var(--nova-border-subtle)] text-[var(--nova-text-primary)] text-xs px-3.5 py-2 rounded-full shadow-2xl backdrop-blur-md animate-in fade-in slide-in-from-bottom-2"
+        className={`fixed bottom-8 left-1/2 -translate-x-1/2 z-50 bg-[var(--nova-surface-high)]/95 border border-[var(--nova-border-subtle)] text-[var(--nova-text-primary)] text-xs px-3.5 py-2 rounded-full shadow-2xl ${reduceMotion ? 'backdrop-blur-sm' : 'backdrop-blur-md animate-in fade-in slide-in-from-bottom-2'}`}
         role="status"
         aria-live="polite"
       >
