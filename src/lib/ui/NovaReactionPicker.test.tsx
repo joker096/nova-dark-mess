@@ -39,7 +39,6 @@ describe('NovaReactionPicker', () => {
     expect(heart.className).toContain('motion-reduce:transition-none');
     expect(heart.className).toContain('motion-reduce:active:scale-100');
 
-    const withCustom = screen.getByRole('button', { name: 'React' });
   });
 
   it('uses a short fade and scale entrance when motion is allowed', () => {
