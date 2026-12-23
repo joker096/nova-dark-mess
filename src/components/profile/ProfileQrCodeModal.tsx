@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { QrCode } from 'lucide-react';
 
 interface ProfileQrCodeModalProps {
@@ -19,17 +20,27 @@ export const ProfileQrCodeModal: React.FC<ProfileQrCodeModalProps> = ({
   qrDataUrl,
   onClose,
 }) => {
+  const reduceMotion = useReducedMotion();
   if (!isOpen) return null;
 
   return (
-    <div
+    <motion.div
       ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label="QR code"
-      className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-6 animate-in fade-in"
+      data-testid="profile-qr-dialog"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: reduceMotion ? 0.1 : 0.16 }}
+      className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-6"
     >
-      <div className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-3xl p-6 text-center max-w-xs w-full shadow-2xl space-y-4">
+      <motion.div
+        initial={{ opacity: 0, y: reduceMotion ? 0 : 10, scale: reduceMotion ? 1 : 0.99 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: reduceMotion ? 0.1 : 0.2, ease: [0.22, 1, 0.36, 1] }}
+        className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-3xl p-6 text-center max-w-xs w-full shadow-2xl space-y-4"
+      >
         <h3 className="font-bold text-lg text-[var(--nova-text-primary)]">{profileName}'s QR Code</h3>
         <div className="bg-[var(--nova-on-accent)] p-4 rounded-2xl inline-block shadow-inner flex items-center justify-center">
           {qrDataUrl ? (
@@ -49,7 +60,7 @@ export const ProfileQrCodeModal: React.FC<ProfileQrCodeModalProps> = ({
         >
           Close
         </button>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };
