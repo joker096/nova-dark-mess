@@ -61,6 +61,8 @@ describe('LanguageSwitcher visual snapshot', () => {
     expect(chevron.getAttribute('class')).not.toContain('transition-transform');
 
     fireEvent.click(trigger);
+    expect(chevron.getAttribute('class')).toContain('rotate-180');
+    expect(chevron.getAttribute('class')).not.toContain('transition-transform');
     const dropdown = findByClass(document, 'bg-[var(--nova-surface)]')!;
     const option = dropdown.querySelector('button')!;
 
