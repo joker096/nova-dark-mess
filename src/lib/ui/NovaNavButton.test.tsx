@@ -22,6 +22,11 @@ describe('NovaNavButton', () => {
     expect(btn).toHaveAttribute('aria-pressed', 'false');
   });
 
+  it('prevents active scaling for reduced-motion users', () => {
+    render(<NovaNavButton active label="Chats">Chats</NovaNavButton>);
+    expect(screen.getByRole('button').className).toContain('motion-reduce:active:scale-100');
+  });
+
   it('applies active state styles', () => {
     render(<NovaNavButton active label="Active">Active</NovaNavButton>);
     const btn = screen.getByRole('button');

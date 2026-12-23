@@ -41,12 +41,12 @@ export const NovaPillButton = forwardRef<HTMLButtonElement, NovaPillButtonProps>
         } ${
           isDisabled
             ? 'cursor-not-allowed opacity-45'
-            : 'cursor-pointer hover:shadow-sm active:scale-[0.98]'
+            : 'cursor-pointer hover:shadow-sm active:scale-[0.98] motion-reduce:active:scale-100'
         } ${className ?? ''}`}
         style={style}
       >
         {loading ? (
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+          <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
         ) : isInvited ? (
           <Check className="h-4 w-4" aria-hidden="true" />
         ) : null}

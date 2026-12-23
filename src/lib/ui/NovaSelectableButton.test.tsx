@@ -22,6 +22,11 @@ describe('NovaSelectableButton', () => {
     expect(btn).toHaveTextContent('Test');
   });
 
+  it('prevents press scaling when reduced motion is preferred', () => {
+    render(<NovaSelectableButton label="Choose">Choose</NovaSelectableButton>);
+    expect(screen.getByRole('button').className).toContain('motion-reduce:active:scale-100');
+  });
+
   it('applies selected state styles', () => {
     render(<NovaSelectableButton selected label="Selected">Selected</NovaSelectableButton>);
     const btn = screen.getByRole('button');

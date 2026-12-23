@@ -29,9 +29,9 @@ export const NovaReactionPill = forwardRef<HTMLButtonElement, NovaReactionPillPr
         type={type}
         aria-pressed={selected}
         className={[
-          'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs transition',
+          'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs transition motion-reduce:transition-none',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]',
-          'active:scale-90 disabled:opacity-50 disabled:cursor-not-allowed',
+          'active:scale-90 motion-reduce:active:scale-100 disabled:opacity-50 disabled:cursor-not-allowed',
           selected
             ? 'border-[var(--nova-accent-color)]/50 bg-[var(--nova-accent-color)]/20 font-semibold text-[var(--text-on-accent)]'
             : 'border-[var(--border-strong)] bg-[var(--bg-surface-2)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]',
