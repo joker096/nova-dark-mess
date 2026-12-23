@@ -64,7 +64,7 @@ describe('ChatAttachmentMenu', () => {
     );
 
     const action = screen.getByRole('button', { name: 'Photo' });
-    const recent = screen.getByRole('button', { name: /Recent/ });
+    const recent = screen.getByRole('button', { name: /recent/i });
     const close = screen.getByRole('button', { name: 'Close' });
     for (const button of [action, recent, close]) {
       expect(button.className).toContain('motion-reduce:transition-none');
