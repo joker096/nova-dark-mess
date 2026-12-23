@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import type { TFunction } from 'i18next';
 import { Download, FileText, X } from 'lucide-react';
 
@@ -47,6 +48,7 @@ export const BackupTransferModal: React.FC<BackupTransferModalProps> = ({
   onExport,
   onImport,
 }) => {
+  const reduceMotion = useReducedMotion();
   if (!mode) return null;
   const isImport = mode === 'import';
   const isExport = mode === 'export';
@@ -56,14 +58,26 @@ export const BackupTransferModal: React.FC<BackupTransferModalProps> = ({
     (!isExport || exportPassphrase.trim().length >= 8);
 
   return (
-    <div
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: reduceMotion ? 0.1 : 0.16 }}
       onClick={(event) => event.stopPropagation()}
-      className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
+      className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
       data-testid="backup-transfer-modal"
     >
-      <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
+      <motion.div
+        initial={{ opacity: 0, y: reduceMotion ? 0 : 8, scale: reduceMotion ? 1 : 0.99 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: reduceMotion ? 0.1 : 0.18, ease: [0.22, 1, 0.36, 1] }}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="backup-transfer-title"
+        data-testid="backup-transfer-dialog"
+        className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden"
+      >
         <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
-          <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">
+          <h3 id="backup-transfer-title" className="font-bold text-sm text-[var(--nova-text-primary)]">
             {isExport ? t('settings.exportBackup') : t('settings.importBackup')}
           </h3>
           <button
@@ -189,7 +203,7 @@ export const BackupTransferModal: React.FC<BackupTransferModalProps> = ({
             {backupBusy ? 'Processing...' : isExport ? (cloudUrl.trim() ? 'Upload' : 'Export') : 'Import'}
           </button>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };
