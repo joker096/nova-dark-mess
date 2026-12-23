@@ -123,7 +123,7 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
             {t('chat.messagePreview')}
           </span>
           <p className="text-xs text-[var(--nova-text-primary)]/90 italic truncate">
-            "{messageText || '{t('chat.voiceMessage')}'}"
+            "{messageText || t('chat.voiceMessage')}"
           </p>
         </div>
 
@@ -134,7 +134,7 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
           </label>
 
           <div className="grid grid-cols-2 gap-2">
-            {/* 5 Seconds (Quick {t('chat.demo')}) */}
+            {/* 5 Seconds (Quick demo) */}
             <button
               type="button"
               onClick={() => setSelectedPreset('5s')}
@@ -147,7 +147,7 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold">{t('chat.in5Seconds')}</span>
                 <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-[var(--nova-accent-color)] text-[var(--fixed-white-100)] font-bold">
-                  Demo
+                  {t('chat.demo')}
                 </span>
               </div>
               <p className="text-[10px] text-[#717682] mt-0.5">{t('chat.quickDeliveryTest')}</p>
@@ -197,7 +197,7 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
           </div>
         </div>
 
-        {/* {t('chat.customDateTime')} Toggle */}
+        {/* Custom date and time toggle */}
         <div className="pt-1">
           <button
             type="button"
@@ -210,7 +210,7 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
           >
             <div className="flex items-center gap-2">
               <Calendar className="w-4 h-4 text-[var(--nova-accent-color)]" />
-              <span className="text-xs font-semibold">Custom Date & Time</span>
+              <span className="text-xs font-semibold">{t('chat.customDateTime')}</span>
             </div>
             {selectedPreset === 'custom' && (
               <Check className="w-4 h-4 text-[var(--nova-accent-color)]" />
