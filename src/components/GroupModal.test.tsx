@@ -85,7 +85,6 @@ vi.mock('./LazyMedia', () => ({
 describe('GroupModal', () => {
   beforeEach(() => {
     motionPreference.reduced = true;
-  beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
   });
