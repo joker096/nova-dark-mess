@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { Plus, Radio, MessagesSquare, ShieldCheck, X, Pencil, Trash2 } from 'lucide-react';
 import { ChannelInfo } from '../types/messenger';
 import { loadCreatedGroups } from '../data/mockMessengerData';
@@ -51,6 +52,7 @@ export function CommunitiesPanel({
   onOpenChat,
 }: CommunitiesPanelProps) {
   const { t } = useLanguage();
+  const reduceMotion = useReducedMotion();
   const [communities, setCommunities] = useState<Community[]>(() => listCommunities());
   const [isCreating, setIsCreating] = useState(false);
   const createDialogRef = useFocusTrap<HTMLDivElement>(isCreating, () => setIsCreating(false));
@@ -240,13 +242,24 @@ export function CommunitiesPanel({
       )}
 
       {isCreating && (
-        <div
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: reduceMotion ? 0.1 : 0.16 }}
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-label={t('communities.create')}
+          data-testid="communities-create-backdrop"
         >
-          <div ref={createDialogRef} className="bg-[#181922] border border-[var(--fixed-white-10)] rounded-3xl p-5 max-w-sm w-full shadow-2xl space-y-3">
+          <motion.div
+            ref={createDialogRef}
+            initial={{ y: reduceMotion ? 0 : 10 }}
+            animate={{ y: 0 }}
+            transition={{ duration: reduceMotion ? 0.01 : 0.18, ease: [0.22, 1, 0.36, 1] }}
+            data-testid="communities-create-dialog"
+            className="bg-[#181922] border border-[var(--fixed-white-10)] rounded-3xl p-5 max-w-sm w-full shadow-2xl space-y-3"
+          >
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-base text-[var(--fixed-white-100)]">
                 {editingId ? t('communities.editTitle') : t('communities.create')}
@@ -317,8 +330,8 @@ export function CommunitiesPanel({
             >
               {editingId ? t('communities.save') : t('communities.createAction')}
             </button>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
     </section>
   );
