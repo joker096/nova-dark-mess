@@ -38,6 +38,37 @@ describe('NovaComposer', () => {
     }
   });
 
+  it('disables input and control transitions and emoji scaling for reduced motion', () => {
+    render(
+      <NovaComposer
+        value="draft"
+        onChange={vi.fn()}
+        onSend={vi.fn()}
+        onAttach={vi.fn()}
+        onVoiceStart={vi.fn()}
+      />,
+    );
+
+    const attach = screen.getByRole('button', { name: 'Attach' });
+    const emoji = screen.getByRole('button', { name: 'Emoji' });
+    const voice = screen.getByRole('button', { name: 'Voice message' });
+    const input = screen.getByRole('textbox');
+    const send = screen.getByRole('button', { name: 'Send' });
+
+    expect(attach.className).toContain('motion-reduce:transition-none');
+    expect(emoji.className).toContain('motion-reduce:transition-none');
+    expect(emoji.className).toContain('motion-reduce:active:scale-100');
+    expect(voice.className).toContain('motion-reduce:transition-none');
+    expect(input.className).toContain('motion-reduce:transition-none');
+    expect(send.className).toContain('motion-reduce:transition-none');
+    expect(send.className).toContain('motion-reduce:active:scale-100');
+
+    fireEvent.click(emoji);
+    const emojiChoice = screen.getByRole('button', { name: '😀' });
+    expect(emojiChoice.className).toContain('motion-reduce:transition-none');
+    expect(emojiChoice.className).toContain('motion-reduce:hover:scale-100');
+  });
+
   it('keeps the voice control mounted through a complete pointer recording gesture', () => {
     const onVoiceStart = vi.fn();
     const onVoiceEnd = vi.fn();
