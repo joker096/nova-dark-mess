@@ -150,7 +150,7 @@ export function MessageReactionActions({
               onTranslate(message);
             }}
             disabled={translating || !message.text}
-            className={`p-1.5 rounded-full transition cursor-pointer ${
+            className={`p-1.5 rounded-full transition motion-reduce:transition-none cursor-pointer ${
               translating || !message.text
                 ? 'text-[var(--nova-text-muted)] cursor-not-allowed opacity-50'
                 : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)]'
@@ -171,7 +171,7 @@ export function MessageReactionActions({
               event.stopPropagation();
               onForward(message.id);
             }}
-            className="p-1.5 rounded-full text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
+            className="p-1.5 rounded-full text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition motion-reduce:transition-none cursor-pointer"
             title={translate('chat.messageActions.forward')}
             aria-label={translate('chat.messageActions.forward')}
           >
