@@ -92,7 +92,7 @@ describe('StickerPickerDrawer', () => {
     const stickersTab = screen.getByText('Stickers').closest('button') as HTMLButtonElement;
     const packButton = screen.getByRole('button', { name: STICKER_PACKS[0].name });
     const sticker = stickerButton(firstSticker.name);
-    const stickerVisual = sticker.querySelector('[class*="group-hover"]') as HTMLElement;
+    const stickerVisual = sticker.firstElementChild as HTMLElement;
 
     expect(drawer.className).not.toContain('animate-in');
     expect(drawer.className).toContain('backdrop-blur-sm');
@@ -118,7 +118,7 @@ describe('StickerPickerDrawer', () => {
     const stickersTab = screen.getByText('Stickers').closest('button') as HTMLButtonElement;
     const packButton = screen.getByRole('button', { name: STICKER_PACKS[0].name });
     const sticker = stickerButton(firstSticker.name);
-    const stickerVisual = sticker.querySelector('[class*="group-hover"]') as HTMLElement;
+    const stickerVisual = sticker.firstElementChild as HTMLElement;
 
     expect(drawer.className).toContain('animate-in slide-in-from-bottom-2 duration-150');
     expect(drawer.className).toContain('backdrop-blur-2xl');
