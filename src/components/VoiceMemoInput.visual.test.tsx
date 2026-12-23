@@ -1,9 +1,14 @@
 /// <reference types="vitest/globals" />
 /// <reference types="@testing-library/jest-dom" />
 
+import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { VoiceMemoInput } from './VoiceMemoInput';
+
+const motionPreference = vi.hoisted(() => ({ reduced: false }));
+vi.mock('motion/react', () => ({ useReducedMotion: () => motionPreference.reduced }));
+
+import { VoiceMemoInput, type VoiceMemoInputHandle } from './VoiceMemoInput';
 
 vi.mock('../context/LanguageContext', () => ({
   useLanguage: () => ({ t: (key: string) => VOICE_LABELS[key] ?? key }),
@@ -64,6 +69,7 @@ describe('VoiceMemoInput visual snapshot', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    motionPreference.reduced = false;
   });
 
   afterEach(() => {
@@ -110,6 +116,91 @@ describe('VoiceMemoInput visual snapshot', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('voiceMemo.microphoneUnavailable');
     expect(screen.queryByTitle('Stop and preview voice waveform')).toBeNull();
     expect(onSendVoiceMemo).not.toHaveBeenCalled();
+  });
+
+  it('keeps recording and preview controls static without high-frequency waveform updates in reduced-motion mode', async () => {
+    motionPreference.reduced = true;
+    const onSendVoiceMemo = vi.fn();
+    const track = { stop: vi.fn() };
+    Object.defineProperty(navigator, 'mediaDevices', {
+      configurable: true,
+      value: { getUserMedia: vi.fn().mockResolvedValue({ getTracks: () => [track] }) },
+    });
+    vi.stubGlobal('MediaRecorder', TestMediaRecorder);
+    Object.defineProperty(URL, 'createObjectURL', {
+      configurable: true,
+      value: vi.fn(() => 'blob:reduced-motion-voice'),
+    });
+
+    const ref = React.createRef<VoiceMemoInputHandle>();
+    render(<VoiceMemoInput ref={ref} onSendVoiceMemo={onSendVoiceMemo} />);
+
+    await act(async () => {
+      ref.current?.startRecording(false);
+    });
+
+    const stop = await screen.findByTitle('Stop and preview voice waveform');
+    const recordingRoot = stop.parentElement as HTMLElement;
+    const cancel = screen.getByTitle('Cancel recording');
+    const sendNow = screen.getByTitle('Send voice note (hold to schedule)');
+    const bars = Array.from(recordingRoot.querySelectorAll('span')).filter((node) => {
+      const className = node.getAttribute('class') ?? '';
+      return className.includes('w-1 ') && className.includes('rounded-full');
+    });
+
+    expect(recordingRoot.className).not.toContain('animate-in');
+    expect(recordingRoot.querySelector('.nova-rec-pulse')).toBeNull();
+    expect(bars).toHaveLength(28);
+    expect(new Set(bars.map((bar) => (bar as HTMLElement).style.height)).size).toBe(1);
+    for (const control of [cancel, stop, sendNow]) {
+      expect(control.className).not.toContain('transition');
+      expect(control.className).not.toContain('active:scale');
+    }
+
+    fireEvent.click(stop);
+    const discard = await screen.findByTitle('Discard voice recording');
+    const previewRoot = discard.parentElement as HTMLElement;
+    const rerecord = screen.getByTitle('Re-record voice note');
+    const sendPreview = screen.getByTitle('Send voice note (hold to schedule)');
+
+    expect(previewRoot.className).not.toContain('animate-in');
+    for (const control of [discard, rerecord, sendPreview]) {
+      expect(control.className).not.toContain('transition');
+      expect(control.className).not.toContain('active:scale');
+    }
+
+    fireEvent.click(discard);
+    expect(screen.getByLabelText('voiceMemo.tapToRecord')).toBeInTheDocument();
+    expect(track.stop).toHaveBeenCalled();
+    expect(onSendVoiceMemo).not.toHaveBeenCalled();
+  });
+
+  it('retains the recording entrance and live waveform feedback when motion is allowed', async () => {
+    motionPreference.reduced = false;
+    Object.defineProperty(navigator, 'mediaDevices', {
+      configurable: true,
+      value: { getUserMedia: vi.fn().mockResolvedValue({ getTracks: () => [{ stop: vi.fn() }] }) },
+    });
+    vi.stubGlobal('MediaRecorder', TestMediaRecorder);
+
+    const ref = React.createRef<VoiceMemoInputHandle>();
+    render(<VoiceMemoInput ref={ref} onSendVoiceMemo={vi.fn()} />);
+
+    await act(async () => {
+      ref.current?.startRecording(false);
+    });
+
+    const stop = await screen.findByTitle('Stop and preview voice waveform');
+    const recordingRoot = stop.parentElement as HTMLElement;
+    const bars = Array.from(recordingRoot.querySelectorAll('span')).filter((node) => {
+      const className = node.getAttribute('class') ?? '';
+      return className.includes('w-1 ') && className.includes('rounded-full');
+    });
+
+    expect(recordingRoot.className).toContain('animate-in fade-in duration-200');
+    expect(recordingRoot.querySelector('.nova-rec-pulse')).toBeInTheDocument();
+    expect(bars.every((bar) => bar.className.includes('transition-all duration-75'))).toBe(true);
+    expect(screen.getByTitle('Stop and preview voice waveform').className).toContain('active:scale-90');
   });
 
   it('records, previews, and sends captured audio from the primary voice button', async () => {
