@@ -115,6 +115,27 @@ describe('PostCommentsSheet', () => {
     expect(onAddComment).not.toHaveBeenCalled();
   });
 
+  it('keeps clicks inside the comments dialog separate from backdrop dismissal', () => {
+    const onClose = vi.fn();
+    render(
+      <PostCommentsSheet
+        post={POST}
+        comments={COMMENTS}
+        draft=""
+        onDraftChange={vi.fn()}
+        onAddComment={vi.fn()}
+        onClose={onClose}
+      />,
+    );
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    fireEvent.click(dialog);
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId('post-comments-backdrop'));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it('closes on Escape, on the close button and on the backdrop', () => {
     const onClose = vi.fn();
     const { container, rerender } = render(
