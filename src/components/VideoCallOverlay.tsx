@@ -321,7 +321,8 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
       tabIndex={-1}
       onClick={resetControlsTimeout}
       data-theme-preserve="dark"
-      className="absolute inset-0 z-50 bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] flex flex-col justify-between overflow-hidden select-none animate-in fade-in zoom-in-95 duration-300"
+      data-testid="video-call-fullscreen"
+      className={`absolute inset-0 z-50 bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] flex flex-col justify-between overflow-hidden select-none ${reduceMotion ? '' : 'animate-in fade-in zoom-in-95 duration-300'}`}
     >
       {/* BACKGROUND / MAIN REMOTE VIDEO FEED */}
       <div className="absolute inset-0 overflow-hidden">
@@ -330,7 +331,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
             ref={remoteVideoRef}
             autoPlay
             playsInline
-            className={`w-full h-full object-cover scale-[1.02] transition-all duration-700 ${getFilterStyle(
+            className={`w-full h-full object-cover ${reduceMotion ? '' : 'scale-[1.02] transition-all duration-700'} ${getFilterStyle(
               activeFilter
             )}`}
           />
@@ -339,7 +340,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
             src={avatar}
             alt={name}
             eager
-            className={`w-full h-full object-cover scale-[1.02] transition-all duration-700 ${getFilterStyle(
+            className={`w-full h-full object-cover ${reduceMotion ? '' : 'scale-[1.02] transition-all duration-700'} ${getFilterStyle(
               activeFilter
             )}`}
           />
@@ -355,7 +356,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
         {/* Live Audio Reaction Wave Indicator on remote video */}
         {callStatus === 'connected' && (
           <div className="absolute bottom-28 left-4 z-20 flex items-center gap-2 bg-[var(--nova-canvas)]/40 backdrop-blur-md px-3 py-1.5 rounded-full border border-[var(--nova-border-color)]">
-            <Radio className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
+            <Radio className={`w-3.5 h-3.5 text-emerald-400 ${reduceMotion ? '' : 'animate-pulse'}`} />
             <span className="text-xs font-semibold text-[var(--nova-text-primary)]/90">{name}</span>
             <div className="flex items-end gap-0.5 h-3 ml-1">
               {[1, 2, 3, 4].map((bar) => {
@@ -366,7 +367,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
                 return (
                   <span
                     key={bar}
-                    className="w-1 rounded-full bg-emerald-400 transition-all duration-200"
+                    className={`w-1 rounded-full bg-emerald-400 ${reduceMotion ? '' : 'transition-all duration-200'}`}
                     style={{ height: `${height}px` }}
                   />
                 );
@@ -378,7 +379,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
 
       {/* TOP BAR CONTROLS & STATUS */}
       <div
-        className={`relative z-30 p-4 pt-6 flex items-center justify-between transition-opacity duration-300 ${
+        className={`relative z-30 p-4 pt-6 flex items-center justify-between ${reduceMotion ? '' : 'transition-opacity duration-300'} ${
           showControls ? 'opacity-100' : 'opacity-0 pointer-events-none'
         }`}
       >
@@ -415,12 +416,12 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
             </div>
           ) : callStatus === 'connecting' ? (
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[var(--nova-accent-color,#881337)] animate-ping" />
+              <span className={`w-2 h-2 rounded-full bg-[var(--nova-accent-color,#881337)] ${reduceMotion ? '' : 'animate-ping'}`} />
               <span className="text-xs font-medium text-[var(--nova-accent-color,#881337)]">Connecting...</span>
             </div>
           ) : (
             <div className="flex items-center gap-1.5 font-mono text-xs font-semibold tracking-wide text-[var(--nova-text-primary)]">
-              <span className="w-2 h-2 rounded-full bg-[var(--nova-text-primary)]/90 animate-pulse" />
+              <span className={`w-2 h-2 rounded-full bg-[var(--nova-text-primary)]/90 ${reduceMotion ? '' : 'animate-pulse'}`} />
               <span>{formatTime(callDuration)}</span>
             </div>
           )}
@@ -455,7 +456,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
         <div
           data-testid="self-view"
           aria-label="Your camera preview"
-          className="absolute top-16 right-4 z-30 w-28 h-40 bg-[var(--nova-canvas)]/90 rounded-2xl border-2 border-[var(--nova-border-color)] shadow-2xl overflow-hidden backdrop-blur-md transition-all duration-300"
+          className={`absolute top-16 right-4 z-30 w-28 h-40 bg-[var(--nova-canvas)]/90 rounded-2xl border-2 border-[var(--nova-border-color)] shadow-2xl overflow-hidden backdrop-blur-md ${reduceMotion ? '' : 'transition-all duration-300'}`}
         >
           {isCameraOn ? (
             <div className="w-full h-full relative group">
@@ -466,7 +467,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
                   autoPlay
                   playsInline
                   muted
-                  className={`w-full h-full object-cover transition-transform duration-300 ${
+                  className={`w-full h-full object-cover ${reduceMotion ? '' : 'transition-transform duration-300'} ${
                     cameraFacing === 'back' ? 'scale-x-[-1]' : ''
                   } ${activeFilter === 'noir' ? 'grayscale' : ''}`}
                 />
@@ -475,7 +476,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
                   src={account.avatar}
                   alt="You"
                   eager
-                  className={`w-full h-full object-cover transition-transform duration-300 ${
+                  className={`w-full h-full object-cover ${reduceMotion ? '' : 'transition-transform duration-300'} ${
                     cameraFacing === 'back' ? 'scale-x-[-1]' : ''
                   } ${activeFilter === 'noir' ? 'grayscale' : ''}`}
                 />
@@ -502,7 +503,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
                   e.stopPropagation();
                   handleFlipCamera();
                 }}
-                className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-[var(--nova-canvas)]/60 hover:bg-[var(--nova-canvas)]/80 text-[var(--nova-text-primary)] flex items-center justify-center transition active:scale-90"
+                className={`absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-[var(--nova-canvas)]/60 hover:bg-[var(--nova-canvas)]/80 text-[var(--nova-text-primary)] flex items-center justify-center ${reduceMotion ? '' : 'transition active:scale-90'}`}
                 title="Flip camera"
               >
                 <RefreshCw className="w-3 h-3" />
@@ -525,7 +526,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
 
       {/* FILTER NOTIFICATION PILL */}
       {activeFilter !== 'none' && (
-        <div className="absolute top-20 left-4 z-30 bg-black/50 backdrop-blur-md border border-[var(--nova-accent-color)]/40 px-2.5 py-1 rounded-full text-[10px] font-semibold text-[var(--nova-accent-color)] flex items-center gap-1.5 animate-in fade-in">
+        <div className={`absolute top-20 left-4 z-30 bg-black/50 backdrop-blur-md border border-[var(--nova-accent-color)]/40 px-2.5 py-1 rounded-full text-[10px] font-semibold text-[var(--nova-accent-color)] flex items-center gap-1.5 ${reduceMotion ? '' : 'animate-in fade-in'}`}>
           <Sparkles className="w-3 h-3" />
           <span>Filter: {activeFilter.toUpperCase()}</span>
         </div>
@@ -533,7 +534,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
 
       {/* BOTTOM CONTROLS DOCK */}
       <div
-        className={`relative z-30 p-5 pb-8 flex flex-col items-center gap-4 transition-opacity duration-300 ${
+        className={`relative z-30 p-5 pb-8 flex flex-col items-center gap-4 ${reduceMotion ? '' : 'transition-opacity duration-300'} ${
           showControls ? 'opacity-100' : 'opacity-0 pointer-events-none'
         }`}
       >
@@ -564,7 +565,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
                 e.stopPropagation();
                 handleToggleCamera();
               }}
-              className={`w-12 h-12 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${
+              className={`w-12 h-12 rounded-full flex items-center justify-center cursor-pointer ${reduceMotion ? '' : 'transition-all active:scale-90'} ${
                 isCameraOn
                   ? 'bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)]'
                   : 'bg-red-500/25 border border-red-500/50 text-red-400 hover:bg-red-500/35'
@@ -585,7 +586,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
               e.stopPropagation();
               handleToggleMic();
             }}
-            className={`w-12 h-12 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${
+            className={`w-12 h-12 rounded-full flex items-center justify-center cursor-pointer ${reduceMotion ? '' : 'transition-all active:scale-90'} ${
               isMicOn
                 ? 'bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)]'
                 : 'bg-red-500/25 border border-red-500/50 text-red-400 hover:bg-red-500/35'
@@ -607,7 +608,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
                 handleFlipCamera();
               }}
               disabled={!isCameraOn}
-              className={`w-12 h-12 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${
+              className={`w-12 h-12 rounded-full flex items-center justify-center cursor-pointer ${reduceMotion ? '' : 'transition-all active:scale-90'} ${
                 isCameraOn
                   ? 'bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)]'
                   : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-muted)]/40 cursor-not-allowed'
@@ -624,7 +625,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
               e.stopPropagation();
               handleToggleSpeaker();
             }}
-            className={`w-12 h-12 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${
+            className={`w-12 h-12 rounded-full flex items-center justify-center cursor-pointer ${reduceMotion ? '' : 'transition-all active:scale-90'} ${
               isSpeakerOn
                 ? 'bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)]'
                 : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-muted)]/40'
@@ -645,7 +646,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
                 e.stopPropagation();
                 handleCycleFilter();
               }}
-              className={`w-12 h-12 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${
+              className={`w-12 h-12 rounded-full flex items-center justify-center cursor-pointer ${reduceMotion ? '' : 'transition-all active:scale-90'} ${
                 activeFilter !== 'none'
                   ? 'bg-[var(--nova-accent-color)] text-[var(--nova-text-primary)] shadow-md shadow-[var(--nova-accent-color)]/40'
                   : 'bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)]'
@@ -662,7 +663,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
               e.stopPropagation();
               handleHangUp();
             }}
-            className="w-13 h-13 rounded-full bg-gradient-to-tr from-[var(--danger)] to-[#98653f] hover:from-[#dc2626] hover:to-[#b77a4b] text-[var(--nova-text-primary)] flex items-center justify-center shadow-xl shadow-red-600/40 active:scale-90 transition-all cursor-pointer ml-1"
+            className={`w-13 h-13 rounded-full bg-gradient-to-tr from-[var(--danger)] to-[#98653f] hover:from-[#dc2626] hover:to-[#b77a4b] text-[var(--nova-text-primary)] flex items-center justify-center shadow-xl shadow-red-600/40 cursor-pointer ml-1 ${reduceMotion ? '' : 'active:scale-90 transition-all'}`}
             title={isVoiceCall ? 'End Voice Call' : 'End Video Call'}
           >
             <PhoneOff className="w-6 h-6 stroke-[2.4]" />
