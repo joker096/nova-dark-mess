@@ -113,7 +113,7 @@ export function NovaContextMenu({
             onClose();
           }}
           disabled={item.disabled}
-          className={`w-full flex items-center gap-3 px-3 py-2.5 text-left text-[15px] font-medium transition-colors ${
+          className={`w-full flex items-center gap-3 px-3 py-2.5 text-left text-[15px] font-medium transition-colors motion-reduce:transition-none ${
             item.destructive
               ? 'text-[var(--c-danger)] hover:bg-[var(--c-danger)]/10'
               : 'text-[var(--text-primary)] hover:bg-[var(--bg-field)]'
