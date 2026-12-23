@@ -23,7 +23,7 @@ export const ChatForwardRecipientModal: React.FC<ChatForwardRecipientModalProps>
   const dialogRef = useFocusTrap<HTMLDivElement>(isOpen, onClose);
   const prefersReducedMotion = useReducedMotion();
   const transition = prefersReducedMotion
-    ? { duration: 0.01 }
+    ? { duration: 0 }
     : { type: 'spring' as const, stiffness: 420, damping: 36, mass: 0.6 };
 
   return (
@@ -31,9 +31,9 @@ export const ChatForwardRecipientModal: React.FC<ChatForwardRecipientModalProps>
       {isOpen && (
         <motion.div
           key="chat-forward-recipient-overlay"
-          initial={{ opacity: 0 }}
+          initial={prefersReducedMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
+          exit={prefersReducedMotion ? undefined : { opacity: 0 }}
           transition={transition}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
           onClick={onClose}
@@ -45,9 +45,9 @@ export const ChatForwardRecipientModal: React.FC<ChatForwardRecipientModalProps>
             aria-labelledby="chat-forward-title"
             data-testid="chat-forward-recipient-dialog"
             tabIndex={-1}
-            initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 6, scale: prefersReducedMotion ? 1 : 0.985 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 6, scale: 0.985 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: prefersReducedMotion ? 0 : 3, scale: prefersReducedMotion ? 1 : 0.99 }}
+            exit={prefersReducedMotion ? undefined : { opacity: 0, y: 3, scale: 0.99 }}
             transition={transition}
             className="w-full max-w-sm mx-4 bg-[var(--nova-surface)]/98 border border-[var(--nova-border-color)] rounded-3xl shadow-2xl shadow-black/80 overflow-hidden"
             onClick={(e) => e.stopPropagation()}
@@ -57,7 +57,7 @@ export const ChatForwardRecipientModal: React.FC<ChatForwardRecipientModalProps>
               <button
                 type="button"
                 onClick={onClose}
-                className="p-1.5 rounded-full text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)]"
+                className="p-1.5 rounded-full text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)]"
                 aria-label={t('common.close')}
                 title={t('common.close')}
               >
@@ -70,7 +70,7 @@ export const ChatForwardRecipientModal: React.FC<ChatForwardRecipientModalProps>
                   key={chat.id}
                   type="button"
                   onClick={() => onForwardToChat(chat.id)}
-                  className="w-full flex items-center gap-3 p-3 hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--nova-accent-color,#881337)]"
+                  className="w-full flex items-center gap-3 p-3 hover:bg-[var(--nova-overlay-weak)] transition motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--nova-accent-color,#881337)]"
                 >
                   <LazyMedia
                     src={chat.avatar}
