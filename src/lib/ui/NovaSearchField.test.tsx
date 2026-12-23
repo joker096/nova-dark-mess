@@ -95,4 +95,23 @@ describe('NovaSearchField', () => {
     render(<NovaSearchField value="" onChange={vi.fn()} ref={ref} />);
     expect(ref).toHaveBeenCalledWith(expect.any(HTMLInputElement));
   });
+
+  it('removes search action transitions and press scaling for reduced motion', () => {
+    render(
+      <NovaSearchField
+        value="query"
+        onChange={vi.fn()}
+        showCancel
+        onCancel={vi.fn()}
+      />,
+    );
+
+    const clear = screen.getByRole('button', { name: 'Clear search' });
+    const cancel = screen.getByRole('button', { name: 'Cancel' });
+
+    expect(clear.className).toContain('motion-reduce:transition-none');
+    expect(clear.className).toContain('motion-reduce:active:scale-100');
+    expect(cancel.className).toContain('motion-reduce:transition-none');
+  });
+
 });
