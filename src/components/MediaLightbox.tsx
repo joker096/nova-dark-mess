@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { useReducedMotion } from 'motion/react';
 import { X, MessageSquare, ChevronLeft, ChevronRight, Maximize2, Plus, Minus, Share2, Download } from 'lucide-react';
 import type { SharedMediaItem } from '../types/messenger';
 import { LazyMedia } from './LazyMedia';
@@ -21,6 +22,7 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
   item: activeLightboxItem, index: lightboxIndex, count, onClose,
   onPrevious: handlePrev, onNext: handleNext, onCloseGallery, onJumpToMessage, showToast,
 }) => {
+  const reduceMotion = useReducedMotion();
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const downloadAbortRef = useRef<AbortController | null>(null);
   const {
@@ -85,7 +87,8 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
     <>
       <div
         onClick={onClose}
-        className="fixed inset-0 z-50 bg-black/95 backdrop-blur-xl flex flex-col justify-between animate-in fade-in duration-200 select-none"
+        data-testid="media-lightbox"
+        className={`fixed inset-0 z-50 bg-black/95 ${reduceMotion ? 'backdrop-blur-sm' : 'backdrop-blur-xl'} flex flex-col justify-between ${reduceMotion ? '' : 'animate-in fade-in duration-200'} select-none`}
       >
         <div
           onClick={(event) => event.stopPropagation()}
@@ -192,11 +195,11 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
                 imgRef={imgRef}
                 eager
                 draggable={false}
-                className="max-h-[75vh] max-w-full object-contain rounded-2xl shadow-2xl animate-in zoom-in-95 duration-200"
+                className={`max-h-[75vh] max-w-full object-contain rounded-2xl shadow-2xl ${reduceMotion ? '' : 'animate-in zoom-in-95 duration-200'}`}
                 style={{
                   transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.scale})`,
                   transformOrigin: 'center center',
-                  transition: dragging ? 'none' : 'transform 0.2s ease',
+                  transition: dragging || reduceMotion ? 'none' : 'transform 0.2s ease',
                   cursor: zoom.scale > 1 ? 'grab' : 'zoom-in',
                 }}
               />
