@@ -480,7 +480,7 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
           {/* Left: Minimize, Encryption, Participants count */}
           <div className="flex items-center gap-2">
             {onMinimize && (
-              <button onClick={(e) => { e.stopPropagation(); onMinimize(); }} className="w-9 h-9 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-md border border-[var(--fixed-white-10)] text-[var(--fixed-white-80)] hover:text-[var(--fixed-white-100)] flex items-center justify-center transition active:scale-95 cursor-pointer" title="Minimize">
+              <button onClick={(e) => { e.stopPropagation(); onMinimize(); }} className={`w-9 h-9 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-md border border-[var(--fixed-white-10)] text-[var(--fixed-white-80)] hover:text-[var(--fixed-white-100)] flex items-center justify-center cursor-pointer ${reduceMotion ? '' : 'transition active:scale-95'}`} title="Minimize">
                 <Minimize2 className="w-4 h-4" />
               </button>
             )}
@@ -514,13 +514,13 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
 
           {/* Right: Layout toggle, Settings, More */}
           <div className="flex items-center gap-2">
-            <button onClick={(e) => { e.stopPropagation(); setShowParticipantList(!showParticipantList); }} className="w-9 h-9 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-md border border-[var(--fixed-white-10)] text-[var(--fixed-white-80)] hover:text-[var(--fixed-white-100)] flex items-center justify-center transition active:scale-95 cursor-pointer" title="Participants">
+            <button onClick={(e) => { e.stopPropagation(); setShowParticipantList(!showParticipantList); }} className={`w-9 h-9 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-md border border-[var(--fixed-white-10)] text-[var(--fixed-white-80)] hover:text-[var(--fixed-white-100)] flex items-center justify-center cursor-pointer ${reduceMotion ? '' : 'transition active:scale-95'}`} title="Participants">
               <Users className="w-4 h-4" />
             </button>
-            <button onClick={(e) => { e.stopPropagation(); setLayout(layout === 'grid' ? 'speaker' : 'grid'); }} className="w-9 h-9 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-md border border-[var(--fixed-white-10)] text-[var(--fixed-white-80)] hover:text-[var(--fixed-white-100)] flex items-center justify-center transition active:scale-95 cursor-pointer" title={layout === 'grid' ? 'Speaker view' : 'Grid view'}>
+            <button onClick={(e) => { e.stopPropagation(); setLayout(layout === 'grid' ? 'speaker' : 'grid'); }} className={`w-9 h-9 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-md border border-[var(--fixed-white-10)] text-[var(--fixed-white-80)] hover:text-[var(--fixed-white-100)] flex items-center justify-center cursor-pointer ${reduceMotion ? '' : 'transition active:scale-95'}`} title={layout === 'grid' ? 'Speaker view' : 'Grid view'}>
               <LayoutGrid className="w-4 h-4" />
             </button>
-            <button onClick={(e) => { e.stopPropagation(); setShowSettings(!showSettings); }} className="w-9 h-9 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-md border border-[var(--fixed-white-10)] text-[var(--fixed-white-80)] hover:text-[var(--fixed-white-100)] flex items-center justify-center transition active:scale-95 cursor-pointer" title="Settings">
+            <button onClick={(e) => { e.stopPropagation(); setShowSettings(!showSettings); }} className={`w-9 h-9 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-md border border-[var(--fixed-white-10)] text-[var(--fixed-white-80)] hover:text-[var(--fixed-white-100)] flex items-center justify-center cursor-pointer ${reduceMotion ? '' : 'transition active:scale-95'}`} title="Settings">
               <Settings className="w-4 h-4" />
             </button>
           </div>
@@ -601,13 +601,13 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
         <div className={`fixed inset-y-0 right-0 z-40 w-72 max-w-[90vw] bg-[#12131c] border-l border-[var(--fixed-white-10)] shadow-2xl shadow-black/80 flex flex-col ${reduceMotion ? '' : 'animate-in slide-in-from-right-4 duration-300'}`}>
           <div className="p-4 border-b border-[var(--fixed-white-10)] flex items-center justify-between">
             <h3 className="font-semibold text-[var(--fixed-white-100)]">Participants ({participants.size})</h3>
-            <button onClick={(e) => { e.stopPropagation(); setShowParticipantList(false); }} aria-label="Close participant list" className="w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)]/70 hover:text-[var(--nova-text-primary)] flex items-center justify-center transition">
+            <button onClick={(e) => { e.stopPropagation(); setShowParticipantList(false); }} aria-label="Close participant list" className={`w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)]/70 hover:text-[var(--nova-text-primary)] flex items-center justify-center ${reduceMotion ? '' : 'transition'}`}>
               <UserX className="w-4 h-4" />
             </button>
           </div>
           <div className="flex-1 overflow-y-auto p-3 space-y-2">
             {Array.from(participants.entries()).map(([fp, p]) => (
-              <div key={fp} className="flex items-center gap-3 p-2 rounded-xl hover:bg-[var(--fixed-white-5)] transition cursor-pointer" onClick={() => { handleParticipantClick(fp); setShowParticipantList(false); }}>
+              <div key={fp} className={`flex items-center gap-3 p-2 rounded-xl hover:bg-[var(--fixed-white-5)] cursor-pointer ${reduceMotion ? '' : 'transition'}`} onClick={() => { handleParticipantClick(fp); setShowParticipantList(false); }}>
                 <div className="w-10 h-10 rounded-full overflow-hidden bg-[#1a1b24] border border-[var(--fixed-white-10)] flex-shrink-0 relative">
                   {p.avatar ? (
                     <LazyMedia src={p.avatar} alt={p.name} className="w-full h-full object-cover" />
@@ -630,7 +630,7 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
                   </p>
                 </div>
                 <div className="flex items-center gap-1">
-                  <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  <div className={`w-2 h-2 rounded-full bg-emerald-400 ${reduceMotion ? '' : 'animate-pulse'}`} />
                 </div>
               </div>
             ))}
@@ -643,7 +643,7 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
         <div className={`fixed inset-y-0 right-0 z-40 w-80 max-w-[90vw] bg-[#12131c] border-l border-[var(--fixed-white-10)] shadow-2xl shadow-black/80 flex flex-col ${reduceMotion ? '' : 'animate-in slide-in-from-right-4 duration-300'}`}>
           <div className="p-4 border-b border-[var(--fixed-white-10)] flex items-center justify-between">
             <h3 className="font-semibold text-[var(--fixed-white-100)]">Call Settings</h3>
-            <button onClick={(e) => { e.stopPropagation(); setShowSettings(false); }} aria-label="Close call settings" className="w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)]/70 hover:text-[var(--nova-text-primary)] flex items-center justify-center transition">
+            <button onClick={(e) => { e.stopPropagation(); setShowSettings(false); }} aria-label="Close call settings" className={`w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)]/70 hover:text-[var(--nova-text-primary)] flex items-center justify-center ${reduceMotion ? '' : 'transition'}`}>
               <UserX className="w-4 h-4" />
             </button>
           </div>
