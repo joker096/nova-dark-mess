@@ -86,7 +86,7 @@ export const NovaIconButton = forwardRef<HTMLButtonElement, NovaIconButtonProps>
       disabled={isDisabled}
       className={[
         'relative shrink-0 inline-flex items-center justify-center gap-1.5 rounded-full',
-        'transition-[background-color,border-color,color,box-shadow,filter,transform] duration-150 ease-out motion-reduce:transition-none cursor-pointer active:scale-95',
+        'transition-[background-color,border-color,color,box-shadow,filter,transform] duration-150 ease-out motion-reduce:transition-none cursor-pointer active:scale-95 motion-reduce:active:scale-100',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas,#0c0d11)]',
         'disabled:opacity-45 disabled:cursor-not-allowed disabled:active:scale-100 disabled:shadow-none',
         SIZES[size],
