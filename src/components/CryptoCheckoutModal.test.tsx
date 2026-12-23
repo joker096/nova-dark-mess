@@ -2,8 +2,8 @@
 /// <reference types="@testing-library/jest-dom" />
 
 import React from 'react';
-import { act, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 
 const motionPreference = vi.hoisted(() => ({ reduced: true }));
 const checkoutMock = vi.hoisted(() => ({
