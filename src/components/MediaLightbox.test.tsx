@@ -1,7 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+const motionPreference = vi.hoisted(() => ({ reduced: true }));
+vi.mock('motion/react', () => ({ useReducedMotion: () => motionPreference.reduced }));
 import { MediaLightbox } from './MediaLightbox';
-vi.mock('./LazyMedia', () => ({ LazyMedia: ({ src, alt }: { src: string; alt: string }) => <img src={src} alt={alt} /> }));
+vi.mock('./LazyMedia', () => ({ LazyMedia: ({ src, alt, className }: { src: string; alt: string; className?: string }) => <img src={src} alt={alt} className={className} /> }));
 vi.mock('../lib/media/downloadMedia', () => ({ downloadMedia: vi.fn().mockResolvedValue('downloaded') }));
 vi.mock('../lib/media/useMediaZoom', () => ({ useMediaZoom: () => ({
  zoom:{scale:1,x:0,y:0}, dragging:false, imgRef:{current:null}, containerRef:{current:null},
@@ -10,6 +12,7 @@ vi.mock('../lib/media/useMediaZoom', () => ({ useMediaZoom: () => ({
 }) }));
 const item = { id:'media-1', type:'image', url:'https://example.com/photo.jpg', date:'Today', caption:'Test photo' } as any;
 describe('MediaLightbox', () => {
+ beforeEach(() => { motionPreference.reduced = true; });
  it('renders media and closes from the close control', () => {
   const onClose=vi.fn();
   render(<MediaLightbox item={item} index={0} count={3} onClose={onClose} onPrevious={vi.fn()} onNext={vi.fn()} onCloseGallery={vi.fn()} showToast={vi.fn()} />);
@@ -47,6 +50,25 @@ describe('MediaLightbox', () => {
   await Promise.resolve();
   expect(showToast).toHaveBeenCalledWith('Unable to copy media link');
   Object.defineProperty(navigator, 'clipboard', { configurable: true, value: originalClipboard });
+ });
+
+ it('removes decorative entrance effects when reduced motion is preferred', () => {
+  render(<MediaLightbox item={item} index={0} count={1} onClose={vi.fn()} onPrevious={vi.fn()} onNext={vi.fn()} onCloseGallery={vi.fn()} showToast={vi.fn()} />);
+  const lightbox = screen.getByTestId('media-lightbox');
+  const image = screen.getByAltText('Test photo');
+  expect(lightbox.className).toContain('backdrop-blur-sm');
+  expect(lightbox.className).not.toContain('animate-in');
+  expect(image.className).not.toContain('animate-in');
+ });
+
+ it('keeps the normal lightbox entrance when motion is allowed', () => {
+  motionPreference.reduced = false;
+  render(<MediaLightbox item={item} index={0} count={1} onClose={vi.fn()} onPrevious={vi.fn()} onNext={vi.fn()} onCloseGallery={vi.fn()} showToast={vi.fn()} />);
+  const lightbox = screen.getByTestId('media-lightbox');
+  const image = screen.getByAltText('Test photo');
+  expect(lightbox.className).toContain('backdrop-blur-xl');
+  expect(lightbox.className).toContain('animate-in fade-in duration-200');
+  expect(image.className).toContain('animate-in zoom-in-95 duration-200');
  });
 
  it('disables previous and next controls when only one media item exists', () => {
