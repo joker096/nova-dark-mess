@@ -57,7 +57,7 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
   onAddDirectChat,
 }) => {
   const prefersReducedMotion = useReducedMotion();
-  const transition motion-reduce:transition-none = prefersReducedMotion
+  const transition = prefersReducedMotion
     ? { duration: 0 }
     : { type: 'spring' as const, stiffness: 420, damping: 36, mass: 0.6 };
   const [addingDirectChat, setAddingDirectChat] = useState(false);
