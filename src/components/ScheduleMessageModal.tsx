@@ -19,7 +19,7 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
 }) => {
   const { t } = useLanguage();
   const prefersReducedMotion = useReducedMotion();
-  const transition = prefersReducedMotion ? { duration: 0.01 } : { type: 'spring' as const, stiffness: 420, damping: 36, mass: 0.6 };
+  const transition = prefersReducedMotion ? { duration: 0 } : { type: 'spring' as const, stiffness: 420, damping: 36, mass: 0.6 };
   const dialogRef = useFocusTrap<HTMLDivElement>(isOpen, onClose);
   const [selectedPreset, setSelectedPreset] = useState<'5s' | '15m' | 'tonight' | 'tomorrow' | 'custom'>('5s');
   
@@ -70,9 +70,9 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
       {isOpen && (
         <motion.div
           key="schedule-message-overlay"
-          initial={{ opacity: 0 }}
+          initial={prefersReducedMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
+          exit={prefersReducedMotion ? undefined : { opacity: 0 }}
           transition={transition}
           data-testid="schedule-message-overlay"
           onClick={onClose}
@@ -81,9 +81,9 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
           <motion.div
             ref={dialogRef}
             data-testid="schedule-message-modal"
-            initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 10, scale: prefersReducedMotion ? 1 : 0.99 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 10, scale: 0.99 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: prefersReducedMotion ? 0 : 5, scale: prefersReducedMotion ? 1 : 0.995 }}
+            exit={prefersReducedMotion ? undefined : { opacity: 0, y: 5, scale: 0.995 }}
             transition={transition}
             onClick={(e) => e.stopPropagation()}
             role="dialog"
@@ -110,7 +110,7 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)]/70 hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+            className={`w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)]/70 hover:text-[var(--nova-text-primary)] cursor-pointer ${prefersReducedMotion ? '' : 'transition'}`}
             aria-label={t('common.close')}
           >
             <X className="w-4 h-4" />
@@ -138,7 +138,7 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
             <button
               type="button"
               onClick={() => setSelectedPreset('5s')}
-              className={`p-2.5 rounded-xl border text-left transition cursor-pointer ${
+              className={`p-2.5 rounded-xl border text-left ${prefersReducedMotion ? '' : 'transition'} cursor-pointer ${
                 selectedPreset === '5s'
                   ? 'border-[var(--nova-accent-color)] bg-[var(--nova-accent-color)]/15 text-[var(--nova-text-primary)] shadow-sm'
                   : 'border-[var(--nova-border-color)] bg-[var(--nova-surface-high)] text-[var(--nova-text-secondary)]/70 hover:text-[var(--nova-text-primary)] hover:border-[var(--nova-border-color)]/40'
@@ -157,7 +157,7 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
             <button
               type="button"
               onClick={() => setSelectedPreset('15m')}
-              className={`p-2.5 rounded-xl border text-left transition cursor-pointer ${
+              className={`p-2.5 rounded-xl border text-left ${prefersReducedMotion ? '' : 'transition'} cursor-pointer ${
                 selectedPreset === '15m'
                   ? 'border-[var(--nova-accent-color)] bg-[var(--nova-accent-color)]/15 text-[var(--nova-text-primary)] shadow-sm'
                   : 'border-[var(--nova-border-color)] bg-[var(--nova-surface-high)] text-[var(--nova-text-secondary)]/70 hover:text-[var(--nova-text-primary)] hover:border-[var(--nova-border-color)]/40'
@@ -171,7 +171,7 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
             <button
               type="button"
               onClick={() => setSelectedPreset('tonight')}
-              className={`p-2.5 rounded-xl border text-left transition cursor-pointer ${
+              className={`p-2.5 rounded-xl border text-left ${prefersReducedMotion ? '' : 'transition'} cursor-pointer ${
                 selectedPreset === 'tonight'
                   ? 'border-[var(--nova-accent-color)] bg-[var(--nova-accent-color)]/15 text-[var(--nova-text-primary)] shadow-sm'
                   : 'border-[var(--nova-border-color)] bg-[var(--nova-surface-high)] text-[var(--nova-text-secondary)]/70 hover:text-[var(--nova-text-primary)] hover:border-[var(--nova-border-color)]/40'
@@ -185,7 +185,7 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
             <button
               type="button"
               onClick={() => setSelectedPreset('tomorrow')}
-              className={`p-2.5 rounded-xl border text-left transition cursor-pointer ${
+              className={`p-2.5 rounded-xl border text-left ${prefersReducedMotion ? '' : 'transition'} cursor-pointer ${
                 selectedPreset === 'tomorrow'
                   ? 'border-[var(--nova-accent-color)] bg-[var(--nova-accent-color)]/15 text-[var(--nova-text-primary)] shadow-sm'
                   : 'border-[var(--nova-border-color)] bg-[var(--nova-surface-high)] text-[var(--nova-text-secondary)]/70 hover:text-[var(--nova-text-primary)] hover:border-[var(--nova-border-color)]/40'
@@ -202,7 +202,7 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
           <button
             type="button"
             onClick={() => setSelectedPreset('custom')}
-            className={`w-full p-2.5 rounded-xl border text-left transition cursor-pointer flex items-center justify-between ${
+            className={`w-full p-2.5 rounded-xl border text-left ${prefersReducedMotion ? '' : 'transition'} cursor-pointer flex items-center justify-between ${
               selectedPreset === 'custom'
                 ? 'border-[var(--nova-accent-color)] bg-[var(--nova-accent-color)]/15 text-[var(--nova-text-primary)]'
                 : 'border-[var(--nova-border-color)] bg-[var(--nova-surface-high)] text-[var(--nova-text-secondary)]/70 hover:text-[var(--nova-text-primary)]'
@@ -220,7 +220,7 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
           {selectedPreset === 'custom' && (
             <div
               data-testid="schedule-custom-panel"
-              className="grid grid-cols-2 gap-2 mt-2 p-2 bg-[var(--nova-surface-high)] rounded-xl border border-[var(--nova-border-color)] animate-in fade-in"
+              className={`grid grid-cols-2 gap-2 mt-2 p-2 bg-[var(--nova-surface-high)] rounded-xl border border-[var(--nova-border-color)] ${prefersReducedMotion ? '' : 'animate-in fade-in'}`}
             >
               <div>
                 <label className="text-[10px] text-[#868b98] block mb-1">{t('chat.date')}</label>
@@ -249,7 +249,7 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
           <button
             type="button"
             onClick={handleConfirmSchedule}
-            className="flex-1 py-2.5 rounded-xl bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color, ff5d2b)] text-[var(--fixed-white-100)] font-semibold text-xs transition cursor-pointer shadow-lg shadow-[var(--nova-accent-color)]/25 flex items-center justify-center gap-1.5 active:scale-95"
+            className={`flex-1 py-2.5 rounded-xl bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color, ff5d2b)] text-[var(--fixed-white-100)] font-semibold text-xs cursor-pointer shadow-lg shadow-[var(--nova-accent-color)]/25 flex items-center justify-center gap-1.5 ${prefersReducedMotion ? '' : 'transition active:scale-95'}`}
           >
             <Send className="w-3.5 h-3.5" />
             <span>{t('chat.scheduleMessage')}</span>
@@ -257,7 +257,7 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)]/70 hover:text-[var(--nova-text-primary)] font-semibold text-xs transition cursor-pointer"
+            className={`px-4 py-2.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)]/70 hover:text-[var(--nova-text-primary)] font-semibold text-xs cursor-pointer ${prefersReducedMotion ? '' : 'transition'}`}
           >
             {t('common.cancel')}
           </button>
