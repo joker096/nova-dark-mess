@@ -4,7 +4,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 const motionPreference = vi.hoisted(() => ({ reduced: false }));
-vi.mock('motion/react', () => ({ useReducedMotion: () => motionPreference.reduced }));
+vi.mock('motion/react', async () => {
+  const actual = await vi.importActual<typeof import('motion/react')>('motion/react');
+  return { ...actual, useReducedMotion: () => motionPreference.reduced };
+});
 
 import { ScheduleMessageModal } from './ScheduleMessageModal';
 
