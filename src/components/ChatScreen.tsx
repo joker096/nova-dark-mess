@@ -2844,7 +2844,7 @@ const longPressTimerRef = useRef<number | null>(null);
       const shouldReply = finalOffset >= 42 && !isForwardSelecting && !fromInteractiveChild;
       if (shouldReply) {
         handleReplyMessage(msg);
-        triggerPinnedToast(`Replying to ${msg.senderId === 'me' ? 'myself' : profile.name}`);
+        triggerPinnedToast(`${t('chat.replyingTo')} ${msg.senderId === 'me' ? t('chat.yourself') : profile.name}`);
         scheduleTimeout(() => {
           mainInputRef.current?.focus();
         }, 80);
