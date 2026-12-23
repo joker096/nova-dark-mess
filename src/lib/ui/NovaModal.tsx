@@ -46,6 +46,8 @@ export const NovaModal = forwardRef<HTMLDivElement, NovaModalProps>(
     className,
     children,
   }, ref) => {
+    const reduceMotion = useReducedMotion();
+
     return (
       <ModalOverlay
         isOpen={isOpen}
