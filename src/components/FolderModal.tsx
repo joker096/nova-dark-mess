@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useReducedMotion } from 'motion/react';
 import { useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import {
@@ -80,6 +81,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
   onClose,
 }) => {
   const { t } = useLanguage();
+  const reduceMotion = useReducedMotion();
   const dialogRef = useFocusTrap<HTMLDivElement>(isOpen, onClose);
   const [activeTab, setActiveTab] = useState<'create' | 'manage' | 'notifications'>(
     editingFolder ? 'create' : 'create'
@@ -253,14 +255,14 @@ export const FolderModal: React.FC<FolderModalProps> = ({
           <div className="pt-2 flex items-center gap-2">
             <button
               type="submit"
-              className="flex-1 py-2.5 rounded-xl bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color)] text-[var(--nova-text-primary)] font-semibold text-xs transition cursor-pointer shadow-lg shadow-[var(--nova-accent-color)]/25 active:scale-95 text-center"
+              className={`flex-1 py-2.5 rounded-xl bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color)] text-[var(--nova-text-primary)] font-semibold text-xs cursor-pointer shadow-lg shadow-[var(--nova-accent-color)]/25 text-center ${reduceMotion ? '' : 'transition active:scale-95'}`}
             >
               {editingFolder ? t('foldersObj.saveButton') : t('foldersObj.createButton')}
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl bg-[var(--nova-surface-hover)] hover:bg-[var(--nova-surface-active)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] font-semibold text-xs transition cursor-pointer"
+              className={`px-4 py-2.5 rounded-xl bg-[var(--nova-surface-hover)] hover:bg-[var(--nova-surface-active)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] font-semibold text-xs cursor-pointer ${reduceMotion ? '' : 'transition'}`}
             >
               {t('foldersObj.cancelButton')}
             </button>
@@ -440,7 +442,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 animate-in fade-in duration-200"
+      className={`fixed inset-0 z-50 bg-black/85 ${reduceMotion ? 'backdrop-blur-sm' : 'backdrop-blur-md'} flex items-center justify-center p-3 ${reduceMotion ? '' : 'animate-in fade-in duration-200'}`}
     >
       <div
         ref={dialogRef}
@@ -449,7 +451,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
         aria-modal="true"
         aria-labelledby="folder-modal-title"
         data-testid="folder-modal-dialog"
-        className="bg-[var(--nova-surface)] border border-[var(--nova-border)] rounded-3xl w-full max-w-lg p-4 text-[var(--nova-text-primary)] shadow-2xl space-y-4 max-h-[85vh] flex flex-col animate-in zoom-in-95 duration-200"
+        className={`bg-[var(--nova-surface)] border border-[var(--nova-border)] rounded-3xl w-full max-w-lg p-4 text-[var(--nova-text-primary)] shadow-2xl space-y-4 max-h-[85vh] flex flex-col ${reduceMotion ? '' : 'animate-in zoom-in-95 duration-200'}`}
       >
         {/* Modal Header */}
         <div className="flex items-center justify-between border-b border-[var(--nova-border)] pb-3 shrink-0">
@@ -469,7 +471,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
 
           <button
             onClick={onClose}
-            className="min-h-11 min-w-11 w-8 h-8 rounded-full bg-[var(--nova-surface-hover)] hover:bg-[var(--nova-surface-active)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer motion-reduce:transition-none"
+            className={`min-h-11 min-w-11 w-8 h-8 rounded-full bg-[var(--nova-surface-hover)] hover:bg-[var(--nova-surface-active)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] cursor-pointer ${reduceMotion ? '' : 'transition'}`}
             aria-label={t('common.close')}
           >
             <X className="w-4 h-4" />

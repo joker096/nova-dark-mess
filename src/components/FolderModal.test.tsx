@@ -1,5 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
+const motionPreference = vi.hoisted(() => ({ reduced: true }));
+vi.mock('motion/react', () => ({ useReducedMotion: () => motionPreference.reduced }));
+
 import { FolderModal } from './FolderModal';
 import { ChatFolder, ChatItem } from '../types/messenger';
 
@@ -56,6 +59,9 @@ const renderModal = (props: Partial<Parameters<typeof FolderModal>[0]> = {}) =>
 
 describe('FolderModal - open/close', () => {
   beforeEach(() => {
+    motionPreference.reduced = true;
+  });
+  beforeEach(() => {
     vi.clearAllMocks();
   });
 
@@ -64,6 +70,31 @@ describe('FolderModal - open/close', () => {
       <FolderModal isOpen={false} folders={[]} chats={[]} editingFolder={null} onSave={vi.fn()} onDelete={vi.fn()} onClose={vi.fn()} />,
     );
     expect(container.firstChild).toBeNull();
+  });
+
+  it('removes entrance animation and heavy blur when reduced motion is preferred', () => {
+    renderModal();
+    const dialog = screen.getByTestId('folder-modal-dialog');
+    const overlay = dialog.parentElement as HTMLElement;
+    const close = screen.getByRole('button', { name: 'common.close' });
+
+    expect(overlay.className).toContain('backdrop-blur-sm');
+    expect(overlay.className).not.toContain('animate-in');
+    expect(dialog.className).not.toContain('animate-in');
+    expect(close.className).not.toContain('transition');
+  });
+
+  it('keeps the standard entrance and control transitions when motion is allowed', () => {
+    motionPreference.reduced = false;
+    renderModal();
+    const dialog = screen.getByTestId('folder-modal-dialog');
+    const overlay = dialog.parentElement as HTMLElement;
+    const close = screen.getByRole('button', { name: 'common.close' });
+
+    expect(overlay.className).toContain('backdrop-blur-md');
+    expect(overlay.className).toContain('animate-in fade-in duration-200');
+    expect(dialog.className).toContain('animate-in zoom-in-95 duration-200');
+    expect(close.className).toContain('transition');
   });
 
   it('renders title and subtitle when open', () => {
