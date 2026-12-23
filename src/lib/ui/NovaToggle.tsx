@@ -64,7 +64,7 @@ export const NovaToggle = forwardRef<HTMLButtonElement, NovaToggleProps>(
         className={`min-h-11 w-full flex items-center justify-between gap-3 rounded-xl px-2 py-2 transition-colors group cursor-pointer hover:bg-[var(--bg-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas,#0c0d11)] motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50 disabled:pointer-events-none ${className ?? ''}`.trim()}
       >
         {label && (
-          <span className="text-[13px] text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors">
+          <span className="text-[13px] text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors motion-reduce:transition-none">
             {label}
           </span>
         )}
