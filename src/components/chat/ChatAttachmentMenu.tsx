@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { useReducedMotion } from 'motion/react';
 import type { RefObject } from 'react';
 import type { TFunction } from 'i18next';
 import { BarChart2, FileText, MapPin, Mic, Smile, X, Image } from 'lucide-react';
@@ -36,6 +37,7 @@ export function ChatAttachmentMenu({
   recentMedia = [],
   onOpenGallery,
 }: ChatAttachmentMenuProps) {
+  const reduceMotion = useReducedMotion();
   const recentImages = useMemo(() =>
     recentMedia
       .filter(m => m.type === 'image')
@@ -47,7 +49,7 @@ export function ChatAttachmentMenu({
   return (
     <div
       ref={menuRef}
-      className="flex flex-col gap-2 p-2.5 bg-[var(--bg-app)]/95 backdrop-blur-xl border border-[var(--nova-accent-color)]/30 rounded-lg shadow-[0_16px_48px_rgba(0,0,0,0.35)] animate-in slide-in-from-bottom-2 duration-150"
+      className={`flex flex-col gap-2 p-2.5 bg-[var(--bg-app)]/95 ${reduceMotion ? 'backdrop-blur-sm' : 'backdrop-blur-xl'} border border-[var(--nova-accent-color)]/30 rounded-lg shadow-[0_16px_48px_rgba(0,0,0,0.35)] ${reduceMotion ? '' : 'animate-in slide-in-from-bottom-2 duration-150'}`}
       data-testid="chat-attachment-menu"
     >
       {/* Recent Media Section */}
