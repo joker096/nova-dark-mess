@@ -25,6 +25,7 @@ describe('TextSelectionMenu', () => {
       />,
     );
 
+    expect(screen.getByTestId('text-selection-menu')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('group', { name: 'chat.chatActions' }));
     expect(onClose).not.toHaveBeenCalled();
 
