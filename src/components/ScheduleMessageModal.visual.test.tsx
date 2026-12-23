@@ -143,6 +143,25 @@ describe('ScheduleMessageModal visual snapshot', () => {
     expect(document.querySelector('input[type="time"]')).toBeTruthy();
   });
 
+  it('schedules the selected preset with a localized delivery label', () => {
+    const onSchedule = vi.fn();
+    const onClose = vi.fn();
+
+    render(
+      <ScheduleMessageModal
+        isOpen
+        messageText="Send this later"
+        onSchedule={onSchedule}
+        onClose={onClose}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'chat.scheduleMessage' }));
+
+    expect(onSchedule).toHaveBeenCalledWith(expect.any(Date), 'chat.scheduledIn5Seconds');
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it('renders confirm schedule button with accent gradient and cancel button', () => {
     render(
       <ScheduleMessageModal isOpen messageText="hi" onSchedule={vi.fn()} onClose={vi.fn()} />,
