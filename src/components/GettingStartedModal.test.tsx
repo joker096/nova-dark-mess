@@ -67,6 +67,19 @@ describe('GettingStartedModal', () => {
     expect(dialog.className).not.toContain('animate-in');
   });
 
+  it('disables guide navigation and progress transitions for reduced-motion users', () => {
+    render(<GettingStartedModal isOpen onClose={vi.fn()} onAddContact={vi.fn()} />);
+
+    const close = screen.getByRole('button', { name: 'common.close' });
+    const skip = screen.getByTestId('getting-started-skip');
+    const next = screen.getByRole('button', { name: /gettingStarted.next/ });
+    expect(close.className).toContain('motion-reduce:transition-none');
+    expect(skip.className).toContain('motion-reduce:transition-none');
+    expect(next.className).toContain('motion-reduce:transition-none');
+    const progress = screen.getByTestId('getting-started-backdrop').querySelector('.transition-colors');
+    expect(progress?.className).toContain('motion-reduce:transition-none');
+  });
+
   it('uses a compact entrance when motion is allowed', () => {
     motionPreference.reduced = false;
     render(<GettingStartedModal isOpen onClose={vi.fn()} onAddContact={vi.fn()} />);
