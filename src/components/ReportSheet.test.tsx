@@ -1,6 +1,9 @@
 /// <reference types="vitest/globals" />
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const motionPreference = vi.hoisted(() => ({ reduced: true }));
+vi.mock('motion/react', () => ({ useReducedMotion: () => motionPreference.reduced }));
 import { fireEvent, render, screen } from '@testing-library/react';
 import { ReportSheet } from './ReportSheet';
 import { loadReports, resetModerationState } from '../lib/moderation/store';
@@ -14,8 +17,52 @@ vi.mock('../context/LanguageContext', () => ({
 
 describe('ReportSheet', () => {
   beforeEach(() => {
+    motionPreference.reduced = true;
     localStorage.clear();
     resetModerationState();
+  });
+
+  it('removes the report-sheet entrance, heavy blur and control transitions when reduced motion is preferred', () => {
+    render(
+      <ReportSheet
+        target={{ type: 'post', id: 'post-1', channelId: 'channel-1', title: 'Post title' }}
+        onClose={() => {}}
+      />,
+    );
+
+    const overlay = screen.getByTestId('report-sheet');
+    const close = screen.getByRole('button', { name: 'common.close' });
+    const reason = screen.getByRole('radio', { name: 'moderation.reason.spam' });
+    const submit = screen.getByRole('button', { name: 'moderation.submit' });
+
+    expect(overlay.className).toContain('backdrop-blur-sm');
+    expect(overlay.className).not.toContain('animate-in');
+    expect(close.className).not.toContain('transition');
+    expect(reason.className).not.toContain('transition');
+    expect(submit.className).not.toContain('transition');
+    expect(submit.className).not.toContain('active:scale');
+  });
+
+  it('keeps the standard report-sheet entrance and control feedback when motion is allowed', () => {
+    motionPreference.reduced = false;
+    render(
+      <ReportSheet
+        target={{ type: 'post', id: 'post-1', channelId: 'channel-1', title: 'Post title' }}
+        onClose={() => {}}
+      />,
+    );
+
+    const overlay = screen.getByTestId('report-sheet');
+    const close = screen.getByRole('button', { name: 'common.close' });
+    const reason = screen.getByRole('radio', { name: 'moderation.reason.spam' });
+    const submit = screen.getByRole('button', { name: 'moderation.submit' });
+
+    expect(overlay.className).toContain('backdrop-blur-md');
+    expect(overlay.className).toContain('animate-in fade-in');
+    expect(close.className).toContain('transition');
+    expect(reason.className).toContain('transition');
+    expect(submit.className).toContain('transition');
+    expect(submit.className).toContain('enabled:active:scale-[0.99]');
   });
 
   it('requires a reason, then queues the report and shows the case id', () => {
