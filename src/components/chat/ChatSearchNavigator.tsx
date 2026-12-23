@@ -26,7 +26,7 @@ export const ChatSearchNavigator: React.FC<ChatSearchNavigatorProps> = ({
   const { t } = useLanguage();
   const prefersReducedMotion = useReducedMotion();
   const transition = prefersReducedMotion
-    ? { duration: 0.01 }
+    ? { duration: 0 }
     : { type: 'spring' as const, stiffness: 440, damping: 36, mass: 0.55 };
   const isVisible = isSearchOpen && Boolean(searchQuery.trim()) && matchingMessages.length > 0;
 
@@ -35,9 +35,9 @@ export const ChatSearchNavigator: React.FC<ChatSearchNavigatorProps> = ({
       {isVisible && (
         <motion.div
           key="chat-search-result-navigator"
-          initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 6 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: prefersReducedMotion ? 0 : 3 }}
+          exit={prefersReducedMotion ? undefined : { opacity: 0, y: 3 }}
           transition={transition}
           data-testid="chat-search-result-navigator"
           className="mx-4 mb-2 z-20 flex shrink-0 flex-col items-stretch gap-2 rounded-2xl border border-[var(--nova-accent-color,#881337)]/40 bg-[var(--nova-surface)]/95 px-3 py-2 shadow-xl shadow-black/60 backdrop-blur-sm sm:flex-row sm:items-center sm:justify-between"
@@ -61,7 +61,7 @@ export const ChatSearchNavigator: React.FC<ChatSearchNavigatorProps> = ({
             <button
               type="button"
               onClick={handlePrevMatch}
-              className="flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-lg bg-[var(--nova-overlay-weak)] px-2 text-xs font-medium text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] cursor-pointer active:scale-95 sm:px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)]"
+              className="flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-lg bg-[var(--nova-overlay-weak)] px-2 text-xs font-medium text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] cursor-pointer active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 sm:px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)]"
               title={t('common.previous')}
               aria-label={t('common.previous')}
             >
