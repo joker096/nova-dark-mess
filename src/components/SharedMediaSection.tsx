@@ -387,7 +387,7 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
                             </div>
                           </div>
                           {item.duration && (
-                            <div className="absolute bottom-1 right-1 bg-[var(--nova-canvas)]/70 backdrop-blur-md px-1.5 py-0.5 rounded text-[9px] font-mono font-medium text-[var(--nova-text-primary)]/90">
+                            <div className={`absolute bottom-1 right-1 bg-[var(--nova-canvas)]/70 ${reduceMotion ? 'backdrop-blur-sm' : 'backdrop-blur-md'} px-1.5 py-0.5 rounded text-[9px] font-mono font-medium text-[var(--nova-text-primary)]/90`}>
                               {item.duration}
                             </div>
                           )}
