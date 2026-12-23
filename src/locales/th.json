@@ -1088,7 +1088,7 @@
     "ipVisibleTitle": "สตรีมมีเดีย P2P โดยตรง: ฝ่ายตรงข้ามมองเห็น IP ของคุณ เปิดใช้งาน 'ซ่อน IP ของฉันในการโทร' ใน การตั้งค่า → ความเป็นส่วนตัว เพื่อส่งสื่อผ่าน TURN",
     "demoPeer": "Demo",
     "demoPeerTitle": "Demo contact: the safety number below belongs to a key this device generated, it is not a real peer key.",
-    "translate": "Translate",
+    "translate": "แปล",
     "translation": "Translation",
     "translateFailed": "Translation failed",
     "dismiss": "Dismiss",
