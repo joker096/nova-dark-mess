@@ -1,4 +1,5 @@
 import React, { ReactNode, useEffect, useRef, useCallback, useState } from 'react';
+import { useReducedMotion } from 'motion/react';
 import { X, ChevronLeft, ChevronRight, Maximize, Minimize, Download } from 'lucide-react';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { LazyMedia } from './LazyMedia';
@@ -28,6 +29,7 @@ export const ModalOverlay: React.FC<ModalOverlayProps> = ({
     isOpen,
     closeOnEscape ? onClose : undefined
   );
+  const reduceMotion = useReducedMotion();
 
   if (!isOpen) return null;
 
@@ -36,7 +38,7 @@ export const ModalOverlay: React.FC<ModalOverlayProps> = ({
       ref={overlayRef}
       tabIndex={-1}
       onClick={closeOnOverlayClick ? onClose : undefined}
-      className={`fixed inset-0 z-50 bg-black/95 backdrop-blur-xl flex items-center justify-center animate-in fade-in duration-200 ${className}`}
+      className={`fixed inset-0 z-50 bg-black/95 backdrop-blur-sm flex items-center justify-center ${reduceMotion ? '' : 'animate-in fade-in duration-200'} ${className}`}
       role="dialog"
       aria-modal="true"
       aria-label={ariaLabel}
