@@ -166,6 +166,20 @@ describe('GroupModal', () => {
     await waitFor(() => expect(screen.getByText('group.members (3)')).toBeVisible());
   });
 
+  it('keeps clicks inside the group dialog contained and closes from the backdrop', () => {
+    const onClose = vi.fn();
+    render(<GroupModal isOpen onClose={onClose} />);
+
+    const dialog = screen.getByTestId('group-modal-dialog');
+    expect(dialog).toHaveAttribute('role', 'dialog');
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    fireEvent.click(dialog);
+    expect(onClose).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByTestId('group-modal-backdrop'));
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
   it('closes on close button click', () => {
     const onClose = vi.fn();
     render(<GroupModal isOpen onClose={onClose} />);
