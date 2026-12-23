@@ -46,7 +46,7 @@ import { SchedulePicker } from './SchedulePicker';
 
 function Harness() {
   const [value, setValue] = useState({
-    mode: 'now' as const | 'scheduled',
+    mode: 'now' as 'now' | 'scheduled',
     date: new Date(2030, 0, 14, 9, 30),
   });
 
