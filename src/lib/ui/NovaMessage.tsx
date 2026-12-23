@@ -306,7 +306,6 @@ export const NovaMessage = forwardRef<HTMLDivElement, NovaMessageProps>(
       }
 
       return content;
-    }
     }, [
       replyPreview,
       forward,
