@@ -220,7 +220,7 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
 
         <div
           onClick={(event) => event.stopPropagation()}
-          className={`p-4 border-t border-[var(--nova-border-color)] bg-[var(--nova-canvas)]/80 ${reduceMotion ? 'backdrop-blur-sm' : 'backdrop-blur-xl'} relative z-10 space-y-2.5`
+          className={`p-4 border-t border-[var(--nova-border-color)] bg-[var(--nova-canvas)]/80 ${reduceMotion ? 'backdrop-blur-sm' : 'backdrop-blur-xl'} relative z-10 space-y-2.5`}
         >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             {activeLightboxItem.type === 'image' && (
