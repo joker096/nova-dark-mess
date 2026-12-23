@@ -44,6 +44,17 @@ describe('ChatSearchNavigator', () => {
     expect(screen.queryByTestId('chat-search-result-navigator')).not.toBeInTheDocument();
   });
 
+  it('disables button transitions and press scaling for reduced-motion users', () => {
+    render(<ChatSearchNavigator {...baseProps} />);
+    const previous = screen.getByRole('button', { name: 'common.previous' });
+    const next = screen.getByRole('button', { name: 'common.next' });
+
+    for (const button of [previous, next]) {
+      expect(button.className).toContain('motion-reduce:transition-none');
+      expect(button.className).toContain('motion-reduce:active:scale-100');
+    }
+  });
+
   it('renders localized search context and navigates between matches', () => {
     const handlePrevMatch = vi.fn();
     const handleNextMatch = vi.fn();
