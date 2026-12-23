@@ -3,6 +3,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { ReportSheet } from './ReportSheet';
+const motionPreference = vi.hoisted(() => ({ reduced: true }));
+vi.mock('motion/react', async () => {
+  const actual = await vi.importActual<typeof import('motion/react')>('motion/react');
+  return { ...actual, useReducedMotion: () => motionPreference.reduced };
+});
+
 import { loadReports, resetModerationState } from '../lib/moderation/store';
 
 vi.mock('../context/LanguageContext', () => ({
@@ -14,6 +20,7 @@ vi.mock('../context/LanguageContext', () => ({
 
 describe('ReportSheet', () => {
   beforeEach(() => {
+    motionPreference.reduced = true;
     localStorage.clear();
     resetModerationState();
   });
@@ -33,6 +40,26 @@ describe('ReportSheet', () => {
     expect(onClose).not.toHaveBeenCalled();
     fireEvent.click(screen.getByTestId('report-sheet'));
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the report sheet immediate and disables control transitions for reduced motion', () => {
+    render(
+      <ReportSheet
+        target={{ type: 'post', id: 'post-motion', channelId: 'channel-1' }}
+        onClose={vi.fn()}
+      />,
+    );
+
+    const overlay = screen.getByTestId('report-sheet');
+    const close = screen.getByRole('button', { name: 'common.close' });
+    const reason = screen.getByRole('radio', { name: 'moderation.reason.spam' });
+    const submit = screen.getByRole('button', { name: 'moderation.submit' });
+
+    expect(overlay).toHaveAttribute('data-reduced-motion', 'true');
+    expect(close.className).toContain('motion-reduce:transition-none');
+    expect(reason.className).toContain('motion-reduce:transition-none');
+    expect(submit.className).toContain('motion-reduce:transition-none');
+    expect(submit.className).toContain('motion-reduce:active:scale-100');
   });
 
   it('requires a reason, then queues the report and shows the case id', () => {
