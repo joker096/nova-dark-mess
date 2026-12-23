@@ -61,6 +61,27 @@ describe('StoryViewer', () => {
     expect(dialog.className).not.toContain('animate-in');
   });
 
+  it('keeps story progress and action controls static for reduced-motion users', () => {
+    render(
+      <StoryViewer
+        stories={stories}
+        initialIndex={0}
+        onClose={vi.fn()}
+        onToggleReaction={vi.fn()}
+      />,
+    );
+
+    const dialog = screen.getByRole('dialog', { name: 'stories.viewStory' });
+    const progress = dialog.querySelector('.h-full.rounded-full') as HTMLElement;
+    expect(progress.className).toContain('transition-none');
+
+    const close = screen.getByRole('button', { name: 'common.close' });
+    const reaction = screen.getByRole('button', { name: /common.react/ });
+    expect(close.className).toContain('motion-reduce:transition-none');
+    expect(reaction.className).toContain('motion-reduce:transition-none');
+    expect(reaction.className).toContain('motion-reduce:active:scale-100');
+  });
+
   it('uses the normal fade entrance when motion is allowed', () => {
     motionPreference.reduced = false;
     render(<StoryViewer stories={stories} initialIndex={0} onClose={vi.fn()} />);
