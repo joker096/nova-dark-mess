@@ -7,7 +7,14 @@ import { describe, expect, it, vi } from 'vitest';
 import type { ChatMessage } from '../../types/messenger';
 import { MessageReactionActions } from './MessageReactionActions';
 
-const labels: Record<string, string> = { 'chat.translate': 'Translate', 'common.reply': 'Reply', 'common.copy': 'Copy' };
+const labels: Record<string, string> = {
+  'chat.translate': 'Translate',
+  'common.reply': 'Reply',
+  'common.copy': 'Copy',
+  'chat.messageActions.react': 'React with',
+  'chat.messageActions.unpin': 'Unpin message',
+  'chat.messageActions.forward': 'Forward message',
+};
 const translate = (key: string) => labels[key] ?? key;
 const message = (overrides: Partial<ChatMessage> = {}) =>
   ({ id: 'message-1', text: 'Hello', time: '12:00', isPinned: false, ...overrides }) as ChatMessage;
@@ -35,19 +42,38 @@ function renderActions(overrides: Partial<ComponentProps<typeof MessageReactionA
 describe('MessageReactionActions', () => {
   it('renders selected reactions and preserves the picker position', () => {
     renderActions({ message: message({ reactions: [{ emoji: '❤️', count: 1, fromMe: true }] }) });
-    expect(screen.getByTitle('React with ❤️')).toHaveClass('scale-120');
-    expect(screen.getByTitle('React with 😂')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'React with: ❤️' })).toHaveClass('scale-120');
+    expect(screen.getByRole('button', { name: 'React with: 😂' })).toBeInTheDocument();
     expect(screen.getByTestId('message-reaction-actions')).toHaveStyle({ left: '12px', top: '24px' });
+  });
+
+  it('disables decorative motion for reaction and message action controls', () => {
+    renderActions({ translating: true, message: message({ isPinned: true }) });
+    const emoji = screen.getByRole('button', { name: 'React with: ❤️' });
+    const reply = screen.getByRole('button', { name: 'Reply' });
+    const pin = screen.getByRole('button', { name: 'Unpin message' });
+    const copy = screen.getByRole('button', { name: 'Copy' });
+    const translateButton = screen.getByRole('button', { name: 'Translate' });
+    const forward = screen.getByRole('button', { name: 'Forward message' });
+
+    expect(emoji.className).toContain('motion-reduce:transition-none');
+    expect(emoji.className).toContain('motion-reduce:hover:scale-100');
+    expect(emoji.className).toContain('motion-reduce:active:scale-100');
+    for (const button of [reply, pin, copy, translateButton, forward]) {
+      expect(button.className).toContain('motion-reduce:transition-none');
+    }
+    expect(reply.className).toContain('motion-reduce:active:scale-100');
+    expect(translateButton.querySelector('svg')?.getAttribute('class')).toContain('motion-reduce:animate-none');
   });
 
   it('dispatches reaction and message actions with the current message', () => {
     const { props } = renderActions({ message: message({ isPinned: true }) });
-    fireEvent.click(screen.getByTitle('React with 😂'));
-    fireEvent.click(screen.getByTitle('Unpin message'));
-    fireEvent.click(screen.getByTitle('Copy'));
-    fireEvent.click(screen.getByTitle('Translate'));
-    fireEvent.click(screen.getByTitle('Forward message'));
-    fireEvent.click(screen.getByTitle('Reply'));
+    fireEvent.click(screen.getByRole('button', { name: 'React with: 😂' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Unpin message' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Translate' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Forward message' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Reply' }));
     expect(props.onSelectReaction).toHaveBeenCalledWith('message-1', '😂');
     expect(props.onTogglePin).toHaveBeenCalledWith('message-1');
     expect(props.onCopy).toHaveBeenCalledWith(props.message);
@@ -58,7 +84,7 @@ describe('MessageReactionActions', () => {
 
   it('dismisses on backdrop click and disables translation for empty messages', () => {
     const { props } = renderActions({ message: message({ text: '' }) });
-    expect(screen.getByTitle('Translate')).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Translate' })).toBeDisabled();
     fireEvent.click(screen.getByTestId('reaction-picker-backdrop'));
     expect(props.onDismiss).toHaveBeenCalledOnce();
   });

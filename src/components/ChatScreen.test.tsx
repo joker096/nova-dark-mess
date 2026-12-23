@@ -636,7 +636,7 @@ describe('ChatScreen - long press and double tap', () => {
       vi.advanceTimersByTime(420);
     });
 
-    expect(screen.getByTitle('React with ❤️')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'chat.messageActions.react: ❤️' })).toBeTruthy();
     expect(bubble.className).not.toContain('ring-2');
   });
 
@@ -651,7 +651,7 @@ describe('ChatScreen - long press and double tap', () => {
       vi.advanceTimersByTime(420);
     });
 
-    expect(screen.queryByTitle('React with ❤️')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'chat.messageActions.react: ❤️' })).toBeNull();
   });
 
   it('does not open the reaction picker via long press in forward-select mode', () => {
@@ -665,7 +665,7 @@ describe('ChatScreen - long press and double tap', () => {
       vi.advanceTimersByTime(420);
     });
 
-    expect(screen.queryByTitle('React with ❤️')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'chat.messageActions.react: ❤️' })).toBeNull();
   });
 
   it('opens the reaction picker on double tap', () => {
@@ -693,7 +693,7 @@ describe('ChatScreen - long press and double tap', () => {
     fireEvent.pointerUp(forwardButton);
     fireEvent.pointerUp(forwardButton);
 
-    expect(screen.queryByTitle('React with ❤️')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'chat.messageActions.react: ❤️' })).toBeNull();
   });
 
   it('closes the reaction picker on Escape', () => {
@@ -710,7 +710,7 @@ describe('ChatScreen - long press and double tap', () => {
     expect(bubble.textContent).toContain('❤️');
 
     fireEvent.keyDown(window, { key: 'Escape' });
-    expect(screen.queryByTitle('React with ❤️')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'chat.messageActions.react: ❤️' })).toBeNull();
   });
 
   it('reacting to a message does not auto-scroll the conversation to the bottom', () => {
@@ -729,7 +729,7 @@ describe('ChatScreen - long press and double tap', () => {
       const bubble = getBubble();
       pointer(bubble, 'pointerDown', 100, 200);
       fireEvent.contextMenu(bubble);
-      fireEvent.click(screen.getByTitle('React with ❤️'));
+      fireEvent.click(screen.getByRole('button', { name: 'chat.messageActions.react: ❤️' }));
 
       expect(screen.getByTestId('bubble-m1').textContent).toContain('❤️');
       // The only allowed scroll after reacting is the reaction-picker cleanup,

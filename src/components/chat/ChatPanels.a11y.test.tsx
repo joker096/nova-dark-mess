@@ -19,6 +19,7 @@ import { ChatStatusBanners } from './ChatStatusBanners';
 import { ChatThreadDialog } from './ChatThreadDialog';
 import { TextSelectionMenu } from './TextSelectionMenu';
 import { ChatIncomingCallDialog } from './ChatIncomingCallDialog';
+import { MessageReactionActions } from './MessageReactionActions';
 
 vi.mock('../../context/LanguageContext', () => ({
   useLanguage: () => ({
@@ -171,7 +172,7 @@ describe('chat panels accessibility', () => {
         onTranslate={vi.fn()}
       />,
     );
-    expect(screen.getByRole('group', { name: 'chat.messageActions' })).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'chat.chatActions' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'common.copy' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'chat.translate' })).toBeTruthy();
     await expectNoViolations();
@@ -202,6 +203,54 @@ describe('chat panels accessibility', () => {
       />,
     );
     await expectNoViolations();
+  });
+
+  it('ChatReplyBanner jumps to the quoted message using an accessible button', () => {
+    const handleJumpToMessage = vi.fn();
+    render(
+      <ChatReplyBanner
+        replyingTo={message}
+        profile={{ name: 'Katie' }}
+        handleJumpToMessage={handleJumpToMessage}
+        setReplyingTo={vi.fn()}
+        triggerPinnedToast={vi.fn()}
+      />,
+    );
+    const jumpButton = screen.getByRole('button', { name: 'chat.jumpToMessage: Hello there' });
+    expect(jumpButton).toBeTruthy();
+    fireEvent.click(jumpButton);
+    expect(handleJumpToMessage).toHaveBeenCalledWith('m1');
+  });
+
+  it('ChatReplyBanner cancels the reply and announces the localized toast', () => {
+    const setReplyingTo = vi.fn();
+    const triggerPinnedToast = vi.fn();
+    render(
+      <ChatReplyBanner
+        replyingTo={message}
+        profile={{ name: 'Katie' }}
+        handleJumpToMessage={vi.fn()}
+        setReplyingTo={setReplyingTo}
+        triggerPinnedToast={triggerPinnedToast}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'common.cancel' }));
+    expect(setReplyingTo).toHaveBeenCalledWith(null);
+    expect(triggerPinnedToast).toHaveBeenCalledWith('chat.replyCancelled');
+  });
+
+  it('ChatReplyBanner does not render when no message is being replied to', () => {
+    render(
+      <ChatReplyBanner
+        replyingTo={null}
+        profile={{ name: 'Katie' }}
+        handleJumpToMessage={vi.fn()}
+        setReplyingTo={vi.fn()}
+        triggerPinnedToast={vi.fn()}
+      />,
+    );
+    expect(screen.queryByTestId('chat-reply-banner')).toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
   });
 
   it('ChatReplyBanner has no axe violations', async () => {
@@ -413,4 +462,32 @@ describe('chat panels accessibility', () => {
     );
     await expectNoViolations();
   });
+  it('MessageReactionActions exposes an accessible reaction group and dismiss action', async () => {
+    const onSelectReaction = vi.fn();
+    const onDismiss = vi.fn();
+    render(
+      <MessageReactionActions
+        message={message}
+        emojis={['😊', '❤️']}
+        position={{ top: 12, left: 12 }}
+        copied={false}
+        translating={false}
+        translate={(key) => key}
+        onDismiss={onDismiss}
+        onSelectReaction={onSelectReaction}
+        onReply={vi.fn()}
+        onTogglePin={vi.fn()}
+        onCopy={vi.fn()}
+        onTranslate={vi.fn()}
+        onForward={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole('group', { name: 'chat.chatActions' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'chat.messageActions.react: 😊' }));
+    expect(onSelectReaction).toHaveBeenCalledWith('m1', '😊');
+    fireEvent.click(screen.getByRole('button', { name: 'common.close' }));
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+    await expectNoViolations();
+  });
+
 });
