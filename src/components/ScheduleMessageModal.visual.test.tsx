@@ -168,8 +168,8 @@ describe('ScheduleMessageModal visual snapshot', () => {
       );
       fireEvent.click(screen.getByRole('button', { name: /chat.customDateTime/ }));
 
-      const dateInput = screen.getByLabelText('chat.date') as HTMLInputElement;
-      const timeInput = screen.getByLabelText('chat.time') as HTMLInputElement;
+      const dateInput = document.querySelector('input[type="date"]') as HTMLInputElement;
+      const timeInput = document.querySelector('input[type="time"]') as HTMLInputElement;
       const expectedDate = `${expected.getFullYear()}-${String(expected.getMonth() + 1).padStart(2, '0')}-${String(expected.getDate()).padStart(2, '0')}`;
 
       expect(dateInput.value).toBe(expectedDate);
@@ -195,7 +195,7 @@ describe('ScheduleMessageModal visual snapshot', () => {
         />,
       );
 
-      fireEvent.click(screen.getByRole('button', { name: 'chat.tonightAt21' }));
+      fireEvent.click(screen.getByRole('button', { name: /chat.tonightAt21/ }));
       fireEvent.click(screen.getByRole('button', { name: 'chat.scheduleMessage' }));
 
       const [scheduledDate, formattedLabel] = onSchedule.mock.calls[0];
