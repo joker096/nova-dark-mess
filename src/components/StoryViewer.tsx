@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { useReducedMotion } from 'motion/react';
 import { ChevronLeft, ChevronRight, Clock, Trash2, X } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { isStoryScheduled, storyPublishAt } from '../lib/social/store';
@@ -31,6 +32,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
   now = Date.now(),
 }) => {
   const { t, language } = useLanguage();
+  const reduceMotion = useReducedMotion();
   const dialogRef = useFocusTrap<HTMLDivElement>(true, onClose);
   const [index, setIndex] = useState(() =>
     Math.max(0, Math.min(initialIndex, stories.length - 1)),
@@ -132,7 +134,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
   return (
     <div
       ref={dialogRef}
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-[var(--nova-canvas)]/95 backdrop-blur-xl animate-in fade-in"
+      className={`fixed inset-0 z-[60] flex items-center justify-center bg-[var(--nova-canvas)]/95 ${reduceMotion ? 'backdrop-blur-sm' : 'backdrop-blur-xl'} ${reduceMotion ? '' : 'animate-in fade-in duration-200'}`}
       role="dialog"
       aria-modal="true"
       aria-label={t('stories.viewStory')}
@@ -157,7 +159,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
                 className="h-[3px] flex-1 overflow-hidden rounded-full bg-[var(--nova-text-primary)]/25"
               >
                 <div
-                  className="h-full rounded-full bg-[var(--nova-text-primary)] transition-[width] duration-100 ease-linear"
+                  className={`h-full rounded-full bg-[var(--nova-text-primary)] ${reduceMotion ? "transition-none" : "transition-[width] duration-100 ease-linear"}`}
                   style={{ width: `${width}%` }}
                 />
               </div>
@@ -190,7 +192,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
               <button
                 type="button"
                 onClick={handleDelete}
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-primary)]/75 backdrop-blur-md transition hover:bg-red-500/25 hover:text-red-300"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-primary)]/75 backdrop-blur-md transition motion-reduce:transition-none hover:bg-red-500/25 hover:text-red-300"
                 aria-label={t('stories.deleteStory')}
                 title={t('stories.deleteStory')}
               >
@@ -200,7 +202,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-primary)]/80 backdrop-blur-md transition hover:bg-[var(--nova-overlay-medium)]"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-primary)]/80 backdrop-blur-md transition motion-reduce:transition-none hover:bg-[var(--nova-overlay-medium)]"
               aria-label={t('common.close')}
             >
               <X className="h-4 w-4" />
@@ -257,7 +259,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
                     onClick={() => onToggleReaction(activeStory.id, emoji)}
                     aria-label={`${t('common.react')} ${emoji}`}
                     aria-pressed={reacted}
-                    className={`flex h-8 items-center gap-1 rounded-full border px-2.5 text-sm backdrop-blur-md transition active:scale-90 ${
+                    className={`flex h-8 items-center gap-1 rounded-full border px-2.5 text-sm backdrop-blur-md transition motion-reduce:transition-none active:scale-90 motion-reduce:active:scale-100 ${
                       reacted
                         ? 'border-[var(--nova-accent-color)]/60 bg-[var(--nova-accent-color)]/25 text-[var(--nova-text-primary)]'
                         : 'border-[var(--nova-border-color)] bg-[var(--nova-canvas)]/35 text-[var(--nova-text-primary)]/80 hover:bg-[var(--nova-canvas)]/50'
