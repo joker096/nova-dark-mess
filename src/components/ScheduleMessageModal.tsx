@@ -25,8 +25,10 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
   
   // Custom time inputs
   const now = new Date();
-  const defaultDateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-  const defaultTimeStr = `${String((now.getHours() + 1) % 24).padStart(2, '0')}:00`;
+  const defaultScheduleDate = new Date(now);
+  defaultScheduleDate.setHours(now.getHours() + 1, 0, 0, 0);
+  const defaultDateStr = `${defaultScheduleDate.getFullYear()}-${String(defaultScheduleDate.getMonth() + 1).padStart(2, '0')}-${String(defaultScheduleDate.getDate()).padStart(2, '0')}`;
+  const defaultTimeStr = `${String(defaultScheduleDate.getHours()).padStart(2, '0')}:00`;
 
   const [customDate, setCustomDate] = useState(defaultDateStr);
   const [customTime, setCustomTime] = useState(defaultTimeStr);
