@@ -818,7 +818,20 @@
     "intensity": "Интенсивность",
     "blur": "Размытие",
     "brightness": "Яркость",
-    "preview": "Предпросмотр"
+    "preview": "Предпросмотр",
+    "subtitle": "Тёмные градиенты и геометрические узоры",
+    "cycle": "Перемешать",
+    "cycleHint": "Показать следующие обои",
+    "active": "Активно",
+    "sampleIncoming": "Отлично, давай встретимся в 19:00!",
+    "sampleOutgoing": "Договорились! До встречи 🙌",
+    "allCount": "Все ({{count}})",
+    "gradientCategory": "Градиент",
+    "patternCategory": "Геометрия",
+    "subtle": "Незаметно",
+    "vivid": "Ярко",
+    "savedAcrossSessions": "Сохранено на этом устройстве",
+    "patternGlowIntensity": "Интенсивность узора и свечения"
   },
   "settings": {
     "biometricUnlock": "Разблокировка отпечатком",
