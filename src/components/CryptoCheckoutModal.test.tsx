@@ -46,8 +46,8 @@ describe('CryptoCheckoutModal reduced motion', () => {
   it('removes modal entrance, heavy blur and close transition when reduced motion is preferred', () => {
     render(<CryptoCheckoutModal isOpen onClose={vi.fn()} onSuccess={vi.fn()} />);
 
-    const backdrop = screen.getByRole('dialog', { name: 'premium.cryptoTitle' });
-    const surface = backdrop.querySelector('.rounded-3xl') as HTMLElement;
+    const surface = screen.getByRole('dialog', { name: 'premium.cryptoTitle' });
+    const backdrop = surface.parentElement as HTMLElement;
     const close = screen.getByRole('button', { name: 'common.close' });
 
     expect(backdrop.className).toContain('backdrop-blur-sm');
@@ -60,8 +60,8 @@ describe('CryptoCheckoutModal reduced motion', () => {
     motionPreference.reduced = false;
     render(<CryptoCheckoutModal isOpen onClose={vi.fn()} onSuccess={vi.fn()} />);
 
-    const backdrop = screen.getByRole('dialog', { name: 'premium.cryptoTitle' });
-    const surface = backdrop.querySelector('.rounded-3xl') as HTMLElement;
+    const surface = screen.getByRole('dialog', { name: 'premium.cryptoTitle' });
+    const backdrop = surface.parentElement as HTMLElement;
     const close = screen.getByRole('button', { name: 'common.close' });
 
     expect(backdrop.className).toContain('backdrop-blur-md');
