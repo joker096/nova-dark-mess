@@ -135,9 +135,165 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
           transition={transition}
           className="fixed z-50 max-h-[calc(100dvh-1rem)] w-64 overflow-y-auto rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)]/[0.98] shadow-[var(--shadow-2)] backdrop-blur-sm"
         >
+              <div role="presentation" className="px-3 py-2 border-b border-[var(--border-strong)] text-[11px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+                {t('chat.chatActions')}
+              </div>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  onOpenProfile();
+                  closeMenu();
+                }}
+                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
+              >
+                <Users className="w-3.5 h-3.5 text-[var(--nova-accent-color,#881337)]" />
+                <span>{t('chat.contactInfo')}</span>
+              </button>
+              {isGroupChat && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setIsGroupMembersOpen(true);
+                    closeMenu();
+                  }}
+                  className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
+                >
+                  <Users className="w-3.5 h-3.5 text-[var(--nova-accent-color,#881337)]" />
+                  <span>{t('chat.groupMembers')}</span>
+                </button>
+              )}
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setActiveHeaderTab('gallery');
+                  closeMenu();
+                }}
+                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
+              >
+                <ImageIcon className="w-3.5 h-3.5 text-[var(--nova-accent-color,#881337)]" />
+                <span>{t('chat.mediaLinks')}</span>
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setIsWallpaperModalOpen(true);
+                  closeMenu();
+                }}
+                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
+              >
+                <Palette className="w-3.5 h-3.5 text-[var(--nova-accent-color,#881337)]" />
+                <span>{t('chat.appearance')}</span>
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  handleCycleChatTheme();
+                  closeMenu();
+                }}
+                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
+              >
+                <Palette className="w-3.5 h-3.5 text-[var(--nova-accent-color,#881337)]" />
+                <span>{t('chat.chatTheme')}</span>
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  toggleChatNotifications();
+                  closeMenu();
+                }}
+                className={`w-full flex items-center gap-2.5 px-3 py-2 text-xs transition cursor-pointer ${
+                  chatNotificationsEnabled
+                    ? 'text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)]'
+                    : 'text-[var(--nova-text-muted)] hover:bg-[var(--nova-overlay-weak)]'
+                }`}
+              >
+                <Bell className="w-3.5 h-3.5" />
+                <span>
+                  {chatNotificationsEnabled
+                    ? t('chat.disableNotifications')
+                    : t('chat.enableNotifications')}
+                </span>
+              </button>
+              {scheduledMessages.length > 0 && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setIsScheduleModalOpen(true);
+                    closeMenu();
+                  }}
+                  className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
+                >
+                  <Clock className="w-3.5 h-3.5 text-[var(--nova-accent-color,#881337)]" />
+                  <span>{t('chat.scheduledCount', { count: scheduledMessages.length })}</span>
+                </button>
+              )}
+              {botId && (
+                <>
+                  <div role="separator" className="h-px bg-[var(--nova-overlay-medium)] my-1" />
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      closeMenu();
+                      setIsReportBotOpen(true);
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-red-400 hover:bg-red-400/10 transition cursor-pointer"
+                  >
+                    <ShieldAlert className="w-3.5 h-3.5" />
+                    <span>{t('chat.reportBot', { defaultValue: 'Report bot' })}</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      closeMenu();
+                      if (botBlocked) {
+                        if (!botId || !getBotSession) return;
+                        void getBotSession()
+                          .setBlocked(botId, false)
+                          .then(() => {
+                            setBotBlocked(false);
+                            showToast(t('chat.botUnblocked', { defaultValue: 'Bot unblocked' }));
+                          })
+                          .catch(() => {
+                            showToast(t('chat.botUnblockFailed', { defaultValue: 'Could not unblock bot' }));
+                          });
+                        return;
+                      }
+                      setIsBlockBotConfirm(true);
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-red-400 hover:bg-red-400/10 transition cursor-pointer"
+                  >
+                    <Flag className="w-3.5 h-3.5" />
+                    <span>
+                      {botBlocked
+                        ? t('chat.unblockBot', { defaultValue: 'Unblock bot' })
+                        : t('chat.blockBot', { defaultValue: 'Block bot' })}
+                    </span>
+                  </button>
+                </>
+              )}
+              <div role="separator" className="h-px bg-[var(--nova-overlay-medium)] my-1" />
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => closeMenu()}
+                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+                <span>{t('common.close')}</span>
+              </button>
 
         </motion.div>,
       ]}
     </AnimatePresence>,
     document.body,
   );
+};
