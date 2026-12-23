@@ -61,6 +61,19 @@ describe('MediaLightbox', () => {
   expect(image.className).not.toContain('animate-in');
  });
 
+ it('disables lightbox control transitions and press scaling for reduced-motion users', () => {
+  render(<MediaLightbox item={item} index={0} count={2} onClose={vi.fn()} onPrevious={vi.fn()} onNext={vi.fn()} onCloseGallery={vi.fn()} showToast={vi.fn()} />);
+  const lightbox = screen.getByTestId('media-lightbox');
+  const animatedButtons = Array.from(lightbox.querySelectorAll('button'))
+    .filter((button) => button.className.includes('transition'));
+  expect(animatedButtons.length).toBeGreaterThan(0);
+  for (const button of animatedButtons) {
+    expect(button.className).toContain('motion-reduce:transition-none');
+  }
+  const previous = screen.getByRole('button', { name: 'Previous media' });
+  expect(previous.className).toContain('motion-reduce:active:scale-100');
+ });
+
  it('keeps the normal lightbox entrance when motion is allowed', () => {
   motionPreference.reduced = false;
   render(<MediaLightbox item={item} index={0} count={1} onClose={vi.fn()} onPrevious={vi.fn()} onNext={vi.fn()} onCloseGallery={vi.fn()} showToast={vi.fn()} />);
