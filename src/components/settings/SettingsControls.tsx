@@ -1,4 +1,5 @@
 import React from 'react';
+import { useReducedMotion } from 'motion/react';
 import type { PrivacyScope } from '../../lib/social/socialPrivacy';
 import type { NotificationLevel } from '../../lib/notifications/notificationPrefs';
 
@@ -15,33 +16,38 @@ export const SettingsToggleRow: React.FC<{ label: string; enabled: boolean; onTo
   label,
   enabled,
   onToggle,
-}) => (
+}) => {
+  const reduceMotion = useReducedMotion();
+
+  return (
   <button
     type="button"
     role="switch"
     aria-checked={enabled}
     onClick={onToggle}
-    className="w-full min-w-0 min-h-11 flex items-center justify-between gap-3 py-2 px-2 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition group cursor-pointer"
+    className={`w-full min-w-0 min-h-11 flex items-center justify-between gap-3 py-2 px-2 rounded-xl hover:bg-[var(--nova-overlay-weak)] group cursor-pointer ${reduceMotion ? '' : 'transition'}`}
   >
-    <span className="min-w-0 whitespace-normal break-words leading-tight text-[13px] text-[var(--nova-text-primary)] group-hover:text-[var(--nova-text-primary)] transition">{label}</span>
+    <span className={`min-w-0 whitespace-normal break-words leading-tight text-[13px] text-[var(--nova-text-primary)] group-hover:text-[var(--nova-text-primary)] ${reduceMotion ? '' : 'transition'}`}>{label}</span>
     <span
-      className={`relative w-9 h-5 shrink-0 rounded-full transition-colors duration-200 flex items-center px-0.5 ${
+      className={`relative w-9 h-5 shrink-0 rounded-full flex items-center px-0.5 ${reduceMotion ? '' : 'transition-colors duration-200'} ${
         enabled ? 'bg-[var(--nova-accent-color)]' : 'bg-[var(--nova-overlay-medium)]'
       }`}
     >
       <span
-        className={`w-4 h-4 rounded-full bg-[var(--nova-on-accent)] shadow-md transition-transform duration-200 ${
+        className={`w-4 h-4 rounded-full bg-[var(--nova-on-accent)] shadow-md ${reduceMotion ? '' : 'transition-transform duration-200'} ${
           enabled ? 'translate-x-4' : 'translate-x-0'
         }`}
       />
     </span>
   </button>
-);
+  );
+};
 
 export const PrivacyScopeSelector: React.FC<{ value: PrivacyScope; onChange: (v: PrivacyScope) => void }> = ({
   value,
   onChange,
 }) => {
+  const reduceMotion = useReducedMotion();
   const scopes: { value: PrivacyScope; label: string }[] = [
     { value: 'everyone', label: 'Everyone' },
     { value: 'contacts', label: 'My Contacts' },
@@ -55,7 +61,7 @@ export const PrivacyScopeSelector: React.FC<{ value: PrivacyScope; onChange: (v:
           key={scope.value}
           type="button"
           onClick={() => onChange(scope.value)}
-          className={`min-h-11 min-w-0 px-1 py-2 text-[11px] sm:px-3 sm:text-xs rounded-lg font-medium whitespace-normal break-words text-center leading-tight transition cursor-pointer ${
+          className={`min-h-11 min-w-0 px-1 py-2 text-[11px] sm:px-3 sm:text-xs rounded-lg font-medium whitespace-normal break-words text-center leading-tight ${reduceMotion ? '' : 'transition'} cursor-pointer ${
             value === scope.value
               ? 'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] shadow-sm'
               : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]'
@@ -72,6 +78,7 @@ export const NotificationLevelSelector: React.FC<{ value: NotificationLevel; onC
   value,
   onChange,
 }) => {
+  const reduceMotion = useReducedMotion();
   const levels: { value: NotificationLevel; label: string }[] = [
     { value: 'all', label: 'All Messages' },
     { value: 'mentions', label: 'Mentions Only' },
@@ -85,7 +92,7 @@ export const NotificationLevelSelector: React.FC<{ value: NotificationLevel; onC
           key={level.value}
           type="button"
           onClick={() => onChange(level.value)}
-          className={`min-h-11 min-w-0 px-1 py-2 text-[11px] sm:px-3 sm:text-xs rounded-lg font-medium whitespace-normal break-words text-center leading-tight transition cursor-pointer ${
+          className={`min-h-11 min-w-0 px-1 py-2 text-[11px] sm:px-3 sm:text-xs rounded-lg font-medium whitespace-normal break-words text-center leading-tight ${reduceMotion ? '' : 'transition'} cursor-pointer ${
             value === level.value
               ? 'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] shadow-sm'
               : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]'

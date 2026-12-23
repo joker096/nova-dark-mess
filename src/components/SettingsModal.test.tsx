@@ -7,6 +7,11 @@ import { usePremium } from '../hooks/usePremium';
 import { ACCENT_COLORS } from '../lib/ui/appearance';
 import { PIN_ENABLED_KEY, PIN_HASH_KEY } from '../context/SecurityContext';
 
+const motionPreference = vi.hoisted(() => ({ reduced: true }));
+vi.mock('motion/react', () => ({
+  useReducedMotion: () => motionPreference.reduced,
+}));
+
 const languageMock = vi.hoisted(() => ({
   changeLanguage: vi.fn(),
   onClose: vi.fn(),
@@ -88,8 +93,38 @@ const renderSettings = (onClose = vi.fn(), onOpenAnalytics?: () => void) => {
   return { ...utils, onClose };
 };
 
+describe('SettingsModal reduced motion', () => {
+  beforeEach(() => {
+    motionPreference.reduced = true;
+  });
+
+  it('opens without backdrop or sheet motion and uses lighter blur when reduced motion is preferred', () => {
+    renderSettings();
+
+    const dialog = screen.getByTestId('settings-dialog');
+    const backdrop = dialog.parentElement as HTMLElement;
+
+    expect(backdrop.className).toContain('backdrop-blur-sm');
+    expect(backdrop.className).not.toContain('animate-in');
+    expect(dialog.className).not.toContain('animate-in');
+  });
+
+  it('keeps the standard backdrop and sheet entrance when motion is allowed', () => {
+    motionPreference.reduced = false;
+    renderSettings();
+
+    const dialog = screen.getByTestId('settings-dialog');
+    const backdrop = dialog.parentElement as HTMLElement;
+
+    expect(backdrop.className).toContain('backdrop-blur-md');
+    expect(backdrop.className).toContain('animate-in fade-in duration-200');
+    expect(dialog.className).toContain('animate-in slide-in-from-bottom-4 duration-300');
+  });
+});
+
 describe('SettingsModal', () => {
   beforeEach(() => {
+    motionPreference.reduced = true;
     vi.clearAllMocks();
     localStorage.clear();
     document.documentElement.removeAttribute('data-theme');
