@@ -52,6 +52,19 @@ describe('BackupTransferModal', () => {
     expect(props.onExport).toHaveBeenCalledTimes(1);
   });
 
+  it('uses a reduced-motion-aware entrance while keeping the sensitive backup dialog contained', () => {
+    const onClose = vi.fn();
+    render(<BackupTransferModal {...baseProps} onClose={onClose} mode="export" />);
+
+    const dialog = screen.getByRole('dialog', { name: 'settings.exportBackup' });
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(screen.getByTestId('backup-transfer-modal').className).toContain('backdrop-blur-sm');
+
+    fireEvent.click(dialog);
+    fireEvent.click(screen.getByTestId('backup-transfer-modal'));
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it('closes from the header control', () => {
     render(<BackupTransferModal {...baseProps} mode="export" />);
     fireEvent.click(screen.getByRole('button', { name: 'common.close' }));
