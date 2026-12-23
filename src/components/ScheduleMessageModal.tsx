@@ -25,7 +25,7 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
   
   // Custom time inputs
   const now = new Date();
-  const defaultDateStr = now.toISOString().split('T')[0];
+  const defaultDateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   const defaultTimeStr = `${String((now.getHours() + 1) % 24).padStart(2, '0')}:00`;
 
   const [customDate, setCustomDate] = useState(defaultDateStr);
@@ -45,10 +45,14 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
     } else if (selectedPreset === 'tonight') {
       targetDate = new Date();
       targetDate.setHours(21, 0, 0, 0);
-      if (targetDate.getTime() <= Date.now()) {
+      const rollsOverToTomorrow = targetDate.getTime() <= Date.now();
+      if (rollsOverToTomorrow) {
         targetDate.setDate(targetDate.getDate() + 1);
       }
-      formattedLabel = t('chat.scheduledTonightAt', { time: '21:00' });
+      formattedLabel = t(
+        rollsOverToTomorrow ? 'chat.scheduledTomorrowAt' : 'chat.scheduledTonightAt',
+        { time: '21:00' },
+      );
     } else if (selectedPreset === 'tomorrow') {
       targetDate = new Date();
       targetDate.setDate(targetDate.getDate() + 1);
