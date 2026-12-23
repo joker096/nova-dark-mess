@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useReducedMotion } from 'motion/react';
 import { ArrowLeft, ArrowRight, BookOpen, ContactRound, Fingerprint, ShieldCheck, Users, X } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
@@ -16,6 +17,7 @@ export const GettingStartedModal: React.FC<GettingStartedModalProps> = ({
   onAddContact,
 }) => {
   const { t } = useLanguage();
+  const reduceMotion = useReducedMotion();
   const [step, setStep] = useState(0);
   const dialogRef = useFocusTrap<HTMLElement>(isOpen, onClose);
 
@@ -37,8 +39,9 @@ export const GettingStartedModal: React.FC<GettingStartedModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-[90] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
+      className={`fixed inset-0 z-[90] flex items-center justify-center bg-black/75 p-4 ${reduceMotion ? 'backdrop-blur-sm' : 'backdrop-blur-md'} ${reduceMotion ? '' : 'animate-in fade-in duration-200'}`}
       onClick={onClose}
+      data-testid="getting-started-backdrop"
     >
       <section
         ref={dialogRef}
@@ -47,7 +50,7 @@ export const GettingStartedModal: React.FC<GettingStartedModalProps> = ({
         aria-labelledby="getting-started-title"
         data-testid="getting-started-dialog"
         onClick={(event) => event.stopPropagation()}
-        className="w-full max-w-sm overflow-hidden rounded-3xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] p-5 shadow-2xl"
+        className={`w-full max-w-sm overflow-hidden rounded-3xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] p-5 shadow-2xl ${reduceMotion ? '' : 'animate-in slide-in-from-bottom-3 sm:zoom-in-95 duration-200'}`}
       >
         <div className="mb-5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--nova-text-muted)]">
