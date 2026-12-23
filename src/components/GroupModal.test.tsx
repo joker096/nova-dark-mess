@@ -2,6 +2,12 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+const motionPreference = vi.hoisted(() => ({ reduced: true }));
+vi.mock('motion/react', async () => {
+  const actual = await vi.importActual<typeof import('motion/react')>('motion/react');
+  return { ...actual, useReducedMotion: () => motionPreference.reduced };
+});
+
 import { GroupModal } from './GroupModal';
 
 vi.mock('../context/LanguageContext', () => ({
@@ -78,6 +84,7 @@ vi.mock('./LazyMedia', () => ({
 
 describe('GroupModal', () => {
   beforeEach(() => {
+    motionPreference.reduced = true;
     vi.clearAllMocks();
     localStorage.clear();
   });
@@ -85,6 +92,19 @@ describe('GroupModal', () => {
   it('renders nothing when closed', () => {
     const { container } = render(<GroupModal isOpen={false} onClose={vi.fn()} />);
     expect(container.innerHTML).toBe('');
+  });
+
+  it('keeps group modal controls immediate for reduced-motion users', () => {
+    render(<GroupModal isOpen onClose={vi.fn()} />);
+
+    expect(screen.getByTestId('group-modal-backdrop'))
+      .toHaveAttribute('data-reduced-motion', 'true');
+    const transitionButtons = Array.from(screen.getByTestId('group-modal-dialog').querySelectorAll('button'))
+      .filter((button) => button.className.includes('transition'));
+    expect(transitionButtons.length).toBeGreaterThan(0);
+    for (const button of transitionButtons) {
+      expect(button.className).toContain('motion-reduce:transition-none');
+    }
   });
 
   it('renders create tab on fresh open', () => {
@@ -164,6 +184,20 @@ describe('GroupModal', () => {
     await waitFor(() => expect(screen.getByText('group.members')).toBeVisible());
     fireEvent.click(screen.getByText('group.members'));
     await waitFor(() => expect(screen.getByText('group.members (3)')).toBeVisible());
+  });
+
+  it('keeps clicks inside the group dialog contained and closes from the backdrop', () => {
+    const onClose = vi.fn();
+    render(<GroupModal isOpen onClose={onClose} />);
+
+    const dialog = screen.getByTestId('group-modal-dialog');
+    expect(dialog).toHaveAttribute('role', 'dialog');
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    fireEvent.click(dialog);
+    expect(onClose).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByTestId('group-modal-backdrop'));
+    expect(onClose).toHaveBeenCalledOnce();
   });
 
   it('closes on close button click', () => {
