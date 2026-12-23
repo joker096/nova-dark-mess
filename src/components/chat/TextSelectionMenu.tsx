@@ -1,4 +1,5 @@
 import { Copy, Languages } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import { useLanguage } from '../../context/LanguageContext';
 
 interface TextSelectionMenuProps {
@@ -16,14 +17,30 @@ export function TextSelectionMenu({
   onTranslate,
 }: TextSelectionMenuProps) {
   const { t } = useLanguage();
+  const prefersReducedMotion = useReducedMotion();
+  const transition = prefersReducedMotion ? { duration: 0.01 } : { duration: 0.14, ease: 'easeOut' as const };
 
   return (
-    <div className="fixed inset-0 z-[80]" onClick={onClose}>
-      <div
+    <motion.div
+      key="text-selection-overlay"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={transition}
+      data-testid="text-selection-overlay"
+      className="fixed inset-0 z-[80]"
+      onClick={onClose}
+    >
+      <motion.div
         role="group"
         aria-label={t('chat.chatActions')}
+        data-testid="text-selection-menu"
+        initial={{ opacity: 0, scale: prefersReducedMotion ? 1 : 0.97, y: prefersReducedMotion ? 0 : 3 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: prefersReducedMotion ? 1 : 0.985, y: prefersReducedMotion ? 0 : 2 }}
+        transition={transition}
         onClick={(event) => event.stopPropagation()}
-        className="fixed z-[85] bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-xl p-2 shadow-[var(--shadow-2)] animate-in zoom-in-95 fade-in duration-150"
+        className="fixed z-[85] bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-xl p-2 shadow-[var(--shadow-2)] backdrop-blur-sm"
         style={{
           top: position.y - 60,
           left: position.x,
@@ -48,7 +65,7 @@ export function TextSelectionMenu({
           <Languages className="w-4 h-4" />
           <span>{t('chat.translate')}</span>
         </button>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }
