@@ -16,6 +16,7 @@ import {
   Lock,
   Unlock,
 } from 'lucide-react';
+import { useReducedMotion } from 'motion/react';
 import { useLanguage } from '../context/LanguageContext';
 import { VoiceNoteData } from '../types/messenger';
 import { AudioWaveformPlayer } from './AudioWaveformPlayer';
@@ -51,6 +52,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
     const [recordingError, setRecordingError] = useState(false);
     const [stagedVoiceNote, setStagedVoiceNote] = useState<VoiceNoteData | null>(null);
     const { t } = useLanguage();
+    const reduceMotion = useReducedMotion();
 
     // Live visual waveform bars (28 bars)
     const [liveBars, setLiveBars] = useState<number[]>([
@@ -562,12 +564,12 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
   // 1. STAGED REVIEW MODE: User stopped recording and can listen to the waveform
   if (stagedVoiceNote) {
     return (
-      <div className="flex items-center gap-2 animate-in fade-in duration-200 w-full select-none">
+      <div className={`flex items-center gap-2 w-full select-none ${reduceMotion ? '' : 'animate-in fade-in duration-200'}`}>
         {/* Delete button */}
         <button
           type="button"
           onClick={() => setStagedVoiceNote(null)}
-          className="w-11 h-11 rounded-full bg-[var(--nova-surface-high)]/95 hover:bg-red-950/60 border border-[var(--nova-border-color)] hover:border-red-500/40 text-[var(--nova-text-secondary)] hover:text-red-400 flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0"
+          className={`w-11 h-11 rounded-full bg-[var(--nova-surface-high)]/95 hover:bg-red-950/60 border border-[var(--nova-border-color)] hover:border-red-500/40 text-[var(--nova-text-secondary)] hover:text-red-400 flex items-center justify-center cursor-pointer shadow-md shrink-0 ${reduceMotion ? '' : 'active:scale-95 transition'}`}
           title="Discard voice recording"
         >
           <Trash2 className="w-4 h-4" />
@@ -587,7 +589,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
         <button
           type="button"
           onClick={() => startRecording(false)}
-          className="w-11 h-11 rounded-full bg-[var(--nova-surface-high)]/95 hover:bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-color)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0"
+          className={`w-11 h-11 rounded-full bg-[var(--nova-surface-high)]/95 hover:bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-color)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center justify-center cursor-pointer shadow-md shrink-0 ${reduceMotion ? '' : 'active:scale-95 transition'}`}
           title="Re-record voice note"
         >
           <RefreshCw className="w-4 h-4" />
@@ -628,7 +630,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
               setStagedVoiceNote(null);
             }
           }}
-          className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)] hover:brightness-110 active:scale-95 text-[var(--fixed-white-100)] flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color)]/40 transition cursor-pointer shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nova-accent-color)] touch-manipulation"
+          className={`w-11 h-11 rounded-full bg-[var(--nova-accent-color)] hover:brightness-110 text-[var(--fixed-white-100)] flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color)]/40 cursor-pointer shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nova-accent-color)] touch-manipulation ${reduceMotion ? '' : 'active:scale-95 transition'}`}
           title="Send voice note (hold to schedule)"
         >
           <Send className="w-4 h-4 ml-0.5" />
@@ -642,13 +644,13 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
   if (isRecording) {
     return (
       <div
-        className="flex items-center gap-2 animate-in fade-in duration-200 w-full select-none"
+        className={`flex items-center gap-2 w-full select-none ${reduceMotion ? '' : 'animate-in fade-in duration-200'}`}
       >
         {/* Cancel / Trash Button */}
         <button
           type="button"
           onClick={cancelRecording}
-          className={`w-11 h-11 rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
+          className={`w-11 h-11 rounded-full border flex items-center justify-center cursor-pointer shadow-md shrink-0 ${reduceMotion ? '' : 'active:scale-95 transition'} ${
             isCanceling
               ? 'bg-red-500 text-[var(--nova-on-accent)] border-red-500 scale-110'
               : 'bg-[var(--nova-surface-high)]/95 hover:bg-red-950/60 border-[var(--nova-border-color)] hover:border-red-500/40 text-[var(--nova-text-secondary)] hover:text-red-400'
@@ -660,7 +662,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
 
         {/* Live Audio Frequency Waveform Console */}
         <div
-          className={`flex-1 bg-[var(--nova-surface-raised)]/95 border rounded-full px-4 py-2 flex items-center justify-between shadow-lg shadow-black/50 transition-colors min-w-0 ${
+          className={`flex-1 bg-[var(--nova-surface-raised)]/95 border rounded-full px-4 py-2 flex items-center justify-between shadow-lg shadow-black/50 min-w-0 ${reduceMotion ? '' : 'transition-colors'} ${
             isCanceling
               ? 'border-red-500/70 bg-red-950/30'
               : isLocked
@@ -671,7 +673,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
           {/* Pulsing Beacon & Duration Counter */}
           <div className="flex items-center gap-2.5 shrink-0">
             <div className="relative flex items-center justify-center">
-              <span className={`w-2.5 h-2.5 rounded-full relative nova-rec-pulse ${isLocked ? 'bg-emerald-400' : 'bg-[var(--nova-accent-color)]'}`} />
+              <span className={`w-2.5 h-2.5 rounded-full relative ${reduceMotion ? '' : 'nova-rec-pulse'} ${isLocked ? 'bg-emerald-400' : 'bg-[var(--nova-accent-color)]'}`} />
             </div>
             <span className="text-xs font-mono font-semibold text-[var(--nova-text-primary)] tracking-wider">
               {formatTime(recordingSeconds)}
@@ -683,8 +685,8 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
             {liveBars.map((height, idx) => (
               <span
                 key={idx}
-                style={{ height: `${height}%` }}
-                className={`w-1 rounded-full transition-all duration-75 ${
+                style={{ height: reduceMotion ? '24%' : `${height}%` }}
+                className={`w-1 rounded-full ${reduceMotion ? '' : 'transition-all duration-75'} ${
                   isCanceling
                     ? 'bg-red-400'
                     : isLocked
@@ -698,7 +700,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
           {/* Slide guidance / locked label */}
           {isPushToTalk && !isLocked ? (
             <div
-              className={`text-[10px] font-medium flex items-center gap-1 transition-opacity shrink-0 ${
+              className={`text-[10px] font-medium flex items-center gap-1 shrink-0 ${reduceMotion ? '' : 'transition-opacity'} ${
                 isCanceling ? 'text-red-400 font-bold' : 'text-[var(--nova-text-primary)]/60'
               }`}
             >
@@ -718,7 +720,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
             <button
               type="button"
               onClick={stopAndPreview}
-              className="w-11 h-11 rounded-full bg-[var(--nova-surface-raised)] hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-primary)] flex items-center justify-center active:scale-90 transition cursor-pointer shadow-md shrink-0"
+              className={`w-11 h-11 rounded-full bg-[var(--nova-surface-raised)] hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-primary)] flex items-center justify-center cursor-pointer shadow-md shrink-0 ${reduceMotion ? '' : 'active:scale-90 transition'}`}
               title={t('voiceMemo.stopAndPreview', 'Stop and preview')}
             >
               <Square className="w-3.5 h-3.5 fill-[var(--nova-text-primary)] text-[var(--nova-text-primary)]" />
@@ -728,7 +730,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
               type="button"
               aria-label={t('voiceMemo.send')}
               onClick={sendRecordingDirectly}
-              className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)] hover:brightness-110 active:scale-95 text-[var(--fixed-white-100)] flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color)]/40 transition cursor-pointer shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nova-accent-color)]"
+              className={`w-11 h-11 rounded-full bg-[var(--nova-accent-color)] hover:brightness-110 text-[var(--fixed-white-100)] flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color)]/40 cursor-pointer shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nova-accent-color)] ${reduceMotion ? '' : 'active:scale-95 transition'}`}
               title={t('voiceMemo.sendNow', 'Send now')}
             >
               <Send className="w-4 h-4 ml-0.5" />
@@ -738,14 +740,14 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
           /* While holding: the right slot doubles as the "slide up to lock" target */
           <div
             aria-hidden="true"
-            className={`flex flex-col items-center justify-center w-11 h-11 rounded-full border shrink-0 transition-all duration-150 ${
+            className={`flex flex-col items-center justify-center w-11 h-11 rounded-full border shrink-0 ${reduceMotion ? '' : 'transition-all duration-150'} ${
               isSlidingUp
-                ? 'bg-emerald-500 text-[var(--nova-on-accent)] border-emerald-400 scale-110 shadow-lg shadow-emerald-500/40'
+                ? `bg-emerald-500 text-[var(--nova-on-accent)] border-emerald-400${reduceMotion ? '' : ' scale-110'} shadow-lg shadow-emerald-500/40`
                 : 'bg-[var(--nova-surface-high)]/95 text-[var(--nova-text-primary)]/60 border-[var(--nova-border-color)]'
             }`}
             title={t('voiceMemo.slideUpToLock', 'Slide up to lock')}
           >
-            {isSlidingUp ? <Unlock className="w-4 h-4" /> : <ChevronUp className="w-4 h-4 animate-bounce" />}
+            {isSlidingUp ? <Unlock className="w-4 h-4" /> : <ChevronUp className={`w-4 h-4 ${reduceMotion ? '' : 'animate-bounce'}`} />}
           </div>
         )}
       </div>
@@ -761,14 +763,14 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
           aria-busy={isStarting}
           onPointerDown={beginPointerGesture}
           disabled={disabled || isStarting}
-          className="w-11 h-11 rounded-full bg-[var(--nova-surface-raised)]/95 hover:bg-[var(--nova-accent-color)] hover:text-[var(--fixed-white-100)] hover:shadow-lg hover:shadow-[var(--nova-accent-color)]/30 border border-[var(--fixed-white-10)] text-[var(--fixed-white-80)] flex items-center justify-center active:scale-90 transition cursor-pointer shadow-md group touch-manipulation disabled:opacity-60 disabled:cursor-wait"
+          className={`w-11 h-11 rounded-full bg-[var(--nova-surface-raised)]/95 hover:bg-[var(--nova-accent-color)] hover:text-[var(--fixed-white-100)] hover:shadow-lg hover:shadow-[var(--nova-accent-color)]/30 border border-[var(--fixed-white-10)] text-[var(--fixed-white-80)] flex items-center justify-center cursor-pointer shadow-md group touch-manipulation disabled:opacity-60 disabled:cursor-wait ${reduceMotion ? '' : 'active:scale-90 transition'}`}
           title={
             voiceSendMode === 'hold'
               ? t('voiceMemo.holdToRecord', 'Hold to record, release to send')
               : t('voiceMemo.oneHandHint', 'Tap to record · hold and slide up to lock · slide left to cancel')
           }
         >
-          <Mic className="w-4 h-4 group-hover:scale-110 transition-transform text-[var(--nova-accent-color)] group-hover:text-[var(--fixed-white-100)]" />
+          <Mic className={`w-4 h-4 text-[var(--nova-accent-color)] group-hover:text-[var(--fixed-white-100)] ${reduceMotion ? '' : 'group-hover:scale-110 transition-transform'}`} />
         </button>
         {recordingError && (
           <span
