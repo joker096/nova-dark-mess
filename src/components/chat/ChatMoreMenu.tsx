@@ -86,6 +86,11 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
     else if (event.key === 'ArrowUp') nextIndex = (currentIndex - 1 + items.length) % items.length;
     else if (event.key === 'Home') nextIndex = 0;
     else if (event.key === 'End') nextIndex = items.length - 1;
+    else if (event.key === 'Tab') {
+      // Let the browser continue normal Tab order from the menu trigger.
+      closeMenu();
+      return;
+    }
     else if (event.key === 'Escape') {
       event.preventDefault();
       closeMenu();
