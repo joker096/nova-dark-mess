@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { CheckCheck, Copy, Forward, Languages, Loader2, Pin, Reply } from 'lucide-react';
 import type { ChatMessage } from '../../types/messenger';
 
@@ -34,20 +35,38 @@ export function MessageReactionActions({
   onTranslate,
   onForward,
 }: MessageReactionActionsProps) {
+  const prefersReducedMotion = useReducedMotion();
+  const panelTransition = prefersReducedMotion
+    ? { duration: 0.01 }
+    : { type: 'spring' as const, stiffness: 440, damping: 32, mass: 0.55 };
+  const fadeTransition = { duration: prefersReducedMotion ? 0.01 : 0.14, ease: 'easeOut' as const };
+
   return (
     <>
-      <div
+      <motion.button
+        type="button"
+        aria-label={translate('common.close')}
         onClick={(event) => {
           event.stopPropagation();
           onDismiss();
         }}
-        className="fixed inset-0 z-30"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={fadeTransition}
+        className="fixed inset-0 z-30 border-0 bg-black/35 p-0"
         data-testid="reaction-picker-backdrop"
       />
-      <div
+      <motion.div
+        role="group"
+        aria-label={translate('chat.messageActions')}
         onClick={(event) => event.stopPropagation()}
-        className="fixed z-40 flex max-w-[calc(100vw-1rem)] flex-nowrap items-center gap-1 overflow-x-auto overscroll-x-contain rounded-full border border-[var(--nova-border-color)] bg-[var(--nova-surface)]/98 px-2 py-1.5 no-scrollbar shadow-[0_12px_36px_rgba(0,0,0,0.85)] backdrop-blur-2xl animate-in zoom-in-90 fade-in duration-150"
-        style={{ ...position, touchAction: 'pan-x' }}
+        initial={{ opacity: 0, scale: prefersReducedMotion ? 1 : 0.94, y: prefersReducedMotion ? 0 : 9 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: prefersReducedMotion ? 1 : 0.98, y: prefersReducedMotion ? 0 : 5 }}
+        transition={panelTransition}
+        className="fixed z-40 flex max-w-[calc(100vw-1rem)] flex-nowrap items-center gap-1 overflow-x-auto overscroll-x-contain rounded-full border border-[var(--nova-border-color)] bg-[var(--nova-surface)]/98 px-2 py-1.5 no-scrollbar shadow-[0_12px_36px_rgba(0,0,0,0.55)] backdrop-blur-sm"
+        style={{ ...position, touchAction: 'pan-x', transformOrigin: 'center center' }}
         data-testid="message-reaction-actions"
       >
         {emojis.map((emoji) => {
@@ -62,6 +81,7 @@ export function MessageReactionActions({
                 selected ? 'bg-[var(--nova-overlay-strong)] scale-120' : 'hover:bg-[var(--nova-overlay-medium)]'
               }`}
               title={`React with ${emoji}`}
+              aria-label={`React with ${emoji}`}
             >
               <span className="select-none">{emoji}</span>
               {selected && (
@@ -83,6 +103,7 @@ export function MessageReactionActions({
             }}
             className="px-2 py-1 rounded-full bg-[var(--nova-accent-color,#881337)] hover:bg-[var(--nova-accent-color,#9f1239)] text-[var(--nova-on-accent)] flex items-center gap-1 text-[11px] font-semibold transition cursor-pointer shadow-md shadow-[var(--nova-accent-color,#881337)]/40 active:scale-95"
             title={translate('common.reply')}
+            aria-label={translate('common.reply')}
           >
             <Reply className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Reply</span>
@@ -100,6 +121,7 @@ export function MessageReactionActions({
                 : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)]'
             }`}
             title={message.isPinned ? 'Unpin message' : 'Pin message'}
+            aria-label={message.isPinned ? 'Unpin message' : 'Pin message'}
           >
             <Pin className={`w-3.5 h-3.5 ${message.isPinned ? 'fill-current' : ''}`} />
           </button>
@@ -112,6 +134,7 @@ export function MessageReactionActions({
             }}
             className="p-1.5 rounded-full text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
             title={translate('common.copy')}
+            aria-label={translate('common.copy')}
           >
             {copied ? (
               <CheckCheck className="w-3.5 h-3.5 text-[var(--nova-accent-color,#881337)]" />
@@ -133,6 +156,7 @@ export function MessageReactionActions({
                 : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)]'
             }`}
             title={translate('chat.translate')}
+            aria-label={translate('chat.translate')}
           >
             {translating ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin text-[var(--nova-accent-color)]" />
@@ -149,6 +173,7 @@ export function MessageReactionActions({
             }}
             className="p-1.5 rounded-full text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
             title="Forward message"
+            aria-label="Forward message"
           >
             <Forward className="w-3.5 h-3.5" />
           </button>
