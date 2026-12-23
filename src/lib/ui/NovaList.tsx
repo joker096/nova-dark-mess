@@ -57,7 +57,7 @@ export const NovaListRow = ({
   ref,
   ...props
 }: NovaListRowProps & { ref?: Ref<HTMLDivElement | HTMLButtonElement> }) => {
-  const rowClassName = `flex items-center gap-3 px-[var(--space-screen)] py-3.5 transition-colors ${
+  const rowClassName = `flex items-center gap-3 px-[var(--space-screen)] py-3.5 transition-colors motion-reduce:transition-none ${
     inset ? 'border-t border-[var(--border-divider)]' : 'first:border-t-0 border-t border-[var(--border-divider)]'
   } ${
     onClick
