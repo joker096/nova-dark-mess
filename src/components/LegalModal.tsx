@@ -1,4 +1,5 @@
 import React from 'react';
+import { useReducedMotion } from 'motion/react';
 import { X, ExternalLink, ShieldCheck } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { getLegalDocument, type LegalDocId } from '../lib/legal';
@@ -15,19 +16,20 @@ interface LegalModalProps {
  */
 export const LegalModal: React.FC<LegalModalProps> = ({ docId, onClose }) => {
   const { t } = useLanguage();
+  const reduceMotion = useReducedMotion();
   const dialogRef = useFocusTrap<HTMLDivElement>(true, onClose);
   const doc = getLegalDocument(docId);
 
   return (
     <div
-      className="fixed inset-0 z-[90] bg-black/85 backdrop-blur-md flex items-end sm:items-center justify-center p-3 animate-in fade-in duration-200"
+      className={`fixed inset-0 z-[90] bg-black/85 ${reduceMotion ? 'backdrop-blur-sm' : 'backdrop-blur-md'} flex items-end sm:items-center justify-center p-3 ${reduceMotion ? '' : 'animate-in fade-in duration-200'}`}
       onClick={onClose}
       data-testid={`legal-modal-${docId}`}
     >
       <div
         ref={dialogRef}
         onClick={(event) => event.stopPropagation()}
-        className="bg-[#151621] border border-[var(--fixed-white-10)] rounded-3xl w-full max-w-lg text-[var(--fixed-white-100)] shadow-2xl flex flex-col max-h-[88vh] overflow-hidden"
+        className={`bg-[#151621] border border-[var(--fixed-white-10)] rounded-3xl w-full max-w-lg text-[var(--fixed-white-100)] shadow-2xl flex flex-col max-h-[88vh] overflow-hidden ${reduceMotion ? '' : 'animate-in slide-in-from-bottom-2 sm:zoom-in-95 duration-200'}`}
         role="dialog"
         aria-modal="true"
         aria-label={doc.title}
