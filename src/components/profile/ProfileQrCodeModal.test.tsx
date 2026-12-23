@@ -26,6 +26,28 @@ describe('ProfileQrCodeModal', () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
+  it('respects the dialog boundary and keeps the QR card inside its accessible modal', () => {
+    const onClose = vi.fn();
+    render(
+      <ProfileQrCodeModal
+        isOpen
+        dialogRef={createRef<HTMLDivElement>()}
+        profileName="Alex"
+        nickname="@alex"
+        qrDataUrl={null}
+        onClose={onClose}
+      />,
+    );
+
+    const dialog = screen.getByRole('dialog', { name: 'QR code' });
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(dialog.className).toContain('backdrop-blur-sm');
+    fireEvent.click(dialog);
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
   it('renders nothing when closed', () => {
     const { container } = render(
       <ProfileQrCodeModal
