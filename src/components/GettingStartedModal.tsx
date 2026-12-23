@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useReducedMotion } from 'motion/react';
 import { ArrowLeft, ArrowRight, BookOpen, ContactRound, Fingerprint, ShieldCheck, Users, X } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
@@ -16,6 +17,7 @@ export const GettingStartedModal: React.FC<GettingStartedModalProps> = ({
   onAddContact,
 }) => {
   const { t } = useLanguage();
+  const reduceMotion = useReducedMotion();
   const [step, setStep] = useState(0);
   const dialogRef = useFocusTrap<HTMLElement>(isOpen, onClose);
 
@@ -37,8 +39,9 @@ export const GettingStartedModal: React.FC<GettingStartedModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-[90] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
+      className={`fixed inset-0 z-[90] flex items-center justify-center bg-black/75 p-4 ${reduceMotion ? 'backdrop-blur-sm' : 'backdrop-blur-md'} ${reduceMotion ? '' : 'animate-in fade-in duration-200'}`}
       onClick={onClose}
+      data-testid="getting-started-backdrop"
     >
       <section
         ref={dialogRef}
@@ -47,7 +50,7 @@ export const GettingStartedModal: React.FC<GettingStartedModalProps> = ({
         aria-labelledby="getting-started-title"
         data-testid="getting-started-dialog"
         onClick={(event) => event.stopPropagation()}
-        className="w-full max-w-sm overflow-hidden rounded-3xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] p-5 shadow-2xl"
+        className={`w-full max-w-sm overflow-hidden rounded-3xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] p-5 shadow-2xl ${reduceMotion ? '' : 'animate-in slide-in-from-bottom-3 sm:zoom-in-95 duration-200'}`}
       >
         <div className="mb-5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--nova-text-muted)]">
@@ -58,7 +61,7 @@ export const GettingStartedModal: React.FC<GettingStartedModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label={t('common.close')}
-            className="flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)]"
+            className="flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full text-[var(--nova-text-muted)] transition motion-reduce:transition-none hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -68,7 +71,7 @@ export const GettingStartedModal: React.FC<GettingStartedModalProps> = ({
           {steps.map((item, index) => (
             <span
               key={item.title}
-              className={`h-1.5 flex-1 rounded-full transition-colors ${index <= step ? 'bg-[var(--nova-accent-color)]' : 'bg-[var(--nova-overlay-medium)]'}`}
+              className={`h-1.5 flex-1 rounded-full transition-colors motion-reduce:transition-none ${index <= step ? 'bg-[var(--nova-accent-color)]' : 'bg-[var(--nova-overlay-medium)]'}`}
             />
           ))}
         </div>
@@ -92,7 +95,7 @@ export const GettingStartedModal: React.FC<GettingStartedModalProps> = ({
           <button
             type="button"
             onClick={onAddContact}
-            className="nova-action-cta mb-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--nova-accent-color)] px-4 py-2 text-sm font-semibold transition hover:brightness-110"
+            className="nova-action-cta mb-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--nova-accent-color)] px-4 py-2 text-sm font-semibold transition motion-reduce:transition-none hover:brightness-110"
           >
             <Fingerprint className="h-4 w-4" />
             {t('gettingStarted.addFirstContact')}
@@ -104,7 +107,7 @@ export const GettingStartedModal: React.FC<GettingStartedModalProps> = ({
             type="button"
             data-testid="getting-started-skip"
             onClick={() => step === 0 ? onClose() : setStep((current) => current - 1)}
-            className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] px-3 text-sm font-medium text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)]"
+            className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] px-3 text-sm font-medium text-[var(--nova-text-secondary)] transition motion-reduce:transition-none hover:bg-[var(--nova-overlay-medium)]"
           >
             <ArrowLeft className="h-4 w-4" />
             {step === 0 ? t('gettingStarted.skip') : t('gettingStarted.back')}
@@ -112,7 +115,7 @@ export const GettingStartedModal: React.FC<GettingStartedModalProps> = ({
           <button
             type="button"
             onClick={() => isLast ? onClose() : setStep((current) => current + 1)}
-            className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[var(--nova-overlay-medium)] px-4 text-sm font-semibold text-[var(--nova-text-primary)] transition hover:bg-[var(--nova-overlay-strong)]"
+            className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[var(--nova-overlay-medium)] px-4 text-sm font-semibold text-[var(--nova-text-primary)] transition motion-reduce:transition-none hover:bg-[var(--nova-overlay-strong)]"
           >
             {isLast ? t('gettingStarted.finish') : t('gettingStarted.next')}
             {!isLast && <ArrowRight className="h-4 w-4" />}
