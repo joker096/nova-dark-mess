@@ -87,6 +87,14 @@ describe('SharedMediaSection without seeded demo contacts', () => {
     expect(tile.className).not.toContain('active:scale');
     expect(image.className).not.toContain('group-hover:scale-108');
     expect(image.className).not.toContain('transition-transform');
+    const captionOverlay = screen.getByTestId('shared-media-caption-overlay');
+    const zoomOverlay = screen.getByTestId('shared-media-zoom-overlay');
+    expect(captionOverlay.className).toContain('opacity-0');
+    expect(captionOverlay.className).toContain('group-hover:opacity-100');
+    expect(captionOverlay.className).toContain('group-focus-visible:opacity-100');
+    expect(zoomOverlay.className).toContain('opacity-0');
+    expect(zoomOverlay.className).toContain('group-hover:opacity-100');
+    expect(zoomOverlay.className).toContain('group-focus-visible:opacity-100');
   });
 
   it('keeps the standard screen entrance and tile interactions when motion is allowed', () => {
