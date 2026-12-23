@@ -543,7 +543,20 @@
     "intensity": "Intensidad",
     "blur": "Desenfoque",
     "brightness": "Brillo",
-    "preview": "Vista previa"
+    "preview": "Vista previa",
+    "subtitle": "Degradados oscuros y patrones geométricos",
+    "cycle": "Mezclar",
+    "cycleHint": "Mostrar el siguiente fondo",
+    "active": "Activo",
+    "sampleIncoming": "Perfecto, ¡quedamos a las 19:00!",
+    "sampleOutgoing": "¡Hecho! Nos vemos 🙌",
+    "allCount": "Todos ({{count}})",
+    "gradientCategory": "Degradado",
+    "patternCategory": "Geométrico",
+    "subtle": "Sutil",
+    "vivid": "Vívido",
+    "savedAcrossSessions": "Guardado en este dispositivo",
+    "patternGlowIntensity": "Intensidad del patrón y el brillo"
   },
   "settings": {
     "biometricUnlock": "Desbloqueo con huella",
