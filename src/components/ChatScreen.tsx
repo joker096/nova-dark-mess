@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useLayoutEffect, useMemo, useCallback } from 'react';
+import { AnimatePresence } from 'motion/react';
 import { useWheelScroll } from '../lib/ui/useWheelScroll';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import {
@@ -4543,18 +4544,20 @@ const longPressTimerRef = useRef<number | null>(null);
 
 
         {/* Mini App overlay (Phase B7) — opens on top of the chat when a `web_app` button is pressed. */}
-        {textSelection && (
-          <TextSelectionMenu
-            position={textSelection.position}
-            onClose={() => setTextSelection(null)}
-            onCopy={() => {
-              void navigator.clipboard.writeText(textSelection.text);
-              setTextSelection(null);
-              triggerPinnedToast('Copied');
-            }}
-            onTranslate={() => setTextSelection(null)}
-          />
-        )}
+        <AnimatePresence initial={false}>
+          {textSelection && (
+            <TextSelectionMenu
+              position={textSelection.position}
+              onClose={() => setTextSelection(null)}
+              onCopy={() => {
+                void navigator.clipboard.writeText(textSelection.text);
+                setTextSelection(null);
+                triggerPinnedToast('Copied');
+              }}
+              onTranslate={() => setTextSelection(null)}
+            />
+          )}
+        </AnimatePresence>
 
       <ChatMiniAppOverlay
         app={openMiniApp}
