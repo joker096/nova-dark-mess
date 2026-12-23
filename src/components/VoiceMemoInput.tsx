@@ -53,6 +53,8 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
     const [stagedVoiceNote, setStagedVoiceNote] = useState<VoiceNoteData | null>(null);
     const { t } = useLanguage();
     const reduceMotion = useReducedMotion();
+    const reduceMotionRef = useRef(reduceMotion);
+    reduceMotionRef.current = reduceMotion;
 
     // Live visual waveform bars (28 bars)
     const [liveBars, setLiveBars] = useState<number[]>([
@@ -224,10 +226,12 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
               for (let i = 0; i < dataArray.length; i++) sum += dataArray[i];
               const avgVolume = Math.min(100, Math.max(15, Math.floor((sum / dataArray.length) * 1.5)));
               accumulatedSamplesRef.current.push(avgVolume);
-              setLiveBars((prev) => {
-                const nextHeight = Math.max(18, Math.min(100, avgVolume + Math.floor(Math.random() * 15)));
-                return [...prev.slice(1), nextHeight];
-              });
+              if (!reduceMotionRef.current) {
+                setLiveBars((prev) => {
+                  const nextHeight = Math.max(18, Math.min(100, avgVolume + Math.floor(Math.random() * 15)));
+                  return [...prev.slice(1), nextHeight];
+                });
+              }
               animFrameRef.current = requestAnimationFrame(updateRealWaveform);
             };
 
@@ -237,7 +241,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
             analyserRef.current = null;
           }
 
-          if (!hasLiveAnalyser) {
+          if (!hasLiveAnalyser && !reduceMotionRef.current) {
             simWaveformIntervalRef.current = setInterval(() => {
               const timeFactor = Date.now() / 180;
               const baseWave = Math.sin(timeFactor) * 35;
@@ -652,7 +656,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
           onClick={cancelRecording}
           className={`w-11 h-11 rounded-full border flex items-center justify-center cursor-pointer shadow-md shrink-0 ${reduceMotion ? '' : 'active:scale-95 transition'} ${
             isCanceling
-              ? 'bg-red-500 text-[var(--nova-on-accent)] border-red-500 scale-110'
+              ? `bg-red-500 text-[var(--nova-on-accent)] border-red-500${reduceMotion ? '' : ' scale-110'}`
               : 'bg-[var(--nova-surface-high)]/95 hover:bg-red-950/60 border-[var(--nova-border-color)] hover:border-red-500/40 text-[var(--nova-text-secondary)] hover:text-red-400'
           }`}
           title={t('voiceMemo.cancel', 'Cancel')}
