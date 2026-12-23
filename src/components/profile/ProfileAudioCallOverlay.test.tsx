@@ -72,6 +72,7 @@ describe('ProfileAudioCallOverlay', () => {
     expect(dialog.className).toContain('animate-in fade-in');
     expect(speaker.className).toContain('transition active:scale-95');
     expect(endCall.className).toContain('transition active:scale-95');
+    expect(microphone.className).toContain('transition active:scale-95');
   });
 
   it('keeps speaker and microphone toggles interactive', () => {
