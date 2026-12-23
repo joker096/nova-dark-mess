@@ -83,4 +83,12 @@ describe('NovaToggle', () => {
     render(<NovaToggle ref={ref} />);
     expect(ref).toHaveBeenCalledWith(expect.any(HTMLButtonElement));
   });
+
+  it('marks the label transition as reduced-motion safe', () => {
+    render(<NovaToggle label="Notifications" />);
+    const toggle = screen.getByRole('switch', { name: 'Notifications' });
+    expect(toggle.className).toContain('motion-reduce:transition-none');
+    expect(toggle.querySelector('span')?.className).toContain('motion-reduce:transition-none');
+  });
+
 });

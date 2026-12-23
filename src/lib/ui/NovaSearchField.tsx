@@ -100,7 +100,7 @@ export const NovaSearchField = forwardRef<HTMLInputElement, NovaSearchFieldProps
                 type="button"
                 disabled={isDisabled}
                 onClick={handleClear}
-                className="flex h-12 w-12 min-h-12 min-w-12 shrink-0 items-center justify-center rounded-xl text-[var(--text-secondary)] transition-[background,color,transform] duration-150 hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] active:scale-95"
+                className="flex h-12 w-12 min-h-12 min-w-12 shrink-0 items-center justify-center rounded-xl text-[var(--text-secondary)] transition-[background,color,transform] duration-150 motion-reduce:transition-none hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] active:scale-95 motion-reduce:active:scale-100"
                 aria-label={clearLabel}
                 title={clearLabel}
               >
@@ -113,7 +113,7 @@ export const NovaSearchField = forwardRef<HTMLInputElement, NovaSearchFieldProps
                 type="button"
                 disabled={isDisabled}
                 onClick={onCancel}
-                className="min-h-11 shrink-0 rounded-xl px-3 text-sm font-semibold text-[var(--nova-accent-color)] transition-colors hover:bg-[var(--nova-accent-color)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
+                className="min-h-11 shrink-0 rounded-xl px-3 text-sm font-semibold text-[var(--nova-accent-color)] transition-colors motion-reduce:transition-none hover:bg-[var(--nova-accent-color)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
               >
                 {cancelLabel}
               </button>
