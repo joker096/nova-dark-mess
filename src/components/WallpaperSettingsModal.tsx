@@ -127,7 +127,8 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+              data-testid="wallpaper-modal-close"
+              className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
               title={t('common.close')} aria-label={t('common.close')}
             >
               <X className="w-4 h-4" />
@@ -284,12 +285,12 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
           })}
         </div>
 
-        {/* {t('wallpaper.patternGlowIntensity')} Slider */}
+        {/* Pattern and glow intensity slider */}
         <div className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-2xl p-3 space-y-1.5">
           <div className="flex items-center justify-between text-[11px]">
             <span className="text-[var(--nova-text-secondary)] font-medium flex items-center gap-1.5">
               <Sliders className="w-3 h-3 text-[var(--nova-accent-color)]" />
-              Pattern & Glow Intensity
+              {t('wallpaper.patternGlowIntensity')}
             </span>
             <span className="text-[var(--nova-text-primary)] font-mono text-[10px] bg-[var(--nova-overlay-weak)] px-2 py-0.5 rounded-md">
               {localIntensity}%
