@@ -71,7 +71,7 @@ export const ChatSearchNavigator: React.FC<ChatSearchNavigatorProps> = ({
             <button
               type="button"
               onClick={handleNextMatch}
-              className="flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-lg border border-[var(--nova-accent-color,#881337)]/40 bg-[var(--nova-accent-color,#881337)]/20 px-2 text-xs font-medium text-[var(--nova-accent-color,#881337)] transition hover:bg-[var(--nova-accent-color,#881337)]/30 cursor-pointer active:scale-95 sm:px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)]"
+              className="flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-lg border border-[var(--nova-accent-color,#881337)]/40 bg-[var(--nova-accent-color,#881337)]/20 px-2 text-xs font-medium text-[var(--nova-accent-color,#881337)] transition hover:bg-[var(--nova-accent-color,#881337)]/30 cursor-pointer active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 sm:px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)]"
               title={t('common.next')}
               aria-label={t('common.next')}
             >
