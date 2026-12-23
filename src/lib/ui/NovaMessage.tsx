@@ -178,6 +178,7 @@ export const NovaMessage = forwardRef<HTMLDivElement, NovaMessageProps>(
             <p className="text-[14px] text-[var(--text-primary)]">{forward.text}</p>
           </div>
         );
+      }
 
       if (linkPreview) {
         content.push(
