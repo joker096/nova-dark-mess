@@ -208,6 +208,24 @@ describe('chat panels accessibility', () => {
     expect(handleOpenForwardModal).toHaveBeenCalledTimes(1);
   });
 
+  it('disables forward toolbar press transitions for reduced-motion users', () => {
+    render(
+      <ChatForwardToolbar
+        isForwardSelecting
+        forwardSelectedIds={new Set(['m1'])}
+        handleOpenForwardModal={vi.fn()}
+        handleCancelForward={vi.fn()}
+      />,
+    );
+
+    const forward = screen.getByTestId('chat-forward-open-recipient');
+    const cancel = screen.getByRole('button', { name: 'common.cancel' });
+    for (const button of [forward, cancel]) {
+      expect(button.className).toContain('motion-reduce:transition-none');
+      expect(button.className).toContain('motion-reduce:active:scale-100');
+    }
+  });
+
   it('ChatForwardToolbar cancels message selection', () => {
     const handleCancelForward = vi.fn();
     render(
