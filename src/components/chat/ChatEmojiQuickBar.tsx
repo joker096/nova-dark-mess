@@ -22,7 +22,7 @@ export const ChatEmojiQuickBar: React.FC<ChatEmojiQuickBarProps> = ({
   const { t } = useLanguage();
   const prefersReducedMotion = useReducedMotion();
   const transition = prefersReducedMotion
-    ? { duration: 0.01 }
+    ? { duration: 0 }
     : { type: 'spring' as const, stiffness: 460, damping: 36, mass: 0.55 };
 
   return (
@@ -31,9 +31,9 @@ export const ChatEmojiQuickBar: React.FC<ChatEmojiQuickBarProps> = ({
         <motion.div
           ref={emojiBarRef}
           key="chat-emoji-quickbar"
-          initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 6 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: prefersReducedMotion ? 0 : 3 }}
+          exit={prefersReducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 3 }}
           transition={transition}
           className="flex items-center gap-1.5 p-2 bg-[var(--nova-surface)]/95 backdrop-blur-sm border border-[var(--nova-border-subtle)] rounded-2xl shadow-xl overflow-x-auto no-scrollbar"
           data-testid="emoji-bar"
@@ -46,7 +46,7 @@ export const ChatEmojiQuickBar: React.FC<ChatEmojiQuickBarProps> = ({
                 key={emoji}
                 type="button"
                 onClick={() => onSelect(emoji)}
-                className="text-lg p-1 rounded-xl hover:bg-[var(--nova-overlay-medium)] hover:scale-125 transition active:scale-90 cursor-pointer shrink-0"
+                className={`text-lg p-1 rounded-xl hover:bg-[var(--nova-overlay-medium)] cursor-pointer shrink-0 ${prefersReducedMotion ? '' : 'hover:scale-125 transition active:scale-90'}`}
                 title={label}
                 aria-label={label}
               >
@@ -57,7 +57,7 @@ export const ChatEmojiQuickBar: React.FC<ChatEmojiQuickBarProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-full text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition ml-auto shrink-0"
+            className={`p-1 rounded-full text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] ml-auto shrink-0 ${prefersReducedMotion ? '' : 'transition'}`}
             aria-label={t('common.close')}
             title={t('common.close')}
           >
