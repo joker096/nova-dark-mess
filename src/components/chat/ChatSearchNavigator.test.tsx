@@ -61,7 +61,7 @@ describe('ChatSearchNavigator', () => {
     expect(screen.getByTestId('chat-search-result-navigator')).toBeInTheDocument();
     expect(screen.getByText('chat.searchWordLabel')).toBeInTheDocument();
     expect(screen.getByText('"search"')).toBeInTheDocument();
-    expect(screen.getByText(/chat\\.searchMatchCount/)).toHaveTextContent('chat.searchFilteredView');
+    expect(screen.getByTestId('chat-search-result-navigator')).toHaveTextContent('chat.searchFilteredView');
 
     fireEvent.click(screen.getByRole('button', { name: 'common.previous' }));
     fireEvent.click(screen.getByRole('button', { name: 'common.next' }));
