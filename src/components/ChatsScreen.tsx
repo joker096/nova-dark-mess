@@ -474,6 +474,15 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
   const folderTabsRef = useWheelScroll();
   const quickSearchChipsRef = useWheelScroll();
   const storiesRef = useWheelScroll();
+  const folderToastTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => {
+    if (folderToastTimeoutRef.current !== null) {
+      clearTimeout(folderToastTimeoutRef.current);
+      folderToastTimeoutRef.current = null;
+    }
+  }, []);
+
 
   // Global shortcut: Cmd+K / Ctrl+K jumps to search
   useEffect(() => {
@@ -492,7 +501,13 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
 
   const triggerFolderToast = (msg: string) => {
     setFolderToast(msg);
-    setTimeout(() => setFolderToast(null), 2000);
+    if (folderToastTimeoutRef.current !== null) {
+      clearTimeout(folderToastTimeoutRef.current);
+    }
+    folderToastTimeoutRef.current = setTimeout(() => {
+      folderToastTimeoutRef.current = null;
+      setFolderToast(null);
+    }, 2000);
   };
 
   const handleSaveFolder = (folderToSave: ChatFolder) => {
