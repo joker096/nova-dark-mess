@@ -44,6 +44,16 @@ describe('LegalModal', () => {
     expect(dialog.className).not.toContain('animate-in');
   });
 
+  it('disables legal modal control transitions for reduced-motion users', () => {
+    render(<LegalModal docId="terms" onClose={vi.fn()} />);
+
+    const buttons = screen.getAllByRole('button');
+    expect(buttons.length).toBeGreaterThan(1);
+    for (const button of buttons) {
+      expect(button.className).toContain('motion-reduce:transition-none');
+    }
+  });
+
   it('uses a subtle entrance when motion is allowed', () => {
     motionPreference.reduced = false;
     render(<LegalModal docId="privacy" onClose={vi.fn()} />);
