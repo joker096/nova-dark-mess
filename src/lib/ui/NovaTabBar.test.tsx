@@ -55,6 +55,16 @@ describe('NovaTabBar', () => {
     expect(screen.getByRole('tab', { name: 'Settings' })).toHaveFocus();
     expect(onTabChange).toHaveBeenLastCalledWith('settings');
   });
+  it('disables tab and indicator transitions for reduced-motion users', () => {
+    render(<NovaTabBar tabs={tabs} activeTab="chats" onTabChange={vi.fn()} />);
+
+    const tab = screen.getByRole('tab', { name: 'Chats' });
+    const indicator = screen.getByRole('tablist').querySelector('[aria-hidden="true"]') as HTMLElement;
+
+    expect(tab.className).toContain('motion-reduce:transition-none');
+    expect(indicator.className).toContain('motion-reduce:transition-none');
+  });
+
   it('positions the active indicator one full tab-width per step', () => {
     const { container } = render(<NovaTabBar tabs={tabs} activeTab="channels" onTabChange={vi.fn()} />);
     const indicator = container.querySelector('[aria-hidden="true"]');
