@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { MessageCircle, Send, X } from 'lucide-react';
 import type { ChannelComment, ChannelPost } from '../types/messenger';
 import { useLanguage } from '../context/LanguageContext';
@@ -31,6 +32,7 @@ export const PostCommentsSheet: React.FC<PostCommentsSheetProps> = ({
   returnFocusTo,
 }) => {
   const { t, language } = useLanguage();
+  const reduceMotion = useReducedMotion();
   const inputRef = useRef<HTMLInputElement | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const dialogRef = useFocusTrap<HTMLDivElement>(true, onClose);
@@ -55,16 +57,23 @@ export const PostCommentsSheet: React.FC<PostCommentsSheetProps> = ({
     );
 
   return (
-    <div
-      className="fixed inset-0 z-[70] flex items-end justify-center bg-black/70 backdrop-blur-sm animate-in fade-in md:items-stretch md:justify-end"
+    <motion.div
+      initial={reduceMotion ? false : { opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: reduceMotion ? 0 : 0.16 }}
+      className="fixed inset-0 z-[70] flex items-end justify-center bg-black/70 backdrop-blur-sm md:items-stretch md:justify-end"
       onClick={onClose}
+      data-testid="post-comments-backdrop"
     >
-      <div
+      <motion.div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="post-comments-title"
         data-testid="post-comments-sheet"
+        initial={reduceMotion ? false : { opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: reduceMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
         onClick={(event) => event.stopPropagation()}
         onKeyDown={(event) => {
           if (event.key === 'Escape') {
@@ -83,7 +92,7 @@ export const PostCommentsSheet: React.FC<PostCommentsSheetProps> = ({
             ref={closeRef}
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-surface-high)] hover:text-[var(--nova-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--nova-text-muted)] transition motion-reduce:transition-none hover:bg-[var(--nova-surface-high)] hover:text-[var(--nova-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
             aria-label={t('common.close')}
             title={t('common.close')}
           >
@@ -145,14 +154,14 @@ export const PostCommentsSheet: React.FC<PostCommentsSheetProps> = ({
             type="button"
             onClick={submit}
             disabled={!draft.trim()}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] transition hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] transition motion-reduce:transition-none hover:brightness-110 active:scale-95 motion-reduce:active:scale-100 disabled:cursor-not-allowed disabled:opacity-40"
             aria-label={t('channel.sendComment')}
             title={t('channel.sendComment')}
           >
             <Send className="h-4 w-4" />
           </button>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };
