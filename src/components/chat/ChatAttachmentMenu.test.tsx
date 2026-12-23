@@ -23,6 +23,20 @@ describe('ChatAttachmentMenu', () => {
     expect(screen.queryByTestId('chat-attachment-menu')).not.toBeInTheDocument();
   });
 
+  it('keeps the supplied ref on the animated menu', () => {
+    const menuRef = createRef<HTMLDivElement>();
+    render(
+      <ChatAttachmentMenu
+        isOpen
+        menuRef={menuRef}
+        onAttach={vi.fn()}
+        onClose={vi.fn()}
+        t={translate}
+      />,
+    );
+    expect(menuRef.current).toBe(screen.getByTestId('chat-attachment-menu'));
+  });
+
   it('dispatches each attachment action and closes on request', () => {
     const onAttach = vi.fn<(kind: ChatAttachmentKind) => void>();
     const onClose = vi.fn();
