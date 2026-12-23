@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { useReducedMotion } from 'motion/react';
 import { X } from 'lucide-react';
 
 export interface ToastUndo {
@@ -96,6 +97,7 @@ function ToastCard({
   onDismiss: (id: number) => void;
   onUndo: (id: number) => void;
 }) {
+  const reduceMotion = useReducedMotion();
   const tone =
     toast.tone === 'danger'
       ? 'border-[var(--danger)]/30'
@@ -106,7 +108,7 @@ function ToastCard({
   return (
     <div
       role="status"
-      className={`pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-xl border ${tone} bg-[var(--bg-surface)]/[0.96] px-3.5 py-2.5 text-[13px] text-[var(--text-primary)] shadow-[var(--shadow-2)] backdrop-blur-xl animate-in fade-in slide-in-from-bottom-2 duration-150`}
+      className={`pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-xl border ${tone} bg-[var(--bg-surface)]/[0.96] px-3.5 py-2.5 text-[13px] text-[var(--text-primary)] shadow-[var(--shadow-2)] ${reduceMotion ? 'backdrop-blur-sm' : 'backdrop-blur-xl'} ${reduceMotion ? '' : 'animate-in fade-in slide-in-from-bottom-2 duration-150'}`}
     >
       <span className="flex-1 min-w-0 break-words">{toast.message}</span>
       {toast.undo && (
