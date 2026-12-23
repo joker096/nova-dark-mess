@@ -1,4 +1,5 @@
 import React from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { X } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useFocusTrap } from '../../lib/ui/useFocusTrap';
@@ -18,23 +19,37 @@ export const ChatReportBotModal: React.FC<ChatReportBotModalProps> = ({
   showToast,
 }) => {
   const { t } = useLanguage();
+  const prefersReducedMotion = useReducedMotion();
+  const transition = prefersReducedMotion ? { duration: 0.01 } : { duration: 0.16, ease: 'easeOut' as const };
   const dialogRef = useFocusTrap<HTMLDivElement>(isOpen, onClose);
 
-  if (!isOpen) return null;
 
   return (
-    <div
-      onClick={(e) => e.stopPropagation()}
-      className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
-    >
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="chat-report-bot-title"
-        tabIndex={-1}
-        className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden"
-      >
+    <AnimatePresence initial={false}>
+      {isOpen && (
+        <motion.div
+          key="chat-report-bot-overlay"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={transition}
+          data-testid="chat-report-bot-overlay"
+          onClick={(e) => e.stopPropagation()}
+          className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <motion.div
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="chat-report-bot-title"
+            data-testid="chat-report-bot-dialog"
+            tabIndex={-1}
+            initial={{ opacity: 0, scale: prefersReducedMotion ? 1 : 0.985 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: prefersReducedMotion ? 1 : 0.99 }}
+            transition={transition}
+            className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden"
+          >
         <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
           <h3 id="chat-report-bot-title" className="font-bold text-sm text-[var(--nova-text-primary)]">{t('chat.reportBot', { defaultValue: 'Report bot' })}</h3>
           <button
@@ -75,7 +90,9 @@ export const ChatReportBotModal: React.FC<ChatReportBotModalProps> = ({
             </button>
           </div>
         </div>
-      </div>
-    </div>
+           </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };
