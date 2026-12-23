@@ -4,6 +4,11 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('motion/react', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('motion/react')>()),
+  useReducedMotion: () => true,
+}));
 import type { ChatMessage } from '../../types/messenger';
 import { MessageReactionActions } from './MessageReactionActions';
 
@@ -12,6 +17,7 @@ const labels: Record<string, string> = {
   'common.reply': 'Reply',
   'common.copy': 'Copy',
   'chat.messageActions.react': 'React with',
+  'chat.messageActions.pin': 'Pin message',
   'chat.messageActions.unpin': 'Unpin message',
   'chat.messageActions.forward': 'Forward message',
 };
