@@ -31,7 +31,7 @@ export const NovaNavBar = forwardRef<HTMLDivElement, NovaNavBarProps>(
       <button
         type="button"
         onClick={onBack}
-        className="nova-nav-back flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#d6d6d6] text-[#2b2b2b] transition-opacity hover:opacity-85 active:opacity-70"
+        className="nova-nav-back flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#d6d6d6] text-[#2b2b2b] transition-opacity motion-reduce:transition-none hover:opacity-85 active:opacity-70"
         aria-label={backLabel}
       >
         <ChevronLeft className="w-5 h-5 shrink-0" />
