@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { useReducedMotion } from 'motion/react';
 import { ChevronLeft, MessageSquare } from 'lucide-react';
 import { LazyMedia } from './LazyMedia';
 import { ChatMessage, ContactProfile } from '../types/messenger';
@@ -28,6 +29,7 @@ export const ThreadSidebar: React.FC<ThreadSidebarProps> = ({
   accountAvatar,
 }) => {
   const { t } = useLanguage();
+  const reduceMotion = useReducedMotion();
 
   const threadMessages = useMemo(() => {
     if (!threadRootId) return [];
@@ -114,7 +116,7 @@ export const ThreadSidebar: React.FC<ThreadSidebarProps> = ({
             <div
               key={msg.id}
               id={`thread-msg-${msg.id}`}
-              className={`group relative border rounded-[22px] p-3.5 transition-all duration-150 cursor-pointer flex items-start gap-3.5 ${
+              className={`group relative border rounded-[22px] p-3.5 cursor-pointer flex items-start gap-3.5 ${reduceMotion ? '' : 'transition-all duration-150'} ${
                 isRoot
                   ? 'bg-[var(--nova-accent-color)]/10 border-[var(--nova-accent-color)]/30 ring-1 ring-[var(--nova-accent-color)]/20'
                   : 'bg-[var(--nova-surface-high)]/90 hover:bg-[var(--nova-surface-raised)] border-[var(--nova-border-color)]/20'
@@ -166,7 +168,7 @@ export const ThreadSidebar: React.FC<ThreadSidebarProps> = ({
   };
 
   return (
-    <aside className="fixed md:relative right-0 top-0 h-full w-[360px] md:w-[360px] bg-[var(--nova-canvas)] border-l border-[var(--nova-border-color)] z-40 flex flex-col overflow-hidden animate-in slide-in-from-right-4 duration-200">
+    <aside className={`fixed md:relative right-0 top-0 h-full w-[360px] md:w-[360px] bg-[var(--nova-canvas)] border-l border-[var(--nova-border-color)] z-40 flex flex-col overflow-hidden ${reduceMotion ? '' : 'animate-in slide-in-from-right-4 duration-200'}`}>
       {/* Header */}
       <header className="flex items-center justify-between p-3 border-b border-[var(--nova-border-color)] shrink-0">
         <div className="flex items-center gap-2">
