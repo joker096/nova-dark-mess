@@ -85,6 +85,15 @@ describe('StickerPickerDrawer', () => {
     expect(screen.queryByTestId('sticker-drawer')).toBeNull();
   });
 
+  it('closes from the drawer header using an accessible close label', () => {
+    const onClose = vi.fn();
+    render(<StickerPickerDrawer {...defaultProps} onClose={onClose} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it('sends a sticker on tap by default', () => {
     const onSendSticker = vi.fn();
     const onSelectStickerText = vi.fn();
