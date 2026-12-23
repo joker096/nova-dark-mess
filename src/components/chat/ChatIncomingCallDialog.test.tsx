@@ -2,7 +2,13 @@
 /// <reference types="@testing-library/jest-dom" />
 
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+const motionPreference = vi.hoisted(() => ({ reduced: true }));
+vi.mock('motion/react', async () => {
+  const actual = await vi.importActual<typeof import('motion/react')>('motion/react');
+  return { ...actual, useReducedMotion: () => motionPreference.reduced };
+});
+
 import { ChatIncomingCallDialog } from './ChatIncomingCallDialog';
 
 vi.mock('../../context/LanguageContext', () => ({
@@ -25,6 +31,7 @@ const incomingCall = {
 };
 
 describe('ChatIncomingCallDialog', () => {
+  beforeEach(() => { motionPreference.reduced = true; });
   it('stays hidden when there is no incoming call', () => {
     render(
       <ChatIncomingCallDialog
@@ -52,6 +59,24 @@ describe('ChatIncomingCallDialog', () => {
     expect(screen.getByText('videoCall.incomingCall')).toBeInTheDocument();
     expect(screen.getByText('chat.voiceCall')).toBeInTheDocument();
     expect(screen.getByTestId('chat-incoming-call-overlay')).toBeInTheDocument();
+  });
+
+  it('disables dialog and action transitions for reduced-motion users', () => {
+    render(
+      <ChatIncomingCallDialog
+        incomingCall={incomingCall}
+        profileName="Alex"
+        onAccept={vi.fn()}
+        onDecline={vi.fn()}
+      />,
+    );
+
+    const overlay = screen.getByTestId('chat-incoming-call-overlay');
+    const decline = screen.getByRole('button', { name: 'videoCall.decline' });
+    const accept = screen.getByRole('button', { name: 'videoCall.accept' });
+    expect(overlay).toHaveAttribute('data-reduced-motion', 'true');
+    expect(decline.className).toContain('motion-reduce:transition-none');
+    expect(accept.className).toContain('motion-reduce:transition-none');
   });
 
   it('forwards accept and decline actions without changing call state locally', () => {
