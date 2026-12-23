@@ -1,4 +1,5 @@
 import React from 'react';
+import { useReducedMotion } from 'motion/react';
 import { X } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useFocusTrap } from '../../lib/ui/useFocusTrap';
@@ -22,6 +23,7 @@ export const ChatBlockBotConfirmModal: React.FC<ChatBlockBotConfirmModalProps> =
   showToast,
 }) => {
   const { t } = useLanguage();
+  const reduceMotion = useReducedMotion();
   const dialogRef = useFocusTrap<HTMLDivElement>(isOpen, onClose);
 
   if (!isOpen) return null;
@@ -29,7 +31,7 @@ export const ChatBlockBotConfirmModal: React.FC<ChatBlockBotConfirmModalProps> =
   return (
     <div
       onClick={(e) => e.stopPropagation()}
-      className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
+      className={`fixed inset-0 z-[90] bg-black/80 ${reduceMotion ? 'backdrop-blur-sm' : 'backdrop-blur-md'} flex items-center justify-center p-4 ${reduceMotion ? '' : 'animate-in fade-in'}`}
     >
       <div
         ref={dialogRef}
@@ -43,7 +45,7 @@ export const ChatBlockBotConfirmModal: React.FC<ChatBlockBotConfirmModalProps> =
           <h3 id="chat-block-bot-title" className="font-bold text-sm text-[var(--nova-text-primary)]">{t('chat.blockBot', { defaultValue: 'Block bot' })}</h3>
           <button
             onClick={onClose}
-            className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+            className={`h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] cursor-pointer ${reduceMotion ? '' : 'transition'}`}
             aria-label={t('common.close')}
           >
             <X className="w-4 h-4" />
@@ -69,14 +71,14 @@ export const ChatBlockBotConfirmModal: React.FC<ChatBlockBotConfirmModalProps> =
                     showToast(t('chat.botBlockFailed', { defaultValue: 'Could not block bot' }));
                   });
               }}
-              className="flex-1 py-2 rounded-xl bg-red-500/20 border border-red-500/30 text-red-400 font-medium hover:bg-red-500/30 transition cursor-pointer"
+              className="flex-1 py-2 rounded-xl bg-red-500/20 border border-red-500/30 text-red-400 font-medium hover:bg-red-500/30 ${reduceMotion ? '' : 'transition'} cursor-pointer"
             >
               {t('chat.block', { defaultValue: 'Block' })}
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
+              className="flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] ${reduceMotion ? '' : 'transition'} cursor-pointer"
             >
               {t('common.cancel')}
             </button>
