@@ -180,6 +180,13 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
     return `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
   };
 
+  // Defined before the minimized PiP early return so its hang-up control can call it.
+  const handleHangUp = () => {
+    const formatted = formatTime(callDuration);
+    onEndCall(formatted);
+    callManager?.end();
+  };
+
   const getFilterStyle = (filter: VideoFilter) => {
     switch (filter) {
       case 'studio': return 'contrast-[1.1] saturate-[1.2] brightness-[1.05] shadow-[inset_0_0_80px_rgba(255,200,150,0.15)]';
@@ -316,12 +323,6 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
   const handleStopScreenShare = async () => {
     await callManager?.stopScreenShare();
     resetControlsTimeout();
-  };
-
-  const handleHangUp = () => {
-    const formatted = formatTime(callDuration);
-    onEndCall(formatted);
-    callManager?.end();
   };
 
   const handleParticipantClick = (fp: string) => {
