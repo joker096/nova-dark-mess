@@ -25,7 +25,7 @@ describe('TextSelectionMenu', () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole('group', { name: 'chat.messageActions' }));
+    fireEvent.click(screen.getByRole('group', { name: 'chat.chatActions' }));
     expect(onClose).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole('button', { name: 'common.copy' }));
@@ -45,7 +45,7 @@ describe('TextSelectionMenu', () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole('group', { name: 'chat.messageActions' }).parentElement!);
+    fireEvent.click(screen.getByRole('group', { name: 'chat.chatActions' }).parentElement!);
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });
