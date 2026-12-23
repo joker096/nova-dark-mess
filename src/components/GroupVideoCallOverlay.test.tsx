@@ -29,6 +29,70 @@ vi.mock('../lib/ui/useFocusTrap', () => ({
   useFocusTrap: () => ({ current: null }),
 }));
 
+describe('GroupVideoCallOverlay full-screen presentation', () => {
+  beforeEach(() => {
+    motionPreference.reduced = true;
+  });
+
+  const renderFullScreen = () => {
+    const onEndCall = vi.fn();
+    render(
+      <GroupVideoCallOverlay
+        isOpen
+        isMinimized={false}
+        callManager={null}
+        mode="video"
+        onEndCall={onEndCall}
+      />,
+    );
+    return { onEndCall };
+  };
+
+  it('removes full-screen entrance, status pulse and control scaling when reduced motion is preferred', () => {
+    renderFullScreen();
+
+    const root = screen.getByTestId('group-video-call-fullscreen');
+    const microphone = screen.getByTitle('Mute microphone');
+    const endCall = screen.getByTitle('End Video Call');
+    const settings = screen.getByTitle('Settings');
+
+    expect(root.className).not.toContain('animate-in');
+    expect(root.querySelector('.animate-pulse, .animate-ping')).toBeNull();
+    expect(microphone.className).not.toContain('transition-all');
+    expect(microphone.className).not.toContain('active:scale-90');
+    expect(endCall.className).not.toContain('transition-all');
+    expect(endCall.className).not.toContain('active:scale-90');
+    expect(settings.className).not.toContain('transition');
+    expect(settings.className).not.toContain('active:scale-95');
+  });
+
+  it('keeps the standard full-screen entrance and control feedback when motion is allowed', () => {
+    motionPreference.reduced = false;
+    renderFullScreen();
+
+    const root = screen.getByTestId('group-video-call-fullscreen');
+    const microphone = screen.getByTitle('Mute microphone');
+    const endCall = screen.getByTitle('End Video Call');
+    const settings = screen.getByTitle('Settings');
+
+    expect(root.className).toContain('animate-in fade-in zoom-in-95 duration-300');
+    expect(microphone.className).toContain('transition-all');
+    expect(microphone.className).toContain('active:scale-90');
+    expect(endCall.className).toContain('transition-all');
+    expect(settings.className).toContain('transition');
+  });
+
+  it('keeps the microphone and hang-up actions available', () => {
+    const { onEndCall } = renderFullScreen();
+
+    fireEvent.click(screen.getByTitle('Mute microphone'));
+    expect(screen.getByTitle('Unmute microphone')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByTitle('End Video Call'));
+    expect(onEndCall).toHaveBeenCalledWith('00:00');
+  });
+});
+
 describe('GroupVideoCallOverlay minimized picture-in-picture', () => {
   beforeEach(() => {
     motionPreference.reduced = true;
