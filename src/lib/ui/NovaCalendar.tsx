@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useReducedMotion } from 'motion/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 
@@ -34,6 +35,7 @@ export function NovaCalendar({
   className,
 }: NovaCalendarProps) {
   const { t } = useLanguage();
+  const reduceMotion = useReducedMotion();
   const valueYear = value.getFullYear();
   const valueMonth = value.getMonth();
   const [viewMonth, setViewMonth] = useState(() => new Date(valueYear, valueMonth, 1));
@@ -101,7 +103,7 @@ export function NovaCalendar({
         <button
           type="button"
           onClick={() => shiftMonth(-1)}
-          className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--bg-surface-2)] text-[var(--text-secondary)] transition hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] active:scale-95"
+          className={`flex h-7 w-7 items-center justify-center rounded-full bg-[var(--bg-surface-2)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] ${reduceMotion ? '' : 'transition active:scale-95'}`}
           aria-label={t('common.previous')}
         >
           <ChevronLeft className="h-3.5 w-3.5" />
@@ -114,7 +116,7 @@ export function NovaCalendar({
           <button
             type="button"
             onClick={selectToday}
-            className="rounded-full border border-[var(--border)] bg-[var(--bg-surface-2)] px-2 py-0.5 text-[9px] font-semibold text-[var(--text-secondary)] transition hover:border-[var(--nova-accent-color)]/40 hover:text-[var(--nova-accent-color)]"
+            className={`rounded-full border border-[var(--border)] bg-[var(--bg-surface-2)] px-2 py-0.5 text-[9px] font-semibold text-[var(--text-secondary)] hover:border-[var(--nova-accent-color)]/40 hover:text-[var(--nova-accent-color)] ${reduceMotion ? '' : 'transition'}`}
           >
             {t('common.today')}
           </button>
@@ -123,7 +125,7 @@ export function NovaCalendar({
         <button
           type="button"
           onClick={() => shiftMonth(1)}
-          className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--bg-surface-2)] text-[var(--text-secondary)] transition hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] active:scale-95"
+          className={`flex h-7 w-7 items-center justify-center rounded-full bg-[var(--bg-surface-2)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] ${reduceMotion ? '' : 'transition active:scale-95'}`}
           aria-label={t('common.next')}
         >
           <ChevronRight className="h-3.5 w-3.5" />
@@ -160,7 +162,7 @@ export function NovaCalendar({
               onClick={() => selectDate(date)}
               aria-label={ariaLabel}
               aria-pressed={isSelected}
-              className={`relative flex h-8 items-center justify-center rounded-lg text-[11px] font-semibold transition ${
+              className={`relative flex h-8 items-center justify-center rounded-lg text-[11px] font-semibold ${reduceMotion ? '' : 'transition'} ${
                 isSelected
                   ? 'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] shadow-md shadow-[var(--nova-accent-color)]/25'
                   : isDisabled

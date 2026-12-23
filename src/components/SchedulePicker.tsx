@@ -1,4 +1,5 @@
 import React from 'react';
+import { useReducedMotion } from 'motion/react';
 import { CalendarClock, Send } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { NovaCalendar } from '../lib/ui/NovaCalendar';
@@ -26,6 +27,7 @@ export const SchedulePicker: React.FC<SchedulePickerProps> = ({
   className,
 }) => {
   const { t, language } = useLanguage();
+  const reduceMotion = useReducedMotion();
   const isFuture = value.date.getTime() > Date.now();
 
   const handleDateChange = (date: Date) => {
@@ -62,7 +64,7 @@ export const SchedulePicker: React.FC<SchedulePickerProps> = ({
         <button
           type="button"
           onClick={() => onChange({ ...value, mode: 'now' })}
-          className={`flex items-center gap-2 rounded-xl border p-2.5 text-left transition ${
+          className={`flex items-center gap-2 rounded-xl border p-2.5 text-left ${reduceMotion ? '' : 'transition'} ${
             value.mode === 'now'
               ? 'border-[var(--nova-accent-color)] bg-[var(--nova-accent-color)]/15 text-[var(--nova-text-primary)]'
               : 'border-[var(--nova-border-color)] bg-[var(--nova-surface-high)] text-[var(--nova-text-secondary)]/65 hover:border-[var(--nova-border-color)]/40 hover:text-[var(--nova-text-primary)]'
@@ -75,7 +77,7 @@ export const SchedulePicker: React.FC<SchedulePickerProps> = ({
         <button
           type="button"
           onClick={() => onChange({ ...value, mode: 'scheduled' })}
-          className={`flex items-center gap-2 rounded-xl border p-2.5 text-left transition ${
+          className={`flex items-center gap-2 rounded-xl border p-2.5 text-left ${reduceMotion ? '' : 'transition'} ${
             value.mode === 'scheduled'
               ? 'border-[var(--nova-accent-color)] bg-[var(--nova-accent-color)]/15 text-[var(--nova-text-primary)]'
               : 'border-[var(--nova-border-color)] bg-[var(--nova-surface-high)] text-[var(--nova-text-secondary)]/65 hover:border-[var(--nova-border-color)]/40 hover:text-[var(--nova-text-primary)]'
@@ -87,7 +89,7 @@ export const SchedulePicker: React.FC<SchedulePickerProps> = ({
       </div>
 
       {value.mode === 'scheduled' && (
-        <div className="space-y-2 animate-in fade-in duration-150">
+        <div className={`space-y-2 ${reduceMotion ? '' : 'animate-in fade-in duration-150'}`}>
           <NovaCalendar
             value={value.date}
             onChange={handleDateChange}
@@ -120,7 +122,7 @@ export const SchedulePicker: React.FC<SchedulePickerProps> = ({
                     key={hours}
                     type="button"
                     onClick={() => setQuickTime(hours)}
-                    className={`flex-1 rounded-lg border px-1 py-1.5 text-[10px] font-semibold transition ${
+                    className={`flex-1 rounded-lg border px-1 py-1.5 text-[10px] font-semibold ${reduceMotion ? '' : 'transition'} ${
                       value.date.getHours() === hours && value.date.getMinutes() === 0
                         ? 'border-[var(--nova-accent-color)]/60 bg-[var(--nova-accent-color)]/20 text-[var(--fixed-white-100)]'
                         : 'border-[var(--nova-border-color)] bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)]/50 hover:text-[var(--nova-text-primary)]'
