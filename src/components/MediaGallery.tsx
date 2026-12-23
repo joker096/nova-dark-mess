@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { useReducedMotion } from 'motion/react';
 import { X, ChevronLeft, ChevronRight, Download, MessageSquare } from 'lucide-react';
 import { LazyMedia } from './LazyMedia';
 import { downloadMedia } from '../lib/media/downloadMedia';
@@ -21,6 +22,7 @@ export function MediaGallery({
   onJumpToMessage,
   showToast,
 }: MediaGalleryProps) {
+  const reduceMotion = useReducedMotion();
   const [index, setIndex] = useState(initialIndex);
   const [isDragging, setIsDragging] = useState(false);
   const [dragStartY, setDragStartY] = useState(0);
@@ -135,14 +137,14 @@ export function MediaGallery({
 
   const dragStyle = {
     transform: `translateY(${dragOffset}px)`,
-    opacity: Math.max(0, 1 - dragOffset / 400),
-    transition: isDragging ? 'none' : 'transform 0.3s cubic-bezier(0.2, 0, 0, 1), opacity 0.3s ease',
+    opacity: reduceMotion ? 1 : Math.max(0, 1 - dragOffset / 400),
+    transition: isDragging || reduceMotion ? 'none' : 'transform 0.3s cubic-bezier(0.2, 0, 0, 1), opacity 0.3s ease',
   };
 
   return (
     <div
       onClick={() => !isZooming && setShowControls(prev => !prev)}
-      className="fixed inset-0 z-50 bg-black/95 backdrop-blur-xl flex flex-col animate-in fade-in duration-200 select-none touch-none"
+      className={`fixed inset-0 z-50 bg-black/95 ${reduceMotion ? 'backdrop-blur-sm' : 'backdrop-blur-xl'} flex flex-col ${reduceMotion ? '' : 'animate-in fade-in duration-200'} select-none touch-none`}
       onTouchStart={handleDragStart}
       onTouchMove={handleDragMove}
       onTouchEnd={handleDragEnd}
@@ -154,6 +156,7 @@ export function MediaGallery({
     >
       <div
         ref={contentRef}
+        data-testid="media-gallery-content"
         style={dragStyle}
         className="flex-1 relative flex items-center justify-center p-4 overflow-hidden"
       >
@@ -161,7 +164,7 @@ export function MediaGallery({
           type="button"
           onClick={goPrevious}
           disabled={items.length <= 1}
-          className="absolute left-2 z-20 w-11 h-11 rounded-full bg-black/60 hover:bg-[var(--nova-accent-color)] text-[var(--fixed-white-100)] flex items-center justify-center backdrop-blur-md border border-[var(--fixed-white-10)] transition active:scale-95 cursor-pointer shadow-xl disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-black/60"
+          className={`absolute left-2 z-20 w-11 h-11 rounded-full bg-black/60 hover:bg-[var(--nova-accent-color)] text-[var(--fixed-white-100)] flex items-center justify-center backdrop-blur-md border border-[var(--fixed-white-10)] cursor-pointer shadow-xl disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-black/60 ${reduceMotion ? '' : 'transition active:scale-95'}`}
           title="Previous (Left Arrow)"
           aria-label="Previous media"
         >
@@ -196,11 +199,11 @@ export function MediaGallery({
               imgRef={imgRef}
               eager
               draggable={false}
-              className="max-h-[75vh] max-w-full object-contain rounded-2xl shadow-2xl animate-in zoom-in-95 duration-200"
+              className={`max-h-[75vh] max-w-full object-contain rounded-2xl shadow-2xl ${reduceMotion ? '' : 'animate-in zoom-in-95 duration-200'}`}
               style={{
                 transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.scale})`,
                 transformOrigin: 'center center',
-                transition: isZooming ? 'none' : 'transform 0.2s ease',
+                transition: isZooming || reduceMotion ? 'none' : 'transform 0.2s ease',
                 cursor: zoom.scale > 1 ? 'grab' : 'zoom-in',
               }}
             />
@@ -211,7 +214,7 @@ export function MediaGallery({
           type="button"
           onClick={goNext}
           disabled={items.length <= 1}
-          className="absolute right-2 z-20 w-11 h-11 rounded-full bg-black/60 hover:bg-[var(--nova-accent-color)] text-[var(--fixed-white-100)] flex items-center justify-center backdrop-blur-md border border-[var(--fixed-white-10)] transition active:scale-95 cursor-pointer shadow-xl disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-black/60"
+          className={`absolute right-2 z-20 w-11 h-11 rounded-full bg-black/60 hover:bg-[var(--nova-accent-color)] text-[var(--fixed-white-100)] flex items-center justify-center backdrop-blur-md border border-[var(--fixed-white-10)] cursor-pointer shadow-xl disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-black/60 ${reduceMotion ? '' : 'transition active:scale-95'}`}
           title="Next (Right Arrow)"
           aria-label="Next media"
         >
@@ -224,7 +227,7 @@ export function MediaGallery({
             {items.map((_, i) => (
               <div
                 key={i}
-                className={`w-1.5 h-1.5 rounded-full transition-all duration-200 ${
+                className={`w-1.5 h-1.5 rounded-full ${reduceMotion ? '' : 'transition-all duration-200'} ${
                   i === index
                     ? 'bg-[var(--fixed-white-100)] w-5'
                     : 'bg-[var(--fixed-white-30)]'
@@ -238,7 +241,7 @@ export function MediaGallery({
       {showControls && !isDragging && (
         <>
           {/* Top Bar */}
-          <div className="p-4 flex items-center justify-between border-b border-[var(--nova-border-color)] bg-[var(--nova-canvas)]/60 backdrop-blur-md animate-in slide-in-from-top-2 duration-200">
+          <div data-testid="media-gallery-header" className={`p-4 flex items-center justify-between border-b border-[var(--nova-border-color)] bg-[var(--nova-canvas)]/60 ${reduceMotion ? 'backdrop-blur-sm' : 'backdrop-blur-md'} ${reduceMotion ? '' : 'animate-in slide-in-from-top-2 duration-200'}`}>
             <div className="flex items-center gap-2.5">
               <div className="text-xs text-[var(--text-primary)]/70 font-mono">
                 {index + 1} / {items.length}
@@ -273,7 +276,7 @@ export function MediaGallery({
           </div>
 
           {/* Bottom Info Bar */}
-          <div className="p-4 border-t border-[var(--nova-border-color)] bg-[var(--nova-canvas)]/80 backdrop-blur-xl animate-in slide-in-from-bottom-2 duration-200">
+          <div data-testid="media-gallery-footer" className={`p-4 border-t border-[var(--nova-border-color)] bg-[var(--nova-canvas)]/80 ${reduceMotion ? 'backdrop-blur-sm' : 'backdrop-blur-xl'} ${reduceMotion ? '' : 'animate-in slide-in-from-bottom-2 duration-200'}`}>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 {item.type === 'image' && (
@@ -325,7 +328,7 @@ export function MediaGallery({
                 <button
                   type="button"
                   onClick={handleJumpToChat}
-                  className="px-4 py-2 rounded-xl bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] text-xs font-semibold flex items-center gap-2 shadow-lg shadow-[var(--nova-accent-color)]/30 transition active:scale-95 cursor-pointer shrink-0 self-start sm:self-auto"
+                  className={`px-4 py-2 rounded-xl bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] text-xs font-semibold flex items-center gap-2 shadow-lg shadow-[var(--nova-accent-color)]/30 cursor-pointer shrink-0 self-start sm:self-auto ${reduceMotion ? '' : 'transition active:scale-95'}`}
                 >
                   <MessageSquare className="w-3.5 h-3.5" />
                   <span>View in Chat</span>
