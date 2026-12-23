@@ -2,8 +2,8 @@
 /// <reference types="@testing-library/jest-dom" />
 
 import React from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { NovaToastProvider, useToast } from './NovaToast';
 
 const motionPreference = vi.hoisted(() => ({ reduced: true }));
@@ -36,6 +36,7 @@ describe('NovaToast reduced motion', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Show toast' }));
     const toast = screen.getByRole('status');
     expect(toast).toHaveTextContent('Saved');
+    expect(toast.className).toContain('backdrop-blur-sm');
     expect(toast.className).not.toContain('animate-in');
   });
 
@@ -48,6 +49,7 @@ describe('NovaToast reduced motion', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Show toast' }));
+    expect(screen.getByRole('status').className).toContain('backdrop-blur-xl');
     expect(screen.getByRole('status').className)
       .toContain('animate-in fade-in slide-in-from-bottom-2 duration-150');
   });
@@ -64,4 +66,49 @@ describe('NovaToast reduced motion', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss notification' }));
     expect(screen.queryByRole('status')).toBeNull();
   });
+
+  it('still runs Undo and dismisses the toast', () => {
+    const onUndo = vi.fn();
+    function UndoTrigger() {
+      const { show } = useToast();
+      return (
+        <button
+          type="button"
+          onClick={() => show('Message deleted', { undo: { label: 'Undo', onUndo } })}
+        >
+          Show undo toast
+        </button>
+      );
+    }
+
+    render(
+      <NovaToastProvider>
+        <UndoTrigger />
+      </NovaToastProvider>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show undo toast' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(onUndo).toHaveBeenCalledOnce();
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('keeps the configured auto-dismiss timer', () => {
+    vi.useFakeTimers();
+    render(
+      <NovaToastProvider>
+        <ToastTrigger />
+      </NovaToastProvider>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show toast' }));
+    expect(screen.getByRole('status')).toHaveTextContent('Saved');
+
+    act(() => { vi.advanceTimersByTime(5000); });
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
