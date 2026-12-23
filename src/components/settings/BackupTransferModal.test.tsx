@@ -81,7 +81,7 @@ describe('BackupTransferModal', () => {
       expect(screen.getByRole('button', { name: label }).className)
         .toContain('motion-reduce:transition-none');
     }
-    expect(screen.getByRole('textbox', { name: 'Passphrase' }).className)
+    expect(document.querySelector('input[type="password"]')?.getAttribute('class'))
       .toContain('motion-reduce:transition-none');
   });
 
