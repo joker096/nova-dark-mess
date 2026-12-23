@@ -9,6 +9,7 @@ import {
 } from 'react';
 import type { ReactElement } from 'react';
 import { createPortal } from 'react-dom';
+import { useReducedMotion } from 'motion/react';
 import { Plus } from 'lucide-react';
 
 export interface NovaReactionPickerProps {
@@ -50,6 +51,7 @@ export function NovaReactionPicker({
   columns = 4,
   align = 'start',
 }: NovaReactionPickerProps) {
+  const reduceMotion = useReducedMotion();
   const [open, setOpen] = useState(false);
   const [custom, setCustom] = useState('');
   const [position, setPosition] = useState<{
@@ -178,7 +180,7 @@ export function NovaReactionPicker({
             role="dialog"
             aria-label={label}
             onKeyDown={onPickerKeyDown}
-            className="fixed z-[80] rounded-2xl border border-[var(--border)] bg-[var(--bg-surface)] p-1.5 shadow-[var(--shadow-2)]"
+            className={`fixed z-[80] rounded-2xl border border-[var(--border)] bg-[var(--bg-surface)] p-1.5 shadow-[var(--shadow-2)] ${reduceMotion ? '' : 'animate-in fade-in-20 zoom-in-95 duration-150'}`}
             style={{
               top: position.top,
               bottom: position.bottom,
@@ -200,7 +202,7 @@ export function NovaReactionPicker({
                       onSelect(emoji);
                       close();
                     }}
-                    className={`flex h-8 w-8 items-center justify-center rounded-xl text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] active:scale-90 ${
+                    className={`flex h-8 w-8 items-center justify-center rounded-xl text-sm transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] active:scale-90 motion-reduce:active:scale-100 ${
                       reacted
                         ? 'bg-[var(--nova-accent-color)]/20 ring-1 ring-[var(--nova-accent-color)]/50'
                         : 'hover:bg-[var(--bg-surface-2)]'
@@ -237,7 +239,7 @@ export function NovaReactionPicker({
                   type="button"
                   onClick={commitCustom}
                   disabled={!custom.trim()}
-                  className="flex h-8 w-8 items-center justify-center rounded-xl text-sm transition hover:bg-[var(--fixed-white-10)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex h-8 w-8 items-center justify-center rounded-xl text-sm transition motion-reduce:transition-none hover:bg-[var(--fixed-white-10)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] disabled:cursor-not-allowed disabled:opacity-50"
                   aria-label={customSubmitLabel}
                 >
                   <Plus className="h-3 w-3" aria-hidden="true" />
