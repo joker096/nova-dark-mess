@@ -54,12 +54,14 @@ describe('GroupVideoCallOverlay minimized picture-in-picture', () => {
     renderPip();
 
     const pip = screen.getByTestId('group-video-call-pip');
+    const status = screen.getByTestId('call-pip-status');
     const pulse = pip.querySelector('.bg-emerald-400');
     const expand = screen.getByTestId('group-video-call-pip-expand');
     const hangup = screen.getByTestId('group-video-call-pip-hangup');
 
     expect(pip.className).not.toContain('animate-in');
     expect(pip.className).toContain('select-none');
+    expect(status.className).toContain('backdrop-blur-sm');
     expect(pulse?.className).not.toContain('animate-pulse');
     expect(expand.className).not.toContain('transition');
     expect(hangup.className).not.toContain('active:scale-90');
@@ -71,10 +73,12 @@ describe('GroupVideoCallOverlay minimized picture-in-picture', () => {
     renderPip();
 
     const pip = screen.getByTestId('group-video-call-pip');
+    const status = screen.getByTestId('call-pip-status');
     const pulse = pip.querySelector('.bg-emerald-400');
     const hangup = screen.getByTestId('group-video-call-pip-hangup');
 
     expect(pip.className).toContain('animate-in slide-in-from-bottom-5');
+    expect(status.className).toContain('backdrop-blur-md');
     expect(pulse?.className).toContain('animate-pulse');
     expect(hangup.className).toContain('active:scale-90');
   });
