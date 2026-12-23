@@ -1,4 +1,5 @@
 import type { Ref } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { ShieldCheck, UserMinus, X } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import type { GroupJoinRequest } from '../../lib/social/groupJoinRequests';
@@ -50,19 +51,26 @@ export function GroupMembersPanel({
   onAddGroupMember,
 }: GroupMembersPanelProps) {
   const { t } = useLanguage();
+  const reduceMotion = useReducedMotion();
 
   return (
-    <div
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: reduceMotion ? 0.1 : 0.16 }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
       onClick={onClose}
     >
-      <div
+      <motion.div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={t('chat.groupMembers')}
         data-testid="group-members-dialog"
-        className="w-full max-w-sm mx-4 bg-[var(--nova-surface)]/98 border border-[var(--nova-border-color)] rounded-3xl shadow-2xl shadow-black/80 overflow-hidden animate-in zoom-in-95 fade-in duration-200"
+        initial={{ opacity: 0, y: reduceMotion ? 0 : 10, scale: reduceMotion ? 1 : 0.985 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: reduceMotion ? 0.1 : 0.2, ease: [0.22, 1, 0.36, 1] }}
+        className="w-full max-w-sm mx-4 bg-[var(--nova-surface)]/98 border border-[var(--nova-border-color)] rounded-3xl shadow-2xl shadow-black/80 overflow-hidden"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="p-4 border-b border-[var(--nova-border-subtle)] flex items-center justify-between">
@@ -231,7 +239,7 @@ export function GroupMembersPanel({
             <p className="text-[11px] text-[var(--nova-text-muted)]">{t('chat.adminOnly')}</p>
           )}
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }
