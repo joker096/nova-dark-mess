@@ -20,7 +20,7 @@ export const ChatReportBotModal: React.FC<ChatReportBotModalProps> = ({
 }) => {
   const { t } = useLanguage();
   const prefersReducedMotion = useReducedMotion();
-  const transition = prefersReducedMotion ? { duration: 0.01 } : { duration: 0.16, ease: 'easeOut' as const };
+  const transition = prefersReducedMotion ? { duration: 0 } : { duration: 0.16, ease: 'easeOut' as const };
   const dialogRef = useFocusTrap<HTMLDivElement>(isOpen, onClose);
 
 
@@ -29,13 +29,14 @@ export const ChatReportBotModal: React.FC<ChatReportBotModalProps> = ({
       {isOpen && (
         <motion.div
           key="chat-report-bot-overlay"
-          initial={{ opacity: 0 }}
+          initial={prefersReducedMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
+          exit={prefersReducedMotion ? undefined : { opacity: 0 }}
           transition={transition}
+          data-reduced-motion={prefersReducedMotion ? 'true' : 'false'}
           data-testid="chat-report-bot-overlay"
           onClick={(e) => e.stopPropagation()}
-          className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          className={`fixed inset-0 z-[90] bg-black/80 ${prefersReducedMotion ? 'backdrop-blur-sm' : 'backdrop-blur-md'} flex items-center justify-center p-4`}
         >
           <motion.div
             ref={dialogRef}
@@ -44,9 +45,9 @@ export const ChatReportBotModal: React.FC<ChatReportBotModalProps> = ({
             aria-labelledby="chat-report-bot-title"
             data-testid="chat-report-bot-dialog"
             tabIndex={-1}
-            initial={{ opacity: 0, scale: prefersReducedMotion ? 1 : 0.985 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.985 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: prefersReducedMotion ? 1 : 0.99 }}
+            exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.99 }}
             transition={transition}
             className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden"
           >
@@ -54,7 +55,7 @@ export const ChatReportBotModal: React.FC<ChatReportBotModalProps> = ({
           <h3 id="chat-report-bot-title" className="font-bold text-sm text-[var(--nova-text-primary)]">{t('chat.reportBot', { defaultValue: 'Report bot' })}</h3>
           <button
             onClick={onClose}
-            className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+            className={`h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] cursor-pointer ${prefersReducedMotion ? '' : 'transition'}`}
             aria-label={t('common.close')}
           >
             <X className="w-4 h-4" />
@@ -74,7 +75,7 @@ export const ChatReportBotModal: React.FC<ChatReportBotModalProps> = ({
                   showToast(`${t('chat.reportSubmitted', { defaultValue: 'Report submitted: ' })}${reason}`);
                   onClose();
                 }}
-                className="w-full py-2 rounded-lg bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
+                className={`w-full py-2 rounded-lg bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] ${prefersReducedMotion ? '' : 'transition'} cursor-pointer`}
               >
                 {reason.charAt(0).toUpperCase() + reason.slice(1)}
               </button>
@@ -84,7 +85,7 @@ export const ChatReportBotModal: React.FC<ChatReportBotModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--fixed-white-10)] transition cursor-pointer"
+              className={`flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--fixed-white-10)] ${prefersReducedMotion ? '' : 'transition'} cursor-pointer`}
             >
               {t('common.cancel')}
             </button>
