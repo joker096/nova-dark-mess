@@ -1008,7 +1008,7 @@
     "ipVisibleTitle": "直接 P2P 媒体流：对方可看到您的 IP。在设置 → 隐私中启用“通话中隐藏我的 IP”以通过 TURN 路由媒体。",
     "demoPeer": "Demo",
     "demoPeerTitle": "Demo contact: the safety number below belongs to a key this device generated, it is not a real peer key.",
-    "translate": "Translate",
+    "translate": "翻译",
     "translation": "Translation",
     "translateFailed": "Translation failed",
     "dismiss": "Dismiss",
