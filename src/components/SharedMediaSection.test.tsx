@@ -11,7 +11,9 @@ vi.mock('../lib/media/imageThumbnail', () => ({
 }));
 
 vi.mock('./LazyMedia', () => ({
-  LazyMedia: ({ src, alt }: { src: string; alt: string }) => <img src={src} alt={alt} />,
+  LazyMedia: ({ src, alt, className }: { src: string; alt: string; className?: string }) => (
+    <img src={src} alt={alt} className={className} />
+  ),
 }));
 
 vi.mock('../context/LanguageContext', () => ({
