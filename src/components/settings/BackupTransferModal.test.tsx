@@ -83,6 +83,11 @@ describe('BackupTransferModal', () => {
     }
     expect(document.querySelector('input[type="password"]')?.getAttribute('class'))
       .toContain('motion-reduce:transition-none');
+    for (const input of Array.from(document.querySelectorAll('input'))) {
+      if (input.className.includes('transition')) {
+        expect(input.className).toContain('motion-reduce:transition-none');
+      }
+    }
   });
 
   it('closes from the header control', () => {
