@@ -134,7 +134,7 @@ export const NovaBottomSheet = forwardRef<HTMLDivElement, NovaBottomSheetProps>(
             style={{
               ...(style as React.CSSProperties),
               transform: `translateY(${dragPosition}px)`,
-              transition: isDragging ? 'none' : 'transform 0.2s cubic-bezier(0.22, 0.8, 0.24, 1)',
+              transition: isDragging || reduceMotion ? 'none' : 'transform 0.2s cubic-bezier(0.22, 0.8, 0.24, 1)',
             } as React.CSSProperties}
             onClick={(e) => e.stopPropagation()}
             onTouchStart={handleTouchStart}
@@ -146,7 +146,7 @@ export const NovaBottomSheet = forwardRef<HTMLDivElement, NovaBottomSheetProps>(
           {showHandle && (
             <div className="flex items-center justify-center pt-3 pb-2">
               <div
-                className="w-10 h-1.5 rounded-full bg-[var(--text-secondary)] transition-transform"
+                className={`w-10 h-1.5 rounded-full bg-[var(--text-secondary)] ${reduceMotion ? '' : 'transition-transform'}`}
                 style={{
                   transform: isDragging ? 'scaleX(1.5)' : 'scaleX(1)',
                 } as React.CSSProperties}
