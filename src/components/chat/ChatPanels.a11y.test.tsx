@@ -193,6 +193,65 @@ describe('chat panels accessibility', () => {
     await expectNoViolations();
   });
 
+  it('ChatForwardToolbar opens the recipient picker for selected messages', () => {
+    const handleOpenForwardModal = vi.fn();
+    render(
+      <ChatForwardToolbar
+        isForwardSelecting
+        forwardSelectedIds={new Set(['m1', 'm2'])}
+        handleOpenForwardModal={handleOpenForwardModal}
+        handleCancelForward={vi.fn()}
+      />,
+    );
+    expect(screen.getByTestId('chat-forward-toolbar')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('chat-forward-open-recipient'));
+    expect(handleOpenForwardModal).toHaveBeenCalledTimes(1);
+  });
+
+  it('disables forward toolbar press transitions for reduced-motion users', () => {
+    render(
+      <ChatForwardToolbar
+        isForwardSelecting
+        forwardSelectedIds={new Set(['m1'])}
+        handleOpenForwardModal={vi.fn()}
+        handleCancelForward={vi.fn()}
+      />,
+    );
+
+    const forward = screen.getByTestId('chat-forward-open-recipient');
+    const cancel = screen.getByRole('button', { name: 'common.cancel' });
+    for (const button of [forward, cancel]) {
+      expect(button.className).toContain('motion-reduce:transition-none');
+      expect(button.className).toContain('motion-reduce:active:scale-100');
+    }
+  });
+
+  it('ChatForwardToolbar cancels message selection', () => {
+    const handleCancelForward = vi.fn();
+    render(
+      <ChatForwardToolbar
+        isForwardSelecting
+        forwardSelectedIds={new Set(['m1'])}
+        handleOpenForwardModal={vi.fn()}
+        handleCancelForward={handleCancelForward}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'common.cancel' }));
+    expect(handleCancelForward).toHaveBeenCalledTimes(1);
+  });
+
+  it('ChatForwardToolbar does not render when forward selection is inactive', () => {
+    render(
+      <ChatForwardToolbar
+        isForwardSelecting={false}
+        forwardSelectedIds={new Set()}
+        handleOpenForwardModal={vi.fn()}
+        handleCancelForward={vi.fn()}
+      />,
+    );
+    expect(screen.queryByTestId('chat-forward-toolbar')).toBeNull();
+  });
+
   it('ChatForwardToolbar has no axe violations', async () => {
     render(
       <ChatForwardToolbar
