@@ -13,8 +13,8 @@ const labels: Record<string, string> = {
   'common.copy': 'Copy',
   'common.more': 'More',
   'common.pin': 'Pin',
-  'common.unpin': 'Unpin',
-  'common.forward': 'Forward',
+  
+  
 };
 const translate = (key: string) => labels[key] ?? key;
 const message = (overrides: Partial<ChatMessage> = {}) =>
@@ -51,10 +51,10 @@ describe('MessageReactionActions', () => {
   it('dispatches reaction and message actions with the current message', () => {
     const { props } = renderActions({ message: message({ isPinned: true }) });
     fireEvent.click(screen.getByTitle('React with 😂'));
-    fireEvent.click(screen.getByTitle('Unpin'));
+    fireEvent.click(screen.getByTitle('Unpin message'));
     fireEvent.click(screen.getByTitle('Copy'));
     fireEvent.click(screen.getByTitle('Translate'));
-    fireEvent.click(screen.getByTitle('Forward'));
+    fireEvent.click(screen.getByTitle('Forward message'));
     fireEvent.click(screen.getByTitle('Reply'));
     expect(props.onSelectReaction).toHaveBeenCalledWith('message-1', '😂');
     expect(props.onTogglePin).toHaveBeenCalledWith('message-1');
