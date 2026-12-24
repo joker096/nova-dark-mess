@@ -58,12 +58,12 @@ async function verifyOnboardingTheme(wsUrl, theme) {
   const wizardSelector = `html[data-theme="${theme}"] body [data-testid="onboarding-wizard"].nova-onboarding-wizard`;
   const state = await cdpEvaluate(wsUrl, `(async () => {
     localStorage.setItem('nova_app_theme', ${JSON.stringify(theme)});
-    localStorage.setItem('nova_accent_color', '#881337');
+    localStorage.setItem('nova_accent_color', '#A81B33');
     document.documentElement.dataset.theme = ${JSON.stringify(theme)};
     document.documentElement.style.colorScheme = ${JSON.stringify(theme)};
     document.documentElement.style.setProperty(
       '--nova-accent-color',
-      ${JSON.stringify(theme === 'light' ? '#9f1239' : '#881337')},
+      ${JSON.stringify(theme === 'light' ? '#93162B' : '#A81B33')},
     );
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', ${JSON.stringify(theme === 'light' ? '#F3EEE8' : '#090708')});
