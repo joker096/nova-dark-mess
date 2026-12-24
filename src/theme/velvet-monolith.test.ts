@@ -93,16 +93,33 @@ describe('Velvet Monolith canonical design tokens', () => {
   });
   it('defines warm dark and light surfaces without external font dependencies', () => {
     expect(css).toContain('--nova-font-sans: -apple-system');
-    expect(css).toContain('--nova-bg: #3f3f3f');
-    expect(css).toContain('--nova-bg: #fafafa');
+    expect(css).toContain('--nova-bg: #090708');
+    expect(css).toContain('--nova-bg: #F3EEE8');
     expect(css).toContain('--nova-surface-glass-fallback');
     expect(css).toContain('--nova-text-on-accent');
   });
 
+  it('matches the accepted Obsidian-Crimson dark and warm-ivory light palette', () => {
+    for (const token of [
+      '--nova-bg: #090708;',
+      '--nova-surface: #131012;',
+      '--nova-surface-elevated: #1B1719;',
+      '--nova-text-primary: #F5EFEA;',
+      '--nova-bg: #F3EEE8;',
+      '--nova-surface: #FAF7F3;',
+      '--nova-surface-elevated: #ECE5DC;',
+      '--nova-text-primary: #171314;',
+      '--nova-accent: #A81B33;',
+      '--nova-accent: #93162B;',
+    ]) {
+      expect(css).toContain(token);
+    }
+  });
+
   it('uses the canonical ambient background in both themes instead of legacy hard-coded gradients', () => {
     expect(indexCss).toContain('background-image: var(--nova-bg-ambient)');
-    expect(css).toContain('--nova-bg: #3f3f3f');
-    expect(css).toContain('--nova-bg: #fafafa');
+    expect(css).toContain('--nova-bg: #090708');
+    expect(css).toContain('--nova-bg: #F3EEE8');
   });
 
   it('preserves all four accent presets and their outgoing bubble colors', () => {
@@ -115,16 +132,16 @@ describe('Velvet Monolith canonical design tokens', () => {
 
   it('defines outgoing chat gradients for all four presets in the canonical sheet for both themes', () => {
     for (const value of [
-      '--chat-theme-default-from: #f4a135;',
-      '--chat-theme-default-to: #e8942a;',
+      '--chat-theme-default-from: #A81B33;',
+      '--chat-theme-default-to: #741629;',
       '--chat-theme-sapphire-from: #1E3E70;',
       '--chat-theme-sapphire-to: #122647;',
       '--chat-theme-amethyst-from: #4B2C78;',
       '--chat-theme-amethyst-to: #2D194A;',
       '--chat-theme-emerald-from: #165941;',
       '--chat-theme-emerald-to: #0D3828;',
-      '--chat-theme-default-from: #f4a135;',
-      '--chat-theme-default-to: #e8942a;',
+      '--chat-theme-default-from: #A81B33;',
+      '--chat-theme-default-to: #741629;',
       '--chat-theme-sapphire-from: #27569C;',
       '--chat-theme-sapphire-to: #193A6E;',
       '--chat-theme-amethyst-from: #7042AD;',
@@ -142,10 +159,10 @@ describe('Velvet Monolith canonical design tokens', () => {
     expect(css).toContain('--nova-relay-accent: #966619');
   });
 
-  it('keeps the dark default preset on the graphite amber accent', () => {
-    expect(css).toContain('--nova-accent: #f4a135;');
-    expect(css).toContain('--nova-accent-bright: #FFB84D;');
-    expect(css).toContain('--nova-focus-ring: color-mix(in srgb, #f4a135 78%, transparent);');
+  it('keeps the dark default preset on the Obsidian-Crimson accent', () => {
+    expect(css).toContain('--nova-accent: #A81B33;');
+    expect(css).toContain('--nova-accent-bright: #F08A9B;');
+    expect(css).toContain('--nova-focus-ring: color-mix(in srgb, #F08A9B 78%, transparent);');
   });
 
   it('uses compact motion and accessible touch/safe-area tokens', () => {

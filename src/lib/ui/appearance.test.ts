@@ -24,8 +24,8 @@ describe('default app theme', () => {
     localStorage.clear();
   });
 
-  it('uses the Messenger UI Kit graphite and amber identity on first launch', () => {
-    expect(ACCENT_COLORS.default).toBe('#f4a135');
+  it('uses the Messenger UI Kit Obsidian-Crimson identity on first launch', () => {
+    expect(ACCENT_COLORS.default).toBe('#A81B33');
     expect(ACCENT_COLORS.sapphire).toBe('#2C5EA8');
     expect(ACCENT_COLORS.amethyst).toBe('#7A4BB8');
     expect(ACCENT_COLORS.emerald).toBe('#1E825E');
@@ -37,14 +37,14 @@ describe('default app theme', () => {
       applyAccentColor(retired);
       expect(document.documentElement.dataset.preset).toBe('crimson');
       expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('');
-      expect(localStorage.getItem('nova_accent_color')).toBe('#f4a135');
+      expect(localStorage.getItem('nova_accent_color')).toBe('#A81B33');
     }
 
     for (const retiredPink of ['#f472b6']) {
       applyAccentColor(retiredPink);
       expect(document.documentElement.dataset.preset).toBe('crimson');
       expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('');
-      expect(localStorage.getItem('nova_accent_color')).toBe('#f4a135');
+      expect(localStorage.getItem('nova_accent_color')).toBe('#A81B33');
     }
 
     for (const legacyOrange of ['#ff4e18', '#ff3b00', '#ff521a', '#e64a16', '#d98246']) {
@@ -68,7 +68,7 @@ describe('default app theme', () => {
   it('migrates saved legacy accents when the app theme is applied', () => {
     localStorage.setItem('nova_accent_color', '#318bb9');
     applyAppTheme('dark');
-    expect(localStorage.getItem('nova_accent_color')).toBe('#f4a135');
+    expect(localStorage.getItem('nova_accent_color')).toBe('#A81B33');
     expect(document.documentElement.dataset.preset).toBe('crimson');
     expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('');
 
@@ -99,9 +99,9 @@ describe('default app theme', () => {
     document.head.append(meta);
 
     applyAppTheme('dark');
-    expect(meta.content).toBe('#3f3f3f');
+    expect(meta.content).toBe('#090708');
     applyAppTheme('light');
-    expect(meta.content).toBe('#fafafa');
+    expect(meta.content).toBe('#F3EEE8');
 
     meta.remove();
   });
