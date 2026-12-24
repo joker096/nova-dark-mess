@@ -1610,10 +1610,10 @@ async function main() {
     const expectedDarkTheme = {
       theme: 'dark',
       stored: 'dark',
-      canvas: '#0c0a09',
-      surface: '#1c1917',
-      text: '#f5f5f4',
-      action: '#9f1239',
+      canvas: '#090708',
+      surface: '#131012',
+      text: '#f5efea',
+      action: '#a81b33',
       onAction: '#ffffff',
     };
     if (

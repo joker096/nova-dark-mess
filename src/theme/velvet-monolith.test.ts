@@ -154,6 +154,21 @@ describe('Velvet Monolith canonical design tokens', () => {
     expect(legacyTokens).not.toContain('--chat-theme-');
   });
 
+  it('maps legacy application token names to the canonical palette instead of hard-coded colors', () => {
+    for (const alias of [
+      '--bg-app: var(--nova-bg);',
+      '--bg-surface: var(--nova-surface);',
+      '--bg-surface-2: var(--nova-surface-elevated);',
+      '--bg-screen: var(--nova-bg);',
+      '--text-primary: var(--nova-text-primary);',
+      '--text-secondary: var(--nova-text-secondary);',
+      '--bubble-in-bg: var(--nova-bubble-in-bg);',
+      '--bubble-out-bg: var(--nova-bubble-out-bg);',
+    ]) {
+      expect(css).toContain(alias);
+    }
+  });
+
   it('keeps relay amber independent from the P2P accent', () => {
     expect(css).toContain('--nova-relay-accent: #C7923E');
     expect(css).toContain('--nova-relay-accent: #966619');
