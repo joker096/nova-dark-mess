@@ -3484,7 +3484,6 @@ html[data-theme='light'] {
   --nova-on-action: var(--nova-text-on-accent);
   --nova-on-accent: var(--nova-text-on-accent);
   --nova-canvas: var(--nova-bg);
-  --nova-surface: var(--nova-surface);
   --nova-surface-raised: var(--nova-surface-elevated);
   --nova-surface-high: var(--nova-surface-elevated);
   --nova-field-bg: var(--nova-surface-elevated);
