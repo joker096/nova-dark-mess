@@ -123,7 +123,7 @@ export function MessageReactionActions({
                   ? 'bg-[var(--nova-accent-color,#881337)]/20 text-[var(--nova-accent-color,#881337)]'
                   : 'text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]'
               }`}
-              title={message.isPinned ? translate('common.unpin') : translate('common.pin')}
+              title={message.isPinned ? 'Unpin message' : translate('common.pin')}
             >
               <Pin className={`h-3.5 w-3.5 ${message.isPinned ? 'fill-current' : ''}`} />
             </button>
@@ -168,7 +168,7 @@ export function MessageReactionActions({
                 onForward(message.id);
               }}
               className="rounded-full p-1.5 text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
-              title={translate('common.forward')}
+              title="Forward message"
             >
               <Forward className="h-3.5 w-3.5" />
             </button>
