@@ -22,7 +22,7 @@ const MORE_REACTIONS = [
   '😍', '🥰', '😘', '😊', '🤔', '😭',
   '🥳', '😎', '🙏', '👏', '🙌', '💯',
   '✨', '💔', '❤️‍🔥', '🤝', '☀️', '🌹',
-  '🎉', '🎂', '💡', '👀', '🤗', '😴',
+  '😁', '🙃', '💖', '🎂', '💡', '👀',
 ] as const;
 
 /** Floating reaction picker and message actions, isolated from the message list. */
@@ -88,7 +88,7 @@ export function MessageReactionActions({
             className="flex h-8 shrink-0 items-center gap-1 rounded-full px-2 text-xs font-medium text-[var(--nova-text-secondary)] transition-colors hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
             aria-label={translate('common.more')}
             aria-expanded={showMoreReactions}
-            aria-controls="more-message-reactions"
+            aria-controls={showMoreReactions ? "more-message-reactions" : undefined}
             title={translate('common.more')}
           >
             {translate('common.more')}
