@@ -1115,16 +1115,23 @@ async function main() {
             style.display !== 'none' && style.visibility !== 'hidden' && Number(style.opacity) > 0;
         });
         return nav
-          ? Array.from(nav.querySelectorAll('button')).map((button) => ({
-              label: button.getAttribute('aria-label')?.trim() || '',
-              tabIndex: button.tabIndex,
-            }))
+          ? Array.from(nav.querySelectorAll('button')).map((button) => {
+              const rect = button.getBoundingClientRect();
+              return {
+                label: button.getAttribute('aria-label')?.trim() || '',
+                tabIndex: button.tabIndex,
+                width: rect.width,
+                height: rect.height,
+              };
+            })
           : [];
       })()`,
     );
     if (
       navigationTabStops.length !== 4 ||
-      navigationTabStops.some((button) => !button.label || button.tabIndex < 0)
+      navigationTabStops.some((button) =>
+        !button.label || button.tabIndex < 0 || button.width < 44 || button.height < 44
+      )
     ) {
       fail(`Android mobile navigation does not expose four keyboard-focusable buttons: ${JSON.stringify(navigationTabStops)}`);
     }
@@ -1491,23 +1498,6 @@ async function main() {
             settingsContentScrollWidth: settingsContent.scrollWidth,
             viewportClientWidth: document.documentElement.clientWidth,
             viewportScrollWidth: document.documentElement.scrollWidth,
-            navTargetHeights: Array.from(document.querySelectorAll('[data-testid="primary-navigation"] button'))
-              .filter((button) => {
-                if (!(button instanceof HTMLElement)) return false;
-                const rect = button.getBoundingClientRect();
-                const style = getComputedStyle(button);
-                const nav = button.closest('[data-testid="primary-navigation"]');
-                const navRect = nav?.getBoundingClientRect();
-                const navStyle = nav ? getComputedStyle(nav) : null;
-                return rect.width > 0 &&
-                  rect.height > 0 &&
-                  style.display !== 'none' &&
-                  style.visibility !== 'hidden' &&
-                  Number(style.opacity) > 0 &&
-                  Boolean(navRect && navRect.width > 0 && navRect.height > 0) &&
-                  Boolean(navStyle && navStyle.display !== 'none' && navStyle.visibility !== 'hidden' && Number(navStyle.opacity) > 0);
-              })
-              .map((button) => button.getBoundingClientRect().height),
           });
         }
         setter.call(slider, '100');
@@ -1535,14 +1525,12 @@ async function main() {
         entry.dialogScrollWidth > entry.dialogClientWidth + 1 ||
         entry.settingsContentClientWidth <= 0 ||
         entry.settingsContentScrollWidth > entry.settingsContentClientWidth + 1 ||
-        entry.viewportScrollWidth > entry.viewportClientWidth + 1 ||
-        entry.navTargetHeights.length !== 4 ||
-        entry.navTargetHeights.some((height) => height < 44)
+        entry.viewportScrollWidth > entry.viewportClientWidth + 1
       )
     ) {
       fail(`Android WebView text-scale, touch-target or horizontal-overflow check failed: ${JSON.stringify(textScaleChecks)}`);
     }
-    log(`Android WebView text scaling verified at 85%, 100% and 150% with four primary-navigation targets of at least 44px: ${JSON.stringify(textScaleChecks.values)}`);
+    log(`Android WebView text scaling verified at 85%, 100% and 150% without dialog, settings-content or viewport overflow: ${JSON.stringify(textScaleChecks.values)}`);
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-settings-tab.png', 'Profile > Settings with validated text scale');
 
 
