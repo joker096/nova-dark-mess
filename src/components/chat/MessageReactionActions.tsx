@@ -165,58 +165,48 @@ export function MessageReactionActions({
         data-testid="message-reaction-actions"
         data-expanded={expanded ? 'true' : 'false'}
       >
-        {expanded ? (
-          <>
-            <div className="flex items-center justify-between gap-2 px-1 pb-2">
-              <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--nova-text-muted)]">
-                {translate('chat.moreReactions')}
-              </span>
+        {expanded && (
+          <div className="flex items-center justify-between gap-2 px-1 pb-2">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--nova-text-muted)]">
+              {translate('chat.moreReactions')}
+            </span>
+            <button
+              type="button"
+              onPointerDown={(event) => event.stopPropagation()}
+              onClick={() => setExpanded(false)}
+              className="flex h-11 w-11 items-center justify-center rounded-xl text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] active:scale-95 motion-reduce:transition-none cursor-pointer"
+              aria-label={translate('chat.fewerReactions')}
+              aria-expanded="true"
+              aria-controls="message-reaction-grid"
+              title={translate('chat.fewerReactions')}
+              data-testid="message-reaction-collapse"
+            >
+              <ChevronUp className="h-4 w-4" />
+            </button>
+          </div>
+        )}
+
+        {!expanded && (
+          <div className="flex shrink-0 items-center gap-0.5" data-testid="message-reaction-quick-row">
+            {emojis.slice(0, QUICK_REACTION_COUNT).map((emoji, index) => renderReaction(emoji, index))}
+            {hasMoreReactions && (
               <button
                 type="button"
                 onPointerDown={(event) => event.stopPropagation()}
-                onClick={() => setExpanded(false)}
-                className="flex h-11 w-11 items-center justify-center rounded-xl text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] active:scale-95 motion-reduce:transition-none cursor-pointer"
-                aria-label={translate('chat.fewerReactions')}
-                title={translate('chat.fewerReactions')}
-                data-testid="message-reaction-collapse"
+                onClick={() => setExpanded(true)}
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--nova-border-color)] bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] transition hover:border-[var(--nova-accent-color,#881337)]/45 hover:bg-[var(--nova-accent-color,#881337)]/12 hover:text-[var(--nova-text-primary)] active:scale-95 motion-reduce:transition-none cursor-pointer"
+                aria-label={translate('chat.moreReactions')}
+                aria-expanded="false"
+                aria-controls="message-reaction-grid"
+                title={translate('chat.moreReactions')}
+                data-testid="message-reaction-expand"
               >
-                <ChevronUp className="h-4 w-4" />
+                <Plus className="h-4 w-4" />
               </button>
-            </div>
-            <div
-              id="message-reaction-grid"
-              data-testid="message-reaction-grid"
-              className="grid grid-cols-4 gap-1"
-            >
-              {emojis.map((emoji, index) => renderReaction(emoji, index, true))}
-            </div>
-            <div className="my-2 h-px w-full shrink-0 bg-[var(--nova-overlay-strong)]" />
-            <div className="flex shrink-0 items-center justify-center">{messageActions}</div>
-          </>
-        ) : (
-          <>
-            <div className="flex shrink-0 items-center gap-0.5" data-testid="message-reaction-quick-row">
-              {emojis.slice(0, QUICK_REACTION_COUNT).map((emoji, index) => renderReaction(emoji, index))}
-              {hasMoreReactions && (
-                <button
-                  type="button"
-                  onPointerDown={(event) => event.stopPropagation()}
-                  onClick={() => setExpanded(true)}
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--nova-border-color)] bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] transition hover:border-[var(--nova-accent-color,#881337)]/45 hover:bg-[var(--nova-accent-color,#881337)]/12 hover:text-[var(--nova-text-primary)] active:scale-95 motion-reduce:transition-none cursor-pointer"
-                  aria-label={translate('chat.moreReactions')}
-                  aria-expanded={expanded}
-                  aria-controls="message-reaction-grid"
-                  title={translate('chat.moreReactions')}
-                  data-testid="message-reaction-expand"
-                >
-                  <Plus className="h-4 w-4" />
-                </button>
-              )}
-            </div>
-            <div className="mx-0.5 h-4 w-px shrink-0 bg-[var(--nova-overlay-strong)]" />
-            {messageActions}
-          </>
+            )}
+          </div>
         )}
+
         <div
           id="message-reaction-grid"
           data-testid="message-reaction-grid"
@@ -225,6 +215,9 @@ export function MessageReactionActions({
         >
           {emojis.map((emoji, index) => renderReaction(emoji, index, true))}
         </div>
+
+        <div className={`shrink-0 bg-[var(--nova-overlay-strong)] ${expanded ? 'my-2 h-px w-full' : 'mx-0.5 h-4 w-px'}`} />
+        <div className={expanded ? 'flex shrink-0 justify-center' : 'shrink-0'}>{messageActions}</div>
       </div>
     </>
   );
