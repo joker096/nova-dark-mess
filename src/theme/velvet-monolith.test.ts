@@ -349,6 +349,34 @@ describe('Velvet Monolith geometry and density', () => {
     expect(css).toContain('background-image: var(--nova-bg-ambient);');
     expect(css).toContain('color: var(--nova-accent-bright);');
   });
+  it('keeps white primary-action labels above WCAG AA in normal and hovered states for every preset', () => {
+    expect(indexCss).toContain(
+      '--nova-action-color-hover: color-mix(in srgb, var(--nova-accent) 92%, black);',
+    );
+    expect(indexCss).toContain(
+      'background: var(--nova-action-color-hover) !important;',
+    );
+
+    for (const preset of presetRules) {
+      for (const theme of ['dark', 'light'] as const) {
+        const accent = getRuleValue(preset[theme], '--nova-accent');
+        const [red, green, blue] = parseHex(accent);
+        const hoveredAccent = '#' + [red, green, blue]
+          .map((channel) => Math.round(channel * 0.92).toString(16).padStart(2, '0'))
+          .join('');
+
+        expect(
+          contrastRatio('#FFFFFF', accent),
+          `${theme}/${preset.name} primary-action label`,
+        ).toBeGreaterThanOrEqual(4.5);
+        expect(
+          contrastRatio('#FFFFFF', hoveredAccent),
+          `${theme}/${preset.name} hovered primary-action label`,
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
   it('meets WCAG AA contrast for accent labels on default and selected surfaces in every preset', () => {
     const darkSurface = getRuleValue(':root,' + String.fromCharCode(10) + 'html[data-theme="dark"]', '--nova-surface');
     const lightSurface = getRuleValue('html[data-theme="light"] {', '--nova-surface');
