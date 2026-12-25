@@ -1088,7 +1088,9 @@
     "thread": "Thread",
     "threadMessages": "Thread messages",
     "typing": "is typing...",
-    "you": "You"
+    "you": "You",
+    "moreReactions": "المزيد من التفاعلات",
+    "fewerReactions": "تفاعلات أقل"
   },
   "analytics": {
     "title": "لوحة التحليلات",

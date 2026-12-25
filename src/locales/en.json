@@ -717,7 +717,9 @@
     "thread": "Thread",
     "threadMessages": "Thread messages",
     "typing": "is typing...",
-    "you": "You"
+    "you": "You",
+    "moreReactions": "More reactions",
+    "fewerReactions": "Fewer reactions"
   },
   "stories": {
     "title": "Stories",

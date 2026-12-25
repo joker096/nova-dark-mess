@@ -1085,7 +1085,9 @@
     "thread": "Thread",
     "threadMessages": "Thread messages",
     "typing": "is typing...",
-    "you": "You"
+    "you": "You",
+    "moreReactions": "Más reacciones",
+    "fewerReactions": "Menos reacciones"
   },
   "analytics": {
     "title": "Panel de analítica",

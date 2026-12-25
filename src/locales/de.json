@@ -1084,7 +1084,9 @@
     "thread": "Thread",
     "threadMessages": "Thread messages",
     "typing": "is typing...",
-    "you": "You"
+    "you": "You",
+    "moreReactions": "Weitere Reaktionen",
+    "fewerReactions": "Weniger Reaktionen"
   },
   "analytics": {
     "title": "Analysten-Dashboard",

@@ -1004,7 +1004,9 @@
     "thread": "Thread",
     "threadMessages": "Thread messages",
     "typing": "is typing...",
-    "you": "You"
+    "you": "You",
+    "moreReactions": "Plus de réactions",
+    "fewerReactions": "Moins de réactions"
   },
   "analytics": {
     "title": "Tableau de bord d'analyse",

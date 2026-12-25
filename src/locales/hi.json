@@ -1004,7 +1004,9 @@
     "thread": "Thread",
     "threadMessages": "Thread messages",
     "typing": "is typing...",
-    "you": "You"
+    "you": "You",
+    "moreReactions": "और प्रतिक्रियाएँ",
+    "fewerReactions": "कम प्रतिक्रियाएँ"
   },
   "analytics": {
     "title": "एनालिटिक्स डैशबोर्ड",

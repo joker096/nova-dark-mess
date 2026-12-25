@@ -1004,7 +1004,9 @@
     "thread": "Thread",
     "threadMessages": "Thread messages",
     "typing": "is typing...",
-    "you": "You"
+    "you": "You",
+    "moreReactions": "他のリアクション",
+    "fewerReactions": "リアクションを減らす"
   },
   "analytics": {
     "title": "分析ダッシュボード",
