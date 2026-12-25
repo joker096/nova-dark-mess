@@ -3532,6 +3532,40 @@ async function main() {
     adbQuiet(['forward', '--remove', `tcp:${devtoolsPort}`]);
   }
 
+  // Exercise the actual TMDB-backed Movies tab, not only the Movie Catalog bot.
+  await clickTestId('primary-nav-movies');
+  const movieCatalogScreen = await waitFor(
+    () => cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const screen = document.querySelector('.movie-catalog');
+        if (!(screen instanceof HTMLElement)) return null;
+        const rect = screen.getBoundingClientRect();
+        const style = getComputedStyle(screen);
+        if (style.display === 'none' || style.visibility === 'hidden' || rect.width <= 0 || rect.height <= 0) return null;
+        const title = screen.querySelector('header h1')?.textContent?.trim() || '';
+        const searchForm = screen.querySelector('[data-testid="movie-search-form"]');
+        const searchInput = searchForm?.querySelector('input[type="search"]');
+        return {
+          title,
+          hasSearchForm: Boolean(searchForm),
+          hasSearchInput: Boolean(searchInput),
+          movieCards: screen.querySelectorAll('[data-testid^="movie-card-"]').length,
+          regionText: screen.querySelector('header p')?.textContent?.trim() || '',
+          visibleText: (screen.innerText || '').slice(0, 420),
+        };
+      })()`,
+    ),
+    'visible TMDB Movies screen with its search form',
+    30000,
+    300,
+  );
+  if (!movieCatalogScreen || !movieCatalogScreen.title || !movieCatalogScreen.hasSearchForm || !movieCatalogScreen.hasSearchInput) {
+    fail(`TMDB Movies screen did not render its heading and search form: ${JSON.stringify(movieCatalogScreen)}`);
+  }
+  log(`TMDB Movies screen smoke check passed: ${JSON.stringify(movieCatalogScreen)}`);
+  await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movies-catalog-screen.png', 'TMDB Movies catalogue screen');
+
   log('all Android end-to-end checks passed');
 }
 
