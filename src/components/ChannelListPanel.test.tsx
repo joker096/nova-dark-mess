@@ -88,6 +88,24 @@ describe('ChannelListPanel', () => {
     expect(onSelectChannel).toHaveBeenCalledWith('kyiv-channel');
   });
 
+  it('exposes mobile navigation and channel creation controls', () => {
+    const onBack = vi.fn();
+    render(
+      <ChannelListPanel
+        channels={[]}
+        onSelectChannel={vi.fn()}
+        onBack={onBack}
+      />,
+    );
+
+    expect(screen.getByTestId('channels-list-panel')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('channels-list-back-button'));
+    expect(onBack).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByTestId('channel-list-create-button'));
+    expect(screen.getByTestId('channel-create-name')).toBeInTheDocument();
+  });
+
   it('renders recommended channels section with star badge', () => {
     render(
       <ChannelListPanel

@@ -1300,25 +1300,9 @@ async function main() {
     );
     if (!chatsTabActive) fail('repeated Chats tab activation did not preserve the active state');
     await clickTestId('primary-nav-channels');
-    await waitFor(
-      () => cdpEvaluate(
-        targets.webSocketDebuggerUrl,
-        `Boolean(document.querySelector('[data-testid="channel-posts-scroll"], [data-testid="channel-no-channels"]'))`,
-      ),
-      'Channels screen after mobile navigation tap',
-      20000,
-    );
-    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-channel-tab.png', 'Channels screen from mobile navigation');
-    const channelBackClicked = await cdpEvaluate(
-      targets.webSocketDebuggerUrl,
-      `(() => {
-        const button = document.querySelector('[data-testid="channel-back-button"]');
-        if (!button) return false;
-        button.click();
-        return true;
-      })()`,
-    );
-    if (!channelBackClicked) fail('Channels screen did not expose an accessible Back button');
+    await waitForVisibleTestId('channels-list-panel', 'Channels list after mobile navigation tap', 20000);
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-channel-tab.png', 'Channels list from mobile navigation');
+    await clickTestId('channels-list-back-button');
     await waitForVisibleTestId('chats-screen', 'Chats screen after returning from Channels', 20000);
 
 
@@ -2109,8 +2093,8 @@ async function main() {
       await clickTestId('profile-back-button');
       await waitForVisibleTestId('chats-screen', 'Chats screen after Profile accessibility audit', 10000);
       await clickTestId('primary-nav-channels');
-      await waitForVisibleTestId('channel-screen', 'Channels screen at Android system fontScale 130%', 20000);
-      const channelScaleAudit = await cdpEvaluate(
+      await waitForVisibleTestId('channels-list-panel', 'Channels list at Android system fontScale 130%', 20000);
+      const channelListScaleAudit = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
         `(() => {
           const visible = (element) => {
@@ -2122,45 +2106,47 @@ async function main() {
             const rect = element.getBoundingClientRect();
             return rect.width > 0 && rect.height > 0;
           };
-          // Prefer the visible mobile ChannelScreen; the hidden desktop shell
-          // can contain a second mounted copy with zero layout dimensions.
-          const root = Array.from(document.querySelectorAll('[data-testid="channel-screen"]')).find(visible) ?? null;
-          const scrubber = root?.querySelector('[data-testid="channel-date-scrubber"]');
-          const create = root?.querySelector('[data-testid="channel-create-first-button"]');
-          const measuredRoot = scrubber && visible(scrubber) ? scrubber : create?.parentElement;
-          const controls = Array.from(measuredRoot?.querySelectorAll('button') ?? []).filter(visible).map((button) => {
+          const root = Array.from(document.querySelectorAll('[data-testid="channels-list-panel"]')).find(visible) ?? null;
+          if (!(root instanceof HTMLElement)) return null;
+          const controls = Array.from(root.querySelectorAll('button')).filter(visible).map((button) => {
             const rect = button.getBoundingClientRect();
-            return { label: button.getAttribute('aria-label') || button.innerText.trim(), width: rect.width, height: rect.height };
+            return {
+              id: button.getAttribute('data-testid'),
+              label: button.getAttribute('aria-label') || button.innerText.trim(),
+              width: rect.width,
+              height: rect.height,
+            };
           });
           return {
             rootFound: Boolean(root),
-            hasDateScrubber: Boolean(scrubber && visible(scrubber)),
-            hasEmptyStateAction: Boolean(create && visible(create)),
+            hasCreateAction: Boolean(root.querySelector('[data-testid="channel-list-create-button"]')),
+            hasBackAction: Boolean(root.querySelector('[data-testid="channels-list-back-button"]')),
             viewportClientWidth: document.documentElement.clientWidth,
             viewportScrollWidth: document.documentElement.scrollWidth,
-            rootClientWidth: root?.clientWidth ?? 0,
-            rootScrollWidth: root?.scrollWidth ?? 0,
+            rootClientWidth: root.clientWidth,
+            rootScrollWidth: root.scrollWidth,
             controls,
             smallTargets: controls.filter((target) => target.width < 44 || target.height < 44),
           };
         })()`,
       );
       if (
-        !channelScaleAudit?.rootFound ||
-        (!channelScaleAudit.hasDateScrubber && !channelScaleAudit.hasEmptyStateAction) ||
-        channelScaleAudit.viewportScrollWidth > channelScaleAudit.viewportClientWidth + 1 ||
-        channelScaleAudit.rootScrollWidth > channelScaleAudit.rootClientWidth + 1 ||
-        !channelScaleAudit.controls.length ||
-        channelScaleAudit.smallTargets.length
+        !channelListScaleAudit?.rootFound ||
+        !channelListScaleAudit.hasCreateAction ||
+        !channelListScaleAudit.hasBackAction ||
+        channelListScaleAudit.viewportScrollWidth > channelListScaleAudit.viewportClientWidth + 1 ||
+        channelListScaleAudit.rootScrollWidth > channelListScaleAudit.rootClientWidth + 1 ||
+        channelListScaleAudit.controls.length < 2 ||
+        channelListScaleAudit.smallTargets.length
       ) {
-        fail(`Channels screen failed the 130% system text-scale layout/touch audit: ${JSON.stringify(channelScaleAudit)}`);
+        fail(`Channels list failed the 130% system text-scale layout/touch audit: ${JSON.stringify(channelListScaleAudit)}`);
       }
-      log(`Channels screen passes Android system fontScale 130% layout and primary touch-target audit: ${JSON.stringify(channelScaleAudit)}`);
-      await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-channel-system-font-scale.png', 'Channels empty state at Android system fontScale 130%');
+      log(`Channels list passes Android system fontScale 130% layout and primary touch-target audit: ${JSON.stringify(channelListScaleAudit)}`);
+      await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-channel-list-system-font-scale.png', 'Channels list at Android system fontScale 130%');
 
-      // Create a local-only test channel so the actual calendar/date scrubber
-      // and month picker are rendered, not just the empty-channel fallback.
-      await clickTestId('channel-create-first-button');
+      // Create a local-only test channel, then open its detail view to audit
+      // the real date scrubber and month picker at native system text scaling.
+      await clickTestId('channel-list-create-button');
       await waitForTestId('channel-create-name', 'Channel creation form at Android system fontScale 130%', 10000);
       const channelCreateFormAudit = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
@@ -2199,6 +2185,16 @@ async function main() {
       log(`Channel creation form passes Android system fontScale 130% input/touch audit: ${JSON.stringify(channelCreateFormAudit)}`);
       await setInputTestId('channel-create-name', 'Accessibility test channel');
       await clickTestId('channel-create-submit');
+      await waitFor(
+        () => cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          `Array.from(document.querySelectorAll('[data-testid="channel-list-item"]')).some((row) => row.innerText.includes('Accessibility test channel'))`,
+        ),
+        'Created channel row in the Channels list',
+        15000,
+      );
+      await clickTestId('channel-list-item');
+      await waitForVisibleTestId('channel-screen', 'Created channel detail at Android system fontScale 130%', 15000);
       await waitForVisibleTestId('channel-date-scrubber', 'Channel date scrubber at Android system fontScale 130%', 15000);
 
       const calendarScaleAudit = await cdpEvaluate(
@@ -2303,6 +2299,8 @@ async function main() {
 
 
       await clickTestId('channel-back-button');
+      await waitForVisibleTestId('channels-list-panel', 'Channels list after channel detail accessibility audit', 10000);
+      await clickTestId('channels-list-back-button');
       await waitForVisibleTestId('chats-screen', 'Chats screen after Channels accessibility audit', 10000);
       await clickTestId('chats-new-chat-button');
       await waitForVisibleTestId('new-conversation-dialog', 'New Conversation dialog at Android system fontScale 130%', 10000);

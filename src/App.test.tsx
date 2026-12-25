@@ -51,12 +51,20 @@ vi.mock('./hooks/useSecurity', () => ({
 const openFolderModalMock = vi.fn();
 
 function MockChatsScreen(
-  _props: unknown,
+  props: { onOpenChannel?: (channelId?: string) => void },
   ref: React.Ref<{ openFolderModal: () => void }>,
 ) {
   const handle = useRef({ openFolderModal: openFolderModalMock }).current;
   useImperativeHandle(ref, () => handle, [handle]);
-  return <div data-testid="chats-screen" />;
+  return (
+    <div data-testid="chats-screen">
+      <button
+        type="button"
+        data-testid="mock-open-channel-list"
+        onClick={() => props.onOpenChannel?.()}
+      />
+    </div>
+  );
 }
 vi.mock('./components/ChatsScreen', () => ({ ChatsScreen: forwardRef(MockChatsScreen) }));
 vi.mock('./components/ChatScreen', () => ({
@@ -301,6 +309,35 @@ describe('App - desktop navigation rail', () => {
 
     expect(screen.getAllByTestId('chats-screen').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Real Kyiv Life').length).toBeGreaterThan(0);
+  });
+
+  it('opens the selected channel detail from the mobile Channels list', async () => {
+    const originalMatchMedia = Object.getOwnPropertyDescriptor(window, 'matchMedia');
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: vi.fn(() => ({
+        matches: false,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    });
+
+    try {
+      render(<App />);
+      fireEvent.click((await screen.findAllByTestId('mock-open-channel-list'))[0]);
+
+      const channelList = await screen.findByTestId('channels-list-panel');
+      expect(channelList).toBeInTheDocument();
+      fireEvent.click(screen.getAllByTestId('channel-list-item')[0]);
+
+      expect(await screen.findAllByTestId('channel-screen')).not.toHaveLength(0);
+    } finally {
+      if (originalMatchMedia) {
+        Object.defineProperty(window, 'matchMedia', originalMatchMedia);
+      } else {
+        Reflect.deleteProperty(window, 'matchMedia');
+      }
+    }
   });
 
   it('desktop Folders button still opens the folder modal from the Channels screen', async () => {
