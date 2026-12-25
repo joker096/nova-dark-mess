@@ -1090,7 +1090,7 @@ export default function App() {
             key="channel-list"
             channels={channels}
             activeChannelId={activeChannelId}
-            onSelectChannel={openChannel}
+            onSelectChannel={(channelId) => navigate('channel-kyiv', { channelId })}
             onCreateChannel={handleCreateChannel}
             onTogglePopular={handleToggleChannelPopular}
             onDeleteChannels={handleDeleteChannels}

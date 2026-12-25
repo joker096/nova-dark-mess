@@ -99,8 +99,8 @@ describe('OnboardingWizard', () => {
     const previousCanvas = html.style.getPropertyValue('--nova-canvas');
     const previousText = html.style.getPropertyValue('--nova-text-primary');
 
-    html.style.setProperty('--nova-canvas', '#0c0a09');
-    html.style.setProperty('--nova-text-primary', '#f5f5f4');
+    html.style.setProperty('--nova-canvas', '#090708');
+    html.style.setProperty('--nova-text-primary', '#F5EFEA');
     html.setAttribute('data-theme', 'dark');
     const { unmount } = render(<OnboardingWizardV2 onDone={() => {}} />);
     const wizard = screen.getByTestId('onboarding-wizard');
@@ -108,17 +108,17 @@ describe('OnboardingWizard', () => {
 
     try {
       expect(wizard.style.getPropertyPriority('background-color')).toBe('important');
-      expect(wizard.style.getPropertyValue('background-color')).toBe('rgb(12, 10, 9)');
+      expect(wizard.style.getPropertyValue('background-color')).toBe('rgb(9, 7, 8)');
       expect(wizard.style.getPropertyPriority('transition')).toBe('important');
 
-      html.style.setProperty('--nova-canvas', '#fafaf9');
-      html.style.setProperty('--nova-text-primary', '#1c1917');
+      html.style.setProperty('--nova-canvas', '#F3EEE8');
+      html.style.setProperty('--nova-text-primary', '#171314');
       html.setAttribute('data-theme', 'light');
 
       await waitFor(() => {
-        expect(wizard.style.getPropertyValue('background-color')).toBe('rgb(250, 250, 249)');
-        expect(wizard.style.getPropertyValue('color')).toBe('rgb(28, 25, 23)');
-        expect(heading?.style.getPropertyValue('color')).toBe('rgb(28, 25, 23)');
+        expect(wizard.style.getPropertyValue('background-color')).toBe('rgb(243, 238, 232)');
+        expect(wizard.style.getPropertyValue('color')).toBe('rgb(23, 19, 20)');
+        expect(heading?.style.getPropertyValue('color')).toBe('rgb(23, 19, 20)');
       });
     } finally {
       unmount();

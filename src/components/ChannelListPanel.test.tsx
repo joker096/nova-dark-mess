@@ -88,6 +88,24 @@ describe('ChannelListPanel', () => {
     expect(onSelectChannel).toHaveBeenCalledWith('kyiv-channel');
   });
 
+  it('exposes mobile navigation and channel creation controls', () => {
+    const onBack = vi.fn();
+    render(
+      <ChannelListPanel
+        channels={[]}
+        onSelectChannel={vi.fn()}
+        onBack={onBack}
+      />,
+    );
+
+    expect(screen.getByTestId('channels-list-panel')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('channels-list-back-button'));
+    expect(onBack).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByTestId('channel-list-create-button'));
+    expect(screen.getByTestId('channel-create-name')).toBeInTheDocument();
+  });
+
   it('renders recommended channels section with star badge', () => {
     render(
       <ChannelListPanel
@@ -140,6 +158,18 @@ describe('ChannelListPanel', () => {
     expect(screen.getByText('Tech News')).toBeInTheDocument();
     expect(screen.queryByText('Real Kyiv Life')).not.toBeInTheDocument();
     expect(screen.queryByText('My Channel')).not.toBeInTheDocument();
+  });
+
+  it('keeps the search icon and input as separate flex items', () => {
+    render(
+      <ChannelListPanel
+        channels={[]}
+        onSelectChannel={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByTestId('channel-list-search-icon')).toBeInTheDocument();
+    expect(screen.getByTestId('channel-list-search-input')).toHaveClass('min-w-0', 'flex-1');
   });
 
   it('shows no results message when search matches nothing', () => {
