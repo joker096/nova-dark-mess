@@ -2781,7 +2781,40 @@ async function main() {
       log(`320dp empty composer placeholder fully fits without reducing font size: ${JSON.stringify(narrowComposer)}`);
 
       await cdpCommand(targets.webSocketDebuggerUrl, 'Emulation.setTouchEmulationEnabled', { enabled: true });
-    await clickTestId('chat-search-open');
+      const compactSearchTrigger = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const button = Array.from(document.querySelectorAll('[data-testid="chat-search-open"]')).find((element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          });
+          if (!(button instanceof HTMLElement)) return null;
+          const rect = button.getBoundingClientRect();
+          return {
+            width: rect.width,
+            height: rect.height,
+            left: rect.left,
+            right: rect.right,
+            viewportWidth: document.documentElement.clientWidth,
+          };
+        })()`,
+      );
+      if (
+        !compactSearchTrigger ||
+        compactSearchTrigger.width < 44 ||
+        compactSearchTrigger.height < 44 ||
+        compactSearchTrigger.left < -1 ||
+        compactSearchTrigger.right > compactSearchTrigger.viewportWidth + 1
+      ) {
+        fail(`In-chat search trigger is unavailable or below the 44dp touch target at 320dp: ${JSON.stringify(compactSearchTrigger)}`);
+      }
+      log(`In-chat search trigger remains visible and tappable at 320dp: ${JSON.stringify(compactSearchTrigger)}`);
+      await clickTestId('chat-search-open');
     await waitForTestId('chat-search-input', 'in-chat search input at 320px');
     await setInputTestId('chat-search-input', 'needle');
     narrowSearchLayout = await cdpEvaluate(
