@@ -140,12 +140,12 @@ describe('MoviesCatalogScreen', () => {
 
     expect(await screen.findByTestId('movie-card-603')).toBeInTheDocument();
     await waitFor(() => {
-      expect(screen.getByTestId('movie-region-select')).toHaveValue('GE');
+      expect(screen.getByTestId('movie-region-select')).toHaveValue('US');
       expect(screen.getByTestId('movie-region-source')).toHaveTextContent(
         'IP detection unavailable · using default catalogue country',
       );
     });
-    expect(api.popular).toHaveBeenCalledWith({ page: 1, language: 'en-US', region: 'GE' });
+    expect(api.popular).toHaveBeenCalledWith({ page: 1, language: 'en-US', region: 'US' });
 
     fireEvent.change(screen.getByTestId('movie-region-select'), { target: { value: 'UA' } });
     await waitFor(() => {

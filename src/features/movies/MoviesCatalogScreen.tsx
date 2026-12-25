@@ -45,10 +45,10 @@ interface CatalogRequest {
 const IMAGE_BASE = 'https://image.tmdb.org/t/p/';
 const LAMPA_URL = 'https://lampa.mx/';
 const DEFAULT_CATALOG_REGION = (() => {
-  const configured = String((import.meta.env.VITE_MOVIE_CATALOG_REGION as string | undefined) || 'GE')
+  const configured = String((import.meta.env.VITE_MOVIE_CATALOG_REGION as string | undefined) || 'US')
     .trim()
     .toUpperCase();
-  return isMovieRegionCode(configured) ? configured : 'GE';
+  return isMovieRegionCode(configured) ? configured : 'US';
 })();
 
 function readManualRegion(key: string): string | null {
