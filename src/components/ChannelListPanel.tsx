@@ -244,14 +244,19 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
         <>
       {/* Channel Search */}
       <div className="px-4 pb-2">
-        <div className="nova-search-pill relative">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--nova-text-muted)]" />
+        <div className="nova-search-pill">
+          <Search
+            data-testid="channel-list-search-icon"
+            aria-hidden="true"
+            className="h-4 w-4 shrink-0 text-[var(--nova-text-muted)]"
+          />
           <input
+            data-testid="channel-list-search-input"
             type="text"
             placeholder={t('channel.searchChannels', 'Search channels...')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-transparent pl-9 pr-3 text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] outline-none"
+            className="min-w-0 flex-1 bg-transparent pr-3 text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] outline-none"
           />
         </div>
       </div>

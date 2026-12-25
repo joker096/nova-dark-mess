@@ -561,6 +561,11 @@ async function main() {
     120000,
   );
 
+  // The CI AVD is software-keyboard-only. Explicitly allow the soft IME to
+  // display even if the system retains a hard-keyboard preference.
+  adb(['shell', 'settings', 'put', 'secure', 'show_ime_with_hard_keyboard', '1']);
+  log('Android software keyboard display preference enabled for native composer coverage');
+
   if (SKIP_INSTALL) {
     log('skipping install (SKIP_INSTALL=1)');
   } else {
@@ -1301,6 +1306,38 @@ async function main() {
     if (!chatsTabActive) fail('repeated Chats tab activation did not preserve the active state');
     await clickTestId('primary-nav-channels');
     await waitForVisibleTestId('channels-list-panel', 'Channels list after mobile navigation tap', 20000);
+    const channelSearchLayout = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const root = Array.from(document.querySelectorAll('[data-testid="channels-list-panel"]')).find((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        });
+        const icon = root?.querySelector('[data-testid="channel-list-search-icon"]');
+        const input = root?.querySelector('[data-testid="channel-list-search-input"]');
+        if (!(icon instanceof SVGElement) || !(input instanceof HTMLInputElement)) return null;
+        const iconRect = icon.getBoundingClientRect();
+        const inputRect = input.getBoundingClientRect();
+        return {
+          iconWidth: iconRect.width,
+          inputWidth: inputRect.width,
+          gap: inputRect.left - iconRect.right,
+          placeholder: input.placeholder,
+          containerWidth: input.parentElement?.clientWidth ?? 0,
+          containerScrollWidth: input.parentElement?.scrollWidth ?? 0,
+        };
+      })()`,
+    );
+    if (
+      !channelSearchLayout ||
+      channelSearchLayout.iconWidth < 12 ||
+      channelSearchLayout.inputWidth < 120 ||
+      channelSearchLayout.gap < 6 ||
+      channelSearchLayout.containerScrollWidth > channelSearchLayout.containerWidth + 1
+    ) {
+      fail(`Channels search icon overlaps its placeholder or the input is clipped: ${JSON.stringify(channelSearchLayout)}`);
+    }
+    log(`Channels search icon and placeholder have independent, non-overlapping layout: ${JSON.stringify(channelSearchLayout)}`);
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-channel-tab.png', 'Channels list from mobile navigation');
     await clickTestId('channels-list-back-button');
     await waitForVisibleTestId('chats-screen', 'Chats screen after returning from Channels', 20000);

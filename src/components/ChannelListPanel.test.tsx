@@ -160,6 +160,18 @@ describe('ChannelListPanel', () => {
     expect(screen.queryByText('My Channel')).not.toBeInTheDocument();
   });
 
+  it('keeps the search icon and input as separate flex items', () => {
+    render(
+      <ChannelListPanel
+        channels={[]}
+        onSelectChannel={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByTestId('channel-list-search-icon')).toBeInTheDocument();
+    expect(screen.getByTestId('channel-list-search-input')).toHaveClass('min-w-0', 'flex-1');
+  });
+
   it('shows no results message when search matches nothing', () => {
     render(
       <ChannelListPanel
