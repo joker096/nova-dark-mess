@@ -350,6 +350,8 @@ describe('Velvet Monolith geometry and density', () => {
     expect(css).toContain('color: var(--nova-accent-bright);');
   });
   it('keeps white primary-action labels above WCAG AA in normal and hovered states for every preset', () => {
+    expect(css).toContain('--nova-action-color-hover: color-mix(in srgb, var(--nova-accent) 92%, black);');
+    expect(css).not.toContain('--nova-action-color-hover: var(--nova-accent-bright);');
     expect(indexCss).toContain(
       '--nova-action-color-hover: color-mix(in srgb, var(--nova-accent) 92%, black);',
     );
