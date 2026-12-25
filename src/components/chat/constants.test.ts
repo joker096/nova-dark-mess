@@ -17,7 +17,8 @@ describe('chat presentation constants', () => {
 
   it('provides stable quick reaction and search presets', () => {
     expect(EMOJI_OPTIONS).toContain('❤️');
-    expect(EMOJI_OPTIONS).toHaveLength(8);
+    expect(EMOJI_OPTIONS).toHaveLength(16);
+    expect(EMOJI_OPTIONS).toContain('🤝');
     expect(QUICK_SEARCH_CHIPS).toContain('photos');
     expect(QUICK_SEARCH_CHIPS).toHaveLength(8);
   });

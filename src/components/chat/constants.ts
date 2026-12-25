@@ -1,5 +1,8 @@
 /** Shared presentation constants and media predicates for the chat feature. */
-export const EMOJI_OPTIONS = ['❤️', '👍', '🔥', '😂', '😱', '👏', '🥰', '🎉'] as const;
+export const EMOJI_OPTIONS = [
+  '❤️', '👍', '🔥', '😂', '😱', '👏', '🥰', '🎉',
+  '🤔', '😍', '🙌', '😭', '👀', '💯', '🙏', '🤝',
+] as const;
 
 export const QUICK_SEARCH_CHIPS = [
   "Harry's",

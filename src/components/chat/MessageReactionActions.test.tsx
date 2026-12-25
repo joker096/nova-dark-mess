@@ -7,7 +7,13 @@ import { describe, expect, it, vi } from 'vitest';
 import type { ChatMessage } from '../../types/messenger';
 import { MessageReactionActions } from './MessageReactionActions';
 
-const labels: Record<string, string> = { 'chat.translate': 'Translate', 'common.reply': 'Reply', 'common.copy': 'Copy' };
+const labels: Record<string, string> = {
+  'chat.translate': 'Translate',
+  'common.reply': 'Reply',
+  'common.copy': 'Copy',
+  'chat.moreReactions': 'More reactions',
+  'chat.fewerReactions': 'Fewer reactions',
+};
 const translate = (key: string) => labels[key] ?? key;
 const message = (overrides: Partial<ChatMessage> = {}) =>
   ({ id: 'message-1', text: 'Hello', time: '12:00', isPinned: false, ...overrides }) as ChatMessage;
@@ -54,6 +60,35 @@ describe('MessageReactionActions', () => {
     expect(props.onTranslate).toHaveBeenCalledWith(props.message);
     expect(props.onForward).toHaveBeenCalledWith('message-1');
     expect(props.onReply).toHaveBeenCalledWith(props.message);
+  });
+
+  it('expands quick reactions into an accessible staggered grid and can collapse it', () => {
+    const emojis = ['❤️', '👍', '🔥', '😂', '😱', '👏', '🥰', '🎉', '🤔', '😍', '🙌', '😭', '👀', '💯', '🙏', '🤝'];
+    renderActions({ emojis });
+
+    const trigger = screen.getByTestId('message-reaction-expand');
+    const grid = screen.getByTestId('message-reaction-grid');
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(grid).toHaveAttribute('hidden');
+    expect(screen.getAllByTestId('message-reaction-quick-option')).toHaveLength(5);
+
+    fireEvent.click(trigger);
+
+    expect(grid).not.toHaveAttribute('hidden');
+    expect(screen.getAllByTestId('message-reaction-grid-option')).toHaveLength(16);
+    expect(screen.getByTestId('message-reaction-actions')).toHaveAttribute('data-expanded', 'true');
+    expect(screen.getByTestId('message-reaction-collapse')).toHaveAttribute('aria-label', 'Fewer reactions');
+  });
+
+  it('selects an expanded reaction using the existing message callback', () => {
+    const { props } = renderActions({
+      emojis: ['❤️', '👍', '🔥', '😂', '😱', '👏', '🥰', '🎉', '🤔', '😍', '🙌', '😭', '👀', '💯', '🙏', '🤝'],
+    });
+
+    fireEvent.click(screen.getByTestId('message-reaction-expand'));
+    fireEvent.click(screen.getByTitle('React with 🤝'));
+
+    expect(props.onSelectReaction).toHaveBeenCalledWith('message-1', '🤝');
   });
 
   it('dismisses on backdrop click and disables translation for empty messages', () => {
