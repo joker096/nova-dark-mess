@@ -258,7 +258,7 @@ html[data-theme="light"] {
   --nova-field-focus-ring: var(--nova-focus-ring);
   --nova-text-subtle: var(--nova-text-secondary);
   --nova-warning-text: var(--nova-relay-accent);
-  --nova-action-color-hover: var(--nova-accent-bright);
+  --nova-action-color-hover: color-mix(in srgb, var(--nova-accent) 92%, black);
 
   /* Chat shell and message compatibility aliases. */
   --nova-chat-shell-bg: var(--nova-surface);
