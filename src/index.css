@@ -3480,7 +3480,7 @@ html[data-theme='light'] {
   --nova-accent-gradient-from: var(--nova-accent-bright);
   --nova-accent-gradient-to: var(--nova-accent-deep);
   --nova-action-color: var(--nova-accent);
-  --nova-action-color-hover: var(--nova-accent-bright);
+  --nova-action-color-hover: color-mix(in srgb, var(--nova-accent) 92%, black);
   --nova-on-action: var(--nova-text-on-accent);
   --nova-on-accent: var(--nova-text-on-accent);
   --nova-canvas: var(--nova-bg);
@@ -3573,7 +3573,7 @@ html[data-theme='light'] .nova-message-bubble-out {
   color: var(--nova-text-on-accent) !important;
 }
 .nova-action-cta:hover:not(:disabled) {
-  background: var(--nova-accent-bright) !important;
+  background: var(--nova-action-color-hover) !important;
 }
 .nova-primary-nav button[aria-current="page"],
 .nova-primary-nav button[aria-current="page"] svg,
