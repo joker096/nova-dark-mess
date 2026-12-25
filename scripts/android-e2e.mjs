@@ -1383,6 +1383,28 @@ async function main() {
       10000,
     );
 
+    // A folder-name input can leave Android's native IME active after the
+    // modal has unmounted. Dismiss the platform keyboard, then wait for the
+    // real WebView viewport to return to its full-height layout before using
+    // the bottom navigation; otherwise Profile may be tapped against a
+    // transient IME-resized viewport.
+    adb(['shell', 'input', 'keyevent', '111']);
+    const restoredNavigationViewport = await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `({
+          width: document.documentElement.clientWidth,
+          height: document.documentElement.clientHeight,
+          innerHeight: window.innerHeight,
+          activeElement: document.activeElement?.tagName ?? '',
+        })`,
+      ).then((viewport) => viewport && viewport.width >= 400 && viewport.innerHeight >= 700 ? viewport : null),
+      'full-height WebView viewport after closing the Folders dialog and native IME',
+      10000,
+      250,
+    );
+    log(`Android viewport restored before Profile navigation: ${JSON.stringify(restoredNavigationViewport)}`);
+
     // Capture WebView-side failures around the lazy SettingsModal mount. A React render
     // exception can blank the root without producing a native Android crash.
     await cdpEvaluate(
