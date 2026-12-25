@@ -420,6 +420,25 @@ describe('ProfileScreen - contact options', () => {
     expect(localStorage.getItem(CONTACT_OVERRIDES_KEY)).toBeNull();
   });
 
+  it('clears copy feedback timers when the profile unmounts', async () => {
+    const profile = renderProfile('katie');
+    fireEvent.click(screen.getByRole('button', { name: 'common.more' }));
+    vi.useFakeTimers();
+
+    try {
+      await act(async () => {
+        fireEvent.click(screen.getByText('profile.copyId'));
+        await Promise.resolve();
+      });
+
+      expect(vi.getTimerCount()).toBe(2);
+      profile.unmount();
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('copies the contact ID and shows feedback', async () => {
     renderProfile('katie');
     fireEvent.click(screen.getByRole('button', { name: 'common.more' }));
