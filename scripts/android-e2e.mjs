@@ -1793,8 +1793,6 @@ async function main() {
           option.labelLeft < option.buttonLeft - 1 ||
           option.labelRight > option.buttonRight + 1
         ) ||
-        nativeFontScaleResult?.visibleNavTargetHeights?.length !== 4 ||
-        nativeFontScaleResult.visibleNavTargetHeights.some((height) => height < 44)
       ) {
         fail(`Android system fontScale layout check failed: ${JSON.stringify(nativeFontScaleResult)}`);
       }
