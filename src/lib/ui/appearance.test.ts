@@ -31,7 +31,7 @@ describe('default app theme', () => {
     expect(ACCENT_COLORS.emerald).toBe('#1E825E');
   });
 
-  it('migrates retired blue, teal, pink and bordeaux defaults to the amber identity', () => {
+  it('migrates retired blue, teal, pink and bordeaux defaults to the Crimson identity', () => {
     document.documentElement.setAttribute('data-theme', 'dark');
     for (const retired of ['#76263f', '#326c70', '#c13d62', '#c81e45']) {
       applyAccentColor(retired);
