@@ -1084,7 +1084,9 @@
     "thread": "Thread",
     "threadMessages": "Thread messages",
     "typing": "is typing...",
-    "you": "You"
+    "you": "You",
+    "moreReactions": "รีแอ็กชันเพิ่มเติม",
+    "fewerReactions": "ย่อรีแอ็กชัน"
   },
   "analytics": {
     "title": "แดชบอร์ดวิเคราะห์ข้อมูล",

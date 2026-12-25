@@ -1084,7 +1084,9 @@
     "thread": "Thread",
     "threadMessages": "Thread messages",
     "typing": "is typing...",
-    "you": "You"
+    "you": "You",
+    "moreReactions": "Thêm biểu cảm",
+    "fewerReactions": "Thu gọn biểu cảm"
   },
   "analytics": {
     "title": "Bảng điều khiển phân tích",

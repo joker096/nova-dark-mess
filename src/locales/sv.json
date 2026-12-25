@@ -1004,7 +1004,9 @@
     "thread": "Thread",
     "threadMessages": "Thread messages",
     "typing": "is typing...",
-    "you": "You"
+    "you": "You",
+    "moreReactions": "Fler reaktioner",
+    "fewerReactions": "Färre reaktioner"
   },
   "analytics": {
     "title": "Analysinstrumentpanel",

@@ -1004,7 +1004,9 @@
     "thread": "Thread",
     "threadMessages": "Thread messages",
     "typing": "is typing...",
-    "you": "You"
+    "you": "You",
+    "moreReactions": "更多表情回应",
+    "fewerReactions": "收起表情回应"
   },
   "analytics": {
     "title": "分析仪表板",

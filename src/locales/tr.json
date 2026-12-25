@@ -1084,7 +1084,9 @@
     "thread": "Thread",
     "threadMessages": "Thread messages",
     "typing": "is typing...",
-    "you": "You"
+    "you": "You",
+    "moreReactions": "Daha fazla tepki",
+    "fewerReactions": "Daha az tepki"
   },
   "analytics": {
     "title": "Analitik Paneli",

@@ -1317,7 +1317,9 @@
     "thread": "Thread",
     "threadMessages": "Thread messages",
     "typing": "is typing...",
-    "you": "You"
+    "you": "You",
+    "moreReactions": "Більше реакцій",
+    "fewerReactions": "Згорнути реакції"
   },
   "chats": {
     "joinRequestNotice": "{{who}} просить долучитися",
