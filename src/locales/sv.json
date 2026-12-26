@@ -1049,7 +1049,8 @@
     "botReportReasonAbuse": "Missbruk",
     "botReportReasonMalware": "Skadlig kod",
     "botReportReasonCopyright": "Upphovsrätt",
-    "botReportReasonOther": "Annat"
+    "botReportReasonOther": "Annat",
+    "reportSaveFailed": "Det gick inte att spara anmälan på den här enheten. Inget skickades."
   },
   "analytics": {
     "title": "Analysinstrumentpanel",
