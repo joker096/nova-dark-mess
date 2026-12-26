@@ -152,7 +152,8 @@ describe('MoviesScreen', () => {
 
     expect(await screen.findByTestId('movies-catalog-fallback')).toBeTruthy();
     expect(screen.getByTestId('movies-catalog-retry')).toHaveTextContent('Повторить');
-    expect(screen.getByTestId('movie-hero-poster')).toBeTruthy();
+    expect(screen.getByTestId('movies-catalog-empty')).toBeTruthy();
+    expect(screen.queryByTestId('movie-hero-poster')).toBeNull();
 
     fireEvent.click(screen.getByTestId('movies-catalog-retry'));
     await waitFor(() => expect(api.popular).toHaveBeenCalledTimes(2));
