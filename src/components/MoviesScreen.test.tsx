@@ -1,6 +1,7 @@
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type { MovieCatalogApi, TmdbMovie } from '../lib/bots/movieCatalogApi';
 
 vi.mock('../context/LanguageContext', () => ({
   useLanguage: () => ({
@@ -9,15 +10,20 @@ vi.mock('../context/LanguageContext', () => ({
   }),
 }));
 
+vi.mock('../hooks/useAccount', () => ({
+  useAccount: () => ({ activeAccount: { id: 'movie-test-user' } }),
+}));
+
 import { MoviesScreen } from './MoviesScreen';
 
 describe('MoviesScreen', () => {
   beforeEach(() => {
     localStorage.clear();
+    localStorage.removeItem('nova_movie_region_v1:movie-test-user');
   });
 
   it('renders the poster-led cinema layout and accessible genre navigation', () => {
-    render(<MoviesScreen />);
+    render(<MoviesScreen api={null} />);
     expect(screen.getByTestId('movie-hero-poster')).toBeTruthy();
     expect(screen.getByTestId('movies-catalog-section')).toBeTruthy();
     expect(screen.getByTestId('movies-genre-all')).toHaveAttribute('aria-pressed', 'true');
@@ -26,13 +32,13 @@ describe('MoviesScreen', () => {
 
   it('shows the compact Continue watching shelf when progress exists', () => {
     localStorage.setItem('nova.movies.progress.v1', JSON.stringify({ aurora: 18 }));
-    render(<MoviesScreen />);
+    render(<MoviesScreen api={null} />);
     expect(screen.getByTestId('movies-continue-section')).toBeTruthy();
     expect(screen.getByTestId('movies-continue-section').textContent).toContain('Дрейф Авроры');
   });
 
   it('renders the catalog hero and filters movies by search', () => {
-    render(<MoviesScreen />);
+    render(<MoviesScreen api={null} />);
     expect(screen.getByTestId('movies-screen')).toBeTruthy();
     expect(screen.getByTestId('movie-hero-poster')).toBeTruthy();
     expect(screen.getByTestId('movie-card-glass-city')).toBeTruthy();
@@ -43,7 +49,7 @@ describe('MoviesScreen', () => {
   });
 
   it('filters by genre and supports favorites filter', () => {
-    render(<MoviesScreen />);
+    render(<MoviesScreen api={null} />);
     fireEvent.click(screen.getByTestId('movies-genre-Thriller'));
     expect(screen.getByTestId('movie-card-velvet-noise')).toBeTruthy();
     expect(screen.queryByTestId('movie-card-solstice')).toBeNull();
@@ -53,7 +59,7 @@ describe('MoviesScreen', () => {
   });
 
   it('opens a movie card and adds it to continue watching', () => {
-    render(<MoviesScreen />);
+    render(<MoviesScreen api={null} />);
     fireEvent.click(screen.getByTestId('movie-open-aurora'));
     expect(screen.getByTestId('movie-detail')).toBeTruthy();
 
@@ -64,9 +70,75 @@ describe('MoviesScreen', () => {
 
   it('sends a movie card to chat callback', async () => {
     const onSendToChat = vi.fn();
-    render(<MoviesScreen onSendToChat={onSendToChat} />);
+    render(<MoviesScreen api={null} onSendToChat={onSendToChat} />);
     fireEvent.click(screen.getByTestId('movie-send-aurora'));
     expect(onSendToChat).toHaveBeenCalledTimes(1);
     expect(onSendToChat.mock.calls[0][0]).toContain('Дрейф Авроры');
+  });
+
+  it('loads live TMDB movies and provider details for the selected country', async () => {
+    const matrix: TmdbMovie = {
+      id: 603,
+      title: 'Матрица',
+      original_title: 'The Matrix',
+      overview: 'Программист узнаёт правду о реальности.',
+      release_date: '1999-03-31',
+      vote_average: 8.2,
+      poster_path: '/matrix.jpg',
+      genre_ids: [28],
+    };
+    const second: TmdbMovie = {
+      id: 604,
+      title: 'Матрица: Перезагрузка',
+      release_date: '2003-05-15',
+      vote_average: 7.2,
+      poster_path: '/matrix-2.jpg',
+      genre_ids: [28],
+    };
+    const page = { page: 1, results: [matrix, second], total_pages: 1, total_results: 2 };
+    const api = {
+      detectRegion: vi.fn(async () => ({ countryCode: 'GE', source: 'ip' as const })),
+      genres: vi.fn(async () => ({ genres: [{ id: 28, name: 'Боевик' }] })),
+      popular: vi.fn(async () => page),
+      search: vi.fn(async () => page),
+      discover: vi.fn(async () => page),
+      details: vi.fn(async () => ({
+        ...matrix,
+        runtime: 136,
+        genres: [{ id: 28, name: 'Боевик' }],
+        credits: {
+          cast: [{ id: 1, name: 'Киану Ривз', character: 'Нео' }],
+          crew: [{ id: 2, name: 'Лана Вачовски', job: 'Director' }],
+        },
+        videos: { results: [{ id: 'trailer-1', key: 'abc123', site: 'YouTube', type: 'Trailer', official: true }] },
+      })),
+      providers: vi.fn(async () => ({
+        link: 'https://www.themoviedb.org/movie/603/watch',
+        flatrate: [{ provider_id: 8, provider_name: 'Netflix', logo_path: '/netflix.png' }],
+      })),
+      status: vi.fn(async () => ({ ok: true, provider: 'tmdb' as const, configured: true, reachable: true })),
+    };
+    render(<MoviesScreen api={api as unknown as MovieCatalogApi} />);
+
+    expect(await screen.findByTestId('movie-card-tmdb-604')).toBeTruthy();
+    expect(screen.getByTestId('movies-catalog-source').textContent).toContain('TMDB');
+    expect(api.popular).toHaveBeenCalledWith({ page: 1, language: 'ru-RU', region: 'GE' });
+    expect(screen.getByTestId('movie-hero-tmdb-603')).toBeTruthy();
+
+    fireEvent.click(screen.getByTestId('movie-open-tmdb-603'));
+    expect(await screen.findByTestId('movie-watch-providers')).toBeTruthy();
+    expect(screen.getByText('Лана Вачовски')).toBeTruthy();
+    expect(screen.getByText('Киану Ривз')).toBeTruthy();
+    expect(screen.getByTestId('movie-lampa-link').getAttribute('href')).toBe('https://lampa.mx/');
+    expect(screen.getByTestId('movie-trailer-link').getAttribute('href')).toBe('https://www.youtube.com/watch?v=abc123');
+    expect(api.details).toHaveBeenCalledWith(603, 'ru-RU');
+    expect(api.providers).toHaveBeenCalledWith(603, 'GE');
+  });
+
+  it('persists a manual catalogue country separately for the active account', () => {
+    render(<MoviesScreen api={null} />);
+    fireEvent.change(screen.getByTestId('movies-region-select'), { target: { value: 'US' } });
+    expect(localStorage.getItem('nova_movie_region_v1:movie-test-user')).toBe('US');
+    expect((screen.getByTestId('movies-region-select') as HTMLSelectElement).value).toBe('US');
   });
 });
