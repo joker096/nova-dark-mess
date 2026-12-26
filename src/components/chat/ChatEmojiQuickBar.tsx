@@ -39,44 +39,48 @@ export const ChatEmojiQuickBar: React.FC<ChatEmojiQuickBarProps> = ({
           className="flex items-center gap-1.5 p-2 bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-border-subtle)] rounded-2xl shadow-2xl overflow-x-auto no-scrollbar"
           data-testid="emoji-bar"
         >
-      <span className="text-[11px] text-[var(--nova-text-muted)] font-semibold px-1 shrink-0">{t('stickers.tapToInsert')}</span>
-      {QUICK_EMOJIS.map((emoji, index) => {
-        const label = t('stickers.tapToInsert') + ' ' + emoji;
-        return (
-          <motion.button
-            key={emoji}
-            data-testid="emoji-quick-bar-entry"
-            data-index={index}
-            initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.82, y: 4 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={prefersReducedMotion
-              ? { duration: 0 }
-              : {
-                  type: 'spring',
-                  stiffness: 540,
-                  damping: 30,
-                  mass: 0.38,
-                  delay: index * 0.014,
-                }}
+          <span className="text-[11px] text-[var(--nova-text-muted)] font-semibold px-1 shrink-0">
+            {t('stickers.tapToInsert')}
+          </span>
+          {QUICK_EMOJIS.map((emoji, index) => {
+            const label = t('stickers.tapToInsert') + ' ' + emoji;
+            return (
+              <motion.button
+                key={emoji}
+                type="button"
+                data-testid="emoji-quick-bar-entry"
+                data-index={index}
+                initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.82, y: 4 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                transition={
+                  prefersReducedMotion
+                    ? { duration: 0 }
+                    : {
+                        type: 'spring',
+                        stiffness: 540,
+                        damping: 30,
+                        mass: 0.38,
+                        delay: index * 0.014,
+                      }
+                }
+                onClick={() => onSelect(emoji)}
+                className="text-lg p-1 rounded-xl hover:bg-[var(--nova-overlay-medium)] hover:scale-125 transition active:scale-90 motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100 cursor-pointer shrink-0"
+                title={label}
+                aria-label={label}
+              >
+                {emoji}
+              </motion.button>
+            );
+          })}
+          <button
             type="button"
-            onClick={() => onSelect(emoji)}
-            className="text-lg p-1 rounded-xl hover:bg-[var(--nova-overlay-medium)] hover:scale-125 transition active:scale-90 motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100 cursor-pointer shrink-0"
-            title={label}
-            aria-label={label}
+            onClick={onClose}
+            className="p-1 rounded-full text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition motion-reduce:transition-none ml-auto shrink-0"
+            aria-label={t('common.close')}
+            title={t('common.close')}
           >
-            {emoji}
-          </motion.button>
-        );
-      })}
-      <button
-        type="button"
-        onClick={onClose}
-        className="p-1 rounded-full text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition motion-reduce:transition-none ml-auto shrink-0"
-        aria-label={t('common.close')}
-        title={t('common.close')}
-      >
-        <X className="w-3.5 h-3.5" />
-      </button>
+            <X className="w-3.5 h-3.5" />
+          </button>
         </motion.div>
       )}
     </AnimatePresence>
