@@ -462,7 +462,7 @@ describe('ChatScreen - send button interactions', () => {
     });
 
     const input = screen.getByPlaceholderText('chat.typeMessage') as HTMLTextAreaElement;
-    await waitFor(() => expect(input.value).toBe('My existing draft\\n\\n🎬 The Matrix (1999)'));
+    await waitFor(() => expect(input.value).toBe('My existing draft\n\n🎬 The Matrix (1999)'));
     expect(consumed).toHaveBeenCalledTimes(1);
     expect(consumed).toHaveBeenCalledWith(23);
     expect(screen.queryByText('🎬 The Matrix (1999)')).toBeNull();
