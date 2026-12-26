@@ -29,7 +29,7 @@ describe('VirtualizedList offset lookup', () => {
       text: `Message ${index + 1}`,
     }));
     const renderList = (listItems: typeof items) => render(
-      React.createElement(VirtualizedList, {
+      React.createElement(VirtualizedList<{ id: string; text: string }>, {
         items: listItems,
         itemHeight: 40,
         height: 120,
