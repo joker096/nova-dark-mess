@@ -1071,7 +1071,7 @@
     "blockBotConfirm": "Diesen Bot blockieren? Sie erhalten keine Nachrichten mehr von ihm.",
     "botBlocked": "Bot blockiert",
     "reportBot": "Bot melden",
-    "reportBotDesc": "Diesen Bot wegen Spam, Missbrauch oder Verstößen melden. Ihr Bericht wird geprüft.",
+    "reportBotDesc": "Meldungen werden nur auf diesem Gerät gespeichert. Nova sendet sie nicht an ein Moderationsteam; niemand wird sie prüfen.",
     "reportSubmitted": "Meldung eingereicht: ",
     "callQuality": "Anrufqualität",
     "callQualityTitle": "Echtzeit-Anrufqualitätsmetriken",
@@ -1123,7 +1123,13 @@
     "typing": "is typing...",
     "you": "You",
     "groupChat": "Gruppenchat",
-    "directChat": "Direktchat"
+    "directChat": "Direktchat",
+    "reportSavedLocally": "Nur auf diesem Gerät gespeichert: ",
+    "botReportReasonSpam": "Spam",
+    "botReportReasonAbuse": "Missbrauch",
+    "botReportReasonMalware": "Schadsoftware",
+    "botReportReasonCopyright": "Urheberrechtsverletzung",
+    "botReportReasonOther": "Sonstiges"
   },
   "analytics": {
     "title": "Analysten-Dashboard",
