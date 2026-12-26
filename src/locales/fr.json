@@ -991,7 +991,7 @@
     "blockBotConfirm": "Block this bot? You will no longer receive messages from it.",
     "botBlocked": "Bot blocked",
     "reportBot": "Report bot",
-    "reportBotDesc": "Report this bot for spam, abuse, or violating terms. Your report will be reviewed.",
+    "reportBotDesc": "Les signalements sont enregistrés uniquement sur cet appareil. Nova ne les transmet à aucune équipe de modération et personne ne les examinera.",
     "reportSubmitted": "Report submitted: ",
     "callQuality": "Qualité d'appel",
     "callQualityTitle": "Métriques de qualité d'appel en temps réel",
@@ -1043,7 +1043,13 @@
     "typing": "is typing...",
     "you": "You",
     "groupChat": "Discussion de groupe",
-    "directChat": "Discussion directe"
+    "directChat": "Discussion directe",
+    "reportSavedLocally": "Enregistré uniquement sur cet appareil : ",
+    "botReportReasonSpam": "Spam",
+    "botReportReasonAbuse": "Abus",
+    "botReportReasonMalware": "Logiciel malveillant",
+    "botReportReasonCopyright": "Droits d’auteur",
+    "botReportReasonOther": "Autre"
   },
   "analytics": {
     "title": "Tableau de bord d'analyse",
