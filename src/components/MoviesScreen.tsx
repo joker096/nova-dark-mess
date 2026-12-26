@@ -649,7 +649,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
           ? undefined
           : availableGenres.find((genre) => genre.name === activeGenre)?.id;
         const page = query.trim()
-          ? await apiClient.search(query.trim(), { page: 1, language: tmdbLanguage(language) })
+          ? await apiClient.search(query.trim(), { page: 1, language: tmdbLanguage(language), region })
           : genreId !== undefined
             ? await apiClient.discover({ page: 1, language: tmdbLanguage(language), region, genreId })
             : await apiClient.popular({ page: 1, language: tmdbLanguage(language), region });
@@ -894,7 +894,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
     setLoadMoreError(null);
     try {
       const page = query.trim()
-        ? await apiClient.search(query.trim(), { page: nextPage, language: tmdbLanguage(language) })
+        ? await apiClient.search(query.trim(), { page: nextPage, language: tmdbLanguage(language), region })
         : genreId !== undefined
           ? await apiClient.discover({ page: nextPage, language: tmdbLanguage(language), region, genreId })
           : await apiClient.popular({ page: nextPage, language: tmdbLanguage(language), region });
