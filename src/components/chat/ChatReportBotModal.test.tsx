@@ -44,4 +44,28 @@ describe('ChatReportBotModal', () => {
     );
     expect(screen.queryByRole('dialog')).toBeNull();
   });
+  it('reports when local storage refuses to save the report', () => {
+    const showToast = vi.fn();
+    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('quota');
+    });
+
+    try {
+      render(
+        <ChatReportBotModal
+          isOpen
+          botId="movie_catalog"
+          onClose={vi.fn()}
+          showToast={showToast}
+        />,
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'chat.botReportReasonSpam' }));
+
+      expect(listBotReports()).toEqual([]);
+      expect(showToast).toHaveBeenCalledWith('chat.reportSaveFailed');
+    } finally {
+      setItem.mockRestore();
+    }
+  });
+
 });
