@@ -22,6 +22,7 @@ import {
   type TmdbMovie,
   type TmdbWatchProviders,
 } from '../lib/bots/movieCatalogApi';
+import { movieCatalogCopyFor, type MovieCatalogCopy } from '../features/movies/movieCatalogCopy';
 import {
   isMovieRegionCode,
   MOVIE_REGION_CODES,
@@ -247,8 +248,10 @@ function saveStored(key: string, value: unknown) {
   }
 }
 
-function movieDurationLabel(duration: string, ru: boolean): string {
-  return ru ? duration.replace('h ', ' ч ').replace('m', ' мин') : duration;
+function movieDurationLabel(duration: string, copy: MovieCatalogCopy): string {
+  const match = duration.match(/^(\d+)h\s*(\d+)m$/i);
+  if (!match) return duration;
+  return `${match[1]}${copy.hourShort} ${match[2]}${copy.minuteShort}`;
 }
 
 const MOVIE_PALETTES: Array<[string, string, string]> = [
@@ -329,6 +332,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
   const { t, language } = useLanguage();
   const { activeAccount } = useAccount();
   const ru = language === 'ru';
+  const copy = movieCatalogCopyFor(language);
   const apiClient = api === undefined ? movieCatalogApi : api;
   const accountId = activeAccount?.id || 'default';
   const favoritesStorageKey = movieAccountStorageKey(accountId, FAVORITES_KEY);
@@ -647,10 +651,10 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
     const next = { ...progress };
     if (next[movie.id]) {
       delete next[movie.id];
-      showToast(ru ? 'Удалено из «Продолжить просмотр»' : 'Removed from Continue watching');
+      showToast(copy.removedContinue);
     } else {
       next[movie.id] = 18;
-      showToast(ru ? 'Добавлено в «Продолжить просмотр»' : 'Added to Continue watching');
+      showToast(copy.addedContinue);
     }
     persistProgress(next);
   };
@@ -690,10 +694,10 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
       } else if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(text);
       }
-      showToast(ru ? 'Карточка фильма скопирована для отправки в чат' : 'Movie card copied to send to chat');
+      showToast(copy.cardCopied);
     } catch {
       triggerHaptic('error');
-      showToast(ru ? 'Не удалось подготовить карточку' : 'Could not prepare the movie card');
+      showToast(copy.cardCopyFailed);
     }
   };
 
@@ -720,7 +724,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
               <span>NOVA / CINEMA</span>
             </div>
             <h1 className="truncate text-[20px] font-bold leading-tight tracking-[-0.03em]">
-              {ru ? 'Кино' : 'Cinema'}
+              {copy.cinema}
             </h1>
           </div>
           <button
@@ -730,7 +734,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
               triggerHaptic('selection');
             }}
             aria-pressed={favoritesOnly}
-            aria-label={ru ? 'Избранное' : 'Favorites'}
+            aria-label={copy.favorites}
             data-testid="movies-favorites-toggle"
             className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border transition active:scale-95 ${
               favoritesOnly
@@ -749,15 +753,15 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder={ru ? 'Название, жанр или год' : 'Title, genre or year'}
-            aria-label={ru ? 'Поиск по каталогу' : 'Search catalog'}
+            placeholder={copy.searchPlaceholder}
+            aria-label={copy.searchCatalog}
             className="min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-[var(--nova-text-muted)]"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
-              aria-label={ru ? 'Очистить поиск' : 'Clear search'}
+              aria-label={copy.clearSearch}
               className="flex h-10 w-10 items-center justify-center rounded-[8px] text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-weak)]"
             >
               <X className="h-4 w-4" />
@@ -777,7 +781,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                 : 'border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-secondary)]'
             }`}
           >
-            {ru ? 'Все' : 'All'}
+            {copy.all}
           </button>
           {genres.map(([genre, genreRu]) => (
             <button
@@ -800,16 +804,16 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
           ))}
         </div>
         <label className="mt-2 flex min-h-10 items-center gap-2 rounded-[9px] border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] px-3 text-[10px] text-[var(--nova-text-secondary)]">
-          <span className="shrink-0">{ru ? 'Страна просмотра' : 'Viewing region'}</span>
+          <span className="shrink-0">{copy.viewingRegion}</span>
           <select
             data-testid="movies-region-select"
-            aria-label={ru ? 'Страна для вариантов просмотра' : 'Country for viewing options'}
+            aria-label={copy.countryWatchOptions}
             value={manualRegion || 'AUTO'}
             onChange={(event) => void handleRegionChange(event.target.value)}
             className="min-w-0 flex-1 bg-transparent text-right text-[10px] font-semibold outline-none"
           >
             <option value="AUTO">
-              {ru ? `Автоопределение · ${movieRegionFlag(region)} ${region}` : `Automatic · ${movieRegionFlag(region)} ${region}`}
+              {`${copy.automatic} · ${movieRegionFlag(region)} ${region}`}
             </option>
             {MOVIE_REGION_CODES.map((code) => (
               <option key={code} value={code}>{movieRegionFlag(code)} {movieRegionName(code, language)}</option>
@@ -817,16 +821,14 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
           </select>
         </label>
         <p className="mt-1.5 px-1 text-[9px] leading-relaxed text-[var(--nova-text-muted)]" data-testid="movies-region-privacy-note">
-          {ru
-            ? 'Автоопределение приблизительное и использует только IP подключения. GPS и точная геолокация не запрашиваются.'
-            : 'Automatic detection is approximate and uses the connection IP only. GPS and precise location are not requested.'}
+          {copy.regionPrivacy}
         </p>
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-24 pt-4 sm:px-6 sm:pt-5">
         {catalogLoading && (
           <div data-testid="movies-catalog-loading" role="status" className="mb-3 rounded-[9px] border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] px-3 py-2 text-[10px] text-[var(--nova-text-muted)]">
-            {ru ? 'Загружаем актуальный каталог…' : 'Loading the live catalogue…'}
+            {copy.loadingCatalog}
           </div>
         )}
         {catalogError && (
@@ -839,7 +841,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
               onClick={() => setCatalogRetryKey((value) => value + 1)}
               className="min-h-9 shrink-0 rounded-[7px] border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] px-2.5 text-[10px] font-semibold text-[var(--nova-text-primary)] disabled:opacity-50"
             >
-              {ru ? 'Повторить' : 'Retry'}
+              {copy.retry}
             </button>
           </div>
         )}
@@ -848,18 +850,18 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
             <span>TMDB · {movieRegionFlag(region)} {region}</span>
             <span>
               {regionSource === 'manual'
-                ? (ru ? 'Страна выбрана вручную' : 'Region selected manually')
+                ? (copy.manualRegion)
                 : regionSource === 'automatic'
-                  ? (ru ? 'Регион определён автоматически' : 'Region detected automatically')
-                  : (ru ? 'Используется резервная страна каталога' : 'Using the catalogue fallback region')}
+                  ? (copy.automaticRegion)
+                  : (copy.fallbackRegion)}
             </span>
           </div>
         )}
         {continueMovies.length > 0 && (
-          <section className="mb-5" aria-label={ru ? 'Продолжить просмотр' : 'Continue watching'} data-testid="movies-continue-section">
+          <section className="mb-5" aria-label={copy.continueWatching} data-testid="movies-continue-section">
             <div className="mb-2.5 flex items-center justify-between">
               <h2 className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--nova-text-secondary)]">
-                {ru ? 'Продолжить просмотр' : 'Continue watching'}
+                {copy.continueWatching}
               </h2>
               <span className="text-[10px] tabular-nums text-[var(--nova-text-muted)]">{continueMovies.length}</span>
             </div>
@@ -903,13 +905,13 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
             <Film className="mb-3 h-8 w-8 text-[var(--nova-text-muted)]" />
             <p className="text-sm font-semibold">
               {catalogError
-                ? (ru ? 'Каталог временно недоступен' : 'Catalogue temporarily unavailable')
-                : (ru ? 'Ничего не найдено' : 'Nothing found')}
+                ? (copy.catalogUnavailable)
+                : (copy.nothingFound)}
             </p>
             <p className="mt-1 text-xs text-[var(--nova-text-muted)]">
               {catalogError
-                ? (ru ? 'Здесь не показываются фиктивные карточки вместо реальных данных.' : 'Placeholder movie cards are not shown in place of real catalogue data.')
-                : (ru ? 'Попробуйте изменить запрос или выбрать другой жанр.' : 'Try another query or genre.')}
+                ? (copy.noPlaceholder)
+                : (copy.changeSearch)}
             </p>
           </div>
         ) : (
@@ -937,7 +939,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                   <div>
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span className="text-[9px] font-bold uppercase tracking-[0.16em] text-[var(--nova-accent-color)]">
-                        {ru ? 'Выбор редакции' : "Editor's pick"}
+                        {copy.editorsPick}
                       </span>
                       <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[var(--nova-text-secondary)]">
                         <Star className="h-3 w-3 fill-current text-[var(--nova-accent-color)]" />
@@ -948,7 +950,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                       {ru ? heroMovie.titleRu : heroMovie.title}
                     </h2>
                     <div className="mt-2 space-y-1 text-[10px] text-[var(--nova-text-muted)] sm:text-[11px]">
-                      <p>{heroMovie.year} <span className="px-1 text-[var(--nova-border-color)]">·</span> {movieDurationLabel(heroMovie.duration, ru)}</p>
+                      <p>{heroMovie.year} <span className="px-1 text-[var(--nova-border-color)]">·</span> {movieDurationLabel(heroMovie.duration, copy)}</p>
                       <p className="line-clamp-1 text-[var(--nova-text-secondary)]">{(ru ? heroMovie.genresRu : heroMovie.genres).join(' · ')}</p>
                     </div>
                     <p className="mt-2 line-clamp-3 text-[10px] leading-relaxed text-[var(--nova-text-secondary)] sm:text-xs">
@@ -962,12 +964,12 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                       onClick={() => openMovie(heroMovie)}
                       className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-[8px] bg-[var(--nova-accent-color)] px-2.5 text-[11px] font-bold text-[var(--nova-on-accent)] transition active:scale-[0.98]"
                     >
-                      {ru ? 'Подробнее' : 'Details'}
+                      {copy.details}
                       <ArrowLeft className="h-3 w-3 rotate-180" />
                     </button>
                     <button
                       type="button"
-                      aria-label={ru ? 'В избранное' : 'Add to favorites'}
+                      aria-label={copy.addFavorite}
                       aria-pressed={favorites.has(heroMovie.id)}
                       data-testid={`movie-favorite-${heroMovie.id}`}
                       onClick={() => toggleFavorite(heroMovie)}
@@ -977,7 +979,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                     </button>
                     <button
                       type="button"
-                      aria-label={ru ? 'Отправить в чат' : 'Send to chat'}
+                      aria-label={copy.sendToChat}
                       data-testid={`movie-send-${heroMovie.id}`}
                       onClick={() => void sendToChat(heroMovie)}
                       className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[8px] border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] transition active:scale-95"
@@ -989,20 +991,20 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
               </div>
             </article>
 
-            <section aria-label={ru ? 'Каталог фильмов' : 'Movie catalog'} data-testid="movies-catalog-section">
+            <section aria-label={copy.catalogHeading} data-testid="movies-catalog-section">
               <div className="mb-2.5 flex items-end justify-between">
                 <div>
                   <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[var(--nova-accent-color)]">NOVA / FILMS</p>
                   <h2 className="mt-0.5 text-[14px] font-bold tracking-tight">
                     {favoritesOnly
-                      ? (ru ? 'Избранное' : 'My list')
+                      ? (copy.myList)
                       : activeGenre !== 'all'
                         ? (ru ? genres.find(([g]) => g === activeGenre)?.[1] ?? activeGenre : activeGenre)
-                        : (ru ? 'Сейчас смотрят' : 'Now showing')}
+                        : (copy.nowShowing)}
                   </h2>
                 </div>
                 <span className="text-[10px] tabular-nums text-[var(--nova-text-muted)]">
-                  {filtered.length.toString().padStart(2, '0')} {ru ? 'фильмов' : 'films'}
+                  {copy.filmCount(filtered.length)}
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4 xl:grid-cols-5">
@@ -1045,7 +1047,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                       <button
                         type="button"
                         onClick={() => toggleFavorite(movie)}
-                        aria-label={ru ? 'В избранное' : 'Add to favorites'}
+                        aria-label={copy.addFavorite}
                         aria-pressed={favorites.has(movie.id)}
                         data-testid={`movie-favorite-${movie.id}`}
                         className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[8px] text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-weak)]"
@@ -1071,21 +1073,21 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                     className="inline-flex min-h-10 items-center justify-center rounded-[8px] border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] px-5 text-[10px] font-semibold text-[var(--nova-text-primary)] transition hover:border-[var(--nova-accent-color)]/50 disabled:opacity-50"
                   >
                     {loadingMore
-                      ? (ru ? 'Загружаем…' : 'Loading…')
-                      : (ru ? 'Показать ещё' : 'Load more')}
+                      ? (copy.loadingMore)
+                      : (copy.loadMore)}
                   </button>
                   <span data-testid="movies-pagination-status" className="text-[9px] tabular-nums text-[var(--nova-text-muted)]">
-                    {ru ? `Страница ${catalogPage} из ${catalogTotalPages}` : `Page ${catalogPage} of ${catalogTotalPages}`}
+                    {copy.pageStatus(catalogPage, catalogTotalPages)}
                   </span>
                 </div>
               )}
             </section>
 
             {history.length > 0 && (
-              <section className="mt-6" aria-label={ru ? 'История просмотра' : 'Viewing history'}>
+              <section className="mt-6" aria-label={copy.viewHistory}>
                 <div className="mb-2.5 flex items-center justify-between">
                   <h2 className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--nova-text-secondary)]">
-                    {ru ? 'Недавно открывали' : 'Recently viewed'}
+                    {copy.recentlyViewed}
                   </h2>
                   <Clock className="h-3.5 w-3.5 text-[var(--nova-text-muted)]" />
                 </div>
@@ -1110,12 +1112,12 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
               </section>
             )}
             <section
-              aria-label={ru ? 'Источники данных и авторские права' : 'Data credits and attribution'}
+              aria-label={copy.credits}
               data-testid="movies-tmdb-credits"
               className="mt-6 border-t border-[var(--nova-border-subtle)] pt-3"
             >
               <h2 className="mb-1 text-[9px] font-bold uppercase tracking-[0.16em] text-[var(--nova-text-secondary)]">
-                {ru ? 'Источники и права' : 'About / Credits'}
+                {copy.aboutCredits}
               </h2>
               <p className="text-[10px] font-medium leading-relaxed text-[var(--nova-text-secondary)]">
                 This product uses the TMDB API but is not endorsed or certified by TMDB.
@@ -1139,7 +1141,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                   The Movie Database
                 </a>
                 <a href="https://www.themoviedb.org/about/logos-attribution" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
-                  {ru ? 'Официальные логотипы и атрибуция' : 'Official logos and attribution'}
+                  {copy.officialLogos}
                 </a>
               </div>
             </section>
@@ -1176,7 +1178,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
               <div className="min-w-0 flex-1 self-stretch">
                 <div className="flex items-start justify-between gap-2">
                   <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[var(--nova-accent-color)]">
-                    {ru ? 'Карточка фильма' : 'Film details'}
+                    {copy.filmDetails}
                   </p>
                   <button
                     type="button"
@@ -1193,7 +1195,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                 <div className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[10px] font-medium text-[var(--nova-text-muted)]">
                   <span>{selectedMovie.year}</span>
                   <span>·</span>
-                  <span>{movieDurationLabel(selectedMovie.duration, ru)}</span>
+                  <span>{movieDurationLabel(selectedMovie.duration, copy)}</span>
                 </div>
                 <div className="mt-2 flex items-center gap-1.5">
                   <span className="inline-flex items-center gap-1 rounded-[5px] border border-[var(--nova-accent-color)]/25 bg-[var(--nova-accent-color)]/10 px-1.5 py-1 text-[10px] font-bold text-[var(--nova-accent-color)]">
@@ -1205,25 +1207,25 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-5">
               <h3 className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--nova-text-muted)]">
-                {ru ? 'О фильме' : 'Synopsis'}
+                {copy.synopsis}
               </h3>
               <p className="text-[13px] leading-relaxed text-[var(--nova-text-secondary)]">
                 {ru ? selectedMovie.descriptionRu : selectedMovie.description}
               </p>
               {selectedMovie.director && (
                 <p className="mt-3 text-[11px] text-[var(--nova-text-secondary)]">
-                  <span className="font-semibold">{ru ? 'Режиссёр: ' : 'Director: '}</span>{selectedMovie.director}
+                  <span className="font-semibold">{copy.director}</span>{selectedMovie.director}
                 </p>
               )}
               {selectedMovie.actors && selectedMovie.actors.length > 0 && (
                 <p className="mt-2 text-[11px] leading-relaxed text-[var(--nova-text-secondary)]">
-                  <span className="font-semibold">{ru ? 'В ролях: ' : 'Cast: '}</span>{selectedMovie.actors.join(', ')}
+                  <span className="font-semibold">{copy.cast}</span>{selectedMovie.actors.join(', ')}
                 </p>
               )}
               {selectedMovie.tmdbId && (
                 <section className="mt-4 rounded-[10px] border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] p-3" data-testid="movie-watch-providers">
                   <h3 className="mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--nova-text-muted)]">
-                    {ru ? `Где смотреть · ${region}` : `Where to watch · ${region}`}
+                    {`${copy.whereToWatch} · ${region}`}
                   </h3>
                   {(() => {
                     const providerGroups = [
@@ -1235,25 +1237,25 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                     ];
                     const uniqueProviders = Array.from(new Map(providerGroups.map((provider) => [provider.provider_id, provider])).values());
                     return watchProvidersLoading
-                      ? <p role="status" className="text-[10px] text-[var(--nova-text-muted)]">{ru ? 'Загружаем варианты просмотра…' : 'Loading viewing options…'}</p>
+                      ? <p role="status" className="text-[10px] text-[var(--nova-text-muted)]">{copy.loadingProviders}</p>
                       : uniqueProviders.length > 0
                         ? <p className="text-[11px] leading-relaxed text-[var(--nova-text-secondary)]">{uniqueProviders.map((provider) => provider.provider_name).join(' · ')}</p>
-                        : <p className="text-[10px] text-[var(--nova-text-muted)]">{ru ? 'В TMDB нет списка провайдеров для этой страны.' : 'TMDB has no provider listing for this country.'}</p>;
+                        : <p className="text-[10px] text-[var(--nova-text-muted)]">{copy.noProviders}</p>;
                   })()}
                   {(selectedMovie.watchProvidersUrl || selectedMovie.tmdbUrl) && (
                     <a href={selectedMovie.watchProvidersUrl || selectedMovie.tmdbUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-9 items-center text-[10px] font-semibold text-[var(--nova-accent-color)]">
-                      {ru ? 'Проверить варианты на TMDB' : 'Check options on TMDB'} ↗
+                      {copy.checkTmdb} ↗
                     </a>
                   )}
                 </section>
               )}
               <div className="mt-3 flex flex-wrap gap-2">
                 <a href="https://lampa.mx/" target="_blank" rel="noopener noreferrer" data-testid="movie-lampa-link" className="inline-flex min-h-10 items-center justify-center rounded-[8px] border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] px-3 text-[10px] font-semibold text-[var(--nova-text-secondary)]">
-                  {ru ? 'Открыть каталог Lampa' : 'Open Lampa catalogue'} ↗
+                  {copy.openLampa} ↗
                 </a>
                 {selectedMovie.trailerUrl && (
                   <a href={selectedMovie.trailerUrl} target="_blank" rel="noopener noreferrer" data-testid="movie-trailer-link" className="inline-flex min-h-10 items-center justify-center rounded-[8px] border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] px-3 text-[10px] font-semibold text-[var(--nova-text-secondary)]">
-                    {ru ? 'Трейлер' : 'Trailer'} ↗
+                    {copy.trailer} ↗
                   </a>
                 )}
               </div>
@@ -1266,7 +1268,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                 >
                   <Heart className={`h-4 w-4 ${favorites.has(selectedMovie.id) ? 'fill-current text-[var(--nova-accent-color)]' : ''}`} />
                   {favorites.has(selectedMovie.id)
-                    ? (ru ? 'В избранном' : 'In favorites')
+                    ? (copy.inFavorites)
                     : (ru ? 'В избранное' : 'My list')}
                 </button>
                 <button
@@ -1281,8 +1283,8 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                 >
                   {progress[selectedMovie.id] ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
                   {progress[selectedMovie.id]
-                    ? (ru ? 'Продолжить позже' : 'Continue later')
-                    : (ru ? 'Смотреть позже' : 'Watch later')}
+                    ? (copy.continueLater)
+                    : (copy.watchLater)}
                 </button>
                 <button
                   type="button"
@@ -1291,7 +1293,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                   className="col-span-2 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[8px] bg-[var(--nova-accent-color)] text-[11px] font-bold text-[var(--nova-on-accent)]"
                 >
                   <Send className="h-4 w-4" />
-                  {ru ? 'Отправить карточку в переписку' : 'Send card to chat'}
+                  {copy.sendCardToChat}
                 </button>
               </div>
             </div>
