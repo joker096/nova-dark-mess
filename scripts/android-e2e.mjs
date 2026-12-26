@@ -3790,7 +3790,7 @@ async function main() {
           scrollHeight: Math.round(scroller.scrollHeight),
           clientHeight: Math.round(scroller.clientHeight),
           distanceFromBottom: Math.round(scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight),
-          bubbleVisible: bubbleRect.top >= scrollerRect.top - 1 && bubbleRect.bottom <= scrollerRect.bottom + 1,
+          bubbleVisible: bubbleRect.top >= scrollerRect.top - 3 && bubbleRect.bottom <= scrollerRect.bottom + 3,
         };
       })()`,
     );
@@ -3800,7 +3800,8 @@ async function main() {
       !welcomeLayoutAudit.hasWatchlistGuidance ||
       !welcomeLayoutAudit.hasCinemaGuidance ||
       !welcomeLayoutAudit.hasLampaGuidance ||
-      !welcomeLayoutAudit.hasRegionalAvailabilityNote
+      !welcomeLayoutAudit.hasRegionalAvailabilityNote ||
+      !welcomeLayoutAudit.bubbleVisible
     ) {
       fail(`Movie Catalog welcome bubble does not contain the complete handoff copy: ${JSON.stringify(welcomeLayoutAudit)}`);
     }
