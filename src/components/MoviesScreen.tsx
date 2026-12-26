@@ -325,6 +325,11 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
   const [catalogLoading, setCatalogLoading] = useState(Boolean(apiClient));
   const [catalogError, setCatalogError] = useState<string | null>(null);
   const [catalogRetryKey, setCatalogRetryKey] = useState(0);
+  const [catalogPage, setCatalogPage] = useState(1);
+  const [catalogTotalPages, setCatalogTotalPages] = useState(1);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [loadMoreError, setLoadMoreError] = useState<string | null>(null);
+  const catalogRequestKeyRef = useRef(0);
   const [isLiveCatalog, setIsLiveCatalog] = useState(false);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [favorites, setFavorites] = useState<Set<string>>(() => loadStoredSet(FAVORITES_KEY));
@@ -346,14 +351,24 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
 
   useEffect(() => {
     if (!apiClient) {
+      catalogRequestKeyRef.current += 1;
       setCatalogLoading(false);
       setCatalogError(null);
+      setCatalogPage(1);
+      setCatalogTotalPages(1);
+      setLoadingMore(false);
+      setLoadMoreError(null);
       setIsLiveCatalog(false);
       setCatalogMovies(MOVIES);
       return;
     }
 
     let cancelled = false;
+    const requestKey = ++catalogRequestKeyRef.current;
+    setCatalogPage(1);
+    setCatalogTotalPages(1);
+    setLoadingMore(false);
+    setLoadMoreError(null);
     const manual = readManualMovieRegion(accountId);
     setManualRegion(manual);
     if (manual) {
@@ -408,16 +423,19 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
         if (cancelled) return;
         const mapped = page.results.map((movie) => movieFromTmdb(movie, availableGenres));
         setCatalogMovies(mapped);
+        setCatalogPage(1);
+        setCatalogTotalPages(Math.max(1, Math.min(500, Number(page.total_pages) || 1)));
         setIsLiveCatalog(true);
       } catch {
         if (!cancelled) {
           setCatalogError(ru
             ? 'Не удалось загрузить каталог TMDB. Проверьте подключение и повторите запрос.'
             : 'The TMDB catalogue could not be loaded. Check your connection and retry.');
+          setCatalogTotalPages(1);
           setCatalogMovies((current) => isLiveCatalog ? current : []);
         }
       } finally {
-        if (!cancelled) setCatalogLoading(false);
+        if (!cancelled && catalogRequestKeyRef.current === requestKey) setCatalogLoading(false);
       }
     }, query.trim() ? 320 : 0);
 
@@ -509,6 +527,47 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
       setSelectedMovie((current) => current?.tmdbId === movie.tmdbId ? updated : current);
     } catch {
       // Core title data remains available even when details/providers are offline.
+    }
+  };
+
+  const loadMoreMovies = async () => {
+    if (
+      !apiClient || loadingMore || catalogLoading || catalogPage >= catalogTotalPages ||
+      favoritesOnly || !isLiveCatalog
+    ) return;
+
+    const nextPage = catalogPage + 1;
+    const requestKey = catalogRequestKeyRef.current;
+    const availableGenres = genresCacheRef.current.length > 0 ? genresCacheRef.current : remoteGenres;
+    const genreId = activeGenre === 'all'
+      ? undefined
+      : availableGenres.find((genre) => genre.name === activeGenre)?.id;
+
+    setLoadingMore(true);
+    setLoadMoreError(null);
+    try {
+      const page = query.trim()
+        ? await apiClient.search(query.trim(), { page: nextPage, language: tmdbLanguage(language) })
+        : genreId !== undefined
+          ? await apiClient.discover({ page: nextPage, language: tmdbLanguage(language), region, genreId })
+          : await apiClient.popular({ page: nextPage, language: tmdbLanguage(language), region });
+
+      if (requestKey !== catalogRequestKeyRef.current) return;
+      const mapped = page.results.map((movie) => movieFromTmdb(movie, availableGenres));
+      setCatalogMovies((current) => {
+        const existingIds = new Set(current.map((movie) => movie.id));
+        return [...current, ...mapped.filter((movie) => !existingIds.has(movie.id))];
+      });
+      setCatalogPage(nextPage);
+      setCatalogTotalPages(Math.max(nextPage, Math.min(500, Number(page.total_pages) || nextPage)));
+    } catch {
+      if (requestKey === catalogRequestKeyRef.current) {
+        setLoadMoreError(ru
+          ? 'Не удалось загрузить следующую страницу. Повторите попытку.'
+          : 'Could not load the next page. Please retry.');
+      }
+    } finally {
+      if (requestKey === catalogRequestKeyRef.current) setLoadingMore(false);
     }
   };
 
@@ -937,6 +996,29 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                   </article>
                 ))}
               </div>
+              {isLiveCatalog && !favoritesOnly && catalogPage < catalogTotalPages && (
+                <div className="mt-4 flex flex-col items-center gap-2">
+                  {loadMoreError && (
+                    <p role="status" data-testid="movies-load-more-error" className="text-center text-[10px] text-[var(--nova-text-muted)]">
+                      {loadMoreError}
+                    </p>
+                  )}
+                  <button
+                    type="button"
+                    data-testid="movies-load-more"
+                    disabled={loadingMore || catalogLoading}
+                    onClick={() => void loadMoreMovies()}
+                    className="inline-flex min-h-10 items-center justify-center rounded-[8px] border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] px-5 text-[10px] font-semibold text-[var(--nova-text-primary)] transition hover:border-[var(--nova-accent-color)]/50 disabled:opacity-50"
+                  >
+                    {loadingMore
+                      ? (ru ? 'Загружаем…' : 'Loading…')
+                      : (ru ? 'Показать ещё' : 'Load more')}
+                  </button>
+                  <span data-testid="movies-pagination-status" className="text-[9px] tabular-nums text-[var(--nova-text-muted)]">
+                    {ru ? `Страница ${catalogPage} из ${catalogTotalPages}` : `Page ${catalogPage} of ${catalogTotalPages}`}
+                  </span>
+                </div>
+              )}
             </section>
 
             {history.length > 0 && (
