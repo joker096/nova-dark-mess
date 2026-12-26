@@ -11,6 +11,7 @@ import {
   Pin,
   Reply,
 } from 'lucide-react';
+import { createPortal } from 'react-dom';
 import type { ChatMessage } from '../../types/messenger';
 
 interface MessageReactionActionsProps {
@@ -60,7 +61,7 @@ export function MessageReactionActions({
       <span className="absolute bottom-1 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-[var(--nova-accent-color,#881337)] shadow-[0_0_6px_var(--nova-accent-color,#881337)]" />
     ) : null;
 
-  return (
+  return createPortal(
     <>
       <motion.button
         type="button"
@@ -282,6 +283,7 @@ export function MessageReactionActions({
           </button>
         </div>
       </motion.div>
-    </>
+    </>,
+    document.body,
   );
 }
