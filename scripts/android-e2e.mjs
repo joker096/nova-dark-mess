@@ -2910,6 +2910,23 @@ async function main() {
       5000,
       100,
     );
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const toast = Array.from(document.querySelectorAll('[data-testid="chat-feedback-toast"]')).find((element) => {
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && getComputedStyle(element).visibility !== 'hidden';
+          });
+          return toast?.getAttribute('role') === 'status' &&
+            toast.getAttribute('aria-live') === 'polite' &&
+            Boolean(toast.textContent?.includes('Reacted 🎉'));
+        })()`,
+      ),
+      'mounted accessible feedback toast after reaction selection',
+      3000,
+      100,
+    );
     log(`Android native long-press, expanded reaction grid and emoji selection passed: ${JSON.stringify(expandedReactionGrid)}`);
 
 
