@@ -520,8 +520,9 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
         if (availableGenres.length === 0) {
           const response = await apiClient.genres(tmdbLanguage(language));
           availableGenres = response.genres;
+          if (cancelled || catalogRequestKeyRef.current !== requestKey) return;
           genresCacheRef.current = availableGenres;
-          if (!cancelled) setRemoteGenres(availableGenres);
+          setRemoteGenres(availableGenres);
         }
 
         const genreId = activeGenre === 'all'
