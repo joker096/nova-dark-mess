@@ -439,6 +439,9 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
   const savedMoviesStorageKey = movieAccountStorageKey(accountId, SAVED_MOVIES_KEY);
   const [query, setQuery] = useState('');
   const [activeGenre, setActiveGenre] = useState('all');
+  const genreScrollerRef = useRef<HTMLDivElement | null>(null);
+  const genreButtonRefs = useRef(new Map<string, HTMLButtonElement>());
+  const previousActiveGenreRef = useRef(activeGenre);
   const initialManualRegion = readManualMovieRegion(accountId);
   const [region, setRegion] = useState(initialManualRegion || 'GE');
   const [manualRegion, setManualRegion] = useState<string | null>(initialManualRegion);
@@ -478,6 +481,26 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
   useEffect(() => () => {
     if (toastTimer.current !== null) window.clearTimeout(toastTimer.current);
   }, []);
+
+  useEffect(() => {
+    if (previousActiveGenreRef.current === activeGenre) return;
+    previousActiveGenreRef.current = activeGenre;
+
+    const scroller = genreScrollerRef.current;
+    const activeButton = genreButtonRefs.current.get(activeGenre);
+    if (!scroller || !activeButton) return;
+
+    const scrollerRect = scroller.getBoundingClientRect();
+    const buttonRect = activeButton.getBoundingClientRect();
+    const offset = buttonRect.left + buttonRect.width / 2 - (scrollerRect.left + scrollerRect.width / 2);
+    if (Math.abs(offset) < 2) return;
+
+    const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+    scroller.scrollTo({
+      left: scroller.scrollLeft + offset,
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+    });
+  }, [activeGenre]);
 
   const showToast = (message: string) => {
     setToast(message);
@@ -1029,8 +1052,16 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
           )}
         </label>
 
-        <div className="mt-3 flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none]">
+        <div
+          ref={genreScrollerRef}
+          data-testid="movies-genre-list"
+          className="mt-3 flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none]"
+        >
           <button
+            ref={(node) => {
+              if (node) genreButtonRefs.current.set('all', node);
+              else genreButtonRefs.current.delete('all');
+            }}
             type="button"
             data-testid="movies-genre-all"
             aria-pressed={activeGenre === 'all'}
@@ -1046,6 +1077,10 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
           {genres.map(([genre, genreRu]) => (
             <button
               key={genre}
+              ref={(node) => {
+                if (node) genreButtonRefs.current.set(genre, node);
+                else genreButtonRefs.current.delete(genre);
+              }}
               type="button"
               data-testid={`movies-genre-${genre}`}
               aria-pressed={activeGenre === genre}

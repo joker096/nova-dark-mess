@@ -70,6 +70,41 @@ describe('MoviesScreen', () => {
     expect(screen.getByTestId('movies-genre-Thriller')).toHaveAttribute('aria-pressed', 'false');
   });
 
+  it('centers the selected genre in its horizontal rail and respects reduced motion', () => {
+    render(<MoviesScreen api={null} />);
+    const rail = screen.getByTestId('movies-genre-list') as HTMLDivElement;
+    const thriller = screen.getByTestId('movies-genre-Thriller') as HTMLButtonElement;
+    const drama = screen.getByTestId('movies-genre-Drama') as HTMLButtonElement;
+    const scrollTo = vi.fn();
+    const matchMedia = vi.fn().mockReturnValue({ matches: false });
+    const previousMatchMedia = Object.getOwnPropertyDescriptor(window, 'matchMedia');
+    const rect = (left: number, width: number): DOMRect => ({
+      x: left, y: 0, left, top: 0, width, height: 44, right: left + width, bottom: 44,
+      toJSON: () => ({}),
+    });
+
+    Object.defineProperty(window, 'matchMedia', { configurable: true, value: matchMedia });
+    Object.defineProperty(rail, 'scrollLeft', { configurable: true, writable: true, value: 40 });
+    Object.defineProperty(rail, 'clientWidth', { configurable: true, value: 300 });
+    Object.defineProperty(rail, 'scrollTo', { configurable: true, value: scrollTo });
+    vi.spyOn(rail, 'getBoundingClientRect').mockReturnValue(rect(100, 300));
+    vi.spyOn(thriller, 'getBoundingClientRect').mockReturnValue(rect(320, 80));
+    vi.spyOn(drama, 'getBoundingClientRect').mockReturnValue(rect(400, 60));
+
+    try {
+      fireEvent.click(thriller);
+      expect(scrollTo).toHaveBeenLastCalledWith({ left: 150, behavior: 'smooth' });
+
+      Object.defineProperty(rail, 'scrollLeft', { configurable: true, writable: true, value: 150 });
+      matchMedia.mockReturnValue({ matches: true });
+      fireEvent.click(drama);
+      expect(scrollTo).toHaveBeenLastCalledWith({ left: 330, behavior: 'auto' });
+    } finally {
+      if (previousMatchMedia) Object.defineProperty(window, 'matchMedia', previousMatchMedia);
+      else delete (window as unknown as { matchMedia?: typeof window.matchMedia }).matchMedia;
+    }
+  });
+
   it('renders translated controls and privacy copy outside English and Russian', () => {
     mockLanguageState.language = 'de';
     render(<MoviesScreen api={null} />);
