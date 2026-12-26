@@ -164,7 +164,10 @@ describe('MoviesScreen', () => {
     const api = {
       detectRegion: vi.fn(async () => ({ countryCode: 'GE', source: 'ip' as const })),
       genres: vi.fn(async () => ({ genres: [{ id: 28, name: 'Боевик' }] })),
-      popular: vi.fn(async (options?: { page?: number }) => options?.page === 2 ? secondPage : firstPage),
+      popular: vi.fn(async (options?: { page?: number }) => {
+        if (options?.page === 2) await new Promise((resolve) => setTimeout(resolve, 30));
+        return options?.page === 2 ? secondPage : firstPage;
+      }),
       search: vi.fn(async () => firstPage),
       discover: vi.fn(async () => firstPage),
       details: vi.fn(async () => ({ ...first })),
@@ -176,7 +179,10 @@ describe('MoviesScreen', () => {
     expect(await screen.findByTestId('movie-card-tmdb-604')).toBeTruthy();
     expect(screen.getByTestId('movies-pagination-status')).toHaveTextContent('Страница 1 из 2');
 
-    fireEvent.click(screen.getByTestId('movies-load-more'));
+    const loadMore = screen.getByTestId('movies-load-more');
+    fireEvent.click(loadMore);
+    fireEvent.click(loadMore);
+    expect(api.popular).toHaveBeenCalledTimes(2);
     expect(await screen.findByTestId('movie-card-tmdb-605')).toBeTruthy();
     expect(screen.getAllByTestId('movie-card-tmdb-604')).toHaveLength(1);
     expect(api.popular).toHaveBeenNthCalledWith(1, { page: 1, language: 'ru-RU', region: 'GE' });
