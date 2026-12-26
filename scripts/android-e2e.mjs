@@ -453,6 +453,11 @@ async function verifyReducedMotionPreference(wsUrl) {
 }
 
 async function cdpTouchTap(wsUrl, x, y) {
+  const touchX = Number(x);
+  const touchY = Number(y);
+  if (!Number.isFinite(touchX) || !Number.isFinite(touchY)) {
+    throw new Error(`CDP touch coordinates must be finite numbers: ${JSON.stringify({ x, y })}`);
+  }
   return new Promise((resolve, reject) => {
     const socket = new WebSocket(wsUrl);
     let commandId = 1;
@@ -469,7 +474,7 @@ async function cdpTouchTap(wsUrl, x, y) {
     };
     socket.onopen = () => send('Input.dispatchTouchEvent', {
       type: 'touchStart',
-      touchPoints: [{ x, y, id: 1, radiusX: 1, radiusY: 1, force: 1 }],
+      touchPoints: [{ x: touchX, y: touchY, id: 1, radiusX: 1, radiusY: 1, force: 1 }],
     });
     socket.onmessage = (event) => {
       const message = JSON.parse(String(event.data));
@@ -2868,7 +2873,13 @@ async function main() {
           }).length,
           expanded: panel?.querySelector('[data-testid="reaction-picker-expand"]')?.getAttribute('aria-expanded'),
           viewport: { width: window.innerWidth, height: window.innerHeight },
-          selectTarget: buttons.find((button) => button.textContent?.includes('🎉'))?.getBoundingClientRect() ?? null,
+          selectTarget: (() => {
+            const button = buttons.find((candidate) => candidate.textContent?.includes('🎉'));
+            const target = button?.getBoundingClientRect();
+            return target
+              ? { left: target.left, top: target.top, width: target.width, height: target.height }
+              : null;
+          })(),
         };
       })()`,
     );
@@ -2882,7 +2893,11 @@ async function main() {
       expandedReactionGrid.panel.right > expandedReactionGrid.viewport.width + 1 ||
       expandedReactionGrid.panel.top < 0 ||
       expandedReactionGrid.panel.bottom > expandedReactionGrid.viewport.height + 1 ||
-      !expandedReactionGrid.selectTarget
+      !expandedReactionGrid.selectTarget ||
+      !Number.isFinite(expandedReactionGrid.selectTarget.left) ||
+      !Number.isFinite(expandedReactionGrid.selectTarget.top) ||
+      !Number.isFinite(expandedReactionGrid.selectTarget.width) ||
+      !Number.isFinite(expandedReactionGrid.selectTarget.height)
     ) {
       fail(`Expanded reaction grid did not fit the Android viewport or preserve 44px targets: ${JSON.stringify(expandedReactionGrid)}`);
     }
