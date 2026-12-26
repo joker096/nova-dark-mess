@@ -27,6 +27,41 @@ describe('MoviesScreen', () => {
     localStorage.removeItem('nova_movie_region_v1:movie-test-user');
   });
 
+  it('does not let stale genre responses overwrite the cache after a language change', async () => {
+    const genreResolvers: Array<(value: { genres: Array<{ id: number; name: string }> }) => void> = [];
+    const film: TmdbMovie = {
+      id: 603, title: 'Матрица', release_date: '1999-03-31', vote_average: 8.2, genre_ids: [28],
+    };
+    const api = {
+      detectRegion: vi.fn(async () => ({ countryCode: 'GE', source: 'ip' as const })),
+      genres: vi.fn(() => new Promise<{ genres: Array<{ id: number; name: string }> }>((resolve) => genreResolvers.push(resolve))),
+      popular: vi.fn(async () => ({ page: 1, results: [film], total_pages: 1, total_results: 1 })),
+      search: vi.fn(async () => ({ page: 1, results: [film], total_pages: 1, total_results: 1 })),
+      discover: vi.fn(async () => ({ page: 1, results: [film], total_pages: 1, total_results: 1 })),
+      details: vi.fn(async () => ({ ...film, genres: [], credits: { cast: [], crew: [] }, videos: { results: [] } })),
+      providers: vi.fn(async () => null),
+      status: vi.fn(async () => ({ ok: true, provider: 'tmdb' as const, configured: true, reachable: true })),
+    };
+
+    const view = render(<MoviesScreen api={api as unknown as MovieCatalogApi} />);
+    await waitFor(() => expect(genreResolvers).toHaveLength(1));
+
+    mockLanguageState.language = 'en';
+    view.rerender(<MoviesScreen api={api as unknown as MovieCatalogApi} />);
+    await waitFor(() => expect(genreResolvers).toHaveLength(2));
+
+    await act(async () => {
+      genreResolvers[1]({ genres: [{ id: 28, name: 'Action (English)' }] });
+    });
+    await act(async () => {
+      genreResolvers[0]({ genres: [{ id: 28, name: 'Боевик (устаревший)' }] });
+    });
+
+    mockLanguageState.language = 'de';
+    view.rerender(<MoviesScreen api={api as unknown as MovieCatalogApi} />);
+    await waitFor(() => expect(genreResolvers).toHaveLength(3));
+  });
+
   it('renders the poster-led cinema layout and accessible genre navigation', () => {
     render(<MoviesScreen api={null} />);
     expect(screen.getByTestId('movie-hero-poster')).toBeTruthy();
