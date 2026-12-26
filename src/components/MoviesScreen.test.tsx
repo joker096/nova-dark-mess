@@ -1,6 +1,6 @@
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import type { MovieCatalogApi, TmdbMovie } from '../lib/bots/movieCatalogApi';
 
 vi.mock('../context/LanguageContext', () => ({
@@ -140,5 +140,6 @@ describe('MoviesScreen', () => {
     fireEvent.change(screen.getByTestId('movies-region-select'), { target: { value: 'US' } });
     expect(localStorage.getItem('nova_movie_region_v1:movie-test-user')).toBe('US');
     expect((screen.getByTestId('movies-region-select') as HTMLSelectElement).value).toBe('US');
+    expect(screen.getByTestId('movies-region-privacy-note').textContent).toContain('IP');
   });
 });
