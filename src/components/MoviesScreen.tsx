@@ -324,6 +324,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
   const genresCacheRef = useRef<TmdbGenre[]>([]);
   const [catalogLoading, setCatalogLoading] = useState(Boolean(apiClient));
   const [catalogError, setCatalogError] = useState<string | null>(null);
+  const [catalogRetryKey, setCatalogRetryKey] = useState(0);
   const [isLiveCatalog, setIsLiveCatalog] = useState(false);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [favorites, setFavorites] = useState<Set<string>>(() => loadStoredSet(FAVORITES_KEY));
@@ -424,7 +425,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [apiClient, activeGenre, language, query, region, ru]);
+  }, [apiClient, activeGenre, language, query, region, ru, catalogRetryKey]);
 
   const genres = useMemo(() => {
     if (remoteGenres.length > 0) return remoteGenres.map((genre) => [genre.name, genre.name] as [string, string]);
@@ -710,8 +711,17 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
           </div>
         )}
         {catalogError && (
-          <div data-testid="movies-catalog-fallback" role="status" className="mb-3 rounded-[9px] border border-[var(--nova-accent-color)]/25 bg-[var(--nova-accent-color)]/5 px-3 py-2 text-[10px] text-[var(--nova-text-secondary)]">
-            {catalogError}
+          <div data-testid="movies-catalog-fallback" role="status" className="mb-3 flex items-center justify-between gap-3 rounded-[9px] border border-[var(--nova-accent-color)]/25 bg-[var(--nova-accent-color)]/5 px-3 py-2">
+            <p className="min-w-0 text-[10px] leading-relaxed text-[var(--nova-text-secondary)]">{catalogError}</p>
+            <button
+              type="button"
+              data-testid="movies-catalog-retry"
+              disabled={catalogLoading}
+              onClick={() => setCatalogRetryKey((value) => value + 1)}
+              className="min-h-9 shrink-0 rounded-[7px] border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] px-2.5 text-[10px] font-semibold text-[var(--nova-text-primary)] disabled:opacity-50"
+            >
+              {ru ? 'Повторить' : 'Retry'}
+            </button>
           </div>
         )}
         {isLiveCatalog && (
