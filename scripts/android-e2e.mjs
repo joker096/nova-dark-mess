@@ -2762,28 +2762,147 @@ async function main() {
     // Verify the native Android IME changes the real WebView viewport, not just the DOM value.
     const nativeComposerTarget = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
-      "(() => { const screen = Array.from(document.querySelectorAll('[data-testid=chat-screen]')).find((element) => { const rect = element.getBoundingClientRect(); return rect.width > 0 && rect.height > 0; }); const input = screen?.querySelector('[data-testid=chat-message-input]'); if (!(input instanceof HTMLTextAreaElement)) return null; const rect = input.getBoundingClientRect(); return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, viewportHeight: window.visualViewport?.height ?? window.innerHeight }; })()",
+      `(() => {
+        const visible = (element) => {
+          if (!(element instanceof HTMLElement)) return false;
+          for (let node = element; node; node = node.parentElement) {
+            const style = getComputedStyle(node);
+            if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0 || style.pointerEvents === 'none') return false;
+          }
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        };
+        const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find(visible);
+        const input = screen && Array.from(screen.querySelectorAll('[data-testid="chat-message-input"]')).find((item) =>
+          item instanceof HTMLTextAreaElement && visible(item) && !item.disabled && !item.readOnly
+        );
+        if (!(input instanceof HTMLTextAreaElement)) return null;
+        const rect = input.getBoundingClientRect();
+        const fractions = [[0.5, 0.5], [0.25, 0.5], [0.75, 0.5], [0.5, 0.35], [0.5, 0.65]];
+        const candidates = fractions.map(([fx, fy]) => ({
+          x: Math.max(1, Math.min(innerWidth - 1, rect.left + rect.width * fx)),
+          y: Math.max(1, Math.min(innerHeight - 1, rect.top + rect.height * fy)),
+        })).filter(({ x, y }) => {
+          const hit = document.elementFromPoint(x, y);
+          return hit === input || Boolean(hit && input.contains(hit));
+        });
+        return {
+          rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height, right: rect.right, bottom: rect.bottom },
+          viewport: { width: innerWidth, height: innerHeight },
+          visualViewport: window.visualViewport ? {
+            width: window.visualViewport.width,
+            height: window.visualViewport.height,
+            offsetTop: window.visualViewport.offsetTop,
+            offsetLeft: window.visualViewport.offsetLeft,
+            scale: window.visualViewport.scale,
+          } : null,
+          candidates,
+        };
+      })()`,
     );
-    if (!nativeComposerTarget) fail('Could not locate the live composer for native Android keyboard coverage');
+    if (!nativeComposerTarget?.candidates?.length) {
+      const diagnostic = await cdpEvaluate(targets.webSocketDebuggerUrl, `(() => {
+        const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        });
+        const input = screen?.querySelector('[data-testid="chat-message-input"]');
+        if (!(input instanceof HTMLTextAreaElement)) return { screenFound: Boolean(screen), inputFound: false };
+        const rect = input.getBoundingClientRect();
+        const style = getComputedStyle(input);
+        return {
+          screenFound: Boolean(screen),
+          inputFound: true,
+          rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height, right: rect.right, bottom: rect.bottom },
+          disabled: input.disabled,
+          readOnly: input.readOnly,
+          pointerEvents: style.pointerEvents,
+          display: style.display,
+          visibility: style.visibility,
+          opacity: style.opacity,
+          viewport: { width: innerWidth, height: innerHeight },
+          visualViewport: window.visualViewport ? {
+            width: visualViewport.width, height: visualViewport.height,
+            offsetTop: visualViewport.offsetTop, offsetLeft: visualViewport.offsetLeft,
+          } : null,
+        };
+      })()`);
+      fail('Could not find a hit-testable point in the live composer: ' + JSON.stringify(diagnostic));
+    }
+
     const composerWindowLines = adb(['shell', 'dumpsys', 'window', 'displays']).split(/\r?\n/);
     const composerStatusBarLine = composerWindowLines.find((line) => line.includes('type=statusBars') && line.includes('frame='));
     const composerStatusBarFrame = composerStatusBarLine?.match(/frame=\[\d+,\d+\]\[\d+,(\d+)\]/);
     if (!composerStatusBarFrame) fail('Could not determine status-bar inset before tapping the native composer');
     const composerScale = originalDisplay.density / 160;
-    const composerTapX = Math.round(nativeComposerTarget.x * composerScale);
     const composerStatusBarOffset = Number(composerStatusBarFrame[1]);
-    const composerTapY = Math.round(nativeComposerTarget.y * composerScale) + composerStatusBarOffset;
-    log(`native composer tap mapping: ${JSON.stringify({ target: nativeComposerTarget, densityScale: composerScale, statusBarOffset: composerStatusBarOffset, tapX: composerTapX, tapY: composerTapY, display: originalDisplay })}`);
-    adb(['shell', 'input', 'tap', String(composerTapX), String(composerTapY)]);
-    await waitFor(
-      () => cdpEvaluate(
-        targets.webSocketDebuggerUrl,
-        "(() => { const screen = Array.from(document.querySelectorAll('[data-testid=chat-screen]')).find((element) => { const rect = element.getBoundingClientRect(); return rect.width > 0 && rect.height > 0; }); const input = screen?.querySelector('[data-testid=chat-message-input]'); return input instanceof HTMLTextAreaElement && document.activeElement === input; })()",
-      ),
-      'native Android touch to focus the visible composer',
-      5000,
-      200,
+    const composerIsFocused = async () => cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      "(() => { const screen = Array.from(document.querySelectorAll('[data-testid=chat-screen]')).find((element) => { const rect = element.getBoundingClientRect(); return rect.width > 0 && rect.height > 0; }); const input = screen?.querySelector('[data-testid=chat-message-input]'); return input instanceof HTMLTextAreaElement && document.activeElement === input; })()",
     );
+    let composerFocused = false;
+    for (const [index, candidate] of nativeComposerTarget.candidates.entries()) {
+      const tapX = Math.round(candidate.x * composerScale);
+      const tapY = Math.round(candidate.y * composerScale) + composerStatusBarOffset;
+      log(`native composer hit target ${index + 1}/${nativeComposerTarget.candidates.length}: ${JSON.stringify({
+        css: candidate, tapX, tapY, densityScale: composerScale, statusBarOffset: composerStatusBarOffset,
+      })}`);
+      adb(['shell', 'input', 'tap', String(tapX), String(tapY)]);
+      try {
+        await waitFor(() => composerIsFocused(), `native Android touch to focus composer at candidate ${index + 1}`, 1400, 120);
+        composerFocused = true;
+        break;
+      } catch {
+        log(`native composer tap candidate ${index + 1} did not focus the textarea; trying next hit-tested point`);
+      }
+    }
+    if (!composerFocused) {
+      const candidate = nativeComposerTarget.candidates[0];
+      const tapX = Math.round(candidate.x * composerScale);
+      const tapY = Math.round(candidate.y * composerScale) + composerStatusBarOffset;
+      log('retrying the hit-tested composer with a short native touch hold');
+      adb(['shell', 'input', 'swipe', String(tapX), String(tapY), String(tapX), String(tapY), '140']);
+      try {
+        await waitFor(() => composerIsFocused(), 'native Android touch hold to focus composer', 2500, 120);
+        composerFocused = true;
+      } catch {
+        // Preserve the full native/WebView coordinate evidence below.
+      }
+    }
+    if (!composerFocused) {
+      const focusDiagnostic = await cdpEvaluate(targets.webSocketDebuggerUrl, `(() => {
+        const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        });
+        const input = screen?.querySelector('[data-testid="chat-message-input"]');
+        const rect = input instanceof HTMLTextAreaElement ? input.getBoundingClientRect() : null;
+        const center = rect ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 } : null;
+        const hit = center ? document.elementFromPoint(center.x, center.y) : null;
+        return {
+          activeElement: document.activeElement?.tagName ?? null,
+          activeTestId: document.activeElement?.getAttribute?.('data-testid') ?? null,
+          inputFocused: input instanceof HTMLTextAreaElement && document.activeElement === input,
+          inputRect: rect ? { left: rect.left, top: rect.top, width: rect.width, height: rect.height, right: rect.right, bottom: rect.bottom } : null,
+          inputDisabled: input instanceof HTMLTextAreaElement ? input.disabled : null,
+          inputReadOnly: input instanceof HTMLTextAreaElement ? input.readOnly : null,
+          hitAtCenter: hit ? { tag: hit.tagName, testId: hit.getAttribute('data-testid'), className: String(hit.className).slice(0, 160) } : null,
+          viewport: { width: innerWidth, height: innerHeight, scrollY },
+          visualViewport: window.visualViewport ? {
+            width: visualViewport.width, height: visualViewport.height,
+            offsetTop: visualViewport.offsetTop, offsetLeft: visualViewport.offsetLeft,
+            scale: visualViewport.scale,
+          } : null,
+        };
+      })()`);
+      fail('Native Android taps did not focus the visible composer: ' + JSON.stringify({
+        target: nativeComposerTarget,
+        densityScale: composerScale,
+        statusBarOffset: composerStatusBarOffset,
+        diagnostics: focusDiagnostic,
+      }));
+    }
+    log('native Android touch focused the visible composer');
     await waitFor(
       () => /mInputShown=true|mIsInputViewShown=true/.test(adbQuiet(['shell', 'dumpsys', 'input_method'])),
       'native Android IME to open for the composer',
