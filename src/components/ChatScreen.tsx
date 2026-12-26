@@ -47,6 +47,7 @@ import { ChatScheduledBanner } from './chat/ChatScheduledBanner';
 import { ChatMoreMenu } from './chat/ChatMoreMenu';
 import { ChatMediaLightbox } from './chat/ChatMediaLightbox';
 import { ChatHeader } from './chat/ChatHeader';
+import { ChatFeedbackToast } from './chat/ChatFeedbackToast';
 import { parseDeletedChatMessageTombstone, parsePersistedChatMessage, serializeDeletedChatMessageTombstone } from './chat/messagePersistence';
 import { cleanupExpiredChatMessage, recoverExpiredChatMessages } from './chat/expiredMessageCleanup';
 import { TextSelectionMenu } from './chat/TextSelectionMenu';
@@ -3913,13 +3914,8 @@ const longPressTimerRef = useRef<number | null>(null);
       {/* Dynamic Background Wallpaper with session persistence */}
       <DoodleBackground wallpaperId={wallpaperId} intensity={wallpaperIntensity} />
 
-      {/* Toast Notification */}
-      {pinnedToast && (
-        <div className="fixed top-14 left-1/2 -translate-x-1/2 z-50 bg-[var(--nova-surface-high)]/95 border border-[var(--nova-accent-color,#881337)]/50 text-[var(--nova-text-primary)] text-xs px-3.5 py-1.5 rounded-full shadow-2xl backdrop-blur-md flex items-center gap-2 animate-in fade-in slide-in-from-top-2">
-          <Clock className="w-3.5 h-3.5 text-[var(--nova-accent-color,#881337)]" />
-          <span>{pinnedToast}</span>
-        </div>
-      )}
+      {/* Spring feedback toast stays clear of the composer and the Undo action. */}
+      <ChatFeedbackToast message={pinnedToast} hasUndo={Boolean(deletedUndo)} />
 
       {/* Offline Indicator */}
       {!isOnline && (
