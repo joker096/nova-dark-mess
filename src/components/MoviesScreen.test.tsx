@@ -133,6 +133,22 @@ describe('MoviesScreen', () => {
     expect(screen.getByTestId('movies-continue-section').textContent).toContain('Дрейф Авроры');
   });
 
+  it('uses gentle proximity snapping for Continue watching and history shelves', () => {
+    localStorage.setItem('nova.movies.progress.v1:movie-test-user', JSON.stringify({ aurora: 18 }));
+    localStorage.setItem('nova.movies.history.v1:movie-test-user', JSON.stringify(['aurora']));
+
+    render(<MoviesScreen api={null} />);
+
+    const continueRail = screen.getByTestId('movies-continue-rail');
+    expect(continueRail).toHaveClass('snap-x', 'snap-proximity');
+    expect(continueRail.querySelector('button')).toHaveClass('snap-start');
+
+    fireEvent.click(screen.getByTestId('movie-open-aurora'));
+    const historyRail = screen.getByTestId('movies-history-rail');
+    expect(historyRail).toHaveClass('snap-x', 'snap-proximity');
+    expect(historyRail.querySelector('button')).toHaveClass('snap-start');
+  });
+
   it('renders the catalog hero and filters movies by search', () => {
     render(<MoviesScreen api={null} />);
     expect(screen.getByTestId('movies-screen')).toBeTruthy();
