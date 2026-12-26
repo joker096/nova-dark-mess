@@ -1405,7 +1405,8 @@
     "botReportReasonAbuse": "Злоупотребление",
     "botReportReasonMalware": "Вредоносное ПО",
     "botReportReasonCopyright": "Авторские права",
-    "botReportReasonOther": "Другое"
+    "botReportReasonOther": "Другое",
+    "reportSaveFailed": "Не удалось сохранить жалобу на этом устройстве. Ничего не отправлено."
   },
   "chats": {
     "joinRequestNotice": "{{who}} просит вступить",
