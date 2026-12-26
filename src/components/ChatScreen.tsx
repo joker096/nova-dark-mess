@@ -1338,7 +1338,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     if (!pendingComposerInsert || consumedComposerInsertRef.current === pendingComposerInsert.id) return;
     consumedComposerInsertRef.current = pendingComposerInsert.id;
     setInputText((current) => current.trim()
-      ? `${current.trimEnd()}\\n\\n${pendingComposerInsert.text}`
+      ? `${current.trimEnd()}\n\n${pendingComposerInsert.text}`
       : pendingComposerInsert.text);
     onPendingComposerInsertConsumed?.(pendingComposerInsert.id);
   }, [pendingComposerInsert, onPendingComposerInsertConsumed]);
