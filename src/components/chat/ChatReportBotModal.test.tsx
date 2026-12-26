@@ -19,11 +19,12 @@ describe('ChatReportBotModal', () => {
 
   it('explains that reports stay local and records no message content', () => {
     const showToast = vi.fn();
+    const onClose = vi.fn();
     render(
       <ChatReportBotModal
         isOpen
         botId="movie_catalog"
-        onClose={vi.fn()}
+        onClose={onClose}
         showToast={showToast}
       />,
     );
@@ -42,7 +43,7 @@ describe('ChatReportBotModal', () => {
     expect(showToast).toHaveBeenCalledWith(
       'chat.reportSavedLocallychat.botReportReasonSpam',
     );
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(onClose).toHaveBeenCalledOnce();
   });
   it('reports when local storage refuses to save the report', () => {
     const showToast = vi.fn();
