@@ -489,7 +489,7 @@ async function cdpTouchTap(wsUrl, x, y) {
   });
 }
 
-async function cdpTouchLongPress(wsUrl, x, y, holdMs = 520) {
+async function cdpTouchLongPress(wsUrl, x, y, holdMs = 760) {
   // A touch sequence belongs to one CDP session. Keep the WebSocket open
   // across touchStart, the hold interval and touchEnd; separate cdpCommand
   // sockets lose the active pointer state and Chromium rejects touchEnd.
@@ -2755,18 +2755,52 @@ async function main() {
         const bubble = Array.from(screen?.querySelectorAll('[data-testid^="bubble-"]') ?? [])
           .find((element) => element.textContent?.includes('needle compact search match'));
         if (!(bubble instanceof HTMLElement)) return null;
+        bubble.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
         const rect = bubble.getBoundingClientRect();
-        return rect.width > 0 && rect.height > 0
-          ? { testId: bubble.getAttribute('data-testid'), x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
-          : null;
+        const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
+        const x = Math.max(4, Math.min(window.innerWidth - 4, rect.left + rect.width / 2));
+        const y = Math.max(4, Math.min(viewportHeight - 4, rect.top + rect.height / 2));
+        const hit = document.elementFromPoint(x, y);
+        const hitBubble = hit?.closest('[data-testid^="bubble-"]');
+        const trace = [];
+        for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'touchstart', 'touchend', 'contextmenu']) {
+          bubble.addEventListener(type, (event) => trace.push({
+            type: event.type,
+            pointerType: 'pointerType' in event ? event.pointerType : undefined,
+            pointerId: 'pointerId' in event ? event.pointerId : undefined,
+            clientX: 'clientX' in event ? event.clientX : undefined,
+            clientY: 'clientY' in event ? event.clientY : undefined,
+            defaultPrevented: event.defaultPrevented,
+          }), true);
+        }
+        window.__novaReactionLongPressTrace = trace;
+        return {
+          testId: bubble.getAttribute('data-testid'),
+          x,
+          y,
+          rect: { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height },
+          viewport: { width: window.innerWidth, height: viewportHeight },
+          hitTestId: hitBubble?.getAttribute('data-testid') ?? null,
+          hitTag: hit?.tagName ?? null,
+          hitRole: hit?.getAttribute('role') ?? null,
+        };
       })()`,
     );
     if (!reactionPickerTarget) fail('Could not locate the real message bubble for reaction-picker Android coverage');
+    if (reactionPickerTarget.hitTestId !== reactionPickerTarget.testId) {
+      fail(`Native long-press coordinate does not hit the intended message bubble: ${JSON.stringify(reactionPickerTarget)}`);
+    }
+    log(`Android reaction long-press target: ${JSON.stringify(reactionPickerTarget)}`);
     await cdpTouchLongPress(
       targets.webSocketDebuggerUrl,
       reactionPickerTarget.x,
       reactionPickerTarget.y,
     );
+    const reactionPointerTrace = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      'window.__novaReactionLongPressTrace ?? []',
+    );
+    log(`Android reaction long-press input trace: ${JSON.stringify(reactionPointerTrace)}`);
     await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
@@ -2775,7 +2809,7 @@ async function main() {
           return rect.width > 0 && rect.height > 0;
         })`,
       ),
-      'native long-press to open the message reaction actions',
+      `native long-press to open message reaction actions; input trace: ${JSON.stringify(reactionPointerTrace)}`,
       5000,
       100,
     );
