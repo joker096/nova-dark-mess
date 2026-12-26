@@ -134,7 +134,7 @@ export interface MovieCatalogApi {
   status(): Promise<MovieCatalogStatus>;
   detectRegion(): Promise<DetectedMovieRegion>;
   popular(options?: { page?: number; language?: string; region?: string }): Promise<TmdbPage<TmdbMovie>>;
-  search(query: string, options?: { page?: number; language?: string }): Promise<TmdbPage<TmdbMovie>>;
+  search(query: string, options?: { page?: number; language?: string; region?: string }): Promise<TmdbPage<TmdbMovie>>;
   genres(language?: string): Promise<{ genres: TmdbGenre[] }>;
   discover(options?: { page?: number; language?: string; region?: string; genreId?: number }): Promise<TmdbPage<TmdbMovie>>;
   details(id: number | string, language?: string): Promise<TmdbMovieDetails>;
@@ -161,6 +161,7 @@ export function createMovieCatalogApi(
         query: query.trim(),
         page: String(options.page ?? 1),
         language: options.language ?? 'en-US',
+        region: options.region ?? 'US',
       });
       return fetchJson<TmdbPage<TmdbMovie>>(`/search?${params}`, fetchImpl, baseUrls);
     },
