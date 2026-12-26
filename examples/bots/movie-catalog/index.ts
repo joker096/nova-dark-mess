@@ -1785,7 +1785,7 @@ const movieCatalogBot: BotModule = {
 
         if (cmd === 'genres') {
           await ctx.sendMessage(chatId,
-            `${t('genres_btn', lang)} <b>Browse by Genre</b>\n\nSelect a genre:`,
+            t('genres_intro', lang),
             { keyboard: createTranslatedGenresKeyboard(0, lang) }
           );
           return;
@@ -1795,7 +1795,7 @@ const movieCatalogBot: BotModule = {
           const query = update.payload.text.split(' ').slice(1).join(' ').trim();
           if (!query) {
             await ctx.sendMessage(chatId,
-              `🔍 <b>Search Movies</b>\n\nUse: <code>/search <title></code>\n\nOr click the button below:`,
+              `${t('search_title', lang)}\n\n${t('search_usage', lang)}`,
               { keyboard: [[{ text: t('main_menu', lang), callback_data: 'main_menu' }]] }
             );
             return;
@@ -1803,14 +1803,14 @@ const movieCatalogBot: BotModule = {
           const results = searchMovies(query);
           if (results.length === 0) {
             await ctx.sendMessage(chatId,
-              `🔍 No results for "<b>${query}</b>"\n\nTry a different search term.`,
+              t('search_no_results', lang, { query: escapeBotText(query) }),
               { keyboard: [[{ text: t('search_again', lang), callback_data: 'search' }, { text: t('main_menu', lang), callback_data: 'main_menu' }]] }
             );
             return;
           }
           await ctx.sendMessage(chatId,
-            `🔍 <b>Search Results for "${query}"</b> (${results.length} found):`,
-            { keyboard: createSearchResultsKeyboard(results, query, 0) }
+            t('search_results', lang, { query: escapeBotText(query), count: results.length }),
+            { keyboard: createTranslatedSearchResultsKeyboard(results, query, 0, lang) }
           );
           return;
         }
@@ -1822,7 +1822,7 @@ const movieCatalogBot: BotModule = {
             const genre = args.replace('genre:', '').trim();
             const genreMovies = getMoviesByGenre(genre);
             if (genreMovies.length === 0) {
-              await ctx.sendMessage(chatId, `No movies found for genre "${genre}".`);
+              await ctx.sendMessage(chatId, t('no_movies_for_genre', lang, { genre: escapeBotText(genre) }));
               return;
             }
             movie = genreMovies[Math.floor(Math.random() * genreMovies.length)];
@@ -1831,7 +1831,7 @@ const movieCatalogBot: BotModule = {
           }
           await addToHistory(ctx, userId, movie.id);
           await sendMovieAsPhoto(ctx, chatId, movie, lang);
-          await ctx.sendMessage(chatId, '🎲 <b>Random pick!</b>', { keyboard: createLocalizedMovieKeyboard(movie, lang) });
+          await ctx.sendMessage(chatId, t('random_pick', lang), { keyboard: createLocalizedMovieKeyboard(movie, lang) });
           return;
         }
 
@@ -1839,8 +1839,8 @@ const movieCatalogBot: BotModule = {
           const data = await getUserData(ctx, userId);
           await ctx.sendMessage(chatId,
             data.watchlist.length > 0
-              ? `⭐ <b>Your Watchlist</b> (${data.watchlist.length} movies):`
-              : `⭐ <b>Your Watchlist</b>\n\nEmpty. Add movies with the ${t('watchlist_btn', lang)} button.`,
+              ? t('watchlist_heading', lang, { count: data.watchlist.length })
+              : t('watchlist_empty', lang, { watchlistButton: t('watchlist_btn', lang) }),
             { keyboard: createTranslatedWatchlistKeyboard(data.watchlist, lang) }
           );
           return;
@@ -1850,14 +1850,14 @@ const movieCatalogBot: BotModule = {
           const data = await getUserData(ctx, userId);
           await ctx.sendMessage(chatId,
             data.history.length > 0
-              ? `📜 <b>Viewing History</b> (${data.history.length} entries):`
-              : '📜 <b>Viewing History</b>\n\nEmpty.',
+              ? t('history_heading', lang, { count: data.history.length })
+              : t('history_empty', lang),
             { keyboard: createTranslatedHistoryKeyboard(data.history, lang) }
           );
           return;
         }
 
-        await ctx.sendMessage(chatId, `Unknown command. Use /help to see available commands.`);
+        await ctx.sendMessage(chatId, t('unknown_command', lang));
         return;
       }
 
@@ -1867,12 +1867,12 @@ const movieCatalogBot: BotModule = {
           const results = searchMovies(text);
           if (results.length > 0) {
             await ctx.sendMessage(chatId,
-              `🔍 <b>Search Results for "${text}"</b> (${results.length} found):`,
+              t('search_results', lang, { query: escapeBotText(text), count: results.length }),
               { keyboard: createTranslatedSearchResultsKeyboard(results, text, 0, lang) }
             );
           } else {
             await ctx.sendMessage(chatId,
-              `No movies found for "<b>${text}</b>". Try /popular or /genres.`,
+              t('search_text_no_results', lang, { query: escapeBotText(text) }),
               { keyboard: createTranslatedMainKeyboard(lang) }
             );
           }
@@ -1905,7 +1905,7 @@ const movieCatalogBot: BotModule = {
 
         if (data === 'genres') {
           await ctx.editMessage(chat.id, messageId,
-            `${t('genres_btn', lang)} <b>Browse by Genre</b>\n\nSelect a genre:`,
+            t('genres_intro', lang),
             { keyboard: createTranslatedGenresKeyboard(0, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1914,7 +1914,7 @@ const movieCatalogBot: BotModule = {
 
         if (data === 'search') {
           await ctx.editMessage(chat.id, messageId,
-            '🔍 <b>Search Movies</b>\n\nType a movie title or use /search <query>',
+            t('search_title', lang) + '\n\n' + t('search_usage', lang),
             { keyboard: [[{ text: t('main_menu', lang), callback_data: 'main_menu' }]] }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1925,7 +1925,7 @@ const movieCatalogBot: BotModule = {
           const movie = getRandomMovie();
           await addToHistory(ctx, userId, movie.id);
           await sendMovieAsPhoto(ctx, chat.id, movie, lang);
-          await ctx.sendMessage(chat.id, '🎲 <b>Random pick!</b>', { keyboard: createLocalizedMovieKeyboard(movie, lang) });
+          await ctx.sendMessage(chat.id, t('random_pick', lang), { keyboard: createLocalizedMovieKeyboard(movie, lang) });
           await ctx.answerCallbackQuery(queryId);
           return;
         }
@@ -1947,7 +1947,7 @@ const movieCatalogBot: BotModule = {
           await ctx.editMessage(chat.id, messageId,
             userData.history.length > 0
               ? `📜 <b>Viewing History</b> (${userData.history.length} entries):`
-              : '📜 <b>Viewing History</b>\n\nEmpty.',
+              : t('history_empty', lang),
             { keyboard: createTranslatedHistoryKeyboard(userData.history, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -2050,7 +2050,7 @@ const movieCatalogBot: BotModule = {
         if (data.startsWith('genres_page:')) {
           const page = parseInt(data.split(':')[1], 10);
           await ctx.editMessage(chat.id, messageId,
-            `${t('genres_btn', lang)} <b>Browse by Genre</b>\n\nSelect a genre:`,
+            t('genres_intro', lang),
             { keyboard: createTranslatedGenresKeyboard(page, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -2067,7 +2067,7 @@ const movieCatalogBot: BotModule = {
                       }
           const results = searchMovies(query);
           await ctx.editMessage(chat.id, messageId,
-            `🔍 <b>Search Results for "${query}"</b> (${results.length} found):`,
+            t('search_results', lang, { query: escapeBotText(query), count: results.length }),
             { keyboard: createSearchResultsKeyboard(results, query, page, filters, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -2082,7 +2082,7 @@ const movieCatalogBot: BotModule = {
           if (parts[3] === 'year' && parts[4] !== 'all') filters.year = parts[4];
                     const results = searchMovies(query);
           await ctx.editMessage(chat.id, messageId,
-            `🔍 <b>Search Results for "${query}"</b> (${results.length} found):`,
+            t('search_results', lang, { query: escapeBotText(query), count: results.length }),
             { keyboard: createSearchResultsKeyboard(results, query, page, filters, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
