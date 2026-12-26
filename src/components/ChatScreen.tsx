@@ -1765,16 +1765,39 @@ const longPressTimerRef = useRef<number | null>(null);
       window.cancelAnimationFrame(scrollToBottomFrameRef.current);
     }
 
-    // The virtualized list measures variable-height message rows after mount.
-    // Wait two frames so the first scroll uses the measured content height,
-    // not the temporary itemHeight estimate from the initial render.
-    scrollToBottomFrameRef.current = window.requestAnimationFrame(() => {
-      scrollToBottomFrameRef.current = window.requestAnimationFrame(() => {
+    // A virtualized chat can change scrollHeight more than once: the last
+    // estimated row is rendered, measured, and then the measured prefix sums
+    // move the real bottom. Re-anchor on successive frames until both the
+    // content height and bottom distance stop changing. Use an instant write
+    // so a smooth-scroll animation cannot race the row measurements.
+    let previousScrollHeight = -1;
+    let stableBottomFrames = 0;
+    let frameCount = 0;
+    const settleAtBottom = () => {
+      const node = messagesScrollRef.current;
+      if (!node) {
         scrollToBottomFrameRef.current = null;
-        const node = messagesScrollRef.current;
-        if (node) node.scrollTo({ top: node.scrollHeight, behavior: 'auto' });
-      });
-    });
+        return;
+      }
+
+      node.scrollTop = node.scrollHeight;
+      const currentScrollHeight = node.scrollHeight;
+      const distanceFromBottom = currentScrollHeight - node.scrollTop - node.clientHeight;
+      stableBottomFrames =
+        currentScrollHeight === previousScrollHeight && distanceFromBottom <= 1
+          ? stableBottomFrames + 1
+          : 0;
+      previousScrollHeight = currentScrollHeight;
+      frameCount += 1;
+
+      if (stableBottomFrames >= 2 || frameCount >= 12) {
+        scrollToBottomFrameRef.current = null;
+        return;
+      }
+      scrollToBottomFrameRef.current = window.requestAnimationFrame(settleAtBottom);
+    };
+
+    scrollToBottomFrameRef.current = window.requestAnimationFrame(settleAtBottom);
   };
 
   useEffect(() => () => {
