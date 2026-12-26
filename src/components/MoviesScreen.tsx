@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Check,
+  ChevronDown,
   Clock,
   Film,
   Heart,
@@ -931,7 +932,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
             aria-label={copy.countryWatchOptions}
             value={manualRegion || 'AUTO'}
             onChange={(event) => void handleRegionChange(event.target.value)}
-            className="min-w-0 flex-1 bg-transparent text-right text-[10px] font-semibold outline-none"
+            className="min-w-0 w-auto flex-1 appearance-none rounded-none border-0 bg-transparent p-0 text-right text-[10px] font-semibold shadow-none outline-none"
           >
             <option value="AUTO">
               {`${copy.automatic} · ${movieRegionFlag(region)} ${region}`}
@@ -940,6 +941,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
               <option key={code} value={code}>{movieRegionFlag(code)} {movieRegionName(code, language)}</option>
             ))}
           </select>
+          <ChevronDown data-testid="movies-region-chevron" aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[var(--nova-text-muted)]" />
         </label>
         <p className="mt-1.5 px-1 text-[9px] leading-relaxed text-[var(--nova-text-muted)]" data-testid="movies-region-privacy-note">
           {copy.regionPrivacy}
