@@ -906,8 +906,13 @@ app.get('/api/premium/status', (req, res) => {
 
 // TMDB-backed Movie Catalog. The read-access token exists only on this server;
 // the mobile/web client calls this fixed read-only proxy and never receives it.
+// Fail closed until the operator has reviewed TMDB's current usage terms and
+// confirmed that the project's use is permitted (commercial licence where required).
+// Keep this approval separate from the credential so adding a token alone cannot
+// silently activate TMDB data in a potentially commercial product.
+const TMDB_USAGE_APPROVED = process.env.TMDB_USAGE_APPROVED === '1';
 app.use('/api/movies', createMoviesRouter({
-  token: process.env.TMDB_API_READ_ACCESS_TOKEN || '',
+  token: TMDB_USAGE_APPROVED ? (process.env.TMDB_API_READ_ACCESS_TOKEN || '') : '',
 }));
 
 // ───────────────────────────────────────────────────────────────────────────
