@@ -137,6 +137,53 @@ describe('MoviesScreen', () => {
     expect(api.providers).toHaveBeenCalledWith(603, 'GE');
   });
 
+  it('loads the next catalogue page and removes duplicate movies', async () => {
+    const first: TmdbMovie = {
+      id: 603,
+      title: 'Матрица',
+      release_date: '1999-03-31',
+      vote_average: 8.2,
+      genre_ids: [28],
+    };
+    const second: TmdbMovie = {
+      id: 604,
+      title: 'Матрица: Перезагрузка',
+      release_date: '2003-05-15',
+      vote_average: 7.2,
+      genre_ids: [28],
+    };
+    const third: TmdbMovie = {
+      id: 605,
+      title: 'Матрица: Революция',
+      release_date: '2003-11-05',
+      vote_average: 6.8,
+      genre_ids: [28],
+    };
+    const firstPage = { page: 1, results: [first, second], total_pages: 2, total_results: 3 };
+    const secondPage = { page: 2, results: [second, third], total_pages: 2, total_results: 3 };
+    const api = {
+      detectRegion: vi.fn(async () => ({ countryCode: 'GE', source: 'ip' as const })),
+      genres: vi.fn(async () => ({ genres: [{ id: 28, name: 'Боевик' }] })),
+      popular: vi.fn(async (options?: { page?: number }) => options?.page === 2 ? secondPage : firstPage),
+      search: vi.fn(async () => firstPage),
+      discover: vi.fn(async () => firstPage),
+      details: vi.fn(async () => ({ ...first })),
+      providers: vi.fn(async () => null),
+      status: vi.fn(async () => ({ ok: true, provider: 'tmdb' as const, configured: true, reachable: true })),
+    };
+
+    render(<MoviesScreen api={api as unknown as MovieCatalogApi} />);
+    expect(await screen.findByTestId('movie-card-tmdb-604')).toBeTruthy();
+    expect(screen.getByTestId('movies-pagination-status')).toHaveTextContent('Страница 1 из 2');
+
+    fireEvent.click(screen.getByTestId('movies-load-more'));
+    expect(await screen.findByTestId('movie-card-tmdb-605')).toBeTruthy();
+    expect(screen.getAllByTestId('movie-card-tmdb-604')).toHaveLength(1);
+    expect(api.popular).toHaveBeenNthCalledWith(1, { page: 1, language: 'ru-RU', region: 'GE' });
+    expect(api.popular).toHaveBeenNthCalledWith(2, { page: 2, language: 'ru-RU', region: 'GE' });
+    await waitFor(() => expect(screen.queryByTestId('movies-load-more')).toBeNull());
+  });
+
   it('offers an in-place retry when TMDB is unavailable', async () => {
     const api = {
       detectRegion: vi.fn(async () => ({ countryCode: 'GE', source: 'ip' as const })),
