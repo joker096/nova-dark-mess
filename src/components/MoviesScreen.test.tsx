@@ -73,6 +73,7 @@ describe('MoviesScreen', () => {
   it('centers the selected genre in its horizontal rail and respects reduced motion', () => {
     render(<MoviesScreen api={null} />);
     const rail = screen.getByTestId('movies-genre-list') as HTMLDivElement;
+    expect(rail).toHaveClass('no-scrollbar', 'overscroll-x-contain');
     const thriller = screen.getByTestId('movies-genre-Thriller') as HTMLButtonElement;
     const drama = screen.getByTestId('movies-genre-Drama') as HTMLButtonElement;
     const scrollTo = vi.fn();
@@ -140,12 +141,12 @@ describe('MoviesScreen', () => {
     render(<MoviesScreen api={null} />);
 
     const continueRail = screen.getByTestId('movies-continue-rail');
-    expect(continueRail).toHaveClass('snap-x', 'snap-proximity');
+    expect(continueRail).toHaveClass('snap-x', 'snap-proximity', 'no-scrollbar', 'overscroll-x-contain');
     expect(continueRail.querySelector('button')).toHaveClass('snap-start');
 
     fireEvent.click(screen.getByTestId('movie-open-aurora'));
     const historyRail = screen.getByTestId('movies-history-rail');
-    expect(historyRail).toHaveClass('snap-x', 'snap-proximity');
+    expect(historyRail).toHaveClass('snap-x', 'snap-proximity', 'no-scrollbar', 'overscroll-x-contain');
     expect(historyRail.querySelector('button')).toHaveClass('snap-start');
   });
 
