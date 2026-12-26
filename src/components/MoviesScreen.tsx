@@ -1055,7 +1055,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
         <div
           ref={genreScrollerRef}
           data-testid="movies-genre-list"
-          className="mt-3 flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none]"
+          className="mt-3 flex gap-1.5 overflow-x-auto overscroll-x-contain pb-0.5 no-scrollbar"
         >
           <button
             ref={(node) => {
@@ -1170,7 +1170,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
             </div>
             <div
               data-testid="movies-continue-rail"
-              className="flex snap-x snap-proximity gap-2.5 overflow-x-auto pb-1 [scrollbar-width:none]"
+              className="flex snap-x snap-proximity gap-2.5 overflow-x-auto overscroll-x-contain pb-1 no-scrollbar"
             >
               {continueMovies.map((movie) => (
                 <button
@@ -1399,7 +1399,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                 </div>
                 <div
                   data-testid="movies-history-rail"
-                  className="flex snap-x snap-proximity gap-2 overflow-x-auto pb-1 [scrollbar-width:none]"
+                  className="flex snap-x snap-proximity gap-2 overflow-x-auto overscroll-x-contain pb-1 no-scrollbar"
                 >
                   {history.slice(0, 8).map((id) => {
                     const movie = catalogMovies.find((item) => item.id === id) || savedMovies[id] || MOVIES.find((item) => item.id === id);
