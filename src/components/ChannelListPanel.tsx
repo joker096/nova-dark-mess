@@ -251,7 +251,7 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
             placeholder={t('channel.searchChannels', 'Search channels...')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-transparent pl-9 pr-3 text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] outline-none"
+            className="nova-channel-list-search-input w-full bg-transparent pl-9 pr-3 text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] outline-none"
           />
         </div>
       </div>
