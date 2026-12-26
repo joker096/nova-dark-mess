@@ -167,6 +167,50 @@ describe('ChatScreen - message rendering', () => {
     expect(document.getElementById('msg-m1')).toBeNull();
   });
 
+  it('sends /start from the bot header and hides unsupported call actions', async () => {
+    const deliverMessage = vi.fn(async () => undefined);
+    const session = {
+      listBots: () => [{
+        peerFingerprint: 'nova_pk_movie_catalog',
+        manifest: {
+          id: 'movie_catalog',
+          name: 'Movie Catalog Bot',
+          username: 'movie_catalog_bot',
+        },
+      }],
+      setMessageSink: vi.fn(),
+      isBlocked: vi.fn(() => false),
+      deliverMessage,
+    } as never;
+
+    renderChat({
+      ...baseProps,
+      chatId: 'movie-catalog-header-test',
+      botId: 'movie_catalog',
+      getBotSession: () => session,
+    });
+
+    expect(screen.getByTestId('chat-header-name')).toHaveTextContent('Movie Catalog Bot');
+    expect(screen.queryByRole('button', { name: /Start voice call with/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Start video call with/ })).toBeNull();
+
+    fireEvent.click(screen.getByTestId('chat-header-bot-start'));
+
+    await waitFor(() => {
+      expect(deliverMessage).toHaveBeenCalledWith(
+        'movie_catalog',
+        expect.objectContaining({
+          type: 'message',
+          payload: expect.objectContaining({
+            text: '/start',
+            isCommand: true,
+            command: 'start',
+          }),
+        }),
+      );
+    });
+  });
+
   it('does not show an online avatar badge when the contact is offline', async () => {
     const originalStatus = CONTACT_PROFILES.katie.status;
     CONTACT_PROFILES.katie.status = 'Offline';
