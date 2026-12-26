@@ -214,6 +214,27 @@ describe('MoviesScreen', () => {
     expect(document.body.style.overflow).toBe('');
   });
 
+  it('announces the correct add or remove action for favorite buttons', () => {
+    render(<MoviesScreen api={null} />);
+
+    const heroFavorite = screen.getByTestId('movie-favorite-aurora');
+    const cardFavorite = screen.getByTestId('movie-favorite-glass-city');
+    expect(heroFavorite).toHaveAttribute('aria-label', 'В избранное');
+    expect(cardFavorite).toHaveAttribute('aria-label', 'В избранное');
+
+    fireEvent.click(heroFavorite);
+    fireEvent.click(cardFavorite);
+    expect(heroFavorite).toHaveAttribute('aria-pressed', 'true');
+    expect(cardFavorite).toHaveAttribute('aria-pressed', 'true');
+    expect(heroFavorite).toHaveAttribute('aria-label', 'Убрать из избранного');
+    expect(cardFavorite).toHaveAttribute('aria-label', 'Убрать из избранного');
+
+    fireEvent.click(screen.getByTestId('movie-open-aurora'));
+    const detailFavorite = screen.getByTestId('movie-detail-favorite');
+    expect(detailFavorite).toHaveAttribute('aria-pressed', 'true');
+    expect(detailFavorite).toHaveAttribute('aria-label', 'Убрать из избранного');
+  });
+
   it('migrates legacy movie data and keeps each account separate', async () => {
     localStorage.setItem('nova.movies.favorites.v1', JSON.stringify(['aurora']));
     localStorage.setItem('nova.movies.history.v1', JSON.stringify(['aurora']));
