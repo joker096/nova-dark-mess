@@ -3683,7 +3683,57 @@ async function main() {
     await waitForVisibleTestId('profile-header', 'Profile after leaving Movie Catalog', 15000);
     await clickTestId('profile-back-button');
     await waitForVisibleTestId('chats-screen', 'Chats screen after leaving Movie Catalog', 15000);
-    log('Movie Catalog install/consent/chat flow passes on Android emulator');
+
+    // Exercise the actual Cinema screen on Android as well as the Movie Catalog
+    // bot chat. Do not enable TMDB or substitute demo titles when the API gate
+    // is closed: either live catalogue content or the explicit unavailable state
+    // must be rendered before the screenshot is captured.
+    await clickTestId('primary-nav-movies');
+    await waitForVisibleTestId('movies-screen', 'Cinema screen from mobile navigation', 15000);
+    const cinemaState = await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const screen = Array.from(document.querySelectorAll('[data-testid="movies-screen"]')).find((element) => {
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
+          });
+          if (!screen) return null;
+          const loading = Boolean(screen.querySelector('[data-testid="movies-catalog-loading"]'));
+          const unavailable = Boolean(screen.querySelector('[data-testid="movies-catalog-fallback"]'));
+          const liveSource = Boolean(screen.querySelector('[data-testid="movies-catalog-source"]'));
+          if (loading || (!unavailable && !liveSource)) return null;
+          return {
+            loading,
+            unavailable,
+            liveSource,
+            emptyState: Boolean(screen.querySelector('[data-testid="movies-catalog-empty"]')),
+            hasHero: Boolean(screen.querySelector('[data-testid^="movie-hero-"]')),
+            movieCards: screen.querySelectorAll('[data-testid^="movie-open-"]').length,
+            viewportWidth: Math.round(screen.getBoundingClientRect().width),
+            scrollWidth: screen.scrollWidth,
+            clientWidth: screen.clientWidth,
+          };
+        })()`,
+      ),
+      'Cinema catalogue live result or explicit API-unavailable state',
+      45000,
+      500,
+    );
+    if (
+      !cinemaState ||
+      cinemaState.loading ||
+      cinemaState.scrollWidth > cinemaState.clientWidth + 1 ||
+      (cinemaState.unavailable && (!cinemaState.emptyState || cinemaState.hasHero || cinemaState.movieCards > 0)) ||
+      (!cinemaState.unavailable && !cinemaState.liveSource)
+    ) {
+      fail(`Cinema screen did not settle into a safe, non-overflowing state: ${JSON.stringify(cinemaState)}`);
+    }
+    log(`Android Cinema screen state: ${JSON.stringify(cinemaState)}`);
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-cinema-screen.png', 'Cinema screen with live catalogue or explicit unavailable state');
+    await clickTestId('movies-back-button');
+    await waitForVisibleTestId('chats-screen', 'Chats screen after Cinema visual check', 15000);
+    log('Movie Catalog install/consent/chat and Cinema screen flows pass on Android emulator');
 
     assertNoCrashes('onboarding, P2P and Movie Catalog flows');
     await assertProcessAlive(pid, 'onboarding, P2P and Movie Catalog flows');

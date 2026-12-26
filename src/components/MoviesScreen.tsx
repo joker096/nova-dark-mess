@@ -776,6 +776,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
               type="button"
               onClick={onBack}
               aria-label={t('common.back')}
+              data-testid="movies-back-button"
               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-secondary)] transition active:scale-95"
             >
               <ArrowLeft className="h-4 w-4" />
