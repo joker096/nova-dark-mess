@@ -199,6 +199,7 @@ export const MOVIES: Movie[] = [
 const FAVORITES_KEY = 'nova.movies.favorites.v1';
 const HISTORY_KEY = 'nova.movies.history.v1';
 const PROGRESS_KEY = 'nova.movies.progress.v1';
+const SAVED_MOVIES_KEY = 'nova.movies.saved.v1';
 
 function readScopedOrLegacy(key: string, legacyKey?: string): string | null {
   try {
@@ -231,6 +232,42 @@ function loadProgress(key: string, legacyKey?: string): Record<string, number> {
     const raw = readScopedOrLegacy(key, legacyKey);
     const parsed = raw ? JSON.parse(raw) : {};
     return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function loadStoredMovies(key: string): Record<string, Movie> {
+  try {
+    const raw = localStorage.getItem(key);
+    const parsed = raw ? JSON.parse(raw) : {};
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+
+    const movies: Record<string, Movie> = {};
+    for (const [id, value] of Object.entries(parsed)) {
+      if (!value || typeof value !== 'object') continue;
+      const movie = value as Partial<Movie>;
+      if (
+        movie.id !== id ||
+        typeof movie.title !== 'string' ||
+        typeof movie.titleRu !== 'string' ||
+        !Number.isFinite(movie.year) ||
+        !Array.isArray(movie.genres) ||
+        !movie.genres.every((genre) => typeof genre === 'string') ||
+        !Array.isArray(movie.genresRu) ||
+        !movie.genresRu.every((genre) => typeof genre === 'string') ||
+        !Number.isFinite(movie.rating) ||
+        typeof movie.duration !== 'string' ||
+        typeof movie.description !== 'string' ||
+        typeof movie.descriptionRu !== 'string' ||
+        !Array.isArray(movie.palette) ||
+        movie.palette.length !== 3 ||
+        !movie.palette.every((color) => typeof color === 'string') ||
+        typeof movie.glyph !== 'string'
+      ) continue;
+      movies[id] = movie as Movie;
+    }
+    return movies;
   } catch {
     return {};
   }
@@ -338,6 +375,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
   const favoritesStorageKey = movieAccountStorageKey(accountId, FAVORITES_KEY);
   const historyStorageKey = movieAccountStorageKey(accountId, HISTORY_KEY);
   const progressStorageKey = movieAccountStorageKey(accountId, PROGRESS_KEY);
+  const savedMoviesStorageKey = movieAccountStorageKey(accountId, SAVED_MOVIES_KEY);
   const [query, setQuery] = useState('');
   const [activeGenre, setActiveGenre] = useState('all');
   const initialManualRegion = readManualMovieRegion(accountId);
@@ -363,6 +401,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
   const [favorites, setFavorites] = useState<Set<string>>(() => loadStoredSet(favoritesStorageKey, FAVORITES_KEY));
   const [history, setHistory] = useState<string[]>(() => Array.from(loadStoredSet(historyStorageKey, HISTORY_KEY)));
   const [progress, setProgress] = useState<Record<string, number>>(() => loadProgress(progressStorageKey, PROGRESS_KEY));
+  const [savedMovies, setSavedMovies] = useState<Record<string, Movie>>(() => loadStoredMovies(savedMoviesStorageKey));
   const [selectedMovie, setSelectedMovie] = useState<Movie | null>(null);
   const [watchProvidersLoading, setWatchProvidersLoading] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -382,10 +421,11 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
     setFavorites(loadStoredSet(favoritesStorageKey, FAVORITES_KEY));
     setHistory(Array.from(loadStoredSet(historyStorageKey, HISTORY_KEY)));
     setProgress(loadProgress(progressStorageKey, PROGRESS_KEY));
+    setSavedMovies(loadStoredMovies(savedMoviesStorageKey));
     setFavoritesOnly(false);
     setSelectedMovie(null);
     setWatchProvidersLoading(false);
-  }, [accountId, favoritesStorageKey, historyStorageKey, progressStorageKey]);
+  }, [accountId, favoritesStorageKey, historyStorageKey, progressStorageKey, savedMoviesStorageKey]);
 
   useEffect(() => {
     if (!apiClient) {
@@ -524,9 +564,20 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
     return Array.from(all.entries());
   }, [remoteGenres]);
 
+  const moviesForFiltering = useMemo(() => {
+    if (!favoritesOnly) return catalogMovies;
+    const byId = new Map<string, Movie>();
+    catalogMovies.forEach((movie) => byId.set(movie.id, movie));
+    favorites.forEach((id) => {
+      const saved = savedMovies[id];
+      if (saved && !byId.has(id)) byId.set(id, saved);
+    });
+    return Array.from(byId.values());
+  }, [catalogMovies, favoritesOnly, favorites, savedMovies]);
+
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return catalogMovies.filter((movie) => {
+    return moviesForFiltering.filter((movie) => {
       if (favoritesOnly && !favorites.has(movie.id)) return false;
       if (activeGenre !== 'all' && !movie.genres.includes(activeGenre)) return false;
       if (!needle) return true;
@@ -540,13 +591,13 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
         String(movie.year),
       ].some((value) => value.toLowerCase().includes(needle));
     });
-  }, [catalogMovies, query, activeGenre, favoritesOnly, favorites]);
+  }, [moviesForFiltering, query, activeGenre, favoritesOnly, favorites]);
 
   const heroMovie = filtered[0] ?? MOVIES[0];
   const visibleRows = filtered.slice(1);
   const continueIds = Object.keys(progress).filter((id) => (progress[id] ?? 0) > 0);
   const continueMovies = continueIds
-    .map((id) => catalogMovies.find((movie) => movie.id === id) || MOVIES.find((movie) => movie.id === id))
+    .map((id) => catalogMovies.find((movie) => movie.id === id) || savedMovies[id] || MOVIES.find((movie) => movie.id === id))
     .filter((movie): movie is Movie => Boolean(movie));
 
   const persistProgress = (next: Record<string, number>) => {
@@ -554,8 +605,17 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
     saveStored(progressStorageKey, next);
   };
 
+  const rememberMovie = (movie: Movie) => {
+    setSavedMovies((current) => {
+      const next = { ...current, [movie.id]: movie };
+      saveStored(savedMoviesStorageKey, next);
+      return next;
+    });
+  };
+
   const openMovie = async (movie: Movie) => {
     triggerHaptic('light');
+    rememberMovie(movie);
     setSelectedMovie(movie);
     const nextHistory = [movie.id, ...history.filter((id) => id !== movie.id)].slice(0, 12);
     setHistory(nextHistory);
@@ -585,6 +645,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
         trailerUrl: trailer ? `https://www.youtube.com/watch?v=${trailer.key}` : undefined,
       };
       setSelectedMovie((current) => current?.tmdbId === movie.tmdbId ? updated : current);
+      rememberMovie(updated);
     } catch {
       // Core title data remains available even when details/providers are offline.
     }
@@ -637,6 +698,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
 
   const toggleFavorite = (movie: Movie) => {
     triggerHaptic('light');
+    rememberMovie(movie);
     setFavorites((prev) => {
       const next = new Set(prev);
       if (next.has(movie.id)) next.delete(movie.id);
@@ -648,6 +710,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
 
   const toggleProgress = (movie: Movie) => {
     triggerHaptic('light');
+    rememberMovie(movie);
     const next = { ...progress };
     if (next[movie.id]) {
       delete next[movie.id];
@@ -1093,7 +1156,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                 </div>
                 <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
                   {history.slice(0, 8).map((id) => {
-                    const movie = catalogMovies.find((item) => item.id === id) || MOVIES.find((item) => item.id === id);
+                    const movie = catalogMovies.find((item) => item.id === id) || savedMovies[id] || MOVIES.find((item) => item.id === id);
                     if (!movie) return null;
                     return (
                       <button

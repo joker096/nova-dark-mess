@@ -158,8 +158,13 @@ describe('VoiceMemoInput visual snapshot', () => {
       expect(screen.getByTestId('voice-memo-surface')).toHaveAttribute('data-state', 'preview');
     });
 
-    // Finishing a locked recording must clear the lock so the mic can be used again.
-    fireEvent.click(screen.getByTitle('Re-record voice note'));
+    // Finishing a locked recording must unlock the primary mic control again.
+    fireEvent.click(screen.getByTestId('voice-memo-discard'));
+    const micAgain = screen.getByLabelText('voiceMemo.tapToRecord');
+    fireEvent.pointerDown(micAgain, { pointerId: 2, pointerType: 'touch', clientX: 10, clientY: 100 });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+    });
     await waitFor(() => {
       expect(getUserMedia).toHaveBeenCalledTimes(2);
       expect(screen.getByTestId('voice-memo-surface')).toHaveAttribute('data-state', 'recording');

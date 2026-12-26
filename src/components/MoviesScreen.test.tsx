@@ -109,6 +109,76 @@ describe('MoviesScreen', () => {
     expect(screen.getByTestId('movies-continue-section')).toBeTruthy();
   });
 
+  it('keeps saved TMDB movies visible after search replaces the current catalogue page', async () => {
+    const savedFilm: TmdbMovie = {
+      id: 603,
+      title: 'Saved Matrix',
+      overview: 'A film kept in this account.',
+      release_date: '1999-03-31',
+      vote_average: 8.2,
+      poster_path: '/matrix.jpg',
+      genre_ids: [28],
+    };
+    const currentFilm: TmdbMovie = {
+      id: 604,
+      title: 'Current Search Result',
+      overview: 'A different search result.',
+      release_date: '2003-05-15',
+      vote_average: 7.2,
+      poster_path: '/current.jpg',
+      genre_ids: [28],
+    };
+    let popularCalls = 0;
+    const api = {
+      detectRegion: vi.fn(async () => ({ countryCode: 'GE', source: 'ip' as const })),
+      genres: vi.fn(async () => ({ genres: [{ id: 28, name: 'Action' }] })),
+      popular: vi.fn(async () => {
+        popularCalls += 1;
+        const results = popularCalls === 1 ? [savedFilm] : [currentFilm];
+        return { page: 1, results, total_pages: 1, total_results: results.length };
+      }),
+      search: vi.fn(async () => ({
+        page: 1, results: [currentFilm], total_pages: 1, total_results: 1,
+      })),
+      discover: vi.fn(async () => ({
+        page: 1, results: [currentFilm], total_pages: 1, total_results: 1,
+      })),
+      details: vi.fn(async () => ({
+        ...savedFilm,
+        runtime: 136,
+        genres: [{ id: 28, name: 'Action' }],
+        credits: { cast: [], crew: [] },
+        videos: { results: [] },
+      })),
+      providers: vi.fn(async () => null),
+      status: vi.fn(async () => ({
+        ok: true, provider: 'tmdb' as const, configured: true, reachable: true,
+      })),
+    };
+
+    render(<MoviesScreen api={api as unknown as MovieCatalogApi} />);
+    expect(await screen.findByTestId('movie-hero-tmdb-603')).toBeTruthy();
+
+    fireEvent.click(screen.getByTestId('movie-favorite-tmdb-603'));
+    fireEvent.click(screen.getByTestId('movie-open-tmdb-603'));
+    expect(await screen.findByTestId('movie-detail')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'common.close' }));
+
+    fireEvent.change(screen.getByTestId('movies-search'), { target: { value: 'Current' } });
+    expect(await screen.findByTestId('movie-hero-tmdb-604')).toBeTruthy();
+    expect(screen.getByLabelText('История просмотра').textContent).toContain('Saved Matrix');
+
+    fireEvent.change(screen.getByTestId('movies-search'), { target: { value: '' } });
+    await waitFor(() => expect(api.popular).toHaveBeenCalledTimes(2));
+    expect(await screen.findByTestId('movie-hero-tmdb-604')).toBeTruthy();
+
+    fireEvent.click(screen.getByTestId('movies-favorites-toggle'));
+    expect(await screen.findByTestId('movie-hero-tmdb-603')).toBeTruthy();
+
+    const snapshots = JSON.parse(localStorage.getItem('nova.movies.saved.v1:movie-test-user') || '{}');
+    expect(snapshots['tmdb-603'].title).toBe('Saved Matrix');
+  });
+
   it('sends a movie card to chat callback', async () => {
     const onSendToChat = vi.fn();
     render(<MoviesScreen api={null} onSendToChat={onSendToChat} />);
