@@ -3738,12 +3738,19 @@ const longPressTimerRef = useRef<number | null>(null);
     mainInputRef.current?.focus();
   };
 
-  const handleSendMessage = (customText?: string, forcedReplyTo?: ChatMessage | null) => {
+  const handleSendMessage = (
+    customText?: string,
+    forcedReplyTo?: ChatMessage | null,
+    options: { preserveComposer?: boolean } = {},
+  ) => {
+    const preserveComposer = options.preserveComposer === true;
     const text = (customText ?? inputText).trim();
 
     const messageId = 'm-' + Date.now();
-    const activeReply = forcedReplyTo !== undefined ? forcedReplyTo : replyingTo;
-    const currentAttachment = stagedAttachment;
+    const activeReply = preserveComposer
+      ? null
+      : forcedReplyTo !== undefined ? forcedReplyTo : replyingTo;
+    const currentAttachment = preserveComposer ? null : stagedAttachment;
     const newMessage: ChatMessage = {
       id: messageId,
       senderId: 'me',
@@ -3754,8 +3761,10 @@ const longPressTimerRef = useRef<number | null>(null);
       createdAt: Date.now(),
       isRead: false,
       deliveryStatus: 'queued',
-      expiresAt: disappearAfter ? Date.now() + disappearAfter * 1000 : viewOnceMode ? Date.now() + 5000 : undefined,
-            viewOnce: viewOnceMode || undefined,
+      expiresAt: preserveComposer
+        ? undefined
+        : disappearAfter ? Date.now() + disappearAfter * 1000 : viewOnceMode ? Date.now() + 5000 : undefined,
+      viewOnce: preserveComposer ? undefined : viewOnceMode || undefined,
       replyTo: activeReply
         ? {
             id: activeReply.id,
@@ -3844,12 +3853,14 @@ const longPressTimerRef = useRef<number | null>(null);
       scheduleTimeout(() => setBotTyping(false), 1800);
     }
     void receiptManager.sendReceipt(chatId, chatId, 'typing_stop');
-    clearDraft(chatId);
-    if (!customText) {
-      setInputText('');
+    if (!preserveComposer) {
+      clearDraft(chatId);
+      if (!customText) {
+        setInputText('');
+      }
+      setReplyingTo(null);
+      setStagedAttachment(null);
     }
-    setReplyingTo(null);
-    setStagedAttachment(null);
 
     if (sendSilently) {
       chatRepository.appendMessages(chatId, [newMessage]);
@@ -4002,7 +4013,7 @@ const longPressTimerRef = useRef<number | null>(null);
         isGroupChat={isGroupChat}
         groupMembers={groupMembers}
         botId={botId}
-        onStartBot={() => handleSendMessage('/start')}
+        onStartBot={() => handleSendMessage('/start', null, { preserveComposer: true })}
         handleStartVoiceCall={handleStartVoiceCall}
         handleStartGroupCall={handleStartGroupCall}
         isGroupCallOpen={isGroupCallOpen}
