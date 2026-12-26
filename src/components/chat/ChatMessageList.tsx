@@ -203,7 +203,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
             items={renderedMessages}
             ariaLabel={t('chat.messageList')}
             itemHeight={72}
-            followBottom
+            followBottom={!searchQuery.trim()}
           height={messagesViewportHeight}
           containerRef={messagesScrollRef}
           onScroll={(event) => {
