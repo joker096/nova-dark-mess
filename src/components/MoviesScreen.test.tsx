@@ -172,14 +172,24 @@ describe('MoviesScreen', () => {
     expect(screen.queryByTestId('movie-card-velvet-noise')).toBeNull();
   });
 
-  it('opens a movie card and adds it to continue watching', () => {
+  it('opens a movie card with a lightweight animated sheet and confirms watch-later state', () => {
     render(<MoviesScreen api={null} />);
     fireEvent.click(screen.getByTestId('movie-open-aurora'));
-    expect(screen.getByTestId('movie-detail')).toBeTruthy();
 
-    fireEvent.click(screen.getByTestId('movie-detail-continue'));
+    const detail = screen.getByTestId('movie-detail');
+    expect(detail).toHaveClass('movie-detail-sheet');
+    expect(screen.getByTestId('movie-detail-backdrop')).toHaveClass('movie-detail-backdrop');
+
+    const continueButton = screen.getByTestId('movie-detail-continue');
+    expect(continueButton).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByTestId('movie-detail-watch-icon')).toHaveAttribute('data-state', 'idle');
+
+    fireEvent.click(continueButton);
     expect(JSON.parse(localStorage.getItem('nova.movies.progress.v1:movie-test-user') || '{}').aurora).toBeGreaterThan(0);
-    expect(screen.getByTestId('movie-detail-continue').textContent).toContain('Продолжить позже');
+    expect(continueButton.textContent).toContain('Продолжить позже');
+    expect(continueButton).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTestId('movie-detail-watch-icon')).toHaveAttribute('data-state', 'saved');
+    expect(screen.getByTestId('movie-detail-watch-icon')).toHaveClass('movie-action-icon-enter');
   });
 
   it('traps keyboard focus in movie details and restores focus to the movie card on Escape', () => {
