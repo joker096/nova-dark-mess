@@ -28,6 +28,29 @@ describe('ChatEmojiQuickBar', () => {
     expect(screen.queryByTestId('emoji-bar')).not.toBeInTheDocument();
   });
 
+  it('reveals the quick emoji row with a restrained stagger while preserving order', () => {
+    render(
+      <ChatEmojiQuickBar
+        isOpen
+        emojiBarRef={createRef<HTMLDivElement>()}
+        onSelect={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    );
+
+    const bar = screen.getByTestId('emoji-bar');
+    expect(['spring', 'reduced']).toContain(bar.getAttribute('data-motion'));
+    const entries = screen.getAllByTestId('emoji-quick-bar-entry');
+    expect(entries).toHaveLength(12);
+    expect(entries.map((entry) => entry.textContent)).toEqual([
+      '😊', '❤️', '🔥', '👍', '😂', '🎉', '🏖️', '✨', '🙌', '🍹', '😍', '👏',
+    ]);
+    expect(entries.map((entry) => entry.getAttribute('data-index'))).toEqual(
+      Array.from({ length: 12 }, (_, index) => String(index)),
+    );
+    expect(entries.every((entry) => entry.className.includes('motion-reduce:transition-none'))).toBe(true);
+  });
+
   it('selects an emoji and closes with localized accessible labels', () => {
     const onSelect = vi.fn();
     const onClose = vi.fn();
