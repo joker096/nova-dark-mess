@@ -89,6 +89,7 @@ export function VirtualizedList<T>({
   const rowRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const scrollTicking = useRef(false);
   const scrollFrameRef = useRef<number | null>(null);
+  const followBottomFrameRef = useRef<number | null>(null);
   const getItemKeyRef = useRef(getItemKey);
   getItemKeyRef.current = getItemKey;
   const onScrollRef = useRef(onScroll);
@@ -117,6 +118,7 @@ export function VirtualizedList<T>({
 
   useLayoutEffect(() => () => {
     if (scrollFrameRef.current !== null) cancelAnimationFrame(scrollFrameRef.current);
+    if (followBottomFrameRef.current !== null) cancelAnimationFrame(followBottomFrameRef.current);
   }, []);
 
   const getMeasurementKey = useCallback(
@@ -177,8 +179,12 @@ export function VirtualizedList<T>({
     // while the virtualized window settles, but never pull a reader away from
     // an earlier position in the conversation.
     if (wasAtBottom) {
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
+      if (followBottomFrameRef.current !== null) {
+        cancelAnimationFrame(followBottomFrameRef.current);
+      }
+      followBottomFrameRef.current = requestAnimationFrame(() => {
+        followBottomFrameRef.current = requestAnimationFrame(() => {
+          followBottomFrameRef.current = null;
           const current = innerContainerRef.current;
           if (!current) return;
           const bottom = Math.max(0, current.scrollHeight - current.clientHeight);
