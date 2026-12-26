@@ -761,7 +761,8 @@
     "botReportReasonAbuse": "Abuse",
     "botReportReasonMalware": "Malware",
     "botReportReasonCopyright": "Copyright",
-    "botReportReasonOther": "Other"
+    "botReportReasonOther": "Other",
+    "reportSaveFailed": "Could not save this report on this device. Nothing was sent."
   },
   "stories": {
     "title": "Stories",
