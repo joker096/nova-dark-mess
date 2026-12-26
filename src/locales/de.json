@@ -1129,7 +1129,8 @@
     "botReportReasonAbuse": "Missbrauch",
     "botReportReasonMalware": "Schadsoftware",
     "botReportReasonCopyright": "Urheberrechtsverletzung",
-    "botReportReasonOther": "Sonstiges"
+    "botReportReasonOther": "Sonstiges",
+    "reportSaveFailed": "Der Bericht konnte auf diesem Gerät nicht gespeichert werden. Es wurde nichts gesendet."
   },
   "analytics": {
     "title": "Analysten-Dashboard",
