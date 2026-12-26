@@ -364,7 +364,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
     }
 
     let cancelled = false;
-    const requestKey = ++catalogRequestKeyRef.current;
+    catalogRequestKeyRef.current += 1;
     setCatalogPage(1);
     setCatalogTotalPages(1);
     setLoadingMore(false);
@@ -399,6 +399,11 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
   useEffect(() => {
     if (!apiClient) return undefined;
     let cancelled = false;
+    const requestKey = ++catalogRequestKeyRef.current;
+    setCatalogPage(1);
+    setCatalogTotalPages(1);
+    setLoadingMore(false);
+    setLoadMoreError(null);
     setCatalogLoading(true);
     const timer = window.setTimeout(async () => {
       setCatalogError(null);
