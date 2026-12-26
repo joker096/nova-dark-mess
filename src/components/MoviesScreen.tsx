@@ -404,6 +404,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
   const [progress, setProgress] = useState<Record<string, number>>(() => loadProgress(progressStorageKey, PROGRESS_KEY));
   const [savedMovies, setSavedMovies] = useState<Record<string, Movie>>(() => loadStoredMovies(savedMoviesStorageKey));
   const [selectedMovie, setSelectedMovie] = useState<Movie | null>(null);
+  const selectedMovieAccountIdRef = useRef<string | null>(null);
   const movieDetailsRequestKeyRef = useRef(0);
   const [watchProvidersLoading, setWatchProvidersLoading] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -421,6 +422,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
 
   useEffect(() => {
     movieDetailsRequestKeyRef.current += 1;
+    selectedMovieAccountIdRef.current = null;
     setFavorites(loadStoredSet(favoritesStorageKey, FAVORITES_KEY));
     setHistory(Array.from(loadStoredSet(historyStorageKey, HISTORY_KEY)));
     setProgress(loadProgress(progressStorageKey, PROGRESS_KEY));
@@ -505,7 +507,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
     setRemoteGenres([]);
     setActiveGenre('all');
 
-    if (!apiClient || !movie?.tmdbId) return;
+    if (!apiClient || !movie?.tmdbId || selectedMovieAccountIdRef.current !== accountId) return;
     let cancelled = false;
     void apiClient.details(movie.tmdbId, tmdbLanguage(language)).then((details) => {
       if (cancelled || requestKey !== movieDetailsRequestKeyRef.current) return;
@@ -656,12 +658,14 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
   };
 
   const closeMovieDetails = () => {
+    selectedMovieAccountIdRef.current = null;
     movieDetailsRequestKeyRef.current += 1;
     setSelectedMovie(null);
   };
 
   const openMovie = async (movie: Movie) => {
     triggerHaptic('light');
+    selectedMovieAccountIdRef.current = accountId;
     const detailsRequestKey = ++movieDetailsRequestKeyRef.current;
     rememberMovie(movie);
     setSelectedMovie(movie);
