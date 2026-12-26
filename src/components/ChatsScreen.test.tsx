@@ -345,6 +345,26 @@ describe('ChatsScreen - forwardRef openFolderModal', () => {
 });
 
 describe('ChatsScreen - default folders render', () => {
+  it('moves the active folder indicator without changing folder filtering semantics', () => {
+    renderChats();
+
+    const allTab = screen.getByTestId('folder-tab-all');
+    const personalTab = screen.getByTestId('folder-tab-personal');
+    const indicator = screen.getByTestId('chat-folder-active-indicator');
+
+    expect(allTab).toHaveAttribute('aria-current', 'page');
+    expect(personalTab).not.toHaveAttribute('aria-current');
+    expect(allTab).toContainElement(indicator);
+    expect(indicator).toHaveAttribute('data-motion', 'spring');
+
+    fireEvent.click(personalTab);
+
+    expect(allTab).not.toHaveAttribute('aria-current');
+    expect(personalTab).toHaveAttribute('aria-current', 'page');
+    expect(personalTab).toContainElement(screen.getByTestId('chat-folder-active-indicator'));
+    expect(screen.getAllByTestId('chat-folder-active-indicator')).toHaveLength(1);
+  });
+
   it('uses localized visible names as folder tab accessible names', () => {
     renderChats();
     const folderLabels = [

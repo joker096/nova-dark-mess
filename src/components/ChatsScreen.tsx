@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect, forwardRef, useImperativeHandle, useCallback } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import { FOLDERS_STORAGE_KEY, CHAT_SEARCH_CHIPS } from './chats/constants';
 import { LazyMedia } from './LazyMedia';
 import { getImportedContacts, setImportedContacts } from '../lib/contacts/importedContactsStore';
@@ -1496,7 +1496,8 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
 
           {/* DYNAMIC FOLDER TABS SYSTEM WITH CREATE/MANAGE MODAL BUTTON */}
           <div ref={folderTabsRef} className="px-5 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0 max-w-full" data-testid="folder-tabs">
-            {folders.map((folder) => {
+            <LayoutGroup id="chat-folder-tabs">
+              {folders.map((folder) => {
               const isActive = activeFolderId === folder.id;
               const badge = getFolderBadge(folder);
 
@@ -1504,17 +1505,30 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                 <div key={folder.id} className="relative group shrink-0">
                   <button
                     onClick={() => setActiveFolderId(folder.id)}
-                    className={`min-h-11 px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer flex items-center gap-1.5 active:scale-95 ${
+                    className={`relative isolate min-h-11 overflow-hidden px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer flex items-center gap-1.5 active:scale-95 ${
                       isActive
-                        ? 'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] shadow-md shadow-[var(--nova-accent-color)]/25'
+                        ? 'text-[var(--text-on-accent)]'
                         : 'bg-[var(--bg-surface-2)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] border border-[var(--border-strong)]'
                     }`}
                     aria-current={isActive ? 'page' : undefined}
+                    data-testid={`folder-tab-${folder.id}`}
                   >
-                    <span>{getFolderLabel(folder)}</span>
+                    {isActive && (
+                      <motion.span
+                        layoutId="chat-folder-active-indicator"
+                        data-testid="chat-folder-active-indicator"
+                        data-motion={prefersReducedMotion ? 'reduced' : 'spring'}
+                        aria-hidden="true"
+                        transition={prefersReducedMotion
+                          ? { duration: 0 }
+                          : { type: 'spring', stiffness: 520, damping: 40, mass: 0.48 }}
+                        className="pointer-events-none absolute inset-0 -z-10 rounded-full bg-[var(--nova-accent-color)] shadow-md shadow-[var(--nova-accent-color)]/25"
+                      />
+                    )}
+                    <span className="relative z-10">{getFolderLabel(folder)}</span>
                     {badge && (
                       <span
-                        className={`text-[11px] px-1.5 py-0.2 rounded-full ${
+                        className={`relative z-10 text-[11px] px-1.5 py-0.2 rounded-full ${
                           isActive ? 'bg-[var(--nova-accent-color)]/[0.15] text-[var(--text-on-accent)]' : 'text-[var(--text-tertiary)]'
                         }`}
                       >
@@ -1540,7 +1554,8 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                   )}
                 </div>
               );
-            })}
+              })}
+            </LayoutGroup>
 
             <button
               onClick={toggleSelectMode}
