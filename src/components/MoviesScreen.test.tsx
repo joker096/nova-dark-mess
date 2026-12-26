@@ -224,6 +224,328 @@ describe('MoviesScreen', () => {
     expect(snapshots['tmdb-603'].title).toBe('Saved Matrix');
   });
 
+  it('does not refresh one account movie using saved state from the previous account', async () => {
+    const firstAccountMovie = {
+      id: 'tmdb-603',
+      tmdbId: 603,
+      localizedLanguage: 'ru',
+      title: 'Матрица первого аккаунта',
+      titleRu: 'Матрица первого аккаунта',
+      year: 1999,
+      genres: ['Фантастика'],
+      genresRu: ['Фантастика'],
+      rating: 8.2,
+      duration: '2h 16m',
+      description: 'Первый аккаунт',
+      descriptionRu: 'Первый аккаунт',
+      palette: ['#111111', '#222222', '#333333'],
+      glyph: '✦',
+    };
+    const secondAccountMovie = {
+      ...firstAccountMovie,
+      title: 'Матрица второго аккаунта',
+      titleRu: 'Матрица второго аккаунта',
+      description: 'Второй аккаунт',
+      descriptionRu: 'Второй аккаунт',
+    };
+    const currentFilm: TmdbMovie = {
+      id: 699,
+      title: 'Current catalogue film',
+      release_date: '2000-01-01',
+      vote_average: 7.1,
+      genre_ids: [28],
+    };
+    const resolvers: Array<(details: TmdbMovieDetails) => void> = [];
+    const api = {
+      detectRegion: vi.fn(async () => ({ countryCode: 'GE', source: 'ip' as const })),
+      genres: vi.fn(async () => ({ genres: [{ id: 28, name: 'Action' }] })),
+      popular: vi.fn(async () => ({ page: 1, results: [currentFilm], total_pages: 1, total_results: 1 })),
+      search: vi.fn(async () => ({ page: 1, results: [currentFilm], total_pages: 1, total_results: 1 })),
+      discover: vi.fn(async () => ({ page: 1, results: [currentFilm], total_pages: 1, total_results: 1 })),
+      details: vi.fn(() => new Promise<TmdbMovieDetails>((resolve) => resolvers.push(resolve))),
+      providers: vi.fn(async () => null),
+      status: vi.fn(async () => ({ ok: true, provider: 'tmdb' as const, configured: true, reachable: true })),
+    };
+
+    mockLanguageState.language = 'en';
+    localStorage.setItem('nova.movies.favorites.v1:movie-test-user', JSON.stringify(['tmdb-603']));
+    localStorage.setItem('nova.movies.saved.v1:movie-test-user', JSON.stringify({ 'tmdb-603': firstAccountMovie }));
+    localStorage.setItem('nova.movies.favorites.v1:second-movie-user', JSON.stringify(['tmdb-603']));
+    localStorage.setItem('nova.movies.saved.v1:second-movie-user', JSON.stringify({ 'tmdb-603': secondAccountMovie }));
+
+    const view = render(<MoviesScreen api={api as unknown as MovieCatalogApi} />);
+    expect(await screen.findByTestId('movie-hero-tmdb-699')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('movies-favorites-toggle'));
+    await waitFor(() => expect(api.details).toHaveBeenCalledTimes(1));
+
+    mockAccountState.id = 'second-movie-user';
+    view.rerender(<MoviesScreen api={api as unknown as MovieCatalogApi} />);
+    await waitFor(() => expect(screen.getByTestId('movie-hero-tmdb-603')).toHaveTextContent('Матрица второго аккаунта'));
+    await waitFor(() => expect(api.details).toHaveBeenCalledTimes(2));
+
+    await act(async () => {
+      resolvers[0]({
+        id: 603,
+        title: 'Stale first-account response',
+        overview: 'Must not be written to account two',
+        genres: [{ id: 28, name: 'Stale genre' }],
+        credits: { cast: [], crew: [] },
+        videos: { results: [] },
+      });
+    });
+    await act(async () => {
+      resolvers[1]({
+        id: 603,
+        title: 'Second account localized title',
+        overview: 'Second account localized overview',
+        genres: [{ id: 28, name: 'Science Fiction' }],
+        credits: { cast: [], crew: [] },
+        videos: { results: [] },
+      });
+    });
+
+    await waitFor(() => {
+      const stored = JSON.parse(localStorage.getItem('nova.movies.saved.v1:second-movie-user') || '{}');
+      expect(stored['tmdb-603']?.title).toBe('Second account localized title');
+    });
+    const firstStored = JSON.parse(localStorage.getItem('nova.movies.saved.v1:movie-test-user') || '{}');
+    const secondStored = JSON.parse(localStorage.getItem('nova.movies.saved.v1:second-movie-user') || '{}');
+    expect(firstStored['tmdb-603'].title).toBe('Матрица первого аккаунта');
+    expect(secondStored['tmdb-603'].title).not.toBe('Stale first-account response');
+    expect(secondStored['tmdb-603'].description).toBe('Second account localized overview');
+  });
+
+  it('refreshes a visible saved TMDB favorite when the app language changes', async () => {
+    const savedMovie = {
+      id: 'tmdb-603',
+      tmdbId: 603,
+      localizedLanguage: 'ru',
+      title: 'Матрица',
+      titleRu: 'Матрица',
+      year: 1999,
+      genres: ['Фантастика'],
+      genresRu: ['Фантастика'],
+      rating: 8.2,
+      duration: '2h 16m',
+      description: 'Русское описание',
+      descriptionRu: 'Русское описание',
+      palette: ['#111111', '#222222', '#333333'],
+      glyph: '✦',
+    };
+    const currentFilm: TmdbMovie = {
+      id: 604,
+      title: 'Current catalogue film',
+      release_date: '2003-05-15',
+      vote_average: 7.2,
+      genre_ids: [28],
+    };
+    let resolveDetails!: (details: TmdbMovieDetails) => void;
+    const api = {
+      detectRegion: vi.fn(async () => ({ countryCode: 'GE', source: 'ip' as const })),
+      genres: vi.fn(async () => ({ genres: [{ id: 28, name: 'Action' }] })),
+      popular: vi.fn(async () => ({ page: 1, results: [currentFilm], total_pages: 1, total_results: 1 })),
+      search: vi.fn(async () => ({ page: 1, results: [currentFilm], total_pages: 1, total_results: 1 })),
+      discover: vi.fn(async () => ({ page: 1, results: [currentFilm], total_pages: 1, total_results: 1 })),
+      details: vi.fn(() => new Promise<TmdbMovieDetails>((resolve) => { resolveDetails = resolve; })),
+      providers: vi.fn(async () => null),
+      status: vi.fn(async () => ({ ok: true, provider: 'tmdb' as const, configured: true, reachable: true })),
+    };
+
+    localStorage.setItem('nova.movies.favorites.v1:movie-test-user', JSON.stringify(['tmdb-603']));
+    localStorage.setItem('nova.movies.saved.v1:movie-test-user', JSON.stringify({ 'tmdb-603': savedMovie }));
+    const view = render(<MoviesScreen api={api as unknown as MovieCatalogApi} />);
+    expect(await screen.findByTestId('movie-hero-tmdb-604')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('movies-favorites-toggle'));
+    expect(screen.getByTestId('movie-hero-tmdb-603')).toHaveTextContent('Матрица');
+
+    mockLanguageState.language = 'en';
+    view.rerender(<MoviesScreen api={api as unknown as MovieCatalogApi} />);
+    await waitFor(() => expect(api.details).toHaveBeenCalledWith(603, 'en-US'));
+    await act(async () => {
+      resolveDetails({
+        id: 603,
+        title: 'The Matrix',
+        overview: 'A localized English synopsis.',
+        release_date: '1999-03-31',
+        vote_average: 8.2,
+        runtime: 136,
+        genres: [{ id: 28, name: 'Science Fiction' }],
+        credits: { cast: [], crew: [] },
+        videos: { results: [] },
+      });
+    });
+
+    expect(await screen.findByTestId('movie-hero-tmdb-603')).toHaveTextContent('The Matrix');
+    const stored = JSON.parse(localStorage.getItem('nova.movies.saved.v1:movie-test-user') || '{}');
+    expect(stored['tmdb-603'].localizedLanguage).toBe('en');
+    expect(stored['tmdb-603'].title).toBe('The Matrix');
+    expect(stored['tmdb-603'].titleRu).toBe('Матрица');
+    expect(stored['tmdb-603'].descriptionRu).toBe('Русское описание');
+  });
+
+  it('updates a saved movie from the current-language catalogue page without another details request', async () => {
+    const savedMovie = {
+      id: 'tmdb-603',
+      tmdbId: 603,
+      localizedLanguage: 'ru',
+      title: 'Матрица',
+      titleRu: 'Матрица',
+      year: 1999,
+      genres: ['Фантастика'],
+      genresRu: ['Фантастика'],
+      rating: 8.2,
+      duration: '2h 16m',
+      description: 'Русское описание',
+      descriptionRu: 'Русское описание',
+      palette: ['#111111', '#222222', '#333333'],
+      glyph: '✦',
+    };
+    const currentFilm: TmdbMovie = {
+      id: 604,
+      title: 'Current catalogue film',
+      release_date: '2003-05-15',
+      vote_average: 7.2,
+      genre_ids: [28],
+    };
+    const englishSavedFilm: TmdbMovie = {
+      id: 603,
+      title: 'The Matrix',
+      overview: 'English overview',
+      release_date: '1999-03-31',
+      vote_average: 8.2,
+      poster_path: '/matrix.jpg',
+      genre_ids: [28],
+    };
+    let popularCalls = 0;
+    const api = {
+      detectRegion: vi.fn(async () => ({ countryCode: 'GE', source: 'ip' as const })),
+      genres: vi.fn(async () => ({ genres: [{ id: 28, name: 'Action' }] })),
+      popular: vi.fn(async () => {
+        popularCalls += 1;
+        const results = popularCalls === 1 ? [currentFilm] : [englishSavedFilm];
+        return { page: 1, results, total_pages: 1, total_results: results.length };
+      }),
+      search: vi.fn(async () => ({ page: 1, results: [currentFilm], total_pages: 1, total_results: 1 })),
+      discover: vi.fn(async () => ({ page: 1, results: [currentFilm], total_pages: 1, total_results: 1 })),
+      details: vi.fn(async () => ({
+        ...englishSavedFilm,
+        runtime: 136,
+        genres: [{ id: 28, name: 'Action' }],
+        credits: { cast: [], crew: [] },
+        videos: { results: [] },
+      })),
+      providers: vi.fn(async () => null),
+      status: vi.fn(async () => ({ ok: true, provider: 'tmdb' as const, configured: true, reachable: true })),
+    };
+
+    localStorage.setItem('nova.movies.favorites.v1:movie-test-user', JSON.stringify(['tmdb-603']));
+    localStorage.setItem('nova.movies.saved.v1:movie-test-user', JSON.stringify({ 'tmdb-603': savedMovie }));
+    const view = render(<MoviesScreen api={api as unknown as MovieCatalogApi} />);
+    expect(await screen.findByTestId('movie-hero-tmdb-604')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('movies-favorites-toggle'));
+
+    mockLanguageState.language = 'en';
+    view.rerender(<MoviesScreen api={api as unknown as MovieCatalogApi} />);
+    await waitFor(() => expect(popularCalls).toBe(2));
+    await waitFor(() => {
+      const stored = JSON.parse(localStorage.getItem('nova.movies.saved.v1:movie-test-user') || '{}');
+      expect(stored['tmdb-603']?.localizedLanguage).toBe('en');
+    });
+
+    const stored = JSON.parse(localStorage.getItem('nova.movies.saved.v1:movie-test-user') || '{}');
+    expect(stored['tmdb-603'].title).toBe('The Matrix');
+    expect(stored['tmdb-603'].titleRu).toBe('Матрица');
+    expect(stored['tmdb-603'].descriptionRu).toBe('Русское описание');
+    expect(api.details).not.toHaveBeenCalled();
+  });
+
+  it('refreshes saved movie shelves with at most three concurrent localization requests', async () => {
+    const savedMovies = Array.from({ length: 4 }, (_, index) => {
+      const tmdbId = 700 + index;
+      return {
+        id: `tmdb-${tmdbId}`,
+        tmdbId,
+        localizedLanguage: 'ru',
+        title: `Русский фильм ${tmdbId}`,
+        titleRu: `Русский фильм ${tmdbId}`,
+        year: 2000 + index,
+        genres: ['Драма'],
+        genresRu: ['Драма'],
+        rating: 7.5,
+        duration: '1h 45m',
+        description: 'Русское описание',
+        descriptionRu: 'Русское описание',
+        palette: ['#111111', '#222222', '#333333'],
+        glyph: '✦',
+      };
+    });
+    const resolvers: Array<() => void> = [];
+    let activeRequests = 0;
+    let maxActiveRequests = 0;
+    const currentFilm: TmdbMovie = {
+      id: 699,
+      title: 'Current catalogue film',
+      release_date: '2000-01-01',
+      vote_average: 7.1,
+      genre_ids: [28],
+    };
+    const api = {
+      detectRegion: vi.fn(async () => ({ countryCode: 'GE', source: 'ip' as const })),
+      genres: vi.fn(async () => ({ genres: [{ id: 28, name: 'Action' }] })),
+      popular: vi.fn(async () => ({ page: 1, results: [currentFilm], total_pages: 1, total_results: 1 })),
+      search: vi.fn(async () => ({ page: 1, results: [currentFilm], total_pages: 1, total_results: 1 })),
+      discover: vi.fn(async () => ({ page: 1, results: [currentFilm], total_pages: 1, total_results: 1 })),
+      details: vi.fn((id: number | string) => new Promise<TmdbMovieDetails>((resolve) => {
+        activeRequests += 1;
+        maxActiveRequests = Math.max(maxActiveRequests, activeRequests);
+        resolvers.push(() => {
+          activeRequests -= 1;
+          resolve({
+            id: Number(id),
+            title: `English film ${id}`,
+            overview: 'English synopsis',
+            release_date: '2000-01-01',
+            vote_average: 7.5,
+            genres: [{ id: 18, name: 'Drama' }],
+            credits: { cast: [], crew: [] },
+            videos: { results: [] },
+          });
+        });
+      })),
+      providers: vi.fn(async () => null),
+      status: vi.fn(async () => ({ ok: true, provider: 'tmdb' as const, configured: true, reachable: true })),
+    };
+
+    localStorage.setItem('nova.movies.favorites.v1:movie-test-user', JSON.stringify(savedMovies.map((movie) => movie.id)));
+    localStorage.setItem('nova.movies.saved.v1:movie-test-user', JSON.stringify(
+      Object.fromEntries(savedMovies.map((movie) => [movie.id, movie])),
+    ));
+    const view = render(<MoviesScreen api={api as unknown as MovieCatalogApi} />);
+    expect(await screen.findByTestId('movie-hero-tmdb-699')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('movies-favorites-toggle'));
+
+    mockLanguageState.language = 'en';
+    view.rerender(<MoviesScreen api={api as unknown as MovieCatalogApi} />);
+    await waitFor(() => expect(api.details).toHaveBeenCalledTimes(3));
+    expect(activeRequests).toBe(3);
+    expect(resolvers).toHaveLength(3);
+
+    await act(async () => {
+      resolvers.splice(0).forEach((resolve) => resolve());
+    });
+    await waitFor(() => expect(api.details).toHaveBeenCalledTimes(4));
+    expect(maxActiveRequests).toBe(3);
+
+    await act(async () => {
+      resolvers.splice(0).forEach((resolve) => resolve());
+    });
+    await waitFor(() => {
+      const stored = JSON.parse(localStorage.getItem('nova.movies.saved.v1:movie-test-user') || '{}');
+      expect(savedMovies.every((movie) => stored[movie.id]?.localizedLanguage === 'en')).toBe(true);
+    });
+    expect(maxActiveRequests).toBe(3);
+  });
+
   it('sends a movie card to chat callback', async () => {
     const onSendToChat = vi.fn();
     render(<MoviesScreen api={null} onSendToChat={onSendToChat} />);
