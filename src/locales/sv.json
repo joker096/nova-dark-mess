@@ -991,7 +991,7 @@
     "blockBotConfirm": "Block this bot? You will no longer receive messages from it.",
     "botBlocked": "Bot blocked",
     "reportBot": "Report bot",
-    "reportBotDesc": "Report this bot for spam, abuse, or violating terms. Your report will be reviewed.",
+    "reportBotDesc": "Anmälningar sparas endast på den här enheten. Nova skickar dem inte till ett modereringsteam och ingen kommer att granska dem.",
     "reportSubmitted": "Report submitted: ",
     "callQuality": "Samtalskvalitet",
     "callQualityTitle": "Real-time samtalskvalitetsmått",
@@ -1043,7 +1043,13 @@
     "typing": "is typing...",
     "you": "You",
     "groupChat": "Gruppchatt",
-    "directChat": "Direktchatt"
+    "directChat": "Direktchatt",
+    "reportSavedLocally": "Sparat endast på den här enheten: ",
+    "botReportReasonSpam": "Spam",
+    "botReportReasonAbuse": "Missbruk",
+    "botReportReasonMalware": "Skadlig kod",
+    "botReportReasonCopyright": "Upphovsrätt",
+    "botReportReasonOther": "Annat"
   },
   "analytics": {
     "title": "Analysinstrumentpanel",
