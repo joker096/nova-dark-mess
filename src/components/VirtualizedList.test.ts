@@ -149,11 +149,13 @@ describe('VirtualizedList offset lookup', () => {
 
       act(() => {
         fireEvent.wheel(scroller);
-        scrollTop = 80;
+        // Only 10 px above the bottom: explicit user intent must still win
+        // over the list's 80 px near-bottom tolerance.
+        scrollTop = 310;
         fireEvent.scroll(scroller);
         flushFrames();
       });
-      expect(scroller.scrollTop).toBe(80);
+      expect(scroller.scrollTop).toBe(310);
 
       act(() => {
         // Further measurement changes must not pull a reader back to the bottom.
@@ -161,7 +163,7 @@ describe('VirtualizedList offset lookup', () => {
         contentObserver?.callback([{ target: content as Element } as ResizeObserverEntry], contentObserver as unknown as ResizeObserver);
         flushFrames();
       });
-      expect(scroller.scrollTop).toBe(80);
+      expect(scroller.scrollTop).toBe(310);
     } finally {
       rendered.unmount();
       globalThis.ResizeObserver = originalResizeObserver;
