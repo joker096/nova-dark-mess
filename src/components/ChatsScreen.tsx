@@ -1231,17 +1231,19 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                           onTouchEnd={() => { handleTouchEnd(chat.id, chat.isChannel); cancelLongPress(); }}
                           onTouchCancel={() => { resetSwipe(); cancelLongPress(); }}
                           className="relative overflow-hidden"
-                        >
+                    data-swipe-motion={prefersReducedMotion ? 'reduced' : 'spring'}
+                    data-swipe-phase={isSwipingThis ? (Math.abs(swipeOffset) > 0 ? 'dragging' : 'tracking') : 'idle'}
+                    animate={{ x: isSwipingThis ? -swipeOffset : 0 }}
+                    transition={isSwipingThis && isSwipingRef.current ? { duration: 0 } : swipeSettleTransition}
+                          >
                           {/* Swipe Action Buttons */}
-                          <motion.div className="absolute inset-y-0 right-0 z-0 flex items-center gap-1 pr-2" data-testid={`chat-row-actions-${chat.id}`} aria-hidden={!isSwipingThis || swipeOffset === 0} style={{
-                            width: '320px',
-                            pointerEvents: isSwipingThis && swipeOffset 
+                          <motion.div className="absolute inset-y-0 right-0 z-0 flex items-center gap-1 pr-2" data-testid={`chat-row-actions-${chat.id}`} aria-hidden={!isSwipingThis || swipeOffset === 0}
                     animate={{ opacity: isSwipingThis && swipeOffset > 0 ? 1 : 0 }}
                     transition={swipeRevealTransition}
-                    data-swipe-motion={prefersReducedMotion ? 'reduced' : 'spring'}
-                  > 0 ? 'auto' : 'none',
+                    data-swipe-motion={prefersReducedMotion ? 'reduced' : 'spring'} style={{
+                            width: '320px',
+                            pointerEvents: isSwipingThis && swipeOffset > 0 ? 'auto' : 'none',
                             visibility: isSwipingThis && swipeOffset > 0 ? 'visible' : 'hidden',
-
                           }}>
                             <button
                               type="button"
@@ -1279,7 +1281,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                             >
                               <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-500/20 text-gray-400 transition group-hover:bg-gray-500/30"><VolumeX className="w-4 h-4" /></span>
                             </button>
-                          </motion.div>
+                          </div</motion.div>>
 
                           <div
                             onClick={() => handleChatClick(chat.id, chat.isChannel)}
@@ -1383,7 +1385,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                             </div>
                           </div>
                         </div>
-                      </motion.div>
+                      </div</motion.div>>
                       );
                     })}
                   </div>
@@ -1691,18 +1693,20 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                   onTouchEnd={() => { handleTouchEnd(chat.id, chat.isChannel); cancelLongPress(); }}
                   onTouchCancel={() => { resetSwipe(); cancelLongPress(); }}
                   className="relative overflow-hidden"
-                >
+                    data-swipe-motion={prefersReducedMotion ? 'reduced' : 'spring'}
+                    data-swipe-phase={isSwipingThis ? (Math.abs(swipeOffset) > 0 ? 'dragging' : 'tracking') : 'idle'}
+                    animate={{ x: isSwipingThis ? -swipeOffset : 0 }}
+                    transition={isSwipingThis && isSwipingRef.current ? { duration: 0 } : swipeSettleTransition}
+                  >
                   {/* Swipe Action Buttons - Left swipe (archive) and Right swipe (read/unread) */}
                   {/* Left swipe actions (revealed from right) */}
-                  <motion.div className="absolute inset-y-0 right-0 z-0 flex items-center gap-1 pr-2" data-testid={`chat-row-actions-left-${chat.id}`} aria-hidden={!isSwipingThis || swipeOffset <= 0} style={{
-                            width: '320px',
-                            pointerEvents: isSwipingThis && swipeOffset 
+                  <motion.div className="absolute inset-y-0 right-0 z-0 flex items-center gap-1 pr-2" data-testid={`chat-row-actions-left-${chat.id}`} aria-hidden={!isSwipingThis || swipeOffset <= 0}
                     animate={{ opacity: isSwipingThis && swipeOffset > 0 ? 1 : 0 }}
                     transition={swipeRevealTransition}
-                    data-swipe-motion={prefersReducedMotion ? 'reduced' : 'spring'}
-                  > 0 ? 'auto' : 'none',
+                    data-swipe-motion={prefersReducedMotion ? 'reduced' : 'spring'} style={{
+                            width: '320px',
+                            pointerEvents: isSwipingThis && swipeOffset > 0 ? 'auto' : 'none',
                             visibility: isSwipingThis && swipeOffset > 0 ? 'visible' : 'hidden',
-
                           }}>
                     <button
                       type="button"
@@ -1740,18 +1744,16 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                     >
                       <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-500/20 text-gray-400 transition group-hover:bg-gray-500/30"><VolumeX className="w-4 h-4" /></span>
                     </button>
-                  </motion.div>
+                  </div</motion.div>>
 
                   {/* Right swipe actions (revealed from left) - Read/Unread */}
-                  <motion.div className="absolute inset-y-0 left-0 z-0 flex items-center gap-1 pl-2 justify-end" data-testid={`chat-row-actions-right-${chat.id}`} aria-hidden={!isSwipingThis || swipeOffset 
+                  <motion.div className="absolute inset-y-0 left-0 z-0 flex items-center gap-1 pl-2 justify-end" data-testid={`chat-row-actions-right-${chat.id}`} aria-hidden={!isSwipingThis || swipeOffset >= 0}
                     animate={{ opacity: isSwipingThis && swipeOffset < 0 ? 1 : 0 }}
                     transition={swipeRevealTransition}
-                    data-swipe-motion={prefersReducedMotion ? 'reduced' : 'spring'}
-                  >= 0} style={{
+                    data-swipe-motion={prefersReducedMotion ? 'reduced' : 'spring'} style={{
                             width: '120px',
                             pointerEvents: isSwipingThis && swipeOffset < 0 ? 'auto' : 'none',
                             visibility: isSwipingThis && swipeOffset < 0 ? 'visible' : 'hidden',
-
                           }}>
                     <button
                       type="button"
@@ -1764,7 +1766,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                         <Check className="w-4 h-4" />
                       </span>
                     </button>
-                  </motion.div>
+                  </div</motion.div>>
 
                   {/* Selection Checkbox (Select Mode) */}
                   {selectMode && (
@@ -2017,7 +2019,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                     )}
                   </div>
                 </div>
-                  </motion.div>
+                  </div</motion.div>>
               );
             })
           )}
