@@ -991,7 +991,7 @@
     "blockBotConfirm": "Block this bot? You will no longer receive messages from it.",
     "botBlocked": "Bot blocked",
     "reportBot": "Report bot",
-    "reportBotDesc": "Report this bot for spam, abuse, or violating terms. Your report will be reviewed.",
+    "reportBotDesc": "報告はこの端末内にのみ保存されます。Novaからモデレーションチームへ送信されず、誰かが確認することもありません。",
     "reportSubmitted": "Report submitted: ",
     "callQuality": "通話品質",
     "callQualityTitle": "リアルタイム通話品質メトリクス",
@@ -1043,7 +1043,13 @@
     "typing": "is typing...",
     "you": "You",
     "groupChat": "グループチャット",
-    "directChat": "個人チャット"
+    "directChat": "個人チャット",
+    "reportSavedLocally": "この端末にのみ保存しました: ",
+    "botReportReasonSpam": "スパム",
+    "botReportReasonAbuse": "不正行為",
+    "botReportReasonMalware": "マルウェア",
+    "botReportReasonCopyright": "著作権",
+    "botReportReasonOther": "その他"
   },
   "analytics": {
     "title": "分析ダッシュボード",
