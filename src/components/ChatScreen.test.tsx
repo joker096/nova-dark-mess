@@ -759,6 +759,45 @@ describe('ChatScreen - long press and double tap', () => {
   });
 });
 
+describe('ChatScreen - scroll to latest control', () => {
+  it('reveals the spring scroll control when the message list is away from the bottom', () => {
+    renderChat();
+    const list = screen.getByRole('list', { name: 'chat.messageList' }) as HTMLDivElement;
+
+    Object.defineProperties(list, {
+      scrollHeight: { configurable: true, value: 1600 },
+      clientHeight: { configurable: true, value: 520 },
+      scrollTop: { configurable: true, value: 120 },
+    });
+
+    fireEvent.scroll(list);
+
+    const button = screen.getByTestId('scroll-to-latest');
+    expect(button).toHaveAttribute('data-motion', 'spring');
+    expect(button).toHaveAttribute('title', 'Scroll to latest messages');
+    expect(button.getAttribute('aria-label')).toMatch(/^Scroll to \\d+ new messages?$/);
+  });
+
+  it('keeps smooth scrolling to the actual message-list bottom', () => {
+    renderChat();
+    const list = screen.getByRole('list', { name: 'chat.messageList' }) as HTMLDivElement;
+
+    Object.defineProperties(list, {
+      scrollHeight: { configurable: true, value: 1800 },
+      clientHeight: { configurable: true, value: 520 },
+      scrollTop: { configurable: true, value: 100 },
+    });
+
+    const scrollTo = vi.fn();
+    Object.defineProperty(list, 'scrollTo', { configurable: true, value: scrollTo });
+    fireEvent.scroll(list);
+
+    fireEvent.click(screen.getByTestId('scroll-to-latest'));
+
+    expect(scrollTo).toHaveBeenCalledWith({ top: 1800, behavior: 'smooth' });
+  });
+});
+
 describe('ChatScreen - horizontal lists hide scrollbar', () => {
   it('keeps the in-chat search action available at mobile widths', () => {
     renderChat();
