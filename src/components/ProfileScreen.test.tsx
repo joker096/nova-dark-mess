@@ -360,6 +360,32 @@ describe('ProfileScreen - inline field editing', () => {
       expect(navigator.clipboard.writeText).toHaveBeenCalledWith('nova://katie_rogers');
     });
   });
+
+  it('clears transient feedback timers when the profile unmounts', async () => {
+    const setTimeoutSpy = vi.spyOn(window, 'setTimeout');
+    const clearTimeoutSpy = vi.spyOn(window, 'clearTimeout');
+    const view = renderProfile('katie');
+
+    fireEvent.click(screen.getByRole('button', { name: 'common.copy' }));
+    await waitFor(() => {
+      expect(navigator.clipboard.writeText).toHaveBeenCalledWith('nova://katie_rogers');
+      expect(setTimeoutSpy).toHaveBeenCalledWith(expect.any(Function), 1800);
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'common.more' }));
+    fireEvent.click(screen.getByText('profile.copyId'));
+    await waitFor(() => {
+      expect(navigator.clipboard.writeText).toHaveBeenCalledWith('katie');
+      expect(setTimeoutSpy).toHaveBeenCalledWith(expect.any(Function), 2200);
+    });
+
+    const copiedFieldTimer = setTimeoutSpy.mock.results[setTimeoutSpy.mock.calls.findIndex((call) => call[1] === 1800)]?.value;
+    const mediaToastTimer = setTimeoutSpy.mock.results[setTimeoutSpy.mock.calls.findIndex((call) => call[1] === 2200)]?.value;
+    view.unmount();
+
+    expect(clearTimeoutSpy).toHaveBeenCalledWith(copiedFieldTimer);
+    expect(clearTimeoutSpy).toHaveBeenCalledWith(mediaToastTimer);
+  });
 });
 
 describe('ProfileScreen - contact options', () => {

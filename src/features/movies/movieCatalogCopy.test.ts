@@ -34,6 +34,15 @@ describe('movie catalog copy', () => {
     expect(movieCatalogCopyFor('de').tmdbDisclaimer).toContain('TMDB');
   });
 
+  it('provides a distinct remove-from-favorites action in every supported language', () => {
+    const englishLabel = movieCatalogCopyFor('en').removeFavorite;
+    for (const language of supportedLanguages) {
+      const copy = movieCatalogCopyFor(language);
+      expect(copy.removeFavorite).toBeTruthy();
+      if (language !== 'en') expect(copy.removeFavorite).not.toBe(englishLabel);
+    }
+  });
+
   it('formats localized item counts and page progress', () => {
     expect(movieCatalogCopyFor('ru').filmCount(2)).toBe('2 фильма');
     expect(movieCatalogCopyFor('en').pageStatus(2, 5)).toBe('Page 2 of 5');
