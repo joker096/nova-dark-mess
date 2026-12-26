@@ -55,7 +55,7 @@ export const ChatReportBotModal: React.FC<ChatReportBotModalProps> = ({
         </div>
         <div className="p-4 space-y-4">
           <p className="text-[13px] text-[var(--nova-text-secondary)]">
-            {t('chat.reportBotDesc', { defaultValue: 'Report this bot for spam, abuse, or violating terms. Your report will be reviewed.' })}
+            {t('chat.reportBotDesc', { defaultValue: 'Reports are stored only on this device. Nova does not send them to a moderation team, and no one will review them.' })}
           </p>
           <div className="space-y-2">
             {BOT_REPORT_REASONS.map((reason: BotReportReason) => (
