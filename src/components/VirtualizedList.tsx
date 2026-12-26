@@ -239,6 +239,41 @@ export function VirtualizedList<T>({
     if (wasFollowingBottom) scheduleFollowBottom();
   }, [items, recompute, getMeasurementKey, followBottom, scheduleFollowBottom]);
 
+  // The spacer height is derived from cached measurements, so observing only
+  // the spacer cannot detect a row whose own DOM height changes asynchronously
+  // after its first measurement (for example, late text wrapping or media).
+  // Observe the rendered rows directly and feed any new heights back into the
+  // virtual offsets. This also re-pins readers who were already following the
+  // latest message, while preserving explicit scroll-away intent.
+  useLayoutEffect(() => {
+    const observedRows = Array.from(rowRefs.current.entries());
+    if (observedRows.length === 0) return;
+
+    const rowKeys = new Map(observedRows.map(([key, row]) => [row, key]));
+    const ro = new ResizeObserver((entries) => {
+      const wasFollowingBottom = Boolean(
+        followBottom && innerContainerRef.current && followingBottomRef.current,
+      );
+      let changed = false;
+
+      entries.forEach((entry) => {
+        const key = rowKeys.get(entry.target as HTMLDivElement);
+        if (!key) return;
+        const measured = (entry.target as HTMLDivElement).offsetHeight;
+        if (measured <= 0 || measured === heightsRef.current.get(key)) return;
+        heightsRef.current.set(key, measured);
+        changed = true;
+      });
+
+      if (!changed) return;
+      setRecompute((value) => value + 1);
+      if (wasFollowingBottom) scheduleFollowBottom();
+    });
+
+    observedRows.forEach(([, row]) => ro.observe(row));
+    return () => ro.disconnect();
+  }, [items, startIndex, endIndex, followBottom, scheduleFollowBottom]);
+
   const getItemSize = useCallback(
     (index: number) => heightsRef.current.get(getMeasurementKey(index)) ?? itemHeight,
     [getMeasurementKey, itemHeight],
