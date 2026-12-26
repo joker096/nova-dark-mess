@@ -125,7 +125,6 @@ export function MessageReactionActions({
                 event.stopPropagation();
                 setIsExpanded((current) => !current);
               }}
-              onMouseDown={(event) => event.preventDefault()}
               aria-label={translate('common.emojis')}
               aria-expanded={isExpanded}
               aria-controls={emojiGridId}
