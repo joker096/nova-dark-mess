@@ -181,6 +181,38 @@ describe('MoviesScreen', () => {
     expect(screen.getByTestId('movie-detail-continue').textContent).toContain('Продолжить позже');
   });
 
+  it('traps keyboard focus in movie details and restores focus to the movie card on Escape', () => {
+    render(<MoviesScreen api={null} />);
+    const opener = screen.getByTestId('movie-open-aurora');
+    opener.focus();
+    fireEvent.click(opener);
+
+    const dialog = screen.getByTestId('movie-detail');
+    const closeButton = screen.getByRole('button', { name: 'common.close' });
+    const sendButton = screen.getByTestId('movie-detail-send');
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(document.activeElement).toBe(closeButton);
+    expect(document.body.style.overflow).toBe('hidden');
+
+    // JSDOM has no layout, so mark the dialog actions visible for the shared focus trap.
+    dialog.querySelectorAll<HTMLElement>('button:not([disabled])').forEach((element) => {
+      Object.defineProperty(element, 'offsetParent', {
+        configurable: true,
+        get: () => document.body,
+      });
+    });
+
+    fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
+    expect(document.activeElement).toBe(sendButton);
+    fireEvent.keyDown(document, { key: 'Tab' });
+    expect(document.activeElement).toBe(closeButton);
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByTestId('movie-detail')).toBeNull();
+    expect(opener).toHaveFocus();
+    expect(document.body.style.overflow).toBe('');
+  });
+
   it('migrates legacy movie data and keeps each account separate', async () => {
     localStorage.setItem('nova.movies.favorites.v1', JSON.stringify(['aurora']));
     localStorage.setItem('nova.movies.history.v1', JSON.stringify(['aurora']));
