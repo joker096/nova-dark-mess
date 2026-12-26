@@ -18,7 +18,7 @@ export function ComposerActionTransition({
   const prefersReducedMotion = useReducedMotion();
 
   return (
-    <AnimatePresence mode="wait" initial={false}>
+    <AnimatePresence mode="popLayout" initial={false}>
       <motion.div
         key={mode}
         data-testid="composer-action-transition"
@@ -26,7 +26,7 @@ export function ComposerActionTransition({
         data-motion={prefersReducedMotion ? 'reduced' : 'spring'}
         initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.9, y: 3 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.92, y: -2 }}
+        exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.92, y: -2, pointerEvents: "none" }}
         transition={
           prefersReducedMotion
             ? { duration: 0 }
