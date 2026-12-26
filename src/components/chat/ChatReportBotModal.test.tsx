@@ -1,0 +1,47 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { ChatReportBotModal } from './ChatReportBotModal';
+import { clearBotReports, listBotReports } from '../../lib/bots/reports';
+
+vi.mock('../../context/LanguageContext', () => ({
+  useLanguage: () => ({ t: (key: string) => key }),
+}));
+
+vi.mock('../../lib/ui/useFocusTrap', () => ({
+  useFocusTrap: () => ({ current: null }),
+}));
+
+describe('ChatReportBotModal', () => {
+  beforeEach(() => {
+    clearBotReports();
+    vi.clearAllMocks();
+  });
+
+  it('explains that reports stay local and records no message content', () => {
+    const showToast = vi.fn();
+    render(
+      <ChatReportBotModal
+        isOpen
+        botId="movie_catalog"
+        onClose={vi.fn()}
+        showToast={showToast}
+      />,
+    );
+
+    expect(screen.getByText('chat.reportBotDesc')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'chat.botReportReasonSpam' }));
+
+    expect(listBotReports()).toEqual([
+      expect.objectContaining({
+        botId: 'movie_catalog',
+        reason: 'spam',
+        createdAt: expect.any(Number),
+      }),
+    ]);
+    expect(localStorage.getItem('nova_bot_reports_v1')).not.toContain('message');
+    expect(showToast).toHaveBeenCalledWith(
+      'chat.reportSavedLocallychat.botReportReasonSpam',
+    );
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});
