@@ -273,7 +273,7 @@ export function VirtualizedList<T>({
 
     observedRows.forEach(([, row]) => ro.observe(row));
     return () => ro.disconnect();
-  }, [items, startIndex, endIndex, followBottom, scheduleFollowBottom]);
+  }, [items, scrollTop, viewport, recompute, followBottom, scheduleFollowBottom]);
 
   const getItemSize = useCallback(
     (index: number) => heightsRef.current.get(getMeasurementKey(index)) ?? itemHeight,
