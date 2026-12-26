@@ -584,6 +584,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
           onClick={() => setStagedVoiceNote(null)}
           className="w-11 h-11 rounded-full bg-[var(--nova-surface-high)]/95 hover:bg-red-950/60 border border-[var(--nova-border-color)] hover:border-red-500/40 text-[var(--nova-text-secondary)] hover:text-red-400 flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0"
           title="Discard voice recording"
+          data-testid="voice-memo-discard"
         >
           <Trash2 className="w-4 h-4" />
         </button>
@@ -752,6 +753,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
               onClick={stopAndPreview}
               className="w-11 h-11 rounded-full bg-[var(--nova-surface-raised)] hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-primary)] flex items-center justify-center active:scale-90 transition cursor-pointer shadow-md shrink-0"
               title={t('voiceMemo.stopAndPreview', 'Stop and preview')}
+              data-testid="voice-memo-stop-preview"
             >
               <Square className="w-3.5 h-3.5 fill-[var(--nova-text-primary)] text-[var(--nova-text-primary)]" />
             </button>
@@ -800,6 +802,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
           type="button"
           aria-label={t('voiceMemo.tapToRecord')}
           aria-busy={isStarting}
+          data-testid="voice-memo-record"
           onPointerDown={beginPointerGesture}
           disabled={disabled || isStarting}
           className="w-11 h-11 rounded-full bg-[var(--nova-surface-raised)]/95 hover:bg-[var(--nova-accent-color)] hover:text-[var(--fixed-white-100)] hover:shadow-lg hover:shadow-[var(--nova-accent-color)]/30 border border-[var(--fixed-white-10)] text-[var(--fixed-white-80)] flex items-center justify-center active:scale-90 transition cursor-pointer shadow-md group touch-manipulation disabled:opacity-60 disabled:cursor-wait"
