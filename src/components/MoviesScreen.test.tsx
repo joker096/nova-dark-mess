@@ -16,9 +16,25 @@ describe('MoviesScreen', () => {
     localStorage.clear();
   });
 
+  it('renders the poster-led cinema layout and accessible genre navigation', () => {
+    render(<MoviesScreen />);
+    expect(screen.getByTestId('movie-hero-poster')).toBeTruthy();
+    expect(screen.getByTestId('movies-catalog-section')).toBeTruthy();
+    expect(screen.getByTestId('movies-genre-all')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTestId('movies-genre-Thriller')).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('shows the compact Continue watching shelf when progress exists', () => {
+    localStorage.setItem('nova.movies.progress.v1', JSON.stringify({ aurora: 18 }));
+    render(<MoviesScreen />);
+    expect(screen.getByTestId('movies-continue-section')).toBeTruthy();
+    expect(screen.getByTestId('movies-continue-section').textContent).toContain('Дрейф Авроры');
+  });
+
   it('renders the catalog hero and filters movies by search', () => {
     render(<MoviesScreen />);
     expect(screen.getByTestId('movies-screen')).toBeTruthy();
+    expect(screen.getByTestId('movie-hero-poster')).toBeTruthy();
     expect(screen.getByTestId('movie-card-glass-city')).toBeTruthy();
 
     fireEvent.change(screen.getByTestId('movies-search'), { target: { value: 'стеклянный' } });
