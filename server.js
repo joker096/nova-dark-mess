@@ -38,6 +38,7 @@ import {
 } from './src/lib/anon/routing.js';
 import { isQueuePublicKey, verifyQueueCommand } from './src/lib/anon/signing.js';
 import { corsOriginsFromEnv } from './server/corsOrigins.js';
+import { createMoviesRouter } from './server/moviesApi.js';
 import {
   isInviteToken,
   isPowChallenge,
@@ -902,6 +903,12 @@ app.get('/api/premium/status', (req, res) => {
   }
   res.json({ ok: true, expiresAt: v.payload.exp, plan: v.payload.p });
 });
+
+// TMDB-backed Movie Catalog. The read-access token exists only on this server;
+// the mobile/web client calls this fixed read-only proxy and never receives it.
+app.use('/api/movies', createMoviesRouter({
+  token: process.env.TMDB_API_READ_ACCESS_TOKEN || '',
+}));
 
 // ───────────────────────────────────────────────────────────────────────────
 // Health + admin
