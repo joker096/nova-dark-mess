@@ -252,12 +252,12 @@ function createPopularKeyboard(page = 0, filters: { year?: string } = {}, lang: 
   });
 
   const nav: any[] = [];
-  if (page > 0) nav.push({ text: '⬅️ Prev', callback_data: `popular_page:${page - 1}` });
-  if (start + perPage < movies.length) nav.push({ text: 'Next ➡️', callback_data: `popular_page:${page + 1}` });
+  if (page > 0) nav.push({ text: t('previous_page', lang), callback_data: `popular_page:${page - 1}` });
+  if (start + perPage < movies.length) nav.push({ text: t('next_page', lang), callback_data: `popular_page:${page + 1}` });
   if (nav.length > 0) keyboard.push(nav);
 
   addFilterButtons(keyboard, 'popular', lang);
-  keyboard.push([{ text: '🏠 Main Menu', callback_data: 'main_menu' }]);
+  keyboard.push([{ text: t('main_menu', lang), callback_data: 'main_menu' }]);
   return keyboard;
 }
 
@@ -286,12 +286,12 @@ function createSearchResultsKeyboard(movies: Movie[], query: string, page = 0, f
   });
 
   const nav: any[] = [];
-  if (page > 0) nav.push({ text: '⬅️ Prev', callback_data: `search_page:${page - 1}:${encodeURIComponent(query)}` });
-  if (start + perPage < filteredMovies.length) nav.push({ text: 'Next ➡️', callback_data: `search_page:${page + 1}:${encodeURIComponent(query)}` });
+  if (page > 0) nav.push({ text: t('previous_page', lang), callback_data: `search_page:${page - 1}:${encodeURIComponent(query)}` });
+  if (start + perPage < filteredMovies.length) nav.push({ text: t('next_page', lang), callback_data: `search_page:${page + 1}:${encodeURIComponent(query)}` });
   if (nav.length > 0) keyboard.push(nav);
 
   addFilterButtons(keyboard, `search:${encodeURIComponent(query)}`, lang);
-  keyboard.push([{ text: '🔍 New Search', callback_data: 'search' }, { text: '🏠 Main Menu', callback_data: 'main_menu' }]);
+  keyboard.push([{ text: t('new_search', lang), callback_data: 'search' }, { text: t('main_menu', lang), callback_data: 'main_menu' }]);
   return keyboard;
 }
 
@@ -1627,8 +1627,8 @@ function createTranslatedPopularKeyboard(page = 0, lang: string = 'en'): any[][]
   });
 
   const nav: any[] = [];
-  if (page > 0) nav.push({ text: '⬅️ Prev', callback_data: `popular_page:${page - 1}` });
-  if (start + perPage < MOVIES.length) nav.push({ text: 'Next ➡️', callback_data: `popular_page:${page + 1}` });
+  if (page > 0) nav.push({ text: t('previous_page', lang), callback_data: `popular_page:${page - 1}` });
+  if (start + perPage < MOVIES.length) nav.push({ text: t('next_page', lang), callback_data: `popular_page:${page + 1}` });
   if (nav.length > 0) keyboard.push(nav);
 
   keyboard.push([{ text: t('main_menu', lang), callback_data: 'main_menu' }]);
@@ -1651,8 +1651,8 @@ function createTranslatedGenresKeyboard(page = 0, lang: string = 'en'): any[][] 
   }
 
   const nav: any[] = [];
-  if (page > 0) nav.push({ text: '⬅️ Prev', callback_data: `genres_page:${page - 1}` });
-  if (end < GENRES.length) nav.push({ text: 'Next ➡️', callback_data: `genres_page:${page + 1}` });
+  if (page > 0) nav.push({ text: t('previous_page', lang), callback_data: `genres_page:${page - 1}` });
+  if (end < GENRES.length) nav.push({ text: t('next_page', lang), callback_data: `genres_page:${page + 1}` });
   if (nav.length > 0) keyboard.push(nav);
 
   keyboard.push([{ text: t('main_menu', lang), callback_data: 'main_menu' }]);
@@ -1670,8 +1670,8 @@ function createTranslatedSearchResultsKeyboard(movies: Movie[], query: string, p
   });
 
   const nav: any[] = [];
-  if (page > 0) nav.push({ text: '⬅️ Prev', callback_data: `search_page:${page - 1}:${encodeURIComponent(query)}` });
-  if (start + perPage < movies.length) nav.push({ text: 'Next ➡️', callback_data: `search_page:${page + 1}:${encodeURIComponent(query)}` });
+  if (page > 0) nav.push({ text: t('previous_page', lang), callback_data: `search_page:${page - 1}:${encodeURIComponent(query)}` });
+  if (start + perPage < movies.length) nav.push({ text: t('next_page', lang), callback_data: `search_page:${page + 1}:${encodeURIComponent(query)}` });
   if (nav.length > 0) keyboard.push(nav);
 
   keyboard.push([{ text: t('search_btn', lang), callback_data: 'search' }, { text: t('main_menu', lang), callback_data: 'main_menu' }]);
@@ -1804,7 +1804,7 @@ const movieCatalogBot: BotModule = {
           if (results.length === 0) {
             await ctx.sendMessage(chatId,
               `🔍 No results for "<b>${query}</b>"\n\nTry a different search term.`,
-              { keyboard: [[{ text: '🔍 Search Again', callback_data: 'search' }, { text: '🏠 Main Menu', callback_data: 'main_menu' }]] }
+              { keyboard: [[{ text: t('search_again', lang), callback_data: 'search' }, { text: t('main_menu', lang), callback_data: 'main_menu' }]] }
             );
             return;
           }
