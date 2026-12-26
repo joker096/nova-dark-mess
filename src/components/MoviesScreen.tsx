@@ -497,10 +497,44 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
   }, [apiClient, region, selectedMovie?.tmdbId]);
 
   useEffect(() => {
-    movieDetailsRequestKeyRef.current += 1;
+    const requestKey = ++movieDetailsRequestKeyRef.current;
+    const movie = selectedMovie;
     genresCacheRef.current = [];
     setRemoteGenres([]);
     setActiveGenre('all');
+
+    if (!apiClient || !movie?.tmdbId) return;
+    let cancelled = false;
+    void apiClient.details(movie.tmdbId, tmdbLanguage(language)).then((details) => {
+      if (cancelled || requestKey !== movieDetailsRequestKeyRef.current) return;
+      const director = details.credits?.crew?.find((member) => member.job === 'Director')?.name;
+      const actors = details.credits?.cast?.slice(0, 8).map((member) => member.name).filter(Boolean);
+      const trailer = details.videos?.results?.find((video) =>
+        video.site === 'YouTube' && video.type === 'Trailer' && /^[A-Za-z0-9_-]{6,}$/.test(video.key),
+      );
+      const detailGenres = details.genres?.map((genre) => genre.name).filter(Boolean);
+      const runtime = Number(details.runtime || 0);
+      const updated: Movie = {
+        ...movie,
+        title: details.title || movie.title,
+        titleRu: details.title || movie.titleRu,
+        description: details.overview || movie.description,
+        descriptionRu: details.overview || movie.descriptionRu,
+        genres: detailGenres?.length ? detailGenres : movie.genres,
+        genresRu: detailGenres?.length ? detailGenres : movie.genresRu,
+        duration: runtime > 0 ? `${Math.floor(runtime / 60)}h ${String(runtime % 60).padStart(2, '0')}m` : movie.duration,
+        director,
+        actors,
+        trailerUrl: trailer ? `https://www.youtube.com/watch?v=${trailer.key}` : undefined,
+      };
+      setSelectedMovie((current) => current?.tmdbId === movie.tmdbId
+        ? { ...updated, watchProviders: current.watchProviders, watchProvidersUrl: current.watchProvidersUrl }
+        : current);
+      rememberMovie(updated);
+    }).catch(() => {
+      // Keep the currently displayed movie details if the localized refresh fails.
+    });
+    return () => { cancelled = true; };
   }, [language]);
 
   useEffect(() => {
