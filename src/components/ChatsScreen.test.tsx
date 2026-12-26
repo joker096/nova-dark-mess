@@ -295,9 +295,6 @@ describe('ChatsScreen - swipe actions layering', () => {
     const gestureSurface = row.parentElement;
     expect(gestureSurface).toHaveAttribute('data-swipe-motion', 'spring');
     expect(gestureSurface).toHaveAttribute('data-swipe-phase', 'idle');
-    const gestureSurface = row.parentElement;
-    expect(gestureSurface).toHaveAttribute('data-swipe-motion', 'spring');
-    expect(gestureSurface).toHaveAttribute('data-swipe-phase', 'idle');
     expect(row.className).toContain('z-10');
     expect(leftActions.className).toContain('z-0');
     expect(rightActions.className).toContain('z-0');
