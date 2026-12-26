@@ -491,9 +491,9 @@ async function cdpTouchTap(wsUrl, x, y) {
 
 function androidScreenPointFromCss(x, y, density) {
   const scale = density / 160;
-  const windowLines = adb(['shell', 'dumpsys', 'window', 'displays']).split(/\\r?\\n/);
+  const windowLines = adb(['shell', 'dumpsys', 'window', 'displays']).split(/\r?\n/);
   const statusBarLine = windowLines.find((line) => line.includes('type=statusBars') && line.includes('frame='));
-  const statusBarFrame = statusBarLine?.match(/frame=\\[\\d+,\\d+\\]\\[\\d+,(\\d+)\\]/);
+  const statusBarFrame = statusBarLine?.match(/frame=\[\d+,\d+\]\[\d+,(\d+)\]/);
   if (!statusBarFrame) fail('Could not determine status-bar inset before native Android touch');
   return {
     x: Math.round(x * scale),
