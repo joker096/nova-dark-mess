@@ -345,7 +345,8 @@ export function createMoviesRouter({
     const query = String(req.query.query || '').trim();
     const page = positivePage(req.query.page);
     const language = languageValue(req.query.language);
-    if (!query || query.length > 120 || page === null || !language) {
+    const region = regionValue(req.query.region);
+    if (!query || query.length > 120 || page === null || !language || !region) {
       return res.status(400).json({ ok: false, error: 'INVALID_MOVIE_SEARCH' });
     }
     try {
@@ -353,6 +354,7 @@ export function createMoviesRouter({
         query,
         page,
         language,
+        region,
         include_adult: false,
       });
       return res.json({ ok: true, data });
