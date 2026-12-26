@@ -1276,7 +1276,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                     </button>
                     <button
                       type="button"
-                      aria-label={copy.addFavorite}
+                      aria-label={favorites.has(heroMovie.id) ? copy.removeFavorite : copy.addFavorite}
                       aria-pressed={favorites.has(heroMovie.id)}
                       data-testid={`movie-favorite-${heroMovie.id}`}
                       onClick={() => toggleFavorite(heroMovie)}
@@ -1354,7 +1354,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                       <button
                         type="button"
                         onClick={() => toggleFavorite(movie)}
-                        aria-label={copy.addFavorite}
+                        aria-label={favorites.has(movie.id) ? copy.removeFavorite : copy.addFavorite}
                         aria-pressed={favorites.has(movie.id)}
                         data-testid={`movie-favorite-${movie.id}`}
                         className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[8px] text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-weak)]"
@@ -1575,6 +1575,8 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                 <button
                   type="button"
                   data-testid="movie-detail-favorite"
+                  aria-label={favorites.has(selectedMovie.id) ? copy.removeFavorite : copy.addFavorite}
+                  aria-pressed={favorites.has(selectedMovie.id)}
                   onClick={() => toggleFavorite(selectedMovie)}
                   className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[8px] border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] text-[11px] font-semibold"
                 >
