@@ -2355,6 +2355,16 @@ async function main() {
             const rect = button.getBoundingClientRect();
             return { id: button.getAttribute('data-testid'), width: rect.width, height: rect.height };
           });
+          const searchInput = root?.querySelector('input.nova-channel-list-search-input') ?? null;
+          const searchIcon = root?.querySelector('.nova-search-pill > svg') ?? null;
+          const searchInputRect = searchInput?.getBoundingClientRect() ?? null;
+          const searchIconRect = searchIcon?.getBoundingClientRect() ?? null;
+          const searchPaddingLeft = searchInput
+            ? Number.parseFloat(getComputedStyle(searchInput).paddingLeft)
+            : 0;
+          const searchIconGap = searchInputRect && searchIconRect
+            ? searchInputRect.left + searchPaddingLeft - searchIconRect.right
+            : null;
           return {
             rootFound: Boolean(root),
             viewportClientWidth: document.documentElement.clientWidth,
@@ -2362,6 +2372,10 @@ async function main() {
             rootClientWidth: root?.clientWidth ?? 0,
             rootScrollWidth: root?.scrollWidth ?? 0,
             controls,
+            searchInputFound: Boolean(searchInput),
+            searchIconFound: Boolean(searchIcon),
+            searchPaddingLeft,
+            searchIconGap,
             smallTargets: controls.filter((target) => target.width < 44 || target.height < 44),
           };
         })()`,
@@ -2369,6 +2383,11 @@ async function main() {
       if (
         !channelListScaleAudit?.rootFound ||
         channelListScaleAudit.controls.length !== 2 ||
+        !channelListScaleAudit.searchInputFound ||
+        !channelListScaleAudit.searchIconFound ||
+        channelListScaleAudit.searchPaddingLeft < 36 ||
+        channelListScaleAudit.searchIconGap === null ||
+        channelListScaleAudit.searchIconGap < 4 ||
         channelListScaleAudit.smallTargets.length ||
         channelListScaleAudit.viewportScrollWidth > channelListScaleAudit.viewportClientWidth + 1 ||
         channelListScaleAudit.rootScrollWidth > channelListScaleAudit.rootClientWidth + 1
