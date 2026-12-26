@@ -20,7 +20,6 @@ import {
   type MovieCatalogApi,
   type TmdbGenre,
   type TmdbMovie,
-  type TmdbMovieDetails,
   type TmdbWatchProviders,
 } from '../lib/bots/movieCatalogApi';
 import {
@@ -251,7 +250,7 @@ function tmdbLanguage(language: string): string {
   return TMDB_LANGUAGE_BY_APP_LANGUAGE[language] || 'en-US';
 }
 
-function movieFromTmdb(record: TmdbMovie, genres: TmdbGenre[], ru: boolean): Movie {
+function movieFromTmdb(record: TmdbMovie, genres: TmdbGenre[]): Movie {
   const title = String(record.title || record.original_title || 'Untitled');
   const year = Number(String(record.release_date || '').slice(0, 4)) || 0;
   const genreNames = (record.genre_ids || [])
@@ -406,7 +405,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
             : await apiClient.popular({ page: 1, language: tmdbLanguage(language), region });
 
         if (cancelled) return;
-        const mapped = page.results.map((movie) => movieFromTmdb(movie, availableGenres, ru));
+        const mapped = page.results.map((movie) => movieFromTmdb(movie, availableGenres));
         setCatalogMovies(mapped);
         setIsLiveCatalog(true);
       } catch {
@@ -415,7 +414,6 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
             ? 'Каталог TMDB сейчас недоступен. Показаны резервные примеры.'
             : 'TMDB is unavailable right now. Showing offline examples.');
           setCatalogMovies((current) => isLiveCatalog ? current : MOVIES);
-          setIsLiveCatalog(false);
         }
       } finally {
         if (!cancelled) setCatalogLoading(false);
@@ -478,10 +476,13 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
 
     if (!apiClient || !movie.tmdbId) return;
     try {
-      const [details, providers] = await Promise.all([
+      const [detailsResult, providersResult] = await Promise.allSettled([
         apiClient.details(movie.tmdbId, tmdbLanguage(language)),
         apiClient.providers(movie.tmdbId, region),
       ]);
+      if (detailsResult.status === 'rejected') throw detailsResult.reason;
+      const details = detailsResult.value;
+      const providers = providersResult.status === 'fulfilled' ? providersResult.value : null;
       const director = details.credits?.crew?.find((member) => member.job === 'Director')?.name;
       const actors = details.credits?.cast?.slice(0, 8).map((member) => member.name).filter(Boolean);
       const trailer = details.videos?.results?.find((video) =>
@@ -695,6 +696,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
             ))}
           </select>
         </label>
+      </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-24 pt-4 sm:px-6 sm:pt-5">
         {catalogLoading && (
@@ -1018,7 +1020,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                   <span className="font-semibold">{ru ? 'В ролях: ' : 'Cast: '}</span>{selectedMovie.actors.join(', ')}
                 </p>
               )}
-              {selectedMovie.watchProviders && (
+              {selectedMovie.tmdbId && (
                 <section className="mt-4 rounded-[10px] border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] p-3" data-testid="movie-watch-providers">
                   <h3 className="mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--nova-text-muted)]">
                     {ru ? `Где смотреть · ${region}` : `Where to watch · ${region}`}
@@ -1036,8 +1038,8 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                       ? <p className="text-[11px] leading-relaxed text-[var(--nova-text-secondary)]">{uniqueProviders.map((provider) => provider.provider_name).join(' · ')}</p>
                       : <p className="text-[10px] text-[var(--nova-text-muted)]">{ru ? 'В TMDB нет списка провайдеров для этой страны.' : 'TMDB has no provider listing for this country.'}</p>;
                   })()}
-                  {selectedMovie.watchProvidersUrl && (
-                    <a href={selectedMovie.watchProvidersUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-9 items-center text-[10px] font-semibold text-[var(--nova-accent-color)]">
+                  {(selectedMovie.watchProvidersUrl || selectedMovie.tmdbUrl) && (
+                    <a href={selectedMovie.watchProvidersUrl || selectedMovie.tmdbUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-9 items-center text-[10px] font-semibold text-[var(--nova-accent-color)]">
                       {ru ? 'Проверить варианты на TMDB' : 'Check options on TMDB'} ↗
                     </a>
                   )}
