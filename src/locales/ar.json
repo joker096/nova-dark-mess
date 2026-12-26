@@ -1075,7 +1075,7 @@
     "blockBotConfirm": "Block this bot? You will no longer receive messages from it.",
     "botBlocked": "Bot blocked",
     "reportBot": "Report bot",
-    "reportBotDesc": "Report this bot for spam, abuse, or violating terms. Your report will be reviewed.",
+    "reportBotDesc": "تُحفظ البلاغات على هذا الجهاز فقط. لا يرسلها Nova إلى فريق إشراف، ولن يراجعها أحد.",
     "reportSubmitted": "Report submitted: ",
     "callQuality": "جودة المكالمة",
     "callQualityTitle": "مقاييس جودة المكالمة في الوقت الفعلي",
@@ -1127,7 +1127,13 @@
     "typing": "is typing...",
     "you": "You",
     "groupChat": "محادثة جماعية",
-    "directChat": "محادثة مباشرة"
+    "directChat": "محادثة مباشرة",
+    "reportSavedLocally": "حُفظ البلاغ على هذا الجهاز فقط: ",
+    "botReportReasonSpam": "رسائل مزعجة",
+    "botReportReasonAbuse": "إساءة",
+    "botReportReasonMalware": "برمجيات خبيثة",
+    "botReportReasonCopyright": "انتهاك حقوق النشر",
+    "botReportReasonOther": "سبب آخر"
   },
   "analytics": {
     "title": "لوحة التحليلات",
