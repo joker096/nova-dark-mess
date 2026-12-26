@@ -328,6 +328,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
   const [catalogPage, setCatalogPage] = useState(1);
   const [catalogTotalPages, setCatalogTotalPages] = useState(1);
   const [loadingMore, setLoadingMore] = useState(false);
+  const loadingMoreRef = useRef(false);
   const [loadMoreError, setLoadMoreError] = useState<string | null>(null);
   const catalogRequestKeyRef = useRef(0);
   const [isLiveCatalog, setIsLiveCatalog] = useState(false);
@@ -357,6 +358,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
       setCatalogPage(1);
       setCatalogTotalPages(1);
       setLoadingMore(false);
+      loadingMoreRef.current = false;
       setLoadMoreError(null);
       setIsLiveCatalog(false);
       setCatalogMovies(MOVIES);
@@ -403,6 +405,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
     setCatalogPage(1);
     setCatalogTotalPages(1);
     setLoadingMore(false);
+    loadingMoreRef.current = false;
     setLoadMoreError(null);
     setCatalogLoading(true);
     const timer = window.setTimeout(async () => {
@@ -537,10 +540,11 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
 
   const loadMoreMovies = async () => {
     if (
-      !apiClient || loadingMore || catalogLoading || catalogPage >= catalogTotalPages ||
+      !apiClient || loadingMoreRef.current || catalogLoading || catalogPage >= catalogTotalPages ||
       favoritesOnly || !isLiveCatalog
     ) return;
 
+    loadingMoreRef.current = true;
     const nextPage = catalogPage + 1;
     const requestKey = catalogRequestKeyRef.current;
     const availableGenres = genresCacheRef.current.length > 0 ? genresCacheRef.current : remoteGenres;
@@ -572,7 +576,10 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
           : 'Could not load the next page. Please retry.');
       }
     } finally {
-      if (requestKey === catalogRequestKeyRef.current) setLoadingMore(false);
+      if (requestKey === catalogRequestKeyRef.current) {
+        loadingMoreRef.current = false;
+        setLoadingMore(false);
+      }
     }
   };
 
