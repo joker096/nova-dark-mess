@@ -187,6 +187,63 @@ describe('MoviesScreen', () => {
     expect(onSendToChat.mock.calls[0][0]).toContain('Дрейф Авроры');
   });
 
+  it('preserves watch providers when movie details resolve later', async () => {
+    let resolveDetails!: (value: TmdbMovieDetails) => void;
+    const detailsRequest = new Promise<TmdbMovieDetails>((resolve) => {
+      resolveDetails = resolve;
+    });
+    const movie: TmdbMovie = {
+      id: 603,
+      title: 'Матрица',
+      release_date: '1999-03-31',
+      vote_average: 8.2,
+      genre_ids: [28],
+    };
+    const api = {
+      detectRegion: vi.fn(async () => ({ countryCode: 'GE', source: 'ip' as const })),
+      genres: vi.fn(async () => ({ genres: [{ id: 28, name: 'Боевик' }] })),
+      popular: vi.fn(async () => ({
+        page: 1, results: [movie], total_pages: 1, total_results: 1,
+      })),
+      search: vi.fn(async () => ({ page: 1, results: [movie], total_pages: 1, total_results: 1 })),
+      discover: vi.fn(async () => ({ page: 1, results: [movie], total_pages: 1, total_results: 1 })),
+      details: vi.fn(() => detailsRequest),
+      providers: vi.fn(async () => ({
+        link: 'https://www.themoviedb.org/movie/603/watch',
+        flatrate: [{
+          provider_id: 8,
+          provider_name: 'Netflix',
+          logo_path: '/netflix.png',
+        }],
+      })),
+      status: vi.fn(async () => ({
+        ok: true, provider: 'tmdb' as const, configured: true, reachable: true,
+      })),
+    };
+
+    render(<MoviesScreen api={api as unknown as MovieCatalogApi} />);
+    expect(await screen.findByTestId('movie-card-tmdb-603')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('movie-open-tmdb-603'));
+
+    expect(await screen.findByTestId('movie-watch-providers')).toHaveTextContent('Netflix');
+    await act(async () => {
+      resolveDetails({
+        ...movie,
+        runtime: 136,
+        genres: [{ id: 28, name: 'Боевик' }],
+        credits: { cast: [], crew: [] },
+        videos: { results: [] },
+      });
+      await detailsRequest;
+    });
+
+    expect(screen.getByTestId('movie-watch-providers')).toHaveTextContent('Netflix');
+    expect(screen.getByTestId('movie-watch-providers').querySelector('a')).toHaveAttribute(
+      'href',
+      'https://www.themoviedb.org/movie/603/watch',
+    );
+  });
+
   it('loads live TMDB movies and provider details for the selected country', async () => {
     const matrix: TmdbMovie = {
       id: 603,
