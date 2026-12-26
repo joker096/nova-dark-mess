@@ -318,6 +318,14 @@ describe('MoviesScreen', () => {
     fireEvent.change(screen.getByTestId('movies-search'), { target: { value: 'Current' } });
     expect(await screen.findByTestId('movie-hero-tmdb-604')).toBeTruthy();
     expect(screen.getByLabelText('История просмотра').textContent).toContain('Saved Matrix');
+    await waitFor(() => expect(api.search).toHaveBeenCalledWith('Current', {
+      page: 1, language: 'ru-RU', region: 'GE',
+    }));
+
+    fireEvent.change(screen.getByTestId('movies-region-select'), { target: { value: 'US' } });
+    await waitFor(() => expect(api.search).toHaveBeenCalledWith('Current', {
+      page: 1, language: 'ru-RU', region: 'US',
+    }));
 
     fireEvent.change(screen.getByTestId('movies-search'), { target: { value: '' } });
     await waitFor(() => expect(api.popular).toHaveBeenCalledTimes(2));
