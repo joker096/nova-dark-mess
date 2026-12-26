@@ -4229,29 +4229,42 @@ const longPressTimerRef = useRef<number | null>(null);
       />
 
 
-      {showScrollToBottom && (
-        <button
-          type="button"
-          onClick={() => {
-            const node = messagesScrollRef.current;
-            if (node) node.scrollTo({ top: node.scrollHeight, behavior: 'smooth' });
-          }}
-          className="absolute bottom-20 right-4 z-30 flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] shadow-lg shadow-[var(--nova-accent-color,#881337)]/30 transition hover:brightness-110 active:scale-95"
-          aria-label={`Scroll to ${unreadCount} new message${unreadCount === 1 ? '' : 's'}`}
-          title="Scroll to latest messages"
-        >
-          <ChevronDown className="h-4 w-4" />
-          {unreadCount > 0 && (
-            <span
-              data-testid="scroll-to-bottom-count"
-              className="absolute -top-1.5 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--nova-on-accent)] text-[var(--nova-accent-color,#881337)] text-[11px] font-bold flex items-center justify-center leading-none"
-              aria-hidden="true"
-            >
-              {unreadCount > 99 ? '99+' : unreadCount}
-            </span>
-          )}
-        </button>
-      )}
+      <AnimatePresence initial={false}>
+        {showScrollToBottom && (
+          <motion.button
+            type="button"
+            data-testid="scroll-to-latest"
+            data-motion={prefersReducedMotion ? 'reduced' : 'spring'}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 12, scale: 0.84 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.88 }}
+            transition={
+              prefersReducedMotion
+                ? { duration: 0 }
+                : { type: 'spring', stiffness: 560, damping: 34, mass: 0.48 }
+            }
+            whileTap={prefersReducedMotion ? undefined : { scale: 0.93 }}
+            onClick={() => {
+              const node = messagesScrollRef.current;
+              if (node) node.scrollTo({ top: node.scrollHeight, behavior: 'smooth' });
+            }}
+            className="absolute bottom-20 right-4 z-30 flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] shadow-lg shadow-[var(--nova-accent-color,#881337)]/30 transition-[filter] hover:brightness-110 motion-reduce:transition-none"
+            aria-label={`Scroll to ${unreadCount} new message${unreadCount === 1 ? '' : 's'}`}
+            title="Scroll to latest messages"
+          >
+            <ChevronDown className="h-4 w-4" />
+            {unreadCount > 0 && (
+              <span
+                data-testid="scroll-to-bottom-count"
+                className="absolute -top-1.5 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--nova-on-accent)] text-[var(--nova-accent-color,#881337)] text-[11px] font-bold flex items-center justify-center leading-none"
+                aria-hidden="true"
+              >
+                {unreadCount > 99 ? '99+' : unreadCount}
+              </span>
+            )}
+          </motion.button>
+        )}
+      </AnimatePresence>
 
       <ChatSearchNavigator
         isSearchOpen={isSearchOpen}
