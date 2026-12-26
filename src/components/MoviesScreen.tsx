@@ -413,7 +413,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
           setCatalogError(ru
             ? 'Каталог TMDB сейчас недоступен. Показаны резервные примеры.'
             : 'TMDB is unavailable right now. Showing offline examples.');
-          setCatalogMovies((current) => isLiveCatalog ? current : MOVIES);
+          setCatalogMovies((current) => current.length > 0 ? current : MOVIES);
         }
       } finally {
         if (!cancelled) setCatalogLoading(false);
@@ -696,6 +696,11 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
             ))}
           </select>
         </label>
+        <p className="mt-1.5 px-1 text-[9px] leading-relaxed text-[var(--nova-text-muted)]" data-testid="movies-region-privacy-note">
+          {ru
+            ? 'Автоопределение приблизительное и использует только IP подключения. GPS и точная геолокация не запрашиваются.'
+            : 'Automatic detection is approximate and uses the connection IP only. GPS and precise location are not requested.'}
+        </p>
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-24 pt-4 sm:px-6 sm:pt-5">
