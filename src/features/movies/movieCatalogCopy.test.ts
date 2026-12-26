@@ -66,6 +66,14 @@ describe('movie catalog copy', () => {
     expect(movieCatalogCopyFor('en').adSupportedProviders).toBe('With ads');
   });
 
+  it('distinguishes a provider service failure from an empty country listing', () => {
+    expect(movieCatalogCopyFor('en').providersUnavailable).toContain('temporarily unavailable');
+    expect(movieCatalogCopyFor('ru').providersUnavailable).toContain('Проверьте подключение');
+    for (const language of supportedLanguages) {
+      expect(movieCatalogCopyFor(language).providersUnavailable).toBeTruthy();
+    }
+  });
+
   it('formats localized item counts and page progress', () => {
     expect(movieCatalogCopyFor('ru').filmCount(2)).toBe('2 фильма');
     expect(movieCatalogCopyFor('en').pageStatus(2, 5)).toBe('Page 2 of 5');

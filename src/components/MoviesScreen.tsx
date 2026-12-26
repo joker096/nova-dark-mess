@@ -482,6 +482,8 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
   const localizedMovieRefreshAttemptsRef = useRef(new Set<string>());
   const [savedMovieRefreshCycle, setSavedMovieRefreshCycle] = useState(0);
   const [watchProvidersLoading, setWatchProvidersLoading] = useState(false);
+  const [watchProvidersError, setWatchProvidersError] = useState(false);
+  const [watchProvidersRetryKey, setWatchProvidersRetryKey] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<number | null>(null);
 
@@ -526,6 +528,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
     setFavoritesOnly(false);
     setSelectedMovie(null);
     setWatchProvidersLoading(false);
+    setWatchProvidersError(false);
   }, [accountId, favoritesStorageKey, historyStorageKey, progressStorageKey, savedMoviesStorageKey]);
 
   useEffect(() => {
@@ -577,6 +580,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
 
     let cancelled = false;
     setWatchProvidersLoading(true);
+    setWatchProvidersError(false);
     setSelectedMovie((current) => current?.tmdbId === tmdbId
       ? { ...current, watchProviders: null, watchProvidersUrl: undefined }
       : current);
@@ -585,14 +589,15 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
       setSelectedMovie((current) => current?.tmdbId === tmdbId
         ? { ...current, watchProviders: providers, watchProvidersUrl: providers?.link }
         : current);
+      setWatchProvidersError(false);
     }).catch(() => {
-      // Stale provider data was cleared above; do not show another region's results.
+      if (!cancelled) setWatchProvidersError(true);
     }).finally(() => {
       if (!cancelled) setWatchProvidersLoading(false);
     });
 
     return () => { cancelled = true; };
-  }, [apiClient, region, selectedMovie?.tmdbId]);
+  }, [apiClient, region, selectedMovie?.tmdbId, watchProvidersRetryKey]);
 
   // The selected movie is intentionally captured when the language changes.
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1555,7 +1560,20 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                     });
                     return watchProvidersLoading
                       ? <p role="status" className="text-[10px] text-[var(--nova-text-muted)]">{copy.loadingProviders}</p>
-                      : providerSections.length > 0
+                      : watchProvidersError
+                        ? (
+                          <div role="status" data-testid="movie-watch-providers-error" className="space-y-2">
+                            <p className="text-[10px] leading-relaxed text-[var(--nova-text-muted)]">{copy.providersUnavailable}</p>
+                            <button
+                              type="button"
+                              onClick={() => setWatchProvidersRetryKey((current) => current + 1)}
+                              className="inline-flex min-h-8 items-center justify-center rounded-[6px] border border-[var(--nova-border-subtle)] px-3 text-[10px] font-semibold text-[var(--nova-accent-color)]"
+                            >
+                              {copy.retry}
+                            </button>
+                          </div>
+                        )
+                        : providerSections.length > 0
                         ? (
                           <div className="space-y-2" data-testid="movie-provider-groups">
                             {providerSections.map((section) => (
