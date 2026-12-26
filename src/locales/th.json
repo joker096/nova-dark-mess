@@ -1071,7 +1071,7 @@
     "blockBotConfirm": "Block this bot? You will no longer receive messages from it.",
     "botBlocked": "Bot blocked",
     "reportBot": "Report bot",
-    "reportBotDesc": "Report this bot for spam, abuse, or violating terms. Your report will be reviewed.",
+    "reportBotDesc": "รายงานจะถูกบันทึกไว้ในอุปกรณ์นี้เท่านั้น Nova จะไม่ส่งรายงานไปยังทีมกลั่นกรอง และจะไม่มีผู้ตรวจสอบรายงานนี้",
     "reportSubmitted": "Report submitted: ",
     "callQuality": "คุณภาพการโทร",
     "callQualityTitle": "เมตริกคุณภาพการโทรแบบเรียลไทม์",
@@ -1123,7 +1123,13 @@
     "typing": "is typing...",
     "you": "You",
     "groupChat": "แชทกลุ่ม",
-    "directChat": "แชทส่วนตัว"
+    "directChat": "แชทส่วนตัว",
+    "reportSavedLocally": "บันทึกไว้ในอุปกรณ์นี้เท่านั้น: ",
+    "botReportReasonSpam": "สแปม",
+    "botReportReasonAbuse": "การละเมิด",
+    "botReportReasonMalware": "มัลแวร์",
+    "botReportReasonCopyright": "ลิขสิทธิ์",
+    "botReportReasonOther": "อื่น ๆ"
   },
   "analytics": {
     "title": "แดชบอร์ดวิเคราะห์ข้อมูล",
