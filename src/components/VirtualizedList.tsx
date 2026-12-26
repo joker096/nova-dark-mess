@@ -265,7 +265,7 @@ export function VirtualizedList<T>({
                   if (node) rowRefs.current.set(measurementKey, node);
                   else rowRefs.current.delete(measurementKey);
                 }}
-                className="pb-3"
+                className={followBottom ? 'pb-3 last:pb-0' : 'pb-3'}
                 role="listitem"
                 aria-posinset={index + 1}
                 aria-setsize={items.length}
