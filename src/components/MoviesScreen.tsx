@@ -337,6 +337,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
   const [history, setHistory] = useState<string[]>(() => Array.from(loadStoredSet(HISTORY_KEY)));
   const [progress, setProgress] = useState<Record<string, number>>(loadProgress);
   const [selectedMovie, setSelectedMovie] = useState<Movie | null>(null);
+  const [watchProvidersLoading, setWatchProvidersLoading] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<number | null>(null);
 
@@ -397,13 +398,19 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
     if (!apiClient || !tmdbId) return undefined;
 
     let cancelled = false;
+    setWatchProvidersLoading(true);
+    setSelectedMovie((current) => current?.tmdbId === tmdbId
+      ? { ...current, watchProviders: null, watchProvidersUrl: undefined }
+      : current);
     apiClient.providers(tmdbId, region).then((providers) => {
       if (cancelled) return;
       setSelectedMovie((current) => current?.tmdbId === tmdbId
         ? { ...current, watchProviders: providers, watchProvidersUrl: providers?.link }
         : current);
     }).catch(() => {
-      // Provider availability is optional and can be retried by changing region.
+      // Stale provider data was cleared above; do not show another region's results.
+    }).finally(() => {
+      if (!cancelled) setWatchProvidersLoading(false);
     });
 
     return () => { cancelled = true; };
@@ -1195,9 +1202,11 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                       ...(selectedMovie.watchProviders?.buy || []),
                     ];
                     const uniqueProviders = Array.from(new Map(providerGroups.map((provider) => [provider.provider_id, provider])).values());
-                    return uniqueProviders.length > 0
-                      ? <p className="text-[11px] leading-relaxed text-[var(--nova-text-secondary)]">{uniqueProviders.map((provider) => provider.provider_name).join(' · ')}</p>
-                      : <p className="text-[10px] text-[var(--nova-text-muted)]">{ru ? 'В TMDB нет списка провайдеров для этой страны.' : 'TMDB has no provider listing for this country.'}</p>;
+                    return watchProvidersLoading
+                      ? <p role="status" className="text-[10px] text-[var(--nova-text-muted)]">{ru ? 'Загружаем варианты просмотра…' : 'Loading viewing options…'}</p>
+                      : uniqueProviders.length > 0
+                        ? <p className="text-[11px] leading-relaxed text-[var(--nova-text-secondary)]">{uniqueProviders.map((provider) => provider.provider_name).join(' · ')}</p>
+                        : <p className="text-[10px] text-[var(--nova-text-muted)]">{ru ? 'В TMDB нет списка провайдеров для этой страны.' : 'TMDB has no provider listing for this country.'}</p>;
                   })()}
                   {(selectedMovie.watchProvidersUrl || selectedMovie.tmdbUrl) && (
                     <a href={selectedMovie.watchProvidersUrl || selectedMovie.tmdbUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-9 items-center text-[10px] font-semibold text-[var(--nova-accent-color)]">
