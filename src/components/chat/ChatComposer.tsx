@@ -27,6 +27,7 @@ import { LazyMedia } from '../LazyMedia';
 import { VoiceMemoInput, type VoiceMemoInputHandle } from '../VoiceMemoInput';
 import { ChatAttachmentMenu } from './ChatAttachmentMenu';
 import { ChatEmojiQuickBar } from './ChatEmojiQuickBar';
+import { ComposerActionTransition } from './ComposerActionTransition';
 import { CommandMenu } from './CommandMenu';
 import { StickerPickerDrawer } from './StickerPickerDrawer';
 import type { ScheduledMessageItem } from './types';
@@ -447,52 +448,53 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
             </button>
           </div>
 
-          {inputText.trim() ? (
-            <div className="relative shrink-0">
-              {scheduledMessages.length > 0 && (
-                <span
-                  className="absolute -top-1.5 -left-1 z-10 w-4 h-4 rounded-full bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] text-[10px] font-bold flex items-center justify-center shadow-md"
-                  title={t('chat.scheduledCount', { count: scheduledMessages.length })}
+          <ComposerActionTransition mode={inputText.trim() ? 'send' : 'voice'}>
+            {inputText.trim() ? (
+              <div className="relative shrink-0">
+                {scheduledMessages.length > 0 && (
+                  <span
+                    className="absolute -top-1.5 -left-1 z-10 w-4 h-4 rounded-full bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] text-[10px] font-bold flex items-center justify-center shadow-md"
+                    title={t('chat.scheduledCount', { count: scheduledMessages.length })}
+                  >
+                    {scheduledMessages.length}
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onPointerDown={handleSendPointerDown}
+                  onPointerUp={handleSendPointerUp}
+                  onPointerLeave={handleSendPointerCancel}
+                  onPointerCancel={handleSendPointerCancel}
+                  onClick={(e) => {
+                    // Pointer activation is handled by pointer-up (including long press).
+                    // Click is retained only for keyboard and assistive-technology activation.
+                    if (e.detail === 0) handleSendMessage();
+                  }}
+                  style={{ touchAction: 'manipulation' }}
+                  className="nova-action-cta w-11 h-11 rounded-full active:scale-90 flex items-center justify-center shadow-lg transition cursor-pointer relative group select-none"
+                  title={t('common.send')}
+                  aria-haspopup="menu"
+                  aria-expanded={isSendOptionsOpen}
                 >
-                  {scheduledMessages.length}
-                </span>
-              )}
-              <button
-                type="button"
-                onPointerDown={handleSendPointerDown}
-                onPointerUp={handleSendPointerUp}
-                onPointerLeave={handleSendPointerCancel}
-                onPointerCancel={handleSendPointerCancel}
-                onClick={(e) => {
-                  // Pointer activation is handled by pointer-up (including long press).
-                  // Click is retained only for keyboard and assistive-technology activation.
-                  if (e.detail === 0) handleSendMessage();
+                  <Send className="w-4 h-4 ml-0.5" />
+                  {/* Hold hint badge */}
+                  <div className="absolute -top-7 right-0 bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] text-[10px] px-2 py-0.5 rounded-full border border-[var(--nova-border-subtle)] opacity-0 group-hover:opacity-100 transition whitespace-nowrap pointer-events-none shadow-md">
+                    {t('chat.sendOptions.hold')}
+                  </div>
+                </button>
+              </div>
+            ) : (
+              <VoiceMemoInput
+                ref={voiceMemoRef}
+                onSendVoiceMemo={handleSendVoiceNote}
+                onScheduleVoiceMemo={(note) => {
+                  setRecordedVoiceNote(note);
+                  setIsScheduleModalOpen(true);
                 }}
-                style={{ touchAction: 'manipulation' }}
-                className="nova-action-cta w-11 h-11 rounded-full active:scale-90 flex items-center justify-center shadow-lg transition cursor-pointer relative group select-none animate-in zoom-in-75 fade-in duration-150"
-                title={t('common.send')}
-                aria-haspopup="menu"
-                aria-expanded={isSendOptionsOpen}
-              >
-                <Send className="w-4 h-4 ml-0.5" />
-                {/* Hold hint badge */}
-                <div className="absolute -top-7 right-0 bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] text-[10px] px-2 py-0.5 rounded-full border border-[var(--nova-border-subtle)] opacity-0 group-hover:opacity-100 transition whitespace-nowrap pointer-events-none shadow-md">
-                  {t('chat.sendOptions.hold')}
-                </div>
-              </button>
-
-            </div>
-          ) : (
-            <VoiceMemoInput
-              ref={voiceMemoRef}
-              onSendVoiceMemo={handleSendVoiceNote}
-              onScheduleVoiceMemo={(note) => {
-                setRecordedVoiceNote(note);
-                setIsScheduleModalOpen(true);
-              }}
-              disabled={isSearchOpen}
-            />
-          )}
+                disabled={isSearchOpen}
+              />
+            )}
+          </ComposerActionTransition>
         </div>
 
         {/* One send-options sheet for both the clock button and the send
