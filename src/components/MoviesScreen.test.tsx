@@ -81,12 +81,13 @@ describe('MoviesScreen', () => {
     expect(screen.getByTestId('movies-region-select').getAttribute('aria-label')).toBe('Land für Wiedergabeoptionen');
   });
 
-  it('keeps the viewing region selector as one compact themed control', () => {
+  it('keeps the viewing region selector as one compact themed control over its native picker', () => {
     render(<MoviesScreen api={null} />);
     const regionSelect = screen.getByTestId('movies-region-select');
 
     expect(regionSelect).toHaveValue('AUTO');
-    expect(regionSelect).toHaveClass('appearance-none', 'border-0', 'p-0', 'shadow-none');
+    expect(regionSelect).toHaveClass('absolute', 'inset-0', 'h-full', 'w-full', 'opacity-0');
+    expect(screen.getByTestId('movies-region-value')).toHaveTextContent('Автоопределение');
     expect(screen.getByTestId('movies-region-chevron')).toHaveAttribute('aria-hidden', 'true');
   });
 
