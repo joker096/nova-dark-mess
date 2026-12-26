@@ -20,6 +20,7 @@ import {
   type MovieCatalogApi,
   type TmdbGenre,
   type TmdbMovie,
+  type TmdbMovieDetails,
   type TmdbWatchProviders,
 } from '../lib/bots/movieCatalogApi';
 import { movieCatalogCopyFor, type MovieCatalogCopy } from '../features/movies/movieCatalogCopy';
@@ -51,6 +52,41 @@ export interface Movie {
   director?: string;
   actors?: string[];
   trailerUrl?: string;
+}
+
+function movieWithLocalizedDetails(movie: Movie, details: TmdbMovieDetails, language: string): Movie {
+  const detailGenres = details.genres?.map((genre) => genre.name).filter(Boolean);
+  const director = details.credits?.crew?.find((member) => member.job === 'Director')?.name;
+  const actors = details.credits?.cast?.slice(0, 8).map((member) => member.name).filter(Boolean);
+  const trailer = details.videos?.results?.find((video) =>
+    video.site === 'YouTube' && video.type === 'Trailer' && /^[A-Za-z0-9_-]{6,}$/.test(video.key),
+  );
+  const runtime = Number(details.runtime || 0);
+  const duration = runtime > 0
+    ? `${Math.floor(runtime / 60)}h ${String(runtime % 60).padStart(2, '0')}m`
+    : movie.duration;
+
+  // Keep the Russian fallback separate from the primary (English/selected non-Russian) fields.
+  const localizedFields = language === 'ru'
+    ? {
+      titleRu: details.title || movie.titleRu,
+      descriptionRu: details.overview || movie.descriptionRu,
+      genresRu: detailGenres?.length ? detailGenres : movie.genresRu,
+    }
+    : {
+      title: details.title || movie.title,
+      description: details.overview || movie.description,
+      genres: detailGenres?.length ? detailGenres : movie.genres,
+    };
+
+  return {
+    ...movie,
+    ...localizedFields,
+    duration,
+    director,
+    actors,
+    trailerUrl: trailer ? `https://www.youtube.com/watch?v=${trailer.key}` : undefined,
+  };
 }
 
 export const MOVIES: Movie[] = [
@@ -511,26 +547,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
     let cancelled = false;
     void apiClient.details(movie.tmdbId, tmdbLanguage(language)).then((details) => {
       if (cancelled || requestKey !== movieDetailsRequestKeyRef.current) return;
-      const director = details.credits?.crew?.find((member) => member.job === 'Director')?.name;
-      const actors = details.credits?.cast?.slice(0, 8).map((member) => member.name).filter(Boolean);
-      const trailer = details.videos?.results?.find((video) =>
-        video.site === 'YouTube' && video.type === 'Trailer' && /^[A-Za-z0-9_-]{6,}$/.test(video.key),
-      );
-      const detailGenres = details.genres?.map((genre) => genre.name).filter(Boolean);
-      const runtime = Number(details.runtime || 0);
-      const updated: Movie = {
-        ...movie,
-        title: details.title || movie.title,
-        titleRu: details.title || movie.titleRu,
-        description: details.overview || movie.description,
-        descriptionRu: details.overview || movie.descriptionRu,
-        genres: detailGenres?.length ? detailGenres : movie.genres,
-        genresRu: detailGenres?.length ? detailGenres : movie.genresRu,
-        duration: runtime > 0 ? `${Math.floor(runtime / 60)}h ${String(runtime % 60).padStart(2, '0')}m` : movie.duration,
-        director,
-        actors,
-        trailerUrl: trailer ? `https://www.youtube.com/watch?v=${trailer.key}` : undefined,
-      };
+      const updated = movieWithLocalizedDetails(movie, details, language);
       setSelectedMovie((current) => current?.tmdbId === movie.tmdbId
         ? { ...updated, watchProviders: current.watchProviders, watchProvidersUrl: current.watchProvidersUrl }
         : current);
@@ -677,26 +694,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
     try {
       const details = await apiClient.details(movie.tmdbId, tmdbLanguage(language));
       if (detailsRequestKey !== movieDetailsRequestKeyRef.current) return;
-      const director = details.credits?.crew?.find((member) => member.job === 'Director')?.name;
-      const actors = details.credits?.cast?.slice(0, 8).map((member) => member.name).filter(Boolean);
-      const trailer = details.videos?.results?.find((video) =>
-        video.site === 'YouTube' && video.type === 'Trailer' && /^[A-Za-z0-9_-]{6,}$/.test(video.key),
-      );
-      const detailGenres = details.genres?.map((genre) => genre.name).filter(Boolean);
-      const runtime = Number(details.runtime || 0);
-      const updated: Movie = {
-        ...movie,
-        title: details.title || movie.title,
-        titleRu: details.title || movie.titleRu,
-        description: details.overview || movie.description,
-        descriptionRu: details.overview || movie.descriptionRu,
-        genres: detailGenres?.length ? detailGenres : movie.genres,
-        genresRu: detailGenres?.length ? detailGenres : movie.genresRu,
-        duration: runtime > 0 ? `${Math.floor(runtime / 60)}h ${String(runtime % 60).padStart(2, '0')}m` : movie.duration,
-        director,
-        actors,
-        trailerUrl: trailer ? `https://www.youtube.com/watch?v=${trailer.key}` : undefined,
-      };
+      const updated = movieWithLocalizedDetails(movie, details, language);
       setSelectedMovie((current) => current?.tmdbId === movie.tmdbId
         ? {
           ...updated,
