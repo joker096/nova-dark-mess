@@ -170,6 +170,27 @@ describe('SettingsModal', () => {
     expect(activationButton?.className).toContain('min-h-11');
   });
 
+  it('moves the animated selection frame between available chat color presets', () => {
+    premiumMock.canUseThemes = true;
+    renderSettings();
+
+    const defaultOption = screen.getByRole('button', { name: 'settings.chatColorDefault' });
+    const amethystOption = screen.getByRole('button', { name: 'settings.chatColorAmethyst' });
+    const selectionFrame = screen.getByTestId('settings-chat-color-selection');
+
+    expect(defaultOption).toHaveAttribute('aria-pressed', 'true');
+    expect(amethystOption).toHaveAttribute('aria-pressed', 'false');
+    expect(defaultOption).toContainElement(selectionFrame);
+    expect(selectionFrame).toHaveAttribute('data-motion', 'spring');
+
+    fireEvent.click(amethystOption);
+
+    expect(defaultOption).toHaveAttribute('aria-pressed', 'false');
+    expect(amethystOption).toHaveAttribute('aria-pressed', 'true');
+    expect(amethystOption).toContainElement(screen.getByTestId('settings-chat-color-selection'));
+    expect(localStorage.getItem('nova_chat_theme')).toBe('amethyst');
+  });
+
   it('can open after mounting closed without changing the hook order', () => {
     const onClose = vi.fn();
     const { rerender } = render(<SettingsModal isOpen={false} onClose={onClose} />);

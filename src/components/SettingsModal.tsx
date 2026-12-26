@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react';
+import { LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import { X, Check, Bell, Lock, Database, Palette, Info, Languages, Download, Upload, FileText, Copy, AlertTriangle, Send, BarChart3, ChevronRight, ShieldAlert, Megaphone, RotateCcw, Ban, Settings, Hand, MapPin, Plus, Film, Bot, Cloud, HardDrive, Trash2, Globe, UserRound, Users, Phone, Clock, ShieldCheck, MessageSquare, VolumeX, Star, Search } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSecurity } from '../hooks/useSecurity';
@@ -157,6 +158,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onOpenMeshMap,
 }) => {
   const { t } = useLanguage();
+  const prefersReducedMotion = useReducedMotion() === true;
   const dialogRef = useFocusTrap<HTMLDivElement>(isOpen, onClose);
   const { canUse } = usePremium();
   const [prefs, setPrefs] = useState<Prefs>(loadPrefs);
@@ -1479,6 +1481,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <span className="min-w-0 whitespace-normal break-words text-[10px] text-[var(--nova-text-muted)]">{t('settings.chatColorsDesc')}</span>
             </div>
             <div data-testid="settings-chat-color-options" className="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-4">
+              <LayoutGroup id="settings-chat-color-picker">
               {CHAT_COLOR_OPTIONS.map((opt) => {
                 const label = opt.value === 'default' ? t('settings.chatColorDefault') : opt.value === 'sapphire' ? t('settings.chatColorSapphire') : opt.value === 'amethyst' ? t('settings.chatColorAmethyst') : t('settings.chatColorEmerald');
                 return (
@@ -1488,6 +1491,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     disabled={opt.value !== 'default' && !canUse('chat_themes')}
                     aria-disabled={opt.value !== 'default' && !canUse('chat_themes')}
                     aria-label={label}
+                    aria-pressed={chatColorTheme === opt.value}
                     data-testid="settings-chat-color-option"
                     onClick={() => {
                       if (opt.value !== 'default' && !canUse('chat_themes')) return;
@@ -1498,22 +1502,34 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     }}
                     className={`w-full min-w-0 min-h-11 flex flex-col items-center justify-center gap-1 py-2 px-2 rounded-xl border transition cursor-pointer relative overflow-hidden ${
                       chatColorTheme === opt.value
-                        ? 'bg-[var(--nova-overlay-weak)] border shadow-sm'
+                        ? 'bg-[var(--nova-overlay-weak)] shadow-sm'
                         : 'bg-[var(--nova-overlay-weak)] border-transparent hover:bg-[var(--nova-overlay-weak)]'
                     }${opt.value !== 'default' && !canUse('chat_themes') ? ' opacity-60' : ''}`}
-                    style={chatColorTheme === opt.value ? {
-                      borderColor: opt.color,
-                      boxShadow: '0 0 0 1px ' + opt.color + ', 0 0 12px color-mix(in srgb, ' + opt.color + ' 28%, transparent)',
-                    } : undefined}
                   >
-                    <div className={`relative w-6 h-6 rounded-full border border-[var(--nova-border-color)] shadow-sm overflow-hidden bg-gradient-to-tr ${opt.grad}`}>
+                    {chatColorTheme === opt.value && (
+                      <motion.span
+                        layoutId="settings-chat-color-selection-frame"
+                        data-testid="settings-chat-color-selection"
+                        data-motion={prefersReducedMotion ? 'reduced' : 'spring'}
+                        aria-hidden="true"
+                        transition={prefersReducedMotion
+                          ? { duration: 0 }
+                          : { type: 'spring', stiffness: 560, damping: 42, mass: 0.5 }}
+                        className="pointer-events-none absolute inset-0 rounded-xl border bg-[var(--nova-overlay-weak)] shadow-sm"
+                        style={{
+                          borderColor: opt.color,
+                          boxShadow: '0 0 0 1px ' + opt.color + ', 0 0 12px color-mix(in srgb, ' + opt.color + ' 28%, transparent)',
+                        }}
+                      />
+                    )}
+                    <div className={`relative z-10 w-6 h-6 rounded-full border border-[var(--nova-border-color)] shadow-sm overflow-hidden bg-gradient-to-tr ${opt.grad}`}>
                       {opt.value !== 'default' && !canUse('chat_themes') && (
                         <div className="absolute inset-0 flex items-center justify-center bg-black/40 backdrop-blur-sm">
                           <Lock className="w-3 h-3 text-[var(--nova-text-primary)]" />
                         </div>
                       )}
                     </div>
-                    <span data-testid="settings-chat-color-option-label" className={`block w-full min-w-0 whitespace-normal break-words text-center text-[11px] font-medium ${opt.value !== 'default' && !canUse('chat_themes') ? 'text-[var(--nova-text-muted)]' : ''}`}>{label}</span>
+                    <span data-testid="settings-chat-color-option-label" className={`relative z-10 block w-full min-w-0 whitespace-normal break-words text-center text-[11px] font-medium ${opt.value !== 'default' && !canUse('chat_themes') ? 'text-[var(--nova-text-muted)]' : ''}`}>{label}</span>
                     {opt.value !== 'default' && !canUse('chat_themes') && (
                       <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-accent-color)] flex items-center justify-center text-[10px] font-bold">
                         <Lock className="w-2 h-2 fill-[var(--nova-text-primary)]" />
@@ -1523,6 +1539,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 );
 
               })}
+              </LayoutGroup>
             </div>
           </div>
 
