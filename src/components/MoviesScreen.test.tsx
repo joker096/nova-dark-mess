@@ -1,6 +1,6 @@
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { MovieCatalogApi, TmdbMovie } from '../lib/bots/movieCatalogApi';
 
 vi.mock('../context/LanguageContext', () => ({
@@ -180,8 +180,10 @@ describe('MoviesScreen', () => {
     expect(screen.getByTestId('movies-pagination-status')).toHaveTextContent('Страница 1 из 2');
 
     const loadMore = screen.getByTestId('movies-load-more');
-    fireEvent.click(loadMore);
-    fireEvent.click(loadMore);
+    act(() => {
+      loadMore.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      loadMore.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
     expect(api.popular).toHaveBeenCalledTimes(2);
     expect(await screen.findByTestId('movie-card-tmdb-605')).toBeTruthy();
     expect(screen.getAllByTestId('movie-card-tmdb-604')).toHaveLength(1);
