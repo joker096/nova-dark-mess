@@ -267,7 +267,7 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
                 type="button"
                 role="menuitem"
                 data-testid="chat-menu-close"
-                onClick={() => closeMenu()
+                onClick={() => closeMenu()}
                 className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
