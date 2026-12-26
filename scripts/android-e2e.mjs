@@ -3763,7 +3763,129 @@ async function main() {
     if (media.microphone !== 'granted') fail(`microphone getUserMedia failed: ${media.microphone}`);
     log('camera and microphone streams acquired inside the WebView');
 
-    assertNoCrashes('camera/microphone probe');
+    // Exercise the actual VoiceMemoInput UI after granting microphone access.
+    // This verifies a real MediaRecorder capture reaches the staged preview;
+    // the test discards the preview instead of sending a P2P message.
+    await clickTestId(persistedDirectChatTestId);
+    await waitForVisibleTestId('chat-screen', 'restored P2P conversation for Voice Memo E2E', 20000);
+    const idleVoiceSurface = await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const visible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const surface = Array.from(document.querySelectorAll('[data-testid="voice-memo-surface"]')).find(visible);
+          return surface?.getAttribute('data-state') ?? null;
+        })()`,
+      ),
+      'idle Voice Memo control in the restored P2P composer',
+      15000,
+      200,
+    );
+    if (idleVoiceSurface !== 'idle') fail(`Voice Memo did not start in idle state: ${idleVoiceSurface}`);
+
+    await clickTestId('voice-memo-record');
+    const recordingState = await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const visible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const surface = Array.from(document.querySelectorAll('[data-testid="voice-memo-surface"]')).find(visible);
+          return surface?.getAttribute('data-state') ?? null;
+        })()`,
+      ),
+      'real microphone recording state in Voice Memo',
+      15000,
+      200,
+    );
+    if (recordingState !== 'recording') {
+      const diagnostic = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => ({
+          surfaces: Array.from(document.querySelectorAll('[data-testid="voice-memo-surface"]')).map((surface) => ({
+            state: surface.getAttribute('data-state'),
+            text: surface.textContent?.slice(0, 120),
+          })),
+          alerts: Array.from(document.querySelectorAll('[role="alert"]')).map((alert) => alert.textContent),
+        }))()`,
+      );
+      fail(`Voice Memo did not enter recording state: ${JSON.stringify(diagnostic)}`);
+    }
+    await sleep(1200);
+    await clickTestId('voice-memo-stop-preview');
+
+    const previewState = await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const visible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const surface = Array.from(document.querySelectorAll('[data-testid="voice-memo-surface"]')).find(visible);
+          if (!surface || surface.getAttribute('data-state') !== 'preview') return null;
+          return {
+            state: surface.getAttribute('data-state'),
+            hasPlayer: Boolean(surface.querySelector('[aria-label="Play voice message"]')),
+            waveformBars: surface.querySelectorAll('[aria-label^="Seek to "]').length,
+            hasDiscard: Boolean(surface.querySelector('[data-testid="voice-memo-discard"]')),
+          };
+        })()`,
+      ),
+      'captured Voice Memo preview with audio player and waveform',
+      15000,
+      200,
+    );
+    if (!previewState || !previewState.hasPlayer || previewState.waveformBars < 20 || !previewState.hasDiscard) {
+      fail(`Voice Memo preview was incomplete: ${JSON.stringify(previewState)}`);
+    }
+    log(`Android Voice Memo recording and captured-audio preview passed: ${JSON.stringify(previewState)}`);
+
+    await clickTestId('voice-memo-discard');
+    const returnedToIdle = await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const visible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const surface = Array.from(document.querySelectorAll('[data-testid="voice-memo-surface"]')).find(visible);
+          return surface?.getAttribute('data-state') === 'idle';
+        })()`,
+      ),
+      'Voice Memo to return to idle after discarding preview',
+      10000,
+      200,
+    );
+    if (!returnedToIdle) fail('Voice Memo did not return to idle after discarding the preview');
+
+    assertNoCrashes('camera, microphone and Voice Memo capture/preview');
     await assertProcessAlive(pid, 'camera/microphone probe');
   } finally {
     adbQuiet(['forward', '--remove', `tcp:${devtoolsPort}`]);
