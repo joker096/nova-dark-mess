@@ -1,5 +1,5 @@
 import React from 'react';
-import { AnimatePresence } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   Check,
   CheckCheck,
@@ -176,6 +176,10 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
   triggerPinnedToast,
 }) => {
   const { t } = useLanguage();
+  const prefersReducedMotion = useReducedMotion();
+  const swipeSettleTransition = prefersReducedMotion
+    ? { duration: 0 }
+    : { type: 'spring' as const, stiffness: 560, damping: 44, mass: 0.48 };
 
   return (
     <>
@@ -269,23 +273,28 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
 
               {/* Swipe-to-reply background indicator icon */}
               {isThisSwiping && currentOffset > 4 && (
-                <div
-                  data-testid="swipe-reply-indicator"
-                  style={{
-                    opacity: Math.min(1, currentOffset / 28),
-                    transform: `translateY(-50%) scale(${Math.min(1.18, 0.6 + currentOffset / 52)})`,
-                  }}
-                  className={`absolute left-0 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center transition-colors pointer-events-none z-0 ${
-                    isThresholdReached
-                      ? 'bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] shadow-lg shadow-[var(--nova-accent-color,#881337)]/50 ring-2 ring-[var(--nova-border-color)]'
-                      : 'bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)]'
-                  }`}
-                >
-                  <Reply
-                    className={`w-4 h-4 transition-transform duration-150 ${
-                      isThresholdReached ? 'rotate-[-12deg] scale-110' : ''
+                <div className="absolute left-0 top-1/2 -translate-y-1/2 z-0 pointer-events-none">
+                  <motion.div
+                    data-testid="swipe-reply-indicator"
+                    initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.72 }}
+                    animate={{
+                      opacity: Math.min(1, currentOffset / 28),
+                      scale: Math.min(1.18, 0.6 + currentOffset / 52),
+                    }}
+                    transition={prefersReducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 620, damping: 34 }}
+                    className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
+                      isThresholdReached
+                        ? 'bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] shadow-lg shadow-[var(--nova-accent-color,#881337)]/50 ring-2 ring-[var(--nova-border-color)]'
+                        : 'bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)]'
                     }`}
-                  />
+                    data-threshold={isThresholdReached ? 'reached' : 'pending'}
+                  >
+                    <Reply
+                      className={`w-4 h-4 transition-transform duration-150 motion-reduce:transition-none ${
+                        isThresholdReached ? 'rotate-[-12deg] scale-110' : ''
+                      }`}
+                    />
+                  </motion.div>
                 </div>
               )}
 
@@ -356,8 +365,10 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
               )}
               <div className={`flex items-center max-w-full group/row relative ${isMine ? 'justify-end' : 'justify-start'}`}>
                 {/* Message Bubble Container with Touch and Pointer Handlers */}
-                <div
+                <motion.div
                   data-testid={`bubble-${msg.id}`}
+                  data-swipe-motion={prefersReducedMotion ? 'reduced' : 'spring'}
+                  data-swipe-phase={isThisSwiping ? (isDraggingRef.current ? 'dragging' : 'settling') : 'idle'}
                   onPointerDown={(e) => handlePointerDown(e, msg.id)}
                   onPointerMove={(e) => handlePointerMove(e, msg)}
                   onPointerUp={(e) => handlePointerUp(e, msg)}
@@ -366,14 +377,13 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
                     e.preventDefault();
                     setActiveReactionMsgId(msg.id);
                   }}
-                  style={{
-                    transform: isThisSwiping ? `translateX(${currentOffset}px)` : 'translateX(0px)',
-                    transition:
-                      isThisSwiping && isDraggingRef.current
-                        ? 'none'
-                        : 'transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1)',
-                    touchAction: 'pan-y',
-                  }}
+                  animate={{ x: currentOffset }}
+                  transition={
+                    isThisSwiping && isDraggingRef.current
+                      ? { duration: 0 }
+                      : swipeSettleTransition
+                  }
+                  style={{ touchAction: 'pan-y' }}
                   className={`relative group touch-manipulation cursor-pointer transition-all duration-150 active:scale-[0.99] ${
                     isCurrentSearchMatch
                       ? 'ring-2 ring-[var(--nova-accent-color,#881337)] shadow-[0_0_24px_color-mix(in_srgb,var(--nova-accent-color,#881337)_55%,transparent)] rounded-[24px]'
@@ -913,7 +923,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
                       onOpenWebApp={handleOpenWebApp}
                     />
                   )}
-                </div>
+                </motion.div>
               </div>
             </div>
           );

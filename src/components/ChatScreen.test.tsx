@@ -360,6 +360,8 @@ describe('ChatScreen - swipe-to-reply gesture', () => {
     pointer(bubble, 'pointerMove', 160, 202);
 
     expect(screen.getByTestId('swipe-reply-indicator')).toBeTruthy();
+    expect(bubble).toHaveAttribute('data-swipe-motion', 'spring');
+    expect(bubble).toHaveAttribute('data-swipe-phase', 'dragging');
   });
 
   it('starts a reply when the swipe crosses the threshold', () => {
