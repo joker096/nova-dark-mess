@@ -1419,7 +1419,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       return;
     }
     const viewportWidth = window.innerWidth;
-    const pickerWidth = 260;
+    const pickerWidth = Math.min(304, viewportWidth - 16);
     const viewportHeight = window.innerHeight;
 
     // Use long press position if available, otherwise fall back to trigger ref
@@ -1433,7 +1433,9 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       left = Math.min(Math.max(left, 8), viewportWidth - pickerWidth - 8);
 
       // Determine if picker should open upwards
-      const openUpwards = longPressPosRef.current.y + 10 > viewportHeight - 8;
+      // The expanded reaction grid is taller than the compact action row.
+      // Prefer the upper half of the viewport as the anchor for both states.
+      const openUpwards = longPressPosRef.current.y > viewportHeight * 0.52;
       if (openUpwards) {
         bottom = viewportHeight - longPressPosRef.current.y + 6;
       } else {
@@ -1445,7 +1447,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       left = rect.left + rect.width / 2 - pickerWidth / 2;
       left = Math.min(Math.max(left, 8), viewportWidth - pickerWidth - 8);
 
-      const openUpwards = rect.bottom + 10 > viewportHeight - 8;
+      const openUpwards = rect.bottom > viewportHeight * 0.52;
       if (openUpwards) {
         bottom = viewportHeight - rect.top + 6;
       } else {
