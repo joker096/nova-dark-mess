@@ -1476,6 +1476,15 @@ function getLocalizedMovie(movie: Movie, lang: SupportedLang): { title: string; 
   return { title: movie.title, description: movie.description, genre: movie.genre };
 }
 
+function getLocalizedGenreLabel(genre: string, lang: SupportedLang): string {
+  const sourceMovie = MOVIES.find((movie) =>
+    movie.genre.some((item) => item.toLowerCase() === genre.toLowerCase()),
+  );
+  if (!sourceMovie) return genre;
+  const index = sourceMovie.genre.findIndex((item) => item.toLowerCase() === genre.toLowerCase());
+  return getLocalizedMovie(sourceMovie, lang).genre[index] ?? genre;
+}
+
 function formatLocalizedMovieCard(movie: Movie, lang: SupportedLang): string {
   const localized = getLocalizedMovie(movie, lang);
   const genres = localized.genre.join(', ');
@@ -1591,7 +1600,7 @@ function createTranslatedWatchlistKeyboard(watchlist: string[], lang: string): a
   watchlist.slice(0, 10).forEach(id => {
     const movie = MOVIES.find(m => m.id === id);
     if (movie) {
-      keyboard.push([{ text: `⭐ ${movie.title} (${movie.year})`, callback_data: `movie:${movie.id}` }]);
+      keyboard.push([{ text: `⭐ ${getLocalizedMovie(movie, lang as SupportedLang).title} (${movie.year})`, callback_data: `movie:${movie.id}` }]);
     }
   });
   keyboard.push([{ text: t('clear_watchlist', lang), callback_data: 'watchlist_clear' }]);
@@ -1608,7 +1617,7 @@ function createTranslatedHistoryKeyboard(history: HistoryEntry[], lang: string):
     const movie = MOVIES.find(m => m.id === entry.movieId);
     if (movie) {
       const date = new Date(entry.timestamp).toLocaleDateString(lang);
-      keyboard.push([{ text: `📜 ${movie.title} (${movie.year}) — ${date}`, callback_data: `movie:${movie.id}` }]);
+      keyboard.push([{ text: `📜 ${getLocalizedMovie(movie, lang as SupportedLang).title} (${movie.year}) — ${date}`, callback_data: `movie:${movie.id}` }]);
     }
   });
   keyboard.push([{ text: t('clear_history', lang), callback_data: 'history_clear' }]);
@@ -1616,21 +1625,35 @@ function createTranslatedHistoryKeyboard(history: HistoryEntry[], lang: string):
   return keyboard;
 }
 
-function createTranslatedPopularKeyboard(page = 0, lang: string = 'en'): any[][] {
+function createTranslatedPopularKeyboard(
+  page = 0,
+  lang: string = 'en',
+  filters: { year?: string } = {},
+): any[][] {
+  let movies = MOVIES.slice();
+  if (filters.year) {
+    switch (filters.year) {
+      case '2020': movies = getMoviesByYearRange(2020); break;
+      case '2010-2019': movies = getMoviesByYearRange(2010, 2019); break;
+      case '2000-2009': movies = getMoviesByYearRange(2000, 2009); break;
+      case 'pre2000': movies = getMoviesByYearRange(undefined, 1999); break;
+    }
+  }
   const perPage = 5;
   const start = page * perPage;
-  const movies = MOVIES.slice(start, start + perPage);
-
+  const pageMovies = movies.slice(start, start + perPage);
   const keyboard: any[][] = [];
-  movies.forEach(movie => {
-    keyboard.push([{ text: `🎬 ${movie.title} (${movie.year})`, callback_data: `movie:${movie.id}` }]);
+  pageMovies.forEach((movie) => {
+    keyboard.push([{
+      text: `🎬 ${getLocalizedMovie(movie, lang as SupportedLang).title} (${movie.year})`,
+      callback_data: `movie:${movie.id}`,
+    }]);
   });
-
   const nav: any[] = [];
   if (page > 0) nav.push({ text: t('previous_page', lang), callback_data: `popular_page:${page - 1}` });
-  if (start + perPage < MOVIES.length) nav.push({ text: t('next_page', lang), callback_data: `popular_page:${page + 1}` });
+  if (start + perPage < movies.length) nav.push({ text: t('next_page', lang), callback_data: `popular_page:${page + 1}` });
   if (nav.length > 0) keyboard.push(nav);
-
+  addFilterButtons(keyboard, 'popular', lang);
   keyboard.push([{ text: t('main_menu', lang), callback_data: 'main_menu' }]);
   return keyboard;
 }
@@ -1640,40 +1663,56 @@ function createTranslatedGenresKeyboard(page = 0, lang: string = 'en'): any[][] 
   const start = page * perPage;
   const end = start + perPage;
   const pageGenres = GENRES.slice(start, end);
-
   const keyboard: any[][] = [];
   for (let i = 0; i < pageGenres.length; i += 2) {
-    const row = pageGenres.slice(i, i + 2).map(g => ({
-      text: g,
-      callback_data: `genre:${g.toLowerCase()}`,
+    const row = pageGenres.slice(i, i + 2).map((genre) => ({
+      text: getLocalizedGenreLabel(genre, lang as SupportedLang),
+      callback_data: `genre:${genre.toLowerCase()}`,
     }));
     keyboard.push(row);
   }
-
   const nav: any[] = [];
   if (page > 0) nav.push({ text: t('previous_page', lang), callback_data: `genres_page:${page - 1}` });
   if (end < GENRES.length) nav.push({ text: t('next_page', lang), callback_data: `genres_page:${page + 1}` });
   if (nav.length > 0) keyboard.push(nav);
-
   keyboard.push([{ text: t('main_menu', lang), callback_data: 'main_menu' }]);
   return keyboard;
 }
 
-function createTranslatedSearchResultsKeyboard(movies: Movie[], query: string, page = 0, lang: string = 'en'): any[][] {
+function createTranslatedSearchResultsKeyboard(
+  movies: Movie[],
+  query: string,
+  page = 0,
+  lang: string = 'en',
+  filters: { year?: string } = {},
+): any[][] {
+  let filteredMovies = movies.slice();
+  if (filters.year) {
+    filteredMovies = filteredMovies.filter((movie) => {
+      switch (filters.year) {
+        case '2020': return movie.year >= 2020;
+        case '2010-2019': return movie.year >= 2010 && movie.year <= 2019;
+        case '2000-2009': return movie.year >= 2000 && movie.year <= 2009;
+        case 'pre2000': return movie.year < 2000;
+        default: return true;
+      }
+    });
+  }
   const perPage = 5;
   const start = page * perPage;
-  const pageMovies = movies.slice(start, start + perPage);
-
+  const pageMovies = filteredMovies.slice(start, start + perPage);
   const keyboard: any[][] = [];
-  pageMovies.forEach(movie => {
-    keyboard.push([{ text: `🎬 ${movie.title} (${movie.year})`, callback_data: `movie:${movie.id}` }]);
+  pageMovies.forEach((movie) => {
+    keyboard.push([{
+      text: `🎬 ${getLocalizedMovie(movie, lang as SupportedLang).title} (${movie.year})`,
+      callback_data: `movie:${movie.id}`,
+    }]);
   });
-
   const nav: any[] = [];
   if (page > 0) nav.push({ text: t('previous_page', lang), callback_data: `search_page:${page - 1}:${encodeURIComponent(query)}` });
-  if (start + perPage < movies.length) nav.push({ text: t('next_page', lang), callback_data: `search_page:${page + 1}:${encodeURIComponent(query)}` });
+  if (start + perPage < filteredMovies.length) nav.push({ text: t('next_page', lang), callback_data: `search_page:${page + 1}:${encodeURIComponent(query)}` });
   if (nav.length > 0) keyboard.push(nav);
-
+  addFilterButtons(keyboard, `search:${encodeURIComponent(query)}`, lang);
   keyboard.push([{ text: t('search_btn', lang), callback_data: 'search' }, { text: t('main_menu', lang), callback_data: 'main_menu' }]);
   return keyboard;
 }
@@ -1777,7 +1816,7 @@ const movieCatalogBot: BotModule = {
 
         if (cmd === 'popular') {
           await ctx.sendMessage(chatId,
-            `${t('popular_btn', lang)} <b>Movies</b>\n\n${t('local_picks_subtitle', lang)}`,
+            `${t('popular_btn', lang)} <b>${t('movies_heading', lang)}</b>\n\n${t('local_picks_subtitle', lang)}`,
             { keyboard: createTranslatedPopularKeyboard(0, lang) }
           );
           return;
@@ -2028,7 +2067,7 @@ const movieCatalogBot: BotModule = {
                       }
           await ctx.editMessage(chat.id, messageId,
             `${t('popular_btn', lang)} <b>${t('movies_heading', lang)}</b>\n\n${t('local_picks_subtitle', lang)}`,
-            { keyboard: createPopularKeyboard(page, filters, lang) }
+            { keyboard: createTranslatedPopularKeyboard(page, lang, filters) }
           );
           await ctx.answerCallbackQuery(queryId);
           return;
@@ -2041,7 +2080,7 @@ const movieCatalogBot: BotModule = {
           if (parts[2] === 'year' && parts[3] !== 'all') filters.year = parts[3];
                     await ctx.editMessage(chat.id, messageId,
             `${t('popular_btn', lang)} <b>${t('movies_heading', lang)}</b>\n\n${t('local_picks_subtitle', lang)}`,
-            { keyboard: createPopularKeyboard(page, filters, lang) }
+            { keyboard: createTranslatedPopularKeyboard(page, lang, filters) }
           );
           await ctx.answerCallbackQuery(queryId);
           return;
@@ -2068,7 +2107,7 @@ const movieCatalogBot: BotModule = {
           const results = searchMovies(query);
           await ctx.editMessage(chat.id, messageId,
             t('search_results', lang, { query: escapeBotText(query), count: results.length }),
-            { keyboard: createSearchResultsKeyboard(results, query, page, filters, lang) }
+            { keyboard: createTranslatedSearchResultsKeyboard(results, query, page, lang, filters) }
           );
           await ctx.answerCallbackQuery(queryId);
           return;
@@ -2083,7 +2122,7 @@ const movieCatalogBot: BotModule = {
                     const results = searchMovies(query);
           await ctx.editMessage(chat.id, messageId,
             t('search_results', lang, { query: escapeBotText(query), count: results.length }),
-            { keyboard: createSearchResultsKeyboard(results, query, page, filters, lang) }
+            { keyboard: createTranslatedSearchResultsKeyboard(results, query, page, lang, filters) }
           );
           await ctx.answerCallbackQuery(queryId);
           return;
