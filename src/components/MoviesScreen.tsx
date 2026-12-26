@@ -953,6 +953,20 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
               <p className="text-[9px] leading-relaxed text-[var(--nova-text-muted)]">
                 This product uses the TMDB API but is not endorsed or certified by TMDB.
               </p>
+              <a
+                href="https://www.themoviedb.org/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="The Movie Database"
+                className="mt-2 inline-flex items-center rounded-[4px] bg-white px-2 py-1"
+              >
+                <img
+                  src="https://www.themoviedb.org/assets/v4/logos/v2/blue_long_2-9665a76b1ae401a510ec1e0ca40ddcb3b0cfe45f1d51b77a308fea0845885648.svg"
+                  alt="The Movie Database"
+                  loading="lazy"
+                  className="h-4 w-auto"
+                />
+              </a>
               <div className="mt-1 flex flex-wrap gap-x-3 text-[9px] text-[var(--nova-text-muted)]">
                 <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
                   The Movie Database
