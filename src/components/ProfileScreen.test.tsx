@@ -370,6 +370,12 @@ describe('ProfileScreen - inline field editing', () => {
     await waitFor(() => {
       expect(navigator.clipboard.writeText).toHaveBeenCalledWith('nova://katie_rogers');
       expect(setTimeoutSpy).toHaveBeenCalledWith(expect.any(Function), 1800);
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'common.more' }));
+    fireEvent.click(screen.getByText('profile.copyId'));
+    await waitFor(() => {
+      expect(navigator.clipboard.writeText).toHaveBeenCalledWith('katie');
       expect(setTimeoutSpy).toHaveBeenCalledWith(expect.any(Function), 2200);
     });
 
