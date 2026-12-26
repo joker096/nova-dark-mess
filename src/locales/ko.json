@@ -1049,7 +1049,8 @@
     "botReportReasonAbuse": "악용",
     "botReportReasonMalware": "악성코드",
     "botReportReasonCopyright": "저작권",
-    "botReportReasonOther": "기타"
+    "botReportReasonOther": "기타",
+    "reportSaveFailed": "이 기기에 신고를 저장하지 못했습니다. 전송된 내용은 없습니다."
   },
   "analytics": {
     "title": "분석 대시보드",
