@@ -941,6 +941,39 @@ async function main() {
 
     await waitForTestId('onboarding-avatar', 'avatar setup step');
     await clickTestId('onboarding-avatar-skip');
+    await sleep(400);
+    const onboardingAfterAvatarSkip = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const visible = (element) => {
+          if (!(element instanceof HTMLElement)) return false;
+          for (let node = element; node; node = node.parentElement) {
+            const style = getComputedStyle(node);
+            if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+          }
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        };
+        const ids = ['onboarding-wizard', 'onboarding-avatar', 'onboarding-identity', 'onboarding-security', 'onboarding-qr-share', 'onboarding-add-contact', 'onboarding-done'];
+        return {
+          location: location.pathname,
+          visibleSteps: ids.filter((id) => Array.from(document.querySelectorAll('[data-testid="' + id + '"]')).some(visible)),
+          visibleStepHeadings: Array.from(document.querySelectorAll('[data-testid="onboarding-wizard"] h1, [data-testid="onboarding-wizard"] h2')).filter(visible).map((node) => node.textContent?.trim()),
+          visibleActions: Array.from(document.querySelectorAll('[data-testid^="onboarding-"]')).filter(visible).map((node) => ({
+            testId: node.getAttribute('data-testid'),
+            disabled: 'disabled' in node ? node.disabled : false,
+            text: node.textContent?.trim().slice(0, 80),
+          })).slice(-8),
+          activeElement: document.activeElement instanceof HTMLElement ? {
+            tag: document.activeElement.tagName,
+            testId: document.activeElement.getAttribute('data-testid'),
+            text: document.activeElement.textContent?.trim().slice(0, 80),
+          } : null,
+          alerts: Array.from(document.querySelectorAll('[role="alert"], [role="status"]')).filter(visible).map((node) => node.textContent?.trim().slice(0, 160)),
+        };
+      })()`,
+    );
+    log(`onboarding state 400ms after avatar skip: ${JSON.stringify(onboardingAfterAvatarSkip)}`);
 
     await waitForTestId('onboarding-identity', 'recovery identity step');
     const recoveryWordCount = await cdpEvaluate(
@@ -2923,6 +2956,23 @@ async function main() {
       ),
       'selected emoji reaction to render and the reaction actions to dismiss',
       5000,
+      100,
+    );
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const toast = Array.from(document.querySelectorAll('[data-testid="chat-feedback-toast"]')).find((element) => {
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && getComputedStyle(element).visibility !== 'hidden';
+          });
+          return toast?.getAttribute('role') === 'status' &&
+            toast.getAttribute('aria-live') === 'polite' &&
+            Boolean(toast.textContent?.includes('Reacted 🎉'));
+        })()`,
+      ),
+      'mounted accessible feedback toast after reaction selection',
+      3000,
       100,
     );
     log(`Android native long-press, expanded reaction grid and emoji selection passed: ${JSON.stringify(expandedReactionGrid)}`);
