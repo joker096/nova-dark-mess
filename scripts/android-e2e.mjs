@@ -3691,7 +3691,7 @@ async function main() {
         return {
           hasCinemaGuidance: /Cinema in Nova/i.test(text),
           hasLampa: /Lampa/i.test(text),
-          hasLegacySources: /Internet Archive|archive\\.org|Tubi|Pluto TV|Crackle|Plex Free|YouTube Movies|free & legal|manually verified/i.test(text),
+          hasLegacySources: /Internet Archive|archive\.org|Tubi|Pluto TV|Crackle|Plex Free|YouTube Movies|free & legal|manually verified/i.test(text),
         };
       })()`,
     );
