@@ -10,7 +10,6 @@ import {
   Heart,
   Languages,
   MessageCircle,
-  Mic,
   MoreHorizontal,
   Pencil,
   Pin,
@@ -36,6 +35,7 @@ import { MessageMedia } from './MessageMedia';
 import { MessageReactionActions } from './MessageReactionActions';
 import { MessageReplyPreview } from './MessageReplyPreview';
 import { MessageStatus } from './MessageStatus';
+import { ChatTypingIndicator } from './ChatTypingIndicator';
 import { MessageTextHighlight } from './MessageTextHighlight';
 import { PollBubble } from './PollBubble';
 import { StickerMedia } from './StickerMedia';
@@ -931,33 +931,12 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
           />
         )}
 
-        {isTyping && (
-          <div className="flex items-start animate-in fade-in duration-200">
-            <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-accent-color,#881337)]/25 rounded-2xl px-4 py-2.5 flex items-center gap-2.5 shadow-md shadow-black/50">
-              {typingActivity === 'recording' ? (
-                <>
-                  <Mic className="w-3.5 h-3.5 text-[var(--nova-accent-color,#881337)] animate-pulse" />
-                  <span className="text-xs text-[var(--nova-accent-color,#881337)] font-semibold">{t('chat.isRecordingAudio', { name: profile.name })}</span>
-                  <div className="flex items-center gap-0.5 h-2.5">
-                    <span className="w-0.5 bg-[var(--nova-accent-color,#881337)] rounded-full animate-[pulse_0.8s_ease-in-out_infinite] h-1" />
-                    <span className="w-0.5 bg-[var(--nova-accent-color,#881337)] rounded-full animate-[pulse_0.8s_ease-in-out_0.2s_infinite] h-2.5" />
-                    <span className="w-0.5 bg-[var(--nova-accent-color,#881337)] rounded-full animate-[pulse_0.8s_ease-in-out_0.4s_infinite] h-1.5" />
-                    <span className="w-0.5 bg-[var(--nova-accent-color,#881337)] rounded-full animate-[pulse_0.8s_ease-in-out_0.1s_infinite] h-2" />
-                  </div>
-                </>
-              ) : (
-                <>
-                  <span className="text-xs text-[var(--nova-accent-color,#881337)] font-semibold">{t('chat.isTyping', { name: profile.name })}</span>
-                  <div className="flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--nova-accent-color,#881337)] animate-bounce [animation-delay:-0.32s]" />
-                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--nova-accent-color,#881337)] animate-bounce [animation-delay:-0.16s]" />
-                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--nova-accent-color,#881337)] animate-bounce" />
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-        )}
+        <ChatTypingIndicator
+          visible={isTyping}
+          isRecording={typingActivity === 'recording'}
+          typingLabel={t('chat.isTyping', { name: profile.name })}
+          recordingLabel={t('chat.isRecordingAudio', { name: profile.name })}
+        />
       </div>
     </>
   );
