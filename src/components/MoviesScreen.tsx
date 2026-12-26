@@ -497,6 +497,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
   }, [apiClient, region, selectedMovie?.tmdbId]);
 
   useEffect(() => {
+    movieDetailsRequestKeyRef.current += 1;
     genresCacheRef.current = [];
     setRemoteGenres([]);
     setActiveGenre('all');
@@ -615,6 +616,11 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
       saveStored(savedMoviesStorageKey, next);
       return next;
     });
+  };
+
+  const closeMovieDetails = () => {
+    movieDetailsRequestKeyRef.current += 1;
+    setSelectedMovie(null);
   };
 
   const openMovie = async (movie: Movie) => {
@@ -1232,7 +1238,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
       {selectedMovie && (
         <div
           className="fixed inset-0 z-[90] flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-4"
-          onClick={() => setSelectedMovie(null)}
+          onClick={closeMovieDetails}
           role="presentation"
         >
           <div
