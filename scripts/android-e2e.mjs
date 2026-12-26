@@ -494,6 +494,60 @@ async function cdpTouchTap(wsUrl, x, y) {
   });
 }
 
+// Voice Memo supports a deliberate press-and-slide-up gesture to lock recording
+// hands-free. Keep the pointer down until the hold threshold has elapsed, move
+// beyond the lock threshold, then release; a plain tap can be interpreted as
+// push-to-talk and may end while the asynchronous microphone permission resolves.
+async function cdpTouchLockGesture(wsUrl, x, y) {
+  const touchX = Number(x);
+  const touchY = Number(y);
+  if (!Number.isFinite(touchX) || !Number.isFinite(touchY)) {
+    throw new Error(`CDP touch coordinates must be finite numbers: ${JSON.stringify({ x, y })}`);
+  }
+  return new Promise((resolve, reject) => {
+    const socket = new WebSocket(wsUrl);
+    let commandId = 1;
+    let timer;
+    let stage = 0;
+    const finish = (error) => {
+      clearTimeout(timer);
+      try { socket.close(); } catch {}
+      if (error) reject(error);
+      else resolve();
+    };
+    const send = (params) => {
+      timer = setTimeout(() => finish(new Error('CDP Voice Memo lock gesture timed out')), 15000);
+      socket.send(JSON.stringify({ id: commandId++, method: 'Input.dispatchTouchEvent', params }));
+    };
+    socket.onopen = () => send({
+      type: 'touchStart',
+      touchPoints: [{ x: touchX, y: touchY, id: 1, radiusX: 1, radiusY: 1, force: 1 }],
+    });
+    socket.onmessage = (event) => {
+      const message = JSON.parse(String(event.data));
+      if (!message.id) return;
+      clearTimeout(timer);
+      if (message.error) {
+        finish(new Error(`CDP Voice Memo lock gesture failed: ${JSON.stringify(message.error)}`));
+        return;
+      }
+      if (stage === 0) {
+        stage = 1;
+        setTimeout(() => send({
+          type: 'touchMove',
+          touchPoints: [{ x: touchX, y: touchY - 70, id: 1, radiusX: 1, radiusY: 1, force: 1 }],
+        }), 350);
+      } else if (stage === 1) {
+        stage = 2;
+        setTimeout(() => send({ type: 'touchEnd', touchPoints: [] }), 180);
+      } else {
+        finish();
+      }
+    };
+    socket.onerror = () => finish(new Error('CDP websocket error during Voice Memo lock gesture'));
+  });
+}
+
 function androidScreenPointFromCss(x, y, density) {
   const scale = density / 160;
   const windowLines = adb(['shell', 'dumpsys', 'window', 'displays']).split(/\r?\n/);
@@ -3953,7 +4007,22 @@ async function main() {
     );
     if (idleVoiceSurface !== 'idle') fail(`Voice Memo did not start in idle state: ${idleVoiceSurface}`);
 
-    await clickTestId('voice-memo-record');
+    const recordTarget = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const control = document.querySelector('[data-testid="voice-memo-record"]');
+        if (!(control instanceof HTMLElement) || (control instanceof HTMLButtonElement && control.disabled)) return null;
+        control.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+        const rect = control.getBoundingClientRect();
+        const x = rect.left + rect.width / 2;
+        const y = rect.top + rect.height / 2;
+        const hit = document.elementFromPoint(x, y);
+        return hit && (hit === control || control.contains(hit)) ? { x, y } : null;
+      })()`,
+    );
+    if (!recordTarget) fail('could not locate an unobstructed Voice Memo record control');
+    await cdpTouchLockGesture(targets.webSocketDebuggerUrl, recordTarget.x, recordTarget.y);
+    log('performed Voice Memo press-and-slide-up lock gesture');
     const recordingState = await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
