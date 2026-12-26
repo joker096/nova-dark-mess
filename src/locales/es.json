@@ -1130,7 +1130,8 @@
     "botReportReasonAbuse": "Abuso",
     "botReportReasonMalware": "Software malicioso",
     "botReportReasonCopyright": "Derechos de autor",
-    "botReportReasonOther": "Otro"
+    "botReportReasonOther": "Otro",
+    "reportSaveFailed": "No se pudo guardar el reporte en este dispositivo. No se envió nada."
   },
   "analytics": {
     "title": "Panel de analítica",
