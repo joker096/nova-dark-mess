@@ -4,10 +4,11 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { MovieCatalogApi, TmdbMovie } from '../lib/bots/movieCatalogApi';
 
 const mockAccountState = vi.hoisted(() => ({ id: 'movie-test-user' }));
+const mockLanguageState = vi.hoisted(() => ({ language: 'ru' }));
 
 vi.mock('../context/LanguageContext', () => ({
   useLanguage: () => ({
-    language: 'ru',
+    language: mockLanguageState.language,
     t: (key: string, options?: { defaultValue?: string }) => options?.defaultValue ?? key,
   }),
 }));
@@ -21,6 +22,7 @@ import { MoviesScreen } from './MoviesScreen';
 describe('MoviesScreen', () => {
   beforeEach(() => {
     mockAccountState.id = 'movie-test-user';
+    mockLanguageState.language = 'ru';
     localStorage.clear();
     localStorage.removeItem('nova_movie_region_v1:movie-test-user');
   });
@@ -31,6 +33,17 @@ describe('MoviesScreen', () => {
     expect(screen.getByTestId('movies-catalog-section')).toBeTruthy();
     expect(screen.getByTestId('movies-genre-all')).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByTestId('movies-genre-Thriller')).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('renders translated controls and privacy copy outside English and Russian', () => {
+    mockLanguageState.language = 'de';
+    render(<MoviesScreen api={null} />);
+
+    expect(screen.getByRole('heading', { name: 'Kino' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Favoriten' })).toBeTruthy();
+    expect(screen.getByPlaceholderText('Titel, Genre oder Jahr')).toBeTruthy();
+    expect(screen.getByTestId('movies-region-privacy-note').textContent).toContain('GPS');
+    expect(screen.getByTestId('movies-region-select').getAttribute('aria-label')).toBe('Land für Wiedergabeoptionen');
   });
 
   it('shows the compact Continue watching shelf when progress exists', () => {
