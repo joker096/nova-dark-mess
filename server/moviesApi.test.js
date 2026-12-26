@@ -160,6 +160,7 @@ describe('TMDB movie API proxy', () => {
     const token = 'test-tmdb-read-access-token';
     const fetchImpl = vi.fn(async (url, init) => {
       expect(String(url)).toContain('/3/search/movie?');
+      expect(new URL(String(url)).searchParams.get('region')).toBe('GE');
       expect(init.headers.Authorization).toBe(`Bearer ${token}`);
       return new Response(JSON.stringify({
         page: 1,
@@ -169,7 +170,7 @@ describe('TMDB movie API proxy', () => {
       }), { status: 200, headers: { 'Content-Type': 'application/json' } });
     });
     const base = await startServer({ token, fetchImpl });
-    const response = await fetch(`${base}/search?query=Fight%20Club&language=ru-RU&page=1`);
+    const response = await fetch(`${base}/search?query=Fight%20Club&language=ru-RU&page=1&region=GE`);
     const body = await response.json();
 
     expect(response.status).toBe(200);
@@ -196,10 +197,12 @@ describe('TMDB movie API proxy', () => {
     const base = await startServer({ token: 'token', fetchImpl });
 
     const emptySearch = await fetch(`${base}/search?query=%20%20`);
+    const badSearchRegion = await fetch(`${base}/search?query=Matrix&region=NOT_A_COUNTRY`);
     const badPage = await fetch(`${base}/popular?page=0`);
     const badMovieId = await fetch(`${base}/not-a-number`);
 
     expect(emptySearch.status).toBe(400);
+    expect(badSearchRegion.status).toBe(400);
     expect(badPage.status).toBe(400);
     expect(badMovieId.status).toBe(400);
     expect(fetchImpl).not.toHaveBeenCalled();
