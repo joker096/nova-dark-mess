@@ -56,7 +56,7 @@ describe('VirtualizedList offset lookup', () => {
     expect(completeRows[2]).toHaveClass('pb-0');
   });
 
-  it('keeps following the measured bottom until the reader scrolls away', () => {
+  it('remeasures asynchronous row resizes without overriding reader scroll intent', () => {
     const originalResizeObserver = globalThis.ResizeObserver;
     const originalRequestAnimationFrame = globalThis.requestAnimationFrame;
     const originalCancelAnimationFrame = globalThis.cancelAnimationFrame;
@@ -125,9 +125,13 @@ describe('VirtualizedList offset lookup', () => {
     try {
       const scroller = screen.getByRole('list', { name: 'Measured follow-bottom list' });
       const content = scroller.firstElementChild;
+      const observedRow = scroller.querySelector('[role="listitem"]');
       expect(content).not.toBeNull();
+      expect(observedRow).not.toBeNull();
+
       let scrollHeight = 300;
       let scrollTop = 0;
+      let rowHeight = 40;
       Object.defineProperty(scroller, 'clientHeight', { configurable: true, get: () => 100 });
       Object.defineProperty(scroller, 'scrollHeight', { configurable: true, get: () => scrollHeight });
       Object.defineProperty(scroller, 'scrollTop', {
@@ -135,35 +139,65 @@ describe('VirtualizedList offset lookup', () => {
         get: () => scrollTop,
         set: (value: number) => { scrollTop = value; },
       });
+      Object.defineProperty(observedRow, 'offsetHeight', {
+        configurable: true,
+        get: () => rowHeight,
+      });
 
       const contentObserver = observers.find((observer) => observer.targets.has(content as Element));
+      const getRowObserver = () => observers.find((observer) => observer.targets.has(observedRow as Element));
       expect(contentObserver).toBeDefined();
+      expect(getRowObserver()).toBeDefined();
 
       act(() => {
-        // A variable-height row is measured and increases the scrollable content.
+        // The estimated content grows after a variable-height row is measured.
         scrollHeight = 420;
-        contentObserver?.callback([{ target: content as Element } as ResizeObserverEntry], contentObserver as unknown as ResizeObserver);
+        contentObserver?.callback(
+          [{ target: content as Element } as ResizeObserverEntry],
+          contentObserver as unknown as ResizeObserver,
+        );
+        getRowObserver()?.callback(
+          [{ target: observedRow as Element } as ResizeObserverEntry],
+          getRowObserver() as unknown as ResizeObserver,
+        );
         flushFrames();
       });
       expect(scroller.scrollTop).toBe(320);
 
       act(() => {
+        // A mounted row can grow after its first measurement; the observer
+        // must update the cached height and follow the newly extended bottom.
+        rowHeight = 68;
+        scrollHeight = 448;
+        getRowObserver()?.callback(
+          [{ target: observedRow as Element } as ResizeObserverEntry],
+          getRowObserver() as unknown as ResizeObserver,
+        );
+        flushFrames();
+      });
+      expect(scroller.scrollTop).toBe(348);
+
+      act(() => {
         fireEvent.wheel(scroller);
         // Only 10 px above the bottom: explicit user intent must still win
         // over the list's 80 px near-bottom tolerance.
-        scrollTop = 310;
+        scrollTop = 338;
         fireEvent.scroll(scroller);
         flushFrames();
       });
-      expect(scroller.scrollTop).toBe(310);
+      expect(scroller.scrollTop).toBe(338);
 
       act(() => {
-        // Further measurement changes must not pull a reader back to the bottom.
-        scrollHeight = 560;
-        contentObserver?.callback([{ target: content as Element } as ResizeObserverEntry], contentObserver as unknown as ResizeObserver);
+        // Further late row growth must not pull a reader back to the bottom.
+        rowHeight = 80;
+        scrollHeight = 460;
+        getRowObserver()?.callback(
+          [{ target: observedRow as Element } as ResizeObserverEntry],
+          getRowObserver() as unknown as ResizeObserver,
+        );
         flushFrames();
       });
-      expect(scroller.scrollTop).toBe(310);
+      expect(scroller.scrollTop).toBe(338);
     } finally {
       rendered.unmount();
       globalThis.ResizeObserver = originalResizeObserver;
