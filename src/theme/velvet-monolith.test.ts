@@ -251,6 +251,12 @@ describe('Velvet Monolith geometry and density', () => {
     expect(indexCss).toContain('border-end-start-radius: var(--nova-radius-xs);');
     expect(indexCss).not.toContain('border-radius: 1.375rem;');
     expect(indexCss).not.toContain('border-radius: 1.2rem;');
+    const legacySearchRadiusBlock = indexCss.slice(
+      indexCss.indexOf('/* Theme-specific search surfaces keep the shared compact control radius. */'),
+      indexCss.indexOf('/* Message bubbles:', indexCss.indexOf('/* Theme-specific search surfaces keep the shared compact control radius. */')),
+    );
+    expect(legacySearchRadiusBlock.match(/border-radius: 999px/g)).toBeNull();
+    expect(legacySearchRadiusBlock.split('border-radius: var(--nova-radius-md);')).toHaveLength(3);
   });
 
   it('overrides legacy graphite and amber chat chrome with Obsidian-Crimson surfaces', () => {
