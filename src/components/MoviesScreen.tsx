@@ -319,7 +319,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
   const [regionSource, setRegionSource] = useState<'manual' | 'automatic' | 'fallback'>(
     initialManualRegion ? 'manual' : 'fallback',
   );
-  const [catalogMovies, setCatalogMovies] = useState<Movie[]>(MOVIES);
+  const [catalogMovies, setCatalogMovies] = useState<Movie[]>(() => (apiClient ? [] : MOVIES));
   const [remoteGenres, setRemoteGenres] = useState<TmdbGenre[]>([]);
   const genresCacheRef = useRef<TmdbGenre[]>([]);
   const [catalogLoading, setCatalogLoading] = useState(Boolean(apiClient));
@@ -412,9 +412,9 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
       } catch {
         if (!cancelled) {
           setCatalogError(ru
-            ? 'Каталог TMDB сейчас недоступен. Показаны резервные примеры.'
-            : 'TMDB is unavailable right now. Showing offline examples.');
-          setCatalogMovies((current) => current.length > 0 ? current : MOVIES);
+            ? 'Не удалось загрузить каталог TMDB. Проверьте подключение и повторите запрос.'
+            : 'The TMDB catalogue could not be loaded. Check your connection and retry.');
+          setCatalogMovies((current) => isLiveCatalog ? current : []);
         }
       } finally {
         if (!cancelled) setCatalogLoading(false);
@@ -777,11 +777,20 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
         )}
 
         {filtered.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-[14px] border border-dashed border-[var(--nova-border-color)] px-6 py-14 text-center">
+          <div
+            data-testid="movies-catalog-empty"
+            className="flex flex-col items-center justify-center rounded-[14px] border border-dashed border-[var(--nova-border-color)] px-6 py-14 text-center"
+          >
             <Film className="mb-3 h-8 w-8 text-[var(--nova-text-muted)]" />
-            <p className="text-sm font-semibold">{ru ? 'Ничего не найдено' : 'Nothing found'}</p>
+            <p className="text-sm font-semibold">
+              {catalogError
+                ? (ru ? 'Каталог временно недоступен' : 'Catalogue temporarily unavailable')
+                : (ru ? 'Ничего не найдено' : 'Nothing found')}
+            </p>
             <p className="mt-1 text-xs text-[var(--nova-text-muted)]">
-              {ru ? 'Попробуйте изменить запрос или выбрать другой жанр.' : 'Try another query or genre.'}
+              {catalogError
+                ? (ru ? 'Здесь не показываются фиктивные карточки вместо реальных данных.' : 'Placeholder movie cards are not shown in place of real catalogue data.')
+                : (ru ? 'Попробуйте изменить запрос или выбрать другой жанр.' : 'Try another query or genre.')}
             </p>
           </div>
         ) : (
