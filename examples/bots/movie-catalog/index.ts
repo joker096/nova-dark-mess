@@ -1,7 +1,7 @@
 /**
- * Movie Catalog Bot — L1 local bot.
- * Free & legal movie catalog with verified streaming links.
- * Sources: YouTube Movies (free), Archive.org, Tubi, Pluto TV, Crackle, Plex Free, Public Domain.
+ * Movie Catalog Bot — L1 local helper for bundled suggestions, watchlists, and history.
+ * Use Nova's Cinema screen for live TMDB listings, ratings, and regional availability.
+ * The Lampa handoff opens an external service; Nova does not host video.
  */
 import type { BotContext, BotModule } from '../../../src/lib/bots/runtime';
 import { movieCatalogBotManifest } from './manifest';
@@ -17,21 +17,12 @@ interface Movie {
   title: string;
   year: number;
   genre: string[];
-  rating: number;
   description: string;
   posterUrl?: string;
-  streamUrls: StreamSource[];
   director?: string;
   actors?: string[];
   // Localized content (optional)
   translations?: Partial<Record<SupportedLang, { title: string; description: string; genre: string[] }>>;
-}
-
-interface StreamSource {
-  name: string;
-  url: string;
-  source: 'youtube' | 'archive' | 'tubi' | 'pluto' | 'crackle' | 'plex' | 'public_domain';
-  verified: boolean; // only true for manually verified legal sources
 }
 
 interface UserData {
@@ -49,13 +40,7 @@ interface HistoryEntry {
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
-// Legal Free Streaming Sources (manually verified)
-// ──────────────────────────────────────────────────────────────────────────────
-
-// Only include sources that are legally free (ad-supported or public domain)
-
-// ──────────────────────────────────────────────────────────────────────────────
-// Movie Database — Curated Legal Free Movies
+// Bundled Movie Suggestions
 // ──────────────────────────────────────────────────────────────────────────────
 
 const MOVIES: Movie[] = [
@@ -64,195 +49,132 @@ const MOVIES: Movie[] = [
     title: 'The Shawshank Redemption',
     year: 1994,
     genre: ['Drama'],
-    rating: 9.3,
     description: 'Two imprisoned men bond over a number of years, finding solace and eventual redemption through acts of common decency.',
     posterUrl: 'https://image.tmdb.org/t/p/w300/q6y0Go1tsGEsmtFryDOJo3dEmqu.jpg',
     director: 'Frank Darabont',
     actors: ['Tim Robbins', 'Morgan Freeman', 'Bob Gunton'],
-    streamUrls: [
-      { name: 'YouTube Movies (Free)', url: 'https://www.youtube.com/watch?v=6hB3S9bIaco', source: 'youtube', verified: true },
-      { name: 'Internet Archive', url: 'https://archive.org/details/TheShawshankRedemption', source: 'archive', verified: true },
-    ],
   },
   {
     id: '2',
     title: 'The Godfather',
     year: 1972,
     genre: ['Crime', 'Drama'],
-    rating: 9.2,
     description: 'The aging patriarch of an organized crime dynasty transfers control of his clandestine empire to his reluctant youngest son.',
     posterUrl: 'https://image.tmdb.org/t/p/w300/3bhkrj58Vtu7enYsRolD1fZdja1.jpg',
     director: 'Francis Ford Coppola',
     actors: ['Marlon Brando', 'Al Pacino', 'James Caan'],
-    streamUrls: [
-      { name: 'YouTube Movies (Free)', url: 'https://www.youtube.com/watch?v=sY1S34973zA', source: 'youtube', verified: true },
-      { name: 'Internet Archive', url: 'https://archive.org/details/TheGodfather_202301', source: 'archive', verified: true },
-    ],
   },
   {
     id: '3',
     title: 'Night of the Living Dead',
     year: 1968,
     genre: ['Horror', 'Thriller'],
-    rating: 7.9,
     description: 'A group of people hide from bloodthirsty zombies in a rural Pennsylvania farmhouse. Public domain classic.',
     posterUrl: 'https://image.tmdb.org/t/p/w300/akZz1YdqBQ3lML1Lq3DBGCKpk13.jpg',
     director: 'George A. Romero',
     actors: ['Duane Jones', 'Judith O\'Dea', 'Karl Hardman'],
-    streamUrls: [
-      { name: 'Internet Archive (Public Domain)', url: 'https://archive.org/details/NightOfTheLivingDead', source: 'public_domain', verified: true },
-      { name: 'YouTube Movies (Free)', url: 'https://www.youtube.com/watch?v=7QkC5r4nY8U', source: 'youtube', verified: true },
-    ],
   },
   {
     id: '4',
     title: 'His Girl Friday',
     year: 1940,
     genre: ['Comedy', 'Romance'],
-    rating: 8.0,
     description: 'A newspaper editor uses every trick in the book to keep his ace reporter ex-wife from remarrying. Public domain.',
     posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
     director: 'Howard Hawks',
     actors: ['Cary Grant', 'Rosalind Russell', 'Ralph Bellamy'],
-    streamUrls: [
-      { name: 'Internet Archive (Public Domain)', url: 'https://archive.org/details/HisGirlFriday', source: 'public_domain', verified: true },
-    ],
   },
   {
     id: '5',
     title: 'The Great Dictator',
     year: 1940,
     genre: ['Comedy', 'Drama', 'War'],
-    rating: 8.4,
     description: 'Dictator Adenoid Hynkel tries to expand his empire while a poor Jewish barber tries to avoid persecution. Public domain.',
     posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
     director: 'Charlie Chaplin',
     actors: ['Charlie Chaplin', 'Paulette Goddard', 'Jack Oakie'],
-    streamUrls: [
-      { name: 'Internet Archive (Public Domain)', url: 'https://archive.org/details/TheGreatDictator', source: 'public_domain', verified: true },
-    ],
   },
   {
     id: '6',
     title: 'Metropolis',
     year: 1927,
     genre: ['Sci-Fi', 'Drama'],
-    rating: 8.3,
     description: 'In a futuristic urban dystopia, the wealthy elite rule over the working class. Silent film masterpiece, public domain in some regions.',
     posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
     director: 'Fritz Lang',
     actors: ['Brigitte Helm', 'Alfred Abel', 'Gustav Fröhlich'],
-    streamUrls: [
-      { name: 'Internet Archive', url: 'https://archive.org/details/Metropolis', source: 'archive', verified: true },
-    ],
   },
   {
     id: '7',
     title: 'Nosferatu',
     year: 1922,
     genre: ['Horror', 'Fantasy'],
-    rating: 8.0,
     description: 'A vampire terrorizes the crew of a sailing vessel. Silent horror classic, public domain.',
     posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
-    streamUrls: [
-      { name: 'Internet Archive (Public Domain)', url: 'https://archive.org/details/Nosferatu', source: 'public_domain', verified: true },
-    ],
   },
   {
     id: '8',
     title: 'The General',
     year: 1926,
     genre: ['Action', 'Comedy', 'War'],
-    rating: 8.2,
     description: 'A Civil War engineer pursues his stolen locomotive. Buster Keaton masterpiece, public domain.',
     posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
-    streamUrls: [
-      { name: 'Internet Archive (Public Domain)', url: 'https://archive.org/details/TheGeneral', source: 'public_domain', verified: true },
-    ],
   },
   {
     id: '9',
     title: 'Safety Last!',
     year: 1923,
     genre: ['Comedy', 'Thriller'],
-    rating: 8.1,
     description: 'A country boy tries to make good in the city. Harold Lloyd silent comedy, public domain.',
     posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
-    streamUrls: [
-      { name: 'Internet Archive (Public Domain)', url: 'https://archive.org/details/SafetyLast', source: 'public_domain', verified: true },
-    ],
   },
   {
     id: '10',
     title: 'The Kid',
     year: 1921,
     genre: ['Comedy', 'Drama', 'Family'],
-    rating: 8.2,
     description: 'The Tramp cares for an abandoned child. Charlie Chaplin masterpiece, public domain.',
     posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
-    streamUrls: [
-      { name: 'Internet Archive (Public Domain)', url: 'https://archive.org/details/TheKid', source: 'public_domain', verified: true },
-    ],
   },
   {
     id: '11',
     title: 'Sherlock Jr.',
     year: 1924,
     genre: ['Comedy', 'Mystery'],
-    rating: 8.2,
     description: 'A projectionist dreams he is a detective. Buster Keaton classic, public domain.',
     posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
-    streamUrls: [
-      { name: 'Internet Archive (Public Domain)', url: 'https://archive.org/details/SherlockJr', source: 'public_domain', verified: true },
-    ],
   },
   {
     id: '12',
     title: 'The Gold Rush',
     year: 1925,
     genre: ['Comedy', 'Adventure'],
-    rating: 8.1,
     description: 'A prospector goes to the Klondike during the gold rush. Charlie Chaplin classic.',
     posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
-    streamUrls: [
-      { name: 'Internet Archive', url: 'https://archive.org/details/TheGoldRush', source: 'archive', verified: true },
-    ],
   },
   {
     id: '13',
     title: 'Modern Times',
     year: 1936,
     genre: ['Comedy', 'Drama'],
-    rating: 8.5,
     description: 'The Tramp struggles in modern industrial society. Charlie Chaplin.',
     posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
-    streamUrls: [
-      { name: 'Internet Archive', url: 'https://archive.org/details/ModernTimes', source: 'archive', verified: true },
-    ],
   },
   {
     id: '14',
     title: 'City Lights',
     year: 1931,
     genre: ['Comedy', 'Romance', 'Drama'],
-    rating: 8.5,
     description: 'The Tramp falls for a blind flower girl. Charlie Chaplin masterpiece.',
     posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
-    streamUrls: [
-      { name: 'Internet Archive', url: 'https://archive.org/details/CityLights', source: 'archive', verified: true },
-    ],
   },
   {
     id: '15',
     title: 'Duck Soup',
     year: 1933,
     genre: ['Comedy', 'War'],
-    rating: 7.7,
     description: 'Rufus T. Firefly is named president of Freedonia. Marx Brothers classic.',
     posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
-    streamUrls: [
-      { name: 'Internet Archive', url: 'https://archive.org/details/DuckSoup', source: 'archive', verified: true },
-    ],
   },
 ];
 
@@ -262,41 +184,6 @@ const GENRES = [
   'Horror', 'Music', 'Musical', 'Mystery', 'Romance', 'Sci-Fi',
   'Sport', 'Thriller', 'War', 'Western'
 ];
-
-// ──────────────────────────────────────────────────────────────────────────────
-// URL Safety Validation
-// ──────────────────────────────────────────────────────────────────────────────
-
-const ALLOWED_DOMAINS = new Set([
-  'youtube.com',
-  'www.youtube.com',
-  'youtu.be',
-  'archive.org',
-  'tubi.tv',
-  'www.tubi.tv',
-  'pluto.tv',
-  'www.pluto.tv',
-  'crackle.com',
-  'www.crackle.com',
-  'watch.plex.tv',
-  'plex.tv',
-]);
-
-function isSafeUrl(url: string): boolean {
-  try {
-    const parsed = new URL(url);
-    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
-    return ALLOWED_DOMAINS.has(parsed.hostname.toLowerCase());
-  } catch {
-    return false;
-  }
-}
-
-function sanitizeStreamSources(sources: StreamSource[]): StreamSource[] {
-  return sources
-    .filter(s => s.verified && isSafeUrl(s.url))
-    .map(s => ({ ...s, url: s.url })); // ensure clean URL
-}
 
 // ──────────────────────────────────────────────────────────────────────────────
 // Helpers
@@ -309,43 +196,16 @@ function getRandomMovie(): Movie {
 function searchMovies(query: string): Movie[] {
   const q = query.toLowerCase().trim();
   if (!q) return [];
-  
-  // Support special search operators: director:<name>, actor:<name>, year:<year>, rating:<min>
   const directorMatch = q.match(/director:(\S+)/);
   const actorMatch = q.match(/actor:(\S+)/);
   const yearMatch = q.match(/year:(\d{4})/);
-  const ratingMatch = q.match(/rating:(\d+\.?\d*)/);
-  
-  // Remove operators from query for general search
-  const generalQuery = q
-    .replace(/director:\S+/g, '')
-    .replace(/actor:\S+/g, '')
-    .replace(/year:\d{4}/g, '')
-    .replace(/rating:\d+\.?\d*/g, '')
-    .trim();
-  
-  return MOVIES.filter(m => {
-    // General text search
-    const generalMatch = !generalQuery || 
-      m.title.toLowerCase().includes(generalQuery) ||
-      m.genre.some(g => g.toLowerCase().includes(generalQuery)) ||
-      m.description.toLowerCase().includes(generalQuery) ||
-      (m.director && m.director.toLowerCase().includes(generalQuery)) ||
-      (m.actors && m.actors.some(a => a.toLowerCase().includes(generalQuery)));
-    
-    // Director filter
-    const directorFilter = !directorMatch || (m.director && m.director.toLowerCase().includes(directorMatch[1].toLowerCase()));
-    
-    // Actor filter
-    const actorFilter = !actorMatch || (m.actors && m.actors.some(a => a.toLowerCase().includes(actorMatch[1].toLowerCase())));
-    
-    // Year filter
-    const yearFilter = !yearMatch || m.year === parseInt(yearMatch[1], 10);
-    
-    // Rating filter
-    const ratingFilter = !ratingMatch || m.rating >= parseFloat(ratingMatch[1]);
-    
-    return generalMatch && directorFilter && actorFilter && yearFilter && ratingFilter;
+  const generalQuery = q.replace(/director:\S+/g, '').replace(/actor:\S+/g, '').replace(/year:\d{4}/g, '').trim();
+  return MOVIES.filter((movie) => {
+    const generalMatch = !generalQuery || movie.title.toLowerCase().includes(generalQuery) || movie.genre.some((genre) => genre.toLowerCase().includes(generalQuery)) || movie.description.toLowerCase().includes(generalQuery) || (movie.director && movie.director.toLowerCase().includes(generalQuery)) || (movie.actors && movie.actors.some((actor) => actor.toLowerCase().includes(generalQuery)));
+    const directorFilter = !directorMatch || (movie.director && movie.director.toLowerCase().includes(directorMatch[1].toLowerCase()));
+    const actorFilter = !actorMatch || (movie.actors && movie.actors.some((actor) => actor.toLowerCase().includes(actorMatch[1].toLowerCase())));
+    const yearFilter = !yearMatch || movie.year === Number(yearMatch[1]);
+    return Boolean(generalMatch && directorFilter && actorFilter && yearFilter);
   });
 }
 
@@ -361,35 +221,16 @@ function getMoviesByYearRange(minYear?: number, maxYear?: number): Movie[] {
   });
 }
 
-function getMoviesByRating(minRating?: number): Movie[] {
-  return MOVIES.filter(m => !minRating || m.rating >= minRating);
-}
-
-
-
-
-
-
 function addFilterButtons(keyboard: any[][], baseCallback: string, _lang: string = 'en'): void {
-  keyboard.push([
-    { text: '📅 Year: All', callback_data: `${baseCallback}_filter:year:all` },
-    { text: '⭐ Rating: All', callback_data: `${baseCallback}_filter:rating:all` },
-  ]);
   keyboard.push([
     { text: '📅 2020+', callback_data: `${baseCallback}_filter:year:2020` },
     { text: '📅 2010-2019', callback_data: `${baseCallback}_filter:year:2010-2019` },
     { text: '📅 2000-2009', callback_data: `${baseCallback}_filter:year:2000-2009` },
     { text: '📅 <2000', callback_data: `${baseCallback}_filter:year:pre2000` },
   ]);
-  keyboard.push([
-    { text: '⭐ 8.5+', callback_data: `${baseCallback}_filter:rating:8.5` },
-    { text: '⭐ 8.0+', callback_data: `${baseCallback}_filter:rating:8.0` },
-    { text: '⭐ 7.5+', callback_data: `${baseCallback}_filter:rating:7.5` },
-    { text: '⭐ 7.0+', callback_data: `${baseCallback}_filter:rating:7.0` },
-  ]);
 }
 
-function createPopularKeyboard(page = 0, filters: { year?: string; rating?: number } = {}, lang: string = 'en'): any[][] {
+function createPopularKeyboard(page = 0, filters: { year?: string } = {}, lang: string = 'en'): any[][] {
   let movies = MOVIES.slice();
   
   if (filters.year) {
@@ -400,9 +241,6 @@ function createPopularKeyboard(page = 0, filters: { year?: string; rating?: numb
       case 'pre2000': movies = getMoviesByYearRange(undefined, 1999); break;
     }
   }
-  if (filters.rating) {
-    movies = getMoviesByRating(filters.rating);
-  }
 
   const perPage = 5;
   const start = page * perPage;
@@ -410,7 +248,7 @@ function createPopularKeyboard(page = 0, filters: { year?: string; rating?: numb
 
   const keyboard: any[][] = [];
   pageMovies.forEach(movie => {
-    keyboard.push([{ text: `🎬 ${movie.title} (${movie.year}) ⭐${movie.rating}`, callback_data: `movie:${movie.id}` }]);
+    keyboard.push([{ text: `🎬 ${movie.title} (${movie.year})`, callback_data: `movie:${movie.id}` }]);
   });
 
   const nav: any[] = [];
@@ -423,19 +261,19 @@ function createPopularKeyboard(page = 0, filters: { year?: string; rating?: numb
   return keyboard;
 }
 
-function createSearchResultsKeyboard(movies: Movie[], query: string, page = 0, filters: { year?: string; rating?: number } = {}, lang: string = 'en'): any[][] {
+function createSearchResultsKeyboard(movies: Movie[], query: string, page = 0, filters: { year?: string } = {}, lang: string = 'en'): any[][] {
   let filteredMovies = movies.slice();
   
   if (filters.year) {
-    switch (filters.year) {
-      case '2020': filteredMovies = getMoviesByYearRange(2020); break;
-      case '2010-2019': filteredMovies = getMoviesByYearRange(2010, 2019); break;
-      case '2000-2009': filteredMovies = getMoviesByYearRange(2000, 2009); break;
-      case 'pre2000': filteredMovies = getMoviesByYearRange(undefined, 1999); break;
-    }
-  }
-  if (filters.rating) {
-    filteredMovies = getMoviesByRating(filters.rating);
+    filteredMovies = filteredMovies.filter((movie) => {
+      switch (filters.year) {
+        case '2020': return movie.year >= 2020;
+        case '2010-2019': return movie.year >= 2010 && movie.year <= 2019;
+        case '2000-2009': return movie.year >= 2000 && movie.year <= 2009;
+        case 'pre2000': return movie.year < 2000;
+        default: return true;
+      }
+    });
   }
 
   const perPage = 5;
@@ -444,7 +282,7 @@ function createSearchResultsKeyboard(movies: Movie[], query: string, page = 0, f
 
   const keyboard: any[][] = [];
   pageMovies.forEach(movie => {
-    keyboard.push([{ text: `🎬 ${movie.title} (${movie.year}) ⭐${movie.rating}`, callback_data: `movie:${movie.id}` }]);
+    keyboard.push([{ text: `🎬 ${movie.title} (${movie.year})`, callback_data: `movie:${movie.id}` }]);
   });
 
   const nav: any[] = [];
@@ -478,7 +316,7 @@ const FAQ_DATA: FAQEntry[] = [
   {
     category: 'getting_started',
     question: 'Is this bot free to use?',
-    answer: 'Yes, completely free. The bot only provides links to legal free streaming sources (ad-supported or public domain). We don\'t charge anything and don\'t host any content.'
+    answer: "Yes. The bot itself is free to use. It stores your local suggestions, watchlist, and history. It does not host or stream video. Open Cinema in Nova for current listings, ratings, and regional provider availability."
   },
   {
     category: 'getting_started',
@@ -488,22 +326,22 @@ const FAQ_DATA: FAQEntry[] = [
   {
     category: 'watching',
     question: 'How do I watch a movie?',
-    answer: '1. Find a movie via Popular, Genres, Search, or Random\n2. Tap the movie title to see details\n3. Click a source button (▶️ YouTube, 📚 Archive.org, 📺 Tubi, etc.)\n4. The link opens in your browser/app — no download needed.'
+    answer: "Open Cinema in Nova for the live catalogue, current ratings, and regional provider information. You can also open the external Lampa service using the button on a local movie suggestion. Availability and content on external services vary by region."
   },
   {
     category: 'watching',
     question: 'Why are there ads when I watch?',
-    answer: 'All sources are legal free services that are ad-supported (YouTube Movies, Tubi, Pluto TV, Crackle, Plex Free). Ads support the content creators and platforms. Public domain films on Archive.org have no ads.'
+    answer: "Nova does not host video or control advertising on external services. Check the terms and availability of the service you choose to open."
   },
   {
     category: 'watching',
     question: 'Can I watch offline?',
-    answer: 'No, the bot only provides streaming links. You need an internet connection. Some platforms (YouTube, Tubi) offer offline download in their official apps — check the source platform.'
+    answer: "The bot does not download or host video. Offline access, if offered, is controlled by the external service and its own terms."
   },
   {
     category: 'watching',
     question: 'The link doesn\'t work / video unavailable',
-    answer: 'Streaming availability changes by region and time. Try a different source for the same movie (multiple sources listed when available). If all fail, the movie may no longer be free — try another title.'
+    answer: "External service availability varies by region and can change. Check the Cinema tab for regional provider information or search for the title directly in Lampa."
   },
   {
     category: 'features',
@@ -518,27 +356,27 @@ const FAQ_DATA: FAQEntry[] = [
   {
     category: 'features',
     question: 'How does Search work?',
-    answer: 'Use /search <title> or just type a movie name. Search matches titles, genres, and descriptions. Results show rating and year for quick identification.'
+    answer: "Use /search <title> or type a movie name. Search matches the bundled suggestions by title, genre, description, director, actor, or year. For live listings and ratings, use Cinema in Nova."
   },
   {
     category: 'features',
     question: 'What is Inline Mode?',
-    answer: 'Type @moviecatalog_bot <query> in any chat to search and share movies directly. Results show as cards with streaming buttons — no need to open the bot.'
+    answer: "Type @moviecatalog_bot <query> in any chat to find and share a bundled movie suggestion. Use Cinema in Nova for current titles, ratings, and regional availability."
   },
   {
     category: 'features',
     question: 'Can I get notifications for new movies?',
-    answer: 'Not yet. Future update: /notify <genre> to get alerts when new free movies are added in your favorite genres.'
+    answer: 'Not yet. Future update: /notify <genre> to get alerts when new movie suggestions are added to the bundled collection.'
   },
   {
     category: 'legal_safety',
     question: 'Is this legal?',
-    answer: 'Yes. We only index links to authorized free sources: YouTube Movies (Free), Internet Archive (Public Domain), Tubi, Pluto TV, Crackle, Plex Free. No pirated, torrent, or unauthorized streams.'
+    answer: "Nova and this bot do not host or stream movies. Lampa is an independent external service; review its terms, content, and local availability before using it."
   },
   {
     category: 'legal_safety',
     question: 'Do you host the movies?',
-    answer: 'No. We only provide curated links to the official platforms. All content is hosted by YouTube, Archive.org, Tubi, Pluto TV, Crackle, or Plex.'
+    answer: "No. Nova does not host or stream movies. The Lampa button opens a third-party service outside the app."
   },
   {
     category: 'legal_safety',
@@ -548,7 +386,7 @@ const FAQ_DATA: FAQEntry[] = [
   {
     category: 'legal_safety',
     question: 'Are the links safe?',
-    answer: 'All links are manually verified and restricted to known legal domains. URL validation blocks any non-whitelisted domains. Click with confidence.'
+    answer: "The Lampa button opens the external lampa.mx service over HTTPS. Nova does not control third-party content or guarantee its availability; review the destination before proceeding."
   },
   {
     category: 'troubleshooting',
@@ -563,7 +401,7 @@ const FAQ_DATA: FAQEntry[] = [
   {
     category: 'troubleshooting',
     question: 'Movie not found in search',
-    answer: 'Our catalog focuses on legally free movies. Many recent/popular films aren\'t free legally. Try genre browsing or random for discoveries.'
+    answer: "The bot searches a small bundled set of movie suggestions. For a broader, current catalogue, ratings, and regional providers, use Cinema in Nova."
   },
 ];
 
@@ -584,48 +422,48 @@ type SupportedLang = 'en' | 'ru' | 'uk' | 'de' | 'es' | 'tr' | 'id' | 'vi' | 'ar
 const TRANSLATIONS: Record<string, Record<SupportedLang, string>> = {
   // Main Menu
   'welcome': {
-    en: '🎬 <b>Welcome to Movie Catalog Bot!</b>\n\nBrowse <b>free & legal</b> movies from verified sources:\n• YouTube Movies (Free with ads)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nAll links are manually verified for safety. No pirated content.',
-    ru: '🎬 <b>Добро пожаловать в Movie Catalog Bot!</b>\n\nСмотрите <b>бесплатные и законные</b> фильмы из проверенных источников:\n• YouTube Movies (Бесплатно с рекламой)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nВсе ссылки проверены вручную. Никакого пиратского контента.',
-    uk: '🎬 <b>Ласкаво просимо до Movie Catalog Bot!</b>\n\nПереглядайте <b>безкоштовні та легальні</b> фільми з перевірених джерел:\n• YouTube Movies (Безкоштовно з рекламою)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nУсі посилання перевірені вручну. Жодного піратського контенту.',
-    de: '🎬 <b>Willkommen beim Movie Catalog Bot!</b>\n\nDurchsuchen Sie <b>kostenlose & legale</b> Filme aus verifizierten Quellen:\n• YouTube Movies (Kostenlos mit Werbung)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nAlle Links sind manuell geprüft. Keine piratierten Inhalte.',
-    es: '🎬 <b>¡Bienvenido a Movie Catalog Bot!</b>\n\nExplora <b>películas gratis y legales</b> de fuentes verificadas:\n• YouTube Movies (Gratis con anuncios)\n• Internet Archive (Dominio público)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nTodos los enlaces están verificados manualmente. Sin contenido pirateado.',
-    tr: '🎬 <b>Movie Catalog Bot\'a Hoş Geldiniz!</b>\n\nDoğrulanmış kaynaklardan <b>ücretsiz ve yasal</b> filmler göz atın:\n• YouTube Movies (Reklamlı Ücretsiz)\n• Internet Archive (Kamu Malı)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nTüm linkler manuel olarak doğrulandı. Hızır içerik yok.',
-    id: '🎬 <b>Selamat Datang di Movie Catalog Bot!</b>\n\nJelajahi <b>film gratis & legal</b> dari sumber terverifikasi:\n• YouTube Movies (Gratis dengan iklan)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nSemua link diverifikasi manual. Tidak ada konten bajakan.',
-    vi: '🎬 <b>Chào mừng đến với Movie Catalog Bot!</b>\n\nDuyệt <b>phim miễn phí & hợp pháp</b> từ các nguồn đã xác minh:\n• YouTube Movies (Miễn phí có quảng cáo)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nTất cả link được xác minh thủ công. Không có nội dung vi phạm bản quyền.',
-    ar: '🎬 <b>مرحباً بك في Movie Catalog Bot!</b>\n\nتصفح <b>أفلام مجانية وقانونية</b> من مصادر موثوقة:\n• YouTube Movies (مجاني مع إعلانات)\n• Internet Archive (الملكية العامة)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nتم التحقق من جميع الروابط يدوياً. لا يوجد محتوى مقرصن.',
-    th: '🎬 <b>ยินดีต้อนรับสู่ Movie Catalog Bot!</b>\n\nค้นหา <b>หนังฟรีและถูกกฎหมาย</b> จากแหล่งที่ตรวจสอบแล้ว:\n• YouTube Movies (ฟรีมีโฆษณา)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nลิงก์ทั้งหมดได้รับการตรวจสอบด้วยตนเอง ไม่มีเนื้อหาลักลอบ',
-    fr: '🎬 <b>Bienvenue sur Movie Catalog Bot!</b>\n\nParcourez des <b>films gratuits et légaux</b> depuis des sources vérifiées:\n• YouTube Movies (Gratuit avec pub)\n• Internet Archive (Domaine public)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nTous les liens sont vérifiés manuellement. Aucun contenu piraté.',
-    pt: '🎬 <b>Bem-vindo ao Movie Catalog Bot!</b>\n\nNavegue por <b>filmes grátis e legais</b> de fontes verificadas:\n• YouTube Movies (Grátis com anúncios)\n• Internet Archive (Domínio Público)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nTodos os links são verificados manualmente. Sem conteúdo pirata.',
-    it: '🎬 <b>Benvenuto in Movie Catalog Bot!</b>\n\nSfoglia <b>film gratis e legali</b> da fonti verificate:\n• YouTube Movies (Gratis con pubblicità)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nTutti i link sono verificati manualmente. Nessun contenuto pirata.',
-    pl: '🎬 <b>Witaj w Movie Catalog Bot!</b>\n\nPrzeglądaj <b>darmowe i legalne</b> filmy ze zweryfikowanych źródeł:\n• YouTube Movies (Darmowe z reklamami)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nWszystkie linki są weryfikowane ręcznie. Brak treści piratowanych.',
-    nl: '🎬 <b>Welkom bij Movie Catalog Bot!</b>\n\nBrowse <b>gratis & legale</b> films uit geverifieerde bronnen:\n• YouTube Movies (Gratis met advertenties)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nAlle links zijn handmatig gecontroleerd. Geen gepirateerde content.',
-    sv: '🎬 <b>Välkommen till Movie Catalog Bot!</b>\n\nBläddra <b>gratis & lagliga</b> filmer från verifierade källor:\n• YouTube Movies (Gratis med annonser)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nAlla länkar är manuellt verifierade. Inget piratmaterial.',
-    zh: '🎬 <b>欢迎使用 Movie Catalog Bot!</b>\n\n浏览来自验证来源的 <b>免费合法</b> 电影：\n• YouTube Movies (免费含广告)\n• Internet Archive (公共领域)\n• Tubi, Pluto TV, Crackle, Plex Free\n\n所有链接均为人工验证。无盗版内容。',
-    ja: '🎬 <b>Movie Catalog Botへようこそ！</b>\n\n検証済みソースから <b>無料&合法</b> な映画をブラウズ:\n• YouTube Movies (広告付き無料)\n• Internet Archive (パブリックドメイン)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nすべてのリンクは手動で検証済み。海賊版コンテンツなし。',
-    ko: '🎬 <b>Movie Catalog Bot에 오신 것을 환영합니다!</b>\n\n검증된 소스에서 <b>무료 & 합법</b> 영화를 둘러보세요:\n• YouTube Movies (광고 포함 무료)\n• Internet Archive (퍼블릭 도메인)\n• Tubi, Pluto TV, Crackle, Plex Free\n\n모든 링크는 수동으로 검증되었습니다. 불법 콘텐츠 없음.',
-    hi: '🎬 <b>Movie Catalog Bot में आपका स्वागत है!</b>\n\nसत्यापित स्रोतों से <b>मुफ़्त और कानूनी</b> फिल्में ब्राउज़ करें:\n• YouTube Movies (विज्ञापन के साथ मुफ़्त)\n• Internet Archive (पब्लिक डोमेन)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nसभी लिंक मैन्युअली वेरिफाइड हैं। कोई पायरेटेड कंटेंट नहीं।',
+    en: "🎬 <b>Welcome to Movie Catalog Bot!</b>\n\nSave movie suggestions to your watchlist and revisit your history.\n\nFor the live catalogue, current ratings, and region-specific availability, open Cinema in Nova. Use the Lampa button below to search for a title; availability varies by region.",
+    ru: "🎬 <b>Добро пожаловать в Movie Catalog Bot!</b>\n\nСохраняйте подборки фильмов в закладки и возвращайтесь к истории.\n\nАктуальный каталог, рейтинги и доступность по регионам смотрите во вкладке «Кино» в Nova. Кнопка Lampa ниже откроет внешний сервис для поиска фильма; доступность зависит от региона.",
+    uk: "🎬 <b>Ласкаво просимо до Movie Catalog Bot!</b>\n\nЗберігайте добірки фільмів у закладки та переглядайте історію.\n\nАктуальний каталог, рейтинги й доступність за регіонами дивіться у вкладці «Кіно» в Nova. Кнопка Lampa нижче відкриє зовнішній сервіс для пошуку фільму; доступність залежить від регіону.",
+    de: "🎬 <b>Willkommen beim Movie Catalog Bot!</b>\n\nSpeichere Filmvorschläge in deiner Merkliste und rufe deinen Verlauf wieder auf.\n\nDen aktuellen Katalog, Bewertungen und die regionale Verfügbarkeit findest du in Cinema in Nova. Über die Lampa-Schaltfläche unten öffnest du den externen Dienst; das Angebot variiert je nach Region.",
+    es: "🎬 <b>¡Bienvenido a Movie Catalog Bot!</b>\n\nGuarda sugerencias de películas en tu lista y consulta tu historial.\n\nPara ver el catálogo actualizado, las valoraciones y la disponibilidad por región, abre Cinema en Nova. El botón de Lampa abre un servicio externo; la disponibilidad varía según la región.",
+    tr: "🎬 <b>Movie Catalog Bot'a Hoş Geldiniz!</b>\n\nFilm önerilerini listenize kaydedin ve geçmişinizi görüntüleyin.\n\nGüncel katalog, puanlar ve bölgesel kullanılabilirlik için Nova'daki Cinema sekmesini açın. Aşağıdaki Lampa düğmesi harici hizmeti açar; içerik bölgeye göre değişir.",
+    id: "🎬 <b>Selamat Datang di Movie Catalog Bot!</b>\n\nSimpan saran film ke daftar tontonan dan lihat kembali riwayat Anda.\n\nUntuk katalog terbaru, rating, dan ketersediaan menurut wilayah, buka Cinema di Nova. Tombol Lampa di bawah membuka layanan eksternal; ketersediaan berbeda di setiap wilayah.",
+    vi: "🎬 <b>Chào mừng đến với Movie Catalog Bot!</b>\n\nLưu gợi ý phim vào danh sách theo dõi và xem lại lịch sử của bạn.\n\nĐể xem danh mục mới nhất, điểm đánh giá và tình trạng khả dụng theo khu vực, hãy mở Cinema trong Nova. Nút Lampa bên dưới mở dịch vụ bên ngoài; nội dung tùy theo khu vực.",
+    ar: "🎬 <b>مرحباً بك في Movie Catalog Bot!</b>\n\nاحفظ اقتراحات الأفلام في قائمة المشاهدة وارجع إلى السجل لاحقاً.\n\nللاطلاع على أحدث الأفلام والتقييمات والتوفر حسب المنطقة، افتح Cinema في Nova. يفتح زر Lampa أدناه خدمة خارجية؛ ويختلف المحتوى حسب المنطقة.",
+    th: "🎬 <b>ยินดีต้อนรับสู่ Movie Catalog Bot!</b>\n\nบันทึกคำแนะนำภาพยนตร์ไว้ในรายการของคุณและกลับมาดูประวัติได้\n\nหากต้องการดูแค็ตตาล็อก คะแนน และความพร้อมให้บริการตามภูมิภาคล่าสุด ให้เปิด Cinema ใน Nova ปุ่ม Lampa ด้านล่างจะเปิดบริการภายนอก โดยเนื้อหาอาจแตกต่างกันตามภูมิภาค",
+    fr: "🎬 <b>Bienvenue sur Movie Catalog Bot !</b>\n\nEnregistrez des suggestions de films dans votre liste et retrouvez votre historique.\n\nPour consulter le catalogue à jour, les notes et la disponibilité par région, ouvrez Cinema dans Nova. Le bouton Lampa ci-dessous ouvre un service externe ; le contenu varie selon la région.",
+    pt: "🎬 <b>Bem-vindo ao Movie Catalog Bot!</b>\n\nSalve sugestões de filmes na sua lista e consulte seu histórico.\n\nPara ver o catálogo atualizado, as avaliações e a disponibilidade por região, abra Cinema no Nova. O botão Lampa abaixo abre um serviço externo; a disponibilidade varia conforme a região.",
+    it: "🎬 <b>Benvenuto in Movie Catalog Bot!</b>\n\nSalva i suggerimenti di film nella tua lista e consulta la cronologia.\n\nPer il catalogo aggiornato, le valutazioni e la disponibilità per regione, apri Cinema in Nova. Il pulsante Lampa qui sotto apre un servizio esterno; la disponibilità varia in base alla regione.",
+    pl: "🎬 <b>Witaj w Movie Catalog Bot!</b>\n\nZapisuj propozycje filmów na liście i wracaj do historii.\n\nAktualny katalog, oceny i dostępność regionalną znajdziesz w Cinema w Nova. Przycisk Lampa poniżej otwiera usługę zewnętrzną; dostępność zależy od regionu.",
+    nl: "🎬 <b>Welkom bij Movie Catalog Bot!</b>\n\nBewaar filmsuggesties in je kijklijst en bekijk je geschiedenis opnieuw.\n\nOpen Cinema in Nova voor de actuele catalogus, beoordelingen en regionale beschikbaarheid. De Lampa-knop hieronder opent een externe dienst; het aanbod verschilt per regio.",
+    sv: "🎬 <b>Välkommen till Movie Catalog Bot!</b>\n\nSpara filmförslag i din bevakningslista och se din historik igen.\n\nÖppna Cinema i Nova för aktuell katalog, betyg och regional tillgänglighet. Lampa-knappen nedan öppnar en extern tjänst; utbudet varierar beroende på region.",
+    zh: "🎬 <b>欢迎使用 Movie Catalog Bot！</b>\n\n将电影推荐保存到观看清单，并随时查看历史记录。\n\n如需查看最新目录、评分和地区可用情况，请打开 Nova 中的 Cinema。下方的 Lampa 按钮会打开外部服务；内容因地区而异。",
+    ja: "🎬 <b>Movie Catalog Botへようこそ！</b>\n\n映画のおすすめをウォッチリストに保存し、履歴を確認できます。\n\n最新の作品一覧、評価、地域ごとの配信状況はNovaのCinemaで確認してください。下のLampaボタンは外部サービスを開きます。利用可能な内容は地域によって異なります。",
+    ko: "🎬 <b>Movie Catalog Bot에 오신 것을 환영합니다!</b>\n\n영화 추천을 시청 목록에 저장하고 기록을 다시 확인하세요.\n\n최신 영화 목록, 평점 및 지역별 이용 가능 여부는 Nova의 Cinema에서 확인하세요. 아래 Lampa 버튼은 외부 서비스를 엽니다. 제공 콘텐츠는 지역에 따라 다릅니다.",
+    hi: "🎬 <b>Movie Catalog Bot में आपका स्वागत है!</b>\n\nफ़िल्म सुझावों को अपनी वॉचलिस्ट में सहेजें और इतिहास फिर से देखें।\n\nनवीनतम कैटलॉग, रेटिंग और क्षेत्र के अनुसार उपलब्धता के लिए Nova में Cinema खोलें। नीचे दिया गया Lampa बटन बाहरी सेवा खोलता है; उपलब्धता क्षेत्र के अनुसार बदलती है।"
   },
   'help': {
-    en: '🎬 <b>Movie Catalog Bot — Commands</b>\n\n/start — Open main menu\n/popular — Top rated movies\n/genres — Browse by genre\n/search <query> — Search movies\n/random — Random recommendation\n/watchlist — Your saved movies\n/history — Recently viewed\n/faq — FAQ & Help\n/help — This help\n\n💡 <b>Inline mode:</b> Type @moviecatalog_bot <query> in any chat\n\n⚖️ <b>Legal notice:</b> All links point to authorized free sources. We don\'t host content — we only index legal free streams.',
-    ru: '🎬 <b>Movie Catalog Bot — Команды</b>\n\n/start — Главное меню\n/popular — Топ фильмов\n/genres — По жанрам\n/search <запрос> — Поиск\n/random — Случайная рекомендация\n/watchlist — Ваши сохраненные фильмы\n/history — История просмотров\n/faq — FAQ и помощь\n/help — Эта помощь\n\n💡 <b>Инлайн-режим:</b> Напишите @moviecatalog_bot <запрос> в любом чате\n\n⚖️ <b>Юридическое уведомление:</b> Все ссылки ведут на авторизованные бесплатные источники. Мы не хостим контент — только индексируем легальные бесплатные стримы.',
-    uk: '🎬 <b>Movie Catalog Bot — Команди</b>\n\n/start — Головне меню\n/popular — Топ фільмів\n/genres — За жанрами\n/search <запит> — Пошук\n/random — Випадкова рекомендація\n/watchlist — Ваші збережені фільми\n/history — Історія переглядів\n/faq — FAQ та допомога\n/help — Ця довідка\n\n💡 <b>Інлайн-режим:</b> Напишіть @moviecatalog_bot <запит> у будь-якому чаті\n\n⚖️ <b>Правове повідомлення:</b> Усі посилання ведуть на авторизовані безкоштовні джерела. Ми не хостимо контент — лише індексуємо легальні безкоштовні стріми.',
-    de: '🎬 <b>Movie Catalog Bot — Befehle</b>\n\n/start — Hauptmenü\n/popular — Top-Filme\n/genres — Nach Genre\n/search <query> — Suchen\n/random — Zufällige Empfehlung\n/watchlist — Ihre gespeicherten Filme\n/history — Kürzlich angesehen\n/faq — FAQ & Hilfe\n/help — Diese Hilfe\n\n💡 <b>Inline-Modus:</b> @moviecatalog_bot <query> in jedem Chat eingeben\n\n⚖️ <b>Rechtlicher Hinweis:</b> Alle Links verweisen auf autorisierte kostenlose Quellen. Wir hosten keine Inhalte — wir indexieren nur legale kostenlose Streams.',
-    es: '🎬 <b>Movie Catalog Bot — Comandos</b>\n\n/start — Menú principal\n/popular — Películas mejor valoradas\n/genres — Por género\n/search <consulta> — Buscar\n/random — Recomendación aleatoria\n/watchlist — Tus películas guardadas\n/history — Vistos recientemente\n/faq — FAQ y Ayuda\n/help — Esta ayuda\n\n💡 <b>Modo Inline:</b> Escribe @moviecatalog_bot <consulta> en cualquier chat\n\n⚖️ <b>Aviso legal:</b> Todos los enlaces apuntan a fuentes gratuitas autorizadas. No alojamos contenido — solo indexamos streams legales gratuitos.',
-    tr: '🎬 <b>Movie Catalog Bot — Komutlar</b>\n\n/start — Ana menü\n/popular — En popüler filmler\n/genres — Türüne göre\n/search <sorgu> — Ara\n/random — Rastgele öneri\n/watchlist — Kaydedilen filmleriniz\n/history — Son izlenenler\n/faq — SSS ve Yardım\n/help — Bu yardım\n\n💡 <b>Inline Modu:</b> Herhangi bir sohbette @moviecatalog_bot <sorgu> yazın\n\n⚖️ <b>Yasal Uyarı:</b> Tüm linkler yetkili ücretsiz kaynakları işaret eder. İçerik barındırmazız — sadece yasal ücretsiz yayınları indeksleriz.',
-    id: '🎬 <b>Movie Catalog Bot — Perintah</b>\n\n/start — Menu utama\n/popular — Film terpopuler\n/genres — Berdasar genre\n/search <kueri> — Cari\n/random — Rekomendasi acak\n/watchlist — Film tersimpan\n/history — Baru dilihat\n/faq — FAQ & Bantuan\n/help — Bantuan ini\n\n💡 <b>Mode Inline:</b> Ketik @moviecatalog_bot <kueri> di chat manapun\n\n⚖️ <b>Pemberitahuan Hukum:</b> Semua link mengarah ke sumber gratis resmi. Kami tidak hosting konten — hanya mengindeks stream legal gratis.',
-    vi: '🎬 <b>Movie Catalog Bot — Lệnh</b>\n\n/start — Menu chính\n/popular — Phim hàng đầu\n/genres — Theo thể loại\n/search <truy vấn> — Tìm kiếm\n/random — Đề xuất ngẫu nhiên\n/watchlist — Phim đã lưu\n/history — Đã xem gần đây\n/faq — FAQ & Trợ giúp\n/help — Trợ giúp này\n\n💡 <b>Chế độ Inline:</b> Gõ @moviecatalog_bot <truy vấn> trong bất kỳ chat nào\n\n⚖️ <b>Thông báo pháp lý:</b> Tất cả link trỏ đến nguồn miễn phí được ủy quyền. Chúng tôi không lưu trữ nội dung — chỉ lập chỉ mục các stream hợp pháp miễn phí.',
-    ar: '🎬 <b>Movie Catalog Bot — الأوامر</b>\n\n/start — القائمة الرئيسية\n/popular — أعلى الأفلام تقييمًا\n/genres — حسب النوع\n/search <استعلام> — بحث\n/random — توصية عشوائية\n/watchlist — أفلامك المحفوظة\n/history — المشاهدة الأخيرة\n/faq — الأسئلة الشائعة والمساعدة\n/help — هذه المساعدة\n\n💡 <b>الوضع المضمن:</b> اكتب @moviecatalog_bot <استعلام> في أي دردشة\n\n⚖️ <b>إشعار قانوني:</b> جميع الروابط تشير إلى مصادر مجانية معتمدة. نحن لا نستضيف المحتوى — نكتفي بفهرسة التدفقات المجانية القانونية.',
-    th: '🎬 <b>Movie Catalog Bot — คำสั่ง</b>\n\n/start — เมนูหลัก\n/popular — หนังยอดนิยม\n/genres — จัดตามแนวหนัง\n/search <คำค้น> — ค้นหา\n/random — แนะนำแบบสุ่ม\n/watchlist — หนังที่บันทึก\n/history — ดูล่าสุด\n/faq — คำถามพบบ่อยและช่วยเหลือ\n/help — ช่วยเหลือนี้\n\n💡 <b>โหมด Inline:</b> พิมพ์ @moviecatalog_bot <คำค้น> ในแชทใดก็ได้\n\n⚖️ <b>ข้อความทางกฎหมาย:</b> ลิงก์ทั้งหมดชี้ไปยังแหล่งฟรีที่ได้รับอนุญาต เราไม่โฮสต์เนื้อหา — เราเพียงแค่จัดทำดัชนีสตรีมฟรีที่合法',
-    fr: '🎬 <b>Movie Catalog Bot — Commandes</b>\n\n/start — Menu principal\n/popular — Films les mieux notés\n/genres — Par genre\n/search <requête> — Rechercher\n/random — Recommandation aléatoire\n/watchlist — Vos films sauvegardés\n/history — Vus récemment\n/faq — FAQ et Aide\n/help — Cette aide\n\n💡 <b>Mode Inline:</b> Tapez @moviecatalog_bot <requête> dans n\'importe quel chat\n\n⚖️ <b>Mention légale:</b> Tous les liens pointent vers des sources gratuites autorisées. Nous n\'hébergeons pas de contenu — nous indexons seulement les streams légaux gratuits.',
-    pt: '🎬 <b>Movie Catalog Bot — Comandos</b>\n\n/start — Menu principal\n/popular — Filmes mais bem avaliados\n/genres — Por gênero\n/search <consulta> — Buscar\n/random — Recomendação aleatória\n/watchlist — Seus filmes salvos\n/history — Vistos recentemente\n/faq — FAQ e Ajuda\n/help — Esta ajuda\n\n💡 <b>Modo Inline:</b> Digite @moviecatalog_bot <consulta> em qualquer chat\n\n⚖️ <b>Aviso legal:</b> Todos os links apontam para fontes gratuitas autorizadas. Não hospedamos conteúdo — apenas indexamos streams legais gratuitos.',
-    it: '🎬 <b>Movie Catalog Bot — Comandi</b>\n\n/start — Menu principale\n/popular — Film più votati\n/genres — Per genere\n/search <query> — Cerca\n/random — Consigli casuali\n/watchlist — I tuoi film salvati\n/history — Visti di recente\n/faq — FAQ e Aiuto\n/help — Questo aiuto\n\n💡 <b>Modalità Inline:</b> Scrivi @moviecatalog_bot <query> in qualsiasi chat\n\n⚖️ <b>Avviso legale:</b> Tutti i link puntano a fonti gratuite autorizzate. Non ospitiamo contenuti — indicizziamo solo stream legali gratuiti.',
-    pl: '🎬 <b>Movie Catalog Bot — Komendy</b>\n\n/start — Menu główne\n/popular — Najlepiej oceniane filmy\n/genres — Według gatunku\n/search <zapytanie> — Szukaj\n/random — Losowa rekomendacja\n/watchlist — Twoje zapisane filmy\n/history — Ostatnio oglądane\n/faq — FAQ i Pomoc\n/help — Ta pomoc\n\n💡 <b>Tryb Inline:</b> Wpisz @moviecatalog_bot <zapytanie> w dowolnym czacie\n\n⚖️ <b>Uwaga prawna:</b> Wszystkie linki prowadzą do autoryzowanych darmowych źródeł. Nie hostujemy treści — tylko indeksujemy darmowe streamy legalne.',
-    nl: '🎬 <b>Movie Catalog Bot — Commando\'s</b>\n\n/start — Hoofdmenu\n/popular — Top films\n/genres — Per genre\n/search <query> — Zoeken\n/random — Willekeurige aanbeveling\n/watchlist — Je opgeslagen films\n/history — Recent bekeken\n/faq — FAQ & Hulp\n/help — Deze hulp\n\n💡 <b>Inline modus:</b> Typ @moviecatalog_bot <query> in elke chat\n\n⚖️ <b>Legale mededeling:</b> Alle links wijzen naar geautoriseerde gratis bronnen. We hosten geen content — we indexeren alleen legale gratis streams.',
-    sv: '🎬 <b>Movie Catalog Bot — Kommandon</b>\n\n/start — Huvudmeny\n/popular — Mest populära filmer\n/genres — Efter genre\n/search <fråga> — Sök\n/random — Slumpmässig rekommendation\n/watchlist — Dina sparade filmer\n/history — Senast sedda\n/faq — FAQ & Hjälp\n/help — Denna hjälp\n\n💡 <b>Inlineläge:</b> Skriv @moviecatalog_bot <fråga> i vilken chatt som helst\n\n⚖️ <b>Rättslig meddelande:</b> Alla länkar pekar på auktoriserade gratis källor. Vi värdar inte innehåll — vi indexerar bara legala gratis strömmar.',
-    zh: '🎬 <b>Movie Catalog Bot — 命令</b>\n\n/start — 打开主菜单\n/popular — 热门电影\n/genres — 按类型浏览\n/search <查询> — 搜索电影\n/random — 随机推荐\n/watchlist — 你的收藏\n/history — 观看历史\n/faq — 常见问题/帮助\n/help — 此帮助\n\n💡 <b>内联模式:</b> 在任意聊天中输入 @moviecatalog_bot <查询>\n\n⚖️ <b>法律声明:</b> 所有链接指向授权免费来源。我们不托管内容 — 仅索引合法免费流。',
-    ja: '🎬 <b>Movie Catalog Bot — コマンド</b>\n\n/start — メインメニューを開く\n/popular — 人気映画\n/genres — ジャンルで探す\n/search <クエリ> — 映画を検索\n/random — ランダムなおすすめ\n/watchlist — 保存した映画\n/history — 最近見た映画\n/faq — FAQとヘルプ\n/help — このヘルプ\n\n💡 <b>インラインモード:</b> どのチャットでも @moviecatalog_bot <クエリ> と入力\n\n⚖️ <b>法的通知:</b> すべてのリンクは認可された無料ソースを指します。コンテンツはホストせず、合法的な無料ストリームのみをインデックスしています。',
-    ko: '🎬 <b>Movie Catalog Bot — 명령어</b>\n\n/start — 메인 메뉴\n/popular — 인기 영화\n/genres — 장르별 탐색\n/search <검색어> — 영화 검색\n/random — 랜덤 추천\n/watchlist — 저장한 영화\n/history — 최근 본 영화\n/faq — FAQ와 도움말\n/help — 이 도움말\n\n💡 <b>인라인 모드:</b> 아무 채팅에서나 @moviecatalog_bot <검색어> 입력\n\n⚖️ <b>법적 고지:</b> 모든 링크는 승인된 무료 소스를 가리킵니다. 콘텐츠를 호스팅하지 않으며, 합법적인 무료 스트림만 인덱싱합니다.',
-    hi: '🎬 <b>Movie Catalog Bot — कमांड</b>\n\n/start — मुख्य मेनू\n/popular — टॉप रेटेड फिल्में\n/genres — शैली के अनुसार\n/search <क्वेरी> — फिल्में खोजें\n/random — रैंडम सिफारिश\n/watchlist — आपके सहेजे गए फिल्में\n/history — हाल ही में देखी गई\n/faq — अक्सर पूछे जाने वाले प्रश्न और मदद\n/help — यह मदद\n\n💡 <b>इनलाइन मोड:</b> किसी भी चैट में @moviecatalog_bot <क्वेरी> टाइप करें\n\n⚖️ <b>कानूनी नोटिस:</b> सभी लिंक अधिकृत मुफ्त स्रोतों को इंगित करते हैं। हम कंटेंट होस्ट नहीं करते — केवल कानूनी मुफ्त स्ट्रीम को इंडेक्स करते हैं।',
+    en: '🎬 <b>Movie Catalog Bot — Commands</b>\n\n/start — Open main menu\n/popular — Movie suggestions\n/genres — Browse by genre\n/search <query> — Search movies\n/random — Random recommendation\n/watchlist — Your saved movies\n/history — Recently viewed\n/faq — FAQ & Help\n/help — This help\n\n💡 <b>Inline mode:</b> Type @moviecatalog_bot <query> in any chat',
+    ru: '🎬 <b>Movie Catalog Bot — Команды</b>\n\n/start — Главное меню\n/popular — Подборка фильмов\n/genres — По жанрам\n/search <запрос> — Поиск\n/random — Случайная рекомендация\n/watchlist — Ваши сохраненные фильмы\n/history — История просмотров\n/faq — FAQ и помощь\n/help — Эта помощь\n\n💡 <b>Инлайн-режим:</b> Напишите @moviecatalog_bot <запрос> в любом чате',
+    uk: '🎬 <b>Movie Catalog Bot — Команди</b>\n\n/start — Головне меню\n/popular — Добірка фільмів\n/genres — За жанрами\n/search <запит> — Пошук\n/random — Випадкова рекомендація\n/watchlist — Ваші збережені фільми\n/history — Історія переглядів\n/faq — FAQ та допомога\n/help — Ця довідка\n\n💡 <b>Інлайн-режим:</b> Напишіть @moviecatalog_bot <запит> у будь-якому чаті',
+    de: '🎬 <b>Movie Catalog Bot — Befehle</b>\n\n/start — Hauptmenü\n/popular — Lokale Filmauswahl\n/genres — Nach Genre\n/search <query> — Suchen\n/random — Zufällige Empfehlung\n/watchlist — Ihre gespeicherten Filme\n/history — Kürzlich angesehen\n/faq — FAQ & Hilfe\n/help — Diese Hilfe\n\n💡 <b>Inline-Modus:</b> @moviecatalog_bot <query> in jedem Chat eingeben',
+    es: '🎬 <b>Movie Catalog Bot — Comandos</b>\n\n/start — Menú principal\n/popular — Selección local de películas\n/genres — Por género\n/search <consulta> — Buscar\n/random — Recomendación aleatoria\n/watchlist — Tus películas guardadas\n/history — Vistos recientemente\n/faq — FAQ y Ayuda\n/help — Esta ayuda\n\n💡 <b>Modo Inline:</b> Escribe @moviecatalog_bot <consulta> en cualquier chat',
+    tr: '🎬 <b>Movie Catalog Bot — Komutlar</b>\n\n/start — Ana menü\n/popular — Yerel film seçkisi\n/genres — Türüne göre\n/search <sorgu> — Ara\n/random — Rastgele öneri\n/watchlist — Kaydedilen filmleriniz\n/history — Son izlenenler\n/faq — SSS ve Yardım\n/help — Bu yardım\n\n💡 <b>Inline Modu:</b> Herhangi bir sohbette @moviecatalog_bot <sorgu> yazın',
+    id: '🎬 <b>Movie Catalog Bot — Perintah</b>\n\n/start — Menu utama\n/popular — Pilihan film lokal\n/genres — Berdasar genre\n/search <kueri> — Cari\n/random — Rekomendasi acak\n/watchlist — Film tersimpan\n/history — Baru dilihat\n/faq — FAQ & Bantuan\n/help — Bantuan ini\n\n💡 <b>Mode Inline:</b> Ketik @moviecatalog_bot <kueri> di chat manapun',
+    vi: '🎬 <b>Movie Catalog Bot — Lệnh</b>\n\n/start — Menu chính\n/popular — Tuyển chọn phim\n/genres — Theo thể loại\n/search <truy vấn> — Tìm kiếm\n/random — Đề xuất ngẫu nhiên\n/watchlist — Phim đã lưu\n/history — Đã xem gần đây\n/faq — FAQ & Trợ giúp\n/help — Trợ giúp này\n\n💡 <b>Chế độ Inline:</b> Gõ @moviecatalog_bot <truy vấn> trong bất kỳ chat nào',
+    ar: '🎬 <b>Movie Catalog Bot — الأوامر</b>\n\n/start — القائمة الرئيسية\n/popular — اختيارات أفلام محلية\n/genres — حسب النوع\n/search <استعلام> — بحث\n/random — توصية عشوائية\n/watchlist — أفلامك المحفوظة\n/history — المشاهدة الأخيرة\n/faq — الأسئلة الشائعة والمساعدة\n/help — هذه المساعدة\n\n💡 <b>الوضع المضمن:</b> اكتب @moviecatalog_bot <استعلام> في أي دردشة',
+    th: '🎬 <b>Movie Catalog Bot — คำสั่ง</b>\n\n/start — เมนูหลัก\n/popular — รายการภาพยนตร์แนะนำ\n/genres — จัดตามแนวหนัง\n/search <คำค้น> — ค้นหา\n/random — แนะนำแบบสุ่ม\n/watchlist — หนังที่บันทึก\n/history — ดูล่าสุด\n/faq — คำถามพบบ่อยและช่วยเหลือ\n/help — ช่วยเหลือนี้\n\n💡 <b>โหมด Inline:</b> พิมพ์ @moviecatalog_bot <คำค้น> ในแชทใดก็ได้',
+    fr: '🎬 <b>Movie Catalog Bot — Commandes</b>\n\n/start — Menu principal\n/popular — Sélection locale de films\n/genres — Par genre\n/search <requête> — Rechercher\n/random — Recommandation aléatoire\n/watchlist — Vos films sauvegardés\n/history — Vus récemment\n/faq — FAQ et Aide\n/help — Cette aide\n\n💡 <b>Mode Inline:</b> Tapez @moviecatalog_bot <requête> dans n\'importe quel chat',
+    pt: '🎬 <b>Movie Catalog Bot — Comandos</b>\n\n/start — Menu principal\n/popular — Seleção local de filmes\n/genres — Por gênero\n/search <consulta> — Buscar\n/random — Recomendação aleatória\n/watchlist — Seus filmes salvos\n/history — Vistos recentemente\n/faq — FAQ e Ajuda\n/help — Esta ajuda\n\n💡 <b>Modo Inline:</b> Digite @moviecatalog_bot <consulta> em qualquer chat',
+    it: '🎬 <b>Movie Catalog Bot — Comandi</b>\n\n/start — Menu principale\n/popular — Selezione locale di film\n/genres — Per genere\n/search <query> — Cerca\n/random — Consigli casuali\n/watchlist — I tuoi film salvati\n/history — Visti di recente\n/faq — FAQ e Aiuto\n/help — Questo aiuto\n\n💡 <b>Modalità Inline:</b> Scrivi @moviecatalog_bot <query> in qualsiasi chat',
+    pl: '🎬 <b>Movie Catalog Bot — Komendy</b>\n\n/start — Menu główne\n/popular — Lokalna selekcja filmów\n/genres — Według gatunku\n/search <zapytanie> — Szukaj\n/random — Losowa rekomendacja\n/watchlist — Twoje zapisane filmy\n/history — Ostatnio oglądane\n/faq — FAQ i Pomoc\n/help — Ta pomoc\n\n💡 <b>Tryb Inline:</b> Wpisz @moviecatalog_bot <zapytanie> w dowolnym czacie',
+    nl: '🎬 <b>Movie Catalog Bot — Commando\'s</b>\n\n/start — Hoofdmenu\n/popular — Lokale filmselectie\n/genres — Per genre\n/search <query> — Zoeken\n/random — Willekeurige aanbeveling\n/watchlist — Je opgeslagen films\n/history — Recent bekeken\n/faq — FAQ & Hulp\n/help — Deze hulp\n\n💡 <b>Inline modus:</b> Typ @moviecatalog_bot <query> in elke chat',
+    sv: '🎬 <b>Movie Catalog Bot — Kommandon</b>\n\n/start — Huvudmeny\n/popular — Lokalt filmurval\n/genres — Efter genre\n/search <fråga> — Sök\n/random — Slumpmässig rekommendation\n/watchlist — Dina sparade filmer\n/history — Senast sedda\n/faq — FAQ & Hjälp\n/help — Denna hjälp\n\n💡 <b>Inlineläge:</b> Skriv @moviecatalog_bot <fråga> i vilken chatt som helst',
+    zh: '🎬 <b>Movie Catalog Bot — 命令</b>\n\n/start — 打开主菜单\n/popular — 本地精选影片\n/genres — 按类型浏览\n/search <查询> — 搜索电影\n/random — 随机推荐\n/watchlist — 你的收藏\n/history — 观看历史\n/faq — 常见问题/帮助\n/help — 此帮助\n\n💡 <b>内联模式:</b> 在任意聊天中输入 @moviecatalog_bot <查询>',
+    ja: '🎬 <b>Movie Catalog Bot — コマンド</b>\n\n/start — メインメニューを開く\n/popular — ローカル映画ピック\n/genres — ジャンルで探す\n/search <クエリ> — 映画を検索\n/random — ランダムなおすすめ\n/watchlist — 保存した映画\n/history — 最近見た映画\n/faq — FAQとヘルプ\n/help — このヘルプ\n\n💡 <b>インラインモード:</b> どのチャットでも @moviecatalog_bot <クエリ> と入力',
+    ko: '🎬 <b>Movie Catalog Bot — 명령어</b>\n\n/start — 메인 메뉴\n/popular — 로컬 영화 추천\n/genres — 장르별 탐색\n/search <검색어> — 영화 검색\n/random — 랜덤 추천\n/watchlist — 저장한 영화\n/history — 최근 본 영화\n/faq — FAQ와 도움말\n/help — 이 도움말\n\n💡 <b>인라인 모드:</b> 아무 채팅에서나 @moviecatalog_bot <검색어> 입력',
+    hi: '🎬 <b>Movie Catalog Bot — कमांड</b>\n\n/start — मुख्य मेनू\n/popular — स्थानीय फ़िल्म चयन\n/genres — शैली के अनुसार\n/search <क्वेरी> — फिल्में खोजें\n/random — रैंडम सिफारिश\n/watchlist — आपके सहेजे गए फिल्में\n/history — हाल ही में देखी गई\n/faq — अक्सर पूछे जाने वाले प्रश्न और मदद\n/help — यह मदद\n\n💡 <b>इनलाइन मोड:</b> किसी भी चैट में @moviecatalog_bot <क्वेरी> टाइप करें',
   },
   // FAQ category labels
   'faq_getting_started': { en: '🚀 Getting Started', ru: '🚀 Начало работы', uk: '🚀 Початок роботи', de: '🚀 Erste Schritte', es: '🚀 Primeros Pasos', tr: '🚀 Başlangıç', id: '🚀 Memulai', vi: '🚀 Bắt Đầu', ar: '🚀 البدء', th: '🚀 เริ่มต้นใช้งาน', fr: '🚀 Premiers Pas', pt: '🚀 Primeiros Passos', it: '🚀 Primi Passi', pl: '🚀 Pierwsze Kroki', nl: '🚀 Aan de Slag', sv: '🚀 Komma Igång', zh: '🚀 入门指南', ja: '🚀 はじめに', ko: '🚀 시작하기', hi: '🚀 शुरुआत' },
@@ -636,12 +474,98 @@ const TRANSLATIONS: Record<string, Record<SupportedLang, string>> = {
   // Common buttons
   'main_menu': { en: '🏠 Main Menu', ru: '🏠 Главное меню', uk: '🏠 Головне меню', de: '🏠 Hauptmenü', es: '🏠 Menú Principal', tr: '🏠 Ana Menü', id: '🏠 Menu Utama', vi: '🏠 Menu Chính', ar: '🏠 القائمة الرئيسية', th: '🏠 เมนูหลัก', fr: '🏠 Menu Principal', pt: '🏠 Menu Principal', it: '🏠 Menu Principale', pl: '🏠 Menu Główne', nl: '🏠 Hoofdmenu', sv: '🏠 Huvudmeny', zh: '🏠 主菜单', ja: '🏠 メインメニュー', ko: '🏠 메인 메뉴', hi: '🏠 मुख्य मेनू' },
   'poster': { en: 'Poster', ru: 'Постер', uk: 'Постер', de: 'Poster', es: 'Póster', tr: 'Afiş', id: 'Poster', vi: 'Poster', ar: 'ملصق', th: 'โปสเตอร์', fr: 'Affiche', pt: 'Cartaz', it: 'Poster', pl: 'Plakat', nl: 'Poster', sv: 'Poster', zh: '海报', ja: 'ポスター', ko: '포스터', hi: 'पोस्टर' },
-  'legalSources': { en: 'Legal free sources:', ru: 'Законные бесплатные источники:', uk: 'Законні безкоштовні джерела:', de: 'Legale kostenlose Quellen:', es: 'Fuentes legales gratuitas:', tr: 'Yasal ücretsiz kaynaklar:', id: 'Sumber legal gratis:', vi: 'Nguồn hợp pháp miễn phí:', ar: 'مصادر قانونية مجانية:', th: 'แหล่งที่มาถูกกฎหมายฟรี:', fr: 'Sources légales gratuites :', pt: 'Fontes legais gratuitas:', it: 'Fonti legali gratuite:', pl: 'Legalne darmowe źródła:', nl: 'Wettelijke gratis bronnen:', sv: 'Lagliga fria källor:', zh: '合法免费来源：', ja: '合法無料ソース：', ko: '합법적 무료 소스:', hi: 'कानूनी मुफ्त स्रोत:' },
+  'open_lampa': {
+    en: "🌐 Open in Lampa",
+    ru: "🌐 Открыть в Lampa",
+    uk: "🌐 Відкрити в Lampa",
+    de: "🌐 In Lampa öffnen",
+    es: "🌐 Abrir en Lampa",
+    tr: "🌐 Lampa'da aç",
+    id: "🌐 Buka di Lampa",
+    vi: "🌐 Mở bằng Lampa",
+    ar: "🌐 افتح في Lampa",
+    th: "🌐 เปิดใน Lampa",
+    fr: "🌐 Ouvrir dans Lampa",
+    pt: "🌐 Abrir no Lampa",
+    it: "🌐 Apri in Lampa",
+    pl: "🌐 Otwórz w Lampa",
+    nl: "🌐 Open in Lampa",
+    sv: "🌐 Öppna i Lampa",
+    zh: "🌐 在 Lampa 中打开",
+    ja: "🌐 Lampaで開く",
+    ko: "🌐 Lampa에서 열기",
+    hi: "🌐 Lampa में खोलें"
+  },
+  'lampa_external_note': {
+    en: "Lampa is an external service. Availability varies by region; Nova does not host video.",
+    ru: "Lampa — внешний сервис. Доступность зависит от региона; Nova не размещает видеоконтент.",
+    uk: "Lampa — зовнішній сервіс. Доступність залежить від регіону; Nova не розміщує відео.",
+    de: "Lampa ist ein externer Dienst. Die Verfügbarkeit variiert je nach Region; Nova hostet keine Videos.",
+    es: "Lampa es un servicio externo. La disponibilidad varía según la región; Nova no aloja vídeos.",
+    tr: "Lampa harici bir hizmettir. Kullanılabilirlik bölgeye göre değişir; Nova video barındırmaz.",
+    id: "Lampa adalah layanan eksternal. Ketersediaan berbeda menurut wilayah; Nova tidak menghosting video.",
+    vi: "Lampa là dịch vụ bên ngoài. Khả năng truy cập tùy theo khu vực; Nova không lưu trữ video.",
+    ar: "Lampa خدمة خارجية. يختلف التوفر حسب المنطقة؛ ولا تستضيف Nova مقاطع الفيديو.",
+    th: "Lampa เป็นบริการภายนอก ความพร้อมใช้งานแตกต่างกันตามภูมิภาค และ Nova ไม่ได้โฮสต์วิดีโอ",
+    fr: "Lampa est un service externe. La disponibilité varie selon la région ; Nova n'héberge aucune vidéo.",
+    pt: "Lampa é um serviço externo. A disponibilidade varia conforme a região; o Nova não hospeda vídeos.",
+    it: "Lampa è un servizio esterno. La disponibilità varia in base alla regione; Nova non ospita video.",
+    pl: "Lampa to usługa zewnętrzna. Dostępność zależy od regionu; Nova nie hostuje filmów.",
+    nl: "Lampa is een externe dienst. De beschikbaarheid verschilt per regio; Nova host geen video's.",
+    sv: "Lampa är en extern tjänst. Tillgängligheten varierar mellan regioner; Nova lagrar inga videor.",
+    zh: "Lampa 是外部服务。可用内容因地区而异；Nova 不托管视频。",
+    ja: "Lampaは外部サービスです。利用可能な内容は地域によって異なります。Novaは動画をホストしません。",
+    ko: "Lampa는 외부 서비스입니다. 이용 가능 여부는 지역에 따라 다르며 Nova는 동영상을 호스팅하지 않습니다.",
+    hi: "Lampa एक बाहरी सेवा है। उपलब्धता क्षेत्र के अनुसार बदलती है; Nova वीडियो होस्ट नहीं करता।"
+  },
+  'local_picks_subtitle': {
+    en: "Browse bundled movie suggestions. For current listings, ratings, and regional availability, open Cinema in Nova.",
+    ru: "Просматривайте подборку фильмов в приложении. Актуальные фильмы, рейтинги и доступность по регионам — во вкладке «Кино» в Nova.",
+    uk: "Переглядайте добірку фільмів у застосунку. Актуальні фільми, рейтинги й доступність за регіонами — у вкладці «Кіно» в Nova.",
+    de: "Durchsuche die lokale Filmauswahl. Aktuelle Titel, Bewertungen und regionale Verfügbarkeit findest du in Cinema in Nova.",
+    es: "Explora las sugerencias incluidas. Para ver títulos, valoraciones y disponibilidad regional actualizados, abre Cinema en Nova.",
+    tr: "Uygulamadaki film önerilerine göz atın. Güncel filmler, puanlar ve bölgesel kullanılabilirlik için Nova'daki Cinema'yı açın.",
+    id: "Jelajahi saran film yang tersedia di aplikasi. Untuk judul, rating, dan ketersediaan wilayah terbaru, buka Cinema di Nova.",
+    vi: "Khám phá các gợi ý phim có sẵn trong ứng dụng. Để xem phim, đánh giá và tình trạng khả dụng theo khu vực mới nhất, hãy mở Cinema trong Nova.",
+    ar: "تصفح اقتراحات الأفلام المضمنة. للاطلاع على أحدث الأفلام والتقييمات والتوفر حسب المنطقة، افتح Cinema في Nova.",
+    th: "เลือกชมภาพยนตร์แนะนำที่มีในแอป หากต้องการดูรายชื่อ คะแนน และความพร้อมให้บริการตามภูมิภาคล่าสุด ให้เปิด Cinema ใน Nova",
+    fr: "Parcourez les suggestions de films intégrées. Pour les titres, notes et disponibilités régionales à jour, ouvrez Cinema dans Nova.",
+    pt: "Explore as sugestões de filmes incluídas. Para títulos, avaliações e disponibilidade regional atualizados, abra Cinema no Nova.",
+    it: "Sfoglia i suggerimenti di film inclusi. Per titoli, valutazioni e disponibilità regionali aggiornati, apri Cinema in Nova.",
+    pl: "Przeglądaj dołączone propozycje filmów. Aktualne tytuły, oceny i dostępność regionalną znajdziesz w Cinema w Nova.",
+    nl: "Bekijk de meegeleverde filmsuggesties. Open Cinema in Nova voor actuele titels, beoordelingen en regionale beschikbaarheid.",
+    sv: "Bläddra bland de medföljande filmtipsen. Öppna Cinema i Nova för aktuella titlar, betyg och regional tillgänglighet.",
+    zh: "浏览应用内置的电影推荐。如需查看最新片名、评分和地区可用情况，请打开 Nova 中的 Cinema。",
+    ja: "同梱された映画のおすすめを閲覧できます。最新の作品、評価、地域ごとの配信状況はNovaのCinemaで確認してください。",
+    ko: "앱에 포함된 영화 추천을 둘러보세요. 최신 영화 목록, 평점 및 지역별 이용 가능 여부는 Nova의 Cinema에서 확인하세요.",
+    hi: "ऐप में शामिल फ़िल्म सुझाव देखें। नवीनतम फ़िल्मों, रेटिंग और क्षेत्रीय उपलब्धता के लिए Nova में Cinema खोलें।"
+  },
   'back_categories': { en: '⬅️ Back to Categories', ru: '⬅️ Назад к категориям', uk: '⬅️ Назад до категорій', de: '⬅️ Zurück zu Kategorien', es: '⬅️ Volver a Categorías', tr: '⬅️ Kategorilere Geri', id: '⬅️ Kembali ke Kategori', vi: '⬅️ Quay Lại Danh Mục', ar: '⬅️ العودة للأقسام', th: '⬅️ กลับไปยังหมวดหมู่', fr: '⬅️ Retour aux Catégories', pt: '⬅️ Voltar às Categorias', it: '⬅️ Torna alle Categorie', pl: '⬅️ Powrót do Kategorii', nl: '⬅️ Terug naar Categorieën', sv: '⬅️ Tillbaka till Kategorier', zh: '⬅️ 返回分类', ja: '⬅️ カテゴリに戻る', ko: '⬅️ 카테고리로 돌아가기', hi: '⬅️ श्रेणियों पर वापस' },
   'watchlist_btn': { en: '➕ Watchlist', ru: '➕ В закладки', uk: '➕ У закладки', de: '➕ Merkliste', es: '➕ Lista de Seguimiento', tr: '➕ İzleme Listesi', id: '➕ Daftar Tontonan', vi: '➕ Danh Sách Theo Dõi', ar: '➕ قائمة المشاهدة', th: '➕ รายการดู', fr: '➕ Liste de Lecture', pt: '➕ Lista de Assistir', it: '➕ Lista da Guardare', pl: '➕ Lista Obserwowanych', nl: '➕ Watchlist', sv: '➕ Bevakningslista', zh: '➕ 观看清单', ja: '➕ ウォッチリスト', ko: '➕ 시청목록', hi: '➕ वॉचलिस्ट' },
   'random_btn': { en: '🎲 Random', ru: '🎲 Случайно', uk: '🎲 Випадково', de: '🎲 Zufällig', es: '🎲 Aleatorio', tr: '🎲 Rastgele', id: '🎲 Acak', vi: '🎲 Ngẫu Nhiên', ar: '🎲 عشوائي', th: '🎲 สุ่ม', fr: '🎲 Aléatoire', pt: '🎲 Aleatório', it: '🎲 Casuale', pl: '🎲 Losowe', nl: '🎲 Willekeurig', sv: '🎲 Slumpmässigt', zh: '🎲 随机', ja: '🎲 ランダム', ko: '🎲 랜덤', hi: '🎲 यादृच्छिक' },
   'search_btn': { en: '🔍 Search', ru: '🔍 Поиск', uk: '🔍 Пошук', de: '🔍 Suchen', es: '🔍 Buscar', tr: '🔍 Ara', id: '🔍 Cari', vi: '🔍 Tìm Kiếm', ar: '🔍 بحث', th: '🔍 ค้นหา', fr: '🔍 Rechercher', pt: '🔍 Procurar', it: '🔍 Cerca', pl: '🔍 Szukaj', nl: '🔍 Zoeken', sv: '🔍 Sök', zh: '🔍 搜索', ja: '🔍 検索', ko: '🎲 검색', hi: '🔍 खोज' },
-  'popular_btn': { en: '🔥 Popular', ru: '🔥 Популярное', uk: '🔥 Популярне', de: '🔥 Beliebt', es: '🔥 Popular', tr: '🔥 Popüler', id: '🔥 Populer', vi: '🔥 Phổ Biến', ar: '🔥 الشائع', th: '🔥 ยอดนิยม', fr: '🔥 Populaire', pt: '🔥 Popular', it: '🔥 Popolare', pl: '🔥 Popularne', nl: '🔥 Populair', sv: '🔥 Populärt', zh: '🔥 热门', ja: '🔥 人気', ko: '🔥 인기', hi: '🔥 लोकप्रिय' },
+  'popular_btn': {
+    en: "🎬 Picks",
+    ru: "🎬 Подборка",
+    uk: "🎬 Добірка",
+    de: "🎬 Filmtipps",
+    es: "🎬 Selección",
+    tr: "🎬 Seçkiler",
+    id: "🎬 Pilihan",
+    vi: "🎬 Gợi ý",
+    ar: "🎬 اختيارات",
+    th: "🎬 แนะนำ",
+    fr: "🎬 Sélection",
+    pt: "🎬 Seleção",
+    it: "🎬 Selezione",
+    pl: "🎬 Wybór",
+    nl: "🎬 Selectie",
+    sv: "🎬 Urval",
+    zh: "🎬 精选",
+    ja: "🎬 おすすめ",
+    ko: "🎬 추천",
+    hi: "🎬 चयन"
+  },
   'genres_btn': { en: '🎭 Genres', ru: '🎭 Жанры', uk: '🎭 Жанри', de: '🎭 Genres', es: '🎭 Géneros', tr: '🎭 Türler', id: '🎭 Genre', vi: '🎭 Thể Loại', ar: '🎭 الأنواع', th: '🎭 แนวหนัง', fr: '🎭 Genres', pt: '🎭 Gêneros', it: '🎭 Generi', pl: '🎭 Gatunki', nl: '🎭 Genres', sv: '🎭 Genrer', zh: '🎭 类型', ja: '🎭 ジャンル', ko: '🎭 장르', hi: '🎭 शैलियाँ' },
   'watchlist_menu': { en: '⭐ My Watchlist', ru: '⭐ Мои закладки', uk: '⭐ Мої закладки', de: '⭐ Meine Merkliste', es: '⭐ Mi Lista de Seguimiento', tr: '⭐ İzleme Listem', id: '⭐ Daftar Tontonan Saya', vi: '⭐ Danh Sách Theo Dõi Của Tôi', ar: '⭐ قائمة مراقبتي', th: '⭐ รายการดูของฉัน', fr: '⭐ Ma Liste de Lecture', pt: '⭐ Minha Lista de Assistir', it: '⭐ La Mia Lista da Guardare', pl: '⭐ Moja Lista Obserwowanych', nl: '⭐ Mijn Watchlist', sv: '⭐ Min Bevakningslista', zh: '⭐ 我的观看清单', ja: '⭐ マイウォッチリスト', ko: '⭐ 내 시청목록', hi: '⭐ मेरी वॉचलिस्ट' },
   'history_menu': { en: '📜 History', ru: '📜 История', uk: '📜 Історія', de: '📜 Verlauf', es: '📜 Historial', tr: '📜 Geçmiş', id: '📜 Riwayat', vi: '📜 Lịch Sử', ar: '📜 التاريخ', th: '📜 ประวัติ', fr: '📜 Historique', pt: '📜 Histórico', it: '📜 Cronologia', pl: '📜 Historia', nl: '📜 Geschiedenis', sv: '📜 Historik', zh: '📜 历史记录', ja: '📜 履歴', ko: '📜 기록', hi: '📜 इतिहास' },
@@ -991,46 +915,24 @@ function getLocalizedMovie(movie: Movie, lang: SupportedLang): { title: string; 
 function formatLocalizedMovieCard(movie: Movie, lang: SupportedLang): string {
   const localized = getLocalizedMovie(movie, lang);
   const genres = localized.genre.join(', ');
-  const sources = movie.streamUrls.filter(s => s.verified).map(s => `✅ ${s.name}`).join('\n');
-  const posterLine = movie.posterUrl ? `🖼 <a href="${movie.posterUrl}">${t('poster', lang)}</a>\n` : '';
-  return `🎬 <b>${localized.title}</b> (${movie.year})\n` +
-    `⭐ ${movie.rating}/10 | ${genres}\n` +
-    `📖 ${localized.description}\n` +
-    posterLine +
-    `🔗 <b>${t('legalSources', lang)}</b>\n${sources}`;
+  const posterLine = movie.posterUrl ? '🖼 <a href="' + movie.posterUrl + '">' + t('poster', lang) + '</a>\n' : '';
+  return '🎬 <b>' + localized.title + '</b> (' + movie.year + ')\n' + genres + '\n' +
+    '📖 ' + localized.description + '\n' + posterLine + '\n' + t('lampa_external_note', lang);
 }
 
 function createLocalizedMovieKeyboard(movie: Movie, lang: SupportedLang): any[][] {
-  const keyboard: any[][] = [];
-  const safeSources = sanitizeStreamSources(movie.streamUrls);
-
-  safeSources.forEach(source => {
-    const icon = source.source === 'youtube' ? '▶️' :
-                 source.source === 'archive' ? '📚' :
-                 source.source === 'public_domain' ? '🆓' : '📺';
-    keyboard.push([{ text: `${icon} ${source.name}`, url: source.url }]);
-  });
-
-  keyboard.push([
-    { text: t('watchlist_btn', lang), callback_data: `watchlist_add:${movie.id}` },
-    { text: t('random_btn', lang), callback_data: 'random' },
-  ]);
-  keyboard.push([
-    { text: t('search_btn', lang), callback_data: 'search' },
-    { text: t('main_menu', lang), callback_data: 'main_menu' },
-  ]);
-
-  return keyboard;
+  return [
+    [{ text: t('open_lampa', lang), url: 'https://lampa.mx/' }],
+    [{ text: t('watchlist_btn', lang), callback_data: 'watchlist_add:' + movie.id }, { text: t('random_btn', lang), callback_data: 'random' }],
+    [{ text: t('search_btn', lang), callback_data: 'search' }, { text: t('main_menu', lang), callback_data: 'main_menu' }],
+  ];
 }
 
 function formatMovieCaption(movie: Movie, lang: SupportedLang): string {
   const localized = getLocalizedMovie(movie, lang);
   const genres = localized.genre.join(', ');
-  const sources = movie.streamUrls.filter(s => s.verified).map(s => `✅ ${s.name}`).join('\n');
-  return `🎬 <b>${localized.title}</b> (${movie.year})\n` +
-    `⭐ ${movie.rating}/10 | ${genres}\n` +
-    `📖 ${localized.description}\n\n` +
-    `🔗 <b>${t('legalSources', lang)}</b>\n${sources}`;
+  return '🎬 <b>' + localized.title + '</b> (' + movie.year + ')\n' + genres + '\n' +
+    '📖 ' + localized.description + '\n\n' + t('lampa_external_note', lang);
 }
 
 async function sendMovieAsPhoto(ctx: BotContext, chatId: string, movie: Movie, lang: SupportedLang): Promise<void> {
@@ -1094,6 +996,7 @@ function createTranslatedMainKeyboard(lang: string): any[][] {
     [{ text: t('watchlist_menu', lang), callback_data: 'watchlist' }],
     [{ text: t('history_menu', lang), callback_data: 'history' }],
     [{ text: t('faq_menu', lang), callback_data: 'faq' }],
+    [{ text: t('open_lampa', lang), url: 'https://lampa.mx/' }],
   ];
 }
 
@@ -1138,7 +1041,7 @@ function createTranslatedPopularKeyboard(page = 0, lang: string = 'en'): any[][]
 
   const keyboard: any[][] = [];
   movies.forEach(movie => {
-    keyboard.push([{ text: `🎬 ${movie.title} (${movie.year}) ⭐${movie.rating}`, callback_data: `movie:${movie.id}` }]);
+    keyboard.push([{ text: `🎬 ${movie.title} (${movie.year})`, callback_data: `movie:${movie.id}` }]);
   });
 
   const nav: any[] = [];
@@ -1181,7 +1084,7 @@ function createTranslatedSearchResultsKeyboard(movies: Movie[], query: string, p
 
   const keyboard: any[][] = [];
   pageMovies.forEach(movie => {
-    keyboard.push([{ text: `🎬 ${movie.title} (${movie.year}) ⭐${movie.rating}`, callback_data: `movie:${movie.id}` }]);
+    keyboard.push([{ text: `🎬 ${movie.title} (${movie.year})`, callback_data: `movie:${movie.id}` }]);
   });
 
   const nav: any[] = [];
@@ -1292,7 +1195,7 @@ const movieCatalogBot: BotModule = {
 
         if (cmd === 'popular') {
           await ctx.sendMessage(chatId,
-            `${t('popular_btn', lang)} <b>Movies</b>\n\nTop rated free movies:`,
+            `${t('popular_btn', lang)} <b>Movies</b>\n\n${t('local_picks_subtitle', lang)}`,
             { keyboard: createTranslatedPopularKeyboard(0, lang) }
           );
           return;
@@ -1402,7 +1305,7 @@ const movieCatalogBot: BotModule = {
 
         if (data === 'main_menu') {
           await ctx.editMessage(chat.id, messageId,
-            '🎬 <b>Movie Catalog Bot</b>\n\nBrowse free & legal movies:',
+            '🎬 <b>Movie Catalog Bot</b>\n\n' + t('local_picks_subtitle', lang),
             { keyboard: createTranslatedMainKeyboard(lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1411,7 +1314,7 @@ const movieCatalogBot: BotModule = {
 
         if (data === 'popular') {
           await ctx.editMessage(chat.id, messageId,
-            `${t('popular_btn', lang)} <b>Movies</b>\n\nTop rated free movies:`,
+            `${t('popular_btn', lang)} <b>Movies</b>\n\n${t('local_picks_subtitle', lang)}`,
             { keyboard: createTranslatedPopularKeyboard(0, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1537,13 +1440,12 @@ const movieCatalogBot: BotModule = {
         if (data.startsWith('popular_page:')) {
           const parts = data.split(':');
           const page = parseInt(parts[1], 10);
-          const filters: { year?: string; rating?: number } = {};
+          const filters: { year?: string } = {};
           if (parts[2] === 'filter') {
             if (parts[3] === 'year' && parts[4] !== 'all') filters.year = parts[4];
-            if (parts[3] === 'rating' && parts[4] !== 'all') filters.rating = parseFloat(parts[4]);
-          }
+                      }
           await ctx.editMessage(chat.id, messageId,
-            `${t('popular_btn', lang)} <b>Movies</b>\n\nTop rated free movies:`,
+            `${t('popular_btn', lang)} <b>Movies</b>\n\n${t('local_picks_subtitle', lang)}`,
             { keyboard: createPopularKeyboard(page, filters, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1553,11 +1455,10 @@ const movieCatalogBot: BotModule = {
         if (data.startsWith('popular_filter:')) {
           const parts = data.split(':');
           const page = parseInt(parts[1], 10);
-          const filters: { year?: string; rating?: number } = {};
+          const filters: { year?: string } = {};
           if (parts[2] === 'year' && parts[3] !== 'all') filters.year = parts[3];
-          if (parts[2] === 'rating' && parts[3] !== 'all') filters.rating = parseFloat(parts[3]);
-          await ctx.editMessage(chat.id, messageId,
-            `${t('popular_btn', lang)} <b>Movies</b>\n\nTop rated free movies:`,
+                    await ctx.editMessage(chat.id, messageId,
+            `${t('popular_btn', lang)} <b>Movies</b>\n\n${t('local_picks_subtitle', lang)}`,
             { keyboard: createPopularKeyboard(page, filters, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1578,11 +1479,10 @@ const movieCatalogBot: BotModule = {
           const parts = data.split(':');
           const page = parseInt(parts[1], 10);
           const query = decodeURIComponent(parts[2]);
-          const filters: { year?: string; rating?: number } = {};
+          const filters: { year?: string } = {};
           if (parts[3] === 'filter') {
             if (parts[4] === 'year' && parts[5] !== 'all') filters.year = parts[5];
-            if (parts[4] === 'rating' && parts[5] !== 'all') filters.rating = parseFloat(parts[5]);
-          }
+                      }
           const results = searchMovies(query);
           await ctx.editMessage(chat.id, messageId,
             `🔍 <b>Search Results for "${query}"</b> (${results.length} found):`,
@@ -1596,10 +1496,9 @@ const movieCatalogBot: BotModule = {
           const parts = data.split(':');
           const page = parseInt(parts[1], 10);
           const query = decodeURIComponent(parts[2]);
-          const filters: { year?: string; rating?: number } = {};
+          const filters: { year?: string } = {};
           if (parts[3] === 'year' && parts[4] !== 'all') filters.year = parts[4];
-          if (parts[3] === 'rating' && parts[4] !== 'all') filters.rating = parseFloat(parts[4]);
-          const results = searchMovies(query);
+                    const results = searchMovies(query);
           await ctx.editMessage(chat.id, messageId,
             `🔍 <b>Search Results for "${query}"</b> (${results.length} found):`,
             { keyboard: createSearchResultsKeyboard(results, query, page, filters, lang) }
@@ -1616,7 +1515,7 @@ const movieCatalogBot: BotModule = {
             return;
           }
           const keyboard: any[][] = movies.map(m => [
-            { text: `🎬 ${m.title} (${m.year}) ⭐${m.rating}`, callback_data: `movie:${m.id}` }
+            { text: `🎬 ${m.title} (${m.year})`, callback_data: `movie:${m.id}` }
           ]);
           keyboard.push([{ text: t('main_menu', lang), callback_data: 'main_menu' }]);
           await ctx.editMessage(chat.id, messageId,
@@ -1633,7 +1532,7 @@ const movieCatalogBot: BotModule = {
           if (movie) {
             await addToHistory(ctx, userId, movie.id);
             await sendMovieAsPhoto(ctx, chat.id, movie, lang);
-            await ctx.sendMessage(chat.id, '▶️ <b>Select a legal source to watch:</b>', { keyboard: createLocalizedMovieKeyboard(movie, lang) });
+            await ctx.sendMessage(chat.id, t('lampa_external_note', lang), { keyboard: createLocalizedMovieKeyboard(movie, lang) });
           } else {
             await ctx.answerCallbackQuery(queryId, { text: 'Movie not found', showAlert: true });
           }
