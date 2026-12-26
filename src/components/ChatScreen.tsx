@@ -1758,27 +1758,11 @@ const longPressTimerRef = useRef<number | null>(null);
     return () => ro.disconnect();
   }, []);
 
-  const scrollToBottom = () => {
-    if (!searchQuery.trim()) {
-      const node = messagesScrollRef.current;
-      if (node) node.scrollTo({ top: node.scrollHeight, behavior: 'smooth' });
-    }
-  };
-
-  // Auto-scroll fires only when the *list shape* changes (a message is added
-  // or removed). Reaction/edit/read tweaks mutate messages in place, and they
-  // must NOT yank the viewport to the bottom of the conversation.
-  const messageListSignature = useMemo(
-    () => messages.map((m) => m.id).join('|'),
-    [messages],
-  );
-  const lastScrollSignatureRef = useRef<string | null>(null);
-  useEffect(() => {
-    if (lastScrollSignatureRef.current === messageListSignature) return;
-    lastScrollSignatureRef.current = messageListSignature;
-    scrollToBottom();
-  }, [messageListSignature, isTyping, recordedVoiceNote]);
-
+  // VirtualizedList is the sole owner of automatic bottom-following. It measures
+  // variable-height rows and re-anchors after its virtual offsets settle; a
+  // second parent-level scroll loop races those measurements and can stop at
+  // an obsolete scrollHeight. The explicit jump-to-latest button below remains
+  // an intentional user action and is kept separate.
   // Scheduled Messages Delivery Loop: checks every second
   useEffect(() => {
     const timer = setInterval(() => {

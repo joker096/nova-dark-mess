@@ -169,18 +169,34 @@ function normalizeThemeTokens(state) {
   };
 }
 
+const DEFAULT_ADB_TIMEOUT_MS = 30_000;
+const QUIET_ADB_TIMEOUT_MS = 15_000;
+
 function adb(args, options = {}) {
-  return execFileSync(ADB, args, {
-    encoding: 'utf8',
-    maxBuffer: 32 * 1024 * 1024,
-    stdio: ['ignore', 'pipe', 'pipe'],
-    ...options,
-  });
+  const timeout = options.timeout ?? DEFAULT_ADB_TIMEOUT_MS;
+  try {
+    return execFileSync(ADB, args, {
+      encoding: 'utf8',
+      maxBuffer: 32 * 1024 * 1024,
+      stdio: ['ignore', 'pipe', 'pipe'],
+      ...options,
+      timeout,
+    });
+  } catch (error) {
+    if (error?.code === 'ETIMEDOUT' || error?.signal === 'SIGTERM') {
+      const stderr = error.stderr?.toString().trim();
+      throw new Error(
+        `ADB command timed out after ${timeout}ms: ${ADB} ${args.join(' ')}${stderr ? ` (stderr: ${stderr})` : ''}`,
+        { cause: error },
+      );
+    }
+    throw error;
+  }
 }
 
 function adbQuiet(args) {
   try {
-    return adb(args);
+    return adb(args, { timeout: QUIET_ADB_TIMEOUT_MS });
   } catch {
     return '';
   }
@@ -207,7 +223,7 @@ async function capturePng(wsUrl, description) {
     return { png: Buffer.from(captured.data, 'base64'), source: 'WebView' };
   } catch (error) {
     log(`WebView screenshot unavailable for ${description}: ${error.message}; falling back to adb screencap`);
-    const png = execFileSync(ADB, ['exec-out', 'screencap', '-p'], { maxBuffer: 32 * 1024 * 1024 });
+    const png = execFileSync(ADB, ['exec-out', 'screencap', '-p'], { maxBuffer: 32 * 1024 * 1024, timeout: 15_000 });
     return { png, source: 'Android emulator framebuffer' };
   }
 }
@@ -644,7 +660,7 @@ async function main() {
     fail('ANDROID_E2E_PIN must be a non-zero four-digit test PIN');
   }
   log(`waiting for adb device (${ADB})`);
-  adb(['wait-for-device']);
+  adb(['wait-for-device'], { timeout: 120_000 });
   await waitFor(
     () => adbQuiet(['shell', 'getprop', 'sys.boot_completed']).trim() === '1',
     'sys.boot_completed=1',
@@ -666,7 +682,7 @@ async function main() {
     await waitFor(
       () => {
         try {
-          adb(['install', '-r', APK]);
+          adb(['install', '-r', APK], { timeout: 180_000 });
           return true;
         } catch (error) {
           log(`install attempt failed, retrying: ${error.stderr?.toString().trim() || error.message}`);
@@ -1160,6 +1176,7 @@ async function main() {
       }));
       const failureScreenshot = execFileSync(ADB, ['exec-out', 'screencap', '-p'], {
         maxBuffer: 16 * 1024 * 1024,
+        timeout: 15_000,
       });
       writeFileSync(screenshotPath('android-e2e-onboarding-completion-failure.png'), failureScreenshot);
       fail(`onboarding did not leave the completion screen: ${JSON.stringify(state)}; ${error.message}`);
@@ -2951,7 +2968,7 @@ async function main() {
       8000,
       200,
     );
-    const nativeKeyboardPng = execFileSync(ADB, ['exec-out', 'screencap', '-p'], { maxBuffer: 32 * 1024 * 1024 });
+    const nativeKeyboardPng = execFileSync(ADB, ['exec-out', 'screencap', '-p'], { maxBuffer: 32 * 1024 * 1024, timeout: 15_000 });
     assertPng(nativeKeyboardPng, 'native Android keyboard');
     writeFileSync(screenshotPath('android-e2e-native-keyboard.png'), nativeKeyboardPng);
     log('captured full Android framebuffer with the native keyboard visible');
@@ -3669,15 +3686,120 @@ async function main() {
     await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
-        `Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).some((screen) => {
-          const rect = screen.getBoundingClientRect();
-          return rect.width > 0 && rect.height > 0 && getComputedStyle(screen).display !== 'none' &&
-            (screen.innerText || '').includes('Welcome to Movie Catalog Bot');
-        })`,
+        `(() => {
+          const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
+          });
+          const visible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
+          };
+          const bubbles = Array.from(screen?.querySelectorAll('[data-testid^="bubble-"]') || []).filter(visible);
+          // Local bot replies may be dispatched synchronously in the same React
+          // turn, so the incoming welcome bubble can already be last by the time
+          // the outgoing command appears in the committed DOM.
+          return bubbles.some((bubble) =>
+            Boolean(
+              bubble.querySelector('.nova-message-bubble-out') &&
+              (bubble.innerText || '').includes('/start')
+            )
+          );
+        })()`,
       ),
-      'Movie Catalog /start welcome message',
+      'outgoing /start command is rendered in the chat',
+      10000,
+    );
+
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
+          });
+          const visible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
+          };
+          const bubbles = Array.from(screen?.querySelectorAll('[data-testid^="bubble-"]') || []).filter(visible);
+          const latestBubble = bubbles[bubbles.length - 1];
+          return Boolean(
+            latestBubble?.querySelector('.nova-message-bubble-in') &&
+            (latestBubble.innerText || '').includes('Welcome to Movie Catalog Bot')
+          );
+        })()`,
+      ),
+      'new incoming Movie Catalog /start reply after the outgoing command',
       20000,
     );
+    let autoScrollWaitFailed = false;
+    try {
+      await waitFor(
+        () => cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          `(() => {
+            const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
+              const rect = element.getBoundingClientRect();
+              return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
+            });
+            const scroller = Array.from(screen?.querySelectorAll('[role="list"]') || [])
+              .find((element) => element.querySelector('[data-testid^="bubble-"]'));
+            if (!scroller) return false;
+            const distanceFromBottom = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
+            return distanceFromBottom <= 4;
+          })()`,
+        ),
+        'chat auto-scroll settles at the latest bot response',
+        8000,
+      );
+    } catch {
+      autoScrollWaitFailed = true;
+    }
+    const autoScrollAudit = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
+        });
+        const scroller = Array.from(screen?.querySelectorAll('[role="list"]') || [])
+          .find((element) => element.querySelector('[data-testid^="bubble-"]'));
+        const welcomeBubbles = Array.from(screen?.querySelectorAll('[data-testid^="bubble-"]') || [])
+          .filter((element) => (element.innerText || '').includes('Welcome to Movie Catalog Bot'));
+        const welcomeBubble = welcomeBubbles[welcomeBubbles.length - 1];
+        if (!scroller) return { found: false };
+        const scrollerRect = scroller.getBoundingClientRect();
+        const bubbleRect = welcomeBubble?.getBoundingClientRect();
+        const distanceFromBottom = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
+        return {
+          found: true,
+          scrollTop: Math.round(scroller.scrollTop),
+          scrollHeight: Math.round(scroller.scrollHeight),
+          clientHeight: Math.round(scroller.clientHeight),
+          distanceFromBottom: Math.round(distanceFromBottom),
+          scrollerTop: Math.round(scrollerRect.top),
+          scrollerBottom: Math.round(scrollerRect.bottom),
+          welcomeBubbleFound: Boolean(welcomeBubble),
+          welcomeBubbleTop: bubbleRect ? Math.round(bubbleRect.top) : null,
+          welcomeBubbleBottom: bubbleRect ? Math.round(bubbleRect.bottom) : null,
+          welcomeBubbleHeight: bubbleRect ? Math.round(bubbleRect.height) : null,
+          welcomeBubbleVisible: Boolean(
+            bubbleRect &&
+            bubbleRect.top >= scrollerRect.top - 3 &&
+            bubbleRect.bottom <= scrollerRect.bottom + 3
+          ),
+          welcomeTextLength: welcomeBubble?.innerText?.length ?? 0,
+        };
+      })()`,
+    );
+    log(`Movie Catalog auto-scroll audit (waitFailed=${autoScrollWaitFailed}): ${JSON.stringify(autoScrollAudit)}`);
+    if (autoScrollWaitFailed || !autoScrollAudit.found || autoScrollAudit.distanceFromBottom > 4) {
+      fail(`chat auto-scroll did not settle at the latest bot response: ${JSON.stringify(autoScrollAudit)}`);
+    }
     const welcomeAudit = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
@@ -3697,6 +3819,54 @@ async function main() {
     );
     if (!welcomeAudit.hasCinemaGuidance || !welcomeAudit.hasLampa || welcomeAudit.hasLegacySources) {
       fail(`Movie Catalog welcome contains stale sources or lacks the Cinema/Lampa handoff: ${JSON.stringify(welcomeAudit)}`);
+    }
+    const welcomeLayoutAudit = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
+        });
+        const welcomeBubbles = Array.from(screen?.querySelectorAll('[data-testid^="bubble-"]') || [])
+          .filter((element) => (element.innerText || '').includes('Welcome to Movie Catalog Bot'));
+        const welcomeBubble = welcomeBubbles[welcomeBubbles.length - 1];
+        const scroller = Array.from(screen?.querySelectorAll('[role="list"]') || [])
+          .find((element) => element.querySelector('[data-testid^="bubble-"]'));
+        if (!welcomeBubble || !scroller) return { found: false };
+        const bubbleRect = welcomeBubble.getBoundingClientRect();
+        const scrollerRect = scroller.getBoundingClientRect();
+        const text = welcomeBubble.innerText || '';
+        return {
+          found: true,
+          textLength: text.length,
+          startsWithWelcome: text.includes('Welcome to Movie Catalog Bot'),
+          hasWatchlistGuidance: text.includes('Save movie suggestions'),
+          hasCinemaGuidance: text.includes('Cinema in Nova'),
+          hasLampaGuidance: text.includes('Lampa'),
+          hasRegionalAvailabilityNote: text.includes('availability varies by region'),
+          bubbleHeight: Math.round(bubbleRect.height),
+          bubbleTop: Math.round(bubbleRect.top),
+          bubbleBottom: Math.round(bubbleRect.bottom),
+          scrollerTop: Math.round(scrollerRect.top),
+          scrollerBottom: Math.round(scrollerRect.bottom),
+          scrollTop: Math.round(scroller.scrollTop),
+          scrollHeight: Math.round(scroller.scrollHeight),
+          clientHeight: Math.round(scroller.clientHeight),
+          distanceFromBottom: Math.round(scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight),
+          bubbleVisible: bubbleRect.top >= scrollerRect.top - 3 && bubbleRect.bottom <= scrollerRect.bottom + 3,
+        };
+      })()`,
+    );
+    log(`Movie Catalog welcome layout audit: ${JSON.stringify(welcomeLayoutAudit)}`);
+    if (
+      !welcomeLayoutAudit.found ||
+      !welcomeLayoutAudit.hasWatchlistGuidance ||
+      !welcomeLayoutAudit.hasCinemaGuidance ||
+      !welcomeLayoutAudit.hasLampaGuidance ||
+      !welcomeLayoutAudit.hasRegionalAvailabilityNote ||
+      !welcomeLayoutAudit.bubbleVisible
+    ) {
+      fail(`Movie Catalog welcome bubble does not contain the complete handoff copy: ${JSON.stringify(welcomeLayoutAudit)}`);
     }
 
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movie-catalog-chat.png', 'Movie Catalog /start response in chat');
@@ -4480,8 +4650,13 @@ async function main() {
   log('all Android end-to-end checks passed');
 }
 
-main().catch((error) => {
-  console.error(`[android-e2e] FAILED: ${error.message}`);
+// Keep the E2E process bounded independently of the workflow's 60-minute
+// job timeout. This leaves time for the always() screenshot-pack steps and
+// emits device/process diagnostics instead of letting a wedged CDP/ADB session
+// strand the workflow without a final report.
+const E2E_WATCHDOG_MS = 38 * 60 * 1000;
+const e2eWatchdog = setTimeout(() => {
+  console.error('[android-e2e] FAILED: E2E watchdog expired after 52 minutes; collecting emulator diagnostics.');
   try {
     const crash = adbQuiet(['logcat', '-d', '-t', '200']);
     const lines = crash
@@ -4489,6 +4664,24 @@ main().catch((error) => {
       .filter((line) => /FATAL EXCEPTION|AndroidRuntime|chromium|PermissionRequest|ActivityManager|ActivityTaskManager|NovaImeInsets|Process .*died|Killing /i.test(line));
     if (lines.length) console.error(lines.slice(-100).join('\n'));
     console.error(processDiagnostics());
-  } catch {}
-  process.exitCode = 1;
-});
+  } catch (error) {
+    console.error('[android-e2e] watchdog diagnostics unavailable:', error?.message ?? error);
+  }
+  process.exit(124);
+}, E2E_WATCHDOG_MS);
+
+main()
+  .then(() => clearTimeout(e2eWatchdog))
+  .catch((error) => {
+    clearTimeout(e2eWatchdog);
+    console.error(`[android-e2e] FAILED: ${error.message}`);
+    try {
+      const crash = adbQuiet(['logcat', '-d', '-t', '200']);
+      const lines = crash
+        .split(/\r?\n/)
+        .filter((line) => /FATAL EXCEPTION|AndroidRuntime|chromium|PermissionRequest|ActivityManager|ActivityTaskManager|NovaImeInsets|Process .*died|Killing /i.test(line));
+      if (lines.length) console.error(lines.slice(-100).join('\n'));
+      console.error(processDiagnostics());
+    } catch {}
+    process.exitCode = 1;
+  });
