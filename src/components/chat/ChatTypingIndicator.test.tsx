@@ -2,7 +2,7 @@
 /// <reference types="@testing-library/jest-dom" />
 
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { ChatTypingIndicator } from './ChatTypingIndicator';
 
