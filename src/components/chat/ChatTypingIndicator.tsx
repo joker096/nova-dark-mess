@@ -63,6 +63,7 @@ export const ChatTypingIndicator: React.FC<ChatTypingIndicatorProps> = ({
                   ].map((height, index) => (
                     <motion.span
                       key={index}
+                      data-testid={`chat-typing-wave-bar-${index + 1}`}
                       className={`w-0.5 ${height} bg-[var(--nova-accent-color,#881337)] rounded-full`}
                       style={{ transformOrigin: 'center bottom' }}
                       animate={waveMotion}
