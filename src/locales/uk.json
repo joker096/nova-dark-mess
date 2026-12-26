@@ -1362,7 +1362,8 @@
     "botReportReasonAbuse": "Зловживання",
     "botReportReasonMalware": "Шкідливе ПЗ",
     "botReportReasonCopyright": "Авторське право",
-    "botReportReasonOther": "Інше"
+    "botReportReasonOther": "Інше",
+    "reportSaveFailed": "Не вдалося зберегти скаргу на цьому пристрої. Нічого не надіслано."
   },
   "chats": {
     "joinRequestNotice": "{{who}} просить долучитися",
