@@ -97,6 +97,7 @@ export const ChatPinnedCarousel: React.FC<ChatPinnedCarouselProps> = ({
             </div>
 
             {/* Current Pinned Message Card */}
+            <AnimatePresence initial={false} mode="popLayout">
             {currentPinnedMsg ? (
               <motion.div
                 key={currentPinnedMsg.id}
@@ -169,6 +170,7 @@ export const ChatPinnedCarousel: React.FC<ChatPinnedCarouselProps> = ({
                 {t('chat.noPinnedMessages')} {t('chat.noPinnedMessagesHint')}
               </div>
             )}
+            </AnimatePresence>
 
             {/* Pagination indicator dots */}
             {pinnedMessages.length > 1 && (
