@@ -59,7 +59,7 @@ describe('ChatSearchNavigator', () => {
     );
 
     expect(await screen.findByText('3 of 3')).toBeTruthy();
-    expect(screen.getByText('chat.searchFilteredView')).toBeTruthy();
+    expect(screen.getByTestId('chat-search-result-navigator').textContent).toContain('chat.searchFilteredView');
   });
 
   it('keeps previous and next controls connected to their existing callbacks', () => {
