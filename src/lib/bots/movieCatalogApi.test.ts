@@ -11,7 +11,7 @@ function jsonResponse(body: unknown, status = 200): Response {
 describe('host-side Movie Catalog API client', () => {
   it('calls only the fixed movie API routes and unwraps result data', async () => {
     const fetchImpl = vi.fn(async (input) => {
-      expect(String(input)).toBe('https://api.example/api/movies/search?query=Solar+System&page=2&language=ru-RU');
+      expect(String(input)).toBe('https://api.example/api/movies/search?query=Solar+System&page=2&language=ru-RU&region=GE');
       return jsonResponse({
         ok: true,
         data: { page: 2, results: [{ id: 1, title: 'Solar System' }], total_pages: 2, total_results: 11 },
@@ -19,7 +19,7 @@ describe('host-side Movie Catalog API client', () => {
     });
     const api = createMovieCatalogApi(fetchImpl as unknown as typeof fetch, ['https://api.example']);
 
-    const result = await api.search('Solar System', { page: 2, language: 'ru-RU' });
+    const result = await api.search('Solar System', { page: 2, language: 'ru-RU', region: 'GE' });
 
     expect(result.page).toBe(2);
     expect(result.results[0].title).toBe('Solar System');
@@ -58,7 +58,7 @@ describe('host-side Movie Catalog API client', () => {
       'https://northflank.example',
     ]);
 
-    const result = await api.search('The Matrix');
+    const result = await api.search('The Matrix', { region: 'US' });
 
     expect(result.results[0].title).toBe('The Matrix');
     expect(fetchImpl).toHaveBeenCalledTimes(2);
