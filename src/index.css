@@ -2764,10 +2764,10 @@ html[data-theme='dark'] .nova-chat-list-screen .nova-chat-list-row[data-active='
   box-shadow: none;
 }
 
-/* Search pill from the kit: grey capsule with a trailing magnifier. */
+/* Theme-specific search surfaces keep the shared compact control radius. */
 html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] > div {
   background: #595959;
-  border-radius: 999px;
+  border-radius: var(--nova-radius-md);
   padding: 4px 14px;
   gap: 8px;
 }
@@ -2785,7 +2785,7 @@ html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-search-bar-co
 
 html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-search-bar-container"] > div {
   background: #ffffff;
-  border-radius: 999px;
+  border-radius: var(--nova-radius-md);
   padding: 4px 14px;
   gap: 8px;
   box-shadow: 0 4px 14px rgb(0 0 0 / 6%);
