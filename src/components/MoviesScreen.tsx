@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Check,
@@ -25,6 +25,7 @@ import {
   type TmdbWatchProviders,
 } from '../lib/bots/movieCatalogApi';
 import { movieCatalogCopyFor, type MovieCatalogCopy } from '../features/movies/movieCatalogCopy';
+import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import {
   isMovieRegionCode,
   MOVIE_REGION_CODES,
@@ -472,6 +473,12 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
   const [selectedMovie, setSelectedMovie] = useState<Movie | null>(null);
   const selectedMovieAccountIdRef = useRef<string | null>(null);
   const movieDetailsRequestKeyRef = useRef(0);
+  const closeMovieDetails = useCallback(() => {
+    selectedMovieAccountIdRef.current = null;
+    movieDetailsRequestKeyRef.current += 1;
+    setSelectedMovie(null);
+  }, []);
+  const movieDetailFocusTrapRef = useFocusTrap<HTMLDivElement>(Boolean(selectedMovie), closeMovieDetails);
   const localizedMovieRefreshAttemptsRef = useRef(new Set<string>());
   const [savedMovieRefreshCycle, setSavedMovieRefreshCycle] = useState(0);
   const [watchProvidersLoading, setWatchProvidersLoading] = useState(false);
@@ -832,12 +839,6 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
       saveStored(savedMoviesStorageKey, next);
       return next;
     });
-  };
-
-  const closeMovieDetails = () => {
-    selectedMovieAccountIdRef.current = null;
-    movieDetailsRequestKeyRef.current += 1;
-    setSelectedMovie(null);
   };
 
   const openMovie = async (movie: Movie) => {
@@ -1465,9 +1466,11 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
           role="presentation"
         >
           <div
+            ref={movieDetailFocusTrapRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="movie-detail-title"
+            tabIndex={-1}
             data-testid="movie-detail"
             onClick={(event) => event.stopPropagation()}
             className="flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[14px] border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] shadow-[var(--shadow-2)] sm:rounded-[14px]"
