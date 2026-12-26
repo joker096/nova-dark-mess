@@ -151,6 +151,10 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
     // Start Voice Recording
     const startRecording = useCallback(
       async (pushToTalkMode = false) => {
+        // A new recording always begins unlocked. A slide-up gesture may lock it
+        // again while getUserMedia is still waiting for the microphone permission.
+        isLockedRef.current = false;
+        setIsLocked(false);
         cleanupAudio();
         setStagedVoiceNote(null);
         setRecordingError(false);
@@ -178,7 +182,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
             stream.getTracks().forEach((track) => track.stop());
             return;
           }
-          if (pushToTalkMode && !isHeldRef.current) {
+          if (pushToTalkMode && !isHeldRef.current && !isLockedRef.current) {
             stream.getTracks().forEach((track) => track.stop());
             setIsPushToTalk(false);
             isPushToTalkRef.current = false;
@@ -258,6 +262,8 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
             isRecordingRef.current = false;
             setIsPushToTalk(false);
             isPushToTalkRef.current = false;
+            isLockedRef.current = false;
+            setIsLocked(false);
             setRecordingSeconds(0);
             setRecordingError(true);
           }
@@ -355,6 +361,8 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
         setIsPushToTalk(false);
         isRecordingRef.current = false;
         isPushToTalkRef.current = false;
+        isLockedRef.current = false;
+        setIsLocked(false);
         setStagedVoiceNote(voiceNote);
 
         if (typeof navigator !== 'undefined' && navigator.vibrate) {
@@ -366,6 +374,8 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
         setIsPushToTalk(false);
         isRecordingRef.current = false;
         isPushToTalkRef.current = false;
+        isLockedRef.current = false;
+        setIsLocked(false);
         setRecordingError(true);
       }
     }, [cleanupAudio, finalizeWaveformData, stopMediaRecorder]);
@@ -379,6 +389,8 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
         setIsPushToTalk(false);
         isRecordingRef.current = false;
         isPushToTalkRef.current = false;
+        isLockedRef.current = false;
+        setIsLocked(false);
         onSendVoiceMemo(voiceNote);
 
         if (typeof navigator !== 'undefined' && navigator.vibrate) {
@@ -390,6 +402,8 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
         setIsPushToTalk(false);
         isRecordingRef.current = false;
         isPushToTalkRef.current = false;
+        isLockedRef.current = false;
+        setIsLocked(false);
         setRecordingError(true);
       }
     }, [cleanupAudio, finalizeWaveformData, onSendVoiceMemo, stopMediaRecorder]);
@@ -435,14 +449,46 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
   // One-handed gesture model:
   //  tap → hands-free recording · hold+release → send · hold+slide ↑ → lock · slide ← → cancel
   // Tracked on window listeners so it keeps working outside the mic button.
+  function lockHandsFreeRecording() {
+    isLockedRef.current = true;
+    setIsLocked(true);
+    setIsPushToTalk(false);
+    isPushToTalkRef.current = false;
+    setIsSlidingUp(false);
+    setSlideOffset(0);
+    if (typeof navigator !== 'undefined' && navigator.vibrate) {
+      navigator.vibrate([15, 30, 15]);
+    }
+  }
+
   function onWindowPointerMove(e: PointerEvent) {
     if (!pointerStartPosRef.current) return;
     const deltaX = e.clientX - pointerStartPosRef.current.x;
     const deltaY = pointerStartPosRef.current.y - e.clientY;
 
     if (!isRecordingRef.current) {
-      // Still waiting for the hold threshold: release the pending start if the
-      // finger travels too far (it is a scroll, not a hold).
+      // getUserMedia can take longer than the hold threshold. Keep tracking the
+      // held gesture while permission is pending instead of mistaking the swipe
+      // for a page scroll and discarding the pointer state.
+      if (isStartingRef.current && isHeldRef.current && isLockedRef.current) return;
+      if (isStartingRef.current && isHeldRef.current && isPushToTalkRef.current) {
+        if (deltaX < 0) {
+          const offset = Math.abs(deltaX);
+          setSlideOffset(offset);
+          const shouldCancel = offset >= CANCEL_DRAG_THRESHOLD;
+          setIsCanceling(shouldCancel);
+          isCancelingRef.current = shouldCancel;
+        }
+        const shouldShowLockHint = deltaY >= 12 && !isCancelingRef.current;
+        setIsSlidingUp(shouldShowLockHint);
+        if (deltaY >= LOCK_DRAG_THRESHOLD && !isCancelingRef.current) {
+          // Lock intent is remembered while the microphone permission request settles.
+          lockHandsFreeRecording();
+        }
+        return;
+      }
+
+      // Before the hold threshold, movement still means a scroll rather than a hold.
       if (Math.abs(deltaX) > 14 || Math.abs(deltaY) > 14) {
         if (holdTimeoutRef.current) {
           clearTimeout(holdTimeoutRef.current);
@@ -468,16 +514,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
     setIsSlidingUp(shouldShowLockHint);
 
     if (deltaY >= LOCK_DRAG_THRESHOLD && !isCancelingRef.current) {
-      // Slide up = keep recording hands-free after the thumb is lifted.
-      isLockedRef.current = true;
-      setIsLocked(true);
-      setIsPushToTalk(false);
-      isPushToTalkRef.current = false;
-      setIsSlidingUp(false);
-      setSlideOffset(0);
-      if (typeof navigator !== 'undefined' && navigator.vibrate) {
-        navigator.vibrate([15, 30, 15]);
-      }
+      lockHandsFreeRecording();
     }
   }
 

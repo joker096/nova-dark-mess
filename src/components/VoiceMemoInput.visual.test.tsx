@@ -113,6 +113,59 @@ describe('VoiceMemoInput visual snapshot', () => {
     expect(onSendVoiceMemo).not.toHaveBeenCalled();
   });
 
+  it('keeps the slide-up lock gesture when microphone permission is still pending', async () => {
+    let resolvePendingStream: ((stream: MediaStream) => void) | undefined;
+    const track = { stop: vi.fn() };
+    const stream = { getTracks: () => [track] } as unknown as MediaStream;
+    const getUserMedia = vi.fn()
+      .mockImplementationOnce(() => new Promise<MediaStream>((resolve) => {
+        resolvePendingStream = resolve;
+      }))
+      .mockResolvedValue(stream);
+
+    Object.defineProperty(navigator, 'mediaDevices', {
+      configurable: true,
+      value: { getUserMedia },
+    });
+    vi.stubGlobal('MediaRecorder', TestMediaRecorder);
+    Object.defineProperty(URL, 'createObjectURL', {
+      configurable: true,
+      value: vi.fn(() => 'blob:voice-lock-test'),
+    });
+
+    render(<VoiceMemoInput onSendVoiceMemo={vi.fn()} />);
+    const mic = screen.getByLabelText('voiceMemo.tapToRecord');
+    fireEvent.pointerDown(mic, { pointerId: 1, pointerType: 'touch', clientX: 10, clientY: 100 });
+
+    // The normal hold threshold expires, but the browser has not resolved
+    // getUserMedia yet. The upward movement must still be treated as a lock.
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+    });
+    expect(getUserMedia).toHaveBeenCalledTimes(1);
+    fireEvent.pointerMove(window, { pointerId: 1, pointerType: 'touch', clientX: 10, clientY: 30 });
+    fireEvent.pointerUp(window, { pointerId: 1, pointerType: 'touch', clientX: 10, clientY: 30 });
+
+    await act(async () => {
+      resolvePendingStream?.(stream);
+    });
+    await waitFor(() => {
+      expect(screen.getByTestId('voice-memo-surface')).toHaveAttribute('data-state', 'recording');
+    });
+
+    fireEvent.click(screen.getByTitle('Stop and preview voice waveform'));
+    await waitFor(() => {
+      expect(screen.getByTestId('voice-memo-surface')).toHaveAttribute('data-state', 'preview');
+    });
+
+    // Finishing a locked recording must clear the lock so the mic can be used again.
+    fireEvent.click(screen.getByTitle('Re-record voice note'));
+    await waitFor(() => {
+      expect(getUserMedia).toHaveBeenCalledTimes(2);
+      expect(screen.getByTestId('voice-memo-surface')).toHaveAttribute('data-state', 'recording');
+    });
+  });
+
   it('records, previews, and sends captured audio from the primary voice button', async () => {
     vi.useRealTimers();
     const onSendVoiceMemo = vi.fn();
