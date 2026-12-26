@@ -220,6 +220,7 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
                   <button
                     type="button"
                     role="menuitem"
+                    data-testid="chat-menu-report-bot"
                     onClick={() => {
                       closeMenu();
                       setIsReportBotOpen(true);
@@ -232,6 +233,7 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
                   <button
                     type="button"
                     role="menuitem"
+                    data-testid="chat-menu-block-bot"
                     onClick={() => {
                       closeMenu();
                       if (botBlocked) {
@@ -264,7 +266,8 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
               <button
                 type="button"
                 role="menuitem"
-                onClick={() => closeMenu()}
+                data-testid="chat-menu-close"
+                onClick={() => closeMenu()
                 className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
