@@ -58,6 +58,9 @@ describe('ChatTypingIndicator', () => {
 
     expect(screen.getByRole('status')).toHaveTextContent('Peer is recording audio');
     expect(screen.getByTestId('chat-typing-indicator')).toHaveAttribute('data-typing-activity', 'recording');
-    expect(screen.getByTestId('chat-typing-indicator').querySelectorAll('[aria-hidden="true"] > span, [aria-hidden="true"] > *')).toHaveLength(4);
+    expect(screen.getByTestId('chat-typing-wave-bar-1')).toBeInTheDocument();
+    expect(screen.getByTestId('chat-typing-wave-bar-2')).toBeInTheDocument();
+    expect(screen.getByTestId('chat-typing-wave-bar-3')).toBeInTheDocument();
+    expect(screen.getByTestId('chat-typing-wave-bar-4')).toBeInTheDocument();
   });
 });
