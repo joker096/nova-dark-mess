@@ -46,6 +46,7 @@ export interface Movie {
   palette: [string, string, string];
   glyph: string;
   tmdbId?: number;
+  localizedLanguage?: string;
   posterUrl?: string;
   tmdbUrl?: string;
   watchProvidersUrl?: string;
@@ -53,6 +54,27 @@ export interface Movie {
   director?: string;
   actors?: string[];
   trailerUrl?: string;
+}
+
+function movieWithCatalogLanguage(saved: Movie, catalogMovie: Movie, language: string): Movie {
+  const localizedFields = language === 'ru'
+    ? {
+      titleRu: catalogMovie.titleRu,
+      descriptionRu: catalogMovie.descriptionRu,
+      genresRu: catalogMovie.genresRu,
+    }
+    : {
+      title: catalogMovie.title,
+      description: catalogMovie.description,
+      genres: catalogMovie.genres,
+    };
+  return {
+    ...saved,
+    ...localizedFields,
+    localizedLanguage: language,
+    posterUrl: catalogMovie.posterUrl ?? saved.posterUrl,
+    tmdbUrl: catalogMovie.tmdbUrl ?? saved.tmdbUrl,
+  };
 }
 
 function movieWithLocalizedDetails(movie: Movie, details: TmdbMovieDetails, language: string): Movie {
@@ -83,6 +105,7 @@ function movieWithLocalizedDetails(movie: Movie, details: TmdbMovieDetails, lang
   return {
     ...movie,
     ...localizedFields,
+    localizedLanguage: language,
     duration,
     director,
     actors,
@@ -347,7 +370,7 @@ function tmdbLanguage(language: string): string {
   return TMDB_LANGUAGE_BY_APP_LANGUAGE[language] || 'en-US';
 }
 
-function movieFromTmdb(record: TmdbMovie, genres: TmdbGenre[]): Movie {
+function movieFromTmdb(record: TmdbMovie, genres: TmdbGenre[], language: string): Movie {
   const title = String(record.title || record.original_title || 'Untitled');
   const year = Number(String(record.release_date || '').slice(0, 4)) || 0;
   const genreNames = (record.genre_ids || [])
@@ -361,6 +384,7 @@ function movieFromTmdb(record: TmdbMovie, genres: TmdbGenre[]): Movie {
   return {
     id: `tmdb-${record.id}`,
     tmdbId: record.id,
+    localizedLanguage: language,
     title,
     titleRu: title,
     year,
@@ -423,6 +447,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
     initialManualRegion ? 'manual' : 'fallback',
   );
   const [catalogMovies, setCatalogMovies] = useState<Movie[]>(() => (apiClient ? [] : MOVIES));
+  const [catalogLanguage, setCatalogLanguage] = useState(language);
   const [remoteGenres, setRemoteGenres] = useState<TmdbGenre[]>([]);
   const genresCacheRef = useRef<TmdbGenre[]>([]);
   const [catalogLoading, setCatalogLoading] = useState(Boolean(apiClient));
@@ -440,9 +465,12 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
   const [history, setHistory] = useState<string[]>(() => Array.from(loadStoredSet(historyStorageKey, HISTORY_KEY)));
   const [progress, setProgress] = useState<Record<string, number>>(() => loadProgress(progressStorageKey, PROGRESS_KEY));
   const [savedMovies, setSavedMovies] = useState<Record<string, Movie>>(() => loadStoredMovies(savedMoviesStorageKey));
+  const [savedMoviesOwnerAccountId, setSavedMoviesOwnerAccountId] = useState(accountId);
   const [selectedMovie, setSelectedMovie] = useState<Movie | null>(null);
   const selectedMovieAccountIdRef = useRef<string | null>(null);
   const movieDetailsRequestKeyRef = useRef(0);
+  const localizedMovieRefreshAttemptsRef = useRef(new Set<string>());
+  const [savedMovieRefreshCycle, setSavedMovieRefreshCycle] = useState(0);
   const [watchProvidersLoading, setWatchProvidersLoading] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<number | null>(null);
@@ -464,6 +492,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
     setHistory(Array.from(loadStoredSet(historyStorageKey, HISTORY_KEY)));
     setProgress(loadProgress(progressStorageKey, PROGRESS_KEY));
     setSavedMovies(loadStoredMovies(savedMoviesStorageKey));
+    setSavedMoviesOwnerAccountId(accountId);
     setFavoritesOnly(false);
     setSelectedMovie(null);
     setWatchProvidersLoading(false);
@@ -591,7 +620,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
             : await apiClient.popular({ page: 1, language: tmdbLanguage(language), region });
 
         if (cancelled) return;
-        const mapped = page.results.map((movie) => movieFromTmdb(movie, availableGenres));
+        const mapped = page.results.map((movie) => movieFromTmdb(movie, availableGenres, language));
         setCatalogMovies(mapped);
         setCatalogPage(1);
         setCatalogTotalPages(Math.max(1, Math.min(500, Number(page.total_pages) || 1)));
@@ -603,7 +632,10 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
           setCatalogMovies((current) => isLiveCatalog ? current : []);
         }
       } finally {
-        if (!cancelled && catalogRequestKeyRef.current === requestKey) setCatalogLoading(false);
+        if (!cancelled && catalogRequestKeyRef.current === requestKey) {
+          setCatalogLanguage(language);
+          setCatalogLoading(false);
+        }
       }
     }, query.trim() ? 320 : 0);
 
@@ -659,6 +691,112 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
   const continueMovies = continueIds
     .map((id) => catalogMovies.find((movie) => movie.id === id) || savedMovies[id] || MOVIES.find((movie) => movie.id === id))
     .filter((movie): movie is Movie => Boolean(movie));
+
+  const savedMoviesNeedingLocalization = useMemo(() => {
+    const visibleIds = new Set<string>([
+      ...continueIds,
+      ...history.slice(0, 8),
+      ...(favoritesOnly ? Array.from(favorites) : []),
+    ]);
+    return Array.from(visibleIds)
+      .map((id) => savedMovies[id])
+      .filter((movie): movie is Movie => Boolean(
+        movie?.tmdbId && movie.localizedLanguage !== language && selectedMovie?.id !== movie.id,
+      ));
+  }, [progress, history, favoritesOnly, favorites, catalogMovies, savedMovies, language, selectedMovie?.id]);
+
+  useEffect(() => {
+    if (savedMoviesOwnerAccountId !== accountId || !apiClient || catalogLanguage !== language || catalogLoading || savedMoviesNeedingLocalization.length === 0) return undefined;
+
+    const catalogById = new Map(catalogMovies.map((movie) => [movie.id, movie]));
+    const catalogLocalizations = savedMoviesNeedingLocalization
+      .map((movie) => ({ movie, catalogMovie: catalogById.get(movie.id) }))
+      .filter((item): item is { movie: Movie; catalogMovie: Movie } =>
+        Boolean(item.catalogMovie?.localizedLanguage === language),
+      );
+    if (catalogLocalizations.length > 0) {
+      setSavedMovies((current) => {
+        const next = { ...current };
+        for (const { movie, catalogMovie } of catalogLocalizations) {
+          const existing = current[movie.id];
+          if (!existing || existing.tmdbId !== catalogMovie.tmdbId || existing.localizedLanguage === language) continue;
+          next[movie.id] = movieWithCatalogLanguage(existing, catalogMovie, language);
+        }
+        saveStored(savedMoviesStorageKey, next);
+        return next;
+      });
+      return undefined;
+    }
+
+    const candidates = savedMoviesNeedingLocalization
+      .map((movie) => ({
+        movie,
+        attemptKey: `${accountId}:${language}:${movie.id}`,
+      }))
+      .filter(({ attemptKey }) => !localizedMovieRefreshAttemptsRef.current.has(attemptKey))
+      .slice(0, 3);
+
+    if (candidates.length === 0) return undefined;
+    candidates.forEach(({ attemptKey }) => localizedMovieRefreshAttemptsRef.current.add(attemptKey));
+
+    let cancelled = false;
+    let completed = false;
+    const refreshBatch = async () => {
+      const results = await Promise.all(candidates.map(async ({ movie }) => {
+        try {
+          const details = await apiClient.details(movie.tmdbId as number, tmdbLanguage(language));
+          return { id: movie.id, tmdbId: movie.tmdbId, details };
+        } catch {
+          return null;
+        }
+      }));
+      if (cancelled) return;
+
+      const updates = results.filter((result): result is NonNullable<typeof result> => Boolean(result));
+      if (updates.length > 0) {
+        const detailsByMovieId = new Map(updates.map((result) => [result.id, result]));
+        setSavedMovies((current) => {
+          const next = { ...current };
+          for (const result of updates) {
+            const existing = current[result.id];
+            if (!existing || existing.tmdbId !== result.tmdbId || existing.localizedLanguage === language) continue;
+            next[result.id] = movieWithLocalizedDetails(existing, result.details, language);
+          }
+          saveStored(savedMoviesStorageKey, next);
+          return next;
+        });
+        setCatalogMovies((current) => current.map((movie) => {
+          const result = detailsByMovieId.get(movie.id);
+          return result && movie.tmdbId === result.tmdbId
+            ? movieWithLocalizedDetails(movie, result.details, language)
+            : movie;
+        }));
+      }
+
+      completed = true;
+      // Process the next small batch without issuing an unbounded burst of TMDB requests.
+      setSavedMovieRefreshCycle((cycle) => cycle + 1);
+    };
+
+    void refreshBatch();
+    return () => {
+      cancelled = true;
+      if (!completed) {
+        candidates.forEach(({ attemptKey }) => localizedMovieRefreshAttemptsRef.current.delete(attemptKey));
+      }
+    };
+  }, [
+    apiClient,
+    catalogLanguage,
+    catalogLoading,
+    accountId,
+    savedMoviesOwnerAccountId,
+    language,
+    savedMoviesStorageKey,
+    catalogMovies,
+    savedMoviesNeedingLocalization,
+    savedMovieRefreshCycle,
+  ]);
 
   const persistProgress = (next: Record<string, number>) => {
     setProgress(next);
@@ -733,7 +871,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
           : await apiClient.popular({ page: nextPage, language: tmdbLanguage(language), region });
 
       if (requestKey !== catalogRequestKeyRef.current) return;
-      const mapped = page.results.map((movie) => movieFromTmdb(movie, availableGenres));
+      const mapped = page.results.map((movie) => movieFromTmdb(movie, availableGenres, language));
       setCatalogMovies((current) => {
         const existingIds = new Set(current.map((movie) => movie.id));
         return [...current, ...mapped.filter((movie) => !existingIds.has(movie.id))];
