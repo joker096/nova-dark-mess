@@ -3460,6 +3460,27 @@ async function main() {
     ) {
       fail(`Compact search controls are not usable with a matching result: ${JSON.stringify(compactMenuState)}`);
     }
+    const compactMenuGeometry = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const menu = document.querySelector('[data-testid="chat-search-compact-menu"]');
+        const chips = document.querySelector('[data-testid="quick-search-chips"]');
+        if (!(menu instanceof HTMLElement) || !(chips instanceof HTMLElement)) return null;
+        const menuRect = menu.getBoundingClientRect();
+        const chipsRect = chips.getBoundingClientRect();
+        return {
+          menuTop: Math.round(menuRect.top),
+          menuBottom: Math.round(menuRect.bottom),
+          chipsTop: Math.round(chipsRect.top),
+          chipsBottom: Math.round(chipsRect.bottom),
+          overlap: menuRect.bottom > chipsRect.top + 1,
+        };
+      })()`,
+    );
+    if (!compactMenuGeometry || compactMenuGeometry.overlap) {
+      fail(`Compact search menu overlaps suggested search chips at 320px: ${JSON.stringify(compactMenuGeometry)}`);
+    }
+    log(`320px compact search menu and suggestion row do not overlap: ${JSON.stringify(compactMenuGeometry)}`);
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-chat-search-320.png', 'In-chat search at 320px with result controls');
     await clickTestId('chat-search-compact-next');
     await waitFor(
