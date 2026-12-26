@@ -950,7 +950,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
               <h2 className="mb-1 text-[9px] font-bold uppercase tracking-[0.16em] text-[var(--nova-text-secondary)]">
                 {ru ? 'Источники и права' : 'About / Credits'}
               </h2>
-              <p className="text-[9px] leading-relaxed text-[var(--nova-text-muted)]">
+              <p className="text-[10px] font-medium leading-relaxed text-[var(--nova-text-secondary)]">
                 This product uses the TMDB API but is not endorsed or certified by TMDB.
               </p>
               <a
@@ -964,7 +964,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                   src="https://www.themoviedb.org/assets/v4/logos/v2/blue_long_2-9665a76b1ae401a510ec1e0ca40ddcb3b0cfe45f1d51b77a308fea0845885648.svg"
                   alt="The Movie Database"
                   loading="lazy"
-                  className="h-4 w-auto"
+                  className="h-6 w-auto"
                 />
               </a>
               <div className="mt-1 flex flex-wrap gap-x-3 text-[9px] text-[var(--nova-text-muted)]">
