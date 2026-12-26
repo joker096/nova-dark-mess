@@ -923,7 +923,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
                       onOpenWebApp={handleOpenWebApp}
                     />
                   )}
-                </div>
+                </motion.div>
               </div>
             </div>
           );
