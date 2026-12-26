@@ -1,6 +1,6 @@
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { MovieCatalogApi, TmdbMovie } from '../lib/bots/movieCatalogApi';
 
 vi.mock('../context/LanguageContext', () => ({
@@ -135,6 +135,27 @@ describe('MoviesScreen', () => {
     expect(screen.getByTestId('movie-trailer-link').getAttribute('href')).toBe('https://www.youtube.com/watch?v=abc123');
     expect(api.details).toHaveBeenCalledWith(603, 'ru-RU');
     expect(api.providers).toHaveBeenCalledWith(603, 'GE');
+  });
+
+  it('offers an in-place retry when TMDB is unavailable', async () => {
+    const api = {
+      detectRegion: vi.fn(async () => ({ countryCode: 'GE', source: 'ip' as const })),
+      genres: vi.fn(async () => ({ genres: [{ id: 28, name: 'Боевик' }] })),
+      popular: vi.fn(async () => { throw new Error('offline'); }),
+      search: vi.fn(async () => { throw new Error('offline'); }),
+      discover: vi.fn(async () => { throw new Error('offline'); }),
+      details: vi.fn(async () => { throw new Error('offline'); }),
+      providers: vi.fn(async () => null),
+      status: vi.fn(async () => ({ ok: false, provider: 'tmdb' as const, configured: false, reachable: false })),
+    };
+    render(<MoviesScreen api={api as unknown as MovieCatalogApi} />);
+
+    expect(await screen.findByTestId('movies-catalog-fallback')).toBeTruthy();
+    expect(screen.getByTestId('movies-catalog-retry')).toHaveTextContent('Повторить');
+    expect(screen.getByTestId('movie-hero-poster')).toBeTruthy();
+
+    fireEvent.click(screen.getByTestId('movies-catalog-retry'));
+    await waitFor(() => expect(api.popular).toHaveBeenCalledTimes(2));
   });
 
   it('persists a manual catalogue country separately for the active account', () => {
