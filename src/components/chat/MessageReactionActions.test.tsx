@@ -46,6 +46,9 @@ describe('MessageReactionActions', () => {
     renderActions({ message: message({ reactions: [{ emoji: '❤️', count: 1, fromMe: true }] }) });
     expect(screen.getByRole('button', { name: 'React with: ❤️' })).toHaveClass('scale-105');
     expect(screen.getByRole('button', { name: 'React with: 😂' })).toBeInTheDocument();
+    const quickRow = screen.getByTestId('message-reaction-quick-row');
+    expect(['spring', 'reduced']).toContain(quickRow.getAttribute('data-motion'));
+    expect(quickRow.querySelectorAll('[data-reaction-entry]')).toHaveLength(2);
     expect(screen.getByTestId('message-reaction-actions')).toHaveStyle({ left: '12px', top: '24px' });
     expect(screen.getByTestId('message-reaction-actions').parentElement).toBe(document.body);
   });

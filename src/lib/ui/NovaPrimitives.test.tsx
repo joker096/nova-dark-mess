@@ -1,7 +1,7 @@
 /// <reference types="vitest/globals" />
 
 import { describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { NovaIconButton } from './NovaIconButton';
 import { NovaButton } from './NovaButton';
 import { NovaTooltip } from './NovaTooltip';
@@ -153,13 +153,13 @@ describe('NovaBadge', () => {
   });
 });
 
-function ToastHarness() {
+function ToastHarness({ duration = 5000 }: { duration?: number }) {
   const toast = useToast();
   return (
     <button
       type="button"
       onClick={() =>
-        toast.show('Message deleted', { undo: { label: 'Undo', onUndo: () => toast.show('Restored') } })
+        toast.show('Message deleted', { duration, undo: { label: 'Undo', onUndo: () => toast.show('Restored') } })
       }
     >
       notify
@@ -168,7 +168,7 @@ function ToastHarness() {
 }
 
 describe('NovaToast', () => {
-  it('shows a toast and runs Undo from it', () => {
+  it('shows a spring toast and runs Undo from it', async () => {
     render(
       <NovaToastProvider>
         <ToastHarness />
@@ -176,24 +176,20 @@ describe('NovaToast', () => {
     );
     fireEvent.click(screen.getByText('notify'));
     expect(screen.getByText('Message deleted')).toBeTruthy();
+    expect(['spring', 'reduced']).toContain(screen.getByTestId('nova-toast').getAttribute('data-motion'));
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
     expect(screen.getByText('Restored')).toBeTruthy();
-    expect(screen.queryByText('Message deleted')).toBeNull();
+    await waitFor(() => expect(screen.queryByText('Message deleted')).toBeNull());
   });
 
-  it('auto-dismisses after the duration', () => {
-    vi.useFakeTimers();
+  it('auto-dismisses after the duration and completes its exit motion', async () => {
     render(
       <NovaToastProvider>
-        <ToastHarness />
+        <ToastHarness duration={60} />
       </NovaToastProvider>,
     );
     fireEvent.click(screen.getByText('notify'));
     expect(screen.getByText('Message deleted')).toBeTruthy();
-    act(() => {
-      vi.advanceTimersByTime(5000);
-    });
-    expect(screen.queryByText('Message deleted')).toBeNull();
-    vi.useRealTimers();
+    await waitFor(() => expect(screen.queryByText('Message deleted')).toBeNull(), { timeout: 1500 });
   });
 });
