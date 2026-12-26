@@ -134,12 +134,15 @@ export function VirtualizedList<T>({
       const node = e.currentTarget;
       const value = node.scrollTop;
       const distanceFromBottom = node.scrollHeight - value - node.clientHeight;
+      const hasRecentUserScrollIntent = Date.now() - lastUserScrollIntentAtRef.current <= 1000;
       if (!followBottom) {
+        followingBottomRef.current = false;
+      } else if (hasRecentUserScrollIntent && distanceFromBottom > 1) {
+        // Explicit reader input wins over the near-bottom tolerance. Even a
+        // small upward scroll must not be undone by a later row measurement.
         followingBottomRef.current = false;
       } else if (distanceFromBottom <= Math.max(itemHeight, 80)) {
         followingBottomRef.current = true;
-      } else if (Date.now() - lastUserScrollIntentAtRef.current <= 1000) {
-        followingBottomRef.current = false;
       }
       if (scrollTicking.current) return;
       scrollTicking.current = true;
