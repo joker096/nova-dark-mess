@@ -1896,7 +1896,7 @@ const movieCatalogBot: BotModule = {
 
         if (data === 'popular') {
           await ctx.editMessage(chat.id, messageId,
-            `${t('popular_btn', lang)} <b>Movies</b>\n\n${t('local_picks_subtitle', lang)}`,
+            `${t('popular_btn', lang)} <b>${t('movies_heading', lang)}</b>\n\n${t('local_picks_subtitle', lang)}`,
             { keyboard: createTranslatedPopularKeyboard(0, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1934,8 +1934,8 @@ const movieCatalogBot: BotModule = {
           const userData = await getUserData(ctx, userId);
           await ctx.editMessage(chat.id, messageId,
             userData.watchlist.length > 0
-              ? `⭐ <b>Your Watchlist</b> (${userData.watchlist.length} movies):`
-              : '⭐ <b>Your Watchlist</b>\n\nEmpty.',
+              ? t('watchlist_heading', lang, { count: userData.watchlist.length })
+              : t('watchlist_empty', lang, { watchlistButton: t('watchlist_btn', lang) }),
             { keyboard: createTranslatedWatchlistKeyboard(userData.watchlist, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1946,7 +1946,7 @@ const movieCatalogBot: BotModule = {
           const userData = await getUserData(ctx, userId);
           await ctx.editMessage(chat.id, messageId,
             userData.history.length > 0
-              ? `📜 <b>Viewing History</b> (${userData.history.length} entries):`
+              ? t('history_heading', lang, { count: userData.history.length })
               : t('history_empty', lang),
             { keyboard: createTranslatedHistoryKeyboard(userData.history, lang) }
           );
@@ -1956,7 +1956,7 @@ const movieCatalogBot: BotModule = {
 
         if (data === 'faq') {
           await ctx.editMessage(chat.id, messageId,
-            '❓ <b>FAQ & Help</b>\n\nSelect a category to browse common questions:',
+            t('faq_intro', lang),
             { keyboard: createTranslatedFAQKeyboard(undefined, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1966,7 +1966,7 @@ const movieCatalogBot: BotModule = {
         if (data.startsWith('faq_cat:')) {
           const categoryId = data.split(':')[1];
           await ctx.editMessage(chat.id, messageId,
-            `❓ <b>${getFAQCategoryLabel(categoryId, lang)}</b>\n\nSelect a question:`,
+            t('faq_select_question', lang, { category: getFAQCategoryLabel(categoryId, lang) }),
             { keyboard: createTranslatedFAQKeyboard(categoryId, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -2027,7 +2027,7 @@ const movieCatalogBot: BotModule = {
             if (parts[3] === 'year' && parts[4] !== 'all') filters.year = parts[4];
                       }
           await ctx.editMessage(chat.id, messageId,
-            `${t('popular_btn', lang)} <b>Movies</b>\n\n${t('local_picks_subtitle', lang)}`,
+            `${t('popular_btn', lang)} <b>${t('movies_heading', lang)}</b>\n\n${t('local_picks_subtitle', lang)}`,
             { keyboard: createPopularKeyboard(page, filters, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -2040,7 +2040,7 @@ const movieCatalogBot: BotModule = {
           const filters: { year?: string } = {};
           if (parts[2] === 'year' && parts[3] !== 'all') filters.year = parts[3];
                     await ctx.editMessage(chat.id, messageId,
-            `${t('popular_btn', lang)} <b>Movies</b>\n\n${t('local_picks_subtitle', lang)}`,
+            `${t('popular_btn', lang)} <b>${t('movies_heading', lang)}</b>\n\n${t('local_picks_subtitle', lang)}`,
             { keyboard: createPopularKeyboard(page, filters, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -2093,7 +2093,7 @@ const movieCatalogBot: BotModule = {
           const genre = data.split(':')[1];
           const movies = getMoviesByGenre(genre);
           if (movies.length === 0) {
-            await ctx.answerCallbackQuery(queryId, { text: `No movies found for ${genre}`, showAlert: true });
+            await ctx.answerCallbackQuery(queryId, { text: t('no_movies_for_genre', lang, { genre: escapeBotText(genre) }), showAlert: true });
             return;
           }
           const keyboard: any[][] = movies.map(m => [
@@ -2101,7 +2101,7 @@ const movieCatalogBot: BotModule = {
           ]);
           keyboard.push([{ text: t('main_menu', lang), callback_data: 'main_menu' }]);
           await ctx.editMessage(chat.id, messageId,
-            `🎭 <b>${genre.charAt(0).toUpperCase() + genre.slice(1)} Movies</b> (${movies.length} found):`,
+            t('genre_movies_heading', lang, { genre: escapeBotText(genre.charAt(0).toUpperCase() + genre.slice(1)), count: movies.length }),
             { keyboard }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -2116,12 +2116,12 @@ const movieCatalogBot: BotModule = {
             await sendMovieAsPhoto(ctx, chat.id, movie, lang);
             await ctx.sendMessage(chat.id, t('lampa_external_note', lang), { keyboard: createLocalizedMovieKeyboard(movie, lang) });
           } else {
-            await ctx.answerCallbackQuery(queryId, { text: 'Movie not found', showAlert: true });
+            await ctx.answerCallbackQuery(queryId, { text: t('movie_not_found', lang), showAlert: true });
           }
           return;
         }
 
-        await ctx.answerCallbackQuery(queryId, { text: 'Unknown action' });
+        await ctx.answerCallbackQuery(queryId, { text: t('unknown_action', lang) });
         return;
       }
 
