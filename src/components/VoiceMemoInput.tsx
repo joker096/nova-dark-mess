@@ -16,6 +16,7 @@ import {
   Lock,
   Unlock,
 } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import { useLanguage } from '../context/LanguageContext';
 import { VoiceNoteData } from '../types/messenger';
 import { AudioWaveformPlayer } from './AudioWaveformPlayer';
@@ -51,6 +52,11 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
     const [recordingError, setRecordingError] = useState(false);
     const [stagedVoiceNote, setStagedVoiceNote] = useState<VoiceNoteData | null>(null);
     const { t } = useLanguage();
+    const prefersReducedMotion = useReducedMotion();
+    const voiceSurfaceState = stagedVoiceNote ? 'preview' : isRecording ? 'recording' : 'idle';
+    const voiceSurfaceTransition = prefersReducedMotion
+      ? { duration: 0 }
+      : { type: 'spring' as const, stiffness: 520, damping: 38, mass: 0.72 };
 
     // Live visual waveform bars (28 bars)
     const [liveBars, setLiveBars] = useState<number[]>([
@@ -562,26 +568,42 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
   // 1. STAGED REVIEW MODE: User stopped recording and can listen to the waveform
   if (stagedVoiceNote) {
     return (
-      <div className="flex items-center gap-2 animate-in fade-in duration-200 w-full select-none">
+      <motion.div
+        layout={!prefersReducedMotion}
+        layoutDependency={voiceSurfaceState}
+        transition={voiceSurfaceTransition}
+        initial={false}
+        data-testid="voice-memo-surface"
+        data-state={voiceSurfaceState}
+        data-motion={prefersReducedMotion ? 'reduced' : 'spring'}
+        className="flex items-center gap-2 w-full select-none"
+      >
         {/* Delete button */}
         <button
           type="button"
           onClick={() => setStagedVoiceNote(null)}
           className="w-11 h-11 rounded-full bg-[var(--nova-surface-high)]/95 hover:bg-red-950/60 border border-[var(--nova-border-color)] hover:border-red-500/40 text-[var(--nova-text-secondary)] hover:text-red-400 flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0"
           title="Discard voice recording"
+          data-testid="voice-memo-discard"
         >
           <Trash2 className="w-4 h-4" />
         </button>
 
         {/* Staged Audio Waveform Player */}
-        <div className="flex-1 bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-accent-color)]/45 rounded-full px-3.5 py-1.5 flex items-center justify-between shadow-lg shadow-black/50 min-w-0">
+        <motion.div
+          layout={!prefersReducedMotion}
+          layoutId={prefersReducedMotion ? undefined : 'voice-memo-track'}
+          layoutDependency={voiceSurfaceState}
+          transition={voiceSurfaceTransition}
+          className="flex-1 bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-accent-color)]/45 rounded-full px-3.5 py-1.5 flex items-center justify-between shadow-lg shadow-black/50 min-w-0"
+        >
           <AudioWaveformPlayer
             voiceNote={stagedVoiceNote}
             isMe={true}
             compact={true}
             accentColor="var(--nova-accent-color, #881337)"
           />
-        </div>
+        </motion.div>
 
         {/* Re-record button */}
         <button
@@ -633,7 +655,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
         >
           <Send className="w-4 h-4 ml-0.5" />
         </button>
-      </div>
+      </motion.div>
     );
   }
 
@@ -641,8 +663,15 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
 
   if (isRecording) {
     return (
-      <div
-        className="flex items-center gap-2 animate-in fade-in duration-200 w-full select-none"
+      <motion.div
+        layout={!prefersReducedMotion}
+        layoutDependency={voiceSurfaceState}
+        transition={voiceSurfaceTransition}
+        initial={false}
+        data-testid="voice-memo-surface"
+        data-state={voiceSurfaceState}
+        data-motion={prefersReducedMotion ? 'reduced' : 'spring'}
+        className="flex items-center gap-2 w-full select-none"
       >
         {/* Cancel / Trash Button */}
         <button
@@ -659,7 +688,11 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
         </button>
 
         {/* Live Audio Frequency Waveform Console */}
-        <div
+        <motion.div
+          layout={!prefersReducedMotion}
+          layoutId={prefersReducedMotion ? undefined : 'voice-memo-track'}
+          layoutDependency={voiceSurfaceState}
+          transition={voiceSurfaceTransition}
           className={`flex-1 bg-[var(--nova-surface-raised)]/95 border rounded-full px-4 py-2 flex items-center justify-between shadow-lg shadow-black/50 transition-colors min-w-0 ${
             isCanceling
               ? 'border-red-500/70 bg-red-950/30'
@@ -710,7 +743,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
               {isLocked ? t('voiceMemo.locked', 'Locked') : t('voiceMemo.recording')}
             </span>
           )}
-        </div>
+        </motion.div>
 
         {/* Hands-Free Controls: Pause/Preview and Direct Send */}
         {!isPushToTalk || isLocked ? (
@@ -720,6 +753,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
               onClick={stopAndPreview}
               className="w-11 h-11 rounded-full bg-[var(--nova-surface-raised)] hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-primary)] flex items-center justify-center active:scale-90 transition cursor-pointer shadow-md shrink-0"
               title={t('voiceMemo.stopAndPreview', 'Stop and preview')}
+              data-testid="voice-memo-stop-preview"
             >
               <Square className="w-3.5 h-3.5 fill-[var(--nova-text-primary)] text-[var(--nova-text-primary)]" />
             </button>
@@ -748,17 +782,27 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
             {isSlidingUp ? <Unlock className="w-4 h-4" /> : <ChevronUp className="w-4 h-4 animate-bounce" />}
           </div>
         )}
-      </div>
+      </motion.div>
     );
   }
 
     // 3. DEFAULT IDLE MICROPHONE BUTTON
     return (
-      <div className="relative shrink-0">
+      <motion.div
+        layout={!prefersReducedMotion}
+        layoutDependency={voiceSurfaceState}
+        transition={voiceSurfaceTransition}
+        initial={false}
+        data-testid="voice-memo-surface"
+        data-state={voiceSurfaceState}
+        data-motion={prefersReducedMotion ? 'reduced' : 'spring'}
+        className="relative shrink-0"
+      >
         <button
           type="button"
           aria-label={t('voiceMemo.tapToRecord')}
           aria-busy={isStarting}
+          data-testid="voice-memo-record"
           onPointerDown={beginPointerGesture}
           disabled={disabled || isStarting}
           className="w-11 h-11 rounded-full bg-[var(--nova-surface-raised)]/95 hover:bg-[var(--nova-accent-color)] hover:text-[var(--fixed-white-100)] hover:shadow-lg hover:shadow-[var(--nova-accent-color)]/30 border border-[var(--fixed-white-10)] text-[var(--fixed-white-80)] flex items-center justify-center active:scale-90 transition cursor-pointer shadow-md group touch-manipulation disabled:opacity-60 disabled:cursor-wait"
@@ -778,7 +822,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
             {t('voiceMemo.microphoneUnavailable')}
           </span>
         )}
-      </div>
+      </motion.div>
     );
   }
 );
