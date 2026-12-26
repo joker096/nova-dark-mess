@@ -65,144 +65,144 @@ export function ChatAttachmentMenu({
           className="flex flex-col gap-2 p-2.5 bg-[var(--bg-app)]/95 backdrop-blur-md border border-[var(--nova-accent-color)]/30 rounded-lg shadow-[0_16px_48px_rgba(0,0,0,0.35)]"
           data-testid="chat-attachment-menu"
         >
-      {/* Recent Media Section */}
-      {recentImages.length > 0 && (
-        <div className="flex items-center justify-between px-1">
-          <span className="text-[11px] font-semibold text-[var(--text-tertiary)] uppercase tracking-wider">
-            {t('chat.attachMenu.recent', 'Recent')}
-          </span>
-          {onOpenGallery && (
-            <button
-              type="button"
-              onClick={onOpenGallery}
-              className="text-[11px] font-semibold text-[var(--nova-accent-color)] hover:underline"
-            >
-              {t('chat.attachMenu.all', 'All')} →
-            </button>
-          )}
-        </div>
-      )}
-
-      {/* Recent Media Grid */}
-      {recentImages.length > 0 && (
-        <div className="flex gap-2 overflow-x-auto overscroll-x-contain no-scrollbar pb-1 px-1" role="list" aria-label={t('chat.attachMenu.recentMedia', 'Recent media')}>
-          {recentImages.map((media) => (
-            <button
-              key={media.id}
-              type="button"
-              onClick={() => {
-                onAttach('photo');
-              }}
-              className={mediaThumbClassName}
-              aria-label={`${t('chat.attachMenu.recent')} ${media.date}`}
-              role="listitem"
-            >
-              <LazyMedia
-                src={media.thumbnail || media.url}
-                alt=""
-                className="w-full h-full object-cover"
-              />
-              {media.type === 'video' && (
-                <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-                  <svg className="w-6 h-6 text-[var(--fixed-white-100)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <polygon points="23 7 16 12 23 17 23 7" />
-                    <rect x="1" y="5" width="15" height="14" rx="2" />
-                  </svg>
-                </div>
+          {/* Recent Media Section */}
+          {recentImages.length > 0 && (
+            <div className="flex items-center justify-between px-1">
+              <span className="text-[11px] font-semibold text-[var(--text-tertiary)] uppercase tracking-wider">
+                {t('chat.attachMenu.recent', 'Recent')}
+              </span>
+              {onOpenGallery && (
+                <button
+                  type="button"
+                  onClick={onOpenGallery}
+                  className="text-[11px] font-semibold text-[var(--nova-accent-color)] hover:underline"
+                >
+                  {t('chat.attachMenu.all', 'All')} →
+                </button>
               )}
+            </div>
+          )}
+
+          {/* Recent Media Grid */}
+          {recentImages.length > 0 && (
+            <div className="flex gap-2 overflow-x-auto overscroll-x-contain no-scrollbar pb-1 px-1" role="list" aria-label={t('chat.attachMenu.recentMedia', 'Recent media')}>
+              {recentImages.map((media) => (
+                <button
+                  key={media.id}
+                  type="button"
+                  onClick={() => {
+                    onAttach('photo');
+                  }}
+                  className={mediaThumbClassName}
+                  aria-label={`${t('chat.attachMenu.recent')} ${media.date}`}
+                  role="listitem"
+                >
+                  <LazyMedia
+                    src={media.thumbnail || media.url}
+                    alt=""
+                    className="w-full h-full object-cover"
+                  />
+                  {media.type === 'video' && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/40">
+                      <svg className="w-6 h-6 text-[var(--fixed-white-100)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <polygon points="23 7 16 12 23 17 23 7" />
+                        <rect x="1" y="5" width="15" height="14" rx="2" />
+                      </svg>
+                    </div>
+                  )}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* Divider */}
+          <div className="flex items-center gap-2 my-1">
+            <div className="flex-1 h-px bg-[var(--border)]" />
+            <span className="text-[10px] font-medium text-[var(--text-tertiary)] uppercase tracking-wider">
+              {t('chat.attachMenu.options', 'Attach')}
+            </span>
+            <div className="flex-1 h-px bg-[var(--border)]" />
+          </div>
+
+          {/* Action Buttons Grid - 2 rows of 3 */}
+          <div className="grid grid-cols-3 gap-2">
+            <button
+              type="button"
+              onClick={() => onAttach('photo')}
+              className={actionClassName}
+            >
+              <div className="w-10 h-10 rounded-xl bg-[var(--nova-accent-color)]/15 flex items-center justify-center mb-1">
+                <Image className="w-5 h-5 text-[var(--nova-accent-color)]" />
+              </div>
+              <span>{t('chat.attachMenu.photo', 'Photo')}</span>
             </button>
-          ))}
-        </div>
-      )}
 
-      {/* Divider */}
-      <div className="flex items-center gap-2 my-1">
-        <div className="flex-1 h-px bg-[var(--border)]" />
-        <span className="text-[10px] font-medium text-[var(--text-tertiary)] uppercase tracking-wider">
-          {t('chat.attachMenu.options', 'Attach')}
-        </span>
-        <div className="flex-1 h-px bg-[var(--border)]" />
-      </div>
+            <button
+              type="button"
+              onClick={() => onAttach('location')}
+              className={actionClassName}
+            >
+              <div className="w-10 h-10 rounded-xl bg-emerald-500/15 flex items-center justify-center mb-1">
+                <MapPin className="w-5 h-5 text-emerald-400" />
+              </div>
+              <span>{t('chat.attachMenu.location', 'Location')}</span>
+            </button>
 
-      {/* Action Buttons Grid - 2 rows of 3 */}
-      <div className="grid grid-cols-3 gap-2">
-        <button
-          type="button"
-          onClick={() => onAttach('photo')}
-          className={actionClassName}
-        >
-          <div className="w-10 h-10 rounded-xl bg-[var(--nova-accent-color)]/15 flex items-center justify-center mb-1">
-            <Image className="w-5 h-5 text-[var(--nova-accent-color)]" />
+            <button
+              type="button"
+              onClick={() => onAttach('document')}
+              className={actionClassName}
+            >
+              <div className="w-10 h-10 rounded-xl bg-blue-500/15 flex items-center justify-center mb-1">
+                <FileText className="w-5 h-5 text-blue-400" />
+              </div>
+              <span>{t('chat.attachMenu.document', 'Document')}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onAttach('poll')}
+              className={actionClassName}
+            >
+              <div className="w-10 h-10 rounded-xl bg-purple-500/15 flex items-center justify-center mb-1">
+                <BarChart2 className="w-5 h-5 text-purple-400" />
+              </div>
+              <span>{t('chat.attachMenu.poll', 'Poll')}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onAttach('stickers')}
+              className={actionClassName}
+            >
+              <div className="w-10 h-10 rounded-xl bg-pink-500/15 flex items-center justify-center mb-1">
+                <Smile className="w-5 h-5 text-pink-400" />
+              </div>
+              <span>{t('chat.attachMenu.stickers', 'Stickers')}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onAttach('voice')}
+              className={actionClassName}
+            >
+              <div className="w-10 h-10 rounded-xl bg-amber-500/15 flex items-center justify-center mb-1">
+                <Mic className="w-5 h-5 text-amber-400" />
+              </div>
+              <span>{t('chat.attachMenu.voice', 'Voice Memo')}</span>
+            </button>
           </div>
-          <span>{t('chat.attachMenu.photo', 'Photo')}</span>
-        </button>
 
-        <button
-          type="button"
-          onClick={() => onAttach('location')}
-          className={actionClassName}
-        >
-          <div className="w-10 h-10 rounded-xl bg-emerald-500/15 flex items-center justify-center mb-1">
-            <MapPin className="w-5 h-5 text-emerald-400" />
-          </div>
-          <span>{t('chat.attachMenu.location', 'Location')}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onAttach('document')}
-          className={actionClassName}
-        >
-          <div className="w-10 h-10 rounded-xl bg-blue-500/15 flex items-center justify-center mb-1">
-            <FileText className="w-5 h-5 text-blue-400" />
-          </div>
-          <span>{t('chat.attachMenu.document', 'Document')}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onAttach('poll')}
-          className={actionClassName}
-        >
-          <div className="w-10 h-10 rounded-xl bg-purple-500/15 flex items-center justify-center mb-1">
-            <BarChart2 className="w-5 h-5 text-purple-400" />
-          </div>
-          <span>{t('chat.attachMenu.poll', 'Poll')}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onAttach('stickers')}
-          className={actionClassName}
-        >
-          <div className="w-10 h-10 rounded-xl bg-pink-500/15 flex items-center justify-center mb-1">
-            <Smile className="w-5 h-5 text-pink-400" />
-          </div>
-          <span>{t('chat.attachMenu.stickers', 'Stickers')}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onAttach('voice')}
-          className={actionClassName}
-        >
-          <div className="w-10 h-10 rounded-xl bg-amber-500/15 flex items-center justify-center mb-1">
-            <Mic className="w-5 h-5 text-amber-400" />
-          </div>
-          <span>{t('chat.attachMenu.voice', 'Voice Memo')}</span>
-        </button>
-      </div>
-
-      {/* Close Button */}
-      <button
-        type="button"
-        onClick={onClose}
-        className="p-1.5 rounded-xl text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition mt-1 shrink-0"
-        title={t('common.close', 'Close')}
-        aria-label={t('common.close', 'Close')}
-      >
-        <X className="w-5 h-5" />
-      </button>
+          {/* Close Button */}
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1.5 rounded-xl text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition mt-1 shrink-0"
+            title={t('common.close', 'Close')}
+            aria-label={t('common.close', 'Close')}
+          >
+            <X className="w-5 h-5" />
+          </button>
         </motion.div>
       )}
     </AnimatePresence>
