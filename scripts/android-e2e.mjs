@@ -489,6 +489,21 @@ async function cdpTouchTap(wsUrl, x, y) {
   });
 }
 
+async function cdpTouchLongPress(wsUrl, x, y, holdMs = 520) {
+  await cdpCommand(wsUrl, 'Input.dispatchTouchEvent', {
+    type: 'touchStart',
+    touchPoints: [{ x, y, id: 1, radiusX: 1, radiusY: 1, force: 1 }],
+  });
+  try {
+    await new Promise((resolve) => setTimeout(resolve, holdMs));
+  } finally {
+    await cdpCommand(wsUrl, 'Input.dispatchTouchEvent', {
+      type: 'touchEnd',
+      touchPoints: [],
+    });
+  }
+}
+
 function readDisplayConfiguration() {
   const sizeOutput = adb(['shell', 'wm', 'size']);
   const densityOutput = adb(['shell', 'wm', 'density']);
@@ -2696,6 +2711,140 @@ async function main() {
       200,
     );
     log('Android composer Enter submitted a real message for the narrow search results scenario');
+
+    // Exercise the OpenUI-inspired reaction expansion with native WebView
+    // touch input. The selected reaction must still flow through the existing
+    // ChatScreen handler and close the floating panel.
+    const reactionPickerTarget = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        });
+        const bubble = Array.from(screen?.querySelectorAll('[data-testid^="bubble-"]') ?? [])
+          .find((element) => element.textContent?.includes('needle compact search match'));
+        if (!(bubble instanceof HTMLElement)) return null;
+        const rect = bubble.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0
+          ? { testId: bubble.getAttribute('data-testid'), x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+          : null;
+      })()`,
+    );
+    if (!reactionPickerTarget) fail('Could not locate the real message bubble for reaction-picker Android coverage');
+    await cdpTouchLongPress(
+      targets.webSocketDebuggerUrl,
+      reactionPickerTarget.x,
+      reactionPickerTarget.y,
+    );
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `Array.from(document.querySelectorAll('[data-testid="message-reaction-actions"]')).some((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        })`,
+      ),
+      'native long-press to open the message reaction actions',
+      5000,
+      100,
+    );
+
+    const expandReactionTarget = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const panel = Array.from(document.querySelectorAll('[data-testid="message-reaction-actions"]')).find((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        });
+        const button = panel?.querySelector('[data-testid="reaction-picker-expand"]');
+        if (!(button instanceof HTMLElement)) return null;
+        const rect = button.getBoundingClientRect();
+        return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, expanded: button.getAttribute('aria-expanded') };
+      })()`,
+    );
+    if (!expandReactionTarget || expandReactionTarget.expanded !== 'false') {
+      fail(`Reaction grid toggle was not visible in its collapsed state: ${JSON.stringify(expandReactionTarget)}`);
+    }
+    await cdpTouchTap(targets.webSocketDebuggerUrl, expandReactionTarget.x, expandReactionTarget.y);
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `Array.from(document.querySelectorAll('[data-testid="reaction-picker-expanded-grid"]')).some((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        })`,
+      ),
+      'native touch to expand the message reaction emoji grid',
+      5000,
+      100,
+    );
+
+    const expandedReactionGrid = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const panel = Array.from(document.querySelectorAll('[data-testid="message-reaction-actions"]')).find((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        });
+        const grid = panel?.querySelector('[data-testid="reaction-picker-expanded-grid]');
+        const rect = panel?.getBoundingClientRect();
+        const gridRect = grid?.getBoundingClientRect();
+        const buttons = Array.from(grid?.querySelectorAll('button') ?? []);
+        return {
+          panel: rect ? { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height } : null,
+          grid: gridRect ? { width: gridRect.width, height: gridRect.height } : null,
+          count: buttons.length,
+          smallTargets: buttons.filter((button) => {
+            const buttonRect = button.getBoundingClientRect();
+            return buttonRect.width < 44 || buttonRect.height < 44;
+          }).length,
+          expanded: panel?.querySelector('[data-testid="reaction-picker-expand]')?.getAttribute('aria-expanded'),
+          viewport: { width: window.innerWidth, height: window.innerHeight },
+          selectTarget: buttons.find((button) => button.textContent?.includes('🎉'))?.getBoundingClientRect() ?? null,
+        };
+      })()`,
+    );
+    if (
+      !expandedReactionGrid?.panel ||
+      !expandedReactionGrid.grid ||
+      expandedReactionGrid.count !== 27 ||
+      expandedReactionGrid.smallTargets !== 0 ||
+      expandedReactionGrid.expanded !== 'true' ||
+      expandedReactionGrid.panel.left < 0 ||
+      expandedReactionGrid.panel.right > expandedReactionGrid.viewport.width + 1 ||
+      expandedReactionGrid.panel.top < 0 ||
+      expandedReactionGrid.panel.bottom > expandedReactionGrid.viewport.height + 1 ||
+      !expandedReactionGrid.selectTarget
+    ) {
+      fail(`Expanded reaction grid did not fit the Android viewport or preserve 44px targets: ${JSON.stringify(expandedReactionGrid)}`);
+    }
+    await captureScreen(
+      targets.webSocketDebuggerUrl,
+      'android-e2e-expanded-reaction-grid.png',
+      'Expanded message reaction emoji grid',
+    );
+    await cdpTouchTap(
+      targets.webSocketDebuggerUrl,
+      expandedReactionGrid.selectTarget.x + expandedReactionGrid.selectTarget.width / 2,
+      expandedReactionGrid.selectTarget.y + expandedReactionGrid.selectTarget.height / 2,
+    );
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const panel = document.querySelector('[data-testid="message-reaction-actions"]');
+          const message = document.getElementById('${reactionPickerTarget.testId.replace(/^bubble-/, 'msg-')}');
+          return (!panel || panel.getBoundingClientRect().width === 0) &&
+            Boolean(message?.textContent?.includes('🎉'));
+        })()`,
+      ),
+      'selected emoji reaction to render and the reaction actions to dismiss',
+      5000,
+      100,
+    );
+    log(`Android native long-press, expanded reaction grid and emoji selection passed: ${JSON.stringify(expandedReactionGrid)}`);
+
 
     // Inspect the message timeline in Chromium's computed accessibility tree,
     // not only the source DOM. This is the WebView accessibility surface used
