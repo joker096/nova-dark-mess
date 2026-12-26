@@ -65,7 +65,7 @@ describe('Movie Catalog bot', () => {
     });
     expect(sink.sent[0].text).toContain('Cinema in Nova');
     expect(sink.sent[0].text).toContain('Lampa');
-    expect(sink.sent[0].text).not.toMatch(/Internet Archive|archive\\.org|Tubi|Pluto TV|free & legal|manually verified/i);
+    expect(sink.sent[0].text).not.toMatch(/Internet Archive|archive\.org|Tubi|Pluto TV|free & legal|manually verified/i);
     expect(sink.sent[0].keyboard?.length).toBeGreaterThan(0);
     expect(JSON.stringify(sink.sent[0].keyboard ?? [])).toContain('https://lampa.mx/');
   });
@@ -94,7 +94,7 @@ describe('Movie Catalog bot', () => {
     const sent = JSON.stringify(sink.sent);
     expect(sent).toContain('https://lampa.mx/');
     expect(sent).toContain('Lampa is an external service');
-    expect(sent).not.toMatch(/Internet Archive|archive\\.org|Tubi|Pluto TV/i);
+    expect(sent).not.toMatch(/Internet Archive|archive\.org|Tubi|Pluto TV/i);
   });
 
   it('advertises every implemented top-level command to the composer', () => {
