@@ -13,7 +13,22 @@ import {
   X,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { useAccount } from '../hooks/useAccount';
 import { triggerHaptic } from '../lib/ui/appearance';
+import {
+  movieCatalogApi,
+  type MovieCatalogApi,
+  type TmdbGenre,
+  type TmdbMovie,
+  type TmdbMovieDetails,
+  type TmdbWatchProviders,
+} from '../lib/bots/movieCatalogApi';
+import {
+  isMovieRegionCode,
+  MOVIE_REGION_CODES,
+  movieRegionFlag,
+  movieRegionName,
+} from '../features/movies/movieRegions';
 
 export interface Movie {
   id: string;
@@ -28,6 +43,14 @@ export interface Movie {
   descriptionRu: string;
   palette: [string, string, string];
   glyph: string;
+  tmdbId?: number;
+  posterUrl?: string;
+  tmdbUrl?: string;
+  watchProvidersUrl?: string;
+  watchProviders?: TmdbWatchProviders | null;
+  director?: string;
+  actors?: string[];
+  trailerUrl?: string;
 }
 
 export const MOVIES: Movie[] = [
@@ -209,6 +232,68 @@ function movieDurationLabel(duration: string, ru: boolean): string {
   return ru ? duration.replace('h ', ' ч ').replace('m', ' мин') : duration;
 }
 
+const MOVIE_PALETTES: Array<[string, string, string]> = [
+  ['#262626', '#4a3a22', '#b9791f'],
+  ['#450a0a', '#7f1d1d', '#b45309'],
+  ['#292524', '#57534e', '#a8a29e'],
+  ['#3f1d2e', '#722f49', '#c08497'],
+  ['#1c1917', '#78350f', '#d97706'],
+];
+
+const TMDB_LANGUAGE_BY_APP_LANGUAGE: Record<string, string> = {
+  en: 'en-US', ru: 'ru-RU', uk: 'uk-UA', de: 'de-DE', es: 'es-ES',
+  tr: 'tr-TR', id: 'id-ID', vi: 'vi-VN', ar: 'ar-SA', th: 'th-TH',
+  fr: 'fr-FR', pt: 'pt-BR', it: 'it-IT', pl: 'pl-PL', nl: 'nl-NL',
+  sv: 'sv-SE', zh: 'zh-CN', ja: 'ja-JP', ko: 'ko-KR', hi: 'hi-IN',
+};
+
+function tmdbLanguage(language: string): string {
+  return TMDB_LANGUAGE_BY_APP_LANGUAGE[language] || 'en-US';
+}
+
+function movieFromTmdb(record: TmdbMovie, genres: TmdbGenre[], ru: boolean): Movie {
+  const title = String(record.title || record.original_title || 'Untitled');
+  const year = Number(String(record.release_date || '').slice(0, 4)) || 0;
+  const genreNames = (record.genre_ids || [])
+    .map((id) => genres.find((genre) => genre.id === id)?.name)
+    .filter((name): name is string => Boolean(name));
+  const palette = MOVIE_PALETTES[Math.abs(record.id) % MOVIE_PALETTES.length];
+  const posterPath = typeof record.poster_path === 'string' && /^\/[a-zA-Z0-9._-]+$/.test(record.poster_path)
+    ? record.poster_path
+    : null;
+  const overview = String(record.overview || '');
+  return {
+    id: `tmdb-${record.id}`,
+    tmdbId: record.id,
+    title,
+    titleRu: title,
+    year,
+    genres: genreNames,
+    genresRu: genreNames,
+    rating: Number.isFinite(record.vote_average) ? Number(record.vote_average) : 0,
+    duration: '—',
+    description: overview,
+    descriptionRu: overview,
+    palette,
+    glyph: '✦',
+    posterUrl: posterPath ? `https://image.tmdb.org/t/p/w500${posterPath}` : undefined,
+    tmdbUrl: `https://www.themoviedb.org/movie/${record.id}`,
+  };
+}
+
+function movieRegionStorageKey(accountId: string): string {
+  return `nova_movie_region_v1:${accountId}`;
+}
+
+function readManualMovieRegion(accountId: string): string | null {
+  try {
+    const stored = localStorage.getItem(movieRegionStorageKey(accountId));
+    return isMovieRegionCode(stored) ? stored : null;
+  } catch {
+    return null;
+  }
+}
+
 function movieCardText(movie: Movie, ru: boolean): string {
   const title = ru ? movie.titleRu : movie.title;
   const genre = (ru ? movie.genresRu : movie.genres).join(' · ');
@@ -218,13 +303,29 @@ function movieCardText(movie: Movie, ru: boolean): string {
 export interface MoviesScreenProps {
   onBack?: () => void;
   onSendToChat?: (text: string, movie: Movie) => void;
+  api?: MovieCatalogApi | null;
 }
 
-export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat }) => {
+export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat, api }) => {
   const { t, language } = useLanguage();
+  const { activeAccount } = useAccount();
   const ru = language === 'ru';
+  const apiClient = api === undefined ? movieCatalogApi : api;
+  const accountId = activeAccount?.id || 'default';
   const [query, setQuery] = useState('');
   const [activeGenre, setActiveGenre] = useState('all');
+  const initialManualRegion = readManualMovieRegion(accountId);
+  const [region, setRegion] = useState(initialManualRegion || 'GE');
+  const [manualRegion, setManualRegion] = useState<string | null>(initialManualRegion);
+  const [regionSource, setRegionSource] = useState<'manual' | 'automatic' | 'fallback'>(
+    initialManualRegion ? 'manual' : 'fallback',
+  );
+  const [catalogMovies, setCatalogMovies] = useState<Movie[]>(MOVIES);
+  const [remoteGenres, setRemoteGenres] = useState<TmdbGenre[]>([]);
+  const genresCacheRef = useRef<TmdbGenre[]>([]);
+  const [catalogLoading, setCatalogLoading] = useState(Boolean(apiClient));
+  const [catalogError, setCatalogError] = useState<string | null>(null);
+  const [isLiveCatalog, setIsLiveCatalog] = useState(false);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [favorites, setFavorites] = useState<Set<string>>(() => loadStoredSet(FAVORITES_KEY));
   const [history, setHistory] = useState<string[]>(() => Array.from(loadStoredSet(HISTORY_KEY)));
@@ -243,7 +344,92 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
     toastTimer.current = window.setTimeout(() => setToast(null), 2200);
   };
 
+  useEffect(() => {
+    if (!apiClient) {
+      setCatalogLoading(false);
+      setCatalogError(null);
+      setIsLiveCatalog(false);
+      setCatalogMovies(MOVIES);
+      return;
+    }
+
+    let cancelled = false;
+    const manual = readManualMovieRegion(accountId);
+    setManualRegion(manual);
+    if (manual) {
+      setRegion(manual);
+      setRegionSource('manual');
+      return () => { cancelled = true; };
+    }
+
+    setRegion('GE');
+    setRegionSource('fallback');
+    apiClient.detectRegion().then((detected) => {
+      if (cancelled || !isMovieRegionCode(detected.countryCode)) return;
+      setRegion(detected.countryCode);
+      setRegionSource('automatic');
+    }).catch(() => {
+      // Country detection is optional. The default region remains usable.
+    });
+
+    return () => { cancelled = true; };
+  }, [accountId, apiClient]);
+
+  useEffect(() => {
+    genresCacheRef.current = [];
+    setRemoteGenres([]);
+    setActiveGenre('all');
+  }, [language]);
+
+  useEffect(() => {
+    if (!apiClient) return undefined;
+    let cancelled = false;
+    const timer = window.setTimeout(async () => {
+      setCatalogLoading(true);
+      setCatalogError(null);
+      try {
+        let availableGenres = genresCacheRef.current;
+        if (availableGenres.length === 0) {
+          const response = await apiClient.genres(tmdbLanguage(language));
+          availableGenres = response.genres;
+          genresCacheRef.current = availableGenres;
+          if (!cancelled) setRemoteGenres(availableGenres);
+        }
+
+        const genreId = activeGenre === 'all'
+          ? undefined
+          : availableGenres.find((genre) => genre.name === activeGenre)?.id;
+        const page = query.trim()
+          ? await apiClient.search(query.trim(), { page: 1, language: tmdbLanguage(language) })
+          : genreId !== undefined
+            ? await apiClient.discover({ page: 1, language: tmdbLanguage(language), region, genreId })
+            : await apiClient.popular({ page: 1, language: tmdbLanguage(language), region });
+
+        if (cancelled) return;
+        const mapped = page.results.map((movie) => movieFromTmdb(movie, availableGenres, ru));
+        setCatalogMovies(mapped);
+        setIsLiveCatalog(true);
+      } catch {
+        if (!cancelled) {
+          setCatalogError(ru
+            ? 'Каталог TMDB сейчас недоступен. Показаны резервные примеры.'
+            : 'TMDB is unavailable right now. Showing offline examples.');
+          setCatalogMovies((current) => isLiveCatalog ? current : MOVIES);
+          setIsLiveCatalog(false);
+        }
+      } finally {
+        if (!cancelled) setCatalogLoading(false);
+      }
+    }, query.trim() ? 320 : 0);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [apiClient, activeGenre, language, query, region, ru]);
+
   const genres = useMemo(() => {
+    if (remoteGenres.length > 0) return remoteGenres.map((genre) => [genre.name, genre.name] as [string, string]);
     const all = new Map<string, string>();
     MOVIES.forEach((movie) => {
       movie.genres.forEach((genre, index) => {
@@ -251,11 +437,11 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
       });
     });
     return Array.from(all.entries());
-  }, []);
+  }, [remoteGenres]);
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return MOVIES.filter((movie) => {
+    return catalogMovies.filter((movie) => {
       if (favoritesOnly && !favorites.has(movie.id)) return false;
       if (activeGenre !== 'all' && !movie.genres.includes(activeGenre)) return false;
       if (!needle) return true;
@@ -269,13 +455,13 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
         String(movie.year),
       ].some((value) => value.toLowerCase().includes(needle));
     });
-  }, [query, activeGenre, favoritesOnly, favorites]);
+  }, [catalogMovies, query, activeGenre, favoritesOnly, favorites]);
 
   const heroMovie = filtered[0] ?? MOVIES[0];
   const visibleRows = filtered.slice(1);
   const continueIds = Object.keys(progress).filter((id) => (progress[id] ?? 0) > 0);
   const continueMovies = continueIds
-    .map((id) => MOVIES.find((movie) => movie.id === id))
+    .map((id) => catalogMovies.find((movie) => movie.id === id) || MOVIES.find((movie) => movie.id === id))
     .filter((movie): movie is Movie => Boolean(movie));
 
   const persistProgress = (next: Record<string, number>) => {
@@ -283,12 +469,45 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
     saveStored(PROGRESS_KEY, next);
   };
 
-  const openMovie = (movie: Movie) => {
+  const openMovie = async (movie: Movie) => {
     triggerHaptic('light');
     setSelectedMovie(movie);
     const nextHistory = [movie.id, ...history.filter((id) => id !== movie.id)].slice(0, 12);
     setHistory(nextHistory);
     saveStored(HISTORY_KEY, nextHistory);
+
+    if (!apiClient || !movie.tmdbId) return;
+    try {
+      const [details, providers] = await Promise.all([
+        apiClient.details(movie.tmdbId, tmdbLanguage(language)),
+        apiClient.providers(movie.tmdbId, region),
+      ]);
+      const director = details.credits?.crew?.find((member) => member.job === 'Director')?.name;
+      const actors = details.credits?.cast?.slice(0, 8).map((member) => member.name).filter(Boolean);
+      const trailer = details.videos?.results?.find((video) =>
+        video.site === 'YouTube' && video.type === 'Trailer' && /^[A-Za-z0-9_-]{6,}$/.test(video.key),
+      );
+      const detailGenres = details.genres?.map((genre) => genre.name).filter(Boolean);
+      const runtime = Number(details.runtime || 0);
+      const updated: Movie = {
+        ...movie,
+        title: details.title || movie.title,
+        titleRu: details.title || movie.titleRu,
+        description: details.overview || movie.description,
+        descriptionRu: details.overview || movie.descriptionRu,
+        genres: detailGenres?.length ? detailGenres : movie.genres,
+        genresRu: detailGenres?.length ? detailGenres : movie.genresRu,
+        duration: runtime > 0 ? `${Math.floor(runtime / 60)}h ${String(runtime % 60).padStart(2, '0')}m` : movie.duration,
+        director,
+        actors,
+        trailerUrl: trailer ? `https://www.youtube.com/watch?v=${trailer.key}` : undefined,
+        watchProviders: providers,
+        watchProvidersUrl: providers?.link,
+      };
+      setSelectedMovie((current) => current?.tmdbId === movie.tmdbId ? updated : current);
+    } catch {
+      // Core title data remains available even when details/providers are offline.
+    }
   };
 
   const toggleFavorite = (movie: Movie) => {
@@ -313,6 +532,32 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
       showToast(ru ? 'Добавлено в «Продолжить просмотр»' : 'Added to Continue watching');
     }
     persistProgress(next);
+  };
+
+  const handleRegionChange = async (value: string) => {
+    if (value === 'AUTO') {
+      try { localStorage.removeItem(movieRegionStorageKey(accountId)); } catch { /* storage unavailable */ }
+      setManualRegion(null);
+      setRegionSource('fallback');
+      setRegion('GE');
+      if (apiClient) {
+        try {
+          const detected = await apiClient.detectRegion();
+          if (isMovieRegionCode(detected.countryCode)) {
+            setRegion(detected.countryCode);
+            setRegionSource('automatic');
+          }
+        } catch {
+          // Keep the fallback country.
+        }
+      }
+      return;
+    }
+    if (!isMovieRegionCode(value)) return;
+    setRegion(value);
+    setManualRegion(value);
+    setRegionSource('manual');
+    try { localStorage.setItem(movieRegionStorageKey(accountId), value); } catch { /* storage unavailable */ }
   };
 
   const sendToChat = async (movie: Movie) => {
