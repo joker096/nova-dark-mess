@@ -1,12 +1,12 @@
 /// <reference types="vitest/globals" />
 /// <reference types="@testing-library/jest-dom" />
 
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import type { ChatMessage } from '../../types/messenger';
 import { MessageReactionActions } from './MessageReactionActions';
-import { EMOJI_OPTIONS } from './constants';
+import { REACTION_EMOJI_OPTIONS } from './constants';
 
 const labels: Record<string, string> = {
   'chat.translate': 'Translate',
@@ -44,7 +44,7 @@ function renderActions(overrides: Partial<ComponentProps<typeof MessageReactionA
 describe('MessageReactionActions', () => {
   it('renders selected reactions and preserves the picker position', () => {
     renderActions({ message: message({ reactions: [{ emoji: '❤️', count: 1, fromMe: true }] }) });
-    expect(screen.getByRole('button', { name: 'React with: ❤️' })).toHaveClass('scale-120');
+    expect(screen.getByRole('button', { name: 'React with: ❤️' })).toHaveClass('scale-105');
     expect(screen.getByRole('button', { name: 'React with: 😂' })).toBeInTheDocument();
     expect(screen.getByTestId('message-reaction-actions')).toHaveStyle({ left: '12px', top: '24px' });
   });
@@ -68,8 +68,8 @@ describe('MessageReactionActions', () => {
     expect(translateButton.querySelector('svg')?.getAttribute('class')).toContain('motion-reduce:animate-none');
   });
 
-  it('expands the quick reactions into a touch-friendly emoji grid and keeps the toggle anchored', () => {
-    const { props } = renderActions({ emojis: EMOJI_OPTIONS });
+  it('expands the quick reactions into a touch-friendly emoji grid and keeps the toggle anchored', async () => {
+    const { props } = renderActions({ emojis: REACTION_EMOJI_OPTIONS });
     const toggle = screen.getByRole('button', { name: 'Emojis' });
 
     toggle.focus();
@@ -94,7 +94,7 @@ describe('MessageReactionActions', () => {
 
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    expect(screen.queryByTestId('reaction-picker-expanded-grid')).toBeNull();
+    await waitFor(() => expect(screen.queryByTestId('reaction-picker-expanded-grid')).toBeNull());
   });
 
   it('dispatches reaction and message actions with the current message', () => {
