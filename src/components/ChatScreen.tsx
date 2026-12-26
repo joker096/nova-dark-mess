@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useLayoutEffect, useMemo, useCallback } from 'react';
+import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import { useWheelScroll } from '../lib/ui/useWheelScroll';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import {
@@ -194,6 +195,10 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const { scheduleTimeout, cancelScheduledTimeout } = useManagedTimeouts();
 
   const { t } = useLanguage();
+  const prefersReducedMotion = useReducedMotion();
+  const searchChipTransition = prefersReducedMotion
+    ? { duration: 0 }
+    : { type: 'spring' as const, stiffness: 540, damping: 38, mass: 0.48 };
   const { encryptAndSendMessage, checkPeerKey, identity, isDemoPeer, p2pManager, setPeerFingerprint, dbAvailable, isInitialized } = useSecurity();
   const { canUse } = usePremium();
   const { account } = useAccount();
@@ -4017,24 +4022,58 @@ const longPressTimerRef = useRef<number | null>(null);
       ) : (
         <>
           {/* QUICK SEARCH KEYWORD CHIPS (when search is open) */}
-      {isSearchOpen && (
-        <div ref={quickSearchChipsRef} className="px-3 -mt-1 mb-2 shrink-0 z-20 flex items-center gap-1.5 overflow-x-auto no-scrollbar animate-in slide-in-from-top-1 fade-in" data-testid="quick-search-chips">
-          <span className="text-[11px] text-[var(--nova-text-muted)] shrink-0 font-medium pl-1">Suggested:</span>
-          {QUICK_SEARCH_CHIPS.map((chip) => (
-            <button
-              key={chip}
-              onClick={() => setSearchQuery(chip)}
-              className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium transition cursor-pointer shrink-0 ${
-                searchQuery.toLowerCase() === chip.toLowerCase()
-                  ? 'bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)]'
-                  : 'bg-[var(--nova-surface-raised)] text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] border border-[var(--nova-border-subtle)]'
-              }`}
-            >
-              {chip}
-            </button>
-          ))}
-        </div>
-      )}
+      <AnimatePresence initial={false}>
+        {isSearchOpen && (
+          <motion.div
+            ref={quickSearchChipsRef}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: -5 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
+            transition={searchChipTransition}
+            data-motion={prefersReducedMotion ? 'reduced' : 'spring'}
+            className="px-3 -mt-1 mb-2 shrink-0 z-20 flex items-center gap-1.5 overflow-x-auto no-scrollbar"
+            data-testid="quick-search-chips"
+          >
+            <span className="text-[11px] text-[var(--nova-text-muted)] shrink-0 font-medium pl-1">Suggested:</span>
+            <LayoutGroup id="chat-quick-search-chips">
+              {QUICK_SEARCH_CHIPS.map((chip, index) => {
+                const selected = searchQuery.toLowerCase() === chip.toLowerCase();
+                return (
+                  <motion.button
+                    key={chip}
+                    type="button"
+                    onClick={() => setSearchQuery(chip)}
+                    aria-pressed={selected}
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 3 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={
+                      prefersReducedMotion
+                        ? { duration: 0 }
+                        : { ...searchChipTransition, delay: index * 0.018 }
+                    }
+                    className={`relative isolate shrink-0 overflow-hidden rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] ${
+                      selected
+                        ? 'text-[var(--nova-on-accent)]'
+                        : 'bg-[var(--nova-surface-raised)] text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] border border-[var(--nova-border-subtle)]'
+                    }`}
+                  >
+                    {selected && (
+                      <motion.span
+                        layoutId="chat-quick-search-active-indicator"
+                        data-testid="quick-search-active-indicator"
+                        aria-hidden="true"
+                        transition={searchChipTransition}
+                        className="absolute inset-0 z-0 rounded-full bg-[var(--nova-accent-color,#881337)]"
+                      />
+                    )}
+                    <span className="relative z-10">{chip}</span>
+                  </motion.button>
+                );
+              })}
+            </LayoutGroup>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <ChatProtectionCard
         isProtectionOpen={isProtectionOpen}

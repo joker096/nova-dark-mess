@@ -774,6 +774,34 @@ describe('ChatScreen - horizontal lists hide scrollbar', () => {
     expect(list.className).not.toContain('scrollbar-x');
   });
 
+  it('moves one active search-chip indicator and exposes the selected chip', () => {
+    renderChat();
+    fireEvent.click(screen.getByTitle('common.search'));
+
+    const list = screen.getByTestId('quick-search-chips');
+    expect(['spring', 'reduced']).toContain(list.getAttribute('data-motion'));
+
+    const photosChip = screen.getByRole('button', { name: 'photos' });
+    const dinnerChip = screen.getByRole('button', { name: 'dinner' });
+    expect(photosChip).toHaveAttribute('aria-pressed', 'false');
+    expect(dinnerChip).toHaveAttribute('aria-pressed', 'false');
+    expect(within(photosChip).queryByTestId('quick-search-active-indicator')).toBeNull();
+
+    fireEvent.click(photosChip);
+
+    expect(photosChip).toHaveAttribute('aria-pressed', 'true');
+    expect(dinnerChip).toHaveAttribute('aria-pressed', 'false');
+    expect(within(photosChip).getByTestId('quick-search-active-indicator')).toBeInTheDocument();
+    expect(within(dinnerChip).queryByTestId('quick-search-active-indicator')).toBeNull();
+
+    fireEvent.click(dinnerChip);
+
+    expect(photosChip).toHaveAttribute('aria-pressed', 'false');
+    expect(dinnerChip).toHaveAttribute('aria-pressed', 'true');
+    expect(within(photosChip).queryByTestId('quick-search-active-indicator')).toBeNull();
+    expect(within(dinnerChip).getByTestId('quick-search-active-indicator')).toBeInTheDocument();
+  });
+
   it('emoji quick bar uses no-scrollbar when emoji picker opened', () => {
     renderChat();
     fireEvent.click(screen.getByTitle('common.react'));
