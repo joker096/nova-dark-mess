@@ -1,4 +1,5 @@
 import React from 'react';
+import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import { ChevronLeft, ChevronRight, Mic, Pin, PinOff, X } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import type { ChatMessage } from '../../types/messenger';
@@ -32,11 +33,23 @@ export const ChatPinnedCarousel: React.FC<ChatPinnedCarouselProps> = ({
   handleUnpinMessage,
 }) => {
   const { t } = useLanguage();
+  const prefersReducedMotion = useReducedMotion();
+  const transition = prefersReducedMotion
+    ? { duration: 0 }
+    : { type: 'spring' as const, stiffness: 460, damping: 36, mass: 0.55 };
 
   return (
     <>
-      {isPinnedCarouselOpen && (
-        <div className="px-3 -mt-1 mb-2 shrink-0 relative z-30 animate-in slide-in-from-top-2 fade-in duration-200">
+      <AnimatePresence initial={false}>
+        {isPinnedCarouselOpen && (
+        <motion.div
+          data-testid="pinned-message-carousel"
+          data-motion={prefersReducedMotion ? 'reduced' : 'spring'}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: -8, scale: 0.985 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -5, scale: 0.99 }}
+          transition={transition}
+          className="px-3 -mt-1 mb-2 shrink-0 relative z-30">
           <div className="bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-border-subtle)] rounded-2xl p-2.5 shadow-2xl shadow-black/70">
             {/* Header row of carousel */}
             <div className="flex items-center justify-between pb-1.5 border-b border-[var(--nova-border-subtle)] px-1">
@@ -84,9 +97,16 @@ export const ChatPinnedCarousel: React.FC<ChatPinnedCarouselProps> = ({
             </div>
 
             {/* Current Pinned Message Card */}
+            <AnimatePresence initial={false} mode="popLayout">
             {currentPinnedMsg ? (
-              <div
+              <motion.div
+                key={currentPinnedMsg.id}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 5 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0, y: -3 }}
+                transition={transition}
                 onClick={() => handleJumpToMessage(currentPinnedMsg.id)}
+                data-testid="pinned-message-card"
                 className="mt-2 p-2 rounded-xl bg-[var(--nova-surface-high)]/90 hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] transition cursor-pointer group flex items-start justify-between gap-2.5 active:scale-[0.99]"
                 title={t('chat.replyingTo')}
               >
@@ -144,40 +164,52 @@ export const ChatPinnedCarousel: React.FC<ChatPinnedCarouselProps> = ({
                     {t('chat.jump')}
                   </span>
                 </div>
-              </div>
+              </motion.div>
             ) : (
               <div className="py-3 text-center text-xs text-[var(--nova-text-muted)]">
                 {t('chat.noPinnedMessages')} {t('chat.noPinnedMessagesHint')}
               </div>
             )}
+            </AnimatePresence>
 
             {/* Pagination indicator dots */}
             {pinnedMessages.length > 1 && (
-              <div className="flex items-center justify-center gap-1.5 mt-2">
-                {pinnedMessages.map((_, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => setCurrentPinIndex(idx)}
-                    className="relative inline-flex h-11 w-11 min-h-11 min-w-11 items-center justify-center cursor-pointer"
-                    aria-label={t('chat.goToPinnedMessage', { count: idx + 1 })} 
-                    title={t('chat.goToPinnedMessage', { count: idx + 1 })}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={`block transition-all duration-200 ${
-                        idx === currentPinIndex
-                          ? 'w-4 h-1 rounded-full bg-[var(--nova-accent-color,#881337)]'
-                          : 'w-1.5 h-1 rounded-full bg-[var(--nova-overlay-strong)] hover:bg-[var(--nova-overlay-strong)]'
-                      }`}
-                    />
-                  </button>
-                ))}
-              </div>
+              <LayoutGroup id="pinned-message-pagination">
+                <div className="flex items-center justify-center gap-1.5 mt-2">
+                  {pinnedMessages.map((_, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      data-testid={'pinned-message-page-' + (idx + 1)}
+                      onClick={() => setCurrentPinIndex(idx)}
+                      className="relative inline-flex h-11 w-11 min-h-11 min-w-11 items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] rounded-full"
+                      aria-label={t('chat.goToPinnedMessage', { count: idx + 1 })}
+                      title={t('chat.goToPinnedMessage', { count: idx + 1 })}
+                      aria-current={idx === currentPinIndex ? 'step' : undefined}
+                    >
+                      {idx === currentPinIndex ? (
+                        <motion.span
+                          layoutId="pinned-message-active-dot"
+                          data-testid="pinned-message-active-indicator"
+                          aria-hidden="true"
+                          transition={transition}
+                          className="block w-4 h-1 rounded-full bg-[var(--nova-accent-color,#881337)]"
+                        />
+                      ) : (
+                        <span
+                          aria-hidden="true"
+                          className="block w-1.5 h-1 rounded-full bg-[var(--nova-overlay-strong)]"
+                        />
+                      )}
+                    </button>
+                  ))}
+                </div>
+              </LayoutGroup>
             )}
           </div>
-        </div>
-      )}
+        </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 };
