@@ -1133,7 +1133,8 @@
     "botReportReasonAbuse": "إساءة",
     "botReportReasonMalware": "برمجيات خبيثة",
     "botReportReasonCopyright": "انتهاك حقوق النشر",
-    "botReportReasonOther": "سبب آخر"
+    "botReportReasonOther": "سبب آخر",
+    "reportSaveFailed": "تعذّر حفظ البلاغ على هذا الجهاز. لم يتم إرسال أي شيء."
   },
   "analytics": {
     "title": "لوحة التحليلات",
