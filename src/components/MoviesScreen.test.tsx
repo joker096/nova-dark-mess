@@ -127,7 +127,7 @@ describe('MoviesScreen', () => {
 
     fireEvent.click(screen.getByTestId('movie-open-tmdb-603'));
     expect(await screen.findByTestId('movie-watch-providers')).toBeTruthy();
-    expect(screen.getByText('Лана Вачовски')).toBeTruthy();
+    expect(await screen.findByText('Лана Вачовски')).toBeTruthy();
     expect(screen.getByText('Киану Ривз')).toBeTruthy();
     expect(screen.getByTestId('movie-lampa-link').getAttribute('href')).toBe('https://lampa.mx/');
     expect(screen.getByTestId('movies-tmdb-credits').textContent).toContain('not endorsed or certified by TMDB');
