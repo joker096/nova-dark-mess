@@ -256,7 +256,7 @@ describe('Velvet Monolith geometry and density', () => {
       indexCss.indexOf('/* Message bubbles:', indexCss.indexOf('/* Theme-specific search surfaces keep the shared compact control radius. */')),
     );
     expect(legacySearchRadiusBlock.match(/border-radius: 999px/g)).toBeNull();
-    expect(legacySearchRadiusBlock.match(/border-radius: var\\(--nova-radius-md\\);/g)).toHaveLength(2);
+    expect(legacySearchRadiusBlock.split('border-radius: var(--nova-radius-md);')).toHaveLength(3);
   });
 
   it('overrides legacy graphite and amber chat chrome with Obsidian-Crimson surfaces', () => {
