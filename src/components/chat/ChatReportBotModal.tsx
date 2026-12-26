@@ -4,6 +4,14 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useFocusTrap } from '../../lib/ui/useFocusTrap';
 import { BOT_REPORT_REASONS, recordBotReport, type BotReportReason } from '../../lib/bots/reports';
 
+const REASON_LABEL_KEYS: Record<BotReportReason, string> = {
+  spam: 'chat.botReportReasonSpam',
+  abuse: 'chat.botReportReasonAbuse',
+  malware: 'chat.botReportReasonMalware',
+  copyright: 'chat.botReportReasonCopyright',
+  other: 'chat.botReportReasonOther',
+};
+
 interface ChatReportBotModalProps {
   isOpen: boolean;
   botId?: string;
@@ -56,12 +64,15 @@ export const ChatReportBotModal: React.FC<ChatReportBotModalProps> = ({
                 type="button"
                 onClick={() => {
                   if (botId) recordBotReport(botId, reason);
-                  showToast(`${t('chat.reportSubmitted', { defaultValue: 'Report submitted: ' })}${reason}`);
+                  const reasonLabel = t(REASON_LABEL_KEYS[reason], { defaultValue: reason });
+                  showToast(
+                    `${t('chat.reportSavedLocally', { defaultValue: 'Saved only on this device: ' })}${reasonLabel}`,
+                  );
                   onClose();
                 }}
                 className="w-full py-2 rounded-lg bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
               >
-                {reason.charAt(0).toUpperCase() + reason.slice(1)}
+                {t(REASON_LABEL_KEYS[reason], { defaultValue: reason })}
               </button>
             ))}
           </div>
