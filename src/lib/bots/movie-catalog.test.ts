@@ -179,6 +179,12 @@ describe('Movie Catalog bot', () => {
     await spanish.runtime.deliverUpdate(command('/popular', 'popular', 'es'));
     await vi.waitFor(() => expect(spanish.sink.sent.length).toBeGreaterThan(0));
     expect(JSON.stringify(spanish.sink.sent[0].keyboard ?? [])).toContain('Siguiente ➡️');
+
+    const russianPopular = setup();
+    await russianPopular.runtime.loadModule();
+    await russianPopular.runtime.deliverUpdate(command('/popular', 'popular', 'ru'));
+    await vi.waitFor(() => expect(russianPopular.sink.sent.length).toBeGreaterThan(0));
+    expect(JSON.stringify(russianPopular.sink.sent[0].keyboard ?? [])).toContain('Побег из Шоушенка');
   });
 
   it('provides non-English FAQ introductions for every supported locale', async () => {
