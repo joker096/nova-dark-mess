@@ -548,6 +548,53 @@ describe('MoviesScreen', () => {
     await waitFor(() => expect(api.popular).toHaveBeenCalledTimes(2));
   });
 
+  it('uses translated catalog failure copy outside English and Russian', async () => {
+    mockLanguageState.language = 'de';
+    const api = {
+      detectRegion: vi.fn(async () => ({ countryCode: 'GE', source: 'ip' as const })),
+      genres: vi.fn(async () => ({ genres: [{ id: 28, name: 'Action' }] })),
+      popular: vi.fn(async () => { throw new Error('offline'); }),
+      search: vi.fn(async () => { throw new Error('offline'); }),
+      discover: vi.fn(async () => { throw new Error('offline'); }),
+      details: vi.fn(async () => { throw new Error('offline'); }),
+      providers: vi.fn(async () => null),
+      status: vi.fn(async () => ({ ok: false, provider: 'tmdb' as const, configured: false, reachable: false })),
+    };
+
+    render(<MoviesScreen api={api as unknown as MovieCatalogApi} />);
+
+    const fallback = await screen.findByTestId('movies-catalog-fallback');
+    expect(fallback).toHaveTextContent('Der TMDB-Katalog konnte nicht geladen werden.');
+    expect(screen.getByTestId('movies-catalog-retry')).toHaveTextContent('Erneut versuchen');
+  });
+
+  it('uses translated load-more failure copy outside English and Russian', async () => {
+    mockLanguageState.language = 'de';
+    const film: TmdbMovie = {
+      id: 603, title: 'The Matrix', release_date: '1999-03-31', vote_average: 8.2, genre_ids: [28],
+    };
+    const api = {
+      detectRegion: vi.fn(async () => ({ countryCode: 'GE', source: 'ip' as const })),
+      genres: vi.fn(async () => ({ genres: [{ id: 28, name: 'Action' }] })),
+      popular: vi.fn(async ({ page = 1 }: { page?: number } = {}) => {
+        if (page > 1) throw new Error('offline');
+        return { page: 1, results: [film], total_pages: 2, total_results: 2 };
+      }),
+      search: vi.fn(async () => ({ page: 1, results: [film], total_pages: 1, total_results: 1 })),
+      discover: vi.fn(async () => ({ page: 1, results: [film], total_pages: 1, total_results: 1 })),
+      details: vi.fn(async () => ({ ...film, genres: [], credits: { cast: [], crew: [] }, videos: { results: [] } })),
+      providers: vi.fn(async () => null),
+      status: vi.fn(async () => ({ ok: true, provider: 'tmdb' as const, configured: true, reachable: true })),
+    };
+
+    render(<MoviesScreen api={api as unknown as MovieCatalogApi} />);
+    expect(await screen.findByTestId('movie-hero-tmdb-603')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('movies-load-more'));
+
+    expect(await screen.findByTestId('movies-load-more-error'))
+      .toHaveTextContent('Die nächste Seite konnte nicht geladen werden.');
+  });
+
   it('does not let a pending automatic region lookup override a newer manual selection', async () => {
     let resolveDetection!: (value: { countryCode: string; source: 'ip' }) => void;
     const detection = new Promise<{ countryCode: string; source: 'ip' }>((resolve) => {
