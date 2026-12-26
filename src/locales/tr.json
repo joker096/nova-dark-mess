@@ -1129,7 +1129,8 @@
     "botReportReasonAbuse": "Kötüye kullanım",
     "botReportReasonMalware": "Kötü amaçlı yazılım",
     "botReportReasonCopyright": "Telif hakkı",
-    "botReportReasonOther": "Diğer"
+    "botReportReasonOther": "Diğer",
+    "reportSaveFailed": "Bu rapor bu cihaza kaydedilemedi. Hiçbir şey gönderilmedi."
   },
   "analytics": {
     "title": "Analitik Paneli",
