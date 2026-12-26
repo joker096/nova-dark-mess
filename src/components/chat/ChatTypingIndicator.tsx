@@ -55,10 +55,15 @@ export const ChatTypingIndicator: React.FC<ChatTypingIndicatorProps> = ({
                 </motion.span>
                 <span className="text-xs text-[var(--nova-accent-color,#881337)] font-semibold">{recordingLabel}</span>
                 <div className="flex items-center gap-0.5 h-2.5" aria-hidden="true">
-                  {[0, 1, 2, 3].map((index) => (
+                  {[
+                    'h-1',
+                    'h-2.5',
+                    'h-1.5',
+                    'h-2',
+                  ].map((height, index) => (
                     <motion.span
                       key={index}
-                      className={`w-0.5 bg-[var(--nova-accent-color,#881337)] rounded-full h-${[1, 2.5, 1.5, 2][index]}`}
+                      className={`w-0.5 ${height} bg-[var(--nova-accent-color,#881337)] rounded-full`}
                       style={{ transformOrigin: 'center bottom' }}
                       animate={waveMotion}
                       transition={prefersReducedMotion
