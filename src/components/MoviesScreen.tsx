@@ -381,6 +381,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
   const initialManualRegion = readManualMovieRegion(accountId);
   const [region, setRegion] = useState(initialManualRegion || 'GE');
   const [manualRegion, setManualRegion] = useState<string | null>(initialManualRegion);
+  const regionRequestKeyRef = useRef(0);
   const [regionSource, setRegionSource] = useState<'manual' | 'automatic' | 'fallback'>(
     initialManualRegion ? 'manual' : 'fallback',
   );
@@ -443,6 +444,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
     }
 
     let cancelled = false;
+    const regionRequestKey = ++regionRequestKeyRef.current;
     catalogRequestKeyRef.current += 1;
     setCatalogPage(1);
     setCatalogTotalPages(1);
@@ -459,7 +461,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
     setRegion('GE');
     setRegionSource('fallback');
     apiClient.detectRegion().then((detected) => {
-      if (cancelled || !isMovieRegionCode(detected.countryCode)) return;
+      if (cancelled || regionRequestKey !== regionRequestKeyRef.current || !isMovieRegionCode(detected.countryCode)) return;
       setRegion(detected.countryCode);
       setRegionSource('automatic');
     }).catch(() => {
@@ -724,6 +726,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
 
   const handleRegionChange = async (value: string) => {
     if (value === 'AUTO') {
+      const regionRequestKey = ++regionRequestKeyRef.current;
       try { localStorage.removeItem(movieRegionStorageKey(accountId)); } catch { /* storage unavailable */ }
       setManualRegion(null);
       setRegionSource('fallback');
@@ -731,7 +734,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
       if (apiClient) {
         try {
           const detected = await apiClient.detectRegion();
-          if (isMovieRegionCode(detected.countryCode)) {
+          if (regionRequestKey === regionRequestKeyRef.current && isMovieRegionCode(detected.countryCode)) {
             setRegion(detected.countryCode);
             setRegionSource('automatic');
           }
@@ -742,6 +745,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
       return;
     }
     if (!isMovieRegionCode(value)) return;
+    regionRequestKeyRef.current += 1;
     setRegion(value);
     setManualRegion(value);
     setRegionSource('manual');

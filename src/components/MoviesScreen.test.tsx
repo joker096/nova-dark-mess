@@ -334,6 +334,49 @@ describe('MoviesScreen', () => {
     await waitFor(() => expect(api.popular).toHaveBeenCalledTimes(2));
   });
 
+  it('does not let a pending automatic region lookup override a newer manual selection', async () => {
+    let resolveDetection!: (value: { countryCode: string; source: 'ip' }) => void;
+    const detection = new Promise<{ countryCode: string; source: 'ip' }>((resolve) => {
+      resolveDetection = resolve;
+    });
+    const api = {
+      detectRegion: vi.fn(() => detection),
+      genres: vi.fn(async () => ({ genres: [{ id: 28, name: 'Боевик' }] })),
+      popular: vi.fn(async () => ({
+        page: 1,
+        results: [{
+          id: 603, title: 'Матрица', release_date: '1999-03-31',
+          vote_average: 8.2, genre_ids: [28],
+        }],
+        total_pages: 1,
+        total_results: 1,
+      })),
+      search: vi.fn(async () => ({ page: 1, results: [], total_pages: 1, total_results: 0 })),
+      discover: vi.fn(async () => ({ page: 1, results: [], total_pages: 1, total_results: 0 })),
+      details: vi.fn(async () => ({})),
+      providers: vi.fn(async () => null),
+      status: vi.fn(async () => ({
+        ok: true, provider: 'tmdb' as const, configured: true, reachable: true,
+      })),
+    };
+
+    render(<MoviesScreen api={api as unknown as MovieCatalogApi} />);
+    await waitFor(() => expect(api.detectRegion).toHaveBeenCalledTimes(1));
+
+    fireEvent.change(screen.getByTestId('movies-region-select'), { target: { value: 'US' } });
+    expect((screen.getByTestId('movies-region-select') as HTMLSelectElement).value).toBe('US');
+    expect(localStorage.getItem('nova_movie_region_v1:movie-test-user')).toBe('US');
+
+    await act(async () => {
+      resolveDetection({ countryCode: 'GE', source: 'ip' });
+      await detection;
+    });
+
+    await waitFor(() => expect((screen.getByTestId('movies-region-select') as HTMLSelectElement).value).toBe('US'));
+    expect(localStorage.getItem('nova_movie_region_v1:movie-test-user')).toBe('US');
+    expect(api.popular).toHaveBeenCalledWith({ page: 1, language: 'ru-RU', region: 'US' });
+  });
+
   it('persists a manual catalogue country separately for the active account', () => {
     render(<MoviesScreen api={null} />);
     fireEvent.change(screen.getByTestId('movies-region-select'), { target: { value: 'US' } });
