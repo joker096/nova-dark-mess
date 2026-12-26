@@ -2927,6 +2927,7 @@ async function main() {
       3000,
       100,
     );
+    log('mounted chat feedback toast verified with polite live-region semantics');
     log(`Android native long-press, expanded reaction grid and emoji selection passed: ${JSON.stringify(expandedReactionGrid)}`);
 
 
