@@ -199,9 +199,25 @@ const FAVORITES_KEY = 'nova.movies.favorites.v1';
 const HISTORY_KEY = 'nova.movies.history.v1';
 const PROGRESS_KEY = 'nova.movies.progress.v1';
 
-function loadStoredSet(key: string): Set<string> {
+function readScopedOrLegacy(key: string, legacyKey?: string): string | null {
   try {
-    const raw = localStorage.getItem(key);
+    const scoped = localStorage.getItem(key);
+    if (scoped !== null) return scoped;
+    if (!legacyKey) return null;
+    const legacy = localStorage.getItem(legacyKey);
+    if (legacy !== null) {
+      localStorage.setItem(key, legacy);
+      localStorage.removeItem(legacyKey);
+    }
+    return legacy;
+  } catch {
+    return null;
+  }
+}
+
+function loadStoredSet(key: string, legacyKey?: string): Set<string> {
+  try {
+    const raw = readScopedOrLegacy(key, legacyKey);
     const parsed = raw ? JSON.parse(raw) : [];
     return new Set(Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === 'string') : []);
   } catch {
@@ -209,14 +225,18 @@ function loadStoredSet(key: string): Set<string> {
   }
 }
 
-function loadProgress(): Record<string, number> {
+function loadProgress(key: string, legacyKey?: string): Record<string, number> {
   try {
-    const raw = localStorage.getItem(PROGRESS_KEY);
+    const raw = readScopedOrLegacy(key, legacyKey);
     const parsed = raw ? JSON.parse(raw) : {};
-    return parsed && typeof parsed === 'object' ? parsed : {};
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
   } catch {
     return {};
   }
+}
+
+function movieAccountStorageKey(accountId: string, key: string): string {
+  return `${key}:${encodeURIComponent(accountId)}`;
 }
 
 function saveStored(key: string, value: unknown) {
@@ -311,6 +331,9 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
   const ru = language === 'ru';
   const apiClient = api === undefined ? movieCatalogApi : api;
   const accountId = activeAccount?.id || 'default';
+  const favoritesStorageKey = movieAccountStorageKey(accountId, FAVORITES_KEY);
+  const historyStorageKey = movieAccountStorageKey(accountId, HISTORY_KEY);
+  const progressStorageKey = movieAccountStorageKey(accountId, PROGRESS_KEY);
   const [query, setQuery] = useState('');
   const [activeGenre, setActiveGenre] = useState('all');
   const initialManualRegion = readManualMovieRegion(accountId);
@@ -333,9 +356,9 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
   const catalogRequestKeyRef = useRef(0);
   const [isLiveCatalog, setIsLiveCatalog] = useState(false);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
-  const [favorites, setFavorites] = useState<Set<string>>(() => loadStoredSet(FAVORITES_KEY));
-  const [history, setHistory] = useState<string[]>(() => Array.from(loadStoredSet(HISTORY_KEY)));
-  const [progress, setProgress] = useState<Record<string, number>>(loadProgress);
+  const [favorites, setFavorites] = useState<Set<string>>(() => loadStoredSet(favoritesStorageKey, FAVORITES_KEY));
+  const [history, setHistory] = useState<string[]>(() => Array.from(loadStoredSet(historyStorageKey, HISTORY_KEY)));
+  const [progress, setProgress] = useState<Record<string, number>>(() => loadProgress(progressStorageKey, PROGRESS_KEY));
   const [selectedMovie, setSelectedMovie] = useState<Movie | null>(null);
   const [watchProvidersLoading, setWatchProvidersLoading] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -350,6 +373,14 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
     if (toastTimer.current !== null) window.clearTimeout(toastTimer.current);
     toastTimer.current = window.setTimeout(() => setToast(null), 2200);
   };
+
+  useEffect(() => {
+    setFavorites(loadStoredSet(favoritesStorageKey, FAVORITES_KEY));
+    setHistory(Array.from(loadStoredSet(historyStorageKey, HISTORY_KEY)));
+    setProgress(loadProgress(progressStorageKey, PROGRESS_KEY));
+    setFavoritesOnly(false);
+    setSelectedMovie(null);
+  }, [accountId]);
 
   useEffect(() => {
     if (!apiClient) {
@@ -515,7 +546,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
 
   const persistProgress = (next: Record<string, number>) => {
     setProgress(next);
-    saveStored(PROGRESS_KEY, next);
+    saveStored(progressStorageKey, next);
   };
 
   const openMovie = async (movie: Movie) => {
@@ -523,7 +554,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
     setSelectedMovie(movie);
     const nextHistory = [movie.id, ...history.filter((id) => id !== movie.id)].slice(0, 12);
     setHistory(nextHistory);
-    saveStored(HISTORY_KEY, nextHistory);
+    saveStored(historyStorageKey, nextHistory);
 
     if (!apiClient || !movie.tmdbId) return;
     try {
@@ -605,7 +636,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
       const next = new Set(prev);
       if (next.has(movie.id)) next.delete(movie.id);
       else next.add(movie.id);
-      saveStored(FAVORITES_KEY, Array.from(next));
+      saveStored(favoritesStorageKey, Array.from(next));
       return next;
     });
   };
