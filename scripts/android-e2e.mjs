@@ -3657,8 +3657,8 @@ async function main() {
         const buttons = Array.from(screen?.querySelectorAll('button') ?? []);
         return {
           start: Boolean(screen?.querySelector('[data-testid="chat-header-bot-start"]')),
-          voiceCall: buttons.some((button) => /Start voice call with/.test(button.getAttribute('aria-label') || '')),
-          videoCall: buttons.some((button) => /Start video call with/.test(button.getAttribute('aria-label') || '')),
+          voiceCall: Boolean(screen?.querySelector('[data-testid="chat-header-voice-call"]')),
+          videoCall: Boolean(screen?.querySelector('[data-testid="chat-header-video-call"]')),
         };
       })()`,
     );
