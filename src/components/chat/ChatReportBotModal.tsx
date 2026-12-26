@@ -63,11 +63,19 @@ export const ChatReportBotModal: React.FC<ChatReportBotModalProps> = ({
                 key={reason}
                 type="button"
                 onClick={() => {
-                  if (botId) recordBotReport(botId, reason);
-                  const reasonLabel = t(REASON_LABEL_KEYS[reason], { defaultValue: reason });
-                  showToast(
-                    `${t('chat.reportSavedLocally', { defaultValue: 'Saved only on this device: ' })}${reasonLabel}`,
-                  );
+                  const saved = botId ? recordBotReport(botId, reason) : false;
+                  if (saved) {
+                    const reasonLabel = t(REASON_LABEL_KEYS[reason], { defaultValue: reason });
+                    showToast(
+                      `${t('chat.reportSavedLocally', { defaultValue: 'Saved only on this device: ' })}${reasonLabel}`,
+                    );
+                  } else {
+                    showToast(
+                      t('chat.reportSaveFailed', {
+                        defaultValue: 'Could not save this report on this device. Nothing was sent.',
+                      }),
+                    );
+                  }
                   onClose();
                 }}
                 className="w-full py-2 rounded-lg bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
