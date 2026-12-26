@@ -1075,7 +1075,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
             data-testid="movies-genre-all"
             aria-pressed={activeGenre === 'all'}
             onClick={() => setActiveGenre('all')}
-            className={`min-h-11 shrink-0 rounded-[8px] px-3 text-[11px] font-semibold transition ${
+            className={`min-h-11 shrink-0 rounded-[8px] px-3 text-[11px] font-semibold transition-all duration-200 ease-[var(--ease-spring)] motion-safe:active:scale-[0.98] motion-reduce:transition-none ${
               activeGenre === 'all'
                 ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)]'
                 : 'border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-secondary)]'
@@ -1097,7 +1097,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                 setActiveGenre(genre);
                 triggerHaptic('selection');
               }}
-              className={`min-h-11 shrink-0 rounded-[8px] px-3 text-[11px] font-semibold transition ${
+              className={`min-h-11 shrink-0 rounded-[8px] px-3 text-[11px] font-semibold transition-all duration-200 ease-[var(--ease-spring)] motion-safe:active:scale-[0.98] motion-reduce:transition-none ${
                 activeGenre === genre
                   ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)]'
                   : 'border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-secondary)]'
@@ -1333,7 +1333,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                       type="button"
                       data-theme-preserve="dark"
                       onClick={() => openMovie(movie)}
-                      className="relative block w-full text-left"
+                      className="relative block w-full text-left motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.985] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--nova-accent-color)]"
                       style={{ background: `linear-gradient(155deg, ${movie.palette[0]}, ${movie.palette[1]} 68%, ${movie.palette[2]})` }}
                       aria-label={ru ? movie.titleRu : movie.title}
                     >
@@ -1469,7 +1469,8 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
 
       {selectedMovie && (
         <div
-          className="fixed inset-0 z-[90] flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+          data-testid="movie-detail-backdrop"
+          className="movie-detail-backdrop fixed inset-0 z-[90] flex items-end justify-center bg-black/70 p-0 sm:items-center sm:p-4"
           onClick={closeMovieDetails}
           role="presentation"
         >
@@ -1481,7 +1482,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
             tabIndex={-1}
             data-testid="movie-detail"
             onClick={(event) => event.stopPropagation()}
-            className="flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[14px] border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] shadow-[var(--shadow-2)] sm:rounded-[14px]"
+            className="movie-detail-sheet flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[14px] border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] shadow-[var(--shadow-2)] sm:rounded-[14px]"
           >
             <div className="flex items-start gap-3 border-b border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] p-4">
               <div
@@ -1622,6 +1623,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                 <button
                   type="button"
                   data-testid="movie-detail-continue"
+                  aria-pressed={Boolean(progress[selectedMovie.id])}
                   onClick={() => toggleProgress(selectedMovie)}
                   className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[8px] border text-[11px] font-semibold ${
                     progress[selectedMovie.id]
@@ -1629,7 +1631,11 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                       : 'border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)]'
                   }`}
                 >
-                  {progress[selectedMovie.id] ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+                  {progress[selectedMovie.id] ? (
+                    <Check data-testid="movie-detail-watch-icon" data-state="saved" className="movie-action-icon-enter h-4 w-4" />
+                  ) : (
+                    <Plus data-testid="movie-detail-watch-icon" data-state="idle" className="h-4 w-4" />
+                  )}
                   {progress[selectedMovie.id]
                     ? (copy.continueLater)
                     : (copy.watchLater)}
