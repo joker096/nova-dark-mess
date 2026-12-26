@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { X } from 'lucide-react';
 
 export interface ToastUndo {
@@ -33,6 +34,7 @@ const MAX_VISIBLE = 3;
 
 export function NovaToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastEntry[]>([]);
+  const prefersReducedMotion = useReducedMotion() === true;
   const nextId = useRef(1);
   const timers = useRef(new Map<number, ReturnType<typeof setTimeout>>());
 
@@ -72,15 +74,18 @@ export function NovaToastProvider({ children }: { children: ReactNode }) {
       {children}
       {typeof document !== 'undefined' &&
         createPortal(
-          <div
+          <motion.div
+            layout={!prefersReducedMotion}
             className="fixed inset-x-0 bottom-4 z-[90] flex flex-col items-center gap-2 px-3 pointer-events-none"
             aria-live="polite"
             aria-atomic="false"
           >
-            {toasts.map((toast) => (
-              <ToastCard key={toast.id} toast={toast} onDismiss={dismiss} onUndo={dismiss} />
-            ))}
-          </div>,
+            <AnimatePresence initial={false}>
+              {toasts.map((toast) => (
+                <ToastCard key={toast.id} toast={toast} onDismiss={dismiss} onUndo={dismiss} />
+              ))}
+            </AnimatePresence>
+          </motion.div>,
           document.body,
         )}
     </ToastContext.Provider>
@@ -102,11 +107,23 @@ function ToastCard({
       : toast.tone === 'success'
         ? 'border-[var(--success)]/30'
         : 'border-[var(--border)]';
+  const prefersReducedMotion = useReducedMotion() === true;
+  const cardTransition = prefersReducedMotion
+    ? { duration: 0 }
+    : { type: 'spring' as const, stiffness: 560, damping: 38, mass: 0.42 };
 
   return (
-    <div
+    <motion.div
       role="status"
-      className={`pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-xl border ${tone} bg-[var(--bg-surface)]/[0.96] px-3.5 py-2.5 text-[13px] text-[var(--text-primary)] shadow-[var(--shadow-2)] backdrop-blur-xl animate-in fade-in slide-in-from-bottom-2 duration-150`}
+      data-testid="nova-toast"
+      data-motion={prefersReducedMotion ? 'reduced' : 'spring'}
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 16, scale: 0.96 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={prefersReducedMotion ? undefined : { opacity: 0, y: 8, scale: 0.985 }}
+      layout={!prefersReducedMotion}
+      transition={cardTransition}
+      style={{ transformOrigin: 'bottom center' }}
+      className={`pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-xl border ${tone} bg-[var(--bg-surface)]/[0.96] px-3.5 py-2.5 text-[13px] text-[var(--text-primary)] shadow-[var(--shadow-2)] backdrop-blur-xl`}
     >
       <span className="flex-1 min-w-0 break-words">{toast.message}</span>
       {toast.undo && (
@@ -129,7 +146,7 @@ function ToastCard({
       >
         <X className="w-3.5 h-3.5" />
       </button>
-    </div>
+    </motion.div>
   );
 }
 

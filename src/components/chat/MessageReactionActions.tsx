@@ -90,8 +90,14 @@ export function MessageReactionActions({
         style={{ ...position, touchAction: 'pan-y', transformOrigin: 'center center' }}
         data-testid="message-reaction-actions"
       >
-        <div className="flex w-full items-center justify-between gap-1" role="group" aria-label={translate('chat.messageActions.react')}>
-          {quickEmojis.map((emoji) => {
+        <div
+          className="flex w-full items-center justify-between gap-1"
+          role="group"
+          aria-label={translate('chat.messageActions.react')}
+          data-testid="message-reaction-quick-row"
+          data-motion={prefersReducedMotion ? 'reduced' : 'spring'}
+        >
+          {quickEmojis.map((emoji, index) => {
             const selected = message.reactions?.some(
               (reaction) => reaction.emoji === emoji && reaction.fromMe,
             );
@@ -113,7 +119,26 @@ export function MessageReactionActions({
                 title={`${translate('chat.messageActions.react')}: ${emoji}`}
                 aria-label={`${translate('chat.messageActions.react')}: ${emoji}`}
               >
-                <span className="select-none">{emoji}</span>
+                <motion.span
+                  data-reaction-entry=""
+                  aria-hidden="true"
+                  initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.72, y: 3 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  transition={
+                    prefersReducedMotion
+                      ? { duration: 0 }
+                      : {
+                          type: 'spring',
+                          stiffness: 560,
+                          damping: 28,
+                          mass: 0.36,
+                          delay: Math.min(index, 4) * 0.022,
+                        }
+                  }
+                  className="inline-flex select-none"
+                >
+                  {emoji}
+                </motion.span>
                 {renderSelectedMarker(Boolean(selected))}
               </button>
             );
