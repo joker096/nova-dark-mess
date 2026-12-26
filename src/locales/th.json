@@ -1129,7 +1129,8 @@
     "botReportReasonAbuse": "การละเมิด",
     "botReportReasonMalware": "มัลแวร์",
     "botReportReasonCopyright": "ลิขสิทธิ์",
-    "botReportReasonOther": "อื่น ๆ"
+    "botReportReasonOther": "อื่น ๆ",
+    "reportSaveFailed": "ไม่สามารถบันทึกรายงานในอุปกรณ์นี้ได้ และไม่มีการส่งข้อมูลใด ๆ"
   },
   "analytics": {
     "title": "แดชบอร์ดวิเคราะห์ข้อมูล",
