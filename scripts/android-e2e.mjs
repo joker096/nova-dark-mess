@@ -2787,7 +2787,7 @@ async function main() {
           const rect = element.getBoundingClientRect();
           return rect.width > 0 && rect.height > 0;
         });
-        const grid = panel?.querySelector('[data-testid="reaction-picker-expanded-grid]');
+        const grid = panel?.querySelector('[data-testid="reaction-picker-expanded-grid"]');
         const rect = panel?.getBoundingClientRect();
         const gridRect = grid?.getBoundingClientRect();
         const buttons = Array.from(grid?.querySelectorAll('button') ?? []);
@@ -2799,7 +2799,7 @@ async function main() {
             const buttonRect = button.getBoundingClientRect();
             return buttonRect.width < 44 || buttonRect.height < 44;
           }).length,
-          expanded: panel?.querySelector('[data-testid="reaction-picker-expand]')?.getAttribute('aria-expanded'),
+          expanded: panel?.querySelector('[data-testid="reaction-picker-expand"]')?.getAttribute('aria-expanded'),
           viewport: { width: window.innerWidth, height: window.innerHeight },
           selectTarget: buttons.find((button) => button.textContent?.includes('🎉'))?.getBoundingClientRect() ?? null,
         };
