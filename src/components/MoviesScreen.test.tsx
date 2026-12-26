@@ -114,6 +114,7 @@ describe('MoviesScreen', () => {
     expect(screen.getByRole('button', { name: 'Favoriten' })).toBeTruthy();
     expect(screen.getByPlaceholderText('Titel, Genre oder Jahr')).toBeTruthy();
     expect(screen.getByTestId('movies-region-privacy-note').textContent).toContain('GPS');
+    expect(screen.getByTestId('movies-tmdb-credits').textContent).toContain('Dieses Produkt verwendet die TMDB-API');
     expect(screen.getByTestId('movies-region-select').getAttribute('aria-label')).toBe('Land für Wiedergabeoptionen');
   });
 
@@ -908,7 +909,7 @@ describe('MoviesScreen', () => {
     expect(await screen.findByText('Лана Вачовски')).toBeTruthy();
     expect(screen.getByText('Киану Ривз')).toBeTruthy();
     expect(screen.getByTestId('movie-lampa-link').getAttribute('href')).toBe('https://lampa.mx/');
-    expect(screen.getByTestId('movies-tmdb-credits').textContent).toContain('not endorsed or certified by TMDB');
+    expect(screen.getByTestId('movies-tmdb-credits').textContent).toContain('не одобрено и не сертифицировано TMDB');
     expect(screen.getByRole('img', { name: 'The Movie Database' }).getAttribute('src')).toContain('themoviedb.org/assets/v4/logos/');
     expect(screen.getByTestId('movie-trailer-link').getAttribute('href')).toBe('https://www.youtube.com/watch?v=abc123');
     expect(api.details).toHaveBeenCalledWith(603, 'ru-RU');
