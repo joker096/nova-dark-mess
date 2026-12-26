@@ -1049,7 +1049,8 @@
     "botReportReasonAbuse": "Abuso",
     "botReportReasonMalware": "Malware",
     "botReportReasonCopyright": "Direitos autorais",
-    "botReportReasonOther": "Outro"
+    "botReportReasonOther": "Outro",
+    "reportSaveFailed": "Não foi possível salvar esta denúncia neste dispositivo. Nada foi enviado."
   },
   "analytics": {
     "title": "Painel analítico",
