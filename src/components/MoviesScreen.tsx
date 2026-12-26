@@ -942,12 +942,26 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                 </div>
               </section>
             )}
-            <p className="mt-6 border-t border-[var(--nova-border-subtle)] pt-3 text-[9px] leading-relaxed text-[var(--nova-text-muted)]">
-              {ru
-                ? 'Данные о фильмах и рейтинги предоставлены TMDB. Mess&Anger не связан с TMDB.'
-                : 'This product uses the TMDB API but is not endorsed or certified by TMDB.'}
-              {' '}<a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">TMDB</a>
-            </p>
+            <section
+              aria-label={ru ? 'Источники данных и авторские права' : 'Data credits and attribution'}
+              data-testid="movies-tmdb-credits"
+              className="mt-6 border-t border-[var(--nova-border-subtle)] pt-3"
+            >
+              <h2 className="mb-1 text-[9px] font-bold uppercase tracking-[0.16em] text-[var(--nova-text-secondary)]">
+                {ru ? 'Источники и права' : 'About / Credits'}
+              </h2>
+              <p className="text-[9px] leading-relaxed text-[var(--nova-text-muted)]">
+                This product uses the TMDB API but is not endorsed or certified by TMDB.
+              </p>
+              <div className="mt-1 flex flex-wrap gap-x-3 text-[9px] text-[var(--nova-text-muted)]">
+                <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+                  The Movie Database
+                </a>
+                <a href="https://www.themoviedb.org/about/logos-attribution" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+                  {ru ? 'Официальные логотипы и атрибуция' : 'Official logos and attribution'}
+                </a>
+              </div>
+            </section>
           </>
         )}
       </div>
