@@ -156,6 +156,7 @@ describe('ChannelListPanel', () => {
     );
 
     const searchInput = screen.getByPlaceholderText('Search channels...');
+    expect(searchInput).toHaveClass('nova-channel-list-search-input');
     fireEvent.change(searchInput, { target: { value: 'Tech' } });
 
     expect(screen.getByText('Tech News')).toBeInTheDocument();
