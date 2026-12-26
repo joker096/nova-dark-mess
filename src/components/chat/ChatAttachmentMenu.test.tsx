@@ -52,6 +52,31 @@ describe('ChatAttachmentMenu', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it('uses the shared Obsidian-Crimson accent for all attachment action icons', () => {
+    render(
+      <ChatAttachmentMenu
+        isOpen
+        menuRef={createRef<HTMLDivElement>()}
+        onAttach={vi.fn()}
+        onClose={vi.fn()}
+        t={translate}
+      />,
+    );
+
+    const menu = screen.getByTestId('chat-attachment-menu');
+    const iconTiles = Array.from(menu.querySelectorAll('button > div'));
+    expect(iconTiles).toHaveLength(6);
+    expect(iconTiles.every((tile) =>
+      tile.className.includes('bg-[var(--nova-accent-color)]/12') &&
+      tile.className.includes('border-[var(--nova-accent-color)]/20')
+    )).toBe(true);
+
+    const actionIcons = iconTiles.map((tile) => tile.querySelector('svg'));
+    expect(actionIcons.every((icon) =>
+      icon?.getAttribute('class')?.includes('text-[var(--nova-accent-color)]')
+    )).toBe(true);
+  });
+
   it('exposes a stable labelled attachment group while open', () => {
     render(
       <ChatAttachmentMenu
