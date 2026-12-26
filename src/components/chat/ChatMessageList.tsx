@@ -39,7 +39,7 @@ import { MessageStatus } from './MessageStatus';
 import { MessageTextHighlight } from './MessageTextHighlight';
 import { PollBubble } from './PollBubble';
 import { StickerMedia } from './StickerMedia';
-import { EMOJI_OPTIONS } from './constants';
+import { REACTION_EMOJI_OPTIONS } from './constants';
 import type { ChatRenderItem } from './types';
 
 interface ChatMessageListProps {
@@ -314,7 +314,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
                 {isPickerOpen && (
                   <MessageReactionActions
                   message={msg}
-                  emojis={EMOJI_OPTIONS}
+                  emojis={REACTION_EMOJI_OPTIONS}
                   position={pickerPosition ?? {}}
                   copied={copiedMsgId === msg.id}
                   translating={translatingMsgId === msg.id}
