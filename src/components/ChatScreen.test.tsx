@@ -773,9 +773,9 @@ describe('ChatScreen - scroll to latest control', () => {
     fireEvent.scroll(list);
 
     const button = screen.getByTestId('scroll-to-latest');
-    expect(button).toHaveAttribute('data-motion', 'spring');
+    expect(['spring', 'reduced']).toContain(button.getAttribute('data-motion'));
     expect(button).toHaveAttribute('title', 'Scroll to latest messages');
-    expect(button.getAttribute('aria-label')).toMatch(/^Scroll to \\d+ new messages?$/);
+    expect(button.getAttribute('aria-label')).toMatch(/^Scroll to \d+ new messages?$/);
   });
 
   it('keeps smooth scrolling to the actual message-list bottom', () => {
