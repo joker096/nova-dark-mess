@@ -222,7 +222,7 @@ describe('MoviesScreen', () => {
     };
 
     render(<MoviesScreen api={api as unknown as MovieCatalogApi} />);
-    expect(await screen.findByTestId('movie-card-tmdb-603')).toBeTruthy();
+    expect(await screen.findByTestId('movie-hero-tmdb-603')).toBeTruthy();
     fireEvent.click(screen.getByTestId('movie-open-tmdb-603'));
 
     expect(await screen.findByTestId('movie-watch-providers')).toHaveTextContent('Netflix');
