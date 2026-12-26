@@ -1430,7 +1430,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                 {copy.aboutCredits}
               </h2>
               <p className="text-[10px] font-medium leading-relaxed text-[var(--nova-text-secondary)]">
-                This product uses the TMDB API but is not endorsed or certified by TMDB.
+                {copy.tmdbDisclaimer}
               </p>
               <a
                 href="https://www.themoviedb.org/"
