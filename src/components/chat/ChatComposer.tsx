@@ -279,14 +279,17 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
               setIsFileModalOpen(false);
             }}
             className={`w-11 h-11 rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
-              isFileModalOpen || stagedAttachment
+              isAttachmentMenuOpen || isFileModalOpen || stagedAttachment
                 ? 'bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] border-[var(--nova-accent-color,#881337)] shadow-[var(--nova-accent-color,#881337)]/30'
                 : 'bg-[var(--nova-surface-raised)]/95 hover:bg-[var(--nova-surface-high)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
             }`}
             title={t('common.attach')}
             aria-label={t('common.attach')}
+            aria-expanded={isAttachmentMenuOpen}
+            aria-controls="chat-attachment-menu"
+            data-testid="chat-attachment-toggle"
           >
-            <Plus className="w-5 h-5 stroke-[2.5]" />
+            <Plus className={`w-5 h-5 stroke-[2.5] transition-transform duration-200 motion-reduce:transition-none ${isAttachmentMenuOpen ? 'rotate-45' : ''}`} />
           </button>
 
           {/* Formatting buttons stay on desktop; on phones they pushed the
