@@ -399,8 +399,8 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
   useEffect(() => {
     if (!apiClient) return undefined;
     let cancelled = false;
+    setCatalogLoading(true);
     const timer = window.setTimeout(async () => {
-      setCatalogLoading(true);
       setCatalogError(null);
       try {
         let availableGenres = genresCacheRef.current;
