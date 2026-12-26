@@ -609,7 +609,7 @@ const COMMAND_COPY_KEYS = [
 
 const COMMAND_COPY_TEXT: Record<SupportedLang, string[]> = {
   en: [
-    '❓ <b>FAQ & Help</b>\n\nSelect a category to browse common questions:',
+    '❓ <b>FAQ & Help</b>\n\n${t('faq_intro', lang)}',
     'Movies',
     '🎭 <b>Browse by Genre</b>\n\nSelect a genre:',
     '🔍 <b>Search Movies</b>',
