@@ -1296,7 +1296,7 @@
     "botWelcomeText": "Цей бот готовий допомогти. Натисніть «Почати», щоб розпочати.",
     "startBot": "Почати",
     "reportBot": "Пожаловатися на бота",
-    "reportBotDesc": "Пожаловатися на цього бота за спам, злочинність або порушення правил. Ваша скарга буде розглянута.",
+    "reportBotDesc": "Скарги зберігаються лише на цьому пристрої. Nova не надсилає їх команді модерації, і ніхто їх не розглядатиме.",
     "reportSubmitted": "Скарга надіслана: ",
     "blockBot": "Заблокувати бота",
     "unblockBot": "Розблокувати бота",
@@ -1356,7 +1356,14 @@
     "typing": "is typing...",
     "you": "You",
     "groupChat": "Груповий чат",
-    "directChat": "Особистий чат"
+    "directChat": "Особистий чат",
+    "reportSavedLocally": "Збережено лише на цьому пристрої: ",
+    "botReportReasonSpam": "Спам",
+    "botReportReasonAbuse": "Зловживання",
+    "botReportReasonMalware": "Шкідливе ПЗ",
+    "botReportReasonCopyright": "Авторське право",
+    "botReportReasonOther": "Інше",
+    "reportSaveFailed": "Не вдалося зберегти скаргу на цьому пристрої. Нічого не надіслано."
   },
   "chats": {
     "joinRequestNotice": "{{who}} просить долучитися",

@@ -12,7 +12,7 @@ describe('local bot reports', () => {
   });
 
   it('records a report with no message content', () => {
-    recordBotReport('echo', 'spam', 1000);
+    expect(recordBotReport('echo', 'spam', 1000)).toBe(true);
 
     expect(listBotReports()).toEqual([
       { botId: 'echo', reason: 'spam', createdAt: 1000 },
@@ -53,7 +53,7 @@ describe('local bot reports', () => {
       throw new Error('quota');
     };
     try {
-      expect(() => recordBotReport('echo', 'abuse')).not.toThrow();
+      expect(recordBotReport('echo', 'abuse')).toBe(false);
     } finally {
       Storage.prototype.setItem = original;
     }

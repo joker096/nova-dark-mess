@@ -4,6 +4,14 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useFocusTrap } from '../../lib/ui/useFocusTrap';
 import { BOT_REPORT_REASONS, recordBotReport, type BotReportReason } from '../../lib/bots/reports';
 
+const REASON_LABEL_KEYS: Record<BotReportReason, string> = {
+  spam: 'chat.botReportReasonSpam',
+  abuse: 'chat.botReportReasonAbuse',
+  malware: 'chat.botReportReasonMalware',
+  copyright: 'chat.botReportReasonCopyright',
+  other: 'chat.botReportReasonOther',
+};
+
 interface ChatReportBotModalProps {
   isOpen: boolean;
   botId?: string;
@@ -47,7 +55,7 @@ export const ChatReportBotModal: React.FC<ChatReportBotModalProps> = ({
         </div>
         <div className="p-4 space-y-4">
           <p className="text-[13px] text-[var(--nova-text-secondary)]">
-            {t('chat.reportBotDesc', { defaultValue: 'Report this bot for spam, abuse, or violating terms. Your report will be reviewed.' })}
+            {t('chat.reportBotDesc', { defaultValue: 'Reports are stored only on this device. Nova does not send them to a moderation team, and no one will review them.' })}
           </p>
           <div className="space-y-2">
             {BOT_REPORT_REASONS.map((reason: BotReportReason) => (
@@ -55,13 +63,24 @@ export const ChatReportBotModal: React.FC<ChatReportBotModalProps> = ({
                 key={reason}
                 type="button"
                 onClick={() => {
-                  if (botId) recordBotReport(botId, reason);
-                  showToast(`${t('chat.reportSubmitted', { defaultValue: 'Report submitted: ' })}${reason}`);
+                  const saved = botId ? recordBotReport(botId, reason) : false;
+                  if (saved) {
+                    const reasonLabel = t(REASON_LABEL_KEYS[reason], { defaultValue: reason });
+                    showToast(
+                      `${t('chat.reportSavedLocally', { defaultValue: 'Saved only on this device: ' })}${reasonLabel}`,
+                    );
+                  } else {
+                    showToast(
+                      t('chat.reportSaveFailed', {
+                        defaultValue: 'Could not save this report on this device. Nothing was sent.',
+                      }),
+                    );
+                  }
                   onClose();
                 }}
                 className="w-full py-2 rounded-lg bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
               >
-                {reason.charAt(0).toUpperCase() + reason.slice(1)}
+                {t(REASON_LABEL_KEYS[reason], { defaultValue: reason })}
               </button>
             ))}
           </div>
