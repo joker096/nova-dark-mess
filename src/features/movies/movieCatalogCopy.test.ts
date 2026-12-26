@@ -22,6 +22,18 @@ describe('movie catalog copy', () => {
     expect(movieCatalogCopyFor('xx-XX').cinema).toBe(movieCatalogCopyFor('en').cinema);
   });
 
+  it('localizes the TMDB attribution notice in every supported language', () => {
+    const englishNotice = movieCatalogCopyFor('en').tmdbDisclaimer;
+    for (const language of supportedLanguages.filter((code) => code !== 'en')) {
+      const notice = movieCatalogCopyFor(language).tmdbDisclaimer;
+      expect(notice).toBeTruthy();
+      expect(notice).not.toBe(englishNotice);
+      expect(notice).not.toContain('This product uses the TMDB API');
+    }
+    expect(movieCatalogCopyFor('ru').tmdbDisclaimer).toContain('TMDB');
+    expect(movieCatalogCopyFor('de').tmdbDisclaimer).toContain('TMDB');
+  });
+
   it('formats localized item counts and page progress', () => {
     expect(movieCatalogCopyFor('ru').filmCount(2)).toBe('2 фильма');
     expect(movieCatalogCopyFor('en').pageStatus(2, 5)).toBe('Page 2 of 5');
