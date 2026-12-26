@@ -2135,12 +2135,18 @@ const movieCatalogBot: BotModule = {
             await ctx.answerCallbackQuery(queryId, { text: t('no_movies_for_genre', lang, { genre: escapeBotText(genre) }), showAlert: true });
             return;
           }
-          const keyboard: any[][] = movies.map(m => [
-            { text: `🎬 ${m.title} (${m.year})`, callback_data: `movie:${m.id}` }
+          const keyboard: any[][] = movies.map((movie) => [
+            {
+              text: `🎬 ${getLocalizedMovie(movie, lang as SupportedLang).title} (${movie.year})`,
+              callback_data: `movie:${movie.id}`,
+            },
           ]);
           keyboard.push([{ text: t('main_menu', lang), callback_data: 'main_menu' }]);
           await ctx.editMessage(chat.id, messageId,
-            t('genre_movies_heading', lang, { genre: escapeBotText(genre.charAt(0).toUpperCase() + genre.slice(1)), count: movies.length }),
+            t('genre_movies_heading', lang, {
+              genre: escapeBotText(getLocalizedGenreLabel(genre, lang as SupportedLang)),
+              count: movies.length,
+            }),
             { keyboard }
           );
           await ctx.answerCallbackQuery(queryId);
