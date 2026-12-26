@@ -35,16 +35,18 @@ describe('ComposerActionTransition', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Toggle action' }));
 
+    // The new action must be available immediately; the outgoing voice control
+    // can finish its exit animation without blocking keyboard or pointer input.
+    expect(screen.getByTestId('send-action')).toBeInTheDocument();
     await waitFor(() => {
-      expect(screen.getByTestId('send-action')).toBeInTheDocument();
       expect(screen.queryByTestId('voice-action')).toBeNull();
     });
     expect(screen.getByTestId('composer-action-transition')).toHaveAttribute('data-mode', 'send');
 
     fireEvent.click(screen.getByRole('button', { name: 'Toggle action' }));
 
+    expect(screen.getByTestId('voice-action')).toBeInTheDocument();
     await waitFor(() => {
-      expect(screen.getByTestId('voice-action')).toBeInTheDocument();
       expect(screen.queryByTestId('send-action')).toBeNull();
     });
     expect(screen.getByTestId('composer-action-transition')).toHaveAttribute('data-mode', 'voice');
