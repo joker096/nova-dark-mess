@@ -678,9 +678,41 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
             </button>
           ))}
         </div>
-      </header>
+        <label className="mt-2 flex min-h-10 items-center gap-2 rounded-[9px] border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] px-3 text-[10px] text-[var(--nova-text-secondary)]">
+          <span className="shrink-0">{ru ? 'Страна просмотра' : 'Viewing region'}</span>
+          <select
+            data-testid="movies-region-select"
+            aria-label={ru ? 'Страна для вариантов просмотра' : 'Country for viewing options'}
+            value={manualRegion || 'AUTO'}
+            onChange={(event) => void handleRegionChange(event.target.value)}
+            className="min-w-0 flex-1 bg-transparent text-right text-[10px] font-semibold outline-none"
+          >
+            <option value="AUTO">
+              {ru ? `Автоопределение · ${movieRegionFlag(region)} ${region}` : `Automatic · ${movieRegionFlag(region)} ${region}`}
+            </option>
+            {MOVIE_REGION_CODES.map((code) => (
+              <option key={code} value={code}>{movieRegionFlag(code)} {movieRegionName(code, language)}</option>
+            ))}
+          </select>
+        </label>
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-24 pt-4 sm:px-6 sm:pt-5">
+        {catalogLoading && (
+          <div data-testid="movies-catalog-loading" role="status" className="mb-3 rounded-[9px] border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] px-3 py-2 text-[10px] text-[var(--nova-text-muted)]">
+            {ru ? 'Загружаем актуальный каталог…' : 'Loading the live catalogue…'}
+          </div>
+        )}
+        {catalogError && (
+          <div data-testid="movies-catalog-fallback" role="status" className="mb-3 rounded-[9px] border border-[var(--nova-accent-color)]/25 bg-[var(--nova-accent-color)]/5 px-3 py-2 text-[10px] text-[var(--nova-text-secondary)]">
+            {catalogError}
+          </div>
+        )}
+        {isLiveCatalog && (
+          <div data-testid="movies-catalog-source" className="mb-3 flex items-center justify-between text-[9px] text-[var(--nova-text-muted)]">
+            <span>TMDB · {movieRegionFlag(region)} {region}</span>
+            <span>{regionSource === 'manual' ? (ru ? 'Страна выбрана вручную' : 'Region selected manually') : (ru ? 'Регион определён автоматически' : 'Region detected automatically')}</span>
+          </div>
+        )}
         {continueMovies.length > 0 && (
           <section className="mb-5" aria-label={ru ? 'Продолжить просмотр' : 'Continue watching'} data-testid="movies-continue-section">
             <div className="mb-2.5 flex items-center justify-between">
@@ -702,6 +734,8 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                     className="relative flex h-[72px] w-[52px] shrink-0 items-end justify-center overflow-hidden rounded-[8px] p-1.5"
                     style={{ background: `linear-gradient(155deg, ${movie.palette[0]}, ${movie.palette[1]} 68%, ${movie.palette[2]})` }}
                   >
+                    {movie.posterUrl && <img src={movie.posterUrl} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />}
+                    <span className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/10" />
                     <span className="absolute right-1 top-1 text-sm text-white/55">{movie.glyph}</span>
                     <span className="relative line-clamp-2 text-center text-[8px] font-bold leading-tight text-white drop-shadow">{ru ? movie.titleRu : movie.title}</span>
                   </span>
@@ -740,6 +774,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                   className="relative flex aspect-[2/3] w-[104px] shrink-0 items-end justify-center overflow-hidden rounded-[10px] p-2 sm:w-[148px]"
                   style={{ background: `linear-gradient(155deg, ${heroMovie.palette[0]}, ${heroMovie.palette[1]} 62%, ${heroMovie.palette[2]})` }}
                 >
+                  {heroMovie.posterUrl && <img src={heroMovie.posterUrl} alt="" loading="eager" className="absolute inset-0 h-full w-full object-cover" />}
                   <div className="absolute inset-0 opacity-70" style={{ backgroundImage: 'radial-gradient(circle at 50% 24%, rgba(255,255,255,.22), transparent 36%), linear-gradient(180deg, transparent 36%, rgba(0,0,0,.76) 100%)' }} />
                   <span className="absolute left-2 top-2 rounded-[4px] border border-white/20 bg-black/25 px-1.5 py-0.5 text-[7px] font-bold uppercase tracking-[0.16em] text-white/80">NOVA</span>
                   <span className="absolute right-2 top-2 text-3xl text-white/55">{heroMovie.glyph}</span>
@@ -835,6 +870,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                       aria-label={ru ? movie.titleRu : movie.title}
                     >
                       <div className="relative flex aspect-[2/3] flex-col justify-between overflow-hidden p-2.5 sm:p-3">
+                        {movie.posterUrl && <img src={movie.posterUrl} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />}
                         <div className="absolute inset-0 opacity-75" style={{ backgroundImage: 'radial-gradient(circle at 50% 22%, rgba(255,255,255,.19), transparent 34%), linear-gradient(180deg, transparent 35%, rgba(0,0,0,.78) 100%)' }} />
                         <div className="relative flex items-start justify-between">
                           <span className="rounded-[4px] border border-white/20 bg-black/25 px-1.5 py-0.5 text-[7px] font-bold uppercase tracking-[0.15em] text-white/80">NOVA</span>
@@ -881,7 +917,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                 </div>
                 <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
                   {history.slice(0, 8).map((id) => {
-                    const movie = MOVIES.find((item) => item.id === id);
+                    const movie = catalogMovies.find((item) => item.id === id) || MOVIES.find((item) => item.id === id);
                     if (!movie) return null;
                     return (
                       <button
@@ -899,6 +935,12 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                 </div>
               </section>
             )}
+            <p className="mt-6 border-t border-[var(--nova-border-subtle)] pt-3 text-[9px] leading-relaxed text-[var(--nova-text-muted)]">
+              {ru
+                ? 'Данные о фильмах и рейтинги предоставлены TMDB. Mess&Anger не связан с TMDB.'
+                : 'This product uses the TMDB API but is not endorsed or certified by TMDB.'}
+              {' '}<a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">TMDB</a>
+            </p>
           </>
         )}
       </div>
@@ -923,6 +965,8 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                 className="relative flex aspect-[2/3] w-[104px] shrink-0 items-end justify-center overflow-hidden rounded-[10px] p-2"
                 style={{ background: `linear-gradient(155deg, ${selectedMovie.palette[0]}, ${selectedMovie.palette[1]} 64%, ${selectedMovie.palette[2]})` }}
               >
+                {selectedMovie.posterUrl && <img src={selectedMovie.posterUrl} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />}
+                <span className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/10" />
                 <span className="absolute left-1.5 top-1.5 text-[7px] font-bold uppercase tracking-[0.16em] text-white/75">NOVA</span>
                 <span className="absolute right-2 top-2 text-2xl text-white/55">{selectedMovie.glyph}</span>
                 <span className="relative line-clamp-3 text-center text-[12px] font-extrabold leading-tight text-white drop-shadow">{ru ? selectedMovie.titleRu : selectedMovie.title}</span>
@@ -964,6 +1008,51 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
               <p className="text-[13px] leading-relaxed text-[var(--nova-text-secondary)]">
                 {ru ? selectedMovie.descriptionRu : selectedMovie.description}
               </p>
+              {selectedMovie.director && (
+                <p className="mt-3 text-[11px] text-[var(--nova-text-secondary)]">
+                  <span className="font-semibold">{ru ? 'Режиссёр: ' : 'Director: '}</span>{selectedMovie.director}
+                </p>
+              )}
+              {selectedMovie.actors && selectedMovie.actors.length > 0 && (
+                <p className="mt-2 text-[11px] leading-relaxed text-[var(--nova-text-secondary)]">
+                  <span className="font-semibold">{ru ? 'В ролях: ' : 'Cast: '}</span>{selectedMovie.actors.join(', ')}
+                </p>
+              )}
+              {selectedMovie.watchProviders && (
+                <section className="mt-4 rounded-[10px] border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] p-3" data-testid="movie-watch-providers">
+                  <h3 className="mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--nova-text-muted)]">
+                    {ru ? `Где смотреть · ${region}` : `Where to watch · ${region}`}
+                  </h3>
+                  {(() => {
+                    const providerGroups = [
+                      ...(selectedMovie.watchProviders?.flatrate || []),
+                      ...(selectedMovie.watchProviders?.free || []),
+                      ...(selectedMovie.watchProviders?.ads || []),
+                      ...(selectedMovie.watchProviders?.rent || []),
+                      ...(selectedMovie.watchProviders?.buy || []),
+                    ];
+                    const uniqueProviders = Array.from(new Map(providerGroups.map((provider) => [provider.provider_id, provider])).values());
+                    return uniqueProviders.length > 0
+                      ? <p className="text-[11px] leading-relaxed text-[var(--nova-text-secondary)]">{uniqueProviders.map((provider) => provider.provider_name).join(' · ')}</p>
+                      : <p className="text-[10px] text-[var(--nova-text-muted)]">{ru ? 'В TMDB нет списка провайдеров для этой страны.' : 'TMDB has no provider listing for this country.'}</p>;
+                  })()}
+                  {selectedMovie.watchProvidersUrl && (
+                    <a href={selectedMovie.watchProvidersUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-9 items-center text-[10px] font-semibold text-[var(--nova-accent-color)]">
+                      {ru ? 'Проверить варианты на TMDB' : 'Check options on TMDB'} ↗
+                    </a>
+                  )}
+                </section>
+              )}
+              <div className="mt-3 flex flex-wrap gap-2">
+                <a href="https://lampa.mx/" target="_blank" rel="noopener noreferrer" data-testid="movie-lampa-link" className="inline-flex min-h-10 items-center justify-center rounded-[8px] border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] px-3 text-[10px] font-semibold text-[var(--nova-text-secondary)]">
+                  {ru ? 'Открыть каталог Lampa' : 'Open Lampa catalogue'} ↗
+                </a>
+                {selectedMovie.trailerUrl && (
+                  <a href={selectedMovie.trailerUrl} target="_blank" rel="noopener noreferrer" data-testid="movie-trailer-link" className="inline-flex min-h-10 items-center justify-center rounded-[8px] border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] px-3 text-[10px] font-semibold text-[var(--nova-text-secondary)]">
+                    {ru ? 'Трейлер' : 'Trailer'} ↗
+                  </a>
+                )}
+              </div>
               <div className="mt-4 grid grid-cols-2 gap-2">
                 <button
                   type="button"
