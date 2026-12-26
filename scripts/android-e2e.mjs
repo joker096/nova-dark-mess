@@ -3678,6 +3678,27 @@ async function main() {
       'Movie Catalog /start welcome message',
       20000,
     );
+    const welcomeAudit = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const visible = (element) => {
+          if (!(element instanceof HTMLElement)) return false;
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
+        };
+        const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find(visible);
+        const text = screen?.innerText || '';
+        return {
+          hasCinemaGuidance: /Cinema in Nova/i.test(text),
+          hasLampa: /Lampa/i.test(text),
+          hasLegacySources: /Internet Archive|archive\\.org|Tubi|Pluto TV|Crackle|Plex Free|YouTube Movies|free & legal|manually verified/i.test(text),
+        };
+      })()`,
+    );
+    if (!welcomeAudit.hasCinemaGuidance || !welcomeAudit.hasLampa || welcomeAudit.hasLegacySources) {
+      fail(`Movie Catalog welcome contains stale sources or lacks the Cinema/Lampa handoff: ${JSON.stringify(welcomeAudit)}`);
+    }
+
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movie-catalog-chat.png', 'Movie Catalog /start response in chat');
     await clickTestId('chat-header-back-button');
     await waitForVisibleTestId('profile-header', 'Profile after leaving Movie Catalog', 15000);
