@@ -130,6 +130,7 @@ describe('MoviesScreen', () => {
     expect(screen.getByText('Лана Вачовски')).toBeTruthy();
     expect(screen.getByText('Киану Ривз')).toBeTruthy();
     expect(screen.getByTestId('movie-lampa-link').getAttribute('href')).toBe('https://lampa.mx/');
+    expect(screen.getByTestId('movies-tmdb-credits').textContent).toContain('not endorsed or certified by TMDB');
     expect(screen.getByTestId('movie-trailer-link').getAttribute('href')).toBe('https://www.youtube.com/watch?v=abc123');
     expect(api.details).toHaveBeenCalledWith(603, 'ru-RU');
     expect(api.providers).toHaveBeenCalledWith(603, 'GE');
