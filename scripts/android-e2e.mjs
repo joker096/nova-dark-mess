@@ -490,18 +490,48 @@ async function cdpTouchTap(wsUrl, x, y) {
 }
 
 async function cdpTouchLongPress(wsUrl, x, y, holdMs = 520) {
-  await cdpCommand(wsUrl, 'Input.dispatchTouchEvent', {
-    type: 'touchStart',
-    touchPoints: [{ x, y, id: 1, radiusX: 1, radiusY: 1, force: 1 }],
-  });
-  try {
-    await new Promise((resolve) => setTimeout(resolve, holdMs));
-  } finally {
-    await cdpCommand(wsUrl, 'Input.dispatchTouchEvent', {
-      type: 'touchEnd',
-      touchPoints: [],
+  // A touch sequence belongs to one CDP session. Keep the WebSocket open
+  // across touchStart, the hold interval and touchEnd; separate cdpCommand
+  // sockets lose the active pointer state and Chromium rejects touchEnd.
+  return new Promise((resolve, reject) => {
+    const socket = new WebSocket(wsUrl);
+    let commandTimer;
+    let holdTimer;
+    const finish = (error) => {
+      clearTimeout(commandTimer);
+      clearTimeout(holdTimer);
+      try { socket.close(); } catch {}
+      if (error) reject(error);
+      else resolve();
+    };
+    const send = (id, method, params) => {
+      commandTimer = setTimeout(
+        () => finish(new Error(`CDP command timed out: ${method}`)),
+        15000,
+      );
+      socket.send(JSON.stringify({ id, method, params }));
+    };
+
+    socket.onopen = () => send(1, 'Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x, y, id: 1, radiusX: 1, radiusY: 1, force: 1 }],
     });
-  }
+    socket.onmessage = (event) => {
+      const message = JSON.parse(String(event.data));
+      if (!message.id) return;
+      clearTimeout(commandTimer);
+      if (message.error) {
+        finish(new Error(`CDP long-press sequence failed: ${JSON.stringify(message.error)}`));
+      } else if (message.id === 1) {
+        holdTimer = setTimeout(() => {
+          send(2, 'Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        }, holdMs);
+      } else {
+        finish();
+      }
+    };
+    socket.onerror = () => finish(new Error('CDP websocket error during long press'));
+  });
 }
 
 function readDisplayConfiguration() {
