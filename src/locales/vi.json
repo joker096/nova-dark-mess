@@ -1129,7 +1129,8 @@
     "botReportReasonAbuse": "Lạm dụng",
     "botReportReasonMalware": "Phần mềm độc hại",
     "botReportReasonCopyright": "Bản quyền",
-    "botReportReasonOther": "Khác"
+    "botReportReasonOther": "Khác",
+    "reportSaveFailed": "Không thể lưu báo cáo trên thiết bị này. Không có dữ liệu nào được gửi đi."
   },
   "analytics": {
     "title": "Bảng điều khiển phân tích",
