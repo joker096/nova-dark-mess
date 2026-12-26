@@ -4355,7 +4355,8 @@ async function main() {
             return rect.width > 0 && rect.height > 0;
           };
           const surface = Array.from(document.querySelectorAll('[data-testid="voice-memo-surface"]')).find(visible);
-          return surface?.getAttribute('data-state') ?? null;
+          const state = surface?.getAttribute('data-state') ?? null;
+          return state === 'recording' ? state : null;
         })()`,
       ),
       'real microphone recording state in Voice Memo',
