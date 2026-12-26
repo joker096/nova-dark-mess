@@ -3654,7 +3654,6 @@ async function main() {
           const rect = element.getBoundingClientRect();
           return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
         });
-        const buttons = Array.from(screen?.querySelectorAll('button') ?? []);
         return {
           start: Boolean(screen?.querySelector('[data-testid="chat-header-bot-start"]')),
           voiceCall: Boolean(screen?.querySelector('[data-testid="chat-header-voice-call"]')),
