@@ -970,6 +970,44 @@ describe('MoviesScreen', () => {
     await waitFor(() => expect(screen.getByTestId('movie-watch-providers').textContent).toContain('Hulu'));
   });
 
+  it('shows a connection error when watch providers cannot be loaded', async () => {
+    const matrix: TmdbMovie = {
+      id: 603,
+      title: 'Матрица',
+      release_date: '1999-03-31',
+      vote_average: 8.2,
+      genre_ids: [28],
+    };
+    const page = { page: 1, results: [matrix], total_pages: 1, total_results: 1 };
+    const api = {
+      detectRegion: vi.fn(async () => ({ countryCode: 'GE', source: 'ip' as const })),
+      genres: vi.fn(async () => ({ genres: [{ id: 28, name: 'Боевик' }] })),
+      popular: vi.fn(async () => page),
+      search: vi.fn(async () => page),
+      discover: vi.fn(async () => page),
+      details: vi.fn(async () => ({
+        ...matrix,
+        runtime: 136,
+        genres: [{ id: 28, name: 'Боевик' }],
+        credits: { cast: [], crew: [] },
+        videos: { results: [] },
+      })),
+      providers: vi.fn(async () => { throw new Error('TMDB unavailable'); }),
+      status: vi.fn(async () => ({ ok: true, provider: 'tmdb' as const, configured: true, reachable: true })),
+    };
+
+    render(<MoviesScreen api={api as unknown as MovieCatalogApi} />);
+    expect(await screen.findByTestId('movie-hero-tmdb-603')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('movie-open-tmdb-603'));
+
+    expect(await screen.findByTestId('movie-watch-providers-error')).toHaveTextContent(
+      'Не удалось загрузить варианты просмотра. Проверьте подключение и повторите попытку.',
+    );
+    expect(screen.getByTestId('movie-watch-providers')).not.toHaveTextContent(
+      'В TMDB нет списка провайдеров для этой страны.',
+    );
+  });
+
   it('loads the next catalogue page and removes duplicate movies', async () => {
     const first: TmdbMovie = {
       id: 603,
