@@ -187,6 +187,39 @@ describe('MoviesScreen', () => {
     expect(onSendToChat.mock.calls[0][0]).toContain('Дрейф Авроры');
   });
 
+  it('ignores an older details response when the same movie is opened again', async () => {
+    const resolvers: Array<(value: TmdbMovieDetails) => void> = [];
+    const movie: TmdbMovie = {
+      id: 603, title: 'Матрица', release_date: '1999-03-31', vote_average: 8.2, genre_ids: [28],
+    };
+    const api = {
+      detectRegion: vi.fn(async () => ({ countryCode: 'GE', source: 'ip' as const })),
+      genres: vi.fn(async () => ({ genres: [{ id: 28, name: 'Боевик' }] })),
+      popular: vi.fn(async () => ({ page: 1, results: [movie], total_pages: 1, total_results: 1 })),
+      search: vi.fn(async () => ({ page: 1, results: [movie], total_pages: 1, total_results: 1 })),
+      discover: vi.fn(async () => ({ page: 1, results: [movie], total_pages: 1, total_results: 1 })),
+      details: vi.fn(() => new Promise<TmdbMovieDetails>((resolve) => resolvers.push(resolve))),
+      providers: vi.fn(async () => null),
+      status: vi.fn(async () => ({ ok: true, provider: 'tmdb' as const, configured: true, reachable: true })),
+    };
+
+    render(<MoviesScreen api={api as unknown as MovieCatalogApi} />);
+    expect(await screen.findByTestId('movie-hero-tmdb-603')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('movie-open-tmdb-603'));
+    fireEvent.click(screen.getByTestId('movie-open-tmdb-603'));
+    await waitFor(() => expect(resolvers).toHaveLength(2));
+
+    await act(async () => {
+      resolvers[1]({ ...movie, title: 'Newer details', overview: 'Latest response' });
+    });
+    await act(async () => {
+      resolvers[0]({ ...movie, title: 'Older details', overview: 'Stale response' });
+    });
+
+    expect(screen.getByTestId('movie-detail')).toHaveTextContent('Newer details');
+    expect(screen.getByTestId('movie-detail')).not.toHaveTextContent('Older details');
+  });
+
   it('preserves watch providers when movie details resolve later', async () => {
     let resolveDetails!: (value: TmdbMovieDetails) => void;
     const detailsRequest = new Promise<TmdbMovieDetails>((resolve) => {

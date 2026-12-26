@@ -404,6 +404,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
   const [progress, setProgress] = useState<Record<string, number>>(() => loadProgress(progressStorageKey, PROGRESS_KEY));
   const [savedMovies, setSavedMovies] = useState<Record<string, Movie>>(() => loadStoredMovies(savedMoviesStorageKey));
   const [selectedMovie, setSelectedMovie] = useState<Movie | null>(null);
+  const movieDetailsRequestKeyRef = useRef(0);
   const [watchProvidersLoading, setWatchProvidersLoading] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<number | null>(null);
@@ -419,6 +420,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
   };
 
   useEffect(() => {
+    movieDetailsRequestKeyRef.current += 1;
     setFavorites(loadStoredSet(favoritesStorageKey, FAVORITES_KEY));
     setHistory(Array.from(loadStoredSet(historyStorageKey, HISTORY_KEY)));
     setProgress(loadProgress(progressStorageKey, PROGRESS_KEY));
@@ -495,6 +497,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
   }, [apiClient, region, selectedMovie?.tmdbId]);
 
   useEffect(() => {
+    movieDetailsRequestKeyRef.current += 1;
     genresCacheRef.current = [];
     setRemoteGenres([]);
     setActiveGenre('all');
@@ -615,8 +618,14 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
     });
   };
 
+  const closeMovieDetails = () => {
+    movieDetailsRequestKeyRef.current += 1;
+    setSelectedMovie(null);
+  };
+
   const openMovie = async (movie: Movie) => {
     triggerHaptic('light');
+    const detailsRequestKey = ++movieDetailsRequestKeyRef.current;
     rememberMovie(movie);
     setSelectedMovie(movie);
     const nextHistory = [movie.id, ...history.filter((id) => id !== movie.id)].slice(0, 12);
@@ -626,6 +635,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
     if (!apiClient || !movie.tmdbId) return;
     try {
       const details = await apiClient.details(movie.tmdbId, tmdbLanguage(language));
+      if (detailsRequestKey !== movieDetailsRequestKeyRef.current) return;
       const director = details.credits?.crew?.find((member) => member.job === 'Director')?.name;
       const actors = details.credits?.cast?.slice(0, 8).map((member) => member.name).filter(Boolean);
       const trailer = details.videos?.results?.find((video) =>
@@ -1228,7 +1238,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
       {selectedMovie && (
         <div
           className="fixed inset-0 z-[90] flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-4"
-          onClick={() => setSelectedMovie(null)}
+          onClick={closeMovieDetails}
           role="presentation"
         >
           <div
@@ -1258,7 +1268,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                   </p>
                   <button
                     type="button"
-                    onClick={() => setSelectedMovie(null)}
+                    onClick={closeMovieDetails}
                     aria-label={t('common.close')}
                     className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[8px] border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)]"
                   >
