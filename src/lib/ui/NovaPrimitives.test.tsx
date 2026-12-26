@@ -153,13 +153,13 @@ describe('NovaBadge', () => {
   });
 });
 
-function ToastHarness() {
+function ToastHarness({ duration = 5000 }: { duration?: number }) {
   const toast = useToast();
   return (
     <button
       type="button"
       onClick={() =>
-        toast.show('Message deleted', { undo: { label: 'Undo', onUndo: () => toast.show('Restored') } })
+        toast.show('Message deleted', { duration, undo: { label: 'Undo', onUndo: () => toast.show('Restored') } })
       }
     >
       notify
@@ -182,20 +182,14 @@ describe('NovaToast', () => {
     await waitFor(() => expect(screen.queryByText('Message deleted')).toBeNull());
   });
 
-  it('auto-dismisses after the duration', () => {
-    vi.useFakeTimers();
+  it('auto-dismisses after the duration and completes its exit motion', async () => {
     render(
       <NovaToastProvider>
-        <ToastHarness />
+        <ToastHarness duration={60} />
       </NovaToastProvider>,
     );
     fireEvent.click(screen.getByText('notify'));
     expect(screen.getByText('Message deleted')).toBeTruthy();
-    act(() => {
-      vi.advanceTimersByTime(5000);
-      vi.advanceTimersByTime(600);
-    });
-    expect(screen.queryByText('Message deleted')).toBeNull();
-    vi.useRealTimers();
+    await waitFor(() => expect(screen.queryByText('Message deleted')).toBeNull(), { timeout: 1500 });
   });
 });
