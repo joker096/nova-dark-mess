@@ -112,9 +112,13 @@ describe('MoviesScreen', () => {
         },
         videos: { results: [{ id: 'trailer-1', key: 'abc123', site: 'YouTube', type: 'Trailer', official: true }] },
       })),
-      providers: vi.fn(async () => ({
-        link: 'https://www.themoviedb.org/movie/603/watch',
-        flatrate: [{ provider_id: 8, provider_name: 'Netflix', logo_path: '/netflix.png' }],
+      providers: vi.fn(async (_id: number | string, requestedRegion?: string) => ({
+        link: `https://www.themoviedb.org/movie/603/watch?region=${requestedRegion}`,
+        flatrate: [{
+          provider_id: requestedRegion === 'US' ? 15 : 8,
+          provider_name: requestedRegion === 'US' ? 'Hulu' : 'Netflix',
+          logo_path: '/provider.png',
+        }],
       })),
       status: vi.fn(async () => ({ ok: true, provider: 'tmdb' as const, configured: true, reachable: true })),
     };
@@ -135,6 +139,11 @@ describe('MoviesScreen', () => {
     expect(screen.getByTestId('movie-trailer-link').getAttribute('href')).toBe('https://www.youtube.com/watch?v=abc123');
     expect(api.details).toHaveBeenCalledWith(603, 'ru-RU');
     expect(api.providers).toHaveBeenCalledWith(603, 'GE');
+    expect(screen.getByTestId('movie-watch-providers').textContent).toContain('Netflix');
+
+    fireEvent.change(screen.getByTestId('movies-region-select'), { target: { value: 'US' } });
+    await waitFor(() => expect(api.providers).toHaveBeenCalledWith(603, 'US'));
+    await waitFor(() => expect(screen.getByTestId('movie-watch-providers').textContent).toContain('Hulu'));
   });
 
   it('loads the next catalogue page and removes duplicate movies', async () => {
