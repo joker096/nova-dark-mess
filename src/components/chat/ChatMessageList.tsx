@@ -299,24 +299,42 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
               )}
 
               {/* Live Reply Preview during swipe (Telegram-style) */}
-              {isThisSwiping && isThresholdReached && (
-                <div
-                  className="absolute right-0 top-1/2 -translate-y-1/2 -mr-10 w-64 bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-accent-color,#881337)]/40 rounded-xl p-2 text-xs z-10 pointer-events-none animate-in fade-in slide-in-from-right-2 duration-100"
-                  style={{ opacity: Math.min(1, (currentOffset - 42) / 30) }}
-                >
-                  <div className="flex items-center gap-1.5 text-[var(--nova-accent-color,#881337)] font-bold mb-1">
-                    <Reply className="w-3 h-3" />
-                    <span>{t('chat.replyingTo')} {msg.senderId === 'me' ? t('chat.yourself') : profile.name}</span>
+              <AnimatePresence initial={false}>
+                {isThisSwiping && isThresholdReached && (
+                  <div className="absolute right-0 top-1/2 -translate-y-1/2 -mr-10 w-64 z-10 pointer-events-none">
+                    <motion.div
+                      data-testid="swipe-reply-preview"
+                      data-motion={prefersReducedMotion ? 'reduced' : 'spring'}
+                      aria-hidden="true"
+                      initial={prefersReducedMotion ? false : { opacity: 0, x: 8, scale: 0.98 }}
+                      animate={{
+                        opacity: Math.min(1, (currentOffset - 42) / 30),
+                        x: 0,
+                        scale: 1,
+                      }}
+                      exit={prefersReducedMotion ? undefined : { opacity: 0, x: 6, scale: 0.98 }}
+                      transition={
+                        prefersReducedMotion
+                          ? { duration: 0 }
+                          : { type: 'spring', stiffness: 520, damping: 38, mass: 0.5 }
+                      }
+                      className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-accent-color,#881337)]/40 rounded-xl p-2 text-xs"
+                    >
+                      <div className="flex items-center gap-1.5 text-[var(--nova-accent-color,#881337)] font-bold mb-1">
+                        <Reply className="w-3 h-3" />
+                        <span>{t('chat.replyingTo')} {msg.senderId === 'me' ? t('chat.yourself') : profile.name}</span>
+                      </div>
+                      <p className="text-[var(--nova-text-secondary)] truncate text-[12px]">
+                        {msg.text || (msg.voiceNote ? t('voiceMessage', { duration: msg.voiceNote.duration }) : t('chat.photoAttachment'))}
+                      </p>
+                      <div className="mt-1 flex items-center gap-1 text-[11px] text-[var(--nova-text-muted)]">
+                        <X className="w-3 h-3" />
+                        <span>{t('voiceMemo.releaseToCancel')}</span>
+                      </div>
+                    </motion.div>
                   </div>
-                  <p className="text-[var(--nova-text-secondary)] truncate text-[12px]">
-                    {msg.text || (msg.voiceNote ? t('voiceMessage', { duration: msg.voiceNote.duration }) : t('chat.photoAttachment'))}
-                  </p>
-                  <div className="mt-1 flex items-center gap-1 text-[11px] text-[var(--nova-text-muted)]">
-                    <X className="w-3 h-3" />
-                    <span>{t('voiceMemo.releaseToCancel')}</span>
-                  </div>
-                </div>
-              )}
+                )}
+              </AnimatePresence>
 
               {/* Context Floating Reaction & Actions Picker Capsule */}
               <AnimatePresence initial={false}>
