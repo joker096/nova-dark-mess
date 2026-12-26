@@ -364,6 +364,21 @@ describe('ChatScreen - swipe-to-reply gesture', () => {
     expect(bubble).toHaveAttribute('data-swipe-phase', 'dragging');
   });
 
+  it('reveals a spring-animated reply preview only after the swipe threshold', async () => {
+    renderChat();
+    const bubble = getBubble();
+
+    pointer(bubble, 'pointerDown', 100, 200);
+    pointer(bubble, 'pointerMove', 200, 202);
+
+    const preview = await screen.findByTestId('swipe-reply-preview');
+    expect(preview).toHaveAttribute('data-motion', 'spring');
+    expect(preview).toHaveAttribute('aria-hidden', 'true');
+    expect(preview.textContent).toContain('chat.replyingTo');
+    expect(preview.textContent).toContain('voiceMemo.releaseToCancel');
+    expect(screen.queryByPlaceholderText('chat.replyingToName')).toBeNull();
+  });
+
   it('starts a reply when the swipe crosses the threshold', () => {
     renderChat();
     const bubble = getBubble();
