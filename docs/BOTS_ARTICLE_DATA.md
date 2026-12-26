@@ -101,66 +101,61 @@ The system is designed so that **a bot chat is indistinguishable from a human ch
 ## 3. Movie Catalog Bot — Reference Implementation
 
 ### Overview
-A fully-featured **L1 local bot** demonstrating the platform's capabilities. Free, legal movie catalog with verified streaming links.
+A fully local **L1 bot** for bundled movie suggestions, personal watchlist, and viewing history. The bundled selection is not a live catalogue and does not publish current ratings.
+
+Current titles, TMDB ratings, and region-specific provider availability are shown in Nova's separate **Cinema** screen. The L1 bot runtime has no network access and does not call TMDB directly.
+
+For an external viewing handoff, the bot opens **Lampa** at `https://lampa.mx/`. Lampa is a third-party service; availability varies by region. Nova and the bot do not host or stream video.
 
 ### Features Implemented
 
-#### Core Catalog
-- **15 curated movies** (public domain + YouTube Movies Free + Archive.org)
-- **Legal sources only**: YouTube Movies (Free), Internet Archive, Tubi, Pluto TV, Crackle, Plex Free
-- **URL safety validation** — all links checked against allowlisted domains
-- **Public domain classics**: Metropolis, Nosferatu, Chaplin/Keaton films, etc.
+#### Bundled Movie Suggestions
+- **15 bundled movie suggestions** with title, year, genres, synopsis, poster, director, and cast metadata
+- No bundled ratings or per-title stream URLs; current ratings belong to the live Cinema catalogue
+- Genre browsing, search, and random selection operate on the local suggestion set
 
 #### User Features
-- `/start` — Main menu with categories
-- `/popular` — Top-rated movies with pagination
+- `/start` — Main menu, Lampa handoff, and guidance to Cinema for live data
+- `/popular` — Browse bundled suggestions with pagination
 - `/genres` — Browse 22 genres with pagination
-- `/search <query>` — Search by title, genre, description, director, actor
-- `/random` — Random pick; supports `/random genre:comedy`
+- `/search <query>` — Search by title, genre, description, director, actor, or year
+- `/random` — Random local pick; supports `/random genre:comedy`
 - `/watchlist` — Personal saved movies (persisted)
 - `/history` — Recently viewed with dates (persisted)
-- `/faq` — 21 questions in 5 categories
+- `/faq` — 19 questions in 5 categories
 - **Inline mode** — `@moviecatalog_bot <query>` in any chat
 
-#### Advanced Search Operators
+#### Search Operators and Filters
 ```
 /search director:nolan
 /search actor:dicaprio action
-/search year:1994 rating:8.5
-/search action 2020 rating:8+
+/search year:1994
+/search action 2020
 ```
-
-#### Filters (Year & Rating)
-- Year: 2020+, 2010-2019, 2000-2009, <2000
-- Rating: 8.5+, 8.0+, 7.5+, 7.0+
-- Preserved across pagination
+- Year filters: 2020+, 2010–2019, 2000–2009, and before 2000
+- No static rating filter; use Cinema for live ratings
 
 #### Localization (20 Languages)
 English, Russian, Ukrainian, German, Spanish, Turkish, Indonesian, Vietnamese, Arabic, Thai, French, Portuguese, Italian, Polish, Dutch, Swedish, Chinese, Japanese, Korean, Hindi
 
-**All UI text localized:**
-- Menu buttons, FAQ categories & 21 questions
-- Movie titles, descriptions, genres (all 15 movies)
-- Callback responses, pagination, inline results
+**UI text localized:** welcome/help copy, main menu labels, Lampa handoff labels, and Cinema guidance.
 
 #### Persistence
 - Per-user encrypted storage via `BotContext.storage`
 - Keys: `movie_catalog_user_<userId>` → `{ watchlist, history, preferences }`
-- Survives app restarts, updates, device sync (via encrypted backup)
+- Survives app restarts, updates, and encrypted backup/restore
 
 #### Rich Media (uses `media` permission)
-- Movie posters sent as photos with caption + inline keyboard
-- `sendMovieAsPhoto()` helper for consistent photo+text delivery
+- Bundled movie posters sent as photos with caption and inline keyboard
+- `sendMovieAsPhoto()` helper for consistent photo and text delivery
 
 #### FAQ System
-5 categories, 21 questions:
-1. **Getting Started** (3) — how to use, free, no account
-2. **Watching Movies** (4) — how to watch, ads, offline, broken links
+5 categories, 19 questions:
+1. **Getting Started** (3) — usage, cost, account
+2. **Watching Movies** (4) — Cinema, external service, ads, offline use
 3. **Features** (5) — watchlist, history, search, inline mode, notifications
-4. **Legal & Safety** (4) — legality, hosting, privacy, link safety
-5. **Troubleshooting** (5) — bot not responding, data lost, not found
-
----
+4. **Legal & Safety** (4) — external service, hosting, privacy, links
+5. **Troubleshooting** (3) — bot response, missing data, search results
 
 ## 4. Technical Advantages
 
@@ -171,9 +166,9 @@ English, Russian, Ukrainian, German, Spanish, Turkish, Indonesian, Vietnamese, A
 | **E2EE by Default** | Bot chats use same Double Ratchet as human chats. Bot sees only granted chats. |
 | **Local-First** | Watchlist/history stored in encrypted local DB. Cloud sync opt-in, E2EE, user-controlled. |
 | **No Central Server** | L1 bots run entirely on-device. Zero network calls for core functionality. |
-| **Verified Legal Content** | All streaming links manually verified, domain-allowlisted. No pirated content. |
+| **External Viewing Handoff** | The bot opens Lampa as a third-party service. Nova does not host or stream video and does not guarantee external availability. |
 | **Full Localization** | 20 languages including RTL (Arabic). Movie content translated. |
-| **Offline-Ready** | Catalog data bundled; only streaming links need network. |
+| **Local Suggestions** | Bundled movie metadata and personal lists are local; Cinema and external viewing services require connectivity. |
 | **Privacy by Design** | No analytics, tracking, ads in bot. Links open in browser — no referral tracking. |
 
 ### For Developers
@@ -232,30 +227,34 @@ B8 after each tier it gates
 
 ## 6. Movie Catalog Bot — Data for Article
 
-### Movie List (15 films)
-| ID | Title | Year | Genre | Rating | Director | Actors |
-|----|-------|------|-------|--------|----------|--------|
-| 1 | The Shawshank Redemption | 1994 | Drama | 9.3 | Frank Darabont | Tim Robbins, Morgan Freeman |
-| 2 | The Godfather | 1972 | Crime, Drama | 9.2 | Francis Ford Coppola | Marlon Brando, Al Pacino |
-| 3 | Night of the Living Dead | 1968 | Horror, Thriller | 7.9 | George A. Romero | Duane Jones, Judith O'Dea |
-| 4 | His Girl Friday | 1940 | Comedy, Romance | 8.0 | Howard Hawks | Cary Grant, Rosalind Russell |
-| 5 | The Great Dictator | 1940 | Comedy, Drama, War | 8.4 | Charlie Chaplin | Charlie Chaplin, Paulette Goddard |
-| 6 | Metropolis | 1927 | Sci-Fi, Drama | 8.3 | Fritz Lang | Brigitte Helm, Alfred Abel |
-| 7 | Nosferatu | 1922 | Horror, Fantasy | 8.0 | F.W. Murnau | Max Schreck, Gustav von Wangenheim |
-| 8 | The General | 1926 | Action, Comedy, War | 8.2 | Buster Keaton | Buster Keaton, Marion Mack |
-| 9 | Safety Last! | 1923 | Comedy, Thriller | 8.1 | Fred C. Newmeyer | Harold Lloyd, Mildred Davis |
-| 10 | The Kid | 1921 | Comedy, Drama, Family | 8.2 | Charlie Chaplin | Charlie Chaplin, Jackie Coogan |
-| 11 | Sherlock Jr. | 1924 | Comedy, Mystery | 8.2 | Buster Keaton | Buster Keaton, Kathryn McGuire |
-| 12 | The Gold Rush | 1925 | Comedy, Adventure | 8.1 | Charlie Chaplin | Charlie Chaplin, Mack Swain |
-| 13 | Modern Times | 1936 | Comedy, Drama | 8.5 | Charlie Chaplin | Charlie Chaplin, Paulette Goddard |
-| 14 | City Lights | 1931 | Comedy, Romance, Drama | 8.5 | Charlie Chaplin | Charlie Chaplin, Virginia Cherrill |
-| 15 | Duck Soup | 1933 | Comedy, War | 7.7 | Leo McCarey | Groucho Marx, Harpo Marx |
+### Bundled Movie Suggestions (15 films)
+The bot bundles basic title metadata for a compact local selection. It deliberately does not embed a rating or a video URL for each title.
 
-### Streaming Sources (per movie)
-Each movie has 1-2 verified sources:
-- **YouTube Movies (Free)** — ad-supported, official
-- **Internet Archive** — public domain, no ads
-- **Tubi / Pluto TV / Crackle / Plex Free** — ad-supported, official (for applicable titles)
+| ID | Title | Year | Genre | Director | Actors |
+|----|-------|------|-------|----------|-------|
+| 1 | The Shawshank Redemption | 1994 | Drama | Frank Darabont | Tim Robbins, Morgan Freeman |
+| 2 | The Godfather | 1972 | Crime, Drama | Francis Ford Coppola | Marlon Brando, Al Pacino |
+| 3 | Night of the Living Dead | 1968 | Horror, Thriller | George A. Romero | Duane Jones, Judith O'Dea |
+| 4 | His Girl Friday | 1940 | Comedy, Romance | Howard Hawks | Cary Grant, Rosalind Russell |
+| 5 | The Great Dictator | 1940 | Comedy, Drama, War | Charlie Chaplin | Charlie Chaplin, Paulette Goddard |
+| 6 | Metropolis | 1927 | Sci-Fi, Drama | Fritz Lang | Brigitte Helm, Alfred Abel |
+| 7 | Nosferatu | 1922 | Horror, Fantasy | F.W. Murnau | Max Schreck, Gustav von Wangenheim |
+| 8 | The General | 1926 | Action, Comedy, War | Buster Keaton | Buster Keaton, Marion Mack |
+| 9 | Safety Last! | 1923 | Comedy, Thriller | Fred C. Newmeyer | Harold Lloyd, Mildred Davis |
+| 10 | The Kid | 1921 | Comedy, Drama, Family | Charlie Chaplin | Charlie Chaplin, Jackie Coogan |
+| 11 | Sherlock Jr. | 1924 | Comedy, Mystery | Buster Keaton | Buster Keaton, Kathryn McGuire |
+| 12 | The Gold Rush | 1925 | Comedy, Adventure | Charlie Chaplin | Charlie Chaplin, Mack Swain |
+| 13 | Modern Times | 1936 | Comedy, Drama | Charlie Chaplin | Charlie Chaplin, Paulette Goddard |
+| 14 | City Lights | 1931 | Comedy, Romance, Drama | Charlie Chaplin | Charlie Chaplin, Virginia Cherrill |
+| 15 | Duck Soup | 1933 | Comedy, War | Leo McCarey | Groucho Marx, Harpo Marx |
+
+### Live Catalogue and Ratings
+Current titles, ratings, and region-specific streaming-provider information belong to the Cinema screen, which uses the TMDB API. The local L1 bot does not fetch or claim to display live catalogue data.
+
+### External Viewing Handoff
+- **Lampa** — the bot's explicit external destination is `https://lampa.mx/`
+- Lampa is a third-party service. Its catalogue and availability may vary by region.
+- Nova and the bot do not host, mirror, or stream video and do not guarantee third-party content.
 
 ### Supported Languages (20)
 | Code | Language | Native Name | Flag |
@@ -281,8 +280,6 @@ Each movie has 1-2 verified sources:
 | ko | Korean | 한국어 | 🇰🇷 |
 | hi | Hindi | हिन्दी | 🇮🇳 |
 
----
-
 ## 7. Key Differentiators vs Telegram/WhatsApp Bots
 
 | Aspect | Telegram Bots | WhatsApp Business API | Nova Bots (L1) |
@@ -303,7 +300,7 @@ Each movie has 1-2 verified sources:
 ## 8. Compliance & Legal
 
 - **GDPR/Privacy**: No PII collected. Local storage only. User controls data.
-- **Copyright**: Only links to authorized free sources. No hosting.
+- **Video hosting**: Nova and the bot do not host or stream video. Lampa is a third-party destination; check its terms and local availability.
 - **Terms/Privacy**: Real documents at `https://mess.cvr.name/{terms,privacy}.html`
 - **Russian Law (RF)**: Ads labeled with `erid`/ORD/EERI (when monetization enabled)
 - **Open Source**: Crypto stack auditable. No "security by obscurity."
@@ -331,7 +328,7 @@ Each movie has 1-2 verified sources:
 ## 10. Quick-Start for Article
 
 ### For Users
-> "Open Nova Dark Messenger → Settings → Bots → Install Movie Catalog → `/start` → Browse 15 free legal movies in your language."
+> "Open Nova Dark Messenger → Settings → Bots → Install Movie Catalog → `/start` → Browse local suggestions, save a watchlist, or open Cinema for current titles and ratings. Lampa is an external service."
 
 ### For Developers
 > "Create `manifest.ts` + `index.ts` → Implement `BotModule.init(ctx)` → Use `ctx.onUpdate()` → `ctx.sendMessage()` with inline keyboard → Package as `nova://bot/...` link."
@@ -366,7 +363,7 @@ Each movie has 1-2 verified sources:
 
 1. **Why Nova Bots Are Different** — E2EE participants, no central server, no PII
 2. **Three Tiers Explained** — L1 (local), L2 (gateway), L3 (Telegram API)
-3. **Movie Catalog Bot Deep Dive** — Features, localization, legal sources
+3. **Movie Catalog Bot Deep Dive** — Local suggestions, localization, watchlist, and external Lampa handoff
 4. **Developer Experience** — Types, API, testing, deployment
 5. **Security Model** — Permission gating, key journal, mention-only mode
 6. **Roadmap** — Current status (B0-B1 done), next steps (B2-B8)
