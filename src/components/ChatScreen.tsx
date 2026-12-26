@@ -1772,7 +1772,7 @@ const longPressTimerRef = useRef<number | null>(null);
       scrollToBottomFrameRef.current = window.requestAnimationFrame(() => {
         scrollToBottomFrameRef.current = null;
         const node = messagesScrollRef.current;
-        if (node) node.scrollTo({ top: node.scrollHeight, behavior: 'smooth' });
+        if (node) node.scrollTo({ top: node.scrollHeight, behavior: 'auto' });
       });
     });
   };
