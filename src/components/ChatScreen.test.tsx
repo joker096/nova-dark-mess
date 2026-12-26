@@ -465,7 +465,7 @@ describe('ChatScreen - send button interactions', () => {
     await waitFor(() => expect(input.value).toBe('My existing draft\n\n🎬 The Matrix (1999)'));
     expect(consumed).toHaveBeenCalledTimes(1);
     expect(consumed).toHaveBeenCalledWith(23);
-    expect(getDraft('katie')).toBe('My existing draft\\n\\n🎬 The Matrix (1999)');
+    expect(getDraft('katie')).toBe('My existing draft\n\n🎬 The Matrix (1999)');
     expect(screen.queryByText('🎬 The Matrix (1999)')).toBeNull();
 
     clearDraft('katie');
