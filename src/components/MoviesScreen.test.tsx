@@ -280,6 +280,11 @@ describe('MoviesScreen', () => {
 
     mockAccountState.id = 'second-movie-user';
     view.rerender(<MoviesScreen api={api as unknown as MovieCatalogApi} />);
+
+    // Account changes intentionally reset the favorites-only filter. Wait for
+    // the new account's catalogue state, then enable its own favorites shelf.
+    await waitFor(() => expect(screen.getByTestId('movie-hero-tmdb-699')).toBeTruthy());
+    fireEvent.click(screen.getByTestId('movies-favorites-toggle'));
     await waitFor(() => expect(screen.getByTestId('movie-hero-tmdb-603')).toHaveTextContent('Матрица второго аккаунта'));
     await waitFor(() => expect(api.details).toHaveBeenCalledTimes(2));
 
