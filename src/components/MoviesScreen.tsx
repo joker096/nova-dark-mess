@@ -727,7 +727,13 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
         {isLiveCatalog && (
           <div data-testid="movies-catalog-source" className="mb-3 flex items-center justify-between text-[9px] text-[var(--nova-text-muted)]">
             <span>TMDB · {movieRegionFlag(region)} {region}</span>
-            <span>{regionSource === 'manual' ? (ru ? 'Страна выбрана вручную' : 'Region selected manually') : (ru ? 'Регион определён автоматически' : 'Region detected automatically')}</span>
+            <span>
+              {regionSource === 'manual'
+                ? (ru ? 'Страна выбрана вручную' : 'Region selected manually')
+                : regionSource === 'automatic'
+                  ? (ru ? 'Регион определён автоматически' : 'Region detected automatically')
+                  : (ru ? 'Используется резервная страна каталога' : 'Using the catalogue fallback region')}
+            </span>
           </div>
         )}
         {continueMovies.length > 0 && (
