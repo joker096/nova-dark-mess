@@ -1566,7 +1566,7 @@ function createTranslatedFAQKeyboard(categoryId?: string, lang: string = 'en'): 
 function formatTranslatedFAQAnswer(faq: FAQEntry, categoryId: string, index: number, lang: string): string {
   const total = FAQ_DATA.filter(f => f.category === categoryId).length;
   return `❓ <b>${faq.question}</b>\n\n${faq.answer}\n\n` +
-    `<i>Category: ${getFAQCategoryLabel(categoryId, lang)} | Question ${index + 1}/${total}</i>`;
+    `<i>${t('faq_answer_footer', lang, { category: getFAQCategoryLabel(categoryId, lang), index: index + 1, total })}</i>`;
 }
 
 function createTranslatedMainKeyboard(lang: string): any[][] {
