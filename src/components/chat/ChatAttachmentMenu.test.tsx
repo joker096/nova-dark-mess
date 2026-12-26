@@ -51,4 +51,21 @@ describe('ChatAttachmentMenu', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  it('exposes a stable labelled attachment group while open', () => {
+    render(
+      <ChatAttachmentMenu
+        isOpen
+        menuRef={createRef<HTMLDivElement>()}
+        onAttach={vi.fn()}
+        onClose={vi.fn()}
+        t={translate}
+      />,
+    );
+
+    const menu = screen.getByTestId('chat-attachment-menu');
+    expect(menu).toHaveAttribute('id', 'chat-attachment-menu');
+    expect(menu).toHaveAttribute('role', 'group');
+    expect(menu).toHaveAttribute('data-state', 'open');
+  });
 });
