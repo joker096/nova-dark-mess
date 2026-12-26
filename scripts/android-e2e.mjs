@@ -2893,8 +2893,8 @@ async function main() {
     );
     await cdpTouchTap(
       targets.webSocketDebuggerUrl,
-      expandedReactionGrid.selectTarget.x + expandedReactionGrid.selectTarget.width / 2,
-      expandedReactionGrid.selectTarget.y + expandedReactionGrid.selectTarget.height / 2,
+      expandedReactionGrid.selectTarget.left + expandedReactionGrid.selectTarget.width / 2,
+      expandedReactionGrid.selectTarget.top + expandedReactionGrid.selectTarget.height / 2,
     );
     await waitFor(
       () => cdpEvaluate(
