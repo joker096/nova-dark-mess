@@ -5,7 +5,7 @@ import { render, screen, fireEvent, within, act, waitFor } from '@testing-librar
 import type { ComponentProps } from 'react';
 import { ChatScreen } from './ChatScreen';
 import { CONTACT_PROFILES, CONVERSATION_HISTORIES } from '../data/mockMessengerData';
-import { clearDraft, setDraft } from '../lib/messaging/drafts';
+import { clearDraft, getDraft, setDraft } from '../lib/messaging/drafts';
 
 const peerKeyMock = vi.hoisted(() => ({
   result: null as null | {
@@ -465,6 +465,7 @@ describe('ChatScreen - send button interactions', () => {
     await waitFor(() => expect(input.value).toBe('My existing draft\n\n🎬 The Matrix (1999)'));
     expect(consumed).toHaveBeenCalledTimes(1);
     expect(consumed).toHaveBeenCalledWith(23);
+    expect(getDraft('katie')).toBe('My existing draft\\n\\n🎬 The Matrix (1999)');
     expect(screen.queryByText('🎬 The Matrix (1999)')).toBeNull();
 
     clearDraft('katie');
