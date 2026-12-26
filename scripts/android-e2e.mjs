@@ -4650,8 +4650,13 @@ async function main() {
   log('all Android end-to-end checks passed');
 }
 
-main().catch((error) => {
-  console.error(`[android-e2e] FAILED: ${error.message}`);
+// Keep the E2E process bounded independently of the workflow's 60-minute
+// job timeout. This leaves time for the always() screenshot-pack steps and
+// emits device/process diagnostics instead of letting a wedged CDP/ADB session
+// strand the workflow without a final report.
+const E2E_WATCHDOG_MS = 52 * 60 * 1000;
+const e2eWatchdog = setTimeout(() => {
+  console.error('[android-e2e] FAILED: E2E watchdog expired after 52 minutes; collecting emulator diagnostics.');
   try {
     const crash = adbQuiet(['logcat', '-d', '-t', '200']);
     const lines = crash
@@ -4659,6 +4664,24 @@ main().catch((error) => {
       .filter((line) => /FATAL EXCEPTION|AndroidRuntime|chromium|PermissionRequest|ActivityManager|ActivityTaskManager|NovaImeInsets|Process .*died|Killing /i.test(line));
     if (lines.length) console.error(lines.slice(-100).join('\n'));
     console.error(processDiagnostics());
-  } catch {}
-  process.exitCode = 1;
-});
+  } catch (error) {
+    console.error('[android-e2e] watchdog diagnostics unavailable:', error?.message ?? error);
+  }
+  process.exit(124);
+}, E2E_WATCHDOG_MS);
+
+main()
+  .then(() => clearTimeout(e2eWatchdog))
+  .catch((error) => {
+    clearTimeout(e2eWatchdog);
+    console.error(`[android-e2e] FAILED: ${error.message}`);
+    try {
+      const crash = adbQuiet(['logcat', '-d', '-t', '200']);
+      const lines = crash
+        .split(/\r?\n/)
+        .filter((line) => /FATAL EXCEPTION|AndroidRuntime|chromium|PermissionRequest|ActivityManager|ActivityTaskManager|NovaImeInsets|Process .*died|Killing /i.test(line));
+      if (lines.length) console.error(lines.slice(-100).join('\n'));
+      console.error(processDiagnostics());
+    } catch {}
+    process.exitCode = 1;
+  });
