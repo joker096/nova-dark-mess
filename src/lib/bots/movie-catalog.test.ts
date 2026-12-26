@@ -26,7 +26,7 @@ function makeSink(): MessageSink & { sent: BotOutgoingMessage[]; edited: string[
   };
 }
 
-function command(text: string, name: string): BotUpdate {
+function command(text: string, name: string, language: string = 'en'): BotUpdate {
   return {
     type: 'message',
     payload: {
@@ -36,6 +36,7 @@ function command(text: string, name: string): BotUpdate {
       command: name,
       isCommand: true,
       mentionsBot: true,
+      language,
       from: 'fp_movie_fan',
       timestamp: Date.now(),
     },
@@ -149,4 +150,51 @@ describe('Movie Catalog bot', () => {
     });
     expect(sink.edited[0]).toContain('Question 1/');
   });
+  it('localizes command prompts, search interpolation, and pagination controls', async () => {
+    const cases = [
+      { language: 'ru', input: '/genres', name: 'genres', expected: 'Жанры' },
+      { language: 'de', input: '/watchlist', name: 'watchlist', expected: 'Merkliste' },
+      { language: 'fr', input: '/faq', name: 'faq', expected: 'FAQ et aide' },
+      { language: 'ja', input: '/genres', name: 'genres', expected: 'ジャンルから探す' },
+      { language: 'es', input: '/search', name: 'search', expected: 'Buscar películas' },
+    ] as const;
+
+    for (const item of cases) {
+      const { sink, runtime } = setup();
+      await runtime.loadModule();
+      expect(await runtime.deliverUpdate(command(item.input, item.name, item.language))).toBe(true);
+      await vi.waitFor(() => expect(sink.sent.length).toBeGreaterThan(0));
+      expect(sink.sent[0].text).toContain(item.expected);
+    }
+
+    const russian = setup();
+    await russian.runtime.loadModule();
+    await russian.runtime.deliverUpdate(command('/search zzzxxyy', 'search', 'ru'));
+    await vi.waitFor(() => expect(russian.sink.sent.length).toBeGreaterThan(0));
+    expect(russian.sink.sent[0].text).toContain('zzzxxyy');
+    expect(russian.sink.sent[0].text).not.toContain('{{query}}');
+
+    const spanish = setup();
+    await spanish.runtime.loadModule();
+    await spanish.runtime.deliverUpdate(command('/popular', 'popular', 'es'));
+    await vi.waitFor(() => expect(spanish.sink.sent.length).toBeGreaterThan(0));
+    expect(JSON.stringify(spanish.sink.sent[0].keyboard ?? [])).toContain('Siguiente ➡️');
+  });
+
+  it('provides non-English FAQ introductions for every supported locale', async () => {
+    const languages = [
+      'ru', 'uk', 'de', 'es', 'tr', 'id', 'vi', 'ar', 'th', 'fr',
+      'pt', 'it', 'pl', 'nl', 'sv', 'zh', 'ja', 'ko', 'hi',
+    ] as const;
+
+    for (const language of languages) {
+      const { sink, runtime } = setup();
+      await runtime.loadModule();
+      expect(await runtime.deliverUpdate(command('/faq', 'faq', language))).toBe(true);
+      await vi.waitFor(() => expect(sink.sent.length).toBeGreaterThan(0));
+      expect(sink.sent[0].text).not.toContain('Select a category to browse common questions');
+      expect(sink.sent[0].text).not.toContain('faq_intro');
+    }
+  });
+
 });
