@@ -4007,20 +4007,50 @@ async function main() {
     );
     if (idleVoiceSurface !== 'idle') fail(`Voice Memo did not start in idle state: ${idleVoiceSurface}`);
 
-    const recordTarget = await cdpEvaluate(
-      targets.webSocketDebuggerUrl,
-      `(() => {
-        const control = document.querySelector('[data-testid="voice-memo-record"]');
-        if (!(control instanceof HTMLElement) || (control instanceof HTMLButtonElement && control.disabled)) return null;
-        control.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
-        const rect = control.getBoundingClientRect();
-        const x = rect.left + rect.width / 2;
-        const y = rect.top + rect.height / 2;
-        const hit = document.elementFromPoint(x, y);
-        return hit && (hit === control || control.contains(hit)) ? { x, y } : null;
-      })()`,
+    const recordTarget = await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const control = document.querySelector('[data-testid="voice-memo-record"]');
+          if (!(control instanceof HTMLElement)) return null;
+          control.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+          if ((control instanceof HTMLButtonElement && control.disabled) || control.getAttribute('aria-busy') === 'true') return null;
+          const rect = control.getBoundingClientRect();
+          const style = getComputedStyle(control);
+          if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0 ||
+              rect.width < 8 || rect.height < 8 || rect.bottom <= 0 || rect.top >= innerHeight ||
+              rect.right <= 0 || rect.left >= innerWidth) return null;
+          // Motion/layout transitions can leave the button's geometric center
+          // under a sibling for a frame. Probe interior points and use a point
+          // that Chromium actually resolves to the button (or one of its icons).
+          const fractions = [0.25, 0.5, 0.75];
+          for (const fy of fractions) {
+            for (const fx of fractions) {
+              const x = Math.max(1, Math.min(innerWidth - 1, rect.left + rect.width * fx));
+              const y = Math.max(1, Math.min(innerHeight - 1, rect.top + rect.height * fy));
+              const hit = document.elementFromPoint(x, y);
+              if (hit && (hit === control || control.contains(hit))) {
+                return { x, y, rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
+                  hitTag: hit.tagName, hitTestId: hit.getAttribute('data-testid') };
+              }
+            }
+          }
+          const centerHit = document.elementFromPoint(
+            Math.max(1, Math.min(innerWidth - 1, rect.left + rect.width / 2)),
+            Math.max(1, Math.min(innerHeight - 1, rect.top + rect.height / 2)),
+          );
+          return { blocked: true, rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
+            viewport: { width: innerWidth, height: innerHeight }, centerHit: centerHit?.outerHTML?.slice(0, 240) ?? null };
+        })()`,
+      ),
+      'visible, hit-testable Voice Memo record control',
+      8000,
+      200,
     );
-    if (!recordTarget) fail('could not locate an unobstructed Voice Memo record control');
+    if (!recordTarget || recordTarget.blocked) {
+      fail(`Voice Memo record control is not hit-testable: ${JSON.stringify(recordTarget)}`);
+    }
+    log(`Voice Memo native hit target resolved: ${JSON.stringify(recordTarget)}`);
     await cdpTouchLockGesture(targets.webSocketDebuggerUrl, recordTarget.x, recordTarget.y);
     log('performed Voice Memo press-and-slide-up lock gesture');
     const recordingState = await waitFor(
