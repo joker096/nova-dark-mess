@@ -70,7 +70,7 @@ import {
   type MediaPreferences,
 } from '../lib/ui/mediaPreferences';
 import { secureWipeMessage } from '../lib/security/secureWipe';
-import { getDraft, clearDraft } from '../lib/messaging/drafts';
+import { getDraft, setDraft, clearDraft } from '../lib/messaging/drafts';
 import { dbInstance } from '../lib/storage/db';
 import { EncryptedFileTransferPersistence } from '../lib/storage/encryptedFileTransferPersistence';
 import { processPendingChatDeletionCleanups, withReceivedAttachmentCleanupIntent } from '../lib/storage/chatDeletionCleanup';
@@ -1337,11 +1337,14 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   useEffect(() => {
     if (!pendingComposerInsert || consumedComposerInsertRef.current === pendingComposerInsert.id) return;
     consumedComposerInsertRef.current = pendingComposerInsert.id;
-    setInputText((current) => current.trim()
-      ? `${current.trimEnd()}\n\n${pendingComposerInsert.text}`
-      : pendingComposerInsert.text);
+    const currentDraft = getDraft(chatId);
+    const nextDraft = currentDraft.trim()
+      ? `${currentDraft.trimEnd()}\n\n${pendingComposerInsert.text}`
+      : pendingComposerInsert.text;
+    setDraft(chatId, nextDraft);
+    setInputText(nextDraft);
     onPendingComposerInsertConsumed?.(pendingComposerInsert.id);
-  }, [pendingComposerInsert, onPendingComposerInsertConsumed]);
+  }, [chatId, pendingComposerInsert, onPendingComposerInsertConsumed]);
 
   // One-handed Edge Swipe-to-Back gesture states
   const [edgeSwipeOffset, setEdgeSwipeOffset] = useState(0);
