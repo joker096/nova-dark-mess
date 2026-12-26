@@ -991,7 +991,7 @@
     "blockBotConfirm": "Block this bot? You will no longer receive messages from it.",
     "botBlocked": "Bot blocked",
     "reportBot": "Report bot",
-    "reportBotDesc": "Report this bot for spam, abuse, or violating terms. Your report will be reviewed.",
+    "reportBotDesc": "रिपोर्ट केवल इसी डिवाइस पर सहेजी जाती हैं। Nova इन्हें किसी मॉडरेशन टीम को नहीं भेजता और कोई इनकी समीक्षा नहीं करेगा।",
     "reportSubmitted": "Report submitted: ",
     "callQuality": "कॉल गुणवत्ता",
     "callQualityTitle": "रियल-टाइम कॉल गुणवत्ता मेट्रिक्स",
@@ -1043,7 +1043,13 @@
     "typing": "is typing...",
     "you": "You",
     "groupChat": "समूह चैट",
-    "directChat": "सीधी चैट"
+    "directChat": "सीधी चैट",
+    "reportSavedLocally": "केवल इसी डिवाइस पर सहेजा गया: ",
+    "botReportReasonSpam": "स्पैम",
+    "botReportReasonAbuse": "दुर्व्यवहार",
+    "botReportReasonMalware": "मैलवेयर",
+    "botReportReasonCopyright": "कॉपीराइट",
+    "botReportReasonOther": "अन्य"
   },
   "analytics": {
     "title": "एनालिटिक्स डैशबोर्ड",
