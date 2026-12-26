@@ -292,6 +292,41 @@ describe('MoviesScreen', () => {
     expect(screen.getByTestId('movie-detail')).not.toHaveTextContent('Старая локализация');
   });
 
+  it('does not refresh a previous account movie when account and language change together', async () => {
+    const resolvers: Array<(value: TmdbMovieDetails) => void> = [];
+    const movie: TmdbMovie = {
+      id: 603, title: 'The Matrix', overview: 'Previous account movie',
+      release_date: '1999-03-31', vote_average: 8.2, genre_ids: [28],
+    };
+    const api = {
+      detectRegion: vi.fn(async () => ({ countryCode: 'GE', source: 'ip' as const })),
+      genres: vi.fn(async () => ({ genres: [{ id: 28, name: 'Action' }] })),
+      popular: vi.fn(async () => ({ page: 1, results: [movie], total_pages: 1, total_results: 1 })),
+      search: vi.fn(async () => ({ page: 1, results: [movie], total_pages: 1, total_results: 1 })),
+      discover: vi.fn(async () => ({ page: 1, results: [movie], total_pages: 1, total_results: 1 })),
+      details: vi.fn(() => new Promise<TmdbMovieDetails>((resolve) => resolvers.push(resolve))),
+      providers: vi.fn(async () => null),
+      status: vi.fn(async () => ({ ok: true, provider: 'tmdb' as const, configured: true, reachable: true })),
+    };
+
+    const view = render(<MoviesScreen api={api as unknown as MovieCatalogApi} />);
+    expect(await screen.findByTestId('movie-hero-tmdb-603')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('movie-open-tmdb-603'));
+    await waitFor(() => expect(resolvers).toHaveLength(1));
+
+    mockAccountState.id = 'second-movie-user';
+    mockLanguageState.language = 'en';
+    view.rerender(<MoviesScreen api={api as unknown as MovieCatalogApi} />);
+
+    await waitFor(() => expect(screen.queryByTestId('movie-detail')).toBeNull());
+    expect(api.details).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      resolvers[0]({ ...movie, title: 'Stale previous-account response' });
+    });
+    expect(localStorage.getItem('nova.movies.saved.v1:second-movie-user')).toBeNull();
+  });
+
   it('preserves watch providers when movie details resolve later', async () => {
     let resolveDetails!: (value: TmdbMovieDetails) => void;
     const detailsRequest = new Promise<TmdbMovieDetails>((resolve) => {
