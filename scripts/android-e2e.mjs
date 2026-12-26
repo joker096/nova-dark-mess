@@ -3703,6 +3703,23 @@ async function main() {
           const unavailable = Boolean(screen.querySelector('[data-testid="movies-catalog-fallback"]'));
           const liveSource = Boolean(screen.querySelector('[data-testid="movies-catalog-source"]'));
           if (loading || (!unavailable && !liveSource)) return null;
+          const search = screen.querySelector('[data-testid="movies-search"]');
+          const searchLabel = search?.closest('label');
+          const searchIcon = searchLabel?.querySelector('svg');
+          const searchRect = search?.getBoundingClientRect();
+          const iconRect = searchIcon?.getBoundingClientRect();
+          const searchStyle = search ? getComputedStyle(search) : null;
+          const labelStyle = searchLabel ? getComputedStyle(searchLabel) : null;
+          const searchLayout = searchRect && iconRect && searchStyle && labelStyle ? {
+            labelDisplay: labelStyle.display,
+            iconCenterY: Math.round((iconRect.top + iconRect.bottom) / 2),
+            inputCenterY: Math.round((searchRect.top + searchRect.bottom) / 2),
+            iconRight: Math.round(iconRect.right),
+            inputLeft: Math.round(searchRect.left),
+            borderTopWidth: searchStyle.borderTopWidth,
+            paddingLeft: searchStyle.paddingLeft,
+            appearance: searchStyle.appearance,
+          } : null;
           return {
             loading,
             unavailable,
@@ -3710,6 +3727,7 @@ async function main() {
             emptyState: Boolean(screen.querySelector('[data-testid="movies-catalog-empty"]')),
             hasHero: Boolean(screen.querySelector('[data-testid^="movie-hero-"]')),
             movieCards: screen.querySelectorAll('[data-testid^="movie-open-"]').length,
+            searchLayout,
             viewportWidth: Math.round(screen.getBoundingClientRect().width),
             scrollWidth: screen.scrollWidth,
             clientWidth: screen.clientWidth,
@@ -3724,6 +3742,13 @@ async function main() {
       !cinemaState ||
       cinemaState.loading ||
       cinemaState.scrollWidth > cinemaState.clientWidth + 1 ||
+      !cinemaState.searchLayout ||
+      cinemaState.searchLayout.labelDisplay !== 'flex' ||
+      Math.abs(cinemaState.searchLayout.iconCenterY - cinemaState.searchLayout.inputCenterY) > 4 ||
+      cinemaState.searchLayout.iconRight > cinemaState.searchLayout.inputLeft + 2 ||
+      Number.parseFloat(cinemaState.searchLayout.borderTopWidth) > 0 ||
+      Number.parseFloat(cinemaState.searchLayout.paddingLeft) > 0 ||
+      cinemaState.searchLayout.appearance !== 'none' ||
       (cinemaState.unavailable && (!cinemaState.emptyState || cinemaState.hasHero || cinemaState.movieCards > 0)) ||
       (!cinemaState.unavailable && !cinemaState.liveSource)
     ) {

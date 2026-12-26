@@ -213,33 +213,40 @@ h6 { font-size: 0.875rem; font-weight: 600; }
 
 /* ─── Form Labels ────────────────────────────────────────────────────── */
 
-label {
-  display: block;
-  margin-bottom: 0.375rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--text-primary);
-}
+@layer base {
+  /* Labels used as flex/grid wrappers are component layouts, not standalone
+     form captions. Keep this baseline off them so Tailwind display utilities
+     can place their icon, control and optional clear action on one row. */
+  label:not(.flex) {
+    display: block;
+    margin-bottom: 0.375rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
 
-input:not([type="checkbox"]):not([type="radio"]),
-select,
-textarea {
-  width: 100%;
-  padding: 0.625rem 0.875rem;
-  font-size: 1rem; /* Prevent zoom on iOS */
-  border: 1px solid var(--border);
-  border-radius: 0.75rem;
-  background: var(--bg-surface);
-  color: var(--text-primary);
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
+  /* Keep accessible defaults in Tailwind's base layer. Component utilities
+     must be able to override width, padding, border, radius and surface styles. */
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    width: 100%;
+    padding: 0.625rem 0.875rem;
+    font-size: 1rem; /* Prevent zoom on iOS */
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
 
-input:focus,
-select:focus,
-textarea:focus {
-  outline: none;
-  border-color: var(--nova-accent-color);
-  box-shadow: 0 0 0 3px var(--nova-accent-color, #881337)33;
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--nova-accent-color);
+    box-shadow: 0 0 0 3px var(--nova-accent-color, #881337)33;
+  }
 }
 
 /* ─── ARIA States ────────────────────────────────────────────────────── */

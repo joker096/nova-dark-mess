@@ -819,7 +819,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
             onChange={(event) => setQuery(event.target.value)}
             placeholder={copy.searchPlaceholder}
             aria-label={copy.searchCatalog}
-            className="min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-[var(--nova-text-muted)]"
+            className="min-w-0 w-auto flex-1 appearance-none rounded-none border-0 bg-transparent p-0 text-[13px] shadow-none outline-none placeholder:text-[var(--nova-text-muted)]"
           />
           {query && (
             <button
