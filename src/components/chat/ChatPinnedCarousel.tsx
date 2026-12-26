@@ -105,6 +105,7 @@ export const ChatPinnedCarousel: React.FC<ChatPinnedCarouselProps> = ({
                 exit={prefersReducedMotion ? undefined : { opacity: 0, y: -3 }}
                 transition={transition}
                 onClick={() => handleJumpToMessage(currentPinnedMsg.id)}
+                data-testid="pinned-message-card"
                 className="mt-2 p-2 rounded-xl bg-[var(--nova-surface-high)]/90 hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] transition cursor-pointer group flex items-start justify-between gap-2.5 active:scale-[0.99]"
                 title={t('chat.replyingTo')}
               >
