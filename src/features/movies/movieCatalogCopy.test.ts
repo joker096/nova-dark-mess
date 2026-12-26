@@ -43,6 +43,15 @@ describe('movie catalog copy', () => {
     }
   });
 
+  it('provides localized confirmation when a movie card is added to a chat composer', () => {
+    const englishMessage = movieCatalogCopyFor('en').cardReadyToSend;
+    for (const language of supportedLanguages) {
+      const message = movieCatalogCopyFor(language).cardReadyToSend;
+      expect(message).toBeTruthy();
+      if (language !== 'en') expect(message).not.toBe(englishMessage);
+    }
+  });
+
   it('formats localized item counts and page progress', () => {
     expect(movieCatalogCopyFor('ru').filmCount(2)).toBe('2 фильма');
     expect(movieCatalogCopyFor('en').pageStatus(2, 5)).toBe('Page 2 of 5');

@@ -70,7 +70,7 @@ import {
   type MediaPreferences,
 } from '../lib/ui/mediaPreferences';
 import { secureWipeMessage } from '../lib/security/secureWipe';
-import { getDraft, clearDraft } from '../lib/messaging/drafts';
+import { getDraft, setDraft, clearDraft } from '../lib/messaging/drafts';
 import { dbInstance } from '../lib/storage/db';
 import { EncryptedFileTransferPersistence } from '../lib/storage/encryptedFileTransferPersistence';
 import { processPendingChatDeletionCleanups, withReceivedAttachmentCleanupIntent } from '../lib/storage/chatDeletionCleanup';
@@ -159,6 +159,9 @@ interface ChatScreenProps {
     from: string;
   } | null;
   onPendingIncomingCallConsumed?: () => void;
+  /** Movie card text to append to this chat's composer; sending remains user-confirmed. */
+  pendingComposerInsert?: { id: number; text: string } | null;
+  onPendingComposerInsertConsumed?: (id: number) => void;
   /** Thread root message ID for desktop thread sidebar integration. */
   threadRootId?: string | null;
   /** Callback when thread root changes (open/close thread). */
@@ -187,6 +190,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   sharedCallSignaling,
   pendingIncomingCall,
   onPendingIncomingCallConsumed,
+  pendingComposerInsert,
+  onPendingComposerInsertConsumed,
   threadRootId,
   onThreadRootChange,
   onScrollToThreadMessage,
@@ -1327,6 +1332,19 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   useEffect(() => {
     setInputText(getDraft(chatId));
   }, [chatId]);
+
+  const consumedComposerInsertRef = useRef<number | null>(null);
+  useEffect(() => {
+    if (!pendingComposerInsert || consumedComposerInsertRef.current === pendingComposerInsert.id) return;
+    consumedComposerInsertRef.current = pendingComposerInsert.id;
+    const currentDraft = getDraft(chatId);
+    const nextDraft = currentDraft.trim()
+      ? `${currentDraft.trimEnd()}\n\n${pendingComposerInsert.text}`
+      : pendingComposerInsert.text;
+    setDraft(chatId, nextDraft);
+    setInputText(nextDraft);
+    onPendingComposerInsertConsumed?.(pendingComposerInsert.id);
+  }, [chatId, pendingComposerInsert, onPendingComposerInsertConsumed]);
 
   // One-handed Edge Swipe-to-Back gesture states
   const [edgeSwipeOffset, setEdgeSwipeOffset] = useState(0);

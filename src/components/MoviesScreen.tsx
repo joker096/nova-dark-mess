@@ -974,10 +974,13 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
     try {
       if (onSendToChat) {
         onSendToChat(text, movie);
-      } else if (navigator.clipboard?.writeText) {
+        showToast(copy.cardReadyToSend);
+      } else if (typeof navigator.clipboard?.writeText === 'function') {
         await navigator.clipboard.writeText(text);
+        showToast(copy.cardCopied);
+      } else {
+        throw new Error('Clipboard API is unavailable.');
       }
-      showToast(copy.cardCopied);
     } catch {
       triggerHaptic('error');
       showToast(copy.cardCopyFailed);

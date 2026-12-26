@@ -657,12 +657,26 @@ describe('MoviesScreen', () => {
     expect(maxActiveRequests).toBe(3);
   });
 
-  it('sends a movie card to chat callback', async () => {
+  it('hands the movie card to the app chat flow and reports that it is ready in the composer', async () => {
     const onSendToChat = vi.fn();
     render(<MoviesScreen api={null} onSendToChat={onSendToChat} />);
     fireEvent.click(screen.getByTestId('movie-send-aurora'));
     expect(onSendToChat).toHaveBeenCalledTimes(1);
     expect(onSendToChat.mock.calls[0][0]).toContain('Дрейф Авроры');
+    expect(await screen.findByRole('status')).toHaveTextContent('Карточка добавлена в поле ввода выбранного чата');
+  });
+
+  it('does not report a copied card when the clipboard API is unavailable', async () => {
+    const previousClipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined });
+    try {
+      render(<MoviesScreen api={null} />);
+      fireEvent.click(screen.getByTestId('movie-send-aurora'));
+      expect(await screen.findByRole('status')).toHaveTextContent('Не удалось подготовить карточку');
+    } finally {
+      if (previousClipboard) Object.defineProperty(navigator, 'clipboard', previousClipboard);
+      else delete (navigator as Navigator & { clipboard?: Clipboard }).clipboard;
+    }
   });
 
   it('ignores an older details response when the same movie is opened again', async () => {
