@@ -4007,48 +4007,110 @@ async function main() {
     );
     if (idleVoiceSurface !== 'idle') fail(`Voice Memo did not start in idle state: ${idleVoiceSurface}`);
 
-    const recordTarget = await waitFor(
-      () => cdpEvaluate(
-        targets.webSocketDebuggerUrl,
-        `(() => {
-          const control = document.querySelector('[data-testid="voice-memo-record"]');
-          if (!(control instanceof HTMLElement)) return null;
-          control.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
-          if ((control instanceof HTMLButtonElement && control.disabled) || control.getAttribute('aria-busy') === 'true') return null;
-          const rect = control.getBoundingClientRect();
-          const style = getComputedStyle(control);
-          if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0 ||
-              rect.width < 8 || rect.height < 8 || rect.bottom <= 0 || rect.top >= innerHeight ||
-              rect.right <= 0 || rect.left >= innerWidth) return null;
-          // Motion/layout transitions can leave the button's geometric center
-          // under a sibling for a frame. Probe interior points and use a point
-          // that Chromium actually resolves to the button (or one of its icons).
-          const fractions = [0.25, 0.5, 0.75];
-          for (const fy of fractions) {
-            for (const fx of fractions) {
-              const x = Math.max(1, Math.min(innerWidth - 1, rect.left + rect.width * fx));
-              const y = Math.max(1, Math.min(innerHeight - 1, rect.top + rect.height * fy));
-              const hit = document.elementFromPoint(x, y);
-              if (hit && (hit === control || control.contains(hit))) {
-                return { x, y, rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
-                  hitTag: hit.tagName, hitTestId: hit.getAttribute('data-testid') };
+    let recordTarget;
+    try {
+      recordTarget = await waitFor(
+        () => cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          `(() => {
+            const isVisible = (element) => {
+              if (!(element instanceof HTMLElement)) return false;
+              for (let node = element; node; node = node.parentElement) {
+                const style = getComputedStyle(node);
+                if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+              }
+              const rect = element.getBoundingClientRect();
+              return rect.width > 0 && rect.height > 0;
+            };
+            // Scope the mic lookup to the visible idle composer. A global
+            // query can pick a stale, hidden composer left in the DOM during
+            // chat/navigation transitions and report a false unavailable state.
+            const surfaces = Array.from(document.querySelectorAll('[data-testid="voice-memo-surface"]'))
+              .filter((surface) => isVisible(surface) && surface.getAttribute('data-state') === 'idle');
+            for (const surface of surfaces) {
+              const control = surface.querySelector('[data-testid="voice-memo-record"]');
+              if (!(control instanceof HTMLButtonElement)) continue;
+              control.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+              if (control.disabled || control.getAttribute('aria-busy') === 'true' || !isVisible(control)) continue;
+              const rect = control.getBoundingClientRect();
+              if (rect.width < 8 || rect.height < 8 || rect.bottom <= 0 || rect.top >= innerHeight ||
+                  rect.right <= 0 || rect.left >= innerWidth) continue;
+              const fractions = [0.25, 0.5, 0.75];
+              for (const fy of fractions) {
+                for (const fx of fractions) {
+                  const x = Math.max(1, Math.min(innerWidth - 1, rect.left + rect.width * fx));
+                  const y = Math.max(1, Math.min(innerHeight - 1, rect.top + rect.height * fy));
+                  const hit = document.elementFromPoint(x, y);
+                  if (hit && (hit === control || control.contains(hit))) {
+                    return {
+                      x, y, rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
+                      hitTag: hit.tagName, hitTestId: hit.getAttribute('data-testid'),
+                      surfaceState: surface.getAttribute('data-state'),
+                    };
+                  }
+                }
               }
             }
-          }
-          const centerHit = document.elementFromPoint(
-            Math.max(1, Math.min(innerWidth - 1, rect.left + rect.width / 2)),
-            Math.max(1, Math.min(innerHeight - 1, rect.top + rect.height / 2)),
-          );
-          return { blocked: true, rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
-            viewport: { width: innerWidth, height: innerHeight }, centerHit: centerHit?.outerHTML?.slice(0, 240) ?? null };
+            return null;
+          })()`,
+        ),
+        'visible, hit-testable Voice Memo record control in the active composer',
+        8000,
+        200,
+      );
+    } catch (error) {
+      const recordDiagnostic = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const isVisible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const describe = (element) => {
+            const rect = element.getBoundingClientRect();
+            const style = getComputedStyle(element);
+            return {
+              visible: isVisible(element),
+              rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
+              disabled: element instanceof HTMLButtonElement ? element.disabled : null,
+              ariaBusy: element.getAttribute('aria-busy'),
+              display: style.display,
+              visibility: style.visibility,
+              opacity: style.opacity,
+              pointerEvents: style.pointerEvents,
+              hitAtCenter: (() => {
+                const hit = document.elementFromPoint(
+                  Math.max(1, Math.min(innerWidth - 1, rect.left + rect.width / 2)),
+                  Math.max(1, Math.min(innerHeight - 1, rect.top + rect.height / 2)),
+                );
+                return hit ? { tag: hit.tagName, testId: hit.getAttribute('data-testid'), html: hit.outerHTML.slice(0, 180) } : null;
+              })(),
+            };
+          };
+          const surfaces = Array.from(document.querySelectorAll('[data-testid="voice-memo-surface"]'));
+          return {
+            viewport: { width: innerWidth, height: innerHeight },
+            activeElement: document.activeElement?.tagName ?? null,
+            globalRecordControlCount: document.querySelectorAll('[data-testid="voice-memo-record"]').length,
+            surfaces: surfaces.map((surface) => ({
+              state: surface.getAttribute('data-state'),
+              visible: isVisible(surface),
+              motion: surface.getAttribute('data-motion'),
+              surface: describe(surface),
+              controls: Array.from(surface.querySelectorAll('[data-testid="voice-memo-record"]')).map(describe),
+            })),
+          };
         })()`,
-      ),
-      'visible, hit-testable Voice Memo record control',
-      8000,
-      200,
-    );
+      ).catch(() => ({ unavailable: true }));
+      fail('Voice Memo record target did not become available: ' + JSON.stringify(recordDiagnostic) + '; ' + error.message);
+    }
     if (!recordTarget || recordTarget.blocked) {
-      fail(`Voice Memo record control is not hit-testable: ${JSON.stringify(recordTarget)}`);
+      fail('Voice Memo record control is not hit-testable: ' + JSON.stringify(recordTarget));
     }
     log(`Voice Memo native hit target resolved: ${JSON.stringify(recordTarget)}`);
     await cdpTouchLockGesture(targets.webSocketDebuggerUrl, recordTarget.x, recordTarget.y);
