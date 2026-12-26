@@ -757,7 +757,6 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                 </button>
               </div>
             </div>
-            </div>
           </div>
         </div>
       )}
