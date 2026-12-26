@@ -191,8 +191,8 @@ describe('ChatScreen - message rendering', () => {
     });
 
     expect(screen.getByTestId('chat-header-name')).toHaveTextContent('Movie Catalog Bot');
-    expect(screen.queryByRole('button', { name: /Start voice call with/ })).toBeNull();
-    expect(screen.queryByRole('button', { name: /Start video call with/ })).toBeNull();
+    expect(screen.queryByTestId('chat-header-voice-call')).toBeNull();
+    expect(screen.queryByTestId('chat-header-video-call')).toBeNull();
 
     fireEvent.click(screen.getByTestId('chat-header-bot-start'));
 
