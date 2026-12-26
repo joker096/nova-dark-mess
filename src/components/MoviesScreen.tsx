@@ -646,7 +646,15 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
         actors,
         trailerUrl: trailer ? `https://www.youtube.com/watch?v=${trailer.key}` : undefined,
       };
-      setSelectedMovie((current) => current?.tmdbId === movie.tmdbId ? updated : current);
+      setSelectedMovie((current) => current?.tmdbId === movie.tmdbId
+        ? {
+          ...updated,
+          // Provider lookup may finish before movie details. Preserve its
+          // region-specific result instead of replacing it with stale fields.
+          watchProviders: current.watchProviders,
+          watchProvidersUrl: current.watchProvidersUrl,
+        }
+        : current);
       rememberMovie(updated);
     } catch {
       // Core title data remains available even when details/providers are offline.
