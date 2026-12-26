@@ -276,20 +276,37 @@ describe('MoviesScreen', () => {
     expect(await screen.findByTestId('movie-hero-tmdb-603')).toBeTruthy();
     fireEvent.click(screen.getByTestId('movie-open-tmdb-603'));
     await waitFor(() => expect(resolvers).toHaveLength(1));
+    await act(async () => {
+      resolvers[0]({
+        ...movie,
+        title: 'Матрица',
+        overview: 'Русское описание',
+        genres: [{ id: 28, name: 'Фантастика' }],
+      });
+    });
+
+    expect(screen.getByTestId('movie-detail')).toHaveTextContent('Матрица');
+    expect(screen.getByTestId('movie-detail')).toHaveTextContent('Русское описание');
 
     mockLanguageState.language = 'en';
     view.rerender(<MoviesScreen api={api as unknown as MovieCatalogApi} />);
     await waitFor(() => expect(resolvers).toHaveLength(2));
     await act(async () => {
-      resolvers[1]({ ...movie, title: 'The Matrix (English)', overview: 'Localized English overview' });
+      resolvers[1]({
+        ...movie,
+        title: 'The Matrix (English)',
+        overview: 'Localized English overview',
+        genres: [{ id: 28, name: 'Science Fiction' }],
+      });
     });
 
     expect(screen.getByTestId('movie-detail')).toHaveTextContent('The Matrix (English)');
     expect(screen.getByTestId('movie-detail')).toHaveTextContent('Localized English overview');
-    await act(async () => {
-      resolvers[0]({ ...movie, title: 'Старая локализация', overview: 'Stale localized response' });
-    });
-    expect(screen.getByTestId('movie-detail')).not.toHaveTextContent('Старая локализация');
+    const saved = JSON.parse(localStorage.getItem('nova.movies.saved.v1:movie-test-user') || '{}');
+    expect(saved['tmdb-603'].title).toBe('The Matrix (English)');
+    expect(saved['tmdb-603'].titleRu).toBe('Матрица');
+    expect(saved['tmdb-603'].descriptionRu).toBe('Русское описание');
+    expect(saved['tmdb-603'].genresRu).toEqual(['Фантастика']);
   });
 
   it('does not refresh a previous account movie when account and language change together', async () => {
