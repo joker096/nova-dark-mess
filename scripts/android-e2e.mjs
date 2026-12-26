@@ -4654,7 +4654,7 @@ async function main() {
 // job timeout. This leaves time for the always() screenshot-pack steps and
 // emits device/process diagnostics instead of letting a wedged CDP/ADB session
 // strand the workflow without a final report.
-const E2E_WATCHDOG_MS = 52 * 60 * 1000;
+const E2E_WATCHDOG_MS = 38 * 60 * 1000;
 const e2eWatchdog = setTimeout(() => {
   console.error('[android-e2e] FAILED: E2E watchdog expired after 52 minutes; collecting emulator diagnostics.');
   try {
