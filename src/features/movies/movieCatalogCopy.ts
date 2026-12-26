@@ -84,7 +84,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
     viewHistory: 'Viewing history', recentlyViewed: 'Recently viewed', credits: 'Data credits and attribution',
     aboutCredits: 'About / Credits', tmdbDisclaimer: 'This product uses the TMDB API but is not endorsed or certified by TMDB.', officialLogos: 'Official logos and attribution',
     filmDetails: 'Film details', synopsis: 'Synopsis', director: 'Director: ', cast: 'Cast: ',
-    whereToWatch: 'Where to watch',, subscriptionProviders: 'Subscription', freeProviders: 'Free', adSupportedProviders: 'With ads', rentProviders: 'Rent', buyProviders: 'Buy' loadingProviders: 'Loading viewing options…',
+    whereToWatch: 'Where to watch', subscriptionProviders: 'Subscription', freeProviders: 'Free', adSupportedProviders: 'With ads', rentProviders: 'Rent', buyProviders: 'Buy', loadingProviders: 'Loading viewing options…',
     noProviders: 'TMDB has no provider listing for this country.',
     checkTmdb: 'Check options on TMDB', openLampa: 'Open Lampa catalogue', trailer: 'Trailer',
     inFavorites: 'In favorites', watchLater: 'Watch later', continueLater: 'Continue later',
@@ -111,7 +111,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
     viewHistory: 'История просмотра', recentlyViewed: 'Недавно открывали',
     credits: 'Источники данных и авторские права', aboutCredits: 'Источники и права', tmdbDisclaimer: 'Приложение использует API TMDB, но не одобрено и не сертифицировано TMDB.',
     officialLogos: 'Официальные логотипы и атрибуция', filmDetails: 'Карточка фильма',
-    synopsis: 'О фильме', director: 'Режиссёр: ', cast: 'В ролях: ', whereToWatch: 'Где смотреть',, subscriptionProviders: 'По подписке', freeProviders: 'Бесплатно', adSupportedProviders: 'С рекламой', rentProviders: 'Аренда', buyProviders: 'Покупка'
+    synopsis: 'О фильме', director: 'Режиссёр: ', cast: 'В ролях: ', whereToWatch: 'Где смотреть', subscriptionProviders: 'По подписке', freeProviders: 'Бесплатно', adSupportedProviders: 'С рекламой', rentProviders: 'Аренда', buyProviders: 'Покупка',
     loadingProviders: 'Загружаем варианты просмотра…',
     noProviders: 'В TMDB нет списка провайдеров для этой страны.',
     checkTmdb: 'Проверить варианты на TMDB', openLampa: 'Открыть каталог Lampa', trailer: 'Трейлер',
@@ -141,7 +141,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
     viewHistory: 'Історія перегляду', recentlyViewed: 'Нещодавно відкриті',
     credits: 'Джерела даних і авторські права', aboutCredits: 'Про джерела', tmdbDisclaimer: 'Цей продукт використовує API TMDB, але не схвалений і не сертифікований TMDB.',
     officialLogos: 'Офіційні логотипи й атрибуція', filmDetails: 'Картка фільму',
-    synopsis: 'Про фільм', director: 'Режисер: ', cast: 'У ролях: ', whereToWatch: 'Де дивитися',, subscriptionProviders: 'За підпискою', freeProviders: 'Безкоштовно', adSupportedProviders: 'З рекламою', rentProviders: 'Оренда', buyProviders: 'Купівля'
+    synopsis: 'Про фільм', director: 'Режисер: ', cast: 'У ролях: ', whereToWatch: 'Де дивитися', subscriptionProviders: 'За підпискою', freeProviders: 'Безкоштовно', adSupportedProviders: 'З рекламою', rentProviders: 'Оренда', buyProviders: 'Купівля',
     loadingProviders: 'Завантажуємо варіанти перегляду…',
     noProviders: 'У TMDB немає списку сервісів для цієї країни.',
     checkTmdb: 'Перевірити варіанти на TMDB', openLampa: 'Відкрити каталог Lampa', trailer: 'Трейлер',
@@ -169,7 +169,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
     viewHistory: 'Verlauf', recentlyViewed: 'Zuletzt geöffnet',
     credits: 'Datenquellen und Urheberrecht', aboutCredits: 'Info / Quellen', tmdbDisclaimer: 'Dieses Produkt verwendet die TMDB-API, wird jedoch weder von TMDB unterstützt noch zertifiziert.',
     officialLogos: 'Offizielle Logos und Namensnennung', filmDetails: 'Filmdetails',
-    synopsis: 'Handlung', director: 'Regie: ', cast: 'Besetzung: ', whereToWatch: 'Wo ansehen',, subscriptionProviders: 'Im Abo', freeProviders: 'Kostenlos', adSupportedProviders: 'Mit Werbung', rentProviders: 'Leihen', buyProviders: 'Kaufen'
+    synopsis: 'Handlung', director: 'Regie: ', cast: 'Besetzung: ', whereToWatch: 'Wo ansehen', subscriptionProviders: 'Im Abo', freeProviders: 'Kostenlos', adSupportedProviders: 'Mit Werbung', rentProviders: 'Leihen', buyProviders: 'Kaufen',
     loadingProviders: 'Wiedergabeoptionen werden geladen…',
     noProviders: 'TMDB listet für dieses Land keine Anbieter.',
     checkTmdb: 'Optionen auf TMDB prüfen', openLampa: 'Lampa-Katalog öffnen', trailer: 'Trailer',
@@ -197,7 +197,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
     viewHistory: 'Historial', recentlyViewed: 'Visto recientemente',
     credits: 'Fuentes de datos y atribución', aboutCredits: 'Acerca de / Créditos', tmdbDisclaimer: 'Este producto utiliza la API de TMDB, pero no está respaldado ni certificado por TMDB.',
     officialLogos: 'Logotipos oficiales y atribución', filmDetails: 'Detalles de la película',
-    synopsis: 'Sinopsis', director: 'Dirección: ', cast: 'Reparto: ', whereToWatch: 'Dónde ver',, subscriptionProviders: 'Suscripción', freeProviders: 'Gratis', adSupportedProviders: 'Con anuncios', rentProviders: 'Alquilar', buyProviders: 'Comprar'
+    synopsis: 'Sinopsis', director: 'Dirección: ', cast: 'Reparto: ', whereToWatch: 'Dónde ver', subscriptionProviders: 'Suscripción', freeProviders: 'Gratis', adSupportedProviders: 'Con anuncios', rentProviders: 'Alquilar', buyProviders: 'Comprar',
     loadingProviders: 'Cargando opciones de visualización…',
     noProviders: 'TMDB no tiene proveedores listados para este país.',
     checkTmdb: 'Consultar opciones en TMDB', openLampa: 'Abrir catálogo Lampa', trailer: 'Tráiler',
@@ -225,7 +225,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
     viewHistory: 'İzleme geçmişi', recentlyViewed: 'Son açılanlar',
     credits: 'Veri kaynakları ve atıflar', aboutCredits: 'Hakkında / Kaynaklar', tmdbDisclaimer: 'Bu ürün TMDB API\'sini kullanır ancak TMDB tarafından desteklenmez veya sertifikalandırılmaz.',
     officialLogos: 'Resmî logolar ve atıf', filmDetails: 'Film detayları',
-    synopsis: 'Özet', director: 'Yönetmen: ', cast: 'Oyuncular: ', whereToWatch: 'Nerede izlenir',, subscriptionProviders: 'Abonelik', freeProviders: 'Ücretsiz', adSupportedProviders: 'Reklamlı', rentProviders: 'Kirala', buyProviders: 'Satın al'
+    synopsis: 'Özet', director: 'Yönetmen: ', cast: 'Oyuncular: ', whereToWatch: 'Nerede izlenir', subscriptionProviders: 'Abonelik', freeProviders: 'Ücretsiz', adSupportedProviders: 'Reklamlı', rentProviders: 'Kirala', buyProviders: 'Satın al',
     loadingProviders: 'İzleme seçenekleri yükleniyor…',
     noProviders: 'TMDB bu ülke için sağlayıcı listelemiyor.',
     checkTmdb: 'TMDB seçeneklerini kontrol et', openLampa: 'Lampa kataloğunu aç', trailer: 'Fragman',
@@ -253,7 +253,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
     viewHistory: 'Riwayat tontonan', recentlyViewed: 'Baru dibuka',
     credits: 'Sumber data dan atribusi', aboutCredits: 'Tentang / Kredit', tmdbDisclaimer: 'Produk ini menggunakan API TMDB, tetapi tidak didukung atau disertifikasi oleh TMDB.',
     officialLogos: 'Logo resmi dan atribusi', filmDetails: 'Detail film',
-    synopsis: 'Sinopsis', director: 'Sutradara: ', cast: 'Pemeran: ', whereToWatch: 'Tempat menonton',, subscriptionProviders: 'Langganan', freeProviders: 'Gratis', adSupportedProviders: 'Dengan iklan', rentProviders: 'Sewa', buyProviders: 'Beli'
+    synopsis: 'Sinopsis', director: 'Sutradara: ', cast: 'Pemeran: ', whereToWatch: 'Tempat menonton', subscriptionProviders: 'Langganan', freeProviders: 'Gratis', adSupportedProviders: 'Dengan iklan', rentProviders: 'Sewa', buyProviders: 'Beli',
     loadingProviders: 'Memuat opsi tontonan…',
     noProviders: 'TMDB tidak mencantumkan penyedia untuk negara ini.',
     checkTmdb: 'Periksa opsi di TMDB', openLampa: 'Buka katalog Lampa', trailer: 'Cuplikan',
@@ -281,7 +281,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
     viewHistory: 'Lịch sử xem', recentlyViewed: 'Mới xem gần đây',
     credits: 'Nguồn dữ liệu và ghi nhận', aboutCredits: 'Giới thiệu / Ghi nhận', tmdbDisclaimer: 'Sản phẩm này sử dụng API TMDB nhưng không được TMDB xác nhận hoặc chứng nhận.',
     officialLogos: 'Logo chính thức và ghi nhận', filmDetails: 'Chi tiết phim',
-    synopsis: 'Tóm tắt', director: 'Đạo diễn: ', cast: 'Diễn viên: ', whereToWatch: 'Nơi xem',, subscriptionProviders: 'Thuê bao', freeProviders: 'Miễn phí', adSupportedProviders: 'Có quảng cáo', rentProviders: 'Thuê', buyProviders: 'Mua'
+    synopsis: 'Tóm tắt', director: 'Đạo diễn: ', cast: 'Diễn viên: ', whereToWatch: 'Nơi xem', subscriptionProviders: 'Thuê bao', freeProviders: 'Miễn phí', adSupportedProviders: 'Có quảng cáo', rentProviders: 'Thuê', buyProviders: 'Mua',
     loadingProviders: 'Đang tải tùy chọn xem…',
     noProviders: 'TMDB không có danh sách nhà cung cấp cho quốc gia này.',
     checkTmdb: 'Kiểm tra tùy chọn trên TMDB', openLampa: 'Mở danh mục Lampa', trailer: 'Đoạn giới thiệu',
@@ -309,7 +309,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
     viewHistory: 'سجل المشاهدة', recentlyViewed: 'تم فتحها مؤخرًا',
     credits: 'مصادر البيانات والإسناد', aboutCredits: 'حول / الإسناد', tmdbDisclaimer: 'يستخدم هذا المنتج واجهة TMDB البرمجية، لكنه غير معتمد أو مصدّق من TMDB.',
     officialLogos: 'الشعارات الرسمية والإسناد', filmDetails: 'تفاصيل الفيلم',
-    synopsis: 'الملخص', director: 'المخرج: ', cast: 'طاقم التمثيل: ', whereToWatch: 'أين تشاهد',, subscriptionProviders: 'اشتراك', freeProviders: 'مجاني', adSupportedProviders: 'مدعوم بالإعلانات', rentProviders: 'استئجار', buyProviders: 'شراء'
+    synopsis: 'الملخص', director: 'المخرج: ', cast: 'طاقم التمثيل: ', whereToWatch: 'أين تشاهد', subscriptionProviders: 'اشتراك', freeProviders: 'مجاني', adSupportedProviders: 'مدعوم بالإعلانات', rentProviders: 'استئجار', buyProviders: 'شراء',
     loadingProviders: 'جارٍ تحميل خيارات المشاهدة…',
     noProviders: 'لا تعرض TMDB مزودي خدمة لهذا البلد.',
     checkTmdb: 'تحقق من الخيارات على TMDB', openLampa: 'فتح كتالوج Lampa', trailer: 'الإعلان',
@@ -337,7 +337,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
     viewHistory: 'ประวัติการรับชม', recentlyViewed: 'เปิดดูล่าสุด',
     credits: 'แหล่งข้อมูลและการให้เครดิต', aboutCredits: 'เกี่ยวกับ / เครดิต', tmdbDisclaimer: 'ผลิตภัณฑ์นี้ใช้ TMDB API แต่ไม่ได้รับการรับรองจาก TMDB.',
     officialLogos: 'โลโก้ทางการและการให้เครดิต', filmDetails: 'รายละเอียดภาพยนตร์',
-    synopsis: 'เรื่องย่อ', director: 'ผู้กำกับ: ', cast: 'นักแสดง: ', whereToWatch: 'รับชมได้ที่ไหน',, subscriptionProviders: 'แบบสมัครสมาชิก', freeProviders: 'ฟรี', adSupportedProviders: 'มีโฆษณา', rentProviders: 'เช่า', buyProviders: 'ซื้อ'
+    synopsis: 'เรื่องย่อ', director: 'ผู้กำกับ: ', cast: 'นักแสดง: ', whereToWatch: 'รับชมได้ที่ไหน', subscriptionProviders: 'แบบสมัครสมาชิก', freeProviders: 'ฟรี', adSupportedProviders: 'มีโฆษณา', rentProviders: 'เช่า', buyProviders: 'ซื้อ',
     loadingProviders: 'กำลังโหลดตัวเลือกการรับชม…',
     noProviders: 'TMDB ไม่มีรายชื่อผู้ให้บริการสำหรับประเทศนี้',
     checkTmdb: 'ตรวจสอบตัวเลือกบน TMDB', openLampa: 'เปิดแคตตาล็อก Lampa', trailer: 'ตัวอย่าง',
@@ -365,7 +365,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
     viewHistory: 'Historique', recentlyViewed: 'Récemment consultés',
     credits: 'Sources des données et attribution', aboutCredits: 'À propos / Crédits', tmdbDisclaimer: 'Ce produit utilise l’API TMDB, mais n’est ni approuvé ni certifié par TMDB.',
     officialLogos: 'Logos officiels et attribution', filmDetails: 'Détails du film',
-    synopsis: 'Synopsis', director: 'Réalisation : ', cast: 'Distribution : ', whereToWatch: 'Où regarder',, subscriptionProviders: 'Abonnement', freeProviders: 'Gratuit', adSupportedProviders: 'Avec publicité', rentProviders: 'Location', buyProviders: 'Achat'
+    synopsis: 'Synopsis', director: 'Réalisation : ', cast: 'Distribution : ', whereToWatch: 'Où regarder', subscriptionProviders: 'Abonnement', freeProviders: 'Gratuit', adSupportedProviders: 'Avec publicité', rentProviders: 'Location', buyProviders: 'Achat',
     loadingProviders: 'Chargement des options de visionnage…',
     noProviders: 'TMDB ne répertorie aucun fournisseur pour ce pays.',
     checkTmdb: 'Voir les options sur TMDB', openLampa: 'Ouvrir le catalogue Lampa', trailer: 'Bande-annonce',
@@ -393,7 +393,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
     viewHistory: 'Histórico', recentlyViewed: 'Vistos recentemente',
     credits: 'Fontes de dados e atribuição', aboutCredits: 'Sobre / Créditos', tmdbDisclaimer: 'Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.',
     officialLogos: 'Logotipos oficiais e atribuição', filmDetails: 'Detalhes do filme',
-    synopsis: 'Sinopse', director: 'Direção: ', cast: 'Elenco: ', whereToWatch: 'Onde assistir',, subscriptionProviders: 'Assinatura', freeProviders: 'Grátis', adSupportedProviders: 'Com anúncios', rentProviders: 'Alugar', buyProviders: 'Comprar'
+    synopsis: 'Sinopse', director: 'Direção: ', cast: 'Elenco: ', whereToWatch: 'Onde assistir', subscriptionProviders: 'Assinatura', freeProviders: 'Grátis', adSupportedProviders: 'Com anúncios', rentProviders: 'Alugar', buyProviders: 'Comprar',
     loadingProviders: 'Carregando opções de exibição…',
     noProviders: 'O TMDB não lista provedores para este país.',
     checkTmdb: 'Ver opções no TMDB', openLampa: 'Abrir catálogo Lampa', trailer: 'Trailer',
@@ -421,7 +421,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
     viewHistory: 'Cronologia', recentlyViewed: 'Aperti di recente',
     credits: 'Fonti dei dati e attribuzioni', aboutCredits: 'Info / Crediti', tmdbDisclaimer: 'Questo prodotto utilizza l’API di TMDB, ma non è approvato né certificato da TMDB.',
     officialLogos: 'Loghi ufficiali e attribuzioni', filmDetails: 'Dettagli del film',
-    synopsis: 'Trama', director: 'Regia: ', cast: 'Cast: ', whereToWatch: 'Dove guardare',, subscriptionProviders: 'Abbonamento', freeProviders: 'Gratis', adSupportedProviders: 'Con pubblicità', rentProviders: 'Noleggio', buyProviders: 'Acquisto'
+    synopsis: 'Trama', director: 'Regia: ', cast: 'Cast: ', whereToWatch: 'Dove guardare', subscriptionProviders: 'Abbonamento', freeProviders: 'Gratis', adSupportedProviders: 'Con pubblicità', rentProviders: 'Noleggio', buyProviders: 'Acquisto',
     loadingProviders: 'Caricamento delle opzioni di visione…',
     noProviders: 'TMDB non elenca fornitori per questo Paese.',
     checkTmdb: 'Controlla le opzioni su TMDB', openLampa: 'Apri il catalogo Lampa', trailer: 'Trailer',
@@ -449,7 +449,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
     viewHistory: 'Historia oglądania', recentlyViewed: 'Ostatnio otwierane',
     credits: 'Źródła danych i atrybucja', aboutCredits: 'O aplikacji / Źródła', tmdbDisclaimer: 'Ten produkt korzysta z API TMDB, ale nie jest przez TMDB popierany ani certyfikowany.',
     officialLogos: 'Oficjalne logotypy i atrybucja', filmDetails: 'Szczegóły filmu',
-    synopsis: 'Opis', director: 'Reżyseria: ', cast: 'Obsada: ', whereToWatch: 'Gdzie oglądać',, subscriptionProviders: 'Subskrypcja', freeProviders: 'Bezpłatnie', adSupportedProviders: 'Z reklamami', rentProviders: 'Wypożyczenie', buyProviders: 'Kupno'
+    synopsis: 'Opis', director: 'Reżyseria: ', cast: 'Obsada: ', whereToWatch: 'Gdzie oglądać', subscriptionProviders: 'Subskrypcja', freeProviders: 'Bezpłatnie', adSupportedProviders: 'Z reklamami', rentProviders: 'Wypożyczenie', buyProviders: 'Kupno',
     loadingProviders: 'Ładowanie opcji oglądania…',
     noProviders: 'TMDB nie podaje dostawców dla tego kraju.',
     checkTmdb: 'Sprawdź opcje w TMDB', openLampa: 'Otwórz katalog Lampa', trailer: 'Zwiastun',
@@ -477,7 +477,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
     viewHistory: 'Kijkgeschiedenis', recentlyViewed: 'Onlangs geopend',
     credits: 'Databronnen en naamsvermelding', aboutCredits: 'Over / Credits', tmdbDisclaimer: 'Dit product gebruikt de TMDB API, maar wordt niet onderschreven of gecertificeerd door TMDB.',
     officialLogos: 'Officiële logo’s en naamsvermelding', filmDetails: 'Filmdetails',
-    synopsis: 'Samenvatting', director: 'Regie: ', cast: 'Cast: ', whereToWatch: 'Waar te kijken',, subscriptionProviders: 'Abonnement', freeProviders: 'Gratis', adSupportedProviders: 'Met advertenties', rentProviders: 'Huren', buyProviders: 'Kopen'
+    synopsis: 'Samenvatting', director: 'Regie: ', cast: 'Cast: ', whereToWatch: 'Waar te kijken', subscriptionProviders: 'Abonnement', freeProviders: 'Gratis', adSupportedProviders: 'Met advertenties', rentProviders: 'Huren', buyProviders: 'Kopen',
     loadingProviders: 'Kijkopties laden…',
     noProviders: 'TMDB vermeldt geen aanbieders voor dit land.',
     checkTmdb: 'Opties op TMDB bekijken', openLampa: 'Lampa-catalogus openen', trailer: 'Trailer',
@@ -505,7 +505,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
     viewHistory: 'Visningshistorik', recentlyViewed: 'Nyligen öppnade',
     credits: 'Datakällor och erkännanden', aboutCredits: 'Om / Källor', tmdbDisclaimer: 'Den här produkten använder TMDB:s API men är inte godkänd eller certifierad av TMDB.',
     officialLogos: 'Officiella logotyper och erkännanden', filmDetails: 'Filmdetaljer',
-    synopsis: 'Sammanfattning', director: 'Regi: ', cast: 'Medverkande: ', whereToWatch: 'Var du kan se',, subscriptionProviders: 'Abonnemang', freeProviders: 'Gratis', adSupportedProviders: 'Med reklam', rentProviders: 'Hyr', buyProviders: 'Köp'
+    synopsis: 'Sammanfattning', director: 'Regi: ', cast: 'Medverkande: ', whereToWatch: 'Var du kan se', subscriptionProviders: 'Abonnemang', freeProviders: 'Gratis', adSupportedProviders: 'Med reklam', rentProviders: 'Hyr', buyProviders: 'Köp',
     loadingProviders: 'Laddar visningsalternativ…',
     noProviders: 'TMDB listar inga tjänster för det här landet.',
     checkTmdb: 'Kontrollera alternativ på TMDB', openLampa: 'Öppna Lampa-katalogen', trailer: 'Trailer',
@@ -533,7 +533,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
     viewHistory: '观看历史', recentlyViewed: '最近打开',
     credits: '数据来源与署名', aboutCredits: '关于 / 署名', tmdbDisclaimer: '本产品使用 TMDB API，但并未获得 TMDB 的认可或认证。',
     officialLogos: '官方标识与署名', filmDetails: '影片详情',
-    synopsis: '简介', director: '导演：', cast: '演员：', whereToWatch: '观看平台',, subscriptionProviders: '订阅', freeProviders: '免费', adSupportedProviders: '含广告', rentProviders: '租赁', buyProviders: '购买'
+    synopsis: '简介', director: '导演：', cast: '演员：', whereToWatch: '观看平台', subscriptionProviders: '订阅', freeProviders: '免费', adSupportedProviders: '含广告', rentProviders: '租赁', buyProviders: '购买',
     loadingProviders: '正在加载观看选项…',
     noProviders: 'TMDB 尚未列出该地区的播放服务。',
     checkTmdb: '在 TMDB 查看选项', openLampa: '打开 Lampa 目录', trailer: '预告片',
@@ -561,7 +561,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
     viewHistory: '視聴履歴', recentlyViewed: '最近開いた作品',
     credits: 'データ提供元とクレジット', aboutCredits: '情報 / クレジット', tmdbDisclaimer: '本製品はTMDB APIを使用していますが、TMDBによる承認または認証を受けていません。',
     officialLogos: '公式ロゴとクレジット', filmDetails: '作品詳細',
-    synopsis: 'あらすじ', director: '監督：', cast: '出演：', whereToWatch: '配信サービス',, subscriptionProviders: 'サブスクリプション', freeProviders: '無料', adSupportedProviders: '広告付き', rentProviders: 'レンタル', buyProviders: '購入'
+    synopsis: 'あらすじ', director: '監督：', cast: '出演：', whereToWatch: '配信サービス', subscriptionProviders: 'サブスクリプション', freeProviders: '無料', adSupportedProviders: '広告付き', rentProviders: 'レンタル', buyProviders: '購入',
     loadingProviders: '視聴オプションを読み込み中…',
     noProviders: 'この地域の配信サービスはTMDBに登録されていません。',
     checkTmdb: 'TMDBでオプションを確認', openLampa: 'Lampaカタログを開く', trailer: '予告編',
@@ -589,7 +589,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
     viewHistory: '시청 기록', recentlyViewed: '최근 본 작품',
     credits: '데이터 출처 및 저작자 표시', aboutCredits: '정보 / 크레딧', tmdbDisclaimer: '이 제품은 TMDB API를 사용하지만 TMDB의 승인이나 인증을 받지 않았습니다.',
     officialLogos: '공식 로고 및 출처 표시', filmDetails: '영화 상세 정보',
-    synopsis: '줄거리', director: '감독: ', cast: '출연: ', whereToWatch: '시청 가능한 곳',, subscriptionProviders: '구독', freeProviders: '무료', adSupportedProviders: '광고 포함', rentProviders: '대여', buyProviders: '구매'
+    synopsis: '줄거리', director: '감독: ', cast: '출연: ', whereToWatch: '시청 가능한 곳', subscriptionProviders: '구독', freeProviders: '무료', adSupportedProviders: '광고 포함', rentProviders: '대여', buyProviders: '구매',
     loadingProviders: '시청 옵션을 불러오는 중…',
     noProviders: 'TMDB에 이 국가의 시청 제공 업체가 등록되어 있지 않습니다.',
     checkTmdb: 'TMDB에서 옵션 확인', openLampa: 'Lampa 카탈로그 열기', trailer: '예고편',
@@ -617,7 +617,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
     viewHistory: 'देखने का इतिहास', recentlyViewed: 'हाल ही में खोली गई',
     credits: 'डेटा स्रोत और श्रेय', aboutCredits: 'जानकारी / श्रेय', tmdbDisclaimer: 'यह उत्पाद TMDB API का उपयोग करता है, लेकिन TMDB द्वारा समर्थित या प्रमाणित नहीं है।',
     officialLogos: 'आधिकारिक लोगो और श्रेय', filmDetails: 'फ़िल्म विवरण',
-    synopsis: 'कहानी', director: 'निर्देशक: ', cast: 'कलाकार: ', whereToWatch: 'कहाँ देखें',, subscriptionProviders: 'सदस्यता', freeProviders: 'निःशुल्क', adSupportedProviders: 'विज्ञापनों सहित', rentProviders: 'किराये पर', buyProviders: 'खरीदें'
+    synopsis: 'कहानी', director: 'निर्देशक: ', cast: 'कलाकार: ', whereToWatch: 'कहाँ देखें', subscriptionProviders: 'सदस्यता', freeProviders: 'निःशुल्क', adSupportedProviders: 'विज्ञापनों सहित', rentProviders: 'किराये पर', buyProviders: 'खरीदें',
     loadingProviders: 'देखने के विकल्प लोड हो रहे हैं…',
     noProviders: 'TMDB इस देश के लिए कोई सेवा सूचीबद्ध नहीं करता।',
     checkTmdb: 'TMDB पर विकल्प देखें', openLampa: 'Lampa कैटलॉग खोलें', trailer: 'ट्रेलर',
