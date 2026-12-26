@@ -79,6 +79,7 @@ describe('VoiceMemoInput visual snapshot', () => {
   it('renders idle mic button with dark bg and accent mic', () => {
     render(<VoiceMemoInput onSendVoiceMemo={vi.fn()} />);
     const btn = screen.getByLabelText('voiceMemo.tapToRecord');
+    expect(screen.getByTestId('voice-memo-surface')).toHaveAttribute('data-state', 'idle');
     expect(btn.className).toContain('w-11 h-11 rounded-full');
     expect(btn.className).toContain('bg-[var(--nova-surface-raised)]/95');
     expect(btn.className).toContain('border-[var(--fixed-white-10)]');
@@ -132,6 +133,7 @@ describe('VoiceMemoInput visual snapshot', () => {
     fireEvent.pointerUp(window, { pointerId: 1, pointerType: 'touch', clientX: 10, clientY: 10 });
 
     await waitFor(() => expect(screen.getByTitle('Stop and preview voice waveform')).toBeTruthy());
+    expect(screen.getByTestId('voice-memo-surface')).toHaveAttribute('data-state', 'recording');
     // Stopping the recorder is async and findBy* can resolve the detached node
     // from the previous render, so wait until the composer really renders the
     // staged (preview) tree before grabbing the send button.
@@ -139,6 +141,7 @@ describe('VoiceMemoInput visual snapshot', () => {
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 50));
     });
+    expect(screen.getByTestId('voice-memo-surface')).toHaveAttribute('data-state', 'preview');
     let sendButton: HTMLElement | null = null;
     await waitFor(() => {
       const candidate = screen.getByTitle('Send voice note (hold to schedule)');
@@ -161,6 +164,9 @@ describe('VoiceMemoInput visual snapshot', () => {
       ),
     );
     expect(track.stop).toHaveBeenCalled();
+    await waitFor(() => {
+      expect(screen.getByTestId('voice-memo-surface')).toHaveAttribute('data-state', 'idle');
+    });
   });
 });
 
