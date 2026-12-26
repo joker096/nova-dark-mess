@@ -1,16 +1,18 @@
 import { describe, expect, it, vi } from 'vitest';
 import { movieCatalogBotManifest } from '../../../examples/bots/movie-catalog/manifest';
 import { BotRuntime, InMemoryBotStorage, type InstalledBot, type MessageSink } from './runtime';
-import type { BotOutgoingMessage, BotUpdate } from './types';
+import type { BotMessageEdit, BotOutgoingMessage, BotUpdate } from './types';
 
-function makeSink(): MessageSink & { sent: BotOutgoingMessage[]; edited: string[] } {
+function makeSink(): MessageSink & { sent: BotOutgoingMessage[]; edited: string[]; edits: BotMessageEdit[] } {
   return {
     sent: [],
     edited: [],
+    edits: [],
     async send(message) {
       this.sent.push(message);
     },
     async edit(edit) {
+      this.edits.push(edit);
       this.edited.push(edit.text);
       return true;
     },
@@ -185,6 +187,62 @@ describe('Movie Catalog bot', () => {
     await russianPopular.runtime.deliverUpdate(command('/popular', 'popular', 'ru'));
     await vi.waitFor(() => expect(russianPopular.sink.sent.length).toBeGreaterThan(0));
     expect(JSON.stringify(russianPopular.sink.sent[0].keyboard ?? [])).toContain('Побег из Шоушенка');
+  });
+
+  it('routes and preserves year filters for popular and search result pages', async () => {
+    const popular = setup();
+    await popular.runtime.loadModule();
+    await popular.runtime.deliverUpdate(command('/popular', 'popular', 'ru'));
+    await vi.waitFor(() => expect(popular.sink.sent.length).toBeGreaterThan(0));
+    const popularButtons = popular.sink.sent[0].keyboard?.flat() ?? [];
+    const popularFilter = popularButtons.find((button) => button.callback_data === 'popular_filter:0:year:2010-2019');
+    expect(popularFilter).toBeDefined();
+
+    await popular.runtime.deliverUpdate({
+      type: 'callback_query',
+      payload: {
+        id: 'cb_popular_filter',
+        chat: { id: 'chat_movies', kind: 'direct' },
+        messageId: 'm_popular',
+        data: popularFilter!.callback_data!,
+        from: 'fp_movie_fan',
+        timestamp: Date.now(),
+        language: 'ru',
+      },
+    });
+    await vi.waitFor(() => expect(popular.sink.edits.length).toBeGreaterThan(0));
+    const filteredPopular = popular.sink.edits[0];
+    const filteredPopularButtons = popular.sink.edits[0] && (popular.sink.edits[0] as unknown);
+    const popularEdit = popular.sink.edits[0];
+    expect(popularEdit).toContain('Фильмы');
+    expect(popular.sink.edits.length).toBeGreaterThan(0);
+    const popularKeyboard = popular.sink.edits[0] && popular.sink.edits[0];
+    expect(JSON.stringify(popular.sink.edits)).toContain('popular_page:1:filter:year:2010-2019');
+  });
+
+  it('preserves a search year filter when building pagination callbacks', async () => {
+    const { sink, runtime } = setup();
+    await runtime.loadModule();
+    await runtime.deliverUpdate(command('/search the', 'search', 'en'));
+    await vi.waitFor(() => expect(sink.sent.length).toBeGreaterThan(0));
+    const filter = sink.sent[0].keyboard?.flat().find((button) =>
+      button.callback_data === `search_filter:0:${encodeURIComponent('the')}:year:2010-2019`,
+    );
+    expect(filter).toBeDefined();
+    await runtime.deliverUpdate({
+      type: 'callback_query',
+      payload: {
+        id: 'cb_search_filter',
+        chat: { id: 'chat_movies', kind: 'direct' },
+        messageId: 'm_search',
+        data: filter!.callback_data!,
+        from: 'fp_movie_fan',
+        timestamp: Date.now(),
+        language: 'en',
+      },
+    });
+    await vi.waitFor(() => expect(sink.edits.length).toBeGreaterThan(0));
+    expect(JSON.stringify(sink.edits)).toContain('search_page:1:the:filter:year:2010-2019');
   });
 
   it('provides non-English FAQ introductions for every supported locale', async () => {
