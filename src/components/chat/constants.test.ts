@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CHAT_THEME_KEY,
   EMOJI_OPTIONS,
+  REACTION_EMOJI_OPTIONS,
   isVideoMediaUrl,
   PREMIUM_THEMES,
   QUICK_SEARCH_CHIPS,
@@ -18,6 +19,9 @@ describe('chat presentation constants', () => {
   it('provides stable quick reaction and search presets', () => {
     expect(EMOJI_OPTIONS).toContain('❤️');
     expect(EMOJI_OPTIONS).toHaveLength(8);
+    expect(REACTION_EMOJI_OPTIONS.slice(0, 5)).toEqual(EMOJI_OPTIONS.slice(0, 5));
+    expect(REACTION_EMOJI_OPTIONS).toHaveLength(32);
+    expect(REACTION_EMOJI_OPTIONS).toContain('🎉');
     expect(QUICK_SEARCH_CHIPS).toContain('photos');
     expect(QUICK_SEARCH_CHIPS).toHaveLength(8);
   });
