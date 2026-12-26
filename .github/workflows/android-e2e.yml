@@ -58,11 +58,19 @@ jobs:
         # The hosted runner could build the APK but went on to fail with
         # "Not enough space to create userdata partition" when launching the
         # emulator. Drop preinstalled toolchains this project never uses.
+        # Bound each best-effort cleanup command: a stalled Docker daemon or
+        # filesystem cleanup must not strand the entire Android workflow.
         run: |
           df -h /
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost
-          sudo rm -rf "$ANDROID_HOME/ndk/2"[0-5].* "$ANDROID_HOME/sources" "$ANDROID_HOME/system-images/android-2"[0-9]
-          sudo docker image prune --all --force || true
+          if ! timeout --signal=TERM --kill-after=15s 4m sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost; then
+            echo "::warning::Timed out cleaning preinstalled toolchains; continuing with available disk space."
+          fi
+          if ! timeout --signal=TERM --kill-after=15s 3m sudo rm -rf "$ANDROID_HOME/ndk/2"[0-5].* "$ANDROID_HOME/sources" "$ANDROID_HOME/system-images/android-2"[0-9]; then
+            echo "::warning::Timed out cleaning unused Android SDK packages; continuing with available disk space."
+          fi
+          if ! timeout --signal=TERM --kill-after=15s 90s sudo docker image prune --all --force; then
+            echo "::warning::Docker image prune timed out or failed; continuing without pruning Docker images."
+          fi
           df -h /
 
       - name: Setup Java JDK 17
