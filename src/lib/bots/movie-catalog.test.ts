@@ -63,8 +63,38 @@ describe('Movie Catalog bot', () => {
     await vi.waitFor(() => {
       expect(sink.sent.length).toBeGreaterThan(0);
     });
-    expect(sink.sent[0].text).toContain('Movie');
+    expect(sink.sent[0].text).toContain('Cinema in Nova');
+    expect(sink.sent[0].text).toContain('Lampa');
+    expect(sink.sent[0].text).not.toMatch(/Internet Archive|archive\\.org|Tubi|Pluto TV|free & legal|manually verified/i);
     expect(sink.sent[0].keyboard?.length).toBeGreaterThan(0);
+    expect(JSON.stringify(sink.sent[0].keyboard ?? [])).toContain('https://lampa.mx/');
+  });
+
+
+  it('opens a selected bundled movie through the external Lampa handoff', async () => {
+    const { sink, runtime } = setup();
+    await runtime.loadModule();
+
+    expect(await runtime.deliverUpdate({
+      type: 'callback_query',
+      payload: {
+        id: 'cb_movie',
+        chat: { id: 'chat_movies', kind: 'direct' },
+        messageId: 'm_movie',
+        data: 'movie:1',
+        from: 'fp_movie_fan',
+        timestamp: Date.now(),
+        language: 'en',
+      },
+    } as BotUpdate)).toBe(true);
+
+    await vi.waitFor(() => {
+      expect(sink.sent.length).toBeGreaterThanOrEqual(2);
+    });
+    const sent = JSON.stringify(sink.sent);
+    expect(sent).toContain('https://lampa.mx/');
+    expect(sent).toContain('Lampa is an external service');
+    expect(sent).not.toMatch(/Internet Archive|archive\\.org|Tubi|Pluto TV/i);
   });
 
   it('advertises every implemented top-level command to the composer', () => {
