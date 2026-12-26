@@ -34,9 +34,9 @@ describe('VirtualizedList offset lookup', () => {
         itemHeight: 40,
         height: 120,
         ariaLabel: 'Follow-bottom message list',
-        getItemKey: (item) => item.id,
+        getItemKey: (item: (typeof items)[number]) => item.id,
         followBottom: true,
-        renderItem: (item) => React.createElement('p', null, item.text),
+        renderItem: (item: (typeof items)[number]) => React.createElement('p', null, item.text),
       }),
     );
 
