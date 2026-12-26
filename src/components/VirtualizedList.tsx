@@ -249,7 +249,8 @@ export function VirtualizedList<T>({
     const observedRows = Array.from(rowRefs.current.entries());
     if (observedRows.length === 0) return;
 
-    const rowKeys = new Map(observedRows.map(([key, row]) => [row, key]));
+    const rowKeys = new Map<HTMLDivElement, string>();
+    observedRows.forEach(([key, row]) => rowKeys.set(row, key));
     const ro = new ResizeObserver((entries) => {
       const wasFollowingBottom = Boolean(
         followBottom && innerContainerRef.current && followingBottomRef.current,
