@@ -307,6 +307,34 @@ describe('MoviesScreen', () => {
     expect(saved['tmdb-603'].titleRu).toBe('Матрица');
     expect(saved['tmdb-603'].descriptionRu).toBe('Русское описание');
     expect(saved['tmdb-603'].genresRu).toEqual(['Фантастика']);
+
+    mockLanguageState.language = 'ru';
+    view.rerender(<MoviesScreen api={api as unknown as MovieCatalogApi} />);
+    await waitFor(() => expect(resolvers).toHaveLength(3));
+
+    mockLanguageState.language = 'en';
+    view.rerender(<MoviesScreen api={api as unknown as MovieCatalogApi} />);
+    await waitFor(() => expect(resolvers).toHaveLength(4));
+    await act(async () => {
+      resolvers[3]({
+        ...movie,
+        title: 'The Matrix (latest English)',
+        overview: 'Latest English overview',
+      });
+    });
+    await act(async () => {
+      resolvers[2]({
+        ...movie,
+        title: 'Устаревшая матрица',
+        overview: 'Устаревшее описание',
+      });
+    });
+
+    expect(screen.getByTestId('movie-detail')).toHaveTextContent('The Matrix (latest English)');
+    expect(screen.getByTestId('movie-detail')).not.toHaveTextContent('Устаревшая матрица');
+    const finalSaved = JSON.parse(localStorage.getItem('nova.movies.saved.v1:movie-test-user') || '{}');
+    expect(finalSaved['tmdb-603'].title).toBe('The Matrix (latest English)');
+    expect(finalSaved['tmdb-603'].titleRu).toBe('Матрица');
   });
 
   it('does not refresh a previous account movie when account and language change together', async () => {
