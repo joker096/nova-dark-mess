@@ -1080,7 +1080,7 @@ export default function App() {
             onScrollToThreadMessage={(msgId) => {
               window.dispatchEvent(new CustomEvent('nova:scrollToThreadMessage', { detail: { msgId } }));
             }}
-            pendingComposerInsert={pendingMovieComposerInsert}
+            pendingComposerInsert={isDesktopLayout ? pendingMovieComposerInsert : null}
             onPendingComposerInsertConsumed={handleMovieComposerInsertConsumed}
           />
         );
@@ -1171,7 +1171,7 @@ export default function App() {
             sharedCallSignaling={callSignaling}
             pendingIncomingCall={pendingIncomingCall}
             onPendingIncomingCallConsumed={() => setPendingIncomingCall(null)}
-            pendingComposerInsert={pendingMovieComposerInsert}
+            pendingComposerInsert={!isDesktopLayout ? pendingMovieComposerInsert : null}
             onPendingComposerInsertConsumed={handleMovieComposerInsertConsumed}
           />
         );
