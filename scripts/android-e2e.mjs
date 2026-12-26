@@ -3669,14 +3669,44 @@ async function main() {
     await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
-        `Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).some((screen) => {
-          const rect = screen.getBoundingClientRect();
-          return rect.width > 0 && rect.height > 0 && getComputedStyle(screen).display !== 'none' &&
-            (screen.innerText || '').includes('Welcome to Movie Catalog Bot');
-        })`,
+        `(() => {
+          const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
+          });
+          const visible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
+          };
+          const bubbles = Array.from(screen?.querySelectorAll('[data-testid^="bubble-"]') || []).filter(visible);
+          const latestBubble = bubbles[bubbles.length - 1];
+          return Boolean(
+            latestBubble?.querySelector('.nova-message-bubble-in') &&
+            (latestBubble.innerText || '').includes('Welcome to Movie Catalog Bot')
+          );
+        })()`,
       ),
-      'Movie Catalog /start welcome message',
+      'new incoming Movie Catalog /start reply after the outgoing command',
       20000,
+    );
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
+          });
+          const scroller = Array.from(screen?.querySelectorAll('[role="list"]') || [])
+            .find((element) => element.querySelector('[data-testid^="bubble-"]'));
+          if (!scroller) return false;
+          const distanceFromBottom = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
+          return distanceFromBottom <= 4;
+        })()`,
+      ),
+      'chat auto-scroll settles at the latest bot response',
+      8000,
     );
     const welcomeAudit = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
@@ -3705,8 +3735,9 @@ async function main() {
           const rect = element.getBoundingClientRect();
           return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
         });
-        const welcomeBubble = Array.from(screen?.querySelectorAll('[data-testid^="bubble-"]') || [])
-          .find((element) => (element.innerText || '').includes('Welcome to Movie Catalog Bot'));
+        const welcomeBubbles = Array.from(screen?.querySelectorAll('[data-testid^="bubble-"]') || [])
+          .filter((element) => (element.innerText || '').includes('Welcome to Movie Catalog Bot'));
+        const welcomeBubble = welcomeBubbles[welcomeBubbles.length - 1];
         const scroller = Array.from(screen?.querySelectorAll('[role="list"]') || [])
           .find((element) => element.querySelector('[data-testid^="bubble-"]'));
         if (!welcomeBubble || !scroller) return { found: false };
