@@ -255,6 +255,123 @@ describe('MoviesScreen', () => {
     expect(screen.getByTestId('movie-detail')).not.toHaveTextContent('Older details');
   });
 
+  it('refreshes an open movie detail card when the app language changes', async () => {
+    const resolvers: Array<(value: TmdbMovieDetails) => void> = [];
+    const movie: TmdbMovie = {
+      id: 603, title: 'The Matrix', overview: 'Original overview',
+      release_date: '1999-03-31', vote_average: 8.2, genre_ids: [28],
+    };
+    const api = {
+      detectRegion: vi.fn(async () => ({ countryCode: 'GE', source: 'ip' as const })),
+      genres: vi.fn(async () => ({ genres: [{ id: 28, name: 'Action' }] })),
+      popular: vi.fn(async () => ({ page: 1, results: [movie], total_pages: 1, total_results: 1 })),
+      search: vi.fn(async () => ({ page: 1, results: [movie], total_pages: 1, total_results: 1 })),
+      discover: vi.fn(async () => ({ page: 1, results: [movie], total_pages: 1, total_results: 1 })),
+      details: vi.fn(() => new Promise<TmdbMovieDetails>((resolve) => resolvers.push(resolve))),
+      providers: vi.fn(async () => null),
+      status: vi.fn(async () => ({ ok: true, provider: 'tmdb' as const, configured: true, reachable: true })),
+    };
+
+    const view = render(<MoviesScreen api={api as unknown as MovieCatalogApi} />);
+    expect(await screen.findByTestId('movie-hero-tmdb-603')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('movie-open-tmdb-603'));
+    await waitFor(() => expect(resolvers).toHaveLength(1));
+    await act(async () => {
+      resolvers[0]({
+        ...movie,
+        title: 'Матрица',
+        overview: 'Русское описание',
+        genres: [{ id: 28, name: 'Фантастика' }],
+      });
+    });
+
+    expect(screen.getByTestId('movie-detail')).toHaveTextContent('Матрица');
+    expect(screen.getByTestId('movie-detail')).toHaveTextContent('Русское описание');
+
+    mockLanguageState.language = 'en';
+    view.rerender(<MoviesScreen api={api as unknown as MovieCatalogApi} />);
+    await waitFor(() => expect(resolvers).toHaveLength(2));
+    await act(async () => {
+      resolvers[1]({
+        ...movie,
+        title: 'The Matrix (English)',
+        overview: 'Localized English overview',
+        genres: [{ id: 28, name: 'Science Fiction' }],
+      });
+    });
+
+    expect(screen.getByTestId('movie-detail')).toHaveTextContent('The Matrix (English)');
+    expect(screen.getByTestId('movie-detail')).toHaveTextContent('Localized English overview');
+    const saved = JSON.parse(localStorage.getItem('nova.movies.saved.v1:movie-test-user') || '{}');
+    expect(saved['tmdb-603'].title).toBe('The Matrix (English)');
+    expect(saved['tmdb-603'].titleRu).toBe('Матрица');
+    expect(saved['tmdb-603'].descriptionRu).toBe('Русское описание');
+    expect(saved['tmdb-603'].genresRu).toEqual(['Фантастика']);
+
+    mockLanguageState.language = 'ru';
+    view.rerender(<MoviesScreen api={api as unknown as MovieCatalogApi} />);
+    await waitFor(() => expect(resolvers).toHaveLength(3));
+
+    mockLanguageState.language = 'en';
+    view.rerender(<MoviesScreen api={api as unknown as MovieCatalogApi} />);
+    await waitFor(() => expect(resolvers).toHaveLength(4));
+    await act(async () => {
+      resolvers[3]({
+        ...movie,
+        title: 'The Matrix (latest English)',
+        overview: 'Latest English overview',
+      });
+    });
+    await act(async () => {
+      resolvers[2]({
+        ...movie,
+        title: 'Устаревшая матрица',
+        overview: 'Устаревшее описание',
+      });
+    });
+
+    expect(screen.getByTestId('movie-detail')).toHaveTextContent('The Matrix (latest English)');
+    expect(screen.getByTestId('movie-detail')).not.toHaveTextContent('Устаревшая матрица');
+    const finalSaved = JSON.parse(localStorage.getItem('nova.movies.saved.v1:movie-test-user') || '{}');
+    expect(finalSaved['tmdb-603'].title).toBe('The Matrix (latest English)');
+    expect(finalSaved['tmdb-603'].titleRu).toBe('Матрица');
+  });
+
+  it('does not refresh a previous account movie when account and language change together', async () => {
+    const resolvers: Array<(value: TmdbMovieDetails) => void> = [];
+    const movie: TmdbMovie = {
+      id: 603, title: 'The Matrix', overview: 'Previous account movie',
+      release_date: '1999-03-31', vote_average: 8.2, genre_ids: [28],
+    };
+    const api = {
+      detectRegion: vi.fn(async () => ({ countryCode: 'GE', source: 'ip' as const })),
+      genres: vi.fn(async () => ({ genres: [{ id: 28, name: 'Action' }] })),
+      popular: vi.fn(async () => ({ page: 1, results: [movie], total_pages: 1, total_results: 1 })),
+      search: vi.fn(async () => ({ page: 1, results: [movie], total_pages: 1, total_results: 1 })),
+      discover: vi.fn(async () => ({ page: 1, results: [movie], total_pages: 1, total_results: 1 })),
+      details: vi.fn(() => new Promise<TmdbMovieDetails>((resolve) => resolvers.push(resolve))),
+      providers: vi.fn(async () => null),
+      status: vi.fn(async () => ({ ok: true, provider: 'tmdb' as const, configured: true, reachable: true })),
+    };
+
+    const view = render(<MoviesScreen api={api as unknown as MovieCatalogApi} />);
+    expect(await screen.findByTestId('movie-hero-tmdb-603')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('movie-open-tmdb-603'));
+    await waitFor(() => expect(resolvers).toHaveLength(1));
+
+    mockAccountState.id = 'second-movie-user';
+    mockLanguageState.language = 'en';
+    view.rerender(<MoviesScreen api={api as unknown as MovieCatalogApi} />);
+
+    await waitFor(() => expect(screen.queryByTestId('movie-detail')).toBeNull());
+    expect(api.details).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      resolvers[0]({ ...movie, title: 'Stale previous-account response' });
+    });
+    expect(localStorage.getItem('nova.movies.saved.v1:second-movie-user')).toBeNull();
+  });
+
   it('preserves watch providers when movie details resolve later', async () => {
     let resolveDetails!: (value: TmdbMovieDetails) => void;
     const detailsRequest = new Promise<TmdbMovieDetails>((resolve) => {
@@ -457,6 +574,53 @@ describe('MoviesScreen', () => {
 
     fireEvent.click(screen.getByTestId('movies-catalog-retry'));
     await waitFor(() => expect(api.popular).toHaveBeenCalledTimes(2));
+  });
+
+  it('uses translated catalog failure copy outside English and Russian', async () => {
+    mockLanguageState.language = 'de';
+    const api = {
+      detectRegion: vi.fn(async () => ({ countryCode: 'GE', source: 'ip' as const })),
+      genres: vi.fn(async () => ({ genres: [{ id: 28, name: 'Action' }] })),
+      popular: vi.fn(async () => { throw new Error('offline'); }),
+      search: vi.fn(async () => { throw new Error('offline'); }),
+      discover: vi.fn(async () => { throw new Error('offline'); }),
+      details: vi.fn(async () => { throw new Error('offline'); }),
+      providers: vi.fn(async () => null),
+      status: vi.fn(async () => ({ ok: false, provider: 'tmdb' as const, configured: false, reachable: false })),
+    };
+
+    render(<MoviesScreen api={api as unknown as MovieCatalogApi} />);
+
+    const fallback = await screen.findByTestId('movies-catalog-fallback');
+    expect(fallback).toHaveTextContent('Der TMDB-Katalog konnte nicht geladen werden.');
+    expect(screen.getByTestId('movies-catalog-retry')).toHaveTextContent('Erneut versuchen');
+  });
+
+  it('uses translated load-more failure copy outside English and Russian', async () => {
+    mockLanguageState.language = 'de';
+    const film: TmdbMovie = {
+      id: 603, title: 'The Matrix', release_date: '1999-03-31', vote_average: 8.2, genre_ids: [28],
+    };
+    const api = {
+      detectRegion: vi.fn(async () => ({ countryCode: 'GE', source: 'ip' as const })),
+      genres: vi.fn(async () => ({ genres: [{ id: 28, name: 'Action' }] })),
+      popular: vi.fn(async ({ page = 1 }: { page?: number } = {}) => {
+        if (page > 1) throw new Error('offline');
+        return { page: 1, results: [film], total_pages: 2, total_results: 2 };
+      }),
+      search: vi.fn(async () => ({ page: 1, results: [film], total_pages: 1, total_results: 1 })),
+      discover: vi.fn(async () => ({ page: 1, results: [film], total_pages: 1, total_results: 1 })),
+      details: vi.fn(async () => ({ ...film, genres: [], credits: { cast: [], crew: [] }, videos: { results: [] } })),
+      providers: vi.fn(async () => null),
+      status: vi.fn(async () => ({ ok: true, provider: 'tmdb' as const, configured: true, reachable: true })),
+    };
+
+    render(<MoviesScreen api={api as unknown as MovieCatalogApi} />);
+    expect(await screen.findByTestId('movie-hero-tmdb-603')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('movies-load-more'));
+
+    expect(await screen.findByTestId('movies-load-more-error'))
+      .toHaveTextContent('Die nächste Seite konnte nicht geladen werden.');
   });
 
   it('does not let a pending automatic region lookup override a newer manual selection', async () => {
