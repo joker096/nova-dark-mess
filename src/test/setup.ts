@@ -39,9 +39,10 @@ class WebSocketMock {
     return false;
   }
 }
-(globalThis as Record<string, unknown>).WebSocket = WebSocketMock;
+if (typeof window !== 'undefined' && typeof HTMLElement !== 'undefined') {
+  (globalThis as Record<string, unknown>).WebSocket = WebSocketMock;
 
-Object.defineProperty(window, 'matchMedia', {
+  Object.defineProperty(window, 'matchMedia', {
   writable: true,
   value: vi.fn().mockImplementation((query) => ({
     matches: false,
@@ -137,4 +138,5 @@ beforeEach(() => {
       return Reflect.get(target, property, target);
     },
   }));
-});
+  });
+}
