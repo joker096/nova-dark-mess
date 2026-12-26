@@ -2831,6 +2831,8 @@ async function main() {
       100,
     );
 
+    // Let the panel's spring layout settle before measuring its final viewport bounds.
+    await sleep(500);
     const expandedReactionGrid = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
@@ -2843,7 +2845,21 @@ async function main() {
         const gridRect = grid?.getBoundingClientRect();
         const buttons = Array.from(grid?.querySelectorAll('button') ?? []);
         return {
-          panel: rect ? { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height } : null,
+          panel: rect ? {
+            left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom,
+            width: rect.width, height: rect.height,
+            inlineLeft: panel.style.left, inlineTop: panel.style.top, inlineBottom: panel.style.bottom,
+            computedTransform: getComputedStyle(panel).transform,
+            offsetParent: panel.offsetParent?.getAttribute?.('data-testid') ?? panel.offsetParent?.tagName ?? null,
+            parentRect: panel.parentElement ? (() => {
+              const parentRect = panel.parentElement.getBoundingClientRect();
+              return { left: parentRect.left, right: parentRect.right, width: parentRect.width, transform: getComputedStyle(panel.parentElement).transform };
+            })() : null,
+          } : null,
+          visualViewport: window.visualViewport ? {
+            width: window.visualViewport.width, height: window.visualViewport.height,
+            offsetLeft: window.visualViewport.offsetLeft, offsetTop: window.visualViewport.offsetTop,
+          } : null,
           grid: gridRect ? { width: gridRect.width, height: gridRect.height } : null,
           count: buttons.length,
           smallTargets: buttons.filter((button) => {
