@@ -785,18 +785,21 @@ describe('ChatScreen - horizontal lists hide scrollbar', () => {
     const dinnerChip = screen.getByRole('button', { name: 'dinner' });
     expect(photosChip).toHaveAttribute('aria-pressed', 'false');
     expect(dinnerChip).toHaveAttribute('aria-pressed', 'false');
-    expect(list.querySelectorAll('[layoutid="chat-quick-search-active-indicator"]')).toHaveLength(0);
+    expect(within(photosChip).queryByTestId('quick-search-active-indicator')).toBeNull();
 
     fireEvent.click(photosChip);
 
     expect(photosChip).toHaveAttribute('aria-pressed', 'true');
     expect(dinnerChip).toHaveAttribute('aria-pressed', 'false');
-    expect(list.querySelectorAll('[layoutid="chat-quick-search-active-indicator"]')).toHaveLength(1);
+    expect(within(photosChip).getByTestId('quick-search-active-indicator')).toBeInTheDocument();
+    expect(within(dinnerChip).queryByTestId('quick-search-active-indicator')).toBeNull();
 
     fireEvent.click(dinnerChip);
 
     expect(photosChip).toHaveAttribute('aria-pressed', 'false');
     expect(dinnerChip).toHaveAttribute('aria-pressed', 'true');
+    expect(within(photosChip).queryByTestId('quick-search-active-indicator')).toBeNull();
+    expect(within(dinnerChip).getByTestId('quick-search-active-indicator')).toBeInTheDocument();
   });
 
   it('emoji quick bar uses no-scrollbar when emoji picker opened', () => {
