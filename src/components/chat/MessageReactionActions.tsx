@@ -83,7 +83,7 @@ export function MessageReactionActions({
         initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.94, y: 9 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.98, y: 5 }}
-        layout
+        layout={!prefersReducedMotion}
         transition={panelTransition}
         className="fixed z-40 flex max-h-[min(70vh,440px)] w-[min(304px,calc(100vw-1rem))] flex-col gap-2 overflow-y-auto overscroll-contain rounded-2xl border border-[var(--nova-border-color)] bg-[var(--nova-surface)]/98 px-2 py-2 shadow-[0_12px_36px_rgba(0,0,0,0.55)] backdrop-blur-sm"
         style={{ ...position, touchAction: 'pan-y', transformOrigin: 'center center' }}
