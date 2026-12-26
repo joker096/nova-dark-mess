@@ -1049,7 +1049,8 @@
     "botReportReasonAbuse": "दुर्व्यवहार",
     "botReportReasonMalware": "मैलवेयर",
     "botReportReasonCopyright": "कॉपीराइट",
-    "botReportReasonOther": "अन्य"
+    "botReportReasonOther": "अन्य",
+    "reportSaveFailed": "इस डिवाइस पर रिपोर्ट सहेजी नहीं जा सकी। कुछ भी नहीं भेजा गया।"
   },
   "analytics": {
     "title": "एनालिटिक्स डैशबोर्ड",
