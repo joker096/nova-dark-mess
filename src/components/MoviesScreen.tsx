@@ -496,6 +496,8 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
     return () => { cancelled = true; };
   }, [apiClient, region, selectedMovie?.tmdbId]);
 
+  // The selected movie is intentionally captured when the language changes.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     const requestKey = ++movieDetailsRequestKeyRef.current;
     const movie = selectedMovie;
