@@ -206,4 +206,90 @@ describe('VirtualizedList offset lookup', () => {
     }
   });
 
+
+  it('follows an appended message after the new virtual row is measured', () => {
+    const originalResizeObserver = globalThis.ResizeObserver;
+    const originalRequestAnimationFrame = globalThis.requestAnimationFrame;
+    const originalCancelAnimationFrame = globalThis.cancelAnimationFrame;
+    const observers: Array<{ callback: ResizeObserverCallback; targets: Set<Element> }> = [];
+    class ControlledResizeObserver {
+      targets = new Set<Element>();
+      constructor(public callback: ResizeObserverCallback) { observers.push(this); }
+      observe(target: Element) { this.targets.add(target); }
+      unobserve(target: Element) { this.targets.delete(target); }
+      disconnect() { this.targets.clear(); }
+      takeRecords(): ResizeObserverEntry[] { return []; }
+    }
+    const frames = new Map<number, FrameRequestCallback>();
+    let nextFrameId = 1;
+    globalThis.ResizeObserver = ControlledResizeObserver as unknown as typeof ResizeObserver;
+    globalThis.requestAnimationFrame = ((callback: FrameRequestCallback) => {
+      const id = nextFrameId++;
+      frames.set(id, callback);
+      return id;
+    }) as typeof globalThis.requestAnimationFrame;
+    globalThis.cancelAnimationFrame = ((id: number) => { frames.delete(id); }) as typeof globalThis.cancelAnimationFrame;
+    const flushFrames = () => {
+      let turns = 0;
+      while (frames.size > 0 && turns < 10) {
+        const pending = [...frames.values()];
+        frames.clear();
+        pending.forEach((callback) => callback(16));
+        turns += 1;
+      }
+      expect(frames.size).toBe(0);
+    };
+    const makeItems = (count: number) => Array.from({ length: count }, (_, index) => ({
+      id: `append-${index + 1}`,
+      text: `Message ${index + 1}`,
+    }));
+    const props = (items: ReturnType<typeof makeItems>) => ({
+      items,
+      itemHeight: 40,
+      height: 80,
+      ariaLabel: 'Appending message list',
+      getItemKey: (item: (typeof items)[number]) => item.id,
+      followBottom: true,
+      renderItem: (item: (typeof items)[number]) => React.createElement('p', null, item.text),
+    });
+    const rendered = render(React.createElement(VirtualizedList, props(makeItems(3))));
+    try {
+      const scroller = screen.getByRole('list', { name: 'Appending message list' });
+      let scrollHeight = 120;
+      let scrollTop = 40;
+      Object.defineProperty(scroller, 'clientHeight', { configurable: true, get: () => 80 });
+      Object.defineProperty(scroller, 'scrollHeight', { configurable: true, get: () => scrollHeight });
+      Object.defineProperty(scroller, 'scrollTop', {
+        configurable: true,
+        get: () => scrollTop,
+        set: (value: number) => { scrollTop = value; },
+      });
+      fireEvent.scroll(scroller);
+      expect(scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight).toBe(0);
+
+      rendered.rerender(React.createElement(VirtualizedList, props(makeItems(4))));
+      scrollHeight = 160;
+      const newRow = scroller.querySelector('[aria-posinset="4"]') as HTMLDivElement | null;
+      if (!newRow) throw new Error('Expected the appended message row to be mounted');
+      Object.defineProperty(newRow, 'offsetHeight', { configurable: true, get: () => 40 });
+      const rowObserver = observers.find((observer) => observer.targets.has(newRow));
+      expect(rowObserver).toBeDefined();
+
+      act(() => {
+        rowObserver?.callback(
+          [{ target: newRow } as ResizeObserverEntry],
+          rowObserver as unknown as ResizeObserver,
+        );
+        flushFrames();
+      });
+      expect(scroller.scrollTop).toBe(80);
+      expect(scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight).toBe(0);
+    } finally {
+      rendered.unmount();
+      globalThis.ResizeObserver = originalResizeObserver;
+      globalThis.requestAnimationFrame = originalRequestAnimationFrame;
+      globalThis.cancelAnimationFrame = originalCancelAnimationFrame;
+    }
+  });
+
 });
