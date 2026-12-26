@@ -47,7 +47,6 @@ import { ChatScheduledBanner } from './chat/ChatScheduledBanner';
 import { ChatMoreMenu } from './chat/ChatMoreMenu';
 import { ChatMediaLightbox } from './chat/ChatMediaLightbox';
 import { ChatHeader } from './chat/ChatHeader';
-import { ChatFeedbackToast } from './chat/ChatFeedbackToast';
 import { parseDeletedChatMessageTombstone, parsePersistedChatMessage, serializeDeletedChatMessageTombstone } from './chat/messagePersistence';
 import { cleanupExpiredChatMessage, recoverExpiredChatMessages } from './chat/expiredMessageCleanup';
 import { TextSelectionMenu } from './chat/TextSelectionMenu';
@@ -1412,55 +1411,65 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   }, []);
 
   // Position the reaction picker so it never overflows the viewport edges.
-  // Uses the long press position (or double tap position) to show picker near the touch point.
+  // Recalculate on both layout- and visual-viewport changes (notably Android IME
+  // open/close), because the WebView viewport can change after the long press.
   useLayoutEffect(() => {
     if (!activeReactionMsgId) {
       setPickerPosition(null);
       longPressPosRef.current = null;
       return;
     }
-    const viewportWidth = window.innerWidth;
-    const pickerWidth = Math.min(304, viewportWidth - 16);
-    const viewportHeight = window.innerHeight;
-    const pickerHeight = Math.min(370, viewportHeight * 0.7);
 
-    // Use long press position if available, otherwise fall back to trigger ref
-    let left: number;
-    let top: number | undefined;
-    let bottom: number | undefined;
+    const updatePickerPosition = () => {
+      const viewportWidth = window.innerWidth;
+      const pickerWidth = Math.min(304, viewportWidth - 16);
+      const viewportHeight = window.innerHeight;
+      const pickerHeight = Math.min(370, viewportHeight * 0.7);
 
-    if (longPressPosRef.current) {
-      // Center picker horizontally on the long press position
-      left = longPressPosRef.current.x - pickerWidth / 2;
-      left = Math.min(Math.max(left, 8), viewportWidth - pickerWidth - 8);
+      // Use long press position if available, otherwise fall back to trigger ref.
+      let left: number;
+      let top: number | undefined;
+      let bottom: number | undefined;
 
-      // Determine if picker should open upwards
-      // The expanded reaction grid is taller than the compact action row.
-      // Prefer the upper half of the viewport as the anchor for both states.
-      const openUpwards = longPressPosRef.current.y + pickerHeight > viewportHeight - 8;
-      if (openUpwards) {
-        bottom = viewportHeight - longPressPosRef.current.y + 6;
+      if (longPressPosRef.current) {
+        // Center picker horizontally on the long press position.
+        left = longPressPosRef.current.x - pickerWidth / 2;
+        left = Math.min(Math.max(left, 8), viewportWidth - pickerWidth - 8);
+
+        // Keep the expanded reaction grid inside the current viewport.
+        const openUpwards = longPressPosRef.current.y + pickerHeight > viewportHeight - 8;
+        if (openUpwards) {
+          bottom = viewportHeight - longPressPosRef.current.y + 6;
+        } else {
+          top = longPressPosRef.current.y + 6;
+        }
+      } else if (pickerTriggerRef.current) {
+        const rect = pickerTriggerRef.current.getBoundingClientRect();
+        left = rect.left + rect.width / 2 - pickerWidth / 2;
+        left = Math.min(Math.max(left, 8), viewportWidth - pickerWidth - 8);
+
+        const openUpwards = rect.bottom + pickerHeight > viewportHeight - 8;
+        if (openUpwards) {
+          bottom = viewportHeight - rect.top + 6;
+        } else {
+          top = rect.bottom + 6;
+        }
       } else {
-        top = longPressPosRef.current.y + 6;
+        setPickerPosition(null);
+        return;
       }
-    } else if (pickerTriggerRef.current) {
-      // Fallback to trigger element position
-      const rect = pickerTriggerRef.current.getBoundingClientRect();
-      left = rect.left + rect.width / 2 - pickerWidth / 2;
-      left = Math.min(Math.max(left, 8), viewportWidth - pickerWidth - 8);
 
-      const openUpwards = rect.bottom + pickerHeight > viewportHeight - 8;
-      if (openUpwards) {
-        bottom = viewportHeight - rect.top + 6;
-      } else {
-        top = rect.bottom + 6;
-      }
-    } else {
-      setPickerPosition(null);
-      return;
-    }
+      setPickerPosition({ left, top, bottom });
+    };
 
-    setPickerPosition({ left, top, bottom });
+    updatePickerPosition();
+    window.addEventListener('resize', updatePickerPosition);
+    window.visualViewport?.addEventListener('resize', updatePickerPosition);
+
+    return () => {
+      window.removeEventListener('resize', updatePickerPosition);
+      window.visualViewport?.removeEventListener('resize', updatePickerPosition);
+    };
   }, [activeReactionMsgId]);
 
   // Premium chat theme (persisted). 'default' keeps the existing design exactly as-is.
@@ -3914,8 +3923,13 @@ const longPressTimerRef = useRef<number | null>(null);
       {/* Dynamic Background Wallpaper with session persistence */}
       <DoodleBackground wallpaperId={wallpaperId} intensity={wallpaperIntensity} />
 
-      {/* Spring feedback toast stays clear of the composer and the Undo action. */}
-      <ChatFeedbackToast message={pinnedToast} hasUndo={Boolean(deletedUndo)} />
+      {/* Toast Notification */}
+      {pinnedToast && (
+        <div className="fixed top-14 left-1/2 -translate-x-1/2 z-50 bg-[var(--nova-surface-high)]/95 border border-[var(--nova-accent-color,#881337)]/50 text-[var(--nova-text-primary)] text-xs px-3.5 py-1.5 rounded-full shadow-2xl backdrop-blur-md flex items-center gap-2 animate-in fade-in slide-in-from-top-2">
+          <Clock className="w-3.5 h-3.5 text-[var(--nova-accent-color,#881337)]" />
+          <span>{pinnedToast}</span>
+        </div>
+      )}
 
       {/* Offline Indicator */}
       {!isOnline && (
