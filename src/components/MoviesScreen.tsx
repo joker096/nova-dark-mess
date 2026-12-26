@@ -925,23 +925,30 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
             </button>
           ))}
         </div>
-        <label className="mt-2 flex min-h-10 items-center gap-2 rounded-[9px] border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] px-3 text-[10px] text-[var(--nova-text-secondary)]">
+        <label className="mt-2 flex min-h-10 items-center gap-2 rounded-[9px] border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] px-3 text-[10px] text-[var(--nova-text-secondary)] transition focus-within:border-[var(--nova-accent-color)]/70 focus-within:ring-2 focus-within:ring-[var(--nova-accent-color)]/10">
           <span className="shrink-0">{copy.viewingRegion}</span>
-          <select
-            data-testid="movies-region-select"
-            aria-label={copy.countryWatchOptions}
-            value={manualRegion || 'AUTO'}
-            onChange={(event) => void handleRegionChange(event.target.value)}
-            className="min-w-0 w-auto flex-1 appearance-none rounded-none border-0 bg-transparent p-0 text-right text-[10px] font-semibold shadow-none outline-none"
-          >
-            <option value="AUTO">
-              {`${copy.automatic} · ${movieRegionFlag(region)} ${region}`}
-            </option>
-            {MOVIE_REGION_CODES.map((code) => (
-              <option key={code} value={code}>{movieRegionFlag(code)} {movieRegionName(code, language)}</option>
-            ))}
-          </select>
-          <ChevronDown data-testid="movies-region-chevron" aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[var(--nova-text-muted)]" />
+          <span className="relative flex min-w-0 flex-1 items-center justify-end gap-2 overflow-hidden">
+            <span data-testid="movies-region-value" className="min-w-0 truncate text-right text-[10px] font-semibold">
+              {manualRegion
+                ? `${movieRegionFlag(manualRegion)} ${movieRegionName(manualRegion, language)}`
+                : `${copy.automatic} · ${movieRegionFlag(region)} ${region}`}
+            </span>
+            <ChevronDown data-testid="movies-region-chevron" aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[var(--nova-text-muted)]" />
+            <select
+              data-testid="movies-region-select"
+              aria-label={copy.countryWatchOptions}
+              value={manualRegion || 'AUTO'}
+              onChange={(event) => void handleRegionChange(event.target.value)}
+              className="absolute inset-0 h-full w-full cursor-pointer appearance-none opacity-0"
+            >
+              <option value="AUTO">
+                {`${copy.automatic} · ${movieRegionFlag(region)} ${region}`}
+              </option>
+              {MOVIE_REGION_CODES.map((code) => (
+                <option key={code} value={code}>{movieRegionFlag(code)} {movieRegionName(code, language)}</option>
+              ))}
+            </select>
+          </span>
         </label>
         <p className="mt-1.5 px-1 text-[9px] leading-relaxed text-[var(--nova-text-muted)]" data-testid="movies-region-privacy-note">
           {copy.regionPrivacy}
