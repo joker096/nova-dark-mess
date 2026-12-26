@@ -1071,7 +1071,7 @@
     "blockBotConfirm": "Block this bot? You will no longer receive messages from it.",
     "botBlocked": "Bot blocked",
     "reportBot": "Report bot",
-    "reportBotDesc": "Report this bot for spam, abuse, or violating terms. Your report will be reviewed.",
+    "reportBotDesc": "Laporan hanya disimpan di perangkat ini. Nova tidak mengirimkannya ke tim moderasi, dan tidak ada yang akan meninjaunya.",
     "reportSubmitted": "Report submitted: ",
     "callQuality": "Kualitas Panggilan",
     "callQualityTitle": "Metrik Kualitas Panggilan Real-time",
@@ -1123,7 +1123,13 @@
     "typing": "is typing...",
     "you": "You",
     "groupChat": "Grup",
-    "directChat": "Chat pribadi"
+    "directChat": "Chat pribadi",
+    "reportSavedLocally": "Hanya disimpan di perangkat ini: ",
+    "botReportReasonSpam": "Spam",
+    "botReportReasonAbuse": "Penyalahgunaan",
+    "botReportReasonMalware": "Malware",
+    "botReportReasonCopyright": "Hak cipta",
+    "botReportReasonOther": "Lainnya"
   },
   "analytics": {
     "title": "Dasbor Analitik",
