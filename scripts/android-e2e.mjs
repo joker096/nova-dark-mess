@@ -3680,10 +3680,14 @@ async function main() {
             return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
           };
           const bubbles = Array.from(screen?.querySelectorAll('[data-testid^="bubble-"]') || []).filter(visible);
-          const latestBubble = bubbles[bubbles.length - 1];
-          return Boolean(
-            latestBubble?.querySelector('.nova-message-bubble-out') &&
-            (latestBubble.innerText || '').includes('/start')
+          // Local bot replies may be dispatched synchronously in the same React
+          // turn, so the incoming welcome bubble can already be last by the time
+          // the outgoing command appears in the committed DOM.
+          return bubbles.some((bubble) =>
+            Boolean(
+              bubble.querySelector('.nova-message-bubble-out') &&
+              (bubble.innerText || '').includes('/start')
+            )
           );
         })()`,
       ),
