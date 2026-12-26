@@ -1,7 +1,7 @@
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { MovieCatalogApi, TmdbMovie } from '../lib/bots/movieCatalogApi';
+import type { MovieCatalogApi, TmdbMovie, TmdbMovieDetails } from '../lib/bots/movieCatalogApi';
 
 const mockAccountState = vi.hoisted(() => ({ id: 'movie-test-user' }));
 const mockLanguageState = vi.hoisted(() => ({ language: 'ru' }));
