@@ -3719,24 +3719,70 @@ async function main() {
       'new incoming Movie Catalog /start reply after the outgoing command',
       20000,
     );
-    await waitFor(
-      () => cdpEvaluate(
-        targets.webSocketDebuggerUrl,
-        `(() => {
-          const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
-            const rect = element.getBoundingClientRect();
-            return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
-          });
-          const scroller = Array.from(screen?.querySelectorAll('[role="list"]') || [])
-            .find((element) => element.querySelector('[data-testid^="bubble-"]'));
-          if (!scroller) return false;
-          const distanceFromBottom = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
-          return distanceFromBottom <= 4;
-        })()`,
-      ),
-      'chat auto-scroll settles at the latest bot response',
-      8000,
+    let autoScrollWaitFailed = false;
+    try {
+      await waitFor(
+        () => cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          `(() => {
+            const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
+              const rect = element.getBoundingClientRect();
+              return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
+            });
+            const scroller = Array.from(screen?.querySelectorAll('[role="list"]') || [])
+              .find((element) => element.querySelector('[data-testid^="bubble-"]'));
+            if (!scroller) return false;
+            const distanceFromBottom = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
+            return distanceFromBottom <= 4;
+          })()`,
+        ),
+        'chat auto-scroll settles at the latest bot response',
+        8000,
+      );
+    } catch {
+      autoScrollWaitFailed = true;
+    }
+    const autoScrollAudit = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
+        });
+        const scroller = Array.from(screen?.querySelectorAll('[role="list"]') || [])
+          .find((element) => element.querySelector('[data-testid^="bubble-"]'));
+        const welcomeBubbles = Array.from(screen?.querySelectorAll('[data-testid^="bubble-"]') || [])
+          .filter((element) => (element.innerText || '').includes('Welcome to Movie Catalog Bot'));
+        const welcomeBubble = welcomeBubbles[welcomeBubbles.length - 1];
+        if (!scroller) return { found: false };
+        const scrollerRect = scroller.getBoundingClientRect();
+        const bubbleRect = welcomeBubble?.getBoundingClientRect();
+        const distanceFromBottom = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
+        return {
+          found: true,
+          scrollTop: Math.round(scroller.scrollTop),
+          scrollHeight: Math.round(scroller.scrollHeight),
+          clientHeight: Math.round(scroller.clientHeight),
+          distanceFromBottom: Math.round(distanceFromBottom),
+          scrollerTop: Math.round(scrollerRect.top),
+          scrollerBottom: Math.round(scrollerRect.bottom),
+          welcomeBubbleFound: Boolean(welcomeBubble),
+          welcomeBubbleTop: bubbleRect ? Math.round(bubbleRect.top) : null,
+          welcomeBubbleBottom: bubbleRect ? Math.round(bubbleRect.bottom) : null,
+          welcomeBubbleHeight: bubbleRect ? Math.round(bubbleRect.height) : null,
+          welcomeBubbleVisible: Boolean(
+            bubbleRect &&
+            bubbleRect.top >= scrollerRect.top - 3 &&
+            bubbleRect.bottom <= scrollerRect.bottom + 3
+          ),
+          welcomeTextLength: welcomeBubble?.innerText?.length ?? 0,
+        };
+      })()`,
     );
+    log(`Movie Catalog auto-scroll audit (waitFailed=${autoScrollWaitFailed}): ${JSON.stringify(autoScrollAudit)}`);
+    if (autoScrollWaitFailed || !autoScrollAudit.found || autoScrollAudit.distanceFromBottom > 4) {
+      fail(`chat auto-scroll did not settle at the latest bot response: ${JSON.stringify(autoScrollAudit)}`);
+    }
     const welcomeAudit = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
