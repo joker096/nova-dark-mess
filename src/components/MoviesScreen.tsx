@@ -205,6 +205,10 @@ function saveStored(key: string, value: unknown) {
   }
 }
 
+function movieDurationLabel(duration: string, ru: boolean): string {
+  return ru ? duration.replace('h ', ' ч ').replace('m', ' мин') : duration;
+}
+
 function movieCardText(movie: Movie, ru: boolean): string {
   const title = ru ? movie.titleRu : movie.title;
   const genre = (ru ? movie.genresRu : movie.genres).join(' · ');
@@ -332,25 +336,25 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
       data-testid="movies-screen"
       className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-[var(--nova-canvas)] text-[var(--nova-text-primary)]"
     >
-      <header className="shrink-0 px-4 pt-[max(0.75rem,var(--nova-safe-top))] pb-3 sm:px-6">
-        <div className="flex items-center gap-2">
+      <header className="shrink-0 border-b border-[var(--nova-border-subtle)] bg-[var(--nova-canvas)] px-4 pb-3 pt-[max(0.75rem,var(--nova-safe-top))] sm:px-6">
+        <div className="flex items-center gap-2.5">
           {onBack && (
             <button
               type="button"
               onClick={onBack}
               aria-label={t('common.back')}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)]/80 text-[var(--nova-text-secondary)] transition active:scale-95"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-secondary)] transition active:scale-95"
             >
-              <ArrowLeft className="h-5 w-5" />
+              <ArrowLeft className="h-4 w-4" />
             </button>
           )}
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--nova-accent-color)]">
+            <div className="flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.22em] text-[var(--nova-accent-color)]">
               <Film className="h-3 w-3" />
-              <span>NOVA Cinema</span>
+              <span>NOVA / CINEMA</span>
             </div>
-            <h1 className="truncate text-[17px] font-bold leading-tight tracking-tight">
-              {ru ? 'Кино' : 'Movies'}
+            <h1 className="truncate text-[20px] font-bold leading-tight tracking-[-0.03em]">
+              {ru ? 'Кино' : 'Cinema'}
             </h1>
           </div>
           <button
@@ -362,48 +366,49 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
             aria-pressed={favoritesOnly}
             aria-label={ru ? 'Избранное' : 'Favorites'}
             data-testid="movies-favorites-toggle"
-            className={`flex h-10 items-center gap-1.5 rounded-2xl border px-3 text-xs font-semibold transition active:scale-95 ${
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border transition active:scale-95 ${
               favoritesOnly
                 ? 'border-[var(--nova-accent-color)] bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)]'
                 : 'border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-secondary)]'
             }`}
           >
             <Heart className={`h-4 w-4 ${favoritesOnly ? 'fill-current' : ''}`} />
-            <span className="hidden sm:inline">{ru ? 'Избранное' : 'Favorites'}</span>
           </button>
         </div>
 
-        <label className="nova-search-pill mt-3 flex items-center gap-2">
+        <label className="mt-3 flex min-h-11 items-center gap-2.5 rounded-[11px] border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] px-3.5 transition focus-within:border-[var(--nova-accent-color)]/70 focus-within:ring-2 focus-within:ring-[var(--nova-accent-color)]/10">
           <Search className="h-4 w-4 shrink-0 text-[var(--nova-text-muted)]" />
           <input
             data-testid="movies-search"
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder={ru ? 'Фильмы, жанры, годы…' : 'Movies, genres, years…'}
+            placeholder={ru ? 'Название, жанр или год' : 'Title, genre or year'}
             aria-label={ru ? 'Поиск по каталогу' : 'Search catalog'}
-            className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[var(--nova-text-muted)]"
+            className="min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-[var(--nova-text-muted)]"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
               aria-label={ru ? 'Очистить поиск' : 'Clear search'}
-              className="text-[var(--nova-text-muted)]"
+              className="flex h-8 w-8 items-center justify-center rounded-[8px] text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-weak)]"
             >
               <X className="h-4 w-4" />
             </button>
           )}
         </label>
 
-        <div className="mt-2.5 flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none]">
+        <div className="mt-3 flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none]">
           <button
             type="button"
+            data-testid="movies-genre-all"
+            aria-pressed={activeGenre === 'all'}
             onClick={() => setActiveGenre('all')}
-            className={`shrink-0 rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${
+            className={`min-h-9 shrink-0 rounded-[8px] px-3 text-[11px] font-semibold transition ${
               activeGenre === 'all'
                 ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)]'
-                : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)]'
+                : 'border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-secondary)]'
             }`}
           >
             {ru ? 'Все' : 'All'}
@@ -413,14 +418,15 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
               key={genre}
               type="button"
               data-testid={`movies-genre-${genre}`}
+              aria-pressed={activeGenre === genre}
               onClick={() => {
                 setActiveGenre(genre);
                 triggerHaptic('selection');
               }}
-              className={`shrink-0 rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${
+              className={`min-h-9 shrink-0 rounded-[8px] px-3 text-[11px] font-semibold transition ${
                 activeGenre === genre
                   ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)]'
-                  : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)]'
+                  : 'border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-secondary)]'
               }`}
             >
               {ru ? genreRu : genre}
@@ -429,34 +435,39 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
         </div>
       </header>
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-24 sm:px-6">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-24 pt-4 sm:px-6 sm:pt-5">
         {continueMovies.length > 0 && (
-          <section className="mb-4" aria-label={ru ? 'Продолжить просмотр' : 'Continue watching'}>
-            <h2 className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-[var(--nova-text-muted)]">
-              {ru ? 'Продолжить просмотр' : 'Continue watching'}
-            </h2>
-            <div className="flex gap-3 overflow-x-auto pb-1 [scrollbar-width:none]">
+          <section className="mb-5" aria-label={ru ? 'Продолжить просмотр' : 'Continue watching'} data-testid="movies-continue-section">
+            <div className="mb-2.5 flex items-center justify-between">
+              <h2 className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--nova-text-secondary)]">
+                {ru ? 'Продолжить просмотр' : 'Continue watching'}
+              </h2>
+              <span className="text-[10px] tabular-nums text-[var(--nova-text-muted)]">{continueMovies.length}</span>
+            </div>
+            <div className="flex gap-2.5 overflow-x-auto pb-1 [scrollbar-width:none]">
               {continueMovies.map((movie) => (
                 <button
                   key={movie.id}
                   type="button"
                   data-theme-preserve="dark"
                   onClick={() => openMovie(movie)}
-                  className="relative w-44 shrink-0 overflow-hidden rounded-2xl border border-[var(--nova-border-subtle)] text-left"
-                  style={{ background: `linear-gradient(135deg, ${movie.palette[0]}, ${movie.palette[1]})` }}
+                  className="flex w-[220px] shrink-0 items-center gap-2.5 rounded-[11px] border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] p-2 text-left transition active:scale-[0.99]"
                 >
-                  <div className="flex h-24 items-end p-3">
-                    <span className="text-sm font-bold text-white drop-shadow">{ru ? movie.titleRu : movie.title}</span>
-                  </div>
-                  <div className="h-1 w-full bg-black/35">
-                    <div
-                      className="h-full rounded-r-full bg-white/90"
-                      style={{ width: `${Math.min(100, Math.max(4, progress[movie.id] ?? 0))}%` }}
-                    />
-                  </div>
-                  <div className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/45 text-white">
-                    <Play className="ml-0.5 h-3 w-3 fill-current" />
-                  </div>
+                  <span
+                    className="relative flex h-[72px] w-[52px] shrink-0 items-end justify-center overflow-hidden rounded-[7px] p-1.5"
+                    style={{ background: `linear-gradient(155deg, ${movie.palette[0]}, ${movie.palette[1]} 68%, ${movie.palette[2]})` }}
+                  >
+                    <span className="absolute right-1 top-1 text-sm text-white/55">{movie.glyph}</span>
+                    <span className="relative line-clamp-2 text-center text-[8px] font-bold leading-tight text-white drop-shadow">{ru ? movie.titleRu : movie.title}</span>
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[11px] font-semibold">{ru ? movie.titleRu : movie.title}</span>
+                    <span className="mt-1 block text-[10px] text-[var(--nova-text-muted)]">{movie.year} · {movie.duration}</span>
+                    <span className="mt-2 block h-1 overflow-hidden rounded-full bg-[var(--nova-overlay-medium)]">
+                      <span className="block h-full rounded-full bg-[var(--nova-accent-color)]" style={{ width: `${Math.min(100, Math.max(4, progress[movie.id] ?? 0))}%` }} />
+                    </span>
+                  </span>
+                  <Play className="h-3.5 w-3.5 shrink-0 text-[var(--nova-accent-color)]" />
                 </button>
               ))}
             </div>
@@ -464,7 +475,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
         )}
 
         {filtered.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-[var(--nova-border-color)] px-6 py-14 text-center">
+          <div className="flex flex-col items-center justify-center rounded-[14px] border border-dashed border-[var(--nova-border-color)] px-6 py-14 text-center">
             <Film className="mb-3 h-8 w-8 text-[var(--nova-text-muted)]" />
             <p className="text-sm font-semibold">{ru ? 'Ничего не найдено' : 'Nothing found'}</p>
             <p className="mt-1 text-xs text-[var(--nova-text-muted)]">
@@ -476,52 +487,60 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
             <article
               data-testid={`movie-hero-${heroMovie.id}`}
               data-theme-preserve="dark"
-              className="relative mb-5 overflow-hidden rounded-2xl border border-[var(--nova-border-subtle)] shadow-[var(--shadow-2)]"
-              style={{
-                background: `linear-gradient(135deg, ${heroMovie.palette[0]} 0%, ${heroMovie.palette[1]} 58%, ${heroMovie.palette[2]} 130%)`,
-              }}
+              className="relative mb-5 overflow-hidden rounded-[14px] border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] shadow-[var(--shadow-2)]"
             >
-              <div className="absolute inset-0 opacity-30" style={{ backgroundImage: 'radial-gradient(circle at 78% 28%, rgba(255,255,255,.65), transparent 42%)' }} />
-              <div className="relative flex min-h-[220px] flex-col justify-between p-5 sm:min-h-[260px] sm:p-6">
-                <div className="flex items-start justify-between">
-                  <span className="rounded-full border border-white/25 bg-black/25 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white/90 backdrop-blur">
-                    {ru ? 'Главное сейчас' : 'Featured now'}
-                  </span>
-                  <span className="text-4xl leading-none text-white/45 sm:text-5xl">{heroMovie.glyph}</span>
-                </div>
-                <div>
-                  <h2 className="max-w-lg text-3xl font-bold leading-tight text-white sm:text-4xl">
+              <div className="flex gap-3 p-3 sm:gap-4 sm:p-4">
+                <div
+                  data-testid="movie-hero-poster"
+                  className="relative flex aspect-[2/3] w-[116px] shrink-0 items-end justify-center overflow-hidden rounded-[9px] p-2 sm:w-[148px]"
+                  style={{ background: `linear-gradient(155deg, ${heroMovie.palette[0]}, ${heroMovie.palette[1]} 62%, ${heroMovie.palette[2]})` }}
+                >
+                  <div className="absolute inset-0 opacity-70" style={{ backgroundImage: 'radial-gradient(circle at 50% 24%, rgba(255,255,255,.22), transparent 36%), linear-gradient(180deg, transparent 36%, rgba(0,0,0,.76) 100%)' }} />
+                  <span className="absolute left-2 top-2 rounded-[4px] border border-white/20 bg-black/25 px-1.5 py-0.5 text-[7px] font-bold uppercase tracking-[0.16em] text-white/80">NOVA</span>
+                  <span className="absolute right-2 top-2 text-3xl text-white/55">{heroMovie.glyph}</span>
+                  <span className="relative line-clamp-3 text-center text-[13px] font-extrabold leading-[1.05] tracking-tight text-white drop-shadow sm:text-base">
                     {ru ? heroMovie.titleRu : heroMovie.title}
-                  </h2>
-                  <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-medium text-white/85">
-                    <span>{heroMovie.year}</span>
-                    <span>·</span>
-                    <span>{(ru ? heroMovie.genresRu : heroMovie.genres).join(', ')}</span>
-                    <span>·</span>
-                    <span>{heroMovie.duration}</span>
-                    <span className="ml-1 inline-flex items-center gap-1 rounded-full bg-black/25 px-2 py-0.5">
-                      <Star className="h-3 w-3 fill-current text-[var(--nova-accent-color)]" />
-                      {heroMovie.rating.toFixed(1)}
-                    </span>
+                  </span>
+                </div>
+                <div className="flex min-w-0 flex-1 flex-col justify-between py-0.5">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-[9px] font-bold uppercase tracking-[0.16em] text-[var(--nova-accent-color)]">
+                        {ru ? 'Выбор редакции' : "Editor's pick"}
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[var(--nova-text-secondary)]">
+                        <Star className="h-3 w-3 fill-current text-[var(--nova-accent-color)]" />
+                        {heroMovie.rating.toFixed(1)}
+                      </span>
+                    </div>
+                    <h2 className="mt-2 line-clamp-2 text-[19px] font-bold leading-[1.08] tracking-[-0.025em] sm:text-2xl">
+                      {ru ? heroMovie.titleRu : heroMovie.title}
+                    </h2>
+                    <div className="mt-2 space-y-1 text-[10px] text-[var(--nova-text-muted)] sm:text-[11px]">
+                      <p>{heroMovie.year} <span className="px-1 text-[var(--nova-border-color)]">·</span> {movieDurationLabel(heroMovie.duration, ru)}</p>
+                      <p className="line-clamp-1 text-[var(--nova-text-secondary)]">{(ru ? heroMovie.genresRu : heroMovie.genres).join(' · ')}</p>
+                    </div>
+                    <p className="mt-2 line-clamp-3 text-[10px] leading-relaxed text-[var(--nova-text-secondary)] sm:text-xs">
+                      {ru ? heroMovie.descriptionRu : heroMovie.description}
+                    </p>
                   </div>
-                  <p className="mt-2 max-w-xl text-xs leading-relaxed text-white/80">
-                    {ru ? heroMovie.descriptionRu : heroMovie.description}
-                  </p>
-                  <div className="mt-4 flex flex-wrap items-center gap-2">
+                  <div className="mt-3 flex items-center gap-1.5">
                     <button
                       type="button"
                       data-testid={`movie-open-${heroMovie.id}`}
                       onClick={() => openMovie(heroMovie)}
-                      className="inline-flex h-10 items-center gap-1.5 rounded-2xl bg-[var(--nova-accent-color)] px-4 text-xs font-bold text-[#1a1a1a] transition active:scale-95"
+                      className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-[8px] bg-[var(--nova-accent-color)] px-2.5 text-[11px] font-bold text-[var(--nova-on-accent)] transition active:scale-[0.98]"
                     >
                       {ru ? 'Подробнее' : 'Details'}
+                      <ArrowLeft className="h-3 w-3 rotate-180" />
                     </button>
                     <button
                       type="button"
                       aria-label={ru ? 'В избранное' : 'Add to favorites'}
+                      aria-pressed={favorites.has(heroMovie.id)}
                       data-testid={`movie-favorite-${heroMovie.id}`}
                       onClick={() => toggleFavorite(heroMovie)}
-                      className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/30 bg-black/25 text-white backdrop-blur transition active:scale-95"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] transition active:scale-95"
                     >
                       <Heart className={`h-4 w-4 ${favorites.has(heroMovie.id) ? 'fill-current text-[var(--nova-accent-color)]' : ''}`} />
                     </button>
@@ -530,7 +549,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                       aria-label={ru ? 'Отправить в чат' : 'Send to chat'}
                       data-testid={`movie-send-${heroMovie.id}`}
                       onClick={() => void sendToChat(heroMovie)}
-                      className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/30 bg-black/25 text-white backdrop-blur transition active:scale-95"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] transition active:scale-95"
                     >
                       <Send className="h-4 w-4" />
                     </button>
@@ -539,87 +558,84 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
               </div>
             </article>
 
-            <section aria-label={ru ? 'Новинки' : 'New releases'}>
-              <div className="mb-2 flex items-center justify-between">
-                <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--nova-text-muted)]">
-                  {favoritesOnly ? (ru ? 'Избранное' : 'Favorites') : activeGenre !== 'all' ? (ru ? genres.find(([g]) => g === activeGenre)?.[1] ?? activeGenre : activeGenre) : (ru ? 'Каталог' : 'Catalog')}
-                </h2>
-                <span className="text-[11px] text-[var(--nova-text-muted)]">
-                  {filtered.length} {ru ? 'фильмов' : 'movies'}
+            <section aria-label={ru ? 'Каталог фильмов' : 'Movie catalog'} data-testid="movies-catalog-section">
+              <div className="mb-2.5 flex items-end justify-between">
+                <div>
+                  <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[var(--nova-accent-color)]">NOVA / FILMS</p>
+                  <h2 className="mt-0.5 text-[14px] font-bold tracking-tight">
+                    {favoritesOnly
+                      ? (ru ? 'Избранное' : 'My list')
+                      : activeGenre !== 'all'
+                        ? (ru ? genres.find(([g]) => g === activeGenre)?.[1] ?? activeGenre : activeGenre)
+                        : (ru ? 'Сейчас смотрят' : 'Now showing')}
+                  </h2>
+                </div>
+                <span className="text-[10px] tabular-nums text-[var(--nova-text-muted)]">
+                  {filtered.length.toString().padStart(2, '0')} {ru ? 'фильмов' : 'films'}
                 </span>
               </div>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-                {(visibleRows.length > 0 ? visibleRows : filtered.length === 1 ? [] : filtered.slice(1)).map((movie) => (
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4 xl:grid-cols-5">
+                {visibleRows.map((movie) => (
                   <article
                     key={movie.id}
                     data-testid={`movie-card-${movie.id}`}
-                    className="group overflow-hidden rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] transition hover:-translate-y-0.5 hover:border-[var(--nova-accent-color)]/40"
+                    className="group min-w-0 overflow-hidden rounded-[11px] border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] transition hover:border-[var(--nova-accent-color)]/45"
                   >
                     <button
                       type="button"
                       data-theme-preserve="dark"
                       onClick={() => openMovie(movie)}
                       className="relative block w-full text-left"
-                      style={{ background: `linear-gradient(150deg, ${movie.palette[0]}, ${movie.palette[1]})` }}
+                      style={{ background: `linear-gradient(155deg, ${movie.palette[0]}, ${movie.palette[1]} 68%, ${movie.palette[2]})` }}
                       aria-label={ru ? movie.titleRu : movie.title}
                     >
-                      <div className="flex aspect-[2/3] flex-col justify-between p-3">
-                        <span className="self-end text-3xl leading-none text-white/35">{movie.glyph}</span>
-                        <span className="text-base font-bold leading-tight text-white drop-shadow">
-                          {ru ? movie.titleRu : movie.title}
-                        </span>
+                      <div className="relative flex aspect-[2/3] flex-col justify-between overflow-hidden p-2.5 sm:p-3">
+                        <div className="absolute inset-0 opacity-75" style={{ backgroundImage: 'radial-gradient(circle at 50% 22%, rgba(255,255,255,.19), transparent 34%), linear-gradient(180deg, transparent 35%, rgba(0,0,0,.78) 100%)' }} />
+                        <div className="relative flex items-start justify-between">
+                          <span className="rounded-[4px] border border-white/20 bg-black/25 px-1.5 py-0.5 text-[7px] font-bold uppercase tracking-[0.15em] text-white/80">NOVA</span>
+                          <span className="text-[23px] leading-none text-white/55">{movie.glyph}</span>
+                        </div>
+                        <div className="relative">
+                          <span className="mb-1 flex items-center gap-1 text-[9px] font-semibold text-white/85">
+                            <Star className="h-2.5 w-2.5 fill-current text-[var(--nova-accent-color)]" />
+                            {movie.rating.toFixed(1)}
+                          </span>
+                          <span className="line-clamp-2 block text-[13px] font-bold leading-[1.08] text-white drop-shadow sm:text-sm">
+                            {ru ? movie.titleRu : movie.title}
+                          </span>
+                        </div>
                       </div>
                     </button>
-                    <div className="p-2.5">
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="truncate text-[11px] font-semibold">{movie.year}</span>
-                        <span className="inline-flex shrink-0 items-center gap-0.5 text-[10px] font-semibold text-[var(--nova-accent-color)]">
-                          <Star className="h-2.5 w-2.5 fill-current" />
-                          {movie.rating.toFixed(1)}
-                        </span>
-                      </div>
-                      <div className="mt-1 flex items-center justify-between gap-1">
-                        <span className="truncate text-[10px] text-[var(--nova-text-muted)]">
-                          {(ru ? movie.genresRu : movie.genres).join(' · ')}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => toggleFavorite(movie)}
-                          aria-label={ru ? 'В избранное' : 'Add to favorites'}
-                          data-testid={`movie-favorite-${movie.id}`}
-                          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-weak)]"
-                        >
-                          <Heart className={`h-3.5 w-3.5 ${favorites.has(movie.id) ? 'fill-current text-[var(--nova-accent-color)]' : ''}`} />
-                        </button>
-                      </div>
+                    <div className="flex items-center justify-between gap-1.5 px-2.5 py-2">
+                      <span className="min-w-0 truncate text-[9px] font-medium text-[var(--nova-text-muted)]">
+                        {movie.year} <span className="px-0.5">·</span> {(ru ? movie.genresRu : movie.genres)[0]}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => toggleFavorite(movie)}
+                        aria-label={ru ? 'В избранное' : 'Add to favorites'}
+                        aria-pressed={favorites.has(movie.id)}
+                        data-testid={`movie-favorite-${movie.id}`}
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[7px] text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-weak)]"
+                      >
+                        <Heart className={`h-3.5 w-3.5 ${favorites.has(movie.id) ? 'fill-current text-[var(--nova-accent-color)]' : ''}`} />
+                      </button>
                     </div>
                   </article>
                 ))}
               </div>
-              {filtered.length > 0 && visibleRows.length === 0 && (
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {filtered.map((movie) => (
-                    <button
-                      key={movie.id}
-                      type="button"
-                      onClick={() => openMovie(movie)}
-                      className="inline-flex items-center gap-2 rounded-full border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] px-3 py-1.5 text-[11px] font-semibold"
-                    >
-                      <span>{ru ? movie.titleRu : movie.title}</span>
-                      <span className="text-[var(--nova-text-muted)]">{movie.year}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
             </section>
 
             {history.length > 0 && (
               <section className="mt-6" aria-label={ru ? 'История просмотра' : 'Viewing history'}>
-                <h2 className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-[var(--nova-text-muted)]">
-                  {ru ? 'Вы недавно смотрели' : 'Recently viewed'}
-                </h2>
-                <div className="flex flex-wrap gap-2">
-                  {history.slice(0, 6).map((id) => {
+                <div className="mb-2.5 flex items-center justify-between">
+                  <h2 className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--nova-text-secondary)]">
+                    {ru ? 'Недавно открывали' : 'Recently viewed'}
+                  </h2>
+                  <Clock className="h-3.5 w-3.5 text-[var(--nova-text-muted)]" />
+                </div>
+                <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
+                  {history.slice(0, 8).map((id) => {
                     const movie = MOVIES.find((item) => item.id === id);
                     if (!movie) return null;
                     return (
@@ -627,10 +643,11 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                         key={id}
                         type="button"
                         onClick={() => openMovie(movie)}
-                        className="inline-flex items-center gap-2 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] px-2.5 py-2 text-[11px] font-medium"
+                        className="flex min-h-10 shrink-0 items-center gap-2 rounded-[8px] border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] px-2.5 text-[10px] font-medium"
                       >
-                        <Clock className="h-3 w-3 text-[var(--nova-text-muted)]" />
-                        {ru ? movie.titleRu : movie.title}
+                        <span className="h-5 w-1 rounded-full bg-[var(--nova-accent-color)]" />
+                        <span>{ru ? movie.titleRu : movie.title}</span>
+                        <span className="text-[var(--nova-text-muted)]">{movie.year}</span>
                       </button>
                     );
                   })}
@@ -655,41 +672,51 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
             onClick={(event) => event.stopPropagation()}
             className="flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] shadow-[var(--shadow-2)] sm:rounded-3xl"
           >
-            <div
-              data-theme-preserve="dark"
-              className="relative flex min-h-[190px] flex-col justify-between p-5"
-              style={{ background: `linear-gradient(135deg, ${selectedMovie.palette[0]}, ${selectedMovie.palette[1]})` }}
-            >
-              <div className="flex items-start justify-between">
-                <span className="text-5xl leading-none text-white/40">{selectedMovie.glyph}</span>
-                <button
-                  type="button"
-                  onClick={() => setSelectedMovie(null)}
-                  aria-label={t('common.close')}
-                  className="flex h-9 w-9 items-center justify-center rounded-full bg-black/30 text-white"
-                >
-                  <X className="h-4 w-4" />
-                </button>
+            <div className="flex items-start gap-3 border-b border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] p-4">
+              <div
+                data-theme-preserve="dark"
+                className="relative flex aspect-[2/3] w-[104px] shrink-0 items-end justify-center overflow-hidden rounded-[9px] p-2"
+                style={{ background: `linear-gradient(155deg, ${selectedMovie.palette[0]}, ${selectedMovie.palette[1]} 64%, ${selectedMovie.palette[2]})` }}
+              >
+                <span className="absolute left-1.5 top-1.5 text-[7px] font-bold uppercase tracking-[0.16em] text-white/75">NOVA</span>
+                <span className="absolute right-2 top-2 text-2xl text-white/55">{selectedMovie.glyph}</span>
+                <span className="relative line-clamp-3 text-center text-[12px] font-extrabold leading-tight text-white drop-shadow">{ru ? selectedMovie.titleRu : selectedMovie.title}</span>
               </div>
-              <div>
-                <h2 id="movie-detail-title" className="text-2xl font-bold text-white">
+              <div className="min-w-0 flex-1 self-stretch">
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[var(--nova-accent-color)]">
+                    {ru ? 'Карточка фильма' : 'Film details'}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedMovie(null)}
+                    aria-label={t('common.close')}
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)]"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+                <h2 id="movie-detail-title" className="mt-3 line-clamp-3 text-[20px] font-bold leading-[1.08] tracking-tight">
                   {ru ? selectedMovie.titleRu : selectedMovie.title}
                 </h2>
-                <div className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] font-medium text-white/85">
+                <div className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[10px] font-medium text-[var(--nova-text-muted)]">
                   <span>{selectedMovie.year}</span>
                   <span>·</span>
-                  <span>{(ru ? selectedMovie.genresRu : selectedMovie.genres).join(' · ')}</span>
-                  <span>·</span>
-                  <span>{selectedMovie.duration}</span>
-                  <span className="inline-flex items-center gap-1">
-                    <Star className="h-3 w-3 fill-current text-[var(--nova-accent-color)]" />
-                    {selectedMovie.rating.toFixed(1)}
+                  <span>{movieDurationLabel(selectedMovie.duration, ru)}</span>
+                </div>
+                <div className="mt-2 flex items-center gap-1.5">
+                  <span className="inline-flex items-center gap-1 rounded-[5px] border border-[var(--nova-accent-color)]/25 bg-[var(--nova-accent-color)]/10 px-1.5 py-1 text-[10px] font-bold text-[var(--nova-accent-color)]">
+                    <Star className="h-3 w-3 fill-current" /> {selectedMovie.rating.toFixed(1)}
                   </span>
+                  <span className="text-[9px] text-[var(--nova-text-secondary)]">{(ru ? selectedMovie.genresRu : selectedMovie.genres).join(' · ')}</span>
                 </div>
               </div>
             </div>
-            <div className="min-h-0 flex-1 overflow-y-auto p-5">
-              <p className="text-sm leading-relaxed text-[var(--nova-text-secondary)]">
+            <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-5">
+              <h3 className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--nova-text-muted)]">
+                {ru ? 'О фильме' : 'Synopsis'}
+              </h3>
+              <p className="text-[13px] leading-relaxed text-[var(--nova-text-secondary)]">
                 {ru ? selectedMovie.descriptionRu : selectedMovie.description}
               </p>
               <div className="mt-4 grid grid-cols-2 gap-2">
@@ -697,18 +724,18 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                   type="button"
                   data-testid="movie-detail-favorite"
                   onClick={() => toggleFavorite(selectedMovie)}
-                  className="inline-flex h-11 items-center justify-center gap-1.5 rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] text-xs font-semibold"
+                  className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[8px] border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] text-[11px] font-semibold"
                 >
                   <Heart className={`h-4 w-4 ${favorites.has(selectedMovie.id) ? 'fill-current text-[var(--nova-accent-color)]' : ''}`} />
                   {favorites.has(selectedMovie.id)
                     ? (ru ? 'В избранном' : 'In favorites')
-                    : (ru ? 'В избранное' : 'Favorite')}
+                    : (ru ? 'В избранное' : 'My list')}
                 </button>
                 <button
                   type="button"
                   data-testid="movie-detail-continue"
                   onClick={() => toggleProgress(selectedMovie)}
-                  className={`inline-flex h-11 items-center justify-center gap-1.5 rounded-2xl border text-xs font-semibold ${
+                  className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[8px] border text-[11px] font-semibold ${
                     progress[selectedMovie.id]
                       ? 'border-[var(--nova-accent-color)]/50 bg-[var(--nova-accent-color)]/12 text-[var(--nova-accent-color)]'
                       : 'border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)]'
@@ -717,18 +744,19 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                   {progress[selectedMovie.id] ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
                   {progress[selectedMovie.id]
                     ? (ru ? 'Продолжить позже' : 'Continue later')
-                    : (ru ? 'Начать просмотр' : 'Start watching')}
+                    : (ru ? 'Смотреть позже' : 'Watch later')}
                 </button>
                 <button
                   type="button"
                   data-testid="movie-detail-send"
                   onClick={() => void sendToChat(selectedMovie)}
-                  className="col-span-2 inline-flex h-11 items-center justify-center gap-1.5 rounded-2xl bg-[var(--nova-accent-color)] text-xs font-bold text-[var(--nova-on-accent)]"
+                  className="col-span-2 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[8px] bg-[var(--nova-accent-color)] text-[11px] font-bold text-[var(--nova-on-accent)]"
                 >
                   <Send className="h-4 w-4" />
                   {ru ? 'Отправить карточку в переписку' : 'Send card to chat'}
                 </button>
               </div>
+            </div>
             </div>
           </div>
         </div>
