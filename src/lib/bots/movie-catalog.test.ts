@@ -26,7 +26,7 @@ function makeSink(): MessageSink & { sent: BotOutgoingMessage[]; edited: string[
   };
 }
 
-function command(text: string, name: string): BotUpdate {
+function command(text: string, name: string, language: string = 'en'): BotUpdate {
   return {
     type: 'message',
     payload: {
@@ -36,6 +36,7 @@ function command(text: string, name: string): BotUpdate {
       command: name,
       isCommand: true,
       mentionsBot: true,
+      language,
       from: 'fp_movie_fan',
       timestamp: Date.now(),
     },
@@ -147,6 +148,113 @@ describe('Movie Catalog bot', () => {
     await vi.waitFor(() => {
       expect(sink.edited.length).toBeGreaterThan(0);
     });
-    expect(sink.edited[0]).toContain('Question 1/');
+    expect(sink.edited[0]).toContain('Вопрос 1/');
   });
+  it('localizes command prompts, search interpolation, and pagination controls', async () => {
+    const cases = [
+      { language: 'ru', input: '/genres', name: 'genres', expected: 'Жанры' },
+      { language: 'de', input: '/watchlist', name: 'watchlist', expected: 'Merkliste' },
+      { language: 'fr', input: '/faq', name: 'faq', expected: 'FAQ et aide' },
+      { language: 'ja', input: '/genres', name: 'genres', expected: 'ジャンルから探す' },
+      { language: 'es', input: '/search', name: 'search', expected: 'Buscar películas' },
+    ] as const;
+
+    for (const item of cases) {
+      const { sink, runtime } = setup();
+      await runtime.loadModule();
+      expect(await runtime.deliverUpdate(command(item.input, item.name, item.language))).toBe(true);
+      await vi.waitFor(() => expect(sink.sent.length).toBeGreaterThan(0));
+      expect(sink.sent[0].text).toContain(item.expected);
+    }
+
+    const russian = setup();
+    await russian.runtime.loadModule();
+    await russian.runtime.deliverUpdate(command('/search zzzxxyy', 'search', 'ru'));
+    await vi.waitFor(() => expect(russian.sink.sent.length).toBeGreaterThan(0));
+    expect(russian.sink.sent[0].text).toContain('zzzxxyy');
+    expect(russian.sink.sent[0].text).not.toContain('{{query}}');
+
+    const spanish = setup();
+    await spanish.runtime.loadModule();
+    await spanish.runtime.deliverUpdate(command('/popular', 'popular', 'es'));
+    await vi.waitFor(() => expect(spanish.sink.sent.length).toBeGreaterThan(0));
+    expect(JSON.stringify(spanish.sink.sent[0].keyboard ?? [])).toContain('Siguiente ➡️');
+
+    const russianPopular = setup();
+    await russianPopular.runtime.loadModule();
+    await russianPopular.runtime.deliverUpdate(command('/popular', 'popular', 'ru'));
+    await vi.waitFor(() => expect(russianPopular.sink.sent.length).toBeGreaterThan(0));
+    expect(JSON.stringify(russianPopular.sink.sent[0].keyboard ?? [])).toContain('Побег из Шоушенка');
+  });
+
+  it('routes popular and search year-filter callbacks to their handlers', async () => {
+    const popular = setup();
+    await popular.runtime.loadModule();
+    await popular.runtime.deliverUpdate(command('/popular', 'popular', 'ru'));
+    await vi.waitFor(() => expect(popular.sink.sent.length).toBeGreaterThan(0));
+    const popularButtons = popular.sink.sent[0].keyboard?.flat() ?? [];
+    const popularFilter = popularButtons.find((button) =>
+      button.callback_data === 'popular_filter:0:year:2010-2019',
+    );
+    expect(popularFilter).toBeDefined();
+
+    await popular.runtime.deliverUpdate({
+      type: 'callback_query',
+      payload: {
+        id: 'cb_popular_filter',
+        chat: { id: 'chat_movies', kind: 'direct' },
+        messageId: 'm_popular',
+        data: popularFilter!.callback_data!,
+        from: 'fp_movie_fan',
+        timestamp: Date.now(),
+        language: 'ru',
+      },
+    });
+    await vi.waitFor(() => expect(popular.sink.edited.length).toBeGreaterThan(0));
+    expect(popular.sink.edited[0]).toContain('Фильмы');
+    expect(popular.sink.edited[0]).not.toContain('Unknown action');
+
+    const search = setup();
+    await search.runtime.loadModule();
+    await search.runtime.deliverUpdate(command('/search the', 'search', 'en'));
+    await vi.waitFor(() => expect(search.sink.sent.length).toBeGreaterThan(0));
+    const searchButtons = search.sink.sent[0].keyboard?.flat() ?? [];
+    const searchFilter = searchButtons.find((button) =>
+      button.callback_data === `search_filter:0:${encodeURIComponent('the')}:year:2010-2019`,
+    );
+    expect(searchFilter).toBeDefined();
+
+    await search.runtime.deliverUpdate({
+      type: 'callback_query',
+      payload: {
+        id: 'cb_search_filter',
+        chat: { id: 'chat_movies', kind: 'direct' },
+        messageId: 'm_search',
+        data: searchFilter!.callback_data!,
+        from: 'fp_movie_fan',
+        timestamp: Date.now(),
+        language: 'en',
+      },
+    });
+    await vi.waitFor(() => expect(search.sink.edited.length).toBeGreaterThan(0));
+    expect(search.sink.edited[0]).toContain('Search results');
+    expect(search.sink.edited[0]).not.toContain('Unknown action');
+  });
+
+  it('provides non-English FAQ introductions for every supported locale', async () => {
+    const languages = [
+      'ru', 'uk', 'de', 'es', 'tr', 'id', 'vi', 'ar', 'th', 'fr',
+      'pt', 'it', 'pl', 'nl', 'sv', 'zh', 'ja', 'ko', 'hi',
+    ] as const;
+
+    for (const language of languages) {
+      const { sink, runtime } = setup();
+      await runtime.loadModule();
+      expect(await runtime.deliverUpdate(command('/faq', 'faq', language))).toBe(true);
+      await vi.waitFor(() => expect(sink.sent.length).toBeGreaterThan(0));
+      expect(sink.sent[0].text).not.toContain('Select a category to browse common questions');
+      expect(sink.sent[0].text).not.toContain('faq_intro');
+    }
+  });
+
 });

@@ -221,12 +221,23 @@ function getMoviesByYearRange(minYear?: number, maxYear?: number): Movie[] {
   });
 }
 
-function addFilterButtons(keyboard: any[][], baseCallback: string, _lang: string = 'en'): void {
+function addFilterButtons(
+  keyboard: any[][],
+  baseCallback: string,
+  _lang: string = 'en',
+  page = 0,
+): void {
+  const searchQuery = baseCallback.startsWith('search:')
+    ? baseCallback.slice('search:'.length)
+    : null;
+  const filterCallback = (year: string) => searchQuery !== null
+    ? `search_filter:${page}:${searchQuery}:year:${year}`
+    : `popular_filter:${page}:year:${year}`;
   keyboard.push([
-    { text: '📅 2020+', callback_data: `${baseCallback}_filter:year:2020` },
-    { text: '📅 2010-2019', callback_data: `${baseCallback}_filter:year:2010-2019` },
-    { text: '📅 2000-2009', callback_data: `${baseCallback}_filter:year:2000-2009` },
-    { text: '📅 <2000', callback_data: `${baseCallback}_filter:year:pre2000` },
+    { text: '📅 2020+', callback_data: filterCallback('2020') },
+    { text: '📅 2010-2019', callback_data: filterCallback('2010-2019') },
+    { text: '📅 2000-2009', callback_data: filterCallback('2000-2009') },
+    { text: '📅 <2000', callback_data: filterCallback('pre2000') },
   ]);
 }
 
@@ -252,12 +263,12 @@ function createPopularKeyboard(page = 0, filters: { year?: string } = {}, lang: 
   });
 
   const nav: any[] = [];
-  if (page > 0) nav.push({ text: '⬅️ Prev', callback_data: `popular_page:${page - 1}` });
-  if (start + perPage < movies.length) nav.push({ text: 'Next ➡️', callback_data: `popular_page:${page + 1}` });
+  if (page > 0) nav.push({ text: t('previous_page', lang), callback_data: `popular_page:${page - 1}${filters.year ? `:filter:year:${filters.year}` : ''}` });
+  if (start + perPage < movies.length) nav.push({ text: t('next_page', lang), callback_data: `popular_page:${page + 1}${filters.year ? `:filter:year:${filters.year}` : ''}` });
   if (nav.length > 0) keyboard.push(nav);
 
-  addFilterButtons(keyboard, 'popular', lang);
-  keyboard.push([{ text: '🏠 Main Menu', callback_data: 'main_menu' }]);
+  addFilterButtons(keyboard, 'popular', lang, page);
+  keyboard.push([{ text: t('main_menu', lang), callback_data: 'main_menu' }]);
   return keyboard;
 }
 
@@ -286,12 +297,12 @@ function createSearchResultsKeyboard(movies: Movie[], query: string, page = 0, f
   });
 
   const nav: any[] = [];
-  if (page > 0) nav.push({ text: '⬅️ Prev', callback_data: `search_page:${page - 1}:${encodeURIComponent(query)}` });
-  if (start + perPage < filteredMovies.length) nav.push({ text: 'Next ➡️', callback_data: `search_page:${page + 1}:${encodeURIComponent(query)}` });
+  if (page > 0) nav.push({ text: t('previous_page', lang), callback_data: `search_page:${page - 1}:${encodeURIComponent(query)}${filters.year ? `:filter:year:${filters.year}` : ''}` });
+  if (start + perPage < filteredMovies.length) nav.push({ text: t('next_page', lang), callback_data: `search_page:${page + 1}:${encodeURIComponent(query)}${filters.year ? `:filter:year:${filters.year}` : ''}` });
   if (nav.length > 0) keyboard.push(nav);
 
-  addFilterButtons(keyboard, `search:${encodeURIComponent(query)}`, lang);
-  keyboard.push([{ text: '🔍 New Search', callback_data: 'search' }, { text: '🏠 Main Menu', callback_data: 'main_menu' }]);
+  addFilterButtons(keyboard, `search:${encodeURIComponent(query)}`, lang, page);
+  keyboard.push([{ text: t('new_search', lang), callback_data: 'search' }, { text: t('main_menu', lang), callback_data: 'main_menu' }]);
   return keyboard;
 }
 
@@ -577,6 +588,570 @@ const TRANSLATIONS: Record<string, Record<SupportedLang, string>> = {
   'watchlist_cleared': { en: 'Watchlist cleared', ru: 'Закладки очищены', uk: 'Закладки очищені', de: 'Merkliste geleert', es: 'Lista limpiada', tr: 'Liste temizlendi', id: 'Daftar dibersihkan', vi: 'Danh sách đã xóa', ar: 'تم مسح القائمة', th: 'ล้างรายการแล้ว', fr: 'Liste vidée', pt: 'Lista limpa', it: 'Lista svuotata', pl: 'Lista wyczyszczona', nl: 'Lijst gewist', sv: 'Lista rensad', zh: '观看清单已清空', ja: 'ウォッチリストをクリアしました', ko: '시청목록이 비워짐', hi: 'वॉचलिस्ट साफ़ हो गई' },
   'history_cleared': { en: 'History cleared', ru: 'История очищена', uk: 'Історія очищена', de: 'Verlauf geleert', es: 'Historial limpiado', tr: 'Geçmiş temizlendi', id: 'Riwayat dibersihkan', vi: 'Lịch sử đã xóa', ar: 'تم مسح التاريخ', th: 'ล้างประวัติแล้ว', fr: 'Historique vidé', pt: 'Histórico limpo', it: 'Cronologia svuotata', pl: 'Historia wyczyszczona', nl: 'Geschiedenis gewist', sv: 'Historik rensad', zh: '历史记录已清空', ja: '履歴をクリアしました', ko: '기록이 지워짐', hi: 'इतिहास साफ़ हो गया' },
 };
+
+// Localized command and callback copy. Keep the key order in COMMAND_COPY_KEYS
+// synchronized with each language array; the test suite verifies full coverage.
+const COMMAND_COPY_KEYS = [
+  'faq_intro',
+  'movies_heading',
+  'genres_intro',
+  'search_title',
+  'search_usage',
+  'search_no_results',
+  'search_results',
+  'search_again',
+  'new_search',
+  'previous_page',
+  'next_page',
+  'random_pick',
+  'no_movies_for_genre',
+  'watchlist_heading',
+  'watchlist_empty',
+  'history_heading',
+  'history_empty',
+  'unknown_command',
+  'search_text_no_results',
+  'faq_select_question',
+  'faq_answer_footer',
+  'genre_movies_heading',
+  'movie_not_found',
+  'unknown_action',
+] as const;
+
+const COMMAND_COPY_TEXT: Record<SupportedLang, string[]> = {
+  en: [
+    '❓ <b>FAQ & Help</b>\n\nSelect a category to browse common questions:',
+    'Movies',
+    '🎭 <b>Browse by Genre</b>\n\nSelect a genre:',
+    '🔍 <b>Search Movies</b>',
+    'Use: <code>/search <title></code>\n\nOr tap Search below:',
+    '🔍 No results for "{{query}}"\n\nTry a different search term.',
+    '🔍 <b>Search results for "{{query}}" ({{count}}):</b>',
+    '🔍 Search Again',
+    '🔍 New Search',
+    '⬅️ Previous',
+    'Next ➡️',
+    '🎲 <b>Random pick!</b>',
+    'No movies found for genre "{{genre}}".',
+    '⭐ <b>Your Watchlist</b> — {{count}}',
+    '⭐ <b>Your Watchlist</b>\n\nEmpty. Add movies with {{watchlistButton}}.',
+    '📜 <b>Viewing History</b> — {{count}}',
+    '📜 <b>Viewing History</b>\n\nEmpty.',
+    'Unknown command. Use /help to see available commands.',
+    'No movies found for "{{query}}". Try /popular or /genres.',
+    '❓ <b>{{category}}</b>\n\nSelect a question:',
+    '<i>Category: {{category}} | Question {{index}}/{{total}}</i>',
+    '🎭 <b>{{genre}} Movies</b> ({{count}}):',
+    'Movie not found',
+    'Unknown action',
+  ],
+  ru: [
+    '❓ <b>Частые вопросы и помощь</b>\n\nВыберите категорию:',
+    'Фильмы',
+    '🎭 <b>Жанры</b>\n\nВыберите жанр:',
+    '🔍 <b>Поиск фильмов</b>',
+    'Используйте: <code>/search <название></code>\n\nИли нажмите кнопку поиска ниже:',
+    '🔍 По запросу "{{query}}" ничего не найдено.\n\nПопробуйте другое название.',
+    '🔍 <b>Результаты поиска: "{{query}}" ({{count}}):</b>',
+    '🔍 Искать снова',
+    '🔍 Новый поиск',
+    '⬅️ Назад',
+    'Далее ➡️',
+    '🎲 <b>Случайный выбор!</b>',
+    'Фильмов в жанре "{{genre}}" не найдено.',
+    '⭐ <b>Мои закладки</b> — {{count}}',
+    '⭐ <b>Мои закладки</b>\n\nПока пусто. Добавляйте фильмы кнопкой {{watchlistButton}}.',
+    '📜 <b>История просмотров</b> — {{count}}',
+    '📜 <b>История просмотров</b>\n\nПока пусто.',
+    'Неизвестная команда. Список команд: /help.',
+    'Фильмы по запросу "{{query}}" не найдены. Попробуйте /popular или /genres.',
+    '❓ <b>{{category}}</b>\n\nВыберите вопрос:',
+    '<i>Категория: {{category}} | Вопрос {{index}}/{{total}}</i>',
+    '🎭 <b>Фильмы жанра «{{genre}}»</b> ({{count}}):',
+    'Фильм не найден',
+    'Неизвестное действие',
+  ],
+  uk: [
+    '❓ <b>Поширені запитання та допомога</b>\n\nОберіть категорію:',
+    'Фільми',
+    '🎭 <b>Жанри</b>\n\nОберіть жанр:',
+    '🔍 <b>Пошук фільмів</b>',
+    'Використовуйте: <code>/search <назва></code>\n\nАбо натисніть кнопку пошуку нижче:',
+    '🔍 За запитом "{{query}}" нічого не знайдено.\n\nСпробуйте іншу назву.',
+    '🔍 <b>Результати пошуку: "{{query}}" ({{count}}):</b>',
+    '🔍 Шукати знову',
+    '🔍 Новий пошук',
+    '⬅️ Назад',
+    'Далі ➡️',
+    '🎲 <b>Випадковий вибір!</b>',
+    'Фільмів у жанрі "{{genre}}" не знайдено.',
+    '⭐ <b>Мої закладки</b> — {{count}}',
+    '⭐ <b>Мої закладки</b>\n\nПоки порожньо. Додавайте фільми кнопкою {{watchlistButton}}.',
+    '📜 <b>Історія переглядів</b> — {{count}}',
+    '📜 <b>Історія переглядів</b>\n\nПоки порожньо.',
+    'Невідома команда. Перелік команд: /help.',
+    'Фільми за запитом "{{query}}" не знайдено. Спробуйте /popular або /genres.',
+    '❓ <b>{{category}}</b>\n\nОберіть запитання:',
+    '<i>Категорія: {{category}} | Запитання {{index}}/{{total}}</i>',
+    '🎭 <b>Фільми жанру «{{genre}}»</b> ({{count}}):',
+    'Фільм не знайдено',
+    'Невідома дія',
+  ],
+  de: [
+    '❓ <b>FAQ und Hilfe</b>\n\nWähle eine Kategorie:',
+    'Filme',
+    '🎭 <b>Nach Genre stöbern</b>\n\nWähle ein Genre:',
+    '🔍 <b>Filme suchen</b>',
+    'Verwende: <code>/search <Titel></code>\n\nOder tippe unten auf Suchen:',
+    '🔍 Keine Treffer für "{{query}}".\n\nVersuche einen anderen Suchbegriff.',
+    '🔍 <b>Suchergebnisse für "{{query}}" ({{count}}):</b>',
+    '🔍 Erneut suchen',
+    '🔍 Neue Suche',
+    '⬅️ Zurück',
+    'Weiter ➡️',
+    '🎲 <b>Zufallsauswahl!</b>',
+    'Keine Filme für das Genre "{{genre}}" gefunden.',
+    '⭐ <b>Meine Merkliste</b> — {{count}}',
+    '⭐ <b>Meine Merkliste</b>\n\nNoch leer. Füge Filme mit {{watchlistButton}} hinzu.',
+    '📜 <b>Verlauf</b> — {{count}}',
+    '📜 <b>Verlauf</b>\n\nNoch leer.',
+    'Unbekannter Befehl. Alle Befehle findest du unter /help.',
+    'Keine Filme für "{{query}}" gefunden. Probiere /popular oder /genres.',
+    '❓ <b>{{category}}</b>\n\nWähle eine Frage:',
+    '<i>Kategorie: {{category}} | Frage {{index}}/{{total}}</i>',
+    '🎭 <b>{{genre}}-Filme</b> ({{count}}):',
+    'Film nicht gefunden',
+    'Unbekannte Aktion',
+  ],
+  es: [
+    '❓ <b>Preguntas frecuentes y ayuda</b>\n\nElige una categoría:',
+    'Películas',
+    '🎭 <b>Explorar por género</b>\n\nElige un género:',
+    '🔍 <b>Buscar películas</b>',
+    'Usa: <code>/search <título></code>\n\nO pulsa Buscar abajo:',
+    '🔍 No hay resultados para "{{query}}".\n\nPrueba otro término.',
+    '🔍 <b>Resultados para "{{query}}" ({{count}}):</b>',
+    '🔍 Buscar de nuevo',
+    '🔍 Nueva búsqueda',
+    '⬅️ Anterior',
+    'Siguiente ➡️',
+    '🎲 <b>Selección aleatoria</b>',
+    'No se encontraron películas del género "{{genre}}".',
+    '⭐ <b>Mi lista</b> — {{count}}',
+    '⭐ <b>Mi lista</b>\n\nEstá vacía. Añade películas con {{watchlistButton}}.',
+    '📜 <b>Historial</b> — {{count}}',
+    '📜 <b>Historial</b>\n\nEstá vacío.',
+    'Comando desconocido. Consulta los comandos con /help.',
+    'No se encontraron películas para "{{query}}". Prueba /popular o /genres.',
+    '❓ <b>{{category}}</b>\n\nElige una pregunta:',
+    '<i>Categoría: {{category}} | Pregunta {{index}}/{{total}}</i>',
+    '🎭 <b>Películas de {{genre}}</b> ({{count}}):',
+    'Película no encontrada',
+    'Acción desconocida',
+  ],
+  tr: [
+    '❓ <b>SSS ve Yardım</b>\n\nBir kategori seçin:',
+    'Filmler',
+    '🎭 <b>Türe göre göz at</b>\n\nBir tür seçin:',
+    '🔍 <b>Film Ara</b>',
+    'Kullanın: <code>/search <başlık></code>\n\nVeya aşağıdaki Ara düğmesine dokunun:',
+    '🔍 "{{query}}" için sonuç bulunamadı.\n\nBaşka bir terim deneyin.',
+    '🔍 <b>"{{query}}" için sonuçlar ({{count}}):</b>',
+    '🔍 Yeniden ara',
+    '🔍 Yeni arama',
+    '⬅️ Önceki',
+    'Sonraki ➡️',
+    '🎲 <b>Rastgele seçim!</b>',
+    '"{{genre}}" türünde film bulunamadı.',
+    '⭐ <b>İzleme Listem</b> — {{count}}',
+    '⭐ <b>İzleme Listem</b>\n\nHenüz boş. {{watchlistButton}} düğmesiyle film ekleyin.',
+    '📜 <b>İzleme Geçmişi</b> — {{count}}',
+    '📜 <b>İzleme Geçmişi</b>\n\nHenüz boş.',
+    'Bilinmeyen komut. Komutları görmek için /help kullanın.',
+    '"{{query}}" için film bulunamadı. /popular veya /genres deneyin.',
+    '❓ <b>{{category}}</b>\n\nBir soru seçin:',
+    '<i>Kategori: {{category}} | Soru {{index}}/{{total}}</i>',
+    '🎭 <b>{{genre}} Filmleri</b> ({{count}}):',
+    'Film bulunamadı',
+    'Bilinmeyen işlem',
+  ],
+  id: [
+    '❓ <b>FAQ & Bantuan</b>\n\nPilih kategori:',
+    'Film',
+    '🎭 <b>Jelajahi berdasarkan genre</b>\n\nPilih genre:',
+    '🔍 <b>Cari Film</b>',
+    'Gunakan: <code>/search <judul></code>\n\nAtau ketuk tombol Cari di bawah:',
+    '🔍 Tidak ada hasil untuk "{{query}}".\n\nCoba kata pencarian lain.',
+    '🔍 <b>Hasil untuk "{{query}}" ({{count}}):</b>',
+    '🔍 Cari lagi',
+    '🔍 Pencarian baru',
+    '⬅️ Sebelumnya',
+    'Berikutnya ➡️',
+    '🎲 <b>Pilihan acak!</b>',
+    'Tidak ada film untuk genre "{{genre}}".',
+    '⭐ <b>Daftar Tontonan Saya</b> — {{count}}',
+    '⭐ <b>Daftar Tontonan Saya</b>\n\nMasih kosong. Tambahkan film dengan {{watchlistButton}}.',
+    '📜 <b>Riwayat Tontonan</b> — {{count}}',
+    '📜 <b>Riwayat Tontonan</b>\n\nMasih kosong.',
+    'Perintah tidak dikenal. Lihat daftar perintah dengan /help.',
+    'Film "{{query}}" tidak ditemukan. Coba /popular atau /genres.',
+    '❓ <b>{{category}}</b>\n\nPilih pertanyaan:',
+    '<i>Kategori: {{category}} | Pertanyaan {{index}}/{{total}}</i>',
+    '🎭 <b>Film {{genre}}</b> ({{count}}):',
+    'Film tidak ditemukan',
+    'Aksi tidak dikenal',
+  ],
+  vi: [
+    '❓ <b>Câu hỏi thường gặp và trợ giúp</b>\n\nChọn một danh mục:',
+    'Phim',
+    '🎭 <b>Duyệt theo thể loại</b>\n\nChọn thể loại:',
+    '🔍 <b>Tìm phim</b>',
+    'Dùng: <code>/search <tên phim></code>\n\nHoặc nhấn nút Tìm kiếm bên dưới:',
+    '🔍 Không tìm thấy kết quả cho "{{query}}".\n\nHãy thử từ khóa khác.',
+    '🔍 <b>Kết quả cho "{{query}}" ({{count}}):</b>',
+    '🔍 Tìm lại',
+    '🔍 Tìm kiếm mới',
+    '⬅️ Trước',
+    'Tiếp ➡️',
+    '🎲 <b>Lựa chọn ngẫu nhiên!</b>',
+    'Không tìm thấy phim thuộc thể loại "{{genre}}".',
+    '⭐ <b>Danh sách theo dõi</b> — {{count}}',
+    '⭐ <b>Danh sách theo dõi</b>\n\nChưa có phim. Thêm phim bằng nút {{watchlistButton}}.',
+    '📜 <b>Lịch sử xem</b> — {{count}}',
+    '📜 <b>Lịch sử xem</b>\n\nChưa có mục nào.',
+    'Lệnh không hợp lệ. Dùng /help để xem danh sách lệnh.',
+    'Không tìm thấy phim "{{query}}". Hãy thử /popular hoặc /genres.',
+    '❓ <b>{{category}}</b>\n\nChọn một câu hỏi:',
+    '<i>Danh mục: {{category}} | Câu hỏi {{index}}/{{total}}</i>',
+    '🎭 <b>Phim {{genre}}</b> ({{count}}):',
+    'Không tìm thấy phim',
+    'Tác vụ không xác định',
+  ],
+  ar: [
+    '❓ <b>الأسئلة الشائعة والمساعدة</b>\n\nاختر فئة:',
+    'الأفلام',
+    '🎭 <b>تصفح حسب النوع</b>\n\nاختر نوعاً:',
+    '🔍 <b>البحث عن أفلام</b>',
+    'استخدم: <code>/search <العنوان></code>\n\nأو اضغط زر البحث أدناه:',
+    '🔍 لا توجد نتائج لـ "{{query}}".\n\nجرّب عبارة بحث أخرى.',
+    '🔍 <b>نتائج "{{query}}" ({{count}}):</b>',
+    '🔍 ابحث مجدداً',
+    '🔍 بحث جديد',
+    '⬅️ السابق',
+    'التالي ➡️',
+    '🎲 <b>اختيار عشوائي!</b>',
+    'لم يتم العثور على أفلام من النوع "{{genre}}".',
+    '⭐ <b>قائمة المشاهدة</b> — {{count}}',
+    '⭐ <b>قائمة المشاهدة</b>\n\nالقائمة فارغة. أضف أفلاماً باستخدام {{watchlistButton}}.',
+    '📜 <b>سجل المشاهدة</b> — {{count}}',
+    '📜 <b>سجل المشاهدة</b>\n\nلا توجد عناصر بعد.',
+    'أمر غير معروف. استخدم /help لعرض الأوامر.',
+    'لم يتم العثور على أفلام لـ "{{query}}". جرّب /popular أو /genres.',
+    '❓ <b>{{category}}</b>\n\nاختر سؤالاً:',
+    '<i>الفئة: {{category}} | السؤال {{index}}/{{total}}</i>',
+    '🎭 <b>أفلام {{genre}}</b> ({{count}}):',
+    'لم يتم العثور على الفيلم',
+    'إجراء غير معروف',
+  ],
+  th: [
+    '❓ <b>คำถามที่พบบ่อยและความช่วยเหลือ</b>\n\nเลือกหมวดหมู่:',
+    'ภาพยนตร์',
+    '🎭 <b>เลือกตามแนวภาพยนตร์</b>\n\nเลือกแนว:',
+    '🔍 <b>ค้นหาภาพยนตร์</b>',
+    'ใช้: <code>/search <ชื่อเรื่อง></code>\n\nหรือแตะปุ่มค้นหาด้านล่าง:',
+    '🔍 ไม่พบผลลัพธ์สำหรับ "{{query}}"\n\nลองใช้คำค้นอื่น',
+    '🔍 <b>ผลการค้นหา "{{query}}" ({{count}}):</b>',
+    '🔍 ค้นหาอีกครั้ง',
+    '🔍 ค้นหาใหม่',
+    '⬅️ ก่อนหน้า',
+    'ถัดไป ➡️',
+    '🎲 <b>สุ่มเลือก!</b>',
+    'ไม่พบภาพยนตร์แนว "{{genre}}"',
+    '⭐ <b>รายการที่บันทึกไว้</b> — {{count}}',
+    '⭐ <b>รายการที่บันทึกไว้</b>\n\nยังว่างอยู่ เพิ่มภาพยนตร์ด้วยปุ่ม {{watchlistButton}}',
+    '📜 <b>ประวัติการรับชม</b> — {{count}}',
+    '📜 <b>ประวัติการรับชม</b>\n\nยังไม่มีรายการ',
+    'ไม่รู้จักคำสั่ง ใช้ /help เพื่อดูคำสั่งทั้งหมด',
+    'ไม่พบภาพยนตร์ "{{query}}" ลอง /popular หรือ /genres',
+    '❓ <b>{{category}}</b>\n\nเลือกคำถาม:',
+    '<i>หมวดหมู่: {{category}} | คำถาม {{index}}/{{total}}</i>',
+    '🎭 <b>ภาพยนตร์แนว {{genre}}</b> ({{count}}):',
+    'ไม่พบภาพยนตร์',
+    'ไม่รู้จักการดำเนินการ',
+  ],
+  fr: [
+    '❓ <b>FAQ et aide</b>\n\nChoisissez une catégorie :',
+    'Films',
+    '🎭 <b>Parcourir par genre</b>\n\nChoisissez un genre :',
+    '🔍 <b>Rechercher des films</b>',
+    'Utilisez : <code>/search <titre></code>\n\nOu appuyez sur Rechercher ci-dessous :',
+    '🔍 Aucun résultat pour "{{query}}".\n\nEssayez un autre terme.',
+    '🔍 <b>Résultats pour "{{query}}" ({{count}}) :</b>',
+    '🔍 Rechercher à nouveau',
+    '🔍 Nouvelle recherche',
+    '⬅️ Précédent',
+    'Suivant ➡️',
+    '🎲 <b>Choix aléatoire !</b>',
+    'Aucun film trouvé pour le genre "{{genre}}".',
+    '⭐ <b>Ma liste</b> — {{count}}',
+    '⭐ <b>Ma liste</b>\n\nElle est vide. Ajoutez des films avec {{watchlistButton}}.',
+    '📜 <b>Historique</b> — {{count}}',
+    '📜 <b>Historique</b>\n\nAucune entrée pour le moment.',
+    'Commande inconnue. Utilisez /help pour voir les commandes.',
+    'Aucun film trouvé pour "{{query}}". Essayez /popular ou /genres.',
+    '❓ <b>{{category}}</b>\n\nChoisissez une question :',
+    '<i>Catégorie : {{category}} | Question {{index}}/{{total}}</i>',
+    '🎭 <b>Films {{genre}}</b> ({{count}}) :',
+    'Film introuvable',
+    'Action inconnue',
+  ],
+  pt: [
+    '❓ <b>Perguntas frequentes e ajuda</b>\n\nEscolha uma categoria:',
+    'Filmes',
+    '🎭 <b>Explorar por gênero</b>\n\nEscolha um gênero:',
+    '🔍 <b>Buscar filmes</b>',
+    'Use: <code>/search <título></code>\n\nOu toque em Buscar abaixo:',
+    '🔍 Nenhum resultado para "{{query}}".\n\nTente outro termo.',
+    '🔍 <b>Resultados para "{{query}}" ({{count}}):</b>',
+    '🔍 Buscar novamente',
+    '🔍 Nova busca',
+    '⬅️ Anterior',
+    'Próximo ➡️',
+    '🎲 <b>Escolha aleatória!</b>',
+    'Nenhum filme encontrado para o gênero "{{genre}}".',
+    '⭐ <b>Minha lista</b> — {{count}}',
+    '⭐ <b>Minha lista</b>\n\nEstá vazia. Adicione filmes com {{watchlistButton}}.',
+    '📜 <b>Histórico</b> — {{count}}',
+    '📜 <b>Histórico</b>\n\nAinda não há itens.',
+    'Comando desconhecido. Use /help para ver os comandos.',
+    'Nenhum filme encontrado para "{{query}}". Tente /popular ou /genres.',
+    '❓ <b>{{category}}</b>\n\nEscolha uma pergunta:',
+    '<i>Categoria: {{category}} | Pergunta {{index}}/{{total}}</i>',
+    '🎭 <b>Filmes de {{genre}}</b> ({{count}}):',
+    'Filme não encontrado',
+    'Ação desconhecida',
+  ],
+  it: [
+    '❓ <b>FAQ e assistenza</b>\n\nScegli una categoria:',
+    'Film',
+    '🎭 <b>Sfoglia per genere</b>\n\nScegli un genere:',
+    '🔍 <b>Cerca film</b>',
+    'Usa: <code>/search <titolo></code>\n\nOppure tocca Cerca qui sotto:',
+    '🔍 Nessun risultato per "{{query}}".\n\nProva un altro termine.',
+    '🔍 <b>Risultati per "{{query}}" ({{count}}):</b>',
+    '🔍 Cerca di nuovo',
+    '🔍 Nuova ricerca',
+    '⬅️ Precedente',
+    'Successivo ➡️',
+    '🎲 <b>Scelta casuale!</b>',
+    'Nessun film trovato per il genere "{{genre}}".',
+    '⭐ <b>La mia lista</b> — {{count}}',
+    '⭐ <b>La mia lista</b>\n\nÈ vuota. Aggiungi film con {{watchlistButton}}.',
+    '📜 <b>Cronologia</b> — {{count}}',
+    '📜 <b>Cronologia</b>\n\nNon ci sono ancora elementi.',
+    'Comando sconosciuto. Usa /help per vedere i comandi.',
+    'Nessun film trovato per "{{query}}". Prova /popular o /genres.',
+    '❓ <b>{{category}}</b>\n\nScegli una domanda:',
+    '<i>Categoria: {{category}} | Domanda {{index}}/{{total}}</i>',
+    '🎭 <b>Film {{genre}}</b> ({{count}}):',
+    'Film non trovato',
+    'Azione sconosciuta',
+  ],
+  pl: [
+    '❓ <b>FAQ i pomoc</b>\n\nWybierz kategorię:',
+    'Filmy',
+    '🎭 <b>Przeglądaj według gatunku</b>\n\nWybierz gatunek:',
+    '🔍 <b>Szukaj filmów</b>',
+    'Użyj: <code>/search <tytuł></code>\n\nLub wybierz Szukaj poniżej:',
+    '🔍 Brak wyników dla "{{query}}".\n\nSpróbuj innego hasła.',
+    '🔍 <b>Wyniki dla "{{query}}" ({{count}}):</b>',
+    '🔍 Szukaj ponownie',
+    '🔍 Nowe wyszukiwanie',
+    '⬅️ Wstecz',
+    'Dalej ➡️',
+    '🎲 <b>Losowy wybór!</b>',
+    'Nie znaleziono filmów z gatunku "{{genre}}".',
+    '⭐ <b>Moja lista</b> — {{count}}',
+    '⭐ <b>Moja lista</b>\n\nLista jest pusta. Dodaj filmy przyciskiem {{watchlistButton}}.',
+    '📜 <b>Historia oglądania</b> — {{count}}',
+    '📜 <b>Historia oglądania</b>\n\nBrak wpisów.',
+    'Nieznane polecenie. Użyj /help, aby zobaczyć listę poleceń.',
+    'Nie znaleziono filmów dla "{{query}}". Spróbuj /popular lub /genres.',
+    '❓ <b>{{category}}</b>\n\nWybierz pytanie:',
+    '<i>Kategoria: {{category}} | Pytanie {{index}}/{{total}}</i>',
+    '🎭 <b>Filmy: {{genre}}</b> ({{count}}):',
+    'Nie znaleziono filmu',
+    'Nieznana akcja',
+  ],
+  nl: [
+    '❓ <b>Veelgestelde vragen en hulp</b>\n\nKies een categorie:',
+    'Films',
+    '🎭 <b>Bladeren op genre</b>\n\nKies een genre:',
+    '🔍 <b>Films zoeken</b>',
+    'Gebruik: <code>/search <titel></code>\n\nOf tik hieronder op Zoeken:',
+    '🔍 Geen resultaten voor "{{query}}".\n\nProbeer een andere zoekterm.',
+    '🔍 <b>Resultaten voor "{{query}}" ({{count}}):</b>',
+    '🔍 Opnieuw zoeken',
+    '🔍 Nieuwe zoekopdracht',
+    '⬅️ Vorige',
+    'Volgende ➡️',
+    '🎲 <b>Willekeurige keuze!</b>',
+    'Geen films gevonden voor genre "{{genre}}".',
+    '⭐ <b>Mijn kijklijst</b> — {{count}}',
+    '⭐ <b>Mijn kijklijst</b>\n\nNog leeg. Voeg films toe met {{watchlistButton}}.',
+    '📜 <b>Kijkgeschiedenis</b> — {{count}}',
+    '📜 <b>Kijkgeschiedenis</b>\n\nNog geen items.',
+    'Onbekend commando. Gebruik /help voor alle commando’s.',
+    'Geen films gevonden voor "{{query}}". Probeer /popular of /genres.',
+    '❓ <b>{{category}}</b>\n\nKies een vraag:',
+    '<i>Categorie: {{category}} | Vraag {{index}}/{{total}}</i>',
+    '🎭 <b>{{genre}}-films</b> ({{count}}):',
+    'Film niet gevonden',
+    'Onbekende actie',
+  ],
+  sv: [
+    '❓ <b>Vanliga frågor och hjälp</b>\n\nVälj en kategori:',
+    'Filmer',
+    '🎭 <b>Bläddra efter genre</b>\n\nVälj en genre:',
+    '🔍 <b>Sök filmer</b>',
+    'Använd: <code>/search <titel></code>\n\nEller tryck på Sök nedan:',
+    '🔍 Inga resultat för "{{query}}".\n\nProva en annan sökning.',
+    '🔍 <b>Resultat för "{{query}}" ({{count}}):</b>',
+    '🔍 Sök igen',
+    '🔍 Ny sökning',
+    '⬅️ Föregående',
+    'Nästa ➡️',
+    '🎲 <b>Slumpmässigt val!</b>',
+    'Inga filmer hittades för genren "{{genre}}".',
+    '⭐ <b>Min bevakningslista</b> — {{count}}',
+    '⭐ <b>Min bevakningslista</b>\n\nDen är tom. Lägg till filmer med {{watchlistButton}}.',
+    '📜 <b>Visningshistorik</b> — {{count}}',
+    '📜 <b>Visningshistorik</b>\n\nInga poster ännu.',
+    'Okänt kommando. Använd /help för att se kommandona.',
+    'Inga filmer hittades för "{{query}}". Prova /popular eller /genres.',
+    '❓ <b>{{category}}</b>\n\nVälj en fråga:',
+    '<i>Kategori: {{category}} | Fråga {{index}}/{{total}}</i>',
+    '🎭 <b>{{genre}}-filmer</b> ({{count}}):',
+    'Filmen hittades inte',
+    'Okänd åtgärd',
+  ],
+  zh: [
+    '❓ <b>常见问题与帮助</b>\n\n请选择一个类别：',
+    '电影',
+    '🎭 <b>按类型浏览</b>\n\n请选择类型：',
+    '🔍 <b>搜索电影</b>',
+    '使用：<code>/search <片名></code>\n\n或点击下方的搜索按钮：',
+    '🔍 未找到 "{{query}}" 的结果。\n\n请尝试其他关键词。',
+    '🔍 <b>"{{query}}" 的搜索结果（{{count}}）：</b>',
+    '🔍 重新搜索',
+    '🔍 新搜索',
+    '⬅️ 上一页',
+    '下一页 ➡️',
+    '🎲 <b>随机推荐！</b>',
+    '未找到类型为 "{{genre}}" 的电影。',
+    '⭐ <b>我的观看清单</b> — {{count}}',
+    '⭐ <b>我的观看清单</b>\n\n清单为空。点击 {{watchlistButton}} 添加电影。',
+    '📜 <b>观看历史</b> — {{count}}',
+    '📜 <b>观看历史</b>\n\n暂无记录。',
+    '未知命令。使用 /help 查看命令列表。',
+    '未找到 "{{query}}" 相关电影。试试 /popular 或 /genres。',
+    '❓ <b>{{category}}</b>\n\n请选择一个问题：',
+    '<i>类别：{{category}} | 问题 {{index}}/{{total}}</i>',
+    '🎭 <b>{{genre}}电影</b>（{{count}}）：',
+    '未找到电影',
+    '未知操作',
+  ],
+  ja: [
+    '❓ <b>よくある質問とヘルプ</b>\n\nカテゴリを選択してください：',
+    '映画',
+    '🎭 <b>ジャンルから探す</b>\n\nジャンルを選択してください：',
+    '🔍 <b>映画を検索</b>',
+    '使用例：<code>/search <タイトル></code>\n\nまたは下の検索ボタンをタップしてください：',
+    '🔍 "{{query}}" の検索結果はありません。\n\n別の語句をお試しください。',
+    '🔍 <b>"{{query}}" の検索結果（{{count}}）：</b>',
+    '🔍 再検索',
+    '🔍 新しい検索',
+    '⬅️ 前へ',
+    '次へ ➡️',
+    '🎲 <b>ランダムに選択！</b>',
+    'ジャンル "{{genre}}" の映画は見つかりませんでした。',
+    '⭐ <b>マイウォッチリスト</b> — {{count}}',
+    '⭐ <b>マイウォッチリスト</b>\n\nまだ空です。{{watchlistButton}} で映画を追加できます。',
+    '📜 <b>視聴履歴</b> — {{count}}',
+    '📜 <b>視聴履歴</b>\n\n履歴はまだありません。',
+    '不明なコマンドです。コマンド一覧は /help をご覧ください。',
+    '"{{query}}" の映画は見つかりません。/popular または /genres をお試しください。',
+    '❓ <b>{{category}}</b>\n\n質問を選択してください：',
+    '<i>カテゴリ：{{category}} | 質問 {{index}}/{{total}}</i>',
+    '🎭 <b>{{genre}}映画</b>（{{count}}）：',
+    '映画が見つかりません',
+    '不明な操作',
+  ],
+  ko: [
+    '❓ <b>자주 묻는 질문 및 도움말</b>\n\n카테고리를 선택하세요:',
+    '영화',
+    '🎭 <b>장르별로 둘러보기</b>\n\n장르를 선택하세요:',
+    '🔍 <b>영화 검색</b>',
+    '사용법: <code>/search <제목></code>\n\n또는 아래 검색 버튼을 누르세요:',
+    '🔍 "{{query}}"에 대한 결과가 없습니다.\n\n다른 검색어를 입력해 보세요.',
+    '🔍 <b>"{{query}}" 검색 결과 ({{count}}):</b>',
+    '🔍 다시 검색',
+    '🔍 새 검색',
+    '⬅️ 이전',
+    '다음 ➡️',
+    '🎲 <b>무작위 추천!</b>',
+    '"{{genre}}" 장르의 영화를 찾을 수 없습니다.',
+    '⭐ <b>내 시청 목록</b> — {{count}}',
+    '⭐ <b>내 시청 목록</b>\n\n아직 비어 있습니다. {{watchlistButton}} 버튼으로 영화를 추가하세요.',
+    '📜 <b>시청 기록</b> — {{count}}',
+    '📜 <b>시청 기록</b>\n\n아직 기록이 없습니다.',
+    '알 수 없는 명령입니다. /help에서 명령 목록을 확인하세요.',
+    '"{{query}}"에 해당하는 영화를 찾을 수 없습니다. /popular 또는 /genres를 시도하세요.',
+    '❓ <b>{{category}}</b>\n\n질문을 선택하세요:',
+    '<i>카테고리: {{category}} | 질문 {{index}}/{{total}}</i>',
+    '🎭 <b>{{genre}} 영화</b> ({{count}}):',
+    '영화를 찾을 수 없습니다',
+    '알 수 없는 작업',
+  ],
+  hi: [
+    '❓ <b>अक्सर पूछे जाने वाले प्रश्न और मदद</b>\n\nएक श्रेणी चुनें:',
+    'फ़िल्में',
+    '🎭 <b>शैली के अनुसार देखें</b>\n\nएक शैली चुनें:',
+    '🔍 <b>फ़िल्में खोजें</b>',
+    'उपयोग करें: <code>/search <शीर्षक></code>\n\nया नीचे खोज बटन दबाएँ:',
+    '🔍 "{{query}}" के लिए कोई परिणाम नहीं मिला।\n\nदूसरा खोज शब्द आज़माएँ।',
+    '🔍 <b>"{{query}}" के परिणाम ({{count}}):</b>',
+    '🔍 फिर से खोजें',
+    '🔍 नई खोज',
+    '⬅️ पिछला',
+    'अगला ➡️',
+    '🎲 <b>यादृच्छिक चयन!</b>',
+    '"{{genre}}" शैली की फ़िल्में नहीं मिलीं।',
+    '⭐ <b>मेरी वॉचलिस्ट</b> — {{count}}',
+    '⭐ <b>मेरी वॉचलिस्ट</b>\n\nअभी खाली है। {{watchlistButton}} से फ़िल्में जोड़ें।',
+    '📜 <b>देखने का इतिहास</b> — {{count}}',
+    '📜 <b>देखने का इतिहास</b>\n\nअभी कोई प्रविष्टि नहीं है।',
+    'अज्ञात कमांड। सभी कमांड देखने के लिए /help इस्तेमाल करें।',
+    '"{{query}}" के लिए फ़िल्में नहीं मिलीं। /popular या /genres आज़माएँ।',
+    '❓ <b>{{category}}</b>\n\nएक प्रश्न चुनें:',
+    '<i>श्रेणी: {{category}} | प्रश्न {{index}}/{{total}}</i>',
+    '🎭 <b>{{genre}} फ़िल्में</b> ({{count}}):',
+    'फ़िल्म नहीं मिली',
+    'अज्ञात कार्रवाई',
+  ],
+};
+
+const COMMAND_TRANSLATIONS = Object.fromEntries(
+  COMMAND_COPY_KEYS.map((key, index) => [
+    key,
+    Object.fromEntries(
+      (Object.keys(COMMAND_COPY_TEXT) as SupportedLang[]).map((lang) => [
+        lang,
+        COMMAND_COPY_TEXT[lang][index],
+      ]),
+    ),
+  ]),
+) as Record<string, Record<SupportedLang, string>>;
 
 // ──────────────────────────────────────────────────────────────────────────────
 // Movie Content Translations (title, description, genres)
@@ -912,6 +1487,15 @@ function getLocalizedMovie(movie: Movie, lang: SupportedLang): { title: string; 
   return { title: movie.title, description: movie.description, genre: movie.genre };
 }
 
+function getLocalizedGenreLabel(genre: string, lang: SupportedLang): string {
+  const sourceMovie = MOVIES.find((movie) =>
+    movie.genre.some((item) => item.toLowerCase() === genre.toLowerCase()),
+  );
+  if (!sourceMovie) return genre;
+  const index = sourceMovie.genre.findIndex((item) => item.toLowerCase() === genre.toLowerCase());
+  return getLocalizedMovie(sourceMovie, lang).genre[index] ?? genre;
+}
+
 function formatLocalizedMovieCard(movie: Movie, lang: SupportedLang): string {
   const localized = getLocalizedMovie(movie, lang);
   const genres = localized.genre.join(', ');
@@ -947,10 +1531,28 @@ async function sendMovieAsPhoto(ctx: BotContext, chatId: string, movie: Movie, l
   });
 }
 
-function t(key: string, lang: string): string {
-  const translation = TRANSLATIONS[key];
+function t(
+  key: string,
+  lang: string,
+  values: Record<string, string | number> = {},
+): string {
+  const translation = TRANSLATIONS[key] ?? COMMAND_TRANSLATIONS[key];
   if (!translation) return key;
-  return translation[lang as SupportedLang] || translation.en || key;
+  let result = translation[lang as SupportedLang] || translation.en || key;
+  for (const [name, value] of Object.entries(values)) {
+    result = result.split('{{' + name + '}}').join(String(value));
+  }
+  return result;
+}
+
+function escapeBotText(value: string): string {
+  return value.replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  })[character] ?? character);
 }
 
 function getFAQCategoryLabel(categoryId: string, lang: string): string {
@@ -984,7 +1586,7 @@ function createTranslatedFAQKeyboard(categoryId?: string, lang: string = 'en'): 
 function formatTranslatedFAQAnswer(faq: FAQEntry, categoryId: string, index: number, lang: string): string {
   const total = FAQ_DATA.filter(f => f.category === categoryId).length;
   return `❓ <b>${faq.question}</b>\n\n${faq.answer}\n\n` +
-    `<i>Category: ${getFAQCategoryLabel(categoryId, lang)} | Question ${index + 1}/${total}</i>`;
+    `<i>${t('faq_answer_footer', lang, { category: getFAQCategoryLabel(categoryId, lang), index: index + 1, total })}</i>`;
 }
 
 function createTranslatedMainKeyboard(lang: string): any[][] {
@@ -1009,7 +1611,7 @@ function createTranslatedWatchlistKeyboard(watchlist: string[], lang: string): a
   watchlist.slice(0, 10).forEach(id => {
     const movie = MOVIES.find(m => m.id === id);
     if (movie) {
-      keyboard.push([{ text: `⭐ ${movie.title} (${movie.year})`, callback_data: `movie:${movie.id}` }]);
+      keyboard.push([{ text: `⭐ ${getLocalizedMovie(movie, lang as SupportedLang).title} (${movie.year})`, callback_data: `movie:${movie.id}` }]);
     }
   });
   keyboard.push([{ text: t('clear_watchlist', lang), callback_data: 'watchlist_clear' }]);
@@ -1026,7 +1628,7 @@ function createTranslatedHistoryKeyboard(history: HistoryEntry[], lang: string):
     const movie = MOVIES.find(m => m.id === entry.movieId);
     if (movie) {
       const date = new Date(entry.timestamp).toLocaleDateString(lang);
-      keyboard.push([{ text: `📜 ${movie.title} (${movie.year}) — ${date}`, callback_data: `movie:${movie.id}` }]);
+      keyboard.push([{ text: `📜 ${getLocalizedMovie(movie, lang as SupportedLang).title} (${movie.year}) — ${date}`, callback_data: `movie:${movie.id}` }]);
     }
   });
   keyboard.push([{ text: t('clear_history', lang), callback_data: 'history_clear' }]);
@@ -1034,21 +1636,35 @@ function createTranslatedHistoryKeyboard(history: HistoryEntry[], lang: string):
   return keyboard;
 }
 
-function createTranslatedPopularKeyboard(page = 0, lang: string = 'en'): any[][] {
+function createTranslatedPopularKeyboard(
+  page = 0,
+  lang: string = 'en',
+  filters: { year?: string } = {},
+): any[][] {
+  let movies = MOVIES.slice();
+  if (filters.year) {
+    switch (filters.year) {
+      case '2020': movies = getMoviesByYearRange(2020); break;
+      case '2010-2019': movies = getMoviesByYearRange(2010, 2019); break;
+      case '2000-2009': movies = getMoviesByYearRange(2000, 2009); break;
+      case 'pre2000': movies = getMoviesByYearRange(undefined, 1999); break;
+    }
+  }
   const perPage = 5;
   const start = page * perPage;
-  const movies = MOVIES.slice(start, start + perPage);
-
+  const pageMovies = movies.slice(start, start + perPage);
   const keyboard: any[][] = [];
-  movies.forEach(movie => {
-    keyboard.push([{ text: `🎬 ${movie.title} (${movie.year})`, callback_data: `movie:${movie.id}` }]);
+  pageMovies.forEach((movie) => {
+    keyboard.push([{
+      text: `🎬 ${getLocalizedMovie(movie, lang as SupportedLang).title} (${movie.year})`,
+      callback_data: `movie:${movie.id}`,
+    }]);
   });
-
   const nav: any[] = [];
-  if (page > 0) nav.push({ text: '⬅️ Prev', callback_data: `popular_page:${page - 1}` });
-  if (start + perPage < MOVIES.length) nav.push({ text: 'Next ➡️', callback_data: `popular_page:${page + 1}` });
+  if (page > 0) nav.push({ text: t('previous_page', lang), callback_data: `popular_page:${page - 1}${filters.year ? `:filter:year:${filters.year}` : ''}` });
+  if (start + perPage < movies.length) nav.push({ text: t('next_page', lang), callback_data: `popular_page:${page + 1}${filters.year ? `:filter:year:${filters.year}` : ''}` });
   if (nav.length > 0) keyboard.push(nav);
-
+  addFilterButtons(keyboard, 'popular', lang, page);
   keyboard.push([{ text: t('main_menu', lang), callback_data: 'main_menu' }]);
   return keyboard;
 }
@@ -1058,40 +1674,56 @@ function createTranslatedGenresKeyboard(page = 0, lang: string = 'en'): any[][] 
   const start = page * perPage;
   const end = start + perPage;
   const pageGenres = GENRES.slice(start, end);
-
   const keyboard: any[][] = [];
   for (let i = 0; i < pageGenres.length; i += 2) {
-    const row = pageGenres.slice(i, i + 2).map(g => ({
-      text: g,
-      callback_data: `genre:${g.toLowerCase()}`,
+    const row = pageGenres.slice(i, i + 2).map((genre) => ({
+      text: getLocalizedGenreLabel(genre, lang as SupportedLang),
+      callback_data: `genre:${genre.toLowerCase()}`,
     }));
     keyboard.push(row);
   }
-
   const nav: any[] = [];
-  if (page > 0) nav.push({ text: '⬅️ Prev', callback_data: `genres_page:${page - 1}` });
-  if (end < GENRES.length) nav.push({ text: 'Next ➡️', callback_data: `genres_page:${page + 1}` });
+  if (page > 0) nav.push({ text: t('previous_page', lang), callback_data: `genres_page:${page - 1}` });
+  if (end < GENRES.length) nav.push({ text: t('next_page', lang), callback_data: `genres_page:${page + 1}` });
   if (nav.length > 0) keyboard.push(nav);
-
   keyboard.push([{ text: t('main_menu', lang), callback_data: 'main_menu' }]);
   return keyboard;
 }
 
-function createTranslatedSearchResultsKeyboard(movies: Movie[], query: string, page = 0, lang: string = 'en'): any[][] {
+function createTranslatedSearchResultsKeyboard(
+  movies: Movie[],
+  query: string,
+  page = 0,
+  lang: string = 'en',
+  filters: { year?: string } = {},
+): any[][] {
+  let filteredMovies = movies.slice();
+  if (filters.year) {
+    filteredMovies = filteredMovies.filter((movie) => {
+      switch (filters.year) {
+        case '2020': return movie.year >= 2020;
+        case '2010-2019': return movie.year >= 2010 && movie.year <= 2019;
+        case '2000-2009': return movie.year >= 2000 && movie.year <= 2009;
+        case 'pre2000': return movie.year < 2000;
+        default: return true;
+      }
+    });
+  }
   const perPage = 5;
   const start = page * perPage;
-  const pageMovies = movies.slice(start, start + perPage);
-
+  const pageMovies = filteredMovies.slice(start, start + perPage);
   const keyboard: any[][] = [];
-  pageMovies.forEach(movie => {
-    keyboard.push([{ text: `🎬 ${movie.title} (${movie.year})`, callback_data: `movie:${movie.id}` }]);
+  pageMovies.forEach((movie) => {
+    keyboard.push([{
+      text: `🎬 ${getLocalizedMovie(movie, lang as SupportedLang).title} (${movie.year})`,
+      callback_data: `movie:${movie.id}`,
+    }]);
   });
-
   const nav: any[] = [];
-  if (page > 0) nav.push({ text: '⬅️ Prev', callback_data: `search_page:${page - 1}:${encodeURIComponent(query)}` });
-  if (start + perPage < movies.length) nav.push({ text: 'Next ➡️', callback_data: `search_page:${page + 1}:${encodeURIComponent(query)}` });
+  if (page > 0) nav.push({ text: t('previous_page', lang), callback_data: `search_page:${page - 1}:${encodeURIComponent(query)}${filters.year ? `:filter:year:${filters.year}` : ''}` });
+  if (start + perPage < filteredMovies.length) nav.push({ text: t('next_page', lang), callback_data: `search_page:${page + 1}:${encodeURIComponent(query)}${filters.year ? `:filter:year:${filters.year}` : ''}` });
   if (nav.length > 0) keyboard.push(nav);
-
+  addFilterButtons(keyboard, `search:${encodeURIComponent(query)}`, lang, page);
   keyboard.push([{ text: t('search_btn', lang), callback_data: 'search' }, { text: t('main_menu', lang), callback_data: 'main_menu' }]);
   return keyboard;
 }
@@ -1187,7 +1819,7 @@ const movieCatalogBot: BotModule = {
 
         if (cmd === 'faq') {
           await ctx.sendMessage(chatId,
-            `❓ <b>FAQ & Help</b>\n\nSelect a category to browse common questions:`,
+            `${t('faq_intro', lang)}`,
             { keyboard: createTranslatedFAQKeyboard(undefined, lang) }
           );
           return;
@@ -1195,7 +1827,7 @@ const movieCatalogBot: BotModule = {
 
         if (cmd === 'popular') {
           await ctx.sendMessage(chatId,
-            `${t('popular_btn', lang)} <b>Movies</b>\n\n${t('local_picks_subtitle', lang)}`,
+            `${t('popular_btn', lang)} <b>${t('movies_heading', lang)}</b>\n\n${t('local_picks_subtitle', lang)}`,
             { keyboard: createTranslatedPopularKeyboard(0, lang) }
           );
           return;
@@ -1203,7 +1835,7 @@ const movieCatalogBot: BotModule = {
 
         if (cmd === 'genres') {
           await ctx.sendMessage(chatId,
-            `${t('genres_btn', lang)} <b>Browse by Genre</b>\n\nSelect a genre:`,
+            t('genres_intro', lang),
             { keyboard: createTranslatedGenresKeyboard(0, lang) }
           );
           return;
@@ -1213,7 +1845,7 @@ const movieCatalogBot: BotModule = {
           const query = update.payload.text.split(' ').slice(1).join(' ').trim();
           if (!query) {
             await ctx.sendMessage(chatId,
-              `🔍 <b>Search Movies</b>\n\nUse: <code>/search <title></code>\n\nOr click the button below:`,
+              `${t('search_title', lang)}\n\n${t('search_usage', lang)}`,
               { keyboard: [[{ text: t('main_menu', lang), callback_data: 'main_menu' }]] }
             );
             return;
@@ -1221,14 +1853,14 @@ const movieCatalogBot: BotModule = {
           const results = searchMovies(query);
           if (results.length === 0) {
             await ctx.sendMessage(chatId,
-              `🔍 No results for "<b>${query}</b>"\n\nTry a different search term.`,
-              { keyboard: [[{ text: '🔍 Search Again', callback_data: 'search' }, { text: '🏠 Main Menu', callback_data: 'main_menu' }]] }
+              t('search_no_results', lang, { query: escapeBotText(query) }),
+              { keyboard: [[{ text: t('search_again', lang), callback_data: 'search' }, { text: t('main_menu', lang), callback_data: 'main_menu' }]] }
             );
             return;
           }
           await ctx.sendMessage(chatId,
-            `🔍 <b>Search Results for "${query}"</b> (${results.length} found):`,
-            { keyboard: createSearchResultsKeyboard(results, query, 0) }
+            t('search_results', lang, { query: escapeBotText(query), count: results.length }),
+            { keyboard: createTranslatedSearchResultsKeyboard(results, query, 0, lang) }
           );
           return;
         }
@@ -1240,7 +1872,7 @@ const movieCatalogBot: BotModule = {
             const genre = args.replace('genre:', '').trim();
             const genreMovies = getMoviesByGenre(genre);
             if (genreMovies.length === 0) {
-              await ctx.sendMessage(chatId, `No movies found for genre "${genre}".`);
+              await ctx.sendMessage(chatId, t('no_movies_for_genre', lang, { genre: escapeBotText(genre) }));
               return;
             }
             movie = genreMovies[Math.floor(Math.random() * genreMovies.length)];
@@ -1249,7 +1881,7 @@ const movieCatalogBot: BotModule = {
           }
           await addToHistory(ctx, userId, movie.id);
           await sendMovieAsPhoto(ctx, chatId, movie, lang);
-          await ctx.sendMessage(chatId, '🎲 <b>Random pick!</b>', { keyboard: createLocalizedMovieKeyboard(movie, lang) });
+          await ctx.sendMessage(chatId, t('random_pick', lang), { keyboard: createLocalizedMovieKeyboard(movie, lang) });
           return;
         }
 
@@ -1257,8 +1889,8 @@ const movieCatalogBot: BotModule = {
           const data = await getUserData(ctx, userId);
           await ctx.sendMessage(chatId,
             data.watchlist.length > 0
-              ? `⭐ <b>Your Watchlist</b> (${data.watchlist.length} movies):`
-              : `⭐ <b>Your Watchlist</b>\n\nEmpty. Add movies with the ${t('watchlist_btn', lang)} button.`,
+              ? t('watchlist_heading', lang, { count: data.watchlist.length })
+              : t('watchlist_empty', lang, { watchlistButton: t('watchlist_btn', lang) }),
             { keyboard: createTranslatedWatchlistKeyboard(data.watchlist, lang) }
           );
           return;
@@ -1268,14 +1900,14 @@ const movieCatalogBot: BotModule = {
           const data = await getUserData(ctx, userId);
           await ctx.sendMessage(chatId,
             data.history.length > 0
-              ? `📜 <b>Viewing History</b> (${data.history.length} entries):`
-              : '📜 <b>Viewing History</b>\n\nEmpty.',
+              ? t('history_heading', lang, { count: data.history.length })
+              : t('history_empty', lang),
             { keyboard: createTranslatedHistoryKeyboard(data.history, lang) }
           );
           return;
         }
 
-        await ctx.sendMessage(chatId, `Unknown command. Use /help to see available commands.`);
+        await ctx.sendMessage(chatId, t('unknown_command', lang));
         return;
       }
 
@@ -1285,12 +1917,12 @@ const movieCatalogBot: BotModule = {
           const results = searchMovies(text);
           if (results.length > 0) {
             await ctx.sendMessage(chatId,
-              `🔍 <b>Search Results for "${text}"</b> (${results.length} found):`,
+              t('search_results', lang, { query: escapeBotText(text), count: results.length }),
               { keyboard: createTranslatedSearchResultsKeyboard(results, text, 0, lang) }
             );
           } else {
             await ctx.sendMessage(chatId,
-              `No movies found for "<b>${text}</b>". Try /popular or /genres.`,
+              t('search_text_no_results', lang, { query: escapeBotText(text) }),
               { keyboard: createTranslatedMainKeyboard(lang) }
             );
           }
@@ -1314,7 +1946,7 @@ const movieCatalogBot: BotModule = {
 
         if (data === 'popular') {
           await ctx.editMessage(chat.id, messageId,
-            `${t('popular_btn', lang)} <b>Movies</b>\n\n${t('local_picks_subtitle', lang)}`,
+            `${t('popular_btn', lang)} <b>${t('movies_heading', lang)}</b>\n\n${t('local_picks_subtitle', lang)}`,
             { keyboard: createTranslatedPopularKeyboard(0, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1323,7 +1955,7 @@ const movieCatalogBot: BotModule = {
 
         if (data === 'genres') {
           await ctx.editMessage(chat.id, messageId,
-            `${t('genres_btn', lang)} <b>Browse by Genre</b>\n\nSelect a genre:`,
+            t('genres_intro', lang),
             { keyboard: createTranslatedGenresKeyboard(0, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1332,7 +1964,7 @@ const movieCatalogBot: BotModule = {
 
         if (data === 'search') {
           await ctx.editMessage(chat.id, messageId,
-            '🔍 <b>Search Movies</b>\n\nType a movie title or use /search <query>',
+            t('search_title', lang) + '\n\n' + t('search_usage', lang),
             { keyboard: [[{ text: t('main_menu', lang), callback_data: 'main_menu' }]] }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1343,7 +1975,7 @@ const movieCatalogBot: BotModule = {
           const movie = getRandomMovie();
           await addToHistory(ctx, userId, movie.id);
           await sendMovieAsPhoto(ctx, chat.id, movie, lang);
-          await ctx.sendMessage(chat.id, '🎲 <b>Random pick!</b>', { keyboard: createLocalizedMovieKeyboard(movie, lang) });
+          await ctx.sendMessage(chat.id, t('random_pick', lang), { keyboard: createLocalizedMovieKeyboard(movie, lang) });
           await ctx.answerCallbackQuery(queryId);
           return;
         }
@@ -1352,8 +1984,8 @@ const movieCatalogBot: BotModule = {
           const userData = await getUserData(ctx, userId);
           await ctx.editMessage(chat.id, messageId,
             userData.watchlist.length > 0
-              ? `⭐ <b>Your Watchlist</b> (${userData.watchlist.length} movies):`
-              : '⭐ <b>Your Watchlist</b>\n\nEmpty.',
+              ? t('watchlist_heading', lang, { count: userData.watchlist.length })
+              : t('watchlist_empty', lang, { watchlistButton: t('watchlist_btn', lang) }),
             { keyboard: createTranslatedWatchlistKeyboard(userData.watchlist, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1364,8 +1996,8 @@ const movieCatalogBot: BotModule = {
           const userData = await getUserData(ctx, userId);
           await ctx.editMessage(chat.id, messageId,
             userData.history.length > 0
-              ? `📜 <b>Viewing History</b> (${userData.history.length} entries):`
-              : '📜 <b>Viewing History</b>\n\nEmpty.',
+              ? t('history_heading', lang, { count: userData.history.length })
+              : t('history_empty', lang),
             { keyboard: createTranslatedHistoryKeyboard(userData.history, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1374,7 +2006,7 @@ const movieCatalogBot: BotModule = {
 
         if (data === 'faq') {
           await ctx.editMessage(chat.id, messageId,
-            '❓ <b>FAQ & Help</b>\n\nSelect a category to browse common questions:',
+            t('faq_intro', lang),
             { keyboard: createTranslatedFAQKeyboard(undefined, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1384,7 +2016,7 @@ const movieCatalogBot: BotModule = {
         if (data.startsWith('faq_cat:')) {
           const categoryId = data.split(':')[1];
           await ctx.editMessage(chat.id, messageId,
-            `❓ <b>${getFAQCategoryLabel(categoryId, lang)}</b>\n\nSelect a question:`,
+            t('faq_select_question', lang, { category: getFAQCategoryLabel(categoryId, lang) }),
             { keyboard: createTranslatedFAQKeyboard(categoryId, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1430,8 +2062,9 @@ const movieCatalogBot: BotModule = {
           const movieId = data.split(':')[1];
           const added = await addToWatchlist(ctx, userId, movieId);
           const movie = MOVIES.find(m => m.id === movieId);
+          const movieTitle = movie ? getLocalizedMovie(movie, lang as SupportedLang).title : '';
           await ctx.answerCallbackQuery(queryId, {
-            text: added ? `${t('added_watchlist', lang)}: ${movie?.title}` : t('already_watchlist', lang),
+            text: added ? `${t('added_watchlist', lang)}: ${movieTitle}` : t('already_watchlist', lang),
             showAlert: false,
           });
           return;
@@ -1445,8 +2078,8 @@ const movieCatalogBot: BotModule = {
             if (parts[3] === 'year' && parts[4] !== 'all') filters.year = parts[4];
                       }
           await ctx.editMessage(chat.id, messageId,
-            `${t('popular_btn', lang)} <b>Movies</b>\n\n${t('local_picks_subtitle', lang)}`,
-            { keyboard: createPopularKeyboard(page, filters, lang) }
+            `${t('popular_btn', lang)} <b>${t('movies_heading', lang)}</b>\n\n${t('local_picks_subtitle', lang)}`,
+            { keyboard: createTranslatedPopularKeyboard(page, lang, filters) }
           );
           await ctx.answerCallbackQuery(queryId);
           return;
@@ -1458,8 +2091,8 @@ const movieCatalogBot: BotModule = {
           const filters: { year?: string } = {};
           if (parts[2] === 'year' && parts[3] !== 'all') filters.year = parts[3];
                     await ctx.editMessage(chat.id, messageId,
-            `${t('popular_btn', lang)} <b>Movies</b>\n\n${t('local_picks_subtitle', lang)}`,
-            { keyboard: createPopularKeyboard(page, filters, lang) }
+            `${t('popular_btn', lang)} <b>${t('movies_heading', lang)}</b>\n\n${t('local_picks_subtitle', lang)}`,
+            { keyboard: createTranslatedPopularKeyboard(page, lang, filters) }
           );
           await ctx.answerCallbackQuery(queryId);
           return;
@@ -1468,7 +2101,7 @@ const movieCatalogBot: BotModule = {
         if (data.startsWith('genres_page:')) {
           const page = parseInt(data.split(':')[1], 10);
           await ctx.editMessage(chat.id, messageId,
-            `${t('genres_btn', lang)} <b>Browse by Genre</b>\n\nSelect a genre:`,
+            t('genres_intro', lang),
             { keyboard: createTranslatedGenresKeyboard(page, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1485,8 +2118,8 @@ const movieCatalogBot: BotModule = {
                       }
           const results = searchMovies(query);
           await ctx.editMessage(chat.id, messageId,
-            `🔍 <b>Search Results for "${query}"</b> (${results.length} found):`,
-            { keyboard: createSearchResultsKeyboard(results, query, page, filters, lang) }
+            t('search_results', lang, { query: escapeBotText(query), count: results.length }),
+            { keyboard: createTranslatedSearchResultsKeyboard(results, query, page, lang, filters) }
           );
           await ctx.answerCallbackQuery(queryId);
           return;
@@ -1500,8 +2133,8 @@ const movieCatalogBot: BotModule = {
           if (parts[3] === 'year' && parts[4] !== 'all') filters.year = parts[4];
                     const results = searchMovies(query);
           await ctx.editMessage(chat.id, messageId,
-            `🔍 <b>Search Results for "${query}"</b> (${results.length} found):`,
-            { keyboard: createSearchResultsKeyboard(results, query, page, filters, lang) }
+            t('search_results', lang, { query: escapeBotText(query), count: results.length }),
+            { keyboard: createTranslatedSearchResultsKeyboard(results, query, page, lang, filters) }
           );
           await ctx.answerCallbackQuery(queryId);
           return;
@@ -1511,15 +2144,21 @@ const movieCatalogBot: BotModule = {
           const genre = data.split(':')[1];
           const movies = getMoviesByGenre(genre);
           if (movies.length === 0) {
-            await ctx.answerCallbackQuery(queryId, { text: `No movies found for ${genre}`, showAlert: true });
+            await ctx.answerCallbackQuery(queryId, { text: t('no_movies_for_genre', lang, { genre: escapeBotText(genre) }), showAlert: true });
             return;
           }
-          const keyboard: any[][] = movies.map(m => [
-            { text: `🎬 ${m.title} (${m.year})`, callback_data: `movie:${m.id}` }
+          const keyboard: any[][] = movies.map((movie) => [
+            {
+              text: `🎬 ${getLocalizedMovie(movie, lang as SupportedLang).title} (${movie.year})`,
+              callback_data: `movie:${movie.id}`,
+            },
           ]);
           keyboard.push([{ text: t('main_menu', lang), callback_data: 'main_menu' }]);
           await ctx.editMessage(chat.id, messageId,
-            `🎭 <b>${genre.charAt(0).toUpperCase() + genre.slice(1)} Movies</b> (${movies.length} found):`,
+            t('genre_movies_heading', lang, {
+              genre: escapeBotText(getLocalizedGenreLabel(genre, lang as SupportedLang)),
+              count: movies.length,
+            }),
             { keyboard }
           );
           await ctx.answerCallbackQuery(queryId);
@@ -1534,12 +2173,12 @@ const movieCatalogBot: BotModule = {
             await sendMovieAsPhoto(ctx, chat.id, movie, lang);
             await ctx.sendMessage(chat.id, t('lampa_external_note', lang), { keyboard: createLocalizedMovieKeyboard(movie, lang) });
           } else {
-            await ctx.answerCallbackQuery(queryId, { text: 'Movie not found', showAlert: true });
+            await ctx.answerCallbackQuery(queryId, { text: t('movie_not_found', lang), showAlert: true });
           }
           return;
         }
 
-        await ctx.answerCallbackQuery(queryId, { text: 'Unknown action' });
+        await ctx.answerCallbackQuery(queryId, { text: t('unknown_action', lang) });
         return;
       }
 
