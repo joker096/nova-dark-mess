@@ -3700,6 +3700,21 @@ async function main() {
     }
 
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movie-catalog-chat.png', 'Movie Catalog /start response in chat');
+
+    await clickTestId('chat-header-more-menu');
+    const botMenuActions = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `({
+        report: Boolean(document.querySelector('[data-testid="chat-menu-report-bot"]')),
+        block: Boolean(document.querySelector('[data-testid="chat-menu-block-bot"]')),
+      })`,
+    );
+    if (!botMenuActions.report || !botMenuActions.block) {
+      fail(`Direct bot chat menu is missing report/block actions: ${JSON.stringify(botMenuActions)}`);
+    }
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movie-catalog-actions-menu.png', 'Movie Catalog bot report and block actions');
+    await clickTestId('chat-menu-close');
+
     await clickTestId('chat-header-back-button');
     await waitForVisibleTestId('profile-header', 'Profile after leaving Movie Catalog', 15000);
     await clickTestId('profile-back-button');

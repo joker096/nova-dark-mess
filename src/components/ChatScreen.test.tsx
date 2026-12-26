@@ -167,6 +167,33 @@ describe('ChatScreen - message rendering', () => {
     expect(document.getElementById('msg-m1')).toBeNull();
   });
 
+  it('exposes report and block actions from the direct bot chat header menu', () => {
+    const session = {
+      listBots: () => [{
+        peerFingerprint: 'nova_pk_movie_catalog',
+        manifest: {
+          id: 'movie_catalog',
+          name: 'Movie Catalog Bot',
+          username: 'movie_catalog_bot',
+        },
+      }],
+      setMessageSink: vi.fn(),
+      isBlocked: vi.fn(() => false),
+    } as never;
+
+    renderChat({
+      ...baseProps,
+      chatId: 'movie-catalog-actions-menu-test',
+      botId: 'movie_catalog',
+      getBotSession: () => session,
+    });
+
+    fireEvent.click(screen.getByTestId('chat-header-more-menu'));
+    const menu = screen.getByRole('menu', { name: 'chat.chatActions' });
+    expect(within(menu).getByTestId('chat-menu-report-bot')).toBeTruthy();
+    expect(within(menu).getByTestId('chat-menu-block-bot')).toBeTruthy();
+  });
+
   it('sends /start from the bot header and hides unsupported call actions', async () => {
     const chatId = 'movie-catalog-header-test';
     const unsentDraft = 'Keep this message draft';
