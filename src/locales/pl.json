@@ -1049,7 +1049,8 @@
     "botReportReasonAbuse": "Nadużycie",
     "botReportReasonMalware": "Złośliwe oprogramowanie",
     "botReportReasonCopyright": "Prawa autorskie",
-    "botReportReasonOther": "Inne"
+    "botReportReasonOther": "Inne",
+    "reportSaveFailed": "Nie udało się zapisać zgłoszenia na tym urządzeniu. Niczego nie wysłano."
   },
   "analytics": {
     "title": "Panel analityczny",
