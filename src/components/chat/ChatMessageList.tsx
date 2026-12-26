@@ -212,7 +212,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
             setShowScrollToBottom(distanceFromBottom > 120);
           }}
           onClick={() => setActiveReactionMsgId(null)}
-          className="flex-1 px-4 py-2 space-y-3 no-scrollbar"
+          className="flex-1 px-4 pt-2 pb-0 space-y-3 no-scrollbar"
           getItemKey={(it) =>
             it.type === 'date'
               ? `date-${it.label}`
