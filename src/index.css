@@ -3461,7 +3461,7 @@ html[data-theme='light'] .nova-search-pill input { color: var(--nova-text-primar
 html[data-theme='light'] .nova-search-pill input::placeholder { color: var(--text-tertiary) !important; }
 
 /* The channel-list search icon is absolutely positioned; preserve its input gutter. */
-.nova-channel-list-search-input { padding-left: 36px !important; }
+.nova-search-pill input.nova-channel-list-search-input { padding-left: 36px !important; }
 
 /* Profile tabs fit on a 390px phone without a cut-off tab. */
 [data-testid="profile-tabs"] button {
