@@ -3682,6 +3682,31 @@ async function main() {
           const bubbles = Array.from(screen?.querySelectorAll('[data-testid^="bubble-"]') || []).filter(visible);
           const latestBubble = bubbles[bubbles.length - 1];
           return Boolean(
+            latestBubble?.querySelector('.nova-message-bubble-out') &&
+            (latestBubble.innerText || '').includes('/start')
+          );
+        })()`,
+      ),
+      'outgoing /start command is rendered in the chat',
+      10000,
+    );
+
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
+          });
+          const visible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
+          };
+          const bubbles = Array.from(screen?.querySelectorAll('[data-testid^="bubble-"]') || []).filter(visible);
+          const latestBubble = bubbles[bubbles.length - 1];
+          return Boolean(
             latestBubble?.querySelector('.nova-message-bubble-in') &&
             (latestBubble.innerText || '').includes('Welcome to Movie Catalog Bot')
           );
