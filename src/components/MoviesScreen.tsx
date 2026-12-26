@@ -393,6 +393,23 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
   }, [accountId, apiClient]);
 
   useEffect(() => {
+    const tmdbId = selectedMovie?.tmdbId;
+    if (!apiClient || !tmdbId) return undefined;
+
+    let cancelled = false;
+    apiClient.providers(tmdbId, region).then((providers) => {
+      if (cancelled) return;
+      setSelectedMovie((current) => current?.tmdbId === tmdbId
+        ? { ...current, watchProviders: providers, watchProvidersUrl: providers?.link }
+        : current);
+    }).catch(() => {
+      // Provider availability is optional and can be retried by changing region.
+    });
+
+    return () => { cancelled = true; };
+  }, [apiClient, region, selectedMovie?.tmdbId]);
+
+  useEffect(() => {
     genresCacheRef.current = [];
     setRemoteGenres([]);
     setActiveGenre('all');
@@ -503,13 +520,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
 
     if (!apiClient || !movie.tmdbId) return;
     try {
-      const [detailsResult, providersResult] = await Promise.allSettled([
-        apiClient.details(movie.tmdbId, tmdbLanguage(language)),
-        apiClient.providers(movie.tmdbId, region),
-      ]);
-      if (detailsResult.status === 'rejected') throw detailsResult.reason;
-      const details = detailsResult.value;
-      const providers = providersResult.status === 'fulfilled' ? providersResult.value : null;
+      const details = await apiClient.details(movie.tmdbId, tmdbLanguage(language));
       const director = details.credits?.crew?.find((member) => member.job === 'Director')?.name;
       const actors = details.credits?.cast?.slice(0, 8).map((member) => member.name).filter(Boolean);
       const trailer = details.videos?.results?.find((video) =>
@@ -529,8 +540,6 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
         director,
         actors,
         trailerUrl: trailer ? `https://www.youtube.com/watch?v=${trailer.key}` : undefined,
-        watchProviders: providers,
-        watchProvidersUrl: providers?.link,
       };
       setSelectedMovie((current) => current?.tmdbId === movie.tmdbId ? updated : current);
     } catch {
