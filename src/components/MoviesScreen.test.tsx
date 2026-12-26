@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { MovieCatalogApi, TmdbMovie } from '../lib/bots/movieCatalogApi';
 
+const mockAccountState = vi.hoisted(() => ({ id: 'movie-test-user' }));
+
 vi.mock('../context/LanguageContext', () => ({
   useLanguage: () => ({
     language: 'ru',
@@ -11,13 +13,14 @@ vi.mock('../context/LanguageContext', () => ({
 }));
 
 vi.mock('../hooks/useAccount', () => ({
-  useAccount: () => ({ activeAccount: { id: 'movie-test-user' } }),
+  useAccount: () => ({ activeAccount: { id: mockAccountState.id } }),
 }));
 
 import { MoviesScreen } from './MoviesScreen';
 
 describe('MoviesScreen', () => {
   beforeEach(() => {
+    mockAccountState.id = 'movie-test-user';
     localStorage.clear();
     localStorage.removeItem('nova_movie_region_v1:movie-test-user');
   });
@@ -31,7 +34,7 @@ describe('MoviesScreen', () => {
   });
 
   it('shows the compact Continue watching shelf when progress exists', () => {
-    localStorage.setItem('nova.movies.progress.v1', JSON.stringify({ aurora: 18 }));
+    localStorage.setItem('nova.movies.progress.v1:movie-test-user', JSON.stringify({ aurora: 18 }));
     render(<MoviesScreen api={null} />);
     expect(screen.getByTestId('movies-continue-section')).toBeTruthy();
     expect(screen.getByTestId('movies-continue-section').textContent).toContain('Дрейф Авроры');
@@ -64,8 +67,33 @@ describe('MoviesScreen', () => {
     expect(screen.getByTestId('movie-detail')).toBeTruthy();
 
     fireEvent.click(screen.getByTestId('movie-detail-continue'));
-    expect(JSON.parse(localStorage.getItem('nova.movies.progress.v1') || '{}').aurora).toBeGreaterThan(0);
+    expect(JSON.parse(localStorage.getItem('nova.movies.progress.v1:movie-test-user') || '{}').aurora).toBeGreaterThan(0);
     expect(screen.getByTestId('movie-detail-continue').textContent).toContain('Продолжить позже');
+  });
+
+  it('migrates legacy movie data and keeps each account separate', async () => {
+    localStorage.setItem('nova.movies.favorites.v1', JSON.stringify(['aurora']));
+    localStorage.setItem('nova.movies.history.v1', JSON.stringify(['aurora']));
+    localStorage.setItem('nova.movies.progress.v1', JSON.stringify({ aurora: 18 }));
+
+    const view = render(<MoviesScreen api={null} />);
+    await waitFor(() => expect(screen.getByTestId('movie-favorite-aurora')).toHaveAttribute('aria-pressed', 'true'));
+    expect(localStorage.getItem('nova.movies.favorites.v1:movie-test-user')).toBe(JSON.stringify(['aurora']));
+    expect(localStorage.getItem('nova.movies.history.v1:movie-test-user')).toBe(JSON.stringify(['aurora']));
+    expect(localStorage.getItem('nova.movies.progress.v1:movie-test-user')).toBe(JSON.stringify({ aurora: 18 }));
+    expect(localStorage.getItem('nova.movies.favorites.v1')).toBeNull();
+    expect(screen.getByTestId('movies-continue-section')).toBeTruthy();
+
+    mockAccountState.id = 'second-movie-user';
+    view.rerender(<MoviesScreen api={null} />);
+    await waitFor(() => expect(screen.getByTestId('movie-favorite-aurora')).toHaveAttribute('aria-pressed', 'false'));
+    expect(screen.queryByTestId('movies-continue-section')).toBeNull();
+    expect(localStorage.getItem('nova.movies.favorites.v1:second-movie-user')).toBeNull();
+
+    mockAccountState.id = 'movie-test-user';
+    view.rerender(<MoviesScreen api={null} />);
+    await waitFor(() => expect(screen.getByTestId('movie-favorite-aurora')).toHaveAttribute('aria-pressed', 'true'));
+    expect(screen.getByTestId('movies-continue-section')).toBeTruthy();
   });
 
   it('sends a movie card to chat callback', async () => {
