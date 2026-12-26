@@ -114,6 +114,7 @@ describe('MoviesScreen', () => {
     expect(screen.getByRole('button', { name: 'Favoriten' })).toBeTruthy();
     expect(screen.getByPlaceholderText('Titel, Genre oder Jahr')).toBeTruthy();
     expect(screen.getByTestId('movies-region-privacy-note').textContent).toContain('GPS');
+    expect(screen.getByTestId('movies-tmdb-credits').textContent).toContain('Dieses Produkt verwendet die TMDB-API');
     expect(screen.getByTestId('movies-region-select').getAttribute('aria-label')).toBe('Land für Wiedergabeoptionen');
   });
 
