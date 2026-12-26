@@ -883,6 +883,40 @@ async function main() {
       log(`dispatched Android WebView touch tap for ${testId} at ${Math.round(target.x)},${Math.round(target.y)}`);
     };
 
+    // Use Android's input service for this post-restart navigation tap. The
+    // restored chats list is rendered correctly, but Chromium CDP touch events
+    // can be dropped after the getUserMedia permission probe on some emulators.
+    const clickNativeTestId = async (testId) => {
+      const target = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const isVisible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const control = Array.from(document.querySelectorAll('[data-testid="${testId}"]')).find(isVisible);
+          if (!control || control.getAttribute('aria-disabled') === 'true' || control.disabled) return null;
+          control.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+          const rect = control.getBoundingClientRect();
+          const x = rect.left + rect.width / 2;
+          const y = rect.top + rect.height / 2;
+          const hit = document.elementFromPoint(x, y);
+          if (!hit || !(hit === control || control.contains(hit))) return null;
+          return { x, y, text: (control.innerText || control.textContent || '').trim().slice(0, 80) };
+        })()`,
+      );
+      if (!target) fail(`could not locate an unobstructed native Android target for ${testId}`);
+      const display = readDisplayConfiguration();
+      const point = androidScreenPointFromCss(target.x, target.y, display.density);
+      adb(['shell', 'input', 'tap', String(point.x), String(point.y)]);
+      log(`dispatched native Android touch tap for ${testId}: ${JSON.stringify({ ...target, ...point, density: display.density })}`);
+    };
+
     const setInputTestId = async (testId, value) => {
       const filled = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
@@ -941,7 +975,16 @@ async function main() {
 
     await waitForTestId('onboarding-avatar', 'avatar setup step');
     await clickTestId('onboarding-avatar-skip');
-    await sleep(400);
+    try {
+      await waitForTestId('onboarding-identity', 'recovery identity step after avatar skip', 5000);
+    } catch {
+      // A CDP touch can be dropped while the avatar file input owns focus on
+      // some hosted emulators. Retry once through Android's native input path.
+      log('avatar-skip WebView touch did not advance onboarding; retrying with a native Android tap');
+      await clickNativeTestId('onboarding-avatar-skip');
+      await waitForTestId('onboarding-identity', 'recovery identity step after native avatar-skip retry', 10000);
+    }
+    await sleep(150);
     const onboardingAfterAvatarSkip = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
@@ -3768,6 +3811,49 @@ async function main() {
       10000,
     );
     log('search input typing and clear action work after PIN unlock');
+
+    // The Android IME can remain over the restored Chats list after the search
+    // clear action. WebView hit-testing still sees rows behind the native IME,
+    // but adb taps are intercepted by the keyboard. Blur and dismiss it before
+    // navigating to the restored P2P conversation.
+    await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); true`,
+    );
+    const imeStateAfterBlur = adbQuiet(['shell', 'dumpsys', 'input_method']);
+    const readKeyboardViewport = () => cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const layoutHeight = window.innerHeight;
+        const visualHeight = window.visualViewport?.height ?? layoutHeight;
+        return {
+          layoutHeight,
+          visualHeight,
+          fullHeight: layoutHeight >= 700 && visualHeight >= 700,
+        };
+      })()`,
+    );
+    let keyboardViewport = await readKeyboardViewport();
+    // The IME service can retain a stale mInputShown=true flag after WebView
+    // blur. Use the visual viewport as the actual visibility signal so BACK
+    // is not accidentally sent to the app after the keyboard has already gone.
+    if (!keyboardViewport?.fullHeight) {
+      adb(['shell', 'input', 'keyevent', '4']);
+      keyboardViewport = await waitFor(
+        async () => {
+          const viewport = await readKeyboardViewport();
+          return viewport?.fullHeight ? viewport : null;
+        },
+        'full-height Android WebView viewport after dismissing the search keyboard',
+        8000,
+        250,
+      );
+    }
+    log('Android keyboard dismissal verified from the restored WebView viewport: ' + JSON.stringify({
+      imeReportedVisible: /mInputShown=true|mIsInputViewShown=true/.test(imeStateAfterBlur),
+      viewport: keyboardViewport,
+    }));
+
     const lockStillVisible = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       visibleTestIdExpression('pin-lock-screen'),
@@ -3828,7 +3914,140 @@ async function main() {
     if (media.microphone !== 'granted') fail(`microphone getUserMedia failed: ${media.microphone}`);
     log('camera and microphone streams acquired inside the WebView');
 
-    assertNoCrashes('camera/microphone probe');
+    // Exercise the actual VoiceMemoInput UI after granting microphone access.
+    // This verifies a real MediaRecorder capture reaches the staged preview;
+    // the test discards the preview instead of sending a P2P message.
+    // Refresh the DevTools target after media permission prompts, then take one
+    // fresh native hit target. A single retry handles a dropped emulator tap
+    // without weakening the requirement that the restored P2P row is opened.
+    targets = await waitFor(findTarget, 'foreground WebView after media permission probe', 15000, 250);
+    await clickNativeTestId(persistedDirectChatTestId);
+    try {
+      await waitForVisibleTestId('chat-screen', 'restored P2P conversation for Voice Memo E2E', 7000);
+    } catch (firstOpenError) {
+      log(`restored P2P row tap did not open the chat on the first attempt: ${firstOpenError.message}; retrying once with fresh coordinates`);
+      targets = await waitFor(findTarget, 'foreground WebView before P2P chat tap retry', 10000, 250);
+      await clickNativeTestId(persistedDirectChatTestId);
+      await waitForVisibleTestId('chat-screen', 'restored P2P conversation for Voice Memo E2E after native tap retry', 7000);
+    }
+    const idleVoiceSurface = await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const visible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const surface = Array.from(document.querySelectorAll('[data-testid="voice-memo-surface"]')).find(visible);
+          return surface?.getAttribute('data-state') ?? null;
+        })()`,
+      ),
+      'idle Voice Memo control in the restored P2P composer',
+      15000,
+      200,
+    );
+    if (idleVoiceSurface !== 'idle') fail(`Voice Memo did not start in idle state: ${idleVoiceSurface}`);
+
+    await clickTestId('voice-memo-record');
+    const recordingState = await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const visible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const surface = Array.from(document.querySelectorAll('[data-testid="voice-memo-surface"]')).find(visible);
+          return surface?.getAttribute('data-state') ?? null;
+        })()`,
+      ),
+      'real microphone recording state in Voice Memo',
+      15000,
+      200,
+    );
+    if (recordingState !== 'recording') {
+      const diagnostic = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => ({
+          surfaces: Array.from(document.querySelectorAll('[data-testid="voice-memo-surface"]')).map((surface) => ({
+            state: surface.getAttribute('data-state'),
+            text: surface.textContent?.slice(0, 120),
+          })),
+          alerts: Array.from(document.querySelectorAll('[role="alert"]')).map((alert) => alert.textContent),
+        }))()`,
+      );
+      fail(`Voice Memo did not enter recording state: ${JSON.stringify(diagnostic)}`);
+    }
+    await sleep(1200);
+    await clickTestId('voice-memo-stop-preview');
+
+    const previewState = await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const visible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const surface = Array.from(document.querySelectorAll('[data-testid="voice-memo-surface"]')).find(visible);
+          if (!surface || surface.getAttribute('data-state') !== 'preview') return null;
+          return {
+            state: surface.getAttribute('data-state'),
+            hasPlayer: Boolean(surface.querySelector('[aria-label="Play voice message"]')),
+            waveformBars: surface.querySelectorAll('[aria-label^="Seek to "]').length,
+            hasDiscard: Boolean(surface.querySelector('[data-testid="voice-memo-discard"]')),
+          };
+        })()`,
+      ),
+      'captured Voice Memo preview with audio player and waveform',
+      15000,
+      200,
+    );
+    if (!previewState || !previewState.hasPlayer || previewState.waveformBars < 20 || !previewState.hasDiscard) {
+      fail(`Voice Memo preview was incomplete: ${JSON.stringify(previewState)}`);
+    }
+    log(`Android Voice Memo recording and captured-audio preview passed: ${JSON.stringify(previewState)}`);
+
+    await clickTestId('voice-memo-discard');
+    const returnedToIdle = await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const visible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const surface = Array.from(document.querySelectorAll('[data-testid="voice-memo-surface"]')).find(visible);
+          return surface?.getAttribute('data-state') === 'idle';
+        })()`,
+      ),
+      'Voice Memo to return to idle after discarding preview',
+      10000,
+      200,
+    );
+    if (!returnedToIdle) fail('Voice Memo did not return to idle after discarding the preview');
+
+    assertNoCrashes('camera, microphone and Voice Memo capture/preview');
     await assertProcessAlive(pid, 'camera/microphone probe');
   } finally {
     adbQuiet(['forward', '--remove', `tcp:${devtoolsPort}`]);
