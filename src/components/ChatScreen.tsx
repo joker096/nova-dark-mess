@@ -2069,15 +2069,6 @@ const longPressTimerRef = useRef<number | null>(null);
     setIsTyping(false);
   };
 
-  const handleSimulateTypingActivity = (activityType: 'typing' | 'recording' = 'typing') => {
-    setIsTyping(true);
-    setTypingActivity(activityType);
-    // Auto-clear after 3 seconds
-    scheduleTimeout(() => {
-      setIsTyping(false);
-    }, 3000);
-  };
-
   // Open the E2EE protection card (safety number, verification history).
   const handleOpenProtection = () => {
     setIsProtectionOpen(true);
@@ -3992,7 +3983,6 @@ const longPressTimerRef = useRef<number | null>(null);
         isTyping={isTyping}
         typingActivity={typingActivity}
         handleTriggerIncomingVoiceNote={handleTriggerIncomingVoiceNote}
-        handleSimulateTypingActivity={handleSimulateTypingActivity}
         activeHeaderTab={activeHeaderTab}
         setActiveHeaderTab={setActiveHeaderTab}
         sharedMediaCount={sharedMediaCount}
@@ -4012,6 +4002,7 @@ const longPressTimerRef = useRef<number | null>(null);
         isGroupChat={isGroupChat}
         groupMembers={groupMembers}
         botId={botId}
+        onStartBot={() => handleSendMessage('/start')}
         handleStartVoiceCall={handleStartVoiceCall}
         handleStartGroupCall={handleStartGroupCall}
         isGroupCallOpen={isGroupCallOpen}
