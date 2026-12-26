@@ -3802,6 +3802,27 @@ async function main() {
       10000,
     );
     log('search input typing and clear action work after PIN unlock');
+
+    // The Android IME can remain over the restored Chats list after the search
+    // clear action. WebView hit-testing still sees rows behind the native IME,
+    // but adb taps are intercepted by the keyboard. Blur and dismiss it before
+    // navigating to the restored P2P conversation.
+    await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); true`,
+    );
+    const imeStateAfterBlur = adbQuiet(['shell', 'dumpsys', 'input_method']);
+    if (/mInputShown=true|mIsInputViewShown=true/.test(imeStateAfterBlur)) {
+      adb(['shell', 'input', 'keyevent', '4']);
+      await waitFor(
+        () => !/mInputShown=true|mIsInputViewShown=true/.test(adbQuiet(['shell', 'dumpsys', 'input_method'])),
+        'Android keyboard dismissal before opening restored P2P chat',
+        8000,
+        250,
+      );
+    }
+    log('Android keyboard dismissed before restored P2P chat navigation');
+
     const lockStillVisible = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       visibleTestIdExpression('pin-lock-screen'),
@@ -3865,8 +3886,19 @@ async function main() {
     // Exercise the actual VoiceMemoInput UI after granting microphone access.
     // This verifies a real MediaRecorder capture reaches the staged preview;
     // the test discards the preview instead of sending a P2P message.
+    // Refresh the DevTools target after media permission prompts, then take one
+    // fresh native hit target. A single retry handles a dropped emulator tap
+    // without weakening the requirement that the restored P2P row is opened.
+    targets = await waitFor(findTarget, 'foreground WebView after media permission probe', 15000, 250);
     await clickNativeTestId(persistedDirectChatTestId);
-    await waitForVisibleTestId('chat-screen', 'restored P2P conversation for Voice Memo E2E', 10000);
+    try {
+      await waitForVisibleTestId('chat-screen', 'restored P2P conversation for Voice Memo E2E', 7000);
+    } catch (firstOpenError) {
+      log(`restored P2P row tap did not open the chat on the first attempt: ${firstOpenError.message}; retrying once with fresh coordinates`);
+      targets = await waitFor(findTarget, 'foreground WebView before P2P chat tap retry', 10000, 250);
+      await clickNativeTestId(persistedDirectChatTestId);
+      await waitForVisibleTestId('chat-screen', 'restored P2P conversation for Voice Memo E2E after native tap retry', 7000);
+    }
     const idleVoiceSurface = await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
