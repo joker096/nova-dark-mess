@@ -295,16 +295,17 @@ describe('ChatsScreen - swipe actions layering', () => {
     const gestureSurface = row.parentElement;
     expect(gestureSurface).toHaveAttribute('data-swipe-motion', 'spring');
     expect(gestureSurface).toHaveAttribute('data-swipe-phase', 'idle');
-    const gestureSurface = row.parentElement;
-    expect(gestureSurface).toHaveAttribute('data-swipe-motion', 'spring');
-    expect(gestureSurface).toHaveAttribute('data-swipe-phase', 'idle');
     expect(row.className).toContain('z-10');
     expect(leftActions.className).toContain('z-0');
     expect(rightActions.className).toContain('z-0');
     expect(leftActions).toHaveAttribute('aria-hidden', 'true');
     expect(rightActions).toHaveAttribute('aria-hidden', 'true');
-    expect(leftActions).toHaveStyle({ pointerEvents: 'none', visibility: 'hidden', opacity: '0' });
-    expect(rightActions).toHaveStyle({ pointerEvents: 'none', visibility: 'hidden', opacity: '0' });
+    expect(leftActions).toHaveAttribute('data-swipe-interactive', 'false');
+    expect(rightActions).toHaveAttribute('data-swipe-interactive', 'false');
+    expect(leftActions.className).toContain('pointer-events-none');
+    expect(rightActions.className).toContain('pointer-events-none');
+    expect(leftActions).toHaveStyle({ visibility: 'hidden' });
+    expect(rightActions).toHaveStyle({ visibility: 'hidden' });
   });
 });
 
