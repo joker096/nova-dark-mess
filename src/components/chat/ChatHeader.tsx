@@ -571,6 +571,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               {!botId && handleStartVoiceCall && (
                 <button
                   type="button"
+                  data-testid="chat-header-voice-call"
                   aria-label={isVideoCallOpen && callMode === 'voice' ? 'View voice call' : `Start voice call with ${profile.name}`}
                   onClick={handleStartVoiceCall}
                   className={`max-[360px]:hidden h-11 w-11 rounded-full border transition cursor-pointer active:scale-95 flex items-center justify-center ${
@@ -590,23 +591,24 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
 
               {/* Video Call Toggle Button */}
               {!botId && (
-              <button
-                type="button"
-                aria-label={isVideoCallOpen && callMode === 'video' ? 'View video call' : `Start video call with ${profile.name}`}
-                onClick={handleStartVideoCall}
-                                className={`max-[400px]:hidden h-11 w-11 rounded-full border transition cursor-pointer active:scale-95 flex items-center justify-center ${
+                <button
+                  type="button"
+                  data-testid="chat-header-video-call"
+                  aria-label={isVideoCallOpen && callMode === 'video' ? 'View video call' : `Start video call with ${profile.name}`}
+                  onClick={handleStartVideoCall}
+                  className={`max-[400px]:hidden h-11 w-11 rounded-full border transition cursor-pointer active:scale-95 flex items-center justify-center ${
                     isVideoCallOpen && callMode === 'video'
-                    ? 'bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] border-[var(--nova-accent-color,#881337)] shadow-md shadow-[var(--nova-accent-color,#881337)]/30 animate-pulse'
-                    : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#881337)]/20 border-[var(--nova-border-subtle)] hover:border-[var(--nova-accent-color,#881337)]/40 text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color,#881337)]'
-                }`}
-                title={
-                  isVideoCallOpen && callMode === 'video'
-                    ? 'Video call in progress (click to view)'
-                    : `Start video call with ${profile.name}`
-                }
-              >
-                <Video className="w-[18px] h-[18px]" aria-hidden="true" />
-              </button>
+                      ? 'bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] border-[var(--nova-accent-color,#881337)] shadow-md shadow-[var(--nova-accent-color,#881337)]/30 animate-pulse'
+                      : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#881337)]/20 border-[var(--nova-border-subtle)] hover:border-[var(--nova-accent-color,#881337)]/40 text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color,#881337)]'
+                  }`}
+                  title={
+                    isVideoCallOpen && callMode === 'video'
+                      ? 'Video call in progress (click to view)'
+                      : `Start video call with ${profile.name}`
+                  }
+                >
+                  <Video className="w-[18px] h-[18px]" aria-hidden="true" />
+                </button>
               )}
 
               {/* Group Call Buttons (for group chats) */}
