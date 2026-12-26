@@ -6,6 +6,7 @@ export interface MovieCatalogCopy {
   clearSearch: string;
   all: string;
   viewingRegion: string;
+  regionPrivacy: string;
   countryWatchOptions: string;
   automatic: string;
   loadingCatalog: string;
@@ -26,6 +27,8 @@ export interface MovieCatalogCopy {
   myList: string;
   nowShowing: string;
   filmCount: (count: number) => string;
+  hourShort: string;
+  minuteShort: string;
   loadingMore: string;
   loadMore: string;
   pageStatus: (page: number, total: number) => string;
@@ -60,7 +63,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
   en: {
     cinema: 'Cinema', favorites: 'Favorites', searchPlaceholder: 'Title, genre or year',
     searchCatalog: 'Search catalog', clearSearch: 'Clear search', all: 'All',
-    viewingRegion: 'Viewing region', countryWatchOptions: 'Country for viewing options',
+    viewingRegion: 'Viewing region', regionPrivacy: "Automatic detection is approximate and uses the connection IP only. GPS and precise location are not requested.", countryWatchOptions: 'Country for viewing options',
     automatic: 'Automatic', loadingCatalog: 'Loading the live catalogue…', retry: 'Retry',
     manualRegion: 'Region selected manually', automaticRegion: 'Region detected automatically',
     fallbackRegion: 'Using the catalogue fallback region', continueWatching: 'Continue watching',
@@ -68,7 +71,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
     noPlaceholder: 'Placeholder movie cards are not shown in place of real catalogue data.',
     changeSearch: 'Try another query or genre.', editorsPick: "Editor's pick", details: 'Details',
     addFavorite: 'Add to favorites', sendToChat: 'Send to chat', catalogHeading: 'Movie catalog',
-    myList: 'My list', nowShowing: 'Now showing', filmCount: (count) => `${count} films`,
+    myList: 'My list', nowShowing: 'Now showing', filmCount: (count) => `${count} films`, hourShort: "h", minuteShort: "m",
     loadingMore: 'Loading…', loadMore: 'Load more', pageStatus: (page, total) => `Page ${page} of ${total}`,
     viewHistory: 'Viewing history', recentlyViewed: 'Recently viewed', credits: 'Data credits and attribution',
     aboutCredits: 'About / Credits', officialLogos: 'Official logos and attribution',
@@ -86,7 +89,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
   ru: {
     cinema: 'Кино', favorites: 'Избранное', searchPlaceholder: 'Название, жанр или год',
     searchCatalog: 'Поиск по каталогу', clearSearch: 'Очистить поиск', all: 'Все',
-    viewingRegion: 'Страна просмотра', countryWatchOptions: 'Страна для вариантов просмотра',
+    viewingRegion: 'Страна просмотра', regionPrivacy: "Автоопределение приблизительное и использует только IP подключения. GPS и точная геолокация не запрашиваются.", countryWatchOptions: 'Страна для вариантов просмотра',
     automatic: 'Автоопределение', loadingCatalog: 'Загружаем актуальный каталог…', retry: 'Повторить',
     manualRegion: 'Страна выбрана вручную', automaticRegion: 'Регион определён автоматически',
     fallbackRegion: 'Используется резервная страна каталога', continueWatching: 'Продолжить просмотр',
@@ -95,7 +98,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
     changeSearch: 'Попробуйте изменить запрос или выбрать другой жанр.',
     editorsPick: 'Выбор редакции', details: 'Подробнее', addFavorite: 'В избранное',
     sendToChat: 'Отправить в чат', catalogHeading: 'Каталог фильмов', myList: 'Избранное',
-    nowShowing: 'Сейчас смотрят', filmCount: (count) => `${count} ${count % 10 === 1 && count % 100 !== 11 ? 'фильм' : count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 12 || count % 100 > 14) ? 'фильма' : 'фильмов'}`,
+    nowShowing: 'Сейчас смотрят', filmCount: (count) => `${count} ${count % 10 === 1 && count % 100 !== 11 ? 'фильм' : count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 12 || count % 100 > 14) ? 'фильма' : 'фильмов'}`, hourShort: "ч", minuteShort: "мин",
     loadingMore: 'Загружаем…', loadMore: 'Показать ещё', pageStatus: (page, total) => `Страница ${page} из ${total}`,
     viewHistory: 'История просмотра', recentlyViewed: 'Недавно открывали',
     credits: 'Источники данных и авторские права', aboutCredits: 'Источники и права',
@@ -116,7 +119,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
   uk: {
     cinema: 'Кіно', favorites: 'Обране', searchPlaceholder: 'Назва, жанр або рік',
     searchCatalog: 'Пошук у каталозі', clearSearch: 'Очистити пошук', all: 'Усі',
-    viewingRegion: 'Країна перегляду', countryWatchOptions: 'Країна для варіантів перегляду',
+    viewingRegion: 'Країна перегляду', regionPrivacy: "Автовизначення приблизне й використовує лише IP підключення. GPS і точна геолокація не запитуються.", countryWatchOptions: 'Країна для варіантів перегляду',
     automatic: 'Автовизначення', loadingCatalog: 'Завантажуємо актуальний каталог…', retry: 'Повторити',
     manualRegion: 'Країну вибрано вручну', automaticRegion: 'Регіон визначено автоматично',
     fallbackRegion: 'Використовується резервна країна каталогу', continueWatching: 'Продовжити перегляд',
@@ -125,7 +128,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
     changeSearch: 'Спробуйте змінити запит або вибрати інший жанр.',
     editorsPick: 'Вибір редакції', details: 'Докладніше', addFavorite: 'До обраного',
     sendToChat: 'Надіслати в чат', catalogHeading: 'Каталог фільмів', myList: 'Мій список',
-    nowShowing: 'Зараз популярні', filmCount: (count) => `${count} фільмів`,
+    nowShowing: 'Зараз популярні', filmCount: (count) => `${count} фільмів`, hourShort: "год", minuteShort: "хв",
     loadingMore: 'Завантаження…', loadMore: 'Показати ще', pageStatus: (page, total) => `Сторінка ${page} з ${total}`,
     viewHistory: 'Історія перегляду', recentlyViewed: 'Нещодавно відкриті',
     credits: 'Джерела даних і авторські права', aboutCredits: 'Про джерела',
@@ -144,7 +147,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
   de: {
     cinema: 'Kino', favorites: 'Favoriten', searchPlaceholder: 'Titel, Genre oder Jahr',
     searchCatalog: 'Katalog durchsuchen', clearSearch: 'Suche löschen', all: 'Alle',
-    viewingRegion: 'Wiedergaberegion', countryWatchOptions: 'Land für Wiedergabeoptionen',
+    viewingRegion: 'Wiedergaberegion', regionPrivacy: "Die automatische Erkennung ist ungefähr und verwendet nur die Verbindungs-IP. GPS und genaue Standortdaten werden nicht angefordert.", countryWatchOptions: 'Land für Wiedergabeoptionen',
     automatic: 'Automatisch', loadingCatalog: 'Aktueller Katalog wird geladen…', retry: 'Erneut versuchen',
     manualRegion: 'Region manuell ausgewählt', automaticRegion: 'Region automatisch erkannt',
     fallbackRegion: 'Ersatzregion des Katalogs wird verwendet', continueWatching: 'Weiter ansehen',
@@ -153,7 +156,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
     changeSearch: 'Ändere die Suche oder wähle ein anderes Genre.',
     editorsPick: 'Redaktionstipp', details: 'Details', addFavorite: 'Zu Favoriten',
     sendToChat: 'Im Chat senden', catalogHeading: 'Filmkatalog', myList: 'Meine Liste',
-    nowShowing: 'Aktuell beliebt', filmCount: (count) => `${count} Filme`,
+    nowShowing: 'Aktuell beliebt', filmCount: (count) => `${count} Filme`, hourShort: "Std.", minuteShort: "Min.",
     loadingMore: 'Wird geladen…', loadMore: 'Mehr anzeigen', pageStatus: (page, total) => `Seite ${page} von ${total}`,
     viewHistory: 'Verlauf', recentlyViewed: 'Zuletzt geöffnet',
     credits: 'Datenquellen und Urheberrecht', aboutCredits: 'Info / Quellen',
@@ -172,7 +175,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
   es: {
     cinema: 'Cine', favorites: 'Favoritos', searchPlaceholder: 'Título, género o año',
     searchCatalog: 'Buscar en el catálogo', clearSearch: 'Borrar búsqueda', all: 'Todo',
-    viewingRegion: 'Región de visualización', countryWatchOptions: 'País para opciones de reproducción',
+    viewingRegion: 'Región de visualización', regionPrivacy: "La detección automática es aproximada y solo usa la IP de conexión. No se solicitan GPS ni ubicación precisa.", countryWatchOptions: 'País para opciones de reproducción',
     automatic: 'Automático', loadingCatalog: 'Cargando catálogo actualizado…', retry: 'Reintentar',
     manualRegion: 'Región seleccionada manualmente', automaticRegion: 'Región detectada automáticamente',
     fallbackRegion: 'Usando la región alternativa del catálogo', continueWatching: 'Seguir viendo',
@@ -181,7 +184,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
     changeSearch: 'Prueba otra búsqueda o selecciona otro género.',
     editorsPick: 'Selección editorial', details: 'Detalles', addFavorite: 'Añadir a favoritos',
     sendToChat: 'Enviar al chat', catalogHeading: 'Catálogo de películas', myList: 'Mi lista',
-    nowShowing: 'Tendencias', filmCount: (count) => `${count} películas`,
+    nowShowing: 'Tendencias', filmCount: (count) => `${count} películas`, hourShort: "h", minuteShort: "min",
     loadingMore: 'Cargando…', loadMore: 'Ver más', pageStatus: (page, total) => `Página ${page} de ${total}`,
     viewHistory: 'Historial', recentlyViewed: 'Visto recientemente',
     credits: 'Fuentes de datos y atribución', aboutCredits: 'Acerca de / Créditos',
@@ -200,7 +203,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
   tr: {
     cinema: 'Sinema', favorites: 'Favoriler', searchPlaceholder: 'Başlık, tür veya yıl',
     searchCatalog: 'Katalogda ara', clearSearch: 'Aramayı temizle', all: 'Tümü',
-    viewingRegion: 'İzleme bölgesi', countryWatchOptions: 'İzleme seçenekleri için ülke',
+    viewingRegion: 'İzleme bölgesi', regionPrivacy: "Otomatik algılama yaklaşıktır ve yalnızca bağlantı IP adresini kullanır. GPS ve kesin konum istenmez.", countryWatchOptions: 'İzleme seçenekleri için ülke',
     automatic: 'Otomatik', loadingCatalog: 'Güncel katalog yükleniyor…', retry: 'Yeniden dene',
     manualRegion: 'Bölge elle seçildi', automaticRegion: 'Bölge otomatik algılandı',
     fallbackRegion: 'Kataloğun varsayılan bölgesi kullanılıyor', continueWatching: 'İzlemeye devam et',
@@ -209,7 +212,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
     changeSearch: 'Başka bir arama deneyin veya farklı bir tür seçin.',
     editorsPick: 'Editörün seçimi', details: 'Detaylar', addFavorite: 'Favorilere ekle',
     sendToChat: 'Sohbete gönder', catalogHeading: 'Film kataloğu', myList: 'Listem',
-    nowShowing: 'Şu an popüler', filmCount: (count) => `${count} film`,
+    nowShowing: 'Şu an popüler', filmCount: (count) => `${count} film`, hourShort: "sa", minuteShort: "dk",
     loadingMore: 'Yükleniyor…', loadMore: 'Daha fazla göster', pageStatus: (page, total) => `Sayfa ${page} / ${total}`,
     viewHistory: 'İzleme geçmişi', recentlyViewed: 'Son açılanlar',
     credits: 'Veri kaynakları ve atıflar', aboutCredits: 'Hakkında / Kaynaklar',
@@ -228,7 +231,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
   id: {
     cinema: 'Bioskop', favorites: 'Favorit', searchPlaceholder: 'Judul, genre, atau tahun',
     searchCatalog: 'Cari katalog', clearSearch: 'Hapus pencarian', all: 'Semua',
-    viewingRegion: 'Wilayah tontonan', countryWatchOptions: 'Negara untuk opsi menonton',
+    viewingRegion: 'Wilayah tontonan', regionPrivacy: "Deteksi otomatis bersifat perkiraan dan hanya menggunakan IP koneksi. GPS dan lokasi presisi tidak diminta.", countryWatchOptions: 'Negara untuk opsi menonton',
     automatic: 'Otomatis', loadingCatalog: 'Memuat katalog terbaru…', retry: 'Coba lagi',
     manualRegion: 'Wilayah dipilih secara manual', automaticRegion: 'Wilayah terdeteksi otomatis',
     fallbackRegion: 'Menggunakan wilayah cadangan katalog', continueWatching: 'Lanjutkan menonton',
@@ -237,7 +240,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
     changeSearch: 'Coba kata kunci lain atau pilih genre berbeda.',
     editorsPick: 'Pilihan editor', details: 'Detail', addFavorite: 'Tambahkan ke favorit',
     sendToChat: 'Kirim ke chat', catalogHeading: 'Katalog film', myList: 'Daftar saya',
-    nowShowing: 'Sedang populer', filmCount: (count) => `${count} film`,
+    nowShowing: 'Sedang populer', filmCount: (count) => `${count} film`, hourShort: "j", minuteShort: "mnt",
     loadingMore: 'Memuat…', loadMore: 'Muat lebih banyak', pageStatus: (page, total) => `Halaman ${page} dari ${total}`,
     viewHistory: 'Riwayat tontonan', recentlyViewed: 'Baru dibuka',
     credits: 'Sumber data dan atribusi', aboutCredits: 'Tentang / Kredit',
@@ -256,7 +259,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
   vi: {
     cinema: 'Điện ảnh', favorites: 'Yêu thích', searchPlaceholder: 'Tên phim, thể loại hoặc năm',
     searchCatalog: 'Tìm trong danh mục', clearSearch: 'Xóa tìm kiếm', all: 'Tất cả',
-    viewingRegion: 'Khu vực xem', countryWatchOptions: 'Quốc gia cho tùy chọn xem',
+    viewingRegion: 'Khu vực xem', regionPrivacy: "Việc tự động nhận diện chỉ mang tính ước lượng và chỉ dùng IP kết nối. Không yêu cầu GPS hoặc vị trí chính xác.", countryWatchOptions: 'Quốc gia cho tùy chọn xem',
     automatic: 'Tự động', loadingCatalog: 'Đang tải danh mục mới nhất…', retry: 'Thử lại',
     manualRegion: 'Khu vực được chọn thủ công', automaticRegion: 'Khu vực được nhận diện tự động',
     fallbackRegion: 'Đang dùng khu vực dự phòng của danh mục', continueWatching: 'Xem tiếp',
@@ -265,7 +268,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
     changeSearch: 'Thử từ khóa khác hoặc chọn thể loại khác.',
     editorsPick: 'Biên tập viên chọn', details: 'Chi tiết', addFavorite: 'Thêm vào yêu thích',
     sendToChat: 'Gửi vào trò chuyện', catalogHeading: 'Danh mục phim', myList: 'Danh sách của tôi',
-    nowShowing: 'Đang thịnh hành', filmCount: (count) => `${count} phim`,
+    nowShowing: 'Đang thịnh hành', filmCount: (count) => `${count} phim`, hourShort: "giờ", minuteShort: "phút",
     loadingMore: 'Đang tải…', loadMore: 'Tải thêm', pageStatus: (page, total) => `Trang ${page}/${total}`,
     viewHistory: 'Lịch sử xem', recentlyViewed: 'Mới xem gần đây',
     credits: 'Nguồn dữ liệu và ghi nhận', aboutCredits: 'Giới thiệu / Ghi nhận',
@@ -284,7 +287,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
   ar: {
     cinema: 'السينما', favorites: 'المفضلة', searchPlaceholder: 'العنوان أو النوع أو السنة',
     searchCatalog: 'البحث في الكتالوج', clearSearch: 'مسح البحث', all: 'الكل',
-    viewingRegion: 'منطقة المشاهدة', countryWatchOptions: 'البلد لخيارات المشاهدة',
+    viewingRegion: 'منطقة المشاهدة', regionPrivacy: "تحديد المنطقة تلقائيًا تقريبي ويستخدم عنوان IP للاتصال فقط. لا يتم طلب GPS أو الموقع الدقيق.", countryWatchOptions: 'البلد لخيارات المشاهدة',
     automatic: 'تلقائي', loadingCatalog: 'جارٍ تحميل الكتالوج…', retry: 'إعادة المحاولة',
     manualRegion: 'تم اختيار المنطقة يدويًا', automaticRegion: 'تم تحديد المنطقة تلقائيًا',
     fallbackRegion: 'استخدام المنطقة الاحتياطية للكتالوج', continueWatching: 'متابعة المشاهدة',
@@ -293,7 +296,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
     changeSearch: 'جرّب بحثًا آخر أو اختر نوعًا مختلفًا.',
     editorsPick: 'اختيار المحرر', details: 'التفاصيل', addFavorite: 'إضافة إلى المفضلة',
     sendToChat: 'إرسال إلى الدردشة', catalogHeading: 'كتالوج الأفلام', myList: 'قائمتي',
-    nowShowing: 'الأكثر مشاهدة الآن', filmCount: (count) => `${count} أفلام`,
+    nowShowing: 'الأكثر مشاهدة الآن', filmCount: (count) => `${count} أفلام`, hourShort: "س", minuteShort: "د",
     loadingMore: 'جارٍ التحميل…', loadMore: 'عرض المزيد', pageStatus: (page, total) => `الصفحة ${page} من ${total}`,
     viewHistory: 'سجل المشاهدة', recentlyViewed: 'تم فتحها مؤخرًا',
     credits: 'مصادر البيانات والإسناد', aboutCredits: 'حول / الإسناد',
@@ -312,7 +315,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
   th: {
     cinema: 'ภาพยนตร์', favorites: 'รายการโปรด', searchPlaceholder: 'ชื่อเรื่อง ประเภท หรือปี',
     searchCatalog: 'ค้นหาในแคตตาล็อก', clearSearch: 'ล้างการค้นหา', all: 'ทั้งหมด',
-    viewingRegion: 'ภูมิภาคสำหรับรับชม', countryWatchOptions: 'ประเทศสำหรับตัวเลือกการรับชม',
+    viewingRegion: 'ภูมิภาคสำหรับรับชม', regionPrivacy: "การตรวจจับอัตโนมัติเป็นเพียงการประมาณและใช้ IP ของการเชื่อมต่อเท่านั้น ไม่มีการขอ GPS หรือตำแหน่งที่แม่นยำ", countryWatchOptions: 'ประเทศสำหรับตัวเลือกการรับชม',
     automatic: 'อัตโนมัติ', loadingCatalog: 'กำลังโหลดแคตตาล็อกล่าสุด…', retry: 'ลองอีกครั้ง',
     manualRegion: 'เลือกภูมิภาคด้วยตนเอง', automaticRegion: 'ตรวจพบภูมิภาคโดยอัตโนมัติ',
     fallbackRegion: 'ใช้ภูมิภาคสำรองของแคตตาล็อก', continueWatching: 'ดูต่อ',
@@ -321,7 +324,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
     changeSearch: 'ลองค้นหาด้วยคำอื่นหรือเลือกประเภทอื่น',
     editorsPick: 'คัดสรรโดยบรรณาธิการ', details: 'รายละเอียด', addFavorite: 'เพิ่มในรายการโปรด',
     sendToChat: 'ส่งไปยังแชต', catalogHeading: 'แคตตาล็อกภาพยนตร์', myList: 'รายการของฉัน',
-    nowShowing: 'กำลังได้รับความนิยม', filmCount: (count) => `${count} เรื่อง`,
+    nowShowing: 'กำลังได้รับความนิยม', filmCount: (count) => `${count} เรื่อง`, hourShort: "ชม.", minuteShort: "น.",
     loadingMore: 'กำลังโหลด…', loadMore: 'แสดงเพิ่มเติม', pageStatus: (page, total) => `หน้า ${page} จาก ${total}`,
     viewHistory: 'ประวัติการรับชม', recentlyViewed: 'เปิดดูล่าสุด',
     credits: 'แหล่งข้อมูลและการให้เครดิต', aboutCredits: 'เกี่ยวกับ / เครดิต',
@@ -340,7 +343,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
   fr: {
     cinema: 'Cinéma', favorites: 'Favoris', searchPlaceholder: 'Titre, genre ou année',
     searchCatalog: 'Rechercher dans le catalogue', clearSearch: 'Effacer la recherche', all: 'Tout',
-    viewingRegion: 'Région de visionnage', countryWatchOptions: 'Pays pour les options de visionnage',
+    viewingRegion: 'Région de visionnage', regionPrivacy: "La détection automatique est approximative et utilise uniquement l’IP de connexion. Le GPS et la localisation précise ne sont pas demandés.", countryWatchOptions: 'Pays pour les options de visionnage',
     automatic: 'Automatique', loadingCatalog: 'Chargement du catalogue…', retry: 'Réessayer',
     manualRegion: 'Région choisie manuellement', automaticRegion: 'Région détectée automatiquement',
     fallbackRegion: 'Région de secours du catalogue utilisée', continueWatching: 'Reprendre le visionnage',
@@ -349,7 +352,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
     changeSearch: 'Essayez une autre recherche ou choisissez un autre genre.',
     editorsPick: 'Choix de la rédaction', details: 'Détails', addFavorite: 'Ajouter aux favoris',
     sendToChat: 'Envoyer au chat', catalogHeading: 'Catalogue de films', myList: 'Ma liste',
-    nowShowing: 'À la une', filmCount: (count) => `${count} films`,
+    nowShowing: 'À la une', filmCount: (count) => `${count} films`, hourShort: "h", minuteShort: "min",
     loadingMore: 'Chargement…', loadMore: 'Afficher plus', pageStatus: (page, total) => `Page ${page} sur ${total}`,
     viewHistory: 'Historique', recentlyViewed: 'Récemment consultés',
     credits: 'Sources des données et attribution', aboutCredits: 'À propos / Crédits',
@@ -368,7 +371,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
   pt: {
     cinema: 'Cinema', favorites: 'Favoritos', searchPlaceholder: 'Título, gênero ou ano',
     searchCatalog: 'Buscar no catálogo', clearSearch: 'Limpar busca', all: 'Todos',
-    viewingRegion: 'Região de exibição', countryWatchOptions: 'País para opções de exibição',
+    viewingRegion: 'Região de exibição', regionPrivacy: "A detecção automática é aproximada e usa apenas o IP da conexão. GPS e localização precisa não são solicitados.", countryWatchOptions: 'País para opções de exibição',
     automatic: 'Automático', loadingCatalog: 'Carregando catálogo atualizado…', retry: 'Tentar novamente',
     manualRegion: 'Região selecionada manualmente', automaticRegion: 'Região detectada automaticamente',
     fallbackRegion: 'Usando a região alternativa do catálogo', continueWatching: 'Continuar assistindo',
@@ -377,7 +380,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
     changeSearch: 'Tente outra busca ou escolha outro gênero.',
     editorsPick: 'Escolha da edição', details: 'Detalhes', addFavorite: 'Adicionar aos favoritos',
     sendToChat: 'Enviar para o chat', catalogHeading: 'Catálogo de filmes', myList: 'Minha lista',
-    nowShowing: 'Em destaque', filmCount: (count) => `${count} filmes`,
+    nowShowing: 'Em destaque', filmCount: (count) => `${count} filmes`, hourShort: "h", minuteShort: "min",
     loadingMore: 'Carregando…', loadMore: 'Carregar mais', pageStatus: (page, total) => `Página ${page} de ${total}`,
     viewHistory: 'Histórico', recentlyViewed: 'Vistos recentemente',
     credits: 'Fontes de dados e atribuição', aboutCredits: 'Sobre / Créditos',
@@ -396,7 +399,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
   it: {
     cinema: 'Cinema', favorites: 'Preferiti', searchPlaceholder: 'Titolo, genere o anno',
     searchCatalog: 'Cerca nel catalogo', clearSearch: 'Cancella ricerca', all: 'Tutti',
-    viewingRegion: 'Area di visione', countryWatchOptions: 'Paese per le opzioni di visione',
+    viewingRegion: 'Area di visione', regionPrivacy: "Il rilevamento automatico è approssimativo e usa solo l’IP della connessione. Non vengono richiesti GPS o posizione precisa.", countryWatchOptions: 'Paese per le opzioni di visione',
     automatic: 'Automatico', loadingCatalog: 'Caricamento del catalogo aggiornato…', retry: 'Riprova',
     manualRegion: 'Area selezionata manualmente', automaticRegion: 'Area rilevata automaticamente',
     fallbackRegion: 'Uso dell’area predefinita del catalogo', continueWatching: 'Continua a guardare',
@@ -405,7 +408,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
     changeSearch: 'Prova un’altra ricerca o seleziona un altro genere.',
     editorsPick: 'Scelto dalla redazione', details: 'Dettagli', addFavorite: 'Aggiungi ai preferiti',
     sendToChat: 'Invia alla chat', catalogHeading: 'Catalogo film', myList: 'La mia lista',
-    nowShowing: 'In evidenza', filmCount: (count) => `${count} film`,
+    nowShowing: 'In evidenza', filmCount: (count) => `${count} film`, hourShort: "h", minuteShort: "min",
     loadingMore: 'Caricamento…', loadMore: 'Mostra altro', pageStatus: (page, total) => `Pagina ${page} di ${total}`,
     viewHistory: 'Cronologia', recentlyViewed: 'Aperti di recente',
     credits: 'Fonti dei dati e attribuzioni', aboutCredits: 'Info / Crediti',
@@ -424,7 +427,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
   pl: {
     cinema: 'Kino', favorites: 'Ulubione', searchPlaceholder: 'Tytuł, gatunek lub rok',
     searchCatalog: 'Szukaj w katalogu', clearSearch: 'Wyczyść wyszukiwanie', all: 'Wszystkie',
-    viewingRegion: 'Region oglądania', countryWatchOptions: 'Kraj dla opcji oglądania',
+    viewingRegion: 'Region oglądania', regionPrivacy: "Automatyczne wykrywanie jest przybliżone i używa tylko adresu IP połączenia. GPS ani dokładna lokalizacja nie są wymagane.", countryWatchOptions: 'Kraj dla opcji oglądania',
     automatic: 'Automatycznie', loadingCatalog: 'Ładowanie aktualnego katalogu…', retry: 'Spróbuj ponownie',
     manualRegion: 'Region wybrany ręcznie', automaticRegion: 'Region wykryty automatycznie',
     fallbackRegion: 'Używany jest zapasowy region katalogu', continueWatching: 'Kontynuuj oglądanie',
@@ -433,7 +436,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
     changeSearch: 'Spróbuj innego zapytania lub wybierz inny gatunek.',
     editorsPick: 'Wybór redakcji', details: 'Szczegóły', addFavorite: 'Dodaj do ulubionych',
     sendToChat: 'Wyślij na czat', catalogHeading: 'Katalog filmów', myList: 'Moja lista',
-    nowShowing: 'Popularne teraz', filmCount: (count) => `${count} filmów`,
+    nowShowing: 'Popularne teraz', filmCount: (count) => `${count} filmów`, hourShort: "godz.", minuteShort: "min",
     loadingMore: 'Ładowanie…', loadMore: 'Pokaż więcej', pageStatus: (page, total) => `Strona ${page} z ${total}`,
     viewHistory: 'Historia oglądania', recentlyViewed: 'Ostatnio otwierane',
     credits: 'Źródła danych i atrybucja', aboutCredits: 'O aplikacji / Źródła',
@@ -452,7 +455,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
   nl: {
     cinema: 'Cinema', favorites: 'Favorieten', searchPlaceholder: 'Titel, genre of jaar',
     searchCatalog: 'Catalogus doorzoeken', clearSearch: 'Zoekopdracht wissen', all: 'Alles',
-    viewingRegion: 'Kijkregio', countryWatchOptions: 'Land voor kijkopties',
+    viewingRegion: 'Kijkregio', regionPrivacy: "Automatische detectie is een schatting en gebruikt alleen het verbindings-IP-adres. GPS en exacte locatie worden niet opgevraagd.", countryWatchOptions: 'Land voor kijkopties',
     automatic: 'Automatisch', loadingCatalog: 'Actuele catalogus laden…', retry: 'Opnieuw proberen',
     manualRegion: 'Regio handmatig gekozen', automaticRegion: 'Regio automatisch vastgesteld',
     fallbackRegion: 'Terugvalregio van de catalogus wordt gebruikt', continueWatching: 'Verder kijken',
@@ -461,7 +464,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
     changeSearch: 'Probeer een andere zoekopdracht of kies een ander genre.',
     editorsPick: 'Keuze van de redactie', details: 'Details', addFavorite: 'Toevoegen aan favorieten',
     sendToChat: 'Naar chat sturen', catalogHeading: 'Filmcatalogus', myList: 'Mijn lijst',
-    nowShowing: 'Nu populair', filmCount: (count) => `${count} films`,
+    nowShowing: 'Nu populair', filmCount: (count) => `${count} films`, hourShort: "uur", minuteShort: "min",
     loadingMore: 'Laden…', loadMore: 'Meer laden', pageStatus: (page, total) => `Pagina ${page} van ${total}`,
     viewHistory: 'Kijkgeschiedenis', recentlyViewed: 'Onlangs geopend',
     credits: 'Databronnen en naamsvermelding', aboutCredits: 'Over / Credits',
@@ -480,7 +483,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
   sv: {
     cinema: 'Film', favorites: 'Favoriter', searchPlaceholder: 'Titel, genre eller år',
     searchCatalog: 'Sök i katalogen', clearSearch: 'Rensa sökning', all: 'Alla',
-    viewingRegion: 'Visningsregion', countryWatchOptions: 'Land för visningsalternativ',
+    viewingRegion: 'Visningsregion', regionPrivacy: "Automatisk identifiering är ungefärlig och använder endast anslutningens IP-adress. GPS och exakt plats begärs inte.", countryWatchOptions: 'Land för visningsalternativ',
     automatic: 'Automatisk', loadingCatalog: 'Laddar den aktuella katalogen…', retry: 'Försök igen',
     manualRegion: 'Region vald manuellt', automaticRegion: 'Region identifierad automatiskt',
     fallbackRegion: 'Katalogens reservregion används', continueWatching: 'Fortsätt titta',
@@ -489,7 +492,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
     changeSearch: 'Prova en annan sökning eller välj en annan genre.',
     editorsPick: 'Redaktionens val', details: 'Detaljer', addFavorite: 'Lägg till i favoriter',
     sendToChat: 'Skicka till chatten', catalogHeading: 'Filmkatalog', myList: 'Min lista',
-    nowShowing: 'Populärt nu', filmCount: (count) => `${count} filmer`,
+    nowShowing: 'Populärt nu', filmCount: (count) => `${count} filmer`, hourShort: "tim", minuteShort: "min",
     loadingMore: 'Laddar…', loadMore: 'Visa fler', pageStatus: (page, total) => `Sida ${page} av ${total}`,
     viewHistory: 'Visningshistorik', recentlyViewed: 'Nyligen öppnade',
     credits: 'Datakällor och erkännanden', aboutCredits: 'Om / Källor',
@@ -508,7 +511,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
   zh: {
     cinema: '电影', favorites: '收藏', searchPlaceholder: '片名、类型或年份',
     searchCatalog: '搜索目录', clearSearch: '清除搜索', all: '全部',
-    viewingRegion: '观看地区', countryWatchOptions: '观看选项所在国家',
+    viewingRegion: '观看地区', regionPrivacy: "自动识别仅为估算，且只使用连接 IP 地址。不请求 GPS 或精确位置。", countryWatchOptions: '观看选项所在国家',
     automatic: '自动识别', loadingCatalog: '正在加载最新目录…', retry: '重试',
     manualRegion: '手动选择地区', automaticRegion: '已自动识别地区',
     fallbackRegion: '正在使用目录备用地区', continueWatching: '继续观看',
@@ -517,7 +520,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
     changeSearch: '请尝试其他关键词或选择其他类型。',
     editorsPick: '编辑推荐', details: '详情', addFavorite: '添加到收藏',
     sendToChat: '发送到聊天', catalogHeading: '电影目录', myList: '我的片单',
-    nowShowing: '正在热映', filmCount: (count) => `${count} 部影片`,
+    nowShowing: '正在热映', filmCount: (count) => `${count} 部影片`, hourShort: "小时", minuteShort: "分",
     loadingMore: '正在加载…', loadMore: '加载更多', pageStatus: (page, total) => `第 ${page} 页，共 ${total} 页`,
     viewHistory: '观看历史', recentlyViewed: '最近打开',
     credits: '数据来源与署名', aboutCredits: '关于 / 署名',
@@ -536,7 +539,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
   ja: {
     cinema: 'シネマ', favorites: 'お気に入り', searchPlaceholder: 'タイトル、ジャンル、公開年',
     searchCatalog: 'カタログを検索', clearSearch: '検索をクリア', all: 'すべて',
-    viewingRegion: '視聴地域', countryWatchOptions: '視聴オプションの国',
+    viewingRegion: '視聴地域', regionPrivacy: "自動判定は概算で、接続元 IP のみを使用します。GPS や正確な位置情報は要求しません。", countryWatchOptions: '視聴オプションの国',
     automatic: '自動判定', loadingCatalog: '最新カタログを読み込み中…', retry: '再試行',
     manualRegion: '地域を手動で選択', automaticRegion: '地域を自動判定しました',
     fallbackRegion: 'カタログの既定地域を使用中', continueWatching: '視聴を続ける',
@@ -545,7 +548,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
     changeSearch: '別のキーワードを試すか、別のジャンルを選択してください。',
     editorsPick: '編集部のおすすめ', details: '詳細', addFavorite: 'お気に入りに追加',
     sendToChat: 'チャットに送信', catalogHeading: '映画カタログ', myList: 'マイリスト',
-    nowShowing: '今人気の作品', filmCount: (count) => `${count} 作品`,
+    nowShowing: '今人気の作品', filmCount: (count) => `${count} 作品`, hourShort: "時間", minuteShort: "分",
     loadingMore: '読み込み中…', loadMore: 'もっと見る', pageStatus: (page, total) => `${total} ページ中 ${page} ページ`,
     viewHistory: '視聴履歴', recentlyViewed: '最近開いた作品',
     credits: 'データ提供元とクレジット', aboutCredits: '情報 / クレジット',
@@ -564,7 +567,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
   ko: {
     cinema: '영화', favorites: '즐겨찾기', searchPlaceholder: '제목, 장르 또는 연도',
     searchCatalog: '카탈로그 검색', clearSearch: '검색 지우기', all: '전체',
-    viewingRegion: '시청 지역', countryWatchOptions: '시청 옵션 국가',
+    viewingRegion: '시청 지역', regionPrivacy: "자동 감지는 대략적인 정보이며 연결 IP만 사용합니다. GPS나 정확한 위치 정보는 요청하지 않습니다.", countryWatchOptions: '시청 옵션 국가',
     automatic: '자동 감지', loadingCatalog: '최신 카탈로그를 불러오는 중…', retry: '다시 시도',
     manualRegion: '지역을 직접 선택함', automaticRegion: '지역을 자동으로 감지함',
     fallbackRegion: '카탈로그 기본 지역 사용 중', continueWatching: '이어서 보기',
@@ -573,7 +576,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
     changeSearch: '다른 검색어를 입력하거나 다른 장르를 선택하세요.',
     editorsPick: '에디터 추천', details: '상세 정보', addFavorite: '즐겨찾기에 추가',
     sendToChat: '채팅으로 보내기', catalogHeading: '영화 카탈로그', myList: '내 목록',
-    nowShowing: '현재 인기 작품', filmCount: (count) => `${count}편`,
+    nowShowing: '현재 인기 작품', filmCount: (count) => `${count}편`, hourShort: "시간", minuteShort: "분",
     loadingMore: '불러오는 중…', loadMore: '더 보기', pageStatus: (page, total) => `${total}페이지 중 ${page}페이지`,
     viewHistory: '시청 기록', recentlyViewed: '최근 본 작품',
     credits: '데이터 출처 및 저작자 표시', aboutCredits: '정보 / 크레딧',
@@ -592,7 +595,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
   hi: {
     cinema: 'सिनेमा', favorites: 'पसंदीदा', searchPlaceholder: 'शीर्षक, शैली या वर्ष',
     searchCatalog: 'कैटलॉग में खोजें', clearSearch: 'खोज साफ़ करें', all: 'सभी',
-    viewingRegion: 'देखने का क्षेत्र', countryWatchOptions: 'देखने के विकल्पों का देश',
+    viewingRegion: 'देखने का क्षेत्र', regionPrivacy: "स्वचालित पहचान अनुमानित है और केवल कनेक्शन IP का उपयोग करती है। GPS या सटीक स्थान नहीं माँगा जाता।", countryWatchOptions: 'देखने के विकल्पों का देश',
     automatic: 'स्वचालित', loadingCatalog: 'नया कैटलॉग लोड हो रहा है…', retry: 'फिर कोशिश करें',
     manualRegion: 'क्षेत्र मैन्युअल रूप से चुना गया', automaticRegion: 'क्षेत्र अपने-आप पहचाना गया',
     fallbackRegion: 'कैटलॉग का वैकल्पिक क्षेत्र उपयोग हो रहा है', continueWatching: 'देखना जारी रखें',
@@ -601,7 +604,7 @@ const MOVIE_CATALOG_COPY: Record<string, MovieCatalogCopy> = {
     changeSearch: 'दूसरी खोज आज़माएँ या कोई दूसरी शैली चुनें।',
     editorsPick: 'संपादक की पसंद', details: 'विवरण', addFavorite: 'पसंदीदा में जोड़ें',
     sendToChat: 'चैट में भेजें', catalogHeading: 'फ़िल्म कैटलॉग', myList: 'मेरी सूची',
-    nowShowing: 'अभी लोकप्रिय', filmCount: (count) => `${count} फ़िल्में`,
+    nowShowing: 'अभी लोकप्रिय', filmCount: (count) => `${count} फ़िल्में`, hourShort: "घं.", minuteShort: "मि.",
     loadingMore: 'लोड हो रहा है…', loadMore: 'और दिखाएँ', pageStatus: (page, total) => `पृष्ठ ${page}, कुल ${total}`,
     viewHistory: 'देखने का इतिहास', recentlyViewed: 'हाल ही में खोली गई',
     credits: 'डेटा स्रोत और श्रेय', aboutCredits: 'जानकारी / श्रेय',
