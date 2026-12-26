@@ -992,7 +992,12 @@ describe('MoviesScreen', () => {
         credits: { cast: [], crew: [] },
         videos: { results: [] },
       })),
-      providers: vi.fn(async () => { throw new Error('TMDB unavailable'); }),
+      providers: vi.fn()
+        .mockRejectedValueOnce(new Error('TMDB unavailable'))
+        .mockResolvedValue({
+          link: 'https://www.themoviedb.org/movie/603/watch',
+          flatrate: [{ provider_id: 8, provider_name: 'Netflix', logo_path: '/netflix.png' }],
+        }),
       status: vi.fn(async () => ({ ok: true, provider: 'tmdb' as const, configured: true, reachable: true })),
     };
 
@@ -1006,6 +1011,10 @@ describe('MoviesScreen', () => {
     expect(screen.getByTestId('movie-watch-providers')).not.toHaveTextContent(
       'В TMDB нет списка провайдеров для этой страны.',
     );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Повторить' }));
+    expect(await screen.findByTestId('movie-provider-flatrate')).toHaveTextContent('Netflix');
+    expect(api.providers).toHaveBeenCalledTimes(2);
   });
 
   it('loads the next catalogue page and removes duplicate movies', async () => {
