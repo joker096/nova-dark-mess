@@ -1,5 +1,7 @@
+import React from 'react';
+import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { findEndIndexAtOffset, findFirstItemAtOffset } from './VirtualizedList';
+import { findEndIndexAtOffset, findFirstItemAtOffset, VirtualizedList } from './VirtualizedList';
 
 describe('VirtualizedList offset lookup', () => {
   const offsets = [0, 40, 100, 145, 220, 300];
@@ -19,5 +21,38 @@ describe('VirtualizedList offset lookup', () => {
     expect(findEndIndexAtOffset(offsets, 100, 1)).toBe(2);
     expect(findEndIndexAtOffset(offsets, 180, 2)).toBe(4);
     expect(findEndIndexAtOffset(offsets, 500, 2)).toBe(5);
+  });
+
+  it('removes follow-bottom padding only from the actual final item', () => {
+    const items = Array.from({ length: 30 }, (_, index) => ({
+      id: `message-${index + 1}`,
+      text: `Message ${index + 1}`,
+    }));
+    const renderList = (listItems: typeof items) => render(
+      React.createElement(VirtualizedList, {
+        items: listItems,
+        itemHeight: 40,
+        height: 120,
+        ariaLabel: 'Follow-bottom message list',
+        getItemKey: (item) => item.id,
+        followBottom: true,
+        renderItem: (item) => React.createElement('p', null, item.text),
+      }),
+    );
+
+    const virtualized = renderList(items);
+    const partialRows = within(screen.getByRole('list', { name: 'Follow-bottom message list' }))
+      .getAllByRole('listitem');
+    expect(partialRows.length).toBeLessThan(items.length);
+    // The final DOM row is an overscan row, not the final item in the data.
+    expect(partialRows[partialRows.length - 1]).toHaveClass('pb-3');
+    virtualized.unmount();
+
+    renderList(items.slice(0, 3));
+    const completeRows = within(screen.getByRole('list', { name: 'Follow-bottom message list' }))
+      .getAllByRole('listitem');
+    expect(completeRows[0]).toHaveClass('pb-3');
+    expect(completeRows[1]).toHaveClass('pb-3');
+    expect(completeRows[2]).toHaveClass('pb-0');
   });
 });
