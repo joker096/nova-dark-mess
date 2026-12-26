@@ -168,6 +168,9 @@ describe('ChatScreen - message rendering', () => {
   });
 
   it('sends /start from the bot header and hides unsupported call actions', async () => {
+    const chatId = 'movie-catalog-header-test';
+    const unsentDraft = 'Keep this message draft';
+    setDraft(chatId, unsentDraft);
     const deliverMessage = vi.fn(async () => undefined);
     const session = {
       listBots: () => [{
@@ -185,7 +188,7 @@ describe('ChatScreen - message rendering', () => {
 
     renderChat({
       ...baseProps,
-      chatId: 'movie-catalog-header-test',
+      chatId,
       botId: 'movie_catalog',
       getBotSession: () => session,
     });
@@ -209,6 +212,10 @@ describe('ChatScreen - message rendering', () => {
         }),
       );
     });
+
+    expect(screen.getByTestId('chat-message-input')).toHaveValue(unsentDraft);
+    expect(getDraft(chatId)).toBe(unsentDraft);
+    clearDraft(chatId);
   });
 
   it('does not show an online avatar badge when the contact is offline', async () => {
