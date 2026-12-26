@@ -47,6 +47,7 @@ describe('MessageReactionActions', () => {
     expect(screen.getByRole('button', { name: 'React with: ❤️' })).toHaveClass('scale-105');
     expect(screen.getByRole('button', { name: 'React with: 😂' })).toBeInTheDocument();
     expect(screen.getByTestId('message-reaction-actions')).toHaveStyle({ left: '12px', top: '24px' });
+    expect(screen.getByTestId('message-reaction-actions').parentElement).toBe(document.body);
   });
 
   it('disables decorative motion for reaction and message action controls', () => {
