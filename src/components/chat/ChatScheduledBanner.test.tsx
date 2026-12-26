@@ -30,7 +30,7 @@ describe('ChatScheduledBanner', () => {
     const banner = screen.getByTestId('scheduled-queue-banner');
     expect(['spring', 'reduced']).toContain(banner.getAttribute('data-motion'));
     expect(screen.getByTestId('scheduled-queue-count').textContent).toBe('chat.manyMessagesScheduled');
-    expect(screen.getByText('10:15')).toBeTruthy();
+    expect(banner.textContent).toContain('10:15');
     expect(screen.getByTestId('scheduled-queue-count')).toHaveAttribute('aria-live', 'polite');
     expect(screen.getByTestId('scheduled-queue-count')).toHaveAttribute('aria-atomic', 'true');
   });
