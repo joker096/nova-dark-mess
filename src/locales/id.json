@@ -1129,7 +1129,8 @@
     "botReportReasonAbuse": "Penyalahgunaan",
     "botReportReasonMalware": "Malware",
     "botReportReasonCopyright": "Hak cipta",
-    "botReportReasonOther": "Lainnya"
+    "botReportReasonOther": "Lainnya",
+    "reportSaveFailed": "Laporan tidak dapat disimpan di perangkat ini. Tidak ada yang dikirim."
   },
   "analytics": {
     "title": "Dasbor Analitik",
