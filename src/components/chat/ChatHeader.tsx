@@ -683,9 +683,10 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               )}
 
               {/* More menu with pending join requests badge */}
-              {(isGroupChat || pendingJoinRequests.length > 0) && (
+              {(isGroupChat || Boolean(botId) || pendingJoinRequests.length > 0) && (
                 <div className="relative">
                   <button
+                    data-testid="chat-header-more-menu"
                     ref={moreMenuAnchorRef}
                     onClick={() => {
                       setIsMoreMenuOpen?.((prev) => !prev);
