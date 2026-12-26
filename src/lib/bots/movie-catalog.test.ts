@@ -148,7 +148,7 @@ describe('Movie Catalog bot', () => {
     await vi.waitFor(() => {
       expect(sink.edited.length).toBeGreaterThan(0);
     });
-    expect(sink.edited[0]).toContain('Question 1/');
+    expect(sink.edited[0]).toContain('Вопрос 1/');
   });
   it('localizes command prompts, search interpolation, and pagination controls', async () => {
     const cases = [
