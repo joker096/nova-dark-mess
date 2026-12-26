@@ -1049,7 +1049,8 @@
     "botReportReasonAbuse": "不正行為",
     "botReportReasonMalware": "マルウェア",
     "botReportReasonCopyright": "著作権",
-    "botReportReasonOther": "その他"
+    "botReportReasonOther": "その他",
+    "reportSaveFailed": "この端末に報告を保存できませんでした。何も送信されていません。"
   },
   "analytics": {
     "title": "分析ダッシュボード",
