@@ -597,9 +597,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
         setIsLiveCatalog(true);
       } catch {
         if (!cancelled) {
-          setCatalogError(ru
-            ? 'Не удалось загрузить каталог TMDB. Проверьте подключение и повторите запрос.'
-            : 'The TMDB catalogue could not be loaded. Check your connection and retry.');
+          setCatalogError(copy.catalogLoadError);
           setCatalogTotalPages(1);
           setCatalogMovies((current) => isLiveCatalog ? current : []);
         }
@@ -743,9 +741,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
       setCatalogTotalPages(Math.max(nextPage, Math.min(500, Number(page.total_pages) || nextPage)));
     } catch {
       if (requestKey === catalogRequestKeyRef.current) {
-        setLoadMoreError(ru
-          ? 'Не удалось загрузить следующую страницу. Повторите попытку.'
-          : 'Could not load the next page. Please retry.');
+        setLoadMoreError(copy.loadMoreError);
       }
     } finally {
       if (requestKey === catalogRequestKeyRef.current) {
