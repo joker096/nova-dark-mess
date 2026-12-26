@@ -1511,10 +1511,27 @@ async function sendMovieAsPhoto(ctx: BotContext, chatId: string, movie: Movie, l
   });
 }
 
-function t(key: string, lang: string): string {
-  const translation = TRANSLATIONS[key];
+function t(
+  key: string,
+  lang: string,
+  values: Record<string, string | number> = {},
+): string {
+  const translation = TRANSLATIONS[key] ?? COMMAND_TRANSLATIONS[key];
   if (!translation) return key;
-  return translation[lang as SupportedLang] || translation.en || key;
+  const raw = translation[lang as SupportedLang] || translation.en || key;
+  return raw.replace(/\\{\\{([a-zA-Z0-9_]+)\\}\\}/g, (_match, name: string) =>
+    Object.prototype.hasOwnProperty.call(values, name) ? String(values[name]) : `{{${name}}}`,
+  );
+}
+
+function escapeBotText(value: string): string {
+  return value.replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  })[character] ?? character);
 }
 
 function getFAQCategoryLabel(categoryId: string, lang: string): string {
