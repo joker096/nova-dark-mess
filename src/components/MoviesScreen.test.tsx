@@ -929,6 +929,10 @@ describe('MoviesScreen', () => {
           provider_name: requestedRegion === 'US' ? 'Hulu' : 'Netflix',
           logo_path: '/provider.png',
         }],
+        free: [{ provider_id: 99, provider_name: 'YouTube', logo_path: '/youtube.png' }],
+        ads: [{ provider_id: 283, provider_name: 'Pluto TV', logo_path: '/pluto.png' }],
+        rent: [{ provider_id: 10, provider_name: 'Amazon Video', logo_path: '/amazon.png' }],
+        buy: [{ provider_id: 2, provider_name: 'Apple TV', logo_path: '/apple.png' }],
       })),
       status: vi.fn(async () => ({ ok: true, provider: 'tmdb' as const, configured: true, reachable: true })),
     };
@@ -950,6 +954,16 @@ describe('MoviesScreen', () => {
     expect(api.details).toHaveBeenCalledWith(603, 'ru-RU');
     expect(api.providers).toHaveBeenCalledWith(603, 'GE');
     expect(screen.getByTestId('movie-watch-providers').textContent).toContain('Netflix');
+    expect(screen.getByTestId('movie-provider-flatrate')).toHaveTextContent('По подписке');
+    expect(screen.getByTestId('movie-provider-flatrate')).toHaveTextContent('Netflix');
+    expect(screen.getByTestId('movie-provider-free')).toHaveTextContent('Бесплатно');
+    expect(screen.getByTestId('movie-provider-free')).toHaveTextContent('YouTube');
+    expect(screen.getByTestId('movie-provider-ads')).toHaveTextContent('С рекламой');
+    expect(screen.getByTestId('movie-provider-ads')).toHaveTextContent('Pluto TV');
+    expect(screen.getByTestId('movie-provider-rent')).toHaveTextContent('Аренда');
+    expect(screen.getByTestId('movie-provider-rent')).toHaveTextContent('Amazon Video');
+    expect(screen.getByTestId('movie-provider-buy')).toHaveTextContent('Покупка');
+    expect(screen.getByTestId('movie-provider-buy')).toHaveTextContent('Apple TV');
 
     fireEvent.change(screen.getByTestId('movies-region-select'), { target: { value: 'US' } });
     await waitFor(() => expect(api.providers).toHaveBeenCalledWith(603, 'US'));
