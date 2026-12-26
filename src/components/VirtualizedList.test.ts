@@ -277,7 +277,7 @@ describe('VirtualizedList offset lookup', () => {
 
       act(() => {
         rowObserver?.callback(
-          [{ target: newRow } as ResizeObserverEntry],
+          [{ target: newRow } as unknown as ResizeObserverEntry],
           rowObserver as unknown as ResizeObserver,
         );
         flushFrames();
