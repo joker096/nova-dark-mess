@@ -81,6 +81,15 @@ describe('MoviesScreen', () => {
     expect(screen.getByTestId('movies-region-select').getAttribute('aria-label')).toBe('Land für Wiedergabeoptionen');
   });
 
+  it('keeps the viewing region selector as one compact themed control', () => {
+    render(<MoviesScreen api={null} />);
+    const regionSelect = screen.getByTestId('movies-region-select');
+
+    expect(regionSelect).toHaveValue('AUTO');
+    expect(regionSelect).toHaveClass('appearance-none', 'border-0', 'p-0', 'shadow-none');
+    expect(screen.getByTestId('movies-region-chevron')).toHaveAttribute('aria-hidden', 'true');
+  });
+
   it('shows the compact Continue watching shelf when progress exists', () => {
     localStorage.setItem('nova.movies.progress.v1:movie-test-user', JSON.stringify({ aurora: 18 }));
     render(<MoviesScreen api={null} />);
