@@ -1543,18 +1543,31 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                     {`${copy.whereToWatch} · ${region}`}
                   </h3>
                   {(() => {
-                    const providerGroups = [
-                      ...(selectedMovie.watchProviders?.flatrate || []),
-                      ...(selectedMovie.watchProviders?.free || []),
-                      ...(selectedMovie.watchProviders?.ads || []),
-                      ...(selectedMovie.watchProviders?.rent || []),
-                      ...(selectedMovie.watchProviders?.buy || []),
-                    ];
-                    const uniqueProviders = Array.from(new Map(providerGroups.map((provider) => [provider.provider_id, provider])).values());
+                    const providerSections = [
+                      { key: 'flatrate', label: copy.subscriptionProviders, providers: selectedMovie.watchProviders?.flatrate },
+                      { key: 'free', label: copy.freeProviders, providers: selectedMovie.watchProviders?.free },
+                      { key: 'ads', label: copy.adSupportedProviders, providers: selectedMovie.watchProviders?.ads },
+                      { key: 'rent', label: copy.rentProviders, providers: selectedMovie.watchProviders?.rent },
+                      { key: 'buy', label: copy.buyProviders, providers: selectedMovie.watchProviders?.buy },
+                    ].flatMap((section) => {
+                      const unique = Array.from(new Map((section.providers ?? []).map((provider) => [provider.provider_id, provider])).values());
+                      return unique.length > 0 ? [{ ...section, providers: unique }] : [];
+                    });
                     return watchProvidersLoading
                       ? <p role="status" className="text-[10px] text-[var(--nova-text-muted)]">{copy.loadingProviders}</p>
-                      : uniqueProviders.length > 0
-                        ? <p className="text-[11px] leading-relaxed text-[var(--nova-text-secondary)]">{uniqueProviders.map((provider) => provider.provider_name).join(' · ')}</p>
+                      : providerSections.length > 0
+                        ? (
+                          <div className="space-y-2" data-testid="movie-provider-groups">
+                            {providerSections.map((section) => (
+                              <div key={section.key} data-testid={`movie-provider-${section.key}`}>
+                                <h4 className="mb-0.5 text-[9px] font-bold uppercase tracking-[0.12em] text-[var(--nova-text-muted)]">{section.label}</h4>
+                                <p className="text-[11px] leading-relaxed text-[var(--nova-text-secondary)]">
+                                  {section.providers.map((provider) => provider.provider_name).join(' · ')}
+                                </p>
+                              </div>
+                            ))}
+                          </div>
+                        )
                         : <p className="text-[10px] text-[var(--nova-text-muted)]">{copy.noProviders}</p>;
                   })()}
                   {(selectedMovie.watchProvidersUrl || selectedMovie.tmdbUrl) && (

@@ -52,6 +52,20 @@ describe('movie catalog copy', () => {
     }
   });
 
+  it('provides localized labels for every watch-provider access category', () => {
+    for (const language of supportedLanguages) {
+      const copy = movieCatalogCopyFor(language);
+      expect(copy.subscriptionProviders).toBeTruthy();
+      expect(copy.freeProviders).toBeTruthy();
+      expect(copy.adSupportedProviders).toBeTruthy();
+      expect(copy.rentProviders).toBeTruthy();
+      expect(copy.buyProviders).toBeTruthy();
+    }
+    expect(movieCatalogCopyFor('ru').subscriptionProviders).toBe('По подписке');
+    expect(movieCatalogCopyFor('ru').rentProviders).toBe('Аренда');
+    expect(movieCatalogCopyFor('en').adSupportedProviders).toBe('With ads');
+  });
+
   it('formats localized item counts and page progress', () => {
     expect(movieCatalogCopyFor('ru').filmCount(2)).toBe('2 фильма');
     expect(movieCatalogCopyFor('en').pageStatus(2, 5)).toBe('Page 2 of 5');
