@@ -2602,9 +2602,41 @@ async function main() {
     }
 
     // A brand-new account must be guided to start a conversation, not manage an empty folder.
+    // The CDP touch path can occasionally drop a click immediately after a
+    // focus-trapped dialog closes. Verify the UI transition, then retry once
+    // through Android's native input service instead of failing on a lost tap.
     await clickTestId('chats-empty-new-chat');
+    try {
+      await waitForTestId('new-conversation-dialog', 'accessible New Conversation dialog after empty-state CDP tap', 2500);
+    } catch (cdpClickError) {
+      const retryDiagnostic = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const button = Array.from(document.querySelectorAll('[data-testid="chats-empty-new-chat"]')).find((element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && getComputedStyle(element).visibility !== 'hidden';
+          });
+          const rect = button?.getBoundingClientRect();
+          const hit = rect ? document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2) : null;
+          return {
+            buttonVisible: Boolean(button),
+            buttonText: button?.textContent?.trim() ?? null,
+            buttonDisabled: button instanceof HTMLButtonElement ? button.disabled : null,
+            hitTarget: hit instanceof HTMLElement ? { tag: hit.tagName, testId: hit.dataset.testid ?? null } : null,
+            dialogCount: document.querySelectorAll('[data-testid="new-conversation-dialog"]').length,
+            activeElement: document.activeElement instanceof HTMLElement
+              ? { tag: document.activeElement.tagName, testId: document.activeElement.dataset.testid ?? null }
+              : null,
+            bodyText: document.body.innerText.slice(-500),
+          };
+        })()`,
+      );
+      log(`empty-state New Conversation CDP tap did not open the dialog; retrying via native Android input: ${JSON.stringify({ diagnostic: retryDiagnostic, error: cdpClickError.message })}`);
+      await clickNativeTestId('chats-empty-new-chat');
+      await waitForTestId('new-conversation-dialog', 'accessible New Conversation dialog after native Android retry', 10000);
+    }
     // Exercise the primary New Chat entry point and capture its real Android UI.
-    await waitForTestId('new-conversation-dialog', 'accessible New Conversation dialog');
     const dialogLayout = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
