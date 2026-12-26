@@ -842,7 +842,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
           data-testid="voice-memo-record"
           onPointerDown={beginPointerGesture}
           disabled={disabled || isStarting}
-          className="w-11 h-11 rounded-full bg-[var(--nova-surface-raised)]/95 hover:bg-[var(--nova-accent-color)] hover:text-[var(--fixed-white-100)] hover:shadow-lg hover:shadow-[var(--nova-accent-color)]/30 border border-[var(--fixed-white-10)] text-[var(--fixed-white-80)] flex items-center justify-center active:scale-90 transition cursor-pointer shadow-md group touch-manipulation disabled:opacity-60 disabled:cursor-wait"
+          className="w-11 h-11 rounded-full bg-[var(--nova-surface-raised)]/95 hover:bg-[var(--nova-accent-color)] hover:text-[var(--fixed-white-100)] hover:shadow-lg hover:shadow-[var(--nova-accent-color)]/30 border border-[var(--fixed-white-10)] text-[var(--fixed-white-80)] flex items-center justify-center active:scale-90 transition cursor-pointer shadow-md group touch-none disabled:opacity-60 disabled:cursor-wait"
           title={
             voiceSendMode === 'hold'
               ? t('voiceMemo.holdToRecord', 'Hold to record, release to send')

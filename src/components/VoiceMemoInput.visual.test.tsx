@@ -84,6 +84,7 @@ describe('VoiceMemoInput visual snapshot', () => {
     expect(btn.className).toContain('bg-[var(--nova-surface-raised)]/95');
     expect(btn.className).toContain('border-[var(--fixed-white-10)]');
     expect(btn.className).toContain('hover:bg-[var(--nova-accent-color)]');
+    expect(btn.className).toContain('touch-none');
     const mic = btn.querySelector('svg')!;
     const micClass = mic.getAttribute('class') ?? '';
     expect(micClass).toContain('text-[var(--nova-accent-color)]');
