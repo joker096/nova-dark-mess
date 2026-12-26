@@ -380,7 +380,8 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
     setProgress(loadProgress(progressStorageKey, PROGRESS_KEY));
     setFavoritesOnly(false);
     setSelectedMovie(null);
-  }, [accountId]);
+    setWatchProvidersLoading(false);
+  }, [accountId, favoritesStorageKey, historyStorageKey, progressStorageKey]);
 
   useEffect(() => {
     if (!apiClient) {
