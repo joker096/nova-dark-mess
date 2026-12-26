@@ -125,9 +125,8 @@ describe('VirtualizedList offset lookup', () => {
     try {
       const scroller = screen.getByRole('list', { name: 'Measured follow-bottom list' });
       const content = scroller.firstElementChild;
-      const observedRow = scroller.querySelector('[role="listitem"]');
-      expect(content).not.toBeNull();
-      expect(observedRow).not.toBeNull();
+      const observedRow = scroller.querySelector('[role="listitem"]') as HTMLDivElement | null;
+      if (!content || !observedRow) throw new Error('Expected a rendered row and content spacer');
 
       let scrollHeight = 300;
       let scrollTop = 0;
