@@ -1634,6 +1634,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const protectionDialogRef = useFocusTrap<HTMLDivElement>(isProtectionOpen, () => setIsProtectionOpen(false));
   const messagesScrollRef = useRef<HTMLDivElement | null>(null);
   const messagesListWrapperRef = useRef<HTMLDivElement | null>(null);
+  const scrollToBottomFrameRef = useRef<number | null>(null);
   const [showScrollToBottom, setShowScrollToBottom] = useState(false);
   const [currentPinIndex, setCurrentPinIndex] = useState(0);
   const [highlightedMsgId, setHighlightedMsgId] = useState<string | null>(null);
@@ -1759,11 +1760,29 @@ const longPressTimerRef = useRef<number | null>(null);
   }, []);
 
   const scrollToBottom = () => {
-    if (!searchQuery.trim()) {
-      const node = messagesScrollRef.current;
-      if (node) node.scrollTo({ top: node.scrollHeight, behavior: 'smooth' });
+    if (searchQuery.trim()) return;
+    if (scrollToBottomFrameRef.current !== null) {
+      window.cancelAnimationFrame(scrollToBottomFrameRef.current);
     }
+
+    // The virtualized list measures variable-height message rows after mount.
+    // Wait two frames so the first scroll uses the measured content height,
+    // not the temporary itemHeight estimate from the initial render.
+    scrollToBottomFrameRef.current = window.requestAnimationFrame(() => {
+      scrollToBottomFrameRef.current = window.requestAnimationFrame(() => {
+        scrollToBottomFrameRef.current = null;
+        const node = messagesScrollRef.current;
+        if (node) node.scrollTo({ top: node.scrollHeight, behavior: 'smooth' });
+      });
+    });
   };
+
+  useEffect(() => () => {
+    if (scrollToBottomFrameRef.current !== null) {
+      window.cancelAnimationFrame(scrollToBottomFrameRef.current);
+      scrollToBottomFrameRef.current = null;
+    }
+  }, []);
 
   // Auto-scroll fires only when the *list shape* changes (a message is added
   // or removed). Reaction/edit/read tweaks mutate messages in place, and they
