@@ -1049,7 +1049,8 @@
     "botReportReasonAbuse": "Abus",
     "botReportReasonMalware": "Logiciel malveillant",
     "botReportReasonCopyright": "Droits d’auteur",
-    "botReportReasonOther": "Autre"
+    "botReportReasonOther": "Autre",
+    "reportSaveFailed": "Impossible d’enregistrer ce signalement sur cet appareil. Rien n’a été envoyé."
   },
   "analytics": {
     "title": "Tableau de bord d'analyse",
