@@ -1505,7 +1505,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                 <div key={folder.id} className="relative group shrink-0">
                   <button
                     onClick={() => setActiveFolderId(folder.id)}
-                    className={`relative isolate min-h-11 overflow-hidden px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer flex items-center gap-1.5 active:scale-95 ${ 
+                    className={`relative isolate min-h-11 overflow-hidden px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer flex items-center gap-1.5 active:scale-95 ${
                       isActive
                         ? 'text-[var(--text-on-accent)]'
                         : 'bg-[var(--bg-surface-2)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] border border-[var(--border-strong)]'
@@ -1535,7 +1535,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                         {badge}
                       </span>
                     )}
-
+                  </button>
 
                   {/* Edit icon for custom folders */}
                   {!folder.isDefault && (
