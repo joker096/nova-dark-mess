@@ -1,6 +1,14 @@
 /** Shared presentation constants and media predicates for the chat feature. */
 export const EMOJI_OPTIONS = ['❤️', '👍', '🔥', '😂', '😱', '👏', '🥰', '🎉'] as const;
 
+/** Full reaction library; the first five entries remain the compact quick row. */
+export const REACTION_EMOJI_OPTIONS = [
+  ...EMOJI_OPTIONS.slice(0, 5),
+  '😍', '😎', '🤔', '😢', '😭', '🤯', '🥳', '🙏', '🙌',
+  '✨', '💯', '👀', '🤝', '👌', '💪', '👎', '😴', '🤗',
+  '🤩', '💔', '⚡', '🫶', '🥹', '⭐', '👏', '🥰', '🎉',
+] as const;
+
 export const QUICK_SEARCH_CHIPS = [
   "Harry's",
   'Sunday',

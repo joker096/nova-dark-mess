@@ -1411,52 +1411,65 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   }, []);
 
   // Position the reaction picker so it never overflows the viewport edges.
-  // Uses the long press position (or double tap position) to show picker near the touch point.
+  // Recalculate on both layout- and visual-viewport changes (notably Android IME
+  // open/close), because the WebView viewport can change after the long press.
   useLayoutEffect(() => {
     if (!activeReactionMsgId) {
       setPickerPosition(null);
       longPressPosRef.current = null;
       return;
     }
-    const viewportWidth = window.innerWidth;
-    const pickerWidth = 260;
-    const viewportHeight = window.innerHeight;
 
-    // Use long press position if available, otherwise fall back to trigger ref
-    let left: number;
-    let top: number | undefined;
-    let bottom: number | undefined;
+    const updatePickerPosition = () => {
+      const viewportWidth = window.innerWidth;
+      const pickerWidth = Math.min(304, viewportWidth - 16);
+      const viewportHeight = window.innerHeight;
+      const pickerHeight = Math.min(370, viewportHeight * 0.7);
 
-    if (longPressPosRef.current) {
-      // Center picker horizontally on the long press position
-      left = longPressPosRef.current.x - pickerWidth / 2;
-      left = Math.min(Math.max(left, 8), viewportWidth - pickerWidth - 8);
+      // Use long press position if available, otherwise fall back to trigger ref.
+      let left: number;
+      let top: number | undefined;
+      let bottom: number | undefined;
 
-      // Determine if picker should open upwards
-      const openUpwards = longPressPosRef.current.y + 10 > viewportHeight - 8;
-      if (openUpwards) {
-        bottom = viewportHeight - longPressPosRef.current.y + 6;
+      if (longPressPosRef.current) {
+        // Center picker horizontally on the long press position.
+        left = longPressPosRef.current.x - pickerWidth / 2;
+        left = Math.min(Math.max(left, 8), viewportWidth - pickerWidth - 8);
+
+        // Keep the expanded reaction grid inside the current viewport.
+        const openUpwards = longPressPosRef.current.y + pickerHeight > viewportHeight - 8;
+        if (openUpwards) {
+          bottom = viewportHeight - longPressPosRef.current.y + 6;
+        } else {
+          top = longPressPosRef.current.y + 6;
+        }
+      } else if (pickerTriggerRef.current) {
+        const rect = pickerTriggerRef.current.getBoundingClientRect();
+        left = rect.left + rect.width / 2 - pickerWidth / 2;
+        left = Math.min(Math.max(left, 8), viewportWidth - pickerWidth - 8);
+
+        const openUpwards = rect.bottom + pickerHeight > viewportHeight - 8;
+        if (openUpwards) {
+          bottom = viewportHeight - rect.top + 6;
+        } else {
+          top = rect.bottom + 6;
+        }
       } else {
-        top = longPressPosRef.current.y + 6;
+        setPickerPosition(null);
+        return;
       }
-    } else if (pickerTriggerRef.current) {
-      // Fallback to trigger element position
-      const rect = pickerTriggerRef.current.getBoundingClientRect();
-      left = rect.left + rect.width / 2 - pickerWidth / 2;
-      left = Math.min(Math.max(left, 8), viewportWidth - pickerWidth - 8);
 
-      const openUpwards = rect.bottom + 10 > viewportHeight - 8;
-      if (openUpwards) {
-        bottom = viewportHeight - rect.top + 6;
-      } else {
-        top = rect.bottom + 6;
-      }
-    } else {
-      setPickerPosition(null);
-      return;
-    }
+      setPickerPosition({ left, top, bottom });
+    };
 
-    setPickerPosition({ left, top, bottom });
+    updatePickerPosition();
+    window.addEventListener('resize', updatePickerPosition);
+    window.visualViewport?.addEventListener('resize', updatePickerPosition);
+
+    return () => {
+      window.removeEventListener('resize', updatePickerPosition);
+      window.visualViewport?.removeEventListener('resize', updatePickerPosition);
+    };
   }, [activeReactionMsgId]);
 
   // Premium chat theme (persisted). 'default' keeps the existing design exactly as-is.
