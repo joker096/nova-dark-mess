@@ -883,6 +883,40 @@ async function main() {
       log(`dispatched Android WebView touch tap for ${testId} at ${Math.round(target.x)},${Math.round(target.y)}`);
     };
 
+    // Use Android's input service for this post-restart navigation tap. The
+    // restored chats list is rendered correctly, but Chromium CDP touch events
+    // can be dropped after the getUserMedia permission probe on some emulators.
+    const clickNativeTestId = async (testId) => {
+      const target = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const isVisible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const control = Array.from(document.querySelectorAll('[data-testid="${testId}"]')).find(isVisible);
+          if (!control || control.getAttribute('aria-disabled') === 'true' || control.disabled) return null;
+          control.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+          const rect = control.getBoundingClientRect();
+          const x = rect.left + rect.width / 2;
+          const y = rect.top + rect.height / 2;
+          const hit = document.elementFromPoint(x, y);
+          if (!hit || !(hit === control || control.contains(hit))) return null;
+          return { x, y, text: (control.innerText || control.textContent || '').trim().slice(0, 80) };
+        })()`,
+      );
+      if (!target) fail(`could not locate an unobstructed native Android target for ${testId}`);
+      const display = readDisplayConfiguration();
+      const point = androidScreenPointFromCss(target.x, target.y, display.density);
+      adb(['shell', 'input', 'tap', String(point.x), String(point.y)]);
+      log(`dispatched native Android touch tap for ${testId}: ${JSON.stringify({ ...target, ...point, density: display.density })}`);
+    };
+
     const setInputTestId = async (testId, value) => {
       const filled = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
@@ -3831,8 +3865,8 @@ async function main() {
     // Exercise the actual VoiceMemoInput UI after granting microphone access.
     // This verifies a real MediaRecorder capture reaches the staged preview;
     // the test discards the preview instead of sending a P2P message.
-    await clickTestId(persistedDirectChatTestId);
-    await waitForVisibleTestId('chat-screen', 'restored P2P conversation for Voice Memo E2E', 20000);
+    await clickNativeTestId(persistedDirectChatTestId);
+    await waitForVisibleTestId('chat-screen', 'restored P2P conversation for Voice Memo E2E', 10000);
     const idleVoiceSurface = await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
