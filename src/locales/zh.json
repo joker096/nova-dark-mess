@@ -991,7 +991,7 @@
     "blockBotConfirm": "Block this bot? You will no longer receive messages from it.",
     "botBlocked": "Bot blocked",
     "reportBot": "Report bot",
-    "reportBotDesc": "Report this bot for spam, abuse, or violating terms. Your report will be reviewed.",
+    "reportBotDesc": "举报仅保存在此设备上。Nova 不会将其发送给审核团队，也不会有人进行审核。",
     "reportSubmitted": "Report submitted: ",
     "callQuality": "通话质量",
     "callQualityTitle": "实时通话质量指标",
@@ -1043,7 +1043,13 @@
     "typing": "is typing...",
     "you": "You",
     "groupChat": "群聊",
-    "directChat": "私聊"
+    "directChat": "私聊",
+    "reportSavedLocally": "仅保存在此设备上：",
+    "botReportReasonSpam": "垃圾信息",
+    "botReportReasonAbuse": "滥用行为",
+    "botReportReasonMalware": "恶意软件",
+    "botReportReasonCopyright": "版权",
+    "botReportReasonOther": "其他"
   },
   "analytics": {
     "title": "分析仪表板",
