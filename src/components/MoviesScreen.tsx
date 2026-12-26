@@ -511,7 +511,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [apiClient, activeGenre, language, query, region, ru, catalogRetryKey]);
+  }, [apiClient, activeGenre, language, query, region, ru, copy, catalogRetryKey]);
 
   const genres = useMemo(() => {
     if (remoteGenres.length > 0) return remoteGenres.map((genre) => [genre.name, genre.name] as [string, string]);
@@ -1269,7 +1269,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                   <Heart className={`h-4 w-4 ${favorites.has(selectedMovie.id) ? 'fill-current text-[var(--nova-accent-color)]' : ''}`} />
                   {favorites.has(selectedMovie.id)
                     ? (copy.inFavorites)
-                    : (ru ? 'В избранное' : 'My list')}
+                    : copy.addFavorite}
                 </button>
                 <button
                   type="button"
