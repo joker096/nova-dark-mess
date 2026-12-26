@@ -13,7 +13,22 @@ import {
   X,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { useAccount } from '../hooks/useAccount';
 import { triggerHaptic } from '../lib/ui/appearance';
+import {
+  movieCatalogApi,
+  type MovieCatalogApi,
+  type TmdbGenre,
+  type TmdbMovie,
+  type TmdbWatchProviders,
+} from '../lib/bots/movieCatalogApi';
+import { movieCatalogCopyFor, type MovieCatalogCopy } from '../features/movies/movieCatalogCopy';
+import {
+  isMovieRegionCode,
+  MOVIE_REGION_CODES,
+  movieRegionFlag,
+  movieRegionName,
+} from '../features/movies/movieRegions';
 
 export interface Movie {
   id: string;
@@ -28,6 +43,14 @@ export interface Movie {
   descriptionRu: string;
   palette: [string, string, string];
   glyph: string;
+  tmdbId?: number;
+  posterUrl?: string;
+  tmdbUrl?: string;
+  watchProvidersUrl?: string;
+  watchProviders?: TmdbWatchProviders | null;
+  director?: string;
+  actors?: string[];
+  trailerUrl?: string;
 }
 
 export const MOVIES: Movie[] = [
@@ -176,10 +199,27 @@ export const MOVIES: Movie[] = [
 const FAVORITES_KEY = 'nova.movies.favorites.v1';
 const HISTORY_KEY = 'nova.movies.history.v1';
 const PROGRESS_KEY = 'nova.movies.progress.v1';
+const SAVED_MOVIES_KEY = 'nova.movies.saved.v1';
 
-function loadStoredSet(key: string): Set<string> {
+function readScopedOrLegacy(key: string, legacyKey?: string): string | null {
   try {
-    const raw = localStorage.getItem(key);
+    const scoped = localStorage.getItem(key);
+    if (scoped !== null) return scoped;
+    if (!legacyKey) return null;
+    const legacy = localStorage.getItem(legacyKey);
+    if (legacy !== null) {
+      localStorage.setItem(key, legacy);
+      localStorage.removeItem(legacyKey);
+    }
+    return legacy;
+  } catch {
+    return null;
+  }
+}
+
+function loadStoredSet(key: string, legacyKey?: string): Set<string> {
+  try {
+    const raw = readScopedOrLegacy(key, legacyKey);
     const parsed = raw ? JSON.parse(raw) : [];
     return new Set(Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === 'string') : []);
   } catch {
@@ -187,14 +227,54 @@ function loadStoredSet(key: string): Set<string> {
   }
 }
 
-function loadProgress(): Record<string, number> {
+function loadProgress(key: string, legacyKey?: string): Record<string, number> {
   try {
-    const raw = localStorage.getItem(PROGRESS_KEY);
+    const raw = readScopedOrLegacy(key, legacyKey);
     const parsed = raw ? JSON.parse(raw) : {};
-    return parsed && typeof parsed === 'object' ? parsed : {};
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
   } catch {
     return {};
   }
+}
+
+function loadStoredMovies(key: string): Record<string, Movie> {
+  try {
+    const raw = localStorage.getItem(key);
+    const parsed = raw ? JSON.parse(raw) : {};
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+
+    const movies: Record<string, Movie> = {};
+    for (const [id, value] of Object.entries(parsed)) {
+      if (!value || typeof value !== 'object') continue;
+      const movie = value as Partial<Movie>;
+      if (
+        movie.id !== id ||
+        typeof movie.title !== 'string' ||
+        typeof movie.titleRu !== 'string' ||
+        !Number.isFinite(movie.year) ||
+        !Array.isArray(movie.genres) ||
+        !movie.genres.every((genre) => typeof genre === 'string') ||
+        !Array.isArray(movie.genresRu) ||
+        !movie.genresRu.every((genre) => typeof genre === 'string') ||
+        !Number.isFinite(movie.rating) ||
+        typeof movie.duration !== 'string' ||
+        typeof movie.description !== 'string' ||
+        typeof movie.descriptionRu !== 'string' ||
+        !Array.isArray(movie.palette) ||
+        movie.palette.length !== 3 ||
+        !movie.palette.every((color) => typeof color === 'string') ||
+        typeof movie.glyph !== 'string'
+      ) continue;
+      movies[id] = movie as Movie;
+    }
+    return movies;
+  } catch {
+    return {};
+  }
+}
+
+function movieAccountStorageKey(accountId: string, key: string): string {
+  return `${key}:${encodeURIComponent(accountId)}`;
 }
 
 function saveStored(key: string, value: unknown) {
@@ -205,8 +285,72 @@ function saveStored(key: string, value: unknown) {
   }
 }
 
-function movieDurationLabel(duration: string, ru: boolean): string {
-  return ru ? duration.replace('h ', ' ч ').replace('m', ' мин') : duration;
+function movieDurationLabel(duration: string, copy: MovieCatalogCopy): string {
+  const match = duration.match(/^(\d+)h\s*(\d+)m$/i);
+  if (!match) return duration;
+  return `${match[1]}${copy.hourShort} ${match[2]}${copy.minuteShort}`;
+}
+
+const MOVIE_PALETTES: Array<[string, string, string]> = [
+  ['#262626', '#4a3a22', '#b9791f'],
+  ['#450a0a', '#7f1d1d', '#b45309'],
+  ['#292524', '#57534e', '#a8a29e'],
+  ['#3f1d2e', '#722f49', '#c08497'],
+  ['#1c1917', '#78350f', '#d97706'],
+];
+
+const TMDB_LANGUAGE_BY_APP_LANGUAGE: Record<string, string> = {
+  en: 'en-US', ru: 'ru-RU', uk: 'uk-UA', de: 'de-DE', es: 'es-ES',
+  tr: 'tr-TR', id: 'id-ID', vi: 'vi-VN', ar: 'ar-SA', th: 'th-TH',
+  fr: 'fr-FR', pt: 'pt-BR', it: 'it-IT', pl: 'pl-PL', nl: 'nl-NL',
+  sv: 'sv-SE', zh: 'zh-CN', ja: 'ja-JP', ko: 'ko-KR', hi: 'hi-IN',
+};
+
+function tmdbLanguage(language: string): string {
+  return TMDB_LANGUAGE_BY_APP_LANGUAGE[language] || 'en-US';
+}
+
+function movieFromTmdb(record: TmdbMovie, genres: TmdbGenre[]): Movie {
+  const title = String(record.title || record.original_title || 'Untitled');
+  const year = Number(String(record.release_date || '').slice(0, 4)) || 0;
+  const genreNames = (record.genre_ids || [])
+    .map((id) => genres.find((genre) => genre.id === id)?.name)
+    .filter((name): name is string => Boolean(name));
+  const palette = MOVIE_PALETTES[Math.abs(record.id) % MOVIE_PALETTES.length];
+  const posterPath = typeof record.poster_path === 'string' && /^\/[a-zA-Z0-9._-]+$/.test(record.poster_path)
+    ? record.poster_path
+    : null;
+  const overview = String(record.overview || '');
+  return {
+    id: `tmdb-${record.id}`,
+    tmdbId: record.id,
+    title,
+    titleRu: title,
+    year,
+    genres: genreNames,
+    genresRu: genreNames,
+    rating: Number.isFinite(record.vote_average) ? Number(record.vote_average) : 0,
+    duration: '—',
+    description: overview,
+    descriptionRu: overview,
+    palette,
+    glyph: '✦',
+    posterUrl: posterPath ? `https://image.tmdb.org/t/p/w500${posterPath}` : undefined,
+    tmdbUrl: `https://www.themoviedb.org/movie/${record.id}`,
+  };
+}
+
+function movieRegionStorageKey(accountId: string): string {
+  return `nova_movie_region_v1:${accountId}`;
+}
+
+function readManualMovieRegion(accountId: string): string | null {
+  try {
+    const stored = localStorage.getItem(movieRegionStorageKey(accountId));
+    return isMovieRegionCode(stored) ? stored : null;
+  } catch {
+    return null;
+  }
 }
 
 function movieCardText(movie: Movie, ru: boolean): string {
@@ -218,18 +362,48 @@ function movieCardText(movie: Movie, ru: boolean): string {
 export interface MoviesScreenProps {
   onBack?: () => void;
   onSendToChat?: (text: string, movie: Movie) => void;
+  api?: MovieCatalogApi | null;
 }
 
-export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat }) => {
+export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat, api }) => {
   const { t, language } = useLanguage();
+  const { activeAccount } = useAccount();
   const ru = language === 'ru';
+  const copy = movieCatalogCopyFor(language);
+  const apiClient = api === undefined ? movieCatalogApi : api;
+  const accountId = activeAccount?.id || 'default';
+  const favoritesStorageKey = movieAccountStorageKey(accountId, FAVORITES_KEY);
+  const historyStorageKey = movieAccountStorageKey(accountId, HISTORY_KEY);
+  const progressStorageKey = movieAccountStorageKey(accountId, PROGRESS_KEY);
+  const savedMoviesStorageKey = movieAccountStorageKey(accountId, SAVED_MOVIES_KEY);
   const [query, setQuery] = useState('');
   const [activeGenre, setActiveGenre] = useState('all');
+  const initialManualRegion = readManualMovieRegion(accountId);
+  const [region, setRegion] = useState(initialManualRegion || 'GE');
+  const [manualRegion, setManualRegion] = useState<string | null>(initialManualRegion);
+  const [regionSource, setRegionSource] = useState<'manual' | 'automatic' | 'fallback'>(
+    initialManualRegion ? 'manual' : 'fallback',
+  );
+  const [catalogMovies, setCatalogMovies] = useState<Movie[]>(() => (apiClient ? [] : MOVIES));
+  const [remoteGenres, setRemoteGenres] = useState<TmdbGenre[]>([]);
+  const genresCacheRef = useRef<TmdbGenre[]>([]);
+  const [catalogLoading, setCatalogLoading] = useState(Boolean(apiClient));
+  const [catalogError, setCatalogError] = useState<string | null>(null);
+  const [catalogRetryKey, setCatalogRetryKey] = useState(0);
+  const [catalogPage, setCatalogPage] = useState(1);
+  const [catalogTotalPages, setCatalogTotalPages] = useState(1);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const loadingMoreRef = useRef(false);
+  const [loadMoreError, setLoadMoreError] = useState<string | null>(null);
+  const catalogRequestKeyRef = useRef(0);
+  const [isLiveCatalog, setIsLiveCatalog] = useState(false);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
-  const [favorites, setFavorites] = useState<Set<string>>(() => loadStoredSet(FAVORITES_KEY));
-  const [history, setHistory] = useState<string[]>(() => Array.from(loadStoredSet(HISTORY_KEY)));
-  const [progress, setProgress] = useState<Record<string, number>>(loadProgress);
+  const [favorites, setFavorites] = useState<Set<string>>(() => loadStoredSet(favoritesStorageKey, FAVORITES_KEY));
+  const [history, setHistory] = useState<string[]>(() => Array.from(loadStoredSet(historyStorageKey, HISTORY_KEY)));
+  const [progress, setProgress] = useState<Record<string, number>>(() => loadProgress(progressStorageKey, PROGRESS_KEY));
+  const [savedMovies, setSavedMovies] = useState<Record<string, Movie>>(() => loadStoredMovies(savedMoviesStorageKey));
   const [selectedMovie, setSelectedMovie] = useState<Movie | null>(null);
+  const [watchProvidersLoading, setWatchProvidersLoading] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<number | null>(null);
 
@@ -243,7 +417,144 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
     toastTimer.current = window.setTimeout(() => setToast(null), 2200);
   };
 
+  useEffect(() => {
+    setFavorites(loadStoredSet(favoritesStorageKey, FAVORITES_KEY));
+    setHistory(Array.from(loadStoredSet(historyStorageKey, HISTORY_KEY)));
+    setProgress(loadProgress(progressStorageKey, PROGRESS_KEY));
+    setSavedMovies(loadStoredMovies(savedMoviesStorageKey));
+    setFavoritesOnly(false);
+    setSelectedMovie(null);
+    setWatchProvidersLoading(false);
+  }, [accountId, favoritesStorageKey, historyStorageKey, progressStorageKey, savedMoviesStorageKey]);
+
+  useEffect(() => {
+    if (!apiClient) {
+      catalogRequestKeyRef.current += 1;
+      setCatalogLoading(false);
+      setCatalogError(null);
+      setCatalogPage(1);
+      setCatalogTotalPages(1);
+      setLoadingMore(false);
+      loadingMoreRef.current = false;
+      setLoadMoreError(null);
+      setIsLiveCatalog(false);
+      setCatalogMovies(MOVIES);
+      return;
+    }
+
+    let cancelled = false;
+    catalogRequestKeyRef.current += 1;
+    setCatalogPage(1);
+    setCatalogTotalPages(1);
+    setLoadingMore(false);
+    setLoadMoreError(null);
+    const manual = readManualMovieRegion(accountId);
+    setManualRegion(manual);
+    if (manual) {
+      setRegion(manual);
+      setRegionSource('manual');
+      return () => { cancelled = true; };
+    }
+
+    setRegion('GE');
+    setRegionSource('fallback');
+    apiClient.detectRegion().then((detected) => {
+      if (cancelled || !isMovieRegionCode(detected.countryCode)) return;
+      setRegion(detected.countryCode);
+      setRegionSource('automatic');
+    }).catch(() => {
+      // Country detection is optional. The default region remains usable.
+    });
+
+    return () => { cancelled = true; };
+  }, [accountId, apiClient]);
+
+  useEffect(() => {
+    const tmdbId = selectedMovie?.tmdbId;
+    if (!apiClient || !tmdbId) return undefined;
+
+    let cancelled = false;
+    setWatchProvidersLoading(true);
+    setSelectedMovie((current) => current?.tmdbId === tmdbId
+      ? { ...current, watchProviders: null, watchProvidersUrl: undefined }
+      : current);
+    apiClient.providers(tmdbId, region).then((providers) => {
+      if (cancelled) return;
+      setSelectedMovie((current) => current?.tmdbId === tmdbId
+        ? { ...current, watchProviders: providers, watchProvidersUrl: providers?.link }
+        : current);
+    }).catch(() => {
+      // Stale provider data was cleared above; do not show another region's results.
+    }).finally(() => {
+      if (!cancelled) setWatchProvidersLoading(false);
+    });
+
+    return () => { cancelled = true; };
+  }, [apiClient, region, selectedMovie?.tmdbId]);
+
+  useEffect(() => {
+    genresCacheRef.current = [];
+    setRemoteGenres([]);
+    setActiveGenre('all');
+  }, [language]);
+
+  useEffect(() => {
+    if (!apiClient) return undefined;
+    let cancelled = false;
+    const requestKey = ++catalogRequestKeyRef.current;
+    setCatalogPage(1);
+    setCatalogTotalPages(1);
+    setLoadingMore(false);
+    loadingMoreRef.current = false;
+    setLoadMoreError(null);
+    setCatalogLoading(true);
+    const timer = window.setTimeout(async () => {
+      setCatalogError(null);
+      try {
+        let availableGenres = genresCacheRef.current;
+        if (availableGenres.length === 0) {
+          const response = await apiClient.genres(tmdbLanguage(language));
+          availableGenres = response.genres;
+          genresCacheRef.current = availableGenres;
+          if (!cancelled) setRemoteGenres(availableGenres);
+        }
+
+        const genreId = activeGenre === 'all'
+          ? undefined
+          : availableGenres.find((genre) => genre.name === activeGenre)?.id;
+        const page = query.trim()
+          ? await apiClient.search(query.trim(), { page: 1, language: tmdbLanguage(language) })
+          : genreId !== undefined
+            ? await apiClient.discover({ page: 1, language: tmdbLanguage(language), region, genreId })
+            : await apiClient.popular({ page: 1, language: tmdbLanguage(language), region });
+
+        if (cancelled) return;
+        const mapped = page.results.map((movie) => movieFromTmdb(movie, availableGenres));
+        setCatalogMovies(mapped);
+        setCatalogPage(1);
+        setCatalogTotalPages(Math.max(1, Math.min(500, Number(page.total_pages) || 1)));
+        setIsLiveCatalog(true);
+      } catch {
+        if (!cancelled) {
+          setCatalogError(ru
+            ? 'Не удалось загрузить каталог TMDB. Проверьте подключение и повторите запрос.'
+            : 'The TMDB catalogue could not be loaded. Check your connection and retry.');
+          setCatalogTotalPages(1);
+          setCatalogMovies((current) => isLiveCatalog ? current : []);
+        }
+      } finally {
+        if (!cancelled && catalogRequestKeyRef.current === requestKey) setCatalogLoading(false);
+      }
+    }, query.trim() ? 320 : 0);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [apiClient, activeGenre, language, query, region, ru, copy, catalogRetryKey]);
+
   const genres = useMemo(() => {
+    if (remoteGenres.length > 0) return remoteGenres.map((genre) => [genre.name, genre.name] as [string, string]);
     const all = new Map<string, string>();
     MOVIES.forEach((movie) => {
       movie.genres.forEach((genre, index) => {
@@ -251,11 +562,22 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
       });
     });
     return Array.from(all.entries());
-  }, []);
+  }, [remoteGenres]);
+
+  const moviesForFiltering = useMemo(() => {
+    if (!favoritesOnly) return catalogMovies;
+    const byId = new Map<string, Movie>();
+    catalogMovies.forEach((movie) => byId.set(movie.id, movie));
+    favorites.forEach((id) => {
+      const saved = savedMovies[id];
+      if (saved && !byId.has(id)) byId.set(id, saved);
+    });
+    return Array.from(byId.values());
+  }, [catalogMovies, favoritesOnly, favorites, savedMovies]);
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return MOVIES.filter((movie) => {
+    return moviesForFiltering.filter((movie) => {
       if (favoritesOnly && !favorites.has(movie.id)) return false;
       if (activeGenre !== 'all' && !movie.genres.includes(activeGenre)) return false;
       if (!needle) return true;
@@ -269,50 +591,161 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
         String(movie.year),
       ].some((value) => value.toLowerCase().includes(needle));
     });
-  }, [query, activeGenre, favoritesOnly, favorites]);
+  }, [moviesForFiltering, query, activeGenre, favoritesOnly, favorites]);
 
   const heroMovie = filtered[0] ?? MOVIES[0];
   const visibleRows = filtered.slice(1);
   const continueIds = Object.keys(progress).filter((id) => (progress[id] ?? 0) > 0);
   const continueMovies = continueIds
-    .map((id) => MOVIES.find((movie) => movie.id === id))
+    .map((id) => catalogMovies.find((movie) => movie.id === id) || savedMovies[id] || MOVIES.find((movie) => movie.id === id))
     .filter((movie): movie is Movie => Boolean(movie));
 
   const persistProgress = (next: Record<string, number>) => {
     setProgress(next);
-    saveStored(PROGRESS_KEY, next);
+    saveStored(progressStorageKey, next);
   };
 
-  const openMovie = (movie: Movie) => {
+  const rememberMovie = (movie: Movie) => {
+    setSavedMovies((current) => {
+      const next = { ...current, [movie.id]: movie };
+      saveStored(savedMoviesStorageKey, next);
+      return next;
+    });
+  };
+
+  const openMovie = async (movie: Movie) => {
     triggerHaptic('light');
+    rememberMovie(movie);
     setSelectedMovie(movie);
     const nextHistory = [movie.id, ...history.filter((id) => id !== movie.id)].slice(0, 12);
     setHistory(nextHistory);
-    saveStored(HISTORY_KEY, nextHistory);
+    saveStored(historyStorageKey, nextHistory);
+
+    if (!apiClient || !movie.tmdbId) return;
+    try {
+      const details = await apiClient.details(movie.tmdbId, tmdbLanguage(language));
+      const director = details.credits?.crew?.find((member) => member.job === 'Director')?.name;
+      const actors = details.credits?.cast?.slice(0, 8).map((member) => member.name).filter(Boolean);
+      const trailer = details.videos?.results?.find((video) =>
+        video.site === 'YouTube' && video.type === 'Trailer' && /^[A-Za-z0-9_-]{6,}$/.test(video.key),
+      );
+      const detailGenres = details.genres?.map((genre) => genre.name).filter(Boolean);
+      const runtime = Number(details.runtime || 0);
+      const updated: Movie = {
+        ...movie,
+        title: details.title || movie.title,
+        titleRu: details.title || movie.titleRu,
+        description: details.overview || movie.description,
+        descriptionRu: details.overview || movie.descriptionRu,
+        genres: detailGenres?.length ? detailGenres : movie.genres,
+        genresRu: detailGenres?.length ? detailGenres : movie.genresRu,
+        duration: runtime > 0 ? `${Math.floor(runtime / 60)}h ${String(runtime % 60).padStart(2, '0')}m` : movie.duration,
+        director,
+        actors,
+        trailerUrl: trailer ? `https://www.youtube.com/watch?v=${trailer.key}` : undefined,
+      };
+      setSelectedMovie((current) => current?.tmdbId === movie.tmdbId ? updated : current);
+      rememberMovie(updated);
+    } catch {
+      // Core title data remains available even when details/providers are offline.
+    }
+  };
+
+  const loadMoreMovies = async () => {
+    if (
+      !apiClient || loadingMoreRef.current || catalogLoading || catalogPage >= catalogTotalPages ||
+      favoritesOnly || !isLiveCatalog
+    ) return;
+
+    loadingMoreRef.current = true;
+    const nextPage = catalogPage + 1;
+    const requestKey = catalogRequestKeyRef.current;
+    const availableGenres = genresCacheRef.current.length > 0 ? genresCacheRef.current : remoteGenres;
+    const genreId = activeGenre === 'all'
+      ? undefined
+      : availableGenres.find((genre) => genre.name === activeGenre)?.id;
+
+    setLoadingMore(true);
+    setLoadMoreError(null);
+    try {
+      const page = query.trim()
+        ? await apiClient.search(query.trim(), { page: nextPage, language: tmdbLanguage(language) })
+        : genreId !== undefined
+          ? await apiClient.discover({ page: nextPage, language: tmdbLanguage(language), region, genreId })
+          : await apiClient.popular({ page: nextPage, language: tmdbLanguage(language), region });
+
+      if (requestKey !== catalogRequestKeyRef.current) return;
+      const mapped = page.results.map((movie) => movieFromTmdb(movie, availableGenres));
+      setCatalogMovies((current) => {
+        const existingIds = new Set(current.map((movie) => movie.id));
+        return [...current, ...mapped.filter((movie) => !existingIds.has(movie.id))];
+      });
+      setCatalogPage(nextPage);
+      setCatalogTotalPages(Math.max(nextPage, Math.min(500, Number(page.total_pages) || nextPage)));
+    } catch {
+      if (requestKey === catalogRequestKeyRef.current) {
+        setLoadMoreError(ru
+          ? 'Не удалось загрузить следующую страницу. Повторите попытку.'
+          : 'Could not load the next page. Please retry.');
+      }
+    } finally {
+      if (requestKey === catalogRequestKeyRef.current) {
+        loadingMoreRef.current = false;
+        setLoadingMore(false);
+      }
+    }
   };
 
   const toggleFavorite = (movie: Movie) => {
     triggerHaptic('light');
+    rememberMovie(movie);
     setFavorites((prev) => {
       const next = new Set(prev);
       if (next.has(movie.id)) next.delete(movie.id);
       else next.add(movie.id);
-      saveStored(FAVORITES_KEY, Array.from(next));
+      saveStored(favoritesStorageKey, Array.from(next));
       return next;
     });
   };
 
   const toggleProgress = (movie: Movie) => {
     triggerHaptic('light');
+    rememberMovie(movie);
     const next = { ...progress };
     if (next[movie.id]) {
       delete next[movie.id];
-      showToast(ru ? 'Удалено из «Продолжить просмотр»' : 'Removed from Continue watching');
+      showToast(copy.removedContinue);
     } else {
       next[movie.id] = 18;
-      showToast(ru ? 'Добавлено в «Продолжить просмотр»' : 'Added to Continue watching');
+      showToast(copy.addedContinue);
     }
     persistProgress(next);
+  };
+
+  const handleRegionChange = async (value: string) => {
+    if (value === 'AUTO') {
+      try { localStorage.removeItem(movieRegionStorageKey(accountId)); } catch { /* storage unavailable */ }
+      setManualRegion(null);
+      setRegionSource('fallback');
+      setRegion('GE');
+      if (apiClient) {
+        try {
+          const detected = await apiClient.detectRegion();
+          if (isMovieRegionCode(detected.countryCode)) {
+            setRegion(detected.countryCode);
+            setRegionSource('automatic');
+          }
+        } catch {
+          // Keep the fallback country.
+        }
+      }
+      return;
+    }
+    if (!isMovieRegionCode(value)) return;
+    setRegion(value);
+    setManualRegion(value);
+    setRegionSource('manual');
+    try { localStorage.setItem(movieRegionStorageKey(accountId), value); } catch { /* storage unavailable */ }
   };
 
   const sendToChat = async (movie: Movie) => {
@@ -324,10 +757,10 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
       } else if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(text);
       }
-      showToast(ru ? 'Карточка фильма скопирована для отправки в чат' : 'Movie card copied to send to chat');
+      showToast(copy.cardCopied);
     } catch {
       triggerHaptic('error');
-      showToast(ru ? 'Не удалось подготовить карточку' : 'Could not prepare the movie card');
+      showToast(copy.cardCopyFailed);
     }
   };
 
@@ -343,6 +776,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
               type="button"
               onClick={onBack}
               aria-label={t('common.back')}
+              data-testid="movies-back-button"
               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-secondary)] transition active:scale-95"
             >
               <ArrowLeft className="h-4 w-4" />
@@ -354,7 +788,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
               <span>NOVA / CINEMA</span>
             </div>
             <h1 className="truncate text-[20px] font-bold leading-tight tracking-[-0.03em]">
-              {ru ? 'Кино' : 'Cinema'}
+              {copy.cinema}
             </h1>
           </div>
           <button
@@ -364,7 +798,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
               triggerHaptic('selection');
             }}
             aria-pressed={favoritesOnly}
-            aria-label={ru ? 'Избранное' : 'Favorites'}
+            aria-label={copy.favorites}
             data-testid="movies-favorites-toggle"
             className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border transition active:scale-95 ${
               favoritesOnly
@@ -383,15 +817,15 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder={ru ? 'Название, жанр или год' : 'Title, genre or year'}
-            aria-label={ru ? 'Поиск по каталогу' : 'Search catalog'}
-            className="min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-[var(--nova-text-muted)]"
+            placeholder={copy.searchPlaceholder}
+            aria-label={copy.searchCatalog}
+            className="min-w-0 w-auto flex-1 appearance-none rounded-none border-0 bg-transparent p-0 text-[13px] shadow-none outline-none placeholder:text-[var(--nova-text-muted)]"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
-              aria-label={ru ? 'Очистить поиск' : 'Clear search'}
+              aria-label={copy.clearSearch}
               className="flex h-10 w-10 items-center justify-center rounded-[8px] text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-weak)]"
             >
               <X className="h-4 w-4" />
@@ -411,7 +845,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                 : 'border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-secondary)]'
             }`}
           >
-            {ru ? 'Все' : 'All'}
+            {copy.all}
           </button>
           {genres.map(([genre, genreRu]) => (
             <button
@@ -433,14 +867,65 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
             </button>
           ))}
         </div>
+        <label className="mt-2 flex min-h-10 items-center gap-2 rounded-[9px] border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] px-3 text-[10px] text-[var(--nova-text-secondary)]">
+          <span className="shrink-0">{copy.viewingRegion}</span>
+          <select
+            data-testid="movies-region-select"
+            aria-label={copy.countryWatchOptions}
+            value={manualRegion || 'AUTO'}
+            onChange={(event) => void handleRegionChange(event.target.value)}
+            className="min-w-0 flex-1 bg-transparent text-right text-[10px] font-semibold outline-none"
+          >
+            <option value="AUTO">
+              {`${copy.automatic} · ${movieRegionFlag(region)} ${region}`}
+            </option>
+            {MOVIE_REGION_CODES.map((code) => (
+              <option key={code} value={code}>{movieRegionFlag(code)} {movieRegionName(code, language)}</option>
+            ))}
+          </select>
+        </label>
+        <p className="mt-1.5 px-1 text-[9px] leading-relaxed text-[var(--nova-text-muted)]" data-testid="movies-region-privacy-note">
+          {copy.regionPrivacy}
+        </p>
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-24 pt-4 sm:px-6 sm:pt-5">
+        {catalogLoading && (
+          <div data-testid="movies-catalog-loading" role="status" className="mb-3 rounded-[9px] border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] px-3 py-2 text-[10px] text-[var(--nova-text-muted)]">
+            {copy.loadingCatalog}
+          </div>
+        )}
+        {catalogError && (
+          <div data-testid="movies-catalog-fallback" role="status" className="mb-3 flex items-center justify-between gap-3 rounded-[9px] border border-[var(--nova-accent-color)]/25 bg-[var(--nova-accent-color)]/5 px-3 py-2">
+            <p className="min-w-0 text-[10px] leading-relaxed text-[var(--nova-text-secondary)]">{catalogError}</p>
+            <button
+              type="button"
+              data-testid="movies-catalog-retry"
+              disabled={catalogLoading}
+              onClick={() => setCatalogRetryKey((value) => value + 1)}
+              className="min-h-9 shrink-0 rounded-[7px] border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] px-2.5 text-[10px] font-semibold text-[var(--nova-text-primary)] disabled:opacity-50"
+            >
+              {copy.retry}
+            </button>
+          </div>
+        )}
+        {isLiveCatalog && (
+          <div data-testid="movies-catalog-source" className="mb-3 flex items-center justify-between text-[9px] text-[var(--nova-text-muted)]">
+            <span>TMDB · {movieRegionFlag(region)} {region}</span>
+            <span>
+              {regionSource === 'manual'
+                ? (copy.manualRegion)
+                : regionSource === 'automatic'
+                  ? (copy.automaticRegion)
+                  : (copy.fallbackRegion)}
+            </span>
+          </div>
+        )}
         {continueMovies.length > 0 && (
-          <section className="mb-5" aria-label={ru ? 'Продолжить просмотр' : 'Continue watching'} data-testid="movies-continue-section">
+          <section className="mb-5" aria-label={copy.continueWatching} data-testid="movies-continue-section">
             <div className="mb-2.5 flex items-center justify-between">
               <h2 className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--nova-text-secondary)]">
-                {ru ? 'Продолжить просмотр' : 'Continue watching'}
+                {copy.continueWatching}
               </h2>
               <span className="text-[10px] tabular-nums text-[var(--nova-text-muted)]">{continueMovies.length}</span>
             </div>
@@ -457,6 +942,8 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                     className="relative flex h-[72px] w-[52px] shrink-0 items-end justify-center overflow-hidden rounded-[8px] p-1.5"
                     style={{ background: `linear-gradient(155deg, ${movie.palette[0]}, ${movie.palette[1]} 68%, ${movie.palette[2]})` }}
                   >
+                    {movie.posterUrl && <img src={movie.posterUrl} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />}
+                    <span className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/10" />
                     <span className="absolute right-1 top-1 text-sm text-white/55">{movie.glyph}</span>
                     <span className="relative line-clamp-2 text-center text-[8px] font-bold leading-tight text-white drop-shadow">{ru ? movie.titleRu : movie.title}</span>
                   </span>
@@ -475,11 +962,20 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
         )}
 
         {filtered.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-[14px] border border-dashed border-[var(--nova-border-color)] px-6 py-14 text-center">
+          <div
+            data-testid="movies-catalog-empty"
+            className="flex flex-col items-center justify-center rounded-[14px] border border-dashed border-[var(--nova-border-color)] px-6 py-14 text-center"
+          >
             <Film className="mb-3 h-8 w-8 text-[var(--nova-text-muted)]" />
-            <p className="text-sm font-semibold">{ru ? 'Ничего не найдено' : 'Nothing found'}</p>
+            <p className="text-sm font-semibold">
+              {catalogError
+                ? (copy.catalogUnavailable)
+                : (copy.nothingFound)}
+            </p>
             <p className="mt-1 text-xs text-[var(--nova-text-muted)]">
-              {ru ? 'Попробуйте изменить запрос или выбрать другой жанр.' : 'Try another query or genre.'}
+              {catalogError
+                ? (copy.noPlaceholder)
+                : (copy.changeSearch)}
             </p>
           </div>
         ) : (
@@ -495,6 +991,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                   className="relative flex aspect-[2/3] w-[104px] shrink-0 items-end justify-center overflow-hidden rounded-[10px] p-2 sm:w-[148px]"
                   style={{ background: `linear-gradient(155deg, ${heroMovie.palette[0]}, ${heroMovie.palette[1]} 62%, ${heroMovie.palette[2]})` }}
                 >
+                  {heroMovie.posterUrl && <img src={heroMovie.posterUrl} alt="" loading="eager" className="absolute inset-0 h-full w-full object-cover" />}
                   <div className="absolute inset-0 opacity-70" style={{ backgroundImage: 'radial-gradient(circle at 50% 24%, rgba(255,255,255,.22), transparent 36%), linear-gradient(180deg, transparent 36%, rgba(0,0,0,.76) 100%)' }} />
                   <span className="absolute left-2 top-2 rounded-[4px] border border-white/20 bg-black/25 px-1.5 py-0.5 text-[7px] font-bold uppercase tracking-[0.16em] text-white/80">NOVA</span>
                   <span className="absolute right-2 top-2 text-3xl text-white/55">{heroMovie.glyph}</span>
@@ -506,7 +1003,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                   <div>
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span className="text-[9px] font-bold uppercase tracking-[0.16em] text-[var(--nova-accent-color)]">
-                        {ru ? 'Выбор редакции' : "Editor's pick"}
+                        {copy.editorsPick}
                       </span>
                       <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[var(--nova-text-secondary)]">
                         <Star className="h-3 w-3 fill-current text-[var(--nova-accent-color)]" />
@@ -517,7 +1014,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                       {ru ? heroMovie.titleRu : heroMovie.title}
                     </h2>
                     <div className="mt-2 space-y-1 text-[10px] text-[var(--nova-text-muted)] sm:text-[11px]">
-                      <p>{heroMovie.year} <span className="px-1 text-[var(--nova-border-color)]">·</span> {movieDurationLabel(heroMovie.duration, ru)}</p>
+                      <p>{heroMovie.year} <span className="px-1 text-[var(--nova-border-color)]">·</span> {movieDurationLabel(heroMovie.duration, copy)}</p>
                       <p className="line-clamp-1 text-[var(--nova-text-secondary)]">{(ru ? heroMovie.genresRu : heroMovie.genres).join(' · ')}</p>
                     </div>
                     <p className="mt-2 line-clamp-3 text-[10px] leading-relaxed text-[var(--nova-text-secondary)] sm:text-xs">
@@ -531,12 +1028,12 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                       onClick={() => openMovie(heroMovie)}
                       className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-[8px] bg-[var(--nova-accent-color)] px-2.5 text-[11px] font-bold text-[var(--nova-on-accent)] transition active:scale-[0.98]"
                     >
-                      {ru ? 'Подробнее' : 'Details'}
+                      {copy.details}
                       <ArrowLeft className="h-3 w-3 rotate-180" />
                     </button>
                     <button
                       type="button"
-                      aria-label={ru ? 'В избранное' : 'Add to favorites'}
+                      aria-label={copy.addFavorite}
                       aria-pressed={favorites.has(heroMovie.id)}
                       data-testid={`movie-favorite-${heroMovie.id}`}
                       onClick={() => toggleFavorite(heroMovie)}
@@ -546,7 +1043,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                     </button>
                     <button
                       type="button"
-                      aria-label={ru ? 'Отправить в чат' : 'Send to chat'}
+                      aria-label={copy.sendToChat}
                       data-testid={`movie-send-${heroMovie.id}`}
                       onClick={() => void sendToChat(heroMovie)}
                       className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[8px] border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] transition active:scale-95"
@@ -558,20 +1055,20 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
               </div>
             </article>
 
-            <section aria-label={ru ? 'Каталог фильмов' : 'Movie catalog'} data-testid="movies-catalog-section">
+            <section aria-label={copy.catalogHeading} data-testid="movies-catalog-section">
               <div className="mb-2.5 flex items-end justify-between">
                 <div>
                   <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[var(--nova-accent-color)]">NOVA / FILMS</p>
                   <h2 className="mt-0.5 text-[14px] font-bold tracking-tight">
                     {favoritesOnly
-                      ? (ru ? 'Избранное' : 'My list')
+                      ? (copy.myList)
                       : activeGenre !== 'all'
                         ? (ru ? genres.find(([g]) => g === activeGenre)?.[1] ?? activeGenre : activeGenre)
-                        : (ru ? 'Сейчас смотрят' : 'Now showing')}
+                        : (copy.nowShowing)}
                   </h2>
                 </div>
                 <span className="text-[10px] tabular-nums text-[var(--nova-text-muted)]">
-                  {filtered.length.toString().padStart(2, '0')} {ru ? 'фильмов' : 'films'}
+                  {copy.filmCount(filtered.length)}
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4 xl:grid-cols-5">
@@ -590,6 +1087,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                       aria-label={ru ? movie.titleRu : movie.title}
                     >
                       <div className="relative flex aspect-[2/3] flex-col justify-between overflow-hidden p-2.5 sm:p-3">
+                        {movie.posterUrl && <img src={movie.posterUrl} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />}
                         <div className="absolute inset-0 opacity-75" style={{ backgroundImage: 'radial-gradient(circle at 50% 22%, rgba(255,255,255,.19), transparent 34%), linear-gradient(180deg, transparent 35%, rgba(0,0,0,.78) 100%)' }} />
                         <div className="relative flex items-start justify-between">
                           <span className="rounded-[4px] border border-white/20 bg-black/25 px-1.5 py-0.5 text-[7px] font-bold uppercase tracking-[0.15em] text-white/80">NOVA</span>
@@ -613,7 +1111,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                       <button
                         type="button"
                         onClick={() => toggleFavorite(movie)}
-                        aria-label={ru ? 'В избранное' : 'Add to favorites'}
+                        aria-label={copy.addFavorite}
                         aria-pressed={favorites.has(movie.id)}
                         data-testid={`movie-favorite-${movie.id}`}
                         className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[8px] text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-weak)]"
@@ -624,19 +1122,42 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                   </article>
                 ))}
               </div>
+              {isLiveCatalog && !favoritesOnly && catalogPage < catalogTotalPages && (
+                <div className="mt-4 flex flex-col items-center gap-2">
+                  {loadMoreError && (
+                    <p role="status" data-testid="movies-load-more-error" className="text-center text-[10px] text-[var(--nova-text-muted)]">
+                      {loadMoreError}
+                    </p>
+                  )}
+                  <button
+                    type="button"
+                    data-testid="movies-load-more"
+                    disabled={loadingMore || catalogLoading}
+                    onClick={() => void loadMoreMovies()}
+                    className="inline-flex min-h-10 items-center justify-center rounded-[8px] border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] px-5 text-[10px] font-semibold text-[var(--nova-text-primary)] transition hover:border-[var(--nova-accent-color)]/50 disabled:opacity-50"
+                  >
+                    {loadingMore
+                      ? (copy.loadingMore)
+                      : (copy.loadMore)}
+                  </button>
+                  <span data-testid="movies-pagination-status" className="text-[9px] tabular-nums text-[var(--nova-text-muted)]">
+                    {copy.pageStatus(catalogPage, catalogTotalPages)}
+                  </span>
+                </div>
+              )}
             </section>
 
             {history.length > 0 && (
-              <section className="mt-6" aria-label={ru ? 'История просмотра' : 'Viewing history'}>
+              <section className="mt-6" aria-label={copy.viewHistory}>
                 <div className="mb-2.5 flex items-center justify-between">
                   <h2 className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--nova-text-secondary)]">
-                    {ru ? 'Недавно открывали' : 'Recently viewed'}
+                    {copy.recentlyViewed}
                   </h2>
                   <Clock className="h-3.5 w-3.5 text-[var(--nova-text-muted)]" />
                 </div>
                 <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
                   {history.slice(0, 8).map((id) => {
-                    const movie = MOVIES.find((item) => item.id === id);
+                    const movie = catalogMovies.find((item) => item.id === id) || savedMovies[id] || MOVIES.find((item) => item.id === id);
                     if (!movie) return null;
                     return (
                       <button
@@ -654,6 +1175,40 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                 </div>
               </section>
             )}
+            <section
+              aria-label={copy.credits}
+              data-testid="movies-tmdb-credits"
+              className="mt-6 border-t border-[var(--nova-border-subtle)] pt-3"
+            >
+              <h2 className="mb-1 text-[9px] font-bold uppercase tracking-[0.16em] text-[var(--nova-text-secondary)]">
+                {copy.aboutCredits}
+              </h2>
+              <p className="text-[10px] font-medium leading-relaxed text-[var(--nova-text-secondary)]">
+                This product uses the TMDB API but is not endorsed or certified by TMDB.
+              </p>
+              <a
+                href="https://www.themoviedb.org/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="The Movie Database"
+                className="mt-2 inline-flex items-center rounded-[4px] bg-white px-2 py-1"
+              >
+                <img
+                  src="https://www.themoviedb.org/assets/v4/logos/v2/blue_long_2-9665a76b1ae401a510ec1e0ca40ddcb3b0cfe45f1d51b77a308fea0845885648.svg"
+                  alt="The Movie Database"
+                  loading="lazy"
+                  className="h-6 w-auto"
+                />
+              </a>
+              <div className="mt-1 flex flex-wrap gap-x-3 text-[9px] text-[var(--nova-text-muted)]">
+                <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+                  The Movie Database
+                </a>
+                <a href="https://www.themoviedb.org/about/logos-attribution" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+                  {copy.officialLogos}
+                </a>
+              </div>
+            </section>
           </>
         )}
       </div>
@@ -678,6 +1233,8 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                 className="relative flex aspect-[2/3] w-[104px] shrink-0 items-end justify-center overflow-hidden rounded-[10px] p-2"
                 style={{ background: `linear-gradient(155deg, ${selectedMovie.palette[0]}, ${selectedMovie.palette[1]} 64%, ${selectedMovie.palette[2]})` }}
               >
+                {selectedMovie.posterUrl && <img src={selectedMovie.posterUrl} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />}
+                <span className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/10" />
                 <span className="absolute left-1.5 top-1.5 text-[7px] font-bold uppercase tracking-[0.16em] text-white/75">NOVA</span>
                 <span className="absolute right-2 top-2 text-2xl text-white/55">{selectedMovie.glyph}</span>
                 <span className="relative line-clamp-3 text-center text-[12px] font-extrabold leading-tight text-white drop-shadow">{ru ? selectedMovie.titleRu : selectedMovie.title}</span>
@@ -685,7 +1242,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
               <div className="min-w-0 flex-1 self-stretch">
                 <div className="flex items-start justify-between gap-2">
                   <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[var(--nova-accent-color)]">
-                    {ru ? 'Карточка фильма' : 'Film details'}
+                    {copy.filmDetails}
                   </p>
                   <button
                     type="button"
@@ -702,7 +1259,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                 <div className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[10px] font-medium text-[var(--nova-text-muted)]">
                   <span>{selectedMovie.year}</span>
                   <span>·</span>
-                  <span>{movieDurationLabel(selectedMovie.duration, ru)}</span>
+                  <span>{movieDurationLabel(selectedMovie.duration, copy)}</span>
                 </div>
                 <div className="mt-2 flex items-center gap-1.5">
                   <span className="inline-flex items-center gap-1 rounded-[5px] border border-[var(--nova-accent-color)]/25 bg-[var(--nova-accent-color)]/10 px-1.5 py-1 text-[10px] font-bold text-[var(--nova-accent-color)]">
@@ -714,11 +1271,58 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-5">
               <h3 className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--nova-text-muted)]">
-                {ru ? 'О фильме' : 'Synopsis'}
+                {copy.synopsis}
               </h3>
               <p className="text-[13px] leading-relaxed text-[var(--nova-text-secondary)]">
                 {ru ? selectedMovie.descriptionRu : selectedMovie.description}
               </p>
+              {selectedMovie.director && (
+                <p className="mt-3 text-[11px] text-[var(--nova-text-secondary)]">
+                  <span className="font-semibold">{copy.director}</span>{selectedMovie.director}
+                </p>
+              )}
+              {selectedMovie.actors && selectedMovie.actors.length > 0 && (
+                <p className="mt-2 text-[11px] leading-relaxed text-[var(--nova-text-secondary)]">
+                  <span className="font-semibold">{copy.cast}</span>{selectedMovie.actors.join(', ')}
+                </p>
+              )}
+              {selectedMovie.tmdbId && (
+                <section className="mt-4 rounded-[10px] border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] p-3" data-testid="movie-watch-providers">
+                  <h3 className="mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--nova-text-muted)]">
+                    {`${copy.whereToWatch} · ${region}`}
+                  </h3>
+                  {(() => {
+                    const providerGroups = [
+                      ...(selectedMovie.watchProviders?.flatrate || []),
+                      ...(selectedMovie.watchProviders?.free || []),
+                      ...(selectedMovie.watchProviders?.ads || []),
+                      ...(selectedMovie.watchProviders?.rent || []),
+                      ...(selectedMovie.watchProviders?.buy || []),
+                    ];
+                    const uniqueProviders = Array.from(new Map(providerGroups.map((provider) => [provider.provider_id, provider])).values());
+                    return watchProvidersLoading
+                      ? <p role="status" className="text-[10px] text-[var(--nova-text-muted)]">{copy.loadingProviders}</p>
+                      : uniqueProviders.length > 0
+                        ? <p className="text-[11px] leading-relaxed text-[var(--nova-text-secondary)]">{uniqueProviders.map((provider) => provider.provider_name).join(' · ')}</p>
+                        : <p className="text-[10px] text-[var(--nova-text-muted)]">{copy.noProviders}</p>;
+                  })()}
+                  {(selectedMovie.watchProvidersUrl || selectedMovie.tmdbUrl) && (
+                    <a href={selectedMovie.watchProvidersUrl || selectedMovie.tmdbUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-9 items-center text-[10px] font-semibold text-[var(--nova-accent-color)]">
+                      {copy.checkTmdb} ↗
+                    </a>
+                  )}
+                </section>
+              )}
+              <div className="mt-3 flex flex-wrap gap-2">
+                <a href="https://lampa.mx/" target="_blank" rel="noopener noreferrer" data-testid="movie-lampa-link" className="inline-flex min-h-10 items-center justify-center rounded-[8px] border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] px-3 text-[10px] font-semibold text-[var(--nova-text-secondary)]">
+                  {copy.openLampa} ↗
+                </a>
+                {selectedMovie.trailerUrl && (
+                  <a href={selectedMovie.trailerUrl} target="_blank" rel="noopener noreferrer" data-testid="movie-trailer-link" className="inline-flex min-h-10 items-center justify-center rounded-[8px] border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] px-3 text-[10px] font-semibold text-[var(--nova-text-secondary)]">
+                    {copy.trailer} ↗
+                  </a>
+                )}
+              </div>
               <div className="mt-4 grid grid-cols-2 gap-2">
                 <button
                   type="button"
@@ -728,8 +1332,8 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                 >
                   <Heart className={`h-4 w-4 ${favorites.has(selectedMovie.id) ? 'fill-current text-[var(--nova-accent-color)]' : ''}`} />
                   {favorites.has(selectedMovie.id)
-                    ? (ru ? 'В избранном' : 'In favorites')
-                    : (ru ? 'В избранное' : 'My list')}
+                    ? (copy.inFavorites)
+                    : copy.addFavorite}
                 </button>
                 <button
                   type="button"
@@ -743,8 +1347,8 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                 >
                   {progress[selectedMovie.id] ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
                   {progress[selectedMovie.id]
-                    ? (ru ? 'Продолжить позже' : 'Continue later')
-                    : (ru ? 'Смотреть позже' : 'Watch later')}
+                    ? (copy.continueLater)
+                    : (copy.watchLater)}
                 </button>
                 <button
                   type="button"
@@ -753,7 +1357,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                   className="col-span-2 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[8px] bg-[var(--nova-accent-color)] text-[11px] font-bold text-[var(--nova-on-accent)]"
                 >
                   <Send className="h-4 w-4" />
-                  {ru ? 'Отправить карточку в переписку' : 'Send card to chat'}
+                  {copy.sendCardToChat}
                 </button>
               </div>
             </div>

@@ -49,6 +49,15 @@ export default [
     },
   },
   {
+    // Movie proxy and its HTTP integration tests run on Node, not jsdom.
+    files: ['server/**/*.js'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'module',
+      globals: { ...globals.node },
+    },
+  },
+  {
     files: ['**/*.{test.ts,test.tsx}'],
     rules: {
       '@typescript-eslint/no-explicit-any': 'off',
