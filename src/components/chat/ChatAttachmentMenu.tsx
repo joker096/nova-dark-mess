@@ -26,6 +26,8 @@ interface ChatAttachmentMenuProps {
 }
 
 const actionClassName = 'flex flex-col items-center gap-1 px-2 py-2 rounded-lg bg-[var(--bg-surface)]/90 hover:bg-[var(--accent-soft)] text-[var(--text-secondary)] hover:text-[var(--nova-accent-color)] transition cursor-pointer text-[11px] font-medium shrink-0 min-w-[56px] border border-[var(--border)] active:scale-95';
+const attachmentIconTileClassName = 'w-10 h-10 rounded-xl bg-[var(--nova-accent-color)]/12 border border-[var(--nova-accent-color)]/20 flex items-center justify-center mb-1';
+const attachmentIconClassName = 'w-5 h-5 text-[var(--nova-accent-color)]';
 const mediaThumbClassName = 'relative w-14 h-14 rounded-lg overflow-hidden bg-[var(--bg-surface-2)] border border-[var(--border)] shrink-0 active:scale-[0.96] transition-transform';
 
 export function ChatAttachmentMenu({
@@ -131,8 +133,8 @@ export function ChatAttachmentMenu({
           onClick={() => onAttach('photo')}
           className={actionClassName}
         >
-          <div className="w-10 h-10 rounded-xl bg-[var(--nova-accent-color)]/15 flex items-center justify-center mb-1">
-            <Image className="w-5 h-5 text-[var(--nova-accent-color)]" />
+          <div className={attachmentIconTileClassName}>
+            <Image className={attachmentIconClassName} />
           </div>
           <span>{t('chat.attachMenu.photo', 'Photo')}</span>
         </button>
@@ -142,8 +144,8 @@ export function ChatAttachmentMenu({
           onClick={() => onAttach('location')}
           className={actionClassName}
         >
-          <div className="w-10 h-10 rounded-xl bg-emerald-500/15 flex items-center justify-center mb-1">
-            <MapPin className="w-5 h-5 text-emerald-400" />
+          <div className={attachmentIconTileClassName}>
+            <MapPin className={attachmentIconClassName} />
           </div>
           <span>{t('chat.attachMenu.location', 'Location')}</span>
         </button>
@@ -153,8 +155,8 @@ export function ChatAttachmentMenu({
           onClick={() => onAttach('document')}
           className={actionClassName}
         >
-          <div className="w-10 h-10 rounded-xl bg-blue-500/15 flex items-center justify-center mb-1">
-            <FileText className="w-5 h-5 text-blue-400" />
+          <div className={attachmentIconTileClassName}>
+            <FileText className={attachmentIconClassName} />
           </div>
           <span>{t('chat.attachMenu.document', 'Document')}</span>
         </button>
@@ -164,8 +166,8 @@ export function ChatAttachmentMenu({
           onClick={() => onAttach('poll')}
           className={actionClassName}
         >
-          <div className="w-10 h-10 rounded-xl bg-purple-500/15 flex items-center justify-center mb-1">
-            <BarChart2 className="w-5 h-5 text-purple-400" />
+          <div className={attachmentIconTileClassName}>
+            <BarChart2 className={attachmentIconClassName} />
           </div>
           <span>{t('chat.attachMenu.poll', 'Poll')}</span>
         </button>
@@ -175,8 +177,8 @@ export function ChatAttachmentMenu({
           onClick={() => onAttach('stickers')}
           className={actionClassName}
         >
-          <div className="w-10 h-10 rounded-xl bg-pink-500/15 flex items-center justify-center mb-1">
-            <Smile className="w-5 h-5 text-pink-400" />
+          <div className={attachmentIconTileClassName}>
+            <Smile className={attachmentIconClassName} />
           </div>
           <span>{t('chat.attachMenu.stickers', 'Stickers')}</span>
         </button>
@@ -186,8 +188,8 @@ export function ChatAttachmentMenu({
           onClick={() => onAttach('voice')}
           className={actionClassName}
         >
-          <div className="w-10 h-10 rounded-xl bg-amber-500/15 flex items-center justify-center mb-1">
-            <Mic className="w-5 h-5 text-amber-400" />
+          <div className={attachmentIconTileClassName}>
+            <Mic className={attachmentIconClassName} />
           </div>
           <span>{t('chat.attachMenu.voice', 'Voice Memo')}</span>
         </button>
