@@ -41,6 +41,8 @@ export interface VirtualizedListProps<T> {
   /** Accessible name for the scrollable list, announced by screen readers. */
   ariaLabel: string;
   overscan?: number;
+  /** Keep the viewport pinned to the last row while measured row heights settle. */
+  followBottom?: boolean;
   className?: string;
   /**
    * Forward a ref to the scroll container so the parent can read
@@ -70,6 +72,7 @@ export function VirtualizedList<T>({
   renderItem,
   ariaLabel,
   overscan = 6,
+  followBottom = false,
   className,
   containerRef,
   onScroll,
@@ -143,6 +146,12 @@ export function VirtualizedList<T>({
   // jsdom, which has no layout) is treated as "not yet measured" so the row
   // falls back to the `itemHeight` estimate instead of collapsing the window.
   useLayoutEffect(() => {
+    const node = innerContainerRef.current;
+    const wasAtBottom = Boolean(
+      followBottom &&
+      node &&
+      node.scrollHeight - node.scrollTop - node.clientHeight <= Math.max(itemHeight, 80),
+    );
     const validKeys = new Set(items.map((_, index) => getMeasurementKey(index)));
     let changed = false;
     heightsRef.current.forEach((_, key) => {
@@ -151,8 +160,8 @@ export function VirtualizedList<T>({
         changed = true;
       }
     });
-    rowRefs.current.forEach((node, key) => {
-      const measured = node.offsetHeight;
+    rowRefs.current.forEach((row, key) => {
+      const measured = row.offsetHeight;
       if (measured <= 0) return;
       const cached = heightsRef.current.get(key);
       if (measured !== cached) {
@@ -160,8 +169,27 @@ export function VirtualizedList<T>({
         changed = true;
       }
     });
-    if (changed) setRecompute((k) => k + 1);
-  }, [items, recompute, getMeasurementKey]);
+    if (!changed) return;
+    setRecompute((k) => k + 1);
+
+    // Measuring newly rendered variable-height rows can increase scrollHeight
+    // after an initial jump to the bottom. Preserve the chat's bottom anchor
+    // while the virtualized window settles, but never pull a reader away from
+    // an earlier position in the conversation.
+    if (wasAtBottom) {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          const current = innerContainerRef.current;
+          if (!current) return;
+          const bottom = Math.max(0, current.scrollHeight - current.clientHeight);
+          if (Math.abs(current.scrollTop - bottom) > 1) {
+            current.scrollTop = bottom;
+            setScrollTop(bottom);
+          }
+        });
+      });
+    }
+  }, [items, recompute, getMeasurementKey, followBottom, itemHeight]);
 
   const getItemSize = useCallback(
     (index: number) => heightsRef.current.get(getMeasurementKey(index)) ?? itemHeight,
