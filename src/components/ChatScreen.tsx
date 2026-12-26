@@ -4060,6 +4060,7 @@ const longPressTimerRef = useRef<number | null>(null);
                     {selected && (
                       <motion.span
                         layoutId="chat-quick-search-active-indicator"
+                        data-testid="quick-search-active-indicator"
                         aria-hidden="true"
                         transition={searchChipTransition}
                         className="absolute inset-0 z-0 rounded-full bg-[var(--nova-accent-color,#881337)]"
