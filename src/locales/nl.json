@@ -1049,7 +1049,8 @@
     "botReportReasonAbuse": "Misbruik",
     "botReportReasonMalware": "Malware",
     "botReportReasonCopyright": "Auteursrecht",
-    "botReportReasonOther": "Anders"
+    "botReportReasonOther": "Anders",
+    "reportSaveFailed": "Dit rapport kon niet op dit apparaat worden opgeslagen. Er is niets verzonden."
   },
   "analytics": {
     "title": "Analytics-dashboard",
