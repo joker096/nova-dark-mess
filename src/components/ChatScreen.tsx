@@ -1634,6 +1634,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const protectionDialogRef = useFocusTrap<HTMLDivElement>(isProtectionOpen, () => setIsProtectionOpen(false));
   const messagesScrollRef = useRef<HTMLDivElement | null>(null);
   const messagesListWrapperRef = useRef<HTMLDivElement | null>(null);
+  const scrollToBottomFrameRef = useRef<number | null>(null);
   const [showScrollToBottom, setShowScrollToBottom] = useState(false);
   const [currentPinIndex, setCurrentPinIndex] = useState(0);
   const [highlightedMsgId, setHighlightedMsgId] = useState<string | null>(null);
@@ -1759,11 +1760,52 @@ const longPressTimerRef = useRef<number | null>(null);
   }, []);
 
   const scrollToBottom = () => {
-    if (!searchQuery.trim()) {
-      const node = messagesScrollRef.current;
-      if (node) node.scrollTo({ top: node.scrollHeight, behavior: 'smooth' });
+    if (searchQuery.trim()) return;
+    if (scrollToBottomFrameRef.current !== null) {
+      window.cancelAnimationFrame(scrollToBottomFrameRef.current);
     }
+
+    // A virtualized chat can change scrollHeight more than once: the last
+    // estimated row is rendered, measured, and then the measured prefix sums
+    // move the real bottom. Re-anchor on successive frames until both the
+    // content height and bottom distance stop changing. Use an instant write
+    // so a smooth-scroll animation cannot race the row measurements.
+    let previousScrollHeight = -1;
+    let stableBottomFrames = 0;
+    let frameCount = 0;
+    const settleAtBottom = () => {
+      const node = messagesScrollRef.current;
+      if (!node) {
+        scrollToBottomFrameRef.current = null;
+        return;
+      }
+
+      node.scrollTop = node.scrollHeight;
+      const currentScrollHeight = node.scrollHeight;
+      const distanceFromBottom = currentScrollHeight - node.scrollTop - node.clientHeight;
+      stableBottomFrames =
+        currentScrollHeight === previousScrollHeight && distanceFromBottom <= 1
+          ? stableBottomFrames + 1
+          : 0;
+      previousScrollHeight = currentScrollHeight;
+      frameCount += 1;
+
+      if (stableBottomFrames >= 2 || frameCount >= 12) {
+        scrollToBottomFrameRef.current = null;
+        return;
+      }
+      scrollToBottomFrameRef.current = window.requestAnimationFrame(settleAtBottom);
+    };
+
+    scrollToBottomFrameRef.current = window.requestAnimationFrame(settleAtBottom);
   };
+
+  useEffect(() => () => {
+    if (scrollToBottomFrameRef.current !== null) {
+      window.cancelAnimationFrame(scrollToBottomFrameRef.current);
+      scrollToBottomFrameRef.current = null;
+    }
+  }, []);
 
   // Auto-scroll fires only when the *list shape* changes (a message is added
   // or removed). Reaction/edit/read tweaks mutate messages in place, and they

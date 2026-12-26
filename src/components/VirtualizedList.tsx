@@ -41,6 +41,8 @@ export interface VirtualizedListProps<T> {
   /** Accessible name for the scrollable list, announced by screen readers. */
   ariaLabel: string;
   overscan?: number;
+  /** Keep the viewport pinned to the last row while measured row heights settle. */
+  followBottom?: boolean;
   className?: string;
   /**
    * Forward a ref to the scroll container so the parent can read
@@ -70,12 +72,17 @@ export function VirtualizedList<T>({
   renderItem,
   ariaLabel,
   overscan = 6,
+  followBottom = false,
   className,
   containerRef,
   onScroll,
   onClick,
 }: VirtualizedListProps<T>) {
   const innerContainerRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const followingBottomRef = useRef(followBottom);
+  const previousFollowBottomRef = useRef(followBottom);
+  const lastUserScrollIntentAtRef = useRef(0);
   const [scrollTop, setScrollTop] = useState(0);
   const [recompute, setRecompute] = useState(0);
   const [viewport, setViewport] = useState(height);
@@ -86,6 +93,7 @@ export function VirtualizedList<T>({
   const rowRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const scrollTicking = useRef(false);
   const scrollFrameRef = useRef<number | null>(null);
+  const followBottomFrameRef = useRef<number | null>(null);
   const getItemKeyRef = useRef(getItemKey);
   getItemKeyRef.current = getItemKey;
   const onScrollRef = useRef(onScroll);
@@ -97,10 +105,42 @@ export function VirtualizedList<T>({
     onScrollRef.current = onScroll;
   });
 
+  const markUserScrollIntent = useCallback(() => {
+    lastUserScrollIntentAtRef.current = Date.now();
+  }, []);
+
+  const scheduleFollowBottom = useCallback(() => {
+    if (!followBottom || !followingBottomRef.current) return;
+    if (followBottomFrameRef.current !== null) {
+      cancelAnimationFrame(followBottomFrameRef.current);
+    }
+    followBottomFrameRef.current = requestAnimationFrame(() => {
+      followBottomFrameRef.current = requestAnimationFrame(() => {
+        followBottomFrameRef.current = null;
+        const current = innerContainerRef.current;
+        if (!current || !followingBottomRef.current) return;
+        const bottom = Math.max(0, current.scrollHeight - current.clientHeight);
+        if (Math.abs(current.scrollTop - bottom) > 1) {
+          current.scrollTop = bottom;
+          setScrollTop(current.scrollTop);
+        }
+      });
+    });
+  }, [followBottom]);
+
   const handleScroll = useCallback(
     (e: React.UIEvent<HTMLDivElement>) => {
       onScrollRef.current?.(e);
-      const value = e.currentTarget.scrollTop;
+      const node = e.currentTarget;
+      const value = node.scrollTop;
+      const distanceFromBottom = node.scrollHeight - value - node.clientHeight;
+      if (!followBottom) {
+        followingBottomRef.current = false;
+      } else if (distanceFromBottom <= Math.max(itemHeight, 80)) {
+        followingBottomRef.current = true;
+      } else if (Date.now() - lastUserScrollIntentAtRef.current <= 1000) {
+        followingBottomRef.current = false;
+      }
       if (scrollTicking.current) return;
       scrollTicking.current = true;
       scrollFrameRef.current = requestAnimationFrame(() => {
@@ -109,11 +149,12 @@ export function VirtualizedList<T>({
         setScrollTop((prev) => (prev === value ? prev : value));
       });
     },
-    [],
+    [followBottom, itemHeight],
   );
 
   useLayoutEffect(() => () => {
     if (scrollFrameRef.current !== null) cancelAnimationFrame(scrollFrameRef.current);
+    if (followBottomFrameRef.current !== null) cancelAnimationFrame(followBottomFrameRef.current);
   }, []);
 
   const getMeasurementKey = useCallback(
@@ -139,10 +180,36 @@ export function VirtualizedList<T>({
     return () => ro.disconnect();
   }, [height]);
 
+  // A chat can reach the estimated bottom before variable-height rows finish
+  // measuring. Keep following that bottom while the spacer or viewport grows,
+  // unless the reader has deliberately scrolled away from the latest message.
+  useLayoutEffect(() => {
+    if (!followBottom) return;
+    const node = innerContainerRef.current;
+    const content = contentRef.current;
+    if (!node || !content) return;
+    const ro = new ResizeObserver(() => scheduleFollowBottom());
+    ro.observe(node);
+    ro.observe(content);
+    return () => ro.disconnect();
+  }, [followBottom, scheduleFollowBottom]);
+
+  useLayoutEffect(() => {
+    const node = innerContainerRef.current;
+    if (!followBottom) {
+      followingBottomRef.current = false;
+    } else if (!previousFollowBottomRef.current && node) {
+      const distanceFromBottom = node.scrollHeight - node.scrollTop - node.clientHeight;
+      followingBottomRef.current = distanceFromBottom <= Math.max(itemHeight, 80);
+    }
+    previousFollowBottomRef.current = followBottom;
+  }, [followBottom, itemHeight]);
+
   // Measure rendered rows after they mount and paint. A 0 height (e.g. under
   // jsdom, which has no layout) is treated as "not yet measured" so the row
   // falls back to the `itemHeight` estimate instead of collapsing the window.
   useLayoutEffect(() => {
+    const wasFollowingBottom = Boolean(followBottom && innerContainerRef.current && followingBottomRef.current);
     const validKeys = new Set(items.map((_, index) => getMeasurementKey(index)));
     let changed = false;
     heightsRef.current.forEach((_, key) => {
@@ -151,8 +218,8 @@ export function VirtualizedList<T>({
         changed = true;
       }
     });
-    rowRefs.current.forEach((node, key) => {
-      const measured = node.offsetHeight;
+    rowRefs.current.forEach((row, key) => {
+      const measured = row.offsetHeight;
       if (measured <= 0) return;
       const cached = heightsRef.current.get(key);
       if (measured !== cached) {
@@ -160,8 +227,14 @@ export function VirtualizedList<T>({
         changed = true;
       }
     });
-    if (changed) setRecompute((k) => k + 1);
-  }, [items, recompute, getMeasurementKey]);
+    if (!changed) return;
+    setRecompute((k) => k + 1);
+
+    // Keep the previously established bottom-follow intent across successive
+    // measurement passes. ResizeObserver above also catches later content-size
+    // changes that can arrive after the initial measurement effect has run.
+    if (wasFollowingBottom) scheduleFollowBottom();
+  }, [items, recompute, getMeasurementKey, followBottom, scheduleFollowBottom]);
 
   const getItemSize = useCallback(
     (index: number) => heightsRef.current.get(getMeasurementKey(index)) ?? itemHeight,
@@ -216,9 +289,19 @@ export function VirtualizedList<T>({
       tabIndex={0}
       style={{ overflow: 'auto' }}
       onScroll={handleScroll}
+      onWheelCapture={markUserScrollIntent}
+      onTouchMoveCapture={markUserScrollIntent}
+      onPointerMoveCapture={(event) => {
+        if (event.buttons > 0) markUserScrollIntent();
+      }}
+      onKeyDownCapture={(event) => {
+        if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) {
+          markUserScrollIntent();
+        }
+      }}
       onClick={onClick}
     >
-      <div style={{ height: totalHeight, position: 'relative' }}>
+      <div ref={contentRef} style={{ height: totalHeight, position: 'relative' }}>
         <div style={{ transform: `translateY(${offsetY}px)` }}>
           {items.slice(startIndex, endIndex).map((item, i) => {
             const index = startIndex + i;
@@ -231,7 +314,7 @@ export function VirtualizedList<T>({
                   if (node) rowRefs.current.set(measurementKey, node);
                   else rowRefs.current.delete(measurementKey);
                 }}
-                className="pb-3"
+                className={followBottom && index === items.length - 1 ? 'pb-0' : 'pb-3'}
                 role="listitem"
                 aria-posinset={index + 1}
                 aria-setsize={items.length}

@@ -3669,15 +3669,120 @@ async function main() {
     await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
-        `Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).some((screen) => {
-          const rect = screen.getBoundingClientRect();
-          return rect.width > 0 && rect.height > 0 && getComputedStyle(screen).display !== 'none' &&
-            (screen.innerText || '').includes('Welcome to Movie Catalog Bot');
-        })`,
+        `(() => {
+          const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
+          });
+          const visible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
+          };
+          const bubbles = Array.from(screen?.querySelectorAll('[data-testid^="bubble-"]') || []).filter(visible);
+          // Local bot replies may be dispatched synchronously in the same React
+          // turn, so the incoming welcome bubble can already be last by the time
+          // the outgoing command appears in the committed DOM.
+          return bubbles.some((bubble) =>
+            Boolean(
+              bubble.querySelector('.nova-message-bubble-out') &&
+              (bubble.innerText || '').includes('/start')
+            )
+          );
+        })()`,
       ),
-      'Movie Catalog /start welcome message',
+      'outgoing /start command is rendered in the chat',
+      10000,
+    );
+
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
+          });
+          const visible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
+          };
+          const bubbles = Array.from(screen?.querySelectorAll('[data-testid^="bubble-"]') || []).filter(visible);
+          const latestBubble = bubbles[bubbles.length - 1];
+          return Boolean(
+            latestBubble?.querySelector('.nova-message-bubble-in') &&
+            (latestBubble.innerText || '').includes('Welcome to Movie Catalog Bot')
+          );
+        })()`,
+      ),
+      'new incoming Movie Catalog /start reply after the outgoing command',
       20000,
     );
+    let autoScrollWaitFailed = false;
+    try {
+      await waitFor(
+        () => cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          `(() => {
+            const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
+              const rect = element.getBoundingClientRect();
+              return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
+            });
+            const scroller = Array.from(screen?.querySelectorAll('[role="list"]') || [])
+              .find((element) => element.querySelector('[data-testid^="bubble-"]'));
+            if (!scroller) return false;
+            const distanceFromBottom = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
+            return distanceFromBottom <= 4;
+          })()`,
+        ),
+        'chat auto-scroll settles at the latest bot response',
+        8000,
+      );
+    } catch {
+      autoScrollWaitFailed = true;
+    }
+    const autoScrollAudit = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
+        });
+        const scroller = Array.from(screen?.querySelectorAll('[role="list"]') || [])
+          .find((element) => element.querySelector('[data-testid^="bubble-"]'));
+        const welcomeBubbles = Array.from(screen?.querySelectorAll('[data-testid^="bubble-"]') || [])
+          .filter((element) => (element.innerText || '').includes('Welcome to Movie Catalog Bot'));
+        const welcomeBubble = welcomeBubbles[welcomeBubbles.length - 1];
+        if (!scroller) return { found: false };
+        const scrollerRect = scroller.getBoundingClientRect();
+        const bubbleRect = welcomeBubble?.getBoundingClientRect();
+        const distanceFromBottom = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
+        return {
+          found: true,
+          scrollTop: Math.round(scroller.scrollTop),
+          scrollHeight: Math.round(scroller.scrollHeight),
+          clientHeight: Math.round(scroller.clientHeight),
+          distanceFromBottom: Math.round(distanceFromBottom),
+          scrollerTop: Math.round(scrollerRect.top),
+          scrollerBottom: Math.round(scrollerRect.bottom),
+          welcomeBubbleFound: Boolean(welcomeBubble),
+          welcomeBubbleTop: bubbleRect ? Math.round(bubbleRect.top) : null,
+          welcomeBubbleBottom: bubbleRect ? Math.round(bubbleRect.bottom) : null,
+          welcomeBubbleHeight: bubbleRect ? Math.round(bubbleRect.height) : null,
+          welcomeBubbleVisible: Boolean(
+            bubbleRect &&
+            bubbleRect.top >= scrollerRect.top - 3 &&
+            bubbleRect.bottom <= scrollerRect.bottom + 3
+          ),
+          welcomeTextLength: welcomeBubble?.innerText?.length ?? 0,
+        };
+      })()`,
+    );
+    log(`Movie Catalog auto-scroll audit (waitFailed=${autoScrollWaitFailed}): ${JSON.stringify(autoScrollAudit)}`);
+    if (autoScrollWaitFailed || !autoScrollAudit.found || autoScrollAudit.distanceFromBottom > 4) {
+      fail(`chat auto-scroll did not settle at the latest bot response: ${JSON.stringify(autoScrollAudit)}`);
+    }
     const welcomeAudit = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
@@ -3697,6 +3802,54 @@ async function main() {
     );
     if (!welcomeAudit.hasCinemaGuidance || !welcomeAudit.hasLampa || welcomeAudit.hasLegacySources) {
       fail(`Movie Catalog welcome contains stale sources or lacks the Cinema/Lampa handoff: ${JSON.stringify(welcomeAudit)}`);
+    }
+    const welcomeLayoutAudit = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
+        });
+        const welcomeBubbles = Array.from(screen?.querySelectorAll('[data-testid^="bubble-"]') || [])
+          .filter((element) => (element.innerText || '').includes('Welcome to Movie Catalog Bot'));
+        const welcomeBubble = welcomeBubbles[welcomeBubbles.length - 1];
+        const scroller = Array.from(screen?.querySelectorAll('[role="list"]') || [])
+          .find((element) => element.querySelector('[data-testid^="bubble-"]'));
+        if (!welcomeBubble || !scroller) return { found: false };
+        const bubbleRect = welcomeBubble.getBoundingClientRect();
+        const scrollerRect = scroller.getBoundingClientRect();
+        const text = welcomeBubble.innerText || '';
+        return {
+          found: true,
+          textLength: text.length,
+          startsWithWelcome: text.includes('Welcome to Movie Catalog Bot'),
+          hasWatchlistGuidance: text.includes('Save movie suggestions'),
+          hasCinemaGuidance: text.includes('Cinema in Nova'),
+          hasLampaGuidance: text.includes('Lampa'),
+          hasRegionalAvailabilityNote: text.includes('availability varies by region'),
+          bubbleHeight: Math.round(bubbleRect.height),
+          bubbleTop: Math.round(bubbleRect.top),
+          bubbleBottom: Math.round(bubbleRect.bottom),
+          scrollerTop: Math.round(scrollerRect.top),
+          scrollerBottom: Math.round(scrollerRect.bottom),
+          scrollTop: Math.round(scroller.scrollTop),
+          scrollHeight: Math.round(scroller.scrollHeight),
+          clientHeight: Math.round(scroller.clientHeight),
+          distanceFromBottom: Math.round(scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight),
+          bubbleVisible: bubbleRect.top >= scrollerRect.top - 3 && bubbleRect.bottom <= scrollerRect.bottom + 3,
+        };
+      })()`,
+    );
+    log(`Movie Catalog welcome layout audit: ${JSON.stringify(welcomeLayoutAudit)}`);
+    if (
+      !welcomeLayoutAudit.found ||
+      !welcomeLayoutAudit.hasWatchlistGuidance ||
+      !welcomeLayoutAudit.hasCinemaGuidance ||
+      !welcomeLayoutAudit.hasLampaGuidance ||
+      !welcomeLayoutAudit.hasRegionalAvailabilityNote ||
+      !welcomeLayoutAudit.bubbleVisible
+    ) {
+      fail(`Movie Catalog welcome bubble does not contain the complete handoff copy: ${JSON.stringify(welcomeLayoutAudit)}`);
     }
 
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movie-catalog-chat.png', 'Movie Catalog /start response in chat');

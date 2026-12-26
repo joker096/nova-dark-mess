@@ -1,5 +1,7 @@
+import React from 'react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { findEndIndexAtOffset, findFirstItemAtOffset } from './VirtualizedList';
+import { findEndIndexAtOffset, findFirstItemAtOffset, VirtualizedList } from './VirtualizedList';
 
 describe('VirtualizedList offset lookup', () => {
   const offsets = [0, 40, 100, 145, 220, 300];
@@ -20,4 +22,152 @@ describe('VirtualizedList offset lookup', () => {
     expect(findEndIndexAtOffset(offsets, 180, 2)).toBe(4);
     expect(findEndIndexAtOffset(offsets, 500, 2)).toBe(5);
   });
+
+  it('removes follow-bottom padding only from the actual final item', () => {
+    const items = Array.from({ length: 30 }, (_, index) => ({
+      id: `message-${index + 1}`,
+      text: `Message ${index + 1}`,
+    }));
+    const renderList = (listItems: typeof items) => render(
+      React.createElement(VirtualizedList<{ id: string; text: string }>, {
+        items: listItems,
+        itemHeight: 40,
+        height: 120,
+        ariaLabel: 'Follow-bottom message list',
+        getItemKey: (item: (typeof items)[number]) => item.id,
+        followBottom: true,
+        renderItem: (item: (typeof items)[number]) => React.createElement('p', null, item.text),
+      }),
+    );
+
+    const virtualized = renderList(items);
+    const partialRows = within(screen.getByRole('list', { name: 'Follow-bottom message list' }))
+      .getAllByRole('listitem');
+    expect(partialRows.length).toBeLessThan(items.length);
+    // The final DOM row is an overscan row, not the final item in the data.
+    expect(partialRows[partialRows.length - 1]).toHaveClass('pb-3');
+    virtualized.unmount();
+
+    renderList(items.slice(0, 3));
+    const completeRows = within(screen.getByRole('list', { name: 'Follow-bottom message list' }))
+      .getAllByRole('listitem');
+    expect(completeRows[0]).toHaveClass('pb-3');
+    expect(completeRows[1]).toHaveClass('pb-3');
+    expect(completeRows[2]).toHaveClass('pb-0');
+  });
+
+  it('keeps following the measured bottom until the reader scrolls away', () => {
+    const originalResizeObserver = globalThis.ResizeObserver;
+    const originalRequestAnimationFrame = globalThis.requestAnimationFrame;
+    const originalCancelAnimationFrame = globalThis.cancelAnimationFrame;
+    const observers: Array<{
+      callback: ResizeObserverCallback;
+      targets: Set<Element>;
+    }> = [];
+    class ControlledResizeObserver {
+      targets = new Set<Element>();
+      constructor(public callback: ResizeObserverCallback) {
+        observers.push(this);
+      }
+      observe(target: Element) {
+        this.targets.add(target);
+      }
+      unobserve(target: Element) {
+        this.targets.delete(target);
+      }
+      disconnect() {
+        this.targets.clear();
+      }
+      takeRecords(): ResizeObserverEntry[] {
+        return [];
+      }
+    }
+
+    const frames = new Map<number, FrameRequestCallback>();
+    let nextFrameId = 1;
+    globalThis.ResizeObserver = ControlledResizeObserver as unknown as typeof ResizeObserver;
+    globalThis.requestAnimationFrame = ((callback: FrameRequestCallback) => {
+      const id = nextFrameId++;
+      frames.set(id, callback);
+      return id;
+    }) as typeof globalThis.requestAnimationFrame;
+    globalThis.cancelAnimationFrame = ((id: number) => {
+      frames.delete(id);
+    }) as typeof globalThis.cancelAnimationFrame;
+
+    const flushFrames = () => {
+      let turns = 0;
+      while (frames.size > 0 && turns < 10) {
+        const pending = [...frames.values()];
+        frames.clear();
+        pending.forEach((callback) => callback(16));
+        turns += 1;
+      }
+      expect(frames.size).toBe(0);
+    };
+
+    const items = Array.from({ length: 30 }, (_, index) => ({
+      id: `follow-${index + 1}`,
+      text: `Message ${index + 1}`,
+    }));
+    const rendered = render(
+      React.createElement(VirtualizedList<{ id: string; text: string }>, {
+        items,
+        itemHeight: 40,
+        height: 100,
+        ariaLabel: 'Measured follow-bottom list',
+        getItemKey: (item) => item.id,
+        followBottom: true,
+        renderItem: (item) => React.createElement('p', null, item.text),
+      }),
+    );
+
+    try {
+      const scroller = screen.getByRole('list', { name: 'Measured follow-bottom list' });
+      const content = scroller.firstElementChild;
+      expect(content).not.toBeNull();
+      let scrollHeight = 300;
+      let scrollTop = 0;
+      Object.defineProperty(scroller, 'clientHeight', { configurable: true, get: () => 100 });
+      Object.defineProperty(scroller, 'scrollHeight', { configurable: true, get: () => scrollHeight });
+      Object.defineProperty(scroller, 'scrollTop', {
+        configurable: true,
+        get: () => scrollTop,
+        set: (value: number) => { scrollTop = value; },
+      });
+
+      const contentObserver = observers.find((observer) => observer.targets.has(content as Element));
+      expect(contentObserver).toBeDefined();
+
+      act(() => {
+        // A variable-height row is measured and increases the scrollable content.
+        scrollHeight = 420;
+        contentObserver?.callback([{ target: content as Element } as ResizeObserverEntry], contentObserver as unknown as ResizeObserver);
+        flushFrames();
+      });
+      expect(scroller.scrollTop).toBe(320);
+
+      act(() => {
+        fireEvent.wheel(scroller);
+        scrollTop = 80;
+        fireEvent.scroll(scroller);
+        flushFrames();
+      });
+      expect(scroller.scrollTop).toBe(80);
+
+      act(() => {
+        // Further measurement changes must not pull a reader back to the bottom.
+        scrollHeight = 560;
+        contentObserver?.callback([{ target: content as Element } as ResizeObserverEntry], contentObserver as unknown as ResizeObserver);
+        flushFrames();
+      });
+      expect(scroller.scrollTop).toBe(80);
+    } finally {
+      rendered.unmount();
+      globalThis.ResizeObserver = originalResizeObserver;
+      globalThis.requestAnimationFrame = originalRequestAnimationFrame;
+      globalThis.cancelAnimationFrame = originalCancelAnimationFrame;
+    }
+  });
+
 });
