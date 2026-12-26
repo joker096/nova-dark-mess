@@ -1049,7 +1049,8 @@
     "botReportReasonAbuse": "滥用行为",
     "botReportReasonMalware": "恶意软件",
     "botReportReasonCopyright": "版权",
-    "botReportReasonOther": "其他"
+    "botReportReasonOther": "其他",
+    "reportSaveFailed": "无法在此设备上保存举报。没有发送任何内容。"
   },
   "analytics": {
     "title": "分析仪表板",
