@@ -975,7 +975,16 @@ async function main() {
 
     await waitForTestId('onboarding-avatar', 'avatar setup step');
     await clickTestId('onboarding-avatar-skip');
-    await sleep(400);
+    try {
+      await waitForTestId('onboarding-identity', 'recovery identity step after avatar skip', 5000);
+    } catch {
+      // A CDP touch can be dropped while the avatar file input owns focus on
+      // some hosted emulators. Retry once through Android's native input path.
+      log('avatar-skip WebView touch did not advance onboarding; retrying with a native Android tap');
+      await clickNativeTestId('onboarding-avatar-skip');
+      await waitForTestId('onboarding-identity', 'recovery identity step after native avatar-skip retry', 10000);
+    }
+    await sleep(150);
     const onboardingAfterAvatarSkip = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
@@ -3812,16 +3821,38 @@ async function main() {
       `if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); true`,
     );
     const imeStateAfterBlur = adbQuiet(['shell', 'dumpsys', 'input_method']);
-    if (/mInputShown=true|mIsInputViewShown=true/.test(imeStateAfterBlur)) {
+    const readKeyboardViewport = () => cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const layoutHeight = window.innerHeight;
+        const visualHeight = window.visualViewport?.height ?? layoutHeight;
+        return {
+          layoutHeight,
+          visualHeight,
+          fullHeight: layoutHeight >= 700 && visualHeight >= 700,
+        };
+      })()`,
+    );
+    let keyboardViewport = await readKeyboardViewport();
+    // The IME service can retain a stale mInputShown=true flag after WebView
+    // blur. Use the visual viewport as the actual visibility signal so BACK
+    // is not accidentally sent to the app after the keyboard has already gone.
+    if (!keyboardViewport?.fullHeight) {
       adb(['shell', 'input', 'keyevent', '4']);
-      await waitFor(
-        () => !/mInputShown=true|mIsInputViewShown=true/.test(adbQuiet(['shell', 'dumpsys', 'input_method'])),
-        'Android keyboard dismissal before opening restored P2P chat',
+      keyboardViewport = await waitFor(
+        async () => {
+          const viewport = await readKeyboardViewport();
+          return viewport?.fullHeight ? viewport : null;
+        },
+        'full-height Android WebView viewport after dismissing the search keyboard',
         8000,
         250,
       );
     }
-    log('Android keyboard dismissed before restored P2P chat navigation');
+    log('Android keyboard dismissal verified from the restored WebView viewport: ' + JSON.stringify({
+      imeReportedVisible: /mInputShown=true|mIsInputViewShown=true/.test(imeStateAfterBlur),
+      viewport: keyboardViewport,
+    }));
 
     const lockStillVisible = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
