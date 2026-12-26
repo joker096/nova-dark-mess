@@ -45,7 +45,6 @@ interface ChatHeaderProps {
   isTyping: boolean;
   typingActivity: 'typing' | 'recording';
   handleTriggerIncomingVoiceNote: () => void;
-  handleSimulateTypingActivity: (activityType?: 'typing' | 'recording') => void;
   activeHeaderTab: 'chat' | 'gallery';
   setActiveHeaderTab: (tab: 'chat' | 'gallery') => void;
   sharedMediaCount: number;
@@ -67,6 +66,7 @@ interface ChatHeaderProps {
   isGroupChat?: boolean;
   groupMembers?: string[];
   botId?: string;
+  onStartBot?: () => void;
   handleStartVoiceCall?: () => void;
   handleStartGroupCall?: (mode: 'voice' | 'video') => void;
   isGroupCallOpen?: boolean;
@@ -99,7 +99,6 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   isTyping,
   typingActivity,
   handleTriggerIncomingVoiceNote,
-  handleSimulateTypingActivity,
   activeHeaderTab,
   setActiveHeaderTab,
   sharedMediaCount,
@@ -120,6 +119,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   isGroupChat = false,
   groupMembers = [],
   botId,
+  onStartBot,
   handleStartVoiceCall,
   handleStartGroupCall,
   isGroupCallOpen = false,
@@ -541,10 +541,11 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
             {/* Action buttons */}
             <div className="flex items-center gap-1 max-w-[56vw] overflow-x-auto overscroll-x-contain shrink-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {/* Bot /start button */}
-              {botId && (
+              {botId && onStartBot && (
                 <button
                   type="button"
-                  onClick={() => handleSimulateTypingActivity?.('typing')}
+                  data-testid="chat-header-bot-start"
+                  onClick={onStartBot}
                   className="h-11 w-11 rounded-full bg-[var(--nova-accent-color,#881337)]/10 hover:bg-[var(--nova-accent-color,#881337)]/20 border border-[var(--nova-accent-color,#881337)]/30 text-[var(--nova-accent-color,#881337)] flex items-center justify-center transition cursor-pointer active:scale-95"
                   title={t('bot.start')}
                   aria-label={t('bot.start')}
@@ -567,9 +568,10 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               {/* The E2EE shield is rendered once, next to the contact name. */}
 
               {/* Voice Call Toggle Button */}
-              {handleStartVoiceCall && (
+              {!botId && handleStartVoiceCall && (
                 <button
                   type="button"
+                  data-testid="chat-header-voice-call"
                   aria-label={isVideoCallOpen && callMode === 'voice' ? 'View voice call' : `Start voice call with ${profile.name}`}
                   onClick={handleStartVoiceCall}
                   className={`max-[360px]:hidden h-11 w-11 rounded-full border transition cursor-pointer active:scale-95 flex items-center justify-center ${
@@ -588,26 +590,29 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               )}
 
               {/* Video Call Toggle Button */}
-              <button
-                type="button"
-                aria-label={isVideoCallOpen && callMode === 'video' ? 'View video call' : `Start video call with ${profile.name}`}
-                onClick={handleStartVideoCall}
-                                className={`max-[400px]:hidden h-11 w-11 rounded-full border transition cursor-pointer active:scale-95 flex items-center justify-center ${
+              {!botId && (
+                <button
+                  type="button"
+                  data-testid="chat-header-video-call"
+                  aria-label={isVideoCallOpen && callMode === 'video' ? 'View video call' : `Start video call with ${profile.name}`}
+                  onClick={handleStartVideoCall}
+                  className={`max-[400px]:hidden h-11 w-11 rounded-full border transition cursor-pointer active:scale-95 flex items-center justify-center ${
                     isVideoCallOpen && callMode === 'video'
-                    ? 'bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] border-[var(--nova-accent-color,#881337)] shadow-md shadow-[var(--nova-accent-color,#881337)]/30 animate-pulse'
-                    : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#881337)]/20 border-[var(--nova-border-subtle)] hover:border-[var(--nova-accent-color,#881337)]/40 text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color,#881337)]'
-                }`}
-                title={
-                  isVideoCallOpen && callMode === 'video'
-                    ? 'Video call in progress (click to view)'
-                    : `Start video call with ${profile.name}`
-                }
-              >
-                <Video className="w-[18px] h-[18px]" aria-hidden="true" />
-              </button>
+                      ? 'bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] border-[var(--nova-accent-color,#881337)] shadow-md shadow-[var(--nova-accent-color,#881337)]/30 animate-pulse'
+                      : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#881337)]/20 border-[var(--nova-border-subtle)] hover:border-[var(--nova-accent-color,#881337)]/40 text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color,#881337)]'
+                  }`}
+                  title={
+                    isVideoCallOpen && callMode === 'video'
+                      ? 'Video call in progress (click to view)'
+                      : `Start video call with ${profile.name}`
+                  }
+                >
+                  <Video className="w-[18px] h-[18px]" aria-hidden="true" />
+                </button>
+              )}
 
               {/* Group Call Buttons (for group chats) */}
-              {isGroupChat && handleStartGroupCall && groupMembers.length > 0 && (
+              {!botId && isGroupChat && handleStartGroupCall && groupMembers.length > 0 && (
                 <>
                   <button
                     type="button"

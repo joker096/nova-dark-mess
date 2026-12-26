@@ -167,6 +167,57 @@ describe('ChatScreen - message rendering', () => {
     expect(document.getElementById('msg-m1')).toBeNull();
   });
 
+  it('sends /start from the bot header and hides unsupported call actions', async () => {
+    const chatId = 'movie-catalog-header-test';
+    const unsentDraft = 'Keep this message draft';
+    setDraft(chatId, unsentDraft);
+    const deliverMessage = vi.fn(async () => undefined);
+    const session = {
+      listBots: () => [{
+        peerFingerprint: 'nova_pk_movie_catalog',
+        manifest: {
+          id: 'movie_catalog',
+          name: 'Movie Catalog Bot',
+          username: 'movie_catalog_bot',
+        },
+      }],
+      setMessageSink: vi.fn(),
+      isBlocked: vi.fn(() => false),
+      deliverMessage,
+    } as never;
+
+    renderChat({
+      ...baseProps,
+      chatId,
+      botId: 'movie_catalog',
+      getBotSession: () => session,
+    });
+
+    expect(screen.getByTestId('chat-header-name')).toHaveTextContent('Movie Catalog Bot');
+    expect(screen.queryByTestId('chat-header-voice-call')).toBeNull();
+    expect(screen.queryByTestId('chat-header-video-call')).toBeNull();
+
+    fireEvent.click(screen.getByTestId('chat-header-bot-start'));
+
+    await waitFor(() => {
+      expect(deliverMessage).toHaveBeenCalledWith(
+        'movie_catalog',
+        expect.objectContaining({
+          type: 'message',
+          payload: expect.objectContaining({
+            text: '/start',
+            isCommand: true,
+            command: 'start',
+          }),
+        }),
+      );
+    });
+
+    expect(screen.getByTestId('chat-message-input')).toHaveValue(unsentDraft);
+    expect(getDraft(chatId)).toBe(unsentDraft);
+    clearDraft(chatId);
+  });
+
   it('does not show an online avatar badge when the contact is offline', async () => {
     const originalStatus = CONTACT_PROFILES.katie.status;
     CONTACT_PROFILES.katie.status = 'Offline';
