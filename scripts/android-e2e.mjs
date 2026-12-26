@@ -3698,6 +3698,52 @@ async function main() {
     if (!welcomeAudit.hasCinemaGuidance || !welcomeAudit.hasLampa || welcomeAudit.hasLegacySources) {
       fail(`Movie Catalog welcome contains stale sources or lacks the Cinema/Lampa handoff: ${JSON.stringify(welcomeAudit)}`);
     }
+    const welcomeLayoutAudit = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
+        });
+        const welcomeBubble = Array.from(screen?.querySelectorAll('[data-testid^="bubble-"]') || [])
+          .find((element) => (element.innerText || '').includes('Welcome to Movie Catalog Bot'));
+        const scroller = Array.from(screen?.querySelectorAll('[role="list"]') || [])
+          .find((element) => element.querySelector('[data-testid^="bubble-"]'));
+        if (!welcomeBubble || !scroller) return { found: false };
+        const bubbleRect = welcomeBubble.getBoundingClientRect();
+        const scrollerRect = scroller.getBoundingClientRect();
+        const text = welcomeBubble.innerText || '';
+        return {
+          found: true,
+          textLength: text.length,
+          startsWithWelcome: text.includes('Welcome to Movie Catalog Bot'),
+          hasWatchlistGuidance: text.includes('Save movie suggestions'),
+          hasCinemaGuidance: text.includes('Cinema in Nova'),
+          hasLampaGuidance: text.includes('Lampa'),
+          hasRegionalAvailabilityNote: text.includes('availability varies by region'),
+          bubbleHeight: Math.round(bubbleRect.height),
+          bubbleTop: Math.round(bubbleRect.top),
+          bubbleBottom: Math.round(bubbleRect.bottom),
+          scrollerTop: Math.round(scrollerRect.top),
+          scrollerBottom: Math.round(scrollerRect.bottom),
+          scrollTop: Math.round(scroller.scrollTop),
+          scrollHeight: Math.round(scroller.scrollHeight),
+          clientHeight: Math.round(scroller.clientHeight),
+          distanceFromBottom: Math.round(scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight),
+          bubbleVisible: bubbleRect.top >= scrollerRect.top - 1 && bubbleRect.bottom <= scrollerRect.bottom + 1,
+        };
+      })()`,
+    );
+    log(`Movie Catalog welcome layout audit: ${JSON.stringify(welcomeLayoutAudit)}`);
+    if (
+      !welcomeLayoutAudit.found ||
+      !welcomeLayoutAudit.hasWatchlistGuidance ||
+      !welcomeLayoutAudit.hasCinemaGuidance ||
+      !welcomeLayoutAudit.hasLampaGuidance ||
+      !welcomeLayoutAudit.hasRegionalAvailabilityNote
+    ) {
+      fail(`Movie Catalog welcome bubble does not contain the complete handoff copy: ${JSON.stringify(welcomeLayoutAudit)}`);
+    }
 
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movie-catalog-chat.png', 'Movie Catalog /start response in chat');
 
