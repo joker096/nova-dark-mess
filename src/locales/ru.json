@@ -1343,7 +1343,7 @@
     "botWelcomeText": "Этот бот готов помочь вам. Нажмите Начать, чтобы начать.",
     "startBot": "Начать",
     "reportBot": "Пожаловаться на бота",
-    "reportBotDesc": "Пожаловаться на этого бота за спам, злоупотребление или нарушение правил. Ваша жалоба будет рассмотрена.",
+    "reportBotDesc": "Жалобы сохраняются только на этом устройстве. Nova не отправляет их команде модерации, и никто их не будет рассматривать.",
     "reportSubmitted": "Жалоба отправлена: ",
     "blockBot": "Заблокировать бота",
     "unblockBot": "Разблокировать бота",
@@ -1399,7 +1399,13 @@
     "typing": "печатает...",
     "you": "Вы",
     "groupChat": "Групповой чат",
-    "directChat": "Личный чат"
+    "directChat": "Личный чат",
+    "reportSavedLocally": "Сохранено только на этом устройстве: ",
+    "botReportReasonSpam": "Спам",
+    "botReportReasonAbuse": "Злоупотребление",
+    "botReportReasonMalware": "Вредоносное ПО",
+    "botReportReasonCopyright": "Авторские права",
+    "botReportReasonOther": "Другое"
   },
   "chats": {
     "joinRequestNotice": "{{who}} просит вступить",
