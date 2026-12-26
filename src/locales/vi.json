@@ -1071,7 +1071,7 @@
     "blockBotConfirm": "Block this bot? You will no longer receive messages from it.",
     "botBlocked": "Bot blocked",
     "reportBot": "Report bot",
-    "reportBotDesc": "Report this bot for spam, abuse, or violating terms. Your report will be reviewed.",
+    "reportBotDesc": "Báo cáo chỉ được lưu trên thiết bị này. Nova không gửi chúng đến nhóm kiểm duyệt và sẽ không có ai xem xét.",
     "reportSubmitted": "Report submitted: ",
     "callQuality": "Chất Lượng Cuộc Gọi",
     "callQualityTitle": "Chỉ Số Chất Lượng Cuộc Gọi Thời Gian Thực",
@@ -1123,7 +1123,13 @@
     "typing": "is typing...",
     "you": "You",
     "groupChat": "Trò chuyện nhóm",
-    "directChat": "Trò chuyện trực tiếp"
+    "directChat": "Trò chuyện trực tiếp",
+    "reportSavedLocally": "Chỉ lưu trên thiết bị này: ",
+    "botReportReasonSpam": "Spam",
+    "botReportReasonAbuse": "Lạm dụng",
+    "botReportReasonMalware": "Phần mềm độc hại",
+    "botReportReasonCopyright": "Bản quyền",
+    "botReportReasonOther": "Khác"
   },
   "analytics": {
     "title": "Bảng điều khiển phân tích",
