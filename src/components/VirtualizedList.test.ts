@@ -106,7 +106,7 @@ describe('VirtualizedList offset lookup', () => {
       expect(frames.size).toBe(0);
     };
 
-    const items = Array.from({ length: 30 }, (_, index) => ({
+    const items = Array.from({ length: 10 }, (_, index) => ({
       id: `follow-${index + 1}`,
       text: `Message ${index + 1}`,
     }));
@@ -125,8 +125,9 @@ describe('VirtualizedList offset lookup', () => {
     try {
       const scroller = screen.getByRole('list', { name: 'Measured follow-bottom list' });
       const content = scroller.firstElementChild;
-      const observedRow = scroller.querySelector('[role="listitem"]') as HTMLDivElement | null;
-      if (!content || !observedRow) throw new Error('Expected a rendered row and content spacer');
+      const observedRows = scroller.querySelectorAll('[role="listitem"]');
+      const observedRow = observedRows[observedRows.length - 1] as HTMLDivElement | undefined;
+      if (!content || !observedRow) throw new Error('Expected the final rendered row and content spacer');
 
       let scrollHeight = 300;
       let scrollTop = 0;
