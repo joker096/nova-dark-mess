@@ -221,12 +221,23 @@ function getMoviesByYearRange(minYear?: number, maxYear?: number): Movie[] {
   });
 }
 
-function addFilterButtons(keyboard: any[][], baseCallback: string, _lang: string = 'en'): void {
+function addFilterButtons(
+  keyboard: any[][],
+  baseCallback: string,
+  _lang: string = 'en',
+  page = 0,
+): void {
+  const searchQuery = baseCallback.startsWith('search:')
+    ? baseCallback.slice('search:'.length)
+    : null;
+  const filterCallback = (year: string) => searchQuery !== null
+    ? `search_filter:${page}:${searchQuery}:year:${year}`
+    : `popular_filter:${page}:year:${year}`;
   keyboard.push([
-    { text: '📅 2020+', callback_data: `${baseCallback}_filter:year:2020` },
-    { text: '📅 2010-2019', callback_data: `${baseCallback}_filter:year:2010-2019` },
-    { text: '📅 2000-2009', callback_data: `${baseCallback}_filter:year:2000-2009` },
-    { text: '📅 <2000', callback_data: `${baseCallback}_filter:year:pre2000` },
+    { text: '📅 2020+', callback_data: filterCallback('2020') },
+    { text: '📅 2010-2019', callback_data: filterCallback('2010-2019') },
+    { text: '📅 2000-2009', callback_data: filterCallback('2000-2009') },
+    { text: '📅 <2000', callback_data: filterCallback('pre2000') },
   ]);
 }
 
@@ -252,11 +263,11 @@ function createPopularKeyboard(page = 0, filters: { year?: string } = {}, lang: 
   });
 
   const nav: any[] = [];
-  if (page > 0) nav.push({ text: t('previous_page', lang), callback_data: `popular_page:${page - 1}` });
-  if (start + perPage < movies.length) nav.push({ text: t('next_page', lang), callback_data: `popular_page:${page + 1}` });
+  if (page > 0) nav.push({ text: t('previous_page', lang), callback_data: `popular_page:${page - 1}${filters.year ? `:filter:year:${filters.year}` : ''}` });
+  if (start + perPage < movies.length) nav.push({ text: t('next_page', lang), callback_data: `popular_page:${page + 1}${filters.year ? `:filter:year:${filters.year}` : ''}` });
   if (nav.length > 0) keyboard.push(nav);
 
-  addFilterButtons(keyboard, 'popular', lang);
+  addFilterButtons(keyboard, 'popular', lang, page);
   keyboard.push([{ text: t('main_menu', lang), callback_data: 'main_menu' }]);
   return keyboard;
 }
@@ -286,11 +297,11 @@ function createSearchResultsKeyboard(movies: Movie[], query: string, page = 0, f
   });
 
   const nav: any[] = [];
-  if (page > 0) nav.push({ text: t('previous_page', lang), callback_data: `search_page:${page - 1}:${encodeURIComponent(query)}` });
-  if (start + perPage < filteredMovies.length) nav.push({ text: t('next_page', lang), callback_data: `search_page:${page + 1}:${encodeURIComponent(query)}` });
+  if (page > 0) nav.push({ text: t('previous_page', lang), callback_data: `search_page:${page - 1}:${encodeURIComponent(query)}${filters.year ? `:filter:year:${filters.year}` : ''}` });
+  if (start + perPage < filteredMovies.length) nav.push({ text: t('next_page', lang), callback_data: `search_page:${page + 1}:${encodeURIComponent(query)}${filters.year ? `:filter:year:${filters.year}` : ''}` });
   if (nav.length > 0) keyboard.push(nav);
 
-  addFilterButtons(keyboard, `search:${encodeURIComponent(query)}`, lang);
+  addFilterButtons(keyboard, `search:${encodeURIComponent(query)}`, lang, page);
   keyboard.push([{ text: t('new_search', lang), callback_data: 'search' }, { text: t('main_menu', lang), callback_data: 'main_menu' }]);
   return keyboard;
 }
@@ -1650,10 +1661,10 @@ function createTranslatedPopularKeyboard(
     }]);
   });
   const nav: any[] = [];
-  if (page > 0) nav.push({ text: t('previous_page', lang), callback_data: `popular_page:${page - 1}` });
-  if (start + perPage < movies.length) nav.push({ text: t('next_page', lang), callback_data: `popular_page:${page + 1}` });
+  if (page > 0) nav.push({ text: t('previous_page', lang), callback_data: `popular_page:${page - 1}${filters.year ? `:filter:year:${filters.year}` : ''}` });
+  if (start + perPage < movies.length) nav.push({ text: t('next_page', lang), callback_data: `popular_page:${page + 1}${filters.year ? `:filter:year:${filters.year}` : ''}` });
   if (nav.length > 0) keyboard.push(nav);
-  addFilterButtons(keyboard, 'popular', lang);
+  addFilterButtons(keyboard, 'popular', lang, page);
   keyboard.push([{ text: t('main_menu', lang), callback_data: 'main_menu' }]);
   return keyboard;
 }
@@ -1709,10 +1720,10 @@ function createTranslatedSearchResultsKeyboard(
     }]);
   });
   const nav: any[] = [];
-  if (page > 0) nav.push({ text: t('previous_page', lang), callback_data: `search_page:${page - 1}:${encodeURIComponent(query)}` });
-  if (start + perPage < filteredMovies.length) nav.push({ text: t('next_page', lang), callback_data: `search_page:${page + 1}:${encodeURIComponent(query)}` });
+  if (page > 0) nav.push({ text: t('previous_page', lang), callback_data: `search_page:${page - 1}:${encodeURIComponent(query)}${filters.year ? `:filter:year:${filters.year}` : ''}` });
+  if (start + perPage < filteredMovies.length) nav.push({ text: t('next_page', lang), callback_data: `search_page:${page + 1}:${encodeURIComponent(query)}${filters.year ? `:filter:year:${filters.year}` : ''}` });
   if (nav.length > 0) keyboard.push(nav);
-  addFilterButtons(keyboard, `search:${encodeURIComponent(query)}`, lang);
+  addFilterButtons(keyboard, `search:${encodeURIComponent(query)}`, lang, page);
   keyboard.push([{ text: t('search_btn', lang), callback_data: 'search' }, { text: t('main_menu', lang), callback_data: 'main_menu' }]);
   return keyboard;
 }
