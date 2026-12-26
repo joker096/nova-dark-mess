@@ -1268,7 +1268,7 @@ export const MoviesScreen: React.FC<MoviesScreenProps> = ({ onBack, onSendToChat
                   </p>
                   <button
                     type="button"
-                    onClick={() => setSelectedMovie(null)}
+                    onClick={closeMovieDetails}
                     aria-label={t('common.close')}
                     className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[8px] border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)]"
                   >
