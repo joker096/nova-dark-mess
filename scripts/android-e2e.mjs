@@ -3647,24 +3647,25 @@ async function main() {
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movie-catalog-installed.png', 'Movie Catalog installed with selective permissions');
     await clickTestId('open-bot-chat-movie_catalog');
     await waitForVisibleTestId('chat-screen', 'Movie Catalog chat after installation', 20000);
-    await setInputTestId('chat-message-input', '/start');
-
-    const submittedStart = await cdpEvaluate(
+    const botHeaderActions = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
-        const visible = (element) => {
-          if (!(element instanceof HTMLElement)) return false;
+        const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
           const rect = element.getBoundingClientRect();
           return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
+        });
+        const buttons = Array.from(screen?.querySelectorAll('button') ?? []);
+        return {
+          start: Boolean(screen?.querySelector('[data-testid="chat-header-bot-start"]')),
+          voiceCall: buttons.some((button) => /Start voice call with/.test(button.getAttribute('aria-label') || '')),
+          videoCall: buttons.some((button) => /Start video call with/.test(button.getAttribute('aria-label') || '')),
         };
-        const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find(visible);
-        const input = screen && Array.from(screen.querySelectorAll('[data-testid="chat-message-input"]')).find(visible);
-        if (!input) return false;
-        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
-        return true;
       })()`,
     );
-    if (!submittedStart) fail('Movie Catalog chat did not expose a usable message composer');
+    if (!botHeaderActions.start || botHeaderActions.voiceCall || botHeaderActions.videoCall) {
+      fail(`Bot header exposes an invalid Start/call action set: ${JSON.stringify(botHeaderActions)}`);
+    }
+    await clickTestId('chat-header-bot-start');
 
     await waitFor(
       () => cdpEvaluate(
