@@ -489,49 +489,36 @@ async function cdpTouchTap(wsUrl, x, y) {
   });
 }
 
-async function cdpTouchLongPress(wsUrl, x, y, holdMs = 760) {
-  // A touch sequence belongs to one CDP session. Keep the WebSocket open
-  // across touchStart, the hold interval and touchEnd; separate cdpCommand
-  // sockets lose the active pointer state and Chromium rejects touchEnd.
-  return new Promise((resolve, reject) => {
-    const socket = new WebSocket(wsUrl);
-    let commandTimer;
-    let holdTimer;
-    const finish = (error) => {
-      clearTimeout(commandTimer);
-      clearTimeout(holdTimer);
-      try { socket.close(); } catch {}
-      if (error) reject(error);
-      else resolve();
-    };
-    const send = (id, method, params) => {
-      commandTimer = setTimeout(
-        () => finish(new Error(`CDP command timed out: ${method}`)),
-        15000,
-      );
-      socket.send(JSON.stringify({ id, method, params }));
-    };
+function androidScreenPointFromCss(x, y, density) {
+  const scale = density / 160;
+  const windowLines = adb(['shell', 'dumpsys', 'window', 'displays']).split(/\\r?\\n/);
+  const statusBarLine = windowLines.find((line) => line.includes('type=statusBars') && line.includes('frame='));
+  const statusBarFrame = statusBarLine?.match(/frame=\\[\\d+,\\d+\\]\\[\\d+,(\\d+)\\]/);
+  if (!statusBarFrame) fail('Could not determine status-bar inset before native Android touch');
+  return {
+    x: Math.round(x * scale),
+    y: Math.round(y * scale) + Number(statusBarFrame[1]),
+    scale,
+    statusBarOffset: Number(statusBarFrame[1]),
+  };
+}
 
-    socket.onopen = () => send(1, 'Input.dispatchTouchEvent', {
-      type: 'touchStart',
-      touchPoints: [{ x, y, id: 1, radiusX: 1, radiusY: 1, force: 1 }],
-    });
-    socket.onmessage = (event) => {
-      const message = JSON.parse(String(event.data));
-      if (!message.id) return;
-      clearTimeout(commandTimer);
-      if (message.error) {
-        finish(new Error(`CDP long-press sequence failed: ${JSON.stringify(message.error)}`));
-      } else if (message.id === 1) {
-        holdTimer = setTimeout(() => {
-          send(2, 'Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-        }, holdMs);
-      } else {
-        finish();
-      }
-    };
-    socket.onerror = () => finish(new Error('CDP websocket error during long press'));
-  });
+function androidTouchLongPress(cssX, cssY, density, holdMs = 760) {
+  // Use Android's input service rather than Chromium's CDP touch injection.
+  // CDP dispatched pointerdown/up but did not reliably run the WebView's
+  // long-press timer on the Android emulator.
+  const point = androidScreenPointFromCss(cssX, cssY, density);
+  log(`native Android long-press mapping: ${JSON.stringify({ cssX, cssY, ...point, holdMs })}`);
+  adb([
+    'shell',
+    'input',
+    'swipe',
+    String(point.x),
+    String(point.y),
+    String(point.x),
+    String(point.y),
+    String(holdMs),
+  ]);
 }
 
 function readDisplayConfiguration() {
@@ -2791,10 +2778,10 @@ async function main() {
       fail(`Native long-press coordinate does not hit the intended message bubble: ${JSON.stringify(reactionPickerTarget)}`);
     }
     log(`Android reaction long-press target: ${JSON.stringify(reactionPickerTarget)}`);
-    await cdpTouchLongPress(
-      targets.webSocketDebuggerUrl,
+    androidTouchLongPress(
       reactionPickerTarget.x,
       reactionPickerTarget.y,
+      originalDisplay.density,
     );
     const reactionPointerTrace = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
