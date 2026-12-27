@@ -420,7 +420,9 @@
     "time": "Zaman",
     "futureTime": "Gelecekte bir zaman seçin",
     "date": "Tarih",
-    "minutes": "dakika"
+    "minutes": "dakika",
+    "inFiveSeconds": "5 saniye içinde",
+    "inFifteenMinutes": "15 dakika içinde"
   },
   "channels": "Kanallar",
   "accessibility": {
