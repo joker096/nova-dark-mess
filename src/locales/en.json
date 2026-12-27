@@ -1836,7 +1836,16 @@
     "testMessageSent": "Message sent!",
     "dataCopied": "Group data copied to clipboard!",
     "imported": "Group imported!",
-    "invalidData": "Invalid group data"
+    "invalidData": "Invalid group data",
+    "created": "Group \"{{name}}\" created!",
+    "distributionFailed": "Could not distribute keys to: {{members}}",
+    "createdAndDistributed": "Group created and keys distributed to {{count}} members!",
+    "createFailed": "Could not create the group.",
+    "removeFailed": "Could not remove the member.",
+    "sendFailed": "Could not send the message.",
+    "keyRotatedDistributed": "Key rotated and distributed to {{count}} members.",
+    "rotateFailed": "Could not rotate the group key.",
+    "testMessageBody": "Test message"
   },
   "groupCall": {
     "activeCall": "Group call",
