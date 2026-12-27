@@ -393,6 +393,8 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
           </div>
 
           <button
+            type="button"
+            aria-label="Close"
             onClick={handleClose}
             className="w-11 h-11 min-w-11 min-h-11 rounded-[10px] bg-[var(--bg-surface-2)] hover:bg-[var(--bg-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
             title="Close"
