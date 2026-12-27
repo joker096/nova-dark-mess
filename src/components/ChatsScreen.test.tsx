@@ -709,6 +709,21 @@ describe('ChatsScreen - hidden chats behind PIN', () => {
 
 
 describe('ChatsScreen - messenger composition system', () => {
+  it('keeps swipe and row quick actions compact and square', () => {
+    renderChats();
+    const swipeActions = document.querySelector('[data-testid="chat-row-actions-left-katie"]');
+    expect(swipeActions).toBeTruthy();
+    const actionButtons = Array.from(swipeActions!.querySelectorAll('button'));
+    expect(actionButtons.length).toBeGreaterThanOrEqual(4);
+    actionButtons.forEach((button) => {
+      expect(button.className).toContain('rounded-[10px]');
+      expect(button.className).toContain('h-11 w-11');
+      expect(button.className).toContain('motion-reduce:transition-none');
+      const iconSurface = button.querySelector('span') as HTMLElement | null;
+      expect(iconSurface?.className).toContain('rounded-[8px]');
+    });
+  });
+
   it('keeps the list header, search surface, and chat rows compact and low-blur', () => {
     renderChats();
     const header = document.querySelector('.nova-chats-header') as HTMLElement;
