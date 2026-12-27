@@ -60,7 +60,8 @@ export const ChatStatusBanners: React.FC<ChatStatusBannersProps> = ({
 <>
     {/* FLOATING IN-CHAT SEARCH MATCH NAVIGATOR */}
     {isSearchOpen && searchQuery.trim() && matchingMessages.length > 0 && (
-      <div className="mx-4 mb-2 z-20 flex items-center justify-between bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-accent-color,#881337)]/40 rounded-2xl px-3.5 py-2 shadow-2xl shadow-black/80 animate-in fade-in slide-in-from-bottom-2 shrink-0">
+      <div data-testid="chat-search-match-banner"
+        className="mx-4 mb-2 z-20 flex items-center justify-between bg-[var(--nova-surface)]/95 backdrop-blur-[2px] border border-[var(--nova-accent-color,#881337)]/40 rounded-[14px] px-3.5 py-2 shadow-2xl shadow-black/80 animate-in fade-in slide-in-from-bottom-2 shrink-0 motion-reduce:animate-none">
         <div className="flex items-center gap-2 min-w-0">
           <div className="w-6 h-6 rounded-full bg-[var(--nova-accent-color,#881337)]/20 flex items-center justify-center text-[var(--nova-accent-color,#881337)] shrink-0">
             <Search className="w-3.5 h-3.5" />
@@ -80,7 +81,7 @@ export const ChatStatusBanners: React.FC<ChatStatusBannersProps> = ({
           <button
             type="button"
             onClick={handlePrevMatch}
-            className="px-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center gap-1 text-xs font-medium transition cursor-pointer active:scale-95"
+            className="flex h-11 w-11 items-center justify-center rounded-[8px] bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition-colors duration-150 motion-reduce:transition-none cursor-pointer active:scale-[0.98]"
             title={t('common.previous')}
             aria-label={t('common.previous')}
           >
@@ -89,7 +90,7 @@ export const ChatStatusBanners: React.FC<ChatStatusBannersProps> = ({
           <button
             type="button"
             onClick={handleNextMatch}
-            className="px-2 py-1 rounded-lg bg-[var(--nova-accent-color,#881337)]/20 hover:bg-[var(--nova-accent-color,#881337)]/30 border border-[var(--nova-accent-color,#881337)]/40 text-[var(--nova-accent-color,#881337)] flex items-center gap-1 text-xs font-medium transition cursor-pointer active:scale-95"
+            className="flex h-11 w-11 items-center justify-center rounded-[8px] bg-[var(--nova-accent-color,#881337)]/20 hover:bg-[var(--nova-accent-color,#881337)]/30 border border-[var(--nova-accent-color,#881337)]/40 text-[var(--nova-accent-color,#881337)] transition-colors duration-150 motion-reduce:transition-none cursor-pointer active:scale-[0.98]"
             title={t('common.next')}
             aria-label={t('common.next')}
           >
@@ -101,7 +102,8 @@ export const ChatStatusBanners: React.FC<ChatStatusBannersProps> = ({
 
     {/* FORWARD SELECTION TOOLBAR */}
     {isForwardSelecting && (
-      <div className="px-4 py-2.5 bg-[var(--nova-surface)]/95 border-t border-b border-[var(--nova-accent-color,#881337)]/40 flex items-center justify-between z-20 backdrop-blur-xl shadow-lg animate-in slide-in-from-bottom-2 duration-150">
+      <div data-testid="chat-forward-selection-banner"
+        className="px-4 py-2.5 bg-[var(--nova-surface)]/95 border-t border-b border-[var(--nova-accent-color,#881337)]/40 flex items-center justify-between z-20 backdrop-blur-[2px] shadow-lg animate-in slide-in-from-bottom-2 duration-150 motion-reduce:animate-none">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-7 h-7 rounded-full bg-[var(--nova-accent-color,#881337)]/20 flex items-center justify-center text-[var(--nova-accent-color,#881337)] shrink-0 border border-[var(--nova-accent-color,#881337)]/30">
             <Forward className="w-4 h-4" />
@@ -117,7 +119,7 @@ export const ChatStatusBanners: React.FC<ChatStatusBannersProps> = ({
           <button
             type="button"
             onClick={handleOpenForwardModal}
-            className="px-3 py-1.5 rounded-full bg-[var(--nova-accent-color,#881337)] hover:bg-[var(--nova-accent-color,#9f1239)] text-[var(--nova-text-primary)] text-xs font-semibold transition cursor-pointer shadow-md shadow-[var(--nova-accent-color,#881337)]/30 active:scale-95 flex items-center gap-1.5"
+            className="min-h-11 px-3 rounded-[10px] bg-[var(--nova-accent-color,#881337)] hover:bg-[var(--nova-accent-color,#9f1239)] text-[var(--nova-text-primary)] text-xs font-semibold transition-colors duration-150 motion-reduce:transition-none cursor-pointer shadow-md shadow-[var(--nova-accent-color,#881337)]/30 active:scale-[0.98] flex items-center gap-1.5"
           >
             <Forward className="w-3.5 h-3.5" />
             <span>{t('common.forward')}</span>
@@ -125,7 +127,7 @@ export const ChatStatusBanners: React.FC<ChatStatusBannersProps> = ({
           <button
             type="button"
             onClick={handleCancelForward}
-            className="px-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition flex items-center gap-1 text-[11px] font-semibold cursor-pointer active:scale-95"
+            className="flex h-11 w-11 items-center justify-center rounded-[8px] bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition-colors duration-150 motion-reduce:transition-none cursor-pointer active:scale-[0.98]"
             title={t('common.cancel')}
             aria-label={t('common.cancel')}
           >
@@ -137,7 +139,8 @@ export const ChatStatusBanners: React.FC<ChatStatusBannersProps> = ({
 
     {/* Reply Preview Banner */}
     {replyingTo && (
-      <div className="px-4 py-2 bg-[var(--nova-surface)]/95 border-t border-b border-[var(--nova-accent-color,#881337)]/40 flex items-center justify-between text-xs z-20 backdrop-blur-xl shadow-lg animate-in slide-in-from-bottom-2 duration-150">
+      <div data-testid="chat-reply-preview-banner"
+        className="px-4 py-2 bg-[var(--nova-surface)]/95 border-t border-b border-[var(--nova-accent-color,#881337)]/40 flex items-center justify-between text-xs z-20 backdrop-blur-[2px] shadow-lg animate-in slide-in-from-bottom-2 duration-150 motion-reduce:animate-none">
         <div
           onClick={() => handleJumpToMessage(replyingTo.id)}
           className="flex items-center gap-2.5 truncate cursor-pointer group flex-1 mr-2"
@@ -172,7 +175,7 @@ export const ChatStatusBanners: React.FC<ChatStatusBannersProps> = ({
             setReplyingTo(null);
             triggerPinnedToast(t('chat.replyCancelled'));
           }}
-          className="px-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition flex items-center gap-1 text-[11px] font-semibold cursor-pointer shrink-0 active:scale-95"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[8px] bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition-colors duration-150 motion-reduce:transition-none cursor-pointer active:scale-[0.98]"
           title={t('common.cancel')}
           aria-label={t('common.cancel')}
         >
@@ -183,7 +186,8 @@ export const ChatStatusBanners: React.FC<ChatStatusBannersProps> = ({
 
     {/* SCHEDULED MESSAGES QUEUE BANNER */}
     {scheduledMessages.length > 0 && (
-      <div className="px-4 py-1.5 bg-[var(--nova-surface)]/95 backdrop-blur-md border-t border-[var(--nova-accent-color,#881337)]/30 flex items-center justify-between text-xs z-20 animate-in fade-in slide-in-from-bottom-1">
+      <div data-testid="chat-scheduled-messages-banner"
+        className="px-4 py-1.5 bg-[var(--nova-surface)]/95 backdrop-blur-[2px] border-t border-[var(--nova-accent-color,#881337)]/30 flex items-center justify-between text-xs z-20 animate-in fade-in slide-in-from-bottom-1 motion-reduce:animate-none">
         <div className="flex items-center gap-2 truncate">
           <Clock className="w-3.5 h-3.5 text-[var(--nova-accent-color,#881337)] shrink-0 animate-pulse" />
           <span className="text-[var(--nova-text-secondary)] truncate text-[11px]">
@@ -218,7 +222,7 @@ export const ChatStatusBanners: React.FC<ChatStatusBannersProps> = ({
               setScheduledMessages([]);
               triggerPinnedToast(t('chat.scheduledMessagesCancelled'));
             }}
-            className="text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] p-0.5 cursor-pointer text-xs"
+            className="flex h-11 w-11 items-center justify-center rounded-[8px] text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-weak)] transition-colors duration-150 motion-reduce:transition-none cursor-pointer text-xs"
             title={t('chat.scheduledMessagesCancelled')}
             aria-label={t('chat.scheduledMessagesCancelled')}
           >
