@@ -132,6 +132,8 @@ describe('SettingsModal', () => {
     renderSettings();
     const themeButtons = screen.getByText('settings.theme').parentElement?.querySelectorAll('button') ?? [];
     expect(themeButtons.length).toBe(3);
+    expect(themeButtons.every((button) => ['true', 'false'].includes(button.getAttribute('data-selected') ?? ''))).toBe(true);
+    expect(themeButtons.filter((button) => button.getAttribute('data-selected') === 'true')).toHaveLength(1);
     themeButtons.forEach((button) => {
       expect(button.className).toContain('min-h-11');
       expect(button.className).toContain('flex-col');
