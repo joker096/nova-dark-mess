@@ -30,6 +30,16 @@ describe('NovaModal', () => {
     expect(dialog.querySelector('.nova-modal-close')).toBeTruthy();
   });
 
+  it('uses the compact modal geometry and lightweight entrance motion', () => {
+    render(<NovaModal isOpen onClose={vi.fn()} title="Compact">Content</NovaModal>);
+    const dialog = screen.getByRole('dialog');
+    const surface = dialog.querySelector('.nova-modal-surface');
+    const closeButton = dialog.querySelector('.nova-modal-close');
+    expect(surface).toHaveClass('rounded-[14px]', 'nova-modal-enter');
+    expect(surface).not.toHaveClass('backdrop-blur-xl', 'zoom-in-95');
+    expect(closeButton).toHaveClass('w-11', 'h-11', 'min-w-11', 'min-h-11');
+  });
+
   it('renders title when provided', () => {
     render(<NovaModal isOpen onClose={vi.fn()} title="My Title">Content</NovaModal>);
     expect(screen.getByText('My Title')).toBeInTheDocument();
