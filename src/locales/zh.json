@@ -1836,7 +1836,16 @@
     "testMessageSent": "消息已发送！",
     "dataCopied": "群组数据已复制！",
     "imported": "群组已导入！",
-    "invalidData": "群组数据无效"
+    "invalidData": "群组数据无效",
+    "created": "群组“{{name}}”已创建！",
+    "distributionFailed": "无法向以下成员分发密钥：{{members}}",
+    "createdAndDistributed": "群组已创建，密钥已分发给 {{count}} 位成员！",
+    "createFailed": "无法创建群组。",
+    "removeFailed": "无法移除成员。",
+    "sendFailed": "无法发送消息。",
+    "keyRotatedDistributed": "密钥已轮换并分发给 {{count}} 位成员。",
+    "rotateFailed": "无法轮换群组密钥。",
+    "testMessageBody": "测试消息"
   },
   "groupCall": {
     "activeCall": "Group call",
