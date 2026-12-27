@@ -2106,6 +2106,20 @@ async function main() {
                 buttonRight: buttonRect.right,
               };
             }),
+            privacyScopeSelectors: Array.from(document.querySelectorAll('[data-testid="privacy-scope-selector"]'))
+              .filter((selector) => selector instanceof HTMLElement && selector.getBoundingClientRect().width > 0)
+              .map((selector) => ({
+                columnCount: getComputedStyle(selector).gridTemplateColumns.split(/\\s+/).filter(Boolean).length,
+                buttons: Array.from(selector.querySelectorAll('button')).map((button) => ({
+                  text: (button.textContent || '').trim(),
+                  wordBreak: getComputedStyle(button).wordBreak,
+                  overflowWrap: getComputedStyle(button).overflowWrap,
+                  clientWidth: button.clientWidth,
+                  scrollWidth: button.scrollWidth,
+                  centered: Math.abs((button.getBoundingClientRect().left + button.getBoundingClientRect().right) / 2 -
+                    (selector.getBoundingClientRect().left + selector.getBoundingClientRect().right) / 2) < 2,
+                })),
+              })),
             visibleNavTargetHeights: Array.from(document.querySelectorAll('[data-testid="primary-navigation"] button'))
               .filter((button) => {
                 if (!(button instanceof HTMLElement)) return false;
@@ -2156,6 +2170,19 @@ async function main() {
           option.labelScrollWidth > option.labelClientWidth + 1 ||
           option.labelLeft < option.buttonLeft - 1 ||
           option.labelRight > option.buttonRight + 1
+        ) ||
+        (nativeFontScaleResult?.privacyScopeSelectors?.length ?? 0) < 3 ||
+        nativeFontScaleResult.privacyScopeSelectors.some((selector) =>
+          selector.columnCount !== 2 ||
+          selector.buttons.length !== 3 ||
+          selector.buttons.some((button) =>
+            !button.text ||
+            button.wordBreak === 'break-word' ||
+            button.overflowWrap === 'anywhere' ||
+            button.clientWidth <= 0 ||
+            button.scrollWidth > button.clientWidth + 1
+          ) ||
+          !selector.buttons[2].centered
         )
       ) {
         fail(`Android system fontScale layout check failed: ${JSON.stringify(nativeFontScaleResult)}`);
