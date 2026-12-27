@@ -420,7 +420,9 @@
     "time": "Waktu",
     "futureTime": "Pilih waktu di masa mendatang",
     "date": "Tanggal",
-    "minutes": "menit"
+    "minutes": "menit",
+    "inFiveSeconds": "Dalam 5 detik",
+    "inFifteenMinutes": "Dalam 15 menit"
   },
   "channels": "Lainnya",
   "accessibility": {
