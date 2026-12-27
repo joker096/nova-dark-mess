@@ -3598,10 +3598,21 @@ async function main() {
       }
     }
     await clickTestId('chat-forward-cancel');
-    await waitFor(
-      () => cdpEvaluate(targets.webSocketDebuggerUrl, `!document.querySelector('[data-testid="chat-forward-toolbar"]')`),
-      'forward selection toolbar to cancel without sending',
-    );
+    const forwardToolbarClosed = () =>
+      cdpEvaluate(targets.webSocketDebuggerUrl, `!document.querySelector('[data-testid="chat-forward-toolbar"]')`);
+    try {
+      await waitFor(forwardToolbarClosed, 'forward selection toolbar to cancel after WebView touch', 1800, 200);
+    } catch {
+      const toolbarStillVisible = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        visibleTestIdExpression('chat-forward-toolbar'),
+      );
+      if (toolbarStillVisible) {
+        log('Forward selection cancel WebView touch was not delivered; retrying with native Android tap');
+        await clickNativeTestId('chat-forward-cancel');
+        await waitFor(forwardToolbarClosed, 'forward selection toolbar to cancel after native Android touch', 10000, 250);
+      }
+    }
     log(`Android message forwarding chooser geometry verified: ${JSON.stringify(forwardLayout)}`);
 
     // Inspect the message timeline in Chromium's computed accessibility tree,
