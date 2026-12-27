@@ -728,3 +728,17 @@ describe('Profile density at large system font scales', () => {
     expect(css).toContain('min-height: 44px !important;');
   });
 });
+
+
+describe('New conversation sheet density at large system font scales', () => {
+  it('uses fixed pixel geometry for its surfaces while leaving text scalable', () => {
+    expect(css).toContain('.nova-new-conversation-dialog {');
+    expect(css).toContain('max-height: calc(100dvh - 32px) !important;');
+    expect(css).toContain('padding: 20px !important;');
+    expect(css).toContain('.nova-new-conversation-dialog .nova-new-conversation-option {');
+    expect(css).toContain('min-height: 64px;');
+    expect(css).toContain('.nova-new-conversation-option-icon {');
+    expect(css).toContain('width: 40px !important;');
+    expect(css).not.toContain('font-size: 12px !important;');
+  });
+});
