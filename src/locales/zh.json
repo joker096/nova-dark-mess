@@ -1359,7 +1359,9 @@
     "time": "时间",
     "futureTime": "选择未来的一个时间",
     "date": "日期",
-    "minutes": "分钟"
+    "minutes": "分钟",
+    "inFiveSeconds": "5 秒后",
+    "inFifteenMinutes": "15 分钟后"
   },
   "chats": {
     "joinRequestNotice": "{{who}} 想要加入",
