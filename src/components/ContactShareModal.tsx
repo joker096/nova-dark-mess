@@ -111,7 +111,7 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
               <button
                 type="button"
                 onClick={() => void copyContactId()}
-                className="nova-contact-share-copy w-11 h-11 rounded-lg flex items-center justify-center border text-[10px] font-semibold text-[var(--nova-text-primary)] transition active:scale-95 cursor-pointer"
+                className="nova-contact-share-copy w-11 h-11 rounded-[8px] flex items-center justify-center border text-[10px] font-semibold text-[var(--nova-text-primary)] transition-colors duration-150 motion-reduce:transition-none active:scale-95 motion-reduce:active:scale-100 cursor-pointer"
                 title={t('common.copy')}
                 aria-label={t('common.copy')}
               >
@@ -135,7 +135,7 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
               <button
                 type="button"
                 onClick={() => void copyNovaLink()}
-                className="nova-contact-share-copy w-11 h-11 rounded-lg flex items-center justify-center border text-[10px] font-semibold text-[var(--nova-text-primary)] transition active:scale-95 cursor-pointer"
+                className="nova-contact-share-copy w-11 h-11 rounded-[8px] flex items-center justify-center border text-[10px] font-semibold text-[var(--nova-text-primary)] transition-colors duration-150 motion-reduce:transition-none active:scale-95 motion-reduce:active:scale-100 cursor-pointer"
                 title={t('common.copy')}
                 aria-label={t('common.copy')}
               >
@@ -171,7 +171,7 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="nova-contact-share-action flex-1 min-h-[44px] px-4 py-2 rounded-xl border text-xs font-semibold text-[var(--nova-text-secondary)] transition cursor-pointer"
+            className="nova-contact-share-action flex-1 min-h-11 px-3 py-2 rounded-[8px] border text-xs font-semibold text-[var(--nova-text-secondary)] transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
           >
             {t('common.cancel')}
           </button>
@@ -179,7 +179,7 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
             type="button"
             onClick={() => void handleShare()}
             disabled={!consentGiven || !inviteUrl}
-            className="nova-contact-share-action flex-1 min-h-[44px] px-4 py-2 rounded-xl bg-[var(--nova-accent-color)] text-xs font-semibold text-[var(--nova-text-on-accent)] disabled:opacity-40 disabled:pointer-events-none transition hover:brightness-110 active:scale-95 cursor-pointer"
+            className="nova-contact-share-action flex-1 min-h-11 px-3 py-2 rounded-[8px] bg-[var(--nova-accent-color)] text-xs font-semibold text-[var(--nova-text-on-accent)] disabled:opacity-40 disabled:pointer-events-none transition-colors duration-150 motion-reduce:transition-none hover:brightness-110 active:scale-95 motion-reduce:active:scale-100 cursor-pointer"
           >
             <Share2 className="w-4 h-4 mr-1" />
             {t('contact.share', 'Share')}

@@ -83,6 +83,25 @@ describe('ContactShareModal - privacy & consent', () => {
     expect(screen.getByRole('button', { name: /Share/ })).toBeDisabled();
   });
 
+  it('keeps copy and share controls at compact touch size with reduced-motion support', () => {
+    renderModal();
+    const copyButtons = screen.getAllByRole('button', { name: 'Copy' });
+    expect(copyButtons).toHaveLength(2);
+    for (const button of copyButtons) {
+      expect(button.className).toContain('w-11 h-11');
+      expect(button.className).toContain('rounded-[8px]');
+      expect(button.className).toContain('motion-reduce:transition-none');
+    }
+    const cancel = screen.getByRole('button', { name: 'Cancel' });
+    const share = screen.getByRole('button', { name: 'Share' });
+    for (const button of [cancel, share]) {
+      expect(button.className).toContain('min-h-11');
+      expect(button.className).toContain('rounded-[8px]');
+      expect(button.className).toContain('motion-reduce:transition-none');
+    }
+    expect(share.className).toContain('motion-reduce:active:scale-100');
+  });
+
   it('requires consent before sharing but always allows cancelling', () => {
     const onClose = vi.fn();
     renderModal({ onClose });
