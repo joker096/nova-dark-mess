@@ -1357,7 +1357,9 @@
     "now": "Nu",
     "later": "Schema",
     "time": "Tid",
-    "futureTime": "Välj en tid i framtiden"
+    "futureTime": "Välj en tid i framtiden",
+    "date": "Datum",
+    "minutes": "minuter"
   },
   "chats": {
     "joinRequestNotice": "{{who}} vill gå med",
