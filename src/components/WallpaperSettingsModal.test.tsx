@@ -47,6 +47,7 @@ describe('WallpaperSettingsModal premium gating', () => {
     const locked = screen.getByTestId(`wallpaper-${premiumWallpaper.id}`);
     expect(locked.getAttribute('data-premium-locked')).toBe('true');
     expect(locked.getAttribute('aria-disabled')).toBe('true');
+    expect(locked.getAttribute('aria-label')).toBe(`${premiumWallpaper.name}, stickers.premium`);
 
     fireEvent.click(locked);
     expect(onSelect).not.toHaveBeenCalled();
@@ -82,5 +83,9 @@ describe('WallpaperSettingsModal compact responsive geometry', () => {
     expect(screen.getByTestId('wallpaper-intensity-slider').className).toContain('nova-wallpaper-intensity-slider');
     expect(screen.getByTestId('wallpaper-close-button').className).toContain('nova-wallpaper-close');
     expect(screen.getByText('wallpaper.resetToDefault').closest('button')?.className).toContain('nova-wallpaper-reset');
+    expect(screen.getAllByText('wallpaper.gradients').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('wallpaper.patterns').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Popular')).toBeNull();
+    expect(screen.queryByText('Deep cosmic violet with coral aura')).toBeNull();
   });
 });
