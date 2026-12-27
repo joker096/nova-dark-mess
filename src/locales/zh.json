@@ -695,6 +695,12 @@
     "searchEmpty": "Nothing found",
     "socialPrivacy": "Social privacy",
     "socialPrivacyDesc": "Who can see your profile, status and last seen.",
+    "scopeEveryone": "所有人",
+    "scopeContacts": "我的联系人",
+    "scopeNobody": "无人",
+    "notificationAll": "所有消息",
+    "notificationMentions": "仅提及",
+    "notificationNone": "无",
     "unblock": "Unblock",
     "unblockedUser": "{{name}} is unblocked"
   },
