@@ -1295,6 +1295,20 @@ describe('ChatScreen - compact conversation header', () => {
     expect(surface.className).toContain('rounded-[14px]');
     expect(surface.className).not.toContain('backdrop-blur-2xl');
   });
+
+  it('keeps header actions squared and comfortably tappable', () => {
+    renderChat();
+    const controls = [
+      screen.getByTestId('chat-header-back-button'),
+      screen.getByTestId('chat-search-open'),
+      screen.getByTestId('chat-header-more-menu'),
+      screen.getByTestId('e2ee-badge'),
+    ];
+    for (const control of controls) {
+      expect(control.className).toContain('rounded-[10px]');
+      expect(control.className).toContain('h-11 w-11');
+    }
+  });
 });
 
 describe('ChatScreen - message quick action surface', () => {
