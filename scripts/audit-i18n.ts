@@ -96,7 +96,7 @@ function auditKeyUsage(locales: Record<string, Record<string, string>>): boolean
  */
 function interpolationTokens(value: string): string[] {
   return Array.from(
-    value.matchAll(/{{\\s*-?\\s*([A-Za-z0-9_.-]+)(?:\\s*,[^}]*)?}}/g),
+    value.matchAll(/{{\s*-?\s*([A-Za-z0-9_.-]+)(?:\s*,[^}]*)?}}/g),
     (match) => match[1],
   ).sort();
 }
