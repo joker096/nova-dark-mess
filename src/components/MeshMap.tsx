@@ -180,7 +180,7 @@ export const MeshMap: React.FC<MeshMapProps> = ({
 
   return (
     <div
-      className={className}
+      className={className ? `${className} nova-mesh-map` : 'nova-mesh-map'}
       style={{ width: typeof width === 'number' ? `${width}px` : width, height: typeof height === 'number' ? `${height}px` : height, position: 'relative' }}
     >
       <MapContainer
@@ -238,6 +238,7 @@ export const MeshMap: React.FC<MeshMapProps> = ({
 
       {/* Legend */}
       <div
+        className="nova-mesh-map-legend"
         style={{
           position: 'absolute',
           bottom: 12,
