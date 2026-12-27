@@ -151,6 +151,30 @@ describe('P2PManager prekey bundle freshness', () => {
     expect(observed[1].signedPreKeyId).not.toBe(observed[0].signedPreKeyId);
   });
 
+  it('rejects a valid signed bundle registered under a different fingerprint', async () => {
+    const alice = await createAnonymousIdentity();
+    const bob = await createAnonymousIdentity();
+    const errors: Error[] = [];
+    const aliceManager = new P2PManager({
+      identity: alice,
+      signaling: createSilentSignaling(),
+      onError: (error) => errors.push(error),
+    });
+    const bobManager = new P2PManager({
+      identity: bob,
+      signaling: createSilentSignaling(),
+    });
+    managers.push(aliceManager, bobManager);
+
+    const bobBundle = await bobManager.getPreKeyBundle();
+
+    expect(aliceManager.registerPeerBundle(alice.fingerprint, bobBundle)).toBe(false);
+    expect(aliceManager.getPeerBundle(alice.fingerprint)).toBeNull();
+    expect(errors.map((error) => error.message)).toEqual([
+      'Peer prekey bundle fingerprint mismatch',
+    ]);
+  });
+
   it('never rejects a bundle because the observer threw', async () => {
     const alice = await createAnonymousIdentity();
     const bot = await createAnonymousIdentity();

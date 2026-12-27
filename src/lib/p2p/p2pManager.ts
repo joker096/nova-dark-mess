@@ -314,6 +314,13 @@ export class P2PManager {
 
   public registerPeerBundle(fingerprint: string, bundle: PreKeyBundle): boolean {
     if (this.closed || this.blockedPeers.has(fingerprint)) return false;
+    // The signature binds the bundle to bundle.fingerprint, but callers also
+    // supply the routing/contact fingerprint separately. Never attach a valid
+    // identity bundle to a different peer record.
+    if (bundle.fingerprint !== fingerprint) {
+      this.onError?.(new Error('Peer prekey bundle fingerprint mismatch'), fingerprint);
+      return false;
+    }
     if (!verifyPreKeyBundle(bundle)) {
       this.onError?.(new Error('Peer prekey bundle verification failed'), fingerprint);
       return false;
