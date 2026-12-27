@@ -734,6 +734,20 @@ describe('ChatsScreen - messenger composition system', () => {
 });
 
 
+describe('ChatsScreen - floating action menu styling', () => {
+  it('uses a compact low-blur menu with squared action rows', () => {
+    renderChats();
+    fireEvent.click(screen.getByTestId('chats-mobile-fab'));
+    const menu = screen.getByRole('dialog', { name: 'accessibility.menuButton' });
+    expect(menu.className).toContain('rounded-[14px]');
+    expect(menu.className).toContain('backdrop-blur-[2px]');
+    expect(menu.className).not.toContain('backdrop-blur-2xl');
+    const firstAction = menu.querySelector('button') as HTMLButtonElement;
+    expect(firstAction.className).toContain('rounded-[8px]');
+    expect(firstAction.className).toContain('motion-reduce:transition-none');
+  });
+});
+
 describe('ChatsScreen - group creation modal', () => {
   it('opens the GroupModal stub from the accessible New Conversation flow', () => {
     renderChats();
