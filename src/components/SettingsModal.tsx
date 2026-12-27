@@ -3044,7 +3044,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div data-testid="bots-registry-scroll-content" className="nova-bots-registry-content min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 space-y-2>
+            <div data-testid="bots-registry-scroll-content" className="nova-bots-registry-content min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 space-y-2">
               {getBots().length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-8 text-[var(--nova-text-muted)] text-[11px]">
                   {t('bot.noBots')}
