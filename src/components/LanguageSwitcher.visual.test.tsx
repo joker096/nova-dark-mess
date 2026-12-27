@@ -36,6 +36,8 @@ describe('LanguageSwitcher visual snapshot', () => {
   it('renders trigger button with flag, label and chevron', () => {
     render(<LanguageSwitcher />);
     const btn = screen.getByTitle('settings.language');
+    expect(btn).toHaveAttribute('data-testid', 'language-switcher-trigger');
+    expect(btn.className).toContain('min-h-11');
     expect(btn.className).toContain('rounded-lg');
     expect(btn.className).toContain('border');
     expect(btn.className).toContain('transition-colors');
@@ -60,6 +62,17 @@ describe('LanguageSwitcher visual snapshot', () => {
     const btn = screen.getByTitle('settings.language');
     fireEvent.click(btn);
     const dropdown = findByClass(document, 'bg-[var(--nova-surface)]')!;
+    expect(dropdown).toHaveAttribute('data-testid', 'language-switcher-menu');
+    const options = Array.from(dropdown.querySelectorAll('button[data-testid^="language-option-"]'));
+    expect(options.map((option) => option.getAttribute('data-testid'))).toEqual([
+      'language-option-en',
+      'language-option-ru',
+      'language-option-uk',
+    ]);
+    options.forEach((option) => {
+      expect(option.className).toContain('min-h-11');
+      expect(option).toHaveAttribute('aria-pressed');
+    });
     expect(dropdown.className).toContain('shadow-xl');
     expect(dropdown.className).toContain('border-[var(--nova-border)]');
     expect(dropdown.className).toContain('animate-in');
