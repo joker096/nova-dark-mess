@@ -29,6 +29,20 @@ const baseProps = {
 };
 
 describe('BackupTransferModal', () => {
+  it('uses the compact mobile sheet shell and respects reduced motion', () => {
+    render(<BackupTransferModal {...baseProps} mode="export" />);
+    const overlay = screen.getByTestId('backup-transfer-modal');
+    const panel = screen.getByTestId('backup-transfer-panel');
+    expect(overlay.className).toContain('backdrop-blur-[2px]');
+    expect(overlay.className).toContain('items-end');
+    expect(overlay.className).toContain('motion-reduce:animate-none');
+    expect(panel.className).toContain('rounded-t-[14px]');
+    expect(panel.className).toContain('slide-in-from-bottom-3');
+    expect(panel.className).toContain('max-h-[90dvh]');
+    expect(panel.className).not.toContain('rounded-3xl');
+    expect(screen.getByRole('button', { name: 'common.close' }).className).toContain('h-11');
+  });
+
   it('renders nothing when no transfer mode is selected', () => {
     const { container } = render(<BackupTransferModal {...baseProps} mode={null} />);
     expect(container).toBeEmptyDOMElement();

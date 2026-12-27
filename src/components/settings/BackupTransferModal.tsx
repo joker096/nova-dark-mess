@@ -58,24 +58,24 @@ export const BackupTransferModal: React.FC<BackupTransferModalProps> = ({
   return (
     <div
       onClick={(event) => event.stopPropagation()}
-      className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
+      className="fixed inset-0 z-[90] bg-black/65 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-150 motion-reduce:animate-none"
       data-testid="backup-transfer-modal"
     >
-      <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
-        <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
+      <div data-testid="backup-transfer-panel" className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-t-[14px] rounded-b-none sm:rounded-[14px] w-full max-w-md max-h-[90dvh] shadow-2xl flex flex-col overflow-y-auto overscroll-contain animate-in slide-in-from-bottom-3 fade-in duration-150 sm:zoom-in-95 motion-reduce:animate-none">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--nova-border-subtle)] shrink-0">
           <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">
             {isExport ? t('settings.exportBackup') : t('settings.importBackup')}
           </h3>
           <button
             type="button"
             onClick={onClose}
-            className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+            className="h-11 w-11 min-h-11 min-w-11 rounded-[10px] bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
             aria-label={t('common.close')}
           >
             <X className="w-4 h-4" />
           </button>
         </div>
-        <div className="p-4 space-y-3">
+        <div className="px-3 py-3 space-y-3">
           <p className="text-[11px] text-[var(--nova-text-muted)]">
             {isExport
               ? 'Enter a passphrase to encrypt the backup file.'
@@ -168,7 +168,7 @@ export const BackupTransferModal: React.FC<BackupTransferModalProps> = ({
             </div>
           )}
         </div>
-        <div className="p-4 border-t border-[var(--nova-border-subtle)] flex gap-2">
+        <div className="px-3 py-3 pb-[max(12px,env(safe-area-inset-bottom))] border-t border-[var(--nova-border-subtle)] flex gap-2">
           <button
             type="button"
             onClick={onClose}
