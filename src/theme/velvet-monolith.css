@@ -831,3 +831,85 @@ html[data-theme="light"] [data-testid="settings-dialog"] > :first-child {
     0 3px 12px rgb(28 25 23 / 6%),
     inset 0 1px 0 #ffffff;
 }
+
+
+/* Channels and call history share the same compact raised-row hierarchy. */
+[data-testid="channel-list-screen"] > div:first-child {
+  border-bottom: 1px solid var(--nova-card-outline);
+  background: var(--nova-nav-gradient);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 12%), inset 0 1px 0 var(--nova-card-toplight);
+}
+
+[data-testid="channel-list-screen"] .nova-search-pill {
+  border: 1px solid var(--nova-card-outline);
+  border-radius: var(--nova-radius-lg);
+  background: var(--nova-card-gradient);
+  box-shadow: inset 0 1px 0 var(--nova-card-toplight);
+}
+
+[data-testid^="channel-list-row-"] {
+  min-height: 68px;
+  border: 1px solid var(--nova-card-outline) !important;
+  border-radius: var(--nova-radius-lg) !important;
+  background: var(--nova-card-gradient) !important;
+  box-shadow: var(--nova-card-shadow-depth);
+}
+
+[data-testid^="channel-list-row-"][aria-current="page"] {
+  border-color: color-mix(in srgb, var(--nova-accent) 48%, var(--nova-card-outline)) !important;
+  background:
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--nova-accent) 12%, var(--nova-surface)),
+      var(--nova-card-gradient) 80%
+    ) !important;
+}
+
+.nova-call-list-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nova-call-row {
+  min-height: 68px;
+  border: 1px solid var(--nova-card-outline) !important;
+  border-radius: var(--nova-radius-lg) !important;
+  background: var(--nova-card-gradient) !important;
+  box-shadow: var(--nova-card-shadow-depth);
+  padding: 10px 12px;
+  transition:
+    border-color var(--nova-dur-fast) var(--nova-ease-snappy),
+    box-shadow var(--nova-dur-fast) var(--nova-ease-snappy),
+    transform var(--nova-dur-fast) var(--nova-ease-snappy);
+}
+
+.nova-call-row:hover {
+  border-color: color-mix(in srgb, var(--nova-accent) 24%, var(--nova-card-outline)) !important;
+  background: var(--nova-card-gradient) !important;
+}
+
+.nova-call-new {
+  border-color: color-mix(in srgb, var(--nova-accent) 30%, var(--nova-card-outline)) !important;
+  background:
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--nova-accent) 11%, var(--nova-surface)),
+      var(--nova-card-gradient) 80%
+    ) !important;
+}
+
+.nova-call-new-icon {
+  border: 1px solid color-mix(in srgb, var(--nova-accent) 30%, var(--nova-card-outline));
+  border-radius: var(--nova-radius-md) !important;
+  background: color-mix(in srgb, var(--nova-accent) 14%, var(--nova-surface-elevated));
+  box-shadow: inset 0 1px 0 var(--nova-card-toplight);
+}
+
+html[data-theme="light"] .nova-call-row,
+html[data-theme="light"] [data-testid^="channel-list-row-"] {
+  box-shadow:
+    0 1px 2px rgb(28 25 23 / 5%),
+    0 7px 18px rgb(28 25 23 / 6%),
+    inset 0 1px 0 #ffffff;
+}
