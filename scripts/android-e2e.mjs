@@ -973,11 +973,20 @@ async function main() {
           if (!control || control.getAttribute('aria-disabled') === 'true' || control.disabled) return null;
           control.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
           const rect = control.getBoundingClientRect();
-          const x = rect.left + rect.width / 2;
-          const y = rect.top + rect.height / 2;
-          const hit = document.elementFromPoint(x, y);
-          if (!hit || !(hit === control || control.contains(hit))) return null;
-          return { x, y, text: (control.innerText || control.textContent || '').trim().slice(0, 80) };
+          const candidates = [
+            [0.5, 0.5],
+            [0.25, 0.5], [0.75, 0.5],
+            [0.5, 0.35], [0.5, 0.65],
+            [0.2, 0.35], [0.8, 0.65],
+          ];
+          const point = candidates
+            .map(([px, py]) => ({ x: rect.left + rect.width * px, y: rect.top + rect.height * py }))
+            .find(({ x, y }) => {
+              const hit = document.elementFromPoint(x, y);
+              return hit && (hit === control || control.contains(hit));
+            });
+          if (!point) return null;
+          return { ...point, text: (control.innerText || control.textContent || '').trim().slice(0, 80) };
         })()`,
       );
       if (!target) fail(`could not locate an unobstructed native Android target for ${testId}`);

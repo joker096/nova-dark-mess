@@ -35,7 +35,7 @@ describe('LanguageSwitcher visual snapshot', () => {
 
   it('renders trigger button with flag, label and chevron', () => {
     render(<LanguageSwitcher />);
-    const btn = screen.getByTitle('Change Language / Змінити мову / Сменить язык');
+    const btn = screen.getByTitle('settings.language');
     expect(btn.className).toContain('rounded-lg');
     expect(btn.className).toContain('border');
     expect(btn.className).toContain('transition-colors');
@@ -49,7 +49,7 @@ describe('LanguageSwitcher visual snapshot', () => {
 
   it('applies compact variant classes', () => {
     render(<LanguageSwitcher compact />);
-    const btn = screen.getByTitle('Change Language / Змінити мову / Сменить язык');
+    const btn = screen.getByTitle('settings.language');
     expect(btn.className).toContain('px-2.5 py-1.5 text-xs');
     expect(btn.className).not.toContain('px-3.5 py-2 text-sm');
     expect(screen.getByText('EN')).toBeInTheDocument();
@@ -57,7 +57,7 @@ describe('LanguageSwitcher visual snapshot', () => {
 
   it('renders dropdown open with header and language list', () => {
     render(<LanguageSwitcher />);
-    const btn = screen.getByTitle('Change Language / Змінити мову / Сменить язык');
+    const btn = screen.getByTitle('settings.language');
     fireEvent.click(btn);
     const dropdown = findByClass(document, 'bg-[var(--nova-surface)]')!;
     expect(dropdown.className).toContain('shadow-xl');
@@ -71,7 +71,7 @@ describe('LanguageSwitcher visual snapshot', () => {
 
   it('renders each language option with flag and native name', () => {
     render(<LanguageSwitcher />);
-    const btn = screen.getByTitle('Change Language / Змінити мову / Сменить язык');
+    const btn = screen.getByTitle('settings.language');
     fireEvent.click(btn);
     const dropdown = findByClass(document, 'bg-[var(--nova-surface)]')!;
     expect(dropdown.textContent).toContain('🇬🇧');
@@ -84,7 +84,7 @@ describe('LanguageSwitcher visual snapshot', () => {
 
   it('marks active language with accent color and check', () => {
     render(<LanguageSwitcher />);
-    const btn = screen.getByTitle('Change Language / Змінити мову / Сменить язык');
+    const btn = screen.getByTitle('settings.language');
     fireEvent.click(btn);
     const dropdown = findByClass(document, 'bg-[var(--nova-surface)]')!;
     const activeBtn = Array.from(dropdown.querySelectorAll('button')).find(

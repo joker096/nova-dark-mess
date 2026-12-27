@@ -172,7 +172,7 @@ describe('SettingsModal', () => {
     const handButtons = screen.getByRole('radiogroup', { name: 'settings.fabSide' }).querySelectorAll('button');
     expect(handButtons).toHaveLength(2);
     handButtons.forEach((button) => expect(button.className).toContain('min-h-11'));
-    const languageButton = screen.getByTitle('Change Language / Змінити мову / Сменить язык');
+    const languageButton = screen.getByTitle('settings.language');
     expect(languageButton.className).toContain('min-h-11');
     const activationButton = screen.getByTestId('premium-license-activation').querySelector('button');
     expect(activationButton?.className).toContain('min-h-11');
@@ -583,7 +583,7 @@ describe('SettingsModal', () => {
 
   it('keeps the dialog open after changing language', () => {
     const { onClose } = renderSettings();
-    fireEvent.click(screen.getByTitle(/Change Language/));
+    fireEvent.click(screen.getByTitle(/settings\.language/));
     fireEvent.click(screen.getByRole('button', { name: /Русский/ }));
 
     expect(languageMock.changeLanguage).toHaveBeenCalledWith('ru');

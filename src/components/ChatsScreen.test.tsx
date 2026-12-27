@@ -507,7 +507,7 @@ describe('ChatsScreen - horizontal lists hide scrollbar', () => {
     expect(screen.getByTestId('chats-search-bar-container')).toBeTruthy();
 
     fireEvent.change(search, { target: { value: 'Katie' } });
-    expect(screen.getByText(/chats\.title/)).toBeTruthy();
+    expect(screen.getByText('chats.title', { selector: 'span' })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Chats filter/ }).className).toContain('min-h-11');
   });
 

@@ -526,7 +526,7 @@ describe('ChatsScreen - horizontal lists hide scrollbar', () => {
     expect(screen.getByTestId('chats-search-bar-container')).toBeTruthy();
 
     fireEvent.change(search, { target: { value: 'Katie' } });
-    expect(screen.getByText(/Matching Chats/)).toBeTruthy();
+    expect(screen.getByText('chats.title', { selector: 'span' })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Chats filter/ }).className).toContain('min-h-11');
   });
 
@@ -592,14 +592,14 @@ describe('ChatsScreen - mobile quick actions accessibility', () => {
     fabButton.focus();
     fireEvent.click(fabButton);
 
-    const dialog = screen.getByRole('dialog', { name: 'Quick Actions' });
+    const dialog = screen.getByRole('dialog', { name: 'accessibility.menuButton' });
     expect(dialog).toHaveAttribute('aria-modal', 'true');
     expect(fabButton).toHaveAttribute('aria-expanded', 'true');
     expect(dialog.contains(document.activeElement)).toBe(true);
 
     fireEvent.keyDown(document, { key: 'Escape' });
 
-    expect(screen.queryByRole('dialog', { name: 'Quick Actions' })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: 'accessibility.menuButton' })).toBeNull();
     expect(fabButton).toHaveAttribute('aria-expanded', 'false');
     expect(fabButton).toHaveFocus();
   });
