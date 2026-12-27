@@ -40,7 +40,14 @@ describe('ChatEmojiQuickBar', () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'stickers.tapToInsert ❤️' }));
+    const bar = screen.getByTestId('emoji-bar');
+    expect(bar.className).toContain('backdrop-blur-[2px]');
+    expect(bar.className).toContain('rounded-[14px]');
+    const emojiButton = screen.getByRole('button', { name: 'stickers.tapToInsert ❤️' });
+    expect(emojiButton.className).toContain('h-11 w-11');
+    expect(emojiButton.className).toContain('rounded-[8px]');
+
+    fireEvent.click(emojiButton);
     expect(onSelect).toHaveBeenCalledWith('❤️');
 
     fireEvent.click(screen.getByRole('button', { name: 'common.close' }));

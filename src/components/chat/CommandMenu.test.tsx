@@ -28,7 +28,12 @@ describe('CommandMenu', () => {
         onClose={vi.fn()}
       />,
     );
-    expect(screen.getByRole('menu', { name: 'bot.commandMenu' })).toBeTruthy();
+    const menu = screen.getByRole('menu', { name: 'bot.commandMenu' });
+    expect(menu.className).toContain('backdrop-blur-[2px]');
+    expect(menu.className).toContain('rounded-[14px]');
+    const firstItem = screen.getAllByRole('menuitem')[0];
+    expect(firstItem.className).toContain('rounded-[8px]');
+    expect(firstItem.className).toContain('motion-reduce:transition-none');
     expect(screen.getAllByRole('menuitem')[0].textContent).toMatch(/^\/start/);
     expect(screen.getAllByRole('menuitem')[1].textContent).toMatch(/^\/help/);
   });
