@@ -1667,8 +1667,11 @@ html[data-theme="light"] .nova-chat-list-screen [data-testid^="chat-row-"]:not([
 }
 .nova-settings-choice-grid > button {
   min-height: 44px !important;
+  min-width: 0 !important;
   padding: 8px !important;
   border-radius: var(--nova-radius-sm) !important;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 @media (max-width: 380px) {
   .nova-settings-scroll-content {
