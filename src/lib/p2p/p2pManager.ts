@@ -317,7 +317,7 @@ export class P2PManager {
     // The signature binds the bundle to bundle.fingerprint, but callers also
     // supply the routing/contact fingerprint separately. Never attach a valid
     // identity bundle to a different peer record.
-    if (bundle.fingerprint !== fingerprint) {
+    if (!bundle || typeof bundle.fingerprint !== 'string' || bundle.fingerprint !== fingerprint) {
       this.onError?.(new Error('Peer prekey bundle fingerprint mismatch'), fingerprint);
       return false;
     }
