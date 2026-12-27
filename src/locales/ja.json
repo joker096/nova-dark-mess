@@ -1359,7 +1359,9 @@
     "time": "時間",
     "futureTime": "将来の時間を選択してください",
     "date": "日付",
-    "minutes": "分"
+    "minutes": "分",
+    "inFiveSeconds": "5秒後",
+    "inFifteenMinutes": "15分後"
   },
   "chats": {
     "joinRequestNotice": "{{who}} が参加したいです",
