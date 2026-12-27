@@ -202,6 +202,9 @@ describe('SettingsModal', () => {
     await waitFor(() => expect(screen.getByText('bot.availableTitle')).toBeTruthy());
     expect(screen.getByRole('dialog', { name: 'bot.title' })).toHaveAttribute('aria-modal', 'true');
     expect(screen.getByTestId('available-bot-movie_catalog')).toBeTruthy();
+    expect(screen.getByTestId('bots-registry-dialog').className).toContain('nova-bots-registry-dialog');
+    expect(screen.getByTestId('bots-registry-footer').className).toContain('nova-bots-registry-footer');
+    expect(screen.getByTestId('install-bot-movie_catalog').className).toContain('nova-bot-row-action');
     expect(session.ensureReady).toHaveBeenCalledTimes(1);
     expect(onBotsOpenHandled).toHaveBeenCalledTimes(1);
     expect(screen.getByText('Movie Catalog 🎬')).toBeTruthy();
