@@ -1359,7 +1359,9 @@
     "time": "Czas",
     "futureTime": "Wybierz czas w przyszłości",
     "date": "Data",
-    "minutes": "minut"
+    "minutes": "minut",
+    "inFiveSeconds": "Za 5 sekund",
+    "inFifteenMinutes": "Za 15 minut"
   },
   "chats": {
     "joinRequestNotice": "{{who}} chce dołączyć",
