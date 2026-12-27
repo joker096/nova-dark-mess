@@ -346,8 +346,13 @@ class OfflineMeshPlugin(private val activity: Activity) : Plugin(activity) {
     }
 
     private fun bluetoothAdapter(): BluetoothAdapter? {
-        val manager = activity.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
-        return manager?.adapter
+        return try {
+            val manager = activity.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
+            manager?.adapter
+        } catch (_: SecurityException) {
+            // On Android 12+, reading the adapter may be restricted until CONNECT is granted.
+            null
+        }
     }
 
     private fun hasPermission(permission: String): Boolean =
