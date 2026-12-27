@@ -812,6 +812,16 @@ describe('ProfileScreen - device linking', () => {
   });
 });
 
+describe('ProfileScreen - compact header', () => {
+  it('keeps the sticky header lightweight and reduces background blur', () => {
+    renderProfile('katie');
+    const header = screen.getByTestId('profile-header');
+    expect(header.className).toContain('backdrop-blur-[2px]');
+    expect(header.className).not.toContain('backdrop-blur-md');
+    expect(screen.getByTestId('profile-back-button').className).toContain('w-11');
+  });
+});
+
 describe('ProfileScreen - horizontal lists', () => {
   it('uses a generated gap class and hides the scrollbar', () => {
     renderProfile('katie');

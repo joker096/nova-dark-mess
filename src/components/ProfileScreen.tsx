@@ -745,7 +745,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       {/* Top Header Bar */}
       <div
         data-testid="profile-header"
-        className="nova-glass-surface sticky top-0 z-30 bg-[var(--nova-canvas)]/92 backdrop-blur-md px-4 pt-3 pb-2 flex items-center justify-between shrink-0"
+        className="nova-glass-surface sticky top-0 z-30 bg-[var(--nova-canvas)]/96 backdrop-blur-[2px] px-3 pt-3 pb-2 flex items-center justify-between shrink-0"
       >
         <button
           onClick={onBack}
@@ -1459,7 +1459,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               extractedFiles.map((file, i) => (
                 <div
                   key={i}
-                  className="p-3 bg-[var(--nova-surface-raised)] rounded-2xl border border-[var(--nova-border-subtle)] flex items-center justify-between"
+                  className="p-3 bg-[var(--nova-surface-raised)] rounded-lg border border-[var(--nova-border-subtle)] flex items-center justify-between"
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-9 h-9 rounded-xl bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)] flex items-center justify-center">
@@ -1500,7 +1500,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   onClick={() => {
                     void copyToClipboard(link.url, `link-${i}`, t('profile.linkCopied'));
                   }}
-                  className="w-full p-3 bg-[var(--nova-surface-raised)] rounded-2xl border border-[var(--nova-border-subtle)] flex items-center gap-3 hover:border-[var(--nova-border-color)] transition cursor-pointer text-left"
+                  className="w-full p-3 bg-[var(--nova-surface-raised)] rounded-lg border border-[var(--nova-border-subtle)] flex items-center gap-3 hover:border-[var(--nova-border-color)] transition cursor-pointer text-left"
                 >
                   <div className="w-9 h-9 rounded-xl bg-[var(--nova-surface-high)] text-[var(--nova-accent-color)] flex items-center justify-center">
                     <Link2 className="w-4 h-4" />
@@ -1526,7 +1526,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               extractedVoice.map((voice, i) => (
                 <div
                   key={i}
-                  className="p-3 bg-[var(--nova-surface-raised)] rounded-2xl border border-[var(--nova-border-subtle)] flex items-center justify-between"
+                  className="p-3 bg-[var(--nova-surface-raised)] rounded-lg border border-[var(--nova-border-subtle)] flex items-center justify-between"
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] flex items-center justify-center">

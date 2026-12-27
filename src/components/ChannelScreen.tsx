@@ -1009,7 +1009,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
       {/* Floating Header Card with Date Scrubber */}
       <div className="relative z-20 shrink-0 p-3">
           <div
-            className={`relative overflow-hidden rounded-3xl border border-[var(--nova-border-subtle)] shadow-xl shadow-black/70 backdrop-blur-xl transition-all duration-300 ${
+            className={`relative overflow-hidden rounded-[14px] border border-[var(--nova-border-subtle)] shadow-lg shadow-black/40 backdrop-blur-[2px] transition-all duration-180 motion-reduce:transition-none ${
               headerCollapsed || searchOpen ? 'p-2' : 'p-3 min-h-[200px]'
             } bg-[var(--nova-surface)]/70`}
           >
