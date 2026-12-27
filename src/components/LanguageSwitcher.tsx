@@ -81,7 +81,7 @@ export const LanguageSwitcher: React.FC<{ compact?: boolean }> = ({ compact = fa
   }, [isOpen, updatePosition]);
 
   return (
-    <div className="relative inline-block text-left">
+    <div className="nova-settings-language-control relative inline-block text-left">
       <button
         ref={triggerRef}
         type="button"
