@@ -20,6 +20,8 @@ const profileScreenSource = readSource('src/components/ProfileScreen.tsx');
 const privacyCenterSource = readSource('src/components/PrivacyCenter.tsx');
 const legalModalSource = readSource('src/components/LegalModal.tsx');
 const contactShareModalSource = readSource('src/components/ContactShareModal.tsx');
+const groupModalSource = readSource('src/components/GroupModal.tsx');
+const scheduleMessageModalSource = readSource('src/components/ScheduleMessageModal.tsx');
 const chatsScreenSource = readSource('src/components/ChatsScreen.tsx');
 const vowCompatibilityCss = readSource('src/styles/vow-design-system.css');
 
@@ -853,5 +855,20 @@ describe('Theme-aware legal and contact sharing dialogs', () => {
     expect(contactShareModalSource).not.toContain('#101118');
     expect(css).toContain('.nova-legal-modal {');
     expect(css).toContain('.nova-contact-share-copy {');
+  });
+});
+
+
+describe('Group and schedule modal compact shells', () => {
+  it('keeps the custom group dialog and schedule dialog bounded at large text scales', () => {
+    expect(groupModalSource).toContain('className="nova-group-dialog');
+    expect(groupModalSource).toContain('className="nova-group-tabs');
+    expect(groupModalSource).toContain('data-testid="group-member-list"');
+    expect(scheduleMessageModalSource).toContain('className="nova-schedule-dialog');
+    expect(scheduleMessageModalSource).toContain('className="nova-schedule-preset-grid');
+    expect(scheduleMessageModalSource).toContain('nova-schedule-custom-panel');
+    expect(css).toContain('.nova-group-dialog {');
+    expect(css).toContain('.nova-schedule-dialog {');
+    expect(css).toContain('max-height: calc(100dvh - 32px) !important;');
   });
 });

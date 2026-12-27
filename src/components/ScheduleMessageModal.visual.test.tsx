@@ -51,7 +51,7 @@ describe('ScheduleMessageModal visual snapshot', () => {
     render(
       <ScheduleMessageModal isOpen messageText="hi" onSchedule={vi.fn()} onClose={vi.fn()} />,
     );
-    const card = findByClass(document, 'bg-[var(--nova-surface)]')!;
+    const card = findByClass(document, 'nova-schedule-dialog')!;
     expect(card.className).toContain('border-[var(--nova-border-color)]');
     expect(card.className).toContain('rounded-3xl');
     expect(card.className).toContain('shadow-2xl');
@@ -70,6 +70,7 @@ describe('ScheduleMessageModal visual snapshot', () => {
     expect(screen.getByRole('heading', { name: 'Schedule Message' })).toBeTruthy();
     expect(screen.getByText('Send automatically at a chosen time')).toBeTruthy();
     const close = screen.getByRole('button', { name: 'common.close' });
+    expect(close.className).toContain('nova-schedule-close');
     expect(close.className).toContain('bg-[var(--nova-overlay-weak)]');
     expect(close.className).toContain('hover:bg-[var(--nova-overlay-medium)]');
   });
@@ -156,5 +157,17 @@ describe('ScheduleMessageModal visual snapshot', () => {
     const cancel = screen.getByRole('button', { name: 'Cancel' })!;
     expect(cancel.className).toContain('bg-[var(--nova-overlay-weak)]');
     expect(cancel.className).toContain('hover:bg-[var(--nova-overlay-medium)]');
+  });
+});
+
+
+describe('ScheduleMessageModal responsive density', () => {
+  it('bounds the custom dialog and keeps preset and action targets available', () => {
+    render(<ScheduleMessageModal isOpen messageText="hi" onSchedule={vi.fn()} onClose={vi.fn()} />);
+    const card = findByClass(document, 'nova-schedule-dialog');
+    expect(card).toBeTruthy();
+    expect(document.querySelector('.nova-schedule-preset-grid')).toBeTruthy();
+    expect(document.querySelector('.nova-schedule-actions')).toBeTruthy();
+    expect(document.querySelector('.nova-schedule-custom-trigger')).toBeTruthy();
   });
 });

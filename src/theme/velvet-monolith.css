@@ -2149,3 +2149,198 @@ html[data-theme="light"] .nova-bot-consent-dialog .nova-bot-permission-toggle[ar
     gap: 6px !important;
   }
 }
+
+
+/* Custom group modal: bounded internal scrolling and fixed control geometry. */
+.nova-group-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: calc(100dvh - 32px) !important;
+  padding: 16px !important;
+  border: 1px solid var(--nova-card-outline) !important;
+  border-radius: var(--nova-radius-xl) !important;
+  background: var(--nova-card-gradient) !important;
+  box-shadow: var(--nova-card-shadow-depth) !important;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.nova-group-dialog > * + * {
+  margin-top: 0 !important;
+}
+.nova-group-header {
+  min-height: 56px;
+  gap: 10px;
+  align-items: center;
+}
+.nova-group-header h3 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+.nova-group-close {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  flex: 0 0 44px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.nova-group-close svg {
+  width: 18px !important;
+  height: 18px !important;
+}
+.nova-group-tabs {
+  gap: 4px !important;
+  margin-bottom: 0 !important;
+  flex: 0 0 auto;
+}
+.nova-group-tab {
+  min-width: 0;
+  min-height: 44px !important;
+  padding: 8px 10px !important;
+  border-radius: var(--nova-radius-sm) var(--nova-radius-sm) 0 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.nova-group-dialog > .space-y-4 {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.nova-group-dialog > .space-y-4 > * + * {
+  margin-top: 0 !important;
+}
+.nova-group-dialog input:not([type="checkbox"]),
+.nova-group-dialog textarea {
+  min-height: 44px;
+  padding: 10px 12px !important;
+  border-radius: var(--nova-radius-md) !important;
+}
+.nova-group-dialog button {
+  min-height: 44px;
+  border-radius: var(--nova-radius-md);
+}
+.nova-group-member-list {
+  max-height: min(240px, calc(100dvh - 320px)) !important;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+@media (max-width: 380px) {
+  .nova-group-dialog {
+    padding: 12px !important;
+    gap: 10px;
+  }
+  .nova-group-tabs {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nova-group-tab {
+    flex: 1 0 auto;
+    padding-inline: 8px !important;
+  }
+}
+
+/* Schedule Message is a custom sheet: make the whole sheet scroll safely
+   while stabilizing card chrome, presets and action targets. */
+.nova-schedule-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: calc(100dvh - 32px) !important;
+  padding: 14px !important;
+  border: 1px solid var(--nova-card-outline) !important;
+  border-radius: var(--nova-radius-xl) !important;
+  background: var(--nova-card-gradient) !important;
+  box-shadow: var(--nova-card-shadow-depth) !important;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.nova-schedule-dialog > * + * {
+  margin-top: 0 !important;
+}
+.nova-schedule-header {
+  min-height: 56px;
+  padding-bottom: 10px !important;
+  border-color: var(--nova-card-outline) !important;
+  align-items: center;
+}
+.nova-schedule-title-icon {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  flex: 0 0 40px !important;
+  border-radius: var(--nova-radius-md) !important;
+}
+.nova-schedule-close {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  flex: 0 0 44px !important;
+  border-radius: var(--nova-radius-md) !important;
+}
+.nova-schedule-preview {
+  padding: 12px !important;
+  border-radius: var(--nova-radius-md) !important;
+  border-color: var(--nova-card-outline) !important;
+  background: var(--nova-surface-elevated) !important;
+}
+.nova-schedule-preset-grid {
+  gap: 8px !important;
+}
+.nova-schedule-preset {
+  min-width: 0;
+  min-height: 64px;
+  padding: 10px !important;
+  border-radius: var(--nova-radius-md) !important;
+  border-color: var(--nova-card-outline) !important;
+  background: var(--nova-card-gradient);
+}
+.nova-schedule-preset > div,
+.nova-schedule-preset > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.nova-schedule-custom-trigger {
+  min-height: 48px;
+  padding: 10px 12px !important;
+  border-radius: var(--nova-radius-md) !important;
+  border-color: var(--nova-card-outline) !important;
+}
+.nova-schedule-custom-panel {
+  padding: 10px !important;
+  border-radius: var(--nova-radius-md) !important;
+  border-color: var(--nova-card-outline) !important;
+  background: var(--nova-surface-elevated) !important;
+}
+.nova-schedule-custom-input {
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px !important;
+  border-radius: var(--nova-radius-sm) !important;
+  border-color: var(--nova-card-outline) !important;
+}
+.nova-schedule-actions {
+  gap: 8px !important;
+  padding-top: 0 !important;
+}
+.nova-schedule-actions .nova-schedule-action {
+  min-width: 0;
+  min-height: 44px !important;
+  padding: 10px 12px !important;
+  border-radius: var(--nova-radius-md) !important;
+}
+@media (max-width: 380px) {
+  .nova-schedule-dialog {
+    padding: 12px !important;
+    gap: 10px;
+  }
+  .nova-schedule-preset {
+    min-height: 60px;
+    padding: 8px !important;
+  }
+}

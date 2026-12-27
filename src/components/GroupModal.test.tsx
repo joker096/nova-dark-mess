@@ -93,6 +93,8 @@ describe('GroupModal', () => {
     const createTabs = screen.getAllByRole('button', { name: 'group.create' });
     expect(createTabs.length).toBeGreaterThanOrEqual(1);
     expect(createTabs[0]).toBeVisible();
+    expect(screen.getByRole('dialog').className).toContain('nova-group-dialog');
+    expect(screen.getByRole('dialog').querySelector('.nova-group-tabs')).toBeTruthy();
     expect(screen.getByPlaceholderText('Group name')).toBeVisible();
     expect(screen.getByPlaceholderText('http://relay.example')).toBeVisible();
   });

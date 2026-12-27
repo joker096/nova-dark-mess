@@ -296,15 +296,15 @@ export const GroupModal: React.FC<GroupModalProps> = ({
         aria-modal="true"
         aria-labelledby="group-modal-title"
         onClick={(e) => e.stopPropagation()}
-        className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-3xl p-5 max-w-2xl w-full max-h-[90vh] shadow-2xl animate-in slide-in-from-bottom-2"
+        className="nova-group-dialog bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-3xl p-5 max-w-2xl w-full max-h-[90vh] shadow-2xl animate-in slide-in-from-bottom-2"
       >
-        <div className="flex items-center justify-between">
+        <div className="nova-group-header flex items-center justify-between">
           <h3 id="group-modal-title" className="font-bold text-lg text-[var(--nova-text-primary)]">
             {existingGroup ? 'Group Settings' : 'Create Group'}
           </h3>
           <button
             onClick={() => { setErrorMsg(''); setSuccessMsg(''); onClose(); }}
-            className="p-1 rounded-lg text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-high)]"
+            className="nova-group-close p-1 rounded-lg text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-high)]"
             aria-label={t('common.close')}
           >
             <X className="w-5 h-5" />
@@ -323,10 +323,10 @@ export const GroupModal: React.FC<GroupModalProps> = ({
         )}
 
         {/* Tabs */}
-        <div className="flex gap-1 border-b border-[var(--nova-border-subtle)] mb-4">
+        <div className="nova-group-tabs flex gap-1 border-b border-[var(--nova-border-subtle)] mb-4">
           <button
             onClick={() => setActiveTab('create')}
-            className={`px-3 py-2 text-sm font-medium border-b-2 transition ${
+            className={`nova-group-tab px-3 py-2 text-sm font-medium border-b-2 transition ${
               activeTab === 'create'
                 ? 'border-[var(--nova-accent-color)] text-[var(--nova-accent-color)]'
                 : 'border-transparent text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)]'
@@ -337,7 +337,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
           </button>
           <button
             onClick={() => setActiveTab('members')}
-            className={`px-3 py-2 text-sm font-medium border-b-2 transition ${
+            className={`nova-group-tab px-3 py-2 text-sm font-medium border-b-2 transition ${
               activeTab === 'members'
                 ? 'border-[var(--nova-accent-color)] text-[var(--nova-accent-color)]'
                 : 'border-transparent text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)]'
@@ -348,7 +348,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
           </button>
           <button
             onClick={() => setActiveTab('manage')}
-            className={`px-3 py-2 text-sm font-medium border-b-2 transition ${
+            className={`nova-group-tab px-3 py-2 text-sm font-medium border-b-2 transition ${
               activeTab === 'manage'
                 ? 'border-[var(--nova-accent-color)] text-[var(--nova-accent-color)]'
                 : 'border-transparent text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)]'
@@ -398,7 +398,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                   <UserPlus className="w-3.5 h-3.5 inline mr-1" /> {t('group.addMember')}
                 </button>
               </div>
-              <div className="space-y-1 max-h-48 overflow-y-auto">
+              <div data-testid="group-member-list" className="nova-group-member-list space-y-1 max-h-48 overflow-y-auto">
                 {members.map((member) => (
                   <label key={member.memberId} className="flex items-center gap-2 text-sm text-[var(--nova-text-secondary)] cursor-pointer">
                     <input
