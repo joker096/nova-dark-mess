@@ -2921,13 +2921,37 @@ async function main() {
     await waitForTestId('chat-menu-appearance', 'chat appearance menu item');
     await clickTestId('chat-menu-appearance');
     try {
-      await waitForTestId('wallpaper-modal-dialog', 'wallpaper settings dialog after WebView touch', 2500);
+      await waitForTestId('wallpaper-modal-dialog', 'wallpaper settings dialog after WebView touch', 3500);
     } catch {
-      // Hosted Android emulators can drop CDP touch delivery after the media
-      // permission probe. Retry the same visible menu item through native input.
-      log('Wallpaper appearance WebView touch did not open the dialog; retrying with native Android tap');
-      await clickNativeTestId('chat-menu-appearance');
-      await waitForTestId('wallpaper-modal-dialog', 'wallpaper settings dialog after native Android touch', 10000);
+      // A flaky WebView touch can either miss the menu item or hit the menu's
+      // dismissing backdrop. Do not retry against a stale, now-hidden item:
+      // first verify the dialog and menu state, then reopen the menu if needed.
+      const dialogAlreadyOpen = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        visibleTestIdExpression('wallpaper-modal-dialog'),
+      );
+      if (!dialogAlreadyOpen) {
+        const appearanceItemVisible = await cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          `(() => {
+            const item = document.querySelector('[role="menu"] [data-testid="chat-menu-appearance"]');
+            if (!(item instanceof HTMLElement)) return false;
+            const rect = item.getBoundingClientRect();
+            const style = getComputedStyle(item);
+            return rect.width > 0 && rect.height > 0 &&
+              style.display !== 'none' && style.visibility !== 'hidden' &&
+              Number(style.opacity) !== 0;
+          })()`,
+        );
+        if (!appearanceItemVisible) {
+          log('Wallpaper menu item is no longer visible after WebView touch; reopening the chat actions menu');
+          await clickTestId('chat-header-more-menu');
+          await waitForTestId('chat-menu-appearance', 'chat appearance menu item after reopening', 5000);
+        }
+        log('Retrying wallpaper appearance with native Android input against the current visible menu item');
+        await clickNativeTestId('chat-menu-appearance');
+        await waitForTestId('wallpaper-modal-dialog', 'wallpaper settings dialog after native Android touch', 10000);
+      }
     }
     const wallpaperLayout = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
