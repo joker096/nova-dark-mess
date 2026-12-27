@@ -5,6 +5,10 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { WallpaperSettingsModal } from './WallpaperSettingsModal';
 import { WALLPAPER_OPTIONS } from '../data/wallpapers';
 
+vi.mock('../context/LanguageContext', () => ({
+  useLanguage: () => ({ t: (key: string) => key }),
+}));
+
 const premiumState = { allowed: false };
 vi.mock('../hooks/usePremium', () => ({
   usePremium: () => ({
@@ -77,6 +81,6 @@ describe('WallpaperSettingsModal compact responsive geometry', () => {
     expect(screen.getByTestId('wallpaper-grid').className).toContain('nova-wallpaper-grid');
     expect(screen.getByTestId('wallpaper-intensity-slider').className).toContain('nova-wallpaper-intensity-slider');
     expect(screen.getByTestId('wallpaper-close-button').className).toContain('nova-wallpaper-close');
-    expect(screen.getByText('Reset default').closest('button')?.className).toContain('nova-wallpaper-reset');
+    expect(screen.getByText('wallpaper.resetToDefault').closest('button')?.className).toContain('nova-wallpaper-reset');
   });
 });
