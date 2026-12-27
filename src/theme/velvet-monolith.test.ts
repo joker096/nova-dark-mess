@@ -481,3 +481,30 @@ describe('Trackizer-inspired channel and call surfaces', () => {
     expect(css).toContain('--nova-status-online');
   });
 });
+
+
+describe('Trackizer-inspired auxiliary screens', () => {
+  it('styles analytics and communities as compact, theme-aware surfaces', () => {
+    expect(css).toContain('.nova-analytics-screen [class*="rounded-2xl"]');
+    expect(css).toContain('[data-testid="communities-panel"]');
+    expect(css).toContain('[data-testid="communities-panel"] li[data-testid^="community-"]');
+    expect(css).toContain('background: var(--nova-card-gradient) !important;');
+  });
+
+  it('keeps the anonymous relay amber identity independent from the main chat accent', () => {
+    expect(css).toContain('.relay-shell .relay-header');
+    expect(css).toContain('var(--relay-accent)');
+    expect(css).toContain('var(--relay-surface)');
+    expect(css).toContain('--nova-relay-accent: #C7923E');
+    expect(css).toContain('var(--nova-accent)');
+  });
+
+  it('adds only a visual class to the reusable mesh map legend', () => {
+    const meshMap = readSource('src/components/MeshMap.tsx');
+    expect(meshMap).toContain('nova-mesh-map');
+    expect(meshMap).toContain('nova-mesh-map-legend');
+    expect(css).toContain('.nova-mesh-map-legend');
+    expect(meshMap).toContain('onClick={hasPreciseLocalLocation ? clearLocation : locate}');
+    expect(meshMap).toContain('t(\'meshMap.localOnly\')');
+  });
+});
