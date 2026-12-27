@@ -19,9 +19,9 @@ The service UUID is a public marker: a nearby radio observer can infer that a de
 | OS version | Runtime permission needed for M0 BLE discovery |
 | --- | --- |
 | Android 12 / API 31 and later | `BLUETOOTH_SCAN`, `BLUETOOTH_ADVERTISE`, and `BLUETOOTH_CONNECT` |
-| Android 6–11 / API 23–30 | `ACCESS_FINE_LOCATION`, required by the platform for BLE scanning on these versions |
+| Android 7–11 / API 24–30 | `ACCESS_FINE_LOCATION`, required by the platform for BLE scanning on these versions (the app's current minimum SDK is API 24) |
 
-On Android 12+, the scan permission is declared with `neverForLocation`; Nova does not request location to calculate coordinates and does not read location from BLE results. On Android 6–11, the platform still gates BLE scanning behind the legacy location permission. The app requests permissions only when a user explicitly starts the discovery flow.
+On Android 12+, the scan permission is declared with `neverForLocation`; Nova does not request location to calculate coordinates and does not read location from BLE results. On Android 7–11, the platform still gates BLE scanning behind the legacy location permission. The app requests permissions only when a user explicitly starts the discovery flow.
 
 The M0 probe only detects Wi-Fi Direct and Wi-Fi Aware support; it does not start either transport. The normal install-time `ACCESS_WIFI_STATE` permission is used only to query Wi-Fi Aware availability. Runtime permissions for Wi-Fi data links, including `NEARBY_WIFI_DEVICES` on Android 13+ and the relevant legacy location permission on earlier versions, will be added with the later data-link milestone rather than requested prematurely.
 
