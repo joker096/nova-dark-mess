@@ -1004,7 +1004,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
       )}
 
       {/* Velvet Monolith Header: Compact brand, search, add contact */}
-      <header className="nova-chats-header shrink-0 sticky top-0 z-20 bg-[var(--bg-app)]/80 backdrop-blur-[10px] border-b border-[var(--border)] px-4 py-2 sm:px-5">
+      <header className="nova-chats-header shrink-0 sticky top-0 z-20 bg-[var(--bg-app)]/95 backdrop-blur-[2px] border-b border-[var(--nova-border-subtle)] px-4 py-2 sm:px-5 motion-reduce:transition-none">
         <div className="flex items-center justify-between gap-3 min-h-12">
           {/* Brand */}
           <div className="flex items-center gap-2 shrink-0">
@@ -1059,7 +1059,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
             }
           }}
         >
-          <div className="group relative flex items-center gap-2">
+          <div className="group relative flex min-h-11 items-center gap-2 rounded-[10px] border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] px-2.5 transition-colors duration-150 focus-within:border-[var(--nova-accent-color)] motion-reduce:transition-none">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--nova-accent-color)]/10 text-[var(--nova-accent-color)] transition-colors group-focus-within:bg-[var(--nova-accent-color)]/15">
               <Search className="h-[18px] w-[18px]" aria-hidden="true" />
             </span>
@@ -1796,7 +1796,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                     onKeyDown={activateButtonLikeRowOnKeyDown}
                     onKeyUp={activateButtonLikeRowOnKeyUp}
                     tabIndex={0}
-                    className={`nova-chat-list-row group relative z-10 overflow-hidden border rounded-lg p-2.5 transition-all duration-200 cursor-pointer flex items-center gap-2.5 hover:bg-[var(--bg-surface)] active:bg-[var(--bg-hover)] border-[var(--border)] hover:border-[var(--nova-accent-color)]/30 ${
+                    className={`nova-chat-list-row group relative z-10 min-h-[72px] overflow-hidden border rounded-[10px] p-2.5 transition-colors duration-150 cursor-pointer flex items-center gap-2.5 hover:bg-[var(--bg-surface)] active:bg-[var(--bg-hover)] border-[var(--border)] hover:border-[var(--nova-accent-color)]/30 motion-reduce:transition-none ${
                       isSelected
                         ? 'bg-[var(--accent-soft)] border-[var(--nova-accent-color)]/40 ring-1 ring-[var(--nova-accent-color)]/20'
                         : ''

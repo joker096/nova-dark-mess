@@ -709,6 +709,22 @@ describe('ChatsScreen - hidden chats behind PIN', () => {
 
 
 describe('ChatsScreen - messenger composition system', () => {
+  it('keeps the list header, search surface, and chat rows compact and low-blur', () => {
+    renderChats();
+    const header = document.querySelector('.nova-chats-header') as HTMLElement;
+    const searchSurface = screen.getByTestId('chats-search-bar-container').firstElementChild as HTMLElement;
+    const row = screen.getByTestId('chat-row-katie');
+
+    expect(header.className).toContain('backdrop-blur-[2px]');
+    expect(header.className).not.toContain('backdrop-blur-[10px]');
+    expect(searchSurface.className).toContain('rounded-[10px]');
+    expect(searchSurface.className).toContain('bg-[var(--nova-surface-raised)]');
+    expect(row.className).toContain('min-h-[72px]');
+    expect(row.className).toContain('rounded-[10px]');
+    expect(row.className).toContain('transition-colors');
+    expect(row.className).not.toContain('transition-all');
+  });
+
   it('uses the dedicated responsive messenger composition scope', () => {
     renderChats();
     expect(screen.getByTestId('chats-screen').className).toContain('nova-chat-list-screen');
