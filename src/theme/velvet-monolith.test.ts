@@ -465,6 +465,14 @@ describe('Trackizer-inspired secondary screen surfaces', () => {
 
 
 describe('Trackizer-inspired channel and call surfaces', () => {
+  it('keeps the channel-list search on the compact field radius', () => {
+    const searchStart = indexCss.indexOf('.nova-search-pill {');
+    const searchRule = indexCss.slice(searchStart, indexCss.indexOf('}', searchStart));
+    expect(searchStart).toBeGreaterThanOrEqual(0);
+    expect(searchRule).toContain('border-radius: var(--nova-radius-md, 10px) !important;');
+    expect(searchRule).not.toContain('border-radius: 999px !important;');
+  });
+
   it('gives channel rows and channel search the shared raised surface', () => {
     const channel = readSource('src/components/ChannelScreen.tsx');
     const channelSearchStart = indexCss.indexOf('.nova-channel-search {');

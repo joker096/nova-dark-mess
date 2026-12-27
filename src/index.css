@@ -3426,7 +3426,7 @@ body [data-testid='onboarding-wizard'] :where(input, textarea):focus {
   height: 48px !important;
   min-height: 48px !important;
   border: 0 !important;
-  border-radius: 999px !important;
+  border-radius: var(--nova-radius-md, 10px) !important;
   padding: 4px 16px !important;
   font-size: 14px !important;
   font-weight: 400 !important;
