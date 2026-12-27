@@ -378,7 +378,12 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
   };
 
   return (
-    <ModalOverlay\n      isOpen={isOpen}\n      onClose={handleClose}\n      showCloseButton={false}\n      className="file-selection-backdrop !bg-black/60 !backdrop-blur-[2px] [&>div]:!items-end [&>div]:!p-0 sm:[&>div]:!items-center sm:[&>div]:!p-4"\n    >
+    <ModalOverlay
+      isOpen={isOpen}
+      onClose={handleClose}
+      showCloseButton={false}
+      className="file-selection-backdrop !bg-black/60 !backdrop-blur-[2px] [&>div]:!items-end [&>div]:!p-0 sm:[&>div]:!items-center sm:[&>div]:!p-4"
+    >
       <div data-testid="file-selection-panel" className="w-full sm:max-w-lg bg-[var(--bg-surface)] border border-[var(--border)] rounded-t-[14px] rounded-b-none sm:rounded-[14px] overflow-hidden shadow-[var(--shadow-2)] flex flex-col max-h-[90dvh] sm:max-h-[85vh] animate-in slide-in-from-bottom-3 fade-in duration-150 sm:zoom-in-95 motion-reduce:animate-none">
         {/* Header */}
         <div className="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between shrink-0 bg-[var(--bg-surface)]">
