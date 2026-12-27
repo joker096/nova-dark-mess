@@ -1830,7 +1830,13 @@
     "sendTestMessage": "Send test message",
     "session": "Session",
     "settings": "Group settings",
-    "you": "You"
+    "you": "You",
+    "minMembersAndName": "メンバーを2人以上選び、グループ名を入力してください",
+    "memberRemovedRotated": "メンバーを削除し、キーを更新しました！",
+    "testMessageSent": "メッセージを送信しました！",
+    "dataCopied": "グループデータをコピーしました！",
+    "imported": "グループをインポートしました！",
+    "invalidData": "グループデータが無効です"
   },
   "groupCall": {
     "activeCall": "Group call",
