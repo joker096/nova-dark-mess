@@ -20,6 +20,10 @@ describe('NovaModal', () => {
     const dialog = screen.getByRole('dialog');
     expect(dialog).toBeInTheDocument();
     expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(dialog.querySelector('.nova-modal-surface')).toBeTruthy();
+    expect(dialog.querySelector('.nova-modal-header')).toBeTruthy();
+    expect(dialog.querySelector('.nova-modal-body')).toBeTruthy();
+    expect(dialog.querySelector('.nova-modal-close')).toBeTruthy();
   });
 
   it('renders title when provided', () => {

@@ -808,3 +808,16 @@ describe('Account switcher density at large system font scales', () => {
     expect(css).not.toContain('.nova-account-row { font-size:');
   });
 });
+
+
+describe('NovaModal compact shared shell', () => {
+  it('uses fixed modal chrome and accessible close-button geometry', () => {
+    expect(css).toContain('.nova-modal-surface {');
+    expect(css).toContain('max-height: calc(100dvh - 32px) !important;');
+    expect(css).toContain('.nova-modal-header {');
+    expect(css).toContain('.nova-modal-close {');
+    expect(css).toContain('width: 44px !important;');
+    expect(css).toContain('.nova-modal-body {');
+    expect(css).not.toContain('.nova-modal-body { font-size:');
+  });
+});
