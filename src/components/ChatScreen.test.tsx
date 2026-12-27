@@ -504,6 +504,21 @@ describe('ChatScreen - swipe-to-reply gesture', () => {
   });
 });
 
+describe('ChatScreen - compact composer styling', () => {
+  it('uses compact squared controls while preserving accessible touch targets', () => {
+    renderChat();
+    const attachment = screen.getByTestId('chat-attachment-toggle');
+    expect(attachment.className).toContain('rounded-[10px]');
+    expect(attachment.className).not.toContain('rounded-full');
+    expect(attachment.className).toContain('w-11 h-11');
+
+    fireEvent.change(screen.getByTestId('chat-message-input'), { target: { value: 'Ready to send' } });
+    const send = screen.getByTitle('common.send');
+    expect(send.className).toContain('rounded-[10px]');
+    expect(send.className).toContain('w-11 h-11');
+  });
+});
+
 describe('ChatScreen - send button interactions', () => {
   beforeEach(() => {
     vi.clearAllMocks();

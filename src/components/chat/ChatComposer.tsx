@@ -210,7 +210,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
                       key={i}
                       src={url}
                       alt=""
-                      className="w-10 h-10 rounded-xl object-cover border-2 border-[var(--nova-border-color)] shadow-md"
+                      className="w-10 h-10 rounded-[8px] object-cover border border-[var(--nova-border-color)] shadow-md"
                     />
                   ))}
                 </div>
@@ -226,7 +226,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
 
             {stagedAttachment.document && (
               <div className="flex items-center gap-2.5 pl-1 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-accent-color,#881337)] shrink-0">
+                <div className="w-9 h-9 rounded-[8px] bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-accent-color,#881337)] shrink-0">
                   <FileText className="w-4 h-4" />
                 </div>
                 <div className="flex flex-col min-w-0">
@@ -241,7 +241,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
             <button
               type="button"
               onClick={() => setStagedAttachment(null)}
-              className="p-1.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] transition cursor-pointer shrink-0 ml-auto"
+              className="min-w-11 min-h-11 p-2 rounded-[10px] bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] transition cursor-pointer shrink-0 ml-auto"
               title={t('chat.removeAttachment')}
             >
               <X className="w-3.5 h-3.5" />
@@ -255,7 +255,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
           <button
             type="button"
             onClick={(event) => openSendOptions(event.currentTarget)}
-            className={`relative w-11 h-11 shrink-0 rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md ${
+            className={`relative w-11 h-11 shrink-0 rounded-[10px] border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md ${
               disappearAfter > 0 || viewOnceMode
                 ? 'bg-[var(--nova-accent-color,#881337)]/20 border-[var(--nova-accent-color,#881337)]/50 text-[var(--nova-accent-color,#881337)]'
                 : 'bg-[var(--nova-surface-raised)]/95 hover:bg-[var(--nova-surface-high)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
@@ -278,7 +278,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
               setIsEmojiPickerOpen(false);
               setIsFileModalOpen(false);
             }}
-            className={`w-11 h-11 rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
+            className={`w-11 h-11 rounded-[10px] border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
               isAttachmentMenuOpen || isFileModalOpen || stagedAttachment
                 ? 'bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] border-[var(--nova-accent-color,#881337)] shadow-[var(--nova-accent-color,#881337)]/30'
                 : 'bg-[var(--nova-surface-raised)]/95 hover:bg-[var(--nova-surface-high)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
@@ -298,7 +298,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
           <button
             type="button"
             onClick={() => wrapSelection('**', '**')}
-            className={`hidden xl:flex w-9 h-9 rounded-full border items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
+            className={`hidden xl:flex w-9 h-9 rounded-[8px] border items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
               formatState.bold
                 ? 'bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] border-[var(--nova-accent-color,#881337)]'
                 : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
@@ -311,7 +311,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
           <button
             type="button"
             onClick={() => wrapSelection('*', '*')}
-            className={`hidden xl:flex w-9 h-9 rounded-full border items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
+            className={`hidden xl:flex w-9 h-9 rounded-[8px] border items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
               formatState.italic
                 ? 'bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] border-[var(--nova-accent-color,#881337)]'
                 : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
@@ -324,7 +324,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
           <button
             type="button"
             onClick={() => wrapSelection('`', '`')}
-            className={`hidden xl:flex w-9 h-9 rounded-full border items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
+            className={`hidden xl:flex w-9 h-9 rounded-[8px] border items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
               formatState.code
                 ? 'bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] border-[var(--nova-accent-color,#881337)]'
                 : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
@@ -337,7 +337,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
           <button
             type="button"
             onClick={() => wrapSelection('~~', '~~')}
-            className={`hidden xl:flex w-9 h-9 rounded-full border items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
+            className={`hidden xl:flex w-9 h-9 rounded-[8px] border items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
               formatState.strike
                 ? 'bg-[var(--nova-accent-color,#881337)] text-[var(--nova-on-accent)] border-[var(--nova-accent-color,#881337)]'
                 : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
@@ -469,7 +469,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
                   if (e.detail === 0) handleSendMessage();
                 }}
                 style={{ touchAction: 'manipulation' }}
-                className="nova-action-cta w-11 h-11 rounded-full active:scale-90 flex items-center justify-center shadow-lg transition cursor-pointer relative group select-none animate-in zoom-in-75 fade-in duration-150"
+                className="nova-action-cta w-11 h-11 rounded-[10px] active:scale-90 flex items-center justify-center shadow-lg transition cursor-pointer relative group select-none animate-in zoom-in-75 fade-in duration-150"
                 title={t('common.send')}
                 aria-haspopup="menu"
                 aria-expanded={isSendOptionsOpen}
