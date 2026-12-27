@@ -1357,7 +1357,9 @@
     "now": "अभी",
     "later": "अनुसूची",
     "time": "समय",
-    "futureTime": "भविष्य में कोई समय चुनें"
+    "futureTime": "भविष्य में कोई समय चुनें",
+    "date": "तारीख",
+    "minutes": "मिनट"
   },
   "chats": {
     "joinRequestNotice": "{{who}} शामिल होना चाहता है",
