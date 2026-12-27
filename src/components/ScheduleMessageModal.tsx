@@ -71,7 +71,7 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-end sm:items-center justify-center p-3 animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 bg-black/65 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 pt-[var(--nova-safe-top)] pb-[var(--nova-safe-bottom)] sm:p-3 sm:pt-[max(0.75rem,var(--nova-safe-top))] sm:pb-[max(0.75rem,var(--nova-safe-bottom))] animate-in fade-in duration-150 motion-reduce:animate-none"
     >
       <div
         ref={dialogRef}
@@ -79,7 +79,7 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="schedule-message-title"
-        className="nova-schedule-dialog bg-[var(--nova-surface)] border border-[var(--nova-border-color)] rounded-3xl w-full max-w-sm p-4 text-[var(--nova-text-primary)] shadow-2xl space-y-4 animate-in slide-in-from-bottom-3 duration-250"
+        className="nova-schedule-dialog bg-[var(--nova-surface)] border border-[var(--nova-border-color)] rounded-t-[14px] rounded-b-none sm:rounded-[14px] w-full max-w-sm max-h-[calc(100dvh-var(--nova-safe-top)-var(--nova-safe-bottom))] overflow-y-auto overscroll-contain p-4 text-[var(--nova-text-primary)] shadow-2xl space-y-4 animate-in slide-in-from-bottom-3 fade-in duration-180 motion-reduce:animate-none"
       >
         {/* Header */}
         <div className="nova-schedule-header flex items-center justify-between border-b border-[var(--nova-border-color)] pb-3">
@@ -104,7 +104,7 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
         </div>
 
         {/* Message preview snippet */}
-        <div className="nova-schedule-preview bg-[var(--nova-surface-high)] border border-[var(--nova-border-color)] rounded-2xl p-3">
+        <div className="nova-schedule-preview bg-[var(--nova-surface-high)] border border-[var(--nova-border-color)] rounded-[10px] p-3">
           <span className="text-[10px] font-semibold text-[var(--nova-accent-color)] uppercase tracking-wider block mb-1">
             {t('wallpaper.preview')}
           </span>

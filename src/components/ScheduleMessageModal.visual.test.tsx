@@ -41,9 +41,10 @@ describe('ScheduleMessageModal visual snapshot', () => {
       <ScheduleMessageModal isOpen messageText="hi" onSchedule={vi.fn()} onClose={vi.fn()} />,
     );
     const backdrop = document.querySelector('.fixed.inset-0')!;
-    expect(backdrop.className).toContain('bg-black/85');
-    expect(backdrop.className).toContain('backdrop-blur-md');
+    expect(backdrop.className).toContain('bg-black/65');
+    expect(backdrop.className).toContain('backdrop-blur-[2px]');
     expect(backdrop.className).toContain('animate-in');
+    expect(backdrop.className).toContain('motion-reduce:animate-none');
     expect(backdrop.className).toContain('fade-in');
   });
 
@@ -53,10 +54,12 @@ describe('ScheduleMessageModal visual snapshot', () => {
     );
     const card = findByClass(document, 'nova-schedule-dialog')!;
     expect(card.className).toContain('border-[var(--nova-border-color)]');
-    expect(card.className).toContain('rounded-3xl');
+    expect(card.className).toContain('rounded-t-[14px]');
     expect(card.className).toContain('shadow-2xl');
     expect(card.className).toContain('animate-in');
     expect(card.className).toContain('slide-in-from-bottom-3');
+    expect(card.className).toContain('sm:rounded-[14px]');
+    expect(card.className).toContain('overscroll-contain');
   });
 
   it('renders header with accent clock chip and close button', () => {
@@ -81,7 +84,7 @@ describe('ScheduleMessageModal visual snapshot', () => {
     );
     const preview = findByClass(document, 'bg-[var(--nova-surface-high)]')!;
     expect(preview.className).toContain('border-[var(--nova-border-color)]');
-    expect(preview.className).toContain('rounded-2xl');
+    expect(preview.className).toContain('rounded-[10px]');
     expect(screen.getByText('wallpaper.preview')).toBeTruthy();
     expect(screen.getByText('"Hello world"')).toBeTruthy();
   });

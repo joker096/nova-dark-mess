@@ -89,7 +89,7 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
       maxWidth="sm"
     >
       <div className="nova-contact-share-content space-y-4">
-        <div className="nova-contact-share-note flex items-center gap-3 p-3 rounded-xl border">
+        <div className="nova-contact-share-note flex items-center gap-3 p-3 rounded-[10px] border">
           <ShieldCheck className="w-5 h-5 text-[var(--nova-accent-color)] shrink-0" />
           <div>
             <p className="text-xs font-semibold text-[var(--nova-text-primary)]">{t('contact.idOnly', 'ID only')}</p>
@@ -99,7 +99,7 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
           </div>
         </div>
 
-        <div className="nova-contact-share-id-card rounded-xl p-3 space-y-3">
+        <div className="nova-contact-share-id-card rounded-[10px] p-3 space-y-3">
           <div>
             <p className="nova-contact-share-label text-[11px] font-semibold text-[var(--nova-text-muted)] uppercase tracking-wider mb-1">
               {t('contact.contactId', 'Contact ID')}

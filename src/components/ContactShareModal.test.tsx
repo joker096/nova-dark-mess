@@ -62,6 +62,8 @@ describe('ContactShareModal - privacy & consent', () => {
     expect(screen.getByLabelText(/I agree to share only this contact ID/).className).toContain('nova-contact-share-checkbox');
     expect(screen.getByText(TEST_ID)).toBeInTheDocument();
     expect(screen.getByText('ID only')).toBeInTheDocument();
+    expect(document.querySelector('.nova-contact-share-note')?.className).toContain('rounded-[10px]');
+    expect(document.querySelector('.nova-contact-share-id-card')?.className).toContain('rounded-[10px]');
     expect(screen.queryByText(/^\+/)).toBeNull();
     expect(screen.queryByText(/@/)).toBeNull();
   });
