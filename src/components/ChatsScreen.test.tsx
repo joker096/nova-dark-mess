@@ -755,3 +755,16 @@ describe('ChatsScreen - compact search result cards', () => {
     expect(historyCard.className).not.toContain('rounded-2xl');
   });
 });
+
+describe('ChatsScreen - chats and calls segmented switch', () => {
+  it('keeps both tabs accessible and exposes the active tab state', () => {
+    renderChats();
+    const chatsTab = screen.getByTestId('chats-tab-chats');
+    const callsTab = screen.getByTestId('chats-tab-calls');
+    expect(chatsTab).toHaveAttribute('aria-selected', 'true');
+    expect(callsTab).toHaveAttribute('aria-selected', 'false');
+    fireEvent.click(callsTab);
+    expect(callsTab).toHaveAttribute('aria-selected', 'true');
+    expect(chatsTab).toHaveAttribute('aria-selected', 'false');
+  });
+});
