@@ -130,7 +130,7 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ onBack }) => {
     .slice(0, 3);
 
   return (
-    <div className="flex-1 bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] overflow-y-auto p-6 md:p-8 custom-scrollbar">
+    <div className="nova-analytics-screen flex-1 bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] overflow-y-auto p-6 md:p-8 custom-scrollbar">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
         <div className="flex items-center gap-3">
           <button
