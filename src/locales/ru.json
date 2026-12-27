@@ -1055,6 +1055,12 @@
     "searchEmpty": "Ничего не найдено",
     "socialPrivacy": "Социальная приватность",
     "socialPrivacyDesc": "Кто видит ваш профиль, статус и последнее посещение.",
+    "scopeEveryone": "Все",
+    "scopeContacts": "Мои контакты",
+    "scopeNobody": "Никто",
+    "notificationAll": "Все сообщения",
+    "notificationMentions": "Только упоминания",
+    "notificationNone": "Нет",
     "unblock": "Разблокировать",
     "unblockedUser": "Пользователь {{name}} разблокирован"
   },
