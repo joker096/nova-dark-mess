@@ -59,11 +59,11 @@ Emulator success is not a substitute for this radio test. Hardware, OEM BLE stac
 
 ## Next milestones
 
-- **M1:** authenticated direct 1:1 handshake and a small encrypted message over a direct link; evaluate BLE GATT versus Wi-Fi Direct/Aware on supported handsets.
-- **M2:** transport selection and resumable transfer for larger payloads.
-- **M3:** bounded store-and-forward queues and hop-limited multi-hop forwarding of opaque end-to-end encrypted packets.
-- **M4:** lifecycle, battery, replay, abuse, and congestion tests.
-- **M5:** cross-platform interop and an iOS transport adapter.
+- **M1 — Android direct offline 1:1:** BLE discovery, authenticated identity handshake, and a Wi-Fi Direct/Aware data path on supported handsets. Exchange a real encrypted text message with cellular data and internet Wi-Fi disabled.
+- **M2 — Durable local outbox and secure receipts:** persist encrypted outgoing packets locally, retry when a known peer is reachable, deduplicate safely across process restarts, and acknowledge only after the recipient's durable commit.
+- **M3 — Opt-in multi-hop forwarding:** forward opaque end-to-end ciphertext with rotating discovery identifiers, bounded TTL/hop count, replay and loop defence, quotas, battery policy, and explicit router consent.
+- **M4 — Transport hardening:** verify lifecycle handling, battery use, replay resistance, abuse controls, congestion behaviour, and recovery under radio interruptions.
+- **M5 — Files and group traffic:** add resumable chunked file delivery and group traffic only after text delivery and queue invariants are stable. Cross-platform adapters and Android/iOS interoperability require their own device-specific validation.
 
 The existing P2P encryption, identity, restore, relay, and delivery paths are not modified by M0.
 
