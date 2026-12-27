@@ -561,3 +561,16 @@ describe('Trackizer-inspired everyday messenger controls', () => {
     expect(css).toContain('--nova-radius-lg');
   });
 });
+
+
+describe('Trackizer surface gradient composition', () => {
+  it('layers translucent accent tints over card surfaces instead of nesting gradients as color stops', () => {
+    expect(css).toContain('color-mix(in srgb, var(--nova-accent) 13%, transparent) 0%');
+    expect(css).toContain('color-mix(in srgb, var(--nova-accent) 12%, transparent) 0%');
+    expect(css).toContain('color-mix(in srgb, var(--nova-accent) 11%, transparent) 0%');
+    expect(css).toContain('color-mix(in srgb, var(--nova-accent) 8%, transparent) 0%');
+    expect(css).toContain('),\n    var(--nova-card-gradient) !important;');
+    expect(css).not.toContain('var(--nova-card-gradient) 76%');
+    expect(css).not.toContain('var(--nova-card-gradient) 80%');
+  });
+});
