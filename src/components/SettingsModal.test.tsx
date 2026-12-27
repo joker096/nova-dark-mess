@@ -355,6 +355,10 @@ describe('SettingsModal', () => {
     );
 
     await waitFor(() => expect(screen.getByTestId('bot-install-confirm')).toBeTruthy());
+    expect(screen.getByTestId('bot-install-consent-dialog').className).toContain('nova-bot-consent-dialog');
+    expect(screen.getByTestId('bot-install-consent-scroll-content').className).toContain('nova-bot-consent-content');
+    expect(screen.getByRole('switch', { name: 'bot.readMessages' }).className).toContain('nova-bot-permission-toggle');
+    expect(screen.getByTestId('bot-install-confirm').parentElement?.className).toContain('nova-bot-consent-actions');
     expect(screen.getByRole('dialog', { name: 'bot.install' })).toHaveAttribute('aria-modal', 'true');
     const confirmButton = screen.getByTestId('bot-install-confirm');
     expect(confirmButton).toBeDisabled();
