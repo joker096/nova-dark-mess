@@ -22,7 +22,7 @@ export const SettingsToggleRow: React.FC<{ label: string; enabled: boolean; onTo
     role="switch"
     aria-checked={enabled}
     onClick={onToggle}
-    className="nova-settings-toggle-row w-full min-w-0 min-h-11 flex items-center justify-between gap-3 py-2 px-2 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition group cursor-pointer"
+    className="nova-settings-toggle-row w-full min-w-0 min-h-11 flex items-center justify-between gap-3 py-1.5 px-2 rounded-[10px] hover:bg-[var(--nova-overlay-weak)] transition group cursor-pointer"
   >
     <span className="min-w-0 whitespace-normal break-words leading-tight text-[13px] text-[var(--nova-text-primary)] group-hover:text-[var(--nova-text-primary)] transition">{label}</span>
     <span
@@ -58,7 +58,7 @@ export const PrivacyScopeSelector: React.FC<{ value: PrivacyScope; onChange: (v:
           type="button"
           onClick={() => onChange(scope.value)}
           aria-pressed={value === scope.value}
-          className={`min-h-11 min-w-0 px-2 py-2 text-[11px] sm:px-3 sm:text-xs rounded-lg font-medium whitespace-normal text-center leading-tight transition cursor-pointer ${
+          className={`min-h-11 min-w-0 px-2 py-2 text-[11px] sm:px-3 sm:text-xs rounded-[8px] font-medium whitespace-normal text-center leading-tight transition cursor-pointer ${
             scope.value === 'nobody' ? 'col-span-2 w-1/2 justify-self-center sm:col-span-1 sm:w-auto' : ''
           } ${
             value === scope.value
@@ -92,7 +92,7 @@ export const NotificationLevelSelector: React.FC<{ value: NotificationLevel; onC
           type="button"
           onClick={() => onChange(level.value)}
           aria-pressed={value === level.value}
-          className={`min-h-11 min-w-0 px-2 py-2 text-[11px] sm:px-3 sm:text-xs rounded-lg font-medium whitespace-normal text-center leading-tight transition cursor-pointer ${
+          className={`min-h-11 min-w-0 px-2 py-2 text-[11px] sm:px-3 sm:text-xs rounded-[8px] font-medium whitespace-normal text-center leading-tight transition cursor-pointer ${
             level.value === 'none' ? 'col-span-2 w-1/2 justify-self-center sm:col-span-1 sm:w-auto' : ''
           } ${
             value === level.value

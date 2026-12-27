@@ -40,6 +40,8 @@ describe('SettingsControls', () => {
     render(<SettingsToggleRow label="Read receipts" enabled onToggle={onToggle} />);
     const toggle = screen.getByRole('switch', { name: 'Read receipts' });
     expect(toggle).toHaveAttribute('aria-checked', 'true');
+    expect(toggle.className).toContain('min-h-11');
+    expect(toggle.className).toContain('rounded-[10px]');
     fireEvent.click(toggle);
     expect(onToggle).toHaveBeenCalledOnce();
   });
@@ -50,6 +52,8 @@ describe('SettingsControls', () => {
     expect(selector.className).toContain('grid-cols-2');
     const buttons = screen.getAllByRole('button');
     expect(buttons).toHaveLength(3);
+    expect(buttons.every((button) => button.className.includes('min-h-11'))).toBe(true);
+    expect(buttons.every((button) => button.className.includes('rounded-[8px]'))).toBe(true);
     expect(buttons[2].className).toContain('col-span-2');
     expect(buttons[2].className).toContain('w-1/2');
     expect(buttons[2]).toHaveAttribute('aria-pressed', 'false');
