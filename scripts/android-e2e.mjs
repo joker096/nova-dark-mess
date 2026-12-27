@@ -1976,6 +1976,97 @@ async function main() {
     log(`Android WebView Dark theme semantic tokens verified: ${JSON.stringify(normalizedDarkThemeState)}`);
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-settings-dark.png', 'Settings dialog in Dark obsidian-crimson theme');
 
+    // Exercise translated Settings content in a long-label locale and a real
+    // RTL locale. The app must switch document direction and keep the dialog,
+    // scroll area and language menu inside the Android WebView viewport.
+    const localeStressCases = [
+      { code: 'de', direction: 'ltr', filename: 'android-e2e-settings-german.png', description: 'Settings in German (expanded labels)' },
+      { code: 'ar', direction: 'rtl', filename: 'android-e2e-settings-arabic-rtl.png', description: 'Settings in Arabic RTL' },
+      { code: 'en', direction: 'ltr', filename: 'android-e2e-settings-english-restored.png', description: 'Settings restored to English' },
+    ];
+    for (const localeCase of localeStressCases) {
+      await clickTestId('language-switcher-trigger');
+      await waitForVisibleTestId('language-switcher-menu', `language menu for ${localeCase.code}`, 8000);
+      const menuAudit = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const menu = document.querySelector('[data-testid="language-switcher-menu"]');
+          if (!(menu instanceof HTMLElement)) return null;
+          const rect = menu.getBoundingClientRect();
+          const options = Array.from(menu.querySelectorAll('button[data-testid^="language-option-"]'));
+          return {
+            left: Math.round(rect.left),
+            right: Math.round(rect.right),
+            top: Math.round(rect.top),
+            bottom: Math.round(rect.bottom),
+            width: menu.clientWidth,
+            scrollWidth: menu.scrollWidth,
+            optionCount: options.length,
+            undersizedOptions: options.filter((button) => button.getBoundingClientRect().height < 44).length,
+            viewportWidth: document.documentElement.clientWidth,
+            viewportHeight: document.documentElement.clientHeight,
+          };
+        })()`,
+      );
+      if (
+        !menuAudit ||
+        menuAudit.left < -1 ||
+        menuAudit.right > menuAudit.viewportWidth + 1 ||
+        menuAudit.top < -1 ||
+        menuAudit.bottom > menuAudit.viewportHeight + 1 ||
+        menuAudit.scrollWidth > menuAudit.width + 1 ||
+        menuAudit.optionCount !== 20 ||
+        menuAudit.undersizedOptions > 0
+      ) {
+        fail(`Language menu escaped the viewport or lost its 44px option targets: ${JSON.stringify(menuAudit)}`);
+      }
+      await clickTestId('language-option-' + localeCase.code);
+      await waitFor(
+        () => cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          `document.documentElement.lang === ${JSON.stringify(localeCase.code)} && document.documentElement.dir === ${JSON.stringify(localeCase.direction)}`,
+        ),
+        `document language and direction for ${localeCase.code}`,
+        15000,
+        250,
+      );
+      const localeLayout = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const dialog = document.querySelector('[data-testid="settings-dialog"]');
+          const content = document.querySelector('[data-testid="settings-scroll-content"]');
+          const title = document.querySelector('[data-testid="settings-title"]');
+          if (!(dialog instanceof HTMLElement) || !(content instanceof HTMLElement)) return null;
+          return {
+            language: document.documentElement.lang,
+            direction: document.documentElement.dir,
+            viewportWidth: document.documentElement.clientWidth,
+            viewportScrollWidth: document.documentElement.scrollWidth,
+            dialogWidth: dialog.clientWidth,
+            dialogScrollWidth: dialog.scrollWidth,
+            contentWidth: content.clientWidth,
+            contentScrollWidth: content.scrollWidth,
+            title: (title?.textContent || '').trim(),
+            titleDirection: title ? getComputedStyle(title).direction : null,
+          };
+        })()`,
+      );
+      if (
+        !localeLayout ||
+        localeLayout.language !== localeCase.code ||
+        localeLayout.direction !== localeCase.direction ||
+        !localeLayout.title ||
+        localeLayout.viewportScrollWidth > localeLayout.viewportWidth + 1 ||
+        localeLayout.dialogScrollWidth > localeLayout.dialogWidth + 1 ||
+        localeLayout.contentWidth <= 0 ||
+        localeLayout.contentScrollWidth > localeLayout.contentWidth + 1
+      ) {
+        fail(`Settings layout overflowed or failed locale direction for ${localeCase.code}: ${JSON.stringify(localeLayout)}`);
+      }
+      log(`Android Settings locale stress passed: ${JSON.stringify(localeLayout)}`);
+      await captureScreen(targets.webSocketDebuggerUrl, localeCase.filename, localeCase.description);
+    }
+
     // Capture the responsive Privacy Center and Account Switcher in the Android review pack.
     await clickTestId('open-privacy-center');
     await waitForTestId('privacy-center-layout', 'Privacy Center from Settings', 10000);

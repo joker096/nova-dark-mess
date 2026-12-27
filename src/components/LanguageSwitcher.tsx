@@ -87,6 +87,7 @@ export const LanguageSwitcher: React.FC<{ compact?: boolean }> = ({ compact = fa
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         aria-expanded={isOpen}
+        data-testid="language-switcher-trigger"
         className={`flex min-h-11 items-center gap-2 rounded-lg border border-[var(--nova-field-border)] bg-[var(--nova-field-bg)] text-[var(--nova-text-primary)] transition-colors duration-150 hover:bg-[var(--nova-surface-hover)] cursor-pointer ${
           compact ? 'px-2.5 py-1.5 text-xs' : 'px-3.5 py-2 text-sm'
         }`}
@@ -101,6 +102,7 @@ export const LanguageSwitcher: React.FC<{ compact?: boolean }> = ({ compact = fa
         createPortal(
           <div
             ref={menuRef}
+            data-testid="language-switcher-menu"
             style={menuStyle}
             className="z-[120] flex flex-col overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] rounded-lg bg-[var(--nova-surface)] border border-[var(--nova-border)] shadow-xl py-1.5 animate-in fade-in zoom-in-95 duration-150"
           >
@@ -112,6 +114,7 @@ export const LanguageSwitcher: React.FC<{ compact?: boolean }> = ({ compact = fa
               <button
                 key={lang.code}
                 type="button"
+                data-testid={`language-option-${lang.code}`}
                 aria-pressed={language === lang.code}
                 onClick={() => {
                   changeLanguage(lang.code as Language);
