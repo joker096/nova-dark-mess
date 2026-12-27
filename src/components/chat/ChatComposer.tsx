@@ -155,7 +155,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
     <>
       {/* BOTTOM INPUT AREA — pinned to the bottom of the column, carries the
           bottom safe area so it never sits under the gesture bar. */}
-      <div className="chat-composer nova-chat-composer p-3 pt-1 space-y-2">
+      <div className="chat-composer nova-chat-composer p-2 pt-1 space-y-1.5">
         <ChatAttachmentMenu
           isOpen={isAttachmentMenuOpen}
           menuRef={attachmentMenuRef}
@@ -201,7 +201,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
         
         {/* STAGED ATTACHMENT PREVIEW CHIP */}
         {stagedAttachment && (
-          <div className="flex items-center justify-between gap-2.5 p-2 bg-[var(--nova-surface-raised)]/95 backdrop-blur-xl border border-[var(--nova-accent-color,#881337)]/40 rounded-2xl shadow-xl animate-in slide-in-from-bottom-2 duration-150">
+          <div className="flex items-center justify-between gap-2.5 p-2 bg-[var(--nova-surface-raised)]/95 backdrop-blur-[2px] border border-[var(--nova-accent-color,#881337)]/40 rounded-[10px] shadow-md animate-in slide-in-from-bottom-2 duration-150">
             {stagedAttachment.images && stagedAttachment.images.length > 0 && (
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="flex items-center -space-x-2.5 overflow-hidden py-0.5 pl-1 shrink-0">
@@ -348,7 +348,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
             <span className="text-xs line-through">S</span>
           </button>
 
-          <div className="nova-chat-input flex-1 bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] focus-within:border-[var(--nova-accent-color,#881337)]/60 rounded-2xl pl-4 pr-1.5 max-[360px]:pl-2 max-[360px]:pr-1 py-2 flex items-center transition shadow-md min-w-0">
+          <div className="nova-chat-input flex-1 bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] focus-within:border-[var(--nova-accent-color,#881337)]/60 rounded-[10px] pl-3 pr-1.5 max-[360px]:pl-2 max-[360px]:pr-1 py-1.5 flex items-center transition shadow-sm min-w-0">
             <textarea
               ref={mainInputRef}
               dir="auto"
@@ -510,7 +510,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
                 bottom: sendOptionsPosition?.bottom,
                 left: sendOptionsPosition?.left ?? 8,
               }}
-              className="fixed z-[75] w-64 overflow-hidden rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)]/98 shadow-2xl shadow-black/80 backdrop-blur-xl animate-in fade-in slide-in-from-bottom-1 duration-150"
+              className="fixed z-[75] w-64 overflow-hidden rounded-[10px] border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)]/98 shadow-xl shadow-black/50 backdrop-blur-[2px] animate-in fade-in slide-in-from-bottom-1 duration-150"
             >
               <div className="border-b border-[var(--nova-border-subtle)] px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-[var(--nova-text-muted)]">
                 {t('chat.sendOptions.title')}

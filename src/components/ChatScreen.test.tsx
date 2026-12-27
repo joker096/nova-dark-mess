@@ -1242,3 +1242,16 @@ describe('ChatScreen lifecycle cleanup', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 });
+
+describe('ChatScreen - compact composer surfaces', () => {
+  it('keeps the composer compact with restrained blur and consistent surface radii', () => {
+    renderChat();
+    const composer = document.querySelector('.nova-chat-composer') as HTMLElement;
+    const input = document.querySelector('.nova-chat-input') as HTMLElement;
+    expect(composer.className).toContain('p-2');
+    expect(composer.className).toContain('space-y-1.5');
+    expect(input.className).toContain('rounded-[10px]');
+    expect(input.className).toContain('shadow-sm');
+    expect(input.className).not.toContain('rounded-2xl');
+  });
+});
