@@ -996,3 +996,91 @@ html[data-theme="light"] [data-testid^="channel-list-row-"] {
 .nova-mesh-map-legend button {
   border-radius: var(--nova-radius-sm) !important;
 }
+
+
+/* Film catalog: preserve poster-first layouts while giving cards and detail
+   sheets the Trackizer-like layered frame around their media content. */
+[data-testid="movies-screen"] > header {
+  border-color: var(--nova-card-outline) !important;
+  background: var(--nova-nav-gradient) !important;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 12%), inset 0 1px 0 var(--nova-card-toplight);
+}
+
+[data-testid^="movie-card-"] {
+  border-color: var(--nova-card-outline) !important;
+  border-radius: var(--nova-radius-lg) !important;
+  background: var(--nova-card-gradient) !important;
+  box-shadow: var(--nova-card-shadow-depth);
+  transition:
+    border-color var(--nova-dur-fast) var(--nova-ease-snappy),
+    box-shadow var(--nova-dur-fast) var(--nova-ease-snappy),
+    transform var(--nova-dur-fast) var(--nova-ease-snappy);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-testid^="movie-card-"]:hover {
+    border-color: color-mix(in srgb, var(--nova-accent) 38%, var(--nova-card-outline)) !important;
+    box-shadow:
+      0 2px 5px rgb(0 0 0 / 25%),
+      0 12px 26px color-mix(in srgb, var(--nova-accent) 12%, transparent),
+      inset 0 1px 0 var(--nova-card-toplight);
+  }
+}
+
+[data-testid="movie-detail"] {
+  border-color: var(--nova-card-outline) !important;
+  border-radius: var(--nova-radius-xl) var(--nova-radius-xl) 0 0 !important;
+  background: var(--nova-card-gradient) !important;
+  box-shadow: var(--nova-card-shadow-depth) !important;
+}
+
+[data-testid="movie-detail"] > :first-child {
+  border-color: var(--nova-card-outline) !important;
+  background: var(--nova-nav-gradient) !important;
+}
+
+@media (min-width: 640px) {
+  [data-testid="movie-detail"] {
+    border-radius: var(--nova-radius-xl) !important;
+  }
+}
+
+/* Channel feed: cards remain full-width and media-led, with the same
+   restrained elevation as chat rows rather than an oversized dashboard tile. */
+.nova-channel-post-card {
+  border: 1px solid var(--nova-card-outline) !important;
+  border-radius: var(--nova-radius-lg) !important;
+  background: var(--nova-card-gradient) !important;
+  box-shadow: var(--nova-card-shadow-depth);
+}
+
+.nova-channel-post-card.border-dashed {
+  border-style: dashed !important;
+  border-color: color-mix(in srgb, var(--nova-accent) 42%, var(--nova-card-outline)) !important;
+  background:
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--nova-accent) 8%, var(--nova-surface)),
+      var(--nova-card-gradient) 76%
+    ) !important;
+}
+
+/* Relay keeps its amber identity but all large utility panels use warm
+   graphite instead of the legacy navy/blue surfaces. */
+.relay-shell [class*="bg-[#0d0f15]"],
+.relay-shell [class*="bg-[#11131a]"],
+.relay-shell [class*="bg-[#12131a]"],
+.relay-shell [class*="bg-[#191b23]"],
+.relay-shell [class*="bg-[#20222b]"] {
+  background: var(--relay-surface, #241f18) !important;
+}
+
+.relay-shell [class*="border-sky-"],
+.relay-shell [class*="bg-sky-"] {
+  border-color: color-mix(in srgb, var(--relay-accent) 34%, var(--nova-border)) !important;
+  background-color: color-mix(in srgb, var(--relay-accent) 10%, var(--relay-bg)) !important;
+}
+
+.relay-shell [class*="text-sky-"] {
+  color: color-mix(in srgb, var(--relay-accent) 78%, #fff4df) !important;
+}
