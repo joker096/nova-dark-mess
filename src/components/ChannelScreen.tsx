@@ -1030,7 +1030,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
             {searchOpen ? (
               <>
-                <div className="nova-channel-search flex min-w-0 flex-1 items-center gap-2 rounded-full border bg-[var(--nova-surface)] px-3 py-1.5">
+                <div className="nova-channel-search flex min-w-0 flex-1 items-center gap-2 rounded-xl border bg-[var(--nova-surface)] px-3 py-1.5">
                   <Search className="h-3.5 w-3.5 shrink-0 text-[var(--nova-text-muted)]" />
                   <input
                     ref={searchInputRef}
