@@ -743,3 +743,17 @@ describe('ChatsScreen - group creation modal', () => {
     expect(screen.getByTestId('group-modal')).toBeTruthy();
   });
 });
+
+describe('ChatsScreen - compact search result cards', () => {
+  it('uses compact radius and restrained transitions for history result cards', () => {
+    renderChats();
+    const search = screen.getByRole('searchbox');
+    fireEvent.change(search, { target: { value: 'hello' } });
+    const historyCard = document.querySelector('.nova-chat-list-screen .rounded-\\[10px\\]');
+    expect(historyCard).toBeTruthy();
+    const chatRow = screen.getByTestId('chat-row-katie');
+    expect(chatRow.className).toContain('rounded-[10px]');
+    expect(chatRow.className).toContain('transition-colors');
+    expect(chatRow.className).not.toContain('rounded-[20px]');
+  });
+});

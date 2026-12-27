@@ -1297,7 +1297,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                             onKeyDown={activateButtonLikeRowOnKeyDown}
                             onKeyUp={activateButtonLikeRowOnKeyUp}
                             tabIndex={0}
-                            className={`nova-chat-list-row group relative z-10 overflow-hidden border rounded-[20px] p-3.5 transition-all duration-200 cursor-pointer flex items-center gap-3.5 shadow-[0_8px_24px_rgba(0,0,0,0.12)] hover:-translate-y-px ${
+                            className={`nova-chat-list-row group relative z-10 overflow-hidden border rounded-[10px] p-3 transition-colors duration-150 cursor-pointer flex items-center gap-3 shadow-[0_3px_12px_rgba(0,0,0,0.10)] hover:-translate-y-px ${
                               isSelected
                                 ? 'bg-[var(--bg-surface-2)] border-[var(--nova-accent-color)]/60 shadow-lg shadow-[var(--nova-accent-color)]/15 ring-1 ring-[var(--nova-accent-color)]/30'
                                 : 'bg-[var(--bg-app)] hover:bg-[var(--bg-surface-2)] active:bg-[var(--bg-hover)] border border-[var(--border)]'
@@ -1412,7 +1412,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                         onKeyDown={activateButtonLikeRowOnKeyDown}
                         onKeyUp={activateButtonLikeRowOnKeyUp}
                         tabIndex={0}
-                        className="group bg-[var(--nova-surface-raised)]/90 hover:bg-[var(--nova-surface-raised)] active:bg-[var(--nova-surface-high)] border border-[var(--nova-border-color)] rounded-2xl p-3 transition cursor-pointer flex items-start gap-3 shadow-sm"
+                        className="group bg-[var(--nova-surface-raised)]/90 hover:bg-[var(--nova-surface-raised)] active:bg-[var(--nova-surface-high)] border border-[var(--nova-border-color)] rounded-[10px] p-3 transition-colors duration-150 cursor-pointer flex items-start gap-3 shadow-sm"
                       >
                         <div className="w-9 h-9 rounded-full overflow-hidden border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)] shrink-0 mt-0.5">
                           {match.isChannel ? (
