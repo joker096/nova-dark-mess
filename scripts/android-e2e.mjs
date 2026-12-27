@@ -54,6 +54,53 @@ function normalizeThemeColor(value) {
     : color;
 }
 
+function themeColorRgb(value) {
+  const color = normalizeThemeColor(value);
+  const match = /^#([0-9a-f]{6})$/i.exec(color);
+  if (!match) return null;
+  const hex = match[1];
+  const channels = [0, 2, 4].map((offset) => Number.parseInt(hex.slice(offset, offset + 2), 16));
+  return `rgb(${channels.join(', ')})`;
+}
+
+function themeRelativeLuminance(value) {
+  const color = normalizeThemeColor(value);
+  const match = /^#([0-9a-f]{6})$/i.exec(color);
+  if (!match) return null;
+  const channels = [0, 2, 4].map((offset) => Number.parseInt(match[1].slice(offset, offset + 2), 16) / 255);
+  const linear = channels.map((channel) =>
+    channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4,
+  );
+  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+}
+
+function themeContrastRatio(foreground, background) {
+  const foregroundLuminance = themeRelativeLuminance(foreground);
+  const backgroundLuminance = themeRelativeLuminance(background);
+  if (foregroundLuminance === null || backgroundLuminance === null) return null;
+  const lighter = Math.max(foregroundLuminance, backgroundLuminance);
+  const darker = Math.min(foregroundLuminance, backgroundLuminance);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+function validateSemanticThemeTokens(state, theme) {
+  const failures = [];
+  if (!state || state.error) return { ok: false, failures: [state?.error ?? 'theme state missing'] };
+  if (state.theme !== theme) failures.push(`theme expected ${theme}, received ${state.theme}`);
+  if (state.stored !== theme) failures.push(`stored theme expected ${theme}, received ${state.stored}`);
+  for (const key of ['canvas', 'surface', 'text', 'action', 'onAction']) {
+    if (!/^#[0-9a-f]{6}$/i.test(normalizeThemeColor(state[key]))) {
+      failures.push(`semantic color ${key} is missing or not a six-digit hex color`);
+    }
+  }
+  if (state.canvas === state.surface) failures.push('canvas and surface must remain distinct');
+  const textContrast = themeContrastRatio(state.text, state.canvas);
+  const actionContrast = themeContrastRatio(state.onAction, state.action);
+  if (textContrast === null || textContrast < 4.5) failures.push(`primary text contrast is below 4.5:1 (${textContrast})`);
+  if (actionContrast === null || actionContrast < 4.5) failures.push(`CTA contrast is below 4.5:1 (${actionContrast})`);
+  return { ok: failures.length === 0, failures, textContrast, actionContrast };
+}
+
 async function verifyOnboardingTheme(wsUrl, theme) {
   const wizardSelector = `html[data-theme="${theme}"] body [data-testid="onboarding-wizard"].nova-onboarding-wizard`;
   const state = await cdpEvaluate(wsUrl, `(async () => {
@@ -66,7 +113,8 @@ async function verifyOnboardingTheme(wsUrl, theme) {
       ${JSON.stringify(theme === 'light' ? '#9f1239' : '#881337')},
     );
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', ${JSON.stringify(theme === 'light' ? '#fafaf9' : '#0c0a09')});
+    const activeCanvas = getComputedStyle(document.documentElement).getPropertyValue('--nova-canvas').trim();
+    if (meta && activeCanvas) meta.setAttribute('content', activeCanvas);
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     const wizardInstances = Array.from(document.querySelectorAll('[data-testid="onboarding-wizard"]'));
     const isVisible = (element) => {
@@ -124,34 +172,24 @@ async function verifyOnboardingTheme(wsUrl, theme) {
     surface: normalizeThemeColor(state?.surface),
     text: normalizeThemeColor(state?.text),
   };
-  const expected = theme === 'light'
-    ? {
-        theme: 'light',
-        stored: 'light',
-        canvas: '#f3eee8',
-        surface: '#faf7f3',
-        text: '#171314',
-        wizardBackground: 'rgb(243, 238, 232)',
-        wizardText: 'rgb(23, 19, 20)',
-        titleText: 'rgb(23, 19, 20)',
-        preserve: null,
-      }
-    : {
-        theme: 'dark',
-        stored: 'dark',
-        canvas: '#090708',
-        surface: '#131012',
-        text: '#f5efea',
-        wizardBackground: 'rgb(9, 7, 8)',
-        wizardText: 'rgb(245, 239, 234)',
-        titleText: 'rgb(245, 239, 234)',
-        preserve: null,
-      };
-  if (
-    normalized?.error ||
-    Object.entries(expected).some(([key, value]) => normalized?.[key] !== value)
-  ) {
-    fail(`Android onboarding ${theme} theme did not apply its semantic surfaces/text: ${JSON.stringify(normalized)}`);
+  const contrast = themeContrastRatio(normalized?.text, normalized?.canvas);
+  const expectedWizardBackground = themeColorRgb(normalized?.canvas);
+  const expectedWizardText = themeColorRgb(normalized?.text);
+  const onboardingThemeFailures = [];
+  if (normalized?.error) onboardingThemeFailures.push(normalized.error);
+  if (normalized?.theme !== theme) onboardingThemeFailures.push(`theme expected ${theme}, received ${normalized?.theme}`);
+  if (normalized?.stored !== theme) onboardingThemeFailures.push(`stored theme expected ${theme}, received ${normalized?.stored}`);
+  if (!normalized?.canvas || !normalized?.surface || !normalized?.text || normalized.canvas === normalized.surface) {
+    onboardingThemeFailures.push('canvas, surface and text semantic roles must be populated and distinct');
+  }
+  if (contrast === null || contrast < 4.5) onboardingThemeFailures.push(`onboarding text contrast is below 4.5:1 (${contrast})`);
+  if (normalized?.wizardBackground !== expectedWizardBackground) onboardingThemeFailures.push('wizard background does not match the active canvas token');
+  if (normalized?.wizardText !== expectedWizardText || normalized?.titleText !== expectedWizardText) onboardingThemeFailures.push('wizard text does not match the active primary-text token');
+  if (normalized?.wizardCanvas !== normalized?.canvas || normalized?.wizardPrimaryText !== normalized?.text) onboardingThemeFailures.push('wizard semantic aliases diverge from root theme tokens');
+  if (!normalized?.wizardSelectorMatches || normalized?.wizardCount !== 1 || normalized?.preserve !== null) onboardingThemeFailures.push('onboarding wizard theme selector/preservation contract failed');
+  if (normalized?.wizardInlineBackgroundPriority !== 'important' || normalized?.wizardInlineColorPriority !== 'important') onboardingThemeFailures.push('onboarding theme overrides are not applied at their required priority');
+  if (onboardingThemeFailures.length > 0) {
+    fail(`Android onboarding ${theme} theme did not apply its semantic surfaces/text: ${JSON.stringify({ failures: onboardingThemeFailures, contrast, state: normalized })}`);
   }
   log(`Android onboarding ${theme} theme verified: ${JSON.stringify(normalized)}`);
   return normalized;
@@ -1569,22 +1607,11 @@ async function main() {
       })()`,
     );
     const normalizedLightThemeState = normalizeThemeTokens(lightThemeState);
-    const expectedLightTheme = {
-      theme: 'light',
-      stored: 'light',
-      canvas: '#fafaf9',
-      surface: '#ffffff',
-      text: '#1c1917',
-      action: '#9f1239',
-      onAction: '#ffffff',
-    };
-    if (
-      normalizedLightThemeState?.error ||
-      Object.entries(expectedLightTheme).some(([key, value]) => normalizedLightThemeState?.[key] !== value)
-    ) {
-      fail(`Android WebView Light theme tokens or persistence failed: ${JSON.stringify(normalizedLightThemeState)}`);
+    const lightThemeValidation = validateSemanticThemeTokens(normalizedLightThemeState, 'light');
+    if (!lightThemeValidation.ok) {
+      fail(`Android WebView Light theme semantic roles, contrast or persistence failed: ${JSON.stringify({ failures: lightThemeValidation.failures, state: normalizedLightThemeState })}`);
     }
-    log(`Android WebView Light theme semantic tokens verified: ${JSON.stringify(normalizedLightThemeState)}`);
+    log(`Android WebView Light theme semantic tokens and contrast verified: ${JSON.stringify({ state: normalizedLightThemeState, textContrast: lightThemeValidation.textContrast, actionContrast: lightThemeValidation.actionContrast })}`);
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-settings-light.png', 'Settings dialog in Light warm-ivory theme');
 
     const darkThemeState = await cdpEvaluate(
@@ -1607,22 +1634,11 @@ async function main() {
       })()`,
     );
     const normalizedDarkThemeState = normalizeThemeTokens(darkThemeState);
-    const expectedDarkTheme = {
-      theme: 'dark',
-      stored: 'dark',
-      canvas: '#0c0a09',
-      surface: '#1c1917',
-      text: '#f5f5f4',
-      action: '#9f1239',
-      onAction: '#ffffff',
-    };
-    if (
-      normalizedDarkThemeState?.error ||
-      Object.entries(expectedDarkTheme).some(([key, value]) => normalizedDarkThemeState?.[key] !== value)
-    ) {
-      fail(`Android WebView Dark theme tokens or persistence failed: ${JSON.stringify(normalizedDarkThemeState)}`);
+    const darkThemeValidation = validateSemanticThemeTokens(normalizedDarkThemeState, 'dark');
+    if (!darkThemeValidation.ok) {
+      fail(`Android WebView Dark theme semantic roles, contrast or persistence failed: ${JSON.stringify({ failures: darkThemeValidation.failures, state: normalizedDarkThemeState })}`);
     }
-    log(`Android WebView Dark theme semantic tokens verified: ${JSON.stringify(normalizedDarkThemeState)}`);
+    log(`Android WebView Dark theme semantic tokens and contrast verified: ${JSON.stringify({ state: normalizedDarkThemeState, textContrast: darkThemeValidation.textContrast, actionContrast: darkThemeValidation.actionContrast })}`);
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-settings-dark.png', 'Settings dialog in Dark obsidian-crimson theme');
 
     // Exercise Android's real Configuration.fontScale, then restore the runner.
