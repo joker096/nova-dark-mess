@@ -1836,7 +1836,16 @@
     "testMessageSent": "Pesan terkirim!",
     "dataCopied": "Data grup disalin ke papan klip!",
     "imported": "Grup berhasil diimpor!",
-    "invalidData": "Data grup tidak valid"
+    "invalidData": "Data grup tidak valid",
+    "created": "Grup \"{{name}}\" dibuat!",
+    "distributionFailed": "Kunci tidak dapat dibagikan kepada: {{members}}",
+    "createdAndDistributed": "Grup dibuat dan kunci dibagikan kepada {{count}} anggota!",
+    "createFailed": "Grup tidak dapat dibuat.",
+    "removeFailed": "Anggota tidak dapat dihapus.",
+    "sendFailed": "Pesan tidak dapat dikirim.",
+    "keyRotatedDistributed": "Kunci diperbarui dan dibagikan kepada {{count}} anggota.",
+    "rotateFailed": "Kunci grup tidak dapat diperbarui.",
+    "testMessageBody": "Pesan uji"
   },
   "groupCall": {
     "activeCall": "Group call",
