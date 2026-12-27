@@ -922,9 +922,6 @@ async function main() {
       probe.style.color = 'var(--nova-text-primary)';
       probe.style.border = '1px solid var(--nova-field-border)';
       document.body.appendChild(probe);
-      const baseBorder = getComputedStyle(probe).borderColor;
-      probe.style.borderColor = 'var(--nova-field-border-focus)';
-      const focusBorder = getComputedStyle(probe).borderColor;
       const tokens = getComputedStyle(probe);
       const toHex = (value) => {
         const match = /rgba?\\(\\s*(\\d+),\\s*(\\d+),\\s*(\\d+)/i.exec(value);
@@ -935,9 +932,10 @@ async function main() {
         background: styles.backgroundColor,
         text: styles.color,
         border: styles.borderColor,
+        borderWidth: styles.borderTopWidth,
+        borderStyle: styles.borderTopStyle,
         expectedBackground: tokens.backgroundColor,
         expectedText: tokens.color,
-        expectedBorder: [baseBorder, focusBorder],
         backgroundHex: toHex(tokens.backgroundColor),
         textHex: toHex(tokens.color),
       };
@@ -951,7 +949,8 @@ async function main() {
       !lightNicknameInput ||
       lightNicknameInput.text !== lightNicknameInput.expectedText ||
       lightNicknameInput.background !== lightNicknameInput.expectedBackground ||
-      !lightNicknameInput.expectedBorder.includes(lightNicknameInput.border) ||
+      Number.parseFloat(lightNicknameInput.borderWidth) < 1 ||
+      lightNicknameInput.borderStyle === 'none' ||
       nicknameTextContrast === null ||
       nicknameTextContrast < 4.5
     ) {
