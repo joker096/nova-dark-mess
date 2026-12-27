@@ -288,7 +288,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
   return (
     <div
       onClick={() => onClose()}
-      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
+      className="fixed inset-0 z-50 bg-black/70 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in motion-reduce:animate-none"
     >
       <div
         ref={dialogRef}
@@ -296,7 +296,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
         aria-modal="true"
         aria-labelledby="group-modal-title"
         onClick={(e) => e.stopPropagation()}
-        className="nova-group-dialog bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-3xl p-5 max-w-2xl w-full max-h-[90vh] shadow-2xl animate-in slide-in-from-bottom-2"
+        className="nova-group-dialog bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-t-[14px] sm:rounded-[14px] p-4 sm:p-5 max-w-2xl w-full max-h-[90dvh] overflow-y-auto overscroll-contain pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-xl animate-in slide-in-from-bottom-2 motion-reduce:animate-none"
       >
         <div className="nova-group-header flex items-center justify-between">
           <h3 id="group-modal-title" className="font-bold text-lg text-[var(--nova-text-primary)]">
@@ -304,7 +304,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
           </h3>
           <button
             onClick={() => { setErrorMsg(''); setSuccessMsg(''); onClose(); }}
-            className="nova-group-close p-1 rounded-lg text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-high)]"
+            className="nova-group-close inline-flex min-h-11 min-w-11 items-center justify-center rounded-[8px] text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-high)]"
             aria-label={t('common.close')}
           >
             <X className="w-5 h-5" />
@@ -326,7 +326,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
         <div className="nova-group-tabs flex gap-1 border-b border-[var(--nova-border-subtle)] mb-4">
           <button
             onClick={() => setActiveTab('create')}
-            className={`nova-group-tab px-3 py-2 text-sm font-medium border-b-2 transition ${
+            className={`nova-group-tab inline-flex min-h-11 items-center px-3 py-2 text-sm font-medium border-b-2 transition-colors duration-150 motion-reduce:transition-none ${
               activeTab === 'create'
                 ? 'border-[var(--nova-accent-color)] text-[var(--nova-accent-color)]'
                 : 'border-transparent text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)]'
@@ -337,7 +337,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
           </button>
           <button
             onClick={() => setActiveTab('members')}
-            className={`nova-group-tab px-3 py-2 text-sm font-medium border-b-2 transition ${
+            className={`nova-group-tab inline-flex min-h-11 items-center px-3 py-2 text-sm font-medium border-b-2 transition-colors duration-150 motion-reduce:transition-none ${
               activeTab === 'members'
                 ? 'border-[var(--nova-accent-color)] text-[var(--nova-accent-color)]'
                 : 'border-transparent text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)]'
@@ -348,7 +348,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
           </button>
           <button
             onClick={() => setActiveTab('manage')}
-            className={`nova-group-tab px-3 py-2 text-sm font-medium border-b-2 transition ${
+            className={`nova-group-tab inline-flex min-h-11 items-center px-3 py-2 text-sm font-medium border-b-2 transition-colors duration-150 motion-reduce:transition-none ${
               activeTab === 'manage'
                 ? 'border-[var(--nova-accent-color)] text-[var(--nova-accent-color)]'
                 : 'border-transparent text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)]'
