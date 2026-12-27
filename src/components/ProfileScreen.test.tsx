@@ -598,7 +598,7 @@ describe('ProfileScreen - media tabs and lightbox', () => {
 
   it('keeps the lightbox visually lightweight and uses compact media controls', () => {
     renderProfile('katie');
-    fireEvent.click(screen.getByTestId('profile-media-item-0'));
+    fireEvent.click(screen.getByRole('button', { name: firstMedia.caption }));
     const lightbox = screen.getByTestId('media-lightbox');
     expect(lightbox.className).toContain('backdrop-blur-[2px]');
     expect(lightbox.className).not.toContain('backdrop-blur-xl');
