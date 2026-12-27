@@ -3032,9 +3032,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             aria-label={t('bot.title')}
             tabIndex={-1}
             data-testid="bots-registry-dialog"
-            className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md max-h-[calc(100dvh-2rem)] min-h-0 shadow-2xl flex flex-col overflow-hidden"
+            className="nova-bots-registry-dialog bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md max-h-[calc(100dvh-2rem)] min-h-0 shadow-2xl flex flex-col overflow-hidden"
           >
-            <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
+            <div className="nova-bots-registry-header flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
               <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('bot.title')}</h3>
               <button
                 onClick={() => setBotsOpen(false)}
@@ -3044,7 +3044,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div data-testid="bots-registry-scroll-content" className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 space-y-2">
+            <div data-testid="bots-registry-scroll-content" className="nova-bots-registry-content min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 space-y-2>
               {getBots().length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-8 text-[var(--nova-text-muted)] text-[11px]">
                   {t('bot.noBots')}
@@ -3061,7 +3061,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         className="flex items-center justify-between px-2 py-2 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--fixed-white-2)]"
                       >
                         <div className="flex items-center gap-2 min-w-0">
-                          <div className="w-8 h-8 rounded-xl bg-[var(--nova-overlay-weak)] flex items-center justify-center shrink-0">
+                          <div className="nova-bot-icon-tile w-8 h-8 rounded-xl bg-[var(--nova-overlay-weak)] flex items-center justify-center shrink-0">
                             <Settings className="w-4 h-4" />
                           </div>
                           <div className="min-w-0 flex-1">
@@ -3082,7 +3082,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                 type="button"
                                 data-testid={`bot-permissions-required-${bot.manifest.id}`}
                                 onClick={() => requestInstall(bot.manifest)}
-                                className="min-h-11 shrink-0 whitespace-nowrap px-2 py-2 rounded-lg bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/30 text-[10px] font-medium hover:bg-[var(--nova-accent-color)]/20 transition active:scale-95"
+                                className="nova-bot-row-action min-h-11 shrink-0 whitespace-nowrap px-2 py-2 rounded-lg bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/30 text-[10px] font-medium hover:bg-[var(--nova-accent-color)]/20 transition active:scale-95"
                               >
                                 {t('bot.reviewPermissions')}
                               </button>
@@ -3095,7 +3095,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                     onClose();
                                     onOpenBotChat(bot.manifest.id);
                                   }}
-                                  className="inline-flex min-h-11 shrink-0 whitespace-nowrap items-center justify-center px-3 py-2 rounded-lg border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/10 text-[10px] font-medium sm:min-h-0 sm:px-2 sm:py-1 text-[var(--nova-accent-color)] transition hover:bg-[var(--nova-accent-color)]/20 active:scale-95"
+                                  className="nova-bot-row-action inline-flex min-h-11 shrink-0 whitespace-nowrap items-center justify-center px-3 py-2 rounded-lg border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/10 text-[10px] font-medium sm:min-h-0 sm:px-2 sm:py-1 text-[var(--nova-accent-color)] transition hover:bg-[var(--nova-accent-color)]/20 active:scale-95"
                                   title={t('bot.openChat', { defaultValue: 'Open chat' })}
                                 >
                                   {t('bot.openChat', { defaultValue: 'Open chat' })}
@@ -3123,7 +3123,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                     onClose();
                                     onOpenBotChat(bot.manifest.id);
                                   }}
-                                  className="inline-flex min-h-11 items-center justify-center px-3 py-2 rounded-lg border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/10 text-[10px] font-medium sm:min-h-0 sm:px-2 sm:py-1 text-[var(--nova-accent-color)] transition hover:bg-[var(--nova-accent-color)]/20 active:scale-95"
+                                  className="nova-bot-row-action inline-flex min-h-11 items-center justify-center px-3 py-2 rounded-lg border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/10 text-[10px] font-medium sm:min-h-0 sm:px-2 sm:py-1 text-[var(--nova-accent-color)] transition hover:bg-[var(--nova-accent-color)]/20 active:scale-95"
                                   title={t('bot.openChat', { defaultValue: 'Open chat' })}
                                 >
                                   {t('bot.openChat', { defaultValue: 'Open chat' })}
@@ -3170,7 +3170,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         className="flex items-center justify-between px-2 py-2 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--fixed-white-2)]"
                       >
                         <div className="flex items-center gap-2 min-w-0">
-                          <div className="w-8 h-8 rounded-xl bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
+                          <div className="nova-bot-icon-tile w-8 h-8 rounded-xl bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
                             {manifest.id === 'movie_catalog' && <Film className="w-4 h-4" />}
                             {manifest.id === 'novafather' && <Bot className="w-4 h-4" />}
                             {manifest.id === 'echo' && <Settings className="w-4 h-4" />}
@@ -3186,7 +3186,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           type="button"
                           data-testid={`install-bot-${manifest.id}`}
                           onClick={() => requestInstall(manifest)}
-                          className="px-3 py-1.5 rounded-lg bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/30 text-[var(--nova-accent-color)] text-[10px] font-medium hover:bg-[var(--nova-accent-color)]/20 transition active:scale-95 flex items-center gap-1"
+                          className="nova-bot-row-action px-3 py-1.5 rounded-lg bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/30 text-[var(--nova-accent-color)] text-[10px] font-medium hover:bg-[var(--nova-accent-color)]/20 transition active:scale-95 flex items-center gap-1"
                         >
                           <Plus className="w-3 h-3" />
                           {t('bot.install', { defaultValue: 'Install' })}
@@ -3202,24 +3202,24 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 })}
               </p>
             </div>
-            <div data-testid="bots-registry-footer" className="shrink-0 p-4 border-t border-[var(--nova-border-subtle)] flex flex-wrap gap-2">
+            <div data-testid="bots-registry-footer" className="nova-bots-registry-footer shrink-0 p-4 border-t border-[var(--nova-border-subtle)] flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={() => setDevRegistryOpen(true)}
-                className="min-h-11 min-w-0 flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-center text-[var(--nova-text-secondary)] hover:bg-[var(--fixed-white-10)] transition cursor-pointer"
+                className="nova-bots-footer-action min-h-11 min-w-0 flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-center text-[var(--nova-text-secondary)] hover:bg-[var(--fixed-white-10)] transition cursor-pointer"
               >
                 {t('bot.createLocal', { defaultValue: 'Create local bot' })}
               </button>
               <button
                 type="button"
                 onClick={() => setInstallFromFile(true)}
-                className="min-h-11 min-w-0 flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-center text-[var(--nova-text-secondary)] hover:bg-[var(--fixed-white-10)] transition cursor-pointer"
+                className="nova-bots-footer-action min-h-11 min-w-0 flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-center text-[var(--nova-text-secondary)] hover:bg-[var(--fixed-white-10)] transition cursor-pointer"
               >
                 {t('bot.installFile', { defaultValue: 'Install from file' })}
               </button>
               <button
                 onClick={() => setBotsOpen(false)}
-                className="min-h-11 min-w-0 flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-center text-[var(--nova-text-secondary)] hover:bg-[var(--fixed-white-10)] transition cursor-pointer"
+                className="nova-bots-footer-action min-h-11 min-w-0 flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-center text-[var(--nova-text-secondary)] hover:bg-[var(--fixed-white-10)] transition cursor-pointer"
               >
                 {t('common.close')}
               </button>
