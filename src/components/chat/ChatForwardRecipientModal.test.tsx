@@ -50,6 +50,27 @@ describe('ChatForwardRecipientModal', () => {
     expect(onForwardToChat).toHaveBeenCalledWith('target-chat');
   });
 
+
+  it('explains when there are no other chats to forward to', () => {
+    mockListChats.mockReturnValue([
+      { id: 'source-chat', type: 'direct', name: 'Source chat', avatar: '' },
+      { id: 'news-channel', type: 'channel', name: 'News channel', avatar: '' },
+    ]);
+    render(
+      <ChatForwardRecipientModal
+        isOpen
+        chatId="source-chat"
+        onClose={vi.fn()}
+        onForwardToChat={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByTestId('forward-empty-state')).toHaveAttribute('role', 'status');
+    expect(screen.getByText('chat.forwardNoRecipients')).toBeVisible();
+    expect(screen.getByText('chat.forwardNoRecipientsHint')).toBeVisible();
+    expect(screen.queryByRole('button', { name: /Source chat|News channel/ })).toBeNull();
+  });
+
   it('closes from the 44px close control', () => {
     const onClose = vi.fn();
     render(
