@@ -920,3 +920,12 @@ describe('Privacy Center feature icon accent', () => {
     expect(css).toContain('stroke: currentColor !important;');
   });
 });
+
+
+describe('ChatMoreMenu modal transition timing', () => {
+  it('defers full-screen modal activation until after the menu tap dispatch completes', () => {
+    const menu = readSource('src/components/chat/ChatMoreMenu.tsx');
+    expect(menu).toContain('window.setTimeout(() => setIsWallpaperModalOpen(true), 0);');
+    expect(menu).toContain('window.setTimeout(() => setIsReportBotOpen(true), 0);');
+  });
+});

@@ -161,8 +161,10 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
                 role="menuitem"
                 data-testid="chat-menu-appearance"
                 onClick={() => {
-                  setIsWallpaperModalOpen(true);
                   closeMenu();
+                  // Let the native tap finish against the menu before the full-screen
+                  // modal backdrop mounts beneath the same touch coordinates.
+                  window.setTimeout(() => setIsWallpaperModalOpen(true), 0);
                 }}
                 className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
               >
@@ -206,8 +208,8 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
                   type="button"
                   role="menuitem"
                   onClick={() => {
-                    setIsScheduleModalOpen(true);
                     closeMenu();
+                    window.setTimeout(() => setIsScheduleModalOpen(true), 0);
                   }}
                   className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
                 >
@@ -224,7 +226,7 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
                     data-testid="chat-menu-report-bot"
                     onClick={() => {
                       closeMenu();
-                      setIsReportBotOpen(true);
+                      window.setTimeout(() => setIsReportBotOpen(true), 0);
                     }}
                     className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-red-400 hover:bg-red-400/10 transition cursor-pointer"
                   >
