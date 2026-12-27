@@ -23,6 +23,34 @@ describe('FileSelectionModal compact mobile sheet', () => {
   expect(close.className).toContain('w-11');
   expect(close.className).toContain('h-11');
  });
+ it('keeps file choices and footer actions compact and touch accessible', () => {
+  render(<FileSelectionModal isOpen onClose={vi.fn()} onSendAttachment={vi.fn()} onStageAttachment={vi.fn()} />);
+  const imagesTab=screen.getByTestId('file-selection-tab-images');
+  const documentsTab=screen.getByTestId('file-selection-tab-documents');
+  const browse=screen.getByTestId('file-selection-browse-device');
+  expect([imagesTab,documentsTab,browse].every((button)=>button.className.includes('min-h-11'))).toBe(true);
+  expect([imagesTab,documentsTab,browse].every((button)=>button.className.includes('rounded-[8px]'))).toBe(true);
+  expect([imagesTab,documentsTab,browse].every((button)=>button.className.includes('motion-reduce:transition-none'))).toBe(true);
+
+  const panel=screen.getByTestId('file-selection-panel');
+  const photo=panel.querySelector('.grid.grid-cols-2 > div') as HTMLElement;
+  expect(photo.className).toContain('rounded-[14px]');
+  expect(photo.className).toContain('motion-reduce:transition-none');
+
+  fireEvent.click(documentsTab);
+  const documentRow=panel.querySelector('.space-y-2 > div') as HTMLElement;
+  expect(documentRow.className).toContain('rounded-[10px]');
+  expect(documentRow.className).toContain('motion-reduce:transition-none');
+
+  const caption=screen.getByPlaceholderText('Add an optional message or caption...');
+  expect(caption.className).toContain('min-h-11');
+  for (const label of ['Attach','Send']) {
+    const button=screen.getByRole('button',{name:new RegExp(label)});
+    expect(button.className).toContain('min-h-11');
+    expect(button.className).toContain('rounded-[8px]');
+    expect(button.className).toContain('motion-reduce:transition-none');
+  }
+ });
  it('keeps staging and sending callbacks connected', () => {
   const onSendAttachment=vi.fn(), onStageAttachment=vi.fn();
   render(<FileSelectionModal isOpen onClose={vi.fn()} onSendAttachment={onSendAttachment} onStageAttachment={onStageAttachment} />);
