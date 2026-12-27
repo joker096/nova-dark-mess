@@ -618,24 +618,35 @@ describe('Trackizer surface gradient composition', () => {
 });
 
 describe('Trackizer mobile Chats action', () => {
-  it('keeps the floating Chats action on the selected accent in both themes', () => {
-    const selector = `html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-mobile-fab"],
-html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-mobile-fab"]`;
-    const finalStart = indexCss.lastIndexOf(selector);
-    const finalEnd = indexCss.indexOf('}', finalStart);
-    const finalRule = indexCss.slice(finalStart, finalEnd);
+  it('uses the selected accent for the closed FAB and preserves the open-menu state', () => {
+    const closedSelector = `html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-mobile-fab"][aria-expanded="false"],
+html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-mobile-fab"][aria-expanded="false"]`;
+    const closedStart = indexCss.lastIndexOf(closedSelector);
+    const closedEnd = indexCss.indexOf('}', closedStart);
+    const closedRule = indexCss.slice(closedStart, closedEnd);
     const legacyStart = indexCss.indexOf(
       `html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-mobile-fab"] {`,
     );
 
     expect(legacyStart).toBeGreaterThanOrEqual(0);
-    expect(finalStart).toBeGreaterThan(legacyStart);
-    expect(finalRule).toContain('background: var(--nova-accent-color) !important;');
-    expect(finalRule).toContain(
+    expect(closedStart).toBeGreaterThan(legacyStart);
+    expect(closedRule).toContain('background: var(--nova-accent-color) !important;');
+    expect(closedRule).toContain(
       'background-image: linear-gradient(135deg, var(--nova-accent-gradient-from, #b61b45)',
     );
-    expect(finalRule).toContain('color: var(--nova-text-on-accent, #fff1f2) !important;');
-    expect(finalRule).not.toContain('#d9d9d9');
-    expect(finalRule).not.toContain('#ffffff');
+    expect(closedRule).toContain('color: var(--nova-text-on-accent, #fff1f2) !important;');
+    expect(closedRule).not.toContain('#d9d9d9');
+    expect(closedRule).not.toContain('#ffffff');
+
+    const openSelector = `html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-mobile-fab"][aria-expanded="true"],
+html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-mobile-fab"][aria-expanded="true"]`;
+    const openStart = indexCss.lastIndexOf(openSelector);
+    const openEnd = indexCss.indexOf('}', openStart);
+    const openRule = indexCss.slice(openStart, openEnd);
+
+    expect(openStart).toBeGreaterThan(closedStart);
+    expect(openRule).toContain('background: var(--nova-overlay-medium) !important;');
+    expect(openRule).toContain('background-image: none !important;');
+    expect(openRule).toContain('color: var(--nova-text-primary) !important;');
   });
 });
