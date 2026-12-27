@@ -1359,7 +1359,9 @@
     "time": "Tijd",
     "futureTime": "Kies een tijdstip in de toekomst",
     "date": "Datum",
-    "minutes": "minuten"
+    "minutes": "minuten",
+    "inFiveSeconds": "Over 5 seconden",
+    "inFifteenMinutes": "Over 15 minuten"
   },
   "chats": {
     "joinRequestNotice": "{{who}} wil meedoen",
