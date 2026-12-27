@@ -120,7 +120,7 @@ function auditInterpolationTokens(locales: Record<string, Record<string, string>
   if (mismatches.length > 0) {
     console.error(`i18n interpolation mismatches (${mismatches.length}):`);
     for (const item of mismatches) {
-      console.error(`  - [${item.lang}] ${item.key}: expected {{${item.expected.join('}}, {{')}}}, received {{${item.actual.join('}}, {{')}}}`);
+      console.error(`  - [${item.lang}] ${item.key}: expected [${item.expected.join(', ')}], received [${item.actual.join(', ')}]`);
     }
     return false;
   }
