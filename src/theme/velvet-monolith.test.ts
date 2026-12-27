@@ -616,3 +616,26 @@ describe('Trackizer surface gradient composition', () => {
     expect(css).not.toContain('var(--nova-card-gradient) 80%');
   });
 });
+
+describe('Trackizer mobile Chats action', () => {
+  it('keeps the floating Chats action on the selected accent in both themes', () => {
+    const selector = `html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-mobile-fab"],
+html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-mobile-fab"]`;
+    const finalStart = indexCss.lastIndexOf(selector);
+    const finalEnd = indexCss.indexOf('}', finalStart);
+    const finalRule = indexCss.slice(finalStart, finalEnd);
+    const legacyStart = indexCss.indexOf(
+      `html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-mobile-fab"] {`,
+    );
+
+    expect(legacyStart).toBeGreaterThanOrEqual(0);
+    expect(finalStart).toBeGreaterThan(legacyStart);
+    expect(finalRule).toContain('background: var(--nova-accent-color) !important;');
+    expect(finalRule).toContain(
+      'background-image: linear-gradient(135deg, var(--nova-accent-gradient-from, #b61b45)',
+    );
+    expect(finalRule).toContain('color: var(--nova-text-on-accent, #fff1f2) !important;');
+    expect(finalRule).not.toContain('#d9d9d9');
+    expect(finalRule).not.toContain('#ffffff');
+  });
+});
