@@ -534,3 +534,22 @@ describe('Trackizer-inspired movie, channel-post and relay card styling', () => 
     expect(css).toContain('--nova-relay-accent: #C7923E');
   });
 });
+
+
+describe('Trackizer-inspired everyday messenger controls', () => {
+  it('gives chat search and profile tabs a consistent layered segmented surface', () => {
+    expect(css).toContain('[data-testid="chats-search-bar-container"] > .group');
+    expect(css).toContain('[data-testid="profile-tabs"]');
+    expect(css).toContain('[data-testid="profile-tabs"] button[aria-pressed="true"]');
+    expect(css).toContain('min-height: 48px;');
+    expect(css).toContain('min-height: 40px !important;');
+  });
+
+  it('adds subtle depth to the composer and message bubbles without changing geometry', () => {
+    expect(css).toContain('.nova-chat-composer .nova-chat-input');
+    expect(css).toContain('.nova-chat-surface .nova-message-bubble-in');
+    expect(css).toContain('.nova-chat-surface .nova-message-bubble-out');
+    expect(css).toContain('prefers-reduced-motion: reduce');
+    expect(css).toContain('--nova-radius-lg');
+  });
+});
