@@ -1290,9 +1290,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         data-testid="settings-dialog"
         className="nova-glass-surface bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md text-[var(--nova-text-primary)] shadow-2xl max-h-[calc(100dvh-2rem-var(--nova-safe-top)-var(--nova-safe-bottom))] sm:max-h-[88vh] flex flex-col animate-in slide-in-from-bottom-4 duration-300 overflow-hidden"
       >
-        <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-[var(--nova-border-subtle)] shrink-0">
+        <div data-testid="settings-dialog-header" className="nova-settings-dialog-header flex items-center justify-between px-3.5 py-2.5 border-b border-[var(--nova-border-subtle)] shrink-0">
           <div className="flex min-w-0 items-center gap-2.5">
-            <div className="w-9 h-9 rounded-2xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)]">
+            <div data-testid="settings-title-icon" className="nova-settings-title-icon w-9 h-9 rounded-2xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)]">
               <Palette className="w-4 h-4" />
             </div>
             <div>
@@ -1310,8 +1310,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </button>
         </div>
 
-        <div data-testid="settings-scroll-content" className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] px-4 py-3 space-y-1">
-          <div className="sticky top-0 z-10 -mx-1 bg-[var(--nova-surface)] px-1 pb-2">
+        <div data-testid="settings-scroll-content" className="nova-settings-scroll-content min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] px-4 py-3 space-y-1">
+          <div className="nova-settings-search-container sticky top-0 z-10 -mx-1 bg-[var(--nova-surface)] px-1 pb-2">
             <label className="nova-search-pill flex items-center gap-2">
               <Search className="h-4 w-4 shrink-0 text-[var(--nova-text-muted)]" />
               <input
@@ -1376,7 +1376,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <button
                   key={opt.value}
                   onClick={() => setAppTheme(opt.value)}
-                  className={`min-w-0 flex-1 min-h-11 flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl border transition cursor-pointer ${
+                  className={`nova-settings-theme-option min-w-0 flex-1 min-h-11 flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl border transition cursor-pointer ${
                     appTheme === opt.value
                       ? 'bg-[var(--nova-accent-color)]/15 border-[var(--nova-accent-color)]/60 text-[var(--nova-accent-color)] font-semibold shadow-sm'
                       : 'bg-[var(--nova-overlay-weak)] border-transparent text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)]'
@@ -1404,7 +1404,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <button
                   key={opt.value}
                   onClick={() => updatePref('fontSize', opt.value)}
-                  className={`min-w-0 flex-1 min-h-11 flex flex-col items-center justify-center py-2 rounded-xl border transition cursor-pointer ${
+                  className={`nova-settings-font-size-option min-w-0 flex-1 min-h-11 flex flex-col items-center justify-center py-2 rounded-xl border transition cursor-pointer ${
                     prefs.fontSize === opt.value
                       ? 'bg-[var(--nova-accent-color)]/15 border-[var(--nova-accent-color)]/60 text-[var(--nova-accent-color)] font-semibold shadow-sm'
                       : 'bg-[var(--nova-overlay-weak)] border-transparent text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)]'
@@ -1506,7 +1506,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       boxShadow: '0 0 0 1px ' + opt.color + ', 0 0 12px color-mix(in srgb, ' + opt.color + ' 28%, transparent)',
                     } : undefined}
                   >
-                    <div className={`relative w-6 h-6 rounded-full border border-[var(--nova-border-color)] shadow-sm overflow-hidden bg-gradient-to-tr ${opt.grad}`}>
+                    <div className={`nova-settings-chat-color-swatch relative w-6 h-6 rounded-full border border-[var(--nova-border-color)] shadow-sm overflow-hidden bg-gradient-to-tr ${opt.grad}`}>
                       {opt.value !== 'default' && !canUse('chat_themes') && (
                         <div className="absolute inset-0 flex items-center justify-center bg-black/40 backdrop-blur-sm">
                           <Lock className="w-3 h-3 text-[var(--nova-text-primary)]" />
