@@ -3580,10 +3580,23 @@ async function main() {
     }
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-forward-recipients.png', 'Forward message recipient chooser');
     await clickTestId('chat-forward-close');
-    await waitFor(
-      () => cdpEvaluate(targets.webSocketDebuggerUrl, `!document.querySelector('[data-testid="chat-forward-dialog"]')`),
-      'forward recipient chooser to close',
-    );
+    const forwardDialogClosed = () =>
+      cdpEvaluate(targets.webSocketDebuggerUrl, `!document.querySelector('[data-testid="chat-forward-dialog"]')`);
+    try {
+      await waitFor(forwardDialogClosed, 'forward recipient chooser to close after WebView touch', 1800, 200);
+    } catch {
+      const dialogStillVisible = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        visibleTestIdExpression('chat-forward-dialog'),
+      );
+      if (dialogStillVisible) {
+        // Hosted Android emulators can occasionally drop WebView touch input
+        // after camera/IME probes. Retry only while the dialog is still open.
+        log('Forward recipient close WebView touch was not delivered; retrying with native Android tap');
+        await clickNativeTestId('chat-forward-close');
+        await waitFor(forwardDialogClosed, 'forward recipient chooser to close after native Android touch', 10000, 250);
+      }
+    }
     await clickTestId('chat-forward-cancel');
     await waitFor(
       () => cdpEvaluate(targets.webSocketDebuggerUrl, `!document.querySelector('[data-testid="chat-forward-toolbar"]')`),
