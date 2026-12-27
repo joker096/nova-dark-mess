@@ -74,6 +74,30 @@ describe('WallpaperSettingsModal premium gating', () => {
 });
 
 
+describe('WallpaperSettingsModal wallpaper previews', () => {
+  it('keeps preview layers mounted when the picker is rendered inside the chat surface', () => {
+    const chatSurface = document.createElement('div');
+    chatSurface.className = 'nova-chat-surface';
+
+    render(
+      <WallpaperSettingsModal
+        isOpen
+        currentWallpaper="neon-nebula"
+        onSelect={vi.fn()}
+        onCycle={vi.fn()}
+        onClose={vi.fn()}
+      />,
+      { container: chatSurface },
+    );
+
+    expect(chatSurface.querySelector(':scope > [data-wallpaper-root]')).toBeNull();
+    expect(chatSurface.querySelector('.nova-wallpaper-preview [data-wallpaper-root]')).not.toBeNull();
+    expect(
+      chatSurface.querySelector('[data-testid="wallpaper-neon-nebula"] [data-wallpaper-root]'),
+    ).not.toBeNull();
+  });
+});
+
 describe('WallpaperSettingsModal compact responsive geometry', () => {
   it('keeps the grid scrollable and category, close and intensity controls accessible', () => {
     renderModal();

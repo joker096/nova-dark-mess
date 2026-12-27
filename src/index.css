@@ -3047,7 +3047,9 @@ html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-search-bar-c
 }
 
 /* Chat canvas: the kit uses a flat graphite canvas without ambient wallpaper. */
-html[data-theme='dark'] .nova-chat-surface [data-wallpaper-root] {
+/* Hide only the chat canvas wallpaper; keep nested wallpaper-picker
+   previews visible when the modal is rendered inside ChatScreen. */
+html[data-theme='dark'] .nova-chat-surface > [data-wallpaper-root] {
   display: none;
 }
 
