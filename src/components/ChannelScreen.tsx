@@ -1397,7 +1397,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
       {/* Reply Preview Bar - shows when composing a comment */}
       {commentingPost && commentDraft && (
-        <div className="px-4 py-2 bg-[var(--nova-surface-raised)]/95 border-t border-b border-[var(--nova-accent-color,#ff4e18)]/40 flex items-center justify-between text-xs z-20 backdrop-blur-xl shadow-lg animate-in slide-in-from-bottom-2 duration-150">
+        <div className="px-4 py-2 bg-[var(--nova-surface-raised)]/95 border-t border-b border-[var(--nova-accent-color,#ff4e18)]/40 flex items-center justify-between text-xs z-20 backdrop-blur-[2px] shadow-md animate-in slide-in-from-bottom-2 duration-150 motion-reduce:animate-none">
           <div
             onClick={() => postsScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })}
             className="flex items-center gap-2.5 truncate cursor-pointer group flex-1 mr-2"
@@ -1423,7 +1423,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
               setCommentingPostId(null);
               setCommentDraft('');
             }}
-            className="px-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition flex items-center gap-1 text-[12px] font-semibold cursor-pointer shrink-0 active:scale-95"
+            className="min-h-11 min-w-11 px-2 py-1 rounded-[10px] bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition-colors duration-150 motion-reduce:transition-none flex items-center justify-center gap-1 text-[12px] font-semibold cursor-pointer shrink-0 active:scale-[0.98]"
             title={t('common.cancel')}
           >
             <X className="w-3.5 h-3.5 text-[var(--nova-text-secondary)]" />
@@ -1986,7 +1986,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                   setMediaScale(1);
                   setMediaPosition({ x: 0, y: 0 });
                 }}
-                className="absolute left-2 top-1/2 z-20 -translate-y-1/2 rounded-full bg-black/50 p-2 hover:bg-black/75 cursor-pointer sm:static sm:translate-y-0"
+                className="absolute left-2 top-1/2 z-20 -translate-y-1/2 min-h-11 min-w-11 rounded-[10px] bg-black/50 p-2 hover:bg-black/75 transition-colors duration-150 motion-reduce:transition-none cursor-pointer sm:static sm:translate-y-0"
               >
                 <ChevronLeft className="h-5 w-5" />
               </button>
@@ -1997,7 +1997,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                 controls
                 playsInline
                 aria-label={`Media ${lightbox.index + 1}`}
-                className="max-h-[85vh] max-w-[85vw] rounded-xl bg-black"
+                className="max-h-[85vh] max-w-[85vw] rounded-[14px] bg-black"
               />
             ) : (
               <div
@@ -2041,7 +2041,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                   src={lightbox.images[lightbox.index]}
                   alt={`Media ${lightbox.index + 1}`}
                   eager
-                  className="max-h-[85vh] max-w-[85vw] rounded-xl object-contain shadow-2xl"
+                  className="max-h-[85vh] max-w-[85vw] rounded-[14px] object-contain shadow-2xl"
                   style={{
                     transform: `translate(${mediaPosition.x}px, ${mediaPosition.y}px) scale(${mediaScale})`,
                     transformOrigin: 'center center',
@@ -2063,7 +2063,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                   setMediaScale(1);
                   setMediaPosition({ x: 0, y: 0 });
                 }}
-                className="absolute right-2 top-1/2 z-20 -translate-y-1/2 rounded-full bg-black/50 p-2 hover:bg-black/75 cursor-pointer sm:static sm:translate-y-0"
+                className="absolute right-2 top-1/2 z-20 -translate-y-1/2 min-h-11 min-w-11 rounded-[10px] bg-black/50 p-2 hover:bg-black/75 transition-colors duration-150 motion-reduce:transition-none cursor-pointer sm:static sm:translate-y-0"
               >
                 <ChevronRight className="h-5 w-5" />
               </button>
@@ -2077,12 +2077,12 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
           {/* Zoom controls */}
           {!isVideoMediaUrl(lightbox.images[lightbox.index]) && mediaScale > 1 && (
-            <div className="absolute bottom-16 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 bg-black/70 backdrop-blur-sm rounded-full px-3 py-1.5">
+            <div className="absolute bottom-16 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 bg-black/70 backdrop-blur-[2px] rounded-[14px] px-3 py-1.5">
               <button
                 type="button"
                 aria-label={t('chat.zoomOut')}
                 onClick={() => setMediaScale((s) => Math.max(1, s - 0.5))}
-                className="p-1.5 text-[var(--nova-text-primary)] hover:text-[var(--nova-accent-color)] cursor-pointer"
+                className="min-h-11 min-w-11 p-1.5 text-[var(--nova-text-primary)] hover:text-[var(--nova-accent-color)] transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
               >
                 <ZoomOut className="h-5 w-5" />
               </button>
@@ -2090,7 +2090,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                 type="button"
                 aria-label={t('chat.resetZoom')}
                 onClick={() => { setMediaScale(1); setMediaPosition({ x: 0, y: 0 }); }}
-                className="px-2 py-1.5 text-xs font-medium text-[var(--nova-text-secondary)] bg-[var(--nova-overlay-medium)] rounded-full hover:bg-[var(--nova-overlay-strong)] cursor-pointer"
+                className="min-h-11 min-w-11 px-2 py-1.5 text-xs font-medium text-[var(--nova-text-secondary)] bg-[var(--nova-overlay-medium)] rounded-[8px] hover:bg-[var(--nova-overlay-strong)] transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
               >
                 100%
               </button>
@@ -2098,7 +2098,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                 type="button"
                 aria-label={t('chat.zoomIn')}
                 onClick={() => setMediaScale((s) => Math.min(4, s + 0.5))}
-                className="p-1.5 text-[var(--nova-text-primary)] hover:text-[var(--nova-accent-color)] cursor-pointer"
+                className="min-h-11 min-w-11 p-1.5 text-[var(--nova-text-primary)] hover:text-[var(--nova-accent-color)] transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
               >
                 <ZoomIn className="h-5 w-5" />
               </button>
@@ -2119,7 +2119,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                   showToast(t('channel.linkCopied'));
                 }
               }}
-              className="p-2 bg-black/70 backdrop-blur-sm rounded-full text-[var(--nova-on-accent)] hover:text-[var(--nova-accent-color)] cursor-pointer"
+              className="min-h-11 min-w-11 p-2 bg-black/70 backdrop-blur-[2px] rounded-[10px] text-[var(--nova-on-accent)] hover:text-[var(--nova-accent-color)] transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
             >
               <Share2 className="h-5 w-5" />
             </button>
@@ -2144,7 +2144,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                   showToast(t('profile.saveFailed'));
                 }
               }}
-              className="p-2 bg-black/70 backdrop-blur-sm rounded-full text-[var(--nova-on-accent)] hover:text-[var(--nova-accent-color)] cursor-pointer"
+              className="min-h-11 min-w-11 p-2 bg-black/70 backdrop-blur-[2px] rounded-[10px] text-[var(--nova-on-accent)] hover:text-[var(--nova-accent-color)] transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
             >
               <Download className="h-5 w-5" />
             </button>
