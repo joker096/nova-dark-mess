@@ -79,6 +79,7 @@ dependencies = [
  "tauri-plugin-deep-link",
  "tauri-plugin-log",
  "tauri-plugin-nova-dynamic-type",
+ "tauri-plugin-offline-mesh",
 ]
 
 [[package]]
@@ -3529,6 +3530,14 @@ dependencies = [
 
 [[package]]
 name = "tauri-plugin-nova-dynamic-type"
+version = "0.1.0"
+dependencies = [
+ "tauri",
+ "tauri-plugin",
+]
+
+[[package]]
+name = "tauri-plugin-offline-mesh"
 version = "0.1.0"
 dependencies = [
  "tauri",

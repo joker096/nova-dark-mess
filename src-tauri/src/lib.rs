@@ -24,6 +24,7 @@ pub fn run() {
       _ => tauri::webview::PermissionResponse::Default,
     })
     .plugin(tauri_plugin_nova_dynamic_type::init())
+        .plugin(tauri_plugin_offline_mesh::init())
     .plugin(tauri_plugin_deep_link::init())
     .plugin(tauri_plugin_notification::init())
     .setup(|app| {
