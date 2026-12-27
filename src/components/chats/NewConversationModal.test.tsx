@@ -89,7 +89,7 @@ describe('NewConversationModal', () => {
   it('keeps the dialog scrollable within short or zoomed viewports', () => {
     render(<NewConversationModal {...baseProps} />);
     const dialog = screen.getByRole('dialog', { name: 'New conversation' });
-    expect(dialog.className).toContain('max-h-[calc(100dvh-2rem)]');
+    expect(dialog.className).toContain('max-h-[calc(100dvh-var(--nova-safe-top)-var(--nova-safe-bottom))]');
     expect(dialog.className).toContain('overflow-y-auto');
     expect(dialog.className).toContain('overscroll-contain');
     expect(dialog.className).toContain('nova-new-conversation-dialog');

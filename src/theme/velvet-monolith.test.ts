@@ -261,7 +261,7 @@ html[data-theme='light'] .nova-chat-surface .nova-chat-input {
 
   it('applies the raised Trackizer card to primary chat rows, not only search results', () => {
     expect(chatsScreenSource).toContain('data-testid={`chat-row-${chat.id}`}');
-    expect(chatsScreenSource).toContain('className={`nova-chat-list-row group relative z-10 overflow-hidden border rounded-lg p-2.5');
+    expect(chatsScreenSource).toContain('className={`nova-chat-list-row group relative z-10 overflow-hidden border rounded-[10px] p-3');
     expect(css).toContain('html[data-theme="dark"] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]).nova-chat-list-row,');
     expect(css).toContain('html[data-theme="light"] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]).nova-chat-list-row {');
     expect(css).toContain('min-height: 72px !important;');

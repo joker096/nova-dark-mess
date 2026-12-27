@@ -95,7 +95,7 @@ describe('AccountSwitcher', () => {
     expect(screen.getAllByTitle('settings.accounts.switch')[0].className).toContain('nova-account-action');
     expect(screen.getByText('settings.accounts.addAccount').closest('button')?.className).toContain('nova-account-add-button');
     expect(screen.getByText('settings.accounts.addAccount').closest('button')?.className).toContain('min-h-11');
-    expect(screen.getByText('settings.accounts.addAccount').closest('button')?.className).toContain('rounded-lg');
+    expect(screen.getByText('settings.accounts.addAccount').closest('button')?.className).toContain('rounded-[10px]');
   });
 
   it('uses compact account rows and keeps action targets comfortably tappable', () => {

@@ -1,4 +1,12 @@
-/// <reference types="vitest/globals" />
+    const backdrop = container.querySelector('.nova-modal-backdrop');
+    const surface = container.querySelector('.nova-modal-surface');
+    expect(backdrop).toBeTruthy();
+    expect(backdrop?.className).toContain('backdrop-blur-[2px]');
+    expect(backdrop?.className).toContain('motion-reduce:animate-none');
+    expect(surface).toBeTruthy();
+    expect(surface?.className).toContain('rounded-[14px]');
+    expect(surface?.className).toContain('nova-modal-enter');
+    expect(surface?.className).toContain('shadow-[var(--shadow-2)]');
 /// <reference types="@testing-library/jest-dom" />
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
@@ -249,8 +257,8 @@ describe('UI visual snapshot - NovaModal', () => {
     expect(screen.getByTestId('modal-content')).toBeInTheDocument();
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     const closeButton = screen.getByRole('button', { name: 'Close' });
-    expect(closeButton.className).toContain('w-8');
-    expect(closeButton.className).toContain('h-8');
+    expect(closeButton.className).toContain('w-11 h-11 min-w-11 min-h-11');
+    expect(closeButton.className).toContain('rounded-[10px]');
   });
 
   it('matches closed modal visual snapshot', () => {

@@ -55,7 +55,7 @@ describe('ScheduleMessageModal visual snapshot', () => {
     const card = findByClass(document, 'nova-schedule-dialog')!;
     expect(card.className).toContain('border-[var(--nova-border-color)]');
     expect(card.className).toContain('rounded-t-[14px]');
-    expect(card.className).toContain('shadow-2xl');
+    expect(card.className).toContain('shadow-xl');
     expect(card.className).toContain('animate-in');
     expect(card.className).toContain('slide-in-from-bottom-3');
     expect(card.className).toContain('sm:rounded-[14px]');
@@ -160,7 +160,7 @@ describe('ScheduleMessageModal visual snapshot', () => {
     );
     const confirm = screen.getByRole('button', { name: 'chat.scheduleMessage' })!;
     expect(confirm.className).toContain('bg-[var(--nova-accent-color)]');
-    expect(confirm.className).toContain('shadow-[var(--nova-accent-color)]/25');
+    expect(confirm.className).toContain('shadow-md shadow-[var(--nova-accent-color)]/20');
     expect(confirm.className).toContain('min-h-11');
     expect(confirm.className).toContain('rounded-[8px]');
     expect(confirm.className).toContain('motion-reduce:transition-none');

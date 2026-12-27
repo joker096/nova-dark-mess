@@ -209,16 +209,20 @@ describe('GroupModal', () => {
     expect(addMember.className).toContain('min-h-11');
     expect(addMember.className).toContain('rounded-[8px]');
 
-    fireEvent.click(screen.getByRole('button', { name: 'group.manage' }));
+    // Rotation and test-message controls live in Members.
     await waitFor(() => expect(screen.getByTestId('group-rotate-key')).toBeVisible());
+    for (const testId of ['group-rotate-key', 'group-send-test-message']) {
+      const button = screen.getByTestId(testId);
+      expect(button).toBeVisible();
+      expect(button.className).toContain('min-h-11');
+      expect(button.className).toContain('rounded-[8px]');
+      expect(button.className).toContain('motion-reduce:transition-none');
+    }
 
-    for (const testId of [
-      'group-rotate-key',
-      'group-send-test-message',
-      'group-delete',
-      'group-export',
-      'group-import',
-    ]) {
+    // Destructive and import/export controls belong to Manage.
+    fireEvent.click(screen.getByRole('button', { name: 'group.manage' }));
+    await waitFor(() => expect(screen.getByTestId('group-delete')).toBeVisible());
+    for (const testId of ['group-delete', 'group-export', 'group-import']) {
       const button = screen.getByTestId(testId);
       expect(button).toBeVisible();
       expect(button.className).toContain('min-h-11');
