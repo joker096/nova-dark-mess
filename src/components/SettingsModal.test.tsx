@@ -123,6 +123,9 @@ describe('SettingsModal', () => {
     const closeButton = screen.getByRole('button', { name: 'common.close' });
     expect(closeButton.className).toContain('min-w-11');
     expect(closeButton.className).toContain('min-h-11');
+    expect(screen.getByTestId('settings-dialog-header')).toBeTruthy();
+    expect(screen.getByTestId('settings-title-icon').className).toContain('nova-settings-title-icon');
+    expect(screen.getByTestId('settings-scroll-content').className).toContain('nova-settings-scroll-content');
   });
 
   it('keeps compact appearance and language controls at the standard touch height', () => {
