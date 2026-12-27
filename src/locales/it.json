@@ -1357,7 +1357,9 @@
     "now": "Ora",
     "later": "Programma",
     "time": "Tempo",
-    "futureTime": "Scegli un momento nel futuro"
+    "futureTime": "Scegli un momento nel futuro",
+    "date": "Data",
+    "minutes": "minuti"
   },
   "chats": {
     "joinRequestNotice": "{{who}} vuole unirsi",
