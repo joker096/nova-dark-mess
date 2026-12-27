@@ -850,7 +850,8 @@ describe('Theme-aware legal and contact sharing dialogs', () => {
     expect(legalModalSource).not.toContain('#151621');
     expect(legalModalSource).not.toContain('var(--fixed-white-100)');
     expect(contactShareModalSource).toContain('nova-contact-share-id-card');
-    expect(contactShareModalSource).toContain('var(--nova-surface-elevated)');
+    expect(css).toContain('.nova-contact-share-value {');
+    expect(css).toContain('background: var(--nova-surface-elevated) !important;');
     expect(contactShareModalSource).not.toContain('#171820');
     expect(contactShareModalSource).not.toContain('#101118');
     expect(css).toContain('.nova-legal-modal {');
