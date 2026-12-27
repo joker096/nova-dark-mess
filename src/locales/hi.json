@@ -1830,7 +1830,13 @@
     "sendTestMessage": "Send test message",
     "session": "Session",
     "settings": "Group settings",
-    "you": "You"
+    "you": "You",
+    "minMembersAndName": "कम से कम 2 सदस्य चुनें और समूह का नाम दर्ज करें",
+    "memberRemovedRotated": "सदस्य हटाया गया और कुंजी बदली गई!",
+    "testMessageSent": "संदेश भेज दिया गया!",
+    "dataCopied": "समूह का डेटा कॉपी किया गया!",
+    "imported": "समूह आयात किया गया!",
+    "invalidData": "समूह का डेटा अमान्य है"
   },
   "groupCall": {
     "activeCall": "Group call",
