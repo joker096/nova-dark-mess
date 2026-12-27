@@ -1836,7 +1836,16 @@
     "testMessageSent": "Bericht verzonden!",
     "dataCopied": "Groepsgegevens gekopieerd!",
     "imported": "Groep geïmporteerd!",
-    "invalidData": "Ongeldige groepsgegevens"
+    "invalidData": "Ongeldige groepsgegevens",
+    "created": "Groep \"{{name}}\" aangemaakt!",
+    "distributionFailed": "Sleutels konden niet worden verspreid naar: {{members}}",
+    "createdAndDistributed": "Groep aangemaakt en sleutels verspreid naar {{count}} leden!",
+    "createFailed": "Groep kon niet worden aangemaakt.",
+    "removeFailed": "Lid kon niet worden verwijderd.",
+    "sendFailed": "Bericht kon niet worden verzonden.",
+    "keyRotatedDistributed": "Sleutel vernieuwd en verspreid naar {{count}} leden.",
+    "rotateFailed": "Groepssleutel kon niet worden vernieuwd.",
+    "testMessageBody": "Testbericht"
   },
   "groupCall": {
     "activeCall": "Group call",
