@@ -598,7 +598,9 @@ describe('ProfileScreen - media tabs and lightbox', () => {
 
   it('keeps the lightbox visually lightweight and uses compact media controls', () => {
     renderProfile('katie');
-    fireEvent.click(screen.getByRole('button', { name: firstMedia.caption }));
+    const mediaTile = screen.getByRole('button', { name: firstMedia.caption });
+    expect(mediaTile.className).toContain('rounded-[10px]');
+    fireEvent.click(mediaTile);
     const lightbox = screen.getByTestId('media-lightbox');
     expect(lightbox.className).toContain('backdrop-blur-[2px]');
     expect(lightbox.className).not.toContain('backdrop-blur-xl');
@@ -831,6 +833,9 @@ describe('ProfileScreen - compact header', () => {
     expect(header.className).toContain('backdrop-blur-[2px]');
     expect(header.className).not.toContain('backdrop-blur-md');
     expect(screen.getByTestId('profile-back-button').className).toContain('w-11');
+    expect(screen.getByTestId('profile-back-button').className).toContain('rounded-[10px]');
+    expect(screen.getByTestId('profile-back-button').className).toContain('motion-reduce:transition-none');
+    expect(screen.getByTestId('profile-hero').className).toContain('rounded-[14px]');
   });
 });
 

@@ -736,7 +736,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     <div data-testid="profile-screen" className="flex flex-col h-full bg-[radial-gradient(ellipse_at_top,color-mix(in_srgb,var(--nova-accent-color,#881337)_12%,transparent),transparent_46%),var(--nova-canvas)] text-[var(--nova-text-primary)] relative select-none overflow-y-auto no-scrollbar pb-10">
       {/* Toast Notification */}
       {mediaToast && (
-        <div className="pointer-events-none fixed top-12 left-1/2 -translate-x-1/2 z-50 bg-[var(--nova-surface-high)]/95 border border-[var(--nova-accent-color)]/40 text-[var(--nova-text-primary)] text-xs px-4 py-2 rounded-full shadow-2xl backdrop-blur-md flex items-center gap-2 animate-in fade-in slide-in-from-top-3">
+        <div className="pointer-events-none fixed top-12 left-1/2 -translate-x-1/2 z-50 bg-[var(--nova-surface-high)]/95 border border-[var(--nova-accent-color)]/40 text-[var(--nova-text-primary)] text-xs px-4 py-2 rounded-full shadow-2xl backdrop-blur-[2px] flex items-center gap-2 animate-in fade-in slide-in-from-top-3">
           <Check className="w-3.5 h-3.5 text-[var(--nova-accent-color)]" />
           <span>{mediaToast}</span>
         </div>
@@ -749,7 +749,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       >
         <button
           onClick={onBack}
-          className="w-11 h-11 rounded-full bg-[var(--nova-surface-raised)]/90 hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-primary)] active:scale-90 transition cursor-pointer"
+          className="w-11 h-11 rounded-[10px] bg-[var(--nova-surface-raised)]/90 hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-primary)] active:scale-[0.98] transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
           title={t('common.back')}
           aria-label={t('common.back')}
           data-testid="profile-back-button"
@@ -767,7 +767,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 openContactEdit();
               }
             }}
-            className="w-11 h-11 rounded-full bg-[var(--nova-surface-raised)]/90 hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-primary)] active:scale-90 transition cursor-pointer"
+            className="w-11 h-11 rounded-[10px] bg-[var(--nova-surface-raised)]/90 hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-primary)] active:scale-[0.98] transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
             title={isOwnProfile ? t('profile.editProfile') : t('profile.editContact')}
             aria-label={isOwnProfile ? t('profile.editProfile') : t('profile.editContact')}
           >
@@ -775,7 +775,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           </button>
           <button
             onClick={() => setShareContactOpen(true)}
-            className="w-11 h-11 rounded-full bg-[var(--nova-surface-raised)]/90 hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-primary)] active:scale-90 transition cursor-pointer"
+            className="w-11 h-11 rounded-[10px] bg-[var(--nova-surface-raised)]/90 hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-primary)] active:scale-[0.98] transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
             title={t('common.share')}
             aria-label={t('common.share')}
           >
@@ -785,7 +785,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       </div>
 
       {/* Avatar & Profile Hero */}
-      <div data-testid="profile-hero" className="nova-profile-hero nova-glass-surface mx-4 mt-2 mb-4 flex flex-col items-center rounded-[26px] pt-5 pb-5 px-5">
+      <div data-testid="profile-hero" className="nova-profile-hero nova-glass-surface mx-4 mt-2 mb-4 flex flex-col items-center rounded-[14px] pt-5 pb-5 px-5">
         <div className="relative mb-3">
           <div data-testid="profile-avatar-frame" className="w-24 h-24 rounded-full overflow-hidden p-1 bg-gradient-to-tr from-[var(--nova-surface-high)] via-[var(--nova-surface-high)] to-[var(--nova-accent-color)]/55 shadow-[0_12px_30px_rgba(0,0,0,0.38),0_0_0_1px_rgba(194,165,143,0.18)]">
             {avatar && !avatarLoadFailed ? (
@@ -824,7 +824,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               <button
                 type="button"
                 onClick={() => avatarInputRef.current?.click()}
-                className="absolute bottom-1 right-1 w-11 h-11 min-w-11 min-h-11 rounded-full bg-[var(--nova-accent-color)]/95 text-[var(--nova-on-accent)] flex items-center justify-center shadow-lg active:scale-95 transition cursor-pointer border-2 border-[var(--nova-canvas)]"
+                className="absolute bottom-1 right-1 w-11 h-11 min-w-11 min-h-11 rounded-[10px] bg-[var(--nova-accent-color)]/95 text-[var(--nova-on-accent)] flex items-center justify-center shadow-lg active:scale-[0.98] transition-colors duration-150 motion-reduce:transition-none cursor-pointer border-2 border-[var(--nova-canvas)]"
                 title={t('profile.changeAvatar')}
                 aria-label={t('profile.changeAvatar')}
               >
@@ -834,7 +834,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 <button
                   type="button"
                   onClick={handleRemoveAvatar}
-                  className="absolute top-1 right-1 w-11 h-11 min-w-11 min-h-11 rounded-full bg-black/70 border border-[var(--nova-border-subtle)] text-[var(--nova-on-accent)] flex items-center justify-center shadow-lg active:scale-95 transition cursor-pointer"
+                  className="absolute top-1 right-1 w-11 h-11 min-w-11 min-h-11 rounded-[10px] bg-black/70 border border-[var(--nova-border-subtle)] text-[var(--nova-on-accent)] flex items-center justify-center shadow-lg active:scale-[0.98] transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
                   title={t('profile.removeAvatar')}
                   aria-label={t('profile.removeAvatar')}
                 >
@@ -1408,7 +1408,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                           setIsVideoPlaying(true);
                         }}
                         aria-label={item.caption || t('profile.sharedMedia')}
-                        className="aspect-square rounded-2xl overflow-hidden bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] relative group cursor-pointer active:scale-95 transition shadow-sm hover:border-[var(--nova-border-color)]"
+                        className="aspect-square rounded-[10px] overflow-hidden bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] relative group cursor-pointer active:scale-95 transition shadow-sm hover:border-[var(--nova-border-color)]"
                       >
                         <LazyMedia
                           src={item.type === 'video' ? item.thumbnail || item.url : item.url}
@@ -1430,7 +1430,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                             </div>
 
                             {/* Duration pill in bottom left */}
-                            <div className="absolute bottom-1.5 left-1.5 flex items-center gap-1 bg-black/75 backdrop-blur-md px-1.5 py-0.5 rounded-md text-[11px] font-semibold text-[var(--nova-on-accent)] border border-[var(--nova-border-subtle)]">
+                            <div className="absolute bottom-1.5 left-1.5 flex items-center gap-1 bg-black/75 backdrop-blur-[2px] px-1.5 py-0.5 rounded-md text-[11px] font-semibold text-[var(--nova-on-accent)] border border-[var(--nova-border-subtle)]">
                               <Play className="w-2.5 h-2.5 fill-[var(--nova-text-primary)]" />
                               <span>{item.duration || '0:30'}</span>
                             </div>
@@ -1741,11 +1741,11 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 </div>
               </div>
             ) : (
-              <div className="relative max-w-sm w-full rounded-3xl overflow-hidden border border-[var(--nova-border-subtle)] shadow-2xl bg-[var(--nova-surface)]">
+              <div className="relative max-w-sm w-full rounded-[14px] overflow-hidden border border-[var(--nova-border-subtle)] shadow-2xl bg-[var(--nova-surface)]">
                 <LazyMedia
                   src={activeMediaItem.url}
                   alt={activeMediaItem.caption || ''}
-                  className="w-full h-auto max-h-[65vh] object-cover rounded-3xl"
+                  className="w-full h-auto max-h-[65vh] object-cover rounded-[14px]"
                 />
               </div>
             )}
@@ -1754,7 +1754,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           {/* Lightbox Bottom Info Bar with Chat Link */}
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md mx-auto bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] rounded-2xl p-3.5 space-y-2 shrink-0 z-10 backdrop-blur-md"
+            className="w-full max-w-md mx-auto bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] rounded-[14px] p-3.5 space-y-2 shrink-0 z-10 backdrop-blur-[2px]"
           >
             <div className="flex items-start justify-between gap-2">
               <div>
@@ -1799,11 +1799,11 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           role="dialog"
           aria-modal="true"
           aria-label={t('profile.safetyNumber')}
-          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-6 animate-in fade-in"
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-[2px] flex items-center justify-center p-6 animate-in fade-in"
         >
-          <div className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-3xl p-6 text-center max-w-xs w-full max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain shadow-2xl space-y-4">
+          <div className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-[14px] p-6 text-center max-w-xs w-full max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain shadow-2xl space-y-4">
             <h3 className="font-bold text-lg text-[var(--nova-text-primary)]">{t('profile.safetyNumber')}</h3>
-            <div className="bg-[var(--nova-on-accent)] p-4 rounded-2xl inline-block shadow-inner flex items-center justify-center">
+            <div className="bg-[var(--nova-on-accent)] p-4 rounded-[10px] inline-block shadow-inner flex items-center justify-center">
               {safetyQrUrl ? (
                 <img src={safetyQrUrl} alt={t('profile.shareQRCode')} className="w-44 h-44 rounded-lg" />
               ) : (
@@ -1853,9 +1853,9 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           role="dialog"
           aria-modal="true"
           aria-label={t('profile.linkDevice')}
-          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-6 animate-in fade-in"
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-[2px] flex items-center justify-center p-6 animate-in fade-in"
         >
-          <div className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-3xl p-6 text-center max-w-xs w-full max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain shadow-2xl space-y-4">
+          <div className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-[14px] p-6 text-center max-w-xs w-full max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain shadow-2xl space-y-4">
             <h3 className="font-bold text-lg text-[var(--nova-text-primary)]">{t('profile.linkNewDevice')}</h3>
             <div className="flex gap-1 p-1 bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl">
               <button
@@ -1888,7 +1888,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 
             {deviceLinkMode === 'primary' ? (
               <>
-                <div className="bg-[var(--nova-on-accent)] p-4 rounded-2xl inline-block shadow-inner flex items-center justify-center">
+                <div className="bg-[var(--nova-on-accent)] p-4 rounded-[10px] inline-block shadow-inner flex items-center justify-center">
                   {deviceLinkQrUrl ? (
                     <img src={deviceLinkQrUrl} alt={t('profile.shareQRCode')} className="w-44 h-44 rounded-lg" />
                   ) : (
@@ -1962,7 +1962,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   </button>
 
                   {isScanningCamera && (
-                    <div className="relative rounded-2xl overflow-hidden bg-black aspect-video border border-[var(--nova-border-color)] flex items-center justify-center">
+                    <div className="relative rounded-[10px] overflow-hidden bg-black aspect-video border border-[var(--nova-border-color)] flex items-center justify-center">
                       <video
                         ref={cameraVideoRef}
                         autoPlay
@@ -2140,7 +2140,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       {avatarLightboxOpen && avatar && (
         <div
           ref={avatarLightboxRef}
-          className="fixed inset-0 z-50 bg-black/95 backdrop-blur-xl flex items-center justify-center p-4 animate-in fade-in"
+          className="fixed inset-0 z-50 bg-black/95 backdrop-blur-[2px] flex items-center justify-center p-4 animate-in fade-in"
           onClick={() => setAvatarLightboxOpen(false)}
           role="dialog"
           aria-modal="true"
@@ -2152,7 +2152,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               e.stopPropagation();
               setAvatarLightboxOpen(false);
             }}
-            className="absolute top-4 right-4 z-10 w-12 h-12 rounded-full bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer"
+            className="absolute top-4 right-4 z-10 w-12 h-12 rounded-[10px] bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] flex items-center justify-center transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
             aria-label={t('common.close')}
           >
             <X className="w-5 h-5" />
