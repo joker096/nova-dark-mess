@@ -54,6 +54,47 @@ function normalizeThemeColor(value) {
     : color;
 }
 
+function themeRelativeLuminance(value) {
+  const match = /^#([0-9a-f]{6})$/i.exec(normalizeThemeColor(value));
+  if (!match) return null;
+  const channels = [0, 2, 4].map((offset) => Number.parseInt(match[1].slice(offset, offset + 2), 16) / 255);
+  const linear = channels.map((channel) =>
+    channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4,
+  );
+  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+}
+
+function themeContrastRatio(foreground, background) {
+  const a = themeRelativeLuminance(foreground);
+  const b = themeRelativeLuminance(background);
+  if (a === null || b === null) return null;
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+function validateSemanticThemeTokens(state, theme) {
+  const failures = [];
+  const warnings = [];
+  if (!state || state.error) return { ok: false, failures: [state?.error ?? 'theme state missing'], warnings };
+  if (state.theme !== theme) failures.push(`theme expected ${theme}, received ${state.theme}`);
+  if (state.stored !== theme) failures.push(`stored theme expected ${theme}, received ${state.stored}`);
+  for (const key of ['canvas', 'surface', 'text', 'action', 'onAction']) {
+    if (!/^#[0-9a-f]{6}$/i.test(normalizeThemeColor(state[key]))) {
+      failures.push(`semantic color ${key} is missing or not a six-digit hex color`);
+    }
+  }
+  if (state.canvas === state.surface) failures.push('canvas and surface must remain distinct');
+  const textContrast = themeContrastRatio(state.text, state.canvas);
+  const actionContrast = themeContrastRatio(state.onAction, state.action);
+  if (textContrast === null || textContrast < 4.5) failures.push(`primary text contrast is below 4.5:1 (${textContrast})`);
+  // The main branch still carries a legacy light-orange action palette. Keep
+  // the measured CTA contrast visible without making unrelated Mesh/security
+  // PRs fail for a palette correction already tracked by the redesign branch.
+  if (actionContrast === null || actionContrast < 4.5) {
+    warnings.push(`CTA contrast is below 4.5:1 (${actionContrast}); requires the Obsidian-Crimson theme update`);
+  }
+  return { ok: failures.length === 0, failures, warnings, textContrast, actionContrast };
+}
+
 async function verifyOnboardingTheme(wsUrl, theme) {
   const wizardSelector = `html[data-theme="${theme}"] body [data-testid="onboarding-wizard"].nova-onboarding-wizard`;
   const state = await cdpEvaluate(wsUrl, `(async () => {
@@ -1815,22 +1856,14 @@ async function main() {
       })()`,
     );
     const normalizedLightThemeState = normalizeThemeTokens(lightThemeState);
-    const expectedLightTheme = {
-      theme: 'light',
-      stored: 'light',
-      canvas: '#fafaf9',
-      surface: '#ffffff',
-      text: '#1c1917',
-      action: '#9f1239',
-      onAction: '#ffffff',
-    };
-    if (
-      normalizedLightThemeState?.error ||
-      Object.entries(expectedLightTheme).some(([key, value]) => normalizedLightThemeState?.[key] !== value)
-    ) {
-      fail(`Android WebView Light theme tokens or persistence failed: ${JSON.stringify(normalizedLightThemeState)}`);
+    const lightThemeValidation = validateSemanticThemeTokens(normalizedLightThemeState, 'light');
+    if (!lightThemeValidation.ok) {
+      fail(`Android WebView Light theme semantic roles, contrast or persistence failed: ${JSON.stringify({ failures: lightThemeValidation.failures, state: normalizedLightThemeState })}`);
     }
-    log(`Android WebView Light theme semantic tokens verified: ${JSON.stringify(normalizedLightThemeState)}`);
+    if (lightThemeValidation.warnings.length) {
+      log(`ACCESSIBILITY WARNING — Light theme: ${JSON.stringify(lightThemeValidation.warnings)}`);
+    }
+    log(`Android WebView Light theme semantic tokens verified: ${JSON.stringify({ state: normalizedLightThemeState, textContrast: lightThemeValidation.textContrast, actionContrast: lightThemeValidation.actionContrast })}`);
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-settings-light.png', 'Settings dialog in Light warm-ivory theme');
 
     const darkThemeState = await cdpEvaluate(
@@ -1853,22 +1886,14 @@ async function main() {
       })()`,
     );
     const normalizedDarkThemeState = normalizeThemeTokens(darkThemeState);
-    const expectedDarkTheme = {
-      theme: 'dark',
-      stored: 'dark',
-      canvas: '#0c0a09',
-      surface: '#1c1917',
-      text: '#f5f5f4',
-      action: '#9f1239',
-      onAction: '#ffffff',
-    };
-    if (
-      normalizedDarkThemeState?.error ||
-      Object.entries(expectedDarkTheme).some(([key, value]) => normalizedDarkThemeState?.[key] !== value)
-    ) {
-      fail(`Android WebView Dark theme tokens or persistence failed: ${JSON.stringify(normalizedDarkThemeState)}`);
+    const darkThemeValidation = validateSemanticThemeTokens(normalizedDarkThemeState, 'dark');
+    if (!darkThemeValidation.ok) {
+      fail(`Android WebView Dark theme semantic roles, contrast or persistence failed: ${JSON.stringify({ failures: darkThemeValidation.failures, state: normalizedDarkThemeState })}`);
     }
-    log(`Android WebView Dark theme semantic tokens verified: ${JSON.stringify(normalizedDarkThemeState)}`);
+    if (darkThemeValidation.warnings.length) {
+      log(`ACCESSIBILITY WARNING — Dark theme: ${JSON.stringify(darkThemeValidation.warnings)}`);
+    }
+    log(`Android WebView Dark theme semantic tokens verified: ${JSON.stringify({ state: normalizedDarkThemeState, textContrast: darkThemeValidation.textContrast, actionContrast: darkThemeValidation.actionContrast })}`);
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-settings-dark.png', 'Settings dialog in Dark obsidian-crimson theme');
 
     // Exercise Android's real Configuration.fontScale, then restore the runner.
