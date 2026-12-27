@@ -1097,6 +1097,7 @@ export function ProfileScreen({ profileId, onBack, onOpenChat, onOpenSettings }:
         <button
           type="button"
           onClick={onBack}
+          data-testid="profile-back-button"
           className="w-10 h-10 min-w-10 min-h-10 rounded-xl bg-[var(--bg-surface)]/90 hover:bg-[var(--bg-hover)] border border-[var(--border)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
           aria-label={t('common.back')}
         >
