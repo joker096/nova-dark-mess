@@ -1547,7 +1547,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                   )}
                   {/* Post Card - full width with time inside */}
                   <div
-                    className={`space-y-3 rounded-[24px] p-4 text-[var(--nova-text-primary)] ${postCardClassName}`}
+                    className={`nova-channel-post-card space-y-3 rounded-[24px] p-4 text-[var(--nova-text-primary)] ${postCardClassName}`}
                     onDoubleClick={() => handlePostDoubleTap(post.id)}
                   >
                     {/* Time inside card at top */}
