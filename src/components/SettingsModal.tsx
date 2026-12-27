@@ -2879,7 +2879,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       {showSeedPhraseModal && identity && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
+          className="fixed inset-0 z-[90] bg-black/65 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 pt-[var(--nova-safe-top)] pb-[var(--nova-safe-bottom)] sm:p-3 sm:pt-[max(0.75rem,var(--nova-safe-top))] sm:pb-[max(0.75rem,var(--nova-safe-bottom))] animate-in fade-in duration-150 motion-reduce:animate-none"
         >
           <div
             ref={seedPhraseDialogRef}
@@ -2887,7 +2887,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             aria-modal="true"
             aria-labelledby="settings-seed-phrase-title"
             tabIndex={-1}
-            className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md max-h-[calc(100dvh-2rem)] min-h-0 shadow-2xl flex flex-col overflow-hidden"
+            className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-t-[14px] rounded-b-none sm:rounded-[14px] w-full max-w-md max-h-[calc(100dvh-var(--nova-safe-top)-var(--nova-safe-bottom))] sm:max-h-[88vh] min-h-0 shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-bottom-3 fade-in duration-180 motion-reduce:animate-none"
           >
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
               <h3 id="settings-seed-phrase-title" className="font-bold text-sm text-[var(--nova-text-primary)]">{t('settings.showSeedPhrase')}</h3>
@@ -2940,7 +2940,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       {blockedUsersOpen && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
+          className="fixed inset-0 z-[90] bg-black/65 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 pt-[var(--nova-safe-top)] pb-[var(--nova-safe-bottom)] sm:p-3 sm:pt-[max(0.75rem,var(--nova-safe-top))] sm:pb-[max(0.75rem,var(--nova-safe-bottom))] animate-in fade-in duration-150 motion-reduce:animate-none"
         >
           <div
             ref={blockedUsersDialogRef}
@@ -2948,7 +2948,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             aria-modal="true"
             aria-labelledby="settings-blocked-users-title"
             tabIndex={-1}
-            className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md max-h-[calc(100dvh-2rem)] min-h-0 shadow-2xl flex flex-col overflow-hidden"
+            className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-t-[14px] rounded-b-none sm:rounded-[14px] w-full max-w-md max-h-[calc(100dvh-var(--nova-safe-top)-var(--nova-safe-bottom))] sm:max-h-[88vh] min-h-0 shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-bottom-3 fade-in duration-180 motion-reduce:animate-none"
           >
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
               <h3 id="settings-blocked-users-title" className="font-bold text-sm text-[var(--nova-text-primary)]">{t('settings.blockedUsers')}</h3>
@@ -3028,7 +3028,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       {botsOpen && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
+          className="fixed inset-0 z-[90] bg-black/65 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 pt-[var(--nova-safe-top)] pb-[var(--nova-safe-bottom)] sm:p-3 sm:pt-[max(0.75rem,var(--nova-safe-top))] sm:pb-[max(0.75rem,var(--nova-safe-bottom))] animate-in fade-in duration-150 motion-reduce:animate-none"
         >
           <div
             ref={botsDialogRef}
@@ -3037,7 +3037,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             aria-label={t('bot.title')}
             tabIndex={-1}
             data-testid="bots-registry-dialog"
-            className="nova-bots-registry-dialog bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md max-h-[calc(100dvh-2rem)] min-h-0 shadow-2xl flex flex-col overflow-hidden"
+            className="nova-bots-registry-dialog bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-t-[14px] rounded-b-none sm:rounded-[14px] w-full max-w-md max-h-[calc(100dvh-var(--nova-safe-top)-var(--nova-safe-bottom))] sm:max-h-[88vh] min-h-0 shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-bottom-3 fade-in duration-180 motion-reduce:animate-none"
           >
             <div className="nova-bots-registry-header flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
               <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('bot.title')}</h3>
@@ -3237,7 +3237,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       {installOpen && installingBot && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
+          className="fixed inset-0 z-[90] bg-black/65 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 pt-[var(--nova-safe-top)] pb-[var(--nova-safe-bottom)] sm:p-3 sm:pt-[max(0.75rem,var(--nova-safe-top))] sm:pb-[max(0.75rem,var(--nova-safe-bottom))] animate-in fade-in duration-150 motion-reduce:animate-none"
         >
           <div
             ref={botInstallDialogRef}
@@ -3246,7 +3246,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             aria-label={t('bot.install')}
             tabIndex={-1}
             data-testid="bot-install-consent-dialog"
-            className="nova-bot-consent-dialog bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md max-h-[calc(100dvh-2rem)] min-h-0 shadow-2xl flex flex-col overflow-hidden"
+            className="nova-bot-consent-dialog bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-t-[14px] rounded-b-none sm:rounded-[14px] w-full max-w-md max-h-[calc(100dvh-var(--nova-safe-top)-var(--nova-safe-bottom))] sm:max-h-[88vh] min-h-0 shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-bottom-3 fade-in duration-180 motion-reduce:animate-none"
           >
             <div className="nova-bot-consent-header flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
               <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('bot.install')}</h3>
@@ -3342,7 +3342,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       {devRegistryOpen && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
+          className="fixed inset-0 z-[90] bg-black/65 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 pt-[var(--nova-safe-top)] pb-[var(--nova-safe-bottom)] sm:p-3 sm:pt-[max(0.75rem,var(--nova-safe-top))] sm:pb-[max(0.75rem,var(--nova-safe-bottom))] animate-in fade-in duration-150 motion-reduce:animate-none"
         >
           <div
             ref={devRegistryDialogRef}
@@ -3350,7 +3350,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             aria-modal="true"
             aria-labelledby="settings-bot-developer-title"
             tabIndex={-1}
-            className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md max-h-[calc(100dvh-2rem)] min-h-0 shadow-2xl flex flex-col overflow-hidden"
+            className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-t-[14px] rounded-b-none sm:rounded-[14px] w-full max-w-md max-h-[calc(100dvh-var(--nova-safe-top)-var(--nova-safe-bottom))] sm:max-h-[88vh] min-h-0 shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-bottom-3 fade-in duration-180 motion-reduce:animate-none"
           >
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
               <h3 id="settings-bot-developer-title" className="font-bold text-sm text-[var(--nova-text-primary)]">{t('bot.devRegistryTitle', { defaultValue: 'Developer registry' })}</h3>
@@ -3423,7 +3423,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       {installFromFile && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
+          className="fixed inset-0 z-[90] bg-black/65 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 pt-[var(--nova-safe-top)] pb-[var(--nova-safe-bottom)] sm:p-3 sm:pt-[max(0.75rem,var(--nova-safe-top))] sm:pb-[max(0.75rem,var(--nova-safe-bottom))] animate-in fade-in duration-150 motion-reduce:animate-none"
         >
           <div
             ref={installFromFileDialogRef}
@@ -3431,7 +3431,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             aria-modal="true"
             aria-labelledby="settings-bot-import-title"
             tabIndex={-1}
-            className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md max-h-[calc(100dvh-2rem)] min-h-0 shadow-2xl flex flex-col overflow-hidden"
+            className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-t-[14px] rounded-b-none sm:rounded-[14px] w-full max-w-md max-h-[calc(100dvh-var(--nova-safe-top)-var(--nova-safe-bottom))] sm:max-h-[88vh] min-h-0 shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-bottom-3 fade-in duration-180 motion-reduce:animate-none"
           >
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
               <h3 id="settings-bot-import-title" className="font-bold text-sm text-[var(--nova-text-primary)]">{t('bot.installFileTitle', { defaultValue: 'Install from file' })}</h3>

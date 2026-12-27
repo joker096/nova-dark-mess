@@ -216,6 +216,9 @@ describe('SettingsModal', () => {
     expect(screen.getByRole('dialog', { name: 'bot.title' })).toHaveAttribute('aria-modal', 'true');
     expect(screen.getByTestId('available-bot-movie_catalog')).toBeTruthy();
     expect(screen.getByTestId('bots-registry-dialog').className).toContain('nova-bots-registry-dialog');
+    expect(screen.getByTestId('bots-registry-dialog').className).toContain('rounded-t-[14px]');
+    expect(screen.getByTestId('bots-registry-dialog').className).toContain('sm:rounded-[14px]');
+    expect(screen.getByTestId('bots-registry-dialog').className).toContain('motion-reduce:animate-none');
     expect(screen.getByTestId('bots-registry-footer').className).toContain('nova-bots-registry-footer');
     expect(screen.getByTestId('install-bot-movie_catalog').className).toContain('nova-bot-row-action');
     expect(session.ensureReady).toHaveBeenCalledTimes(1);
@@ -266,6 +269,8 @@ describe('SettingsModal', () => {
 
     await waitFor(() => expect(screen.getByRole('dialog', { name: 'bot.install' })).toBeTruthy());
     const consent = screen.getByRole('dialog', { name: 'bot.install' });
+    expect(consent.className).toContain('rounded-t-[14px]');
+    expect(consent.className).toContain('sm:rounded-[14px]');
     await waitFor(() => expect(consent.contains(document.activeElement)).toBe(true));
 
     fireEvent.keyDown(document, { key: 'Escape' });
