@@ -647,7 +647,7 @@ html[data-theme="light"] {
 .nova-chat-list-row {
   min-height: 72px;
   border: 1px solid var(--nova-card-outline) !important;
-  border-radius: var(--nova-radius-lg) !important;
+  border-radius: var(--nova-radius-md) !important;
   background: var(--nova-card-gradient) !important;
   box-shadow: var(--nova-card-shadow-depth) !important;
   transition:
