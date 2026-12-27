@@ -721,7 +721,8 @@ describe('ChatsScreen - messenger composition system', () => {
 describe('ChatsScreen - group creation modal', () => {
   it('opens the compact GroupModal from the mobile New Action menu', () => {
     renderChats();
-    fireEvent.click(screen.getByTestId('chats-mobile-fab'));
+    const fabButton = screen.getByRole('button', { name: 'chats.newAction' });
+    fireEvent.click(fabButton);
     expect(screen.getByRole('dialog', { name: 'Quick Actions' })).toBeTruthy();
     fireEvent.click(screen.getByTestId('chats-fab-new-group'));
     const dialog = screen.getByRole('dialog');
