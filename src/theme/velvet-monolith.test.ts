@@ -904,3 +904,12 @@ describe('Warm messenger accents for modal selection controls', () => {
     expect(css).toContain('background: var(--nova-surface-elevated) !important;');
   });
 });
+
+
+describe('Privacy Center feature icon accent', () => {
+  it('overrides per-icon utility colors with the active Messenger accent', () => {
+    expect(css).toContain('.nova-privacy-tab-panel [class~="w-10"][class~="h-10"] svg {');
+    expect(css).toContain('color: var(--nova-accent-color) !important;');
+    expect(css).toContain('stroke: currentColor !important;');
+  });
+});

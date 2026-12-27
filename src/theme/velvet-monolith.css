@@ -1947,6 +1947,8 @@ html[data-theme="light"] .nova-bot-consent-dialog .nova-bot-permission-toggle[ar
 .nova-privacy-tab-panel [class~="w-10"][class~="h-10"] svg {
   width: 20px !important;
   height: 20px !important;
+  color: var(--nova-accent-color) !important;
+  stroke: currentColor !important;
 }
 .nova-privacy-toggle-control {
   min-width: 44px;
