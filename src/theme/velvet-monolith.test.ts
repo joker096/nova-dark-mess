@@ -438,3 +438,27 @@ describe('Trackizer-inspired messenger surface system', () => {
     expect(css).toContain('--nova-card-shadow-depth:');
   });
 });
+
+
+describe('Trackizer-inspired secondary screen surfaces', () => {
+  it('uses shared raised chrome for chats, profile and settings headers', () => {
+    expect(css).toContain('.nova-chats-header,');
+    expect(css).toContain('[data-testid="profile-header"],');
+    expect(css).toContain('[data-testid="settings-dialog"] > :first-child');
+    expect(css).toContain('background: var(--nova-nav-gradient) !important;');
+    expect(css).toContain('backdrop-filter: none !important;');
+  });
+
+  it('keeps profile icon actions as compact raised tiles without changing avatar geometry', () => {
+    expect(css).toContain('[data-testid="profile-quick-actions"] > button > div:first-child');
+    expect(css).toContain('border-radius: var(--nova-radius-lg) !important;');
+    expect(css).toContain('background: var(--nova-card-gradient) !important;');
+  });
+
+  it('styles active chat folders and settings sections through semantic theme tokens', () => {
+    expect(css).toContain('[data-testid="folder-tabs"] > div > button:first-child[aria-current="page"]');
+    expect(css).toContain('[data-testid="settings-search-results"]');
+    expect(css).toContain('[data-testid="settings-section-header"] > div:first-child');
+    expect(css).toContain('color-mix(in srgb, var(--nova-accent) 14%, var(--nova-surface-elevated))');
+  });
+});
