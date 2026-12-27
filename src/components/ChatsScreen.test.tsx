@@ -716,3 +716,17 @@ describe('ChatsScreen - messenger composition system', () => {
     expect(screen.getByTestId('primary-navigation')).toBeTruthy();
   });
 });
+
+
+describe('ChatsScreen - group creation modal', () => {
+  it('opens the compact GroupModal from the mobile New Action menu', () => {
+    renderChats();
+    fireEvent.click(screen.getByTestId('chats-mobile-fab'));
+    expect(screen.getByRole('dialog', { name: 'Quick Actions' })).toBeTruthy();
+    fireEvent.click(screen.getByTestId('chats-fab-new-group'));
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.className).toContain('nova-group-dialog');
+    expect(dialog.querySelector('.nova-group-tabs')).toBeTruthy();
+    expect(screen.getByText('group.name')).toBeTruthy();
+  });
+});

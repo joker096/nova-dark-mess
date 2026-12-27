@@ -1519,6 +1519,42 @@ async function main() {
     await waitForVisibleTestId('chats-screen', 'Chats screen after returning from Channels', 20000);
 
 
+    // Check the custom GroupModal from the actual mobile New Action menu.
+    await clickTestId('chats-mobile-fab');
+    await waitFor(() => cdpEvaluate(targets.webSocketDebuggerUrl, `Boolean(document.querySelector('[role=dialog]'))`), 'Quick Actions menu before group creation', 5000, 150);
+    await clickTestId('chats-fab-new-group');
+    await waitFor(() => cdpEvaluate(targets.webSocketDebuggerUrl, `Boolean(document.querySelector('[role=dialog].nova-group-dialog'))`), 'Group creation dialog from New Action', 10000, 150);
+    const groupDialogLayout = await cdpEvaluate(targets.webSocketDebuggerUrl, `(() => {
+      const dialog = document.querySelector('[role=dialog].nova-group-dialog');
+      if (!(dialog instanceof HTMLElement)) return null;
+      const rect = dialog.getBoundingClientRect();
+      const header = dialog.querySelector('.nova-group-header');
+      const close = dialog.querySelector('.nova-group-close');
+      const tabs = Array.from(dialog.querySelectorAll('.nova-group-tab'));
+      return {
+        modal: dialog.getAttribute('aria-modal'),
+        width: rect.width,
+        height: rect.height,
+        viewportHeight: window.innerHeight,
+        hasTabs: tabs.length === 3,
+        headerVisible: header instanceof HTMLElement && header.getBoundingClientRect().height >= 44,
+        closeTarget: close instanceof HTMLElement && close.getBoundingClientRect().width >= 44 && close.getBoundingClientRect().height >= 44,
+        tabsHaveTouchHeight: tabs.length === 3 && tabs.every((tab) => tab.getBoundingClientRect().height >= 44),
+      };
+    })()`);
+    if (!groupDialogLayout || groupDialogLayout.modal !== 'true' || groupDialogLayout.width <= 0 || groupDialogLayout.height > groupDialogLayout.viewportHeight - 20 || !groupDialogLayout.hasTabs || !groupDialogLayout.headerVisible || !groupDialogLayout.closeTarget || !groupDialogLayout.tabsHaveTouchHeight) {
+      fail('Group creation modal responsive layout failed: ' + JSON.stringify(groupDialogLayout));
+    }
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-group-create.png', 'Group creation dialog from mobile New Action');
+    const groupClose = await cdpEvaluate(targets.webSocketDebuggerUrl, `(() => {
+      const button = document.querySelector('[role=dialog].nova-group-dialog .nova-group-close');
+      if (!(button instanceof HTMLElement)) return false;
+      button.click();
+      return true;
+    })()`);
+    if (!groupClose) fail('Group creation close button was not available');
+    await waitFor(() => cdpEvaluate(targets.webSocketDebuggerUrl, `!document.querySelector('[role=dialog].nova-group-dialog')`), 'Group creation dialog to close back to Chats', 10000, 200);
+    log('Group creation modal layout and close behavior verified: ' + JSON.stringify(groupDialogLayout));
     // Exercise Folders and Settings as modal destinations too. Each tap must
     // open a real accessible dialog, and Escape must close it without trapping
     // the app behind an overlay.

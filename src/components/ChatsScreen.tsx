@@ -2077,6 +2077,7 @@ onClick={() => {
 
               <button
                 type="button"
+                data-testid="chats-fab-new-group"
                 onClick={() => {
                   setIsFabMenuOpen(false);
                   setGroupModalExisting(null);
