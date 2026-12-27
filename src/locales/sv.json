@@ -1830,7 +1830,13 @@
     "sendTestMessage": "Send test message",
     "session": "Session",
     "settings": "Group settings",
-    "you": "You"
+    "you": "You",
+    "minMembersAndName": "Välj minst två medlemmar och ange ett gruppnamn",
+    "memberRemovedRotated": "Medlem borttagen och nyckeln roterad!",
+    "testMessageSent": "Meddelandet har skickats!",
+    "dataCopied": "Gruppdata har kopierats!",
+    "imported": "Gruppen har importerats!",
+    "invalidData": "Ogiltiga gruppdata"
   },
   "groupCall": {
     "activeCall": "Group call",
