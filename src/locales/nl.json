@@ -1830,7 +1830,13 @@
     "sendTestMessage": "Send test message",
     "session": "Session",
     "settings": "Group settings",
-    "you": "You"
+    "you": "You",
+    "minMembersAndName": "Selecteer minimaal 2 leden en geef de groep een naam",
+    "memberRemovedRotated": "Lid verwijderd en sleutel vernieuwd!",
+    "testMessageSent": "Bericht verzonden!",
+    "dataCopied": "Groepsgegevens gekopieerd!",
+    "imported": "Groep geïmporteerd!",
+    "invalidData": "Ongeldige groepsgegevens"
   },
   "groupCall": {
     "activeCall": "Group call",
