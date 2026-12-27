@@ -1842,7 +1842,16 @@
     "testMessageSent": "Сообщение отправлено!",
     "dataCopied": "Данные группы скопированы!",
     "imported": "Группа импортирована!",
-    "invalidData": "Некорректные данные группы"
+    "invalidData": "Некорректные данные группы",
+    "created": "Группа «{{name}}» создана!",
+    "distributionFailed": "Не удалось передать ключи участникам: {{members}}",
+    "createdAndDistributed": "Группа создана, ключи переданы участникам: {{count}}.",
+    "createFailed": "Не удалось создать группу.",
+    "removeFailed": "Не удалось удалить участника.",
+    "sendFailed": "Не удалось отправить сообщение.",
+    "keyRotatedDistributed": "Ключ обновлён и передан участникам: {{count}}.",
+    "rotateFailed": "Не удалось обновить ключ группы.",
+    "testMessageBody": "Тестовое сообщение"
   },
   "groupCall": {
     "activeCall": "Групповой звонок",
