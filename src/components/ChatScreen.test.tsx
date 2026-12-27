@@ -1255,3 +1255,13 @@ describe('ChatScreen - compact composer surfaces', () => {
     expect(input.className).not.toContain('rounded-2xl');
   });
 });
+
+describe('ChatScreen - compact conversation header', () => {
+  it('uses the low-blur 14px conversation header surface', () => {
+    renderChat();
+    const surface = document.querySelector('.nova-chat-header .nova-glass-surface') as HTMLElement;
+    expect(surface.className).toContain('backdrop-blur-[2px]');
+    expect(surface.className).toContain('rounded-[14px]');
+    expect(surface.className).not.toContain('backdrop-blur-2xl');
+  });
+});
