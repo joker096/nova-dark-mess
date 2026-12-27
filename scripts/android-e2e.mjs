@@ -4084,10 +4084,23 @@ async function main() {
     }
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-report-bot-dialog.png', 'Local-only bot report dialog');
     await clickTestId('report-bot-cancel');
-    await waitFor(
-      () => cdpEvaluate(targets.webSocketDebuggerUrl, `!document.querySelector('[data-testid="report-bot-dialog"]')`),
-      'local bot report dialog to close without submitting',
-    );
+    const reportDialogClosed = () =>
+      cdpEvaluate(targets.webSocketDebuggerUrl, `!document.querySelector('[data-testid="report-bot-dialog"]')`);
+    try {
+      await waitFor(reportDialogClosed, 'local bot report dialog to close after WebView touch', 1800, 200);
+    } catch {
+      const reportDialogStillVisible = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        visibleTestIdExpression('report-bot-dialog'),
+      );
+      if (reportDialogStillVisible) {
+        // Some hosted emulator taps are logged by CDP but never reach React.
+        // Retry only if the local-only report dialog is still on screen.
+        log('Local bot report cancel WebView touch was not delivered; retrying with native Android tap');
+        await clickNativeTestId('report-bot-cancel');
+        await waitFor(reportDialogClosed, 'local bot report dialog to close after native Android touch', 10000, 250);
+      }
+    }
 
     const botHeaderActions = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
