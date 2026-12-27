@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useCallback, useEffect, useMemo, ReactNode } from 'react';
+import React, { createContext, useContext, useCallback, useEffect, useMemo, useRef, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TFunction } from 'i18next';
 import { loadLanguage } from '../i18n';
@@ -48,7 +48,8 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 
 export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const { t, i18n } = useTranslation();
-  
+  const languageChangeRequest = useRef(0);
+
   const language = (i18n.language || 'en').split('-')[0] as Language;
 
   useEffect(() => {
@@ -58,11 +59,16 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
   }, [language]);
   
   const changeLanguage = useCallback((lang: Language) => {
-    // Fetch the language chunk before switching; keep the previous language if
-    // the download fails instead of rendering raw keys or rejecting unhandled.
+    // A locale chunk can finish loading after a later selection. Only the most
+    // recent request may change i18next or persist the selected language.
+    const requestId = ++languageChangeRequest.current;
     void loadLanguage(lang)
-      .then(() => i18n.changeLanguage(lang))
       .then(() => {
+        if (requestId !== languageChangeRequest.current) return;
+        return i18n.changeLanguage(lang);
+      })
+      .then(() => {
+        if (requestId !== languageChangeRequest.current) return;
         try {
           localStorage.setItem('appLanguage', lang);
         } catch {
@@ -70,6 +76,7 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
         }
       })
       .catch((error) => {
+        if (requestId !== languageChangeRequest.current) return;
         console.warn(`[i18n] Could not load language "${lang}":`, error);
       });
   }, [i18n]);
