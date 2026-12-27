@@ -595,3 +595,144 @@ html[data-theme="light"] .vow-modal-backdrop [role="dialog"] {
 html[data-theme] .vow-read-receipt--read {
   color: var(--nova-status-online);
 }
+
+
+/* Trackizer-inspired surface language — dimensional cards and crisp controls.
+   The reference's layout depth and layered surfaces are translated into
+   Nova's canonical Obsidian-Crimson palette; its product-specific colors are
+   intentionally not imported. Keep high-frequency Android surfaces blur-free. */
+:root,
+html[data-theme="dark"] {
+  --nova-card-outline: color-mix(in srgb, var(--nova-border-strong) 72%, transparent);
+  --nova-card-toplight: color-mix(in srgb, var(--nova-text-primary) 6%, transparent);
+  --nova-card-gradient:
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--nova-surface-elevated) 56%, var(--nova-surface)) 0%,
+      var(--nova-surface) 62%,
+      color-mix(in srgb, var(--nova-surface) 90%, #000000) 100%
+    );
+  --nova-card-shadow-depth:
+    0 1px 2px rgb(0 0 0 / 32%),
+    0 10px 24px rgb(0 0 0 / 18%),
+    inset 0 1px 0 rgb(255 255 255 / 4%);
+  --nova-nav-gradient:
+    linear-gradient(
+      155deg,
+      color-mix(in srgb, var(--nova-surface-elevated) 48%, var(--nova-surface)) 0%,
+      var(--nova-surface) 76%
+    );
+}
+
+html[data-theme="light"] {
+  --nova-card-outline: color-mix(in srgb, var(--nova-border-strong) 78%, transparent);
+  --nova-card-toplight: rgb(255 255 255 / 88%);
+  --nova-card-gradient:
+    linear-gradient(
+      145deg,
+      #ffffff 0%,
+      var(--nova-surface) 62%,
+      color-mix(in srgb, var(--nova-surface-elevated) 72%, #ffffff) 100%
+    );
+  --nova-card-shadow-depth:
+    0 1px 2px rgb(28 25 23 / 5%),
+    0 9px 22px rgb(28 25 23 / 8%),
+    inset 0 1px 0 rgb(255 255 255 / 92%);
+  --nova-nav-gradient:
+    linear-gradient(155deg, #ffffff 0%, var(--nova-surface) 78%);
+}
+
+/* Conversational lists borrow Trackizer's raised-card hierarchy without
+   turning every message into a panel. Rows retain their compact 72px rhythm. */
+.nova-chat-list-row {
+  min-height: 72px;
+  border: 1px solid var(--nova-card-outline) !important;
+  border-radius: var(--nova-radius-lg) !important;
+  background: var(--nova-card-gradient) !important;
+  box-shadow: var(--nova-card-shadow-depth) !important;
+  transition:
+    border-color var(--nova-dur-fast) var(--nova-ease-snappy),
+    box-shadow var(--nova-dur-fast) var(--nova-ease-snappy),
+    transform var(--nova-dur-fast) var(--nova-ease-snappy);
+}
+
+.nova-chat-list-row[class*="ring-1"],
+.nova-chat-list-row[data-selected="true"] {
+  border-color: color-mix(in srgb, var(--nova-accent) 58%, var(--nova-border)) !important;
+  background:
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--nova-accent) 13%, var(--nova-surface)) 0%,
+      var(--nova-card-gradient) 76%
+    ) !important;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 24%),
+    0 8px 22px color-mix(in srgb, var(--nova-accent) 16%, transparent),
+    inset 0 1px 0 var(--nova-card-toplight) !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nova-chat-list-row:hover:not([class*="ring-1"]):not([data-selected="true"]) {
+    border-color: color-mix(in srgb, var(--nova-accent) 22%, var(--nova-card-outline)) !important;
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 26%),
+      0 12px 26px rgb(0 0 0 / 16%),
+      inset 0 1px 0 var(--nova-card-toplight) !important;
+  }
+}
+
+/* Floating navigation and glass headers use the same two-layer surface
+   treatment as the reference, but avoid backdrop-filter on the WebView path. */
+.nova-primary-nav,
+.nova-glass-nav,
+.nova-chat-mobile-nav {
+  border: 1px solid var(--nova-card-outline) !important;
+  border-radius: var(--nova-radius-xl) !important;
+  background: var(--nova-nav-gradient) !important;
+  box-shadow: var(--nova-card-shadow-depth) !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.nova-primary-nav button {
+  border-radius: var(--nova-radius-md) !important;
+}
+
+.nova-primary-nav button[aria-current="page"],
+.nova-primary-nav button[aria-selected="true"] {
+  border-color: color-mix(in srgb, var(--nova-accent) 38%, var(--nova-card-outline)) !important;
+  background:
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--nova-accent) 20%, var(--nova-surface-elevated)),
+      color-mix(in srgb, var(--nova-accent) 10%, var(--nova-surface))
+    ) !important;
+  box-shadow:
+    0 4px 12px color-mix(in srgb, var(--nova-accent) 18%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--nova-text-on-accent) 9%, transparent) !important;
+}
+
+.nova-glass-surface {
+  border: 1px solid var(--nova-card-outline);
+  border-radius: var(--nova-radius-lg);
+  background: var(--nova-card-gradient);
+  box-shadow: var(--nova-card-shadow-depth);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.nova-chat-input {
+  border: 1px solid var(--nova-card-outline) !important;
+  border-radius: var(--nova-radius-lg) !important;
+  box-shadow:
+    inset 0 1px 2px rgb(0 0 0 / 12%),
+    inset 0 1px 0 var(--nova-card-toplight) !important;
+}
+
+html[data-theme="light"] .nova-chat-list-row[class*="ring-1"],
+html[data-theme="light"] .nova-chat-list-row[data-selected="true"] {
+  box-shadow:
+    0 1px 2px rgb(28 25 23 / 5%),
+    0 8px 20px color-mix(in srgb, var(--nova-accent) 12%, transparent),
+    inset 0 1px 0 #ffffff !important;
+}
