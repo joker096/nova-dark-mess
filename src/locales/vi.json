@@ -418,7 +418,9 @@
     "now": "Hiện nay",
     "later": "Lịch trình",
     "time": "Thời gian",
-    "futureTime": "Chọn một thời điểm trong tương lai"
+    "futureTime": "Chọn một thời điểm trong tương lai",
+    "date": "Ngày",
+    "minutes": "phút"
   },
   "channels": "Kênh",
   "accessibility": {
