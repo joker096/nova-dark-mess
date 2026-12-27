@@ -1836,7 +1836,16 @@
     "testMessageSent": "Đã gửi tin nhắn!",
     "dataCopied": "Đã sao chép dữ liệu nhóm!",
     "imported": "Đã nhập nhóm!",
-    "invalidData": "Dữ liệu nhóm không hợp lệ"
+    "invalidData": "Dữ liệu nhóm không hợp lệ",
+    "created": "Đã tạo nhóm \"{{name}}\"!",
+    "distributionFailed": "Không thể phân phối khóa cho: {{members}}",
+    "createdAndDistributed": "Đã tạo nhóm và phân phối khóa cho {{count}} thành viên!",
+    "createFailed": "Không thể tạo nhóm.",
+    "removeFailed": "Không thể xóa thành viên.",
+    "sendFailed": "Không thể gửi tin nhắn.",
+    "keyRotatedDistributed": "Đã xoay khóa và phân phối cho {{count}} thành viên.",
+    "rotateFailed": "Không thể xoay khóa nhóm.",
+    "testMessageBody": "Tin nhắn thử nghiệm"
   },
   "groupCall": {
     "activeCall": "Group call",
