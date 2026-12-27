@@ -418,7 +418,9 @@
     "now": "Şimdi",
     "later": "Takvim",
     "time": "Zaman",
-    "futureTime": "Gelecekte bir zaman seçin"
+    "futureTime": "Gelecekte bir zaman seçin",
+    "date": "Tarih",
+    "minutes": "dakika"
   },
   "channels": "Kanallar",
   "accessibility": {
