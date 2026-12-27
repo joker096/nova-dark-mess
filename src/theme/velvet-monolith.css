@@ -1680,3 +1680,28 @@ html[data-theme="light"] .nova-chat-list-screen [data-testid^="chat-row-"]:not([
     padding: 8px 6px !important;
   }
 }
+
+
+/* Warm ivory light mode: selected controls keep Crimson on the outline and
+   label, not as a pink-tinted fill. */
+html[data-theme="light"] .nova-settings-title-icon,
+html[data-theme="light"] .nova-settings-section-icon {
+  background: var(--nova-surface-elevated) !important;
+  border-color: color-mix(in srgb, var(--nova-accent) 34%, var(--nova-card-outline)) !important;
+  box-shadow: inset 0 1px 0 #ffffff;
+}
+html[data-theme="light"] .nova-settings-theme-option[data-selected="true"],
+html[data-theme="light"] .nova-settings-font-size-option[data-selected="true"],
+html[data-theme="light"] .nova-settings-scroll-content [role="radio"][aria-checked="true"] {
+  background: var(--nova-surface-elevated) !important;
+  border-color: color-mix(in srgb, var(--nova-accent) 52%, var(--nova-card-outline)) !important;
+  color: var(--nova-accent-color) !important;
+  box-shadow:
+    0 2px 8px rgb(28 25 23 / 7%),
+    inset 0 1px 0 #ffffff !important;
+}
+html[data-theme="light"] .nova-bot-consent-dialog .nova-bot-permission-toggle[aria-checked="true"] {
+  background: var(--nova-surface-elevated) !important;
+  border-color: color-mix(in srgb, var(--nova-accent) 52%, var(--nova-card-outline)) !important;
+  color: var(--nova-accent-color) !important;
+}
