@@ -1836,7 +1836,16 @@
     "testMessageSent": "Wiadomość wysłana!",
     "dataCopied": "Skopiowano dane grupy!",
     "imported": "Zaimportowano grupę!",
-    "invalidData": "Nieprawidłowe dane grupy"
+    "invalidData": "Nieprawidłowe dane grupy",
+    "created": "Utworzono grupę \"{{name}}\"!",
+    "distributionFailed": "Nie udało się rozesłać kluczy do: {{members}}",
+    "createdAndDistributed": "Utworzono grupę i rozesłano klucze do {{count}} osób!",
+    "createFailed": "Nie udało się utworzyć grupy.",
+    "removeFailed": "Nie udało się usunąć członka.",
+    "sendFailed": "Nie udało się wysłać wiadomości.",
+    "keyRotatedDistributed": "Klucz odnowiono i rozesłano do {{count}} osób.",
+    "rotateFailed": "Nie udało się odnowić klucza grupy.",
+    "testMessageBody": "Wiadomość testowa"
   },
   "groupCall": {
     "activeCall": "Group call",
