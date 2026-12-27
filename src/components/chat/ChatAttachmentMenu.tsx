@@ -153,8 +153,8 @@ export function ChatAttachmentMenu({
           onClick={() => onAttach('document')}
           className={actionClassName}
         >
-          <div className="w-10 h-10 rounded-[8px] bg-blue-500/15 flex items-center justify-center mb-1">
-            <FileText className="w-5 h-5 text-blue-400" />
+          <div className="w-10 h-10 rounded-[8px] bg-[var(--nova-overlay-medium)] flex items-center justify-center mb-1">
+            <FileText className="w-5 h-5 text-[var(--nova-text-secondary)]" />
           </div>
           <span>{t('chat.attachMenu.document', 'Document')}</span>
         </button>
@@ -164,8 +164,8 @@ export function ChatAttachmentMenu({
           onClick={() => onAttach('poll')}
           className={actionClassName}
         >
-          <div className="w-10 h-10 rounded-[8px] bg-purple-500/15 flex items-center justify-center mb-1">
-            <BarChart2 className="w-5 h-5 text-purple-400" />
+          <div className="w-10 h-10 rounded-[8px] bg-[var(--nova-accent-color)]/12 flex items-center justify-center mb-1">
+            <BarChart2 className="w-5 h-5 text-[var(--nova-accent-color)]" />
           </div>
           <span>{t('chat.attachMenu.poll', 'Poll')}</span>
         </button>
@@ -175,8 +175,8 @@ export function ChatAttachmentMenu({
           onClick={() => onAttach('stickers')}
           className={actionClassName}
         >
-          <div className="w-10 h-10 rounded-[8px] bg-pink-500/15 flex items-center justify-center mb-1">
-            <Smile className="w-5 h-5 text-pink-400" />
+          <div className="w-10 h-10 rounded-[8px] bg-[var(--nova-accent-color)]/15 flex items-center justify-center mb-1">
+            <Smile className="w-5 h-5 text-[var(--nova-accent-color)]" />
           </div>
           <span>{t('chat.attachMenu.stickers', 'Stickers')}</span>
         </button>
