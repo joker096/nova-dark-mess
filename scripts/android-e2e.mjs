@@ -912,11 +912,16 @@ async function main() {
             if (!(element instanceof HTMLElement)) return false;
             for (let node = element; node; node = node.parentElement) {
               const style = getComputedStyle(node);
+              // pointer-events is not visibility: a child can explicitly
+              // restore hit testing inside an inert wrapper (for example, the
+              // bottom-nav wrapper uses pointer-events-none while its <nav>
+              // and buttons use pointer-events-auto). The center-point hit test
+              // below is the authoritative check for whether this control can
+              // receive the native tap.
               if (
                 style.display === 'none' ||
                 style.visibility === 'hidden' ||
-                Number(style.opacity) === 0 ||
-                style.pointerEvents === 'none'
+                Number(style.opacity) === 0
               ) return false;
             }
             const rect = element.getBoundingClientRect();
@@ -925,6 +930,9 @@ async function main() {
           const control = Array.from(document.querySelectorAll('[data-testid="${testId}"]')).find(isVisible);
           if (!control) return { ok: false, reason: 'no-visible-control' };
           if (control.disabled) return { ok: false, reason: 'disabled' };
+          if (getComputedStyle(control).pointerEvents === 'none') {
+            return { ok: false, reason: 'target-pointer-events-none' };
+          }
           control.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
           const rect = control.getBoundingClientRect();
           const x = rect.left + rect.width / 2;
