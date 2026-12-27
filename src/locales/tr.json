@@ -1836,7 +1836,16 @@
     "testMessageSent": "Mesaj gönderildi!",
     "dataCopied": "Grup verileri panoya kopyalandı!",
     "imported": "Grup içe aktarıldı!",
-    "invalidData": "Geçersiz grup verileri"
+    "invalidData": "Geçersiz grup verileri",
+    "created": "\"{{name}}\" grubu oluşturuldu!",
+    "distributionFailed": "Anahtarlar şu üyelere dağıtılamadı: {{members}}",
+    "createdAndDistributed": "Grup oluşturuldu ve anahtarlar {{count}} üyeye dağıtıldı!",
+    "createFailed": "Grup oluşturulamadı.",
+    "removeFailed": "Üye kaldırılamadı.",
+    "sendFailed": "Mesaj gönderilemedi.",
+    "keyRotatedDistributed": "Anahtar yenilendi ve {{count}} üyeye dağıtıldı.",
+    "rotateFailed": "Grup anahtarı yenilenemedi.",
+    "testMessageBody": "Test mesajı"
   },
   "groupCall": {
     "activeCall": "Group call",
