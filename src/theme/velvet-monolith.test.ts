@@ -794,3 +794,17 @@ describe('Warm ivory light selection surfaces', () => {
     expect(css).toContain('color: var(--nova-accent-color) !important;');
   });
 });
+
+
+describe('Account switcher density at large system font scales', () => {
+  it('keeps the account list bounded and icon actions at accessible fixed sizes', () => {
+    expect(css).toContain('.nova-account-list {');
+    expect(css).toContain('max-height: min(320px, calc(100dvh - 260px)) !important;');
+    expect(css).toContain('.nova-account-row {');
+    expect(css).toContain('grid-template-columns: 40px minmax(0, 1fr) auto;');
+    expect(css).toContain('.nova-account-action {');
+    expect(css).toContain('width: 44px !important;');
+    expect(css).toContain('.nova-account-add-button {');
+    expect(css).not.toContain('.nova-account-row { font-size:');
+  });
+});

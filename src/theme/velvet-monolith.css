@@ -1705,3 +1705,123 @@ html[data-theme="light"] .nova-bot-consent-dialog .nova-bot-permission-toggle[ar
   border-color: color-mix(in srgb, var(--nova-accent) 52%, var(--nova-card-outline)) !important;
   color: var(--nova-accent-color) !important;
 }
+
+
+/* Compact account switcher geometry at large Android font scales.
+   Labels remain scalable; fixed dimensions apply only to avatars, action
+   targets, row spacing and the scroll container. */
+.nova-account-switcher-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.nova-account-switcher-content > * + * {
+  margin-top: 0 !important;
+}
+.nova-account-current-card {
+  padding: 12px !important;
+  border-radius: var(--nova-radius-lg) !important;
+  border-color: color-mix(in srgb, var(--nova-accent) 32%, var(--nova-card-outline)) !important;
+  background: var(--nova-card-gradient) !important;
+  box-shadow: inset 0 1px 0 var(--nova-card-toplight);
+}
+.nova-account-avatar {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  flex: 0 0 40px !important;
+  border-radius: var(--nova-radius-md) !important;
+}
+.nova-account-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: min(320px, calc(100dvh - 260px)) !important;
+  min-height: 96px;
+  padding: 1px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.nova-account-list > * + * {
+  margin-top: 0 !important;
+}
+.nova-account-row {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px !important;
+  border-radius: var(--nova-radius-lg) !important;
+  border-color: var(--nova-card-outline) !important;
+  background: var(--nova-card-gradient);
+  box-shadow: inset 0 1px 0 var(--nova-card-toplight);
+}
+.nova-account-row > :nth-child(2) {
+  min-width: 0;
+}
+.nova-account-row > :nth-child(2) > div {
+  min-width: 0;
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+.nova-account-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px !important;
+}
+.nova-account-action {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  padding: 0 !important;
+  border-radius: var(--nova-radius-md) !important;
+  flex: 0 0 44px !important;
+}
+.nova-account-action svg {
+  width: 18px !important;
+  height: 18px !important;
+}
+.nova-account-add-button {
+  min-height: 44px !important;
+  padding: 10px 14px !important;
+  border-radius: var(--nova-radius-md) !important;
+  box-shadow: var(--nova-shadow-accent);
+}
+.nova-account-delete-copy {
+  line-height: 1.5;
+}
+.nova-account-delete-actions {
+  gap: 8px !important;
+}
+.nova-account-delete-action {
+  min-width: 0;
+  min-height: 44px !important;
+  padding: 10px 14px !important;
+  border-radius: var(--nova-radius-md) !important;
+}
+@media (max-width: 380px) {
+  .nova-account-switcher-content {
+    gap: 10px;
+  }
+  .nova-account-list {
+    max-height: min(280px, calc(100dvh - 240px)) !important;
+  }
+  .nova-account-row {
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 8px;
+    padding: 8px !important;
+  }
+  .nova-account-actions {
+    grid-column: 1 / -1;
+    width: 100%;
+    justify-content: flex-end;
+  }
+}

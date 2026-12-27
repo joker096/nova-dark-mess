@@ -90,6 +90,10 @@ describe('AccountSwitcher', () => {
     renderSwitcher();
     expect(screen.getByRole('dialog')).toBeTruthy();
     expect(screen.getByText('settings.accounts.title')).toBeTruthy();
+    expect(screen.getByTestId('account-switcher-list').className).toContain('nova-account-list');
+    expect(screen.getByTestId('account-switcher-list').querySelectorAll('.nova-account-row')).toHaveLength(3);
+    expect(screen.getAllByTitle('settings.accounts.switch')[0].className).toContain('nova-account-action');
+    expect(screen.getByText('settings.accounts.addAccount').closest('button')?.className).toContain('nova-account-add-button');
   });
 
   it('shows current account with primary indicator', () => {

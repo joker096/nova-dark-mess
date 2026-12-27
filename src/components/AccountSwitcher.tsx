@@ -92,11 +92,11 @@ export const AccountSwitcher: React.FC<AccountSwitcherProps> = ({
           maxWidth="lg"
           className="max-w-md"
         >
-          <div className="space-y-4">
+          <div className="nova-account-switcher-content space-y-4">
             {/* Current Account Indicator */}
-            <div className="p-3 rounded-xl bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/20">
+            <div className="nova-account-current-card p-3 rounded-xl bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/20">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-[var(--nova-accent-color)] flex items-center justify-center text-[var(--fixed-white-100)] font-bold">
+                <div className="nova-account-avatar w-10 h-10 rounded-full bg-[var(--nova-accent-color)] flex items-center justify-center text-[var(--fixed-white-100)] font-bold">
                   {activeAccount?.displayName?.slice(0, 2).toUpperCase() ?? '?'}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -110,17 +110,17 @@ export const AccountSwitcher: React.FC<AccountSwitcherProps> = ({
             </div>
 
             {/* Account List */}
-            <div className="space-y-2 max-h-64 overflow-y-auto">
+            <div data-testid="account-switcher-list" className="nova-account-list space-y-2 max-h-64 overflow-y-auto">
               {accounts.map((acc) => (
                 <div
                   key={acc.id}
-                  className={`flex items-center gap-3 p-3 rounded-xl transition ${
+                  className={`nova-account-row flex items-center gap-3 p-3 rounded-xl transition ${
                     acc.id === activeAccount?.id
                       ? 'bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/30'
                       : 'bg-[var(--nova-surface)] hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-color)]'
                   }`}
                 >
-                  <div className="w-10 h-10 rounded-full bg-[var(--nova-surface-raised)] flex items-center justify-center text-[var(--nova-text-primary)] font-bold shrink-0">
+                  <div className="nova-account-avatar w-10 h-10 rounded-full bg-[var(--nova-surface-raised)] flex items-center justify-center text-[var(--nova-text-primary)] font-bold shrink-0">
                     {acc.displayName?.slice(0, 2).toUpperCase() ?? '?'}
                   </div>
                   <div className="flex-1 min-w-0">
@@ -138,11 +138,11 @@ export const AccountSwitcher: React.FC<AccountSwitcherProps> = ({
                       {t('settings.accounts.added', { date: new Date(acc.addedAt).toLocaleDateString() })}
                     </p>
                   </div>
-                  <div className="flex items-center gap-1">
+                  <div className="nova-account-actions flex items-center gap-1">
                     {acc.id !== activeAccount?.id && (
                       <button
                         onClick={() => handleSwitchAccount(acc.id)}
-                        className="p-2 rounded-lg hover:bg-[var(--nova-surface-high)] text-[var(--nova-text-secondary)] transition"
+                        className="nova-account-action p-2 rounded-lg hover:bg-[var(--nova-surface-high)] text-[var(--nova-text-secondary)] transition"
                         title={t('settings.accounts.switch')}
                       >
                         <LogOut className="w-4 h-4" />
@@ -151,7 +151,7 @@ export const AccountSwitcher: React.FC<AccountSwitcherProps> = ({
                     {!acc.isPrimary && accounts.length > 1 && (
                       <button
                         onClick={() => handleSetPrimary(acc.id)}
-                        className="p-2 rounded-lg hover:bg-[var(--nova-surface-high)] text-[var(--nova-text-secondary)] transition"
+                        className="nova-account-action p-2 rounded-lg hover:bg-[var(--nova-surface-high)] text-[var(--nova-text-secondary)] transition"
                         title={t('settings.accounts.setPrimary')}
                       >
                         <Star className="w-4 h-4" />
@@ -160,7 +160,7 @@ export const AccountSwitcher: React.FC<AccountSwitcherProps> = ({
                     {accounts.length > 1 && acc.id !== primaryAccount?.id && (
                       <button
                         onClick={() => setDeletingAccountId(acc.id)}
-                        className="p-2 rounded-lg hover:bg-red-500/20 text-red-400 transition"
+                        className="nova-account-action p-2 rounded-lg hover:bg-red-500/20 text-red-400 transition"
                         title={t('settings.accounts.remove')}
                       >
                         <Trash2 className="w-4 h-4" />
@@ -174,7 +174,7 @@ export const AccountSwitcher: React.FC<AccountSwitcherProps> = ({
             {/* Add Account Button */}
             <button
               onClick={handleAddAccount}
-              className="w-full py-3 rounded-2xl bg-[var(--nova-accent-color)] hover:brightness-110 text-[var(--fixed-white-100)] text-sm font-semibold transition cursor-pointer flex items-center justify-center gap-2"
+              className="nova-account-add-button w-full py-3 rounded-2xl bg-[var(--nova-accent-color)] hover:brightness-110 text-[var(--fixed-white-100)] text-sm font-semibold transition cursor-pointer flex items-center justify-center gap-2"
             >
               <Plus className="w-4 h-4" />
               {t('settings.accounts.addAccount')}
@@ -195,19 +195,19 @@ export const AccountSwitcher: React.FC<AccountSwitcherProps> = ({
           title={t('settings.accounts.confirmDelete')}
           maxWidth="sm"
         >
-          <p className="text-[var(--nova-text-secondary)] text-center mb-6">
+          <p className="nova-account-delete-copy text-[var(--nova-text-secondary)] text-center mb-6">
             {t('settings.accounts.deleteWarning')}
           </p>
-          <div className="flex gap-3 justify-end">
+          <div className="nova-account-delete-actions flex gap-3 justify-end">
             <button
               onClick={() => setDeletingAccountId(null)}
-              className="px-4 py-2 rounded-xl bg-[var(--nova-surface)] hover:bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] transition"
+              className="nova-account-delete-action px-4 py-2 rounded-xl bg-[var(--nova-surface)] hover:bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] transition"
             >
               {t('common.cancel')}
             </button>
             <button
               onClick={() => handleRemoveAccount(deletingAccountId)}
-              className="px-4 py-2 rounded-xl bg-red-500 hover:bg-red-600 text-[var(--fixed-white-100)] transition"
+              className="nova-account-delete-action px-4 py-2 rounded-xl bg-red-500 hover:bg-red-600 text-[var(--fixed-white-100)] transition"
             >
               {t('common.delete')}
             </button>
