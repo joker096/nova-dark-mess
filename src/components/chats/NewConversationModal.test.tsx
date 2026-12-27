@@ -93,6 +93,9 @@ describe('NewConversationModal', () => {
     expect(dialog.className).toContain('overflow-y-auto');
     expect(dialog.className).toContain('overscroll-contain');
     expect(dialog.className).toContain('nova-new-conversation-dialog');
+    expect(dialog.className).toContain('rounded-t-[14px]');
+    expect(dialog.className).toContain('sm:rounded-[14px]');
+    expect(dialog.className).toContain('motion-reduce:animate-none');
     expect(screen.getByTestId('new-conversation-add-direct').className).toContain('nova-new-conversation-option');
     expect(screen.getByRole('button', { name: 'New group' }).className).toContain('nova-new-conversation-option');
     expect(screen.getByTestId('new-conversation-create-group')).toBeTruthy();

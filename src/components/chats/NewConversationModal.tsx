@@ -91,7 +91,7 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
   return (
     <div
       onClick={close}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md animate-in fade-in"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/65 p-0 pt-[var(--nova-safe-top)] pb-[var(--nova-safe-bottom)] backdrop-blur-[2px] animate-in fade-in duration-150 motion-reduce:animate-none sm:p-3 sm:pt-[max(0.75rem,var(--nova-safe-top))] sm:pb-[max(0.75rem,var(--nova-safe-bottom))]"
     >
       <div
         ref={dialogRef}
@@ -101,7 +101,7 @@ export const NewConversationModal: React.FC<NewConversationModalProps> = ({
         data-testid="new-conversation-dialog"
         tabIndex={-1}
         onClick={(event) => event.stopPropagation()}
-        className="nova-new-conversation-dialog max-h-[calc(100dvh-2rem)] w-full max-w-xs space-y-4 overflow-y-auto overscroll-contain rounded-3xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] p-5 shadow-2xl outline-none"
+        className="nova-new-conversation-dialog max-h-[calc(100dvh-var(--nova-safe-top)-var(--nova-safe-bottom))] w-full max-w-xs space-y-4 overflow-y-auto overscroll-contain rounded-t-[14px] rounded-b-none sm:rounded-[14px] border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] p-4 shadow-2xl outline-none animate-in slide-in-from-bottom-3 fade-in duration-180 motion-reduce:animate-none sm:p-5"
       >
         <div className="flex items-center gap-2">
           {addingDirectChat && (

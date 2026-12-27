@@ -26,7 +26,7 @@ export const ChatForwardRecipientModal: React.FC<ChatForwardRecipientModalProps>
   const recipients = chatRepository.listChats().filter((chat) => chat.id !== chatId && chat.type !== 'channel');
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-[2px] p-0 pt-[var(--nova-safe-top)] pb-[var(--nova-safe-bottom)] sm:p-3 sm:pt-[max(0.75rem,var(--nova-safe-top))] sm:pb-[max(0.75rem,var(--nova-safe-bottom))]" onClick={onClose}>
       <div
         ref={dialogRef}
         role="dialog"
@@ -34,7 +34,7 @@ export const ChatForwardRecipientModal: React.FC<ChatForwardRecipientModalProps>
         aria-modal="true"
         aria-labelledby="chat-forward-title"
         tabIndex={-1}
-        className="nova-forward-dialog w-full max-w-sm mx-4 bg-[var(--nova-surface)]/98 border border-[var(--nova-border-color)] rounded-3xl shadow-2xl shadow-black/80 overflow-hidden animate-in zoom-in-95 fade-in duration-200"
+        className="nova-forward-dialog w-full max-w-sm mx-0 sm:mx-4 bg-[var(--nova-surface)] border border-[var(--nova-border-color)] rounded-t-[14px] rounded-b-none sm:rounded-[14px] shadow-2xl shadow-black/50 overflow-hidden max-h-[calc(100dvh-var(--nova-safe-top)-var(--nova-safe-bottom))] animate-in slide-in-from-bottom-3 fade-in duration-180 motion-reduce:animate-none"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="nova-forward-header p-4 border-b border-[var(--nova-border-subtle)] flex items-center justify-between">
@@ -43,14 +43,14 @@ export const ChatForwardRecipientModal: React.FC<ChatForwardRecipientModalProps>
             type="button"
             data-testid="chat-forward-close"
             onClick={onClose}
-            className="nova-forward-close p-1.5 rounded-full text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
+            className="nova-forward-close min-h-11 min-w-11 flex items-center justify-center rounded-full text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
             aria-label={t('common.close')}
             title={t('common.close')}
           >
             <X className="w-4 h-4" />
           </button>
         </div>
-        <div data-testid="forward-recipient-list" className="nova-forward-list max-h-[300px] overflow-y-auto">
+        <div data-testid="forward-recipient-list" className="nova-forward-list max-h-[min(55dvh,420px)] overflow-y-auto overscroll-contain">
           {recipients.length === 0 ? (
             <div
               role="status"
@@ -72,7 +72,7 @@ export const ChatForwardRecipientModal: React.FC<ChatForwardRecipientModalProps>
               key={chat.id}
               type="button"
               onClick={() => onForwardToChat(chat.id)}
-              className="nova-forward-recipient-row w-full flex items-center gap-3 p-3 hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
+              className="nova-forward-recipient-row min-h-11 w-full flex items-center gap-3 px-3 py-2 hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
             >
               <LazyMedia
                 src={chat.avatar}
