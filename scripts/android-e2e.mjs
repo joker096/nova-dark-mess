@@ -855,7 +855,15 @@ async function main() {
             const rect = element.getBoundingClientRect();
             return rect.width > 0 && rect.height > 0;
           };
-          const control = Array.from(document.querySelectorAll('[data-testid="${testId}"]')).find(isVisible);
+          const selectors = [`[data-testid="${testId}"]`];
+          // The base branch's redesigned profile header exposes this action by
+          // accessible name; newer UI work also adds the stable test ID.
+          if (testId === 'profile-back-button') {
+            selectors.push('button[aria-label="common.back"]');
+          }
+          const control = selectors
+            .flatMap((selector) => Array.from(document.querySelectorAll(selector)))
+            .find(isVisible);
           if (!control || control.disabled) return null;
           // Mobile dialogs may place primary actions below the fold. Scroll the
           // nearest scrollable ancestor before checking the actual touch point.
