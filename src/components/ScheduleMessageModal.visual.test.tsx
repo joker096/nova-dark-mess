@@ -75,6 +75,8 @@ describe('ScheduleMessageModal visual snapshot', () => {
     const close = screen.getByRole('button', { name: 'common.close' });
     expect(close.className).toContain('nova-schedule-close');
     expect(close.className).toContain('bg-[var(--nova-overlay-weak)]');
+    expect(close.className).toContain('min-h-11 min-w-11 rounded-[8px]');
+    expect(close.className).toContain('motion-reduce:transition-none');
     expect(close.className).toContain('hover:bg-[var(--nova-overlay-medium)]');
   });
 
@@ -110,6 +112,9 @@ describe('ScheduleMessageModal visual snapshot', () => {
     expect(selected.className).toContain('bg-[var(--nova-accent-color)]/15');
     expect(selected.className).toContain('text-[var(--nova-text-primary)]');
     expect(selected.className).toContain('shadow-sm');
+    expect(selected.className).toContain('min-h-11');
+    expect(selected.className).toContain('rounded-[8px]');
+    expect(selected.className).toContain('motion-reduce:transition-none');
     const unselected = screen.getByRole('button', { name: /schedule.inFifteenMinutes/ })!;
     expect(unselected.className).toContain('border-[var(--nova-border-color)]');
     expect(unselected.className).toContain('bg-[var(--nova-surface-high)]');
@@ -140,8 +145,11 @@ describe('ScheduleMessageModal visual snapshot', () => {
     const custom = screen.getByRole('button', { name: 'wallpaper.custom · schedule.time' })!;
     fireEvent.click(custom);
     const customPanel = screen.getByTestId('schedule-custom-panel');
-    expect(customPanel.className).toContain('rounded-xl');
+    expect(customPanel.className).toContain('rounded-[10px]');
     expect(customPanel.className).toContain('animate-in');
+    expect(customPanel.className).toContain('motion-reduce:animate-none');
+    expect(screen.getByLabelText('schedule.date').className).toContain('min-h-11');
+    expect(screen.getByLabelText('schedule.time').className).toContain('rounded-[8px]');
     expect(screen.getByLabelText('schedule.date')).toBeTruthy();
     expect(screen.getByLabelText('schedule.time')).toBeTruthy();
   });
@@ -153,10 +161,16 @@ describe('ScheduleMessageModal visual snapshot', () => {
     const confirm = screen.getByRole('button', { name: 'chat.scheduleMessage' })!;
     expect(confirm.className).toContain('bg-[var(--nova-accent-color)]');
     expect(confirm.className).toContain('shadow-[var(--nova-accent-color)]/25');
-    expect(confirm.className).toContain('active:scale-95');
+    expect(confirm.className).toContain('min-h-11');
+    expect(confirm.className).toContain('rounded-[8px]');
+    expect(confirm.className).toContain('motion-reduce:transition-none');
+    expect(confirm.className).toContain('motion-reduce:active:scale-100');
     const cancel = screen.getByRole('button', { name: 'common.cancel' })!;
     expect(cancel.className).toContain('bg-[var(--nova-overlay-weak)]');
     expect(cancel.className).toContain('hover:bg-[var(--nova-overlay-medium)]');
+    expect(cancel.className).toContain('min-h-11');
+    expect(cancel.className).toContain('rounded-[8px]');
+    expect(cancel.className).toContain('motion-reduce:transition-none');
   });
 });
 

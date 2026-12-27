@@ -79,7 +79,7 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="schedule-message-title"
-        className="nova-schedule-dialog bg-[var(--nova-surface)] border border-[var(--nova-border-color)] rounded-t-[14px] rounded-b-none sm:rounded-[14px] w-full max-w-sm max-h-[calc(100dvh-var(--nova-safe-top)-var(--nova-safe-bottom))] overflow-y-auto overscroll-contain p-4 text-[var(--nova-text-primary)] shadow-2xl space-y-4 animate-in slide-in-from-bottom-3 fade-in duration-180 motion-reduce:animate-none"
+        className="nova-schedule-dialog bg-[var(--nova-surface)] border border-[var(--nova-border-color)] rounded-t-[14px] rounded-b-none sm:rounded-[14px] w-full max-w-sm max-h-[calc(100dvh-var(--nova-safe-top)-var(--nova-safe-bottom))] overflow-y-auto overscroll-contain p-4 text-[var(--nova-text-primary)] shadow-xl space-y-4 animate-in slide-in-from-bottom-3 fade-in duration-180 motion-reduce:animate-none"
       >
         {/* Header */}
         <div className="nova-schedule-header flex items-center justify-between border-b border-[var(--nova-border-color)] pb-3">
@@ -96,7 +96,7 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
 
           <button
             onClick={onClose}
-            className="nova-schedule-close w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)]/70 hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+            className="nova-schedule-close min-h-11 min-w-11 rounded-[8px] bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)]/70 hover:text-[var(--nova-text-primary)] transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
             aria-label={t('common.close')}
           >
             <X className="w-4 h-4" />
@@ -124,7 +124,7 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
             <button
               type="button"
               onClick={() => setSelectedPreset('5s')}
-              className={`nova-schedule-preset p-2.5 rounded-xl border text-left transition cursor-pointer ${
+              className={`nova-schedule-preset min-h-11 p-2.5 rounded-[8px] border text-left transition-colors duration-150 motion-reduce:transition-none cursor-pointer ${
                 selectedPreset === '5s'
                   ? 'border-[var(--nova-accent-color)] bg-[var(--nova-accent-color)]/15 text-[var(--nova-text-primary)] shadow-sm'
                   : 'border-[var(--nova-border-color)] bg-[var(--nova-surface-high)] text-[var(--nova-text-secondary)]/70 hover:text-[var(--nova-text-primary)] hover:border-[var(--nova-border-color)]/40'
@@ -139,7 +139,7 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
             <button
               type="button"
               onClick={() => setSelectedPreset('15m')}
-              className={`nova-schedule-preset p-2.5 rounded-xl border text-left transition cursor-pointer ${
+              className={`nova-schedule-preset min-h-11 p-2.5 rounded-[8px] border text-left transition-colors duration-150 motion-reduce:transition-none cursor-pointer ${
                 selectedPreset === '15m'
                   ? 'border-[var(--nova-accent-color)] bg-[var(--nova-accent-color)]/15 text-[var(--nova-text-primary)] shadow-sm'
                   : 'border-[var(--nova-border-color)] bg-[var(--nova-surface-high)] text-[var(--nova-text-secondary)]/70 hover:text-[var(--nova-text-primary)] hover:border-[var(--nova-border-color)]/40'
@@ -152,7 +152,7 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
             <button
               type="button"
               onClick={() => setSelectedPreset('tonight')}
-              className={`nova-schedule-preset p-2.5 rounded-xl border text-left transition cursor-pointer ${
+              className={`nova-schedule-preset min-h-11 p-2.5 rounded-[8px] border text-left transition-colors duration-150 motion-reduce:transition-none cursor-pointer ${
                 selectedPreset === 'tonight'
                   ? 'border-[var(--nova-accent-color)] bg-[var(--nova-accent-color)]/15 text-[var(--nova-text-primary)] shadow-sm'
                   : 'border-[var(--nova-border-color)] bg-[var(--nova-surface-high)] text-[var(--nova-text-secondary)]/70 hover:text-[var(--nova-text-primary)] hover:border-[var(--nova-border-color)]/40'
@@ -165,7 +165,7 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
             <button
               type="button"
               onClick={() => setSelectedPreset('tomorrow')}
-              className={`nova-schedule-preset p-2.5 rounded-xl border text-left transition cursor-pointer ${
+              className={`nova-schedule-preset min-h-11 p-2.5 rounded-[8px] border text-left transition-colors duration-150 motion-reduce:transition-none cursor-pointer ${
                 selectedPreset === 'tomorrow'
                   ? 'border-[var(--nova-accent-color)] bg-[var(--nova-accent-color)]/15 text-[var(--nova-text-primary)] shadow-sm'
                   : 'border-[var(--nova-border-color)] bg-[var(--nova-surface-high)] text-[var(--nova-text-secondary)]/70 hover:text-[var(--nova-text-primary)] hover:border-[var(--nova-border-color)]/40'
@@ -181,7 +181,7 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
           <button
             type="button"
             onClick={() => setSelectedPreset('custom')}
-            className={`nova-schedule-custom-trigger w-full p-2.5 rounded-xl border text-left transition cursor-pointer flex items-center justify-between ${
+            className={`nova-schedule-custom-trigger w-full min-h-11 p-2.5 rounded-[8px] border text-left transition-colors duration-150 motion-reduce:transition-none cursor-pointer flex items-center justify-between ${
               selectedPreset === 'custom'
                 ? 'border-[var(--nova-accent-color)] bg-[var(--nova-accent-color)]/15 text-[var(--nova-text-primary)]'
                 : 'border-[var(--nova-border-color)] bg-[var(--nova-surface-high)] text-[var(--nova-text-secondary)]/70 hover:text-[var(--nova-text-primary)]'
@@ -199,7 +199,7 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
           {selectedPreset === 'custom' && (
             <div
               data-testid="schedule-custom-panel"
-              className="nova-schedule-custom-panel grid grid-cols-2 gap-2 mt-2 p-2 bg-[var(--nova-surface-high)] rounded-xl border border-[var(--nova-border-color)] animate-in fade-in"
+              className="nova-schedule-custom-panel grid grid-cols-2 gap-2 mt-2 p-2 bg-[var(--nova-surface-high)] rounded-[10px] border border-[var(--nova-border-color)] animate-in fade-in motion-reduce:animate-none"
             >
               <div>
                 <label htmlFor="schedule-message-date" id="schedule-message-date-label" className="text-[10px] text-[var(--nova-text-muted)] block mb-1">{t('schedule.date')}</label>
@@ -208,7 +208,7 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
                   type="date"
                   value={customDate}
                   onChange={(e) => setCustomDate(e.target.value)}
-                  className="nova-schedule-custom-input w-full bg-[var(--nova-surface-high)] border border-[var(--nova-border-color)] rounded-lg p-1.5 text-xs text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)]"
+                  className="nova-schedule-custom-input w-full min-h-11 bg-[var(--nova-surface-high)] border border-[var(--nova-border-color)] rounded-[8px] px-2 py-2 text-xs text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)]"
                 />
               </div>
               <div>
@@ -218,7 +218,7 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
                   type="time"
                   value={customTime}
                   onChange={(e) => setCustomTime(e.target.value)}
-                  className="nova-schedule-custom-input w-full bg-[var(--nova-surface-high)] border border-[var(--nova-border-color)] rounded-lg p-1.5 text-xs text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)]"
+                  className="nova-schedule-custom-input w-full min-h-11 bg-[var(--nova-surface-high)] border border-[var(--nova-border-color)] rounded-[8px] px-2 py-2 text-xs text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)]"
                 />
               </div>
             </div>
@@ -230,7 +230,7 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
           <button
             type="button"
             onClick={handleConfirmSchedule}
-            className="nova-schedule-action flex-1 py-2.5 rounded-xl bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color, ff5d2b)] text-[var(--fixed-white-100)] font-semibold text-xs transition cursor-pointer shadow-lg shadow-[var(--nova-accent-color)]/25 flex items-center justify-center gap-1.5 active:scale-95"
+            className="nova-schedule-action flex-1 min-h-11 px-3 py-2 rounded-[8px] bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color, ff5d2b)] text-[var(--fixed-white-100)] font-semibold text-xs transition-all duration-150 motion-reduce:transition-none cursor-pointer shadow-md shadow-[var(--nova-accent-color)]/20 flex items-center justify-center gap-1.5 active:scale-95 motion-reduce:active:scale-100"
           >
             <Send className="w-3.5 h-3.5" />
             <span>{t('chat.scheduleMessage')}</span>
@@ -238,7 +238,7 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="nova-schedule-action px-4 py-2.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)]/70 hover:text-[var(--nova-text-primary)] font-semibold text-xs transition cursor-pointer"
+            className="nova-schedule-action min-h-11 px-4 py-2 rounded-[8px] bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)]/70 hover:text-[var(--nova-text-primary)] font-semibold text-xs transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
           >
             {t('common.cancel')}
           </button>
