@@ -511,6 +511,9 @@ describe('ChatScreen - compact composer styling', () => {
     expect(attachment.className).toContain('rounded-[10px]');
     expect(attachment.className).not.toContain('rounded-full');
     expect(attachment.className).toContain('w-11 h-11');
+    const options = screen.getByTitle('chat.sendOptions.title');
+    expect(options.className).toContain('rounded-[10px]');
+    expect(options.className).toContain('w-11 h-11');
 
     fireEvent.change(screen.getByTestId('chat-message-input'), { target: { value: 'Ready to send' } });
     const send = screen.getByTitle('common.send');
