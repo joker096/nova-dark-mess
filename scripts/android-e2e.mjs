@@ -910,16 +910,49 @@ async function main() {
       const input = document.querySelector('[data-testid="onboarding-name"]');
       if (!(input instanceof HTMLInputElement)) return null;
       const styles = getComputedStyle(input);
-      return { background: styles.backgroundColor, text: styles.color, border: styles.borderColor };
+      const probe = document.createElement('span');
+      probe.style.position = 'fixed';
+      probe.style.visibility = 'hidden';
+      probe.style.backgroundColor = 'var(--nova-field-bg)';
+      probe.style.color = 'var(--nova-text-primary)';
+      probe.style.border = '1px solid var(--nova-field-border)';
+      document.body.appendChild(probe);
+      const baseBorder = getComputedStyle(probe).borderColor;
+      probe.style.borderColor = 'var(--nova-field-border-focus)';
+      const focusBorder = getComputedStyle(probe).borderColor;
+      const tokens = getComputedStyle(probe);
+      const toHex = (value) => {
+        const match = /rgba?\\(\\s*(\\d+),\\s*(\\d+),\\s*(\\d+)/i.exec(value);
+        if (!match) return null;
+        return '#' + match.slice(1, 4).map((channel) => Number(channel).toString(16).padStart(2, '0')).join('');
+      };
+      const result = {
+        background: styles.backgroundColor,
+        text: styles.color,
+        border: styles.borderColor,
+        expectedBackground: tokens.backgroundColor,
+        expectedText: tokens.color,
+        expectedBorder: [baseBorder, focusBorder],
+        backgroundHex: toHex(tokens.backgroundColor),
+        textHex: toHex(tokens.color),
+      };
+      probe.remove();
+      return result;
     })()`);
+    const nicknameTextContrast = lightNicknameInput?.backgroundHex && lightNicknameInput?.textHex
+      ? themeContrastRatio(lightNicknameInput.textHex, lightNicknameInput.backgroundHex)
+      : null;
     if (
       !lightNicknameInput ||
-      lightNicknameInput.text !== 'rgb(23, 19, 20)' ||
-      lightNicknameInput.background !== 'rgb(236, 229, 220)'
+      lightNicknameInput.text !== lightNicknameInput.expectedText ||
+      lightNicknameInput.background !== lightNicknameInput.expectedBackground ||
+      !lightNicknameInput.expectedBorder.includes(lightNicknameInput.border) ||
+      nicknameTextContrast === null ||
+      nicknameTextContrast < 4.5
     ) {
-      fail(`Android Light nickname field did not switch to canonical warm ivory surfaces: ${JSON.stringify({ theme: lightNicknameState, input: lightNicknameInput })}`);
+      fail(`Android Light nickname field diverged from its semantic field/text tokens or failed contrast: ${JSON.stringify({ theme: lightNicknameState, input: lightNicknameInput, textContrast: nicknameTextContrast })}`);
     }
-    log(`Android Light nickname input verified: ${JSON.stringify(lightNicknameInput)}`);
+    log(`Android Light nickname input verified against semantic tokens and contrast: ${JSON.stringify({ input: lightNicknameInput, textContrast: nicknameTextContrast })}`);
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-nickname-light.png', 'Nickname · Light warm ivory');
     await verifyOnboardingTheme(targets.webSocketDebuggerUrl, 'dark');
     await clickTestId('onboarding-name-continue');
