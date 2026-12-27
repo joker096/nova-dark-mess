@@ -404,7 +404,7 @@ describe('Trackizer-inspired messenger surface system', () => {
     expect(css).toContain('--nova-card-gradient:');
     expect(css).toContain('--nova-card-shadow-depth:');
     expect(css).toContain('--nova-nav-gradient:');
-    expect(css).toContain('color-mix(in srgb, var(--nova-accent) 13%, var(--nova-surface))');
+    expect(css).toContain('color-mix(in srgb, var(--nova-accent) 13%, transparent) 0%');
     expect(css).toContain('--nova-accent: #881337;');
     expect(css).toContain('--nova-accent: #2C5EA8;');
     expect(css).toContain('--nova-accent: #7A4BB8;');
