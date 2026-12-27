@@ -1539,6 +1539,43 @@ async function main() {
         return true;
       })()`,
     );
+    // Audit the real primary-navigation targets while ChatsScreen owns the
+    // dock. Profile Settings intentionally unmounts this navigation, so it must
+    // not be measured from inside the later Settings dialog.
+    const primaryNavigationTouchAudit = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const visible = (element) => {
+          if (!(element instanceof HTMLElement)) return false;
+          const rect = element.getBoundingClientRect();
+          const style = getComputedStyle(element);
+          return rect.width > 0 && rect.height > 0 &&
+            style.display !== 'none' && style.visibility !== 'hidden' && Number(style.opacity) > 0;
+        };
+        const nav = Array.from(document.querySelectorAll('[data-testid="primary-navigation"]')).find(visible);
+        if (!nav) return { found: false, buttons: [] };
+        return {
+          found: true,
+          buttons: Array.from(nav.querySelectorAll('button')).filter(visible).map((button) => {
+            const rect = button.getBoundingClientRect();
+            return {
+              testId: button.getAttribute('data-testid'),
+              width: Math.round(rect.width),
+              height: Math.round(rect.height),
+            };
+          }),
+        };
+      })()`,
+    );
+    if (
+      !primaryNavigationTouchAudit.found ||
+      primaryNavigationTouchAudit.buttons.length !== 4 ||
+      primaryNavigationTouchAudit.buttons.some((button) => button.width < 44 || button.height < 44)
+    ) {
+      fail(`Primary navigation touch targets must expose four visible controls of at least 44px: ${JSON.stringify(primaryNavigationTouchAudit)}`);
+    }
+    log(`Primary navigation touch targets verified on ChatsScreen: ${JSON.stringify(primaryNavigationTouchAudit.buttons)}`);
+
     // Emulator WebView can occasionally consume the first native tap while
     // settling after a modal dismissal. Re-check the destination and retry the
     // same idempotent top-level tab action before treating it as a navigation bug.
@@ -1718,23 +1755,7 @@ async function main() {
             settingsContentScrollWidth: settingsContent.scrollWidth,
             viewportClientWidth: document.documentElement.clientWidth,
             viewportScrollWidth: document.documentElement.scrollWidth,
-            navTargetHeights: Array.from(document.querySelectorAll('[data-testid="primary-navigation"] button'))
-              .filter((button) => {
-                if (!(button instanceof HTMLElement)) return false;
-                const rect = button.getBoundingClientRect();
-                const style = getComputedStyle(button);
-                const nav = button.closest('[data-testid="primary-navigation"]');
-                const navRect = nav?.getBoundingClientRect();
-                const navStyle = nav ? getComputedStyle(nav) : null;
-                return rect.width > 0 &&
-                  rect.height > 0 &&
-                  style.display !== 'none' &&
-                  style.visibility !== 'hidden' &&
-                  Number(style.opacity) > 0 &&
-                  Boolean(navRect && navRect.width > 0 && navRect.height > 0) &&
-                  Boolean(navStyle && navStyle.display !== 'none' && navStyle.visibility !== 'hidden' && Number(navStyle.opacity) > 0);
-              })
-              .map((button) => button.getBoundingClientRect().height),
+
           });
         }
         setter.call(slider, '100');
@@ -1762,14 +1783,12 @@ async function main() {
         entry.dialogScrollWidth > entry.dialogClientWidth + 1 ||
         entry.settingsContentClientWidth <= 0 ||
         entry.settingsContentScrollWidth > entry.settingsContentClientWidth + 1 ||
-        entry.viewportScrollWidth > entry.viewportClientWidth + 1 ||
-        entry.navTargetHeights.length !== 4 ||
-        entry.navTargetHeights.some((height) => height < 44)
+        entry.viewportScrollWidth > entry.viewportClientWidth + 1
       )
     ) {
       fail(`Android WebView text-scale, touch-target or horizontal-overflow check failed: ${JSON.stringify(textScaleChecks)}`);
     }
-    log(`Android WebView text scaling verified at 85%, 100% and 150% with four primary-navigation targets of at least 44px: ${JSON.stringify(textScaleChecks.values)}`);
+    log(`Android WebView text scaling verified at 85%, 100% and 150% without horizontal overflow: ${JSON.stringify(textScaleChecks.values)}`);
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-settings-tab.png', 'Profile > Settings with validated text scale');
 
 
