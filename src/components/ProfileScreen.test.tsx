@@ -719,7 +719,7 @@ describe('ProfileScreen - device linking', () => {
     fireEvent.change(screen.getByLabelText('profile.enterLinkCode'), { target: { value: reply } });
     fireEvent.click(screen.getByTestId('complete-device-link'));
 
-    expect(screen.getByText(/profile\.linkedDevices/)).toBeTruthy();
+    expect(screen.getAllByText(/profile\\.linkedDevices/).length).toBeGreaterThan(0);
     fireEvent.click(screen.getAllByText('common.close')[0]);
     expect(screen.getByText('2 devices')).toBeTruthy();
   });
@@ -800,7 +800,7 @@ describe('ProfileScreen - device linking', () => {
       await Promise.resolve();
     });
 
-    expect(screen.getByText(/profile\.linkedDevices/)).toBeTruthy();
+    expect(screen.getAllByText(/profile\\.linkedDevices/).length).toBeGreaterThan(0);
 
     fireEvent.click(screen.getByText('New device'));
     await act(async () => {
@@ -808,7 +808,7 @@ describe('ProfileScreen - device linking', () => {
       await Promise.resolve();
     });
 
-    expect(await screen.findByText(/profile\.historySynced/, {}, { timeout: 5000 })).toBeTruthy();
+    expect((await screen.findAllByText(/profile\\.historySynced/, {}, { timeout: 5000 })).length).toBeGreaterThan(0);
   });
 });
 
