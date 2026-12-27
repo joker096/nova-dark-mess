@@ -1,0 +1,125 @@
+# Nova / Mess&Anger design system
+
+This is a code-owned reference for the current messenger UI. Values below are transcribed from the implementation; this file does not introduce new tokens or promise that every legacy screen has already migrated.
+
+## Canonical source and load order
+
+The visual source of truth is `src/theme/velvet-monolith.css`. Its opening comment identifies it as the single canonical visual spec.
+
+The app loads styles in this order:
+
+1. `src/index.css` (which imports `src/theme/tokens.css` and the accessibility stylesheet).
+2. `src/styles/vow-design-system.css` (retained compatibility styling).
+3. `src/theme/velvet-monolith.css` (canonical Nova palette, geometry, motion and aliases).
+
+Use semantic `--nova-*` variables for new UI. The older `--*` and `--vow-*` names are compatibility surfaces, not a second design system. When changing a component, inspect selector specificity as well as import order: a later stylesheet does not automatically override every more-specific legacy selector.
+
+## Theme model
+
+Theme and accent are independent:
+
+- Theme: `html[data-theme="dark"]` or `html[data-theme="light"]`.
+- Accent preset: `data-preset="crimson"`, `"sapphire"`, `"amethyst"` or `"emerald"`.
+- Crimson is the default preset.
+
+### Core surfaces and text
+
+| Semantic role | Dark — Smoked Obsidian | Light — Warm Ivory |
+|---|---|---|
+| Canvas | `#0c0a09` | `#fafaf9` |
+| Surface | `#1c1917` | `#ffffff` |
+| Elevated surface | `#292524` | `#f5f5f4` |
+| Glass surface | `rgba(28, 25, 23, 0.92)` | `rgba(255, 255, 255, 0.88)` |
+| Border | `rgba(255, 255, 255, 0.10)` | `rgba(0, 0, 0, 0.10)` |
+| Primary text | `#F5F5F4` | `#1C1917` |
+| Secondary text | `#D6D3D1` | `#57534E` |
+| Muted text | `#A8A29E` | `#78716C` |
+
+Use the semantic roles rather than repeating these literals in component styles.
+
+### Accent presets
+
+| Preset | Dark accent | Light accent |
+|---|---|---|
+| Crimson | `#881337` | `#881337` |
+| Sapphire | `#2C5EA8` | `#234F91` |
+| Amethyst | `#7A4BB8` | `#683CA3` |
+| Emerald | `#1E825E` | `#176E4E` |
+
+The theme also defines brighter accent text, deep accent tones, soft fills, focus rings and outgoing-message gradients. Use `--nova-accent`, `--nova-accent-bright`, `--nova-accent-deep`, `--nova-accent-soft` and the semantic aliases rather than hardcoding a preset.
+
+### Separate semantic colours
+
+Online and danger colours are status semantics, not brand accents. Relay/utility messaging deliberately keeps a warm amber identity (`--nova-relay-accent`: `#C7923E` in dark mode and `#966619` in light mode). Do not recolour relay status as the user's selected P2P accent.
+
+## Typography
+
+The canonical stacks are local system fonts:
+
+- Sans: `-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`.
+- Monospace: `ui-monospace, "SFMono-Regular", Menlo, Consolas, "Roboto Mono", monospace`.
+
+The canonical theme does not establish a global type-size scale. Preserve the screen's existing hierarchy and test long translated labels rather than inventing a new global scale.
+
+## Geometry and touch
+
+Canonical radius tokens:
+
+| Token | Value |
+|---|---:|
+| `--nova-radius-xs` | 4px |
+| `--nova-radius-sm` | 8px |
+| `--nova-radius-md` | 10px |
+| `--nova-radius-lg` | 12px |
+| `--nova-radius-xl` | 14px |
+| `--nova-radius-pill` | 9999px |
+
+The baseline interaction target is `--nova-touch-min: 44px`. Components may be larger. Current examples include a 44px-minimum message composer control, 52px mobile primary-navigation buttons and 72px chat rows. These are component measurements, not extra global tokens.
+
+The canonical theme does not define a replacement global spacing scale. Older spacing values remain in the imported legacy token file; do not treat them as a newly approved canonical scale without auditing their actual use.
+
+## Safe areas
+
+The theme exposes `--nova-safe-top`, `--nova-safe-bottom`, `--nova-safe-left` and `--nova-safe-right`, mapped to the platform safe-area environment values.
+
+On Android, `html.native-safe-insets` sets those CSS variables to zero because the Tauri shell applies native WindowInsets. Avoid adding a second CSS inset on top of the native padding. Full-bleed backgrounds may extend behind system bars; interactive content must remain clear of them.
+
+## Motion and reduced motion
+
+Canonical durations:
+
+| Token | Value |
+|---|---:|
+| `--nova-dur-press` | 120ms |
+| `--nova-dur-fast` | 160ms |
+| `--nova-dur-med` | 240ms |
+| `--nova-dur-modal` | 280ms |
+
+Canonical easing:
+
+- Spring: `cubic-bezier(0.22, 1, 0.36, 1)`.
+- Snappy: `cubic-bezier(0.2, 0.8, 0.2, 1)`.
+
+Prefer opacity and transform for lightweight transitions in Android WebView. Respect `prefers-reduced-motion: reduce`; the theme includes targeted reduced-motion overrides for chat-list controls, profile tabs, composer transitions, modal motion and primary navigation. Do not assume that one rule currently disables every animation across the app.
+
+## Component references
+
+These are implementation examples, not a mandate to duplicate their markup:
+
+- `src/components/ChatsMobileNavigation.tsx`: four primary destinations; the outer dock wrapper is pointer-transparent while the nav itself explicitly restores pointer events.
+- `src/components/chat/ChatComposer.tsx`: the message input exposes an accessible name and a 44px minimum height.
+- `src/theme/velvet-monolith.css`: chat rows use a 72px minimum height, 10px gap, 10px 12px padding and the canonical medium radius.
+
+## Change and review checklist
+
+Before adding or changing a reusable UI pattern:
+
+- Use the canonical semantic variables; avoid adding parallel palette or radius tokens.
+- Check both themes and all four accent presets.
+- Keep interactive targets at least 44px and preserve safe-area behaviour.
+- Check 320, 360, 390 and 412dp layouts, plus long translated labels and large text.
+- Verify the real Android WebView rendering; Figma or DOM inspection alone does not prove native touch, keyboard, TalkBack or runtime behaviour.
+- Verify reduced-motion behaviour on the affected component.
+- Keep relay amber semantics separate from the selected messenger accent.
+
+Update this document in the same change that intentionally changes the canonical tokens. If a value is uncertain or only present in a legacy stylesheet, label it as legacy or leave it out.
