@@ -4,6 +4,8 @@ import {
   checkOfflineMeshPermissions,
   getOfflineMeshCapabilities,
   onOfflineMeshPeerDiscovered,
+  onOfflineMeshSessionError,
+  onOfflineMeshSessionState,
   requestOfflineMeshPermissions,
   startOfflineMeshDiscovery,
   stopOfflineMeshDiscovery,
@@ -54,5 +56,17 @@ describe("offline mesh native bridge", () => {
     const callback = vi.fn();
     await onOfflineMeshPeerDiscovered(callback);
     expect(addPluginListener).toHaveBeenCalledWith("offline-mesh", "peer-discovered", callback);
+  });
+
+  it("subscribes to explicit nearby-session lifecycle events", async () => {
+    const callback = vi.fn();
+    await onOfflineMeshSessionState(callback);
+    expect(addPluginListener).toHaveBeenCalledWith("offline-mesh", "session-state", callback);
+  });
+
+  it("subscribes to native session errors without exposing radio identifiers", async () => {
+    const callback = vi.fn();
+    await onOfflineMeshSessionError(callback);
+    expect(addPluginListener).toHaveBeenCalledWith("offline-mesh", "session-error", callback);
   });
 });
