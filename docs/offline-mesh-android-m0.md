@@ -23,16 +23,18 @@ The service UUID is a public marker: a nearby radio observer can infer that a de
 
 On Android 12+, the scan permission is declared with `neverForLocation`; Nova does not request location to calculate coordinates and does not read location from BLE results. On Android 6–11, the platform still gates BLE scanning behind the legacy location permission. The app requests permissions only when a user explicitly starts the discovery flow.
 
-The M0 probe only detects Wi-Fi Direct and Wi-Fi Aware support; it does not start either transport. Permissions for those transports, including `NEARBY_WIFI_DEVICES` where required, will be added with the later data-link milestone rather than requested prematurely.
+The M0 probe only detects Wi-Fi Direct and Wi-Fi Aware support; it does not start either transport. The normal install-time `ACCESS_WIFI_STATE` permission is used only to query Wi-Fi Aware availability. Runtime permissions for Wi-Fi data links, including `NEARBY_WIFI_DEVICES` on Android 13+ and the relevant legacy location permission on earlier versions, will be added with the later data-link milestone rather than requested prematurely.
 
 ## Native API
 
 The Android-only Tauri plugin exposes:
 
-- `get_capabilities`: Android API level, BLE scanner/advertiser availability, Bluetooth enabled state, Wi-Fi Direct/Aware support, and current permission state.
-- `check_permissions` / `request_permissions`: Tauri-managed runtime permission state and user prompt.
-- `start_nearby`: start BLE scanning and advertising after permissions are granted; returns a temporary session ID.
-- `stop_nearby`: stop both BLE operations, clear the session salt and restore the original screen-awake flag.
+- `getCapabilities`: Android API level, BLE scanner/advertiser availability, Bluetooth enabled state, Wi-Fi Direct/Aware support, and current permission state.
+- `checkPermissions` / `requestPermissions`: Tauri-managed runtime permission state and user prompt.
+- `startNearby`: start BLE scanning and advertising after permissions are granted; returns a temporary session ID.
+- `stopNearby`: stop both BLE operations, clear the session salt and restore the original screen-awake flag.
+
+The discovery cache is in-memory only, capped at 256 peer handles, and expires inactive entries after 60 seconds. A peer handle is stable only within the current discovery session.
 
 Events:
 
@@ -40,7 +42,7 @@ Events:
 - `session-state`: starting, advertising, or stopped state.
 - `session-error`: a generic error code and platform status code, without device identifiers.
 
-The TypeScript wrapper is under `src/lib/offlineMesh/native.ts`. No screen or user-facing feature claim is added in M0.
+The TypeScript wrapper is under `src/lib/offlineMesh/native.ts`. Android E2E invokes `getCapabilities` through the real Tauri IPC bridge and verifies that the plugin reports no background scanning, no stable identity advertisement, and no active radio session before any permission prompt. No screen or user-facing feature claim is added in M0.
 
 ## Validation status
 
