@@ -86,7 +86,7 @@ export function MessageReactionActions({
         exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.98, y: 5 }}
         layout={!prefersReducedMotion}
         transition={panelTransition}
-        className="fixed z-40 flex max-h-[min(70vh,440px)] w-[min(304px,calc(100vw-1rem))] flex-col gap-2 overflow-y-auto overscroll-contain rounded-2xl border border-[var(--nova-border-color)] bg-[var(--nova-surface)]/98 px-2 py-2 shadow-[0_12px_36px_rgba(0,0,0,0.55)] backdrop-blur-sm"
+        className="fixed z-40 flex max-h-[min(70vh,440px)] w-[min(304px,calc(100vw-1rem))] flex-col gap-2 overflow-y-auto overscroll-contain rounded-[14px] border border-[var(--nova-border-color)] bg-[var(--nova-surface)]/98 px-2 py-2 shadow-[0_12px_36px_rgba(0,0,0,0.55)] backdrop-blur-[2px]"
         style={{ ...position, touchAction: 'pan-y', transformOrigin: 'center center' }}
         data-testid="message-reaction-actions"
       >
@@ -205,7 +205,7 @@ export function MessageReactionActions({
               event.stopPropagation();
               onReply(message);
             }}
-            className="flex min-h-11 min-w-11 flex-1 items-center justify-center gap-1 rounded-full bg-[var(--nova-accent-color,#881337)] px-2 text-[11px] font-semibold text-[var(--nova-on-accent)] shadow-md shadow-[var(--nova-accent-color,#881337)]/30 transition hover:bg-[var(--nova-accent-color,#9f1239)] active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer"
+            className="flex min-h-11 min-w-11 flex-1 items-center justify-center gap-1 rounded-md bg-[var(--nova-accent-color,#881337)] px-2 text-[11px] font-semibold text-[var(--nova-on-accent)] shadow-md shadow-[var(--nova-accent-color,#881337)]/30 transition hover:bg-[var(--nova-accent-color,#9f1239)] active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer"
             title={translate('common.reply')}
             aria-label={translate('common.reply')}
           >

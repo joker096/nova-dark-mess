@@ -48,6 +48,9 @@ describe('MessageReactionActions', () => {
     expect(screen.getByRole('button', { name: 'React with: 😂' })).toBeInTheDocument();
     expect(screen.getByTestId('message-reaction-actions')).toHaveStyle({ left: '12px', top: '24px' });
     expect(screen.getByTestId('message-reaction-actions').parentElement).toBe(document.body);
+    expect(screen.getByTestId('message-reaction-actions').className).toContain('rounded-[14px]');
+    expect(screen.getByTestId('message-reaction-actions').className).toContain('backdrop-blur-[2px]');
+    expect(screen.getByRole('button', { name: 'Reply' }).className).toContain('rounded-md');
   });
 
   it('disables decorative motion for reaction and message action controls', () => {
