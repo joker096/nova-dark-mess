@@ -51,6 +51,8 @@ class OfflineMeshPlugin(private val activity: Activity) : Plugin(activity) {
         private val serviceUuid =
             ParcelUuid(UUID.fromString("6b4c2f18-1d5a-4b43-9f6e-4e4f56414d01"))
         private const val PEER_REDISCOVERY_INTERVAL_MS = 5_000L
+        private const val PEER_CACHE_TTL_MS = 60_000L
+        private const val MAX_TRACKED_PEERS = 256
     }
 
     @Volatile
@@ -257,8 +259,27 @@ class OfflineMeshPlugin(private val activity: Activity) : Plugin(activity) {
                 salt.fill(0)
 
                 val now = System.currentTimeMillis()
-                val previous = lastSeenAt.put(peerId, now)
-                if (previous == null || now - previous >= PEER_REDISCOVERY_INTERVAL_MS) {
+                val shouldEmit = synchronized(lastSeenAt) {
+                    if (!sessionActive) return@synchronized false
+
+                    // Keep discovery memory bounded even in a dense or hostile radio environment.
+                    val expired = lastSeenAt.entries
+                        .filter { now - it.value > PEER_CACHE_TTL_MS }
+                        .map { it.key }
+                    expired.forEach(lastSeenAt::remove)
+
+                    val previous = lastSeenAt[peerId]
+                    if (previous == null && lastSeenAt.size >= MAX_TRACKED_PEERS) {
+                        val oldest = lastSeenAt.entries.minByOrNull { it.value }
+                        if (oldest != null) {
+                            lastSeenAt.remove(oldest.key, oldest.value)
+                        }
+                    }
+                    lastSeenAt[peerId] = now
+                    previous == null || now - previous >= PEER_REDISCOVERY_INTERVAL_MS
+                }
+
+                if (shouldEmit) {
                     // The WebView receives only a session-scoped opaque handle, never the MAC,
                     // device name, RSSI, account ID, or long-term public-key fingerprint.
                     trigger(
