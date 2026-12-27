@@ -4,15 +4,9 @@
 description = """
 Allows the app to query nearby-radio capabilities, request the platform
 permissions required for a user-started discovery session, and start or stop
-the Android BLE discovery prototype.
+the Android BLE discovery prototype. Commands are scoped to this native plugin.
 """
 
 permissions = [
-  "allow-get-capabilities",
-  "allow-start-nearby",
-  "allow-stop-nearby",
-  "allow-check-permissions",
-  "allow-request-permissions",
-  "allow-register-listener",
-  "allow-remove-listener",
+  "allow-native-bridge",
 ]

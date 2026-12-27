@@ -1,0 +1,18 @@
+"$schema" = "schemas/schema.json"
+
+[[permission]]
+identifier = "allow-native-bridge"
+description = """
+Allows the app to use the Offline Mesh native Android bridge, including the
+capability probe, user-started BLE discovery, permission prompts and plugin
+event listener registration/removal.
+"""
+commands.allow = [
+  "getCapabilities",
+  "startNearby",
+  "stopNearby",
+  "checkPermissions",
+  "requestPermissions",
+  "registerListener",
+  "removeListener",
+]
