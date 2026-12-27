@@ -997,7 +997,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
       <h1 className="sr-only">{t('chats.title')}</h1>
       {/* Toast Notification */}
       {folderToast && (
-        <div className="fixed top-14 left-1/2 -translate-x-1/2 z-50 bg-[var(--bg-surface)]/[0.95] border border-[var(--nova-accent-color)]/50 text-[var(--text-primary)] text-xs px-3.5 py-1.5 rounded-full shadow-[var(--shadow-2)] backdrop-blur-md flex items-center gap-2 animate-in fade-in slide-in-from-top-2">
+        <div className="fixed top-14 left-1/2 -translate-x-1/2 z-50 bg-[var(--bg-surface)]/[0.95] border border-[var(--nova-accent-color)]/50 text-[var(--text-primary)] text-xs px-3.5 py-1.5 rounded-[10px] shadow-[var(--shadow-2)] backdrop-blur-[2px] flex items-center gap-2 animate-in fade-in slide-in-from-top-2">
           <FolderPlus className="w-3.5 h-3.5 text-[var(--nova-accent-color)]" />
           <span>{folderToast}</span>
         </div>
@@ -1513,7 +1513,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                 <div key={folder.id} className="relative group shrink-0">
                   <button
                     onClick={() => setActiveFolderId(folder.id)}
-                    className={`min-h-11 px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer flex items-center gap-1.5 active:scale-95 ${
+                    className={`min-h-11 px-3.5 py-2 rounded-[8px] text-xs font-semibold whitespace-nowrap transition-colors duration-150 motion-reduce:transition-none cursor-pointer flex items-center gap-1.5 active:scale-[0.98] ${
                       isActive
                         ? 'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] shadow-md shadow-[var(--nova-accent-color)]/25'
                         : 'bg-[var(--bg-surface-2)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] border border-[var(--border-strong)]'
@@ -1540,7 +1540,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                         setEditingFolder(folder);
                         setIsFolderModalOpen(true);
                       }}
-                      className="absolute -top-3 -right-3 z-10 group flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent border-0 shadow-none opacity-100 transition cursor-pointer sm:-top-1 sm:-right-1 sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0 sm:opacity-0 sm:group-hover:opacity-100"
+                      className="absolute -top-3 -right-3 z-10 group flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-[10px] bg-transparent border-0 shadow-none opacity-100 transition-colors duration-150 motion-reduce:transition-none cursor-pointer sm:-top-1 sm:-right-1 sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0 sm:opacity-0 sm:group-hover:opacity-100"
                       aria-label={t('common.editFolder') ?? `Edit folder ${folder.name}`}
                       title={t('common.edit')}
                     >
@@ -1553,7 +1553,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
 
             <button
               onClick={toggleSelectMode}
-              className={`h-11 w-11 min-h-11 min-w-11 rounded-full border flex items-center justify-center transition active:scale-95 shrink-0 ${selectMode ? 'border-[var(--nova-accent-color)] bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)]' : 'border-[var(--border-strong)] bg-[var(--bg-surface-2)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+              className={`h-11 w-11 min-h-11 min-w-11 rounded-[10px] border flex items-center justify-center transition-colors duration-150 motion-reduce:transition-none active:scale-[0.98] shrink-0 ${selectMode ? 'border-[var(--nova-accent-color)] bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)]' : 'border-[var(--border-strong)] bg-[var(--bg-surface-2)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
               aria-label={selectMode ? t('common.cancel') : `${t('common.select')} ${t('common.chats')}`}
               title={selectMode ? t('common.cancel') : `${t('common.select')} ${t('common.chats')}`}
               data-testid="chats-select-mode"
@@ -1567,7 +1567,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                 setEditingFolder(null);
                 setIsFolderModalOpen(true);
               }}
-              className="w-8 h-8 min-w-[44px] min-h-[44px] rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] text-[var(--text-secondary)] hover:text-[var(--text-on-accent)] hover:shadow-md hover:shadow-[var(--nova-accent-color)]/25 border border-[var(--border-strong)] flex items-center justify-center transition active:scale-95 cursor-pointer shrink-0"
+              className="w-8 h-8 min-w-[44px] min-h-[44px] rounded-[10px] bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] text-[var(--text-secondary)] hover:text-[var(--text-on-accent)] hover:shadow-md hover:shadow-[var(--nova-accent-color)]/25 border border-[var(--border-strong)] flex items-center justify-center transition active:scale-95 cursor-pointer shrink-0"
               aria-label={t('foldersObj.addAnother') ?? 'Create new folder'}
               title={t('foldersObj.title') ?? 'Folders'}
               data-testid="chats-create-folder"
@@ -1578,7 +1578,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
 
           {/* One-time hint teaching the swipe gesture for archive/pin/mute/delete */}
           {!swipeHintDismissed && !isSearching && currentFolder?.filterType !== 'channels' && (
-            <div className="mx-4 mb-2 px-3 py-2 rounded-xl bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] flex items-center gap-2 animate-in slide-in-from-bottom-2 duration-300">
+            <div className="mx-4 mb-2 px-3 py-2 rounded-[10px] bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] flex items-center gap-2 animate-in slide-in-from-bottom-2 duration-150 motion-reduce:animate-none">
               <Clock className="w-4 h-4 text-[var(--nova-accent-color)] shrink-0" />
               <span className="text-[12px] text-[var(--nova-text-secondary)]">
                 {t('chats.swipeHint')}
@@ -1649,7 +1649,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                   type="button"
                   data-testid="chats-empty-new-chat"
                   onClick={() => setNewChatModalOpen(true)}
-                  className="nova-action-cta mt-4 min-h-11 px-4 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-sm font-semibold hover:brightness-110 active:scale-[0.98] transition cursor-pointer"
+                  className="nova-action-cta mt-4 min-h-11 px-4 rounded-[10px] bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-sm font-semibold hover:brightness-110 active:scale-[0.98] transition cursor-pointer"
                 >
                   {t('chats.newChat')}
                 </button>
@@ -1657,7 +1657,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                   <button
                     type="button"
                     onClick={() => setGettingStartedOpen(true)}
-                    className="mt-2 min-h-10 px-3 rounded-full text-xs font-medium text-[var(--nova-accent-color)] transition hover:bg-[var(--nova-overlay-weak)]"
+                    className="mt-2 min-h-10 px-3 rounded-[8px] text-xs font-medium text-[var(--nova-accent-color)] transition-colors duration-150 motion-reduce:transition-none hover:bg-[var(--nova-overlay-weak)]"
                     data-testid="chats-empty-help"
                   >
                     {t('gettingStarted.howToAddContact')}
@@ -1670,7 +1670,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                       setEditingFolder(currentFolder);
                       setIsFolderModalOpen(true);
                     }}
-                    className="mt-2 min-h-10 px-3 rounded-full text-xs font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
+                    className="mt-2 min-h-10 px-3 rounded-[8px] text-xs font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
                     aria-label={t('chats.manageFolderChats', { defaultValue: 'Manage folder chats' })}
                   >
                     {t('chats.manageFolderChats', { defaultValue: 'Manage folder chats' })}
