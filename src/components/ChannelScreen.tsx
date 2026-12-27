@@ -1969,7 +1969,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
           tabIndex={-1}
           data-testid="media-lightbox"
           onClick={() => { setLightbox(null); setMediaScale(1); setMediaPosition({ x: 0, y: 0 }); }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-4 text-[var(--nova-on-accent)] backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-4 text-[var(--nova-on-accent)] backdrop-blur-[2px]"
         >
           <div className="absolute inset-0" onClick={() => { setLightbox(null); setMediaScale(1); setMediaPosition({ x: 0, y: 0 }); }} />
           <div className="relative z-10 flex max-h-full max-w-full items-center gap-3" onClick={(event) => event.stopPropagation()}>
@@ -2238,11 +2238,11 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
       {/* Channel Statistics Panel */}
       {statsPanelOpen && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => setStatsPanelOpen(false)}>
-          <div ref={statsDialogRef} role="dialog" aria-modal="true" aria-labelledby="channel-statistics-title" className="w-full max-w-3xl max-h-[85vh] max-h-[calc(100dvh-2rem)] min-h-0 overflow-y-auto overscroll-contain bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded-3xl shadow-[var(--shadow-2)] p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-[2px] px-0 sm:p-4 pt-[var(--nova-safe-top)] pb-[var(--nova-safe-bottom)] sm:py-4" onClick={() => setStatsPanelOpen(false)}>
+          <div ref={statsDialogRef} role="dialog" aria-modal="true" aria-labelledby="channel-statistics-title" className="w-full max-w-3xl max-h-[calc(100dvh-var(--nova-safe-top)-var(--nova-safe-bottom)-0.5rem)] sm:max-h-[calc(100dvh-2rem)] min-h-0 overflow-y-auto overscroll-contain bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded-t-[14px] sm:rounded-[14px] shadow-[var(--shadow-2)] p-4 sm:p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <h2 id="channel-statistics-title" className="font-semibold text-[var(--text-primary)] text-lg">{t('channel.statistics', 'Statistics')}</h2>
-              <button onClick={() => setStatsPanelOpen(false)} aria-label={t('common.close')} className="w-11 h-11 shrink-0 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition">
+              <button onClick={() => setStatsPanelOpen(false)} aria-label={t('common.close')} className="w-11 h-11 shrink-0 rounded-[10px] bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition-colors duration-150 motion-reduce:transition-none">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -2412,11 +2412,11 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
       {/* Admin Management Panel */}
       {adminsPanelOpen && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => setAdminsPanelOpen(false)}>
-          <div ref={adminsDialogRef} role="dialog" aria-modal="true" aria-labelledby="channel-admins-title" className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded-3xl shadow-[var(--shadow-2)] p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-[2px] px-0 sm:p-4 pt-[var(--nova-safe-top)] pb-[var(--nova-safe-bottom)] sm:py-4" onClick={() => setAdminsPanelOpen(false)}>
+          <div ref={adminsDialogRef} role="dialog" aria-modal="true" aria-labelledby="channel-admins-title" className="w-full max-w-md max-h-[calc(100dvh-var(--nova-safe-top)-var(--nova-safe-bottom)-0.5rem)] overflow-y-auto overscroll-contain bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded-t-[14px] sm:rounded-[14px] shadow-[var(--shadow-2)] p-4 sm:p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <h2 id="channel-admins-title" className="font-semibold text-[var(--text-primary)] text-lg">{t('channel.manageAdmins', 'Manage admins')}</h2>
-              <button onClick={() => setAdminsPanelOpen(false)} aria-label={t('common.close')} className="w-11 h-11 shrink-0 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition">
+              <button onClick={() => setAdminsPanelOpen(false)} aria-label={t('common.close')} className="w-11 h-11 shrink-0 rounded-[10px] bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition-colors duration-150 motion-reduce:transition-none">
                 <X className="w-4 h-4" />
               </button>
             </div>
