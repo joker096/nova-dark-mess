@@ -779,6 +779,12 @@
     "searchEmpty": "Nothing found",
     "socialPrivacy": "Social privacy",
     "socialPrivacyDesc": "Who can see your profile, status and last seen.",
+    "scopeEveryone": "Herkes",
+    "scopeContacts": "Kişilerim",
+    "scopeNobody": "Hiç kimse",
+    "notificationAll": "Tüm mesajlar",
+    "notificationMentions": "Yalnızca bahsetmeler",
+    "notificationNone": "Hiçbiri",
     "unblock": "Unblock",
     "unblockedUser": "{{name}} is unblocked"
   },
