@@ -130,8 +130,10 @@ describe('SettingsModal', () => {
 
   it('keeps compact appearance and language controls at the standard touch height', () => {
     renderSettings();
-    const themeButtons = screen.getByText('settings.theme').parentElement?.querySelectorAll('button') ?? [];
-    expect(themeButtons.length).toBe(3);
+    const themeButtons = Array.from(
+      screen.getByText('settings.theme').parentElement?.querySelectorAll('button') ?? [],
+    );
+    expect(themeButtons).toHaveLength(3);
     expect(themeButtons.every((button) => ['true', 'false'].includes(button.getAttribute('data-selected') ?? ''))).toBe(true);
     expect(themeButtons.filter((button) => button.getAttribute('data-selected') === 'true')).toHaveLength(1);
     themeButtons.forEach((button) => {
