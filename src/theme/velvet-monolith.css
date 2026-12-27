@@ -952,6 +952,13 @@ html[data-theme="light"] [data-testid^="channel-list-row-"] {
 
 /* Relay is a separate transport surface: retain its amber status identity,
    while giving its panels the same card depth and readable hierarchy. */
+.relay-shell {
+  --relay-bg: #1a1712;
+  --relay-surface: #241f18;
+  --relay-accent: #C7923E;
+  --relay-border: #8C682F;
+}
+
 .relay-shell .relay-header {
   background:
     linear-gradient(
