@@ -783,3 +783,14 @@ describe('Settings geometry at large Android font scales', () => {
     expect(css).not.toContain('.nova-settings-scroll-content { font-size:');
   });
 });
+
+
+describe('Warm ivory light selection surfaces', () => {
+  it('keeps light-theme selected controls neutral with Crimson used as an outline and text accent', () => {
+    expect(css).toContain('html[data-theme="light"] .nova-settings-title-icon');
+    expect(css).toContain('html[data-theme="light"] .nova-settings-theme-option[data-selected="true"]');
+    expect(css).toContain('html[data-theme="light"] .nova-settings-font-size-option[data-selected="true"]');
+    expect(css).toContain('background: var(--nova-surface-elevated) !important;');
+    expect(css).toContain('color: var(--nova-accent-color) !important;');
+  });
+});
