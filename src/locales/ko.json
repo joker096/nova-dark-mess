@@ -768,6 +768,7 @@
     "thisDevice": "This device",
     "newDevice": "New device",
     "scanQrWithCamera": "Scan QR with camera",
+    "captureQr": "QR 캡처",
     "stopCameraScan": "Stop camera scan",
     "addPhoto": "Add photo",
     "profile": "Profile",
