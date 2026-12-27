@@ -1836,7 +1836,16 @@
     "testMessageSent": "Message envoyé !",
     "dataCopied": "Données du groupe copiées dans le presse-papiers !",
     "imported": "Groupe importé !",
-    "invalidData": "Données du groupe invalides"
+    "invalidData": "Données du groupe invalides",
+    "created": "Groupe \"{{name}}\" créé !",
+    "distributionFailed": "Échec de la distribution des clés à : {{members}}",
+    "createdAndDistributed": "Groupe créé et clés distribuées à {{count}} membres !",
+    "createFailed": "Impossible de créer le groupe.",
+    "removeFailed": "Impossible de supprimer le membre.",
+    "sendFailed": "Impossible d’envoyer le message.",
+    "keyRotatedDistributed": "Clé renouvelée et distribuée à {{count}} membres.",
+    "rotateFailed": "Impossible de renouveler la clé du groupe.",
+    "testMessageBody": "Message de test"
   },
   "groupCall": {
     "activeCall": "Group call",
