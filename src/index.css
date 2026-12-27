@@ -3764,7 +3764,14 @@ html[data-theme='light'] .nova-chat-header [data-search-mode='active'] input[dat
   from { opacity: 0; transform: translateY(8px) scale(0.985); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
-@media (prefers-reduced-motion: reduce) {\n  .nova-modal-enter,\n  .nova-modal-backdrop,\n  .nova-chat-more-menu {\n    animation: none !important;\n    transition: none !important;\n  }\n}
+@media (prefers-reduced-motion: reduce) {
+  .nova-modal-enter,
+  .nova-modal-backdrop,
+  .nova-chat-more-menu {
+    animation: none !important;
+    transition: none !important;
+  }
+}
 
 /* The Android shell pads the native content view with WindowInsets, so the
    webview viewport already starts inside the system bars. Keep CSS insets at
