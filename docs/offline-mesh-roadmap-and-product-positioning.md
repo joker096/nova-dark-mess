@@ -56,7 +56,9 @@ Do not say “first”, “only”, “the biggest range”, “unblockable” o
 
 - Keep P2PManager, existing ratchet state, group Sender Keys, contact fingerprints and message lifecycle as the security/application boundary.
 - Add a native transport abstraction below P2P message delivery. The offline transport carries versioned binary envelopes and does not define a second cryptographic protocol.
+- Support a first-ever offline session by exchanging the recipient's signed PreKeyBundle over the authenticated local transport. Verify its signature and identity binding exactly as in the online path; consume one-time prekeys atomically and reject stale/replayed bundles. Do not silently create a demo peer or downgrade the cryptographic handshake when no bundle is available.
 - Use rotating discovery identifiers, then verify the long-term fingerprint inside an authenticated handshake.
+- Do not put the stable recipient fingerprint in every multi-hop routing header. M0 must design and review an epoch-scoped opaque destination token derived from authenticated peer/session material (including a bootstrap rule for first contact); routers should forward the token without learning a reusable contact identifier. Do not simply reuse the current fingerprint-valued RelayEnvelope.destination for public radio forwarding.
 - Multi-hop forwarding is bounded by TTL, hop count, expiry, quotas, replay protection and duplicate suppression. Delivery is complete only after the recipient durably commits the message.
 - Routers must be explicitly opted in and have controls for battery, queue limits, unknown peers and relay participation.
 
