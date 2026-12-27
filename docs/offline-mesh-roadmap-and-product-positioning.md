@@ -72,6 +72,7 @@ The current generic transport facade is not yet a peer-addressable offline trans
 
 - `TransportManager.send(data)` writes to one currently selected backend and accepts no recipient or authenticated peer-session identifier. Its `onMessage(handler)` callback returns bytes but no authenticated peer context.
 - `P2PManager` currently sends through the per-peer WebRTC channel first, then its internet relay, and finally the generic `transportManager.send(data)` fallback. It does not subscribe to `TransportManager.onMessage()` for inbound packets.
+- `TransportManager.onMessage(handler)` currently returns `void` and only appends the callback to an internal handler list; there is no corresponding unsubscribe/remove-listener API. A per-session subscription added without changing this contract would leave stale callbacks behind after Nearby stops or a peer is removed.
 - Consequently, registering the BLE/Wi-Fi backend as another generic fallback would not by itself provide a safe two-way peer link. A successful generic send must not be interpreted as proof that the intended verified contact received the ciphertext.
 - A BLE scan result or ephemeral discovery handle is not an authenticated peer identity. The native link must bind its remote endpoint to the identity established by the handshake before it can carry an existing-contact P2P packet.
 
