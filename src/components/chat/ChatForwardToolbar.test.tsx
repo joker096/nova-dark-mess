@@ -24,8 +24,12 @@ describe('ChatForwardToolbar', () => {
     expect(toolbar.className).toContain('backdrop-blur-[2px]');
     expect(toolbar.className).toContain('px-3 py-2');
     expect(forwardButton.className).toContain('min-h-11');
-    expect(forwardButton.className).toContain('rounded-md');
+    expect(forwardButton.className).toContain('rounded-[8px]');
+    expect(forwardButton.className).toContain('transition-colors');
+    expect(forwardButton.className).not.toContain('shadow-md');
     expect(cancelButton.className).toContain('min-h-11');
+    expect(cancelButton.className).toContain('rounded-[8px]');
+    expect(cancelButton.className).toContain('transition-colors');
     fireEvent.click(forwardButton);
   });
 

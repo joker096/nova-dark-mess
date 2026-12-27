@@ -21,7 +21,7 @@ export const ChatForwardToolbar: React.FC<ChatForwardToolbarProps> = ({
     <>
       {/* FORWARD SELECTION TOOLBAR */}
       {isForwardSelecting && (
-        <div data-testid="chat-forward-toolbar" className="px-3 py-2 bg-[var(--nova-surface-raised)]/95 border-t border-b border-[var(--nova-accent-color,#881337)]/40 flex items-center justify-between z-20 backdrop-blur-[2px] shadow-lg animate-in slide-in-from-bottom-2 duration-150 motion-reduce:animate-none">
+        <div data-testid="chat-forward-toolbar" className="px-3 py-2 bg-[var(--nova-surface-raised)]/95 border-t border-b border-[var(--nova-accent-color,#881337)]/40 flex items-center justify-between z-20 backdrop-blur-[2px] shadow-md animate-in slide-in-from-bottom-2 duration-150 motion-reduce:animate-none">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-7 h-7 rounded-full bg-[var(--nova-accent-color,#881337)]/20 flex items-center justify-center text-[var(--nova-accent-color,#881337)] shrink-0 border border-[var(--nova-accent-color,#881337)]/30">
               <Forward className="w-4 h-4" />
@@ -38,7 +38,7 @@ export const ChatForwardToolbar: React.FC<ChatForwardToolbarProps> = ({
               type="button"
               data-testid="chat-forward-open-recipient"
               onClick={handleOpenForwardModal}
-              className="min-h-11 min-w-24 px-3 py-2 rounded-md bg-[var(--nova-accent-color,#881337)] hover:brightness-110 text-[var(--nova-on-accent)] text-xs font-semibold transition cursor-pointer shadow-md shadow-[var(--nova-accent-color,#881337)]/30 active:scale-95 flex items-center gap-1.5"
+              className="min-h-11 min-w-24 px-3 py-2 rounded-[8px] bg-[var(--nova-accent-color,#881337)] hover:brightness-110 text-[var(--nova-on-accent)] text-xs font-semibold transition-colors duration-150 motion-reduce:transition-none cursor-pointer shadow-sm active:scale-95 flex items-center gap-1.5"
             >
               <Forward className="w-3.5 h-3.5" />
               <span>{t('common.forward')}</span>
@@ -46,7 +46,7 @@ export const ChatForwardToolbar: React.FC<ChatForwardToolbarProps> = ({
             <button
               data-testid="chat-forward-cancel"
               onClick={handleCancelForward}
-              className="inline-flex min-h-11 items-center justify-center px-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition flex items-center gap-1 text-[12px] font-semibold cursor-pointer active:scale-95"
+              className="inline-flex min-h-11 items-center justify-center px-2 py-1 rounded-[8px] bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition-colors duration-150 motion-reduce:transition-none flex items-center gap-1 text-[12px] font-semibold cursor-pointer active:scale-95"
               title={t('common.cancel')}
             >
               <X className="w-3.5 h-3.5 text-[var(--nova-text-secondary)]" />
