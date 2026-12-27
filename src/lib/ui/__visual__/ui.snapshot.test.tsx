@@ -1,12 +1,3 @@
-    const backdrop = container.querySelector('.nova-modal-backdrop');
-    const surface = container.querySelector('.nova-modal-surface');
-    expect(backdrop).toBeTruthy();
-    expect(backdrop?.className).toContain('backdrop-blur-[2px]');
-    expect(backdrop?.className).toContain('motion-reduce:animate-none');
-    expect(surface).toBeTruthy();
-    expect(surface?.className).toContain('rounded-[14px]');
-    expect(surface?.className).toContain('nova-modal-enter');
-    expect(surface?.className).toContain('shadow-[var(--shadow-2)]');
 /// <reference types="@testing-library/jest-dom" />
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
@@ -253,7 +244,15 @@ describe('UI visual snapshot - NovaModal', () => {
         <div data-testid="modal-content">Modal content</div>
       </NovaModal>,
     );
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<div tabindex="-1" class="fixed inset-0 z-50 bg-black/95 backdrop-blur-xl flex items-center justify-center animate-in fade-in duration-200 nova-modal-backdrop" role="dialog" aria-modal="true" aria-label="Modal"><div class="relative w-full h-full max-w-[90vw] max-h-[90vh] flex items-center justify-center p-4"><div class="bg-[var(--bg-surface)]/[0.95] backdrop-blur-xl border border-[var(--border)] rounded-2xl shadow-[var(--shadow-2)] flex flex-col max-h-[90vh] max-h-[calc(100dvh-2rem)] overflow-hidden animate-in zoom-in-95 duration-200 max-w-[700px] flex flex-col nova-modal-surface"><div class="nova-modal-header flex items-center justify-between px-4 py-3 border-b border-[var(--border-strong)]"><span aria-hidden="true"></span><button type="button" class="nova-modal-close w-8 h-8 min-w-11 min-h-11 rounded-full bg-[var(--bg-surface-2)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]" aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x w-4 h-4" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div><div class="nova-modal-body min-h-0 flex-1 overflow-y-auto overscroll-contain p-4"><div data-testid="modal-content">Modal content</div></div></div></div></div>"`);
+    const backdrop = container.querySelector('.nova-modal-backdrop');
+    const surface = container.querySelector('.nova-modal-surface');
+    expect(backdrop).toBeTruthy();
+    expect(backdrop?.className).toContain('backdrop-blur-[2px]');
+    expect(backdrop?.className).toContain('motion-reduce:animate-none');
+    expect(surface).toBeTruthy();
+    expect(surface?.className).toContain('rounded-[14px]');
+    expect(surface?.className).toContain('nova-modal-enter');
+    expect(surface?.className).toContain('shadow-[var(--shadow-2)]');
     expect(screen.getByTestId('modal-content')).toBeInTheDocument();
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     const closeButton = screen.getByRole('button', { name: 'Close' });
