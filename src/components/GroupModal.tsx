@@ -370,7 +370,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                 value={groupName}
                 onChange={(e) => setGroupName(e.target.value)}
                 placeholder={t('group.name')}
-                className="w-full bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] text-sm rounded-xl px-3 py-2.5 border border-[var(--nova-border-subtle)] focus:border-[var(--nova-accent-color)] outline-none"
+                className="w-full min-h-11 bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] text-sm rounded-[8px] px-3 py-2.5 border border-[var(--nova-border-subtle)] focus:border-[var(--nova-accent-color)] outline-none"
               />
             </div>
 
@@ -382,7 +382,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                 value={relayUrl}
                 onChange={(e) => setRelayUrl(e.target.value)}
                 placeholder={t('group.relayUrl')}
-                className="w-full bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] text-sm rounded-xl px-3 py-2.5 border border-[var(--nova-border-subtle)] focus:border-[var(--nova-accent-color)] outline-none"
+                className="w-full min-h-11 bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] text-sm rounded-[8px] px-3 py-2.5 border border-[var(--nova-border-subtle)] focus:border-[var(--nova-accent-color)] outline-none"
               />
             </div>
 
@@ -393,14 +393,14 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                 </label>
                 <button
                   onClick={handleAddMember}
-                  className="px-2 py-1 text-xs font-medium text-[var(--nova-accent-color)] hover:text-[var(--nova-accent-color)]/80"
+                  className="inline-flex min-h-11 items-center rounded-[8px] px-3 py-2 text-xs font-medium text-[var(--nova-accent-color)] hover:bg-[var(--nova-surface-high)] hover:text-[var(--nova-accent-color)]/80"
                 >
                   <UserPlus className="w-3.5 h-3.5 inline mr-1" /> {t('group.addMember')}
                 </button>
               </div>
               <div data-testid="group-member-list" className="nova-group-member-list space-y-1 max-h-48 overflow-y-auto">
                 {members.map((member) => (
-                  <label key={member.memberId} className="flex items-center gap-2 text-sm text-[var(--nova-text-secondary)] cursor-pointer">
+                  <label key={member.memberId} className="flex min-h-11 items-center gap-2 rounded-[10px] px-2 text-sm text-[var(--nova-text-secondary)] cursor-pointer hover:bg-[var(--nova-surface-high)]">
                     <input
                       type="checkbox"
                       checked={!member.isSelf}
@@ -438,13 +438,13 @@ export const GroupModal: React.FC<GroupModalProps> = ({
               <button
                 onClick={handleCreateGroup}
                 disabled={isCreating || !groupName.trim() || members.length < 2}
-                className="flex-1 py-2.5 bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-semibold text-sm rounded-xl transition disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 min-h-11 py-2.5 bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-semibold text-sm rounded-[8px] transition-colors duration-150 motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isCreating ? t('common.loading') : t('group.create')}
               </button>
               <button
                 onClick={() => { setErrorMsg(''); setSuccessMsg(''); onClose(); }}
-                className="flex-1 py-2.5 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] font-semibold text-sm rounded-xl transition"
+                className="flex-1 min-h-11 py-2.5 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] font-semibold text-sm rounded-[8px] transition-colors duration-150 motion-reduce:transition-none"
               >
                 {t('common.cancel')}
               </button>
@@ -471,7 +471,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
               {members.map((member) => (
                 <div
                   key={member.memberId}
-                  className="flex items-center gap-3 p-3 rounded-xl bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)]"
+                  className="flex items-center gap-3 p-2.5 rounded-[10px] bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)]"
                 >
                   <div className="w-8 h-8 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
                     {member.avatar ? (
@@ -499,7 +499,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                       <button
                         onClick={() => handleRemoveMember(member.memberId)}
                         disabled={isRotating}
-                        className="p-1.5 rounded-lg text-[var(--nova-text-muted)] hover:text-red-400 hover:bg-red-500/10 transition disabled:opacity-50"
+                        className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[8px] text-[var(--nova-text-muted)] hover:text-red-400 hover:bg-red-500/10 transition-colors duration-150 motion-reduce:transition-none disabled:opacity-50"
                         aria-label={t('group.removeMember')}
                       >
                         <UserX className="w-4 h-4" />

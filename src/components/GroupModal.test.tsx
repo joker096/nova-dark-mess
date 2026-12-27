@@ -104,8 +104,16 @@ describe('GroupModal', () => {
     expect(dialog.querySelector('.nova-group-tabs')).toBeTruthy();
     expect(dialog.querySelector('.nova-group-close')?.className).toContain('min-h-11');
     expect(dialog.querySelectorAll('.nova-group-tab')[0].className).toContain('min-h-11');
-    expect(screen.getByPlaceholderText('group.name')).toBeVisible();
-    expect(screen.getByPlaceholderText('group.relayUrl')).toBeVisible();
+    const nameInput = screen.getByPlaceholderText('group.name');
+    const relayInput = screen.getByPlaceholderText('group.relayUrl');
+    expect(nameInput).toBeVisible();
+    expect(nameInput.className).toContain('min-h-11');
+    expect(nameInput.className).toContain('rounded-[8px]');
+    expect(relayInput.className).toContain('min-h-11');
+    const memberRows = dialog.querySelectorAll('[data-testid="group-member-list"] label');
+    expect(memberRows.length).toBeGreaterThan(0);
+    expect((memberRows[0] as HTMLElement).className).toContain('rounded-[10px]');
+    expect(createTabs[0].className).toContain('min-h-11');
   });
 
   it('shows members tab when existing group provided', () => {
