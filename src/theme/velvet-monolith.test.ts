@@ -16,6 +16,7 @@ const main = readSource('src/main.tsx');
 
 const indexCss = readSource('src/index.css');
 const chatHeaderSource = readSource('src/components/chat/ChatHeader.tsx');
+const profileScreenSource = readSource('src/components/ProfileScreen.tsx');
 const chatsScreenSource = readSource('src/components/ChatsScreen.tsx');
 const vowCompatibilityCss = readSource('src/styles/vow-design-system.css');
 
@@ -712,5 +713,18 @@ describe('Trackizer active in-chat search surface', () => {
     expect(rule).toContain('outline: none !important;');
     expect(indexCss).toContain(`html[data-theme='dark'] .nova-chat-header [data-search-mode='active'] input[data-testid="chat-search-input"]`);
     expect(indexCss).toContain(`html[data-theme='light'] .nova-chat-header [data-search-mode='active'] input[data-testid="chat-search-input"]`);
+  });
+});
+
+
+describe('Profile density at large system font scales', () => {
+  it('keeps profile avatar and action geometry compact without clamping text scale', () => {
+    expect(profileScreenSource).toContain('data-testid="profile-hero"');
+    expect(profileScreenSource).toContain('data-testid="profile-avatar-frame"');
+    expect(css).toContain('.nova-profile-hero [data-testid="profile-avatar-frame"]');
+    expect(css).toContain('width: 96px !important;');
+    expect(css).toContain('.nova-profile-hero [data-testid="profile-quick-actions"] > button > div:first-child');
+    expect(css).toContain('[data-testid="profile-tabs"] button');
+    expect(css).toContain('min-height: 44px !important;');
   });
 });
