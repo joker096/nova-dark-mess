@@ -3695,3 +3695,18 @@ body [data-testid='onboarding-wizard'] :where(input, textarea):focus {
 .nova-search-pill input::placeholder {
   color: var(--nova-text-muted) !important;
 }
+
+/* Keep the mobile Chats FAB in the selected Obsidian-Crimson accent.
+   The legacy Messenger UI Kit assigned a white button on the dark theme;
+   this final override makes the action follow every active Nova preset. */
+html[data-theme='dark'] .nova-chat-list-screen [data-testid="chats-mobile-fab"],
+html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-mobile-fab"] {
+  background: var(--nova-accent-color) !important;
+  background-image: linear-gradient(135deg, var(--nova-accent-gradient-from, #b61b45), var(--nova-accent-gradient-to, #881337)) !important;
+  border: 1px solid var(--nova-accent-color) !important;
+  border-radius: 9999px !important;
+  color: var(--nova-text-on-accent, #fff1f2) !important;
+  box-shadow:
+    0 8px 20px -12px color-mix(in srgb, var(--nova-accent-color) 58%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 18%) !important;
+}
