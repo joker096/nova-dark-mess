@@ -1159,7 +1159,9 @@
     "botReportReasonMalware": "Kötü amaçlı yazılım",
     "botReportReasonCopyright": "Telif hakkı",
     "botReportReasonOther": "Diğer",
-    "reportSaveFailed": "Bu rapor bu cihaza kaydedilemedi. Hiçbir şey gönderilmedi."
+    "reportSaveFailed": "Bu rapor bu cihaza kaydedilemedi. Hiçbir şey gönderilmedi.",
+    "forwardNoRecipients": "Kullanılabilir sohbet yok",
+    "forwardNoRecipientsHint": "Bir mesajı iletmeden önce başka bir sohbet oluşturun."
   },
   "analytics": {
     "title": "Analitik Paneli",

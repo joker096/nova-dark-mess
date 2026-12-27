@@ -1075,7 +1075,9 @@
     "botReportReasonMalware": "मैलवेयर",
     "botReportReasonCopyright": "कॉपीराइट",
     "botReportReasonOther": "अन्य",
-    "reportSaveFailed": "इस डिवाइस पर रिपोर्ट सहेजी नहीं जा सकी। कुछ भी नहीं भेजा गया।"
+    "reportSaveFailed": "इस डिवाइस पर रिपोर्ट सहेजी नहीं जा सकी। कुछ भी नहीं भेजा गया।",
+    "forwardNoRecipients": "कोई चैट उपलब्ध नहीं है",
+    "forwardNoRecipientsHint": "संदेश फ़ॉरवर्ड करने से पहले एक और चैट बनाएं।"
   },
   "analytics": {
     "title": "एनालिटिक्स डैशबोर्ड",

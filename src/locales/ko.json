@@ -1075,7 +1075,9 @@
     "botReportReasonMalware": "악성코드",
     "botReportReasonCopyright": "저작권",
     "botReportReasonOther": "기타",
-    "reportSaveFailed": "이 기기에 신고를 저장하지 못했습니다. 전송된 내용은 없습니다."
+    "reportSaveFailed": "이 기기에 신고를 저장하지 못했습니다. 전송된 내용은 없습니다.",
+    "forwardNoRecipients": "전달할 수 있는 채팅이 없습니다",
+    "forwardNoRecipientsHint": "메시지를 전달하기 전에 다른 채팅을 만드세요."
   },
   "analytics": {
     "title": "분석 대시보드",

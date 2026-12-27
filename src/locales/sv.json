@@ -1075,7 +1075,9 @@
     "botReportReasonMalware": "Skadlig kod",
     "botReportReasonCopyright": "Upphovsrätt",
     "botReportReasonOther": "Annat",
-    "reportSaveFailed": "Det gick inte att spara anmälan på den här enheten. Inget skickades."
+    "reportSaveFailed": "Det gick inte att spara anmälan på den här enheten. Inget skickades.",
+    "forwardNoRecipients": "Inga chattar tillgängliga",
+    "forwardNoRecipientsHint": "Skapa en annan chatt innan du vidarebefordrar ett meddelande."
   },
   "analytics": {
     "title": "Analysinstrumentpanel",

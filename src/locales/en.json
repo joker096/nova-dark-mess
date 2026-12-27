@@ -768,7 +768,9 @@
     "botReportReasonMalware": "Malware",
     "botReportReasonCopyright": "Copyright",
     "botReportReasonOther": "Other",
-    "reportSaveFailed": "Could not save this report on this device. Nothing was sent."
+    "reportSaveFailed": "Could not save this report on this device. Nothing was sent.",
+    "forwardNoRecipients": "No chats available",
+    "forwardNoRecipientsHint": "Create another chat before forwarding a message."
   },
   "stories": {
     "title": "Stories",

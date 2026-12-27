@@ -3,9 +3,15 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { ChatForwardRecipientModal } from './ChatForwardRecipientModal';
 
 const mockListChats = vi.hoisted(() => vi.fn());
+const mockTranslations = vi.hoisted((): Record<string, string> => ({
+  'common.forward': 'Forward',
+  'common.close': 'Close',
+  'chat.forwardNoRecipients': 'No chats available',
+  'chat.forwardNoRecipientsHint': 'Create another chat before forwarding a message.',
+}));
 
 vi.mock('../../context/LanguageContext', () => ({
-  useLanguage: () => ({ t: (key: string) => key }),
+  useLanguage: () => ({ t: (key: string) => mockTranslations[key] ?? key }),
 }));
 vi.mock('../../lib/ui/useFocusTrap', () => ({
   useFocusTrap: () => ({ current: null }),
@@ -38,7 +44,7 @@ describe('ChatForwardRecipientModal', () => {
       />,
     );
 
-    const dialog = screen.getByRole('dialog', { name: 'common.forward' });
+    const dialog = screen.getByRole('dialog', { name: 'Forward' });
     expect(dialog).toHaveAttribute('data-testid', 'chat-forward-dialog');
     expect(dialog.className).toContain('nova-forward-dialog');
     expect(screen.getByTestId('forward-recipient-list').className).toContain('nova-forward-list');
@@ -66,8 +72,8 @@ describe('ChatForwardRecipientModal', () => {
     );
 
     expect(screen.getByTestId('forward-empty-state')).toHaveAttribute('role', 'status');
-    expect(screen.getByText('chat.forwardNoRecipients')).toBeVisible();
-    expect(screen.getByText('chat.forwardNoRecipientsHint')).toBeVisible();
+    expect(screen.getByText('No chats available')).toBeVisible();
+    expect(screen.getByText('Create another chat before forwarding a message.')).toBeVisible();
     expect(screen.queryByRole('button', { name: /Source chat|News channel/ })).toBeNull();
   });
 
@@ -81,7 +87,7 @@ describe('ChatForwardRecipientModal', () => {
         onForwardToChat={vi.fn()}
       />,
     );
-    const close = screen.getByRole('button', { name: 'common.close' });
+    const close = screen.getByRole('button', { name: 'Close' });
     expect(close).toHaveAttribute('data-testid', 'chat-forward-close');
     expect(close.className).toContain('nova-forward-close');
     fireEvent.click(close);

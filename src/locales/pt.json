@@ -1075,7 +1075,9 @@
     "botReportReasonMalware": "Malware",
     "botReportReasonCopyright": "Direitos autorais",
     "botReportReasonOther": "Outro",
-    "reportSaveFailed": "Não foi possível salvar esta denúncia neste dispositivo. Nada foi enviado."
+    "reportSaveFailed": "Não foi possível salvar esta denúncia neste dispositivo. Nada foi enviado.",
+    "forwardNoRecipients": "Nenhuma conversa disponível",
+    "forwardNoRecipientsHint": "Crie outra conversa antes de encaminhar uma mensagem."
   },
   "analytics": {
     "title": "Painel analítico",

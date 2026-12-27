@@ -1159,7 +1159,9 @@
     "botReportReasonMalware": "Schadsoftware",
     "botReportReasonCopyright": "Urheberrechtsverletzung",
     "botReportReasonOther": "Sonstiges",
-    "reportSaveFailed": "Der Bericht konnte auf diesem Gerät nicht gespeichert werden. Es wurde nichts gesendet."
+    "reportSaveFailed": "Der Bericht konnte auf diesem Gerät nicht gespeichert werden. Es wurde nichts gesendet.",
+    "forwardNoRecipients": "Keine Chats verfügbar",
+    "forwardNoRecipientsHint": "Erstelle einen weiteren Chat, bevor du eine Nachricht weiterleitest."
   },
   "analytics": {
     "title": "Analysten-Dashboard",

@@ -1075,7 +1075,9 @@
     "botReportReasonMalware": "Logiciel malveillant",
     "botReportReasonCopyright": "Droits d’auteur",
     "botReportReasonOther": "Autre",
-    "reportSaveFailed": "Impossible d’enregistrer ce signalement sur cet appareil. Rien n’a été envoyé."
+    "reportSaveFailed": "Impossible d’enregistrer ce signalement sur cet appareil. Rien n’a été envoyé.",
+    "forwardNoRecipients": "Aucune conversation disponible",
+    "forwardNoRecipientsHint": "Créez une autre conversation avant de transférer un message."
   },
   "analytics": {
     "title": "Tableau de bord d'analyse",

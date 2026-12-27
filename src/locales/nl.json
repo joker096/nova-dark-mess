@@ -1075,7 +1075,9 @@
     "botReportReasonMalware": "Malware",
     "botReportReasonCopyright": "Auteursrecht",
     "botReportReasonOther": "Anders",
-    "reportSaveFailed": "Dit rapport kon niet op dit apparaat worden opgeslagen. Er is niets verzonden."
+    "reportSaveFailed": "Dit rapport kon niet op dit apparaat worden opgeslagen. Er is niets verzonden.",
+    "forwardNoRecipients": "Geen chats beschikbaar",
+    "forwardNoRecipientsHint": "Maak een andere chat aan voordat je een bericht doorstuurt."
   },
   "analytics": {
     "title": "Analytics-dashboard",

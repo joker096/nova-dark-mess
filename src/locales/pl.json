@@ -1075,7 +1075,9 @@
     "botReportReasonMalware": "Złośliwe oprogramowanie",
     "botReportReasonCopyright": "Prawa autorskie",
     "botReportReasonOther": "Inne",
-    "reportSaveFailed": "Nie udało się zapisać zgłoszenia na tym urządzeniu. Niczego nie wysłano."
+    "reportSaveFailed": "Nie udało się zapisać zgłoszenia na tym urządzeniu. Niczego nie wysłano.",
+    "forwardNoRecipients": "Brak dostępnych czatów",
+    "forwardNoRecipientsHint": "Utwórz kolejny czat, zanim prześlesz wiadomość dalej."
   },
   "analytics": {
     "title": "Panel analityczny",

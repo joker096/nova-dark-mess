@@ -1159,7 +1159,9 @@
     "botReportReasonMalware": "Malware",
     "botReportReasonCopyright": "Hak cipta",
     "botReportReasonOther": "Lainnya",
-    "reportSaveFailed": "Laporan tidak dapat disimpan di perangkat ini. Tidak ada yang dikirim."
+    "reportSaveFailed": "Laporan tidak dapat disimpan di perangkat ini. Tidak ada yang dikirim.",
+    "forwardNoRecipients": "Belum ada chat yang tersedia",
+    "forwardNoRecipientsHint": "Buat chat lain sebelum meneruskan pesan."
   },
   "analytics": {
     "title": "Dasbor Analitik",

@@ -1159,7 +1159,9 @@
     "botReportReasonMalware": "Phần mềm độc hại",
     "botReportReasonCopyright": "Bản quyền",
     "botReportReasonOther": "Khác",
-    "reportSaveFailed": "Không thể lưu báo cáo trên thiết bị này. Không có dữ liệu nào được gửi đi."
+    "reportSaveFailed": "Không thể lưu báo cáo trên thiết bị này. Không có dữ liệu nào được gửi đi.",
+    "forwardNoRecipients": "Không có cuộc trò chuyện nào khả dụng",
+    "forwardNoRecipientsHint": "Hãy tạo một cuộc trò chuyện khác trước khi chuyển tiếp tin nhắn."
   },
   "analytics": {
     "title": "Bảng điều khiển phân tích",

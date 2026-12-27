@@ -1075,7 +1075,9 @@
     "botReportReasonMalware": "Malware",
     "botReportReasonCopyright": "Copyright",
     "botReportReasonOther": "Altro",
-    "reportSaveFailed": "Impossibile salvare la segnalazione su questo dispositivo. Non è stato inviato nulla."
+    "reportSaveFailed": "Impossibile salvare la segnalazione su questo dispositivo. Non è stato inviato nulla.",
+    "forwardNoRecipients": "Nessuna chat disponibile",
+    "forwardNoRecipientsHint": "Crea un'altra chat prima di inoltrare un messaggio."
   },
   "analytics": {
     "title": "Pannello di analisi",

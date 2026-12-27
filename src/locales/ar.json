@@ -1163,7 +1163,9 @@
     "botReportReasonMalware": "برمجيات خبيثة",
     "botReportReasonCopyright": "انتهاك حقوق النشر",
     "botReportReasonOther": "سبب آخر",
-    "reportSaveFailed": "تعذّر حفظ البلاغ على هذا الجهاز. لم يتم إرسال أي شيء."
+    "reportSaveFailed": "تعذّر حفظ البلاغ على هذا الجهاز. لم يتم إرسال أي شيء.",
+    "forwardNoRecipients": "لا توجد محادثات متاحة",
+    "forwardNoRecipientsHint": "أنشئ محادثة أخرى قبل إعادة توجيه الرسالة."
   },
   "analytics": {
     "title": "لوحة التحليلات",

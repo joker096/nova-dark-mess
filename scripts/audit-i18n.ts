@@ -53,12 +53,12 @@ function auditKeyUsage(locales: Record<string, Record<string, string>>): boolean
   const referenceKeys = new Set(Object.keys(locales.en));
   const missing: Map<string, { file: string; key: string; fallback: string }> = new Map();
   const cyrillicFallbacks: string[] = [];
-  const callPattern = /\bt\(\s*['"]([A-Za-z0-9_.-]+)['"]\s*,\s*(['"])(.*?)\2/g;
+  const callPattern = /\bt\(\s*(['"])([A-Za-z0-9_.-]+)\1(?:\s*,\s*(['"])(.*?)\3)?/g;
 
   for (const file of walk(SRC_DIR)) {
     const source = readFileSync(file, 'utf-8');
     for (const match of source.matchAll(callPattern)) {
-      const [, key, , fallback] = match;
+      const [, , key, , fallback = ''] = match;
       // Dynamic keys (`stickers.size.${value}`) never match this pattern.
       if (key.includes('${')) continue;
       if (!referenceKeys.has(key)) {
@@ -68,7 +68,7 @@ function auditKeyUsage(locales: Record<string, Record<string, string>>): boolean
           fallback,
         });
       }
-      if (CYRILLIC.test(fallback)) {
+      if (fallback && CYRILLIC.test(fallback)) {
         cyrillicFallbacks.push(`${relative(process.cwd(), file)}: t('${key}', '${fallback}')`);
       }
     }

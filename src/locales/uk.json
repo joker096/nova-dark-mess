@@ -1392,7 +1392,9 @@
     "botReportReasonMalware": "Шкідливе ПЗ",
     "botReportReasonCopyright": "Авторське право",
     "botReportReasonOther": "Інше",
-    "reportSaveFailed": "Не вдалося зберегти скаргу на цьому пристрої. Нічого не надіслано."
+    "reportSaveFailed": "Не вдалося зберегти скаргу на цьому пристрої. Нічого не надіслано.",
+    "forwardNoRecipients": "Немає доступних чатів",
+    "forwardNoRecipientsHint": "Створіть інший чат, перш ніж пересилати повідомлення."
   },
   "chats": {
     "joinRequestNotice": "{{who}} просить долучитися",

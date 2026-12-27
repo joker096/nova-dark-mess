@@ -1435,7 +1435,9 @@
     "botReportReasonMalware": "Вредоносное ПО",
     "botReportReasonCopyright": "Авторские права",
     "botReportReasonOther": "Другое",
-    "reportSaveFailed": "Не удалось сохранить жалобу на этом устройстве. Ничего не отправлено."
+    "reportSaveFailed": "Не удалось сохранить жалобу на этом устройстве. Ничего не отправлено.",
+    "forwardNoRecipients": "Нет доступных чатов",
+    "forwardNoRecipientsHint": "Создайте ещё один чат, прежде чем пересылать сообщение."
   },
   "chats": {
     "joinRequestNotice": "{{who}} просит вступить",

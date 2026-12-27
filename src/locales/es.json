@@ -1160,7 +1160,9 @@
     "botReportReasonMalware": "Software malicioso",
     "botReportReasonCopyright": "Derechos de autor",
     "botReportReasonOther": "Otro",
-    "reportSaveFailed": "No se pudo guardar el reporte en este dispositivo. No se envió nada."
+    "reportSaveFailed": "No se pudo guardar el reporte en este dispositivo. No se envió nada.",
+    "forwardNoRecipients": "No hay chats disponibles",
+    "forwardNoRecipientsHint": "Crea otro chat antes de reenviar un mensaje."
   },
   "analytics": {
     "title": "Panel de analítica",
