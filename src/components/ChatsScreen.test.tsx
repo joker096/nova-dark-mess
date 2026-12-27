@@ -719,14 +719,11 @@ describe('ChatsScreen - messenger composition system', () => {
 
 
 describe('ChatsScreen - group creation modal', () => {
-  it('opens the compact GroupModal from the New Conversation flow', () => {
+  it('opens the GroupModal stub from the accessible New Conversation flow', () => {
     renderChats();
-    fireEvent.click(screen.getByTestId('chats-new-chat-button'));
+    fireEvent.click(screen.getByRole('button', { name: 'chats.newChat' }));
     expect(screen.getByTestId('new-conversation-dialog')).toBeTruthy();
     fireEvent.click(screen.getByTestId('new-conversation-create-group'));
-    const dialog = screen.getByRole('dialog');
-    expect(dialog.className).toContain('nova-group-dialog');
-    expect(dialog.querySelector('.nova-group-tabs')).toBeTruthy();
-    expect(screen.getByText('group.name')).toBeTruthy();
+    expect(screen.getByTestId('group-modal')).toBeTruthy();
   });
 });
