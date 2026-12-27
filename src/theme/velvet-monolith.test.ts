@@ -526,6 +526,14 @@ describe('Trackizer-inspired movie, channel-post and relay card styling', () => 
     expect(css).toContain('border-style: dashed !important;');
   });
 
+  it('defines Relay-local palette tokens before using them in raised surfaces', () => {
+    expect(css).toContain('.relay-shell {');
+    expect(css).toContain('--relay-bg: #1a1712;');
+    expect(css).toContain('--relay-surface: #241f18;');
+    expect(css).toContain('--relay-accent: #C7923E;');
+    expect(css).toContain('--relay-border: #8C682F;');
+  });
+
   it('replaces anonymous relay navy panels with warm graphite while retaining amber status tokens', () => {
     expect(css).toContain('.relay-shell [class*="bg-[#0d0f15]"]');
     expect(css).toContain('.relay-shell [class*="bg-[#11131a]"]');
