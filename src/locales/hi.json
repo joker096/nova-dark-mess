@@ -1359,7 +1359,9 @@
     "time": "समय",
     "futureTime": "भविष्य में कोई समय चुनें",
     "date": "तारीख",
-    "minutes": "मिनट"
+    "minutes": "मिनट",
+    "inFiveSeconds": "5 सेकंड में",
+    "inFifteenMinutes": "15 मिनट में"
   },
   "chats": {
     "joinRequestNotice": "{{who}} शामिल होना चाहता है",
