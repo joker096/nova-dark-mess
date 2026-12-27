@@ -1836,7 +1836,16 @@
     "testMessageSent": "संदेश भेज दिया गया!",
     "dataCopied": "समूह का डेटा कॉपी किया गया!",
     "imported": "समूह आयात किया गया!",
-    "invalidData": "समूह का डेटा अमान्य है"
+    "invalidData": "समूह का डेटा अमान्य है",
+    "created": "समूह \"{{name}}\" बनाया गया!",
+    "distributionFailed": "इन सदस्यों को कुंजी वितरित नहीं की जा सकी: {{members}}",
+    "createdAndDistributed": "समूह बनाया गया और {{count}} सदस्यों को कुंजियाँ वितरित की गईं!",
+    "createFailed": "समूह नहीं बनाया जा सका।",
+    "removeFailed": "सदस्य को हटाया नहीं जा सका।",
+    "sendFailed": "संदेश नहीं भेजा जा सका।",
+    "keyRotatedDistributed": "कुंजी बदली गई और {{count}} सदस्यों को वितरित की गई।",
+    "rotateFailed": "समूह की कुंजी नहीं बदली जा सकी।",
+    "testMessageBody": "परीक्षण संदेश"
   },
   "groupCall": {
     "activeCall": "Group call",
