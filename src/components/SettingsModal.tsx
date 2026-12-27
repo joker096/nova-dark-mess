@@ -1375,6 +1375,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               {THEME_OPTIONS.map((opt) => (
                 <button
                   key={opt.value}
+                  data-selected={appTheme === opt.value}
                   onClick={() => setAppTheme(opt.value)}
                   className={`nova-settings-theme-option min-w-0 flex-1 min-h-11 flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl border transition cursor-pointer ${
                     appTheme === opt.value
@@ -1403,6 +1404,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               {fontSizeOptions.map((opt) => (
                 <button
                   key={opt.value}
+                  data-selected={prefs.fontSize === opt.value}
                   onClick={() => updatePref('fontSize', opt.value)}
                   className={`nova-settings-font-size-option min-w-0 flex-1 min-h-11 flex flex-col items-center justify-center py-2 rounded-xl border transition cursor-pointer ${
                     prefs.fontSize === opt.value
@@ -1489,6 +1491,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     aria-disabled={opt.value !== 'default' && !canUse('chat_themes')}
                     aria-label={label}
                     data-testid="settings-chat-color-option"
+                    data-selected={chatColorTheme === opt.value}
                     onClick={() => {
                       if (opt.value !== 'default' && !canUse('chat_themes')) return;
                       setChatColorTheme(opt.value);
