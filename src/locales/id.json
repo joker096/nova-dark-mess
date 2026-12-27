@@ -1830,7 +1830,13 @@
     "sendTestMessage": "Send test message",
     "session": "Session",
     "settings": "Group settings",
-    "you": "You"
+    "you": "You",
+    "minMembersAndName": "Pilih sedikitnya 2 anggota dan isi nama grup",
+    "memberRemovedRotated": "Anggota dihapus dan kunci diperbarui!",
+    "testMessageSent": "Pesan terkirim!",
+    "dataCopied": "Data grup disalin ke papan klip!",
+    "imported": "Grup berhasil diimpor!",
+    "invalidData": "Data grup tidak valid"
   },
   "groupCall": {
     "activeCall": "Group call",
