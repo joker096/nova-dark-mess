@@ -1357,7 +1357,9 @@
     "now": "现在",
     "later": "时间表",
     "time": "时间",
-    "futureTime": "选择未来的一个时间"
+    "futureTime": "选择未来的一个时间",
+    "date": "日期",
+    "minutes": "分钟"
   },
   "chats": {
     "joinRequestNotice": "{{who}} 想要加入",
