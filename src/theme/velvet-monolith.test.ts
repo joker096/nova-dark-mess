@@ -670,23 +670,24 @@ html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-mobile-fab"]
 });
 
 
+
 describe('Trackizer active in-chat search surface', () => {
   it('keeps the search input transparent inside the single raised field in both themes', () => {
-    const selector = '.nova-chat-header [data-search-mode=\\'active\\'] input[data-testid="chat-search-input"]';
+    const selector = `.nova-chat-header [data-search-mode='active'] input[data-testid="chat-search-input"]`;
     const selectorStart = indexCss.lastIndexOf(selector);
     const ruleStart = indexCss.lastIndexOf('{', selectorStart);
     const ruleEnd = indexCss.indexOf('}', selectorStart);
     const rule = indexCss.slice(ruleStart, ruleEnd);
 
     expect(selectorStart).toBeGreaterThan(indexCss.lastIndexOf(
-      '.nova-chat-header > .nova-glass-surface[data-search-mode=\\'active\\']',
+      `.nova-chat-header > .nova-glass-surface[data-search-mode='active']`,
     ));
     expect(rule).toContain('background: transparent !important;');
     expect(rule).toContain('border: 0 !important;');
     expect(rule).toContain('border-radius: 0 !important;');
     expect(rule).toContain('box-shadow: none !important;');
     expect(rule).toContain('outline: none !important;');
-    expect(indexCss).toContain('html[data-theme=\\'dark\\'] .nova-chat-header [data-search-mode=\\'active\\'] input[data-testid="chat-search-input"]');
-    expect(indexCss).toContain('html[data-theme=\\'light\\'] .nova-chat-header [data-search-mode=\\'active\\'] input[data-testid="chat-search-input"]');
+    expect(indexCss).toContain(`html[data-theme='dark'] .nova-chat-header [data-search-mode='active'] input[data-testid="chat-search-input"]`);
+    expect(indexCss).toContain(`html[data-theme='light'] .nova-chat-header [data-search-mode='active'] input[data-testid="chat-search-input"]`);
   });
 });
