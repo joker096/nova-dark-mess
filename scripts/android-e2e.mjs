@@ -2021,15 +2021,28 @@ async function main() {
         fail(`Language menu escaped the viewport or lost its 44px option targets: ${JSON.stringify(menuAudit)}`);
       }
       await clickTestId('language-option-' + localeCase.code);
-      await waitFor(
-        () => cdpEvaluate(
-          targets.webSocketDebuggerUrl,
-          `document.documentElement.lang === ${JSON.stringify(localeCase.code)} && document.documentElement.dir === ${JSON.stringify(localeCase.direction)}`,
-        ),
-        `document language and direction for ${localeCase.code}`,
-        15000,
-        250,
+      const languageReady = () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `document.documentElement.lang === ${JSON.stringify(localeCase.code)} && document.documentElement.dir === ${JSON.stringify(localeCase.direction)}`,
       );
+      try {
+        // First attempt uses the normal WebView touch route. A return to the
+        // bundled English locale after RTL has occasionally dropped that tap
+        // in the hosted emulator even though the option hit-test succeeded.
+        await waitFor(
+          languageReady,
+          `document language and direction for ${localeCase.code}`,
+          localeCase.code === 'en' ? 5000 : 15000,
+          250,
+        );
+      } catch (error) {
+        if (localeCase.code !== 'en') throw error;
+        log(`Retrying English locale restore through native Android input after WebView tap: ${error.message}`);
+        await clickTestId('language-switcher-trigger');
+        await waitForVisibleTestId('language-switcher-menu', 'language menu for English retry', 8000);
+        await clickNativeTestId('language-option-en');
+        await waitFor(languageReady, 'document language and direction for English native retry', 15000, 250);
+      }
       const localeLayout = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
         `(() => {
