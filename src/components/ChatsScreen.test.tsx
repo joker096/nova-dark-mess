@@ -722,6 +722,7 @@ describe('ChatsScreen - group creation modal', () => {
   it('opens the compact GroupModal from the mobile New Action menu', () => {
     renderChats();
     const fabButton = screen.getByRole('button', { name: 'chats.newAction' });
+    fabButton.focus();
     fireEvent.click(fabButton);
     expect(screen.getByRole('dialog', { name: 'Quick Actions' })).toBeTruthy();
     fireEvent.click(screen.getByTestId('chats-fab-new-group'));
