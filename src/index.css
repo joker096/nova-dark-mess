@@ -3720,3 +3720,15 @@ html[data-theme='light'] .nova-chat-list-screen [data-testid="chats-mobile-fab"]
   color: var(--nova-text-primary) !important;
   box-shadow: 0 8px 20px -12px rgb(0 0 0 / 24%) !important;
 }
+
+/* Active in-chat search uses the input as its only raised surface.
+   The surrounding shell stays transparent so mobile widths don't show a
+   second framed panel nested around the field. */
+html[data-theme='dark'] .nova-chat-header > .nova-glass-surface[data-search-mode='active'],
+html[data-theme='light'] .nova-chat-header > .nova-glass-surface[data-search-mode='active'] {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
