@@ -236,6 +236,12 @@ describe('Velvet Monolith geometry and density', () => {
     expect(css).toContain('--nova-touch-min: 44px');
     expect(css).toContain('min-height: 72px;');
   });
+  it('keeps the message composer input compact instead of using an oversized pill radius', () => {
+    expect(css).toContain('.nova-chat-composer .nova-chat-input {');
+    expect(css).toContain('border-radius: var(--nova-radius-md) !important;');
+    expect(css).not.toContain('.nova-chat-composer .nova-chat-input {\n  border: 1px solid var(--nova-card-outline) !important;\n  border-radius: var(--nova-radius-lg) !important;');
+  });
+
   it('loads the canonical Velvet layer after compatibility styles', () => {
     const compatibility = main.indexOf("import './styles/vow-design-system.css';");
     const canonical = main.indexOf("import './theme/velvet-monolith.css';");
