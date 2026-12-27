@@ -398,7 +398,8 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
                   {/* Quick Action Pill on hover (Desktop) attached directly to the message bubble */}
                   <div
                     onPointerDown={(e) => e.stopPropagation()}
-                    className={`absolute -top-3.5 ${isMine ? 'left-3' : 'right-3'} z-20 hidden sm:flex items-center gap-1 bg-[var(--nova-surface)]/95 border border-[var(--nova-border-color)] backdrop-blur-xl rounded-full px-2 py-0.5 shadow-xl shadow-black/80 opacity-0 transition-all duration-150 scale-95 select-none hidden`}
+                    data-testid="message-quick-actions"
+                    className={`absolute -top-3.5 ${isMine ? 'left-3' : 'right-3'} z-20 hidden sm:flex items-center gap-1 bg-[var(--nova-surface)]/95 border border-[var(--nova-border-color)] backdrop-blur-[2px] rounded-[10px] px-2 py-0.5 shadow-lg shadow-black/45 opacity-0 transition-all duration-150 scale-95 select-none hidden`}
                   >
                     <NovaTooltip label={t('common.customReaction')}>
                       <NovaIconButton

@@ -1265,3 +1265,14 @@ describe('ChatScreen - compact conversation header', () => {
     expect(surface.className).not.toContain('backdrop-blur-2xl');
   });
 });
+
+describe('ChatScreen - message quick action surface', () => {
+  it('uses a compact low-blur toolbar surface', () => {
+    renderChat();
+    const toolbar = document.querySelector('[data-testid="message-quick-actions"]') as HTMLElement;
+    expect(toolbar).toBeTruthy();
+    expect(toolbar.className).toContain('backdrop-blur-[2px]');
+    expect(toolbar.className).toContain('rounded-[10px]');
+    expect(toolbar.className).not.toContain('backdrop-blur-xl');
+  });
+});
