@@ -1012,6 +1012,12 @@
     "searchEmpty": "Nothing found",
     "socialPrivacy": "Social privacy",
     "socialPrivacyDesc": "Who can see your profile, status and last seen.",
+    "scopeEveryone": "Усі",
+    "scopeContacts": "Мої контакти",
+    "scopeNobody": "Ніхто",
+    "notificationAll": "Усі повідомлення",
+    "notificationMentions": "Лише згадки",
+    "notificationNone": "Немає",
     "unblock": "Unblock",
     "unblockedUser": "{{name}} is unblocked"
   },
