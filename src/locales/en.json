@@ -1124,6 +1124,12 @@
     "searchEmpty": "Nothing found",
     "socialPrivacy": "Social privacy",
     "socialPrivacyDesc": "Who can see your profile, status and last seen.",
+    "scopeEveryone": "Everyone",
+    "scopeContacts": "My Contacts",
+    "scopeNobody": "Nobody",
+    "notificationAll": "All messages",
+    "notificationMentions": "Mentions only",
+    "notificationNone": "None",
     "unblock": "Unblock",
     "unblockedUser": "{{name}} is unblocked",
     "twoFactorEnabled": "Two-factor authentication activated"
