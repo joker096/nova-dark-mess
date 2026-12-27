@@ -1283,3 +1283,99 @@ html[data-theme="light"] .nova-chat-list-screen [data-testid^="chat-row-"]:not([
   .nova-profile-hero { margin-left: 12px; margin-right: 12px; padding: 16px 12px !important; }
   .nova-profile-hero [data-testid="profile-quick-actions"] { gap: 6px; }
 }
+
+
+/* Keep the new-conversation sheet's geometry stable at Android display and
+   font scales. Copy and labels remain freely scalable; only card chrome,
+   icon tiles and spacing use CSS-pixel dimensions. */
+.nova-new-conversation-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: min(420px, 100%);
+  max-height: calc(100dvh - 32px) !important;
+  padding: 20px !important;
+  border: 1px solid var(--nova-card-outline) !important;
+  border-radius: var(--nova-radius-xl) !important;
+  background: var(--nova-card-gradient) !important;
+  box-shadow: var(--nova-card-shadow-depth) !important;
+}
+.nova-new-conversation-dialog > * + * {
+  margin-top: 0 !important;
+}
+.nova-new-conversation-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.nova-new-conversation-options > * + * {
+  margin-top: 0 !important;
+}
+.nova-new-conversation-dialog .nova-new-conversation-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 12px !important;
+  border: 1px solid var(--nova-card-outline) !important;
+  border-radius: var(--nova-radius-lg) !important;
+  background: var(--nova-card-gradient) !important;
+  box-shadow: inset 0 1px 0 var(--nova-card-toplight);
+}
+.nova-new-conversation-dialog .nova-new-conversation-option-primary,
+.nova-new-conversation-dialog .nova-new-conversation-option-accent {
+  border-color: color-mix(in srgb, var(--nova-accent) 42%, var(--nova-card-outline)) !important;
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--nova-accent) 13%, var(--nova-surface-elevated)),
+    color-mix(in srgb, var(--nova-accent) 7%, var(--nova-surface))
+  ) !important;
+}
+.nova-new-conversation-option-icon {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  flex: 0 0 40px !important;
+  border-radius: var(--nova-radius-md) !important;
+  border: 1px solid var(--nova-card-outline);
+}
+.nova-new-conversation-option-icon svg {
+  width: 18px !important;
+  height: 18px !important;
+}
+.nova-new-conversation-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.nova-new-conversation-form > * + * {
+  margin-top: 0 !important;
+}
+.nova-new-conversation-dialog textarea {
+  min-height: 96px !important;
+  padding: 12px !important;
+  border-radius: var(--nova-radius-lg) !important;
+}
+.nova-new-conversation-hint {
+  padding: 12px !important;
+  border-radius: var(--nova-radius-lg) !important;
+}
+.nova-new-conversation-dialog button[aria-label] {
+  scroll-margin-block: 8px;
+}
+.nova-new-conversation-dialog > button:last-child,
+.nova-new-conversation-dialog [data-testid="direct-chat-invite-submit"] {
+  min-height: 44px !important;
+  border-radius: var(--nova-radius-lg) !important;
+}
+@media (max-width: 380px) {
+  .nova-new-conversation-dialog {
+    gap: 12px;
+    padding: 16px !important;
+  }
+  .nova-new-conversation-dialog .nova-new-conversation-option {
+    gap: 10px;
+    padding: 10px !important;
+  }
+}
