@@ -15,6 +15,7 @@ const legacyTokens = readSource('src/theme/tokens.css');
 const main = readSource('src/main.tsx');
 
 const indexCss = readSource('src/index.css');
+const chatHeaderSource = readSource('src/components/chat/ChatHeader.tsx');
 const vowCompatibilityCss = readSource('src/styles/vow-design-system.css');
 
 function getRuleValue(selector: string, property: string): string {
@@ -297,6 +298,23 @@ describe('Velvet Monolith geometry and density', () => {
     expect(velvetStart).toBeGreaterThanOrEqual(0);
     expect(velvetRule).toContain('border-radius: 0;');
     expect(velvetRule).toContain('background: transparent;');
+  });
+
+  it('uses the in-chat search input as the only framed surface', () => {
+    expect(chatHeaderSource).toContain("data-search-mode={isSearchOpen ? 'active' : 'idle'}");
+    expect(chatHeaderSource).toContain('data-testid="chat-search-input"');
+
+    const selector = "html[data-theme='dark'] .nova-chat-header > .nova-glass-surface[data-search-mode='active'],";
+    const ruleStart = indexCss.lastIndexOf(selector);
+    const ruleEnd = indexCss.indexOf('}', ruleStart);
+    const rule = indexCss.slice(ruleStart, ruleEnd);
+    expect(ruleStart).toBeGreaterThanOrEqual(0);
+    expect(rule).toContain("html[data-theme='light'] .nova-chat-header > .nova-glass-surface[data-search-mode='active']");
+    expect(rule).toContain('background: transparent !important;');
+    expect(rule).toContain('border: 0 !important;');
+    expect(rule).toContain('box-shadow: none !important;');
+    expect(rule).toContain('-webkit-backdrop-filter: none !important;');
+    expect(rule).toContain('backdrop-filter: none !important;');
   });
 
   it('uses compact theme-scoped search and low-elevation chat row styles', () => {
