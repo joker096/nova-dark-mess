@@ -1830,7 +1830,13 @@
     "sendTestMessage": "Send test message",
     "session": "Session",
     "settings": "Group settings",
-    "you": "You"
+    "you": "You",
+    "minMembersAndName": "Chọn ít nhất 2 thành viên và nhập tên nhóm",
+    "memberRemovedRotated": "Đã xóa thành viên và xoay khóa!",
+    "testMessageSent": "Đã gửi tin nhắn!",
+    "dataCopied": "Đã sao chép dữ liệu nhóm!",
+    "imported": "Đã nhập nhóm!",
+    "invalidData": "Dữ liệu nhóm không hợp lệ"
   },
   "groupCall": {
     "activeCall": "Group call",
