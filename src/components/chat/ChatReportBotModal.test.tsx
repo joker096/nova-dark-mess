@@ -29,6 +29,8 @@ describe('ChatReportBotModal', () => {
       />,
     );
 
+    expect(screen.getByTestId('report-bot-dialog').className).toContain('nova-report-bot-dialog');
+    expect(screen.getByRole('button', { name: 'chat.botReportReasonSpam' }).className).toContain('nova-report-bot-reason');
     expect(screen.getByText('chat.reportBotDesc')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'chat.botReportReasonSpam' }));
 

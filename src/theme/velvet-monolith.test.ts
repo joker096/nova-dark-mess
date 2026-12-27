@@ -22,6 +22,9 @@ const legalModalSource = readSource('src/components/LegalModal.tsx');
 const contactShareModalSource = readSource('src/components/ContactShareModal.tsx');
 const groupModalSource = readSource('src/components/GroupModal.tsx');
 const scheduleMessageModalSource = readSource('src/components/ScheduleMessageModal.tsx');
+const wallpaperModalSource = readSource('src/components/WallpaperSettingsModal.tsx');
+const forwardRecipientModalSource = readSource('src/components/chat/ChatForwardRecipientModal.tsx');
+const reportBotModalSource = readSource('src/components/chat/ChatReportBotModal.tsx');
 const chatsScreenSource = readSource('src/components/ChatsScreen.tsx');
 const vowCompatibilityCss = readSource('src/styles/vow-design-system.css');
 
@@ -871,5 +874,33 @@ describe('Group and schedule modal compact shells', () => {
     expect(css).toContain('.nova-group-dialog {');
     expect(css).toContain('.nova-schedule-dialog {');
     expect(css).toContain('max-height: calc(100dvh - 32px) !important;');
+  });
+});
+
+
+describe('Wallpaper, forwarding and bot report modal geometry', () => {
+  it('keeps wallpaper controls, forwarding recipients and report actions compact and scrollable', () => {
+    expect(wallpaperModalSource).toContain('data-testid="wallpaper-modal-dialog"');
+    expect(wallpaperModalSource).toContain('data-testid="wallpaper-category-tabs"');
+    expect(wallpaperModalSource).toContain('data-testid="wallpaper-intensity-slider"');
+    expect(forwardRecipientModalSource).toContain('data-testid="forward-recipient-list"');
+    expect(forwardRecipientModalSource).toContain('nova-forward-close');
+    expect(reportBotModalSource).toContain('data-testid="report-bot-dialog"');
+    expect(reportBotModalSource).toContain('nova-report-bot-reason');
+    expect(css).toContain('.nova-wallpaper-dialog {');
+    expect(css).toContain('.nova-forward-dialog {');
+    expect(css).toContain('.nova-report-bot-dialog {');
+    expect(css).toContain('width: 44px !important;');
+    expect(css).toContain('min-height: 44px !important;');
+  });
+});
+
+
+describe('Warm messenger accents for modal selection controls', () => {
+  it('uses Crimson for group member checks and neutral privacy icon surfaces', () => {
+    expect(css).toContain('.nova-group-dialog input[type="checkbox"]');
+    expect(css).toContain('accent-color: var(--nova-accent-color) !important;');
+    expect(css).toContain('.nova-privacy-tab-panel [class~="w-10"][class~="h-10"]');
+    expect(css).toContain('background: var(--nova-surface-elevated) !important;');
   });
 });

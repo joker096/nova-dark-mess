@@ -1,0 +1,67 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { ChatForwardRecipientModal } from './ChatForwardRecipientModal';
+
+const mockListChats = vi.hoisted(() => vi.fn());
+
+vi.mock('../../context/LanguageContext', () => ({
+  useLanguage: () => ({ t: (key: string) => key }),
+}));
+vi.mock('../../lib/ui/useFocusTrap', () => ({
+  useFocusTrap: () => ({ current: null }),
+}));
+vi.mock('../../lib/chats/chatRepository', () => ({
+  chatRepository: { listChats: mockListChats },
+}));
+vi.mock('../LazyMedia', () => ({
+  LazyMedia: ({ alt }: { alt: string }) => <div role="img" aria-label={alt || 'avatar'} />,
+}));
+
+describe('ChatForwardRecipientModal', () => {
+  beforeEach(() => {
+    mockListChats.mockReturnValue([
+      { id: 'source-chat', type: 'direct', name: 'Source chat', avatar: '' },
+      { id: 'target-chat', type: 'direct', name: 'Target chat', avatar: '' },
+      { id: 'news-channel', type: 'channel', name: 'News channel', avatar: '' },
+    ]);
+  });
+
+  it('renders a bounded recipient list and forwards to a direct chat', () => {
+    const onClose = vi.fn();
+    const onForwardToChat = vi.fn();
+    render(
+      <ChatForwardRecipientModal
+        isOpen
+        chatId="source-chat"
+        onClose={onClose}
+        onForwardToChat={onForwardToChat}
+      />,
+    );
+
+    const dialog = screen.getByRole('dialog', { name: 'common.forward' });
+    expect(dialog.className).toContain('nova-forward-dialog');
+    expect(screen.getByTestId('forward-recipient-list').className).toContain('nova-forward-list');
+    expect(dialog.querySelector('.nova-forward-close')).toBeTruthy();
+    expect(screen.queryByText('Source chat')).toBeNull();
+    expect(screen.queryByText('News channel')).toBeNull();
+
+    fireEvent.click(screen.getByText('Target chat'));
+    expect(onForwardToChat).toHaveBeenCalledWith('target-chat');
+  });
+
+  it('closes from the 44px close control', () => {
+    const onClose = vi.fn();
+    render(
+      <ChatForwardRecipientModal
+        isOpen
+        chatId="source-chat"
+        onClose={onClose}
+        onForwardToChat={vi.fn()}
+      />,
+    );
+    const close = screen.getByRole('button', { name: 'common.close' });
+    expect(close.className).toContain('nova-forward-close');
+    fireEvent.click(close);
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+});

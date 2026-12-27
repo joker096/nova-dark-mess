@@ -67,3 +67,16 @@ describe('WallpaperSettingsModal premium gating', () => {
     expect(onSelect).toHaveBeenCalledWith(premiumWallpaper.id);
   });
 });
+
+
+describe('WallpaperSettingsModal compact responsive geometry', () => {
+  it('keeps the grid scrollable and category, close and intensity controls accessible', () => {
+    renderModal();
+    expect(screen.getByTestId('wallpaper-modal-dialog').className).toContain('nova-wallpaper-dialog');
+    expect(screen.getByTestId('wallpaper-category-tabs').className).toContain('nova-wallpaper-categories');
+    expect(screen.getByTestId('wallpaper-grid').className).toContain('nova-wallpaper-grid');
+    expect(screen.getByTestId('wallpaper-intensity-slider').className).toContain('nova-wallpaper-intensity-slider');
+    expect(screen.getByTitle('Close menu').className).toContain('nova-wallpaper-close');
+    expect(screen.getByText('Reset default').closest('button')?.className).toContain('nova-wallpaper-reset');
+  });
+});
