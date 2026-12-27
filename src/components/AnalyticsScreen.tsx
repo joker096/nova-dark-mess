@@ -156,7 +156,7 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ onBack }) => {
         <div className="flex items-center gap-3">
           <button
             onClick={handleRefresh}
-            className={`p-2.5 rounded-xl border border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)] hover:bg-[var(--nova-surface-high)] text-[var(--nova-text-secondary)] transition-all ${
+            className={`p-2.5 rounded-[10px] border border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)] hover:bg-[var(--nova-surface-high)] text-[var(--nova-text-secondary)] transition-colors duration-150 motion-reduce:transition-none ${
               isRefreshing ? 'animate-spin text-[var(--nova-accent-color)]' : ''
             }`}
             title={t('analytics.refresh')}
@@ -170,7 +170,7 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ onBack }) => {
               <button
                 key={tf}
                 onClick={() => setTimeframe(tf)}
-                className={`px-3 py-1.5 rounded-lg transition-all capitalize ${
+                className={`px-3 py-1.5 rounded-[8px] transition-colors duration-150 motion-reduce:transition-none capitalize ${
                   timeframe === tf
                     ? 'bg-[var(--nova-accent-color)]/10 text-[var(--nova-accent-color)] shadow-md shadow-[var(--nova-accent-color)]/25 font-semibold'
                     : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
@@ -190,7 +190,7 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ onBack }) => {
           return (
             <div
               key={idx}
-              className="relative p-5 rounded-2xl bg-[var(--nova-surface-raised)] border border-[var(--nova-border-color)] shadow-lg hover:border-[var(--nova-border-color)] transition-all group"
+              className="relative p-5 rounded-[14px] bg-[var(--nova-surface-raised)] border border-[var(--nova-border-color)] shadow-lg hover:border-[var(--nova-border-color)] transition-colors duration-150 motion-reduce:transition-none group"
             >
               <div className="flex items-start justify-between">
                 <div className={`p-3 rounded-xl bg-gradient-to-br ${card.color} text-[var(--nova-text-primary)] shadow-lg`}>
@@ -211,7 +211,7 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ onBack }) => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-        <div className="lg:col-span-2 p-6 rounded-2xl bg-[var(--nova-surface-raised)] border border-[var(--nova-border-color)] shadow-lg">
+        <div className="lg:col-span-2 p-6 rounded-[14px] bg-[var(--nova-surface-raised)] border border-[var(--nova-border-color)] shadow-lg">
           <div className="flex items-center justify-between mb-6">
             <div>
               <h2 className="text-lg font-semibold text-[var(--nova-text-primary)] flex items-center gap-2">
@@ -235,7 +235,7 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ onBack }) => {
                   <div className="w-full bg-[var(--nova-surface-high)] rounded-t-xl overflow-hidden h-full flex items-end p-1">
                     <div
                       style={{ height: `${heightPercent}%` }}
-                      className="w-full rounded-t-lg bg-gradient-to-t from-[var(--nova-accent-color)] via-[var(--nova-accent-color, ff6b35)] to-[var(--nova-accent-color, ff8c42)] group-hover:from-[var(--nova-accent-color, ff6b35)] group-hover:to-[var(--nova-accent-color, ffa366)] transition-all duration-300"
+                      className="w-full rounded-t-lg bg-gradient-to-t from-[var(--nova-accent-color)] via-[var(--nova-accent-color, ff6b35)] to-[var(--nova-accent-color, ff8c42)] group-hover:from-[var(--nova-accent-color, ff6b35)] group-hover:to-[var(--nova-accent-color, ffa366)] transition-colors duration-180 motion-reduce:transition-none"
                     ></div>
                   </div>
                   <span className="text-xs font-medium text-[var(--nova-text-secondary)]">{item.day}</span>
@@ -245,7 +245,7 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ onBack }) => {
           </div>
         </div>
 
-        <div className="p-6 rounded-2xl bg-[var(--nova-surface-high)] border border-[var(--nova-border-color)] shadow-lg flex flex-col justify-between">
+        <div className="p-6 rounded-[14px] bg-[var(--nova-surface-high)] border border-[var(--nova-border-color)] shadow-lg flex flex-col justify-between">
           <div>
             <h2 className="text-lg font-semibold text-[var(--nova-text-primary)] flex items-center gap-2 mb-1">
               <Activity className="w-5 h-5 text-[var(--nova-accent-color)]" />
@@ -275,7 +275,7 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ onBack }) => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="p-6 rounded-2xl bg-[var(--nova-surface-raised)] border border-[var(--nova-border-color)] shadow-lg">
+        <div className="p-6 rounded-[14px] bg-[var(--nova-surface-raised)] border border-[var(--nova-border-color)] shadow-lg">
           <h2 className="text-lg font-semibold text-[#e8ebf0] flex items-center gap-2 mb-4">
             <Users className="w-5 h-5 text-emerald-400" />
             {t('analytics.topContacts')}
@@ -283,7 +283,7 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ onBack }) => {
           <div className="space-y-4">
             {topContacts.length > 0 ? (
               topContacts.map((contact, idx) => (
-                <div key={idx} className="flex items-center justify-between p-3 rounded-xl bg-[var(--nova-canvas)] border border-[var(--nova-border-color)] hover:border-[var(--nova-border-color)]/40 transition-all">
+                <div key={idx} className="flex items-center justify-between p-3 rounded-[10px] bg-[var(--nova-canvas)] border border-[var(--nova-border-color)] hover:border-[var(--nova-border-color)]/40 transition-colors duration-150 motion-reduce:transition-none">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)]">
                       {contact.name.slice(0, 2).toUpperCase()}
@@ -307,26 +307,26 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ onBack }) => {
           </div>
         </div>
 
-        <div className="p-6 rounded-2xl bg-[var(--nova-surface-high)] border border-[var(--nova-border-color)] shadow-lg flex flex-col justify-between">
+        <div className="p-6 rounded-[14px] bg-[var(--nova-surface-high)] border border-[var(--nova-border-color)] shadow-lg flex flex-col justify-between">
           <div>
             <h2 className="text-lg font-semibold text-[var(--nova-text-primary)] flex items-center gap-2 mb-4">
               <ShieldCheck className="w-5 h-5 text-emerald-400" />
               {t('analytics.securityStatus')}
             </h2>
             <div className="space-y-3 text-xs">
-              <div className="flex items-center justify-between p-3 rounded-xl bg-[var(--nova-canvas)] border border-[var(--nova-border-color)]">
+              <div className="flex items-center justify-between p-3 rounded-[10px] bg-[var(--nova-canvas)] border border-[var(--nova-border-color)]">
                 <span className="text-[var(--nova-text-secondary)] font-medium">{t('analytics.e2ee')}</span>
                 <span className="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-semibold">
                   {t('analytics.active')}
                 </span>
               </div>
-              <div className="flex items-center justify-between p-3 rounded-xl bg-[var(--nova-canvas)] border border-[var(--nova-border-color)]">
+              <div className="flex items-center justify-between p-3 rounded-[10px] bg-[var(--nova-canvas)] border border-[var(--nova-border-color)]">
                 <span className="text-[var(--nova-text-secondary)] font-medium">{t('analytics.analyticsLocal')}</span>
                 <span className="px-2.5 py-1 rounded-lg bg-[var(--nova-accent-color)]/10 text-[var(--nova-accent-color)] border border-[var(--nova-accent-color)]/20 font-semibold">
                   {t('analytics.local')}
                 </span>
               </div>
-              <div className="flex items-center justify-between p-3 rounded-xl bg-[var(--nova-canvas)] border border-[var(--nova-border-color)]">
+              <div className="flex items-center justify-between p-3 rounded-[10px] bg-[var(--nova-canvas)] border border-[var(--nova-border-color)]">
                 <span className="text-[var(--nova-text-secondary)] font-medium">{t('analytics.network')}</span>
                 <span className="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-semibold">
                   {t('analytics.offline')}
