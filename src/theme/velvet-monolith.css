@@ -1084,3 +1084,104 @@ html[data-theme="light"] [data-testid^="channel-list-row-"] {
 .relay-shell [class*="text-sky-"] {
   color: color-mix(in srgb, var(--relay-accent) 78%, #fff4df) !important;
 }
+
+
+/* Everyday controls: search, profile segmented tabs, composer and message
+   bubbles. Keep the existing message shapes, tails and touch geometry. */
+.nova-chat-list-screen [data-testid="chats-search-bar-container"] > .group {
+  min-height: 48px;
+  padding: 4px 8px;
+  border: 1px solid var(--nova-card-outline);
+  border-radius: var(--nova-radius-lg);
+  background: var(--nova-card-gradient);
+  box-shadow:
+    inset 0 1px 0 var(--nova-card-toplight),
+    0 3px 10px rgb(0 0 0 / 10%);
+}
+
+.nova-chat-list-screen [data-testid="chats-search-bar-container"] > .group:focus-within {
+  border-color: color-mix(in srgb, var(--nova-accent) 48%, var(--nova-card-outline));
+  box-shadow:
+    0 0 0 2px var(--nova-focus-ring),
+    inset 0 1px 0 var(--nova-card-toplight);
+}
+
+[data-testid="profile-tabs"] {
+  border-color: var(--nova-card-outline) !important;
+  background: var(--nova-nav-gradient) !important;
+  box-shadow: 0 3px 12px rgb(0 0 0 / 10%);
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+[data-testid="profile-tabs"] button {
+  min-height: 40px !important;
+  border-radius: var(--nova-radius-md) !important;
+  box-shadow: none;
+}
+
+[data-testid="profile-tabs"] button[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--nova-accent) 42%, var(--nova-card-outline)) !important;
+  background:
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--nova-accent) 18%, var(--nova-surface-elevated)),
+      color-mix(in srgb, var(--nova-accent) 10%, var(--nova-surface))
+    ) !important;
+  box-shadow:
+    0 4px 12px color-mix(in srgb, var(--nova-accent) 13%, transparent),
+    inset 0 1px 0 var(--nova-card-toplight);
+}
+
+.nova-chat-composer,
+.chat-composer.nova-chat-composer {
+  border-top: 1px solid var(--nova-card-outline);
+  background: var(--nova-nav-gradient);
+  box-shadow: 0 -4px 16px rgb(0 0 0 / 10%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.nova-chat-composer .nova-chat-input {
+  border: 1px solid var(--nova-card-outline) !important;
+  border-radius: var(--nova-radius-lg) !important;
+  background: var(--nova-card-gradient) !important;
+  box-shadow:
+    inset 0 1px 2px rgb(0 0 0 / 12%),
+    inset 0 1px 0 var(--nova-card-toplight) !important;
+}
+
+.nova-chat-composer .nova-chat-input:focus-within {
+  border-color: color-mix(in srgb, var(--nova-accent) 48%, var(--nova-card-outline)) !important;
+  box-shadow:
+    0 0 0 2px var(--nova-focus-ring),
+    inset 0 1px 0 var(--nova-card-toplight) !important;
+}
+
+.nova-chat-surface .nova-message-bubble-in {
+  border: 1px solid color-mix(in srgb, var(--nova-border) 82%, transparent);
+  background:
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--nova-surface-elevated) 62%, var(--nova-bubble-in-bg)),
+      var(--nova-bubble-in-bg) 76%
+    ) !important;
+  box-shadow:
+    0 3px 10px rgb(0 0 0 / 12%),
+    inset 0 1px 0 var(--nova-card-toplight);
+}
+
+.nova-chat-surface .nova-message-bubble-out {
+  border-color: color-mix(in srgb, var(--nova-accent-bright) 48%, var(--nova-accent)) !important;
+  box-shadow:
+    0 5px 14px color-mix(in srgb, var(--nova-accent) 18%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--nova-text-on-accent) 16%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-chat-list-screen [data-testid="chats-search-bar-container"] > .group,
+  [data-testid="profile-tabs"] button,
+  .nova-chat-composer .nova-chat-input {
+    transition: none !important;
+  }
+}
