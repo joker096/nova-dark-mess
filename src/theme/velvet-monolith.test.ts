@@ -508,3 +508,29 @@ describe('Trackizer-inspired auxiliary screens', () => {
     expect(meshMap).toContain('t(\'meshMap.localOnly\')');
   });
 });
+
+
+describe('Trackizer-inspired movie, channel-post and relay card styling', () => {
+  it('keeps movie posters primary while adding framed catalog cards and detail sheets', () => {
+    expect(css).toContain('[data-testid^="movie-card-"]');
+    expect(css).toContain('[data-testid="movies-screen"] > header');
+    expect(css).toContain('[data-testid="movie-detail"]');
+    expect(css).toContain('background: var(--nova-card-gradient) !important;');
+  });
+
+  it('uses compact raised cards for channel posts and preserves scheduled dashed state', () => {
+    const channel = readSource('src/components/ChannelScreen.tsx');
+    expect(channel).toContain('nova-channel-post-card');
+    expect(css).toContain('.nova-channel-post-card {');
+    expect(css).toContain('.nova-channel-post-card.border-dashed');
+    expect(css).toContain('border-style: dashed !important;');
+  });
+
+  it('replaces anonymous relay navy panels with warm graphite while retaining amber status tokens', () => {
+    expect(css).toContain('.relay-shell [class*="bg-[#0d0f15]"]');
+    expect(css).toContain('.relay-shell [class*="bg-[#11131a]"]');
+    expect(css).toContain('background: var(--relay-surface, #241f18) !important;');
+    expect(css).toContain('var(--relay-accent)');
+    expect(css).toContain('--nova-relay-accent: #C7923E');
+  });
+});
