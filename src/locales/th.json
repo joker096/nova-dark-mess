@@ -418,7 +418,9 @@
     "now": "ตอนนี้",
     "later": "กำหนดการ",
     "time": "เวลา",
-    "futureTime": "เลือกเวลาในอนาคต"
+    "futureTime": "เลือกเวลาในอนาคต",
+    "date": "วันที่",
+    "minutes": "นาที"
   },
   "channels": "ช่อง",
   "accessibility": {
