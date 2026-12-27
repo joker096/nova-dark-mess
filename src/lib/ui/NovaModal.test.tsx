@@ -5,6 +5,10 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { NovaModal } from './NovaModal';
 
+vi.mock('../../context/LanguageContext', () => ({
+  useLanguage: () => ({ t: (key: string) => key }),
+}));
+
 describe('NovaModal', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -39,7 +43,7 @@ describe('NovaModal', () => {
   it('calls onClose when close button clicked', () => {
     const onClose = vi.fn();
     render(<NovaModal isOpen onClose={onClose} title="Test">Content</NovaModal>);
-    fireEvent.click(screen.getAllByLabelText('Close modal')[0]);
+    fireEvent.click(screen.getAllByLabelText('accessibility.closeButton')[0]);
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 

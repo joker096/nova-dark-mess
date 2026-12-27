@@ -59,12 +59,13 @@ const LINK_COLORS: Record<MeshLinkType, string> = {
   blocked: '#ef4444',
 };
 
-function makeIcon(status: MeshNodeStatus, demo: boolean) {
+function makeIcon(status: MeshNodeStatus, demo: boolean, demoLabel: string) {
   const color = STATUS_COLORS[status] ?? '#6b7280';
+  const safeDemoLabel = demoLabel.replace(/[&<>\"']/g, '');
   const html = demo
     ? `<div style="display:flex;align-items:center;gap:4px;">
          <div style="width:14px;height:14px;border-radius:50%;background:${color};border:2px solid rgba(255,255,255,0.6);box-shadow:0 0 8px ${color};"></div>
-         <div style="font-size:9px;font-weight:700;color:#fff;background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.4);border-radius:4px;padding:1px 3px;letter-spacing:0.5px;">DEMO</div>
+         <div style="font-size:9px;font-weight:700;color:#fff;background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.4);border-radius:4px;padding:1px 3px;letter-spacing:0.5px;">${safeDemoLabel}</div>
        </div>`
     : `<div style="width:14px;height:14px;border-radius:50%;background:${color};border:2px solid rgba(255,255,255,0.6);box-shadow:0 0 8px ${color};"></div>`;
   return L.divIcon({
@@ -221,12 +222,12 @@ export const MeshMap: React.FC<MeshMapProps> = ({
           );
         })}
         {allNodes.map((node) => (
-          <Marker key={node.id} position={[node.lat, node.lng]} icon={makeIcon(node.status, node.demo === true)}>
+          <Marker key={node.id} position={[node.lat, node.lng]} icon={makeIcon(node.status, node.demo === true, t('chat.demoPeer'))}>
             <Popup>
               <div style={{ fontSize: 12 }}>
                 <strong>{node.label}</strong>
                 {node.demo ? (
-                  <span style={{ marginLeft: 4, fontSize: 9, fontWeight: 700, color: '#f59e0b' }}>DEMO</span>
+                  <span style={{ marginLeft: 4, fontSize: 9, fontWeight: 700, color: '#f59e0b' }}>{t('chat.demoPeer')}</span>
                 ) : null}
                 <br />
                 status: {node.status}

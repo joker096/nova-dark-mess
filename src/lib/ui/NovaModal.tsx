@@ -2,6 +2,7 @@ import { forwardRef } from 'react';
 import type { HTMLAttributes } from 'react';
 import { X } from 'lucide-react';
 import { ModalOverlay } from '../../components/ModalOverlay';
+import { useLanguage } from '../../context/LanguageContext';
 interface NovaModalProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onClose'> {
   isOpen: boolean;
   onClose: () => void;
@@ -45,6 +46,7 @@ export const NovaModal = forwardRef<HTMLDivElement, NovaModalProps>(
     className,
     children,
   }, ref) => {
+    const { t } = useLanguage();
     return (
       <ModalOverlay
         isOpen={isOpen}
@@ -74,7 +76,7 @@ export const NovaModal = forwardRef<HTMLDivElement, NovaModalProps>(
                     onClose();
                   }}
                   className={MODAL_CLOSE}
-                  aria-label="Close modal"
+                  aria-label={t('accessibility.closeButton')}
                 >
                   <X className="w-4 h-4" />
                 </button>

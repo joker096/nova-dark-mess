@@ -1206,10 +1206,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                 <div className="w-12 h-12 rounded-full bg-[var(--bg-surface-2)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-tertiary)] mb-3">
                   <Search className="w-5 h-5" />
                 </div>
-                <p className="text-sm font-semibold text-[var(--text-primary)]">No results found</p>
-                <p className="text-sm leading-5 text-[var(--text-tertiary)] mt-1 max-w-[260px]">
-                  No chats or messages match &quot;{searchQuery}&quot;
-                </p>
+                <p className="text-sm font-semibold text-[var(--text-primary)]">{t('common.noResults')}</p>
               </div>
             ) : (
               <>
@@ -1218,9 +1215,8 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                   <div className="space-y-2">
                     <div className="flex items-center justify-between px-1">
                       <span className="text-[12px] font-bold text-[var(--text-tertiary)] uppercase tracking-wider">
-                        Matching Chats ({matchedChats.length})
+                        {t('chats.title')} ({matchedChats.length})
                       </span>
-                      <span className="text-[11px] text-[var(--nova-accent-color)] font-medium">Real-time match</span>
                     </div>
                     {matchedChats.map((chat) => {
                       const isSelected = activeChatId === chat.id;
@@ -1280,7 +1276,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                               onClick={(e) => { e.stopPropagation(); handleDeleteChat(chat.id); resetSwipe(); }}
                               className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer"
                               aria-label={t('common.delete', { defaultValue: 'Delete' })}
-                              title="Delete"
+                              title={t('chats.actions.delete')}
                             >
                               <span className="flex h-10 w-10 items-center justify-center rounded-full bg-red-500/20 text-red-400 transition group-hover:bg-red-500/30"><Trash2 className="w-4 h-4" /></span>
                             </button>
@@ -1289,7 +1285,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                               onClick={(e) => { e.stopPropagation(); handleMuteToggle(chat.id); resetSwipe(); }}
                               className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer"
                               aria-label={t('common.mute', { defaultValue: 'Mute' })}
-                              title="Mute"
+                              title={t('chats.actions.mute')}
                             >
                               <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-500/20 text-gray-400 transition group-hover:bg-gray-500/30"><VolumeX className="w-4 h-4" /></span>
                             </button>
@@ -1374,7 +1370,6 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                                   highlightMatch(chat.snippet, searchQuery)
                                 ) : matchingHistMsg ? (
                                   <span>
-                                    <span className="text-[var(--nova-accent-color)] font-medium">Found in message: </span>
                                     {highlightMatch(matchingHistMsg.text || '', searchQuery)}
                                   </span>
                                 ) : (
@@ -1743,7 +1738,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                       onClick={(e) => { e.stopPropagation(); handleDeleteChat(chat.id); resetSwipe(); }}
                       className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer"
                       aria-label={t('common.delete', { defaultValue: 'Delete' })}
-                      title="Delete"
+                      title={t('chats.actions.delete')}
                     >
                       <span className="flex h-10 w-10 items-center justify-center rounded-full bg-red-500/20 text-red-400 transition group-hover:bg-red-500/30"><Trash2 className="w-4 h-4" /></span>
                     </button>
@@ -1752,7 +1747,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                       onClick={(e) => { e.stopPropagation(); handleMuteToggle(chat.id); resetSwipe(); }}
                       className="group relative flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full bg-transparent cursor-pointer"
                       aria-label={t('common.mute', { defaultValue: 'Mute' })}
-                      title="Mute"
+                      title={t('chats.actions.mute')}
                     >
                       <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-500/20 text-gray-400 transition group-hover:bg-gray-500/30"><VolumeX className="w-4 h-4" /></span>
                     </button>
@@ -1788,7 +1783,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                         onChange={(e) => { e.stopPropagation(); toggleChatSelection(chat.id); }}
                         onClick={(e) => e.stopPropagation()}
                         className="w-5 h-5 rounded border-2 border-[var(--nova-accent-color)] bg-transparent appearance-none cursor-pointer checked:bg-[var(--nova-accent-color)] checked:border-[var(--nova-accent-color)] checked:after:content-['✓'] checked:after:text-[var(--fixed-white-100)] checked:after:flex checked:after:items-center checked:after:justify-center transition-all duration-150"
-                        aria-label="Select chat"
+                        aria-label={t('chat.messageActions.select')}
                       />
                     </div>
                   )}
@@ -2058,7 +2053,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
               ref={fabMenuDialogRef}
               role="dialog"
               aria-modal="true"
-              aria-label="Quick Actions"
+              aria-label={t('accessibility.menuButton')}
               className="relative z-50 mb-3 w-56 rounded-3xl border border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)]/98 p-2 shadow-2xl backdrop-blur-2xl animate-in slide-in-from-bottom-5 zoom-in-95 duration-200 space-y-1"
             >
               <button

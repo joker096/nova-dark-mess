@@ -369,7 +369,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
               <input
                 value={groupName}
                 onChange={(e) => setGroupName(e.target.value)}
-                placeholder="Group name"
+                placeholder={t('group.name')}
                 className="w-full bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] text-sm rounded-xl px-3 py-2.5 border border-[var(--nova-border-subtle)] focus:border-[var(--nova-accent-color)] outline-none"
               />
             </div>
@@ -381,7 +381,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
               <input
                 value={relayUrl}
                 onChange={(e) => setRelayUrl(e.target.value)}
-                placeholder="http://relay.example"
+                placeholder={t('group.relayUrl')}
                 className="w-full bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] text-sm rounded-xl px-3 py-2.5 border border-[var(--nova-border-subtle)] focus:border-[var(--nova-accent-color)] outline-none"
               />
             </div>
