@@ -42,11 +42,11 @@ export interface OfflineMeshSessionError {
 }
 
 export function getOfflineMeshCapabilities(): Promise<OfflineMeshCapabilities> {
-  return invoke("plugin:offline-mesh|get_capabilities");
+  return invoke<OfflineMeshCapabilities>("plugin:offline-mesh|get_capabilities");
 }
 
 export function checkOfflineMeshPermissions(): Promise<Record<string, string>> {
-  return invoke("plugin:offline-mesh|check_permissions");
+  return invoke<Record<string, string>>("plugin:offline-mesh|check_permissions");
 }
 
 /**
@@ -55,17 +55,17 @@ export function checkOfflineMeshPermissions(): Promise<Record<string, string>> {
  * coordinates or derive location from scan results.
  */
 export function requestOfflineMeshPermissions(apiLevel: number): Promise<Record<string, string>> {
-  return invoke("plugin:offline-mesh|request_permissions", {
+  return invoke<Record<string, string>>("plugin:offline-mesh|request_permissions", {
     permissions: apiLevel >= 31 ? ["bluetooth"] : ["legacyLocation"],
   });
 }
 
 export function startOfflineMeshDiscovery(): Promise<OfflineMeshSessionStatus> {
-  return invoke("plugin:offline-mesh|start_nearby");
+  return invoke<OfflineMeshSessionStatus>("plugin:offline-mesh|start_nearby");
 }
 
 export function stopOfflineMeshDiscovery(): Promise<OfflineMeshSessionStatus> {
-  return invoke("plugin:offline-mesh|stop_nearby");
+  return invoke<OfflineMeshSessionStatus>("plugin:offline-mesh|stop_nearby");
 }
 
 export function onOfflineMeshPeerDiscovered(
