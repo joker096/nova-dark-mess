@@ -22,16 +22,16 @@ export const SettingsToggleRow: React.FC<{ label: string; enabled: boolean; onTo
     role="switch"
     aria-checked={enabled}
     onClick={onToggle}
-    className="nova-settings-toggle-row w-full min-w-0 min-h-11 flex items-center justify-between gap-3 py-1.5 px-2 rounded-[10px] hover:bg-[var(--nova-overlay-weak)] transition group cursor-pointer"
+    className="nova-settings-toggle-row w-full min-w-0 min-h-11 flex items-center justify-between gap-3 py-1.5 px-2 rounded-[10px] hover:bg-[var(--nova-overlay-weak)] transition-colors duration-150 motion-reduce:transition-none group cursor-pointer"
   >
-    <span className="min-w-0 whitespace-normal break-words leading-tight text-[13px] text-[var(--nova-text-primary)] group-hover:text-[var(--nova-text-primary)] transition">{label}</span>
+    <span className="min-w-0 whitespace-normal break-words leading-tight text-[13px] text-[var(--nova-text-primary)] group-hover:text-[var(--nova-text-primary)] transition-colors duration-150 motion-reduce:transition-none">{label}</span>
     <span
-      className={`relative w-9 h-5 shrink-0 rounded-full transition-colors duration-200 flex items-center px-0.5 ${
+      className={`relative w-9 h-5 shrink-0 rounded-full transition-colors duration-200 motion-reduce:transition-none flex items-center px-0.5 ${
         enabled ? 'bg-[var(--nova-accent-color)]' : 'bg-[var(--nova-overlay-medium)]'
       }`}
     >
       <span
-        className={`w-4 h-4 rounded-full bg-[var(--nova-on-accent)] shadow-md transition-transform duration-200 ${
+        className={`w-4 h-4 rounded-full bg-[var(--nova-on-accent)] shadow-md transition-transform duration-200 motion-reduce:transition-none ${
           enabled ? 'translate-x-4' : 'translate-x-0'
         }`}
       />
@@ -58,7 +58,7 @@ export const PrivacyScopeSelector: React.FC<{ value: PrivacyScope; onChange: (v:
           type="button"
           onClick={() => onChange(scope.value)}
           aria-pressed={value === scope.value}
-          className={`min-h-11 min-w-0 px-2 py-2 text-[11px] sm:px-3 sm:text-xs rounded-[8px] font-medium whitespace-normal text-center leading-tight transition cursor-pointer ${
+          className={`min-h-11 min-w-0 px-2 py-2 text-[11px] sm:px-3 sm:text-xs rounded-[8px] font-medium whitespace-normal text-center leading-tight transition-colors duration-150 motion-reduce:transition-none cursor-pointer ${
             scope.value === 'nobody' ? 'col-span-2 w-1/2 justify-self-center sm:col-span-1 sm:w-auto' : ''
           } ${
             value === scope.value
@@ -92,7 +92,7 @@ export const NotificationLevelSelector: React.FC<{ value: NotificationLevel; onC
           type="button"
           onClick={() => onChange(level.value)}
           aria-pressed={value === level.value}
-          className={`min-h-11 min-w-0 px-2 py-2 text-[11px] sm:px-3 sm:text-xs rounded-[8px] font-medium whitespace-normal text-center leading-tight transition cursor-pointer ${
+          className={`min-h-11 min-w-0 px-2 py-2 text-[11px] sm:px-3 sm:text-xs rounded-[8px] font-medium whitespace-normal text-center leading-tight transition-colors duration-150 motion-reduce:transition-none cursor-pointer ${
             level.value === 'none' ? 'col-span-2 w-1/2 justify-self-center sm:col-span-1 sm:w-auto' : ''
           } ${
             value === level.value

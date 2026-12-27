@@ -42,6 +42,10 @@ describe('SettingsControls', () => {
     expect(toggle).toHaveAttribute('aria-checked', 'true');
     expect(toggle.className).toContain('min-h-11');
     expect(toggle.className).toContain('rounded-[10px]');
+    expect(toggle.className).toContain('motion-reduce:transition-none');
+    const switchParts = toggle.querySelectorAll('span');
+    expect(switchParts[0].className).toContain('motion-reduce:transition-none');
+    expect(switchParts[1].className).toContain('motion-reduce:transition-none');
     fireEvent.click(toggle);
     expect(onToggle).toHaveBeenCalledOnce();
   });
@@ -54,6 +58,7 @@ describe('SettingsControls', () => {
     expect(buttons).toHaveLength(3);
     expect(buttons.every((button) => button.className.includes('min-h-11'))).toBe(true);
     expect(buttons.every((button) => button.className.includes('rounded-[8px]'))).toBe(true);
+    expect(buttons.every((button) => button.className.includes('motion-reduce:transition-none'))).toBe(true);
     expect(buttons[2].className).toContain('col-span-2');
     expect(buttons[2].className).toContain('w-1/2');
     expect(buttons[2]).toHaveAttribute('aria-pressed', 'false');
@@ -69,6 +74,10 @@ describe('SettingsControls', () => {
   it('forwards notification level changes', () => {
     const onChange = vi.fn();
     render(<NotificationLevelSelector value="all" onChange={onChange} />);
+    const options = screen.getAllByRole('button');
+    expect(options.every((button) => button.className.includes('min-h-11'))).toBe(true);
+    expect(options.every((button) => button.className.includes('rounded-[8px]'))).toBe(true);
+    expect(options.every((button) => button.className.includes('motion-reduce:transition-none'))).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Mentions Only' }));
     expect(onChange).toHaveBeenCalledWith('mentions');
   });
