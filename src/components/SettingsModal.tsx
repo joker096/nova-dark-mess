@@ -3241,9 +3241,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             aria-label={t('bot.install')}
             tabIndex={-1}
             data-testid="bot-install-consent-dialog"
-            className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md max-h-[calc(100dvh-2rem)] min-h-0 shadow-2xl flex flex-col overflow-hidden"
+            className="nova-bot-consent-dialog bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md max-h-[calc(100dvh-2rem)] min-h-0 shadow-2xl flex flex-col overflow-hidden"
           >
-            <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
+            <div className="nova-bot-consent-header flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
               <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('bot.install')}</h3>
               <button
                 onClick={() => setInstallOpen(false)}
@@ -3253,12 +3253,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div data-testid="bot-install-consent-scroll-content" className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 space-y-4">
+            <div data-testid="bot-install-consent-scroll-content" className="nova-bot-consent-content min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 space-y-4">
               <div>
                 <p className="text-[13px] font-semibold text-[var(--nova-text-primary)]">{installingBot.manifest.name}</p>
                 <p className="text-[10px] text-[var(--nova-text-muted)] mt-0.5">@{installingBot.manifest.username}</p>
               </div>
-              <div className="space-y-2">
+              <div className="nova-bot-permission-list space-y-2">
                 <p className="text-[11px] font-medium text-[var(--nova-text-secondary)]">{t('bot.permissionsRequired')}</p>
                 {installingBot.manifest.requestedPermissions.map((perm) => (
                   <button
@@ -3277,7 +3277,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         return { ...prev, granted };
                       });
                     }}
-                    className={`w-full min-h-11 flex items-center justify-between gap-2 py-2 px-2 rounded-lg border transition cursor-pointer ${
+                    className={`nova-bot-permission-toggle w-full min-h-11 flex items-center justify-between gap-2 py-2 px-2 rounded-lg border transition cursor-pointer ${
                       installingBot.granted.includes(perm)
                         ? 'bg-[var(--nova-accent-color)]/10 border-[var(--nova-accent-color)]/30 text-[var(--nova-accent-color)]'
                         : 'bg-[var(--nova-overlay-weak)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
@@ -3292,7 +3292,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   </button>
                 ))}
               </div>
-              <div className="flex gap-2">
+              <div className="nova-bot-consent-actions flex gap-2">
                 <button
                   type="button"
                   onClick={() => setInstallOpen(false)}
@@ -3321,7 +3321,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </button>
               </div>
             </div>
-            <div data-testid="bot-consent-footer" className="shrink-0 p-4 border-t border-[var(--nova-border-subtle)] flex flex-wrap gap-2">
+            <div data-testid="bot-consent-footer" className="nova-bot-consent-footer shrink-0 p-4 border-t border-[var(--nova-border-subtle)] flex flex-wrap gap-2">
               <button
                 onClick={() => setBotsOpen(false)}
                 className="min-h-11 min-w-0 flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-center text-[var(--nova-text-secondary)] hover:bg-[var(--fixed-white-10)] transition cursor-pointer"
