@@ -736,3 +736,98 @@ html[data-theme="light"] .nova-chat-list-row[data-selected="true"] {
     0 8px 20px color-mix(in srgb, var(--nova-accent) 12%, transparent),
     inset 0 1px 0 #ffffff !important;
 }
+
+
+/* Secondary screen chrome: extend the same card language to the profile,
+   settings and conversation-list headers. No route or interaction changes. */
+.nova-chats-header,
+[data-testid="profile-header"],
+[data-testid="settings-dialog"] > :first-child {
+  border-color: var(--nova-card-outline) !important;
+  background: var(--nova-nav-gradient) !important;
+  box-shadow:
+    0 4px 14px rgb(0 0 0 / 12%),
+    inset 0 1px 0 var(--nova-card-toplight);
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+.nova-chat-list-screen {
+  background-image: var(--nova-bg-ambient);
+}
+
+.nova-chat-list-screen [data-testid="folder-tabs"] > div > button:first-child {
+  min-height: 40px;
+  border: 1px solid var(--nova-card-outline);
+  border-radius: var(--nova-radius-md) !important;
+  box-shadow: inset 0 1px 0 var(--nova-card-toplight);
+}
+
+.nova-chat-list-screen [data-testid="folder-tabs"] > div > button:first-child[aria-current="page"] {
+  border-color: color-mix(in srgb, var(--nova-accent) 40%, var(--nova-card-outline));
+  background:
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--nova-accent) 20%, var(--nova-surface-elevated)),
+      color-mix(in srgb, var(--nova-accent) 10%, var(--nova-surface))
+    ) !important;
+  box-shadow:
+    0 4px 12px color-mix(in srgb, var(--nova-accent) 15%, transparent),
+    inset 0 1px 0 var(--nova-card-toplight);
+}
+
+/* Profile quick actions become consistent compact icon tiles, as in the
+   reference component library; avatars and story rings remain circular. */
+[data-testid="profile-quick-actions"] > button > div:first-child {
+  border: 1px solid var(--nova-card-outline);
+  border-radius: var(--nova-radius-lg) !important;
+  background: var(--nova-card-gradient) !important;
+  box-shadow: var(--nova-card-shadow-depth);
+}
+
+[data-testid="profile-quick-actions"] > button:hover > div:first-child {
+  border-color: color-mix(in srgb, var(--nova-accent) 42%, var(--nova-card-outline));
+  box-shadow:
+    0 6px 16px color-mix(in srgb, var(--nova-accent) 14%, transparent),
+    inset 0 1px 0 var(--nova-card-toplight);
+}
+
+[data-testid="profile-screen"] {
+  background-image: var(--nova-bg-ambient);
+}
+
+[data-testid="settings-dialog"] {
+  border: 1px solid var(--nova-card-outline) !important;
+  border-radius: var(--nova-radius-xl) !important;
+  background: var(--nova-card-gradient) !important;
+  box-shadow: var(--nova-card-shadow-depth) !important;
+}
+
+[data-testid="settings-dialog"] [data-testid="settings-search-results"] {
+  border-color: var(--nova-card-outline) !important;
+  border-radius: var(--nova-radius-md) !important;
+  background: var(--nova-card-gradient) !important;
+  box-shadow: var(--nova-card-shadow-depth);
+}
+
+[data-testid="settings-dialog"] [data-testid="settings-section-header"] > div:first-child {
+  border-radius: var(--nova-radius-sm) !important;
+  background: color-mix(in srgb, var(--nova-accent) 14%, var(--nova-surface-elevated)) !important;
+  border-color: color-mix(in srgb, var(--nova-accent) 24%, var(--nova-card-outline)) !important;
+}
+
+[data-testid="settings-dialog"] [role="switch"] {
+  border-radius: var(--nova-radius-md) !important;
+  transition:
+    background-color var(--nova-dur-fast) var(--nova-ease-snappy),
+    border-color var(--nova-dur-fast) var(--nova-ease-snappy),
+    box-shadow var(--nova-dur-fast) var(--nova-ease-snappy);
+}
+
+html[data-theme="light"] .nova-chats-header,
+html[data-theme="light"] [data-testid="profile-header"],
+html[data-theme="light"] [data-testid="settings-dialog"] > :first-child {
+  box-shadow:
+    0 3px 12px rgb(28 25 23 / 6%),
+    inset 0 1px 0 #ffffff;
+}
