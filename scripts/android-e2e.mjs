@@ -2946,11 +2946,20 @@ async function main() {
       fail(`Wallpaper picker overflows or has undersized controls: ${JSON.stringify(wallpaperLayout)}`);
     }
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-wallpaper-settings.png', 'Wallpaper picker with responsive grid and intensity control');
+    const wallpaperDialogClosed = () =>
+      cdpEvaluate(targets.webSocketDebuggerUrl, `!document.querySelector('[data-testid="wallpaper-modal-dialog"]')`);
     await clickTestId('wallpaper-close-button');
-    await waitFor(
-      () => cdpEvaluate(targets.webSocketDebuggerUrl, `!document.querySelector('[data-testid="wallpaper-modal-dialog"]')`),
-      'wallpaper settings dialog to close',
-    );
+    try {
+      await waitFor(wallpaperDialogClosed, 'wallpaper settings dialog to close after WebView touch', 1800, 200);
+    } catch {
+      // WebView CDP touch can be dropped on some emulator builds after the
+      // camera permission probe. Retry the same visible control through Android
+      // input, then still require the modal to disappear before continuing.
+      log('Wallpaper close WebView touch was not delivered; retrying with native Android tap');
+      await clickNativeTestId('wallpaper-close-button');
+      await waitFor(wallpaperDialogClosed, 'wallpaper settings dialog to close after native Android touch', 10000, 250);
+    }
+    log('Wallpaper settings dialog close verified');
 
     const longComposerDraft = 'A long message draft used to verify that the composer remains usable on narrow Android screens without overflowing its rounded input surface.';
     await setInputTestId('chat-message-input', longComposerDraft);
