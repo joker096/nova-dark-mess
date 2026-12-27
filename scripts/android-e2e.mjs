@@ -1850,6 +1850,87 @@ async function main() {
     log(`Android WebView Dark theme semantic tokens verified: ${JSON.stringify(normalizedDarkThemeState)}`);
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-settings-dark.png', 'Settings dialog in Dark obsidian-crimson theme');
 
+    // Capture the responsive Privacy Center and Account Switcher in the Android review pack.
+    await clickTestId('open-privacy-center');
+    await waitForTestId('privacy-center-layout', 'Privacy Center from Settings', 10000);
+    const privacyLayout = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const layout = document.querySelector('[data-testid=privacy-center-layout]');
+        const dialog = layout?.closest('[role=dialog]');
+        const tabs = Array.from(document.querySelectorAll('.nova-privacy-tabs [role=tab]'));
+        if (!(layout instanceof HTMLElement) || !(dialog instanceof HTMLElement)) return null;
+        const rect = layout.getBoundingClientRect();
+        return {
+          role: dialog.getAttribute('role'),
+          ariaModal: dialog.getAttribute('aria-modal'),
+          tabCount: tabs.length,
+          allTabsHaveTouchHeight: tabs.length === 4 && tabs.every((tab) => tab.getBoundingClientRect().height >= 44),
+          width: rect.width,
+          height: rect.height,
+          panelScrolls: Boolean(layout.querySelector('.nova-privacy-tab-panel')),
+        };
+      })()`,
+    );
+    if (!privacyLayout || privacyLayout.role !== 'dialog' || privacyLayout.ariaModal !== 'true' || privacyLayout.tabCount !== 4 || !privacyLayout.allTabsHaveTouchHeight || privacyLayout.width <= 0 || privacyLayout.height <= 0 || !privacyLayout.panelScrolls) {
+      fail('Privacy Center responsive layout failed: ' + JSON.stringify(privacyLayout));
+    }
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-privacy-center.png', 'Settings > Privacy Center with responsive section tabs');
+    const privacyClosed = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const button = Array.from(document.querySelectorAll('.nova-modal-close')).find((item) => item instanceof HTMLElement && item.offsetWidth > 0 && item.offsetHeight > 0);
+        if (!(button instanceof HTMLElement)) return false;
+        button.click();
+        return true;
+      })()`,
+    );
+    if (!privacyClosed) fail('Privacy Center close control was not available');
+    await waitFor(() => cdpEvaluate(targets.webSocketDebuggerUrl, "!document.querySelector('[data-testid=privacy-center-layout]')"), 'Privacy Center to close back to Settings', 10000, 200);
+
+    await clickTestId('open-account-switcher');
+    await waitForTestId('account-switcher-list', 'Account Switcher from Settings', 10000);
+    const accountLayout = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const list = document.querySelector('[data-testid=account-switcher-list]');
+        const dialog = list?.closest('[role=dialog]');
+        if (!(list instanceof HTMLElement) || !(dialog instanceof HTMLElement)) return null;
+        const rect = list.getBoundingClientRect();
+        const rows = Array.from(list.querySelectorAll('.nova-account-row'));
+        return {
+          role: dialog.getAttribute('role'),
+          ariaModal: dialog.getAttribute('aria-modal'),
+          listWidth: rect.width,
+          listHeight: rect.height,
+          scrollHeight: list.scrollHeight,
+          rows: rows.length,
+          avatarsFixed: rows.length > 0 && rows.every((row) => {
+            const avatar = row.querySelector('.nova-account-avatar');
+            return avatar instanceof HTMLElement && Math.abs(avatar.getBoundingClientRect().width - 40) <= 1;
+          }),
+          actionTargetsAccessible: Array.from(dialog.querySelectorAll('.nova-account-action')).every((button) => button.getBoundingClientRect().width >= 44 && button.getBoundingClientRect().height >= 44),
+        };
+      })()`,
+    );
+    if (!accountLayout || accountLayout.role !== 'dialog' || accountLayout.ariaModal !== 'true' || accountLayout.listWidth <= 0 || accountLayout.listHeight <= 0 || !accountLayout.avatarsFixed || !accountLayout.actionTargetsAccessible) {
+      fail('Account Switcher responsive layout failed: ' + JSON.stringify(accountLayout));
+    }
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-account-switcher.png', 'Settings > Account Switcher with compact account rows');
+    const accountClosed = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const buttons = Array.from(document.querySelectorAll('.nova-modal-close')).filter((item) => item instanceof HTMLElement && item.offsetWidth > 0 && item.offsetHeight > 0);
+        const button = buttons.at(-1);
+        if (!(button instanceof HTMLElement)) return false;
+        button.click();
+        return true;
+      })()`,
+    );
+    if (!accountClosed) fail('Account Switcher close control was not available');
+    await waitFor(() => cdpEvaluate(targets.webSocketDebuggerUrl, "!document.querySelector('[data-testid=account-switcher-list]')"), 'Account Switcher to close back to Settings', 10000, 200);
+    log('Privacy Center and Account Switcher modal layout assertions passed');
+
     // Exercise Android's real Configuration.fontScale, then restore the runner.
     const originalSystemFontScale = adb(['shell', 'settings', 'get', 'system', 'font_scale']).trim();
     const originalSystemFontScaleNumber = Number(originalSystemFontScale);

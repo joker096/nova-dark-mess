@@ -2468,6 +2468,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             title={t('settings.accounts.title')}
           />
           <button
+            type="button"
+            data-testid="open-account-switcher"
             onClick={() => setAccountSwitcherOpen(true)}
             className="w-full min-w-0 flex items-center justify-between gap-2 py-2 px-3 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-subtle)] transition cursor-pointer active:scale-[0.99]"
           >

@@ -125,6 +125,7 @@ describe('SettingsModal', () => {
     expect(closeButton.className).toContain('min-h-11');
     expect(screen.getByTestId('settings-dialog-header')).toBeTruthy();
     expect(screen.getByTestId('settings-title-icon').className).toContain('nova-settings-title-icon');
+    expect(screen.getByTestId('open-account-switcher')).toBeTruthy();
     expect(screen.getByTestId('settings-scroll-content').className).toContain('nova-settings-scroll-content');
   });
 
