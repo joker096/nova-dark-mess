@@ -1848,7 +1848,16 @@
     "testMessageSent": "تم إرسال الرسالة!",
     "dataCopied": "تم نسخ بيانات المجموعة!",
     "imported": "تم استيراد المجموعة!",
-    "invalidData": "بيانات المجموعة غير صالحة"
+    "invalidData": "بيانات المجموعة غير صالحة",
+    "created": "تم إنشاء المجموعة \"{{name}}\"!",
+    "distributionFailed": "تعذر توزيع المفاتيح على: {{members}}",
+    "createdAndDistributed": "تم إنشاء المجموعة وتوزيع المفاتيح على {{count}} أعضاء!",
+    "createFailed": "تعذر إنشاء المجموعة.",
+    "removeFailed": "تعذر إزالة العضو.",
+    "sendFailed": "تعذر إرسال الرسالة.",
+    "keyRotatedDistributed": "تم تدوير المفتاح وتوزيعه على {{count}} أعضاء.",
+    "rotateFailed": "تعذر تدوير مفتاح المجموعة.",
+    "testMessageBody": "رسالة اختبار"
   },
   "groupCall": {
     "activeCall": "Group call",
