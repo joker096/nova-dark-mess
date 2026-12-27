@@ -159,6 +159,7 @@ export const ChatMoreMenu: React.FC<ChatMoreMenuProps> = ({
               <button
                 type="button"
                 role="menuitem"
+                data-testid="chat-menu-appearance"
                 onClick={() => {
                   setIsWallpaperModalOpen(true);
                   closeMenu();

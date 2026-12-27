@@ -76,7 +76,7 @@ describe('WallpaperSettingsModal compact responsive geometry', () => {
     expect(screen.getByTestId('wallpaper-category-tabs').className).toContain('nova-wallpaper-categories');
     expect(screen.getByTestId('wallpaper-grid').className).toContain('nova-wallpaper-grid');
     expect(screen.getByTestId('wallpaper-intensity-slider').className).toContain('nova-wallpaper-intensity-slider');
-    expect(screen.getByTitle('Close menu').className).toContain('nova-wallpaper-close');
+    expect(screen.getByTestId('wallpaper-close-button').className).toContain('nova-wallpaper-close');
     expect(screen.getByText('Reset default').closest('button')?.className).toContain('nova-wallpaper-reset');
   });
 });

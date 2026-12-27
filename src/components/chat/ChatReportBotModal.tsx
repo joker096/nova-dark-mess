@@ -47,6 +47,7 @@ export const ChatReportBotModal: React.FC<ChatReportBotModalProps> = ({
         <div className="nova-report-bot-header flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
           <h3 id="chat-report-bot-title" className="font-bold text-sm text-[var(--nova-text-primary)]">{t('chat.reportBot', { defaultValue: 'Report bot' })}</h3>
           <button
+            data-testid="report-bot-close"
             onClick={onClose}
             className="nova-report-bot-close h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
             aria-label={t('common.close')}
@@ -88,6 +89,7 @@ export const ChatReportBotModal: React.FC<ChatReportBotModalProps> = ({
           <div className="nova-report-bot-actions flex gap-2">
             <button
               type="button"
+              data-testid="report-bot-cancel"
               onClick={onClose}
               className="nova-report-bot-cancel flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--fixed-white-10)] transition cursor-pointer"
             >

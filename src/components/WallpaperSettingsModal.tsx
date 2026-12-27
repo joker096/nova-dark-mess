@@ -105,6 +105,7 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
             </button>
 
             <button
+              data-testid="wallpaper-close-button"
               onClick={onClose}
               className="nova-wallpaper-close w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
               title="Close menu"

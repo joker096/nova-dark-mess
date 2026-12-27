@@ -2906,6 +2906,52 @@ async function main() {
       fail(`P2P chat still contains legacy amber/graphite controls instead of Obsidian-Crimson: ${JSON.stringify(chatPalette)}`);
     }
     log(`P2P chat Obsidian-Crimson controls verified: ${JSON.stringify(chatPalette)}`);
+
+    // Audit the real wallpaper picker from the mobile chat menu.
+    await clickTestId('chat-header-more-menu');
+    await waitForTestId('chat-menu-appearance', 'chat appearance menu item');
+    await clickTestId('chat-menu-appearance');
+    await waitForTestId('wallpaper-modal-dialog', 'wallpaper settings dialog');
+    const wallpaperLayout = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const dialog = document.querySelector('[data-testid="wallpaper-modal-dialog"]');
+        if (!(dialog instanceof HTMLElement)) return null;
+        const rect = dialog.getBoundingClientRect();
+        const controls = Array.from(dialog.querySelectorAll('button')).map((button) => {
+          const box = button.getBoundingClientRect();
+          return { width: Math.round(box.width), height: Math.round(box.height) };
+        });
+        return {
+          top: Math.round(rect.top),
+          bottom: Math.round(rect.bottom),
+          width: Math.round(rect.width),
+          viewportWidth: window.innerWidth,
+          viewportHeight: window.innerHeight,
+          categoryCount: dialog.querySelectorAll('.nova-wallpaper-category').length,
+          gridScrollable: dialog.querySelector('[data-testid="wallpaper-grid"]') instanceof HTMLElement,
+          smallControls: controls.filter((control) => control.width < 44 || control.height < 44),
+        };
+      })()`,
+    );
+    if (
+      !wallpaperLayout ||
+      wallpaperLayout.top < -1 ||
+      wallpaperLayout.bottom > wallpaperLayout.viewportHeight + 1 ||
+      wallpaperLayout.width > wallpaperLayout.viewportWidth + 1 ||
+      wallpaperLayout.categoryCount !== 3 ||
+      !wallpaperLayout.gridScrollable ||
+      wallpaperLayout.smallControls.length
+    ) {
+      fail(`Wallpaper picker overflows or has undersized controls: ${JSON.stringify(wallpaperLayout)}`);
+    }
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-wallpaper-settings.png', 'Wallpaper picker with responsive grid and intensity control');
+    await clickTestId('wallpaper-close-button');
+    await waitFor(
+      () => cdpEvaluate(targets.webSocketDebuggerUrl, `!document.querySelector('[data-testid="wallpaper-modal-dialog"]')`),
+      'wallpaper settings dialog to close',
+    );
+
     const longComposerDraft = 'A long message draft used to verify that the composer remains usable on narrow Android screens without overflowing its rounded input surface.';
     await setInputTestId('chat-message-input', longComposerDraft);
     const composerValue = await cdpEvaluate(
@@ -3814,6 +3860,53 @@ async function main() {
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-movie-catalog-installed.png', 'Movie Catalog installed with selective permissions');
     await clickTestId('open-bot-chat-movie_catalog');
     await waitForVisibleTestId('chat-screen', 'Movie Catalog chat after installation', 20000);
+
+    // The bot report dialog is local-only; audit its geometry and close it
+    // without selecting a reason or writing a report.
+    await clickTestId('chat-header-more-menu');
+    await waitForTestId('chat-menu-report-bot', 'report bot menu item');
+    await clickTestId('chat-menu-report-bot');
+    await waitForTestId('report-bot-dialog', 'local bot report dialog');
+    const reportLayout = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const dialog = document.querySelector('[data-testid="report-bot-dialog"]');
+        if (!(dialog instanceof HTMLElement)) return null;
+        const rect = dialog.getBoundingClientRect();
+        const controls = Array.from(dialog.querySelectorAll('button')).map((button) => {
+          const box = button.getBoundingClientRect();
+          return { width: Math.round(box.width), height: Math.round(box.height) };
+        });
+        return {
+          top: Math.round(rect.top),
+          bottom: Math.round(rect.bottom),
+          width: Math.round(rect.width),
+          viewportWidth: window.innerWidth,
+          viewportHeight: window.innerHeight,
+          reasonCount: dialog.querySelectorAll('.nova-report-bot-reason').length,
+          smallControls: controls.filter((control) => control.width < 44 || control.height < 44),
+          copy: (dialog.innerText || '').includes('Reports are stored only on this device'),
+        };
+      })()`,
+    );
+    if (
+      !reportLayout ||
+      reportLayout.top < -1 ||
+      reportLayout.bottom > reportLayout.viewportHeight + 1 ||
+      reportLayout.width > reportLayout.viewportWidth + 1 ||
+      reportLayout.reasonCount < 1 ||
+      reportLayout.smallControls.length ||
+      !reportLayout.copy
+    ) {
+      fail(`Local report dialog overflows, hides its local-only notice, or has undersized controls: ${JSON.stringify(reportLayout)}`);
+    }
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-report-bot-dialog.png', 'Local-only bot report dialog');
+    await clickTestId('report-bot-cancel');
+    await waitFor(
+      () => cdpEvaluate(targets.webSocketDebuggerUrl, `!document.querySelector('[data-testid="report-bot-dialog"]')`),
+      'local bot report dialog to close without submitting',
+    );
+
     const botHeaderActions = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
@@ -3896,14 +3989,27 @@ async function main() {
               const rect = element.getBoundingClientRect();
               return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
             });
+            const visible = (element) => {
+              if (!(element instanceof HTMLElement)) return false;
+              const rect = element.getBoundingClientRect();
+              return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
+            };
             const scroller = Array.from(screen?.querySelectorAll('[role="list"]') || [])
               .find((element) => element.querySelector('[data-testid^="bubble-"]'));
-            if (!scroller) return false;
-            const distanceFromBottom = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
-            return distanceFromBottom <= 4;
+            const bubbles = Array.from(screen?.querySelectorAll('[data-testid^="bubble-"]') || []).filter(visible);
+            const latestBubble = bubbles[bubbles.length - 1];
+            if (!scroller || !latestBubble) return false;
+            const viewport = scroller.getBoundingClientRect();
+            const latest = latestBubble.getBoundingClientRect();
+            return Boolean(
+              latestBubble.querySelector('.nova-message-bubble-in') &&
+              (latestBubble.innerText || '').includes('Welcome to Movie Catalog Bot') &&
+              latest.top >= viewport.top - 3 &&
+              latest.bottom <= viewport.bottom + 3
+            );
           })()`,
         ),
-        'chat auto-scroll settles at the latest bot response',
+        'latest Movie Catalog reply is fully visible in the message viewport',
         8000,
       );
     } catch {
@@ -3947,8 +4053,8 @@ async function main() {
       })()`,
     );
     log(`Movie Catalog auto-scroll audit (waitFailed=${autoScrollWaitFailed}): ${JSON.stringify(autoScrollAudit)}`);
-    if (autoScrollWaitFailed || !autoScrollAudit.found || autoScrollAudit.distanceFromBottom > 4) {
-      fail(`chat auto-scroll did not settle at the latest bot response: ${JSON.stringify(autoScrollAudit)}`);
+    if (autoScrollWaitFailed || !autoScrollAudit.found || !autoScrollAudit.welcomeBubbleVisible) {
+      fail(`latest Movie Catalog reply is not fully visible in the message viewport: ${JSON.stringify(autoScrollAudit)}`);
     }
     const welcomeAudit = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
