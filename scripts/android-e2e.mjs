@@ -843,6 +843,12 @@ async function main() {
       );
 
     const clickTestId = async (testId) => {
+      const selectorCandidates = ['[data-testid="' + testId + '"]'];
+      // Build selector data in Node, before the browser-side CDP expression.
+      // The redesigned Profile header on the base branch exposes Back by name.
+      if (testId === 'profile-back-button') {
+        selectorCandidates.push('button[aria-label="common.back"]');
+      }
       const target = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
         `(() => {
@@ -855,12 +861,7 @@ async function main() {
             const rect = element.getBoundingClientRect();
             return rect.width > 0 && rect.height > 0;
           };
-          const selectors = ['[data-testid="${testId}"]'];
-          // The base branch's redesigned profile header exposes this action by
-          // accessible name; newer UI work also adds the stable test ID.
-          if (testId === 'profile-back-button') {
-            selectors.push('button[aria-label="common.back"]');
-          }
+          const selectors = ${JSON.stringify(selectorCandidates)};
           const control = selectors
             .flatMap((selector) => Array.from(document.querySelectorAll(selector)))
             .find(isVisible);
