@@ -292,4 +292,60 @@ describe('VirtualizedList offset lookup', () => {
     }
   });
 
+
+
+  it('starts at the latest item when a follow-bottom list first mounts', () => {
+    const originalRequestAnimationFrame = globalThis.requestAnimationFrame;
+    const originalCancelAnimationFrame = globalThis.cancelAnimationFrame;
+    const frames = new Map<number, FrameRequestCallback>();
+    let nextFrameId = 1;
+    globalThis.requestAnimationFrame = ((callback: FrameRequestCallback) => {
+      const id = nextFrameId++;
+      frames.set(id, callback);
+      return id;
+    }) as typeof globalThis.requestAnimationFrame;
+    globalThis.cancelAnimationFrame = ((id: number) => { frames.delete(id); }) as typeof globalThis.cancelAnimationFrame;
+    const flushFrames = () => {
+      let turns = 0;
+      while (frames.size > 0 && turns < 10) {
+        const pending = [...frames.values()];
+        frames.clear();
+        pending.forEach((callback) => callback(16));
+        turns += 1;
+      }
+      expect(frames.size).toBe(0);
+    };
+    const items = Array.from({ length: 20 }, (_, index) => ({
+      id: `initial-${index + 1}`,
+      text: `Message ${index + 1}`,
+    }));
+    const rendered = render(
+      React.createElement(VirtualizedList<{ id: string; text: string }>, {
+        items,
+        itemHeight: 40,
+        height: 100,
+        ariaLabel: 'Initial follow-bottom list',
+        getItemKey: (item) => item.id,
+        followBottom: true,
+        renderItem: (item) => React.createElement('p', null, item.text),
+      }),
+    );
+    try {
+      const scroller = screen.getByRole('list', { name: 'Initial follow-bottom list' });
+      let scrollTop = 0;
+      Object.defineProperty(scroller, 'clientHeight', { configurable: true, get: () => 100 });
+      Object.defineProperty(scroller, 'scrollHeight', { configurable: true, get: () => 800 });
+      Object.defineProperty(scroller, 'scrollTop', {
+        configurable: true,
+        get: () => scrollTop,
+        set: (value: number) => { scrollTop = value; },
+      });
+      act(() => flushFrames());
+      expect(scroller.scrollTop).toBe(700);
+    } finally {
+      rendered.unmount();
+      globalThis.requestAnimationFrame = originalRequestAnimationFrame;
+      globalThis.cancelAnimationFrame = originalCancelAnimationFrame;
+    }
+  });
 });

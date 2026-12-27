@@ -160,6 +160,14 @@ export function VirtualizedList<T>({
     if (followBottomFrameRef.current !== null) cancelAnimationFrame(followBottomFrameRef.current);
   }, []);
 
+  // Establish the initial bottom position as soon as the scroll viewport mounts.
+  // Observers keep it pinned afterwards, but a stable first layout may not emit
+  // a resize event (notably for preloaded bot conversations in Android WebView).
+  useLayoutEffect(() => {
+    if (followBottom && followingBottomRef.current) scheduleFollowBottom();
+  }, [items, followBottom, scheduleFollowBottom]);
+
+
   const getMeasurementKey = useCallback(
     (index: number) => {
       const item = items[index];
