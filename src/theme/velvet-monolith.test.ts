@@ -742,3 +742,17 @@ describe('New conversation sheet density at large system font scales', () => {
     expect(css).not.toContain('font-size: 12px !important;');
   });
 });
+
+
+describe('Bot registry compact Trackizer surfaces', () => {
+  it('uses compact fixed geometry for rows, icon tiles and footer controls', () => {
+    expect(css).toContain('.nova-bots-registry-dialog {');
+    expect(css).toContain('.nova-bots-registry-header {');
+    expect(css).toContain('.nova-bots-registry-content [data-testid^="installed-bot-"]');
+    expect(css).toContain('width: 36px !important;');
+    expect(css).toContain('.nova-bots-registry-dialog .nova-bot-row-action');
+    expect(css).toContain('min-height: 44px !important;');
+    expect(css).toContain('.nova-bots-registry-footer > button');
+    expect(css).not.toContain('.nova-bots-registry-dialog { font-size:');
+  });
+});
