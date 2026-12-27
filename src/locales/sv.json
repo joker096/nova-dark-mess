@@ -59,7 +59,12 @@
     "oauthDesc": "Auktorisera webbplatsen via OAuth 2.0. Kopiera länken och öppna den i appen.",
     "oauthCopy": "Kopiera länk",
     "manageWidgets": "Manage chat widgets",
-    "manageWidgetsDesc": "Create and configure embedded chat widgets for your websites."
+    "manageWidgetsDesc": "Create and configure embedded chat widgets for your websites.",
+    "notifications": "Aviseringar",
+    "manageBot": "Hantera bot",
+    "createOAuthLink": "Skapa OAuth-länk",
+    "analytics": "Analys",
+    "threadActions": "Konversationsåtgärder"
   },
   "bot": {
     "title": "Bots",
@@ -1852,5 +1857,6 @@
   "groupCall": {
     "activeCall": "Group call",
     "expandedParticipant": "Expanded participant video"
-  }
+  },
+  "voiceMessage": "Röstmeddelande ({{duration}})"
 }

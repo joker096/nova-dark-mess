@@ -59,7 +59,12 @@
     "botCreateToken": "Создать токен",
     "oauthTitle": "Войти через Mess",
     "oauthDesc": "Авторизуйте сайт через OAuth 2.0. Скопируйте ссылку и откройте ее в приложении.",
-    "oauthCopy": "Копировать ссылку"
+    "oauthCopy": "Копировать ссылку",
+    "notifications": "Уведомления",
+    "manageBot": "Управление ботом",
+    "createOAuthLink": "Создать ссылку OAuth",
+    "analytics": "Аналитика",
+    "threadActions": "Действия с диалогом"
   },
   "bot": {
     "title": "Боты",
@@ -1858,5 +1863,6 @@
   "groupCall": {
     "activeCall": "Групповой звонок",
     "expandedParticipant": "Развёрнутое видео участника"
-  }
+  },
+  "voiceMessage": "Голосовое сообщение ({{duration}})"
 }

@@ -1642,7 +1642,12 @@
     "botCreateToken": "Create token",
     "oauthTitle": "Sign in with Mess",
     "oauthDesc": "Authorize the site via OAuth 2.0. Copy the link and open it in the app.",
-    "oauthCopy": "Copy link"
+    "oauthCopy": "Copy link",
+    "notifications": "Notifications",
+    "manageBot": "Manage bot",
+    "createOAuthLink": "Create OAuth link",
+    "analytics": "Analytics",
+    "threadActions": "Conversation actions"
   },
   "botReports": {
     "empty": "You have not reported any bots yet",
@@ -1852,5 +1857,6 @@
   "groupCall": {
     "activeCall": "Group call",
     "expandedParticipant": "Expanded participant video"
-  }
+  },
+  "voiceMessage": "Voice message ({{duration}})"
 }

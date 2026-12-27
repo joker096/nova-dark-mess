@@ -59,7 +59,12 @@
     "oauthDesc": "تخويل الموقع عبر OAuth 2.0. انسخ الرابط وافتحه في التطبيق.",
     "oauthCopy": "انسخ الرابط",
     "manageWidgets": "Manage chat widgets",
-    "manageWidgetsDesc": "Create and configure embedded chat widgets for your websites."
+    "manageWidgetsDesc": "Create and configure embedded chat widgets for your websites.",
+    "notifications": "الإشعارات",
+    "manageBot": "إدارة الروبوت",
+    "createOAuthLink": "إنشاء رابط OAuth",
+    "analytics": "التحليلات",
+    "threadActions": "إجراءات المحادثة"
   },
   "bot": {
     "title": "الروبوتات",
@@ -1864,5 +1869,6 @@
   "groupCall": {
     "activeCall": "Group call",
     "expandedParticipant": "Expanded participant video"
-  }
+  },
+  "voiceMessage": "رسالة صوتية ({{duration}})"
 }

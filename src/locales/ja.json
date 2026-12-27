@@ -59,7 +59,12 @@
     "oauthDesc": "OAuth 2.0 経由でサイトを承認します。リンクをコピーしてアプリで開きます。",
     "oauthCopy": "リンクをコピー",
     "manageWidgets": "Manage chat widgets",
-    "manageWidgetsDesc": "Create and configure embedded chat widgets for your websites."
+    "manageWidgetsDesc": "Create and configure embedded chat widgets for your websites.",
+    "notifications": "通知",
+    "manageBot": "ボットを管理",
+    "createOAuthLink": "OAuthリンクを作成",
+    "analytics": "分析",
+    "threadActions": "会話の操作"
   },
   "bot": {
     "title": "ボット",
@@ -1852,5 +1857,6 @@
   "groupCall": {
     "activeCall": "Group call",
     "expandedParticipant": "Expanded participant video"
-  }
+  },
+  "voiceMessage": "ボイスメッセージ（{{duration}}）"
 }

@@ -59,7 +59,12 @@
     "oauthDesc": "Siteyi OAuth 2.0 aracılığıyla yetkilendirin. Bağlantıyı kopyalayın ve uygulamada açın.",
     "oauthCopy": "Bağlantıyı kopyala",
     "manageWidgets": "Manage chat widgets",
-    "manageWidgetsDesc": "Create and configure embedded chat widgets for your websites."
+    "manageWidgetsDesc": "Create and configure embedded chat widgets for your websites.",
+    "notifications": "Bildirimler",
+    "manageBot": "Botu yönet",
+    "createOAuthLink": "OAuth bağlantısı oluştur",
+    "analytics": "Analizler",
+    "threadActions": "Sohbet işlemleri"
   },
   "bot": {
     "title": "Botlar",
@@ -1852,5 +1857,6 @@
   "groupCall": {
     "activeCall": "Group call",
     "expandedParticipant": "Expanded participant video"
-  }
+  },
+  "voiceMessage": "Sesli mesaj ({{duration}})"
 }

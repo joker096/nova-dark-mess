@@ -59,7 +59,12 @@
     "oauthDesc": "Авторизуйте сайт через OAuth 2.0. Скопіюйте посилання та відкрийте його в додатку.",
     "oauthCopy": "Копіювати посилання",
     "manageWidgets": "Manage chat widgets",
-    "manageWidgetsDesc": "Create and configure embedded chat widgets for your websites."
+    "manageWidgetsDesc": "Create and configure embedded chat widgets for your websites.",
+    "notifications": "Сповіщення",
+    "manageBot": "Керувати ботом",
+    "createOAuthLink": "Створити OAuth-посилання",
+    "analytics": "Аналітика",
+    "threadActions": "Дії розмови"
   },
   "bot": {
     "title": "Боти",
@@ -1858,5 +1863,6 @@
   "groupCall": {
     "activeCall": "Group call",
     "expandedParticipant": "Expanded participant video"
-  }
+  },
+  "voiceMessage": "Голосове повідомлення ({{duration}})"
 }

@@ -59,7 +59,12 @@
     "oauthDesc": "Autorizar el sitio a través de OAuth 2.0. Copie el enlace y ábralo en la aplicación.",
     "oauthCopy": "Copiar enlace",
     "manageWidgets": "Manage chat widgets",
-    "manageWidgetsDesc": "Create and configure embedded chat widgets for your websites."
+    "manageWidgetsDesc": "Create and configure embedded chat widgets for your websites.",
+    "notifications": "Notificaciones",
+    "manageBot": "Administrar bot",
+    "createOAuthLink": "Crear enlace OAuth",
+    "analytics": "Analíticas",
+    "threadActions": "Acciones de conversación"
   },
   "bot": {
     "title": "robots",
@@ -1855,5 +1860,6 @@
   "groupCall": {
     "activeCall": "Group call",
     "expandedParticipant": "Expanded participant video"
-  }
+  },
+  "voiceMessage": "Mensaje de voz ({{duration}})"
 }

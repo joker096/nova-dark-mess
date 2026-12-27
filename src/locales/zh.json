@@ -59,7 +59,12 @@
     "oauthDesc": "通过 OAuth 2.0 授权网站。复制链接并在应用程序中打开它。",
     "oauthCopy": "复制链接",
     "manageWidgets": "Manage chat widgets",
-    "manageWidgetsDesc": "Create and configure embedded chat widgets for your websites."
+    "manageWidgetsDesc": "Create and configure embedded chat widgets for your websites.",
+    "notifications": "通知",
+    "manageBot": "管理机器人",
+    "createOAuthLink": "创建 OAuth 链接",
+    "analytics": "分析",
+    "threadActions": "对话操作"
   },
   "bot": {
     "title": "机器人",
@@ -1852,5 +1857,6 @@
   "groupCall": {
     "activeCall": "Group call",
     "expandedParticipant": "Expanded participant video"
-  }
+  },
+  "voiceMessage": "语音消息（{{duration}}）"
 }

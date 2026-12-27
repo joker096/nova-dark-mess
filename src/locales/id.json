@@ -59,7 +59,12 @@
     "oauthDesc": "Otorisasi situs melalui OAuth 2.0. Salin tautannya dan buka di aplikasi.",
     "oauthCopy": "Salin tautan",
     "manageWidgets": "Manage chat widgets",
-    "manageWidgetsDesc": "Create and configure embedded chat widgets for your websites."
+    "manageWidgetsDesc": "Create and configure embedded chat widgets for your websites.",
+    "notifications": "Notifikasi",
+    "manageBot": "Kelola bot",
+    "createOAuthLink": "Buat tautan OAuth",
+    "analytics": "Analitik",
+    "threadActions": "Tindakan percakapan"
   },
   "bot": {
     "title": "Bot",
@@ -1852,5 +1857,6 @@
   "groupCall": {
     "activeCall": "Group call",
     "expandedParticipant": "Expanded participant video"
-  }
+  },
+  "voiceMessage": "Pesan suara ({{duration}})"
 }
