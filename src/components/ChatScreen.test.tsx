@@ -1261,6 +1261,19 @@ describe('ChatScreen lifecycle cleanup', () => {
   });
 });
 
+describe('ChatScreen - attachment menu surface', () => {
+  it('uses compact low-blur attachment tiles with comfortable touch targets', () => {
+    renderChat();
+    fireEvent.click(screen.getByTestId('chat-attachment-toggle'));
+    const menu = screen.getByTestId('chat-attachment-menu');
+    expect(menu.className).toContain('backdrop-blur-[2px]');
+    expect(menu.className).toContain('rounded-[14px]');
+    const photo = screen.getByRole('button', { name: 'chat.attachMenu.photo' });
+    expect(photo.className).toContain('rounded-[10px]');
+    expect(photo.className).toContain('min-h-[76px]');
+  });
+});
+
 describe('ChatScreen - compact composer surfaces', () => {
   it('keeps the composer compact with restrained blur and consistent surface radii', () => {
     renderChat();

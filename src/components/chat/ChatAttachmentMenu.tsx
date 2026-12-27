@@ -25,8 +25,8 @@ interface ChatAttachmentMenuProps {
   onOpenGallery?: () => void;
 }
 
-const actionClassName = 'flex flex-col items-center gap-1 px-2 py-2 rounded-lg bg-[var(--bg-surface)]/90 hover:bg-[var(--accent-soft)] text-[var(--text-secondary)] hover:text-[var(--nova-accent-color)] transition cursor-pointer text-[11px] font-medium shrink-0 min-w-[56px] border border-[var(--border)] active:scale-95';
-const mediaThumbClassName = 'relative w-14 h-14 rounded-lg overflow-hidden bg-[var(--bg-surface-2)] border border-[var(--border)] shrink-0 active:scale-[0.96] transition-transform';
+const actionClassName = 'flex min-h-[76px] flex-col items-center justify-center gap-1 px-2 py-2 rounded-[10px] bg-[var(--bg-surface)]/90 hover:bg-[var(--accent-soft)] text-[var(--text-secondary)] hover:text-[var(--nova-accent-color)] transition-colors duration-150 motion-reduce:transition-none cursor-pointer text-[11px] font-medium shrink-0 min-w-[56px] border border-[var(--border)] active:scale-[0.98]';
+const mediaThumbClassName = 'relative w-14 h-14 rounded-[8px] overflow-hidden bg-[var(--bg-surface-2)] border border-[var(--border)] shrink-0 active:scale-[0.98] transition-transform duration-150 motion-reduce:transition-none';
 
 export function ChatAttachmentMenu({
   isOpen,
@@ -62,7 +62,7 @@ export function ChatAttachmentMenu({
           data-motion={prefersReducedMotion ? 'reduced' : 'spring'}
           data-state="open"
           style={{ transformOrigin: 'bottom left' }}
-          className="flex flex-col gap-2 p-2.5 bg-[var(--bg-app)]/95 backdrop-blur-md border border-[var(--nova-accent-color)]/30 rounded-lg shadow-[0_16px_48px_rgba(0,0,0,0.35)]"
+          className="flex flex-col gap-2 p-2.5 bg-[var(--bg-app)]/98 backdrop-blur-[2px] border border-[var(--nova-accent-color)]/20 rounded-[14px] shadow-[0_10px_28px_rgba(0,0,0,0.24)]"
           data-testid="chat-attachment-menu"
         >
       {/* Recent Media Section */}
@@ -131,7 +131,7 @@ export function ChatAttachmentMenu({
           onClick={() => onAttach('photo')}
           className={actionClassName}
         >
-          <div className="w-10 h-10 rounded-xl bg-[var(--nova-accent-color)]/15 flex items-center justify-center mb-1">
+          <div className="w-10 h-10 rounded-[8px] bg-[var(--nova-accent-color)]/15 flex items-center justify-center mb-1">
             <Image className="w-5 h-5 text-[var(--nova-accent-color)]" />
           </div>
           <span>{t('chat.attachMenu.photo', 'Photo')}</span>
@@ -142,7 +142,7 @@ export function ChatAttachmentMenu({
           onClick={() => onAttach('location')}
           className={actionClassName}
         >
-          <div className="w-10 h-10 rounded-xl bg-emerald-500/15 flex items-center justify-center mb-1">
+          <div className="w-10 h-10 rounded-[8px] bg-emerald-500/15 flex items-center justify-center mb-1">
             <MapPin className="w-5 h-5 text-emerald-400" />
           </div>
           <span>{t('chat.attachMenu.location', 'Location')}</span>
@@ -153,7 +153,7 @@ export function ChatAttachmentMenu({
           onClick={() => onAttach('document')}
           className={actionClassName}
         >
-          <div className="w-10 h-10 rounded-xl bg-blue-500/15 flex items-center justify-center mb-1">
+          <div className="w-10 h-10 rounded-[8px] bg-blue-500/15 flex items-center justify-center mb-1">
             <FileText className="w-5 h-5 text-blue-400" />
           </div>
           <span>{t('chat.attachMenu.document', 'Document')}</span>
@@ -164,7 +164,7 @@ export function ChatAttachmentMenu({
           onClick={() => onAttach('poll')}
           className={actionClassName}
         >
-          <div className="w-10 h-10 rounded-xl bg-purple-500/15 flex items-center justify-center mb-1">
+          <div className="w-10 h-10 rounded-[8px] bg-purple-500/15 flex items-center justify-center mb-1">
             <BarChart2 className="w-5 h-5 text-purple-400" />
           </div>
           <span>{t('chat.attachMenu.poll', 'Poll')}</span>
@@ -175,7 +175,7 @@ export function ChatAttachmentMenu({
           onClick={() => onAttach('stickers')}
           className={actionClassName}
         >
-          <div className="w-10 h-10 rounded-xl bg-pink-500/15 flex items-center justify-center mb-1">
+          <div className="w-10 h-10 rounded-[8px] bg-pink-500/15 flex items-center justify-center mb-1">
             <Smile className="w-5 h-5 text-pink-400" />
           </div>
           <span>{t('chat.attachMenu.stickers', 'Stickers')}</span>
@@ -186,7 +186,7 @@ export function ChatAttachmentMenu({
           onClick={() => onAttach('voice')}
           className={actionClassName}
         >
-          <div className="w-10 h-10 rounded-xl bg-amber-500/15 flex items-center justify-center mb-1">
+          <div className="w-10 h-10 rounded-[8px] bg-amber-500/15 flex items-center justify-center mb-1">
             <Mic className="w-5 h-5 text-amber-400" />
           </div>
           <span>{t('chat.attachMenu.voice', 'Voice Memo')}</span>
@@ -197,7 +197,7 @@ export function ChatAttachmentMenu({
       <button
         type="button"
         onClick={onClose}
-        className="p-1.5 rounded-xl text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition mt-1 shrink-0"
+        className="min-h-11 min-w-11 self-end p-2 rounded-[8px] text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors duration-150 motion-reduce:transition-none mt-1 shrink-0"
         title={t('common.close', 'Close')}
         aria-label={t('common.close', 'Close')}
       >
