@@ -152,7 +152,7 @@ describe('SettingsModal', () => {
       expect(buttons).toHaveLength(3);
       buttons.forEach((button) => {
         expect(button.className).toContain('whitespace-normal');
-        expect(button.className).toContain('break-words');
+        expect(button.className).not.toContain('break-words');
         expect(button.className).toContain('min-w-0');
         expect(button.className).toContain('min-h-11');
       });
@@ -164,7 +164,7 @@ describe('SettingsModal', () => {
       expect(buttons).toHaveLength(3);
       buttons.forEach((button) => {
         expect(button.className).toContain('whitespace-normal');
-        expect(button.className).toContain('break-words');
+        expect(button.className).not.toContain('break-words');
         expect(button.className).toContain('min-w-0');
         expect(button.className).toContain('min-h-11');
       });
