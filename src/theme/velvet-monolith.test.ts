@@ -756,3 +756,16 @@ describe('Bot registry compact Trackizer surfaces', () => {
     expect(css).not.toContain('.nova-bots-registry-dialog { font-size:');
   });
 });
+
+
+describe('Bot permission consent density', () => {
+  it('keeps permission rows and actions accessible with compact fixed geometry', () => {
+    expect(css).toContain('.nova-bot-consent-dialog {');
+    expect(css).toContain('max-height: calc(100dvh - 32px) !important;');
+    expect(css).toContain('.nova-bot-consent-content {');
+    expect(css).toContain('.nova-bot-permission-list {');
+    expect(css).toContain('min-height: 44px !important;');
+    expect(css).toContain('.nova-bot-consent-footer {');
+    expect(css).not.toContain('.nova-bot-consent-dialog { font-size:');
+  });
+});
