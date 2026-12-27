@@ -662,9 +662,10 @@ html[data-theme="light"] {
   background:
     linear-gradient(
       145deg,
-      color-mix(in srgb, var(--nova-accent) 13%, var(--nova-surface)) 0%,
-      var(--nova-card-gradient) 76%
-    ) !important;
+      color-mix(in srgb, var(--nova-accent) 13%, transparent) 0%,
+      transparent 76%
+    ),
+    var(--nova-card-gradient) !important;
   box-shadow:
     0 1px 2px rgb(0 0 0 / 24%),
     0 8px 22px color-mix(in srgb, var(--nova-accent) 16%, transparent),
@@ -860,9 +861,10 @@ html[data-theme="light"] [data-testid="settings-dialog"] > :first-child {
   background:
     linear-gradient(
       145deg,
-      color-mix(in srgb, var(--nova-accent) 12%, var(--nova-surface)),
-      var(--nova-card-gradient) 80%
-    ) !important;
+      color-mix(in srgb, var(--nova-accent) 12%, transparent) 0%,
+      transparent 80%
+    ),
+    var(--nova-card-gradient) !important;
 }
 
 .nova-call-list-rows {
@@ -894,9 +896,10 @@ html[data-theme="light"] [data-testid="settings-dialog"] > :first-child {
   background:
     linear-gradient(
       145deg,
-      color-mix(in srgb, var(--nova-accent) 11%, var(--nova-surface)),
-      var(--nova-card-gradient) 80%
-    ) !important;
+      color-mix(in srgb, var(--nova-accent) 11%, transparent) 0%,
+      transparent 80%
+    ),
+    var(--nova-card-gradient) !important;
 }
 
 .nova-call-new-icon {
@@ -1067,9 +1070,10 @@ html[data-theme="light"] [data-testid^="channel-list-row-"] {
   background:
     linear-gradient(
       145deg,
-      color-mix(in srgb, var(--nova-accent) 8%, var(--nova-surface)),
-      var(--nova-card-gradient) 76%
-    ) !important;
+      color-mix(in srgb, var(--nova-accent) 8%, transparent) 0%,
+      transparent 76%
+    ),
+    var(--nova-card-gradient) !important;
 }
 
 /* Relay keeps its amber identity but all large utility panels use warm
