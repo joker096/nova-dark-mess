@@ -1839,7 +1839,16 @@
     "testMessageSent": "¡Mensaje enviado!",
     "dataCopied": "Datos del grupo copiados al portapapeles",
     "imported": "Grupo importado",
-    "invalidData": "Datos del grupo no válidos"
+    "invalidData": "Datos del grupo no válidos",
+    "created": "¡Grupo \"{{name}}\" creado!",
+    "distributionFailed": "No se pudieron distribuir las claves a: {{members}}",
+    "createdAndDistributed": "¡Grupo creado y claves distribuidas a {{count}} miembros!",
+    "createFailed": "No se pudo crear el grupo.",
+    "removeFailed": "No se pudo eliminar al miembro.",
+    "sendFailed": "No se pudo enviar el mensaje.",
+    "keyRotatedDistributed": "Clave renovada y distribuida a {{count}} miembros.",
+    "rotateFailed": "No se pudo renovar la clave del grupo.",
+    "testMessageBody": "Mensaje de prueba"
   },
   "groupCall": {
     "activeCall": "Group call",
