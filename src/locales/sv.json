@@ -1359,7 +1359,9 @@
     "time": "Tid",
     "futureTime": "Välj en tid i framtiden",
     "date": "Datum",
-    "minutes": "minuter"
+    "minutes": "minuter",
+    "inFiveSeconds": "Om 5 sekunder",
+    "inFifteenMinutes": "Om 15 minuter"
   },
   "chats": {
     "joinRequestNotice": "{{who}} vill gå med",
