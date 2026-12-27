@@ -174,7 +174,7 @@ export const AccountSwitcher: React.FC<AccountSwitcherProps> = ({
             {/* Add Account Button */}
             <button
               onClick={handleAddAccount}
-              className="nova-account-add-button w-full py-3 rounded-2xl bg-[var(--nova-accent-color)] hover:brightness-110 text-[var(--fixed-white-100)] text-sm font-semibold transition cursor-pointer flex items-center justify-center gap-2"
+              className="nova-account-add-button min-h-11 w-full rounded-lg bg-[var(--nova-accent-color)] px-3 py-2 hover:brightness-110 text-[var(--fixed-white-100)] text-sm font-semibold transition cursor-pointer flex items-center justify-center gap-2"
             >
               <Plus className="w-4 h-4" />
               {t('settings.accounts.addAccount')}
@@ -201,13 +201,13 @@ export const AccountSwitcher: React.FC<AccountSwitcherProps> = ({
           <div className="nova-account-delete-actions flex gap-3 justify-end">
             <button
               onClick={() => setDeletingAccountId(null)}
-              className="nova-account-delete-action px-4 py-2 rounded-xl bg-[var(--nova-surface)] hover:bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] transition"
+              className="nova-account-delete-action min-h-11 px-4 py-2 rounded-lg bg-[var(--nova-surface)] hover:bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] transition"
             >
               {t('common.cancel')}
             </button>
             <button
               onClick={() => handleRemoveAccount(deletingAccountId)}
-              className="nova-account-delete-action px-4 py-2 rounded-xl bg-red-500 hover:bg-red-600 text-[var(--fixed-white-100)] transition"
+              className="nova-account-delete-action min-h-11 px-4 py-2 rounded-lg bg-red-500 hover:bg-red-600 text-[var(--fixed-white-100)] transition"
             >
               {t('common.delete')}
             </button>

@@ -21,7 +21,7 @@ export const ChatForwardToolbar: React.FC<ChatForwardToolbarProps> = ({
     <>
       {/* FORWARD SELECTION TOOLBAR */}
       {isForwardSelecting && (
-        <div data-testid="chat-forward-toolbar" className="px-4 py-2.5 bg-[var(--nova-surface-raised)]/95 border-t border-b border-[var(--nova-accent-color,#881337)]/40 flex items-center justify-between z-20 backdrop-blur-xl shadow-lg animate-in slide-in-from-bottom-2 duration-150">
+        <div data-testid="chat-forward-toolbar" className="px-3 py-2 bg-[var(--nova-surface-raised)]/95 border-t border-b border-[var(--nova-accent-color,#881337)]/40 flex items-center justify-between z-20 backdrop-blur-[2px] shadow-lg animate-in slide-in-from-bottom-2 duration-150 motion-reduce:animate-none">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-7 h-7 rounded-full bg-[var(--nova-accent-color,#881337)]/20 flex items-center justify-center text-[var(--nova-accent-color,#881337)] shrink-0 border border-[var(--nova-accent-color,#881337)]/30">
               <Forward className="w-4 h-4" />
