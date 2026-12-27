@@ -1842,7 +1842,16 @@
     "testMessageSent": "Повідомлення надіслано!",
     "dataCopied": "Дані групи скопійовано!",
     "imported": "Групу імпортовано!",
-    "invalidData": "Некоректні дані групи"
+    "invalidData": "Некоректні дані групи",
+    "created": "Групу «{{name}}» створено!",
+    "distributionFailed": "Не вдалося передати ключі учасникам: {{members}}",
+    "createdAndDistributed": "Групу створено, ключі передано учасникам: {{count}}.",
+    "createFailed": "Не вдалося створити групу.",
+    "removeFailed": "Не вдалося видалити учасника.",
+    "sendFailed": "Не вдалося надіслати повідомлення.",
+    "keyRotatedDistributed": "Ключ оновлено та передано учасникам: {{count}}.",
+    "rotateFailed": "Не вдалося оновити ключ групи.",
+    "testMessageBody": "Тестове повідомлення"
   },
   "groupCall": {
     "activeCall": "Group call",
