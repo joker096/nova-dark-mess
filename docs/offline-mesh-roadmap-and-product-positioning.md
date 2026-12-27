@@ -66,6 +66,25 @@ Do not say “first”, “only”, “the biggest range”, “unblockable” o
 
 M1 is the first milestone that may be described as actual offline messaging, but only after the device acceptance gates below pass. Keep the scope deliberately narrow: two Android phones, one verified contact, one foreground session, text payloads only, no relay and no multi-hop.
 
+### Existing code integration gap — close before M1 transport wiring
+
+The current generic transport facade is not yet a peer-addressable offline transport:
+
+- `TransportManager.send(data)` writes to one currently selected backend and accepts no recipient or authenticated peer-session identifier. Its `onMessage(handler)` callback returns bytes but no authenticated peer context.
+- `P2PManager` currently sends through the per-peer WebRTC channel first, then its internet relay, and finally the generic `transportManager.send(data)` fallback. It does not subscribe to `TransportManager.onMessage()` for inbound packets.
+- Consequently, registering the BLE/Wi-Fi backend as another generic fallback would not by itself provide a safe two-way peer link. A successful generic send must not be interpreted as proof that the intended verified contact received the ciphertext.
+- A BLE scan result or ephemeral discovery handle is not an authenticated peer identity. The native link must bind its remote endpoint to the identity established by the handshake before it can carry an existing-contact P2P packet.
+
+Before M1 can be wired into `P2PManager`, define a peer-bound transport contract (or equivalent adapter) that:
+1. associates each live data link with the verified peer fingerprint and the authenticated session that established that binding;
+2. sends bytes to that specific peer, rather than to a global "current backend";
+3. delivers incoming bytes together with the adapter's authenticated peer-session context, and rejects unbound or ambiguous sources;
+4. routes authenticated Double Ratchet envelopes into the existing `P2PManager` receive path (`handleRawPayload` / `handleIncomingPayload`), preserving sender/recipient checks, receive locks, replay protection, durable commit and ACK ordering;
+5. has explicit subscribe/unsubscribe and close semantics tied to peer removal, Nearby session stop, Activity lifecycle and transport loss; and
+6. exposes an explicit Nearby-only policy that disables WebRTC/relay/internet fallback for messages labelled Nearby-only. Never silently deliver such a message over a server path.
+
+The handshake itself remains a separate authenticated protocol step: no application message may be accepted merely because a radio socket or BLE discovery candidate exists. Keep the transport API and its tests separate from the existing cryptographic implementation; do not introduce plaintext message callbacks or duplicate ratchet state.
+
 ### Connection sequence
 
 1. The user explicitly opens Nearby mode. The app checks Bluetooth and the required runtime permissions, explains the foreground-only session, and starts discovery only after consent.
