@@ -424,7 +424,9 @@
     "time": "الوقت",
     "futureTime": "اختر وقتًا في المستقبل",
     "date": "التاريخ",
-    "minutes": "دقائق"
+    "minutes": "دقائق",
+    "inFiveSeconds": "خلال 5 ثوانٍ",
+    "inFifteenMinutes": "خلال 15 دقيقة"
   },
   "channels": "القنوات",
   "accessibility": {
