@@ -769,3 +769,17 @@ describe('Bot permission consent density', () => {
     expect(css).not.toContain('.nova-bot-consent-dialog { font-size:');
   });
 });
+
+
+describe('Settings geometry at large Android font scales', () => {
+  it('keeps settings chrome and decorative controls compact without limiting text', () => {
+    expect(css).toContain('.nova-settings-dialog-header {');
+    expect(css).toContain('.nova-settings-title-icon {');
+    expect(css).toContain('.nova-settings-scroll-content {');
+    expect(css).toContain('.nova-settings-section-icon {');
+    expect(css).toContain('width: 40px !important;');
+    expect(css).toContain('.nova-settings-theme-option,');
+    expect(css).toContain('.nova-settings-toggle-row {');
+    expect(css).not.toContain('.nova-settings-scroll-content { font-size:');
+  });
+});
