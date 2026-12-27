@@ -186,6 +186,47 @@ describe('GroupModal', () => {
     await waitFor(() => expect(screen.getByText('group.members (3)')).toBeVisible());
   });
 
+  it('keeps group management actions compact and touch accessible', async () => {
+    const mockSession = {
+      id: 'g_test123',
+      version: 1,
+      keyJwk: {},
+      members: ['q1', 'q2'],
+      createdAt: Date.now(),
+      rotatedAt: Date.now(),
+    };
+    const existingGroup = {
+      id: 'g_test123',
+      name: 'Test Group',
+      session: mockSession,
+      members: [],
+      relayUrl: 'http://localhost',
+    };
+
+    render(<GroupModal isOpen existingGroup={existingGroup} onClose={vi.fn()} />);
+
+    const addMember = screen.getByTestId('group-add-member');
+    expect(addMember.className).toContain('min-h-11');
+    expect(addMember.className).toContain('rounded-[8px]');
+
+    fireEvent.click(screen.getByRole('button', { name: 'group.manage' }));
+    await waitFor(() => expect(screen.getByTestId('group-rotate-key')).toBeVisible());
+
+    for (const testId of [
+      'group-rotate-key',
+      'group-send-test-message',
+      'group-delete',
+      'group-export',
+      'group-import',
+    ]) {
+      const button = screen.getByTestId(testId);
+      expect(button).toBeVisible();
+      expect(button.className).toContain('min-h-11');
+      expect(button.className).toContain('rounded-[8px]');
+      expect(button.className).toContain('motion-reduce:transition-none');
+    }
+  });
+
   it('closes on close button click', () => {
     const onClose = vi.fn();
     render(<GroupModal isOpen onClose={onClose} />);

@@ -461,7 +461,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
               </h4>
               <button
                 onClick={handleAddMember}
-                className="px-3 py-1.5 text-xs font-medium text-[var(--nova-accent-color)] hover:text-[var(--nova-accent-color)]/80 flex items-center gap-1.5"
+                data-testid="group-add-member" className="inline-flex min-h-11 items-center rounded-[8px] px-3 py-2 text-xs font-medium text-[var(--nova-accent-color)] hover:bg-[var(--nova-surface-high)] hover:text-[var(--nova-accent-color)]/80 transition-colors duration-150 motion-reduce:transition-none"
               >
                 <UserPlus className="w-3.5 h-3.5" /> {t('group.addMember')}
               </button>
@@ -529,13 +529,13 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                   <button
                     onClick={handleRotateKey}
                     disabled={isRotating}
-                    className="flex-1 py-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] font-semibold text-sm rounded-xl transition disabled:opacity-50"
+                    data-testid="group-rotate-key" className="flex-1 min-h-11 px-3 py-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] font-semibold text-sm rounded-[8px] transition-colors duration-150 motion-reduce:transition-none disabled:opacity-50"
                   >
                     {isRotating ? t('common.loading') : t('group.rotateKey')}
                   </button>
                   <button
                     onClick={() => handleSendMessage(t('group.testMessageBody'))}
-                    className="flex-1 py-2 bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-semibold text-sm rounded-xl transition"
+                    data-testid="group-send-test-message" className="flex-1 min-h-11 px-3 py-2 bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-semibold text-sm rounded-[8px] transition-colors duration-150 motion-reduce:transition-none"
                   >
                     {t('group.sendTestMessage')}
                   </button>
@@ -559,7 +559,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                     onClose();
                   }
                 }}
-                className="w-full py-2 bg-red-500/20 text-red-400 font-semibold text-sm rounded-xl transition hover:bg-red-500/30"
+                data-testid="group-delete" className="w-full min-h-11 px-3 py-2 bg-red-500/20 text-red-400 font-semibold text-sm rounded-[8px] transition-colors duration-150 motion-reduce:transition-none hover:bg-red-500/30"
               >
                 <Trash2 className="w-4 h-4 inline mr-2" />
                 {t('group.deleteGroup')}
@@ -579,7 +579,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                       setSuccessMsg(t('group.dataCopied'));
                     }
                   }}
-                  className="w-full py-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] font-semibold text-sm rounded-xl transition"
+                  data-testid="group-export" className="w-full min-h-11 px-3 py-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] font-semibold text-sm rounded-[8px] transition-colors duration-150 motion-reduce:transition-none"
                 >
                   <Key className="w-4 h-4 inline mr-2" /> {t('group.exportKey')}
                 </button>
@@ -595,7 +595,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                       }
                     }
                   }}
-                  className="w-full py-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] font-semibold text-sm rounded-xl transition"
+                  data-testid="group-import" className="w-full min-h-11 px-3 py-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] font-semibold text-sm rounded-[8px] transition-colors duration-150 motion-reduce:transition-none"
                 >
                   <Send className="w-4 h-4 inline mr-2" /> {t('group.importKey')}
                 </button>
