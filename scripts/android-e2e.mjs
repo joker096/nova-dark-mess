@@ -2736,8 +2736,12 @@ async function main() {
           if (!input) return null;
           const rect = input.getBoundingClientRect();
           const parent = input.parentElement?.getBoundingClientRect();
+          const surface = input.closest('.nova-chat-input');
+          const borderRadius = surface instanceof HTMLElement
+            ? getComputedStyle(surface).borderTopLeftRadius
+            : null;
           if (!parent || rect.width < 100 || rect.height < 32 || rect.right > parent.right + 1) return null;
-          return { width: rect.width, height: rect.height, right: rect.right, parentRight: parent.right };
+          return { width: rect.width, height: rect.height, right: rect.right, parentRight: parent.right, borderRadius };
         })()`,
       ),
       'measurable composer in the visible P2P chat screen',
@@ -2745,7 +2749,10 @@ async function main() {
       300,
     );
     if (!composerLayout) fail('Message composer did not become measurable in the visible P2P chat screen');
-    log(`visible P2P composer geometry: ${JSON.stringify(composerLayout)}`);
+    if (composerLayout.borderRadius !== '10px') {
+      fail(`Message composer surface must use the compact 10px radius: ${JSON.stringify(composerLayout)}`);
+    }
+    log(`visible P2P composer geometry and 10px radius: ${JSON.stringify(composerLayout)}`);
 
     const chatPalette = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
@@ -3372,8 +3379,13 @@ async function main() {
           const textWidth = context.measureText(placeholder).width;
           const padding = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
           const rect = input.getBoundingClientRect();
+          const surface = input.closest('.nova-chat-input');
+          const borderRadius = surface instanceof HTMLElement
+            ? getComputedStyle(surface).borderTopLeftRadius
+            : null;
           return {
             placeholder,
+            borderRadius,
             viewportWidth: document.documentElement.clientWidth,
             inputWidth: Math.round(rect.width * 100) / 100,
             clientWidth: input.clientWidth,
@@ -3388,6 +3400,7 @@ async function main() {
       if (
         !narrowComposer ||
         !narrowComposer.placeholder ||
+        narrowComposer.borderRadius !== '10px' ||
         narrowComposer.viewportWidth !== narrowSearchDisplay.expectedCssWidth ||
         narrowComposer.availableTextWidth + 1 < narrowComposer.textWidth ||
         narrowComposer.scrollWidth > narrowComposer.clientWidth + 1
@@ -4113,6 +4126,39 @@ async function main() {
     }
     log(`PIN unlock restored the interactive chats surface: ${JSON.stringify(restoredSurface)}`);
     await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-p2p-contact-restored-after-pin.png', 'P2P contact restored after PIN unlock');
+    const restoredChatRowAppearance = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const screen = Array.from(document.querySelectorAll('[data-testid="chats-screen"]')).find((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        });
+        const row = screen?.querySelector('[data-testid="chat-row-nova_pk_0123456789abcdef"]');
+        if (!(row instanceof HTMLElement)) return null;
+        const style = getComputedStyle(row);
+        const avatar = row.querySelector('.nova-avatar-ring');
+        return {
+          borderRadius: style.borderTopLeftRadius,
+          borderWidth: style.borderTopWidth,
+          backgroundImage: style.backgroundImage,
+          boxShadow: style.boxShadow,
+          minHeight: style.minHeight,
+          avatarWidth: avatar ? Math.round(avatar.getBoundingClientRect().width) : 0,
+        };
+      })()`,
+    );
+    if (
+      !restoredChatRowAppearance ||
+      restoredChatRowAppearance.borderRadius !== '10px' ||
+      restoredChatRowAppearance.borderWidth !== '1px' ||
+      restoredChatRowAppearance.backgroundImage === 'none' ||
+      restoredChatRowAppearance.boxShadow === 'none' ||
+      restoredChatRowAppearance.minHeight !== '72px' ||
+      restoredChatRowAppearance.avatarWidth !== 44
+    ) {
+      fail(`Primary chat row did not receive the compact Trackizer card treatment: ${JSON.stringify(restoredChatRowAppearance)}`);
+    }
+    log(`Primary chat row Trackizer surface passed on Android: ${JSON.stringify(restoredChatRowAppearance)}`);
     // Exercise the search field itself after the cold-start restore: typing
     // must update the controlled input and its clear action must reset it.
     const searchTarget = await waitFor(

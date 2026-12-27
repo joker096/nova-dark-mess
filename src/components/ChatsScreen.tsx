@@ -1801,7 +1801,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                     onKeyDown={activateButtonLikeRowOnKeyDown}
                     onKeyUp={activateButtonLikeRowOnKeyUp}
                     tabIndex={0}
-                    className={`group relative z-10 overflow-hidden border rounded-lg p-2.5 transition-all duration-200 cursor-pointer flex items-center gap-2.5 hover:bg-[var(--bg-surface)] active:bg-[var(--bg-hover)] border-[var(--border)] hover:border-[var(--nova-accent-color)]/30 ${
+                    className={`nova-chat-list-row group relative z-10 overflow-hidden border rounded-lg p-2.5 transition-all duration-200 cursor-pointer flex items-center gap-2.5 hover:bg-[var(--bg-surface)] active:bg-[var(--bg-hover)] border-[var(--border)] hover:border-[var(--nova-accent-color)]/30 ${
                       isSelected
                         ? 'bg-[var(--accent-soft)] border-[var(--nova-accent-color)]/40 ring-1 ring-[var(--nova-accent-color)]/20'
                         : ''

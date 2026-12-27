@@ -1192,3 +1192,46 @@ html[data-theme="light"] [data-testid^="channel-list-row-"] {
     transition: none !important;
   }
 }
+
+
+/* Final Trackizer pass: apply the raised-card surface to primary Chats rows.
+   These selectors match the legacy theme-scoped row rules in index.css with
+   higher specificity, while leaving swipe wrappers and row event handlers intact. */
+html[data-theme="dark"] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]).nova-chat-list-row,
+html[data-theme="light"] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]).nova-chat-list-row {
+  min-height: 72px !important;
+  gap: 10px !important;
+  padding: 10px 12px !important;
+  border: 1px solid var(--nova-card-outline) !important;
+  border-radius: var(--nova-radius-md) !important;
+  background: var(--nova-card-gradient) !important;
+  box-shadow: var(--nova-card-shadow-depth) !important;
+}
+
+html[data-theme="dark"] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]).nova-chat-list-row[class*="ring-1"],
+html[data-theme="light"] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]).nova-chat-list-row[class*="ring-1"] {
+  border-color: color-mix(in srgb, var(--nova-accent) 58%, var(--nova-border)) !important;
+  background:
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--nova-accent) 13%, transparent) 0%,
+      transparent 76%
+    ),
+    var(--nova-card-gradient) !important;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 24%),
+    0 8px 22px color-mix(in srgb, var(--nova-accent) 16%, transparent),
+    inset 0 1px 0 var(--nova-card-toplight) !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html[data-theme="dark"] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]).nova-chat-list-row:hover:not([class*="ring-1"]),
+  html[data-theme="light"] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]).nova-chat-list-row:hover:not([class*="ring-1"]) {
+    border-color: color-mix(in srgb, var(--nova-accent) 22%, var(--nova-card-outline)) !important;
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 26%),
+      0 12px 26px rgb(0 0 0 / 16%),
+      inset 0 1px 0 var(--nova-card-toplight) !important;
+    transform: translateY(-1px);
+  }
+}

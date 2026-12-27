@@ -16,6 +16,7 @@ const main = readSource('src/main.tsx');
 
 const indexCss = readSource('src/index.css');
 const chatHeaderSource = readSource('src/components/chat/ChatHeader.tsx');
+const chatsScreenSource = readSource('src/components/ChatsScreen.tsx');
 const vowCompatibilityCss = readSource('src/styles/vow-design-system.css');
 
 function getRuleValue(selector: string, property: string): string {
@@ -247,6 +248,15 @@ html[data-theme='light'] .nova-chat-surface .nova-chat-input {
   background: var(--nova-surface-raised) !important;
   border: 1px solid var(--nova-border-subtle) !important;
   border-radius: var(--nova-radius-md) !important;`);
+  });
+
+  it('applies the raised Trackizer card to primary chat rows, not only search results', () => {
+    expect(chatsScreenSource).toContain('data-testid={`chat-row-${chat.id}`}');
+    expect(chatsScreenSource).toContain('className={`nova-chat-list-row group relative z-10 overflow-hidden border rounded-lg p-2.5');
+    expect(css).toContain('html[data-theme="dark"] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]).nova-chat-list-row,');
+    expect(css).toContain('html[data-theme="light"] .nova-chat-list-screen [data-testid^="chat-row-"]:not([data-testid^="chat-row-actions"]).nova-chat-list-row {');
+    expect(css).toContain('min-height: 72px !important;');
+    expect(css).toContain('background: var(--nova-card-gradient) !important;');
   });
 
   it('loads the canonical Velvet layer after compatibility styles', () => {
