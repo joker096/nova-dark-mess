@@ -913,3 +913,86 @@ html[data-theme="light"] [data-testid^="channel-list-row-"] {
     0 7px 18px rgb(28 25 23 / 6%),
     inset 0 1px 0 #ffffff;
 }
+
+
+/* Analytics and community cards use the same dimensional hierarchy. */
+.nova-analytics-screen [class*="rounded-2xl"][class*="bg-[var(--nova-surface"] {
+  border-color: var(--nova-card-outline) !important;
+  border-radius: var(--nova-radius-lg) !important;
+  background: var(--nova-card-gradient) !important;
+  box-shadow: var(--nova-card-shadow-depth) !important;
+}
+
+.nova-analytics-screen [class*="rounded-xl"][class*="bg-[var(--nova-canvas"] {
+  border-color: var(--nova-card-outline) !important;
+  border-radius: var(--nova-radius-md) !important;
+  background: var(--nova-surface-elevated) !important;
+  box-shadow: inset 0 1px 0 var(--nova-card-toplight);
+}
+
+[data-testid="communities-panel"] {
+  border-color: var(--nova-card-outline) !important;
+  border-radius: var(--nova-radius-lg) !important;
+  background: var(--nova-card-gradient) !important;
+  box-shadow: var(--nova-card-shadow-depth);
+}
+
+[data-testid="communities-panel"] li[data-testid^="community-"] {
+  border-color: var(--nova-card-outline) !important;
+  border-radius: var(--nova-radius-md) !important;
+  background: var(--nova-surface-elevated) !important;
+  box-shadow: inset 0 1px 0 var(--nova-card-toplight);
+}
+
+[data-testid="communities-panel"] input,
+[data-testid="communities-panel"] select {
+  border-radius: var(--nova-radius-sm) !important;
+  border-color: var(--nova-card-outline) !important;
+}
+
+/* Relay is a separate transport surface: retain its amber status identity,
+   while giving its panels the same card depth and readable hierarchy. */
+.relay-shell .relay-header {
+  background:
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--relay-accent) 8%, var(--relay-surface)),
+      var(--relay-bg)
+    );
+  box-shadow: 0 4px 14px rgb(0 0 0 / 16%), inset 0 1px 0 rgb(255 255 255 / 4%);
+  border-bottom-style: solid;
+}
+
+.relay-shell [class*="rounded-2xl"][class*="border"],
+.relay-shell [class*="rounded-xl"][class*="border"] {
+  border-radius: var(--nova-radius-md) !important;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 15%), inset 0 1px 0 rgb(255 255 255 / 4%);
+}
+
+.relay-shell [class*="rounded-2xl"][class*="border"] {
+  background:
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--relay-accent) 5%, var(--relay-surface)),
+      var(--relay-bg)
+    ) !important;
+}
+
+/* Mesh map legend mirrors the raised utility-card treatment; map tiles and
+   location privacy behaviour remain untouched. */
+.nova-mesh-map-legend {
+  border-color: var(--nova-card-outline) !important;
+  border-radius: var(--nova-radius-md) !important;
+  background:
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--nova-surface-elevated) 68%, var(--nova-surface)),
+      var(--nova-surface)
+    ) !important;
+  box-shadow: var(--nova-card-shadow-depth);
+  color: var(--nova-text-primary) !important;
+}
+
+.nova-mesh-map-legend button {
+  border-radius: var(--nova-radius-sm) !important;
+}
