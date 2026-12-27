@@ -325,7 +325,7 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
   const renderAppLock = () => (
     <div className="space-y-4">
       {/* App Lock Toggle */}
-      <div className="flex items-center justify-between p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)]">
+      <div className="flex items-center justify-between p-4 rounded-[14px] bg-[var(--bg-surface)] border border-[var(--border)]">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-[var(--nova-accent-color)]/15 flex items-center justify-center">
             <Lock className="w-5 h-5 text-[var(--nova-accent-color)]" />
@@ -357,7 +357,7 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
       {pinEnabled && (
         <>
           {/* PIN Length */}
-          <div className="flex items-center justify-between p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)]">
+          <div className="flex items-center justify-between p-4 rounded-[14px] bg-[var(--bg-surface)] border border-[var(--border)]">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-blue-500/15 flex items-center justify-center">
                 <Key className="w-5 h-5 text-blue-400" />
@@ -389,7 +389,7 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
           <button
             type="button"
             onClick={() => { setShowPinModal('change'); triggerHaptic('light'); }}
-            className="w-full flex items-center justify-between p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] hover:bg-[var(--bg-hover)] transition cursor-pointer"
+            className="w-full flex items-center justify-between p-4 rounded-[14px] bg-[var(--bg-surface)] border border-[var(--border)] hover:bg-[var(--bg-hover)] transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
           >
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-amber-500/15 flex items-center justify-center">
@@ -404,7 +404,7 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
           </button>
 
           {/* Lock on Hide */}
-          <div className="flex items-center justify-between p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)]">
+          <div className="flex items-center justify-between p-4 rounded-[14px] bg-[var(--bg-surface)] border border-[var(--border)]">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-emerald-500/15 flex items-center justify-center">
                 <Smartphone className="w-5 h-5 text-emerald-400" />
@@ -428,7 +428,7 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
 
           {/* Biometric */}
           {biometricSupported && (
-            <div className="flex items-center justify-between p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)]">
+            <div className="flex items-center justify-between p-4 rounded-[14px] bg-[var(--bg-surface)] border border-[var(--border)]">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-purple-500/15 flex items-center justify-center">
                   <Fingerprint className="w-5 h-5 text-purple-400" />
@@ -461,7 +461,7 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
           <button
             type="button"
             onClick={handlePinResetRequest}
-            className="w-full flex items-center justify-between p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] hover:bg-[var(--bg-hover)] transition cursor-pointer"
+            className="w-full flex items-center justify-between p-4 rounded-[14px] bg-[var(--bg-surface)] border border-[var(--border)] hover:bg-[var(--bg-hover)] transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
           >
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-red-500/15 flex items-center justify-center">
@@ -481,7 +481,7 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
 
   const renderVisibility = () => (
     <div className="space-y-4">
-      <div className="flex items-center justify-between p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)]">
+      <div className="flex items-center justify-between p-4 rounded-[14px] bg-[var(--bg-surface)] border border-[var(--border)]">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-[var(--nova-accent-color)]/15 flex items-center justify-center">
             <Eye className="w-5 h-5 text-[var(--nova-accent-color)]" />
@@ -494,7 +494,7 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
         <ChevronRight className="w-5 h-5 text-[var(--text-tertiary)]" />
       </div>
 
-      <div className="flex items-center justify-between p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)]">
+      <div className="flex items-center justify-between p-4 rounded-[14px] bg-[var(--bg-surface)] border border-[var(--border)]">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-blue-500/15 flex items-center justify-center">
             <EyeOff className="w-5 h-5 text-blue-400" />
@@ -507,7 +507,7 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
         <ChevronRight className="w-5 h-5 text-[var(--text-tertiary)]" />
       </div>
 
-      <div className="flex items-center justify-between p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)]">
+      <div className="flex items-center justify-between p-4 rounded-[14px] bg-[var(--bg-surface)] border border-[var(--border)]">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-amber-500/15 flex items-center justify-center">
             <Shield className="w-5 h-5 text-amber-400" />
@@ -520,7 +520,7 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
         <ChevronRight className="w-5 h-5 text-[var(--text-tertiary)]" />
       </div>
 
-      <div className="flex items-center justify-between p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)]">
+      <div className="flex items-center justify-between p-4 rounded-[14px] bg-[var(--bg-surface)] border border-[var(--border)]">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-purple-500/15 flex items-center justify-center">
             <Lock className="w-5 h-5 text-purple-400" />
@@ -538,7 +538,7 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
   const renderData = () => (
     <div className="space-y-4">
       {/* Encrypted Backup */}
-      <div className="flex items-center justify-between p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)]">
+      <div className="flex items-center justify-between p-4 rounded-[14px] bg-[var(--bg-surface)] border border-[var(--border)]">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-emerald-500/15 flex items-center justify-center">
             <Download className="w-5 h-5 text-emerald-400" />
@@ -557,7 +557,7 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
         </button>
       </div>
 
-      <div className="flex items-center justify-between p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)]">
+      <div className="flex items-center justify-between p-4 rounded-[14px] bg-[var(--bg-surface)] border border-[var(--border)]">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-blue-500/15 flex items-center justify-center">
             <Upload className="w-5 h-5 text-blue-400" />
@@ -577,7 +577,7 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
       </div>
 
       {/* Account Recovery */}
-      <div className="flex items-center justify-between p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)]">
+      <div className="flex items-center justify-between p-4 rounded-[14px] bg-[var(--bg-surface)] border border-[var(--border)]">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-amber-500/15 flex items-center justify-center">
             <RotateCcw className="w-5 h-5 text-amber-400" />
@@ -596,7 +596,7 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
         </button>
       </div>
 
-      <div className="flex items-center justify-between p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)]">
+      <div className="flex items-center justify-between p-4 rounded-[14px] bg-[var(--bg-surface)] border border-[var(--border)]">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-blue-500/15 flex items-center justify-center">
             <Upload className="w-5 h-5 text-blue-400" />
@@ -616,7 +616,7 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
       </div>
 
       {/* Erase All Data */}
-      <div className="flex items-center justify-between p-4 rounded-2xl bg-red-500/10 border border-red-500/30">
+      <div className="flex items-center justify-between p-4 rounded-[14px] bg-red-500/10 border border-red-500/30">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-red-500/15 flex items-center justify-center">
             <Trash2 className="w-5 h-5 text-red-400" />
@@ -640,7 +640,7 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
   const renderAdvanced = () => (
     <div className="space-y-4">
       {/* 2FA */}
-      <div className="flex items-center justify-between p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)]">
+      <div className="flex items-center justify-between p-4 rounded-[14px] bg-[var(--bg-surface)] border border-[var(--border)]">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-purple-500/15 flex items-center justify-center">
             <Shield className="w-5 h-5 text-purple-400" />
@@ -676,7 +676,7 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
       </div>
 
       {totpSecret && !is2FAEnabled && (
-        <div className="p-4 rounded-2xl bg-purple-500/10 border border-purple-500/30">
+        <div className="p-4 rounded-[14px] bg-purple-500/10 border border-purple-500/30">
           <p className="font-semibold text-purple-300 mb-2">{t('privacy.totpSecret')}</p>
           <div className="font-mono text-lg text-purple-200 tracking-wider break-all mb-2">{totpSecret}</div>
           <p className="text-sm text-purple-300/70">{t('privacy.totpSecretDesc')}</p>
@@ -702,7 +702,7 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
       )}
 
       {/* Security Status */}
-      <div className="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)]">
+      <div className="p-4 rounded-[14px] bg-[var(--bg-surface)] border border-[var(--border)]">
         <p className="font-semibold text-[var(--text-primary)] mb-3">{t('privacy.securityStatus')}</p>
         <div className="space-y-2 text-sm">
           <div className="flex items-center justify-between">
@@ -751,7 +751,7 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
       </div>
 
       {/* Danger Zone */}
-      <div className="p-4 rounded-2xl bg-red-500/10 border border-red-500/30">
+      <div className="p-4 rounded-[14px] bg-red-500/10 border border-red-500/30">
         <p className="font-semibold text-red-300 mb-3">{t('privacy.dangerZone')}</p>
         <button
           type="button"
