@@ -1439,7 +1439,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
         data-testid="channel-posts-scroll"
         className="relative z-10 flex-1 overflow-y-auto px-4 py-1 pb-20"
       >
-        <div className="sticky top-0 z-10 mb-2 flex flex-col gap-1 bg-[var(--nova-canvas)]/80 px-1 py-1 backdrop-blur-sm">
+        <div className="sticky top-0 z-10 mb-2 flex flex-col gap-1 bg-[var(--nova-canvas)]/80 px-1 py-1 backdrop-blur-[2px]">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--nova-text-muted)]">
               {query ? t('common.search') : dateLabel}
@@ -1452,7 +1452,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                   key={filter}
                   type="button"
                   onClick={() => setSearchFilter(filter)}
-                  className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition ${
+                  className={`min-h-9 rounded-[8px] border px-2.5 py-1 text-[11px] font-semibold transition-colors duration-150 motion-reduce:transition-none ${
                     searchFilter === filter
                       ? 'border-[var(--nova-accent-color)]/40 bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)]'
                       : 'border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)]'
@@ -1466,7 +1466,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                 value={searchDateFrom}
                 onChange={(event) => setSearchDateFrom(event.target.value)}
                 aria-label={t('channel.searchDateFrom', 'From date')}
-                className="rounded-full border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] px-2 py-0.5 text-[11px] text-[var(--nova-text-secondary)] outline-none"
+                className="min-h-9 rounded-[8px] border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] px-2 py-1 text-[11px] text-[var(--nova-text-secondary)] outline-none"
               />
               <input
                 type="date"
@@ -1503,7 +1503,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
               <button
                 type="button"
                 onClick={() => setPostComposerOpen(true)}
-                className="mt-3 flex items-center gap-1.5 rounded-full bg-[var(--nova-accent-color)] px-3.5 py-1.5 text-xs font-semibold text-[var(--nova-on-accent)] shadow-md shadow-[var(--nova-accent-color)]/25 transition hover:brightness-110 active:scale-95"
+                className="mt-3 flex min-h-11 items-center gap-1.5 rounded-[10px] bg-[var(--nova-accent-color)] px-3.5 py-1.5 text-xs font-semibold text-[var(--nova-on-accent)] shadow-md shadow-[var(--nova-accent-color)]/25 transition-colors duration-150 motion-reduce:transition-none hover:brightness-110 active:scale-[0.98]"
               >
                 <Plus className="h-3.5 w-3.5" />
                 {t('channel.newPost')}
@@ -1534,7 +1534,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                         else dayHeaderRefs.current.delete(dayKeyForPost);
                       }}
                       data-day-key={dayKeyForPost}
-                      className="sticky top-0 z-20 -mx-4 mb-2 border-b border-[var(--nova-border-color)] bg-[var(--nova-canvas)]/90 px-4 py-1.5 backdrop-blur-sm"
+                      className="sticky top-0 z-20 -mx-4 mb-2 border-b border-[var(--nova-border-color)] bg-[var(--nova-canvas)]/90 px-4 py-1.5 backdrop-blur-[2px]"
                     >
                       <span className="text-[12px] font-bold uppercase tracking-wider text-[var(--nova-text-secondary)]">
                         {new Intl.DateTimeFormat(language, {
@@ -1547,7 +1547,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                   )}
                   {/* Post Card - full width with time inside */}
                   <div
-                    className={`nova-channel-post-card space-y-3 rounded-[24px] p-4 text-[var(--nova-text-primary)] ${postCardClassName}`}
+                    className={`nova-channel-post-card space-y-3 rounded-[14px] p-4 text-[var(--nova-text-primary)] ${postCardClassName}`} 
                     onDoubleClick={() => handlePostDoubleTap(post.id)}
                   >
                     {/* Time inside card at top */}
@@ -2153,7 +2153,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
           <button
             type="button"
             onClick={() => { setLightbox(null); setMediaScale(1); setMediaPosition({ x: 0, y: 0 }); }}
-            className="absolute right-4 top-4 z-20 rounded-full bg-black/50 p-2 text-[var(--nova-on-accent)] hover:bg-black/75 cursor-pointer"
+            className="absolute right-4 top-4 z-20 flex min-h-11 min-w-11 items-center justify-center rounded-[10px] bg-black/50 p-2 text-[var(--nova-on-accent)] transition-colors duration-150 motion-reduce:transition-none hover:bg-black/75 cursor-pointer"
             aria-label={t('common.close')}
           >
             <X className="h-5 w-5" />
@@ -2169,7 +2169,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
         <button
           type="button"
           onClick={() => postsScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })}
-          className="absolute bottom-20 right-4 z-30 flex h-10 w-10 items-center justify-center rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30 transition hover:brightness-110 active:scale-95"
+          className="absolute bottom-20 right-4 z-30 flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-[10px] bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30 transition-colors duration-150 motion-reduce:transition-none hover:brightness-110 active:scale-[0.98]"
           aria-label={t('channel.jumpToLatest', 'Jump to latest')}
           title={t('channel.jumpToLatest', 'Jump to latest')}
         >
