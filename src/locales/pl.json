@@ -1357,7 +1357,9 @@
     "now": "Teraz",
     "later": "Harmonogram",
     "time": "Czas",
-    "futureTime": "Wybierz czas w przyszłości"
+    "futureTime": "Wybierz czas w przyszłości",
+    "date": "Data",
+    "minutes": "minut"
   },
   "chats": {
     "joinRequestNotice": "{{who}} chce dołączyć",
