@@ -745,15 +745,13 @@ describe('ChatsScreen - group creation modal', () => {
 });
 
 describe('ChatsScreen - compact search result cards', () => {
-  it('uses compact radius and restrained transitions for history result cards', () => {
+  it('uses the compact surface for matching message-history results', () => {
     renderChats();
-    const search = screen.getByRole('searchbox');
-    fireEvent.change(search, { target: { value: 'hello' } });
-    const historyCard = document.querySelector('.nova-chat-list-screen .rounded-\\[10px\\]');
-    expect(historyCard).toBeTruthy();
-    const chatRow = screen.getByTestId('chat-row-katie');
-    expect(chatRow.className).toContain('rounded-[10px]');
-    expect(chatRow.className).toContain('transition-colors');
-    expect(chatRow.className).not.toContain('rounded-[20px]');
+    const search = screen.getByTestId('chats-search-bar-container').querySelector('input') as HTMLInputElement;
+    fireEvent.change(search, { target: { value: 'wireframes' } });
+    const historyCard = screen.getByTestId('message-search-result');
+    expect(historyCard.className).toContain('rounded-[10px]');
+    expect(historyCard.className).toContain('transition-colors');
+    expect(historyCard.className).not.toContain('rounded-2xl');
   });
 });

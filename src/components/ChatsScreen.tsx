@@ -1407,6 +1407,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                     {matchedMessages.map((match) => (
                       <div
                         key={match.messageId}
+                        data-testid="message-search-result"
                         onClick={() => handleChatClick(match.chatId, match.isChannel)}
                         role="button"
                         onKeyDown={activateButtonLikeRowOnKeyDown}
