@@ -1,11 +1,11 @@
 const COMMANDS: &[&str] = &[
-  "get_capabilities",
-  "start_nearby",
-  "stop_nearby",
-  "check_permissions",
-  "request_permissions",
-  "register_listener",
-  "remove_listener",
+  "getCapabilities",
+  "startNearby",
+  "stopNearby",
+  "checkPermissions",
+  "requestPermissions",
+  "registerListener",
+  "removeListener",
 ];
 
 fn main() {

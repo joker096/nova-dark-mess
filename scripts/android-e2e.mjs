@@ -742,7 +742,7 @@ async function main() {
           return await cdpEvaluate(targets.webSocketDebuggerUrl, `(async () => {
             const invoke = window.__TAURI_INTERNALS__?.invoke;
             if (typeof invoke !== 'function') return null;
-            return await invoke('plugin:offline-mesh|get_capabilities');
+            return await invoke('plugin:offline-mesh|getCapabilities');
           })()`, 10000);
         } catch {
           return null;

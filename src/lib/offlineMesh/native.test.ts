@@ -21,24 +21,24 @@ describe("offline mesh native bridge", () => {
 
   it("queries Android radio capabilities through the native plugin", async () => {
     await getOfflineMeshCapabilities();
-    expect(invoke).toHaveBeenCalledWith("plugin:offline-mesh|get_capabilities");
+    expect(invoke).toHaveBeenCalledWith("plugin:offline-mesh|getCapabilities");
   });
 
   it("checks runtime permission aliases", async () => {
     await checkOfflineMeshPermissions();
-    expect(invoke).toHaveBeenCalledWith("plugin:offline-mesh|check_permissions");
+    expect(invoke).toHaveBeenCalledWith("plugin:offline-mesh|checkPermissions");
   });
 
   it("requests the Android 12+ Bluetooth permission group", async () => {
     await requestOfflineMeshPermissions(33);
-    expect(invoke).toHaveBeenCalledWith("plugin:offline-mesh|request_permissions", {
+    expect(invoke).toHaveBeenCalledWith("plugin:offline-mesh|requestPermissions", {
       permissions: ["bluetooth"],
     });
   });
 
   it("requests only legacy location permission for Android 6–11 BLE scans", async () => {
     await requestOfflineMeshPermissions(30);
-    expect(invoke).toHaveBeenCalledWith("plugin:offline-mesh|request_permissions", {
+    expect(invoke).toHaveBeenCalledWith("plugin:offline-mesh|requestPermissions", {
       permissions: ["legacyLocation"],
     });
   });
@@ -46,8 +46,8 @@ describe("offline mesh native bridge", () => {
   it("starts and stops a user-initiated nearby session", async () => {
     await startOfflineMeshDiscovery();
     await stopOfflineMeshDiscovery();
-    expect(invoke).toHaveBeenNthCalledWith(1, "plugin:offline-mesh|start_nearby");
-    expect(invoke).toHaveBeenNthCalledWith(2, "plugin:offline-mesh|stop_nearby");
+    expect(invoke).toHaveBeenNthCalledWith(1, "plugin:offline-mesh|startNearby");
+    expect(invoke).toHaveBeenNthCalledWith(2, "plugin:offline-mesh|stopNearby");
   });
 
   it("subscribes to ephemeral peer-discovery events", async () => {
