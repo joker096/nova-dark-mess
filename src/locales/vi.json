@@ -420,7 +420,9 @@
     "time": "Thời gian",
     "futureTime": "Chọn một thời điểm trong tương lai",
     "date": "Ngày",
-    "minutes": "phút"
+    "minutes": "phút",
+    "inFiveSeconds": "Trong 5 giây",
+    "inFifteenMinutes": "Trong 15 phút"
   },
   "channels": "Kênh",
   "accessibility": {
