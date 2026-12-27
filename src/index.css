@@ -3767,8 +3767,4 @@ html[data-theme='light'] .nova-chat-header [data-search-mode='active'] input[dat
   from { opacity: 0; transform: translateY(8px) scale(0.985); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .nova-modal-enter {
-    animation: none !important;
-  }
-}
+@media (prefers-reduced-motion: reduce) {\n  .nova-modal-enter,\n  .nova-modal-backdrop {\n    animation: none !important;\n    transition: none !important;\n  }\n}
