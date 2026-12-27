@@ -785,9 +785,9 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       </div>
 
       {/* Avatar & Profile Hero */}
-      <div className="nova-glass-surface mx-4 mt-2 mb-4 flex flex-col items-center rounded-[26px] pt-5 pb-5 px-5">
+      <div data-testid="profile-hero" className="nova-profile-hero nova-glass-surface mx-4 mt-2 mb-4 flex flex-col items-center rounded-[26px] pt-5 pb-5 px-5">
         <div className="relative mb-3">
-          <div className="w-24 h-24 rounded-full overflow-hidden p-1 bg-gradient-to-tr from-[var(--nova-surface-high)] via-[var(--nova-surface-high)] to-[var(--nova-accent-color)]/55 shadow-[0_12px_30px_rgba(0,0,0,0.38),0_0_0_1px_rgba(194,165,143,0.18)]">
+          <div data-testid="profile-avatar-frame" className="w-24 h-24 rounded-full overflow-hidden p-1 bg-gradient-to-tr from-[var(--nova-surface-high)] via-[var(--nova-surface-high)] to-[var(--nova-accent-color)]/55 shadow-[0_12px_30px_rgba(0,0,0,0.38),0_0_0_1px_rgba(194,165,143,0.18)]">
             {avatar && !avatarLoadFailed ? (
               <button
                 type="button"
