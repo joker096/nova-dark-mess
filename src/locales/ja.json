@@ -1357,7 +1357,9 @@
     "now": "今",
     "later": "スケジュール",
     "time": "時間",
-    "futureTime": "将来の時間を選択してください"
+    "futureTime": "将来の時間を選択してください",
+    "date": "日付",
+    "minutes": "分"
   },
   "chats": {
     "joinRequestNotice": "{{who}} が参加したいです",
