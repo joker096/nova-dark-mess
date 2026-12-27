@@ -815,7 +815,6 @@
     "wallpaper": "Chat Wallpaper",
     "blockedUsers": "Blocked Users",
     "twoFactorAuth": "Two-Factor Authentication",
-    "twoFactorEnabled": "Two-factor authentication activated",
     "logout": "Log Out",
     "deleteAccount": "Delete Account",
     "nickname": "Nickname",
@@ -1126,7 +1125,8 @@
     "socialPrivacy": "Social privacy",
     "socialPrivacyDesc": "Who can see your profile, status and last seen.",
     "unblock": "Unblock",
-    "unblockedUser": "{{name}} is unblocked"
+    "unblockedUser": "{{name}} is unblocked",
+    "twoFactorEnabled": "Two-factor authentication activated"
   },
   "wallpaper": {
     "title": "Chat Wallpaper",

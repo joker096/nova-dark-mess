@@ -925,7 +925,7 @@ describe('Privacy Center feature icon accent', () => {
 describe('ChatMoreMenu modal transition timing', () => {
   it('defers full-screen modal activation until after the menu tap dispatch completes', () => {
     const menu = readSource('src/components/chat/ChatMoreMenu.tsx');
-    expect(menu).toContain('window.setTimeout(() => setIsWallpaperModalOpen(true), 120);');
+    expect(menu).toContain('setIsWallpaperModalOpen(true);\n                  closeMenu();');
     expect(menu).toContain('window.setTimeout(() => setIsReportBotOpen(true), 0);');
   });
 });

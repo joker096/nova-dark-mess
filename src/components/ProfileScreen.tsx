@@ -445,7 +445,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     setDeviceLinkError(null);
     const offer = parseDeviceLinkOffer(deviceLinkOfferInput);
     if (!offer) {
-      setDeviceLinkError('That is not a valid Nova device link.');
+      setDeviceLinkError(t('settings.networkProfileInvalid'));
       setDeviceLinkReply(null);
       return;
     }
@@ -466,7 +466,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     setDeviceLinkError(null);
     const response = parseDeviceLinkResponse(deviceLinkReplyInput);
     if (!response) {
-      setDeviceLinkError('That is not a valid reply code.');
+      setDeviceLinkError(t('privacy.invalidCode'));
       return;
     }
     try {
@@ -1195,7 +1195,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                     {t('profile.safetyNumber')}
                     {!p2pManager && (
                       <span className="text-[11px] font-bold text-[var(--nova-accent-color)] bg-[var(--nova-accent-color)]/10 px-2 py-0.5 rounded">
-                        DEMO
+                        {t('chat.e2eeDemo')}
                       </span>
                     )}
                   </p>
@@ -1924,6 +1924,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   className="w-full px-3 py-2 bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl text-[12px] text-[var(--nova-text-primary)] placeholder:text-[var(--nova-text-muted)] outline-none focus:border-[var(--nova-accent-color)]/60"
                 />
                 <button
+                  data-testid="complete-device-link"
                   onClick={handleDeviceLinkReply}
                   className="w-full py-2.5 bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-semibold text-xs rounded-xl hover:bg-[var(--nova-accent-color, ff5f2e)] transition cursor-pointer"
                 >
@@ -1982,7 +1983,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                         className="absolute bottom-2 px-3 py-1 bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] text-[12px] font-semibold rounded-lg shadow-md cursor-pointer"
                         data-testid="capture-qr-button"
                       >
-                        Capture QR
+                        {t('profile.captureQr')}
                       </button>
                     </div>
                   )}
@@ -2000,6 +2001,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   className="w-full px-3 py-2 bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl text-[12px] text-[var(--nova-text-primary)] placeholder:text-[var(--nova-text-muted)] outline-none focus:border-[var(--nova-accent-color)]/60 resize-none"
                 />
                 <button
+                  data-testid="create-device-link-reply"
                   onClick={handleJoinDeviceLink}
                   className="w-full py-2.5 bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-semibold text-xs rounded-xl hover:bg-[var(--nova-accent-color, ff5f2e)] transition cursor-pointer"
                 >

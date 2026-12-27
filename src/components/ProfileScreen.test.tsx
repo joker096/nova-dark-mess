@@ -523,9 +523,9 @@ describe('ProfileScreen - QR and security modals', () => {
       fireEvent.click(screen.getByTitle('profile.safetyNumber'));
       await Promise.resolve();
     });
-    expect(screen.getByPlaceholderText('Paste contact safety number')).toBeTruthy();
+    expect(screen.getByPlaceholderText('profile.safetyNumber')).toBeTruthy();
     fireEvent.keyDown(document.documentElement, { key: 'Escape' });
-    expect(screen.queryByPlaceholderText('Paste contact safety number')).toBeNull();
+    expect(screen.queryByPlaceholderText('profile.safetyNumber')).toBeNull();
   });
 
   it('opens the share contact modal from the header', () => {
@@ -707,20 +707,20 @@ describe('ProfileScreen - device linking', () => {
     expect(offerUrl).toContain('nova://device-link?');
 
     fireEvent.click(screen.getByText('New device'));
-    fireEvent.change(screen.getByLabelText('Device link offer'), {
+    fireEvent.change(screen.getByLabelText('profile.enterLinkCode'), {
       target: { value: offerUrl },
     });
-    fireEvent.click(screen.getByText('Create reply code'));
+    fireEvent.click(screen.getByTestId('create-device-link-reply'));
 
     const reply = screen.getByTestId('device-link-reply').textContent ?? '';
     expect(reply).toContain('nova://device-link-response?');
 
     fireEvent.click(screen.getByText('This device'));
-    fireEvent.change(screen.getByLabelText('Device link reply'), { target: { value: reply } });
-    fireEvent.click(screen.getByText('Complete linking'));
+    fireEvent.change(screen.getByLabelText('profile.enterLinkCode'), { target: { value: reply } });
+    fireEvent.click(screen.getByTestId('complete-device-link'));
 
-    expect(screen.getByText(/Handshake complete/)).toBeTruthy();
-    fireEvent.click(screen.getAllByText('Close')[0]);
+    expect(screen.getByText(/profile\.linkedDevices/)).toBeTruthy();
+    fireEvent.click(screen.getAllByText('common.close')[0]);
     expect(screen.getByText('2 devices')).toBeTruthy();
   });
 
@@ -728,13 +728,13 @@ describe('ProfileScreen - device linking', () => {
     await openDeviceLink();
 
     fireEvent.click(screen.getByText('New device'));
-    fireEvent.change(screen.getByLabelText('Device link offer'), {
+    fireEvent.change(screen.getByLabelText('profile.enterLinkCode'), {
       target: { value: 'https://example.com/device-link?code=ABCDEF' },
     });
-    fireEvent.click(screen.getByText('Create reply code'));
+    fireEvent.click(screen.getByTestId('create-device-link-reply'));
 
     expect(screen.getByRole('alert').textContent).toContain(
-      'not a valid Nova device link',
+      'settings.networkProfileInvalid',
     );
     expect(screen.queryByTestId('device-link-reply')).toBeNull();
   });
@@ -785,22 +785,22 @@ describe('ProfileScreen - device linking', () => {
     const offerUrl = link.textContent ?? '';
 
     fireEvent.click(screen.getByText('New device'));
-    fireEvent.change(screen.getByLabelText('Device link offer'), {
+    fireEvent.change(screen.getByLabelText('profile.enterLinkCode'), {
       target: { value: offerUrl },
     });
-    fireEvent.click(screen.getByText('Create reply code'));
+    fireEvent.click(screen.getByTestId('create-device-link-reply'));
 
     const reply = screen.getByTestId('device-link-reply').textContent ?? '';
 
     fireEvent.click(screen.getByText('This device'));
-    fireEvent.change(screen.getByLabelText('Device link reply'), { target: { value: reply } });
+    fireEvent.change(screen.getByLabelText('profile.enterLinkCode'), { target: { value: reply } });
 
     await act(async () => {
-      fireEvent.click(screen.getByText('Complete linking'));
+      fireEvent.click(screen.getByTestId('complete-device-link'));
       await Promise.resolve();
     });
 
-    expect(screen.getByText(/Handshake complete/)).toBeTruthy();
+    expect(screen.getByText(/profile\.linkedDevices/)).toBeTruthy();
 
     fireEvent.click(screen.getByText('New device'));
     await act(async () => {
@@ -808,7 +808,7 @@ describe('ProfileScreen - device linking', () => {
       await Promise.resolve();
     });
 
-    expect(await screen.findByText(/History synced/, {}, { timeout: 5000 })).toBeTruthy();
+    expect(await screen.findByText(/profile\.historySynced/, {}, { timeout: 5000 })).toBeTruthy();
   });
 });
 

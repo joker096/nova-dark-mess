@@ -1078,7 +1078,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   const handleActivate2FA = async () => {
     if (!totpSecret) {
-      setOtpMsg('No TOTP secret available');
+      setOtpMsg(t('privacy.generateSecretFirst'));
       return;
     }
     setOtpMsg(null);
@@ -1086,10 +1086,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     if (ok) {
       setShow2FASetup(false);
       setOtpInput('');
-      setOtpMsg('2FA activated');
+      setOtpMsg(t('settings.twoFactorEnabled'));
       setTimeout(() => setOtpMsg(null), 2000);
     } else {
-      setOtpMsg('Invalid code');
+      setOtpMsg(t('privacy.invalidCode'));
     }
   };
 
@@ -1912,7 +1912,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </button>
               </div>
               <p className="text-[10px] text-[var(--nova-text-muted)]">
-                Queues rotate between relays weekly so no single operator sees a contact's full history.
+                {t('settings.multiRelayHint')}
               </p>
             </div>
           )}
@@ -1997,7 +1997,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </button>
               </div>
               <p className="text-[10px] text-[var(--nova-text-muted)]">
-                When 'Hide my IP in calls' is enabled, media flows through these TURN relays so peers cannot see your IP address.
+                {t('settings.webrtcRelayOnlyHint')}
               </p>
             </div>
           )}
@@ -2433,7 +2433,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           {show2FASetup && !is2FAEnabled && (
             <div className="space-y-2 px-1 py-2">
               <p className="text-[11px] text-[var(--nova-text-muted)]">
-                Enter the 6-digit code from your authenticator app to activate 2FA.
+                {t('privacy.totpSecretDesc')}
               </p>
               <div className="flex items-center gap-2">
                 <span className="text-[11px] font-mono text-[var(--nova-text-muted)] select-all">{totpSecret ?? ''}</span>
@@ -2451,10 +2451,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 disabled={!otpInput || otpInput.length !== 6}
                 className="w-full py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[11px] font-medium text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
               >
-                Activate
+                {t('common.activate')}
               </button>
               {otpMsg && (
-                <div className={`text-[11px] px-1 ${otpMsg === 'Invalid code' ? 'text-red-400' : 'text-[var(--nova-accent-color)]'}`}>
+                <div className={`text-[11px] px-1 ${otpMsg === t('privacy.invalidCode') ? 'text-red-400' : 'text-[var(--nova-accent-color)]'}`}>
                   {otpMsg}
                 </div>
               )}
