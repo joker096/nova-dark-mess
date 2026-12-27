@@ -103,6 +103,19 @@ describe('WallpaperSettingsModal compact responsive geometry', () => {
     renderModal();
     expect(screen.getByTestId('wallpaper-modal-dialog').className).toContain('nova-wallpaper-dialog');
     expect(screen.getByTestId('wallpaper-modal-dialog').className).toContain('rounded-[14px]');
+    const preview = document.querySelector('.nova-wallpaper-preview') as HTMLElement;
+    expect(preview.className).toContain('rounded-[14px]');
+    expect(preview.querySelector('span')?.className).toContain('backdrop-blur-[2px]');
+    const categories = screen.getByTestId('wallpaper-category-tabs');
+    expect(categories.className).toContain('rounded-[10px]');
+    categories.querySelectorAll('button').forEach((button) => {
+      expect(button.className).toContain('min-h-11');
+      expect(button.className).toContain('rounded-[8px]');
+    });
+    const wallpaperCard = screen.getByTestId('wallpaper-neon-nebula');
+    expect(wallpaperCard.className).toContain('rounded-[10px]');
+    expect(wallpaperCard.className).toContain('motion-reduce:transition-none');
+    expect(screen.getByTestId('wallpaper-intensity-slider').parentElement?.parentElement?.className).toContain('rounded-[14px]');
     expect(screen.getByTestId('wallpaper-modal-dialog').className).not.toContain('rounded-3xl');
     expect(screen.getByTestId('wallpaper-close-button').className).toContain('min-h-11');
     expect(screen.getByTestId('wallpaper-category-tabs').className).toContain('nova-wallpaper-categories');
