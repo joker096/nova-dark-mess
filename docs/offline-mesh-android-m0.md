@@ -4,7 +4,7 @@
 
 ## Scope of this milestone
 
-M0 proves that two nearby Android devices can discover one another locally while the Nova app is open. The native plugin starts BLE scanning and a non-connectable BLE advertisement containing only a fixed Nova service UUID. It also reports whether the handset advertises support for Wi-Fi Direct and Wi-Fi Aware.
+M0 implements the Android BLE discovery path intended to let nearby Nova devices discover one another while the app is open. The native plugin starts BLE scanning and a non-connectable BLE advertisement containing only a fixed Nova service UUID. Reciprocal discovery on two physical phones has not yet been verified. It also reports whether the handset advertises support for Wi-Fi Direct and Wi-Fi Aware.
 
 This milestone does **not** send messages, establish a GATT connection, form a Wi-Fi Direct/Aware data link, route across multiple hops, or run in the background. The app must be visible and the screen is kept awake for the explicitly started discovery session. Discovery stops when the Activity is stopped or destroyed.
 
@@ -46,7 +46,7 @@ The TypeScript wrapper is under `src/lib/offlineMesh/native.ts`. Android E2E inv
 
 ## Validation status
 
-Automated validation covers the TypeScript bridge and the rotation of session-scoped peer handles. Android CI must compile the native plugin. A two-physical-device test remains mandatory before M0 can be marked complete:
+Automated validation covers the TypeScript bridge and the rotation of session-scoped peer handles. Android CI must compile the native plugin. **Physical-device status: not yet verified.** A two-physical-device test remains mandatory before M0 can be marked complete:
 
 1. Install the same debug build on two Android phones with BLE support.
 2. Turn off mobile data, Wi-Fi internet, and any VPN; leave Bluetooth on.
