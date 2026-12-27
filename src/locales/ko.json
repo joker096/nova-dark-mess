@@ -695,6 +695,12 @@
     "searchEmpty": "Nothing found",
     "socialPrivacy": "Social privacy",
     "socialPrivacyDesc": "Who can see your profile, status and last seen.",
+    "scopeEveryone": "모든 사람",
+    "scopeContacts": "내 연락처",
+    "scopeNobody": "아무도",
+    "notificationAll": "모든 메시지",
+    "notificationMentions": "멘션만",
+    "notificationNone": "없음",
     "unblock": "Unblock",
     "unblockedUser": "{{name}} is unblocked"
   },
