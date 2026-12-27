@@ -23,6 +23,8 @@ export const ChatForwardRecipientModal: React.FC<ChatForwardRecipientModalProps>
 
   if (!isOpen) return null;
 
+  const recipients = chatRepository.listChats().filter((chat) => chat.id !== chatId && chat.type !== 'channel');
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
       <div
@@ -49,7 +51,23 @@ export const ChatForwardRecipientModal: React.FC<ChatForwardRecipientModalProps>
           </button>
         </div>
         <div data-testid="forward-recipient-list" className="nova-forward-list max-h-[300px] overflow-y-auto">
-          {chatRepository.listChats().filter((c) => c.id !== chatId && c.type !== 'channel').map((chat) => (
+          {recipients.length === 0 ? (
+            <div
+              role="status"
+              data-testid="forward-empty-state"
+              className="flex min-h-32 flex-col items-center justify-center gap-2 px-6 py-7 text-center"
+            >
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--nova-accent-color)]/12 text-[var(--nova-accent-color)]">
+                <Forward className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <p className="text-sm font-semibold text-[var(--nova-text-primary)]">
+                {t('chat.forwardNoRecipients')}
+              </p>
+              <p className="max-w-xs text-xs leading-relaxed text-[var(--nova-text-muted)]">
+                {t('chat.forwardNoRecipientsHint')}
+              </p>
+            </div>
+          ) : recipients.map((chat) => (
             <button
               key={chat.id}
               type="button"
