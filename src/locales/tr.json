@@ -1830,7 +1830,13 @@
     "sendTestMessage": "Send test message",
     "session": "Session",
     "settings": "Group settings",
-    "you": "You"
+    "you": "You",
+    "minMembersAndName": "En az 2 üye seçin ve bir grup adı girin",
+    "memberRemovedRotated": "Üye kaldırıldı ve anahtar yenilendi!",
+    "testMessageSent": "Mesaj gönderildi!",
+    "dataCopied": "Grup verileri panoya kopyalandı!",
+    "imported": "Grup içe aktarıldı!",
+    "invalidData": "Geçersiz grup verileri"
   },
   "groupCall": {
     "activeCall": "Group call",
