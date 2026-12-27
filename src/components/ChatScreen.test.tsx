@@ -467,6 +467,14 @@ describe('ChatScreen - swipe-to-reply gesture', () => {
     expect(screen.getByPlaceholderText('chat.typeMessage')).toBeTruthy();
   });
 
+  it('exposes the composer with a persistent accessible name and a 44px touch target', () => {
+    renderChat();
+    const input = screen.getByRole('textbox', { name: 'chat.typeMessage' });
+
+    expect(input).toHaveAttribute('data-testid', 'chat-message-input');
+    expect(input.className).toContain('min-h-11');
+  });
+
   it('cancels the gesture on pointer cancel', () => {
     renderChat();
     const bubble = getBubble();
