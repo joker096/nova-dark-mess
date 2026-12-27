@@ -418,7 +418,9 @@
     "now": "Sekarang",
     "later": "Jadwal",
     "time": "Waktu",
-    "futureTime": "Pilih waktu di masa mendatang"
+    "futureTime": "Pilih waktu di masa mendatang",
+    "date": "Tanggal",
+    "minutes": "menit"
   },
   "channels": "Lainnya",
   "accessibility": {
