@@ -2911,7 +2911,15 @@ async function main() {
     await clickTestId('chat-header-more-menu');
     await waitForTestId('chat-menu-appearance', 'chat appearance menu item');
     await clickTestId('chat-menu-appearance');
-    await waitForTestId('wallpaper-modal-dialog', 'wallpaper settings dialog');
+    try {
+      await waitForTestId('wallpaper-modal-dialog', 'wallpaper settings dialog after WebView touch', 2500);
+    } catch {
+      // Hosted Android emulators can drop CDP touch delivery after the media
+      // permission probe. Retry the same visible menu item through native input.
+      log('Wallpaper appearance WebView touch did not open the dialog; retrying with native Android tap');
+      await clickNativeTestId('chat-menu-appearance');
+      await waitForTestId('wallpaper-modal-dialog', 'wallpaper settings dialog after native Android touch', 10000);
+    }
     const wallpaperLayout = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
