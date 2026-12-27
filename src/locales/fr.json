@@ -1830,7 +1830,13 @@
     "sendTestMessage": "Send test message",
     "session": "Session",
     "settings": "Group settings",
-    "you": "You"
+    "you": "You",
+    "minMembersAndName": "Sélectionnez au moins 2 membres et saisissez un nom de groupe",
+    "memberRemovedRotated": "Membre supprimé et clé renouvelée !",
+    "testMessageSent": "Message envoyé !",
+    "dataCopied": "Données du groupe copiées dans le presse-papiers !",
+    "imported": "Groupe importé !",
+    "invalidData": "Données du groupe invalides"
   },
   "groupCall": {
     "activeCall": "Group call",
