@@ -996,6 +996,49 @@ async function main() {
       log(`dispatched native Android touch tap for ${testId}: ${JSON.stringify({ ...target, ...point, density: display.density })}`);
     };
 
+    const clickMouseTestId = async (testId) => {
+      const target = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const isVisible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const control = Array.from(document.querySelectorAll('[data-testid="${testId}"]')).find(isVisible);
+          if (!(control instanceof HTMLElement) || control.getAttribute('aria-disabled') === 'true' || control.disabled) return null;
+          control.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+          const rect = control.getBoundingClientRect();
+          const candidates = [
+            [0.5, 0.5], [0.25, 0.5], [0.75, 0.5],
+            [0.5, 0.35], [0.5, 0.65],
+          ];
+          const point = candidates
+            .map(([px, py]) => ({ x: rect.left + rect.width * px, y: rect.top + rect.height * py }))
+            .find(({ x, y }) => {
+              const hit = document.elementFromPoint(x, y);
+              return hit && (hit === control || control.contains(hit));
+            });
+          return point ? { ...point, text: (control.innerText || control.textContent || '').trim().slice(0, 80) } : null;
+        })()`,
+      );
+      if (!target) fail(`could not locate an unobstructed mouse target for ${testId}`);
+      await cdpCommand(targets.webSocketDebuggerUrl, 'Input.dispatchMouseEvent', {
+        type: 'mouseMoved', x: target.x, y: target.y, pointerType: 'mouse',
+      });
+      await cdpCommand(targets.webSocketDebuggerUrl, 'Input.dispatchMouseEvent', {
+        type: 'mousePressed', x: target.x, y: target.y, button: 'left', clickCount: 1, pointerType: 'mouse',
+      });
+      await cdpCommand(targets.webSocketDebuggerUrl, 'Input.dispatchMouseEvent', {
+        type: 'mouseReleased', x: target.x, y: target.y, button: 'left', clickCount: 1, pointerType: 'mouse',
+      });
+      log(`dispatched CDP mouse click for ${testId}: ${JSON.stringify(target)}`);
+    };
+
     const activateKeyboardTestId = async (testId) => {
       const focused = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
@@ -3034,7 +3077,27 @@ async function main() {
           }
           log('Activating Chat appearance with keyboard Enter as an accessible fallback');
           await activateKeyboardTestId('chat-menu-appearance');
-          await waitForTestId('wallpaper-modal-dialog', 'wallpaper settings dialog after keyboard activation', 10000);
+          try {
+            await waitForTestId('wallpaper-modal-dialog', 'wallpaper settings dialog after keyboard activation', 3500);
+          } catch {
+            const dialogAfterKeyboard = await cdpEvaluate(
+              targets.webSocketDebuggerUrl,
+              visibleTestIdExpression('wallpaper-modal-dialog'),
+            );
+            if (!dialogAfterKeyboard) {
+              const itemVisible = await cdpEvaluate(
+                targets.webSocketDebuggerUrl,
+                visibleTestIdExpression('chat-menu-appearance'),
+              );
+              if (!itemVisible) {
+                await clickTestId('chat-header-more-menu');
+                await waitForTestId('chat-menu-appearance', 'chat appearance menu item before mouse activation', 5000);
+              }
+              log('Keyboard activation did not open the picker; retrying with a browser mouse click');
+              await clickMouseTestId('chat-menu-appearance');
+            }
+            await waitForTestId('wallpaper-modal-dialog', 'wallpaper settings dialog after browser mouse activation', 10000);
+          }
         }
       }
     }
