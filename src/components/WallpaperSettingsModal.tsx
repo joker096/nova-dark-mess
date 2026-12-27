@@ -68,7 +68,7 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-[80] bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-3 animate-in fade-in duration-200"
+      className="nova-wallpaper-backdrop fixed inset-0 z-[80] bg-black/75 flex items-end sm:items-center justify-center p-3 animate-in fade-in duration-150"
     >
       <div
         ref={dialogRef}
@@ -77,12 +77,12 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
         data-testid="wallpaper-modal-dialog"
         aria-modal="true"
         aria-labelledby="wallpaper-modal-title"
-        className="nova-wallpaper-dialog bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md p-4 text-[var(--nova-text-primary)] shadow-2xl space-y-4 animate-in slide-in-from-bottom-4 duration-300 max-h-[92vh] flex flex-col"
+        className="nova-wallpaper-dialog bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-[14px] w-full max-w-md p-3.5 text-[var(--nova-text-primary)] shadow-xl space-y-3 animate-in slide-in-from-bottom-2 duration-180 max-h-[92vh] flex flex-col"
       >
         {/* Modal Header */}
         <div className="nova-wallpaper-header flex items-center justify-between border-b border-[var(--nova-border-subtle)] pb-3">
           <div className="flex items-center gap-2.5">
-            <div className="nova-wallpaper-icon w-9 h-9 rounded-2xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)]">
+            <div className="nova-wallpaper-icon w-9 h-9 rounded-[10px] bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)]">
               <Palette className="w-4 h-4" />
             </div>
             <div>
@@ -106,7 +106,7 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
             <button
               data-testid="wallpaper-close-button"
               onClick={onClose}
-              className="nova-wallpaper-close w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+              className="nova-wallpaper-close w-11 h-11 min-w-11 min-h-11 rounded-[10px] bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
               title={t('common.close')}
             >
               <X className="w-4 h-4" />

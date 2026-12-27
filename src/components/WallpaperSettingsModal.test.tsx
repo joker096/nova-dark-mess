@@ -102,6 +102,9 @@ describe('WallpaperSettingsModal compact responsive geometry', () => {
   it('keeps the grid scrollable and category, close and intensity controls accessible', () => {
     renderModal();
     expect(screen.getByTestId('wallpaper-modal-dialog').className).toContain('nova-wallpaper-dialog');
+    expect(screen.getByTestId('wallpaper-modal-dialog').className).toContain('rounded-[14px]');
+    expect(screen.getByTestId('wallpaper-modal-dialog').className).not.toContain('rounded-3xl');
+    expect(screen.getByTestId('wallpaper-close-button').className).toContain('min-h-11');
     expect(screen.getByTestId('wallpaper-category-tabs').className).toContain('nova-wallpaper-categories');
     expect(screen.getByTestId('wallpaper-grid').className).toContain('nova-wallpaper-grid');
     expect(screen.getByTestId('wallpaper-intensity-slider').className).toContain('nova-wallpaper-intensity-slider');
