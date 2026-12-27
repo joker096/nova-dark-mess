@@ -1836,7 +1836,16 @@
     "testMessageSent": "Meddelandet har skickats!",
     "dataCopied": "Gruppdata har kopierats!",
     "imported": "Gruppen har importerats!",
-    "invalidData": "Ogiltiga gruppdata"
+    "invalidData": "Ogiltiga gruppdata",
+    "created": "Gruppen \"{{name}}\" har skapats!",
+    "distributionFailed": "Det gick inte att distribuera nycklar till: {{members}}",
+    "createdAndDistributed": "Gruppen har skapats och nycklar har distribuerats till {{count}} medlemmar!",
+    "createFailed": "Det gick inte att skapa gruppen.",
+    "removeFailed": "Det gick inte att ta bort medlemmen.",
+    "sendFailed": "Det gick inte att skicka meddelandet.",
+    "keyRotatedDistributed": "Nyckeln har roterats och distribuerats till {{count}} medlemmar.",
+    "rotateFailed": "Det gick inte att rotera gruppnyckeln.",
+    "testMessageBody": "Testmeddelande"
   },
   "groupCall": {
     "activeCall": "Group call",
