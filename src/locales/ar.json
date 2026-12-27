@@ -1842,7 +1842,13 @@
     "sendTestMessage": "Send test message",
     "session": "Session",
     "settings": "Group settings",
-    "you": "You"
+    "you": "You",
+    "minMembersAndName": "اختر عضوين على الأقل وأدخل اسمًا للمجموعة",
+    "memberRemovedRotated": "تمت إزالة العضو وتدوير المفتاح!",
+    "testMessageSent": "تم إرسال الرسالة!",
+    "dataCopied": "تم نسخ بيانات المجموعة!",
+    "imported": "تم استيراد المجموعة!",
+    "invalidData": "بيانات المجموعة غير صالحة"
   },
   "groupCall": {
     "activeCall": "Group call",
