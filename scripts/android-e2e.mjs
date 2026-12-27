@@ -3277,6 +3277,35 @@ async function main() {
       targets.webSocketDebuggerUrl,
       "(() => { const screen = Array.from(document.querySelectorAll('[data-testid=chat-screen]')).find((element) => { const rect = element.getBoundingClientRect(); return rect.width > 0 && rect.height > 0; }); const input = screen?.querySelector('[data-testid=chat-message-input]'); return input instanceof HTMLTextAreaElement && document.activeElement === input; })()",
     );
+    // Keep the actual WebView-side event trace for native Android taps. A
+    // successful DOM hit test alone cannot distinguish a bad native coordinate
+    // transform from a touch event that reaches the input but fails to focus it.
+    await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const trace = [];
+        const eventTypes = ['touchstart', 'touchend', 'pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'focusin'];
+        const record = (event) => {
+          const target = event.target instanceof HTMLElement ? event.target : null;
+          const touch = event.changedTouches?.[0] ?? event.touches?.[0] ?? null;
+          trace.push({
+            type: event.type,
+            targetTag: target?.tagName ?? null,
+            targetTestId: target?.getAttribute('data-testid') ?? target?.closest('[data-testid]')?.getAttribute('data-testid') ?? null,
+            clientX: Number.isFinite(event.clientX) ? event.clientX : touch?.clientX ?? null,
+            clientY: Number.isFinite(event.clientY) ? event.clientY : touch?.clientY ?? null,
+            pointerType: event.pointerType ?? null,
+            isTrusted: event.isTrusted,
+            defaultPrevented: event.defaultPrevented,
+            activeTestId: document.activeElement?.getAttribute?.('data-testid') ?? null,
+          });
+          if (trace.length > 40) trace.shift();
+        };
+        window.__androidComposerTouchTrace = trace;
+        eventTypes.forEach((type) => document.addEventListener(type, record, true));
+        return true;
+      })()`,
+    );
     let composerFocused = false;
     for (const [index, candidate] of nativeComposerTarget.candidates.entries()) {
       const tapX = Math.round(candidate.x * composerScale);
@@ -3330,6 +3359,9 @@ async function main() {
             offsetTop: visualViewport.offsetTop, offsetLeft: visualViewport.offsetLeft,
             scale: visualViewport.scale,
           } : null,
+          nativeTouchTrace: Array.isArray(window.__androidComposerTouchTrace)
+            ? window.__androidComposerTouchTrace.slice(-40)
+            : [],
         };
       })()`);
       fail('Native Android taps did not focus the visible composer: ' + JSON.stringify({
