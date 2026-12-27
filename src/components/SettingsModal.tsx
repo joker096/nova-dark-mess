@@ -1726,7 +1726,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               setIsPrivacyCenterOpen(true);
               triggerHaptic('light');
             }}
-            className="w-full min-w-0 flex items-center justify-between gap-3 px-3 py-2.5 my-1 rounded-2xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-left hover:bg-[var(--fixed-white-7)] transition cursor-pointer active:scale-[0.99]"
+            className="w-full min-w-0 flex items-center justify-between gap-3 px-3 py-2 my-1 rounded-[10px] bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-left hover:bg-[var(--fixed-white-7)] transition cursor-pointer active:scale-[0.99]"
           >
             <div className="flex min-w-0 items-center gap-2.5">
               <div className="w-9 h-9 shrink-0 rounded-xl bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]">
@@ -1814,7 +1814,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 onClose();
                 onOpenMeshMap?.();
               }}
-              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-left hover:bg-[var(--fixed-white-7)] transition cursor-pointer active:scale-[0.99]"
+              className="w-full flex items-center gap-3 px-3 py-2 rounded-[10px] bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-left hover:bg-[var(--fixed-white-7)] transition cursor-pointer active:scale-[0.99]"
             >
               <div className="w-9 h-9 rounded-xl bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
                 <MapPin className="w-4 h-4" />
@@ -2739,7 +2739,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 type="button"
                 data-testid="settings-open-bot-registry"
                 onClick={() => setBotsOpen(true)}
-                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-left hover:bg-[var(--fixed-white-7)] transition cursor-pointer active:scale-[0.99]"
+                className="w-full flex items-center gap-3 px-3 py-2 rounded-[10px] bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-left hover:bg-[var(--fixed-white-7)] transition cursor-pointer active:scale-[0.99]"
               >
                 <div className="w-9 h-9 rounded-xl bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
                   <Settings className="w-4 h-4" />
@@ -2760,7 +2760,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               onClose();
               onOpenAnalytics?.();
             }}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-left hover:bg-[var(--fixed-white-7)] transition cursor-pointer active:scale-[0.99]"
+            className="w-full flex items-center gap-3 px-3 py-2 rounded-[10px] bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-left hover:bg-[var(--fixed-white-7)] transition cursor-pointer active:scale-[0.99]"
           >
             <div className="w-9 h-9 rounded-xl bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
               <BarChart3 className="w-4 h-4" />
@@ -2787,7 +2787,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               onClose();
               onOpenSites?.();
             }}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-left hover:bg-[var(--fixed-white-7)] transition cursor-pointer active:scale-[0.99]"
+            className="w-full flex items-center gap-3 px-3 py-2 rounded-[10px] bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-left hover:bg-[var(--fixed-white-7)] transition cursor-pointer active:scale-[0.99]"
           >
             <div className="w-9 h-9 rounded-xl bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
               <Globe className="w-4 h-4" />

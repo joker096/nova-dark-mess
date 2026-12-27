@@ -130,6 +130,8 @@ describe('SettingsModal', () => {
     expect(dialog.className).toContain('rounded-t-[14px]');
     expect(dialog.className).toContain('sm:rounded-[14px]');
     expect(dialog.className).toContain('motion-reduce:animate-none');
+    const compactActionCards = Array.from(dialog.querySelectorAll('button')).filter((button) => button.className.includes('rounded-[10px]'));
+    expect(compactActionCards.length).toBeGreaterThanOrEqual(5);
   });
 
   it('keeps compact appearance and language controls at the standard touch height', () => {
