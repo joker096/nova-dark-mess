@@ -270,6 +270,7 @@ export function MessageReactionActions({
           </button>
           <button
             type="button"
+            data-testid="message-action-forward"
             onPointerDown={(event) => event.stopPropagation()}
             onClick={(event) => {
               event.stopPropagation();

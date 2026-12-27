@@ -58,6 +58,7 @@ describe('MessageReactionActions', () => {
     const copy = screen.getByRole('button', { name: 'Copy' });
     const translateButton = screen.getByRole('button', { name: 'Translate' });
     const forward = screen.getByRole('button', { name: 'Forward message' });
+    expect(forward).toHaveAttribute('data-testid', 'message-action-forward');
 
     expect(emoji.className).toContain('motion-reduce:transition-none');
     expect(emoji.className).toContain('motion-reduce:hover:scale-100');

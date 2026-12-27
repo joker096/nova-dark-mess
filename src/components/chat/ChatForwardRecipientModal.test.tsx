@@ -39,6 +39,7 @@ describe('ChatForwardRecipientModal', () => {
     );
 
     const dialog = screen.getByRole('dialog', { name: 'common.forward' });
+    expect(dialog).toHaveAttribute('data-testid', 'chat-forward-dialog');
     expect(dialog.className).toContain('nova-forward-dialog');
     expect(screen.getByTestId('forward-recipient-list').className).toContain('nova-forward-list');
     expect(dialog.querySelector('.nova-forward-close')).toBeTruthy();
@@ -60,6 +61,7 @@ describe('ChatForwardRecipientModal', () => {
       />,
     );
     const close = screen.getByRole('button', { name: 'common.close' });
+    expect(close).toHaveAttribute('data-testid', 'chat-forward-close');
     expect(close.className).toContain('nova-forward-close');
     fireEvent.click(close);
     expect(onClose).toHaveBeenCalledOnce();

@@ -685,8 +685,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               )}
 
               {/* More menu with pending join requests badge */}
-              {(isGroupChat || Boolean(botId) || pendingJoinRequests.length > 0) && (
-                <div className="relative">
+              <div className="relative">
                   <button
                     data-testid="chat-header-more-menu"
                     ref={moreMenuAnchorRef}
@@ -715,8 +714,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                       </span>
                     )}
                   </button>
-                </div>
-              )}
+              </div>
 
               {/* Secondary controls (wallpaper, theme) - desktop only */}
               <div className="hidden xl:flex items-center gap-1">

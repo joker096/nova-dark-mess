@@ -28,6 +28,7 @@ export const ChatForwardRecipientModal: React.FC<ChatForwardRecipientModalProps>
       <div
         ref={dialogRef}
         role="dialog"
+        data-testid="chat-forward-dialog"
         aria-modal="true"
         aria-labelledby="chat-forward-title"
         tabIndex={-1}
@@ -38,6 +39,7 @@ export const ChatForwardRecipientModal: React.FC<ChatForwardRecipientModalProps>
           <h3 id="chat-forward-title" className="font-bold text-lg text-[var(--nova-text-primary)]">{t('common.forward')}</h3>
           <button
             type="button"
+            data-testid="chat-forward-close"
             onClick={onClose}
             className="nova-forward-close p-1.5 rounded-full text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
             aria-label={t('common.close')}

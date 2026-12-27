@@ -878,6 +878,13 @@ describe('Group and schedule modal compact shells', () => {
 });
 
 
+describe('Direct chat actions and forwarding entry point', () => {
+  it('keeps the chat actions menu available for direct conversations', () => {
+    expect(chatHeaderSource).toContain('data-testid="chat-header-more-menu"');
+    expect(chatHeaderSource).not.toContain('(isGroupChat || Boolean(botId) || pendingJoinRequests.length > 0) && (');
+  });
+});
+
 describe('Wallpaper, forwarding and bot report modal geometry', () => {
   it('keeps wallpaper controls, forwarding recipients and report actions compact and scrollable', () => {
     expect(wallpaperModalSource).toContain('data-testid="wallpaper-modal-dialog"');

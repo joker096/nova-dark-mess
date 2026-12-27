@@ -3432,6 +3432,87 @@ async function main() {
     );
     log(`Android native long-press, expanded reaction grid and emoji selection passed: ${JSON.stringify(expandedReactionGrid)}`);
 
+    // Exercise the actual forward selection and recipient chooser on Android.
+    const forwardBubbleTarget = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        });
+        const bubble = screen?.querySelector('[data-testid="${reactionPickerTarget.testId}"]');
+        if (!(bubble instanceof HTMLElement)) return null;
+        bubble.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+        const rect = bubble.getBoundingClientRect();
+        const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
+        return {
+          x: Math.max(4, Math.min(window.innerWidth - 4, rect.left + rect.width / 2)),
+          y: Math.max(4, Math.min(viewportHeight - 4, rect.top + rect.height / 2)),
+        };
+      })()`,
+    );
+    if (!forwardBubbleTarget) fail('Could not relocate the message bubble for forwarding coverage');
+    androidTouchLongPress(forwardBubbleTarget.x, forwardBubbleTarget.y, originalDisplay.density);
+    await waitFor(
+      () => cdpEvaluate(targets.webSocketDebuggerUrl, `Boolean(document.querySelector('[data-testid="message-action-forward"]'))`),
+      'message actions before forwarding',
+      5000,
+      100,
+    );
+    await clickTestId('message-action-forward');
+    await waitForTestId('chat-forward-toolbar', 'message forwarding selection toolbar');
+    await clickTestId('chat-forward-open-recipient');
+    await waitForTestId('chat-forward-dialog', 'forward recipient chooser');
+    const forwardLayout = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const dialog = document.querySelector('[data-testid="chat-forward-dialog"]');
+        if (!(dialog instanceof HTMLElement)) return null;
+        const rect = dialog.getBoundingClientRect();
+        const close = dialog.querySelector('[data-testid="chat-forward-close"]');
+        const closeRect = close?.getBoundingClientRect();
+        const rows = Array.from(dialog.querySelectorAll('.nova-forward-recipient-row'));
+        return {
+          modal: dialog.getAttribute('aria-modal'),
+          top: Math.round(rect.top),
+          bottom: Math.round(rect.bottom),
+          width: Math.round(rect.width),
+          viewportWidth: window.innerWidth,
+          viewportHeight: window.innerHeight,
+          recipientCount: rows.length,
+          closeTarget: Boolean(closeRect && closeRect.width >= 44 && closeRect.height >= 44),
+          listScrollable: dialog.querySelector('[data-testid="forward-recipient-list"]') instanceof HTMLElement,
+          rowTargets: rows.map((row) => {
+            const box = row.getBoundingClientRect();
+            return { width: Math.round(box.width), height: Math.round(box.height) };
+          }),
+        };
+      })()`,
+    );
+    if (
+      !forwardLayout ||
+      forwardLayout.modal !== 'true' ||
+      forwardLayout.top < -1 ||
+      forwardLayout.bottom > forwardLayout.viewportHeight + 1 ||
+      forwardLayout.width > forwardLayout.viewportWidth + 1 ||
+      !forwardLayout.closeTarget ||
+      !forwardLayout.listScrollable ||
+      forwardLayout.rowTargets.some((row) => row.width < 44 || row.height < 44)
+    ) {
+      fail(`Forward recipient modal overflows or has undersized controls: ${JSON.stringify(forwardLayout)}`);
+    }
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-forward-recipients.png', 'Forward message recipient chooser');
+    await clickTestId('chat-forward-close');
+    await waitFor(
+      () => cdpEvaluate(targets.webSocketDebuggerUrl, `!document.querySelector('[data-testid="chat-forward-dialog"]')`),
+      'forward recipient chooser to close',
+    );
+    await clickTestId('chat-forward-cancel');
+    await waitFor(
+      () => cdpEvaluate(targets.webSocketDebuggerUrl, `!document.querySelector('[data-testid="chat-forward-toolbar"]')`),
+      'forward selection toolbar to cancel without sending',
+    );
+    log(`Android message forwarding chooser geometry verified: ${JSON.stringify(forwardLayout)}`);
 
     // Inspect the message timeline in Chromium's computed accessibility tree,
     // not only the source DOM. This is the WebView accessibility surface used

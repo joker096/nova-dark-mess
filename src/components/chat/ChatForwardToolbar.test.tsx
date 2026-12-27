@@ -1,0 +1,43 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { ChatForwardToolbar } from './ChatForwardToolbar';
+
+vi.mock('../../context/LanguageContext', () => ({
+  useLanguage: () => ({ t: (key: string) => key }),
+}));
+
+describe('ChatForwardToolbar', () => {
+  it('shows compact touch-friendly actions while forwarding messages', () => {
+    render(
+      <ChatForwardToolbar
+        isForwardSelecting
+        forwardSelectedIds={new Set(['message-1'])}
+        handleOpenForwardModal={vi.fn()}
+        handleCancelForward={vi.fn()}
+      />,
+    );
+    const toolbar = screen.getByTestId('chat-forward-toolbar');
+    const forwardButton = screen.getByTestId('chat-forward-open-recipient');
+    const cancelButton = screen.getByTestId('chat-forward-cancel');
+
+    expect(toolbar).toBeInTheDocument();
+    expect(forwardButton.className).toContain('min-h-11');
+    expect(forwardButton.className).toContain('rounded-md');
+    expect(cancelButton.className).toContain('min-h-11');
+    fireEvent.click(forwardButton);
+  });
+
+  it('cancels the current message selection', () => {
+    const handleCancelForward = vi.fn();
+    render(
+      <ChatForwardToolbar
+        isForwardSelecting
+        forwardSelectedIds={new Set(['message-1'])}
+        handleOpenForwardModal={vi.fn()}
+        handleCancelForward={handleCancelForward}
+      />,
+    );
+    fireEvent.click(screen.getByTestId('chat-forward-cancel'));
+    expect(handleCancelForward).toHaveBeenCalledOnce();
+  });
+});
