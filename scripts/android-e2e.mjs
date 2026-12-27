@@ -855,7 +855,7 @@ async function main() {
             const rect = element.getBoundingClientRect();
             return rect.width > 0 && rect.height > 0;
           };
-          const selectors = ['[data-testid="' + testId + '"]'];
+          const selectors = ['[data-testid="${testId}"]'];
           // The base branch's redesigned profile header exposes this action by
           // accessible name; newer UI work also adds the stable test ID.
           if (testId === 'profile-back-button') {
