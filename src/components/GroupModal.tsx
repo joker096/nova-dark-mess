@@ -148,7 +148,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
 
   const handleCreateGroup = async () => {
     if (!groupName.trim() || members.length < 2) {
-      setErrorMsg('Need at least 2 members and a name');
+      setErrorMsg(t('group.minMembersAndName'));
       return;
     }
     setIsCreating(true);
@@ -241,7 +241,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
       };
       localStorage.setItem(`anon_group_${groupId}`, JSON.stringify(groupData));
       
-      setSuccessMsg('Member removed and key rotated!');
+      setSuccessMsg(t('group.memberRemovedRotated'));
     } catch (err) {
       setErrorMsg(`Failed to remove member: ${err}`);
     } finally {
@@ -259,7 +259,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
         session,
         message
       );
-      setSuccessMsg('Message sent!');
+      setSuccessMsg(t('group.testMessageSent'));
     } catch (err) {
       setErrorMsg(`Failed to send: ${err}`);
     }
@@ -300,7 +300,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
       >
         <div className="nova-group-header flex items-center justify-between">
           <h3 id="group-modal-title" className="font-bold text-lg text-[var(--nova-text-primary)]">
-            {existingGroup ? 'Group Settings' : 'Create Group'}
+            {existingGroup ? t('group.settings') : t('group.create')}
           </h3>
           <button
             onClick={() => { setErrorMsg(''); setSuccessMsg(''); onClose(); }}
@@ -440,13 +440,13 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                 disabled={isCreating || !groupName.trim() || members.length < 2}
                 className="flex-1 py-2.5 bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-semibold text-sm rounded-xl transition disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {isCreating ? 'Creating...' : t('group.create')}
+                {isCreating ? t('common.loading') : t('group.create')}
               </button>
               <button
                 onClick={() => { setErrorMsg(''); setSuccessMsg(''); onClose(); }}
                 className="flex-1 py-2.5 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] font-semibold text-sm rounded-xl transition"
               >
-                Cancel
+                {t('common.cancel')}
               </button>
             </div>
           </div>
@@ -531,7 +531,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                     disabled={isRotating}
                     className="flex-1 py-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] font-semibold text-sm rounded-xl transition disabled:opacity-50"
                   >
-                    {isRotating ? 'Rotating...' : t('group.rotateKey')}
+                    {isRotating ? t('common.loading') : t('group.rotateKey')}
                   </button>
                   <button
                     onClick={() => handleSendMessage('Test message')}
@@ -576,7 +576,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                     const groupData = localStorage.getItem(`anon_group_${groupId}`);
                     if (groupData) {
                       navigator.clipboard.writeText(groupData);
-                      setSuccessMsg('Group data copied to clipboard!');
+                      setSuccessMsg(t('group.dataCopied'));
                     }
                   }}
                   className="w-full py-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] font-semibold text-sm rounded-xl transition"
@@ -589,9 +589,9 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                     if (text) {
                       try {
                         localStorage.setItem(`anon_group_${groupId}`, text);
-                        setSuccessMsg('Group imported!');
+                        setSuccessMsg(t('group.imported'));
                       } catch {
-                        setErrorMsg('Invalid group data');
+                        setErrorMsg(t('group.invalidData'));
                       }
                     }
                   }}
