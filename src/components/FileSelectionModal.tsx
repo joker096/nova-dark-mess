@@ -378,10 +378,10 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
   };
 
   return (
-    <ModalOverlay isOpen={isOpen} onClose={handleClose} showCloseButton={false}>
-      <div className="bg-[#141520] border border-[var(--fixed-white-10)] rounded-[28px] max-w-lg w-full overflow-hidden shadow-2xl flex flex-col max-h-[85vh] animate-in zoom-in-95 duration-200">
+    <ModalOverlay\n      isOpen={isOpen}\n      onClose={handleClose}\n      showCloseButton={false}\n      className="file-selection-backdrop !bg-black/60 !backdrop-blur-[2px] [&>div]:!items-end [&>div]:!p-0 sm:[&>div]:!items-center sm:[&>div]:!p-4"\n    >
+      <div data-testid="file-selection-panel" className="w-full sm:max-w-lg bg-[var(--bg-surface)] border border-[var(--border)] rounded-t-[14px] rounded-b-none sm:rounded-[14px] overflow-hidden shadow-[var(--shadow-2)] flex flex-col max-h-[90dvh] sm:max-h-[85vh] animate-in slide-in-from-bottom-3 fade-in duration-150 sm:zoom-in-95 motion-reduce:animate-none">
         {/* Header */}
-        <div className="p-4 border-b border-[var(--fixed-white-10)] flex items-center justify-between shrink-0 bg-[#171824]/90">
+        <div className="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between shrink-0 bg-[var(--bg-surface)]">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-full bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/40 flex items-center justify-center text-[var(--nova-accent-color)]">
               <Paperclip className="w-4 h-4" />
@@ -394,7 +394,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
 
           <button
             onClick={handleClose}
-            className="w-8 h-8 rounded-full bg-[var(--fixed-white-5)] hover:bg-[var(--fixed-white-15)] text-[var(--fixed-white-60)] hover:text-[var(--fixed-white-100)] flex items-center justify-center transition cursor-pointer"
+            className="w-11 h-11 min-w-11 min-h-11 rounded-[10px] bg-[var(--bg-surface-2)] hover:bg-[var(--bg-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
             title="Close"
           >
             <X className="w-4 h-4" />
@@ -402,8 +402,8 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
         </div>
 
         {/* Category Tabs & Device Upload */}
-        <div className="p-3 bg-[#11121a] border-b border-[var(--fixed-white-5)] flex items-center justify-between gap-2 shrink-0">
-          <div className="flex items-center gap-1.5 bg-[#181926] p-1 rounded-xl border border-[var(--fixed-white-5)]">
+        <div className="px-3 py-2 bg-[var(--bg-app)] border-b border-[var(--border)] flex items-center justify-between gap-2 shrink-0">
+          <div className="flex items-center gap-1 bg-[var(--bg-surface-2)] p-1 rounded-[10px] border border-[var(--border)]">
             <button
               onClick={() => setActiveTab('images')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
@@ -449,7 +449,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
         </div>
 
         {/* Content Body */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-3">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 py-3 space-y-3">
           {uploadError && (
             <p role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">
               {uploadError}
@@ -548,7 +548,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
         </div>
 
         {/* Footer with Caption & Action Buttons */}
-        <div className="p-3.5 bg-[#171824] border-t border-[var(--fixed-white-10)] flex flex-col gap-2.5 shrink-0">
+        <div className="px-3 py-3 bg-[var(--bg-surface)] border-t border-[var(--border)] flex flex-col gap-2 shrink-0 pb-[max(12px,env(safe-area-inset-bottom))]">
           <input
             type="text"
             value={caption}
@@ -557,7 +557,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
               if (e.key === 'Enter') handleSend();
             }}
             placeholder="Add an optional message or caption..."
-            className="w-full bg-[#11121a] border border-[var(--fixed-white-10)] focus:border-[var(--nova-accent-color)] rounded-xl px-3.5 py-2 text-xs text-[var(--fixed-white-100)] placeholder-[var(--fixed-white-35)] focus:outline-none transition shadow-inner"
+            className="w-full bg-[var(--bg-app)] border border-[var(--border)] focus:border-[var(--nova-accent-color)] rounded-[10px] px-3 py-2.5 text-xs text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]/40 transition-colors"
           />
 
           <div className="flex items-center justify-between gap-2">
