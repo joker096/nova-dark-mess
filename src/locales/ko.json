@@ -1359,7 +1359,9 @@
     "time": "시간",
     "futureTime": "미래의 시간을 선택하세요",
     "date": "날짜",
-    "minutes": "분"
+    "minutes": "분",
+    "inFiveSeconds": "5초 후",
+    "inFifteenMinutes": "15분 후"
   },
   "chats": {
     "joinRequestNotice": "{{who}}가 가입을 원합니다.",
