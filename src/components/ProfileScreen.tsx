@@ -1594,7 +1594,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           onClick={() => setSelectedMediaIndex(null)}
           onTouchStart={handleMediaTouchStart}
           onTouchEnd={handleMediaTouchEnd}
-          className="fixed inset-0 z-50 bg-black/95 backdrop-blur-xl flex flex-col justify-between p-4 pt-[calc(var(--nova-safe-top)+0.5rem)] pb-[calc(var(--nova-safe-bottom)+0.5rem)] animate-in fade-in"
+          className="fixed inset-0 z-50 bg-black/95 backdrop-blur-[2px] flex flex-col justify-between p-4 pt-[calc(var(--nova-safe-top)+0.5rem)] pb-[calc(var(--nova-safe-bottom)+0.5rem)] animate-in fade-in"
         >
           {/* Lightbox Top Bar */}
           <div
@@ -1624,7 +1624,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             <div className="flex items-center gap-2">
               <button
                 onClick={shareMedia}
-                className="w-11 h-11 rounded-full bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer"
+                className="w-11 h-11 rounded-[10px] bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] flex items-center justify-center transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
                 title={t('common.share')}
                 aria-label={t('common.share')}
               >
@@ -1632,7 +1632,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               </button>
               <button
                 onClick={downloadMedia}
-                className="w-11 h-11 rounded-full bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer"
+                className="w-11 h-11 rounded-[10px] bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] flex items-center justify-center transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
                 title={t('profile.download')}
                 aria-label={t('profile.download')}
               >
@@ -1643,7 +1643,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   e.stopPropagation();
                   setSelectedMediaIndex(null);
                 }}
-                className="w-11 h-11 rounded-full bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer"
+                className="w-11 h-11 rounded-[10px] bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] flex items-center justify-center transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
                 title={t('common.close')}
                 aria-label={t('common.close')}
               >
@@ -1661,7 +1661,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             {filteredMedia.length > 1 && (
               <button
                 onClick={handlePrevMedia}
-                className="absolute left-1 z-20 w-11 h-11 rounded-full bg-black/60 hover:bg-black/80 text-[var(--nova-on-accent)] border border-[var(--nova-border-color)] flex items-center justify-center active:scale-90 transition cursor-pointer"
+                className="absolute left-1 z-20 w-11 h-11 rounded-[10px] bg-black/60 hover:bg-black/80 text-[var(--nova-on-accent)] border border-[var(--nova-border-color)] flex items-center justify-center active:scale-[0.97] transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
                 title={t('common.previous')}
                 aria-label={t('common.previous')}
               >
@@ -1673,7 +1673,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             {filteredMedia.length > 1 && (
               <button
                 onClick={handleNextMedia}
-                className="absolute right-1 z-20 w-11 h-11 rounded-full bg-black/60 hover:bg-black/80 text-[var(--nova-on-accent)] border border-[var(--nova-border-color)] flex items-center justify-center active:scale-90 transition cursor-pointer"
+                className="absolute right-1 z-20 w-11 h-11 rounded-[10px] bg-black/60 hover:bg-black/80 text-[var(--nova-on-accent)] border border-[var(--nova-border-color)] flex items-center justify-center active:scale-[0.97] transition-colors duration-150 motion-reduce:transition-none cursor-pointer"
                 title={t('common.next')}
                 aria-label={t('common.next')}
               >
@@ -1683,7 +1683,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 
             {/* Content: Video or Image */}
             {activeMediaItem.type === 'video' ? (
-              <div className="relative w-full max-h-[65vh] rounded-3xl overflow-hidden bg-black border border-[var(--nova-border-subtle)] shadow-2xl flex flex-col justify-center">
+              <div className="relative w-full max-h-[65vh] rounded-[14px] overflow-hidden bg-black border border-[var(--nova-border-subtle)] shadow-xl flex flex-col justify-center">
                 <video
                   ref={videoRef}
                   src={activeMediaItem.url}
@@ -1692,12 +1692,12 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   autoPlay
                   loop
                   muted={isMuted}
-                  className="w-full h-auto max-h-[58vh] object-contain rounded-2xl"
+                  className="w-full h-auto max-h-[58vh] object-contain rounded-[10px]"
                   onClick={toggleVideoPlayback}
                 />
 
                 {/* Floating Video Controls Overlay */}
-                <div className="absolute inset-x-3 bottom-3 bg-[var(--nova-surface-raised)]/90 backdrop-blur-md rounded-2xl p-2.5 border border-[var(--nova-border-subtle)] flex items-center justify-between shadow-xl">
+                <div className="absolute inset-x-3 bottom-3 bg-[var(--nova-surface-raised)]/95 backdrop-blur-[2px] rounded-[10px] p-2.5 border border-[var(--nova-border-subtle)] flex items-center justify-between shadow-lg">
                   <div className="flex items-center gap-3">
                     <button
                       onClick={toggleVideoPlayback}

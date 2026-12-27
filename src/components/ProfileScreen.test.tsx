@@ -596,6 +596,18 @@ describe('ProfileScreen - media tabs and lightbox', () => {
     expect(document.activeElement).toBe(trigger);
   });
 
+  it('keeps the lightbox visually lightweight and uses compact media controls', () => {
+    renderProfile('katie');
+    fireEvent.click(screen.getByTestId('profile-media-item-0'));
+    const lightbox = screen.getByTestId('media-lightbox');
+    expect(lightbox.className).toContain('backdrop-blur-[2px]');
+    expect(lightbox.className).not.toContain('backdrop-blur-xl');
+    const next = within(lightbox).getByRole('button', { name: 'common.next' });
+    expect(next.className).toContain('rounded-[10px]');
+    const mediaFrame = lightbox.querySelector('.rounded-\\[14px\\]') as HTMLElement | null;
+    expect(mediaFrame).toBeTruthy();
+  });
+
   it('swipes between media items on touch devices', () => {
     renderProfile('katie');
     fireEvent.click(screen.getByRole('button', { name: firstMedia.caption }));
