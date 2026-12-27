@@ -1830,7 +1830,13 @@
     "sendTestMessage": "Send test message",
     "session": "Session",
     "settings": "Group settings",
-    "you": "You"
+    "you": "You",
+    "minMembersAndName": "Need at least 2 members and a name",
+    "memberRemovedRotated": "Member removed and key rotated!",
+    "testMessageSent": "Message sent!",
+    "dataCopied": "Group data copied to clipboard!",
+    "imported": "Group imported!",
+    "invalidData": "Invalid group data"
   },
   "groupCall": {
     "activeCall": "Group call",
