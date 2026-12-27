@@ -1279,7 +1279,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-[80] bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-3 pt-[max(0.75rem,var(--nova-safe-top))] pb-[max(0.75rem,var(--nova-safe-bottom))] animate-in fade-in duration-200"
+      className="fixed inset-0 z-[80] bg-black/65 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 pt-[var(--nova-safe-top)] pb-[var(--nova-safe-bottom)] sm:p-3 sm:pt-[max(0.75rem,var(--nova-safe-top))] sm:pb-[max(0.75rem,var(--nova-safe-bottom))] animate-in fade-in duration-150 motion-reduce:animate-none"
     >
       <div
         ref={dialogRef}
@@ -1288,7 +1288,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         aria-modal="true"
         aria-labelledby="settings-title"
         data-testid="settings-dialog"
-        className="nova-glass-surface bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md text-[var(--nova-text-primary)] shadow-2xl max-h-[calc(100dvh-2rem-var(--nova-safe-top)-var(--nova-safe-bottom))] sm:max-h-[88vh] flex flex-col animate-in slide-in-from-bottom-4 duration-300 overflow-hidden"
+        className="nova-glass-surface bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-t-[14px] rounded-b-none sm:rounded-[14px] w-full max-w-md text-[var(--nova-text-primary)] shadow-2xl max-h-[calc(100dvh-var(--nova-safe-top)-var(--nova-safe-bottom))] sm:max-h-[88vh] flex flex-col animate-in slide-in-from-bottom-3 fade-in duration-180 motion-reduce:animate-none overflow-hidden"
       >
         <div data-testid="settings-dialog-header" className="nova-settings-dialog-header flex items-center justify-between px-3.5 py-2.5 border-b border-[var(--nova-border-subtle)] shrink-0">
           <div className="flex min-w-0 items-center gap-2.5">
