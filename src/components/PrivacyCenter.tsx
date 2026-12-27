@@ -335,7 +335,7 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
             <p className="text-sm text-[var(--text-tertiary)]">{t('privacy.appLockDesc')}</p>
           </div>
         </div>
-        <label className="relative inline-flex items-center cursor-pointer">
+        <label className="nova-privacy-toggle-control relative inline-flex items-center cursor-pointer">
           <input
             type="checkbox"
             checked={pinEnabled}
@@ -349,8 +349,8 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
             }}
             className="sr-only peer"
           />
-          <div className="w-11 h-6 rounded-full bg-[var(--border)] peer-checked:bg-[var(--nova-accent-color)] peer-checked:border-[var(--nova-accent-color)] border-2 transition-colors duration-200 peer-focus:ring-2 peer-focus:ring-[var(--nova-accent-color)]/50"></div>
-          <div className="absolute top-1/2 left-4 -translate-y-1/2 w-4 h-4 rounded-full bg-[var(--text-on-accent)] peer-checked:left-7 transition-transform duration-200"></div>
+          <div className="nova-privacy-toggle-track w-11 h-6 rounded-full bg-[var(--border)] peer-checked:bg-[var(--nova-accent-color)] peer-checked:border-[var(--nova-accent-color)] border-2 transition-colors duration-200 peer-focus:ring-2 peer-focus:ring-[var(--nova-accent-color)]/50"></div>
+          <div className="nova-privacy-toggle-thumb absolute top-1/2 left-4 -translate-y-1/2 w-4 h-4 rounded-full bg-[var(--text-on-accent)] peer-checked:left-7 transition-transform duration-200"></div>
         </label>
       </div>
 
@@ -414,15 +414,15 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
                 <p className="text-sm text-[var(--text-tertiary)]">{t('privacy.lockOnHideDesc')}</p>
               </div>
             </div>
-            <label className="relative inline-flex items-center cursor-pointer">
+            <label className="nova-privacy-toggle-control relative inline-flex items-center cursor-pointer">
               <input
                 type="checkbox"
                 checked={lockOnHide}
                 onChange={(e) => { setLockOnHide(e.target.checked); triggerHaptic('light'); }}
                 className="sr-only peer"
               />
-              <div className="w-11 h-6 rounded-full bg-[var(--border)] peer-checked:bg-[var(--nova-accent-color)] peer-checked:border-[var(--nova-accent-color)] border-2 transition-colors duration-200 peer-focus:ring-2 peer-focus:ring-[var(--nova-accent-color)]/50"></div>
-              <div className="absolute top-1/2 left-4 -translate-y-1/2 w-4 h-4 rounded-full bg-[var(--text-on-accent)] peer-checked:left-7 transition-transform duration-200"></div>
+              <div className="nova-privacy-toggle-track w-11 h-6 rounded-full bg-[var(--border)] peer-checked:bg-[var(--nova-accent-color)] peer-checked:border-[var(--nova-accent-color)] border-2 transition-colors duration-200 peer-focus:ring-2 peer-focus:ring-[var(--nova-accent-color)]/50"></div>
+              <div className="nova-privacy-toggle-thumb absolute top-1/2 left-4 -translate-y-1/2 w-4 h-4 rounded-full bg-[var(--text-on-accent)] peer-checked:left-7 transition-transform duration-200"></div>
             </label>
           </div>
 
@@ -438,7 +438,7 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
                   <p className="text-sm text-[var(--text-tertiary)]">{t('privacy.biometricUnlockDesc')}</p>
                 </div>
               </div>
-              <label className="relative inline-flex items-center cursor-pointer">
+              <label className="nova-privacy-toggle-control relative inline-flex items-center cursor-pointer">
                 <input
                   type="checkbox"
                   checked={biometricEnabled}
@@ -451,8 +451,8 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
                   }}
                   className="sr-only peer"
                 />
-                <div className="w-11 h-6 rounded-full bg-[var(--border)] peer-checked:bg-[var(--nova-accent-color)] peer-checked:border-[var(--nova-accent-color)] border-2 transition-colors duration-200 peer-focus:ring-2 peer-focus:ring-[var(--nova-accent-color)]/50"></div>
-                <div className="absolute top-1/2 left-4 -translate-y-1/2 w-4 h-4 rounded-full bg-[var(--text-on-accent)] peer-checked:left-7 transition-transform duration-200"></div>
+                <div className="nova-privacy-toggle-track w-11 h-6 rounded-full bg-[var(--border)] peer-checked:bg-[var(--nova-accent-color)] peer-checked:border-[var(--nova-accent-color)] border-2 transition-colors duration-200 peer-focus:ring-2 peer-focus:ring-[var(--nova-accent-color)]/50"></div>
+                <div className="nova-privacy-toggle-thumb absolute top-1/2 left-4 -translate-y-1/2 w-4 h-4 rounded-full bg-[var(--text-on-accent)] peer-checked:left-7 transition-transform duration-200"></div>
               </label>
             </div>
           )}
@@ -789,9 +789,9 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
         title={t('privacy.title')}
         className="max-w-xl"
       >
-        <div className="flex flex-col h-[70vh] max-h-[70vh]">
+        <div data-testid="privacy-center-layout" className="nova-privacy-center-layout flex flex-col h-[70vh] max-h-[70vh]">
           {/* Section Tabs */}
-          <div className="flex gap-1 p-1 bg-[var(--bg-surface)] rounded-xl border border-[var(--border)] shrink-0" role="tablist">
+          <div className="nova-privacy-tabs flex gap-1 p-1 bg-[var(--bg-surface)] rounded-xl border border-[var(--border)] shrink-0" role="tablist">
             {sections.map((section) => (
               <button
                 key={section.id}
@@ -799,7 +799,7 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
                 role="tab"
                 aria-selected={activeSection === section.id}
                 onClick={() => { setActiveSection(section.id); triggerHaptic('light'); }}
-                className={`flex-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium transition ${activeSection === section.id
+                className={`nova-privacy-tab flex-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium transition ${activeSection === section.id
                   ? 'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] shadow-sm'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
                 }}`}
@@ -811,7 +811,7 @@ export function PrivacyCenter({ isOpen, onClose }: PrivacyCenterProps) {
           </div>
 
           {/* Section Content */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-4" role="tabpanel">
+          <div className="nova-privacy-tab-panel flex-1 overflow-y-auto p-4 space-y-4" role="tabpanel">
             {renderSection()}
           </div>
         </div>

@@ -17,6 +17,7 @@ const main = readSource('src/main.tsx');
 const indexCss = readSource('src/index.css');
 const chatHeaderSource = readSource('src/components/chat/ChatHeader.tsx');
 const profileScreenSource = readSource('src/components/ProfileScreen.tsx');
+const privacyCenterSource = readSource('src/components/PrivacyCenter.tsx');
 const chatsScreenSource = readSource('src/components/ChatsScreen.tsx');
 const vowCompatibilityCss = readSource('src/styles/vow-design-system.css');
 
@@ -819,5 +820,20 @@ describe('NovaModal compact shared shell', () => {
     expect(css).toContain('width: 44px !important;');
     expect(css).toContain('.nova-modal-body {');
     expect(css).not.toContain('.nova-modal-body { font-size:');
+  });
+});
+
+
+describe('Privacy Center responsive modal geometry', () => {
+  it('provides compact, wrapping tabs and fixed-size security toggles without clamping text', () => {
+    expect(privacyCenterSource).toContain('data-testid="privacy-center-layout"');
+    expect(privacyCenterSource).toContain('className="nova-privacy-tabs');
+    expect(privacyCenterSource).toContain('className="nova-privacy-tab-panel');
+    expect(privacyCenterSource).toContain('nova-privacy-toggle-track');
+    expect(css).toContain('.nova-privacy-tabs {');
+    expect(css).toContain('grid-template-columns: repeat(2, minmax(0, 1fr));');
+    expect(css).toContain('.nova-privacy-toggle-track {');
+    expect(css).toContain('width: 44px !important;');
+    expect(css).not.toContain('.nova-privacy-tab-panel { font-size:');
   });
 });

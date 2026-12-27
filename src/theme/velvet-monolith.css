@@ -1882,3 +1882,110 @@ html[data-theme="light"] .nova-bot-consent-dialog .nova-bot-permission-toggle[ar
     padding: 12px !important;
   }
 }
+
+
+/* Privacy Center keeps its four sections usable at narrow widths and large
+   text scales. Cards, icons and toggle chrome stay compact; labels can wrap. */
+.nova-privacy-center-layout {
+  height: min(70vh, calc(100dvh - 176px)) !important;
+  max-height: min(70vh, calc(100dvh - 176px)) !important;
+  min-height: 0;
+}
+.nova-privacy-tabs {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px !important;
+  padding: 4px !important;
+  border: 1px solid var(--nova-card-outline) !important;
+  border-radius: var(--nova-radius-md) !important;
+  background: var(--nova-card-gradient) !important;
+}
+.nova-privacy-tabs .nova-privacy-tab {
+  min-width: 0;
+  min-height: 44px;
+  gap: 6px !important;
+  padding: 8px 6px !important;
+  border-radius: var(--nova-radius-sm) !important;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+.nova-privacy-tabs .nova-privacy-tab svg {
+  width: 18px !important;
+  height: 18px !important;
+  flex: 0 0 18px !important;
+}
+.nova-privacy-tab-panel {
+  min-height: 0;
+  padding: 12px !important;
+  overscroll-behavior: contain;
+}
+.nova-privacy-tab-panel > .space-y-4 {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.nova-privacy-tab-panel > .space-y-4 > * + * {
+  margin-top: 0 !important;
+}
+.nova-privacy-tab-panel [class~="p-4"] {
+  padding: 12px !important;
+}
+.nova-privacy-tab-panel [class~="rounded-2xl"] {
+  border-radius: var(--nova-radius-lg) !important;
+  border-color: var(--nova-card-outline);
+}
+.nova-privacy-tab-panel [class~="w-10"][class~="h-10"] {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  flex: 0 0 40px !important;
+  border-radius: var(--nova-radius-md) !important;
+}
+.nova-privacy-tab-panel [class~="w-10"][class~="h-10"] svg {
+  width: 20px !important;
+  height: 20px !important;
+}
+.nova-privacy-toggle-control {
+  min-width: 44px;
+  min-height: 44px;
+  flex: 0 0 44px;
+  justify-content: center;
+}
+.nova-privacy-toggle-track {
+  width: 44px !important;
+  height: 24px !important;
+  border-radius: var(--nova-radius-pill) !important;
+  border-width: 1px !important;
+}
+.nova-privacy-toggle-thumb {
+  left: 4px !important;
+  width: 16px !important;
+  height: 16px !important;
+}
+.nova-privacy-toggle-control > input:checked ~ .nova-privacy-toggle-thumb {
+  left: 24px !important;
+}
+.nova-privacy-tab-panel button {
+  min-height: 44px;
+  border-radius: var(--nova-radius-md);
+}
+@media (max-width: 480px) {
+  .nova-privacy-center-layout {
+    height: min(70vh, calc(100dvh - 152px)) !important;
+    max-height: min(70vh, calc(100dvh - 152px)) !important;
+  }
+  .nova-privacy-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .nova-privacy-tabs .nova-privacy-tab {
+    justify-content: flex-start;
+    text-align: left;
+    padding-inline: 10px !important;
+  }
+  .nova-privacy-tab-panel {
+    padding: 10px !important;
+  }
+}
