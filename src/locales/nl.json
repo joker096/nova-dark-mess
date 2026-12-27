@@ -1357,7 +1357,9 @@
     "now": "Nu",
     "later": "Schema",
     "time": "Tijd",
-    "futureTime": "Kies een tijdstip in de toekomst"
+    "futureTime": "Kies een tijdstip in de toekomst",
+    "date": "Datum",
+    "minutes": "minuten"
   },
   "chats": {
     "joinRequestNotice": "{{who}} wil meedoen",
