@@ -1836,7 +1836,16 @@
     "testMessageSent": "Nachricht gesendet!",
     "dataCopied": "Gruppendaten in die Zwischenablage kopiert!",
     "imported": "Gruppe importiert!",
-    "invalidData": "Ungültige Gruppendaten"
+    "invalidData": "Ungültige Gruppendaten",
+    "created": "Gruppe \"{{name}}\" erstellt!",
+    "distributionFailed": "Schlüssel konnten nicht verteilt werden an: {{members}}",
+    "createdAndDistributed": "Gruppe erstellt und Schlüssel an {{count}} Mitglieder verteilt!",
+    "createFailed": "Gruppe konnte nicht erstellt werden.",
+    "removeFailed": "Mitglied konnte nicht entfernt werden.",
+    "sendFailed": "Nachricht konnte nicht gesendet werden.",
+    "keyRotatedDistributed": "Schlüssel erneuert und an {{count}} Mitglieder verteilt.",
+    "rotateFailed": "Gruppenschlüssel konnte nicht erneuert werden.",
+    "testMessageBody": "Testnachricht"
   },
   "groupCall": {
     "activeCall": "Group call",
