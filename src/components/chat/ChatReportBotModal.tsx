@@ -33,7 +33,7 @@ export const ChatReportBotModal: React.FC<ChatReportBotModalProps> = ({
   return (
     <div
       onClick={(e) => e.stopPropagation()}
-      className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
+      className="fixed inset-0 z-[90] flex items-end justify-center bg-black/65 p-0 backdrop-blur-[2px] animate-in fade-in motion-reduce:animate-none sm:items-center sm:p-4"
     >
       <div
         ref={dialogRef}
@@ -42,9 +42,9 @@ export const ChatReportBotModal: React.FC<ChatReportBotModalProps> = ({
         aria-modal="true"
         aria-labelledby="chat-report-bot-title"
         tabIndex={-1}
-        className="nova-report-bot-dialog bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden"
+        className="nova-report-bot-dialog flex max-h-[min(82dvh,560px)] w-full max-w-md flex-col overflow-hidden rounded-t-[14px] border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] shadow-2xl sm:max-h-[min(80vh,560px)] sm:rounded-[14px]"
       >
-        <div className="nova-report-bot-header flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
+        <div className="nova-report-bot-header flex shrink-0 items-center justify-between gap-3 border-b border-[var(--nova-border-subtle)] px-3 py-2.5">
           <h3 id="chat-report-bot-title" className="font-bold text-sm text-[var(--nova-text-primary)]">{t('chat.reportBot', { defaultValue: 'Report bot' })}</h3>
           <button
             data-testid="report-bot-close"
@@ -55,7 +55,7 @@ export const ChatReportBotModal: React.FC<ChatReportBotModalProps> = ({
             <X className="w-4 h-4" />
           </button>
         </div>
-        <div className="nova-report-bot-content p-4 space-y-4">
+        <div className="nova-report-bot-content min-h-0 space-y-3 overflow-y-auto overscroll-contain px-3 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 sm:p-4">
           <p className="text-[13px] text-[var(--nova-text-secondary)]">
             {t('chat.reportBotDesc', { defaultValue: 'Reports are stored only on this device. Nova does not send them to a moderation team, and no one will review them.' })}
           </p>
@@ -80,7 +80,7 @@ export const ChatReportBotModal: React.FC<ChatReportBotModalProps> = ({
                   }
                   onClose();
                 }}
-                className="nova-report-bot-reason w-full py-2 rounded-lg bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
+                className="nova-report-bot-reason min-h-11 w-full rounded-lg border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] px-3 py-2 text-left text-[12px] font-medium text-[var(--nova-text-secondary)] transition-colors hover:bg-[var(--nova-overlay-medium)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] motion-reduce:transition-none cursor-pointer"
               >
                 {t(REASON_LABEL_KEYS[reason], { defaultValue: reason })}
               </button>
@@ -91,7 +91,7 @@ export const ChatReportBotModal: React.FC<ChatReportBotModalProps> = ({
               type="button"
               data-testid="report-bot-cancel"
               onClick={onClose}
-              className="nova-report-bot-cancel flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--fixed-white-10)] transition cursor-pointer"
+              className="nova-report-bot-cancel min-h-11 flex-1 rounded-lg border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] px-3 py-2 text-[12px] font-medium text-[var(--nova-text-secondary)] transition-colors hover:bg-[var(--fixed-white-10)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#881337)] motion-reduce:transition-none cursor-pointer"
             >
               {t('common.cancel')}
             </button>

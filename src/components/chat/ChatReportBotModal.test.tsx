@@ -30,7 +30,10 @@ describe('ChatReportBotModal', () => {
     );
 
     expect(screen.getByTestId('report-bot-dialog').className).toContain('nova-report-bot-dialog');
+    expect(screen.getByTestId('report-bot-dialog').className).toContain('rounded-t-[14px]');
+    expect(screen.getByTestId('report-bot-dialog').className).toContain('max-h-[min(82dvh,560px)]');
     expect(screen.getByRole('button', { name: 'chat.botReportReasonSpam' }).className).toContain('nova-report-bot-reason');
+    expect(screen.getByRole('button', { name: 'chat.botReportReasonSpam' }).className).toContain('min-h-11');
     expect(screen.getByTestId('report-bot-close').className).toContain('nova-report-bot-close');
     expect(screen.getByTestId('report-bot-cancel').className).toContain('nova-report-bot-cancel');
     expect(screen.getByText('chat.reportBotDesc')).toBeTruthy();
