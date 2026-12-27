@@ -68,6 +68,8 @@ audio/video calls with signaling fallback, animated message deletion, an online/
 mesh map (OSM tiles when connected, dark map + markers/links offline), and Tauri
 v2 desktop/Android/iOS shells with `nova://` deep links built by GitHub Actions.
 
+**Offline radio status:** native Bluetooth/Wi-Fi discovery and phone-to-phone multi-hop delivery are **not implemented yet**. The existing offline Mesh Map is a local visualization, and BroadcastChannel only reaches tabs/WebViews on the same device/origin. The new Offline Neighbourhood Mesh track below is planned work, not a shipped capability.
+
 ## Comparison: Telegram / WhatsApp vs Nova Dark Messenger
 
 Legend: ✅ shipped · 🟡 partial · ❌ missing · ➖ out of scope (violates constraints)
