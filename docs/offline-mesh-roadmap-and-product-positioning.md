@@ -62,6 +62,39 @@ Do not say “first”, “only”, “the biggest range”, “unblockable” o
 - Multi-hop forwarding is bounded by TTL, hop count, expiry, quotas, replay protection and duplicate suppression. Delivery is complete only after the recipient durably commits the message.
 - Routers must be explicitly opted in and have controls for battery, queue limits, unknown peers and relay participation.
 
+## M1 implementation contract — Android direct 1:1
+
+M1 is the first milestone that may be described as actual offline messaging, but only after the device acceptance gates below pass. Keep the scope deliberately narrow: two Android phones, one verified contact, one foreground session, text payloads only, no relay and no multi-hop.
+
+### Connection sequence
+
+1. The user explicitly opens Nearby mode. The app checks Bluetooth and the required runtime permissions, explains the foreground-only session, and starts discovery only after consent.
+2. BLE discovery exposes a rotating, short-lived service/session identifier. A scan result is an untrusted candidate, never an authenticated contact.
+3. The phones negotiate a direct data link using the selected Android transport adapter. Evaluate Wi-Fi Direct and Wi-Fi Aware on the same device matrix before choosing a default; do not treat a capability flag as proof that a usable link can be formed. Record the selected transport and failure reason without recording stable radio identifiers.
+4. Over that link, run the existing Nova identity verification and session establishment. For first contact, exchange the signed PreKeyBundle, validate its signature and identity binding, and consume one-time prekeys atomically. For an existing contact, verify the expected fingerprint and reject key changes or stale/replayed handshake material.
+5. Only after the authenticated session is established may the adapter pass versioned encrypted message envelopes to the existing P2P/message lifecycle. The transport must not create a parallel plaintext message path or bypass ratchet state, durable storage, receipts or deduplication.
+6. Show clear states for discovering, connecting, verifying, connected, sending, delivered, failed and stopped. Stop scanning and advertising when the user ends the session or the Activity backgrounds/destroys.
+
+### M1 non-goals and invariants
+
+- No multi-hop, store-and-forward, background scanning, files, group traffic or iOS implementation in M1.
+- No server, DNS, STUN/TURN, relay fallback or internet dependency in Nearby-only mode. If a direct link cannot be made, report that honestly; do not silently switch to the internet path.
+- No stable fingerprint, account ID, display name, phone number or raw Bluetooth address in public discovery data or diagnostic logs.
+- Preserve the existing P2P cryptographic boundary. A radio connection alone is not trust; no message is accepted before the authenticated handshake succeeds.
+- Frame/chunk transport payloads within negotiated platform limits, enforce strict maximum envelope size and timeouts, and fail closed on malformed, oversized, unauthenticated or replayed input.
+- Treat disconnects and process death as interrupted transport, not message delivery. A delivered receipt is emitted only after the existing recipient-side durable commit succeeds.
+
+### M1 acceptance gates
+
+- **Offline proof:** two physical Android phones exchange a real encrypted text message with mobile data, internet Wi-Fi, VPN and relay endpoints unavailable. Capture device/build/API/transport details for the test record.
+- **Identity proof:** a first-contact handshake and an already-verified-contact handshake both succeed; an unexpected fingerprint, invalid signature, stale/replayed bundle and malformed envelope are rejected.
+- **Lifecycle proof:** permission denial/revocation, Bluetooth off, transport negotiation failure, app background/foreground, screen lock and radio interruption produce recoverable, explicit states and stop radio activity when required.
+- **Delivery proof:** sender UI distinguishes sent-to-transport from recipient durable delivery; duplicate packets do not create duplicate messages; no ACK is sent before durable commit.
+- **Compatibility proof:** repeat on more than one Android device family and record Wi-Fi Direct/Aware support and selected path. Emulator success is necessary for regression coverage but never substitutes for radio tests.
+- **Privacy proof:** inspect BLE advertisements and application logs to confirm that no stable identity or message content is exposed before authentication.
+
+M1 is not complete until all gates are recorded as passed. A successful BLE scan or a connected socket alone is not an offline messaging release.
+
 ## Range and reliability: what can be said honestly
 
 There is no universal maximum visibility radius for stock phones. Range changes with radio technology, phone models, antenna layout, obstacles, walls, crowds, interference, power state, local radio rules and operating-system scheduling.
